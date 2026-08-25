@@ -107,9 +107,19 @@ something you started:
    machine. No update is ever installed without your explicit choice.
 
 This can be reviewed in the source, and is enforced by a build gate
-(`scripts/check-denylist.mjs`) rather than left as a promise: no HTTP client is
-compiled into any part of the Software except the collaboration and update
-components named above.
+(`scripts/check-denylist.mjs`) rather than left as a promise: **no part of the
+Software can reach an HTTP client except the collaboration and update components
+named above**, and the gate proves it by walking the dependency graph rather
+than by searching for names.
+
+⚠ **Said precisely, because it will be checked.** The Software is built on the
+Tauri application framework, which links an HTTP library into every application
+made with it for its own internal asset handling. That library is not reachable
+from any part of the Software, is not used to contact anything, and is listed in
+the generated `THIRD-PARTY-NOTICES.md` like every other component. The claim
+above is about what the Software *does*, and it is verifiable from the outside:
+capture the network traffic of a whole session with the update check off and no
+collaboration session open, and there is none.
 
 The Software contains **no machine-learning or artificial-intelligence components
 of any kind**. It downloads no models and performs no inference. All generation is

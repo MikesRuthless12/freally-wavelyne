@@ -1,0 +1,214 @@
+# Freally Ronin — CI
+#
+# ⛔ EVERY ACTION IS PINNED TO A FULL COMMIT SHA, NOT A TAG.
+#
+# A tag can be moved. `actions/checkout@v5` is a *branch-like* reference the
+# owner of that repository can repoint at any commit, at any time, and every
+# workflow in the world picks it up on its next run. Pinning the SHA is the only
+# form of this that is actually immutable. The version after the `#` is a
+# comment for humans — the SHA is what runs.
+#
+# ⛔ The same rule covers anything downloaded and executed inside a step: pin the
+# release tag AND verify a SHA256 before running it. A release asset can be
+# replaced in place; a checksum cannot.
+#
+# ⚠ Step 7 of THE DEFINITION OF DONE is `npm run ci:local`. Step 11 is this
+# file, green, on all three operating systems. They are not the same thing and
+# the second one is what closes a phase.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# ⛔ A second push to the same branch cancels the first run. Two runs of the
+# same branch racing to report a status is how a red commit shows a green tick.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# ⛔ Read-only by default. Nothing in CI needs to write to the repository, and a
+# workflow that *can* write is a workflow a malicious dependency can use.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # ⚠ Debug info is the majority of the build output and CI never opens a
+  # debugger. Turning it off roughly halves the cache and the link time.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ── quality ────────────────────────────────────────────────────────────────
+  # Everything that can fail without a browser. Runs on all three OSes, because
+  # a path separator, a line ending and a case-insensitive filesystem each break
+  # exactly one of them.
+  quality:
+    name: quality · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
+      # different diagnoses, and cancelling the other two runners hides which.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Install the Linux webview and audio libraries
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      # ⛔ The toolchain comes from rust-toolchain.toml and nowhere else. Naming
+      # a version here would give CI a second opinion about which compiler this
+      # project uses, and the two would disagree on the day one of them moved.
+      - name: Rust toolchain
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        with:
+          workspaces: '. -> target'
+          # The three runners must not share a cache: the artifacts are not
+          # portable and a poisoned cache is very hard to see.
+          key: ${{ matrix.os }}
+
+      - run: npm ci
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: lint
+        run: npm run lint
+
+      - name: format
+        run: npm run format:check
+
+      - name: unit tests
+        run: npm run test
+
+      - name: front-end build
+        run: npm run build
+
+  # ── e2e ────────────────────────────────────────────────────────────────────
+  # ⚠ The screenshots are the deliverable here, not the green tick. THE
+  # DEFINITION OF DONE step 5 says they are downloaded and eyeballed — a green
+  # sweep nobody looked at is the same as no sweep.
+  e2e:
+    name: e2e · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - run: npm ci
+
+      # ⚠ `--with-deps` on Linux only: it uses apt, and on Windows and macOS it
+      # is a no-op that prints a warning people learn to ignore.
+      - name: Install Playwright's browser
+        run: npx playwright install chromium ${{ matrix.os == 'ubuntu-latest' && '--with-deps' || '' }}
+
+      - run: npm run build
+
+      - name: Playwright
+        run: npm run test:e2e
+
+      - name: Upload the theme and language screenshots
+        # ⛔ `always()`: the screenshots are most useful when the run failed.
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # ── supply-chain ───────────────────────────────────────────────────────────
+  # ⛔ The charter, as a job. Rules 2, 3 and 4 are claims about the dependency
+  # graph, and this is where they are checked rather than asserted.
+  #
+  # ⚠ One OS is enough and it is deliberate: every check here reads a lockfile
+  # or a manifest, both of which are identical on all three, and running it
+  # three times would triple the cost for three identical answers.
+  supply-chain:
+    name: supply chain
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - run: npm ci
+
+      - name: No AI · no telemetry · no HTTP outside ronin-link
+        run: node scripts/check-denylist.mjs
+
+      - name: Product names
+        run: node scripts/check-product-names.mjs
+
+      - name: Licences, and the credits page that is generated from them
+        run: node scripts/check-licences.mjs --check
+
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+      # ⛔ Pinned to a release tag AND verified against a SHA256 before it runs.
+      # A tag can be moved and a release asset can be replaced in place; the
+      # checksum is the only half of that pair that cannot be forged.
+      - name: Install cargo-deny
+        env:
+          CARGO_DENY_VERSION: '0.20.2'
+          # Verified 2026-08-24 against the release's own .sha256 asset AND by
+          # hashing the downloaded tarball independently. Both agreed.
+          CARGO_DENY_SHA256: '9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f'
+        run: |
+          set -euo pipefail
+          asset="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          url="https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${asset}.tar.gz"
+          curl --proto '=https' --tlsv1.2 -sSfL "$url" -o cargo-deny.tar.gz
+          echo "${CARGO_DENY_SHA256}  cargo-deny.tar.gz" | sha256sum --check --status
+          tar -xzf cargo-deny.tar.gz
+          install -m 0755 "${asset}/cargo-deny" /usr/local/bin/cargo-deny
+
+      - name: cargo deny
+        run: cargo deny check

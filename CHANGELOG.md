@@ -10,8 +10,40 @@ verified but not published.
 
 ## [Unreleased]
 
+Nothing. The next entry will be `v0.0.1`.
+
+---
+
+## [0.0.1] — 2026-08-24
+
+**Foundation, the repository, and the CI spine.** An empty window that builds,
+runs, and is defended by every gate this project will ever rely on — written
+before there is anything worth defending, because a gate added later is a gate
+that has to be retrofitted through everything built without it.
+
+⚠ **A tag, not a release. There are no downloads and will not be until
+`v1.0.0`.** The installers for this rung were built, installed, launched and
+hashed, and then **retained rather than published**.
+
 ### Added
-- Nothing yet. Phase 0 creates the repository.
+
+- The repository, the All Rights Reserved licence, the EULA, and a `.gitignore`
+  that keeps the private planning documents out **from the first commit**.
+- A Cargo workspace of thirteen members — every crate the architecture calls
+  for, each a compiling stub — and the Tauri 2 shell.
+- The React 19 / Vite / TypeScript / Tailwind 4 front end, and Ronin's design
+  tokens: both themes, with the light palette named exactly once.
+- All 18 locale catalogues, bundled rather than fetched, English first in the
+  picker and the other 17 alphabetically.
+- **Fifteen gates**, and `npm run ci:local` to run them the way CI does:
+  formatting, linting, types, unit tests, clippy under `-D warnings`, the
+  licence allowlist, the generated credits, the product-name check, the
+  no-AI/no-telemetry/no-HTTP check, Playwright, and an 18 × 2 theme and
+  language sweep.
+- GitHub Actions across Windows, macOS and Linux, with every action pinned to a
+  commit SHA and every downloaded executable checked against a SHA256.
+- `THIRD-PARTY-NOTICES.md` and the in-app credits data, both generated from the
+  real dependency graph so neither can drift from what is actually linked.
 
 ---
 
