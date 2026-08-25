@@ -18,6 +18,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { isTestFile, walk } from '../test/files';
+
 import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, PICKER_ORDER } from './locales';
 
 const LOCALES_DIR = join(__dirname, 'locales');
@@ -253,7 +255,7 @@ describe('the registries', () => {
     // so a typo in the group prefix renders the key itself and nothing complains.
     const found = new Set<string>();
     for (const file of walk(SRC_DIR)) {
-      if (!/\.(ts|tsx)$/.test(file) || /\.(test|spec)\.tsx?$/.test(file)) continue;
+      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
       const source = readFileSync(file, 'utf8');
       for (const match of source.matchAll(/\bt\(\s*`([^`$]*)\$\{/g)) {
         const prefix = (match[1] ?? '').replace(/\.$/, '');
@@ -277,18 +279,3 @@ describe('the registries', () => {
     }
   });
 });
-
-/** Every file under `dir`, recursively. */
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'node_modules' || entry.name === 'assets') continue;
-      out.push(...walk(path));
-    } else {
-      out.push(path);
-    }
-  }
-  return out;
-}

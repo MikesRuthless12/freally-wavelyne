@@ -14,9 +14,11 @@
  * Sans Mono did not cover.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+import { isTestFile, walk } from '../test/files';
 
 import { declarationsIn, readTokensCss, stripComments } from './tokens.parse';
 
@@ -53,17 +55,6 @@ function families(stack: string): string[] {
     .split(',')
     .map((f) => f.trim().replace(/^['"]|['"]$/g, ''))
     .filter((f) => f !== '');
-}
-
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (['node_modules', 'target', 'dist', '.git', 'docs'].includes(entry.name)) continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(path));
-    else out.push(path);
-  }
-  return out;
 }
 
 describe('fonts', () => {
@@ -110,13 +101,16 @@ describe('fonts', () => {
   it('ships no font file and references no font host', () => {
     // ⛔ Charter rule 3, and § F-24. Both halves: nothing to load, nowhere to
     // load it from.
+    // ⚠ One walk, not two. This enumerated the whole repository twice to answer
+    // two questions about the same list.
+    const tree = walk(ROOT);
     const offenders: string[] = [];
-    for (const file of walk(ROOT)) {
+    for (const file of tree) {
       if (!/\.(css|ts|tsx|html)$/.test(file)) continue;
       // ⚠ Comments and the tests themselves are skipped: this file names
       // `@font-face` in order to forbid it, and a scanner that cannot tell a
       // prohibition from an occurrence finds only itself.
-      if (/\.(test|spec)\.tsx?$/.test(file)) continue;
+      if (isTestFile(file)) continue;
       const source = stripComments(readFileSync(file, 'utf8'))
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/^\s*\/\/.*$/gm, '');
@@ -127,7 +121,7 @@ describe('fonts', () => {
     }
     expect(offenders, offenders.join('\n')).toEqual([]);
 
-    const fontFiles = walk(ROOT).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f));
+    const fontFiles = tree.filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f));
     expect(fontFiles, `font files in the tree: ${fontFiles.join(', ')}`).toEqual([]);
   });
 });

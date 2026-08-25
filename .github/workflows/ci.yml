@@ -12,9 +12,18 @@
 # release tag AND verify a SHA256 before running it. A release asset can be
 # replaced in place; a checksum cannot.
 #
-# ⚠ Step 7 of THE DEFINITION OF DONE is `npm run ci:local`. Step 11 is this
-# file, green, on all three operating systems. They are not the same thing and
-# the second one is what closes a phase.
+# ⛔ EVERY JOB BELOW RUNS `scripts/ci-local.mjs`, selecting its share with
+# `--only=`. It does NOT re-list the commands.
+#
+# The gate set is defined once, in one file. When it was defined twice it
+# drifted on the first day — the runner knew about two gates the workflow never
+# ran — and a drifted list is exactly how "ci:local is green" stops predicting
+# "CI is green", which is the only thing step 7 of THE DEFINITION OF DONE is
+# for.
+#
+# ⚠ Step 7 is `npm run ci:local` on your machine. Step 11 is this file, green,
+# on all three operating systems. Same gates, different environments, and the
+# second one is what closes a phase.
 
 name: CI
 
@@ -91,29 +100,10 @@ jobs:
 
       - run: npm ci
 
-      - name: cargo fmt
-        run: cargo fmt --all --check
-
-      - name: clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: cargo test
-        run: cargo test --workspace
-
-      - name: typecheck
-        run: npm run typecheck
-
-      - name: lint
-        run: npm run lint
-
-      - name: format
-        run: npm run format:check
-
-      - name: unit tests
-        run: npm run test
-
-      - name: front-end build
-        run: npm run build
+      # ⛔ One command, and the list of gates lives in the runner.
+      # `--only=` is *selection*, not definition.
+      - name: The quality gates
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
 
   # ── e2e ────────────────────────────────────────────────────────────────────
   # ⚠ The screenshots are the deliverable here, not the green tick. THE
@@ -142,10 +132,8 @@ jobs:
       - name: Install Playwright's browser
         run: npx playwright install chromium ${{ matrix.os == 'ubuntu-latest' && '--with-deps' || '' }}
 
-      - run: npm run build
-
-      - name: Playwright
-        run: npm run test:e2e
+      - name: The end-to-end gates
+        run: node scripts/ci-local.mjs --only=build,e2e,sweep
 
       - name: Upload the theme and language screenshots
         # ⛔ `always()`: the screenshots are most useful when the run failed.
@@ -180,18 +168,6 @@ jobs:
 
       - run: npm ci
 
-      - name: No AI · no telemetry · no HTTP outside ronin-link
-        run: node scripts/check-denylist.mjs
-
-      - name: Product names
-        run: node scripts/check-product-names.mjs
-
-      - name: Licences, and the credits page that is generated from them
-        run: node scripts/check-licences.mjs --check
-
-      - name: npm audit
-        run: npm audit --audit-level=high
-
       # ⛔ Pinned to a release tag AND verified against a SHA256 before it runs.
       # A tag can be moved and a release asset can be replaced in place; the
       # checksum is the only half of that pair that cannot be forged.
@@ -210,5 +186,8 @@ jobs:
           tar -xzf cargo-deny.tar.gz
           install -m 0755 "${asset}/cargo-deny" /usr/local/bin/cargo-deny
 
-      - name: cargo deny
-        run: cargo deny check
+      # ⚠ cargo-deny is installed *before* the gates run, because the runner
+      # treats a missing tool as a failure rather than a skip — which is the
+      # behaviour we want, and it means the install step is load-bearing.
+      - name: The supply-chain gates
+        run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny

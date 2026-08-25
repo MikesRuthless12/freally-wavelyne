@@ -16,25 +16,17 @@
  *      orphan-class check possible at all.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { isTestFile, walk } from '../test/files';
+import { stripComments } from './tokens.parse';
+
 const SRC_DIR = join(__dirname, '..');
 
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules') continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(path));
-    else out.push(path);
-  }
-  return out;
-}
-
 const files = walk(SRC_DIR);
-const componentFiles = files.filter((f) => /\.tsx$/.test(f) && !/\.(test|spec)\.tsx$/.test(f));
+const componentFiles = files.filter((f) => /\.tsx$/.test(f) && !isTestFile(f));
 const cssFiles = files.filter((f) => f.endsWith('.css'));
 
 /** Every `className="…"` / `class="…"` string literal, with the file it came from. */
@@ -58,7 +50,7 @@ function classNames(value: string): string[] {
 function declaredClasses(): Set<string> {
   const out = new Set<string>();
   for (const file of cssFiles) {
-    const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const source = stripComments(readFileSync(file, 'utf8'));
     for (const match of source.matchAll(/\.([a-zA-Z_][\w-]*)\s*(?=[,{:.[>+~\s])/g)) {
       if (match[1] !== undefined) out.add(match[1]);
     }
@@ -106,6 +98,19 @@ describe('classes.defined', () => {
       }
     }
     expect(orphans, `undeclared project classes:\n${orphans.join('\n')}`).toEqual([]);
+  });
+
+  it('namespaces every class it declares', () => {
+    // ⛔ The direction that makes the mechanism self-enforcing. Both checks
+    // below are conditioned on `ronin-`, so a class declared as `.transport-bar`
+    // is silently assumed to be Tailwind's and neither check ever sees it —
+    // and once two or three unnamespaced classes exist, the orphan check can
+    // never be turned on retroactively.
+    const unnamespaced = [...declaredClasses()].filter((name) => !name.startsWith('ronin-'));
+    expect(
+      unnamespaced,
+      `project classes must be namespaced \`ronin-\`: ${unnamespaced.join(', ')}`,
+    ).toEqual([]);
   });
 
   it('declares no ronin- class that nothing uses', () => {

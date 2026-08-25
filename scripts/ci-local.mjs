@@ -15,14 +15,21 @@
  * returns 0 is decorative, and every automation downstream of it believes the
  * exit code rather than the table.
  *
+ * ⛔ **`.github/workflows/ci.yml` runs THIS FILE**, one `--only=` selection per
+ * job, rather than re-listing the commands. The gate set is defined once. When
+ * it was defined twice it drifted on day one — `ci-local` knew about the
+ * bindings gate and `cargo audit`; the workflow ran neither — which is exactly
+ * how "ci:local is green" stops predicting "CI is green", the only thing step 7
+ * is for.
+ *
  * Flags:
  *   `--slow`   also run `cargo audit` and `cargo deny` (minutes, network)
- *   `--only=`  comma-separated gate ids, for iterating on one
+ *   `--only=`  comma-separated gate ids — how CI selects a job's share
  *   `--list`   print the gate ids and exit
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -150,9 +157,65 @@ function launch(command, args, options) {
   return spawnSync([command, ...args].map(quote).join(' '), { ...options, shell: true });
 }
 
-/** Is the executable on PATH? A missing tool is reported, never silently skipped. */
+/**
+ * Is the executable on PATH? A missing tool is reported, never silently skipped.
+ *
+ * ⚠ Memoised by command name. Seventeen gates share four executables, and eight
+ * of them are `npm`/`npx`, which go through a shell on Windows at ~300 ms a
+ * spawn — 2.8 s of the runner's 2.9 s of overhead was asking the same four
+ * questions fourteen times.
+ */
+const availability = new Map();
 function isAvailable(command) {
-  return launch(command, ['--version'], { stdio: 'ignore' }).status === 0;
+  if (!availability.has(command)) {
+    availability.set(command, launch(command, ['--version'], { stdio: 'ignore' }).status === 0);
+  }
+  return availability.get(command);
+}
+
+/**
+ * ⛔ **Before any gate runs: the version number must agree with itself.**
+ *
+ * `src-tauri/tauri.conf.json` no longer carries a version — Tauri reads the
+ * binary crate's — which leaves two copies: the Cargo workspace's and
+ * `package.json`'s. A bundle carrying the previous version is the classic
+ * release bug, and step 2 of THE END-TO-END RELEASE BUILD exists to catch it at
+ * the worst possible moment. This catches it at the edit.
+ *
+ * ⚠ It is a pre-flight rather than a sixteenth gate: a tree whose own manifests
+ * disagree about what it is should not get as far as running tests.
+ */
+function preflight() {
+  const cargo = /^version = "([^"]+)"$/m.exec(
+    readFileSync(join(ROOT, 'Cargo.toml'), 'utf8').split('[workspace.package]')[1] ?? '',
+  )?.[1];
+  const npm = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  const tauri = JSON.parse(
+    readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'),
+  ).version;
+
+  const problems = [];
+  if (cargo === undefined) problems.push('Cargo.toml has no [workspace.package] version');
+  if (cargo !== npm) {
+    problems.push(
+      `Cargo.toml says ${cargo}, package.json says ${npm} — the installer would carry one of them`,
+    );
+  }
+  if (tauri !== undefined) {
+    problems.push(
+      'src-tauri/tauri.conf.json has a "version" key again. Remove it — Tauri falls back to the ' +
+        'crate version, and a third copy is a third thing that can be stale on release day.',
+    );
+  }
+  return problems;
+}
+
+const versionProblems = preflight();
+if (versionProblems.length > 0) {
+  process.stderr.write('\n\u26d4 THE VERSION NUMBER DISAGREES WITH ITSELF\n');
+  for (const problem of versionProblems) process.stderr.write(`  \u00b7 ${problem}\n`);
+  process.stderr.write('\nNo gate ran.\n');
+  process.exit(1);
 }
 
 const results = [];

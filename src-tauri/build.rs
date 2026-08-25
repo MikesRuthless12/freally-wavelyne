@@ -1,6 +1,17 @@
 //! Tauri's build script. It generates the context the runtime reads from
 //! `tauri.conf.json`, so a malformed config fails at compile time rather than
-//! at launch.
+//! at launch — including, usefully, an unknown key.
+//!
+//! ⛔ **`tauri.conf.json` has no `version` key, deliberately.** Tauri falls
+//! back to this crate's Cargo version, which inherits the workspace version, so
+//! the number on the installer cannot drift from the number in the tag. A
+//! bundle carrying the previous version is the classic release bug; not having
+//! a second copy of the number beats catching it at step 2 of the release
+//! build. `scripts/ci-local.mjs`'s pre-flight fails if the key comes back.
+//!
+//! ⚠ The note lives here rather than in the config because Tauri's schema
+//! rejects unknown keys outright — a `$comment` field is a build failure, not a
+//! comment.
 
 fn main() {
     tauri_build::build();

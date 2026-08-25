@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Freally Ronin",
-  "version": "0.0.1",
   "identifier": "com.havocsoftware.freally-ronin",
   "build": {
     "beforeDevCommand": "npm run dev",

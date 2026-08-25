@@ -1,31 +1,26 @@
 /**
  * vitest setup.
  *
- * ⚠ jsdom has no `matchMedia`. Without a stub, anything that asks about
- * `prefers-color-scheme` or `prefers-reduced-motion` throws — and the two
- * things Ronin most needs to test are exactly those two queries.
+ * ⚠ jsdom has no `matchMedia`, and anything that asks about
+ * `prefers-color-scheme` or `prefers-reduced-motion` throws without it — the
+ * two queries Ronin cares about most.
+ *
+ * ⚠ **It reports `false` for everything, and that is the whole stub.** An
+ * earlier version had a `setMatchingMedia()` helper and a mutable set behind
+ * it, and nothing ever called it — so the set was permanently empty, the
+ * `afterEach` reset reset nothing, and three exported symbols read as live
+ * wiring. A component test that needs a query to match should say so at its own
+ * call site, where the reader can see it.
  */
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
-/** Media queries the current test wants to report as matching. */
-let matching = new Set<string>();
-
-/**
- * Makes `window.matchMedia(query)` report `true` for exactly these queries.
- *
- * Use the full query string, e.g. `'(prefers-color-scheme: light)'`.
- */
-export function setMatchingMedia(...queries: string[]): void {
-  matching = new Set(queries);
-}
-
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({
-    matches: matching.has(query),
+    matches: false,
     media: query,
     onchange: null,
     addListener: vi.fn(),
@@ -38,6 +33,8 @@ Object.defineProperty(window, 'matchMedia', {
 
 afterEach(() => {
   cleanup();
-  matching = new Set();
+  // ⛔ The theme is written to `<html>`, which jsdom does not reset between
+  // tests. Without this, a test that switched to light leaves every test after
+  // it in light.
   document.documentElement.removeAttribute('data-theme');
 });

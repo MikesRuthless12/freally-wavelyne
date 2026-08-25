@@ -14,7 +14,13 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio, declarationsIn, readTokensCss, resolveColour } from './tokens.parse';
+import {
+  contrastRatio,
+  declarationsIn,
+  parseHex,
+  readTokensCss,
+  resolveColour,
+} from './tokens.parse';
 
 /** WCAG 2.1 AA, normal text. */
 const TEXT = 4.5;
@@ -110,6 +116,24 @@ const NOT_TEXT_ON: ReadonlyArray<{
   },
 ];
 
+/**
+ * Colour tokens that are deliberately not in any category above.
+ *
+ * ⚠ Each is a colour that is never drawn *against* one of the three grounds, so
+ * a contrast ratio against them would be a number with no meaning. Anything not
+ * listed here must be categorised, and the test below proves each of these
+ * still exists.
+ */
+const EXEMPT_FROM_CONTRAST = new Set([
+  // Dividers and grid lines. WCAG 1.4.11 covers components and state, not
+  // decorative separation — and at 1.2–1.4:1 these are deliberately quiet.
+  '--color-border',
+  '--grid-bar',
+  '--grid-beat',
+  // The two surfaces are grounds, not foregrounds; `--color-bg` covers the
+  // ground role in GROUNDS.
+]);
+
 function ratio(token: string, ground: string, theme: 'dark' | 'light'): number {
   const mapping = theme === 'dark' ? new Map<string, string>() : lightMapping;
   const fg = resolveColour(token, dark, mapping);
@@ -173,6 +197,55 @@ describe('tokens.contrast — the light theme is checked twice, on purpose', () 
       (token) => resolveColour(token, dark, lightMapping) !== resolveColour(token, dark, new Map()),
     );
     expect(changed.length).toBeGreaterThan(20);
+  });
+});
+
+describe('the categories themselves', () => {
+  it('assigns every colour token to a category', () => {
+    // ⛔ THE silent hole. The five arrays above are hand-maintained beside a
+    // file that grows: a new `--meter-*` or `--peer-*` token that nobody adds
+    // to one of them is never contrast-checked, in either theme, forever — and
+    // nothing goes red to say so. `motion.reduced` already derives its token
+    // list from the CSS for exactly this reason; this is the same idea.
+    // ⚠ Widened to `string`: the five arrays are `as const`, so the Set would
+    // otherwise be typed as their union and `has()` would reject any token not
+    // already in it — which is precisely the question being asked.
+    const categorised = new Set<string>([
+      ...GROUNDS,
+      ...BODY_TEXT,
+      ...MUTED_TEXT,
+      ...ACCENT_TEXT,
+      ...NON_TEXT,
+    ]);
+    // ⚠ "Is this a colour?" is answered from the VALUE, not the name. A name
+    // pattern flagged `--track-height-min`, which is a pixel dimension that
+    // happens to start with `--track`, and would go on doing that for every
+    // token family whose prefix is reused for a measurement.
+    const base = declarationsIn(css, ':root', false);
+    const colourTokens = [...base.entries()]
+      .filter(([token, value]) => parseHex(value) !== null && !token.startsWith('--light-'))
+      .map(([token]) => token);
+
+    expect(colourTokens.length, 'no colour tokens found — the parser is broken').toBeGreaterThan(
+      20,
+    );
+
+    const uncategorised = colourTokens.filter(
+      (token) => !categorised.has(token) && !EXEMPT_FROM_CONTRAST.has(token),
+    );
+    expect(
+      uncategorised,
+      `these colour tokens are never contrast-checked: ${uncategorised.join(', ')}`,
+    ).toEqual([]);
+  });
+
+  it('has no exemption for a token that no longer exists', () => {
+    const base = declarationsIn(css, ':root', false);
+    for (const token of EXEMPT_FROM_CONTRAST) {
+      expect(base.has(token), `EXEMPT_FROM_CONTRAST names a token that is gone: ${token}`).toBe(
+        true,
+      );
+    }
   });
 });
 

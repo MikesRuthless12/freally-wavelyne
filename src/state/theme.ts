@@ -16,9 +16,17 @@ import { create } from 'zustand';
 /** What the user chose, which is not the same as what they are looking at. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-/** What is actually on screen. */
-export type ResolvedTheme = 'light' | 'dark';
-
+/**
+ * ⚠ **There is deliberately no `resolveTheme()` here, and no `ResolvedTheme`.**
+ *
+ * A function answering "is `system` light or dark right now?" would be a
+ * *second* answer to a question `tokens.css` already owns through
+ * `:root:not([data-theme])` — and Build Philosophy §5 is that where two pieces
+ * of code can answer the same question, they eventually disagree. Nothing in
+ * the product needs the resolved value: the toggle shows the *choice*, and
+ * every colour comes from the cascade. If Phase 1's Settings genuinely needs
+ * it, it arrives then, with the test that keeps it honest.
+ */
 interface ThemeState {
   /** The user's choice. */
   choice: ThemeChoice;
@@ -26,18 +34,6 @@ interface ThemeState {
   setChoice: (choice: ThemeChoice) => void;
   /** Cycles system → dark → light → system, for the toggle button. */
   cycle: () => void;
-}
-
-/** Whether the OS is asking for light. Safe to call with no `matchMedia`. */
-export function systemPrefersLight(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-color-scheme: light)').matches;
-}
-
-/** What a choice actually looks like right now. */
-export function resolveTheme(choice: ThemeChoice): ResolvedTheme {
-  if (choice === 'system') return systemPrefersLight() ? 'light' : 'dark';
-  return choice;
 }
 
 /**

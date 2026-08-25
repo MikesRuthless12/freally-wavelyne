@@ -8,9 +8,11 @@
  * automated.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+import { isTestFile, walk } from '../test/files';
 
 import {
   declarationsIn,
@@ -24,24 +26,10 @@ const SRC_DIR = join(__dirname, '..');
 const css = readTokensCss();
 const declared = declaredTokens(css);
 
-/** Every file under `dir`, recursively, skipping what is not ours. */
-function walk(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules') continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(path));
-    else out.push(path);
-  }
-  return out;
-}
-
 // ⚠ Test files are excluded on purpose: they quote token names in prose and
 // in regexes — `var(--x)` in a doc comment is an example, not a reference —
 // and a scanner that cannot tell the difference finds its own documentation.
-const sourceFiles = walk(SRC_DIR).filter(
-  (f) => /\.(ts|tsx|css)$/.test(f) && !/\.(test|spec)\.tsx?$/.test(f),
-);
+const sourceFiles = walk(SRC_DIR).filter((f) => /\.(ts|tsx|css)$/.test(f) && !isTestFile(f));
 
 describe('tokens.defined', () => {
   it('declares the tokens the design system names', () => {
@@ -125,6 +113,26 @@ describe('tokens.defined', () => {
         ).toMatch(/^var\(--light-[\w-]+\)$/);
       }
     }
+  });
+
+  it('mirrors only real tokens in the Tailwind @theme block', () => {
+    // ⛔ `src/styles/index.css`'s `@theme inline` block is a hand-written mirror
+    // of `tokens.css`, and its failure mode is silent: map a token that does
+    // not exist and Tailwind emits a utility resolving to nothing, which looks
+    // like a styling bug and reads like a typo'd class.
+    const indexCss = readFileSync(join(__dirname, 'index.css'), 'utf8');
+    const block = /@theme inline\s*\{([\s\S]*?)\n\}/.exec(stripComments(indexCss));
+    expect(block, 'index.css has no @theme inline block').not.toBeNull();
+
+    const mapped = [...(block?.[1] ?? '').matchAll(/(--[\w-]+)\s*:\s*var\((--[\w-]+)\)/g)];
+    expect(mapped.length, 'the @theme block maps nothing — the parser is broken').toBeGreaterThan(
+      10,
+    );
+
+    const broken = mapped
+      .filter(([, , target]) => target !== undefined && !declared.has(target))
+      .map(([, name, target]) => `${name} → ${target}`);
+    expect(broken, `@theme maps tokens that do not exist:\n${broken.join('\n')}`).toEqual([]);
   });
 
   it('is a file the parser can still read', () => {

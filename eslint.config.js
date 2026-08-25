@@ -76,7 +76,9 @@ export default tseslint.config(
 
   // ── Node-side: the gate scripts and the config files ──────────────────
   {
-    files: ['**/*.{js,mjs,cjs}', 'scripts/**/*.mjs'],
+    // ⚠ `scripts/**/*.mjs` was here too and is fully covered by the pattern
+    // below — a redundant glob reads like it is doing something.
+    files: ['**/*.{js,mjs,cjs}'],
     extends: [js.configs.recommended, tseslint.configs.disableTypeChecked],
     languageOptions: {
       ecmaVersion: 2022,
@@ -86,7 +88,7 @@ export default tseslint.config(
   },
 
   {
-    files: ['*.config.ts', 'e2e/**/*.ts', 'scripts/**/*.ts'],
+    files: ['*.config.ts', 'e2e/**/*.ts'],
     languageOptions: {
       globals: globals.node,
     },

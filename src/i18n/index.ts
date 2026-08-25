@@ -10,48 +10,36 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import ar from './locales/ar.json';
-import de from './locales/de.json';
-import en from './locales/en.json';
-import es from './locales/es.json';
-import fr from './locales/fr.json';
-import hi from './locales/hi.json';
-import id from './locales/id.json';
-import it from './locales/it.json';
-import ja from './locales/ja.json';
-import ko from './locales/ko.json';
-import nl from './locales/nl.json';
-import pl from './locales/pl.json';
-import ptBR from './locales/pt-BR.json';
-import ru from './locales/ru.json';
-import tr from './locales/tr.json';
-import uk from './locales/uk.json';
-import vi from './locales/vi.json';
-import zhCN from './locales/zh-CN.json';
-
 import { DEFAULT_LOCALE, LOCALE_CODES, directionOf } from './locales';
 
-/** Every catalog, keyed by locale code. */
-export const CATALOGS: Readonly<Record<string, Record<string, unknown>>> = {
-  en,
-  ar,
-  de,
-  es,
-  fr,
-  hi,
-  id,
-  it,
-  ja,
-  ko,
-  nl,
-  pl,
-  'pt-BR': ptBR,
-  ru,
-  tr,
-  uk,
-  vi,
-  'zh-CN': zhCN,
-};
+/**
+ * Every catalogue, keyed by locale code.
+ *
+ * ⛔ **Derived, not listed.** This was eighteen `import` lines plus an
+ * eighteen-entry object, which is the fifth hand-written list of eighteen in
+ * the project and the only one with no gate: add a locale, forget one of the
+ * two lines, and every unit test passes while the whole language renders as
+ * raw keys — caught only by the Playwright sweep at the far end of the run.
+ *
+ * ⚠ `eager: true` keeps them **statically bundled**, which is the point:
+ * charter rule 3 means a catalogue is never fetched. Vite resolves this glob
+ * at build time, so it is not a runtime directory read.
+ */
+export const CATALOGS: Readonly<Record<string, Record<string, unknown>>> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json', { eager: true }),
+  ).map(([path, module]) => [path.replace(/^\.\/locales\/|\.json$/g, ''), module.default]),
+);
+
+// ⛔ The glob and `LOCALES` must agree. `locales.test.ts` already checks
+// `LOCALES` against the files on disk in both directions, so asserting the same
+// count here closes the loop: a catalogue file that exists but is not declared,
+// or a declared locale with no file, now fails at import rather than on screen.
+if (Object.keys(CATALOGS).length !== LOCALE_CODES.length) {
+  throw new Error(
+    `${Object.keys(CATALOGS).length} catalogues on disk but ${LOCALE_CODES.length} locales declared`,
+  );
+}
 
 const resources = Object.fromEntries(
   Object.entries(CATALOGS).map(([code, translation]) => [code, { translation }]),

@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { declarationsIn, readTokensCss, stripComments } from './tokens.parse';
+import { braceBody, declarationsIn, readTokensCss, stripComments } from './tokens.parse';
 
 const css = readTokensCss();
 const source = stripComments(css);
@@ -22,16 +22,9 @@ const source = stripComments(css);
 function reducedMotionBlock(): string {
   const start = source.search(/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{/);
   expect(start, 'tokens.css has no prefers-reduced-motion block at all').toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  const open = source.indexOf('{', start);
-  for (let i = open; i < source.length; i += 1) {
-    if (source[i] === '{') depth += 1;
-    else if (source[i] === '}') {
-      depth -= 1;
-      if (depth === 0) return source.slice(open + 1, i);
-    }
-  }
-  throw new Error('the prefers-reduced-motion block is not closed');
+  const body = braceBody(source, source.indexOf('{', start));
+  if (body === null) throw new Error('the prefers-reduced-motion block is not closed');
+  return body.text;
 }
 
 const block = reducedMotionBlock();

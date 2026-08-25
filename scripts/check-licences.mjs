@@ -27,12 +27,10 @@
  *              gate, same shape as the ts-rs bindings check) and do not write.
  */
 
-import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { ROOT, cargoGraph, npmLockPackages } from './lib/files.mjs';
 const CREDITS_JSON = join(ROOT, 'src', 'assets', 'credits.generated.json');
 const NOTICES_MD = join(ROOT, 'THIRD-PARTY-NOTICES.md');
 
@@ -41,37 +39,50 @@ const CHECK_ONLY = process.argv.includes('--check');
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * ⛔ The allowlist. Anything not here fails.
+ * ⛔ **`deny.toml` is the single source of the allowlist**, parsed here rather
+ * than copied.
  *
- * ⚠ Kept in step with `deny.toml` by hand and by a test below that fails if the
- * two disagree — two copies of a rule drift, and this pair genuinely has to
- * exist twice because `cargo deny` cannot read `package-lock.json` and this
- * script cannot read a crate's licence *file*.
+ * The two files genuinely need two *readers* — `cargo deny` cannot see
+ * `package-lock.json`, and this script cannot read a crate's licence *file* —
+ * but that is an argument for two readers, not two lists. When they were two
+ * lists they drifted immediately: seven identifiers were allowed here and
+ * absent there, so a crate under `0BSD` passed the fast gate on every
+ * `ci:local` run and failed the slow one at the phase gate.
  */
-const ALLOWED = new Set([
-  'MIT',
-  'MIT-0',
-  'Apache-2.0',
-  'Apache-2.0 WITH LLVM-exception',
-  'BSD-2-Clause',
-  'BSD-3-Clause',
-  'ISC',
-  'MPL-2.0',
-  'Unicode-3.0',
-  'Unicode-DFS-2016',
-  'Zlib',
-  'CC0-1.0',
-  'BSL-1.0',
-  '0BSD',
-  'BlueOak-1.0.0',
-  'CC-BY-4.0',
-  'OpenSSL',
-  'Python-2.0',
-  'WTFPL',
-  'Unlicense', // A public-domain dedication. Permissive in every direction.
-  // Ronin's own crates and the front-end package. Not third party.
-  'LicenseRef-AllRightsReserved',
-]);
+function allowedFromDenyToml() {
+  const toml = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+  const block = /\[licenses\][\s\S]*?\nallow = \[([\s\S]*?)\n\]/.exec(toml);
+  if (block === null) {
+    throw new Error('deny.toml has no [licenses] allow list — this gate cannot run without it');
+  }
+  const names = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  if (names.length < 5) {
+    throw new Error(`only ${names.length} licences parsed from deny.toml — the parser is broken`);
+  }
+  return names;
+}
+
+/**
+ * Licences that appear only in the npm tree, which `cargo deny` never sees and
+ * which therefore have no business in `deny.toml`.
+ *
+ * ⚠ Every entry needs a reason, exactly like the denylist's allowlist. These
+ * are all permissive or public-domain; none carries an obligation a closed
+ * binary cannot meet.
+ */
+const NPM_ONLY = {
+  'MIT-0': 'MIT with the attribution clause removed. Strictly more permissive than MIT.',
+  '0BSD': 'BSD with the attribution clause removed. Public-domain-equivalent.',
+  'BlueOak-1.0.0':
+    'A plain-language permissive licence; no copyleft, no attribution requirement in binaries.',
+  'CC-BY-4.0': 'Attribution only. Used by documentation and data files, never by code that links.',
+  'Python-2.0': 'The PSF licence. Permissive, and reached only through build tooling.',
+  Unlicense: 'A public-domain dedication. Permissive in every direction.',
+  WTFPL: 'A public-domain dedication with a rude name. Permissive.',
+  'LicenseRef-AllRightsReserved': "Ronin's own crates and the front-end package. Not third party.",
+};
+
+const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
 
 /**
  * ⛔ Denied by name, with the reason. Matched against every identifier in a
@@ -143,12 +154,7 @@ function evaluate(expression) {
 // ── The Rust half ───────────────────────────────────────────────────────────
 
 function rustDependencies() {
-  const raw = execFileSync('cargo', ['metadata', '--format-version', '1', '--all-features'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  const metadata = JSON.parse(raw);
+  const metadata = cargoGraph();
   const members = new Set(metadata.workspace_members);
   return metadata.packages
     .filter((p) => !members.has(p.id))
@@ -165,26 +171,7 @@ function rustDependencies() {
 // ── The npm half ────────────────────────────────────────────────────────────
 
 function npmDependencies() {
-  const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'));
-  const out = new Map();
-  for (const [path, entry] of Object.entries(lock.packages ?? {})) {
-    if (path === '') continue;
-    const index = path.lastIndexOf('node_modules/');
-    const name = index === -1 ? path : path.slice(index + 'node_modules/'.length);
-    if (entry.link === true) continue;
-    const key = `${name}@${entry.version}`;
-    if (out.has(key)) continue;
-    out.set(key, {
-      kind: 'npm',
-      name,
-      version: entry.version ?? '0.0.0',
-      licence: entry.license,
-      authors: [],
-      url: entry.resolved ?? `https://www.npmjs.com/package/${name}`,
-      dev: entry.dev === true,
-    });
-  }
-  return [...out.values()];
+  return npmLockPackages().map((entry) => ({ kind: 'npm', authors: [], ...entry }));
 }
 
 // ── The owner-supplied half ─────────────────────────────────────────────────
@@ -218,6 +205,18 @@ const OWNER_ASSETS = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dependencies = [...rustDependencies(), ...npmDependencies(), ...OWNER_ASSETS];
+
+for (const [licence, reason] of Object.entries(NPM_ONLY)) {
+  // ⛔ An extra that is now in deny.toml is a duplicate, and a duplicate is the
+  // drift this gate was rewritten to remove.
+  if (allowedFromDenyToml().includes(licence)) {
+    fail(
+      `NPM_ONLY still lists "${licence}", which deny.toml now allows too. Delete the entry — ` +
+        'the whole point of parsing deny.toml is that the list exists once.',
+    );
+  }
+  if (reason.length < 30) fail(`the NPM_ONLY entry for "${licence}" has no usable reason.`);
+}
 
 if (dependencies.length < 50) {
   fail(

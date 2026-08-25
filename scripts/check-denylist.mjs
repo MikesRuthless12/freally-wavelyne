@@ -26,12 +26,9 @@
  * Exit code 0 = clean. Anything else = the build stops.
  */
 
-import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join, relative } from 'node:path';
+import { statSync } from 'node:fs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { ROOT, cargoGraph, cargoLockNames, npmLockPackages, repoPath, walk } from './lib/files.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The denylists
@@ -121,7 +118,7 @@ const TELEMETRY = [
  * being involved. A denylist that cannot tell a header struct from a socket
  * fails on everything and gets switched off.
  */
-const HTTP_CLIENTS = [
+const HTTP_CLIENTS = new Set([
   'reqwest',
   'hyper',
   'hyper-util',
@@ -142,7 +139,7 @@ const HTTP_CLIENTS = [
   'ky',
   'phin',
   'needle',
-];
+]);
 
 /** ⛔ A model file in the tree is a model, whatever the dependency graph says. */
 const MODEL_FILE_EXTENSIONS = [
@@ -170,10 +167,16 @@ const NETWORK_CRATE = 'ronin-link';
  * checked for staleness below. "It was already there" is not a reason.
  *
  * `carrier` entries are different in kind from the rest: they do not say "this
- * dependency is fine", they say "reaching a denied crate *through this one* is
- * not Ronin's doing". The graph is re-checked with carriers cut out, so a
- * denied crate that is only reachable through a carrier passes and the same
- * crate added to a Ronin crate directly does not.
+ * dependency is fine", they say "reaching **this named package** through that
+ * one is not Ronin's doing".
+ *
+ * ⛔ **The carrier cuts ONE EDGE, not the whole subtree.** Removing the carrier
+ * node entirely was the first attempt and it is a hole: everything Tauri
+ * depends on would become invisible, so the day Tauri picks up `ureq` — or
+ * somebody enables `tauri-plugin-http` — it passes silently, with no entry, no
+ * reason and no staleness check. Cutting `tauri → reqwest` leaves the rest of
+ * Tauri's subtree in the graph, so a *different* client under Tauri still
+ * fails and still has to be argued for here by name.
  */
 const ALLOWLIST = [
   {
@@ -200,7 +203,6 @@ const ALLOWLIST = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 const problems = [];
-const notes = [];
 
 function fail(category, detail) {
   problems.push({ category, detail });
@@ -227,9 +229,8 @@ function matchesFamily(name, list) {
  * "undici" — so a prefix match fails the build on a `.d.ts` file and the gate
  * gets switched off within a week. Clients have exact, known names.
  */
-function matchesClient(name) {
-  const lower = name.toLowerCase();
-  return HTTP_CLIENTS.find((client) => lower === client);
+function isClient(name) {
+  return HTTP_CLIENTS.has(name.toLowerCase());
 }
 
 /** The allowlist entry for a package, if there is one. */
@@ -239,27 +240,8 @@ function allowedFor(name, category) {
 
 // ── 1 + 3: names in the two lockfiles ───────────────────────────────────────
 
-/** Crate names in `Cargo.lock`. */
-function cargoPackages() {
-  const lock = readFileSync(join(ROOT, 'Cargo.lock'), 'utf8');
-  return [...lock.matchAll(/^name = "([^"]+)"$/gm)].map((m) => m[1]);
-}
-
-/** Package names in `package-lock.json`, deduplicated. */
-function npmPackages() {
-  const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'));
-  const names = new Set();
-  for (const path of Object.keys(lock.packages ?? {})) {
-    if (path === '') continue;
-    // "node_modules/a/node_modules/@scope/b" → "@scope/b"
-    const index = path.lastIndexOf('node_modules/');
-    names.add(index === -1 ? path : path.slice(index + 'node_modules/'.length));
-  }
-  return [...names];
-}
-
-const cargoNames = cargoPackages();
-const npmNames = npmPackages();
+const cargoNames = cargoLockNames();
+const npmNames = [...new Set(npmLockPackages().map((entry) => entry.name))];
 const allNames = [
   ...cargoNames.map((name) => ({ name, where: 'Cargo.lock' })),
   ...npmNames.map((name) => ({ name, where: 'package-lock.json' })),
@@ -278,73 +260,47 @@ for (const { name, where } of allNames) {
 
 // ── 2: model files anywhere in the tree ─────────────────────────────────────
 
-const SKIP_DIRS = new Set([
-  'node_modules',
-  'target',
-  'dist',
-  '.git',
-  'playwright-report',
-  'test-results',
-]);
-
-function walk(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(entry.name)) continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) walk(path, out);
-    else out.push(path);
-  }
-  return out;
-}
-
+// ⚠ This walk deliberately includes files `.gitignore` excludes. A model blob
+// is a model blob whether or not it would be committed, and "it is only in my
+// working tree" is not a defence anybody outside would accept.
 for (const path of walk(ROOT)) {
   const lower = path.toLowerCase();
   const extension = MODEL_FILE_EXTENSIONS.find((ext) => lower.endsWith(ext));
   if (extension !== undefined) {
     const size = statSync(path).size;
-    fail('ai', `${relative(ROOT, path)}: a model file (${extension}, ${size} bytes)`);
+    fail('ai', `${repoPath(path)}: a model file (${extension}, ${size} bytes)`);
   }
 }
 
 // ── 4: HTTP clients, as a graph question ────────────────────────────────────
 
-/**
- * The resolved dependency graph, from `cargo metadata`.
- *
- * ⚠ **No `--filter-platform`, deliberately.** Unfiltered is cargo's *widest*
- * view — every target, not the host's — which is what this gate needs: a crate
- * linked only on Linux is still linked, and a gate that answered a different
- * question on each of the three CI runners would be worse than no gate.
- * ⚠ `--all-features` for the same reason: behind a feature flag is still in.
- */
-function cargoGraph() {
-  const raw = execFileSync('cargo', ['metadata', '--format-version', '1', '--all-features'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  return JSON.parse(raw);
-}
-
 const metadata = cargoGraph();
-
 const nameOf = new Map(metadata.packages.map((p) => [p.id, p.name]));
-const carriers = new Set(
-  ALLOWLIST.filter((entry) => entry.carrier !== undefined).map((entry) => entry.carrier),
+
+/**
+ * The resolve graph with each allowlisted `carrier → name` edge removed.
+ *
+ * ⛔ One edge per entry. See the ALLOWLIST comment: cutting the carrier node
+ * would hide everything beneath it, and "everything beneath Tauri" is most of
+ * the graph.
+ */
+const cutEdges = new Set(
+  ALLOWLIST.filter((entry) => entry.carrier !== undefined).map(
+    (entry) => `${entry.carrier}\u0000${entry.name}`,
+  ),
 );
 
-/** id → [id], with the allowlisted carriers cut out of the graph entirely. */
-const edges = new Map();
-for (const node of metadata.resolve.nodes) {
-  if (carriers.has(nameOf.get(node.id))) {
-    edges.set(node.id, []); // a carrier is a leaf: nothing beyond it is ours
-    continue;
-  }
-  edges.set(
-    node.id,
-    node.deps.map((d) => d.pkg),
-  );
-}
+const edges = new Map(
+  metadata.resolve.nodes.map((node) => {
+    const from = nameOf.get(node.id);
+    return [
+      node.id,
+      node.deps
+        .map((dep) => dep.pkg)
+        .filter((id) => !cutEdges.has(`${from}\u0000${nameOf.get(id)}`)),
+    ];
+  }),
+);
 
 const workspaceMembers = new Set(metadata.workspace_members);
 
@@ -366,20 +322,19 @@ for (const memberId of workspaceMembers) {
   if (memberName === NETWORK_CRATE) continue;
   for (const id of reachable(memberId)) {
     const name = nameOf.get(id);
-    if (name === undefined) continue;
-    if (matchesClient(name) === undefined) continue;
+    if (name === undefined || !isClient(name)) continue;
     fail(
       'network',
       `${memberName} can reach the HTTP client "${name}" — only ${NETWORK_CRATE} may. ` +
-        'If this is a new dependency, it is in the wrong crate; if it is a new carrier, it needs an allowlist entry with a reason.',
+        'If this is a new dependency, it is in the wrong crate. If something else now pulls it in, ' +
+        'that needs its own allowlist entry naming the carrier and the reason.',
     );
   }
 }
 
 // npm side: the front end must not carry a client of its own either.
 for (const name of npmNames) {
-  const client = matchesClient(name);
-  if (client !== undefined && allowedFor(name, 'http-client') === undefined) {
+  if (isClient(name) && allowedFor(name, 'http-client') === undefined) {
     fail('network', `package-lock.json: "${name}" is an HTTP client in the front-end tree`);
   }
 }
@@ -414,8 +369,6 @@ const CATEGORY_TITLES = {
   network: '⛔ CHARTER RULE 3 — no HTTP client outside ronin-link',
   'stale-allowlist': '⛔ THE ALLOWLIST HAS AN ENTRY THAT OUTLIVED ITS REASON',
 };
-
-for (const note of notes) process.stdout.write(`  note: ${note}\n`);
 
 if (problems.length === 0) {
   process.stdout.write(

@@ -67,9 +67,17 @@ export function declarationsIn(
   return out;
 }
 
-/** The text between a `{` at `open` and its matching `}`, plus the index after it. */
-function braceBody(source: string, open: string | number): { text: string; end: number } | null {
-  const start = typeof open === 'number' ? open : source.indexOf(open);
+/**
+ * The text between the `{` at `open` and its matching `}`, plus the index after
+ * it.
+ *
+ * Exported because `motion.reduced.test.ts` needs a whole block as raw text
+ * rather than as declarations — and re-implementing brace matching there put a
+ * second scanner outside the reach of `tokens.defined`'s "can the parser still
+ * read this file?" canary.
+ */
+export function braceBody(source: string, open: number): { text: string; end: number } | null {
+  const start = open;
   let depth = 0;
   for (let i = start; i < source.length; i += 1) {
     if (source[i] === '{') depth += 1;
