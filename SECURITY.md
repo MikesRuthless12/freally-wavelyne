@@ -32,8 +32,10 @@ Ronin to make a network request the user did not initiate.
   It is why the UI labels a code as a secret at every copy point.
 - **Roughly one peer pair in ten cannot connect.** No TURN relay is shipped. This
   is a documented limitation, not a defect.
-- **Binaries may be unsigned.** Documented, with the upgrade path recorded in
-  `docs/SIGNING_UPGRADE.md`.
+- **Binaries may be unsigned**, so Windows SmartScreen and macOS Gatekeeper will
+  warn. ⚠ Open question — a certificate costs money and Ronin has a $0 running
+  cost by design. Every rung's release notes carry the exact click-through
+  steps, and the decision is recorded rather than deferred silently.
 - **A third-party plugin misbehaving inside its sandbox.** Report it to us anyway
   if it escapes the sandbox — that part *is* in scope.
 
@@ -42,8 +44,14 @@ Ronin to make a network request the user did not initiate.
 - **No telemetry, no analytics, no automatic crash reporting.** A crash report is
   written locally, shown to you in full, and leaves your machine only if you
   choose to send it.
-- **No HTTP client is linked outside the collaboration crate**, and a build gate
-  enforces it.
+- **No part of Ronin can reach an HTTP client except the collaboration crate**,
+  and a build gate enforces it by walking the dependency graph rather than by
+  searching for names. ⚠ Said precisely, because it is checkable: the Tauri
+  application framework links an HTTP library into every application built with
+  it, for its own internal asset handling. Nothing in Ronin can reach it and it
+  is not used to contact anything — and `scripts/check-denylist.mjs` cuts
+  exactly that one edge and then fails if **any other** client is reachable, so
+  the exemption cannot quietly widen.
 - **No AI or ML runtime, model file or inference crate is in the dependency
   graph**, and a build gate enforces that too.
 - **No GPL or LGPL dependency** — `cargo deny` fails the build rather than
