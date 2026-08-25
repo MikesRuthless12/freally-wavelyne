@@ -176,7 +176,7 @@
    * show/hide and the theme swap. One signature, recognisable from a
    * two-second clip. */
   --duration-cut: 260ms;
-  --duration-splash: 2400ms; /* leap → strike → cut, skippable at any point */
+  --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.

@@ -82,6 +82,8 @@
     "shortcut": "Atajo",
     "shortcuts": "Atajos",
     "shortcutsDescription": "Haz clic en un atajo y pulsa las teclas que quieras.",
+    "skipSplash": "Omitir la pantalla de inicio",
+    "skipSplashDescription": "Ir directamente al espacio de trabajo desde el próximo inicio.",
     "theme": "Tema",
     "themeDescription": "Seguir al sistema o elegir uno.",
     "title": "Ajustes",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin se está iniciando",
-    "skip": "Omitir"
+    "loading": "Freally Ronin se está iniciando"
   },
   "splitter": {
     "resize": "Redimensionar {{region}}"

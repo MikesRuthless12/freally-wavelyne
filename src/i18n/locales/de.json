@@ -82,6 +82,8 @@
     "shortcut": "Tastenkürzel",
     "shortcuts": "Tastenkürzel",
     "shortcutsDescription": "Auf ein Kürzel klicken und die gewünschten Tasten drücken.",
+    "skipSplash": "Startbildschirm überspringen",
+    "skipSplashDescription": "Ab dem nächsten Start direkt zum Arbeitsbereich.",
     "theme": "Farbschema",
     "themeDescription": "Dem System folgen oder eines wählen.",
     "title": "Einstellungen",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin startet",
-    "skip": "Überspringen"
+    "loading": "Freally Ronin startet"
   },
   "splitter": {
     "resize": "{{region}} in der Größe ändern"

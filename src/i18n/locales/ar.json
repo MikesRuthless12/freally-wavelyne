@@ -82,6 +82,8 @@
     "shortcut": "الاختصار",
     "shortcuts": "الاختصارات",
     "shortcutsDescription": "انقر على اختصار ثم اضغط المفاتيح التي تريدها.",
+    "skipSplash": "تخطّي شاشة البداية",
+    "skipSplashDescription": "الانتقال مباشرةً إلى مساحة العمل بدءًا من التشغيل التالي.",
     "theme": "السمة",
     "themeDescription": "اتبع النظام أو اختر واحدة.",
     "title": "الإعدادات",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "جارٍ تشغيل Freally Ronin",
-    "skip": "تخطٍّ"
+    "loading": "جارٍ تشغيل Freally Ronin"
   },
   "splitter": {
     "resize": "تغيير حجم {{region}}"

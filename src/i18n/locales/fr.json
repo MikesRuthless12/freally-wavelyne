@@ -82,6 +82,8 @@
     "shortcut": "Raccourci",
     "shortcuts": "Raccourcis",
     "shortcutsDescription": "Cliquez sur un raccourci, puis appuyez sur les touches voulues.",
+    "skipSplash": "Ignorer l'écran d'accueil",
+    "skipSplashDescription": "Aller directement à l'espace de travail dès le prochain démarrage.",
     "theme": "Thème",
     "themeDescription": "Suivre le système, ou en choisir un.",
     "title": "Réglages",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin démarre",
-    "skip": "Passer"
+    "loading": "Freally Ronin démarre"
   },
   "splitter": {
     "resize": "Redimensionner {{region}}"

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Freally Ronin</title>
+  </head>
+  <!--
+      ⛔ A SEPARATE PAGE, in a separate transparent window.
+
+      The splash used to be an overlay inside the main window, which meant it
+      could never be bigger than that window and always had *something* painted
+      behind the cut-out figure — the theme's ground. Owner decision,
+      2026-08-25: it is the figure and nothing else, over whatever is on the
+      desktop. That needs a window with no background at all, and a window sized
+      from the monitor rather than from the application's own geometry.
+
+      ⚠ Its own entry point, so the splash bundle carries the artwork and about
+      forty lines of animation and *not* React Router, i18next, the token
+      system or the app. It is the first thing decoded on a cold start.
+  -->
+  <body>
+    <div id="splash-root"></div>
+    <script type="module" src="/src/splash/entry.tsx"></script>
+  </body>
+</html>

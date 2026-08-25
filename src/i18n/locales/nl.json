@@ -82,6 +82,8 @@
     "shortcut": "Sneltoets",
     "shortcuts": "Sneltoetsen",
     "shortcutsDescription": "Klik op een sneltoets en druk daarna op de gewenste toetsen.",
+    "skipSplash": "Startscherm overslaan",
+    "skipSplashDescription": "Ga vanaf de volgende start direct naar de werkruimte.",
     "theme": "Thema",
     "themeDescription": "Volg het systeem, of kies er een.",
     "title": "Instellingen",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin wordt gestart",
-    "skip": "Overslaan"
+    "loading": "Freally Ronin wordt gestart"
   },
   "splitter": {
     "resize": "Formaat van {{region}} wijzigen"

@@ -82,6 +82,8 @@
     "shortcut": "ショートカット",
     "shortcuts": "ショートカット",
     "shortcutsDescription": "ショートカットをクリックしてから、割り当てたいキーを押してください。",
+    "skipSplash": "スプラッシュ画面をスキップ",
+    "skipSplashDescription": "次回の起動からワークスペースへ直接進みます。",
     "theme": "テーマ",
     "themeDescription": "システムに従うか、選んでください。",
     "title": "設定",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin を起動しています",
-    "skip": "スキップ"
+    "loading": "Freally Ronin を起動しています"
   },
   "splitter": {
     "resize": "{{region}} のサイズを変更"

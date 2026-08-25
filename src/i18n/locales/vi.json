@@ -82,6 +82,8 @@
     "shortcut": "Phím tắt",
     "shortcuts": "Phím tắt",
     "shortcutsDescription": "Nhấp vào một phím tắt rồi bấm các phím bạn muốn.",
+    "skipSplash": "Bỏ qua màn hình khởi động",
+    "skipSplashDescription": "Đi thẳng đến không gian làm việc từ lần khởi động tới.",
     "theme": "Chủ đề",
     "themeDescription": "Theo hệ thống, hoặc tự chọn.",
     "title": "Cài đặt",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin đang khởi động",
-    "skip": "Bỏ qua"
+    "loading": "Freally Ronin đang khởi động"
   },
   "splitter": {
     "resize": "Đổi kích thước {{region}}"

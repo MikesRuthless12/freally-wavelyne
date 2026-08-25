@@ -82,6 +82,8 @@
     "shortcut": "Skrót",
     "shortcuts": "Skróty",
     "shortcutsDescription": "Kliknij skrót, a potem naciśnij wybrane klawisze.",
+    "skipSplash": "Pomiń ekran powitalny",
+    "skipSplashDescription": "Przy następnym uruchomieniu przejdź prosto do obszaru roboczego.",
     "theme": "Motyw",
     "themeDescription": "Podążaj za systemem albo wybierz jeden.",
     "title": "Ustawienia",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin się uruchamia",
-    "skip": "Pomiń"
+    "loading": "Freally Ronin się uruchamia"
   },
   "splitter": {
     "resize": "Zmień rozmiar: {{region}}"

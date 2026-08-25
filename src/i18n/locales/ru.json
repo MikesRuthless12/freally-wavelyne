@@ -82,6 +82,8 @@
     "shortcut": "Сочетание",
     "shortcuts": "Сочетания клавиш",
     "shortcutsDescription": "Нажмите на сочетание, затем нажмите нужные клавиши.",
+    "skipSplash": "Пропускать заставку",
+    "skipSplashDescription": "Со следующего запуска сразу переходить к рабочей области.",
     "theme": "Тема",
     "themeDescription": "Следовать системе или выбрать свою.",
     "title": "Настройки",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin запускается",
-    "skip": "Пропустить"
+    "loading": "Freally Ronin запускается"
   },
   "splitter": {
     "resize": "Изменить размер: {{region}}"

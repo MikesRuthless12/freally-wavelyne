@@ -21,7 +21,13 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+# ⚠ `macos-private-api` is what lets a window be transparent on macOS, and the
+# splash window is transparent on purpose — § F-21's amendment: the figure over
+# the desktop, with no ground of any colour behind it. Tauri notes that this
+# makes an application ineligible for the Mac App Store; Ronin is distributed
+# from GitHub and charter rule 5 forbids downloads before v1.0.0 anyway, so the
+# trade is a real one and it is being made deliberately.
+tauri = { version = "2", features = ["macos-private-api"] }
 ronin-app.workspace = true
 
 # ⚠ Test-only. The preferences document crosses this crate, but the rule for

@@ -82,6 +82,8 @@
     "shortcut": "단축키",
     "shortcuts": "단축키",
     "shortcutsDescription": "단축키를 클릭한 뒤 원하는 키를 누르세요.",
+    "skipSplash": "스플래시 화면 건너뛰기",
+    "skipSplashDescription": "다음 실행부터 작업 공간으로 바로 이동합니다.",
     "theme": "테마",
     "themeDescription": "시스템을 따르거나 직접 고르세요.",
     "title": "설정",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin 을(를) 시작하는 중입니다",
-    "skip": "건너뛰기"
+    "loading": "Freally Ronin 을(를) 시작하는 중입니다"
   },
   "splitter": {
     "resize": "{{region}} 크기 조절"

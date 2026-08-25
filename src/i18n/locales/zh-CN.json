@@ -82,6 +82,8 @@
     "shortcut": "快捷键",
     "shortcuts": "快捷键",
     "shortcutsDescription": "点击某个快捷键，然后按下你想要的按键。",
+    "skipSplash": "跳过启动画面",
+    "skipSplashDescription": "从下次启动起直接进入工作区。",
     "theme": "主题",
     "themeDescription": "跟随系统，或自行选择。",
     "title": "设置",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin 正在启动",
-    "skip": "跳过"
+    "loading": "Freally Ronin 正在启动"
   },
   "splitter": {
     "resize": "调整 {{region}} 大小"

@@ -34,30 +34,65 @@ import { WindowControls } from './WindowControls';
  * application icon from the same idea. Nothing traced, nothing borrowed
  * (Build Philosophy §12).
  */
+/**
+ * The wordmark's glyph — the same mark as the application icon.
+ *
+ * ⛔ **It is the icon, drawn again in SVG, and that is deliberate.** What was
+ * here before was a different design entirely: a filled tile with a straight
+ * stroke and a dot on it, left over from before the icon existed. Two marks for
+ * one product is how a product ends up with no mark at all — and the old one
+ * also drew its own tile, which in the light theme put a pale box inside a pale
+ * titlebar with a broken-looking ring on it.
+ *
+ * ⚠ **No tile here, unlike the icon.** The icon needs a ground because it sits
+ * on a taskbar next to other icons; this sits on the titlebar's own surface and
+ * a second surface behind it is just a smudge at 16 px. The `12 panel glyphs`
+ * are drawn the same way, and for the same reason.
+ *
+ * ⚠ **Every colour is a token**, so it follows the theme. The blade takes
+ * `--color-text` rather than `--blade`: on the titlebar's surface that is the
+ * one value guaranteed to be legible in both themes, which is exactly what a
+ * hard-coded near-white was not.
+ */
 function Mark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <rect
-        x="0.75"
-        y="0.75"
-        width="14.5"
-        height="14.5"
-        rx="3.5"
-        fill="var(--color-surface-2)"
-        stroke="var(--color-border)"
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* The ring — the session — in two arcs, severed where the sword crosses.
+          ⚠ Two arcs rather than one circle with a dash pattern: a dashed stroke
+          puts its gaps wherever the renderer starts the path, which is not
+          reliably where the blade is. */}
+      <path
+        d="M 12.79 8.33 A 4.8 4.8 0 0 1 4.79 11.57"
+        stroke="var(--color-primary)"
         strokeWidth="1.5"
-      />
-      {/* The blade: one stroke on the app's shared −22° axis. */}
-      <line
-        x1="3.5"
-        y1="11.5"
-        x2="12.5"
-        y2="4.5"
-        stroke="var(--blade)"
-        strokeWidth="1.75"
         strokeLinecap="round"
       />
-      <circle cx="4" cy="12" r="1.25" fill="var(--color-primary)" />
+      <path
+        d="M 3.21 7.67 A 4.8 4.8 0 0 1 11.21 4.43"
+        stroke="var(--color-primary)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      {/* The guard, and the blade on the app's shared −22° axis. */}
+      <path
+        d="M 5.97 6.99 L 7.25 10.14"
+        stroke="var(--color-primary)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 2.34 10.29 L 13.93 5.60"
+        stroke="var(--color-text)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

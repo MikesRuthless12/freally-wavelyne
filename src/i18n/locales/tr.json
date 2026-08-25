@@ -82,6 +82,8 @@
     "shortcut": "Kısayol",
     "shortcuts": "Kısayollar",
     "shortcutsDescription": "Bir kısayola tıklayın, sonra istediğiniz tuşlara basın.",
+    "skipSplash": "Açılış ekranını atla",
+    "skipSplashDescription": "Bir sonraki açılıştan itibaren doğrudan çalışma alanına git.",
     "theme": "Tema",
     "themeDescription": "Sistemi izleyin ya da birini seçin.",
     "title": "Ayarlar",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin başlatılıyor",
-    "skip": "Atla"
+    "loading": "Freally Ronin başlatılıyor"
   },
   "splitter": {
     "resize": "{{region}} boyutunu değiştir"

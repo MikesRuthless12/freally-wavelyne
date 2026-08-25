@@ -82,6 +82,8 @@
     "shortcut": "Atalho",
     "shortcuts": "Atalhos",
     "shortcutsDescription": "Clique em um atalho e depois pressione as teclas que quiser.",
+    "skipSplash": "Pular a tela de abertura",
+    "skipSplashDescription": "Ir direto para a área de trabalho a partir da próxima inicialização.",
     "theme": "Tema",
     "themeDescription": "Seguir o sistema ou escolher um.",
     "title": "Configurações",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "O Freally Ronin está iniciando",
-    "skip": "Pular"
+    "loading": "O Freally Ronin está iniciando"
   },
   "splitter": {
     "resize": "Redimensionar {{region}}"

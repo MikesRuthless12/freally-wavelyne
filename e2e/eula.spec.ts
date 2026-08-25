@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { dismissSplash } from './support';
+import { dismissSplash, seedPreferences } from './support';
 
 /**
  * The first-run agreement — § F-27's `eula_gate.spec.ts`.
@@ -13,6 +13,10 @@ import { dismissSplash } from './support';
 
 /** ⚠ Playwright's context is fresh per test, so every run is a first run. */
 async function firstRun(page: Page): Promise<void> {
+  // ⚠ The splash is seeded away: this file is about the agreement, and sitting
+  // through a two-second title card before each of its cases tests nothing.
+  // `splash.spec.ts` covers the splash, including that it precedes the gate.
+  await seedPreferences(page, { skipSplash: true, splashSeen: true });
   await page.goto('/');
   await dismissSplash(page);
   await expect(page.getByTestId('eula')).toBeVisible();
@@ -25,13 +29,15 @@ async function readToEnd(page: Page): Promise<void> {
 }
 
 test.describe('the first-run agreement', () => {
-  test('appears on a first run, after the splash', async ({ page }) => {
+  test('appears on a first run, before anything else is reachable', async ({ page }) => {
+    // ⚠ **The splash is no longer part of this.** From § F-21's amendment it
+    // lives in its own window, ahead of this one entirely — the application's
+    // window is not even shown until it has finished. So a first run of *this*
+    // page is the agreement, immediately. `splash.spec.ts` owns the splash.
     await page.goto('/');
-    // ⚠ § F-21: on a first run the splash hands off to the agreement, not to
-    // the arrangement.
-    await expect(page.getByTestId('splash')).toBeVisible();
-    await dismissSplash(page);
     await expect(page.getByTestId('eula')).toBeVisible();
+    // ⛔ The frame renders behind it, and the scrim is what makes it a gate.
+    await expect(page.getByTestId('eula-scrim')).toBeVisible();
   });
 
   test('shows the text of EULA.md rather than a copy of it', async ({ page }) => {
