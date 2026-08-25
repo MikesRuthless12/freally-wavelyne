@@ -23,13 +23,26 @@
 //! all the time would count all of that and never be zero. `armed()` opens a
 //! window around exactly the call being measured.
 //!
-//! ⚠ **The counter is a plain `AtomicUsize` and the arm flag is thread-local**,
-//! which is the pair that makes this work under `cargo test`'s thread pool.
-//! Rust runs tests in parallel in one process, so a global arm flag would have
-//! one test's allocations counted against another's window — intermittently,
-//! and only when the machine was busy enough to interleave them. That is the
-//! worst possible failure for a gate: it goes red on CI, green locally, and
-//! everybody learns to re-run it.
+//! ⛔ **The arm flag AND the counters are all thread-local**, and getting that
+//! half-right is how this file broke itself.
+//!
+//! The first version had a thread-local flag and two **global** `AtomicUsize`
+//! counters, with a comment saying that pairing was "what makes this work under
+//! `cargo test`'s thread pool". It is not, and the comment was simply wrong. The
+//! flag decides *whether* to count; the counter is *where the count goes*. With
+//! a shared destination, two tests in armed windows at the same moment write
+//! into the same numbers — and `armed()` zeroes them on entry, so one test's
+//! reset lands in the middle of another's window.
+//!
+//! It surfaced as `a_hundred_blocks_allocate_nothing` reporting *"allocated 0
+//! and freed 1"* on a run where nothing had changed in the code under test. ⚠
+//! That is the worst possible failure for a gate: intermittent, unrelated to the
+//! thing being measured, and it teaches everyone to press re-run. Per-thread
+//! counters remove the shared state entirely rather than synchronising it.
+//!
+//! ⚠ All three are `const`-initialised, so touching them inside the allocator
+//! hook cannot itself allocate — a lazily-initialised thread-local would recurse
+//! into the allocator on first use, on the thread that is measuring it.
 //!
 //! ## Watched failing
 //!
@@ -42,7 +55,6 @@
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
@@ -64,18 +76,34 @@ use ts_rs as _;
 
 thread_local! {
     /// Is this thread inside a measured window?
-    ///
-    /// ⛔ Thread-local, not global. See the module comment: a global flag under
-    /// `cargo test`'s parallel harness counts other tests' allocations into this
-    /// one's window, intermittently.
     static ARMED: Cell<bool> = const { Cell::new(false) };
+
+    /// Allocations seen while this thread was armed.
+    static ALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+
+    /// Frees seen while this thread was armed.
+    ///
+    /// ⚠ A deallocation on the audio thread is as forbidden as an allocation,
+    /// and it is the one people forget — dropping a `Box` is a free and nothing
+    /// in the source says "allocate".
+    static DEALLOCATIONS: Cell<usize> = const { Cell::new(0) };
 }
 
-/// Allocations seen while armed. ⚠ Global because the allocator hook is.
-static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
-/// Frees seen while armed. A deallocation on the audio thread is as forbidden as
-/// an allocation, and it is the one people forget — dropping a `Box` is a free.
-static DEALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
+/// Adds one to a thread-local counter, from inside the allocator hook.
+///
+/// ⛔ `try_with`, not `with`. A thread-local is unavailable while the thread is
+/// being torn down, and `with` **panics** there — inside the global allocator,
+/// during unwinding, which aborts the process. The count is worthless at that
+/// point anyway; what matters is that the allocation still happens.
+fn bump(counter: &'static std::thread::LocalKey<Cell<usize>>) {
+    let _ = counter.try_with(|cell| cell.set(cell.get() + 1));
+}
+
+/// Is this thread armed? ⚠ `false` if the thread-local is gone, for the same
+/// reason as [`bump`].
+fn is_armed() -> bool {
+    ARMED.try_with(Cell::get).unwrap_or(false)
+}
 
 struct CountingAllocator;
 
@@ -84,15 +112,15 @@ struct CountingAllocator;
 #[allow(unsafe_code)]
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if ARMED.with(Cell::get) {
-            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        if is_armed() {
+            bump(&ALLOCATIONS);
         }
         unsafe { System.alloc(layout) }
     }
 
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        if ARMED.with(Cell::get) {
-            DEALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        if is_armed() {
+            bump(&DEALLOCATIONS);
         }
         unsafe { System.dealloc(ptr, layout) }
     }
@@ -103,15 +131,15 @@ unsafe impl GlobalAlloc for CountingAllocator {
     // `Vec::push` on a nearly-full vector is exactly that case. Counting it
     // here means a grow-in-place is caught too.
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        if ARMED.with(Cell::get) {
-            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        if is_armed() {
+            bump(&ALLOCATIONS);
         }
         unsafe { System.realloc(ptr, layout, new_size) }
     }
 
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        if ARMED.with(Cell::get) {
-            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        if is_armed() {
+            bump(&ALLOCATIONS);
         }
         unsafe { System.alloc_zeroed(layout) }
     }
@@ -139,8 +167,8 @@ impl Counted {
 /// under test.** That includes the closure's own captures, which is why callers
 /// build everything they need *before* calling this.
 fn armed<T>(body: impl FnOnce() -> T) -> (T, Counted) {
-    ALLOCATIONS.store(0, Ordering::Relaxed);
-    DEALLOCATIONS.store(0, Ordering::Relaxed);
+    ALLOCATIONS.with(|cell| cell.set(0));
+    DEALLOCATIONS.with(|cell| cell.set(0));
 
     ARMED.with(|flag| flag.set(true));
     let value = body();
@@ -149,8 +177,8 @@ fn armed<T>(body: impl FnOnce() -> T) -> (T, Counted) {
     (
         value,
         Counted {
-            allocations: ALLOCATIONS.load(Ordering::Relaxed),
-            deallocations: DEALLOCATIONS.load(Ordering::Relaxed),
+            allocations: ALLOCATIONS.with(Cell::get),
+            deallocations: DEALLOCATIONS.with(Cell::get),
         },
     )
 }
@@ -240,7 +268,7 @@ fn the_arm_flag_closes_again() {
         noisy.push(value);
     }
     assert_eq!(noisy.len(), 64);
-    assert_eq!(ALLOCATIONS.load(Ordering::Relaxed), 0);
+    assert_eq!(ALLOCATIONS.with(Cell::get), 0);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

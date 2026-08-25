@@ -92,6 +92,25 @@ pub struct BufferId(pub u32);
 /// the only thing the bound was ever for.
 pub const MAX_NODES: usize = 65_536;
 
+/// About how many nodes a track costs once Phase 6 gives it a device chain.
+const NODES_PER_TRACK_WITH_A_FULL_CHAIN: usize = 8;
+
+/// A session size that is large but not absurd, and that must keep working.
+const TRACKS_A_REAL_SESSION_MIGHT_HAVE: usize = 2_000;
+
+/// ⛔ **The ceiling must never become a product limit** — checked at compile
+/// time, not in a test.
+///
+/// ⚠ This started as a `#[test]` and clippy was right to reject it: both sides
+/// are constants, so it could only ever have one answer, and a test is the wrong
+/// tool for a claim the compiler can settle. As a `const` assertion, lowering
+/// `MAX_NODES` for a memory saving **fails the build** with this message rather
+/// than passing CI and reaching a producer at track 900.
+const _: () = assert!(
+    MAX_NODES >= NODES_PER_TRACK_WITH_A_FULL_CHAIN * TRACKS_A_REAL_SESSION_MIGHT_HAVE,
+    "MAX_NODES is a guard against a corrupt file, not a product limit: it has been      lowered far enough to cap a session a real producer could build. FR-013 and      FR-033 both say unlimited tracks."
+);
+
 /// The largest block a plan is prepared to render.
 ///
 /// ⛔ Scratch is allocated for this, once, when the plan is built. A callback
@@ -740,23 +759,6 @@ mod tests {
         assert_eq!(
             builder.build(128).unwrap_err(),
             BuildError::TooManyNodes(MAX_NODES + 1)
-        );
-    }
-
-    #[test]
-    fn the_node_ceiling_is_above_any_session_a_producer_could_build() {
-        // ⛔ **The ceiling is a guard against a corrupt file, not a product
-        // limit**, and this is what stops it quietly becoming one. FR-013 and
-        // FR-033 both say *unlimited* tracks and channels; from Phase 6 a track
-        // with a six-device chain is about eight nodes. If a future change
-        // lowers `MAX_NODES` for a memory saving, this goes red rather than a
-        // producer discovering it at track 900.
-        const NODES_PER_TRACK_WITH_A_FULL_CHAIN: usize = 8;
-        const TRACKS_A_REAL_SESSION_MIGHT_HAVE: usize = 2_000;
-        assert!(
-            MAX_NODES >= NODES_PER_TRACK_WITH_A_FULL_CHAIN * TRACKS_A_REAL_SESSION_MIGHT_HAVE,
-            "MAX_NODES is {MAX_NODES}, which caps a session at about {} tracks",
-            MAX_NODES / NODES_PER_TRACK_WITH_A_FULL_CHAIN
         );
     }
 
