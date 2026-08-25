@@ -1,0 +1,28 @@
+[package]
+name = "freally-ronin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI."
+
+# ⛔ The binary is named `freally-ronin` on every platform. The bundle's display
+# name is "Freally Ronin" (tauri.conf.json § productName) — they are different
+# strings on purpose, because a space in an executable name is a shell-quoting
+# bug waiting on Linux.
+[[bin]]
+name = "freally-ronin"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+ronin-app.workspace = true
+
+[lints]
+workspace = true

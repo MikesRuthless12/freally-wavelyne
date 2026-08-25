@@ -1,0 +1,20 @@
+# Build output and vendored trees
+dist
+node_modules
+target
+src-tauri/target
+src-tauri/gen
+playwright-report
+test-results
+package-lock.json
+
+# ⛔ Generated — regenerating them is the only way they may change.
+src/assets/credits.generated.json
+THIRD-PARTY-NOTICES.md
+
+# ⛔ Hand-authored prose and legal text. Prettier rewrites Markdown tables,
+# list markers and emphasis, and a formatter silently restyling a licence, an
+# EULA or a security policy is a change to a legal document made by a tool that
+# nobody reviewed. `docs/` is also where every private planning document lives.
+*.md
+docs/

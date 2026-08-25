@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Sürüm {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "Geliştirme aşamasında. Sürüm 1.0.0'a kadar indirme yok.",
+    "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
+    "tagline": "Dört prodüktör. Tek oturum."
+  },
+  "language": {
+    "label": "Dil"
+  },
+  "theme": {
+    "dark": "Koyu",
+    "label": "Tema",
+    "light": "Açık",
+    "toggle": "Temayı değiştir"
+  }
+}

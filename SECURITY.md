@@ -1,0 +1,77 @@
+# Security Policy
+
+## Reporting a vulnerability
+
+Email **freallyproducts@gmail.com** with `[SECURITY]` in the subject. Please do not
+open a public issue for a vulnerability.
+
+Include what you can: what you did, what happened, the build you were running,
+your operating system, and a proof of concept if you have one. You will get an
+acknowledgement within 72 hours and an assessment within seven days.
+
+## What is in scope
+
+Freally Ronin parses untrusted input in five places, and all five are in scope:
+
+| Surface | Why it matters |
+|---|---|
+| **`.ronin` project files** | Arrive by download, by message, from a collaborator |
+| **Plugin state blobs** | Written by third-party plugins, restored by us |
+| **Recipe strings** | Pasted from Discord by design |
+| **Room codes** | Pasted from anywhere |
+| **Peer messages** | Sent by another person over the internet, in real time |
+
+Also in scope: the shared File Explorer's path handling, the plugin sandbox
+boundary, the auto-updater's signature verification, and anything that causes
+Ronin to make a network request the user did not initiate.
+
+## What is not a vulnerability
+
+- **A room code reveals the host's public IP address.** This is inherent — the
+  code *is* the connection offer, and that is what makes the feature serverless.
+  It is why the UI labels a code as a secret at every copy point.
+- **Roughly one peer pair in ten cannot connect.** No TURN relay is shipped. This
+  is a documented limitation, not a defect.
+- **Binaries may be unsigned**, so Windows SmartScreen and macOS Gatekeeper will
+  warn. ⚠ Open question — a certificate costs money and Ronin has a $0 running
+  cost by design. Every rung's release notes carry the exact click-through
+  steps, and the decision is recorded rather than deferred silently.
+- **A third-party plugin misbehaving inside its sandbox.** Report it to us anyway
+  if it escapes the sandbox — that part *is* in scope.
+
+## Our commitments
+
+- **No telemetry, no analytics, no automatic crash reporting.** A crash report is
+  written locally, shown to you in full, and leaves your machine only if you
+  choose to send it.
+- **No part of Ronin can reach an HTTP client except the collaboration crate**,
+  and a build gate enforces it by walking the dependency graph rather than by
+  searching for names. ⚠ Said precisely, because it is checkable: the Tauri
+  application framework links an HTTP library into every application built with
+  it, for its own internal asset handling. Nothing in Ronin can reach it and it
+  is not used to contact anything — and `scripts/check-denylist.mjs` cuts
+  exactly that one edge and then fails if **any other** client is reachable, so
+  the exemption cannot quietly widen.
+- **No AI or ML runtime, model file or inference crate is in the dependency
+  graph**, and a build gate enforces that too.
+- **No GPL or LGPL dependency** — `cargo deny` fails the build rather than
+  warning.
+- **Every length prefix is bounds-checked before it reaches an allocator.** A
+  hostile file must error; it must never abort the process.
+- **Every downloaded executable in CI is pinned to a release *and* checked
+  against a SHA256.** A tag can be moved and a release asset can be replaced in
+  place; a checksum cannot.
+- ⚠ **One thing that claim does *not* cover, said here rather than left to be
+  discovered:** the Windows installer uses Tauri's `downloadBootstrapper` mode,
+  so on a machine without the Edge WebView2 runtime it downloads Microsoft's
+  bootstrapper over HTTPS from `go.microsoft.com` at install time. That is
+  Microsoft's own installer, on Microsoft's own transport, and it is Tauri's
+  default — but it is not pinned by us, and "every downloaded executable" would
+  be an overstatement if this paragraph were not here. The alternatives are a
+  ~150 MB offline installer or an embedded bootstrapper, and neither is worth it
+  before `v1.0.0`.
+
+## Supported versions
+
+Until `v1.0.0`, only the tip of `main` is supported. After `v1.0.0`, the latest
+release is supported.

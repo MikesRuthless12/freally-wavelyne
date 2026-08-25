@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Versão {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "Em desenvolvimento. Não há downloads até a versão 1.0.0.",
+    "subtitle": "Uma DAW com colaboração ponto a ponto integrada.",
+    "tagline": "Quatro produtores. Uma sessão."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "theme": {
+    "dark": "Escuro",
+    "label": "Tema",
+    "light": "Claro",
+    "toggle": "Alternar tema"
+  }
+}

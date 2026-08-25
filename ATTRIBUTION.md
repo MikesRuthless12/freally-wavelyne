@@ -1,0 +1,76 @@
+# Attribution
+
+Freally Ronin is proprietary and All Rights Reserved. This file records what came
+from somewhere else, under what terms, and what still has to be verified.
+
+⛔ **A dependency that is not free of charge, or not permissively licensed, does
+not enter this project.** `cargo deny` and `scripts/check-licences.mjs` enforce
+that at build time; this file is the human-readable record beside it.
+`THIRD-PARTY-NOTICES.md` is generated from the build and is the authoritative
+list — do not maintain it by hand.
+
+## Owner-supplied assets
+
+| Asset | Source | Rights |
+|---|---|---|
+| `images/FreallyRoninSplashScreenLogo.png` | Supplied by Mike Weaver, 2026-08-24 | Owner-supplied. ⚠ **Record its provenance here before `v1.0.0b`** — who made it, under what agreement, and whether it may be used commercially and in marketing |
+| `images/icon-source.png` — the application mark | **Generated** by `scripts/generate-icon.mjs` from `src/styles/tokens.css` | Owner. ⛔ Nothing traced, no icon-pack glyph, no font. It is arithmetic over the design tokens, which is why it is a script rather than a binary somebody has to take on trust. ⚠ **Not a crop of the splash** — that artwork is a full-body figure and is unreadable at 16 px |
+| The Ronin wordmark and the panel icon set | In-house | Owner |
+
+## Sibling Freally projects
+
+| Component | From | Terms |
+|---|---|---|
+| `engine/` + `data/` — the five generators, the dataset, humanize, the MIDI writer | Freally MIDI Master | Owner's own code |
+| `synth/` — the wavetable DSP core **and every factory instrument in it** | Freally Secretarium (HAVOC). ⛔ **One crate, two names**: `Freally MIDI Master/synth/` **is** `Freally Secretarium/crates/havoc_dsp/` — same 31 modules, verified 2026-08-24 as differing only in rustfmt line-wrapping. Ronin lifts it **once**, from Freally MIDI Master's copy, which is already clippy-clean under `-D warnings`. Secretarium stays the upstream for changes | Owner's own code |
+| The lyric line/syllable model | Freally Teleprompt | Owner's own code |
+| The design tokens and the locale catalogues | Freally MIDI Master | Owner's own code |
+
+## Third-party components — the intended set
+
+Every one of these is free of charge and permissively licensed. The generated
+notices file is authoritative; this table is the intent.
+
+⚠ **`THIRD-PARTY-NOTICES.md` now exists and is generated** — 804 components as
+of 2026-08-24, every one on the allowlist. The table below is the *intent*, kept
+because it says what each component is **for**, which a generated list cannot.
+
+| Component | Licence |
+|---|---|
+| Tauri 2, wry, tao | MIT / Apache-2.0 |
+| React, React DOM | MIT |
+| Vite, Vitest, TypeScript, ESLint, Prettier | MIT / Apache-2.0 |
+| Tailwind CSS | MIT |
+| Zustand, i18next, react-i18next | MIT |
+| lucide-react | ISC |
+| Playwright, @axe-core/playwright | Apache-2.0 / MPL-2.0 |
+| serde, serde_json, rmp-serde | MIT / Apache-2.0 |
+| cpal, midir | Apache-2.0 / MIT |
+| symphonia | MPL-2.0 |
+| rubato, rustfft, realfft, hound | MIT / Apache-2.0 |
+| midly, rand, rand_chacha, ts-rs | MIT / Apache-2.0 |
+| rfd (xdg-portal backend on Linux) | MIT |
+| clack / clack-host (CLAP hosting) | MIT |
+| Opus | BSD-3 |
+| VP8 / libvpx | BSD-3 |
+| PeerJS | MIT |
+| nokhwa | MIT / Apache-2.0 |
+
+## ⚠ Open licence questions — each blocks the task named
+
+| # | Component | Question | Blocks |
+|---|---|---|---|
+| Q1 | **Steinberg VST3 SDK** | ✅ **Largely answered, 2026-08-24 — `prd.md` § 15.1.** Steinberg relicensed the VST 3 SDK to **MIT** with VST 3.8 in late 2025 (VSTGUI and the `mda` files stay BSD-like), replacing the old GPLv3-or-proprietary model. ⚠ Still to do at TASK-065: read the `LICENSE` inside the **pinned** SDK revision and record it verbatim, and record the **trademark** terms separately — MIT covers the code, not the VST name or logo. ⛔ `vst3-sys` remains forbidden: it is GPLv3 because it derives from the *old* SDK, which is a fact about that crate and not about VST3 | TASK-065 → all VST3 hosting |
+| Q2 | **Apple AudioUnit SDK** | Terms for hosting AU in a proprietary product | TASK-160 |
+| Q3 | **Steinberg ASIO SDK** | Free of charge, but do its redistribution terms allow shipping in a proprietary binary? | TASK-158 |
+| Q4 | **MP3 / AAC encoders** | Is there a permissively licensed encoder that qualifies? | TASK-097 |
+| Q5 | **Video container writer** | ⛔ FFmpeg is GPL/LGPL and is out. An in-house WebM writer over the VP8 encoder already linked is the intended answer | TASK-120 |
+
+## What is deliberately absent
+
+- ⛔ **No fonts are shipped.** Ronin uses the operating system's own typefaces
+  (§ F-24), so there is no font licence anywhere in this project.
+- ⛔ **No AI or ML component**, no model file, no inference runtime.
+- ⛔ **No GPL or LGPL dependency**, direct or transitive.
+- ⛔ **No third-party samples, impulse responses, or preset banks.**
+- ⛔ **No analytics, telemetry or crash-reporting SDK.**

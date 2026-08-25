@@ -1,0 +1,281 @@
+/**
+ * The locale parity gate.
+ *
+ * ⛔ This is the test that stops a language shipping 40 % translated. A missing
+ * key does not throw — i18next renders the key itself — so nothing at runtime
+ * will tell you. Only this file will.
+ *
+ * It asserts six things:
+ *   1. the catalogs on disk are exactly the locales in `LOCALES`;
+ *   2. exact key parity — same keys, every locale, in both directions;
+ *   3. identical placeholders per key, so `{{version}}` cannot become `{{ver}}`;
+ *   4. no mojibake — the signature of a catalog that went through a Latin-1 round trip;
+ *   5. no untranslated English copies, except the ones registered below with a reason;
+ *   6. every templated key group used in `src/` is registered in `TEMPLATED_GROUPS`.
+ */
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import { isTestFile, walk } from '../test/files';
+
+import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, PICKER_ORDER } from './locales';
+
+const LOCALES_DIR = join(__dirname, 'locales');
+const SRC_DIR = join(__dirname, '..');
+
+/**
+ * ⛔ Keys whose value is the same string in **every** language by design —
+ * proper nouns and technical terms that are genuinely not translated anywhere.
+ *
+ * ⚠ This list is for words, not for convenience. "MIDI" belongs here. A menu
+ * item that nobody has got round to translating does not, and putting it here
+ * is how a locale gate stops finding anything.
+ */
+const PRESERVED = new Set<string>([
+  'app.name', // "Freally Ronin" — the product's name, in every language.
+]);
+
+/**
+ * Keys where one specific language's correct translation happens to be the
+ * English word. Each entry names the languages and the reason.
+ *
+ * ⚠ Narrower than `PRESERVED` on purpose: it excuses one language for one key,
+ * so the other sixteen are still checked.
+ */
+const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // "Version" is the correct word in German and in French.
+  'app.buildStatus': ['de', 'fr'],
+};
+
+/**
+ * Templated key groups — `` t(`theme.${choice}`) `` — that are built at runtime
+ * and are therefore invisible to any "is this key used?" scan.
+ *
+ * ⛔ A templated group that is not registered here renders a missing string as
+ * its own key, in silence. Each entry names the prefix **and every suffix that
+ * can actually be asked for**, so the test can prove each one resolves — which
+ * a prefix on its own cannot.
+ */
+const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // `ThemeToggle` builds `theme.dark` / `theme.light` from the current choice.
+  // ⚠ `system` is deliberately not here: it has no name of its own and the
+  // component reaches for `theme.label` instead. If that changes, this test is
+  // where it should stop being silent.
+  theme: ['dark', 'light'],
+};
+
+/** Flattens a nested catalog to `a.b.c` → value. */
+function flatten(value: unknown, prefix = ''): Map<string, string> {
+  const out = new Map<string, string>();
+  if (typeof value === 'string') {
+    out.set(prefix, value);
+    return out;
+  }
+  if (value !== null && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      const path = prefix === '' ? key : `${prefix}.${key}`;
+      for (const [k, v] of flatten(child, path)) out.set(k, v);
+    }
+  }
+  return out;
+}
+
+function loadCatalog(code: string): Map<string, string> {
+  const raw = readFileSync(join(LOCALES_DIR, `${code}.json`), 'utf8');
+  return flatten(JSON.parse(raw));
+}
+
+/** Every `{{placeholder}}` in a string, sorted, so order is not part of the check. */
+function placeholders(value: string): string[] {
+  return [...value.matchAll(/\{\{\s*([\w.-]+)\s*\}\}/g)]
+    .map((m) => m[1] ?? '')
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Does this string carry the signature of a UTF-8 catalog that was read back as
+ * Latin-1 or cp1252?
+ *
+ * The shapes that survive that round trip, by code point:
+ *   U+FFFD                    the replacement character, left by a lossy decode
+ *   U+00C3 + U+0080..U+00BF   where a single accented Latin letter belonged
+ *   U+00C2 + U+00A0..U+00BF   where a non-breaking space or a symbol belonged
+ *   U+00E2 + U+0080 or U+20AC the lead byte of a curly quote, dash or ellipsis
+ *
+ * @remarks
+ * Written as code-point arithmetic rather than as a regex full of accented
+ * characters, on purpose. A literal pattern makes this file's own encoding part
+ * of the test — one bad save and the gate is testing for the wrong bytes, in
+ * silence — and it is unreadable besides.
+ *
+ * ⚠ Every pair requires the **second** code point to be in the Latin-1
+ * supplement, and that is what keeps real text safe: the accented capitals that
+ * open Portuguese and French words are followed by ASCII letters, so they never
+ * match.
+ */
+function hasMojibake(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const first = value.charCodeAt(i);
+    if (first === 0xfffd) return true;
+
+    const second = i + 1 < value.length ? value.charCodeAt(i + 1) : -1;
+    if ((first === 0x00c3 || first === 0x00c2) && second >= 0x0080 && second <= 0x00bf) {
+      return true;
+    }
+    if (first === 0x00e2 && (second === 0x0080 || second === 0x20ac)) return true;
+  }
+  return false;
+}
+
+const catalogs = new Map(LOCALE_CODES.map((code) => [code, loadCatalog(code)]));
+const english = catalogs.get(DEFAULT_LOCALE);
+if (english === undefined) throw new Error(`no ${DEFAULT_LOCALE} catalog`);
+
+describe('the shipped locales', () => {
+  it('ships exactly 18', () => {
+    expect(LOCALES).toHaveLength(18);
+  });
+
+  it('has one catalog file per locale and no orphans', () => {
+    const onDisk = readdirSync(LOCALES_DIR)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort((a, b) => a.localeCompare(b));
+    const declared = [...LOCALE_CODES].sort((a, b) => a.localeCompare(b));
+    expect(onDisk).toEqual(declared);
+  });
+
+  it('puts English first in the picker and the other 17 alphabetically', () => {
+    // ⛔ Charter rule 6. Asserted here rather than trusted to the array literal.
+    expect(PICKER_ORDER[0]?.code).toBe(DEFAULT_LOCALE);
+    const rest = PICKER_ORDER.slice(1).map((l) => l.code);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b)));
+    expect(rest).toHaveLength(17);
+    expect(rest).not.toContain(DEFAULT_LOCALE);
+  });
+
+  it('gives every locale a native name and a direction', () => {
+    for (const locale of LOCALES) {
+      expect(locale.nativeName.trim(), locale.code).not.toBe('');
+      expect(['ltr', 'rtl'], locale.code).toContain(locale.dir);
+    }
+  });
+
+  it('marks Arabic as the RTL locale', () => {
+    // ⚠ RTL is real. If a second RTL language is added, this is the test that
+    // says so out loud rather than letting it be discovered in a screenshot.
+    const rtl = LOCALES.filter((l) => l.dir === 'rtl').map((l) => l.code);
+    expect(rtl).toEqual(['ar']);
+  });
+});
+
+describe('catalog parity', () => {
+  const englishKeys = [...english.keys()].sort((a, b) => a.localeCompare(b));
+
+  it('English has keys at all', () => {
+    expect(englishKeys.length).toBeGreaterThan(0);
+  });
+
+  for (const code of LOCALE_CODES) {
+    if (code === DEFAULT_LOCALE) continue;
+    const catalog = catalogs.get(code);
+
+    it(`${code} has exactly the same keys as English`, () => {
+      expect(catalog).toBeDefined();
+      const keys = [...(catalog?.keys() ?? [])].sort((a, b) => a.localeCompare(b));
+      // Both directions: a missing key AND a key nobody else has.
+      expect(keys).toEqual(englishKeys);
+    });
+
+    it(`${code} uses the same placeholders as English in every key`, () => {
+      for (const [key, englishValue] of english) {
+        const translated = catalog?.get(key) ?? '';
+        expect(placeholders(translated), `${code} · ${key}`).toEqual(placeholders(englishValue));
+      }
+    });
+
+    it(`${code} has no empty strings`, () => {
+      for (const [key, value] of catalog ?? []) {
+        expect(value.trim(), `${code} · ${key}`).not.toBe('');
+      }
+    });
+
+    it(`${code} has no mojibake`, () => {
+      for (const [key, value] of catalog ?? []) {
+        expect(hasMojibake(value), `${code} · ${key} · ${value}`).toBe(false);
+      }
+    });
+
+    it(`${code} is actually translated`, () => {
+      for (const [key, englishValue] of english) {
+        if (PRESERVED.has(key)) continue;
+        if (SAME_AS_ENGLISH[key]?.includes(code) === true) continue;
+        expect(catalog?.get(key), `${code} · ${key} is still the English string`).not.toBe(
+          englishValue,
+        );
+      }
+    });
+  }
+});
+
+describe('the registries', () => {
+  it('has no PRESERVED entry for a key that no longer exists', () => {
+    // ⛔ An exemption that outlives its key is an exemption that silently
+    // covers the next key somebody names the same thing.
+    for (const key of PRESERVED) {
+      expect(english.has(key), `PRESERVED names a key that is gone: ${key}`).toBe(true);
+    }
+  });
+
+  it('has no SAME_AS_ENGLISH entry for a key that no longer exists, or for a locale that does not ship', () => {
+    for (const [key, codes] of Object.entries(SAME_AS_ENGLISH)) {
+      expect(english.has(key), `SAME_AS_ENGLISH names a key that is gone: ${key}`).toBe(true);
+      for (const code of codes) {
+        expect(LOCALE_CODES, `SAME_AS_ENGLISH names an unshipped locale: ${code}`).toContain(code);
+      }
+    }
+  });
+
+  it('has no SAME_AS_ENGLISH entry that is no longer true', () => {
+    // If somebody translates the string properly, the excuse should go with it.
+    for (const [key, codes] of Object.entries(SAME_AS_ENGLISH)) {
+      for (const code of codes) {
+        expect(
+          catalogs.get(code)?.get(key),
+          `${code} · ${key} is now translated — remove it from SAME_AS_ENGLISH`,
+        ).toBe(english.get(key));
+      }
+    }
+  });
+
+  it('registers every templated key group used in src/', () => {
+    // ⛔ `` t(`theme.${choice}`) `` is invisible to any "is this key used" scan,
+    // so a typo in the group prefix renders the key itself and nothing complains.
+    const found = new Set<string>();
+    for (const file of walk(SRC_DIR)) {
+      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
+      const source = readFileSync(file, 'utf8');
+      for (const match of source.matchAll(/\bt\(\s*`([^`$]*)\$\{/g)) {
+        const prefix = (match[1] ?? '').replace(/\.$/, '');
+        if (prefix !== '') found.add(prefix);
+      }
+    }
+    expect([...found].sort((a, b) => a.localeCompare(b))).toEqual(
+      Object.keys(TEMPLATED_GROUPS).sort((a, b) => a.localeCompare(b)),
+    );
+  });
+
+  it('resolves every member of every templated group, in every locale', () => {
+    for (const [prefix, suffixes] of Object.entries(TEMPLATED_GROUPS)) {
+      expect(suffixes.length, `${prefix} registers no members`).toBeGreaterThan(0);
+      for (const suffix of suffixes) {
+        const key = `${prefix}.${suffix}`;
+        for (const code of LOCALE_CODES) {
+          expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
+        }
+      }
+    }
+  });
+});

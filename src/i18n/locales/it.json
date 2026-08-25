@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Versione {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "In sviluppo. Nessun download fino alla versione 1.0.0.",
+    "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
+    "tagline": "Quattro producer. Una sessione."
+  },
+  "language": {
+    "label": "Lingua"
+  },
+  "theme": {
+    "dark": "Scuro",
+    "label": "Tema",
+    "light": "Chiaro",
+    "toggle": "Cambia tema"
+  }
+}

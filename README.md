@@ -95,21 +95,52 @@ nothing anybody can switch off.
 
 ## Building from source
 
-*(Documented from Phase 0 onwards.)* Requires a Rust toolchain, Node ≥ 22.12,
-and a C++ toolchain for the VST3 bridge.
+This is a supported path, not a workaround — until `v1.0.0` it is the only way
+to run Ronin, so it is expected to work on a clean machine.
+
+**You need**
+
+- **Node ≥ 22.12** (`.nvmrc` pins the version CI uses)
+- **A Rust toolchain.** ⚠ Do not install a version by hand:
+  `rust-toolchain.toml` pins it exactly, and `rustup` reads that file and
+  fetches the right compiler the first time you build.
+- **Platform build tools** — Visual Studio Build Tools with the C++ workload
+  and the WebView2 runtime on Windows; Xcode Command Line Tools on macOS;
+  `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libasound2-dev`, `librsvg2-dev` and
+  `patchelf` on Debian and Ubuntu.
 
 ```bash
-npm install
+npm ci                   # `ci`, not `install` — build from the lockfile
 npm run tauri dev        # run it
 npm run ci:local         # every gate, with CI's own environment
+npm run ci:local -- --slow   # …and the supply-chain checks, before a release
 ```
+
+`npm run ci:local --list` prints the gates. Each one exits non-zero on failure,
+and so does the runner.
+
+## Privacy, and how to check it rather than trust it
+
+Every claim on this page is a property of the build, not a setting:
+
+| Claim | What enforces it |
+|---|---|
+| No AI, no model, no inference | `scripts/check-denylist.mjs` fails the build on any ML runtime or model file |
+| Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Ronin component** except the collaboration sidecar |
+| Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
+| Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
+
+The component list in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is
+generated from the actual dependency graph on every build, so it cannot drift
+from what is linked.
 
 ## Licence
 
 **Proprietary — All Rights Reserved.** © Mike Weaver, trading as Havoc Software.
 The source is published for transparency, evaluation and contribution; it is not
-open source. See [`LICENSE`](LICENSE), [`EULA.md`](EULA.md) and
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+open source. See [`LICENSE`](LICENSE), [`EULA.md`](EULA.md),
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and the plain-language
+[disclaimer](docs/legal/disclaimer.md).
 
 **What you make with it is yours.** Ronin's author claims no ownership of, and
 asserts no licence over, the projects, MIDI, audio or renders you create with it.

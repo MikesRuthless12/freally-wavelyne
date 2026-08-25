@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Versie {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "In ontwikkeling. Er zijn geen downloads tot versie 1.0.0.",
+    "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
+    "tagline": "Vier producers. Eén sessie."
+  },
+  "language": {
+    "label": "Taal"
+  },
+  "theme": {
+    "dark": "Donker",
+    "label": "Thema",
+    "light": "Licht",
+    "toggle": "Thema wisselen"
+  }
+}

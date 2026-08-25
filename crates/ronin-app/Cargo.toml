@@ -1,0 +1,25 @@
+[package]
+name = "ronin-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The application layer behind the Tauri seam — settings, windows and what the commands answer."
+
+# ⚠ No `tauri` here — see the crate doc comment. This crate answers the
+# commands; `src-tauri` wraps them, because `generate_context!` only works in
+# the crate whose build script ran `tauri_build::build()`.
+[dependencies]
+serde.workspace = true
+
+# ⚠ Test-only. `unused_crate_dependencies` is a workspace warning and CI runs
+# with `-D warnings`, so a crate used only by `#[cfg(test)]` code has to sit
+# here or it fails the build it is there to protect.
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

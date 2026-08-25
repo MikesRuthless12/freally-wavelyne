@@ -1,0 +1,103 @@
+# Freally Ronin — Cargo workspace
+#
+# ⛔ Every crate in `docs/prd.md` § 2.3 is a member from Phase 0, including the
+# ones that are still a single `//!` doc comment. An empty crate that compiles
+# is cheaper than restructuring a workspace in Phase 6 — the module boundaries
+# are the architecture, and they are decided here rather than discovered later.
+
+[workspace]
+resolver = "2"
+members = [
+  "src-tauri",
+  "engine",
+  "synth",
+  "crates/ronin-app",
+  "crates/ronin-project",
+  "crates/ronin-audio",
+  "crates/ronin-dsp",
+  "crates/ronin-host",
+  "crates/ronin-hostproc",
+  "crates/ronin-explorer",
+  "crates/ronin-midiex",
+  "crates/ronin-link",
+  "crates/ronin-ledger",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.97.1"
+authors = ["Mike Weaver <freallyproducts@gmail.com>"]
+license = "LicenseRef-AllRightsReserved"
+publish = false
+repository = "https://github.com/MikesRuthless12/freally-ronin"
+
+[workspace.dependencies]
+# ⛔ Named, not pinned — `docs/prd.md` § 2.2. The two exceptions that DO pin are
+# anything that executes on CI and the VST3 SDK revision, and each says why at
+# the point it is added.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# Workspace-internal
+ronin-app = { path = "crates/ronin-app" }
+ronin-project = { path = "crates/ronin-project" }
+ronin-audio = { path = "crates/ronin-audio" }
+ronin-dsp = { path = "crates/ronin-dsp" }
+ronin-host = { path = "crates/ronin-host" }
+ronin-explorer = { path = "crates/ronin-explorer" }
+ronin-midiex = { path = "crates/ronin-midiex" }
+ronin-link = { path = "crates/ronin-link" }
+ronin-ledger = { path = "crates/ronin-ledger" }
+ronin-engine = { path = "engine" }
+ronin-synth = { path = "synth" }
+
+# ── Lints ──────────────────────────────────────────────────────────────────
+# Set once here and inherited by every member with `[lints] workspace = true`,
+# so a new crate cannot quietly opt out of the standard by omission.
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "warn"          # ⚠ not "forbid": the VST3 C++ bridge needs it in
+                              # Phase 6, and it is allowed there explicitly and
+                              # nowhere else.
+unused_crate_dependencies = "warn"
+
+[workspace.lints.clippy]
+# ⛔ The five that matter in a real-time audio codebase. CI runs clippy with
+# `-D warnings`, so each of these is a build failure, not advice.
+unwrap_used = "warn"          # allowed in tests — see clippy.toml
+expect_used = "warn"          # allowed in tests — see clippy.toml
+todo = "warn"
+unimplemented = "warn"
+# ⚠ `clippy::panic` is deliberately NOT here. It fires on every deliberate
+# `panic!` in a test as well as in real code, and there is no
+# `allow-panic-in-tests` knob to scope it the way `unwrap_used` has one. The
+# rule it would half-enforce — the audio thread never panics — gets a real gate
+# in Phase 2 (`crates/ronin-audio/tests/audio_thread.rs`) instead of a lint that
+# everyone learns to `#[allow]`.
+
+# ── Profiles ───────────────────────────────────────────────────────────────
+# ⛔ Dependencies and tests are optimised even in debug builds. This is not a
+# preference: Freally MIDI Master's DSP and its string-vocabulary sweep tests
+# run unusably slowly at `opt-level = 0`, and a test suite nobody waits for is a
+# test suite nobody runs. Ronin's own crates stay unoptimised so a debugger can
+# still follow them.
+[profile.dev]
+opt-level = 0
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.test]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
+# ⛔ `panic = "abort"` is deliberately NOT set. Ronin's whole plugin story is
+# that a failure greys out one device and leaves the transport running, and the
+# legal/privacy matrix requires a forced panic to produce a report rather than a
+# process kill. Both need unwinding. Setting `abort` here would save a little
+# binary size and quietly delete that behaviour in Phase 6.

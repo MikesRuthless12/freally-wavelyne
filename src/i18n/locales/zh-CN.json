@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "版本 {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "开发中。1.0.0 版本之前不提供下载。",
+    "subtitle": "内置点对点协作的 DAW。",
+    "tagline": "四位制作人，同一个工程。"
+  },
+  "language": {
+    "label": "语言"
+  },
+  "theme": {
+    "dark": "深色",
+    "label": "主题",
+    "light": "浅色",
+    "toggle": "切换主题"
+  }
+}

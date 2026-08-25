@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "バージョン {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "開発中です。バージョン 1.0.0 までダウンロードはありません。",
+    "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
+    "tagline": "4人のプロデューサー、ひとつのセッション。"
+  },
+  "language": {
+    "label": "言語"
+  },
+  "theme": {
+    "dark": "ダーク",
+    "label": "テーマ",
+    "light": "ライト",
+    "toggle": "テーマを切り替える"
+  }
+}

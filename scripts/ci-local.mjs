@@ -1,0 +1,324 @@
+#!/usr/bin/env node
+/**
+ * `npm run ci:local` — the fifteen gates, in CI's own environment.
+ *
+ * ⛔ **This is not "the tests I wrote pass".** It is every gate this project
+ * relies on, run the way CI runs them, with `CI=true` set so the tools take
+ * their CI code paths. THE DEFINITION OF DONE step 7 is this command green.
+ *
+ * ⚠ **Step 7 is not step 11.** A green run here over an unpushed tree is not a
+ * closed phase — that is what real GitHub CI on three operating systems is for.
+ * What this buys is finding the environment differences before the push, which
+ * is where most of them are.
+ *
+ * ⛔ **It exits non-zero on any failure.** A runner that prints a red table and
+ * returns 0 is decorative, and every automation downstream of it believes the
+ * exit code rather than the table.
+ *
+ * ⛔ **`.github/workflows/ci.yml` runs THIS FILE**, one `--only=` selection per
+ * job, rather than re-listing the commands. The gate set is defined once. When
+ * it was defined twice it drifted on day one — `ci-local` knew about the
+ * bindings gate and `cargo audit`; the workflow ran neither — which is exactly
+ * how "ci:local is green" stops predicting "CI is green", the only thing step 7
+ * is for.
+ *
+ * Flags:
+ *   `--slow`   also run `cargo deny` (minutes, and it wants the network)
+ *   `--only=`  comma-separated gate ids — how CI selects a job's share
+ *   `--list`   print the gate ids and exit
+ */
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const argv = process.argv.slice(2);
+const RUN_SLOW = argv.includes('--slow');
+const ONLY = argv
+  .find((a) => a.startsWith('--only='))
+  ?.slice('--only='.length)
+  .split(',');
+
+/**
+ * ⛔ `CI=true`, always.
+ *
+ * This is the whole reason the local runner exists rather than a shell alias:
+ * Playwright forbids `.only` and retries once under CI, Vitest stops watching,
+ * and npm stops being interactive. A gate that is green locally and red on CI
+ * is almost always one of those differences, and finding it here costs seconds
+ * instead of a push-and-wait cycle.
+ */
+const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
+
+/**
+ * The fifteen. Order is deliberate: cheapest and most likely to fail first, so
+ * a broken tree reports in seconds rather than after the e2e suite.
+ */
+const GATES = [
+  { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
+  { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
+  { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
+  { id: 'format', title: 'Prettier', command: 'npm', args: ['run', '--silent', 'format:check'] },
+  {
+    id: 'names',
+    title: 'Product names',
+    command: 'node',
+    args: ['scripts/check-product-names.mjs'],
+  },
+  {
+    id: 'denylist',
+    title: 'No AI · no telemetry · no HTTP',
+    command: 'node',
+    args: ['scripts/check-denylist.mjs'],
+  },
+  {
+    id: 'licences',
+    title: 'Licences + credits drift',
+    command: 'node',
+    args: ['scripts/check-licences.mjs', '--check'],
+  },
+  { id: 'unit', title: 'Unit tests (vitest)', command: 'npm', args: ['run', '--silent', 'test'] },
+  {
+    id: 'clippy',
+    title: 'clippy -D warnings',
+    command: 'cargo',
+    args: ['clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
+  },
+  { id: 'cargo-test', title: 'cargo test', command: 'cargo', args: ['test', '--workspace'] },
+  {
+    id: 'bindings',
+    title: 'ts-rs bindings drift',
+    command: 'cargo',
+    args: ['test', '--workspace', 'export_bindings'],
+    // ⚠ Nothing crosses the seam as a typed struct yet, so there are no
+    // bindings to drift. The gate is wired now rather than remembered later:
+    // it is the shape Freally MIDI Master uses, and it starts meaning something
+    // the moment TASK-016 adds the first `#[derive(TS)]`.
+    pendingUntil: 'Phase 1 — the first ts-rs type crosses the seam',
+    skipIf: () => !existsSync(join(ROOT, 'src', 'bindings')),
+  },
+  { id: 'build', title: 'Front-end build', command: 'npm', args: ['run', '--silent', 'build'] },
+  {
+    id: 'e2e',
+    title: 'Playwright e2e',
+    command: 'npx',
+    args: ['playwright', 'test', 'smoke.spec.ts'],
+  },
+  {
+    id: 'sweep',
+    title: '18 locales × 2 themes',
+    command: 'npx',
+    args: ['playwright', 'test', 'sweep.spec.ts'],
+  },
+  { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
+
+  // ── Slow and optional: minutes, and it wants the network ─────────────────
+  //
+  // ⛔ **`cargo audit` is deliberately NOT a gate.** It reads the same RustSec
+  // advisory database `cargo deny check advisories` does, so running both is
+  // two answers to one question — and they would not even agree, because
+  // `deny.toml` deliberately scopes *unmaintained* advisories to
+  // workspace-direct crates and `cargo audit` has no such setting. One tool,
+  // configured once, in a file that carries its reasons.
+  { id: 'cargo-deny', title: 'cargo deny', command: 'cargo', args: ['deny', 'check'], slow: true },
+];
+
+/**
+ * ⛔ **An unknown `--only=` id is a FAILURE, not an empty selection.**
+ *
+ * Without this, `--only=typo-gate` runs zero gates, prints "✅ ci:local is
+ * green" and exits 0 — and `.github/workflows/ci.yml` passes hard-coded id
+ * lists, so renaming a gate here or fat-fingering one there silently turns an
+ * entire CI job into a green no-op. That is worse than having no job: the tick
+ * is still there, and nobody looks at a green run.
+ */
+if (ONLY !== undefined) {
+  const known = new Set(GATES.map((gate) => gate.id));
+  const unknown = ONLY.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    process.stderr.write(
+      `\n\u26d4 --only names ${unknown.length} gate(s) that do not exist: ${unknown.join(', ')}\n` +
+        `   known gates: ${[...known].join(', ')}\n\n` +
+        'No gate ran. A selection that matches nothing must never look like a pass.\n',
+    );
+    process.exit(1);
+  }
+}
+
+if (argv.includes('--list')) {
+  for (const gate of GATES) {
+    process.stdout.write(
+      `${gate.id.padEnd(14)} ${gate.title}${gate.slow === true ? '  (--slow)' : ''}\n`,
+    );
+  }
+  process.exit(0);
+}
+
+/**
+ * Running a gate, on three operating systems, without either of the two traps.
+ *
+ * ⚠ **Trap one: `npm` and `npx` are `.cmd` shims on Windows**, and since the
+ * CVE-2024-27980 fix Node refuses to spawn a `.bat` or `.cmd` at all without a
+ * shell. Naming the extension does not help — it still will not run.
+ *
+ * ⚠ **Trap two: `shell: true` *with an args array* concatenates the arguments
+ * unescaped** (Node deprecated it as DEP0190 for exactly that reason), so
+ * `['--', '-D', 'warnings']` arrives as `-- -D warnings` and clippy reads
+ * `warnings` as a separate argument. A gate that silently stops enforcing
+ * anything is worse than one that fails.
+ *
+ * So: real executables (`cargo`, `node`) run with **no shell** and a real
+ * argument array. Only the Windows shims go through a shell, and then as a
+ * single string this function quotes itself.
+ */
+const NODE_SHIMS = new Set(['npm', 'npx', 'yarn', 'pnpm']);
+const needsShell = (command) => process.platform === 'win32' && NODE_SHIMS.has(command);
+
+const quote = (argument) =>
+  /[\s"'&|<>^]/.test(argument) ? `"${argument.replace(/"/g, '\\"')}"` : argument;
+
+function launch(command, args, options) {
+  if (!needsShell(command)) return spawnSync(command, args, options);
+  return spawnSync([command, ...args].map(quote).join(' '), { ...options, shell: true });
+}
+
+/**
+ * Is the executable on PATH? A missing tool is reported, never silently skipped.
+ *
+ * ⚠ Memoised by command name. Seventeen gates share four executables, and eight
+ * of them are `npm`/`npx`, which go through a shell on Windows at ~300 ms a
+ * spawn — 2.8 s of the runner's 2.9 s of overhead was asking the same four
+ * questions fourteen times.
+ */
+const availability = new Map();
+function isAvailable(command) {
+  if (!availability.has(command)) {
+    availability.set(command, launch(command, ['--version'], { stdio: 'ignore' }).status === 0);
+  }
+  return availability.get(command);
+}
+
+/**
+ * ⛔ **Before any gate runs: the version number must agree with itself.**
+ *
+ * `src-tauri/tauri.conf.json` no longer carries a version — Tauri reads the
+ * binary crate's — which leaves two copies: the Cargo workspace's and
+ * `package.json`'s. A bundle carrying the previous version is the classic
+ * release bug, and step 2 of THE END-TO-END RELEASE BUILD exists to catch it at
+ * the worst possible moment. This catches it at the edit.
+ *
+ * ⚠ It is a pre-flight rather than a sixteenth gate: a tree whose own manifests
+ * disagree about what it is should not get as far as running tests.
+ */
+function preflight() {
+  const cargo = /^version = "([^"]+)"$/m.exec(
+    readFileSync(join(ROOT, 'Cargo.toml'), 'utf8').split('[workspace.package]')[1] ?? '',
+  )?.[1];
+  const npm = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  const tauri = JSON.parse(
+    readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'),
+  ).version;
+
+  const problems = [];
+  if (cargo === undefined) problems.push('Cargo.toml has no [workspace.package] version');
+  if (cargo !== npm) {
+    problems.push(
+      `Cargo.toml says ${cargo}, package.json says ${npm} — the installer would carry one of them`,
+    );
+  }
+  if (tauri !== undefined) {
+    problems.push(
+      'src-tauri/tauri.conf.json has a "version" key again. Remove it — Tauri falls back to the ' +
+        'crate version, and a third copy is a third thing that can be stale on release day.',
+    );
+  }
+  return problems;
+}
+
+const versionProblems = preflight();
+if (versionProblems.length > 0) {
+  process.stderr.write('\n\u26d4 THE VERSION NUMBER DISAGREES WITH ITSELF\n');
+  for (const problem of versionProblems) process.stderr.write(`  \u00b7 ${problem}\n`);
+  process.stderr.write('\nNo gate ran.\n');
+  process.exit(1);
+}
+
+const results = [];
+const startedAll = process.hrtime.bigint();
+
+for (const gate of GATES) {
+  if (ONLY !== undefined && !ONLY.includes(gate.id)) continue;
+  if (gate.slow === true && !RUN_SLOW && ONLY === undefined) {
+    results.push({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
+    continue;
+  }
+  if (gate.skipIf?.() === true) {
+    results.push({ ...gate, state: 'pending', note: gate.pendingUntil ?? 'not applicable yet' });
+    continue;
+  }
+  if (!isAvailable(gate.command)) {
+    // ⛔ Not a skip. A gate that cannot run has not passed, and a runner that
+    // quietly downgrades a missing tool to "fine" is how a supply-chain check
+    // stops running on somebody's machine for six months.
+    results.push({ ...gate, state: 'failed', note: `\`${gate.command}\` is not on PATH` });
+    continue;
+  }
+
+  process.stdout.write(`\n▶ ${gate.title}\n`);
+  const started = process.hrtime.bigint();
+  const run = launch(gate.command, gate.args, {
+    cwd: ROOT,
+    env: ENVIRONMENT,
+    stdio: 'inherit',
+  });
+  const seconds = Number(process.hrtime.bigint() - started) / 1e9;
+  results.push({
+    ...gate,
+    state: run.status === 0 ? 'passed' : 'failed',
+    seconds,
+    ...(run.status === 0 ? {} : { note: `exit ${run.status ?? 'signal'}` }),
+  });
+}
+
+// ── The summary table ───────────────────────────────────────────────────────
+
+const MARK = { passed: '  ok  ', failed: ' FAIL ', skipped: ' skip ', pending: 'pending' };
+const width = Math.max(...results.map((r) => r.title.length), 24);
+
+process.stdout.write(`\n${'─'.repeat(width + 30)}\n`);
+for (const result of results) {
+  const time = result.seconds === undefined ? '' : `${result.seconds.toFixed(1)}s`;
+  const note = result.note === undefined ? '' : `  ${result.note}`;
+  process.stdout.write(
+    `${MARK[result.state]}  ${result.title.padEnd(width)}  ${time.padStart(7)}${note}\n`,
+  );
+}
+process.stdout.write(`${'─'.repeat(width + 30)}\n`);
+
+const failed = results.filter((r) => r.state === 'failed');
+const passed = results.filter((r) => r.state === 'passed');
+const total = Number(process.hrtime.bigint() - startedAll) / 1e9;
+
+process.stdout.write(
+  `${passed.length} passed · ${failed.length} failed · ` +
+    `${results.filter((r) => r.state !== 'passed' && r.state !== 'failed').length} not run · ` +
+    `${total.toFixed(1)}s\n`,
+);
+
+if (!RUN_SLOW && ONLY === undefined) {
+  process.stdout.write('\u26a0 cargo deny did not run. Before a phase gate: --slow\n');
+}
+
+if (failed.length > 0) {
+  process.stdout.write(`\n⛔ ${failed.map((f) => f.id).join(', ')} — the tree is not green.\n`);
+  process.exit(1);
+}
+
+process.stdout.write(
+  '\n✅ ci:local is green.\n' +
+    '⚠ That is step 7, not step 11. A green local runner over an unpushed tree is\n' +
+    '   not a closed phase — real GitHub CI on all three operating systems is.\n',
+);

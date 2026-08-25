@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "संस्करण {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "विकासाधीन। संस्करण 1.0.0 तक कोई डाउनलोड नहीं है।",
+    "subtitle": "पीयर-टू-पीयर सहयोग के साथ एक DAW।",
+    "tagline": "चार प्रोड्यूसर। एक सेशन।"
+  },
+  "language": {
+    "label": "भाषा"
+  },
+  "theme": {
+    "dark": "गहरा",
+    "label": "थीम",
+    "light": "हल्का",
+    "toggle": "थीम बदलें"
+  }
+}
