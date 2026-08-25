@@ -119,9 +119,10 @@ describe('tokens.defined', () => {
     // somebody wrote the value a second time, and two copies drift.
     for (const selector of [':root:not([data-theme])', ":root[data-theme='light']"]) {
       for (const [name, value] of declarationsIn(css, selector)) {
-        expect(value, `${selector} declares ${name} as a literal instead of var(--light-…)`).toMatch(
-          /^var\(--light-[\w-]+\)$/,
-        );
+        expect(
+          value,
+          `${selector} declares ${name} as a literal instead of var(--light-…)`,
+        ).toMatch(/^var\(--light-[\w-]+\)$/);
       }
     }
   });

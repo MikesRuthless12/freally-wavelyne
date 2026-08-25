@@ -1,0 +1,176 @@
+# cargo-deny — the licence gate.
+#
+# ⛔ THIS IS A BUILD GATE, NOT A JUDGEMENT CALL.
+#
+# Freally Ronin is a **proprietary, All-Rights-Reserved** product that is given
+# away free of charge. A copyleft dependency arriving transitively is therefore
+# not a style disagreement — it is a legal problem, and the worst possible day
+# to discover it is release day, when the fix is "rewrite the feature".
+#
+# ⛔ **Freally MIDI Master caught `vst3-sys` exactly this way.** It is the
+# obvious Rust choice for VST3 hosting and it is GPLv3, and if `cargo deny` had
+# been advisory it would have shipped. That precedent is why TASK-069 goes
+# through a thin C++ bridge to the official Steinberg SDK instead, and why the
+# answer to "this crate I want brings GPL in transitively" is **a different
+# crate** — never an exception in this file.
+#
+# ⚠ `cargo deny` fails the build. It does not warn. If you are reading this
+# because a build went red, the fix is upstream of here.
+
+[graph]
+# Every target Ronin ships to. A dependency that is GPL only on Linux is still
+# a GPL dependency, so all five are in the graph.
+targets = [
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+  "x86_64-unknown-linux-gnu",
+]
+all-features = false
+
+[advisories]
+# ⛔ A yanked crate fails the build. A yank is the author saying "do not use
+# this version", and there is no reading of that which is compatible with
+# shipping it.
+yanked = "deny"
+
+# ⛔ **Vulnerabilities always fail.** That is the default and it is not
+# configurable here on purpose — there is no line in this file that can make a
+# CVE advisory pass.
+#
+# ⚠ **`unmaintained` is scoped to crates this workspace depends on directly.**
+#
+# The alternative was tried first and it is untenable: `unmaintained = "all"`
+# fails on **fifteen** advisories today, every one of them inside Tauri's own
+# graph and none of them a vulnerability — the archived gtk-rs GTK3 bindings
+# (ten), `proc-macro-error`, and four crates from the archived rust-unic family
+# reached through `urlpattern`. None has a safe upgrade, because none has a
+# maintained release, and nobody on this project can fix any of them.
+#
+# ⛔ A gate that is permanently red for reasons the team cannot act on is a gate
+# the team stops reading — and the day it goes red for a real reason, nobody
+# will notice. So the scope is narrowed to the decisions that *are* ours: if
+# Ronin picks up an unmaintained crate directly, this fails. If Tauri did, it is
+# recorded here and revisited on every Tauri upgrade instead of blocking.
+#
+# ⚠ The GTK3 half is worth knowing about beyond the advisory. `prd.md` § 2.2
+# says never to link GTK3 into a process that hosts plugins, which is why
+# dialogs use `rfd` with the XDG portal backend. Tauri's Linux webview pulls
+# GTK3 in regardless — that is a constraint of the shell, and Phase 6's answer
+# is that plugins run in `ronin-hostproc`, a separate process with no webview
+# in it at all.
+unmaintained = "workspace"
+
+# Every ignore is a dated decision with a reason and a way out. A bare advisory
+# ID with no note is how a real vulnerability gets silenced by somebody clearing
+# a red build at one in the morning.
+ignore = []
+
+# ⚠ `licenses`, with the American spelling: it is cargo-deny's schema key, not
+# a house style choice. `[licences]` is silently "an unexpected key" and the
+# whole gate stops running.
+[licenses]
+version = 2
+
+# ── The allowlist ───────────────────────────────────────────────────────────
+# Permissive, or weak-copyleft at file scope only (MPL-2.0). Nothing here
+# reaches into Ronin's own source.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MPL-2.0",       # File-scope copyleft. `symphonia` is here, and it is fine:
+                   # the obligation is to publish changes to *those files*, and
+                   # Ronin does not change them.
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "CC0-1.0",
+  "BSL-1.0",
+  "OpenSSL",       # ⚠ The dual OpenSSL/SSLeay text, which is BSD-shaped. Only
+                   # reachable transitively via `ring`-family crates.
+]
+
+# ⛔ WHERE THE GPL DENIAL LIVES NOW — read this before adding anything above.
+#
+# cargo-deny v2 **removed `licenses.deny`**: the allowlist is exhaustive, so a
+# licence that is not in `allow` above already fails the build. GPL, LGPL, AGPL,
+# SSPL and the non-commercial Creative Commons variants are therefore denied by
+# their absence, which is correct but *silent* — and a rule nobody can see is a
+# rule somebody will relax by accident while adding an unrelated licence.
+#
+# ⛔ So the explicit denial is asserted somewhere it can carry its reason:
+# `scripts/check-licences.mjs` fails by name on GPL-*, LGPL-*, AGPL-*, SSPL-*
+# and CC-BY-NC-*, over **both** `Cargo.lock` and `package-lock.json`. That
+# second half matters — cargo-deny never sees the npm tree at all, and Ronin's
+# front end is half the product.
+#
+# ⚠ There is no "but it is only a build dependency" case. A GPL build tool whose
+# output is linked, a GPL proc-macro, and a GPL crate in the binary all reach
+# the same place, and the distinction is one nobody wants to be arguing about
+# with a lawyer.
+
+# ⛔ A dependency whose licence cannot be determined is a **failure**, not a
+# warning. "Unknown" is how a GPL crate gets in wearing no label. 0.93 is high
+# enough that a mangled or truncated licence file does not get matched to the
+# permissive text it half-resembles.
+confidence-threshold = 0.93
+
+# ⚠ Ronin's own crates carry `LicenseRef-AllRightsReserved`, which is not on the
+# allowlist and must not be — allowing that string globally would also allow a
+# *third-party* crate that happened to use it. `private.ignore` is the precise
+# tool: it skips crates that are `publish = false`, which is every crate in this
+# workspace and nothing else.
+private = { ignore = true }
+
+# No exceptions. The table is present and empty on purpose: an absent table
+# reads as "nobody thought about it", and an empty one reads as "no".
+exceptions = []
+
+[[licenses.clarify]]
+# `ring` splits its licence across files and cargo-deny cannot read it whole.
+# The terms are BSD-shaped and the ISC/MIT/OpenSSL triple is what the project
+# itself states.
+name = "ring"
+expression = "MIT AND ISC AND OpenSSL"
+license-files = [{ path = "LICENSE", hash = 0xbd0eed23 }]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# ⚠ A workspace path dependency has no version requirement and reads as a
+# wildcard. The rule is about *registry* dependencies, where `"*"` means "any
+# future breaking release, silently" — it is not about `crates/ronin-audio`.
+allow-wildcard-paths = true
+highlight = "all"
+
+# ⛔ Crates that must never appear, whatever their licence says.
+deny = [
+  # ⛔ GPLv3, because it derives from the **old** Steinberg SDK — a fact about
+  # this crate, not about VST3 and not about Rust. It is the obvious Rust VST3
+  # binding and `nih-plug` uses it, which is how "Rust plus VST3 equals GPL"
+  # became folklore. Freally MIDI Master caught it late.
+  #
+  # ⚠ The ban stands even though the SDK itself went **MIT** with VST 3.8 in
+  # late 2025 (`prd.md` § 15.1): the relicensing does not reach back into a
+  # separately-authored GPLv3 derivative. The permissive Rust path is `vst3` /
+  # `vst3-bindgen` (coupler-rs), MIT and Apache-2.0 — see TASK-069.
+  { name = "vst3-sys" },
+]
+
+# ⚠ Skip-lists are where a ban quietly stops meaning anything. Empty, and every
+# future entry gets a reason on the same line.
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# ⛔ crates.io only. A git dependency is a moving target with no audit trail and
+# no licence guarantee, and it is exactly how an unvetted crate gets in.
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

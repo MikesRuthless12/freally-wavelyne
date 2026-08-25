@@ -170,8 +170,7 @@ describe('tokens.contrast — the light theme is checked twice, on purpose', () 
     // Guards against the mapping silently resolving to the dark values, which
     // would make every assertion above pass while the light theme did nothing.
     const changed = [...lightMapping.keys()].filter(
-      (token) =>
-        resolveColour(token, dark, lightMapping) !== resolveColour(token, dark, new Map()),
+      (token) => resolveColour(token, dark, lightMapping) !== resolveColour(token, dark, new Map()),
     );
     expect(changed.length).toBeGreaterThan(20);
   });
@@ -191,9 +190,10 @@ describe('the recorded limits', () => {
       expect(measured, `${entry.theme}: ${entry.token} on ${entry.ground}`).toBeGreaterThanOrEqual(
         LARGE_OR_NON_TEXT,
       );
-      expect(entry.reason.length, 'a recorded limit with no reason is an exemption').toBeGreaterThan(
-        40,
-      );
+      expect(
+        entry.reason.length,
+        'a recorded limit with no reason is an exemption',
+      ).toBeGreaterThan(40);
     }
   });
 });

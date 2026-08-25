@@ -30,6 +30,10 @@
 /node_modules/
 /dist/
 /src-tauri/target/
+# Tauri regenerates this on every build from tauri.conf.json and the capability
+# files. It is build output that happens to be JSON, and committing it means
+# reviewing a machine-written schema diff on every config change.
+/src-tauri/gen/
 /playwright-report/
 /test-results/
 *.tsbuildinfo
