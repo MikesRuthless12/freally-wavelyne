@@ -125,6 +125,30 @@
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
 
+  /* ─────────────────────────────────────────────────────────────────────
+   * THE WORDMARK — the footer's extruded product name.
+   *
+   * ⛔ **Roles, not colours, because the two themes want different pictures.**
+   * In the dark theme the word is metal catching a purple light. In the light
+   * theme it is purple type cut into the page, with a black side and a white
+   * highlight — owner's call, and it is a different design rather than the same
+   * one inverted. So the stylesheet asks for `--wordmark-face`, never for
+   * `--color-text`, and the two themes answer differently.
+   *
+   * ⚠ Every one is a `var()` onto an existing colour rather than a new literal.
+   * That keeps the palette to one set of values, and keeps these out of
+   * `tokens.contrast.test.ts`'s categorisation — they are compositions of
+   * already-checked colours, not new colours to check.
+   * ───────────────────────────────────────────────────────────────────── */
+  --wordmark-face: var(--color-text);
+  --wordmark-face-2: var(--color-text-2);
+  --wordmark-side: var(--color-text-2);
+  --wordmark-side-2: var(--color-text-3);
+  --wordmark-side-3: var(--color-border);
+  --wordmark-sheen: var(--color-primary);
+  --wordmark-gleam: var(--color-primary-hot);
+  --wordmark-lip: var(--color-primary);
+
   /* ── Typography — § F-24, the OS's own fonts ─────────────────────────
    * ⛔ No font file, no CDN, no @font-face. The system stack is guaranteed
    * present for every script the OS supports, so no locale can render tofu.
@@ -287,6 +311,20 @@
     --peer-3: var(--light-peer-3);
     --peer-4: var(--light-peer-4);
     --blade: var(--light-blade);
+
+    /* The wordmark in the light theme: purple type, black side, white gleam.
+     * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
+     * and it is right to: a `--color-*` reference in this block would resolve
+     * through whatever the theme happened to be rather than being the light
+     * theme's own answer. */
+    --wordmark-face: var(--light-primary-hot);
+    --wordmark-face-2: var(--light-primary);
+    --wordmark-side: var(--light-blade);
+    --wordmark-side-2: var(--light-blade);
+    --wordmark-side-3: var(--light-blade);
+    --wordmark-sheen: var(--light-primary-hot);
+    --wordmark-gleam: var(--light-bg);
+    --wordmark-lip: var(--light-blade);
   }
 }
 
@@ -325,6 +363,20 @@
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
   --blade: var(--light-blade);
+
+  /* The wordmark in the light theme: purple type, black side, white gleam.
+   * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
+   * and it is right to: a `--color-*` reference in this block would resolve
+   * through whatever the theme happened to be rather than being the light
+   * theme's own answer. */
+  --wordmark-face: var(--light-primary-hot);
+  --wordmark-face-2: var(--light-primary);
+  --wordmark-side: var(--light-blade);
+  --wordmark-side-2: var(--light-blade);
+  --wordmark-side-3: var(--light-blade);
+  --wordmark-sheen: var(--light-primary-hot);
+  --wordmark-gleam: var(--light-bg);
+  --wordmark-lip: var(--light-blade);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

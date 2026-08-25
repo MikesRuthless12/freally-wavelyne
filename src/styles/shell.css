@@ -189,13 +189,13 @@
    * comes from above, and a diagonal extrusion would put a second one in the
    * room.
    */
-  color: var(--color-text-2);
+  color: var(--wordmark-side);
   text-shadow:
-    0 1px 0 var(--color-text-2),
-    0 2px 0 var(--color-text-3),
-    0 3px 0 var(--color-text-3),
-    0 4px 0 var(--color-border),
-    0 5px 0 var(--color-border),
+    0 1px 0 var(--wordmark-side),
+    0 2px 0 var(--wordmark-side-2),
+    0 3px 0 var(--wordmark-side-2),
+    0 4px 0 var(--wordmark-side-3),
+    0 5px 0 var(--wordmark-side-3),
     /*
      * ⛔ **A crisp purple LIP at the base of the side, not a purple glow.**
      *
@@ -210,8 +210,8 @@
      * put a visible shadow, and it needs no alpha — so it works on every engine
      * without `color-mix`, which macOS's floor does not have.
      */
-    0 6px 0 var(--color-primary),
-    0 7px 0 var(--color-primary),
+    0 6px 0 var(--wordmark-lip),
+    0 7px 0 var(--wordmark-lip),
     0 10px 14px rgb(0 0 0 / 45%);
 }
 
@@ -248,24 +248,41 @@
      *
      *   1. **The gleam** — a band on the app's cut axis, parked off the edge
      *      until it is asked for and transparent everywhere else.
-     *      ⚠ `--color-primary-hot` at its core rather than white: the face
-     *      below is near-white in the dark theme and near-black in the light
-     *      one, so a white streak is invisible in one of them. A saturated
-     *      purple is mid-luminance and reads against both.
+     *      ⚠ Its colours come from `--wordmark-*` roles rather than straight
+     *      from the palette, because the two themes want different pictures —
+     *      metal catching a purple light, and purple type catching a white
+     *      one.
      *   2. **The face** — a vertical gradient, bright at the cap height and
-     *      falling toward the baseline, so the front of the letters agrees
-     *      with the same overhead light the extrusion does.
+     *      falling toward the baseline, so the front of the letters agrees with
+     *      the same overhead light the extrusion does. Near-white to grey in
+     *      the dark theme; violet to deeper violet in the light one.
      */
     background-image:
+      /*
+       * ⛔ **The gleam is shaped like a real specular highlight, not like a
+       * band.** Light on a curved metal face does not arrive and leave at the
+       * same rate: there is a wide, faint sheen either side of a narrow, hot
+       * core, and the falloff is gradual rather than a hard edge. Five stops
+       * per side give that; the flat three-stop band it replaced read as the
+       * word changing colour, which is what a paint roller looks like rather
+       * than a reflection.
+       *
+       * ⚠ The core reaches full white in the light theme and full
+       * `--color-primary-hot` in the dark one — see `--wordmark-gleam`. A single
+       * colour cannot serve both: the face is near-white in one and deep purple
+       * in the other, and a highlight has to out-shine whatever it lands on.
+       */
       linear-gradient(
         var(--cut-angle),
-        transparent 40%,
-        var(--color-primary) 45%,
-        var(--color-primary-hot) 50%,
-        var(--color-primary) 55%,
-        transparent 60%
+        transparent 30%,
+        var(--wordmark-sheen) 40%,
+        var(--wordmark-gleam) 47%,
+        var(--wordmark-gleam) 50%,
+        var(--wordmark-gleam) 53%,
+        var(--wordmark-sheen) 60%,
+        transparent 70%
       ),
-      linear-gradient(180deg, var(--color-text) 0%, var(--color-text-2) 100%);
+      linear-gradient(180deg, var(--wordmark-face) 0%, var(--wordmark-face-2) 100%);
     background-size:
       200% 100%,
       100% 100%;
