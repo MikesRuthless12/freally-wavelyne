@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "开发中。1.0.0 版本之前不提供下载。",
     "subtitle": "内置点对点协作的 DAW。",
-    "tagline": "四位制作人，同一个工程。"
+    "tagline": "四位制作人，同一个工程，无主。"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示"

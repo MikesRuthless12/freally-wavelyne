@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "開発中です。バージョン 1.0.0 までダウンロードはありません。",
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
-    "tagline": "4人のプロデューサー、ひとつのセッション。"
+    "tagline": "4人のプロデューサー、ひとつのセッション、主なし。"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去"

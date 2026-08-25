@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "En desarrollo. No habrá descargas hasta la versión 1.0.0.",
     "subtitle": "Una DAW con colaboración entre pares integrada.",
-    "tagline": "Cuatro productores. Una sesión."
+    "tagline": "Cuatro productores. Una sesión. Sin amo."
   },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}"

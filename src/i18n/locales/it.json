@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "In sviluppo. Nessun download fino alla versione 1.0.0.",
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
-    "tagline": "Quattro producer. Una sessione."
+    "tagline": "Quattro producer. Una sessione. Senza padrone."
   },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}"

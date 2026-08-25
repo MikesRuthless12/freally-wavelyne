@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "In ontwikkeling. Er zijn geen downloads tot versie 1.0.0.",
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
-    "tagline": "Vier producers. Eén sessie."
+    "tagline": "Vier producers. Eén sessie. Geen meester."
   },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen"

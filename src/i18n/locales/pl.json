@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "W budowie. Nie ma plików do pobrania aż do wersji 1.0.0.",
     "subtitle": "DAW z wbudowaną współpracą peer-to-peer.",
-    "tagline": "Czterech producentów. Jedna sesja."
+    "tagline": "Czterech producentów. Jedna sesja. Bez pana."
   },
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
