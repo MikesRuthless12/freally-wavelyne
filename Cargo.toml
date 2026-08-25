@@ -64,9 +64,23 @@ ronin-synth = { path = "synth" }
 # so a new crate cannot quietly opt out of the standard by omission.
 [workspace.lints.rust]
 missing_docs = "warn"
-unsafe_code = "warn"          # ⚠ not "forbid": the VST3 C++ bridge needs it in
-                              # Phase 6, and it is allowed there explicitly and
-                              # nowhere else.
+unsafe_code = "warn"          # ⚠ not "forbid". Two places allow it explicitly,
+                              # each with `#![allow(unsafe_code)]` and a written
+                              # reason at the top of the file, and nowhere else:
+                              #
+                              #   • `crates/ronin-audio/src/schedule.rs` — the
+                              #     render-plan handover. Ownership of a plan
+                              #     moves between the scheduler and the audio
+                              #     thread through `AtomicPtr`, so that the
+                              #     audio thread never allocates and never
+                              #     frees. The safe alternative is `ArcSwap`,
+                              #     and it is not safe *enough*: dropping the
+                              #     last `Arc` deallocates, on whichever thread
+                              #     happens to hold it, which is a click nobody
+                              #     can reproduce.
+                              #   • The VST3 C++ bridge in Phase 6.
+                              #
+                              # ⛔ A third site is a conversation, not an edit.
 unused_crate_dependencies = "warn"
 
 [workspace.lints.clippy]

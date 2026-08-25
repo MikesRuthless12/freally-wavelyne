@@ -1,0 +1,481 @@
+//! ⛔ **THE gate.** The audio thread allocates nothing, and this is what proves
+//! it rather than a rule in a document that everybody agrees with and nobody can
+//! check.
+//!
+//! Build Philosophy §3 says the callback allocates nothing, locks nothing and
+//! blocks nothing. Two of those three are visible in review — a `Mutex` and a
+//! `println!` are words you can search for. Allocation is not: `Vec::push` on a
+//! vector with spare capacity is free and on a full one is a `malloc`,
+//! `format!` allocates, `collect()` allocates, `Box::new` allocates, and every
+//! one of them looks exactly like ordinary Rust. The only way to know is to
+//! count.
+//!
+//! ⛔ **It is written in Phase 2, before the graph gets complicated**, and the
+//! guide says why: retrofitting it means auditing twelve phases of code instead
+//! of one, and by then the first offender has been there long enough that
+//! removing it is a redesign.
+//!
+//! ## How the counting works
+//!
+//! A global allocator wrapping the system one, with a counter that is **armed**
+//! rather than always on. Test harnesses allocate constantly — the harness
+//! itself, the panic machinery, `Vec`s in the test body — so a counter that ran
+//! all the time would count all of that and never be zero. `armed()` opens a
+//! window around exactly the call being measured.
+//!
+//! ⚠ **The counter is a plain `AtomicUsize` and the arm flag is thread-local**,
+//! which is the pair that makes this work under `cargo test`'s thread pool.
+//! Rust runs tests in parallel in one process, so a global arm flag would have
+//! one test's allocations counted against another's window — intermittently,
+//! and only when the machine was busy enough to interleave them. That is the
+//! worst possible failure for a gate: it goes red on CI, green locally, and
+//! everybody learns to re-run it.
+//!
+//! ## Watched failing
+//!
+//! ⛔ Every assertion here was watched going red before it was allowed to go
+//! green. The log is in `allocation_is_actually_detected`, which is a permanent
+//! version of that check: it allocates on purpose inside an armed window and
+//! fails if the counter does not notice. Without it, a broken allocator hook —
+//! a `#[global_allocator]` that stops being registered, a `cfg` that excludes
+//! it — turns every other test in this file into a green test of nothing.
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Instant;
+
+use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
+use ronin_audio::schedule::{self, AudioSide};
+
+// ⚠ An integration test binary links the whole crate's dependency list, so
+// `unused_crate_dependencies` fires on every dependency this particular test
+// does not name — and CI runs clippy with `-D warnings`. These three lines are
+// the documented way to say "linked, deliberately not used here". ⛔ They are
+// not an `#[allow]`: keeping the lint on means a dependency that becomes
+// genuinely unused *by the library* is still a build failure.
+use cpal as _;
+use serde as _;
+use ts_rs as _;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The counting allocator
+// ─────────────────────────────────────────────────────────────────────────────
+
+thread_local! {
+    /// Is this thread inside a measured window?
+    ///
+    /// ⛔ Thread-local, not global. See the module comment: a global flag under
+    /// `cargo test`'s parallel harness counts other tests' allocations into this
+    /// one's window, intermittently.
+    static ARMED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Allocations seen while armed. ⚠ Global because the allocator hook is.
+static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
+/// Frees seen while armed. A deallocation on the audio thread is as forbidden as
+/// an allocation, and it is the one people forget — dropping a `Box` is a free.
+static DEALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
+
+struct CountingAllocator;
+
+// ⛔ `unsafe impl` is required by `GlobalAlloc` itself; every method here just
+// forwards to `System` after bumping a counter.
+#[allow(unsafe_code)]
+unsafe impl GlobalAlloc for CountingAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        if ARMED.with(Cell::get) {
+            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        }
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        if ARMED.with(Cell::get) {
+            DEALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        }
+        unsafe { System.dealloc(ptr, layout) }
+    }
+
+    // ⛔ `realloc` is NOT left to the default implementation. The default calls
+    // `alloc` then `dealloc`, which this hook would see — but only *sometimes*:
+    // an allocator that can grow in place returns without calling either, and
+    // `Vec::push` on a nearly-full vector is exactly that case. Counting it
+    // here means a grow-in-place is caught too.
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if ARMED.with(Cell::get) {
+            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        }
+        unsafe { System.realloc(ptr, layout, new_size) }
+    }
+
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        if ARMED.with(Cell::get) {
+            ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        }
+        unsafe { System.alloc_zeroed(layout) }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: CountingAllocator = CountingAllocator;
+
+/// What happened inside one measured window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Counted {
+    allocations: usize,
+    deallocations: usize,
+}
+
+impl Counted {
+    fn is_clean(self) -> bool {
+        self.allocations == 0 && self.deallocations == 0
+    }
+}
+
+/// Runs `body` with the counter armed, and reports what it did.
+///
+/// ⚠ **Nothing between `set(true)` and `set(false)` may allocate except the code
+/// under test.** That includes the closure's own captures, which is why callers
+/// build everything they need *before* calling this.
+fn armed<T>(body: impl FnOnce() -> T) -> (T, Counted) {
+    ALLOCATIONS.store(0, Ordering::Relaxed);
+    DEALLOCATIONS.store(0, Ordering::Relaxed);
+
+    ARMED.with(|flag| flag.set(true));
+    let value = body();
+    ARMED.with(|flag| flag.set(false));
+
+    (
+        value,
+        Counted {
+            allocations: ALLOCATIONS.load(Ordering::Relaxed),
+            deallocations: DEALLOCATIONS.load(Ordering::Relaxed),
+        },
+    )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fixtures
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A plan shaped like a real session: `tracks` captures, each through a fader,
+/// summed into a master fader, out to a stereo pair.
+fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
+    let mut builder = GraphBuilder::new();
+    let mut faders = Vec::with_capacity(tracks);
+    for index in 0..tracks {
+        let capture = builder.add(
+            NodeKind::Capture {
+                channel: u16::try_from(index % 2).unwrap_or(0),
+            },
+            &[],
+        );
+        faders.push(builder.add(NodeKind::Gain { gain: 0.7 }, &[capture]));
+    }
+    let bus = builder.add(NodeKind::Sum, &faders);
+    let master = builder.add(NodeKind::Gain { gain: 0.9 }, &[bus]);
+    builder.add(NodeKind::Emit { channel: 0 }, &[master]);
+    builder.add(NodeKind::Emit { channel: 1 }, &[master]);
+    // ⚠ `match` rather than `expect`: `allow-expect-in-tests` in `clippy.toml`
+    // covers `#[test]` functions and `#[cfg(test)]` modules, and an integration
+    // test's free helper is neither. The panic message is better anyway — it
+    // names the build error instead of the word "builds".
+    match builder.build(frames) {
+        Ok(plan) => Box::new(plan),
+        Err(error) => panic!("the session graph does not build: {error:?}"),
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔ THE CANARY — without this, every test below is a test of nothing
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn allocation_is_actually_detected() {
+    // ⛔ **TRAP 1, permanently.** If `#[global_allocator]` stops being applied —
+    // a `cfg`, a feature, a second allocator winning, a harness change — every
+    // other assertion in this file silently becomes "zero allocations were
+    // counted because nothing counts allocations". This is the one test that
+    // fails in that world.
+    let (_, counted) = armed(|| {
+        let mut victim: Vec<u64> = Vec::new();
+        for value in 0..64 {
+            victim.push(value);
+        }
+        victim.len()
+    });
+    assert!(
+        counted.allocations > 0,
+        "the counting allocator did not see a Vec grow 64 times — it is not installed"
+    );
+}
+
+#[test]
+fn deallocation_is_actually_detected() {
+    // The other half. Dropping a `Box` is a `free`, and a free on the audio
+    // thread is exactly as forbidden as a malloc — it is the one people forget,
+    // because nothing in the source says "allocate".
+    let boxed: Box<[u8; 4096]> = Box::new([0; 4096]);
+    let (_, counted) = armed(move || {
+        drop(boxed);
+    });
+    assert!(
+        counted.deallocations > 0,
+        "the counting allocator did not see a Box drop — it is not installed"
+    );
+}
+
+#[test]
+fn the_arm_flag_closes_again() {
+    // ⚠ A window that never closed would make every *later* test in this thread
+    // count its own harness allocations and fail for no reason. Cheap to check,
+    // and the failure it prevents is deeply confusing.
+    let (_, _) = armed(|| ());
+    // Allocate hard, outside any window. If the flag were stuck open this would
+    // register, and every later test in this thread would fail for a reason that
+    // has nothing to do with what it is testing.
+    let mut noisy: Vec<u8> = Vec::new();
+    for value in 0_u8..64 {
+        noisy.push(value);
+    }
+    assert_eq!(noisy.len(), 64);
+    assert_eq!(ALLOCATIONS.load(Ordering::Relaxed), 0);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔ THE GATE
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn rendering_a_block_allocates_nothing() {
+    let mut plan = session(16, 512);
+    let input = vec![0.25_f32; 512 * 2];
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    // ⚠ One block outside the window first. Nothing in `process` is lazy today,
+    // but a first-call initialisation is the classic way this gate gets a
+    // one-off allocation that only shows on the first block of a session — and
+    // measuring the second block would hide it. So the *warm* call is measured
+    // AND the cold one is measured separately, below.
+    plan.process(&input, 2, &mut output, 2, 512);
+
+    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512));
+    assert_eq!(frames, 512);
+    assert!(
+        counted.is_clean(),
+        "process allocated {} and freed {} — Build Philosophy §3",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn the_very_first_block_allocates_nothing_either() {
+    // ⛔ The cold path, separately. A lazily-initialised anything inside
+    // `process` would pass the warm test above and glitch the first block of
+    // every session — which is the moment a producer presses play.
+    let mut plan = session(16, 512);
+    let input = vec![0.25_f32; 512 * 2];
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512));
+    assert_eq!(frames, 512);
+    assert!(
+        counted.is_clean(),
+        "the first process call allocated {} and freed {}",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn a_hundred_blocks_allocate_nothing() {
+    // ⚠ One block could be clean by luck — a `Vec` with spare capacity does not
+    // allocate until it runs out. A hundred is enough for any hidden growth to
+    // cross a boundary.
+    let mut plan = session(32, 256);
+    let input = vec![0.1_f32; 256 * 2];
+    let mut output = vec![0.0_f32; 256 * 2];
+    plan.process(&input, 2, &mut output, 2, 256);
+
+    let (_, counted) = armed(|| {
+        for _ in 0..100 {
+            plan.process(&input, 2, &mut output, 2, 256);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "100 blocks allocated {} and freed {}",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn swapping_to_a_new_plan_allocates_nothing_and_frees_nothing() {
+    // ⛔ **The whole reason `schedule.rs` exists.** The obvious implementation —
+    // an `Arc<RenderPlan>` the audio thread loads each block — passes every
+    // rendering test above and fails this one, because dropping the old plan is
+    // a `free()` and the audio thread is sometimes the one holding the last
+    // reference. Watched failing: replacing `Box::into_raw(old)` in
+    // `take_pending` with `drop(old)` turns this red and nothing else.
+    let (scheduler, mut audio): (_, AudioSide) = schedule::channel();
+    scheduler.publish(session(8, 128));
+    audio.take_pending();
+
+    let input = vec![0.2_f32; 128 * 2];
+    let mut output = vec![0.0_f32; 128 * 2];
+    audio.render(&input, 2, &mut output, 2, 128);
+
+    // The scheduler builds the replacement — on this thread, before the window.
+    scheduler.publish(session(9, 128));
+
+    let (swapped, counted) = armed(|| {
+        let swapped = audio.take_pending();
+        audio.render(&input, 2, &mut output, 2, 128);
+        swapped
+    });
+
+    assert!(swapped, "the plan was not picked up");
+    assert!(
+        counted.is_clean(),
+        "the swap allocated {} and freed {} — the old plan was dropped on the audio thread",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn a_deferred_swap_allocates_nothing_either() {
+    // The other branch of `take_pending`: nothing collected, so it declines.
+    // ⚠ Bumping the deferral counter must not allocate, and neither must the
+    // early return.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(4, 128));
+    audio.take_pending();
+    scheduler.publish(session(5, 128));
+    audio.take_pending(); // fills the retirement slot
+    scheduler.publish(session(6, 128));
+
+    let (swapped, counted) = armed(|| audio.take_pending());
+    assert!(!swapped, "it swapped with nowhere to retire to");
+    assert!(counted.is_clean(), "a deferral allocated {counted:?}");
+}
+
+#[test]
+fn rendering_silence_with_no_plan_allocates_nothing() {
+    // ⚠ The state between the device opening and the project loading, which is
+    // every cold start. It renders silence, and it must do so without touching
+    // the allocator any more than a full graph does.
+    let (_scheduler, mut audio) = schedule::channel();
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    let (frames, counted) = armed(|| audio.render(&[], 0, &mut output, 2, 512));
+    assert_eq!(frames, 0);
+    assert!(counted.is_clean(), "silence allocated {counted:?}");
+}
+
+#[test]
+fn a_clamped_block_allocates_nothing() {
+    // ⛔ The path that would be most tempting to "fix" with a `Vec::resize`. A
+    // callback arriving with more frames than the plan was built for must clamp,
+    // not grow — growing here is an allocation at the exact moment the device
+    // changed shape under the engine.
+    let mut plan = session(4, 64);
+    let input = vec![0.1_f32; 1024 * 2];
+    let mut output = vec![0.0_f32; 1024 * 2];
+    plan.process(&input, 2, &mut output, 2, 64);
+
+    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 1024));
+    assert_eq!(frames, 64, "it did not clamp");
+    assert!(counted.is_clean(), "a clamped block allocated {counted:?}");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The per-block budget
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The share of one block's wall-clock time the graph may take.
+///
+/// ⛔ **A share, not a microsecond count.** A fixed ceiling is a number that is
+/// generous on the developer's machine and impossible on the slowest CI runner,
+/// and the "fix" is always to raise it until it stops failing. A block at 48 kHz
+/// and 128 frames is 2.67 ms of audio; taking more than a fifth of that to sum
+/// thirty-two tracks means something is wrong with the code rather than with the
+/// machine.
+///
+/// ⚠ Generous on purpose. This is a **regression** gate: its job is to notice a
+/// change that makes rendering ten times more expensive, not to hold a
+/// performance target. The number to watch is the one it prints.
+const BUDGET_SHARE: f64 = 0.20;
+
+/// Renders `blocks` blocks and returns the mean microseconds each one took.
+fn cost_per_block(tracks: usize, frames: usize, blocks: usize) -> f64 {
+    let mut plan = session(tracks, frames);
+    let input = vec![0.15_f32; frames * 2];
+    let mut output = vec![0.0_f32; frames * 2];
+    // ⚠ Warm-up outside the timing, so the first-touch page faults on the
+    // scratch are not charged to the measurement.
+    for _ in 0..16 {
+        plan.process(&input, 2, &mut output, 2, frames);
+    }
+
+    let started = Instant::now();
+    for _ in 0..blocks {
+        plan.process(&input, 2, &mut output, 2, frames);
+    }
+    let elapsed = started.elapsed();
+
+    #[allow(clippy::cast_precision_loss)]
+    let mean = elapsed.as_secs_f64() * 1_000_000.0 / blocks as f64;
+    mean
+}
+
+#[test]
+fn the_per_block_cost_is_a_number_in_the_log_and_under_its_ceiling() {
+    // ⛔ **It prints a table.** The guide's point: *"a regression then shows up
+    // as a number in CI rather than as a click in somebody's session"*. Run with
+    // `cargo test -- --nocapture` to read it.
+    println!("\n  per-block cost, 48 kHz, 32 tracks into a bus into a master");
+    println!("  ┌────────┬────────────┬────────────┬────────┐");
+    println!("  │ frames │  budget µs │   actual µs│  share │");
+    println!("  ├────────┼────────────┼────────────┼────────┤");
+
+    let mut over: Vec<String> = Vec::new();
+    for frames in [128_usize, 512] {
+        let budget_us = f64::from(u32::try_from(frames).unwrap_or(u32::MAX)) / 48_000.0 * 1e6;
+        let actual_us = cost_per_block(32, frames, 2_000);
+        let share = actual_us / budget_us;
+        // ⚠ The column is a percentage, so it is printed as one. The first
+        // version printed the raw ratio with a `%` after it — every row read
+        // "0.0%" whatever the cost was, which is a table that cannot show a
+        // regression, which is the only thing it is for.
+        let percent = share * 100.0;
+        println!("  │ {frames:>6} │ {budget_us:>10.1} │ {actual_us:>10.1} │ {percent:>5.2}% │");
+        if share > BUDGET_SHARE {
+            over.push(format!(
+                "{frames} frames took {actual_us:.1} µs, which is {:.0}% of the block \
+                 (ceiling {:.0}%)",
+                share * 100.0,
+                BUDGET_SHARE * 100.0
+            ));
+        }
+    }
+    println!("  └────────┴────────────┴────────────┴────────┘\n");
+
+    assert!(over.is_empty(), "over the per-block budget:\n  {over:?}");
+}
+
+#[test]
+fn the_budget_test_is_measuring_something() {
+    // ⛔ The canary again, in the other direction. A `cost_per_block` that
+    // returned zero — a loop optimised away, a `frames` of nought, a plan that
+    // renders nothing — would pass the budget test for ever with a beautiful
+    // table of zeroes.
+    let cost = cost_per_block(32, 512, 500);
+    assert!(
+        cost > 0.0,
+        "the budget test measured {cost} µs per block, which means it measured nothing"
+    );
+}

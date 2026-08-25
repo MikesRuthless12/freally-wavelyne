@@ -1,0 +1,739 @@
+//! The render graph: what the audio thread walks, and how it is built.
+//!
+//! ⛔ **A plan is built once, off the audio thread, and is never edited.** There
+//! is no `add_node` on a [`RenderPlan`] and there never will be. Adding a track
+//! builds a *new* plan and hands it over ([`crate::schedule`]); the audio thread
+//! reads the one it has and swaps to the new one at a block boundary. That is
+//! the whole architecture, and every other property below falls out of it.
+//!
+//! ⛔ **`process` allocates nothing, and the shape is what guarantees it rather
+//! than a rule somebody follows.** The plan carries its own scratch — sized when
+//! it was built, on the thread that is allowed to allocate — so there is nothing
+//! for the audio thread to reach for. `crates/ronin-audio/tests/audio_thread.rs`
+//! is the gate that proves it, and it was written against this module before the
+//! graph got complicated.
+//!
+//! ## Why the buffers live in the plan
+//!
+//! The obvious layout is an `Arc<RenderPlan>` shared between the two threads,
+//! with the audio thread keeping its scratch beside it. It does not work, for
+//! two reasons that both end in an allocator call on the wrong thread:
+//!
+//! 1. A new plan may need **more** buffers than the old one, and growing the
+//!    scratch is an allocation — on the audio thread, at the moment a user adds
+//!    a track, which is exactly when they are listening.
+//! 2. Dropping the last `Arc` **deallocates**, and with a shared `Arc` there is
+//!    no way to be sure the audio thread is not the one holding it.
+//!
+//! Transferring **ownership** removes both. The scheduler allocates the plan and
+//! its scratch together; the audio thread takes the whole thing and hands the
+//! old one back to be freed by the thread that made it. It also means `process`
+//! can take `&mut self` honestly — the audio thread really does have the plan to
+//! itself — instead of threading interior mutability through a shared object.
+//!
+//! ## Buffer reuse
+//!
+//! [`GraphBuilder::build`] runs a linear-scan allocation over the topological
+//! order: a buffer returns to the free list after its last consumer. A hundred
+//! tracks into a bus into a master needs a handful of buffers, not a hundred and
+//! two. ⚠ It is also the reason a node's output buffer is never one of its own
+//! live inputs, which `process` relies on.
+
+use std::collections::VecDeque;
+
+/// Which node, within one plan.
+///
+/// ⚠ A plain index. Ids are not stable across plans and are not meant to be —
+/// the mixer's own [`crate::mixer`] ids are what survives a rebuild.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct NodeId(pub u32);
+
+/// Which scratch buffer a step reads or writes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct BufferId(pub u32);
+
+/// The most nodes one plan may hold.
+///
+/// ⛔ A ceiling, said out loud, rather than "however many fit". A plan is built
+/// from a project file and a project file is untrusted input (HANDOFF trap 3):
+/// without a bound, a corrupt or hostile file is a topological sort over an
+/// arbitrary node count and an allocation to match.
+pub const MAX_NODES: usize = 8_192;
+
+/// The largest block a plan is prepared to render.
+///
+/// ⛔ Scratch is allocated for this, once, when the plan is built. A callback
+/// that arrives with more frames than this is clamped rather than served, and
+/// [`RenderPlan::process`] says so — growing here would be an allocation on the
+/// audio thread, which is the one thing this module exists to prevent.
+pub const MAX_BLOCK_FRAMES: usize = 8_192;
+
+/// What one node does with its inputs.
+///
+/// ⚠ Deliberately small at Phase 2. Instruments, effects and plugin nodes are
+/// Phases 6 and 7; what is here is the set needed to open a device, pass a
+/// signal through a fader and hear it, which is what this phase is for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NodeKind {
+    /// Fills its buffer with zeroes. The root of a track with nothing on it.
+    Silence,
+    /// Copies one channel of the device's input block.
+    ///
+    /// ⚠ A channel index that the open stream does not have renders silence
+    /// rather than failing. An interface reconnecting with fewer inputs is
+    /// ordinary (TASK-035) and must not stop the transport.
+    Capture {
+        /// Which channel of the incoming interleaved block.
+        channel: u16,
+    },
+    /// Sums its inputs and multiplies by a linear gain.
+    ///
+    /// ⚠ **Linear, not decibels.** The conversion happens once, where a human
+    /// typed the number; a `powf` per block per channel is a real cost and a
+    /// real rounding difference from the value the fader is drawing.
+    Gain {
+        /// Multiplier. `1.0` is unity.
+        gain: f32,
+    },
+    /// Sums its inputs. A bus.
+    Sum,
+    /// Sums its inputs into one channel of the device's output block.
+    Emit {
+        /// Which channel of the outgoing interleaved block.
+        channel: u16,
+    },
+}
+
+/// A node as it is described to the builder.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NodeSpec {
+    /// What it does.
+    pub kind: NodeKind,
+    /// The nodes whose output it reads, in order.
+    pub inputs: Vec<NodeId>,
+}
+
+/// Why a graph could not be turned into a plan.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BuildError {
+    /// A node named an input that does not exist.
+    UnknownInput {
+        /// The node that named it.
+        node: NodeId,
+        /// What it named.
+        input: NodeId,
+    },
+    /// The graph has a cycle, and these nodes are in it.
+    ///
+    /// ⛔ **Reported with the nodes, not as a bare "cycle".** A feedback loop in
+    /// a mixer is something a user built — a send routed back into its own
+    /// source — and "your graph has a cycle" gives them nothing to go and fix.
+    Cycle(Vec<NodeId>),
+    /// More nodes than [`MAX_NODES`].
+    TooManyNodes(usize),
+    /// Nothing in the graph reaches an [`NodeKind::Emit`].
+    ///
+    /// ⚠ A plan with no output is not an error the *engine* has; it is silence,
+    /// which is a legitimate state. It is an error to *build* one, because the
+    /// only way to get here is a bug upstream in whatever assembled it.
+    NoOutput,
+}
+
+/// Builds a plan. ⛔ Off the audio thread, always.
+#[derive(Clone, Debug, Default)]
+pub struct GraphBuilder {
+    nodes: Vec<NodeSpec>,
+}
+
+impl GraphBuilder {
+    /// A builder with nothing in it.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Adds a node and returns its id.
+    ///
+    /// ⚠ Inputs must already have been added. That makes a *backward* reference
+    /// the only kind that can be written, which does not by itself prevent a
+    /// cycle — a caller can rewrite an earlier node's inputs — but it makes the
+    /// ordinary construction order the acyclic one.
+    pub fn add(&mut self, kind: NodeKind, inputs: &[NodeId]) -> NodeId {
+        let id = NodeId(u32::try_from(self.nodes.len()).unwrap_or(u32::MAX));
+        self.nodes.push(NodeSpec {
+            kind,
+            inputs: inputs.to_vec(),
+        });
+        id
+    }
+
+    /// How many nodes have been added.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.nodes.len()
+    }
+
+    /// Is the builder empty?
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.nodes.is_empty()
+    }
+
+    /// Sorts, allocates buffers, and produces a plan ready to hand over.
+    ///
+    /// # Errors
+    /// See [`BuildError`]. Every one of them is a bug in the caller or a corrupt
+    /// project file, and none of them can reach the audio thread — which is the
+    /// point of doing all of this here.
+    #[allow(clippy::too_many_lines)]
+    pub fn build(&self, max_frames: usize) -> Result<RenderPlan, BuildError> {
+        if self.nodes.len() > MAX_NODES {
+            return Err(BuildError::TooManyNodes(self.nodes.len()));
+        }
+
+        let count = self.nodes.len();
+        for (index, node) in self.nodes.iter().enumerate() {
+            for input in &node.inputs {
+                if input.0 as usize >= count {
+                    return Err(BuildError::UnknownInput {
+                        node: NodeId(u32::try_from(index).unwrap_or(u32::MAX)),
+                        input: *input,
+                    });
+                }
+            }
+        }
+
+        if !self
+            .nodes
+            .iter()
+            .any(|node| matches!(node.kind, NodeKind::Emit { .. }))
+        {
+            return Err(BuildError::NoOutput);
+        }
+
+        let order = self.topological_order()?;
+
+        // ── Buffer allocation ────────────────────────────────────────────
+        // ⚠ Linear scan over the topological order. `remaining[n]` is how many
+        // consumers of node `n` have not run yet; when it reaches zero the
+        // buffer goes back on the free list. That is what keeps a hundred
+        // tracks into one bus down to a handful of buffers.
+        let mut remaining = vec![0_u32; count];
+        for node in &self.nodes {
+            for input in &node.inputs {
+                remaining[input.0 as usize] += 1;
+            }
+        }
+
+        let mut free: Vec<BufferId> = Vec::new();
+        let mut assigned = vec![BufferId(u32::MAX); count];
+        let mut next_buffer = 0_u32;
+        let mut steps = Vec::with_capacity(count);
+
+        for &node_id in &order {
+            let index = node_id.0 as usize;
+            let spec = &self.nodes[index];
+
+            let inputs: Vec<BufferId> = spec
+                .inputs
+                .iter()
+                .map(|input| assigned[input.0 as usize])
+                .collect();
+
+            // ⛔ **The output buffer is taken BEFORE the inputs are released.**
+            // Releasing first would let a node be handed one of its own live
+            // input buffers as its output — and `process` reads every input
+            // before writing, so it would read what it had just written. It is
+            // a one-line ordering choice and it is the difference between a
+            // mixer and a feedback howl.
+            let output = free.pop().unwrap_or_else(|| {
+                let id = BufferId(next_buffer);
+                next_buffer += 1;
+                id
+            });
+            assigned[index] = output;
+
+            for input in &spec.inputs {
+                let slot = &mut remaining[input.0 as usize];
+                *slot -= 1;
+                if *slot == 0 {
+                    let buffer = assigned[input.0 as usize];
+                    // ⚠ Never return the buffer we have just taken as the
+                    // output. A node whose only consumer is itself cannot
+                    // happen — that is a cycle — but a node reading the same
+                    // input twice can, and it would push the buffer twice.
+                    if buffer != output && !free.contains(&buffer) {
+                        free.push(buffer);
+                    }
+                }
+            }
+
+            steps.push(Step {
+                node: node_id,
+                kind: spec.kind,
+                inputs: inputs.into_boxed_slice(),
+                output,
+            });
+        }
+
+        let buffer_count = next_buffer as usize;
+        // ⚠  is safe here and clippy is right to ask: the bounds are
+        // two constants, so the max < min case it warns about cannot arise.
+        let frames = max_frames.clamp(1, MAX_BLOCK_FRAMES);
+
+        Ok(RenderPlan {
+            steps: steps.into_boxed_slice(),
+            buffer_count,
+            max_frames: frames,
+            // ⛔ **The one allocation, here, on the thread that is allowed to
+            // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
+            // of vectors is `buffer_count` separate allocations, `buffer_count`
+            // pointer chases per block, and — the part that matters — it makes
+            // reading one buffer while writing another a borrow-checker problem
+            // that is usually "solved" with unsafe. Flat and indexed, it is
+            // neither.
+            scratch: vec![0.0_f32; buffer_count * frames].into_boxed_slice(),
+        })
+    }
+
+    /// Kahn's algorithm, and it names the nodes in a cycle rather than shrugging.
+    fn topological_order(&self) -> Result<Vec<NodeId>, BuildError> {
+        let count = self.nodes.len();
+        let mut indegree = vec![0_u32; count];
+        // `consumers[n]` — who reads node `n`.
+        let mut consumers: Vec<Vec<u32>> = vec![Vec::new(); count];
+
+        for (index, node) in self.nodes.iter().enumerate() {
+            for input in &node.inputs {
+                indegree[index] += 1;
+                consumers[input.0 as usize].push(u32::try_from(index).unwrap_or(u32::MAX));
+            }
+        }
+
+        let mut ready: VecDeque<u32> = (0..count)
+            .filter(|&index| indegree[index] == 0)
+            .map(|index| u32::try_from(index).unwrap_or(u32::MAX))
+            .collect();
+
+        let mut order = Vec::with_capacity(count);
+        while let Some(index) = ready.pop_front() {
+            order.push(NodeId(index));
+            for &consumer in &consumers[index as usize] {
+                let slot = &mut indegree[consumer as usize];
+                *slot -= 1;
+                if *slot == 0 {
+                    ready.push_back(consumer);
+                }
+            }
+        }
+
+        if order.len() != count {
+            // ⛔ Whatever is left with a non-zero indegree is in a cycle or
+            // downstream of one. Reporting the whole set is what lets the caller
+            // say "this send feeds back into its own channel" rather than
+            // "invalid graph".
+            let stuck: Vec<NodeId> = (0..count)
+                .filter(|&index| indegree[index] > 0)
+                .map(|index| NodeId(u32::try_from(index).unwrap_or(u32::MAX)))
+                .collect();
+            return Err(BuildError::Cycle(stuck));
+        }
+
+        Ok(order)
+    }
+}
+
+/// One entry in the plan: a node, where it reads, and where it writes.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// Which node this was.
+    pub node: NodeId,
+    /// What it does.
+    pub kind: NodeKind,
+    /// The buffers it reads, in the order its inputs were declared.
+    pub inputs: Box<[BufferId]>,
+    /// The buffer it writes.
+    pub output: BufferId,
+}
+
+/// An immutable plan, plus the scratch it needs. ⛔ Owned by one thread at a time.
+///
+/// ⚠ `process` takes `&mut self` and that is not a smell: the audio thread
+/// genuinely owns this while it is rendering, because [`crate::schedule`] hands
+/// ownership over rather than sharing a reference. Interior mutability would be
+/// the workaround for a design that shared it, and sharing it is what forces the
+/// allocation this whole module is arranged to avoid.
+#[derive(Debug)]
+pub struct RenderPlan {
+    steps: Box<[Step]>,
+    buffer_count: usize,
+    max_frames: usize,
+    scratch: Box<[f32]>,
+}
+
+impl RenderPlan {
+    /// The steps, in the order they run.
+    #[must_use]
+    pub fn steps(&self) -> &[Step] {
+        &self.steps
+    }
+
+    /// How many scratch buffers it allocated.
+    #[must_use]
+    pub fn buffer_count(&self) -> usize {
+        self.buffer_count
+    }
+
+    /// The largest block it can render without clamping.
+    #[must_use]
+    pub fn max_frames(&self) -> usize {
+        self.max_frames
+    }
+
+    /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
+    ///
+    /// `input` and `output` are interleaved device blocks. Returns how many
+    /// frames were actually rendered, which is `frames` clamped to what the plan
+    /// was built for.
+    ///
+    /// ⚠ **It returns the clamp rather than hiding it.** A callback arriving
+    /// with a bigger block than the plan expects means the device changed shape
+    /// under us; rendering part of it and saying so lets TASK-035's handler
+    /// rebuild, where silently rendering a short block would be a glitch nobody
+    /// could trace.
+    pub fn process(
+        &mut self,
+        input: &[f32],
+        input_channels: u16,
+        output: &mut [f32],
+        output_channels: u16,
+        frames: usize,
+    ) -> usize {
+        let frames = frames.min(self.max_frames).min(if output_channels == 0 {
+            0
+        } else {
+            output.len() / output_channels as usize
+        });
+        if frames == 0 {
+            return 0;
+        }
+
+        let stride = self.max_frames;
+
+        for index in 0..self.steps.len() {
+            // ⚠ Indexed rather than iterated: the loop body needs `&mut
+            // self.scratch` and the step's own fields at the same time, and a
+            // borrow of `self.steps` would hold `self`. Copying the small
+            // `kind` and the buffer ids out first is what keeps this safe with
+            // no `unsafe` and no `RefCell`.
+            let kind = self.steps[index].kind;
+            let out_base = self.steps[index].output.0 as usize * stride;
+
+            match kind {
+                NodeKind::Silence => {
+                    for frame in 0..frames {
+                        self.scratch[out_base + frame] = 0.0;
+                    }
+                }
+                NodeKind::Capture { channel } => {
+                    let channels = input_channels as usize;
+                    let lane = channel as usize;
+                    for frame in 0..frames {
+                        // ⚠ A channel the open stream does not have is silence,
+                        // not a panic and not a wrap. An interface that comes
+                        // back with fewer inputs than it left with is ordinary.
+                        let source = frame * channels + lane;
+                        self.scratch[out_base + frame] = if lane < channels && source < input.len()
+                        {
+                            input[source]
+                        } else {
+                            0.0
+                        };
+                    }
+                }
+                NodeKind::Sum | NodeKind::Gain { .. } => {
+                    for frame in 0..frames {
+                        self.scratch[out_base + frame] = 0.0;
+                    }
+                    for slot in 0..self.steps[index].inputs.len() {
+                        let in_base = self.steps[index].inputs[slot].0 as usize * stride;
+                        for frame in 0..frames {
+                            let value = self.scratch[in_base + frame];
+                            self.scratch[out_base + frame] += value;
+                        }
+                    }
+                    if let NodeKind::Gain { gain } = kind {
+                        for frame in 0..frames {
+                            self.scratch[out_base + frame] *= gain;
+                        }
+                    }
+                }
+                NodeKind::Emit { channel } => {
+                    for frame in 0..frames {
+                        self.scratch[out_base + frame] = 0.0;
+                    }
+                    for slot in 0..self.steps[index].inputs.len() {
+                        let in_base = self.steps[index].inputs[slot].0 as usize * stride;
+                        for frame in 0..frames {
+                            let value = self.scratch[in_base + frame];
+                            self.scratch[out_base + frame] += value;
+                        }
+                    }
+                    let channels = output_channels as usize;
+                    let lane = channel as usize;
+                    if lane < channels {
+                        for frame in 0..frames {
+                            let value = self.scratch[out_base + frame];
+                            let destination = frame * channels + lane;
+                            if destination < output.len() {
+                                output[destination] = value;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        frames
+    }
+
+    /// Fills the output block with silence. ⛔ Allocates nothing.
+    ///
+    /// ⚠ Used when there is no plan yet and when a device changes shape. It is a
+    /// separate function rather than an empty plan because "we have not been
+    /// given a graph" and "the graph renders nothing" are different states, and
+    /// only one of them is worth a banner.
+    pub fn silence(output: &mut [f32]) {
+        for sample in output.iter_mut() {
+            *sample = 0.0;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Capture ch0 → gain → emit ch0. The smallest graph that carries a signal.
+    fn passthrough(gain: f32) -> GraphBuilder {
+        let mut builder = GraphBuilder::new();
+        let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+        let fader = builder.add(NodeKind::Gain { gain }, &[capture]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[fader]);
+        builder
+    }
+
+    #[test]
+    fn a_plan_runs_its_nodes_in_dependency_order() {
+        let plan = passthrough(1.0).build(128).expect("builds");
+        let order: Vec<NodeKind> = plan.steps().iter().map(|step| step.kind).collect();
+        assert!(matches!(order[0], NodeKind::Capture { .. }));
+        assert!(matches!(order[1], NodeKind::Gain { .. }));
+        assert!(matches!(order[2], NodeKind::Emit { .. }));
+    }
+
+    #[test]
+    fn a_signal_reaches_the_output_at_the_gain_it_was_given() {
+        let mut plan = passthrough(0.5).build(4).expect("builds");
+        let input = [1.0_f32, 1.0, 1.0, 1.0];
+        let mut output = [0.0_f32; 4];
+        let rendered = plan.process(&input, 1, &mut output, 1, 4);
+        assert_eq!(rendered, 4);
+        for sample in output {
+            assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
+        }
+    }
+
+    #[test]
+    fn unity_gain_is_exactly_unity() {
+        // ⛔ Build Philosophy §5: the number drawn is the number produced. A
+        // fader at 0 dB that is really at 0.999 is a mixer that quietly loses a
+        // fraction of a decibel per stage, and it compounds.
+        let mut plan = passthrough(1.0).build(4).expect("builds");
+        let input = [0.25_f32, -0.5, 0.75, -1.0];
+        let mut output = [0.0_f32; 4];
+        plan.process(&input, 1, &mut output, 1, 4);
+        assert_eq!(output, input);
+    }
+
+    #[test]
+    fn a_bus_sums_its_inputs() {
+        let mut builder = GraphBuilder::new();
+        let left = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+        let right = builder.add(NodeKind::Capture { channel: 1 }, &[]);
+        let bus = builder.add(NodeKind::Sum, &[left, right]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[bus]);
+
+        let mut plan = builder.build(2).expect("builds");
+        // Interleaved stereo: [L0, R0, L1, R1].
+        let input = [0.25_f32, 0.5, 0.25, 0.5];
+        let mut output = [0.0_f32; 2];
+        plan.process(&input, 2, &mut output, 1, 2);
+        assert!((output[0] - 0.75).abs() < 1e-6);
+        assert!((output[1] - 0.75).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_node_never_writes_the_buffer_it_is_reading() {
+        // ⛔ THE allocator invariant `process` depends on. Watched failing: with
+        // the free-list release moved above the output `pop`, the gain node is
+        // handed its own input buffer and this goes red — and so does
+        // `a_signal_reaches_the_output_at_the_gain_it_was_given`, because the
+        // node reads what it has already zeroed.
+        let mut builder = GraphBuilder::new();
+        let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+        let a = builder.add(NodeKind::Gain { gain: 2.0 }, &[source]);
+        let b = builder.add(NodeKind::Gain { gain: 3.0 }, &[a]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[b]);
+
+        let plan = builder.build(64).expect("builds");
+        for step in plan.steps() {
+            assert!(
+                !step.inputs.contains(&step.output),
+                "{:?} writes a buffer it reads",
+                step.node
+            );
+        }
+    }
+
+    #[test]
+    fn a_long_chain_reuses_buffers_instead_of_taking_one_each() {
+        // ⛔ The whole point of the linear scan. Sixty-four tracks into a bus
+        // needs a handful of buffers; one per node would be sixty-six blocks of
+        // scratch and sixty-six cache lines walked per sample.
+        let mut builder = GraphBuilder::new();
+        let mut previous = builder.add(NodeKind::Silence, &[]);
+        for _ in 0..64 {
+            previous = builder.add(NodeKind::Gain { gain: 1.0 }, &[previous]);
+        }
+        builder.add(NodeKind::Emit { channel: 0 }, &[previous]);
+
+        let plan = builder.build(128).expect("builds");
+        assert_eq!(plan.steps().len(), 66);
+        assert!(
+            plan.buffer_count() <= 3,
+            "a straight chain took {} buffers",
+            plan.buffer_count()
+        );
+    }
+
+    #[test]
+    fn a_cycle_is_refused_and_names_the_nodes_in_it() {
+        let mut builder = GraphBuilder::new();
+        let a = builder.add(NodeKind::Sum, &[]);
+        let b = builder.add(NodeKind::Sum, &[a]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[b]);
+        // Route b back into a: a send feeding its own source.
+        builder.nodes[a.0 as usize].inputs.push(b);
+
+        match builder.build(128) {
+            Err(BuildError::Cycle(nodes)) => {
+                // ⚠ Named, not a bare "invalid graph". The user built this and
+                // has to be able to find it.
+                assert!(nodes.contains(&a) && nodes.contains(&b), "{nodes:?}");
+            }
+            other => panic!("expected a cycle, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn an_input_that_does_not_exist_is_refused_before_the_sort() {
+        let mut builder = GraphBuilder::new();
+        builder.add(NodeKind::Emit { channel: 0 }, &[NodeId(99)]);
+        // ⚠ `unwrap_err`, not `assert_eq!` on the whole `Result`. Comparing
+        // the `Ok` side would need `PartialEq` on `RenderPlan`, and a derived
+        // one would compare megabytes of scratch — an equality that is slow,
+        // meaningless, and would quietly become part of the public API.
+        assert_eq!(
+            builder.build(128).unwrap_err(),
+            BuildError::UnknownInput {
+                node: NodeId(0),
+                input: NodeId(99)
+            }
+        );
+    }
+
+    #[test]
+    fn a_graph_with_nothing_to_play_through_is_refused() {
+        let mut builder = GraphBuilder::new();
+        builder.add(NodeKind::Silence, &[]);
+        assert_eq!(builder.build(128).unwrap_err(), BuildError::NoOutput);
+    }
+
+    #[test]
+    fn a_block_larger_than_the_plan_is_clamped_and_reported() {
+        // ⛔ Growing the scratch here would be an allocation on the audio
+        // thread. The clamp is returned so TASK-035's handler can rebuild rather
+        // than a short block being rendered in silence.
+        let mut plan = passthrough(1.0).build(64).expect("builds");
+        let input = [1.0_f32; 256];
+        let mut output = [0.0_f32; 256];
+        assert_eq!(plan.process(&input, 1, &mut output, 1, 256), 64);
+    }
+
+    #[test]
+    fn a_capture_channel_the_device_does_not_have_is_silence() {
+        // An interface that reconnects with two inputs where it had eight.
+        let mut builder = GraphBuilder::new();
+        let missing = builder.add(NodeKind::Capture { channel: 7 }, &[]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[missing]);
+
+        let mut plan = builder.build(4).expect("builds");
+        let input = [0.5_f32; 8]; // 4 frames of stereo
+        let mut output = [9.0_f32; 4];
+        plan.process(&input, 2, &mut output, 1, 4);
+        assert_eq!(output, [0.0; 4]);
+    }
+
+    #[test]
+    fn an_emit_channel_the_device_does_not_have_writes_nothing() {
+        let mut builder = GraphBuilder::new();
+        let source = builder.add(NodeKind::Silence, &[]);
+        builder.add(NodeKind::Emit { channel: 5 }, &[source]);
+
+        let mut plan = builder.build(4).expect("builds");
+        let mut output = [7.0_f32; 4];
+        plan.process(&[], 0, &mut output, 1, 4);
+        // ⚠ Untouched, not zeroed. Writing outside the channels the device has
+        // would be writing over somebody else's lane.
+        assert_eq!(output, [7.0; 4]);
+    }
+
+    #[test]
+    fn too_many_nodes_is_refused_with_the_count() {
+        let mut builder = GraphBuilder::new();
+        for _ in 0..=MAX_NODES {
+            builder.add(NodeKind::Silence, &[]);
+        }
+        assert_eq!(
+            builder.build(128).unwrap_err(),
+            BuildError::TooManyNodes(MAX_NODES + 1)
+        );
+    }
+
+    #[test]
+    fn a_node_reading_the_same_input_twice_does_not_corrupt_the_free_list() {
+        // ⚠ A stereo channel summed into a mono bus twice — a real routing, and
+        // the case where a naive free-list push would return one buffer twice
+        // and hand two live nodes the same scratch.
+        let mut builder = GraphBuilder::new();
+        let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+        let doubled = builder.add(NodeKind::Sum, &[source, source]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[doubled]);
+
+        let mut plan = builder.build(4).expect("builds");
+        let input = [0.25_f32; 4];
+        let mut output = [0.0_f32; 4];
+        plan.process(&input, 1, &mut output, 1, 4);
+        for sample in output {
+            assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
+        }
+    }
+
+    #[test]
+    fn silence_clears_whatever_was_in_the_block() {
+        let mut output = [0.7_f32; 16];
+        RenderPlan::silence(&mut output);
+        assert_eq!(output, [0.0; 16]);
+    }
+}

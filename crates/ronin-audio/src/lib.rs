@@ -12,7 +12,9 @@
 //! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
 
 pub mod device;
+pub mod graph;
 pub mod latency;
+pub mod schedule;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.
