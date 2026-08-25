@@ -189,14 +189,30 @@
    * comes from above, and a diagonal extrusion would put a second one in the
    * room.
    */
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   text-shadow:
-    0 1px 0 var(--color-text-3),
-    0 2px 0 var(--color-border),
-    0 3px 0 var(--color-border),
-    0 4px 0 var(--color-bg),
-    0 5px 0 var(--color-bg),
-    0 8px 12px rgb(0 0 0 / 55%);
+    0 1px 0 var(--color-text-2),
+    0 2px 0 var(--color-text-3),
+    0 3px 0 var(--color-text-3),
+    0 4px 0 var(--color-border),
+    0 5px 0 var(--color-border),
+    /*
+     * ⛔ **A crisp purple LIP at the base of the side, not a purple glow.**
+     *
+     * A black cast shadow is nothing on a near-black footer — the dark theme's
+     * ground is `#14161c` and there is barely anything darker to cast onto it,
+     * so the word had no separation from the surface and read flat however deep
+     * the side was. But a *blurred* purple at full strength is a halo rather
+     * than a shadow: it washed the whole footer in both themes.
+     *
+     * ⚠ Two hard pixels instead. It reads as the blade's light catching the
+     * bottom edge of the letters, which is the one place a dark interface can
+     * put a visible shadow, and it needs no alpha — so it works on every engine
+     * without `color-mix`, which macOS's floor does not have.
+     */
+    0 6px 0 var(--color-primary),
+    0 7px 0 var(--color-primary),
+    0 10px 14px rgb(0 0 0 / 45%);
 }
 
 /*
