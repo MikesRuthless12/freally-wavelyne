@@ -1,13 +1,13 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 804,
+    "total": 807,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
-      "Unlicense": 11,
+      "Unlicense": 12,
       "BSD-3-Clause": 8,
-      "MIT": 619,
+      "MIT": 621,
       "Apache-2.0": 73,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
@@ -3396,6 +3396,17 @@
     },
     {
       "kind": "crate",
+      "name": "termcolor",
+      "version": "1.4.1",
+      "licence": "Unlicense OR MIT",
+      "taken": "Unlicense",
+      "authors": [
+        "Andrew Gallant <jamslam@gmail.com>"
+      ],
+      "url": "https://github.com/BurntSushi/termcolor"
+    },
+    {
+      "kind": "crate",
       "name": "thiserror",
       "version": "1.0.69",
       "licence": "MIT OR Apache-2.0",
@@ -3724,6 +3735,28 @@
         "Sean McArthur <sean@seanmonstar.com>"
       ],
       "url": "https://github.com/seanmonstar/try-lock"
+    },
+    {
+      "kind": "crate",
+      "name": "ts-rs",
+      "version": "11.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Moritz Bischof <moritz.bischof1@gmail.com>"
+      ],
+      "url": "https://github.com/Aleph-Alpha/ts-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "ts-rs-macros",
+      "version": "11.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Moritz Bischof <moritz.bischof1@gmail.com>"
+      ],
+      "url": "https://github.com/Aleph-Alpha/ts-rs"
     },
     {
       "kind": "crate",

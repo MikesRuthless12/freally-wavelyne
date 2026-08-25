@@ -6,13 +6,118 @@
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
     "tagline": "Quattro producer. Una sessione."
   },
+  "controls": {
+    "clearClip": "Azzera l'indicatore di clipping di {{channel}}"
+  },
+  "eula": {
+    "agree": "Accetto",
+    "decline": "Rifiuto",
+    "declinedBody": "Non è andato perso nulla. Rileggi il contratto e accettalo quando vuoi.",
+    "declinedTitle": "Freally Ronin non è in funzione",
+    "readAgain": "Rileggi il contratto",
+    "readIt": "Hai letto tutto il contratto.",
+    "scrollToEnd": "Leggi fino in fondo per continuare.",
+    "title": "Contratto di licenza"
+  },
   "language": {
     "label": "Lingua"
+  },
+  "panels": {
+    "editor": "Editor",
+    "explorer": "Esplora file",
+    "generators": "Generatori",
+    "group": "Pannelli",
+    "mixer": "Mixer",
+    "room": "Sala",
+    "settings": "Impostazioni",
+    "tooNarrow": "La finestra è troppo stretta per {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arrangiamento",
+    "pending": "Ancora niente qui — {{region}} è in costruzione."
+  },
+  "report": {
+    "copied": "Copiato.",
+    "copy": "Copia negli appunti",
+    "dismiss": "Torna al lavoro",
+    "dismissNotice": "Ignora",
+    "explanation": "Un pannello ha smesso di disegnarsi. La riproduzione non si è fermata e non è andato perso nulla: il motore audio non esegue nulla del codice che ha fallito.",
+    "lastPage": "Di recente un pannello ha smesso di disegnarsi.",
+    "lastPanic": "L’ultima volta Freally Ronin si è chiuso inaspettatamente.",
+    "none": "Nessun rapporto su questo computer.",
+    "openFolder": "Apri la cartella dei rapporti",
+    "openIssue": "Apri una segnalazione precompilata nel browser",
+    "preparing": "Preparazione del rapporto…",
+    "privacy": "Il rapporto qui sotto resta su questo computer. Non contiene percorsi di file, né nomi di progetti, né nulla su altre persone. Lascia il tuo computer solo se scegli di inviarlo.",
+    "save": "Salva una copia",
+    "title": "Qualcosa è andato storto nell’interfaccia"
+  },
+  "settings": {
+    "about": "Informazioni",
+    "action": "Azione",
+    "appearance": "Aspetto",
+    "audio": "Audio",
+    "close": "Chiudi le impostazioni",
+    "collaboration": "Collaborazione",
+    "conflict": "È già la scorciatoia di {{action}}.",
+    "credits": "Ringraziamenti",
+    "creditsCount": "{{count}} componenti, tutti gratuiti e con licenza permissiva.",
+    "creditsFailed": "Non è stato possibile leggere l'elenco dei componenti.",
+    "creditsLoading": "Lettura dell'elenco dei componenti…",
+    "general": "Generale",
+    "language": "Lingua",
+    "languageDescription": "La lingua dell'interfaccia. Prima l'inglese, il resto in ordine alfabetico.",
+    "midi": "MIDI",
+    "noBackend": "Non in esecuzione nell'applicazione",
+    "notYet": "Qui non c'è ancora nulla da impostare: qui andranno le impostazioni {{section}}.",
+    "plugins": "Plugin",
+    "pressAKey": "Premi un tasto…",
+    "privacy": "Nessun account, nessuna telemetria, nessuna connessione automatica.",
+    "rebind": "Cambia la scorciatoia di {{action}}",
+    "recording": "Registrazione",
+    "reset": "Ripristina",
+    "resetAction": "Riporta {{action}} al valore predefinito",
+    "scale": "Scala dell'interfaccia",
+    "scaleDescription": "Calcolata dalla larghezza della finestra. Prima la geometria, poi il testo.",
+    "shortcut": "Scorciatoia",
+    "shortcuts": "Scorciatoie",
+    "shortcutsDescription": "Fai clic su una scorciatoia, poi premi i tasti che vuoi.",
+    "theme": "Tema",
+    "themeDescription": "Segui il sistema, oppure scegline uno.",
+    "title": "Impostazioni",
+    "version": "Versione",
+    "viewAgreement": "Vedi il contratto"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Apri le impostazioni"
+    },
+    "panel": {
+      "editor": "Mostra o nascondi l'Editor",
+      "explorer": "Mostra o nascondi Esplora file",
+      "generators": "Mostra o nascondi i Generatori",
+      "mixer": "Mostra o nascondi il Mixer",
+      "room": "Mostra o nascondi la Sala"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin si sta avviando",
+    "skip": "Salta"
+  },
+  "splitter": {
+    "resize": "Ridimensiona {{region}}"
   },
   "theme": {
     "dark": "Scuro",
     "label": "Tema",
     "light": "Chiaro",
+    "system": "Sistema",
     "toggle": "Cambia tema"
+  },
+  "window": {
+    "close": "Chiudi",
+    "maximize": "Ingrandisci",
+    "minimize": "Riduci a icona",
+    "restore": "Ripristina"
   }
 }

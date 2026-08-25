@@ -1,0 +1,253 @@
+/**
+ * § F-28's second failure class — `error_boundary.spec.ts` and
+ * `crash_notice.spec.ts`, as unit tests.
+ *
+ * ⛔ **A render throw is not a crash to the person it happens to.** The audio
+ * thread runs none of this code, so playback keeps going and the project keeps
+ * its state — they say *"the panel went blank"*. Everything here is about the
+ * application surviving, and about the report never leaving the machine on its
+ * own.
+ */
+
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '../../i18n';
+
+import { ErrorBoundary } from './ErrorBoundary';
+import { ReportDialog } from './ReportDialog';
+
+const { callBackend, hasBackend } = vi.hoisted(() => ({
+  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve(undefined as unknown),
+  ),
+  hasBackend: vi.fn(() => true),
+}));
+
+vi.mock('../../lib/backend', () => ({ callBackend, hasBackend }));
+
+/** A component that throws on its first render. */
+function Explodes(): never {
+  throw new Error('the mixer panel could not render');
+}
+
+/** The same, with a chosen stack — for the redaction cases below. */
+function ExplodesWith({ detail }: { detail: string }): never {
+  const error = new Error('the mixer panel could not render');
+  error.stack = detail;
+  throw error;
+}
+
+let consoleError: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  callBackend.mockClear();
+  callBackend.mockImplementation(() => Promise.resolve(undefined));
+  hasBackend.mockReturnValue(true);
+  // ⚠ React logs every caught error. Silenced so a *passing* run is quiet and a
+  // real, unexpected error still stands out.
+  consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  consoleError.mockRestore();
+});
+
+describe('the error boundary', () => {
+  it('catches a render throw instead of taking the window down', () => {
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByTestId('report')).toBeInTheDocument();
+  });
+
+  it('says the sound kept going, because it did', () => {
+    // ⛔ The honest description. Calling this a crash teaches the user to
+    // expect to have lost their work, which is the opposite of what happened.
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByTestId('report-explanation')).toHaveTextContent(/playback did not stop/i);
+    expect(screen.getByTestId('report-explanation')).toHaveTextContent(/nothing has been lost/i);
+  });
+
+  it('writes the report locally, and sends nothing', () => {
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    const commands = callBackend.mock.calls.map((call) => String(call[0]));
+    expect(commands).toContain('crash_write_page');
+    // ⛔ Charter rule 3. Nothing is transmitted automatically — the only way a
+    // report leaves is a button the user presses.
+    expect(commands).not.toContain('open_external');
+  });
+
+  it('carries the component stack, which is the half that names the panel', () => {
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    const written = callBackend.mock.calls.find((call) => call[0] === 'crash_write_page');
+    const args = written?.[1] as { message?: string; detail?: string } | undefined;
+    expect(args?.message).toContain('the mixer panel could not render');
+    // ⚠ A minified JS stack from a production build says almost nothing; the
+    // component stack says *which panel*.
+    expect(args?.detail).toContain('Explodes');
+  });
+
+  it('puts the application back when dismissed', () => {
+    // ⚠ Dismissing restores, because the application never stopped — this is a
+    // blank panel, not a dead process.
+    //
+    // ⚠ The failure is turned off by a **prop** before dismissing, not by a
+    // flag the component flips itself. React re-renders the subtree to recover
+    // from a throw, so a component that decides on its first render never
+    // reaches the boundary at all — and the version of this test that used a
+    // flag silently stopped testing the boundary.
+    function Panel({ explode }: { explode: boolean }) {
+      if (explode) throw new Error('the mixer panel could not render');
+      return <p>the mixer</p>;
+    }
+
+    const { rerender } = render(
+      <ErrorBoundary>
+        <Panel explode />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByTestId('report')).toBeInTheDocument();
+
+    // The cause is gone; the dialog is still up, because the user has not
+    // dismissed it.
+    rerender(
+      <ErrorBoundary>
+        <Panel explode={false} />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByTestId('report')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('report-dismiss'));
+    expect(screen.getByText('the mixer')).toBeInTheDocument();
+    expect(screen.queryByTestId('report')).not.toBeInTheDocument();
+  });
+});
+
+describe('the report dialog', () => {
+  it('shows the whole report before anything happens to it', () => {
+    // ⛔ Not a summary, not "details ▸". A user who cannot read what they are
+    // about to hand over cannot consent to handing it over, and that is the
+    // whole difference between this and telemetry.
+    render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
+    const text = screen.getByTestId('report-text');
+    expect(text).toHaveTextContent('boom');
+    expect(text).toHaveTextContent('a stack');
+  });
+
+  it('says where the report is and what is in it', () => {
+    render(<ReportDialog report="boom" onDismiss={() => undefined} />);
+    expect(screen.getByTestId('report-privacy')).toHaveTextContent(/only if you choose to send/i);
+  });
+
+  it('hands a GitHub URL to the operating system rather than fetching it', () => {
+    // ⛔ § F-28: "Ronin itself never makes the request." That is what keeps the
+    // no-HTTP-client-outside-`ronin-link` gate honest.
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
+    fireEvent.click(screen.getByTestId('report-issue'));
+
+    expect(fetchSpy, 'the report dialog made a network request').not.toHaveBeenCalled();
+    const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
+    expect(opened, 'nothing was handed to the browser').toBeDefined();
+    const url = String((opened?.[1] as { url?: string } | undefined)?.url ?? '');
+    expect(url.startsWith('https://github.com/')).toBe(true);
+    // ⚠ The body carries the report; the title is deliberately fixed wording,
+    // because an error message is the likeliest place for a path to hide and an
+    // issue title is the part of a public report nobody can edit away later.
+    expect(decodeURIComponent(url)).toContain('boom');
+    fetchSpy.mockRestore();
+  });
+
+  it('offers a way out that is not sending it', () => {
+    const onDismiss = vi.fn();
+    render(<ReportDialog report="boom" onDismiss={onDismiss} />);
+    fireEvent.click(screen.getByTestId('report-dismiss'));
+    expect(onDismiss).toHaveBeenCalled();
+  });
+});
+
+describe('what the report dialog is allowed to show and send', () => {
+  const PRIVATE = String.raw`at load (C:\Users\Ægir Þórsson\Music\my track (final).ronin:12)`;
+
+  /** Makes the backend answer `crash_write_page` with a redacted report. */
+  function withRedaction(): void {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'crash_write_page'
+          ? 'Freally Ronin crash report\n\nboom\n\nat load <path>'
+          : undefined,
+      ),
+    );
+  }
+
+  it('⛔ never puts an absolute path into the GitHub URL', async () => {
+    // ⛔ THE test. The Rust side redacts on the way to *disk*; the dialog used
+    // to re-join the raw props itself, so the copy that actually left the
+    // machine — clipboard, download, and a public GitHub issue — was the one
+    // nothing had redacted, under a banner promising it contained no file
+    // paths. Two reports, one of them true.
+    withRedaction();
+    render(
+      <ErrorBoundary>
+        <ExplodesWith detail={PRIVATE} />
+      </ErrorBoundary>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('report-issue')).toBeEnabled();
+    });
+    fireEvent.click(screen.getByTestId('report-issue'));
+
+    const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
+    const url = decodeURIComponent(
+      String((opened?.[1] as { url?: string } | undefined)?.url ?? ''),
+    );
+    expect(url, 'a user name reached a public issue').not.toContain('Ægir');
+    expect(url, 'a project name reached a public issue').not.toContain('my track');
+    expect(url).not.toMatch(/[A-Za-z]:\\/);
+  });
+
+  it('⛔ shows the user the same bytes that are on disk', async () => {
+    // "Shown to you in full" has to mean the report, not a second draft of it.
+    withRedaction();
+    render(
+      <ErrorBoundary>
+        <ExplodesWith detail={PRIVATE} />
+      </ErrorBoundary>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('report-text')).toHaveTextContent('<path>');
+    });
+    expect(screen.getByTestId('report-text')).not.toHaveTextContent('Ægir');
+  });
+
+  it('offers nothing to send while there is no redacted report to send', () => {
+    // ⚠ A real state: no backend means no redactor, and an unredacted report is
+    // not something to put a *Copy* button under.
+    hasBackend.mockReturnValue(false);
+    callBackend.mockImplementation(() => Promise.resolve(undefined));
+    render(
+      <ErrorBoundary>
+        <ExplodesWith detail={PRIVATE} />
+      </ErrorBoundary>,
+    );
+    expect(screen.queryByTestId('report-issue')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('report-copy')).not.toBeInTheDocument();
+    // ⛔ But it still says what happened, and still lets the user carry on.
+    expect(screen.getByTestId('report-dismiss')).toBeInTheDocument();
+  });
+});

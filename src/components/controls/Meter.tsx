@@ -1,0 +1,132 @@
+/**
+ * The meter.
+ *
+ * ⛔ **It exposes a number, not just a picture.** `product-vision.md`
+ * § Accessibility commitments: *"Meters expose a numeric value, not just a
+ * picture."* A meter a screen reader cannot read is a meter half the point of
+ * which is missing.
+ *
+ * ⛔ **Clipping latches a marker as well as turning red.** No colour-only
+ * meaning — the latch is a shape at the top of the ladder, and it stays until
+ * it is clicked.
+ *
+ * ⚠ **The ballistics live in `ballistics.ts` and are stepped by an explicit
+ * clock.**
+ * A readout that can lie will, and ballistics inside an animation callback can
+ * only be checked by looking at them.
+ *
+ * ⚠ **This takes a `level` prop and does not read anything.** From Phase 2 the
+ * value comes from a shared-memory ring, never from the JSON IPC channel — a
+ * meter through JSON lies under load, which is `prd.md`'s reason for the ring.
+ * Where the number comes from is the caller's business; the ballistics are
+ * this component's.
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useReducedMotion } from '../motion/useCut';
+
+import {
+  CLIP_DB,
+  FLOOR_DB,
+  SILENT,
+  advance,
+  bandOf,
+  clearClip,
+  positionOf,
+  settle,
+} from './ballistics';
+
+export function Meter({
+  label,
+  level,
+  testId,
+}: {
+  label: string;
+  /** The true level this instant, in dBFS. */
+  level: number;
+  testId?: string;
+}) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  const [state, setState] = useState(SILENT);
+  const latest = useRef(level);
+  latest.current = level;
+
+  // ⚠ **Reduced motion stops the ballistics smoothing**, which is
+  // `product-vision.md`'s own wording — the meter shows the value rather than
+  // easing toward it. It does not stop the meter. The rules it applies are
+  // `ballistics.settle`'s, not this component's.
+  useEffect(() => {
+    if (!reduced) return;
+    setState((previous) => settle(previous, level, performance.now()));
+  }, [reduced, level]);
+
+  // ⛔ **`level` is deliberately not a dependency here.** It is meant to change
+  // at audio rate, and `latest` already carries it into the callback — listing
+  // it would tear the whole loop down and build it again on every frame, paying
+  // a `cancelAnimationFrame` and an effect teardown per sample.
+  useEffect(() => {
+    if (reduced) return;
+    let frame = 0;
+    let previous = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - previous;
+      previous = now;
+      setState((current) => advance(current, latest.current, now, elapsed));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
+
+  const readout = state.level <= FLOOR_DB ? '−∞' : state.level.toFixed(1);
+
+  return (
+    <div className="ronin-meter-wrap">
+      <div
+        // ⛔ `meter` with the value on it. The picture below is `aria-hidden`;
+        // this element is what is announced.
+        role="meter"
+        aria-label={label}
+        aria-valuemin={FLOOR_DB}
+        aria-valuemax={CLIP_DB}
+        aria-valuenow={Math.round(state.level * 10) / 10}
+        aria-valuetext={`${readout} dBFS`}
+        data-testid={testId}
+        className="ronin-meter"
+      >
+        <span
+          className="ronin-meter-bar"
+          aria-hidden="true"
+          data-band={bandOf(state.level)}
+          style={{ height: `${positionOf(state.level) * 100}%` }}
+        />
+        <span
+          className="ronin-meter-peak"
+          aria-hidden="true"
+          style={{ bottom: `${positionOf(state.peak) * 100}%` }}
+        />
+      </div>
+
+      {/* ⛔ The latch is a button, because clearing it is an action and because
+          a button is reachable from the keyboard. A marker that can only be
+          cleared with a mouse is a marker that stays lit for some users for
+          ever. */}
+      <button
+        type="button"
+        className="ronin-meter-clip"
+        data-clipped={state.clipped}
+        aria-pressed={state.clipped}
+        aria-label={t('controls.clearClip', { channel: label })}
+        title={t('controls.clearClip', { channel: label })}
+        onClick={() => {
+          setState(clearClip);
+        }}
+      />
+    </div>
+  );
+}

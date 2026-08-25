@@ -1,0 +1,259 @@
+/**
+ * The keyboard shortcut registry — **one table, and it is the only one.**
+ *
+ * ⛔ Two places that both know a shortcut is how a shortcut starts lying: the
+ * handler fires on `Ctrl+3`, the Settings list says `Ctrl+4`, and neither is
+ * wrong about itself. So the handlers, the tooltips and Settings → Shortcuts
+ * all read `SHORTCUTS`, and nothing else names a chord anywhere.
+ *
+ * ⚠ **`Mod`, not `Ctrl`.** Every chord is written with the abstract modifier
+ * and resolved per platform on the way to both the matcher and the label:
+ * `⌘` on macOS, `Ctrl` everywhere else. Writing `Ctrl` in the table and
+ * special-casing macOS at the point of use is how half the shortcuts get
+ * ported and half do not.
+ */
+
+import { PANEL_IDS, usePreferences } from '../state/preferences';
+
+/**
+ * Is this an Apple keyboard?
+ *
+ * ⚠ Sniffed once, from the platform rather than the user agent, and tolerant of
+ * being asked outside a browser (the unit tests import this module in jsdom,
+ * where `navigator` exists, and in node, where it may not).
+ */
+export const IS_APPLE: boolean =
+  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform ?? '');
+
+/** Everything in Ronin that a key can do. ⚠ Phase 1's share; it grows per phase. */
+export type ShortcutId =
+  | 'panel.explorer'
+  | 'panel.generators'
+  | 'panel.editor'
+  | 'panel.mixer'
+  | 'panel.room'
+  | 'app.settings';
+
+/**
+ * How Settings → Shortcuts groups the table.
+ *
+ * ⚠ Two groups so far. `transport` and the editors' own bindings arrive with
+ * the surfaces they drive — ⛔ an entry in this table with no handler behind it
+ * is a shortcut the Settings list promises and nothing delivers, which is the
+ * same defect as a control nobody reads.
+ */
+export type ShortcutGroup = 'panels' | 'application';
+
+/** One action and the keys that reach it. */
+export interface Shortcut {
+  readonly id: ShortcutId;
+  /** Written with `Mod` for the platform's primary modifier. */
+  readonly chord: string;
+  readonly group: ShortcutGroup;
+}
+
+/**
+ * ⛔ **`Mod+1…5` is derived from the region order, not transcribed from it.**
+ * The digit a user presses is the region's index in `PANEL_IDS`, which is also
+ * the order `PANELS` draws the titlebar row in — so the row they see and the
+ * numbers they press cannot come apart. Written out by hand, reordering the
+ * regions left both files individually correct and the product wrong, with
+ * nothing to fail.
+ */
+export const SHORTCUTS: readonly Shortcut[] = [
+  ...PANEL_IDS.map((id, index): Shortcut => ({
+    id: `panel.${id}`,
+    chord: `Mod+${index + 1}`,
+    group: 'panels',
+  })),
+  // ⚠ `Mod+,` is the one shortcut every desktop application on every platform
+  // already agrees on. It joins the table here rather than at TASK-017 because
+  // that is when the modal it opens started existing — an entry with no handler
+  // behind it is a shortcut the Settings list promises and nothing delivers.
+  { id: 'app.settings', chord: 'Mod+,', group: 'application' },
+];
+
+/** The chord this action ships with, before any remapping. */
+export function defaultChordFor(id: ShortcutId): string {
+  const shortcut = SHORTCUTS.find((entry) => entry.id === id);
+  if (shortcut === undefined) throw new Error(`no shortcut is registered for ${id}`);
+  return shortcut.chord;
+}
+
+/**
+ * The chord bound to an action **right now**, honouring this machine's
+ * remapping.
+ *
+ * ⛔ Every reader goes through here — the dispatcher, the tooltips and the
+ * Settings list. Two places that both know a shortcut is how a shortcut starts
+ * lying: the handler fires on one chord, the list shows another, and neither is
+ * wrong about itself.
+ */
+export function chordFor(id: ShortcutId): string {
+  return usePreferences.getState().shortcuts[id] ?? defaultChordFor(id);
+}
+
+/** Every action's current chord. */
+export function useChords(): Readonly<Record<ShortcutId, string>> {
+  const overrides = usePreferences((state) => state.shortcuts);
+  return Object.fromEntries(
+    SHORTCUTS.map((shortcut) => [shortcut.id, overrides[shortcut.id] ?? shortcut.chord]),
+  ) as Record<ShortcutId, string>;
+}
+
+/**
+ * Which other action already owns this chord, if any.
+ *
+ * ⛔ **Conflicts are refused, not resolved.** `actionFor` returns the *first*
+ * match, so two actions on one chord silently makes the second unreachable —
+ * and the user meets that as "this key does the wrong thing", with nothing
+ * anywhere saying why.
+ */
+export function conflictFor(chord: string, exclude: ShortcutId): ShortcutId | undefined {
+  const overrides = usePreferences.getState().shortcuts;
+  return SHORTCUTS.find(
+    (shortcut) => shortcut.id !== exclude && (overrides[shortcut.id] ?? shortcut.chord) === chord,
+  )?.id;
+}
+
+/** Remaps an action. Returns the conflicting action, and changes nothing, if there is one. */
+export function setChord(id: ShortcutId, chord: string): ShortcutId | undefined {
+  const conflict = conflictFor(chord, id);
+  if (conflict !== undefined) return conflict;
+  const { shortcuts, update } = usePreferences.getState();
+  update({ shortcuts: { ...shortcuts, [id]: chord } });
+  return undefined;
+}
+
+/** Puts an action back to the chord it ships with. */
+export function resetChord(id: ShortcutId): void {
+  const { shortcuts, update } = usePreferences.getState();
+  const next = { ...shortcuts };
+  delete next[id];
+  update({ shortcuts: next });
+}
+
+/**
+ * The chord a key event represents, in this table's notation — or `undefined`
+ * for a keystroke that cannot be one.
+ *
+ * ⛔ A bare modifier is not a chord. Capturing `Shift` on its own would bind an
+ * action to a key the user presses on the way to every other chord.
+ */
+export function chordFromEvent(event: KeyboardEvent | React.KeyboardEvent): string | undefined {
+  const key = event.key;
+  if (key === 'Control' || key === 'Meta' || key === 'Shift' || key === 'Alt') return undefined;
+
+  const parts: string[] = [];
+  if (IS_APPLE ? event.metaKey : event.ctrlKey) parts.push('Mod');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+
+  // ⚠ A digit is named by its physical key, for the same AZERTY reason
+  // `matchesChord` matches by `code`: on a French layout the unshifted "1"
+  // produces "&", and binding "&" would make the chord unpressable.
+  const digit = /^Digit([0-9])$/.exec(event.code);
+  parts.push(digit?.[1] ?? (key.length === 1 ? key.toUpperCase() : key));
+  return parts.join('+');
+}
+
+/**
+ * A chord split into its modifiers and its key.
+ *
+ * ⛔ **Read from the front, not by splitting on `+`.** The separator and a
+ * bindable key are the same character: `Mod++` is `Ctrl` and the plus key, and
+ * `'Mod++'.split('+')` is `['Mod', '', '']` — so the key came out empty and the
+ * chord could never match anything. It was storable, displayable, and dead.
+ */
+export function parseChord(chord: string): {
+  mod: boolean;
+  alt: boolean;
+  shift: boolean;
+  key: string;
+} {
+  const wants = { mod: false, alt: false, shift: false, key: chord };
+  const prefixes = [
+    ['Mod+', 'mod'],
+    ['Alt+', 'alt'],
+    ['Shift+', 'shift'],
+  ] as const;
+
+  let matched = true;
+  while (matched) {
+    matched = false;
+    for (const [prefix, flag] of prefixes) {
+      // ⚠ `length > prefix.length` so a chord that is nothing but modifiers
+      // cannot be eaten down to an empty key, which is the state this whole
+      // function exists to prevent.
+      if (!wants[flag] && wants.key.startsWith(prefix) && wants.key.length > prefix.length) {
+        wants[flag] = true;
+        wants.key = wants.key.slice(prefix.length);
+        matched = true;
+      }
+    }
+  }
+  return wants;
+}
+
+/** How a chord is written for this platform's user. */
+export function formatChord(chord: string): string {
+  // ⚠ The same parser as `matchesChord`, so what the list shows and what the
+  // handler answers to cannot disagree — including for a chord on `+` itself.
+  const { mod, alt, shift, key } = parseChord(chord);
+  const parts: string[] = [];
+  if (mod) parts.push(IS_APPLE ? '⌘' : 'Ctrl');
+  if (alt) parts.push(IS_APPLE ? '⌥' : 'Alt');
+  if (shift) parts.push(IS_APPLE ? '⇧' : 'Shift');
+  parts.push(key);
+  return parts.join(IS_APPLE ? '' : '+');
+}
+
+/**
+ * Does this key event mean this chord?
+ *
+ * ⚠ **Digits are matched by `code`, not by `key`.** On a French AZERTY layout
+ * the unshifted `1` key produces `&`, so `event.key === '1'` is false for the
+ * keystroke the user thinks of as "one" — `Ctrl+1` would simply not work in
+ * France, which is exactly the kind of bug that is never found at home.
+ */
+export function matchesChord(event: KeyboardEvent, chord: string): boolean {
+  const { key, ...wants } = parseChord(chord);
+
+  const modifier = IS_APPLE ? event.metaKey : event.ctrlKey;
+  // ⛔ Both directions. Matching only the modifiers the chord asks for makes
+  // `Ctrl+1` fire on `Ctrl+Shift+1` too, and steals a chord somebody else owns.
+  if (modifier !== wants.mod) return false;
+  if (event.altKey !== wants.alt) return false;
+  if (event.shiftKey !== wants.shift) return false;
+  // ⚠ The *other* primary modifier must be up: on macOS a `Ctrl+1` should not
+  // trigger a `Mod+1` binding, and vice versa.
+  if ((IS_APPLE ? event.ctrlKey : event.metaKey) && wants.mod) return false;
+
+  if (/^[0-9]$/.test(key)) return event.code === `Digit${key}`;
+  return event.key.toLowerCase() === key.toLowerCase();
+}
+
+/**
+ * Is the user typing rather than driving the application?
+ *
+ * ⛔ A shortcut that fires inside a text field is a shortcut that eats what
+ * somebody was writing. `Mod+,` in a track-name field must type a comma.
+ */
+export function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return target.closest('input, textarea, select, [contenteditable="true"]') !== null;
+}
+
+/**
+ * Which action, if any, this key event asks for.
+ *
+ * ⚠ Deliberately a pure function rather than a hook. The dispatcher is one
+ * `useEffect` in `App`, and everything interesting about the matching is
+ * testable without rendering anything.
+ */
+export function actionFor(event: KeyboardEvent): ShortcutId | undefined {
+  if (isTyping(event.target)) return undefined;
+  const overrides = usePreferences.getState().shortcuts;
+  return SHORTCUTS.find((shortcut) => matchesChord(event, overrides[shortcut.id] ?? shortcut.chord))
+    ?.id;
+}

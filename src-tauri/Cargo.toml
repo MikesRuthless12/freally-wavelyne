@@ -24,5 +24,13 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 ronin-app.workspace = true
 
+# ⚠ Test-only. The preferences document crosses this crate, but the rule for
+# merging into it lives in `ronin_app::window` where it can be tested without a
+# window — so nothing here parses JSON any more except the tests that read
+# `tauri.conf.json`. `unused_crate_dependencies` is denied in CI, so a crate used
+# only by `#[cfg(test)]` code has to sit here or it fails the build.
+[dev-dependencies]
+serde_json.workspace = true
+
 [lints]
 workspace = true

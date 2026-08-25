@@ -1,0 +1,176 @@
+/**
+ * The application frame — `product-vision.md` § Layout system, as a grid.
+ *
+ * ```
+ * ┌──────────────────────────────────────────────────────────┐
+ * │ Titlebar                                                  │
+ * ├────────┬───────────────────────────────────────┬─────────┤
+ * │  File  │                                       │         │
+ * │Explorer│        Arrangement                    │  Room   │
+ * │ ───────├───────────────────────────────────────┤         │
+ * │  Gen-  │        Editor                         │         │
+ * │erators │                                       │         │
+ * ├────────┴───────────────────────────────────────┴─────────┤
+ * │ Mixer                                                     │
+ * └──────────────────────────────────────────────────────────┘
+ * ```
+ *
+ * ⛔ **A DAW window is a fixed frame with resizable regions, not a scrolling
+ * document.** Every region has `min-height: 0` and scrolls inside itself; the
+ * page never scrolls, which is what `index.css` already enforces and what the
+ * locale sweep's horizontal-overflow assertion checks in eighteen languages.
+ *
+ * ⚠ **Columns are `<width>px` and the centre is `1fr`.** That is § F-35's
+ * point applied to the frame: the space a resize adds goes to the arrangement,
+ * which is the thing a producer wants more of, rather than being distributed
+ * evenly or — worst — left at the right-hand end as a gutter.
+ *
+ * ⛔ **This element owns `--ui-scale` and nothing else writes it.** The
+ * `ResizeObserver` is here because this is the one element whose width means
+ * "how much room the interface has"; the window's own width includes chrome
+ * that is not ours.
+ */
+
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { observeScale } from '../../lib/uiScale';
+import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
+
+import { Region } from './Region';
+import { Splitter } from './Splitter';
+
+/** The translated name of a region, from the one descriptor table. */
+function useRegionNames(): Record<string, string> {
+  const { t } = useTranslation();
+  return Object.fromEntries(PANELS.map((panel) => [panel.id, t(panel.labelKey)]));
+}
+
+export function AppFrame() {
+  const { t } = useTranslation();
+  const shown = useShownPanels();
+  const names = useRegionNames();
+  const frame = useRef<HTMLElement>(null);
+  const setWidth = useViewport((state) => state.setWidth);
+
+  // ⚠ The four stored sizes reach CSS as custom properties on this element
+  // rather than as inline `width`/`height` on each region. One place publishes
+  // them, the stylesheet decides what they mean, and a region's sizing rule
+  // stays in the stylesheet with every other sizing rule.
+  const sizes = {
+    '--explorer-width': `${usePanelSize('explorer')}px`,
+    '--room-width': `${usePanelSize('room')}px`,
+    '--editor-height': `${usePanelSize('editor')}px`,
+    '--mixer-height': `${usePanelSize('mixer')}px`,
+  } as React.CSSProperties;
+
+  useEffect(() => {
+    const element = frame.current;
+    if (element === null) return;
+    return observeScale(element);
+  }, []);
+
+  useEffect(() => {
+    const element = frame.current;
+    if (element === null) return;
+    // ⚠ A second, separate observer for the *width* rather than reusing the
+    // scale one. They answer different questions — "how big should a control
+    // be" and "what still fits" — and the scale observer defers while a drag is
+    // in progress, which the collapse rules must not.
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry !== undefined) setWidth(entry.contentRect.width);
+    });
+    observer.observe(element);
+    setWidth(element.getBoundingClientRect().width);
+    return () => {
+      observer.disconnect();
+    };
+  }, [setWidth]);
+
+  const leftColumn = shown.explorer || shown.generators;
+
+  return (
+    // ⚠ `<main>`, not a `<div>`: this is the application's main landmark, and
+    // the one region a screen-reader user jumps to. It also gives the locale
+    // sweep something to measure that contains translated prose and no control
+    // whose label depends on the theme.
+    <main ref={frame} style={sizes} data-testid="app-frame" className="ronin-frame">
+      <div className="ronin-frame-body">
+        {leftColumn && (
+          <>
+            <div className="ronin-column">
+              {shown.explorer && (
+                <Region
+                  glyph="fileExplorer"
+                  title={names.explorer ?? ''}
+                  testId="region-explorer"
+                />
+              )}
+              {shown.generators && (
+                <Region
+                  glyph="generators"
+                  title={names.generators ?? ''}
+                  testId="region-generators"
+                />
+              )}
+            </div>
+            <Splitter
+              id="explorer"
+              orientation="vertical"
+              grows="start"
+              label={names.explorer ?? ''}
+            />
+          </>
+        )}
+
+        <div className="ronin-centre">
+          {/* ⚠ The arrangement is not a togglable region and has no button: it
+              is what the window is *for*. Hiding it would leave a DAW with
+              nowhere to put a clip. */}
+          <Region
+            glyph="arrangement"
+            title={t('regions.arrangement')}
+            testId="region-arrangement"
+          />
+          {/* ⚠ The splitter unmounts at once while the region wipes out. A
+              6 px line fading is not a gesture anybody reads, and animating it
+              would leave a hairline floating over the space its panel used to
+              occupy. */}
+          {shown.editor && (
+            <Splitter id="editor" orientation="horizontal" grows="end" label={names.editor ?? ''} />
+          )}
+          <Region
+            glyph="pianoRoll"
+            title={names.editor ?? ''}
+            testId="region-editor"
+            size="editor"
+            show={shown.editor}
+          />
+        </div>
+
+        {shown.room && (
+          <Splitter id="room" orientation="vertical" grows="end" label={names.room ?? ''} />
+        )}
+        <Region
+          glyph="room"
+          title={names.room ?? ''}
+          testId="region-room"
+          size="room"
+          show={shown.room}
+        />
+      </div>
+
+      {shown.mixer && (
+        <Splitter id="mixer" orientation="horizontal" grows="end" label={names.mixer ?? ''} />
+      )}
+      <Region
+        glyph="mixer"
+        title={names.mixer ?? ''}
+        testId="region-mixer"
+        size="mixer"
+        show={shown.mixer}
+      />
+    </main>
+  );
+}

@@ -29,7 +29,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -91,27 +91,33 @@ const GATES = [
   {
     id: 'bindings',
     title: 'ts-rs bindings drift',
-    command: 'cargo',
-    args: ['test', '--workspace', 'export_bindings'],
-    // ⚠ Nothing crosses the seam as a typed struct yet, so there are no
-    // bindings to drift. The gate is wired now rather than remembered later:
-    // it is the shape Freally MIDI Master uses, and it starts meaning something
-    // the moment TASK-016 adds the first `#[derive(TS)]`.
-    pendingUntil: 'Phase 1 — the first ts-rs type crosses the seam',
-    skipIf: () => !existsSync(join(ROOT, 'src', 'bindings')),
+    command: 'node',
+    args: ['scripts/check-bindings.mjs'],
+    // ⛔ The script runs the ts-rs export AND asks git whether anything
+    // moved. Running `cargo test export_bindings` on its own was the wired-but-
+    // pending shape from Phase 0 and it is NOT a drift gate: ts-rs *writes* the
+    // files, so a stale binding beside a changed struct makes the test pass,
+    // overwrite the file, and leave the tree dirty with nobody looking.
+    //
+    // ⚠ The `skipIf` is gone with it. `src/bindings/` exists from TASK-016,
+    // and a gate that skips itself when its own output directory is missing
+    // cannot fail on the one change that deletes it.
   },
   { id: 'build', title: 'Front-end build', command: 'npm', args: ['run', '--silent', 'build'] },
   {
     id: 'e2e',
     title: 'Playwright e2e',
     command: 'npx',
-    args: ['playwright', 'test', 'smoke.spec.ts'],
+    // ⛔ A **project**, not a file list. Naming spec files here meant a new
+    // spec was invisible to CI — green, and never run. See the comment on
+    // `projects` in `playwright.config.ts`.
+    args: ['playwright', 'test', '--project=e2e'],
   },
   {
     id: 'sweep',
     title: '18 locales × 2 themes',
     command: 'npx',
-    args: ['playwright', 'test', 'sweep.spec.ts'],
+    args: ['playwright', 'test', '--project=sweep'],
   },
   { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
 
@@ -255,10 +261,6 @@ for (const gate of GATES) {
     results.push({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
     continue;
   }
-  if (gate.skipIf?.() === true) {
-    results.push({ ...gate, state: 'pending', note: gate.pendingUntil ?? 'not applicable yet' });
-    continue;
-  }
   if (!isAvailable(gate.command)) {
     // ⛔ Not a skip. A gate that cannot run has not passed, and a runner that
     // quietly downgrades a missing tool to "fine" is how a supply-chain check
@@ -285,7 +287,10 @@ for (const gate of GATES) {
 
 // ── The summary table ───────────────────────────────────────────────────────
 
-const MARK = { passed: '  ok  ', failed: ' FAIL ', skipped: ' skip ', pending: 'pending' };
+// ⚠ There is deliberately no 'pending' row. Phase 0 had one, for the bindings
+// gate that had nothing to check yet — and a state that means “this gate did not
+// run and that is fine” is a state every future gate can be parked in.
+const MARK = { passed: '  ok  ', failed: ' FAIL ', skipped: ' skip ' };
 const width = Math.max(...results.map((r) => r.title.length), 24);
 
 process.stdout.write(`\n${'─'.repeat(width + 30)}\n`);

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { LOCALE_CODES } from '../src/i18n/locales';
+import { openApp } from './support';
 
 /**
  * The theme and language sweep — **18 locales × 2 themes, screenshotted.**
@@ -20,25 +21,37 @@ import { LOCALE_CODES } from '../src/i18n/locales';
 
 const THEMES = ['dark', 'light'] as const;
 
-/** Clicks the toggle until `data-theme` reads what we want. */
+/**
+ * Clicks the toggle until `data-theme` reads what we want.
+ *
+ * ⚠ **It waits for each click to land.** From TASK-019 the theme swap rides the
+ * cut and the attribute changes at the **midpoint** of the sweep, ~130 ms after
+ * the press. Reading it immediately returns the previous value, so a loop that
+ * clicked on a stale read would overshoot the three-state cycle and end up on
+ * the theme it started from — a flaky failure that looks like a broken toggle.
+ *
+ * ⚠ Driving the real control rather than setting the attribute keeps the sweep
+ * honest: if the toggle breaks, this goes red instead of screenshotting a theme
+ * no user can actually reach.
+ */
 async function chooseTheme(page: Page, theme: (typeof THEMES)[number]): Promise<void> {
+  const root = page.locator('html');
   const toggle = page.getByTestId('theme-toggle');
-  // The cycle is system → dark → light → system, so three clicks always
-  // reaches any state. ⚠ Driving the real control rather than setting the
-  // attribute directly keeps the sweep honest: if the toggle breaks, the sweep
-  // goes red instead of screenshotting a theme no user can actually reach.
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const current = await page.locator('html').getAttribute('data-theme');
+  // The cycle is system → dark → light → system, so three presses reach any
+  // state from any state; the fourth iteration exists only to check the last.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const current = await root.getAttribute('data-theme');
     if (current === theme) return;
     await toggle.click();
+    await expect.poll(() => root.getAttribute('data-theme')).not.toBe(current);
   }
-  throw new Error(`could not reach the ${theme} theme in three clicks`);
+  throw new Error(`could not reach the ${theme} theme`);
 }
 
 /**
  * English's prose, captured once, so every other locale can be compared to it.
  *
- * ⛔ **The `<header>` only**, not the whole `<main>`.
+ * ⛔ **The `workspace` region only**, not the whole `<main>`.
  *
  * The first version of this compared all of `main`, and it could not fail: the
  * theme toggle's own label is part of that text and it reads "Theme", "Dark" or
@@ -47,23 +60,30 @@ async function chooseTheme(page: Page, theme: (typeof THEMES)[number]): Promise<
  * for a reason that had nothing to do with translation. Watched failing this
  * time, with `de.json` replaced by a copy of `en.json`.
  *
- * The header is the tagline and the subtitle: pure locale, no theme, no state.
+ * ⚠ It targets a **testid** rather than `<header>`, because from TASK-016 the
+ * titlebar is a `<header>` too — the borderless window draws its own — and a
+ * bare tag locator matching two elements is a strict-mode failure, not a
+ * comparison. `workspace` is the region that carries translated prose and no
+ * control whose label depends on any other state.
  */
-let englishHeader = '';
+let englishProse = '';
 
 test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  await page.goto('/');
-  englishHeader = (await page.locator('header').innerText()).replace(/\s+/g, ' ').trim();
-  await page.close();
-  if (englishHeader === '')
-    throw new Error('the English header rendered nothing to compare against');
+  // ⚠ A context of our own, closed explicitly. `browser.newPage()` opens one
+  // implicitly and `page.close()` does not close it — a leak for the whole run.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await openApp(page);
+  englishProse = (await page.getByTestId('workspace').innerText()).replace(/\s+/g, ' ').trim();
+  await context.close();
+  if (englishProse === '')
+    throw new Error('the English workspace rendered nothing to compare against');
 });
 
 for (const locale of LOCALE_CODES) {
   for (const theme of THEMES) {
     test(`${locale} · ${theme}`, async ({ page }, testInfo) => {
-      await page.goto('/');
+      await openApp(page);
       await page.getByTestId('language-picker').selectOption(locale);
       await chooseTheme(page, theme);
 
@@ -85,9 +105,9 @@ for (const locale of LOCALE_CODES) {
       // catalogue is missing — or is a copy of English — renders in English and
       // looks perfect, and nothing else in this suite would notice.
       if (locale !== 'en') {
-        const header = (await page.locator('header').innerText()).replace(/\s+/g, ' ').trim();
-        expect(header, `${locale}: the header rendered identically to English`).not.toBe(
-          englishHeader,
+        const prose = (await page.getByTestId('workspace').innerText()).replace(/\s+/g, ' ').trim();
+        expect(prose, `${locale}: the workspace rendered identically to English`).not.toBe(
+          englishProse,
         );
       }
 
@@ -113,7 +133,7 @@ for (const locale of LOCALE_CODES) {
 test.describe('reduced motion', () => {
   test('is a different path, not a faster one', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await openApp(page);
 
     // The floor in `tokens.css`: every duration token collapses to zero, so a
     // component that forgets to check the preference still cannot animate.

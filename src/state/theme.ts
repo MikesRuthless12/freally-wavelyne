@@ -7,40 +7,40 @@
  * :root:not([data-theme])` win — so the attribute's *absence* is meaningful and
  * writing `data-theme="system"` would silently break the light theme.
  *
- * ⚠ Persistence belongs to Settings and arrives in Phase 1. This store is the
- * in-memory truth until then.
+ * ⚠ **There is deliberately no `resolveTheme()` and no `ResolvedTheme`.** A
+ * function answering "is `system` light or dark right now?" would be a *second*
+ * answer to a question `tokens.css` already owns through
+ * `:root:not([data-theme])`, and Build Philosophy §5 is that where two pieces of
+ * code can answer the same question, they eventually disagree. Nothing needs
+ * the resolved value: the toggle shows the *choice*, and every colour comes
+ * from the cascade.
+ *
+ * ## ⚠ The swap rides the cut
+ *
+ * § F-22: the theme swap is one of the three things the cut is for. The
+ * attribute changes at the **midpoint** of the sweep, behind the blade, which
+ * is what makes the change look caused by the cut rather than coincident with
+ * it. ⛔ Under `prefers-reduced-motion` there is no sweep at all — the theme
+ * changes immediately and `CutSweep` renders nothing.
  */
 
 import { create } from 'zustand';
 
+import { cutDurationMs } from '../components/motion/useCut';
+
+import { usePreferences } from './preferences';
+
 /** What the user chose, which is not the same as what they are looking at. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-/**
- * ⚠ **There is deliberately no `resolveTheme()` here, and no `ResolvedTheme`.**
- *
- * A function answering "is `system` light or dark right now?" would be a
- * *second* answer to a question `tokens.css` already owns through
- * `:root:not([data-theme])` — and Build Philosophy §5 is that where two pieces
- * of code can answer the same question, they eventually disagree. Nothing in
- * the product needs the resolved value: the toggle shows the *choice*, and
- * every colour comes from the cascade. If Phase 1's Settings genuinely needs
- * it, it arrives then, with the test that keeps it honest.
- */
-interface ThemeState {
-  /** The user's choice. */
-  choice: ThemeChoice;
-  /** Sets the choice and writes it to the document. */
-  setChoice: (choice: ThemeChoice) => void;
-  /** Cycles system → dark → light → system, for the toggle button. */
-  cycle: () => void;
-}
+/** Every choice, in the order the toggle cycles them and Settings lists them. */
+export const THEME_CHOICES: readonly ThemeChoice[] = ['system', 'dark', 'light'];
 
 /**
  * Writes the choice to `<html>`.
  *
- * ⛔ `system` removes the attribute. It does not set it to `"system"` — see the
- * module comment; the CSS keys off `:root:not([data-theme])`.
+ * ⛔ `system` **removes** the attribute. It does not set it to `"system"` — see
+ * the module comment; the CSS keys off `:root:not([data-theme])`.
  */
 export function applyTheme(choice: ThemeChoice): void {
   if (typeof document === 'undefined') return;
@@ -52,19 +52,80 @@ export function applyTheme(choice: ThemeChoice): void {
   }
 }
 
-const NEXT: Record<ThemeChoice, ThemeChoice> = {
-  system: 'dark',
-  dark: 'light',
-  light: 'system',
-};
+interface SwapState {
+  /** Non-null while a sweep is on screen, so `App` knows to render one. */
+  readonly sweeping: 'in' | null;
+}
 
-export const useTheme = create<ThemeState>((set, get) => ({
-  choice: 'system',
-  setChoice: (choice) => {
+const useSwap = create<SwapState & { readonly setSweeping: (value: 'in' | null) => void }>(
+  (set) => ({
+    sweeping: null,
+    setSweeping: (sweeping) => {
+      set({ sweeping });
+    },
+  }),
+);
+
+/** Is a theme sweep on screen right now? */
+export function useThemeSweep(): 'in' | null {
+  return useSwap((state) => state.sweeping);
+}
+
+/** The user's choice. */
+export function useThemeChoice(): ThemeChoice {
+  return usePreferences((state) => state.theme);
+}
+
+let swapTimers: ReturnType<typeof setTimeout>[] = [];
+
+/**
+ * Sets the choice, persists it, and runs the cut over the change.
+ *
+ * ⚠ Persisted **immediately**, not at the end of the sweep. A user who quits
+ * during the 260 ms would otherwise keep the old theme, and the store is what
+ * the rest of the application reads.
+ */
+export function setThemeChoice(choice: ThemeChoice): void {
+  const { theme, update } = usePreferences.getState();
+  if (choice === theme) return;
+  update({ theme: choice });
+
+  for (const timer of swapTimers) clearTimeout(timer);
+  swapTimers = [];
+
+  const duration = cutDurationMs();
+  // ⛔ Zero under reduced motion — `tokens.css` collapses every duration token
+  // — so this becomes an immediate swap with no sweep, which is the different
+  // path rather than a fast one.
+  if (duration === 0) {
     applyTheme(choice);
-    set({ choice });
-  },
-  cycle: () => {
-    get().setChoice(NEXT[get().choice]);
-  },
-}));
+    return;
+  }
+
+  useSwap.getState().setSweeping('in');
+  swapTimers.push(
+    setTimeout(() => {
+      applyTheme(choice);
+    }, duration / 2),
+    setTimeout(() => {
+      useSwap.getState().setSweeping(null);
+    }, duration),
+  );
+}
+
+/** Cycles system → dark → light → system, for the toggle button. */
+export function cycleTheme(): void {
+  const current = usePreferences.getState().theme;
+  const index = THEME_CHOICES.indexOf(current);
+  setThemeChoice(THEME_CHOICES[(index + 1) % THEME_CHOICES.length] ?? 'system');
+}
+
+/**
+ * ⚠ Clears any sweep in flight. For the tests, which otherwise leak a timer
+ * that fires after the DOM they were writing to has gone.
+ */
+export function resetThemeForTest(): void {
+  for (const timer of swapTimers) clearTimeout(timer);
+  swapTimers = [];
+  useSwap.setState({ sweeping: null });
+}

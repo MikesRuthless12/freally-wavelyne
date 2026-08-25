@@ -43,10 +43,32 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
   },
 
+  /**
+   * ⛔ **Two projects, and the split is by file rather than by browser.**
+   *
+   * `ci-local.mjs` used to select these two gates by naming spec files
+   * — `playwright test smoke.spec.ts` and `playwright test sweep.spec.ts` — so
+   * a spec added to `e2e/` ran locally, passed review, and **was never executed
+   * by CI at all**. Nothing went red; the new file simply did not exist as far
+   * as the pipeline was concerned. That is the same class of failure as an
+   * `--only=` that matches nothing, which this project has already been bitten
+   * by once.
+   *
+   * A project with a rule instead of a list means a new spec joins `e2e`
+   * automatically, and the only way to leave it out is to say so here.
+   */
   projects: [
     {
-      name: 'chromium',
+      name: 'e2e',
       use: { ...devices['Desktop Chrome'] },
+      // ⚠ Everything except the sweep, which is its own gate because it is
+      // 37 tests and its deliverable is the screenshots rather than the tick.
+      testIgnore: /sweep\.spec\.ts/,
+    },
+    {
+      name: 'sweep',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /sweep\.spec\.ts/,
     },
   ],
 

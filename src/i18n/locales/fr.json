@@ -6,13 +6,118 @@
     "subtitle": "Une DAW avec la collaboration pair-à-pair intégrée.",
     "tagline": "Quatre producteurs. Une seule session."
   },
+  "controls": {
+    "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}"
+  },
+  "eula": {
+    "agree": "Accepter",
+    "decline": "Refuser",
+    "declinedBody": "Rien n’a été perdu. Relisez le contrat et acceptez-le quand vous voulez.",
+    "declinedTitle": "Freally Ronin ne fonctionne pas",
+    "readAgain": "Relire le contrat",
+    "readIt": "Vous avez lu tout le contrat.",
+    "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
+    "title": "Contrat de licence"
+  },
   "language": {
     "label": "Langue"
+  },
+  "panels": {
+    "editor": "Éditeur",
+    "explorer": "Explorateur de fichiers",
+    "generators": "Générateurs",
+    "group": "Panneaux",
+    "mixer": "Table de mixage",
+    "room": "Salle",
+    "settings": "Réglages",
+    "tooNarrow": "La fenêtre est trop étroite pour {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arrangement",
+    "pending": "Rien ici pour l'instant — {{region}} est encore en construction."
+  },
+  "report": {
+    "copied": "Copié.",
+    "copy": "Copier dans le presse-papiers",
+    "dismiss": "Reprendre le travail",
+    "dismissNotice": "Masquer",
+    "explanation": "Un panneau ne s’affiche plus. La lecture ne s’est pas arrêtée et rien n’a été perdu : le moteur audio n’exécute rien du code en cause.",
+    "lastPage": "Un panneau a récemment cessé de s’afficher.",
+    "lastPanic": "Freally Ronin s’est fermé de façon inattendue la dernière fois.",
+    "none": "Aucun rapport sur cette machine.",
+    "openFolder": "Ouvrir le dossier des rapports",
+    "openIssue": "Ouvrir un rapport pré-rempli dans votre navigateur",
+    "preparing": "Préparation du rapport…",
+    "privacy": "Le rapport ci-dessous reste sur cette machine. Il ne contient aucun chemin de fichier, aucun nom de projet et rien sur qui que ce soit d’autre. Il ne quitte votre ordinateur que si vous choisissez de l’envoyer.",
+    "save": "Enregistrer une copie",
+    "title": "Un problème est survenu dans l’interface"
+  },
+  "settings": {
+    "about": "À propos",
+    "action": "Action",
+    "appearance": "Apparence",
+    "audio": "Audio",
+    "close": "Fermer les réglages",
+    "collaboration": "Collaboration",
+    "conflict": "C'est déjà le raccourci de {{action}}.",
+    "credits": "Remerciements",
+    "creditsCount": "{{count}} composants, tous gratuits et sous licence permissive.",
+    "creditsFailed": "Impossible de lire la liste des composants.",
+    "creditsLoading": "Lecture de la liste des composants…",
+    "general": "Général",
+    "language": "Langue",
+    "languageDescription": "La langue de l'interface. L'anglais d'abord, le reste par ordre alphabétique.",
+    "midi": "MIDI",
+    "noBackend": "Ne s'exécute pas dans l'application",
+    "notYet": "Rien à régler ici pour l'instant — c'est ici que viendront les réglages {{section}}.",
+    "plugins": "Plugins",
+    "pressAKey": "Appuyez sur une touche…",
+    "privacy": "Aucun compte, aucune télémétrie, aucune connexion automatique.",
+    "rebind": "Modifier le raccourci de {{action}}",
+    "recording": "Enregistrement",
+    "reset": "Réinitialiser",
+    "resetAction": "Rétablir le raccourci par défaut de {{action}}",
+    "scale": "Échelle de l'interface",
+    "scaleDescription": "Calculée d'après la largeur de la fenêtre. La géométrie, puis le texte.",
+    "shortcut": "Raccourci",
+    "shortcuts": "Raccourcis",
+    "shortcutsDescription": "Cliquez sur un raccourci, puis appuyez sur les touches voulues.",
+    "theme": "Thème",
+    "themeDescription": "Suivre le système, ou en choisir un.",
+    "title": "Réglages",
+    "version": "Version",
+    "viewAgreement": "Voir le contrat"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Ouvrir les réglages"
+    },
+    "panel": {
+      "editor": "Afficher ou masquer l'Éditeur",
+      "explorer": "Afficher ou masquer l'Explorateur de fichiers",
+      "generators": "Afficher ou masquer les Générateurs",
+      "mixer": "Afficher ou masquer la Table de mixage",
+      "room": "Afficher ou masquer la Salle"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin démarre",
+    "skip": "Passer"
+  },
+  "splitter": {
+    "resize": "Redimensionner {{region}}"
   },
   "theme": {
     "dark": "Sombre",
     "label": "Thème",
     "light": "Clair",
+    "system": "Système",
     "toggle": "Changer de thème"
+  },
+  "window": {
+    "close": "Fermer",
+    "maximize": "Agrandir",
+    "minimize": "Réduire",
+    "restore": "Restaurer"
   }
 }

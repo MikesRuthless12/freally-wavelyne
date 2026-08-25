@@ -12,6 +12,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { PICKER_ORDER } from '../i18n/locales';
+import { usePreferences } from '../state/preferences';
 
 export function LanguagePicker() {
   const { t, i18n } = useTranslation();
@@ -24,7 +25,13 @@ export function LanguagePicker() {
       <select
         value={i18n.language}
         onChange={(event) => {
-          void i18n.changeLanguage(event.target.value);
+          const code = event.target.value;
+          void i18n.changeLanguage(code);
+          // ⛔ **Persisted, the same as Settings → Language.** Two pickers on
+          // one screen where one silently forgets the choice on relaunch is
+          // worse than one picker: whichever the user happens to reach decides
+          // whether their language survives quitting.
+          usePreferences.getState().update({ locale: code });
         }}
         data-testid="language-picker"
         className="rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface-2)] px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-small)] text-[var(--color-text)]"

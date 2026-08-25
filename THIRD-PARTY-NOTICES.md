@@ -13,9 +13,9 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**804 components** — 0BSD: 1 · Apache-2.0: 73 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 4 · BlueOak-1.0.0: 1 · BSD-2-Clause: 8 · BSD-3-Clause: 8 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 17 · LicenseRef-AllRightsReserved: 2 · MIT: 619 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 11 · Zlib: 18
+**807 components** — 0BSD: 1 · Apache-2.0: 73 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 4 · BlueOak-1.0.0: 1 · BSD-2-Clause: 8 · BSD-3-Clause: 8 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 17 · LicenseRef-AllRightsReserved: 2 · MIT: 621 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
 
-## Rust crates (428)
+## Rust crates (431)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -324,6 +324,7 @@ Ronin's licence restricts any right you have under theirs.
 | tauri-utils | 2.9.3 | Apache-2.0 OR MIT |
 | tauri-winres | 0.3.6 | MIT |
 | tendril | 0.5.1 | MIT OR Apache-2.0 |
+| termcolor | 1.4.1 | Unlicense OR MIT |
 | thiserror | 1.0.69 | MIT OR Apache-2.0 |
 | thiserror | 2.0.20 | MIT OR Apache-2.0 |
 | thiserror-impl | 1.0.69 | MIT OR Apache-2.0 |
@@ -355,6 +356,8 @@ Ronin's licence restricts any right you have under theirs.
 | tracing-core | 0.1.36 | MIT |
 | tray-icon | 0.24.2 | MIT OR Apache-2.0 |
 | try-lock | 0.2.5 | MIT |
+| ts-rs | 11.1.0 | MIT |
+| ts-rs-macros | 11.1.0 | MIT |
 | typeid | 1.0.3 | MIT OR Apache-2.0 |
 | typenum | 1.20.1 | MIT OR Apache-2.0 |
 | unic-char-property | 0.9.0 | MIT/Apache-2.0 |

@@ -14,12 +14,12 @@ description = "The application layer behind the Tauri seam — settings, windows
 # the crate whose build script ran `tauri_build::build()`.
 [dependencies]
 serde.workspace = true
-
-# ⚠ Test-only. `unused_crate_dependencies` is a workspace warning and CI runs
-# with `-D warnings`, so a crate used only by `#[cfg(test)]` code has to sit
-# here or it fails the build it is there to protect.
-[dev-dependencies]
+# ⚠ A real dependency, not a test one: `window::merge_geometry` reads and
+# rewrites the preferences document, and it lives here rather than in `src-tauri`
+# precisely so the merge rule that protects the front end's keys can be tested
+# without a window.
 serde_json.workspace = true
+ts-rs.workspace = true
 
 [lints]
 workspace = true

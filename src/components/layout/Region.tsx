@@ -1,0 +1,105 @@
+/**
+ * A region's shell: a header with its glyph and name, and its contents below.
+ *
+ * ⚠ **The empty state is honest.** Ronin's regions have nothing to show until
+ * the phases that fill them, and both dishonest options are worse than saying
+ * so: a fake track list is a lie, and a blank grey rectangle is a bug report.
+ * `prd.md` § 8 requires an empty state per screen; this is it, and it says what
+ * is actually true.
+ *
+ * ⛔ **Every region scrolls inside itself and the window never does.** A DAW
+ * window is a fixed frame with resizable regions. `min-height: 0` is what stops
+ * a flex child refusing to shrink below its content and pushing the frame open
+ * instead — the single most common reason a "fixed" layout starts scrolling.
+ *
+ * ⚠ **The region decides its own mount**, from `show`, rather than the frame
+ * doing it with a `&&`. § F-22 says panels show and hide with the cut, and an
+ * exit animation needs the element to outlive the decision to remove it — which
+ * a conditional in the parent cannot give it.
+ */
+
+import { useTranslation } from 'react-i18next';
+
+import { Glyph } from '../glyphs/Glyph';
+import type { GlyphName } from '../glyphs/geometry';
+import { useCut } from '../motion/useCut';
+
+export function Region({
+  glyph,
+  title,
+  testId,
+  size,
+  show = true,
+  children,
+}: {
+  glyph: GlyphName;
+  title: string;
+  testId: string;
+  /** Which stored dimension sizes this region. Regions without one take what is left. */
+  size?: 'room' | 'editor' | 'mixer';
+  /** Is this region showing? */
+  show?: boolean;
+  children?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const cut = useCut(show);
+
+  if (!cut.rendered) return null;
+
+  const contents = (
+    <>
+      {/* ⛔ `data-fluid-row` marks a row that must meet its container's edge.
+          `resize.spec.ts` sweeps every element carrying it at eight widths, so
+          a new toolbar joins the no-gutter gate by existing rather than by
+          somebody remembering to add it to a list. */}
+      <header data-fluid-row className="ronin-region-header">
+        <Glyph name={glyph} size={14} />
+        <h2 className="ronin-region-title" title={title}>
+          {title}
+        </h2>
+        {/* ⛔ The stretch that takes the leftover width. § F-35: no fixed pixel
+            width on anything that can be the last item in a row — the gutter,
+            every time. */}
+        <span className="ronin-region-fill" aria-hidden="true" />
+      </header>
+
+      <div className="ronin-region-body">
+        {children ?? (
+          <p className="ronin-region-empty">{t('regions.pending', { region: title })}</p>
+        )}
+      </div>
+    </>
+  );
+
+  // ⚠ Two branches rather than one element with a computed class. § F-22's
+  // reduced-motion path is a *different tree*, and this is what that looks like
+  // in code — there is no `.ronin-cut` in the reduced branch at all, so the mask
+  // layer cannot be mounted-but-not-animated. It is also what
+  // `classes.defined.test.ts` can see: a class assembled in a ternary is
+  // invisible to it and both would be reported as unused.
+  if (cut.className === 'ronin-fade') {
+    return (
+      <section
+        aria-label={title}
+        data-testid={testId}
+        data-size={size}
+        data-cut={cut.direction}
+        className="ronin-region ronin-fade"
+      >
+        {contents}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-label={title}
+      data-testid={testId}
+      data-size={size}
+      data-cut={cut.direction}
+      className="ronin-region ronin-cut"
+    >
+      {contents}
+    </section>
+  );
+}

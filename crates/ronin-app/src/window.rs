@@ -1,0 +1,579 @@
+//! The window's geometry, and the one rule about restoring it.
+//!
+//! ⛔ **A stored geometry is a claim about a display that may no longer be
+//! connected.** Restore a window onto the coordinates of a monitor that has
+//! been unplugged and the application is running, responding and completely
+//! invisible — with no titlebar to drag it back by, because Ronin draws its own
+//! and that is off-screen too. The only recovery is deleting a settings file
+//! the user does not know exists.
+//!
+//! So the restore is guarded rather than trusted: [`WindowGeometry::is_usable_on`]
+//! asks whether enough of the window — and specifically enough of its
+//! **titlebar** — would land on a display that is actually there.
+//!
+//! ⚠ Everything here is pure. It takes display rectangles rather than asking
+//! the operating system for them, because the interesting cases (an unplugged
+//! second monitor, a display that moved to the other side of the primary, a
+//! window half off the bottom edge) cannot be produced on a CI runner with one
+//! virtual display. `src-tauri` supplies the real rectangles.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+/// The narrowest window Ronin lays out for — `product-vision.md` § Layout system.
+pub const MIN_WIDTH: u32 = 1280;
+/// The shortest window Ronin lays out for.
+pub const MIN_HEIGHT: u32 = 720;
+/// The width a first run opens at.
+pub const DEFAULT_WIDTH: u32 = 1440;
+/// The height a first run opens at.
+pub const DEFAULT_HEIGHT: u32 = 900;
+
+/// How much of the window has to be on a real display for the restore to be
+/// allowed, horizontally.
+///
+/// ⚠ Deliberately small. This is not "is the window nicely placed" — it is "can
+/// the user see it and grab it", and a user who left the window mostly off the
+/// right-hand edge meant to.
+const VISIBLE_WIDTH: i64 = 240;
+
+/// How deep the strip of window that has to be visible is.
+///
+/// ⛔ Measured from the **top** of the window, because that is where the drag
+/// region is. A window whose bottom half is visible and whose titlebar is above
+/// the top of the screen cannot be moved with a mouse at all.
+const VISIBLE_HEIGHT: i64 = 64;
+
+/// Where the window was and how big it was, in physical pixels.
+///
+/// ⚠ Physical, not logical: the numbers come from and go back to the operating
+/// system, and round-tripping them through a scale factor that may have changed
+/// between sessions is how a window creeps larger every launch on a 150 %
+/// display.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct WindowGeometry {
+    /// Left edge, in the virtual desktop's coordinates. May be negative — a
+    /// display to the left of the primary one has negative x.
+    pub x: i32,
+    /// Top edge, in the virtual desktop's coordinates.
+    pub y: i32,
+    /// Width in physical pixels.
+    pub width: u32,
+    /// Height in physical pixels.
+    pub height: u32,
+    /// Whether the window was maximised. ⚠ Stored **beside** the restored
+    /// position rather than instead of it, so un-maximising lands where it did
+    /// last time instead of in the middle of the screen.
+    pub maximized: bool,
+}
+
+/// A display's usable rectangle, in the same coordinates as [`WindowGeometry`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DisplayBounds {
+    /// Left edge.
+    pub x: i32,
+    /// Top edge.
+    pub y: i32,
+    /// Width in physical pixels.
+    pub width: u32,
+    /// Height in physical pixels.
+    pub height: u32,
+}
+
+/// The overlap of two one-dimensional spans, never negative.
+fn overlap(a_start: i64, a_len: i64, b_start: i64, b_len: i64) -> i64 {
+    let start = a_start.max(b_start);
+    let end = (a_start + a_len).min(b_start + b_len);
+    (end - start).max(0)
+}
+
+impl WindowGeometry {
+    /// The geometry a first run opens at, centred on `display`.
+    #[must_use]
+    pub fn centered_on(display: DisplayBounds) -> Self {
+        let width = DEFAULT_WIDTH.min(display.width);
+        let height = DEFAULT_HEIGHT.min(display.height);
+        let inset = |available: u32, taken: u32| -> i32 {
+            i32::try_from((i64::from(available) - i64::from(taken)) / 2).unwrap_or(0)
+        };
+        Self {
+            x: display.x.saturating_add(inset(display.width, width)),
+            y: display.y.saturating_add(inset(display.height, height)),
+            width,
+            height,
+            maximized: false,
+        }
+    }
+
+    /// Is this geometry big enough, and would enough of it land somewhere a
+    /// person can see?
+    ///
+    /// ⛔ Both halves matter and the second one is the one that bites. A stored
+    /// 1920×1080 at `x = 1920` is a perfectly valid size on a machine that no
+    /// longer has a second monitor, and restoring it opens the window into
+    /// nothing.
+    #[must_use]
+    pub fn is_usable_on(&self, displays: &[DisplayBounds]) -> bool {
+        if self.width < MIN_WIDTH || self.height < MIN_HEIGHT {
+            return false;
+        }
+        // ⚠ An empty display list means "we could not ask". Refusing the
+        // restore is the safe answer: the worst case is a window that opens
+        // centred, which is annoying; the other worst case is invisible.
+        displays.iter().any(|display| {
+            let horizontal = overlap(
+                i64::from(self.x),
+                i64::from(self.width),
+                i64::from(display.x),
+                i64::from(display.width),
+            );
+            // ⛔ The window's TOP STRIP, not the whole window — that is where
+            // the drag region is.
+            let strip = VISIBLE_HEIGHT.min(i64::from(self.height));
+            let vertical = overlap(
+                i64::from(self.y),
+                strip,
+                i64::from(display.y),
+                i64::from(display.height),
+            );
+            horizontal >= VISIBLE_WIDTH.min(i64::from(self.width)) && vertical >= strip
+        })
+    }
+
+    /// The geometry to actually open at: this one if it is usable, otherwise a
+    /// centred default on the first display given.
+    ///
+    /// ⚠ Returns the default when there are no displays at all rather than
+    /// propagating an error — there is nothing useful a caller could do with
+    /// that failure except open a window anyway.
+    #[must_use]
+    pub fn restore_or_default(stored: Option<Self>, displays: &[DisplayBounds]) -> Self {
+        let fallback = displays.first().copied().unwrap_or(DisplayBounds {
+            x: 0,
+            y: 0,
+            width: DEFAULT_WIDTH,
+            height: DEFAULT_HEIGHT,
+        });
+        match stored {
+            Some(geometry) if geometry.is_usable_on(displays) => geometry,
+            _ => Self::centered_on(fallback),
+        }
+    }
+}
+
+/// What to store, given what the window is doing and what was stored before.
+///
+/// ⛔ **A maximised window's rectangle is not where it un-maximises to.**
+/// `outer_position`/`outer_size` report the *maximised* rect, so storing them
+/// makes `maximized: true` and the geometry describe the same thing — and
+/// un-maximising then restores to the size it already is, a visual no-op. The
+/// rect the user actually arranged is lost permanently after one maximised
+/// quit, which is precisely what [`WindowGeometry::maximized`] promises will
+/// not happen.
+///
+/// ⚠ So when the window is maximised, the previously stored rectangle is kept
+/// and only the flag is updated. A first run that is maximised before it is
+/// ever moved has nothing better to keep, and stores what it has.
+#[must_use]
+pub fn to_store(current: WindowGeometry, stored: Option<WindowGeometry>) -> WindowGeometry {
+    if !current.maximized {
+        return current;
+    }
+    match stored {
+        Some(previous) => WindowGeometry {
+            maximized: true,
+            ..previous
+        },
+        None => current,
+    }
+}
+
+/// The front end's document, with **Rust's** `window` key put back.
+///
+/// ⛔ **The mirror of [`merge_geometry`], and the other half of one rule.**
+/// Two processes write this file and each owns part of it. Rust's write already
+/// preserved the front end's keys; without this, the front end's write — which
+/// carries the `window` value it read at startup — clobbered any geometry saved
+/// since. On close both fire at once (`pagehide` and `CloseRequested`), so
+/// whichever landed second won the whole file: either the window position was
+/// lost, or the last 250 ms of theme, layout and even a fresh acceptance were.
+///
+/// With both halves in place the order stops mattering, which is the only kind
+/// of fix worth having for a race.
+///
+/// ⚠ An incoming document that is not a JSON object is refused rather than
+/// replaced: it came from our own front end, so it is a bug rather than a file
+/// a user damaged, and overwriting the good copy on disk with it is worse than
+/// dropping the write.
+#[must_use]
+pub fn merge_preferences(incoming: &str, on_disk: Option<&str>) -> Option<String> {
+    let mut value: serde_json::Value = serde_json::from_str(incoming).ok()?;
+    if !value.is_object() {
+        return None;
+    }
+    let geometry = on_disk
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .and_then(|document| document.get("window").cloned());
+
+    // ⚠ Only when there IS one on disk. With nothing stored yet, the front end
+    // may still be carrying a `window` it read this session, and dropping it
+    // would forget the geometry on the first write after a first run.
+    if let Some(window) = geometry {
+        value.as_object_mut()?.insert("window".to_owned(), window);
+    }
+    serde_json::to_string_pretty(&value).ok()
+}
+
+/// The preferences document's `window` key, if it holds one.
+///
+/// ⚠ Every failure is the same answer — no file, unreadable JSON, a document
+/// that is not an object, a `window` key of the wrong shape. All of them mean
+/// "this machine has no remembered geometry", and the window opens centred.
+pub fn geometry_in(document: &str) -> Option<WindowGeometry> {
+    let value: serde_json::Value = serde_json::from_str(document).ok()?;
+    serde_json::from_value(value.get("window")?.clone()).ok()
+}
+
+/// Puts `geometry` into the document under `window`, leaving every other key
+/// alone, and hands back the text to write.
+///
+/// ⛔ **Read-modify-write, never a blind overwrite.** The front end owns every
+/// other key in this file and writes it on its own schedule; replacing the whole
+/// document from the Rust side would drop the theme, the language and the layout
+/// every time somebody moved the window.
+///
+/// ⚠ A document that is not a JSON object — truncated, hand-edited, `null` — is
+/// replaced rather than refused. The alternative is a window that can never
+/// remember its position again, on a file the user cannot see to repair.
+pub fn merge_geometry(document: Option<&str>, geometry: WindowGeometry) -> Option<String> {
+    let mut value = document
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .filter(serde_json::Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+
+    let encoded = serde_json::to_value(geometry).ok()?;
+    value.as_object_mut()?.insert("window".to_owned(), encoded);
+    serde_json::to_string_pretty(&value).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PRIMARY: DisplayBounds = DisplayBounds {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1080,
+    };
+
+    /// A second monitor to the right of the primary one.
+    const SECOND: DisplayBounds = DisplayBounds {
+        x: 1920,
+        y: 0,
+        width: 1920,
+        height: 1080,
+    };
+
+    fn geometry(x: i32, y: i32) -> WindowGeometry {
+        WindowGeometry {
+            x,
+            y,
+            width: DEFAULT_WIDTH,
+            height: DEFAULT_HEIGHT,
+            maximized: false,
+        }
+    }
+
+    #[test]
+    fn a_window_on_the_primary_display_is_usable() {
+        assert!(geometry(100, 100).is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn a_window_on_a_display_that_was_unplugged_is_not() {
+        // ⛔ The whole reason this module exists. Saved on the second monitor,
+        // reopened with only the primary connected.
+        let stored = geometry(2000, 200);
+        assert!(stored.is_usable_on(&[PRIMARY, SECOND]));
+        assert!(!stored.is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn a_window_whose_titlebar_is_above_the_screen_is_not_usable() {
+        // The body is visible; the drag region is not. There is no way to move
+        // this window with a mouse.
+        assert!(!geometry(100, -200).is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn a_window_hanging_off_the_right_edge_is_still_usable_if_enough_shows() {
+        // A user who parked the window mostly off-screen meant to, and that is
+        // not this guard's business.
+        assert!(geometry(1920 - 300, 100).is_usable_on(&[PRIMARY]));
+        assert!(!geometry(1920 - 100, 100).is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn a_window_smaller_than_the_minimum_is_never_restored() {
+        let tiny = WindowGeometry {
+            width: MIN_WIDTH - 1,
+            ..geometry(0, 0)
+        };
+        assert!(!tiny.is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn no_displays_means_no_restore() {
+        assert!(!geometry(100, 100).is_usable_on(&[]));
+    }
+
+    #[test]
+    fn the_default_is_centred_and_fits() {
+        let centred = WindowGeometry::centered_on(PRIMARY);
+        assert_eq!(centred.width, DEFAULT_WIDTH);
+        assert_eq!(centred.height, DEFAULT_HEIGHT);
+        assert_eq!(centred.x, (1920 - 1440) / 2);
+        assert_eq!(centred.y, (1080 - 900) / 2);
+        assert!(centred.is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn the_default_is_centred_on_the_display_it_is_given_not_on_the_origin() {
+        // ⚠ A machine whose primary display is the right-hand one has a
+        // negative-x secondary, and a "centred" window computed from the size
+        // alone lands on the wrong monitor.
+        let centred = WindowGeometry::centered_on(SECOND);
+        assert_eq!(centred.x, 1920 + (1920 - 1440) / 2);
+        assert!(centred.is_usable_on(&[PRIMARY, SECOND]));
+    }
+
+    #[test]
+    fn a_default_on_a_display_smaller_than_the_default_shrinks_to_it() {
+        let small = DisplayBounds {
+            x: 0,
+            y: 0,
+            width: 1280,
+            height: 800,
+        };
+        let centred = WindowGeometry::centered_on(small);
+        assert_eq!(centred.width, 1280);
+        assert_eq!(centred.height, 800);
+    }
+
+    #[test]
+    fn restore_falls_back_when_the_stored_geometry_is_off_screen() {
+        let stored = geometry(2000, 200);
+        assert_eq!(
+            WindowGeometry::restore_or_default(Some(stored), &[PRIMARY]),
+            WindowGeometry::centered_on(PRIMARY)
+        );
+        assert_eq!(
+            WindowGeometry::restore_or_default(Some(stored), &[PRIMARY, SECOND]),
+            stored
+        );
+    }
+
+    #[test]
+    fn restore_with_nothing_stored_is_the_default() {
+        assert_eq!(
+            WindowGeometry::restore_or_default(None, &[PRIMARY]),
+            WindowGeometry::centered_on(PRIMARY)
+        );
+    }
+
+    #[test]
+    fn maximised_is_remembered_beside_the_position_not_instead_of_it() {
+        // ⚠ Un-maximising has to land where it was, which means the position
+        // has to survive being maximised.
+        let stored = WindowGeometry {
+            maximized: true,
+            ..geometry(300, 200)
+        };
+        let restored = WindowGeometry::restore_or_default(Some(stored), &[PRIMARY]);
+        assert!(restored.maximized);
+        assert_eq!((restored.x, restored.y), (300, 200));
+    }
+
+    // ── The shared document ────────────────────────────────────────────
+
+    const SAVED: WindowGeometry = WindowGeometry {
+        x: 100,
+        y: 200,
+        width: 1280,
+        height: 720,
+        maximized: false,
+    };
+
+    #[test]
+    fn a_merge_keeps_every_key_the_front_end_owns() {
+        // ⛔ THE test for this pair. The front end writes this file on its own
+        // schedule and Rust owns exactly one key of it; a blind overwrite here
+        // drops the theme, the language and the layout every time the window
+        // moves — which looks like the application forgetting its settings at
+        // random, and would be blamed on the front end.
+        let before = r#"{"theme":"dark","locale":"ja","panels":{"mixer":false}}"#;
+        let after = merge_geometry(Some(before), SAVED).expect("merged");
+        let value: serde_json::Value = serde_json::from_str(&after).expect("valid json");
+
+        assert_eq!(value["theme"], "dark");
+        assert_eq!(value["locale"], "ja");
+        assert_eq!(value["panels"]["mixer"], false);
+        assert_eq!(value["window"]["width"], 1280);
+    }
+
+    #[test]
+    fn a_merge_replaces_a_geometry_that_is_already_there() {
+        let before = r#"{"window":{"x":0,"y":0,"width":800,"height":600,"maximized":true}}"#;
+        let after = merge_geometry(Some(before), SAVED).expect("merged");
+        let read_back = geometry_in(&after).expect("a geometry");
+        assert_eq!(read_back, SAVED);
+    }
+
+    #[test]
+    fn a_document_that_is_not_an_object_is_replaced_rather_than_refused() {
+        // ⚠ Truncated, hand-edited, or `null`. Refusing would leave a window
+        // that can never remember its position again, on a file the user cannot
+        // see to repair.
+        for broken in ["", "not json at all", "null", "[1,2,3]", "{\"a\":"] {
+            let after = merge_geometry(Some(broken), SAVED).expect("merged anyway");
+            assert_eq!(geometry_in(&after), Some(SAVED), "for {broken:?}");
+        }
+    }
+
+    #[test]
+    fn no_document_at_all_is_a_first_run_and_not_a_failure() {
+        let after = merge_geometry(None, SAVED).expect("merged");
+        assert_eq!(geometry_in(&after), Some(SAVED));
+    }
+
+    #[test]
+    fn a_window_key_of_the_wrong_shape_reads_as_no_memory() {
+        // Every failure is the same answer: open centred.
+        assert_eq!(geometry_in(""), None);
+        assert_eq!(geometry_in("{}"), None);
+        assert_eq!(geometry_in(r#"{"window":null}"#), None);
+        assert_eq!(geometry_in(r#"{"window":"1280x720"}"#), None);
+        assert_eq!(geometry_in(r#"{"window":{"x":1}}"#), None);
+    }
+
+    #[test]
+    fn quitting_maximised_keeps_the_rectangle_to_un_maximise_into() {
+        // ⛔ THE test. Without it the arranged size is gone after one maximised
+        // quit, and un-maximising lands on the size it already was.
+        let arranged = WindowGeometry {
+            x: 300,
+            y: 120,
+            width: 1600,
+            height: 1000,
+            maximized: false,
+        };
+        let now_maximised = WindowGeometry {
+            x: 0,
+            y: 0,
+            width: 3840,
+            height: 2160,
+            maximized: true,
+        };
+        let stored = to_store(now_maximised, Some(arranged));
+        assert!(stored.maximized);
+        assert_eq!(stored.width, 1600);
+        assert_eq!(stored.height, 1000);
+        assert_eq!(stored.x, 300);
+    }
+
+    #[test]
+    fn quitting_un_maximised_stores_exactly_what_is_on_screen() {
+        let on_screen = WindowGeometry {
+            x: 42,
+            y: 84,
+            width: 1280,
+            height: 800,
+            maximized: false,
+        };
+        assert_eq!(to_store(on_screen, Some(SAVED)), on_screen);
+        assert_eq!(to_store(on_screen, None), on_screen);
+    }
+
+    #[test]
+    fn a_first_run_that_is_maximised_stores_what_it_has() {
+        // Nothing better to keep, and storing nothing would mean no memory at all.
+        let maximised = WindowGeometry {
+            x: 0,
+            y: 0,
+            width: 1920,
+            height: 1080,
+            maximized: true,
+        };
+        assert_eq!(to_store(maximised, None), maximised);
+    }
+
+    #[test]
+    fn the_front_ends_write_keeps_the_geometry_rust_saved() {
+        // ⛔ THE test for the other direction. On close both processes write
+        // this file; the front end's copy of `window` is whatever it read at
+        // startup, so without this the window position is lost every time the
+        // window moved during the session.
+        let on_disk = r#"{"theme":"light","window":{"x":7,"y":8,"width":1000,"height":700,"maximized":false}}"#;
+        let incoming =
+            r#"{"theme":"dark","window":{"x":0,"y":0,"width":1,"height":1,"maximized":false}}"#;
+        let merged = merge_preferences(incoming, Some(on_disk)).expect("merged");
+        let value: serde_json::Value = serde_json::from_str(&merged).expect("valid json");
+
+        assert_eq!(value["theme"], "dark", "the front end's own key was lost");
+        assert_eq!(
+            value["window"]["x"], 7,
+            "the geometry on disk was clobbered"
+        );
+        assert_eq!(value["window"]["width"], 1000);
+    }
+
+    #[test]
+    fn the_two_merges_are_order_independent() {
+        // Whichever lands second, both keys survive — which is the only kind of
+        // fix worth having for a race.
+        let start = r#"{"theme":"light"}"#;
+        let geometry = WindowGeometry {
+            x: 11,
+            y: 22,
+            width: 1280,
+            height: 800,
+            maximized: false,
+        };
+        let front_end_first = merge_geometry(
+            Some(&merge_preferences(r#"{"theme":"dark"}"#, Some(start)).expect("a")),
+            geometry,
+        )
+        .expect("b");
+        let rust_first = merge_preferences(
+            r#"{"theme":"dark"}"#,
+            Some(&merge_geometry(Some(start), geometry).expect("c")),
+        )
+        .expect("d");
+
+        for text in [&front_end_first, &rust_first] {
+            let value: serde_json::Value = serde_json::from_str(text).expect("valid json");
+            assert_eq!(value["theme"], "dark");
+            assert_eq!(geometry_in(text), Some(geometry));
+        }
+    }
+
+    #[test]
+    fn a_first_write_with_nothing_on_disk_keeps_what_the_front_end_carries() {
+        let incoming =
+            r#"{"theme":"dark","window":{"x":5,"y":5,"width":900,"height":600,"maximized":false}}"#;
+        let merged = merge_preferences(incoming, None).expect("merged");
+        assert_eq!(geometry_in(&merged).map(|g| g.x), Some(5));
+    }
+
+    #[test]
+    fn a_document_the_front_end_could_not_have_produced_is_refused() {
+        // ⚠ Refused, not replaced: overwriting the good copy on disk with a
+        // broken one is worse than dropping the write.
+        assert_eq!(merge_preferences("not json", Some("{}")), None);
+        assert_eq!(merge_preferences("[1,2]", Some("{}")), None);
+        assert_eq!(merge_preferences("null", Some("{}")), None);
+    }
+}

@@ -2,11 +2,24 @@
  * The one stylesheet the application imports.
  *
  * Order matters: tokens first, so Tailwind's `@theme` can see them, then
- * Tailwind, then the base layer.
+ * Tailwind, then our own classes, then the base layer.
+ *
+ * ⚠ `shell.css` comes AFTER Tailwind on purpose. Its rules and Tailwind's
+ * utilities have the same specificity, so the later one wins — and the shell's
+ * classes are the ones carrying behaviour a utility deliberately does not
+ * express (the close button's hover fill, the inset focus ring). Imported
+ * before Tailwind, a `hover:` utility on the same element would silently beat
+ * them.
  */
 
 @import './tokens.css';
 @import 'tailwindcss';
+@import './motion.css';
+@import './shell.css';
+@import './layout.css';
+@import './controls.css';
+@import './modal.css';
+@import '../components/splash/splash.css';
 
 /*
  * ⛔ `@theme inline` rather than `@theme`.

@@ -1,0 +1,190 @@
+/**
+ * The panel system: which regions exist, which are showing, and how big they
+ * are.
+ *
+ * ⛔ **The button IS the state** (§ F-34). There is no separate menu item that
+ * can disagree with it, and `aria-pressed` reflects the region's real
+ * visibility rather than a copy of it kept beside the button. Everything reads
+ * `usePreferences`, which is the one place the answer lives and the one place
+ * it is persisted from.
+ *
+ * ⚠ Region visibility and size are **per machine**. Per-project layout arrives
+ * with the project model in Phase 3, and `product-vision.md` § Layout system
+ * already says which wins when they disagree: the machine, because a layout
+ * from somebody else's 4K display must not decide what this one opens at.
+ */
+
+import { create } from 'zustand';
+
+import type { GlyphName } from '../components/glyphs/geometry';
+import type { ShortcutId } from '../lib/shortcuts';
+
+import {
+  PANEL_IDS,
+  SPLIT_MAX,
+  SPLIT_MIN,
+  usePreferences,
+  type PanelId,
+  type SplitId,
+} from './preferences';
+
+export type { PanelId, SplitId };
+export { PANEL_IDS };
+
+/** Everything the titlebar needs to draw one region's button. */
+export interface PanelDescriptor {
+  readonly id: PanelId;
+  /** Which of the twelve § F-34 glyphs this region wears. */
+  readonly glyph: GlyphName;
+  /** The i18n key for the region's name. */
+  readonly labelKey: string;
+  /** The action in the shortcut registry that toggles it. */
+  readonly shortcut: ShortcutId;
+}
+
+/**
+ * The five regions, in the order they appear in the titlebar.
+ *
+ * ⚠ The order matches `Mod+1…5`, so the row a user sees and the numbers they
+ * press are the same sequence. It also matches the layout left to right and top
+ * to bottom, which is the order they would guess.
+ *
+ * ⚠ Seven of the twelve glyphs are not here, and that is not an oversight:
+ * § F-34 specifies a set of twelve and TASK-017A ships all twelve. Arrangement,
+ * Piano roll, Drum grid, Devices, Lyrics, Automation and Timelapse belong to
+ * surfaces that arrive in later phases — drawing them now costs nothing and
+ * drawing them later, in a hurry, beside eleven that already exist, is how the
+ * set stops looking like a set.
+ */
+export const PANELS: readonly PanelDescriptor[] = [
+  {
+    id: 'explorer',
+    glyph: 'fileExplorer',
+    labelKey: 'panels.explorer',
+    shortcut: 'panel.explorer',
+  },
+  {
+    id: 'generators',
+    glyph: 'generators',
+    labelKey: 'panels.generators',
+    shortcut: 'panel.generators',
+  },
+  { id: 'editor', glyph: 'pianoRoll', labelKey: 'panels.editor', shortcut: 'panel.editor' },
+  { id: 'mixer', glyph: 'mixer', labelKey: 'panels.mixer', shortcut: 'panel.mixer' },
+  { id: 'room', glyph: 'room', labelKey: 'panels.room', shortcut: 'panel.room' },
+];
+
+/** Shows or hides a region, and remembers it. */
+export function togglePanel(id: PanelId): void {
+  const { panels, update } = usePreferences.getState();
+  update({ panels: { ...panels, [id]: !panels[id] } });
+}
+
+/**
+ * ⛔ **The documented collapse order: peers → explorer → mixer → editor.**
+ *
+ * `product-vision.md` § Layout system fixes this order, and it is fixed for a
+ * reason: the thing a producer can least afford to lose as the window narrows
+ * is the arrangement, and the thing they can most afford to lose is the room
+ * roster. Written as data so the order is one list rather than four `if`s.
+ *
+ * ⚠ **These widths are reached in real life on real machines.** The window's
+ * own minimum is 1280 *physical* pixels, and at 150 % OS scaling that is about
+ * 853 CSS pixels — so a laptop at the display scaling Windows ships with lands
+ * in the middle of this table.
+ */
+export const COLLAPSE_BREAKPOINTS: readonly { readonly id: PanelId; readonly below: number }[] = [
+  { id: 'room', below: 1180 },
+  { id: 'explorer', below: 980 },
+  { id: 'mixer', below: 820 },
+  { id: 'editor', below: 700 },
+];
+
+/** Which regions this width cannot fit, whatever the user asked for. */
+export function collapsedAt(width: number): readonly PanelId[] {
+  return COLLAPSE_BREAKPOINTS.filter((entry) => width < entry.below).map((entry) => entry.id);
+}
+
+/**
+ * How wide the frame is, so the row of buttons and the frame agree about what
+ * fits.
+ *
+ * ⚠ A store rather than a prop: `PanelButtons` lives in the titlebar and the
+ * frame lives below it, so there is no component that owns both. Threading the
+ * width through the titlebar would make the titlebar know about layout, which
+ * is the coupling that ends with two answers to "is the mixer showing?".
+ */
+interface ViewportState {
+  readonly width: number;
+  readonly setWidth: (width: number) => void;
+}
+
+/**
+ * Is the Settings modal open?
+ *
+ * ⛔ **A store, for the same reason the viewport width is one.** The button
+ * that opens Settings lives in the titlebar's row beside the five panel buttons
+ * and the modal it opens lives below — there is no component that owns both, so
+ * threading it through `Titlebar` made a component that never reads the value
+ * carry it anyway. § F-34's *"the button IS the state"* holds structurally for
+ * the five regions; this is the sixth.
+ */
+interface SettingsState {
+  readonly open: boolean;
+  readonly setOpen: (open: boolean) => void;
+  readonly toggle: () => void;
+}
+
+export const useSettingsOpen = create<SettingsState>((set) => ({
+  open: false,
+  setOpen: (open) => {
+    set({ open });
+  },
+  toggle: () => {
+    set((state) => ({ open: !state.open }));
+  },
+}));
+
+export const useViewport = create<ViewportState>((set) => ({
+  // ⚠ Starts at the design width rather than 0. Zero would report every region
+  // collapsed for the first frame, and the row would flash six disabled
+  // buttons on every launch.
+  width: 1440,
+  setWidth: (width) => {
+    set({ width });
+  },
+}));
+
+/** Every region's real visibility, for the frame. */
+export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
+  const panels = usePreferences((state) => state.panels);
+  const width = useViewport((state) => state.width);
+  const collapsed = collapsedAt(width);
+  return Object.fromEntries(
+    PANEL_IDS.map((id) => [id, panels[id] && !collapsed.includes(id)]),
+  ) as Record<PanelId, boolean>;
+}
+
+/**
+ * Regions the window is too narrow for.
+ *
+ * ⚠ Their buttons are **disabled with a reason**, which is § F-34's own
+ * disabled state — rather than lit-but-doing-nothing, which is what a toggle
+ * whose region cannot fit would otherwise be.
+ */
+export function useCollapsedPanels(): readonly PanelId[] {
+  return collapsedAt(useViewport((state) => state.width));
+}
+
+/** How big a resizable region is. */
+export function usePanelSize(id: SplitId): number {
+  return usePreferences((state) => state.panelSizes[id]);
+}
+
+/** Resizes a region, clamped to what a person can still grab and still read. */
+export function setPanelSize(id: SplitId, size: number): void {
+  const { panelSizes, update } = usePreferences.getState();
+  const clamped = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(size)));
+  if (clamped === panelSizes[id]) return;
+  update({ panelSizes: { ...panelSizes, [id]: clamped } });
+}

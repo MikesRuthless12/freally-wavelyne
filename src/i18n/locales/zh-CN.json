@@ -6,13 +6,118 @@
     "subtitle": "内置点对点协作的 DAW。",
     "tagline": "四位制作人，同一个工程。"
   },
+  "controls": {
+    "clearClip": "清除 {{channel}} 的削波指示"
+  },
+  "eula": {
+    "agree": "同意",
+    "decline": "拒绝",
+    "declinedBody": "什么都没有丢失。你可以随时重新阅读协议并接受。",
+    "declinedTitle": "Freally Ronin 未在运行",
+    "readAgain": "重新阅读协议",
+    "readIt": "你已读完整份协议。",
+    "scrollToEnd": "请读到最后再继续。",
+    "title": "许可协议"
+  },
   "language": {
     "label": "语言"
+  },
+  "panels": {
+    "editor": "编辑器",
+    "explorer": "文件浏览器",
+    "generators": "生成器",
+    "group": "面板",
+    "mixer": "混音台",
+    "room": "房间",
+    "settings": "设置",
+    "tooNarrow": "窗口太窄，放不下 {{region}}"
+  },
+  "regions": {
+    "arrangement": "编曲",
+    "pending": "这里还没有内容 —— {{region}} 仍在开发中。"
+  },
+  "report": {
+    "copied": "已复制。",
+    "copy": "复制到剪贴板",
+    "dismiss": "回到工作",
+    "dismissNotice": "忽略",
+    "explanation": "有一个面板停止绘制了。播放并没有中断，也没有丢失任何东西 —— 音频引擎不会运行出错的那部分代码。",
+    "lastPage": "最近有一个面板停止绘制。",
+    "lastPanic": "上一次 Freally Ronin 意外关闭了。",
+    "none": "这台机器上没有报告。",
+    "openFolder": "打开报告文件夹",
+    "openIssue": "在浏览器中打开已填好的报告",
+    "preparing": "正在准备报告…",
+    "privacy": "下面的报告只存在于这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息。只有你选择发送时，它才会离开你的电脑。",
+    "save": "保存一份副本",
+    "title": "界面出了点问题"
+  },
+  "settings": {
+    "about": "关于",
+    "action": "操作",
+    "appearance": "外观",
+    "audio": "音频",
+    "close": "关闭设置",
+    "collaboration": "协作",
+    "conflict": "这已经是 {{action}} 的快捷键了。",
+    "credits": "鸣谢",
+    "creditsCount": "{{count}} 个组件，全部免费且采用宽松许可。",
+    "creditsFailed": "无法读取组件列表。",
+    "creditsLoading": "正在读取组件列表…",
+    "general": "常规",
+    "language": "语言",
+    "languageDescription": "界面语言。英语在前，其余按字母顺序。",
+    "midi": "MIDI",
+    "noBackend": "不在应用内运行",
+    "notYet": "这里暂时没有可设置的内容 —— {{section}} 的设置将来会放在这里。",
+    "plugins": "插件",
+    "pressAKey": "请按一个键…",
+    "privacy": "没有账户，没有遥测，也没有任何自动连接。",
+    "rebind": "更改 {{action}} 的快捷键",
+    "recording": "录音",
+    "reset": "重置",
+    "resetAction": "将 {{action}} 恢复为默认",
+    "scale": "界面缩放",
+    "scaleDescription": "根据窗口宽度算出。先是形状，然后是文字。",
+    "shortcut": "快捷键",
+    "shortcuts": "快捷键",
+    "shortcutsDescription": "点击某个快捷键，然后按下你想要的按键。",
+    "theme": "主题",
+    "themeDescription": "跟随系统，或自行选择。",
+    "title": "设置",
+    "version": "版本",
+    "viewAgreement": "查看协议"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "打开设置"
+    },
+    "panel": {
+      "editor": "显示或隐藏编辑器",
+      "explorer": "显示或隐藏文件浏览器",
+      "generators": "显示或隐藏生成器",
+      "mixer": "显示或隐藏混音台",
+      "room": "显示或隐藏房间"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin 正在启动",
+    "skip": "跳过"
+  },
+  "splitter": {
+    "resize": "调整 {{region}} 大小"
   },
   "theme": {
     "dark": "深色",
     "label": "主题",
     "light": "浅色",
+    "system": "跟随系统",
     "toggle": "切换主题"
+  },
+  "window": {
+    "close": "关闭",
+    "maximize": "最大化",
+    "minimize": "最小化",
+    "restore": "向下还原"
   }
 }

@@ -24,6 +24,7 @@
     "check:denylist": "node scripts/check-denylist.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "check:names": "node scripts/check-product-names.mjs",
+    "check:bindings": "node scripts/check-bindings.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

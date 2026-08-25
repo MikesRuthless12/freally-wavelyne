@@ -6,13 +6,118 @@
     "subtitle": "Eine DAW mit integrierter Peer-to-Peer-Zusammenarbeit.",
     "tagline": "Vier Produzenten. Eine Session."
   },
+  "controls": {
+    "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
+  },
+  "eula": {
+    "agree": "Zustimmen",
+    "decline": "Ablehnen",
+    "declinedBody": "Es ist nichts verloren gegangen. Lesen Sie die Vereinbarung erneut und stimmen Sie zu, wann Sie möchten.",
+    "declinedTitle": "Freally Ronin läuft nicht",
+    "readAgain": "Vereinbarung erneut lesen",
+    "readIt": "Sie haben die gesamte Vereinbarung gelesen.",
+    "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
+    "title": "Lizenzvereinbarung"
+  },
   "language": {
     "label": "Sprache"
+  },
+  "panels": {
+    "editor": "Editor",
+    "explorer": "Dateibrowser",
+    "generators": "Generatoren",
+    "group": "Bereiche",
+    "mixer": "Mischpult",
+    "room": "Raum",
+    "settings": "Einstellungen",
+    "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arrangement",
+    "pending": "Noch nichts hier — {{region}} wird noch gebaut."
+  },
+  "report": {
+    "copied": "Kopiert.",
+    "copy": "In die Zwischenablage kopieren",
+    "dismiss": "Zurück zur Arbeit",
+    "dismissNotice": "Ausblenden",
+    "explanation": "Ein Bereich wird nicht mehr gezeichnet. Die Wiedergabe lief weiter und es ist nichts verloren gegangen — die Audio-Engine führt nichts von dem fehlgeschlagenen Code aus.",
+    "lastPage": "Kürzlich hat ein Bereich aufgehört zu zeichnen.",
+    "lastPanic": "Freally Ronin wurde beim letzten Mal unerwartet beendet.",
+    "none": "Keine Berichte auf diesem Rechner.",
+    "openFolder": "Berichtsordner öffnen",
+    "openIssue": "Vorausgefüllten Bericht im Browser öffnen",
+    "preparing": "Bericht wird vorbereitet…",
+    "privacy": "Der Bericht unten liegt nur auf diesem Rechner. Er enthält keine Dateipfade, keine Projektnamen und nichts über andere Personen. Er verlässt Ihren Computer nur, wenn Sie ihn senden.",
+    "save": "Kopie speichern",
+    "title": "In der Oberfläche ist etwas schiefgegangen"
+  },
+  "settings": {
+    "about": "Über",
+    "action": "Aktion",
+    "appearance": "Darstellung",
+    "audio": "Audio",
+    "close": "Einstellungen schließen",
+    "collaboration": "Zusammenarbeit",
+    "conflict": "Das ist bereits das Kürzel für {{action}}.",
+    "credits": "Danksagungen",
+    "creditsCount": "{{count}} Komponenten, alle kostenlos und freizügig lizenziert.",
+    "creditsFailed": "Die Komponentenliste konnte nicht gelesen werden.",
+    "creditsLoading": "Komponentenliste wird gelesen…",
+    "general": "Allgemein",
+    "language": "Sprache",
+    "languageDescription": "Die Sprache der Oberfläche. Englisch zuerst, der Rest alphabetisch.",
+    "midi": "MIDI",
+    "noBackend": "Läuft nicht in der App",
+    "notYet": "Hier gibt es noch nichts einzustellen — hier kommen die {{section}}-Einstellungen hin.",
+    "plugins": "Plugins",
+    "pressAKey": "Taste drücken…",
+    "privacy": "Kein Konto, keine Telemetrie, keinerlei automatische Verbindungen.",
+    "rebind": "Tastenkürzel für {{action}} ändern",
+    "recording": "Aufnahme",
+    "reset": "Zurücksetzen",
+    "resetAction": "{{action}} auf die Vorgabe zurücksetzen",
+    "scale": "Oberflächenskalierung",
+    "scaleDescription": "Aus der Fensterbreite berechnet. Geometrie, dann Schrift.",
+    "shortcut": "Tastenkürzel",
+    "shortcuts": "Tastenkürzel",
+    "shortcutsDescription": "Auf ein Kürzel klicken und die gewünschten Tasten drücken.",
+    "theme": "Farbschema",
+    "themeDescription": "Dem System folgen oder eines wählen.",
+    "title": "Einstellungen",
+    "version": "Version",
+    "viewAgreement": "Vereinbarung ansehen"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Einstellungen öffnen"
+    },
+    "panel": {
+      "editor": "Editor ein- oder ausblenden",
+      "explorer": "Dateibrowser ein- oder ausblenden",
+      "generators": "Generatoren ein- oder ausblenden",
+      "mixer": "Mischpult ein- oder ausblenden",
+      "room": "Raum ein- oder ausblenden"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin startet",
+    "skip": "Überspringen"
+  },
+  "splitter": {
+    "resize": "{{region}} in der Größe ändern"
   },
   "theme": {
     "dark": "Dunkel",
     "label": "Erscheinungsbild",
     "light": "Hell",
+    "system": "System",
     "toggle": "Erscheinungsbild wechseln"
+  },
+  "window": {
+    "close": "Schließen",
+    "maximize": "Maximieren",
+    "minimize": "Minimieren",
+    "restore": "Verkleinern"
   }
 }

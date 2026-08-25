@@ -11,13 +11,15 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Freally Ronin",
         "width": 1440,
         "height": 900,
         "minWidth": 1280,
         "minHeight": 720,
         "resizable": true,
-        "decorations": true,
+        "decorations": false,
+        "transparent": false,
         "center": true,
         "visible": true
       }

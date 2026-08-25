@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { LOCALE_CODES, PICKER_ORDER } from '../src/i18n/locales';
+import { openApp } from './support';
 
 /**
  * The first end-to-end test that has ever existed for this product.
@@ -12,7 +13,7 @@ import { LOCALE_CODES, PICKER_ORDER } from '../src/i18n/locales';
 
 test.describe('the window', () => {
   test('renders', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
 
     await expect(page.getByTestId('app-name')).toHaveText('Freally Ronin');
 
@@ -23,7 +24,7 @@ test.describe('the window', () => {
   });
 
   test('paints a background rather than leaving the page transparent', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background).not.toBe('rgba(0, 0, 0, 0)');
     expect(background).not.toBe('transparent');
@@ -32,7 +33,7 @@ test.describe('the window', () => {
 
 test.describe('the theme toggle', () => {
   test('switches data-theme, and starts with the attribute absent', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const root = page.locator('html');
     const toggle = page.getByTestId('theme-toggle');
 
@@ -56,19 +57,29 @@ test.describe('the theme toggle', () => {
   test('actually changes the colours', async ({ page }) => {
     // A toggle that sets an attribute nothing reads is a toggle that does
     // nothing, and the attribute assertions above would still pass.
-    await page.goto('/');
+    await openApp(page);
+    const root = page.locator('html');
     const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
+    // ⚠ **Wait for the swap to land before reading the colour.** From TASK-019
+    // the theme rides the cut and the attribute changes at the *midpoint* of the
+    // sweep, ~130 ms after the press. This test read the background immediately
+    // after each click, so under CI's timing both reads could land on the same
+    // theme and it failed intermittently — a real flake, in a test that was
+    // right when it was written and was quietly invalidated by a later task.
     await page.getByTestId('theme-toggle').click();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
     const dark = await background();
+
     await page.getByTestId('theme-toggle').click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
     const light = await background();
 
     expect(dark).not.toBe(light);
   });
 
   test('says what it does, in the accessibility tree', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const toggle = page.getByTestId('theme-toggle');
     const label = await toggle.getAttribute('aria-label');
     expect(label?.trim()).toBeTruthy();
@@ -80,7 +91,7 @@ test.describe('the theme toggle', () => {
 
 test.describe('the language picker', () => {
   test('lists English first and the other 17 alphabetically', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const options = page.getByTestId('language-picker').locator('option');
 
     await expect(options).toHaveCount(18);
@@ -96,7 +107,7 @@ test.describe('the language picker', () => {
   });
 
   test('names each language in itself', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const labels = await page
       .getByTestId('language-picker')
       .locator('option')
@@ -105,7 +116,7 @@ test.describe('the language picker', () => {
   });
 
   test('changes the interface language, and the document with it', async ({ page }) => {
-    await page.goto('/');
+    await openApp(page);
     const english = await page.getByTestId('no-downloads').textContent();
 
     await page.getByTestId('language-picker').selectOption('ja');
@@ -136,7 +147,7 @@ test.describe('the charter, in the shipped page', () => {
       }
     });
 
-    await page.goto('/');
+    await openApp(page);
     await page.getByTestId('theme-toggle').click();
     await page.getByTestId('language-picker').selectOption('zh-CN');
     await page.waitForLoadState('networkidle');

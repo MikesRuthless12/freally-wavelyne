@@ -43,7 +43,13 @@ Ronin to make a network request the user did not initiate.
 
 - **No telemetry, no analytics, no automatic crash reporting.** A crash report is
   written locally, shown to you in full, and leaves your machine only if you
-  choose to send it.
+  choose to send it. ⚠ Implemented since the shell, not merely promised: reports
+  live in your own application-data folder, the newest twenty are kept, and
+  **every absolute path and every IP address is removed before the file is
+  written** — so a report never carries your user name, a project name or a
+  peer's address. *Open a pre-filled issue* hands a URL to **your browser**;
+  Ronin itself makes no request. `docs/runbooks/crash.md` says exactly what a
+  report contains.
 - **No part of Ronin can reach an HTTP client except the collaboration crate**,
   and a build gate enforces it by walking the dependency graph rather than by
   searching for names. ⚠ Said precisely, because it is checkable: the Tauri

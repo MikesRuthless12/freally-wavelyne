@@ -179,7 +179,62 @@
   --duration-splash: 2400ms; /* leap → strike → cut, skippable at any point */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
+   * The blade's line is −22° from horizontal; a CSS gradient runs perpendicular
+   * to the edge it draws and measures from “up” clockwise, so the wipe's gradient
+   * angle is 90° + 22° = 112°. ⚠ A gradient angle is a **true** angle in every
+   * box, which a `clip-path: polygon()` percentage is not — that resolves per
+   * axis, so the same cut would look like −40° on a mixer strip and −8° on the
+   * arrangement. */
+  --cut-angle: 112deg;
+
+  /* The blade overlay's own rotation, the same line stated as a transform. */
+  --cut-tilt: -22deg;
+
   /* ── Layout ──────────────────────────────────────────────────────────── */
+  /* ⛔ § F-35: no interactive element goes below this, whatever `--ui-scale`
+   * works out to. Named once so `resize_hit_targets.spec.ts` and every control
+   * are measuring against the same number. */
+  --hit-target-min: 24px;
+
+  /* ⚠ What a splitter *looks* like. It is not what a splitter *is*: the
+   * element is `--hit-target-min` on its thin axis and gives the difference back
+   * with a negative margin, so the pointer meets 24 px and the eye sees a
+   * hairline. See `layout.css`. */
+  --splitter-visual: 6px;
+
+  /* ── § F-35's scale factor ─────────────────────────────────────
+   * ⛔ **Written by `src/lib/uiScale.ts` and by nothing else.** The values here
+   * are the fallbacks that make every `calc()` valid before the first
+   * `ResizeObserver` callback and inside any test that renders a control
+   * without a frame around it — ⚠ an undefined custom property inside a
+   * `calc()` makes the whole declaration invalid, so one missing variable does
+   * not degrade gracefully, it removes a size from every control at once.
+   * `uiScale.test.ts` fails the build if a second place assigns either. */
+  --ui-scale: 1;
+
+  /* ⚠ Type scales at a **lower** rate — `1 + (scale − 1) × 0.6`. A knob 35 %
+   * bigger on a 4K display looks right; a label 35 % bigger looks comical, and
+   * that mismatch is what makes a scaled interface read as a zoomed
+   * screenshot. */
+  --ui-type-scale: 1;
+
+  /* ── The resizable regions' opening sizes ───────────────────────────
+   * `AppFrame` overwrites these on the element from this machine's stored
+   * preferences. They are declared here so the layout is valid **before** the
+   * first render — ⚠ an undefined custom property inside a `width:` makes the
+   * whole declaration invalid, so a missing variable does not fall back to
+   * something sensible, it removes the size from every region at once.
+   *
+   * ⛔ These four numbers are also `DEFAULTS.panelSizes` in
+   * `src/state/preferences.ts`, and `preferences.read.test.ts` fails if the two
+   * disagree. Two copies is a real cost and it is paid deliberately: the only
+   * way to have one would be to leave the CSS invalid until JavaScript runs. */
+  --explorer-width: 280px;
+  --room-width: 240px;
+  --editor-height: 260px;
+  --mixer-height: 160px;
+
   --track-height-min: 28px;
   --track-height-default: 64px;
   --track-height-max: 320px;

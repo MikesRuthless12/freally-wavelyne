@@ -6,13 +6,118 @@
     "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
     "tagline": "Empat produser. Satu sesi."
   },
+  "controls": {
+    "clearClip": "Bersihkan indikator klip pada {{channel}}"
+  },
+  "eula": {
+    "agree": "Setuju",
+    "decline": "Tolak",
+    "declinedBody": "Tidak ada yang hilang. Baca lagi perjanjiannya dan setujui kapan saja.",
+    "declinedTitle": "Freally Ronin tidak berjalan",
+    "readAgain": "Baca perjanjian lagi",
+    "readIt": "Anda telah membaca seluruh perjanjian.",
+    "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
+    "title": "Perjanjian lisensi"
+  },
   "language": {
     "label": "Bahasa"
+  },
+  "panels": {
+    "editor": "Penyunting",
+    "explorer": "Penjelajah Berkas",
+    "generators": "Pembangkit",
+    "group": "Panel",
+    "mixer": "Pencampur",
+    "room": "Ruang",
+    "settings": "Pengaturan",
+    "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
+  },
+  "regions": {
+    "arrangement": "Aransemen",
+    "pending": "Belum ada apa-apa di sini — {{region}} masih dibangun."
+  },
+  "report": {
+    "copied": "Tersalin.",
+    "copy": "Salin ke papan klip",
+    "dismiss": "Kembali bekerja",
+    "dismissNotice": "Tutup",
+    "explanation": "Sebuah panel berhenti digambar. Pemutaran tidak berhenti dan tidak ada yang hilang — mesin audio tidak menjalankan kode yang gagal itu.",
+    "lastPage": "Baru-baru ini sebuah panel berhenti digambar.",
+    "lastPanic": "Freally Ronin tertutup tak terduga terakhir kali.",
+    "none": "Tidak ada laporan di komputer ini.",
+    "openFolder": "Buka folder laporan",
+    "openIssue": "Buka laporan terisi di peramban",
+    "preparing": "Menyiapkan laporan…",
+    "privacy": "Laporan di bawah hanya ada di komputer ini. Tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain. Laporan ini meninggalkan komputer Anda hanya jika Anda memilih mengirimnya.",
+    "save": "Simpan salinan",
+    "title": "Ada yang salah pada antarmuka"
+  },
+  "settings": {
+    "about": "Tentang",
+    "action": "Tindakan",
+    "appearance": "Tampilan",
+    "audio": "Audio",
+    "close": "Tutup pengaturan",
+    "collaboration": "Kolaborasi",
+    "conflict": "Itu sudah menjadi pintasan untuk {{action}}.",
+    "credits": "Penghargaan",
+    "creditsCount": "{{count}} komponen, semuanya gratis dan berlisensi permisif.",
+    "creditsFailed": "Daftar komponen tidak dapat dibaca.",
+    "creditsLoading": "Membaca daftar komponen…",
+    "general": "Umum",
+    "language": "Bahasa",
+    "languageDescription": "Bahasa antarmuka. Inggris dulu, sisanya menurut abjad.",
+    "midi": "MIDI",
+    "noBackend": "Tidak berjalan di dalam aplikasi",
+    "notYet": "Belum ada yang bisa diatur di sini — pengaturan {{section}} akan ada di sini.",
+    "plugins": "Plugin",
+    "pressAKey": "Tekan sebuah tombol…",
+    "privacy": "Tanpa akun, tanpa telemetri, tanpa koneksi otomatis apa pun.",
+    "rebind": "Ubah pintasan untuk {{action}}",
+    "recording": "Perekaman",
+    "reset": "Setel ulang",
+    "resetAction": "Kembalikan {{action}} ke bawaan",
+    "scale": "Skala antarmuka",
+    "scaleDescription": "Dihitung dari lebar jendela. Geometri, lalu teks.",
+    "shortcut": "Pintasan",
+    "shortcuts": "Pintasan",
+    "shortcutsDescription": "Klik sebuah pintasan, lalu tekan tombol yang diinginkan.",
+    "theme": "Tema",
+    "themeDescription": "Ikuti sistem, atau pilih satu.",
+    "title": "Pengaturan",
+    "version": "Versi",
+    "viewAgreement": "Lihat perjanjian"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Buka pengaturan"
+    },
+    "panel": {
+      "editor": "Tampilkan atau sembunyikan Penyunting",
+      "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",
+      "generators": "Tampilkan atau sembunyikan Pembangkit",
+      "mixer": "Tampilkan atau sembunyikan Pencampur",
+      "room": "Tampilkan atau sembunyikan Ruang"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin sedang dimulai",
+    "skip": "Lewati"
+  },
+  "splitter": {
+    "resize": "Ubah ukuran {{region}}"
   },
   "theme": {
     "dark": "Gelap",
     "label": "Tampilan",
     "light": "Terang",
+    "system": "Sistem",
     "toggle": "Ganti tampilan"
+  },
+  "window": {
+    "close": "Tutup",
+    "maximize": "Perbesar",
+    "minimize": "Perkecil",
+    "restore": "Kembalikan"
   }
 }

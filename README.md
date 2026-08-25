@@ -37,6 +37,25 @@ Windows · macOS · Linux
 >
 > **Documentation:** *(GitHub Pages site goes live at `v1.0.0b`)*
 
+## Where it is today
+
+⚠ **"What's in it" below describes the finished product.** This is what is
+actually built, so nobody has to guess which half they are reading.
+
+**Done — the shell.** Ronin opens a borderless window it draws itself, in both
+themes and all 18 languages: the panel system with its twelve in-house glyphs,
+the resizable layout frame, the Settings modal, the keyboard shortcut table, the
+core controls, the splash, the first-run agreement, and local crash reporting
+that never sends anything.
+
+**Next — it makes a sound.** Audio device I/O, the transport, the mixer with
+real metering, recording and MIDI input. `v0.1.0` is tagged when that lands;
+the shell and the sound are two halves of one rung.
+
+⛔ **It is not yet a DAW.** There is no audio engine, no project file and no
+plugin hosting, so the regions below the titlebar are honest empty states rather
+than editors. The ladder is in the changelog.
+
 ## What it is
 
 Every DAW is single-player software. Making a record with someone in another
