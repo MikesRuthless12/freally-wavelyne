@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "バージョン {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "開発中です。バージョン 1.0.0 までダウンロードはありません。",
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
@@ -19,21 +18,37 @@
     "scrollToEnd": "続けるには最後まで読んでください。",
     "title": "使用許諾契約"
   },
+  "hints": {
+    "panel": "{{region}} の表示と非表示を切り替えます。{{chord}}",
+    "settings": "設定を開きます — テーマ、言語、ショートカット、デバイス。{{chord}}",
+    "splitter": "ドラッグして {{region}} の大きさを変えます。矢印キーで動かし、Home で折りたたみ、End で元に戻します。",
+    "titlebar": "このバーのどこでもドラッグするとウィンドウを移動できます。ダブルクリックで最大化します。",
+    "windowClose": "ウィンドウを閉じて終了します。",
+    "windowMaximize": "ウィンドウを画面いっぱいに広げます。",
+    "windowMinimize": "ウィンドウをタスクバーにしまいます。",
+    "windowRestore": "ウィンドウを元の大きさに戻します。"
+  },
   "language": {
     "label": "言語"
   },
   "panels": {
     "editor": "エディター",
+    "editorHint": "選択したクリップ内のノート、ベロシティ、オートメーションを編集します。",
     "explorer": "ファイルブラウザ",
+    "explorerHint": "このマシン上のサンプル、プロジェクト、プラグインを閲覧します。",
     "generators": "ジェネレーター",
+    "generatorsHint": "トラックにドロップできるインストゥルメントとエフェクトです。",
     "group": "パネル",
     "mixer": "ミキサー",
+    "mixerHint": "トラックごとのチャンネルストリップ — フェーダー、パン、センド、メーター。",
     "room": "ルーム",
+    "roomHint": "最大 3 人の他のプロデューサーと共有しているセッションです。",
     "settings": "設定",
     "tooNarrow": "ウィンドウの幅が {{region}} には足りません"
   },
   "regions": {
     "arrangement": "アレンジ",
+    "arrangementHint": "タイムライン — プロジェクト内のすべてのトラック、クリップ、オートメーションレーン。",
     "pending": "まだ何もありません — {{region}} は制作中です。"
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "{{region}} のサイズを変更"
+  },
+  "status": {
+    "idle": "準備完了。何かにポインターを合わせると、その働きが表示されます。",
+    "label": "ステータスバー"
   },
   "theme": {
     "dark": "ダーク",

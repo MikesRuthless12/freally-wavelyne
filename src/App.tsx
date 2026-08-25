@@ -7,32 +7,42 @@
  * leaves a window that cannot be closed or moved, which is why `ErrorBoundary`
  * (TASK-024B) sits outside it in `main.tsx` rather than inside.
  *
- * ⚠ The body below the titlebar is still the Phase 0 placeholder. The layout
- * frame replaces it at TASK-018; what it proves in the meantime is unchanged —
- * tokens resolve, both themes swap, 18 catalogs load, and the Rust seam
- * answers.
+ * ⛔ **Three rows, and the middle one takes everything left over.** The
+ * titlebar and the status strip are fixed-height chrome; `AppFrame` is
+ * `flex: 1`. That is what makes the strip at the bottom worth having at all —
+ * it is 22 px where the footer it replaced was around 60, and every pixel of
+ * the difference went to the arrangement, which is the thing a producer
+ * actually works in.
+ *
+ * ⚠ **There is no theme control and no language control on this screen**, by
+ * owner's decision on 2026-08-25. Both live in Settings, where every other
+ * preference already lived — the pair in the footer were a *second* set of the
+ * same controls, and the language one had already caused the bug where a
+ * picker that forgot the choice on relaunch sat beside one that remembered it.
  */
 
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { LanguagePicker } from './components/LanguagePicker';
-import { ThemeToggle } from './components/ThemeToggle';
 import { AppFrame } from './components/layout/AppFrame';
 import { Eula } from './components/eula/Eula';
 import { Settings } from './components/settings/Settings';
 import { CutSweep } from './components/motion/Cut';
+import { StatusBar } from './components/status/StatusBar';
+import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor } from './lib/shortcuts';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
-import { useBuild } from './state/build';
 import { useThemeSweep } from './state/theme';
 
 export default function App() {
-  const { t } = useTranslation();
-  const build = useBuild((state) => state.info);
   const sweep = useThemeSweep();
+
+  // ⛔ **One listener for the whole application**, attached here because this
+  // is the only component that is mounted for the entire session. See
+  // `components/status/hints.ts` for why it is delegated rather than a pair of
+  // props on every control.
+  useStatusHints();
 
   // ⛔ § F-27: **nothing works until the user chooses Agree.** The frame renders
   // behind the gate — there is nothing in it yet and hiding it would only make
@@ -94,48 +104,11 @@ export default function App() {
 
       <AppFrame />
 
-      {/* ⚠ The Phase 0 strip, now a footer under the frame rather than the whole
-          window. It stays until the surfaces that replace it exist: the theme
-          and language controls move into Settings at TASK-019/020, and the
-          build line into Settings → About. ⛔ `workspace` is still the region
-          the locale sweep compares across languages — translated prose only, no
-          control whose label changes with any other state. The sweep learned
-          that the hard way: its first version compared a region containing the
-          theme toggle, so English-at-system never equalled German-at-dark and
-          the assertion could not fail. */}
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-[var(--space-3)] border-t border-[var(--color-border)] bg-[var(--color-surface)] px-[var(--space-4)] py-[var(--space-2)]">
-        <section
-          data-testid="workspace"
-          className="flex flex-wrap items-baseline gap-[var(--space-3)]"
-        >
-          <h1 className="ronin-wordmark" data-testid="app-name" data-word={t('app.name')}>
-            {t('app.name')}
-          </h1>
-          <p className="m-0 text-[length:var(--text-small)] text-[var(--color-primary)]">
-            {t('app.tagline')}
-          </p>
-          {/* ⛔ Charter rule 5, in the product rather than only in the README. */}
-          <p
-            className="m-0 text-[length:var(--text-small)] text-[var(--color-text-2)]"
-            data-testid="no-downloads"
-          >
-            {t('app.noDownloads')}
-          </p>
-        </section>
-
-        <nav className="flex flex-wrap items-center gap-[var(--space-3)]">
-          <ThemeToggle />
-          <LanguagePicker />
-          {build !== null && (
-            <span
-              className="font-[family-name:var(--font-mono)] text-[length:var(--text-micro)] text-[var(--color-text-2)]"
-              data-testid="build-status"
-            >
-              {t('app.buildStatus', { version: build.version, target: build.target })}
-            </span>
-          )}
-        </nav>
-      </footer>
+      {/* ⛔ **Outside `AppFrame`, and last.** The frame is `flex: 1` and takes
+          everything above; this is `flex: none` at `--statusbar-height` and
+          runs the full width of the window. Inside the frame it would be
+          squeezed by a splitter drag and would stop short of both edges. */}
+      <StatusBar />
     </div>
   );
 }

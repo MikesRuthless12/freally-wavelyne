@@ -38,6 +38,7 @@ import type { GlyphName } from '../glyphs/geometry';
 function ImageButton({
   glyph,
   label,
+  hint,
   chord,
   pressed,
   disabledReason,
@@ -46,6 +47,17 @@ function ImageButton({
 }: {
   glyph: GlyphName;
   label: string;
+  /**
+   * The sentence for the status bar: what this button *does*, with its chord.
+   *
+   * ⚠ It is not the region's description. "Show or hide the Mixer" is what
+   * the **button** does; "a channel strip for every track" is what the
+   * **region** is, and the region's own header says that. A row of six glyphs
+   * whose hints all describe panels rather than the act of toggling them would
+   * leave a user who has never seen the row still guessing what pressing one
+   * would do.
+   */
+  hint: string;
   chord: string;
   pressed: boolean;
   /** ⛔ § F-34: a disabled glyph carries a tooltip saying **why**. */
@@ -62,6 +74,11 @@ function ImageButton({
   // control they cannot press, and the name is already in the glyph they
   // recognise.
   const title = disabledReason ?? description;
+  // ⛔ The same substitution as the tooltip's, for the same reason: "why is
+  // this greyed out" is the only question a user has about a control they
+  // cannot press, and answering it with what the button would have done is
+  // answering a question nobody asked.
+  const line = disabledReason ?? hint;
   return (
     <button
       type="button"
@@ -69,6 +86,7 @@ function ImageButton({
       aria-pressed={pressed}
       aria-label={description}
       title={title}
+      data-hint={line}
       disabled={disabledReason !== undefined}
       data-testid={testId}
       className="ronin-panel-button"
@@ -111,6 +129,10 @@ export function PanelButtons() {
           key={panel.id}
           glyph={panel.glyph}
           label={t(panel.labelKey)}
+          hint={t('hints.panel', {
+            region: t(panel.labelKey),
+            chord: formatChord(chords[panel.shortcut]),
+          })}
           chord={chords[panel.shortcut]}
           pressed={shown[panel.id]}
           {...(collapsed.includes(panel.id)
@@ -125,6 +147,7 @@ export function PanelButtons() {
       <ImageButton
         glyph="settings"
         label={t('panels.settings')}
+        hint={t('hints.settings', { chord: formatChord(chords['app.settings']) })}
         chord={chords['app.settings']}
         pressed={settingsOpen}
         onClick={toggleSettings}

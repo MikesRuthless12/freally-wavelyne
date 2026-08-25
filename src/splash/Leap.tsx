@@ -23,14 +23,20 @@ import artwork2x from '../assets/splash/splash-2x.png';
 import { callBackend } from '../lib/backend';
 
 /**
- * How long the jump runs, in milliseconds.
+ * How long the whole jump takes, in milliseconds — **the hold plus the leap.**
  *
- * ⛔ **It must match `--leap-duration` in `window.css`.** The stylesheet drives
- * the animation and this drives the hand-off; if they disagree the window
- * either closes mid-jump or sits on its last frame. `splash.window.test.ts`
- * reads both and fails the build when they drift.
+ * ⛔ **It must equal `--leap-hold` + `--leap-duration` in `window.css`.** The
+ * stylesheet drives the animation and this drives the hand-off; if they
+ * disagree the window either closes mid-jump or sits on its last frame.
+ * `splash.window.test.ts` reads all three numbers and fails the build when they
+ * drift.
+ *
+ * ⚠ **It grew by the hold on 2026-08-25 and that is the whole change here.**
+ * The figure now stands still for 320 ms before it leaps — owner's call, see
+ * `--leap-hold` in `window.css` for what it fixed — and a hand-off still armed
+ * for 2200 ms would have closed the window 320 ms into the descent.
  */
-const LEAP_MS = 2200;
+const LEAP_MS = 2520;
 
 /** The fade on the way out. ⛔ Must match `--leave-duration`. */
 const LEAVE_MS = 420;

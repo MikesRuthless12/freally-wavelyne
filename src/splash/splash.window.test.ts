@@ -43,11 +43,51 @@ describe('the splash window keeps one schedule', () => {
     // ⛔ The canary. Without it a rename makes every comparison below compare
     // two `NaN`s, and the gate reports green for ever.
     expect(cssDuration('leap-duration')).toBeGreaterThan(0);
+    expect(cssDuration('leap-hold')).toBeGreaterThan(0);
     expect(tsConstant('LEAP_MS')).toBeGreaterThan(0);
   });
 
-  it('⛔ the jump lasts exactly as long as the stylesheet animates it', () => {
-    expect(tsConstant('LEAP_MS')).toBe(cssDuration('leap-duration'));
+  it('⛔ the hand-off waits for the hold AND the jump', () => {
+    // ⚠ **Three numbers now, not two.** From 2026-08-25 the figure stands still
+    // for `--leap-hold` before the leap runs, as an `animation-delay` — so the
+    // animation is on screen for hold + duration, and a hand-off armed for the
+    // duration alone closes the window that much early, in the middle of the
+    // descent. That is exactly the failure this gate exists to catch, and it
+    // would have shipped: the old assertion compared `LEAP_MS` to
+    // `--leap-duration` and both were still 2200.
+    expect(tsConstant('LEAP_MS')).toBe(cssDuration('leap-hold') + cssDuration('leap-duration'));
+  });
+
+  it('⛔ holds the figure still before it jumps, rather than easing into it', () => {
+    // ⛔ Owner's rule: *"ensure that it is just in one spot before jumping into
+    // the air"*. Two things make that true and both are asserted, because either
+    // one alone leaves a visible snap.
+    //
+    //   1. The delay is applied to **both** animated layers. Delaying the scale
+    //      and not the arc would hold the figure at its opening size while it
+    //      climbed, which is a worse artefact than the one being fixed.
+    expect(
+      // ⚠ The two jump tracks by name, not `ronin-leap[\w-]*` — that also
+      // matched `ronin-leap-out`, the exit fade, which is a different
+      // animation on a different element and correctly has no hold.
+      [...CSS.matchAll(/animation:\s*(?:ronin-leap|ronin-leap-arc)\s[^;]*;/g)].map((m) => m[0]),
+      'a leap animation runs without the hold delay',
+    ).toEqual([
+      expect.stringContaining('var(--leap-hold)'),
+      expect.stringContaining('var(--leap-hold)'),
+    ]);
+
+    //   2. Both layers state the 0 % pose as their **static base**. The figure is
+    //      painted before the animation is attached — `Leap.tsx` waits for
+    //      `decode()` — and a base pose that differs from the first keyframe is
+    //      the snap. ⚠ Without the `translate(-50%, -50%)` the image lays out
+    //      with its top-left corner on the window centre, not its middle.
+    expect(CSS, 'the arc has no resting pose').toMatch(
+      /\.ronin-leap-arc\s*\{[^}]*transform:\s*translateY\(51%\)/,
+    );
+    expect(CSS, 'the figure has no resting pose').toMatch(
+      /\.ronin-leap\s*\{[^}]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.1333\)/,
+    );
   });
 
   it('⛔ the fade lasts exactly as long as the stylesheet fades it', () => {

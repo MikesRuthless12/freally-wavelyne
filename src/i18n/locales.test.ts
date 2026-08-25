@@ -48,8 +48,6 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
-  // "Version" is the correct word in German and in French.
-  'app.buildStatus': ['de', 'fr'],
   // "Editor" is the ordinary word for one in all five, and it is what every
   // other DAW's localised UI uses. ⚠ Not a shortcut: Indonesian, Polish,
   // Turkish and the rest are translated, and they are still checked.

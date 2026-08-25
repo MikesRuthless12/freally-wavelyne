@@ -146,3 +146,71 @@ export async function paintsSomethingNew(
   const after = await page.screenshot({ clip });
   return !after.equals(before);
 }
+
+/**
+ * Opens Settings and selects a section.
+ *
+ * ⛔ **The theme and the language moved in here on 2026-08-25**, and every spec
+ * that used to click a footer control now comes through this. That is more
+ * steps per test, and it is the honest number of steps: it is what a user does.
+ *
+ * ⚠ It drives the **button**, not the shortcut. `Mod+,` opens the same modal
+ * and is tested in its own spec; using it here would make half the suite
+ * silently depend on the shortcut registry still binding that chord.
+ */
+export async function openSettings(page: Page, section: string): Promise<void> {
+  const modal = page.getByTestId('settings');
+  if ((await modal.count()) === 0) {
+    await page.getByTestId('panel-button-settings').click();
+    await expect(modal).toBeVisible();
+  }
+  await page.getByTestId(`settings-tab-${section}`).click();
+  await expect(page.getByTestId(`settings-panel-${section}`)).toBeVisible();
+}
+
+/**
+ * Closes Settings and waits for the scrim to go.
+ *
+ * ⚠ **The scrim, not the dialog.** The scrim is what intercepts clicks and it
+ * outlives the dialog by the length of the cut — a test that carried on as soon
+ * as the dialog left would have its next click swallowed.
+ */
+export async function closeSettings(page: Page): Promise<void> {
+  await page.getByTestId('settings-close').click();
+  await expect(page.getByTestId('settings-scrim')).toHaveCount(0);
+}
+
+/**
+ * Switches the interface language, through the only picker there is.
+ *
+ * ⚠ It leaves Settings **closed**, because that is the state every caller wants
+ * to assert against. A locale sweep screenshotting a modal is a sweep of a
+ * modal.
+ */
+export async function chooseLanguage(page: Page, locale: string): Promise<void> {
+  await openSettings(page, 'language');
+  await page.getByTestId('settings-language').selectOption(locale);
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  await closeSettings(page);
+}
+
+/**
+ * Switches the theme, through the only control there is.
+ *
+ * ⛔ **A `<select>` with three explicit values now, not a three-state cycler.**
+ * The old footer toggle had to be clicked up to three times to reach a known
+ * state, and every caller carried a loop that pressed and re-read — with a
+ * `poll` in it, because the attribute changes at the *midpoint* of the cut. A
+ * named choice removes the loop and the race together.
+ *
+ * ⚠ `system` is the **absence** of `data-theme`, so it is asserted as an
+ * absence. Waiting for `data-theme="system"` would time out on a correct build.
+ */
+export async function chooseTheme(page: Page, theme: 'system' | 'dark' | 'light'): Promise<void> {
+  await openSettings(page, 'appearance');
+  await page.getByTestId('settings-theme').selectOption(theme);
+  const root = page.locator('html');
+  if (theme === 'system') await expect(root).not.toHaveAttribute('data-theme', /.*/);
+  else await expect(root).toHaveAttribute('data-theme', theme);
+  await closeSettings(page);
+}

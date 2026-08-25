@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Versie {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "In ontwikkeling. Er zijn geen downloads tot versie 1.0.0.",
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
     "title": "Licentieovereenkomst"
   },
+  "hints": {
+    "panel": "{{region}} tonen of verbergen. {{chord}}",
+    "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
+    "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
+    "titlebar": "Sleep ergens op deze balk om het venster te verplaatsen. Dubbelklik om te maximaliseren.",
+    "windowClose": "Venster sluiten en afsluiten.",
+    "windowMaximize": "Het venster het hele scherm laten vullen.",
+    "windowMinimize": "Het venster naar de taakbalk sturen.",
+    "windowRestore": "Het venster terugzetten op de vorige grootte."
+  },
   "language": {
     "label": "Taal"
   },
   "panels": {
     "editor": "Editor",
+    "editorHint": "Bewerk de noten, aanslagsterktes en automatisering in de geselecteerde clip.",
     "explorer": "Bestandsverkenner",
+    "explorerHint": "Blader door de samples, projecten en plug-ins op deze computer.",
     "generators": "Generatoren",
+    "generatorsHint": "De instrumenten en effecten die je op een track kunt slepen.",
     "group": "Panelen",
     "mixer": "Mengpaneel",
+    "mixerHint": "Een kanaalstrip voor elke track — fader, panorama, sends en meter.",
     "room": "Ruimte",
+    "roomHint": "De sessie die je deelt met maximaal drie andere producers.",
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
   },
   "regions": {
     "arrangement": "Arrangement",
+    "arrangementHint": "De tijdlijn — elke track, clip en automatiseringsbaan in het project.",
     "pending": "Hier nog niets — {{region}} wordt nog gebouwd."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Formaat van {{region}} wijzigen"
+  },
+  "status": {
+    "idle": "Klaar. Wijs iets aan om te zien wat het doet.",
+    "label": "Statusbalk"
   },
   "theme": {
     "dark": "Donker",

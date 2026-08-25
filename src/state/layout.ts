@@ -38,6 +38,15 @@ export interface PanelDescriptor {
   readonly glyph: GlyphName;
   /** The i18n key for the region's name. */
   readonly labelKey: string;
+  /**
+   * The i18n key for **what the region is for**, one sentence.
+   *
+   * ⛔ It says what the panel *does*, not what state it is in. That is the
+   * difference between a status bar worth reading and a status bar that echoes
+   * the label already on screen — and it is what makes these sentences still
+   * true in Phase 5, when the panels have something in them.
+   */
+  readonly hintKey: string;
   /** The action in the shortcut registry that toggles it. */
   readonly shortcut: ShortcutId;
 }
@@ -61,17 +70,37 @@ export const PANELS: readonly PanelDescriptor[] = [
     id: 'explorer',
     glyph: 'fileExplorer',
     labelKey: 'panels.explorer',
+    hintKey: 'panels.explorerHint',
     shortcut: 'panel.explorer',
   },
   {
     id: 'generators',
     glyph: 'generators',
     labelKey: 'panels.generators',
+    hintKey: 'panels.generatorsHint',
     shortcut: 'panel.generators',
   },
-  { id: 'editor', glyph: 'pianoRoll', labelKey: 'panels.editor', shortcut: 'panel.editor' },
-  { id: 'mixer', glyph: 'mixer', labelKey: 'panels.mixer', shortcut: 'panel.mixer' },
-  { id: 'room', glyph: 'room', labelKey: 'panels.room', shortcut: 'panel.room' },
+  {
+    id: 'editor',
+    glyph: 'pianoRoll',
+    labelKey: 'panels.editor',
+    hintKey: 'panels.editorHint',
+    shortcut: 'panel.editor',
+  },
+  {
+    id: 'mixer',
+    glyph: 'mixer',
+    labelKey: 'panels.mixer',
+    hintKey: 'panels.mixerHint',
+    shortcut: 'panel.mixer',
+  },
+  {
+    id: 'room',
+    glyph: 'room',
+    labelKey: 'panels.room',
+    hintKey: 'panels.roomHint',
+    shortcut: 'panel.room',
+  },
 ];
 
 /** Shows or hides a region, and remembers it. */

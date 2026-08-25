@@ -17,7 +17,7 @@ import type { Page } from '@playwright/test';
 
 const PANELS = ['explorer', 'generators', 'editor', 'mixer', 'room'] as const;
 
-import { openApp } from './support';
+import { chooseLanguage, openApp } from './support';
 
 const button = (page: Page, id: string) => page.getByTestId(`panel-button-${id}`);
 
@@ -154,7 +154,7 @@ test.describe('the panel button row', () => {
     await open(page);
     const english = await button(page, 'explorer').getAttribute('aria-label');
 
-    await page.getByTestId('language-picker').selectOption('ja');
+    await chooseLanguage(page, 'ja');
     // ⚠ A retrying assertion before the one-shot read: i18next's language change
     // and the React re-render are both asynchronous, so `getAttribute` straight
     // after `selectOption` can still see the English label.

@@ -17,13 +17,27 @@ import type { Page } from '@playwright/test';
  *    faster one, none — and the theme still changes.
  */
 
-import { openApp } from './support';
+import { chooseLanguage, closeSettings, openApp, openSettings } from './support';
 
 const themeOf = (page: Page) => page.locator('html').getAttribute('data-theme');
 
+/**
+ * Opens the application **with Settings already on Appearance**.
+ *
+ * ⚠ The theme control moved into Settings on 2026-08-25, so every test here
+ * needs the modal open before it can press anything. It is left open on purpose:
+ * these tests press the control repeatedly and closing between presses would be
+ * three extra round trips per assertion for no added claim.
+ */
 async function open(page: Page): Promise<void> {
   await openApp(page);
-  await expect(page.getByTestId('theme-toggle')).toBeVisible();
+  await openSettings(page, 'appearance');
+  await expect(page.getByTestId('settings-theme')).toBeVisible();
+}
+
+/** Chooses a theme through the control this spec is about. */
+async function pick(page: Page, theme: 'system' | 'dark' | 'light'): Promise<void> {
+  await page.getByTestId('settings-theme').selectOption(theme);
 }
 
 test.describe('the theme', () => {
@@ -38,7 +52,7 @@ test.describe('the theme', () => {
 
   test('remembers the choice across a relaunch', async ({ page }) => {
     await open(page);
-    await page.getByTestId('theme-toggle').click();
+    await pick(page, 'dark');
     await expect.poll(() => themeOf(page)).toBe('dark');
 
     await expect
@@ -52,7 +66,7 @@ test.describe('the theme', () => {
       .toBe('dark');
 
     await page.reload();
-    await expect(page.getByTestId('theme-toggle')).toBeVisible();
+    await expect(page.getByTestId('app-frame')).toBeVisible();
     // ⛔ And applied before the first paint, not corrected after it. A white
     // flash in a dark room on every launch is the version of this bug that
     // people actually complain about.
@@ -61,7 +75,7 @@ test.describe('the theme', () => {
 
   test('runs the cut over the change, then clears it away', async ({ page }) => {
     await open(page);
-    await page.getByTestId('theme-toggle').click();
+    await pick(page, 'dark');
 
     // The blade is on screen while the swap happens…
     await expect(page.getByTestId('cut-sweep')).toBeAttached({ timeout: 1000 });
@@ -77,30 +91,42 @@ test.describe('the theme', () => {
     // nowhere — and a user pressing a button twice because the first did
     // nothing is how a swap becomes a bug report.
     await open(page);
-    await page.getByTestId('theme-toggle').click();
+    await pick(page, 'dark');
     // Immediately, while the sweep is still up: press again.
-    await page.getByTestId('theme-toggle').click({ timeout: 1000 });
+    await pick(page, 'light');
     await expect.poll(() => themeOf(page)).toBe('light');
   });
 
   test('mounts no blade at all under reduced motion, and still changes', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await page.getByTestId('theme-toggle').click();
+    await pick(page, 'dark');
 
     // ⛔ Not "a shorter animation" — no sweep element is ever created.
     await expect(page.getByTestId('cut-sweep')).toHaveCount(0);
     await expect.poll(() => themeOf(page)).toBe('dark');
   });
 
-  test('names the choice on the button, in the interface language', async ({ page }) => {
+  test('names all three choices, in the interface language', async ({ page }) => {
     await open(page);
-    // ⛔ No colour-only meaning: the button carries the name of the theme it is
-    // on as well as an icon.
-    await expect(page.getByTestId('theme-toggle')).toHaveText(/\S/);
-    const english = await page.getByTestId('theme-toggle').innerText();
+    // ⛔ No colour-only meaning, and no state the control declines to name.
+    // Phase 0's cycler showed "Theme" for `system`, which was honest and told
+    // the user nothing about what pressing it would do next; the three-way
+    // picker that replaced it names every one.
+    const options = page.getByTestId('settings-theme').locator('option');
+    await expect(options).toHaveCount(3);
+    const english = await options.evaluateAll((nodes) =>
+      nodes.map((node) => node.textContent?.trim() ?? ''),
+    );
+    expect(english.every((label) => label !== '')).toBe(true);
 
-    await page.getByTestId('language-picker').selectOption('ja');
-    await expect(page.getByTestId('theme-toggle')).not.toHaveText(english);
+    await closeSettings(page);
+    await chooseLanguage(page, 'ja');
+    await openSettings(page, 'appearance');
+    const japanese = await page
+      .getByTestId('settings-theme')
+      .locator('option')
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''));
+    expect(japanese).not.toEqual(english);
   });
 });

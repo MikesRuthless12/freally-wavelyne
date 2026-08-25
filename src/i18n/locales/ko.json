@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "버전 {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "개발 중입니다. 버전 1.0.0 전에는 다운로드가 없습니다.",
     "subtitle": "피어 투 피어 협업이 내장된 DAW.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "계속하려면 끝까지 읽으세요.",
     "title": "라이선스 계약"
   },
+  "hints": {
+    "panel": "{{region}}을(를) 표시하거나 숨깁니다. {{chord}}",
+    "settings": "설정 열기 — 테마, 언어, 단축키, 장치. {{chord}}",
+    "splitter": "끌어서 {{region}} 크기를 조절합니다. 화살표 키로 옮기고, Home으로 접고, End로 되돌립니다.",
+    "titlebar": "이 막대의 아무 곳이나 끌어 창을 옮깁니다. 두 번 클릭하면 최대화됩니다.",
+    "windowClose": "창을 닫고 종료합니다.",
+    "windowMaximize": "창을 화면 전체로 넓힙니다.",
+    "windowMinimize": "창을 작업 표시줄로 내립니다.",
+    "windowRestore": "창을 원래 크기로 되돌립니다."
+  },
   "language": {
     "label": "언어"
   },
   "panels": {
     "editor": "편집기",
+    "editorHint": "선택한 클립 안의 노트, 벨로시티, 오토메이션을 편집합니다.",
     "explorer": "파일 탐색기",
+    "explorerHint": "이 컴퓨터의 샘플, 프로젝트, 플러그인을 살펴봅니다.",
     "generators": "제너레이터",
+    "generatorsHint": "트랙에 끌어다 놓을 수 있는 악기와 이펙트입니다.",
     "group": "패널",
     "mixer": "믹서",
+    "mixerHint": "트랙마다 하나씩인 채널 스트립 — 페이더, 팬, 센드, 미터.",
     "room": "룸",
+    "roomHint": "최대 세 명의 다른 프로듀서와 공유하는 세션입니다.",
     "settings": "설정",
     "tooNarrow": "창이 {{region}} 을(를) 표시하기에 너무 좁습니다"
   },
   "regions": {
     "arrangement": "어레인지",
+    "arrangementHint": "타임라인 — 프로젝트의 모든 트랙, 클립, 오토메이션 레인.",
     "pending": "아직 아무것도 없습니다 — {{region}} 은(는) 아직 만드는 중입니다."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "{{region}} 크기 조절"
+  },
+  "status": {
+    "idle": "준비됨. 무엇이든 가리키면 그것이 하는 일이 표시됩니다.",
+    "label": "상태 표시줄"
   },
   "theme": {
     "dark": "다크",

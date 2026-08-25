@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { defineConfig } from 'vite';
@@ -14,11 +15,20 @@ import tailwindcss from '@tailwindcss/vite';
 // resolves to `::1` first, a `devUrl` of `http://localhost:1420` produces
 // exactly the same blank window the port rule exists to prevent. Both sides say
 // `127.0.0.1`, and Playwright's config already did.
+// ⛔ **Read from `package.json`, which the CI pre-flight has already tied to
+// `Cargo.toml`.** The titlebar names the build, and it has to do so in a
+// browser and in Playwright as well as inside Tauri — see `src/vite-env.d.ts`
+// for why that is one source of truth rather than two.
+const APP_VERSION = (
+  JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string }
+).version;
+
 const DEV_PORT = 1420;
 const DEV_HOST = '127.0.0.1';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   clearScreen: false,
   server: {
     port: DEV_PORT,

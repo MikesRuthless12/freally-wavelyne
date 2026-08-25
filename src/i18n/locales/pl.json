@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Wersja {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "W budowie. Nie ma plików do pobrania aż do wersji 1.0.0.",
     "subtitle": "DAW z wbudowaną współpracą peer-to-peer.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
     "title": "Umowa licencyjna"
   },
+  "hints": {
+    "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
+    "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
+    "splitter": "Przeciągnij, aby zmienić rozmiar: {{region}}. Strzałki przesuwają, Home zwija, End przywraca.",
+    "titlebar": "Przeciągnij w dowolnym miejscu tego paska, aby przesunąć okno. Kliknij dwukrotnie, aby je zmaksymalizować.",
+    "windowClose": "Zamknij okno i zakończ.",
+    "windowMaximize": "Rozciągnij okno na cały ekran.",
+    "windowMinimize": "Zwiń okno do paska zadań.",
+    "windowRestore": "Przywróć oknu poprzedni rozmiar."
+  },
   "language": {
     "label": "Język"
   },
   "panels": {
     "editor": "Edytor",
+    "editorHint": "Edytuj nuty, dynamikę i automatykę w wybranym klipie.",
     "explorer": "Eksplorator plików",
+    "explorerHint": "Przeglądaj sample, projekty i wtyczki na tym komputerze.",
     "generators": "Generatory",
+    "generatorsHint": "Instrumenty i efekty, które można upuścić na ścieżkę.",
     "group": "Panele",
     "mixer": "Mikser",
+    "mixerHint": "Kanał dla każdej ścieżki — suwak, panorama, wysyłki i wskaźnik.",
     "room": "Pokój",
+    "roomHint": "Sesja, którą dzielisz z maksymalnie trzema innymi producentami.",
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
   },
   "regions": {
     "arrangement": "Aranżacja",
+    "arrangementHint": "Oś czasu — każda ścieżka, klip i pas automatyki w projekcie.",
     "pending": "Jeszcze nic tu nie ma — {{region}} jest w budowie."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Zmień rozmiar: {{region}}"
+  },
+  "status": {
+    "idle": "Gotowe. Wskaż dowolny element, aby zobaczyć, co robi.",
+    "label": "Pasek stanu"
   },
   "theme": {
     "dark": "Ciemny",

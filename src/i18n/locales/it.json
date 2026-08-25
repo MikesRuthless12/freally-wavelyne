@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Versione {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "In sviluppo. Nessun download fino alla versione 1.0.0.",
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Leggi fino in fondo per continuare.",
     "title": "Contratto di licenza"
   },
+  "hints": {
+    "panel": "Mostra o nascondi {{region}}. {{chord}}",
+    "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
+    "splitter": "Trascina per ridimensionare {{region}}. Le frecce lo spostano, Home lo comprime, Fine lo ripristina.",
+    "titlebar": "Trascina un punto qualsiasi di questa barra per spostare la finestra. Doppio clic per ingrandirla.",
+    "windowClose": "Chiudi la finestra ed esci.",
+    "windowMaximize": "Ingrandisci la finestra a tutto schermo.",
+    "windowMinimize": "Riduci la finestra nella barra delle applicazioni.",
+    "windowRestore": "Riporta la finestra alle dimensioni precedenti."
+  },
   "language": {
     "label": "Lingua"
   },
   "panels": {
     "editor": "Editor",
+    "editorHint": "Modifica note, velocity e automazioni all'interno del clip selezionato.",
     "explorer": "Esplora file",
+    "explorerHint": "Sfoglia campioni, progetti e plugin presenti su questa macchina.",
     "generators": "Generatori",
+    "generatorsHint": "Gli strumenti e gli effetti che puoi trascinare su una traccia.",
     "group": "Pannelli",
     "mixer": "Mixer",
+    "mixerHint": "Un canale per ogni traccia: fader, panorama, mandate e misuratore.",
     "room": "Sala",
+    "roomHint": "La sessione che condividi con un massimo di altri tre producer.",
     "settings": "Impostazioni",
     "tooNarrow": "La finestra è troppo stretta per {{region}}"
   },
   "regions": {
     "arrangement": "Arrangiamento",
+    "arrangementHint": "La linea temporale: ogni traccia, clip e corsia di automazione del progetto.",
     "pending": "Ancora niente qui — {{region}} è in costruzione."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Ridimensiona {{region}}"
+  },
+  "status": {
+    "idle": "Pronto. Punta un elemento qualsiasi per scoprire cosa fa.",
+    "label": "Barra di stato"
   },
   "theme": {
     "dark": "Scuro",

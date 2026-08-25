@@ -27,6 +27,7 @@ import { useCut } from '../motion/useCut';
 export function Region({
   glyph,
   title,
+  hint,
   testId,
   size,
   show = true,
@@ -34,6 +35,16 @@ export function Region({
 }: {
   glyph: GlyphName;
   title: string;
+  /**
+   * One sentence saying what this panel is **for**.
+   *
+   * ⛔ What it is for, never what is in it. Every region is empty until the
+   * phase that fills it, and a hint reading "nothing here yet" would say what
+   * the empty state already says two lines below it — and would then have to
+   * be rewritten five times as the panels arrive. "The timeline — every track,
+   * clip and automation lane in the project" is true now and true in Phase 5.
+   */
+  hint: string;
   testId: string;
   /** Which stored dimension sizes this region. Regions without one take what is left. */
   size?: 'room' | 'editor' | 'mixer';
@@ -52,7 +63,7 @@ export function Region({
           `resize.spec.ts` sweeps every element carrying it at eight widths, so
           a new toolbar joins the no-gutter gate by existing rather than by
           somebody remembering to add it to a list. */}
-      <header data-fluid-row className="ronin-region-header">
+      <header data-fluid-row data-hint={hint} className="ronin-region-header">
         <Glyph name={glyph} size={14} />
         <h2 className="ronin-region-title" title={title}>
           {title}

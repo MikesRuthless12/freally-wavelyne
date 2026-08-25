@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "版本 {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "开发中。1.0.0 版本之前不提供下载。",
     "subtitle": "内置点对点协作的 DAW。",
@@ -19,21 +18,37 @@
     "scrollToEnd": "请读到最后再继续。",
     "title": "许可协议"
   },
+  "hints": {
+    "panel": "显示或隐藏{{region}}。{{chord}}",
+    "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
+    "splitter": "拖动以调整{{region}}的大小。方向键微调，Home 折叠，End 还原。",
+    "titlebar": "拖动此栏的任意位置可移动窗口。双击可最大化。",
+    "windowClose": "关闭窗口并退出。",
+    "windowMaximize": "让窗口铺满屏幕。",
+    "windowMinimize": "把窗口收进任务栏。",
+    "windowRestore": "把窗口还原成原来的大小。"
+  },
   "language": {
     "label": "语言"
   },
   "panels": {
     "editor": "编辑器",
+    "editorHint": "编辑所选片段内的音符、力度和自动化。",
     "explorer": "文件浏览器",
+    "explorerHint": "浏览这台机器上的采样、工程和插件。",
     "generators": "生成器",
+    "generatorsHint": "可以拖到音轨上的乐器和效果器。",
     "group": "面板",
     "mixer": "混音台",
+    "mixerHint": "每条音轨一路通道条 — 推子、声像、发送和电平表。",
     "room": "房间",
+    "roomHint": "你与最多三位其他制作人共享的这次会话。",
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
   },
   "regions": {
     "arrangement": "编曲",
+    "arrangementHint": "时间线 — 工程中的每条音轨、片段和自动化通道。",
     "pending": "这里还没有内容 —— {{region}} 仍在开发中。"
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "调整 {{region}} 大小"
+  },
+  "status": {
+    "idle": "就绪。把指针移到任意位置，即可看到它的用途。",
+    "label": "状态栏"
   },
   "theme": {
     "dark": "深色",

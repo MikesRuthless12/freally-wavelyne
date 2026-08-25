@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Sürüm {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "Geliştirme aşamasında. Sürüm 1.0.0'a kadar indirme yok.",
     "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
     "title": "Lisans sözleşmesi"
   },
+  "hints": {
+    "panel": "{{region}} bölmesini göster veya gizle. {{chord}}",
+    "settings": "Ayarları aç — tema, dil, kısayollar ve aygıtlar. {{chord}}",
+    "splitter": "{{region}} bölmesini yeniden boyutlandırmak için sürükleyin. Ok tuşları taşır, Home daraltır, End geri yükler.",
+    "titlebar": "Pencereyi taşımak için bu çubuğun herhangi bir yerinden sürükleyin. Büyütmek için çift tıklayın.",
+    "windowClose": "Pencereyi kapat ve çık.",
+    "windowMaximize": "Pencereyi ekranı kaplayacak şekilde büyüt.",
+    "windowMinimize": "Pencereyi görev çubuğuna indir.",
+    "windowRestore": "Pencereyi önceki boyutuna geri döndür."
+  },
   "language": {
     "label": "Dil"
   },
   "panels": {
     "editor": "Düzenleyici",
+    "editorHint": "Seçili klibin içindeki notaları, hızları ve otomasyonu düzenleyin.",
     "explorer": "Dosya Gezgini",
+    "explorerHint": "Bu makinedeki örnekleri, projeleri ve eklentileri gezin.",
     "generators": "Üreteçler",
+    "generatorsHint": "Bir parçaya bırakabileceğiniz enstrümanlar ve efektler.",
     "group": "Paneller",
     "mixer": "Mikser",
+    "mixerHint": "Her parça için bir kanal şeridi — sürgü, denge, gönderiler ve ölçer.",
     "room": "Oda",
+    "roomHint": "En fazla üç yapımcıyla daha paylaştığınız oturum.",
     "settings": "Ayarlar",
     "tooNarrow": "Pencere {{region}} için fazla dar"
   },
   "regions": {
     "arrangement": "Düzenleme",
+    "arrangementHint": "Zaman çizelgesi — projedeki her parça, klip ve otomasyon şeridi.",
     "pending": "Burada henüz bir şey yok — {{region}} hâlâ yapılıyor."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "{{region}} boyutunu değiştir"
+  },
+  "status": {
+    "idle": "Hazır. Ne işe yaradığını görmek için herhangi bir şeyin üzerine gelin.",
+    "label": "Durum çubuğu"
   },
   "theme": {
     "dark": "Koyu",

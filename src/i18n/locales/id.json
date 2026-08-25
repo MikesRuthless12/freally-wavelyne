@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Versi {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "Dalam pengembangan. Tidak ada unduhan sampai versi 1.0.0.",
     "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
     "title": "Perjanjian lisensi"
   },
+  "hints": {
+    "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
+    "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
+    "splitter": "Seret untuk mengubah ukuran {{region}}. Tombol panah menggeser, Home menciutkan, End memulihkan.",
+    "titlebar": "Seret di mana saja pada bilah ini untuk memindahkan jendela. Klik dua kali untuk memaksimalkannya.",
+    "windowClose": "Tutup jendela dan keluar.",
+    "windowMaximize": "Buat jendela memenuhi layar.",
+    "windowMinimize": "Kirim jendela ke bilah tugas.",
+    "windowRestore": "Kembalikan jendela ke ukuran sebelumnya."
+  },
   "language": {
     "label": "Bahasa"
   },
   "panels": {
     "editor": "Penyunting",
+    "editorHint": "Sunting not, velositas, dan otomasi di dalam klip terpilih.",
     "explorer": "Penjelajah Berkas",
+    "explorerHint": "Jelajahi sampel, proyek, dan plugin di mesin ini.",
     "generators": "Pembangkit",
+    "generatorsHint": "Instrumen dan efek yang bisa Anda jatuhkan ke sebuah trek.",
     "group": "Panel",
     "mixer": "Pencampur",
+    "mixerHint": "Satu jalur kanal untuk tiap trek — fader, pan, send, dan meter.",
     "room": "Ruang",
+    "roomHint": "Sesi yang Anda bagikan dengan maksimal tiga produser lain.",
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
   },
   "regions": {
     "arrangement": "Aransemen",
+    "arrangementHint": "Garis waktu — setiap trek, klip, dan jalur otomasi dalam proyek.",
     "pending": "Belum ada apa-apa di sini — {{region}} masih dibangun."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Ubah ukuran {{region}}"
+  },
+  "status": {
+    "idle": "Siap. Arahkan ke apa saja untuk melihat fungsinya.",
+    "label": "Bilah status"
   },
   "theme": {
     "dark": "Gelap",

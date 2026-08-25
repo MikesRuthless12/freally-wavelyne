@@ -23,6 +23,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend } from '../../lib/backend';
+import { useBuild } from '../../state/build';
 
 import { PanelButtons } from './PanelButtons';
 import { WindowControls } from './WindowControls';
@@ -115,6 +116,16 @@ function isInteractive(target: EventTarget | null): boolean {
 
 export function Titlebar() {
   const { t } = useTranslation();
+  // ⛔ **One version, and the pre-flight is what makes that true.** Prefer what
+  // Rust reported, fall back to the constant Vite injected from `package.json`.
+  // They cannot disagree: `ci-local.mjs` refuses to run at all unless
+  // `package.json` and `Cargo.toml` carry the same string, and Rust's copy is
+  // `CARGO_PKG_VERSION`. See `src/vite-env.d.ts`.
+  //
+  // ⚠ The fallback is not a nicety — without it the titlebar has a hole in it
+  // in `vite dev` and in every Playwright screenshot, which are two of the
+  // three places this application is ever looked at.
+  const version = useBuild((state) => state.info)?.version ?? __APP_VERSION__;
 
   const onPointerDown = useCallback((event: React.MouseEvent<HTMLElement>) => {
     // ⛔ Left button only. Starting the OS move loop on a right-click swallows
@@ -135,15 +146,37 @@ export function Titlebar() {
     <header
       onMouseDown={onPointerDown}
       data-testid="titlebar"
+      // ⚠ The hint sits on the **bar**, not on the identity block inside it, so
+      // every empty pixel of titlebar answers "what happens if I press here" —
+      // which for a borderless window is the one thing a user cannot guess. A
+      // control inside the bar carries its own and `closest` prefers it.
+      data-hint={t('hints.titlebar')}
       className="ronin-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ps-[var(--space-3)]"
     >
-      <span className="flex items-center gap-[var(--space-2)]">
+      {/* ⛔ **The application's identity, and the only place it appears.** It
+          was in the footer until 2026-08-25, as an extruded wordmark with a
+          hover gleam, beside a tagline, a build string and two controls. A
+          window's name belongs on its titlebar — that is where every other
+          desktop application puts it and where a user looks for it — and moving
+          it here is what let the bottom of the window become a status strip
+          instead of a second banner. */}
+      <span className="ronin-identity" data-testid="app-identity">
         <Mark />
-        <span
-          className="text-[length:var(--text-small)] font-[family-name:var(--font-display)] text-[var(--color-text-2)]"
-          data-testid="titlebar-wordmark"
-        >
-          {t('app.name')}
+        {/* ⚠ **The `v` is not a translated string, deliberately.** It is the
+            universal marker in front of a version number, like `Hz` in front of
+            a sample rate — prose around it is translated, this is notation. A
+            catalogue key for it would be seventeen copies of the letter `v` and
+            a locale gate that had to be told to ignore them. */}
+        <span className="ronin-app-name" data-testid="app-name">
+          {`${t('app.name')} v${version}`}
+        </span>
+        {/* ⚠ **It shrinks and ellipses rather than pushing the bar wider.** The
+            tagline is the one piece of prose in the chrome, it is longest in
+            German, and the window's floor is 1280 px — so the failure it must
+            not have is a horizontal scrollbar, which is exactly what the locale
+            sweep looks for. */}
+        <span className="ronin-tagline" data-testid="app-tagline">
+          {t('app.tagline')}
         </span>
       </span>
 

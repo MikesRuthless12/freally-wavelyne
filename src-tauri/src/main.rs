@@ -45,7 +45,7 @@ const SKIP_SPLASH: &str = "skipSplash";
 
 /// The jump, plus its fade. ⛔ Must match `LEAP_MS + LEAVE_MS` in
 /// `src/splash/entry.tsx`; `splash.window.test.ts` fails the build if they part.
-const SPLASH_MS: u64 = 2200 + 420;
+const SPLASH_MS: u64 = 2520 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.
