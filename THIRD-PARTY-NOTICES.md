@@ -13,7 +13,7 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**804 components** — 0BSD: 1 · Apache-2.0: 74 · Apache-2.0 WITH LLVM-exception: 4 · BlueOak-1.0.0: 1 · BSD-2-Clause: 8 · BSD-3-Clause: 9 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 17 · LicenseRef-AllRightsReserved: 2 · MIT: 620 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 11 · Zlib: 18
+**804 components** — 0BSD: 1 · Apache-2.0: 73 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 4 · BlueOak-1.0.0: 1 · BSD-2-Clause: 8 · BSD-3-Clause: 8 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 17 · LicenseRef-AllRightsReserved: 2 · MIT: 619 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 11 · Zlib: 18
 
 ## Rust crates (428)
 

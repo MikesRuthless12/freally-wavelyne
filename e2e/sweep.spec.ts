@@ -35,6 +35,31 @@ async function chooseTheme(page: Page, theme: (typeof THEMES)[number]): Promise<
   throw new Error(`could not reach the ${theme} theme in three clicks`);
 }
 
+/**
+ * English's prose, captured once, so every other locale can be compared to it.
+ *
+ * ⛔ **The `<header>` only**, not the whole `<main>`.
+ *
+ * The first version of this compared all of `main`, and it could not fail: the
+ * theme toggle's own label is part of that text and it reads "Theme", "Dark" or
+ * "Light" depending on which state the test drove it to — so English-at-system
+ * never equalled German-at-dark, whatever the German catalogue said. It passed
+ * for a reason that had nothing to do with translation. Watched failing this
+ * time, with `de.json` replaced by a copy of `en.json`.
+ *
+ * The header is the tagline and the subtitle: pure locale, no theme, no state.
+ */
+let englishHeader = '';
+
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  await page.goto('/');
+  englishHeader = (await page.locator('header').innerText()).replace(/\s+/g, ' ').trim();
+  await page.close();
+  if (englishHeader === '')
+    throw new Error('the English header rendered nothing to compare against');
+});
+
 for (const locale of LOCALE_CODES) {
   for (const theme of THEMES) {
     test(`${locale} · ${theme}`, async ({ page }, testInfo) => {
@@ -55,6 +80,16 @@ for (const locale of LOCALE_CODES) {
       expect(text.trim().length, `${locale}: the window rendered almost nothing`).toBeGreaterThan(
         40,
       );
+
+      // ⛔ An assertion that CAN fail. `fallbackLng` means a locale whose
+      // catalogue is missing — or is a copy of English — renders in English and
+      // looks perfect, and nothing else in this suite would notice.
+      if (locale !== 'en') {
+        const header = (await page.locator('header').innerText()).replace(/\s+/g, ' ').trim();
+        expect(header, `${locale}: the header rendered identically to English`).not.toBe(
+          englishHeader,
+        );
+      }
 
       // ⛔ The page body must never scroll horizontally. A DAW window is a
       // fixed frame; a horizontal scrollbar means a string pushed the layout

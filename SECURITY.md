@@ -59,7 +59,17 @@ Ronin to make a network request the user did not initiate.
 - **Every length prefix is bounds-checked before it reaches an allocator.** A
   hostile file must error; it must never abort the process.
 - **Every downloaded executable in CI is pinned to a release *and* checked
-  against a SHA256.**
+  against a SHA256.** A tag can be moved and a release asset can be replaced in
+  place; a checksum cannot.
+- ⚠ **One thing that claim does *not* cover, said here rather than left to be
+  discovered:** the Windows installer uses Tauri's `downloadBootstrapper` mode,
+  so on a machine without the Edge WebView2 runtime it downloads Microsoft's
+  bootstrapper over HTTPS from `go.microsoft.com` at install time. That is
+  Microsoft's own installer, on Microsoft's own transport, and it is Tauri's
+  default — but it is not pinned by us, and "every downloaded executable" would
+  be an overstatement if this paragraph were not here. The alternatives are a
+  ~150 MB offline installer or an embedded bootstrapper, and neither is worth it
+  before `v1.0.0`.
 
 ## Supported versions
 

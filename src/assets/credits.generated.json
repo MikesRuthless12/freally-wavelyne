@@ -6,15 +6,18 @@
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
       "Unlicense": 11,
-      "BSD-3-Clause": 9,
-      "MIT": 620,
-      "Apache-2.0": 74,
+      "BSD-3-Clause": 8,
+      "MIT": 619,
+      "Apache-2.0": 73,
+      "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
+      "Apache-2.0 AND MIT": 1,
       "CC0-1.0": 1,
       "Unicode-3.0": 18,
       "ISC": 17,
       "Apache-2.0 WITH LLVM-exception": 4,
+      "MIT AND Unicode-3.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
       "CC-BY-4.0": 1,
@@ -253,7 +256,7 @@
       "name": "brotli",
       "version": "8.0.4",
       "licence": "BSD-3-Clause AND MIT",
-      "taken": "BSD-3-Clause",
+      "taken": "BSD-3-Clause AND MIT",
       "authors": [
         "Daniel Reiter Horn <danielrh@dropbox.com>",
         "The Brotli Authors"
@@ -827,7 +830,7 @@
       "name": "dpi",
       "version": "0.1.2",
       "licence": "Apache-2.0 AND MIT",
-      "taken": "Apache-2.0",
+      "taken": "Apache-2.0 AND MIT",
       "authors": [],
       "url": "https://github.com/rust-windowing/winit"
     },
@@ -3802,7 +3805,7 @@
       "name": "unicode-ident",
       "version": "1.0.24",
       "licence": "(MIT OR Apache-2.0) AND Unicode-3.0",
-      "taken": "MIT",
+      "taken": "MIT AND Unicode-3.0",
       "authors": [
         "David Tolnay <dtolnay@gmail.com>"
       ],

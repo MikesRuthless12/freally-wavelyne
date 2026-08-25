@@ -82,9 +82,16 @@ void i18n.use(initReactI18next).init({
     // React escapes for us; i18next doing it again produces `&amp;amp;`.
     escapeValue: false,
   },
-  // ⛔ Off. A missing key must render as the key, loudly, so the locale parity
-  // test and a human reading a screenshot both see it. Silently falling back to
-  // English is how a language ships 40 % translated and nobody notices.
+  // ⚠ `returnEmptyString: false` governs EMPTY values, not MISSING keys —
+  // `fallbackLng` above already means a missing key renders the English string,
+  // never the key itself.
+  //
+  // ⛔ That is the right behaviour for a **user** and the wrong one for a
+  // **gate**, so the gate does not live here: `locales.test.ts` asserts exact
+  // key parity across all 18 catalogues in both directions, and a key cannot go
+  // missing without that going red. ⚠ It also means the sweep's "did a key leak
+  // into the UI?" assertion can never fire on its own — which is why the sweep
+  // also compares each locale's rendering against English.
   returnEmptyString: false,
 });
 

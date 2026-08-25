@@ -23,7 +23,7 @@
  * is for.
  *
  * Flags:
- *   `--slow`   also run `cargo audit` and `cargo deny` (minutes, network)
+ *   `--slow`   also run `cargo deny` (minutes, and it wants the network)
  *   `--only=`  comma-separated gate ids — how CI selects a job's share
  *   `--list`   print the gate ids and exit
  */
@@ -115,10 +115,38 @@ const GATES = [
   },
   { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
 
-  // ── Slow and optional: minutes, and both want the network ────────────────
+  // ── Slow and optional: minutes, and it wants the network ─────────────────
+  //
+  // ⛔ **`cargo audit` is deliberately NOT a gate.** It reads the same RustSec
+  // advisory database `cargo deny check advisories` does, so running both is
+  // two answers to one question — and they would not even agree, because
+  // `deny.toml` deliberately scopes *unmaintained* advisories to
+  // workspace-direct crates and `cargo audit` has no such setting. One tool,
+  // configured once, in a file that carries its reasons.
   { id: 'cargo-deny', title: 'cargo deny', command: 'cargo', args: ['deny', 'check'], slow: true },
-  { id: 'cargo-audit', title: 'cargo audit', command: 'cargo', args: ['audit'], slow: true },
 ];
+
+/**
+ * ⛔ **An unknown `--only=` id is a FAILURE, not an empty selection.**
+ *
+ * Without this, `--only=typo-gate` runs zero gates, prints "✅ ci:local is
+ * green" and exits 0 — and `.github/workflows/ci.yml` passes hard-coded id
+ * lists, so renaming a gate here or fat-fingering one there silently turns an
+ * entire CI job into a green no-op. That is worse than having no job: the tick
+ * is still there, and nobody looks at a green run.
+ */
+if (ONLY !== undefined) {
+  const known = new Set(GATES.map((gate) => gate.id));
+  const unknown = ONLY.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    process.stderr.write(
+      `\n\u26d4 --only names ${unknown.length} gate(s) that do not exist: ${unknown.join(', ')}\n` +
+        `   known gates: ${[...known].join(', ')}\n\n` +
+        'No gate ran. A selection that matches nothing must never look like a pass.\n',
+    );
+    process.exit(1);
+  }
+}
 
 if (argv.includes('--list')) {
   for (const gate of GATES) {
@@ -281,7 +309,7 @@ process.stdout.write(
 );
 
 if (!RUN_SLOW && ONLY === undefined) {
-  process.stdout.write('⚠ cargo deny and cargo audit did not run. Before a phase gate: --slow\n');
+  process.stdout.write('\u26a0 cargo deny did not run. Before a phase gate: --slow\n');
 }
 
 if (failed.length > 0) {

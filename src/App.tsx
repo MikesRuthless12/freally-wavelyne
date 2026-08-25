@@ -43,9 +43,18 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchBuildInfo().then((info) => {
-      if (!cancelled) setBuild(info);
-    });
+    void fetchBuildInfo()
+      .then((info) => {
+        if (!cancelled) setBuild(info);
+      })
+      // ⛔ `invoke` rejects on any IPC error — a command dropped in a refactor,
+      // a capability changed in Phase 1. Without this the rejection is
+      // unhandled and the build line just never appears, which looks like a
+      // styling bug. The "no backend" state is a real state and it is the right
+      // one to fall back to.
+      .catch(() => {
+        if (!cancelled) setBuild(null);
+      });
     return () => {
       cancelled = true;
     };

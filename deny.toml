@@ -27,7 +27,14 @@ targets = [
   "aarch64-apple-darwin",
   "x86_64-unknown-linux-gnu",
 ]
-all-features = false
+# ⛔ **`true`, to match the JS gates.** `scripts/check-denylist.mjs` and
+# `scripts/check-licences.mjs` both call `cargo metadata --all-features` on the
+# stated grounds that a crate behind a feature flag is still linked. With
+# `false` here, cargo-deny answered a *narrower* question than its two siblings:
+# a GPL crate, a banned crate, or one carrying an advisory would be invisible to
+# the licence gate and visible to the denylist gate. Two gates disagreeing about
+# what the dependency graph is, is worse than either being wrong.
+all-features = true
 
 [advisories]
 # ⛔ A yanked crate fails the build. A yank is the author saying "do not use

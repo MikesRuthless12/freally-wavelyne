@@ -110,45 +110,128 @@ const problems = [];
 const fail = (detail) => problems.push(detail);
 
 /**
- * Splits a licence expression into the bare identifiers inside it.
+ * Evaluates a licence expression.
  *
- * ⚠ **`/` is a separator too.** Cargo's pre-SPDX syntax is still all over
- * crates.io — `MIT/Apache-2.0`, `Apache-2.0 / MIT`, `Unlicense/MIT` — and it
- * means OR. Twenty-five perfectly permissive crates fail as "not on the
- * allowlist" without this, which reads exactly like a real finding and is not
- * one; and a gate that cries wolf twenty-five times gets its threshold lowered.
+ * ⛔ **`AND` and `OR` are not the same thing, and treating them the same is how
+ * a copyleft dependency walks through this gate.** `MIT OR GPL-3.0` is a
+ * choice — we take MIT and we are done. `MIT AND GPL-3.0` is a conjunction:
+ * **both** apply, and the GPL half applies whatever we would prefer. An earlier
+ * version split on both operators and passed as soon as *one* part was allowed,
+ * so `MIT AND GPL-3.0` came back `{ ok: true, taken: 'MIT' }`.
+ *
+ * ⚠ Conjunctions are already in this graph: `(MIT OR Apache-2.0) AND
+ * Unicode-3.0`, `Apache-2.0 AND MIT`, and `deny.toml`'s clarification of `ring`
+ * as `MIT AND ISC AND OpenSSL`.
+ *
+ * The grammar handled is the one crates.io and npm actually use: `OR`, `AND`,
+ * one level of parentheses, `WITH` exceptions, and Cargo's pre-SPDX `/` — which
+ * means OR and is still everywhere.
  */
-function identifiers(expression) {
-  return expression
-    .replace(/[()]/g, ' ')
-    .split(/\s*\/\s*|\s+(?:OR|AND)\s+/i)
-    .map((part) => part.trim())
-    .filter((part) => part !== '' && part.toUpperCase() !== 'WITH');
+
+/** One licence identifier, or a `WITH` exception attached to one. */
+function isAllowed(identifier) {
+  return ALLOWED.has(identifier.trim());
+}
+
+function deniedReason(identifier) {
+  const part = identifier.trim();
+  const denied = DENIED_PREFIXES.find(([prefix]) => part.startsWith(prefix));
+  return denied === undefined ? null : `${part} — ${denied[1]}`;
 }
 
 /**
- * Is this expression acceptable?
- *
- * ⚠ A dual `MIT OR Apache-2.0` is fine if **either** side is allowed — that is
- * what a dual licence means, and we take the permissive half. A dual
- * `MIT OR GPL-3.0` is *also* fine for the same reason, and the notices record
- * which half we took.
+ * Splits on the *lowest-precedence* operator present, outside parentheses.
+ * SPDX binds `AND` tighter than `OR`, so `OR` is split first.
  */
-function evaluate(expression) {
-  if (expression === undefined || expression === null || expression.trim() === '') {
-    return { ok: false, reason: 'no licence could be read at all' };
+function splitTop(expression, operators) {
+  const parts = [];
+  let depth = 0;
+  let current = '';
+  const tokens = expression.split(/(\s+|\(|\))/);
+  for (const token of tokens) {
+    if (token === '(') depth += 1;
+    if (token === ')') depth -= 1;
+    if (depth === 0 && operators.includes(token.trim().toUpperCase()) && token.trim() !== '') {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += token;
   }
-  const parts = identifiers(expression);
-  const allowed = parts.filter((p) => ALLOWED.has(p));
-  if (allowed.length > 0) return { ok: true, taken: allowed[0] };
+  parts.push(current);
+  return parts.map((part) => part.trim()).filter((part) => part !== '');
+}
 
-  for (const part of parts) {
-    const denied = DENIED_PREFIXES.find(([prefix]) => part.startsWith(prefix));
-    if (denied !== undefined) {
-      return { ok: false, reason: `${part} — ${denied[1]}` };
+/** Strips one layer of wrapping parentheses, if the whole expression is wrapped. */
+function unwrap(expression) {
+  const trimmed = expression.trim();
+  if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) return trimmed;
+  let depth = 0;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    if (trimmed[i] === '(') depth += 1;
+    else if (trimmed[i] === ')') {
+      depth -= 1;
+      if (depth === 0 && i !== trimmed.length - 1) return trimmed; // "(a) AND (b)"
     }
   }
-  return { ok: false, reason: `"${expression}" is not on the allowlist` };
+  return trimmed.slice(1, -1).trim();
+}
+
+/**
+ * @returns `{ ok: true, taken }` where `taken` names the licence we rely on, or
+ *          `{ ok: false, reason }`.
+ */
+function evaluate(expression) {
+  if (expression === undefined || expression === null || String(expression).trim() === '') {
+    return { ok: false, reason: 'no licence could be read at all' };
+  }
+  const result = evaluateNode(String(expression));
+  return result.ok ? result : { ok: false, reason: result.reason };
+}
+
+function evaluateNode(expression) {
+  const node = unwrap(expression);
+
+  // OR first — lowest precedence. `/` is Cargo's old spelling of OR.
+  const alternatives = splitTop(node, ['OR']).flatMap((part) =>
+    part.includes('/') && !part.includes('(') ? part.split('/') : [part],
+  );
+  if (alternatives.length > 1) {
+    const satisfied = alternatives.map((alt) => evaluateNode(alt)).filter((r) => r.ok);
+    if (satisfied.length > 0) return satisfied[0];
+    // ⚠ Every branch of an OR is unusable — report the copyleft one if there is
+    // one, because that is the informative half of the message.
+    for (const alt of alternatives) {
+      const reason = deniedReason(alt);
+      if (reason !== null) return { ok: false, reason };
+    }
+    return { ok: false, reason: `no branch of "${node}" is on the allowlist` };
+  }
+
+  // AND next — **every** term must be acceptable.
+  const conjuncts = splitTop(node, ['AND']);
+  if (conjuncts.length > 1) {
+    const results = conjuncts.map((term) => evaluateNode(term));
+    const failed = results.find((r) => !r.ok);
+    if (failed !== undefined) {
+      return {
+        ok: false,
+        reason: `${failed.reason} (in the conjunction "${node}" — every term of an AND applies)`,
+      };
+    }
+    // The obligations co-apply, so the notices record all of them.
+    return { ok: true, taken: results.map((r) => r.taken).join(' AND ') };
+  }
+
+  // A leaf: possibly `Apache-2.0 WITH LLVM-exception`.
+  const leaf = node.replace(/\s+/g, ' ').trim();
+  if (isAllowed(leaf)) return { ok: true, taken: leaf };
+  const withBase = /^(.+?)\s+WITH\s+/i.exec(leaf);
+  if (withBase !== null && isAllowed(withBase[1])) return { ok: true, taken: leaf };
+
+  const reason = deniedReason(leaf);
+  if (reason !== null) return { ok: false, reason };
+  return { ok: false, reason: `"${leaf}" is not on the allowlist` };
 }
 
 // ── The Rust half ───────────────────────────────────────────────────────────

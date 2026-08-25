@@ -62,6 +62,26 @@ const IDENTIFIER_FORMS = [
  * positioning and it is how anybody understands what the product is. What is
  * checked is the *construction* the mark appears in.
  */
+/**
+ * ⚠ Marks that are also ordinary English words.
+ *
+ * `Reason`, `Vital`, `Serum`, `Splice`, `Avid`, `Sonar` and `Audacity` are all
+ * products **and** words people write. For these the match must be
+ * case-SENSITIVE, or "Copyright law is the reason this file exists" reports
+ * ⛔ *a copyright notice names "Reason"* — in `EULA.md` and `ATTRIBUTION.md`,
+ * which is exactly where that sentence shape lives.
+ */
+const AMBIGUOUS_MARKS = new Set([
+  'Reason',
+  'Vital',
+  'Serum',
+  'Splice',
+  'Avid',
+  'Sonar',
+  'Audacity',
+  'Cakewalk',
+]);
+
 const COMPETITOR_MARKS = [
   'Ableton',
   'Ableton Live',
@@ -102,18 +122,21 @@ const IDENTITY_FIELDS = ['productName', 'shortDescription', 'title', 'name'];
  */
 const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
   const escaped = mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // See AMBIGUOUS_MARKS: an ordinary English word only counts when capitalised
+  // the way the product is.
+  const flags = AMBIGUOUS_MARKS.has(mark) ? '' : 'i';
   return {
     mark,
     // A ™ or ® we are asserting on a mark that is not ours.
-    asserted: new RegExp(`${escaped}\\s*[\u2122\u00ae]`, 'i'),
+    asserted: new RegExp(`${escaped}\\s*[\u2122\u00ae]`, flags),
     // A copyright line over somebody else's mark.
-    copyrighted: new RegExp(`(?:\u00a9|\\(c\\)|Copyright)[^\\n]{0,40}${escaped}`, 'i'),
+    copyrighted: new RegExp(`(?:\u00a9|\\(c\\)|Copyright)[^\\n]{0,40}${escaped}`, flags),
     // "our Ableton", "Ronin's FL Studio" — ownership language.
-    owned: new RegExp(`\\b(?:our|Ronin's|Havoc Software's)\\s+${escaped}\\b`, 'i'),
+    owned: new RegExp(`\\b(?:our|Ronin's|Havoc Software's)\\s+${escaped}\\b`, flags),
     // In an identity field, where the string *is* the product's name.
     fields: IDENTITY_FIELDS.map((field) => ({
       field,
-      pattern: new RegExp(`"${field}"\\s*:\\s*"[^"]*${escaped}`, 'i'),
+      pattern: new RegExp(`"${field}"\\s*:\\s*"[^"]*${escaped}`, flags),
     })),
   };
 });
@@ -181,6 +204,13 @@ for (const file of files) {
         );
         continue;
       }
+      // ⛔ A near miss has to LOOK like the product name, which means starting
+      // with a capital F. Without this, `distance('really', 'Freally') === 1`
+      // and the ordinary English word "really" fails the build — in prose, in a
+      // comment, in a locale string, anywhere. A gate that forbids a common
+      // word is a gate somebody deletes, and it would take the real check with
+      // it.
+      if (word[0] !== 'F') continue;
       if (distance(word, FAMILY, 2) <= 1) {
         fail(file, lineNumber, `"${word}" is one edit from "${FAMILY}" — misspelled product name?`);
       }
