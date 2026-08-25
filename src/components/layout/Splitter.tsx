@@ -122,6 +122,11 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       aria-valuenow={Math.round(size)}
       aria-valuemin={SPLIT_MIN}
       aria-valuemax={SPLIT_MAX}
+      // ⛔ **The hint is where the keyboard gesture is discoverable at all.**
+      // `role="separator"` with `aria-valuenow` tells a screen reader that arrow
+      // keys work; nothing tells a sighted user, because a 6 px hairline has
+      // nowhere to write it. The strip at the bottom of the window does.
+      data-hint={t('hints.splitter', { region: label })}
       data-testid={`splitter-${id}`}
       data-orientation={orientation}
       className="ronin-splitter"

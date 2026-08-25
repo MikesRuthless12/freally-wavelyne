@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Versión {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "En desarrollo. No habrá descargas hasta la versión 1.0.0.",
     "subtitle": "Una DAW con colaboración entre pares integrada.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Lee hasta el final para continuar.",
     "title": "Acuerdo de licencia"
   },
+  "hints": {
+    "panel": "Mostrar u ocultar {{region}}. {{chord}}",
+    "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
+    "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
+    "titlebar": "Arrastra cualquier punto de esta barra para mover la ventana. Haz doble clic para maximizarla.",
+    "windowClose": "Cerrar la ventana y salir.",
+    "windowMaximize": "Hacer que la ventana ocupe toda la pantalla.",
+    "windowMinimize": "Enviar la ventana a la barra de tareas.",
+    "windowRestore": "Devolver la ventana al tamaño que tenía."
+  },
   "language": {
     "label": "Idioma"
   },
   "panels": {
     "editor": "Editor",
+    "editorHint": "Edita las notas, las velocidades y la automatización dentro del clip seleccionado.",
     "explorer": "Explorador de archivos",
+    "explorerHint": "Explora las muestras, los proyectos y los plugins de este equipo.",
     "generators": "Generadores",
+    "generatorsHint": "Los instrumentos y efectos que puedes soltar sobre una pista.",
     "group": "Paneles",
     "mixer": "Mezclador",
+    "mixerHint": "Un canal para cada pista: fader, panorama, envíos y medidor.",
     "room": "Sala",
+    "roomHint": "La sesión que compartes con hasta otros tres productores.",
     "settings": "Ajustes",
     "tooNarrow": "La ventana es demasiado estrecha para {{region}}"
   },
   "regions": {
     "arrangement": "Arreglo",
+    "arrangementHint": "La línea de tiempo: cada pista, clip y carril de automatización del proyecto.",
     "pending": "Aquí todavía no hay nada — {{region}} aún se está construyendo."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Redimensionar {{region}}"
+  },
+  "status": {
+    "idle": "Listo. Apunta a cualquier cosa para ver qué hace.",
+    "label": "Barra de estado"
   },
   "theme": {
     "dark": "Oscuro",

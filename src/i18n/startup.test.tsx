@@ -8,6 +8,13 @@
  * footer's picker changed the language without persisting it, so which of
  * Ronin's two pickers a user happened to reach decided whether their language
  * came back.
+ *
+ * ⚠ **There is only one picker now** — the footer went on 2026-08-25 and
+ * Settings → Language is the whole of it. The second defect is therefore
+ * unreachable by construction, which is a better fix than the test was. The
+ * assertion stays, pointed at the surviving control: *persisting* is the part
+ * that has to keep being true, and it is a property of that component rather
+ * than of there having been two.
  */
 
 import { render, screen } from '@testing-library/react';
@@ -16,7 +23,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import '.';
 
-import { LanguagePicker } from '../components/LanguagePicker';
+import { LanguageSection } from '../components/settings/LanguageSection';
 import { resetPreferencesForTest, usePreferences } from '../state/preferences';
 
 import { initialLocale } from '.';
@@ -49,14 +56,14 @@ describe('the language Ronin opens in', () => {
   });
 });
 
-describe('the footer picker', () => {
-  it('⛔ remembers the choice, the same as Settings → Language', async () => {
-    // ⛔ Two pickers on one screen where one silently forgets is worse than one
-    // picker: whichever the user happens to reach decides whether their
-    // language survives quitting.
+describe('Settings → Language', () => {
+  it('⛔ remembers the choice', async () => {
+    // ⛔ Without this, the application falls back to the machine's language on
+    // every launch — which is exactly wrong for the one user who went looking
+    // for this control.
     const user = userEvent.setup();
-    render(<LanguagePicker />);
-    await user.selectOptions(screen.getByTestId('language-picker'), 'de');
+    render(<LanguageSection />);
+    await user.selectOptions(screen.getByTestId('settings-language'), 'de');
     expect(usePreferences.getState().locale).toBe('de');
   });
 });

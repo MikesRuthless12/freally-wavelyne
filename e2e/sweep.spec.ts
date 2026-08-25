@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 
 import { LOCALE_CODES } from '../src/i18n/locales';
-import { openApp } from './support';
+import { chooseLanguage, chooseTheme, openApp } from './support';
 
 /**
  * The theme and language sweep — **18 locales × 2 themes, screenshotted.**
@@ -21,50 +20,46 @@ import { openApp } from './support';
 
 const THEMES = ['dark', 'light'] as const;
 
-/**
- * Clicks the toggle until `data-theme` reads what we want.
+/*
+ * ⚠ **The click-until-it-matches loop that used to live here is gone**, and
+ * `chooseTheme` in `support.ts` replaced it. The footer's toggle was a
+ * three-state cycler, so reaching a named theme meant pressing and re-reading
+ * up to three times — with a `poll` in the loop, because the attribute changes
+ * at the *midpoint* of the cut rather than on the press. Settings offers the
+ * three choices by name, so there is nothing to loop over and nothing to race.
  *
- * ⚠ **It waits for each click to land.** From TASK-019 the theme swap rides the
- * cut and the attribute changes at the **midpoint** of the sweep, ~130 ms after
- * the press. Reading it immediately returns the previous value, so a loop that
- * clicked on a stale read would overshoot the three-state cycle and end up on
- * the theme it started from — a flaky failure that looks like a broken toggle.
- *
- * ⚠ Driving the real control rather than setting the attribute keeps the sweep
- * honest: if the toggle breaks, this goes red instead of screenshotting a theme
- * no user can actually reach.
+ * ⚠ It still drives the **real control** rather than setting the attribute. If
+ * the picker breaks, the sweep goes red instead of screenshotting eighteen
+ * locales in a theme no user can reach.
  */
-async function chooseTheme(page: Page, theme: (typeof THEMES)[number]): Promise<void> {
-  const root = page.locator('html');
-  const toggle = page.getByTestId('theme-toggle');
-  // The cycle is system → dark → light → system, so three presses reach any
-  // state from any state; the fourth iteration exists only to check the last.
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const current = await root.getAttribute('data-theme');
-    if (current === theme) return;
-    await toggle.click();
-    await expect.poll(() => root.getAttribute('data-theme')).not.toBe(current);
-  }
-  throw new Error(`could not reach the ${theme} theme`);
-}
 
 /**
  * English's prose, captured once, so every other locale can be compared to it.
  *
- * ⛔ **The `workspace` region only**, not the whole `<main>`.
+ * ⛔ **The frame, and the frame only.**
  *
- * The first version of this compared all of `main`, and it could not fail: the
- * theme toggle's own label is part of that text and it reads "Theme", "Dark" or
- * "Light" depending on which state the test drove it to — so English-at-system
- * never equalled German-at-dark, whatever the German catalogue said. It passed
- * for a reason that had nothing to do with translation. Watched failing this
- * time, with `de.json` replaced by a copy of `en.json`.
+ * The first version of this compared all of `main` *including the chrome*, and
+ * it could not fail: the theme toggle's own label was part of that text and it
+ * read "Theme", "Dark" or "Light" depending on which state the test drove it to
+ * — so English-at-system never equalled German-at-dark, whatever the German
+ * catalogue said. It passed for a reason that had nothing to do with
+ * translation.
  *
- * ⚠ It targets a **testid** rather than `<header>`, because from TASK-016 the
- * titlebar is a `<header>` too — the borderless window draws its own — and a
- * bare tag locator matching two elements is a strict-mode failure, not a
- * comparison. `workspace` is the region that carries translated prose and no
- * control whose label depends on any other state.
+ * ⚠ **It moved from `workspace` to `app-frame` on 2026-08-25, and that is safe
+ * now for the reason it was not safe then.** The footer that carried the
+ * `workspace` region is gone, and with it the theme control that made the
+ * chrome unusable as an anchor. What is left inside the frame is six region
+ * names and six empty-state sentences — all translated, none of them dependent
+ * on any state this sweep drives. It is also several times the prose the old
+ * anchor had, which makes the comparison stronger rather than weaker.
+ *
+ * ⛔ The **status bar is deliberately outside it**. Its line changes with what
+ * the pointer is over, and a sweep that clicked through Settings on the way
+ * would be comparing hover states rather than translations — the exact shape of
+ * the bug this anchor already had once.
+ *
+ * ⚠ Watched failing, twice: with `de.json` replaced by a copy of `en.json`,
+ * and again after the move, to prove the new anchor still catches it.
  */
 let englishProse = '';
 
@@ -74,21 +69,24 @@ test.beforeAll(async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await openApp(page);
-  englishProse = (await page.getByTestId('workspace').innerText()).replace(/\s+/g, ' ').trim();
+  englishProse = (await page.getByTestId('app-frame').innerText()).replace(/\s+/g, ' ').trim();
   await context.close();
-  if (englishProse === '')
-    throw new Error('the English workspace rendered nothing to compare against');
+  if (englishProse === '') throw new Error('the English frame rendered nothing to compare against');
 });
 
 for (const locale of LOCALE_CODES) {
   for (const theme of THEMES) {
     test(`${locale} · ${theme}`, async ({ page }, testInfo) => {
       await openApp(page);
-      await page.getByTestId('language-picker').selectOption(locale);
+      await chooseLanguage(page, locale);
       await chooseTheme(page, theme);
 
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.getByTestId('app-name')).toBeVisible();
+      // ⛔ The strip has to say something in every one of the eighteen. It is
+      // outside the prose comparison below — see the note on `englishProse` —
+      // so this is the only thing asserting it rendered at all.
+      await expect(page.getByTestId('status-hint')).toHaveText(/\S/);
 
       // ⛔ A missing key renders as the key itself — `app.noDownloads` on
       // screen instead of a sentence. It is silent, it looks like a styling
@@ -105,8 +103,8 @@ for (const locale of LOCALE_CODES) {
       // catalogue is missing — or is a copy of English — renders in English and
       // looks perfect, and nothing else in this suite would notice.
       if (locale !== 'en') {
-        const prose = (await page.getByTestId('workspace').innerText()).replace(/\s+/g, ' ').trim();
-        expect(prose, `${locale}: the workspace rendered identically to English`).not.toBe(
+        const prose = (await page.getByTestId('app-frame').innerText()).replace(/\s+/g, ' ').trim();
+        expect(prose, `${locale}: the frame rendered identically to English`).not.toBe(
           englishProse,
         );
       }

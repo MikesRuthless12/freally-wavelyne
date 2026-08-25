@@ -116,12 +116,26 @@ function useMaximized(): [boolean, (next: boolean) => void] {
 function ControlButton({
   onClick,
   label,
+  hint,
   testId,
   danger = false,
   children,
 }: {
   onClick: () => void;
+  /** The short name, for the accessibility tree. "Close". */
   label: string;
+  /**
+   * The sentence, for the status bar and the tooltip. "Close the window and
+   * quit Freally Ronin."
+   *
+   * ⚠ **Two strings, not one, and they are not redundant.** `aria-label` is
+   * the control's *identity* and a screen reader says it on every focus move,
+   * so it has to stay short. The hint is its *description* and is read once,
+   * on demand — which is where the room for a sentence is. Collapsing them
+   * either makes the status bar useless or makes a screen reader recite a
+   * paragraph three times while a user tabs across the corner of the window.
+   */
+  hint: string;
   testId: string;
   danger?: boolean;
   children: React.ReactNode;
@@ -131,7 +145,11 @@ function ControlButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      title={label}
+      // ⚠ The tooltip carries the **sentence**, so a mouse user who waits for
+      // one gets the same text the status bar showed them instantly, and a
+      // screen reader gets it as the control's description.
+      title={hint}
+      data-hint={hint}
       data-testid={testId}
       // ⚠ The close button's variant is a data attribute rather than a second
       // class, and that is not a style preference: `classes.defined.test.ts`
@@ -170,17 +188,32 @@ export function WindowControls() {
 
   return (
     <div className="flex items-center" data-testid="window-controls">
-      <ControlButton onClick={minimise} label={t('window.minimize')} testId="window-minimize">
+      <ControlButton
+        onClick={minimise}
+        label={t('window.minimize')}
+        hint={t('hints.windowMinimize')}
+        testId="window-minimize"
+      >
         <MinimiseGlyph />
       </ControlButton>
+      {/* ⚠ The hint follows the state, exactly as the label and the glyph do.
+          A button whose picture says "restore" while the strip below says
+          "make the window fill the screen" is worse than no strip. */}
       <ControlButton
         onClick={toggleMaximise}
         label={maximized ? t('window.restore') : t('window.maximize')}
+        hint={maximized ? t('hints.windowRestore') : t('hints.windowMaximize')}
         testId="window-maximize"
       >
         {maximized ? <RestoreGlyph /> : <MaximiseGlyph />}
       </ControlButton>
-      <ControlButton onClick={close} label={t('window.close')} testId="window-close" danger>
+      <ControlButton
+        onClick={close}
+        label={t('window.close')}
+        hint={t('hints.windowClose')}
+        testId="window-close"
+        danger
+      >
         <CloseGlyph />
       </ControlButton>
     </div>

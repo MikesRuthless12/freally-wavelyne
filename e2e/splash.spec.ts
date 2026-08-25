@@ -45,6 +45,37 @@ async function jumpStarts(page: Page): Promise<void> {
  * runner the samples slide, and this file's whole job is comparing poses. The
  * Web Animations API can be told where to be, so it is.
  */
+interface Pose {
+  readonly height: number;
+  /** The vertical centre of the figure, in viewport pixels. */
+  readonly centre: number;
+  /** The leading edge, so a sideways drift is measurable and not only a guess. */
+  readonly left: number;
+}
+
+/**
+ * Pauses everything and reads the figure's box at an exact **millisecond** on
+ * the animation's own clock.
+ *
+ * ⚠ `currentTime` counts from the start of the delay, so `0` is the first
+ * frame of the hold and `delay` is the first frame of the jump. That is what
+ * makes this the right tool for measuring the hold and `poseAt` the wrong one —
+ * `poseAt` takes a fraction of the *active* phase and can never address a
+ * moment before it.
+ */
+async function poseAtMs(page: Page, milliseconds: number): Promise<Pose> {
+  return page.evaluate((at) => {
+    const element = document.querySelector('[data-testid="splash-figure"]');
+    if (element === null) return { height: 0, centre: 0, left: 0 };
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = at;
+    }
+    const box = element.getBoundingClientRect();
+    return { height: box.height, centre: box.y + box.height / 2, left: box.x };
+  }, milliseconds);
+}
+
 async function poseAt(page: Page, fraction: number): Promise<{ height: number; centre: number }> {
   return page.evaluate((where) => {
     const element = document.querySelector('[data-testid="splash-figure"]');
@@ -59,8 +90,18 @@ async function poseAt(page: Page, fraction: number): Promise<{ height: number; c
       // The jump has been retimed four times; seeking to fixed times meant every
       // change silently pushed the later samples past the end, where they all
       // read the same final pose and the comparisons stopped meaning anything.
-      const total = Number(animation.effect?.getTiming().duration ?? 0);
-      animation.currentTime = total * where;
+      const timing = animation.effect?.getTiming();
+      const total = Number(timing?.duration ?? 0);
+      // ⛔ **`currentTime` is measured from the start of the DELAY, not from the
+      // first keyframe**, and `getTiming().duration` is the iteration on its own.
+      // So the delay has to be added back or every sample lands that much early.
+      // The 320 ms hold added on 2026-08-25 — the figure standing still before it
+      // leaps — put `where: 0` inside the hold and `where: 1` at 85 % of the
+      // jump, and this file went red on both ends of it. ⚠ That is the gate
+      // working: a timeline change it could not see would have been a splash
+      // nobody was measuring any more.
+      const delay = Number(timing?.delay ?? 0);
+      animation.currentTime = delay + total * where;
     }
     const box = element.getBoundingClientRect();
     return { height: box.height, centre: box.y + box.height / 2 };
@@ -147,6 +188,90 @@ test.describe('the splash page', () => {
     ] as const) {
       expect(after.height, `it stopped closing ${when}`).toBeGreaterThan(before.height);
     }
+  });
+
+  test('⛔ stands still before it leaps — it does not drift into the jump', async ({ page }) => {
+    // ⛔ Owner's report, 2026-08-25: *"the very beginning of it the Ronin kind
+    // of jitters from left to right before jumping"*, and the instruction:
+    // *"ensure that it is just in one spot before jumping into the air"*. The
+    // hold is what makes that true, and this is what proves the hold is real
+    // rather than a token nothing reads.
+    await page.goto('/splash.html');
+    await jumpStarts(page);
+
+    const delay = await page.evaluate(() => {
+      const animations = document.getAnimations();
+      return Math.min(...animations.map((a) => Number(a.effect?.getTiming().delay ?? 0)));
+    });
+    expect(delay, 'nothing holds the figure before the jump').toBeGreaterThan(0);
+
+    // Three samples inside the hold. ⚠ Absolute milliseconds here, not
+    // fractions: `poseAt` measures fractions of the *active* phase, and the
+    // whole point of these is that they are before it.
+    const held = await Promise.all([0, delay * 0.5, delay * 0.98].map((at) => poseAtMs(page, at)));
+    const [first] = held;
+    for (const pose of held) {
+      // ⚠ Sub-pixel, not exact. A rounded layout can differ in the last
+      // fraction of a pixel between two reads of a *static* box; a figure that
+      // is actually moving covers tens of pixels over 320 ms.
+      expect(Math.abs(pose.centre - (first?.centre ?? 0)), 'it moved during the hold').toBeLessThan(
+        1,
+      );
+      expect(Math.abs(pose.height - (first?.height ?? 0)), 'it grew during the hold').toBeLessThan(
+        1,
+      );
+      expect(
+        Math.abs(pose.left - (first?.left ?? 0)),
+        'it drifted sideways during the hold',
+      ).toBeLessThan(1);
+    }
+
+    // …and it does leap afterwards. ⛔ Without this the test passes on an
+    // animation that never runs at all, which is the cheapest way to hold still.
+    const moving = await poseAt(page, 0.3);
+    expect(moving.centre, 'it held still and then never jumped').toBeLessThan(
+      (first?.centre ?? 0) - 10,
+    );
+  });
+
+  test('⛔ is already in its opening pose before the animation attaches', async ({ page }) => {
+    // ⛔ **The other half of the jitter, and the half that was actually
+    // visible.** `Leap.tsx` waits for `decode()` before setting `data-playing`,
+    // so the figure is on screen *before* the animation exists. With no static
+    // transform it laid out at `height: 117%` with its top-left corner on the
+    // window centre — huge, off to one side — and snapped to tiny-and-centred
+    // the moment the animation attached.
+    //
+    // ⚠ The artwork is held back so that window is long enough to measure. That
+    // is not a contrivance: it is a cold start on a slow disk, which is exactly
+    // the case `Live-To-Do.md` asks a human to look at.
+    await page.route('**/splash-*.png', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await route.continue();
+    });
+    await page.goto('/splash.html');
+
+    const resting = await page.evaluate(() => {
+      const element = document.querySelector('[data-testid="splash-figure"]');
+      if (element === null) return { height: 0, playing: 'missing' };
+      return {
+        height: element.getBoundingClientRect().height,
+        playing: element.getAttribute('data-playing') ?? 'missing',
+      };
+    });
+    expect(resting.playing, 'the animation had already started — nothing was measured').toBe(
+      'false',
+    );
+
+    await jumpStarts(page);
+    const opening = await poseAtMs(page, 0);
+
+    // ⛔ The resting height and the opening height are the same thing. Before
+    // the fix they differed by more than seven times.
+    expect(
+      Math.abs(resting.height - opening.height),
+      `it snapped from ${resting.height.toFixed(0)}px to ${opening.height.toFixed(0)}px when the jump attached`,
+    ).toBeLessThan(2);
   });
 
   test('⛔ ends far larger than the screen — it arrives past the camera', async ({ page }) => {

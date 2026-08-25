@@ -18,6 +18,35 @@
    * to its own timer, so `splash.window.test.ts` checks the two agree. */
   --leap-duration: 2200ms;
   --leave-duration: 420ms;
+
+  /*
+   * ⛔ **The Ronin stands still for this long before it jumps.**
+   *
+   * Owner's report, 2026-08-25: *"the very beginning of it the Ronin kind of
+   * jitters from left to right before jumping"*. It was two faults stacked, and
+   * the hold is the answer to the second:
+   *
+   *   1. Before `data-playing` the figure had **no transform at all** — so it
+   *      painted at its full layout size with its top-left corner on the window
+   *      centre, hanging off the bottom-right, and snapped to tiny-and-centred
+   *      the moment the animation attached. On a warm start that is a frame or
+   *      two of the figure in the wrong place; on a cold one it is however long
+   *      `decode()` takes. Fixed by giving both layers the 0 % pose as their
+   *      static base, below, so there is nothing to snap from.
+   *   2. The curve starts at full speed — the figure is already climbing at
+   *      t = 0 — so there was never a moment of stillness to land on. This is
+   *      that moment.
+   *
+   * ⚠ **It is an `animation-delay`, not a pair of flat keyframes at the front.**
+   * Flattening the front of the curve would have meant recomputing all twenty
+   * samples of both tracks and would have changed the climb-to-fall ratio the
+   * owner tuned. A delay with `fill: backwards` holds the 0 % keyframe for
+   * exactly this long and then plays the jump unchanged, at its tuned speed.
+   *
+   * ⛔ It is part of the schedule the other two files copy: `LEAP_MS` in
+   * `Leap.tsx` is hold + duration, and `splash.window.test.ts` adds them up.
+   */
+  --leap-hold: 320ms;
 }
 
 html,
@@ -97,12 +126,16 @@ body {
   position: absolute;
   inset: 0;
   background: transparent;
+  /* ⛔ **The 0 % keyframe, as the static base.** See `--leap-hold` above: the
+   * figure is on screen before the animation is attached, and a base pose that
+   * differs from the first keyframe is a visible snap at the moment it starts. */
+  transform: translateY(51%);
   animation: none;
   will-change: transform;
 }
 
 .ronin-leap-stage[data-playing='true'] .ronin-leap-arc {
-  animation: ronin-leap-arc var(--leap-duration) linear both;
+  animation: ronin-leap-arc var(--leap-duration) linear var(--leap-hold) both;
 }
 
 .ronin-leap {
@@ -120,13 +153,22 @@ body {
    * image; attaching it here unconditionally meant the clock the component uses
    * to close the window and the clock the animation runs on disagreed by about
    * a second and a half, and the jump was cut off part-way. */
+  /* ⛔ **The 0 % keyframe again, and this is the half that was actually
+   * visible.** With no `transform` here the browser lays the image out at
+   * `height: 117%` with its top-left corner on the window centre — because
+   * `inset-*-start: 50%` positions the *corner*, and it is the `translate(-50%,
+   * -50%)` inside the keyframes that centres it. So the figure painted huge and
+   * off to one side for as long as the decode took, then jumped to its real
+   * start. Stating the start pose here means the animation begins from where
+   * the figure already is. */
+  transform: translate(-50%, -50%) scale(0.1333);
   animation: none;
   will-change: transform;
   backface-visibility: hidden;
 }
 
 .ronin-leap[data-playing='true'] {
-  animation: ronin-leap var(--leap-duration) linear both;
+  animation: ronin-leap var(--leap-duration) linear var(--leap-hold) both;
 }
 
 @keyframes ronin-leap-arc {
@@ -314,6 +356,9 @@ body {
 }
 
 .ronin-leap-stage[data-reduced='true'] .ronin-leap-arc {
+  /* ⚠ Overrides the 0 % base pose above, not just the animation. Under reduced
+   * motion the figure is simply *there*, at the size it would have ended at —
+   * so neither the arc's offset nor the jump's opening scale applies. */
   transform: none;
   animation: none;
 }

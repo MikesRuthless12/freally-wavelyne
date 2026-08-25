@@ -46,10 +46,24 @@ function useRegionNames(): Record<string, string> {
   return Object.fromEntries(PANELS.map((panel) => [panel.id, t(panel.labelKey)]));
 }
 
+/**
+ * The translated one-line description of a region, from the same table.
+ *
+ * ⚠ A second `Object.fromEntries` over the same list rather than one pass
+ * building `{ name, hint }` pairs. The two are consumed in different places —
+ * the name goes to four splitters as well as to the regions — and a single map
+ * of objects makes every call site index twice to reach a string.
+ */
+function useRegionHints(): Record<string, string> {
+  const { t } = useTranslation();
+  return Object.fromEntries(PANELS.map((panel) => [panel.id, t(panel.hintKey)]));
+}
+
 export function AppFrame() {
   const { t } = useTranslation();
   const shown = useShownPanels();
   const names = useRegionNames();
+  const hints = useRegionHints();
   const frame = useRef<HTMLElement>(null);
   const setWidth = useViewport((state) => state.setWidth);
 
@@ -104,6 +118,7 @@ export function AppFrame() {
                 <Region
                   glyph="fileExplorer"
                   title={names.explorer ?? ''}
+                  hint={hints.explorer ?? ''}
                   testId="region-explorer"
                 />
               )}
@@ -111,6 +126,7 @@ export function AppFrame() {
                 <Region
                   glyph="generators"
                   title={names.generators ?? ''}
+                  hint={hints.generators ?? ''}
                   testId="region-generators"
                 />
               )}
@@ -131,6 +147,7 @@ export function AppFrame() {
           <Region
             glyph="arrangement"
             title={t('regions.arrangement')}
+            hint={t('regions.arrangementHint')}
             testId="region-arrangement"
           />
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
@@ -143,6 +160,7 @@ export function AppFrame() {
           <Region
             glyph="pianoRoll"
             title={names.editor ?? ''}
+            hint={hints.editor ?? ''}
             testId="region-editor"
             size="editor"
             show={shown.editor}
@@ -155,6 +173,7 @@ export function AppFrame() {
         <Region
           glyph="room"
           title={names.room ?? ''}
+          hint={hints.room ?? ''}
           testId="region-room"
           size="room"
           show={shown.room}
@@ -167,6 +186,7 @@ export function AppFrame() {
       <Region
         glyph="mixer"
         title={names.mixer ?? ''}
+        hint={hints.mixer ?? ''}
         testId="region-mixer"
         size="mixer"
         show={shown.mixer}

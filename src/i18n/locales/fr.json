@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Version {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "En développement. Aucun téléchargement avant la version 1.0.0.",
     "subtitle": "Une DAW avec la collaboration pair-à-pair intégrée.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
     "title": "Contrat de licence"
   },
+  "hints": {
+    "panel": "Afficher ou masquer {{region}}. {{chord}}",
+    "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
+    "splitter": "Faites glisser pour redimensionner {{region}}. Les flèches le déplacent, Origine le replie, Fin le restaure.",
+    "titlebar": "Faites glisser n'importe où sur cette barre pour déplacer la fenêtre. Double-cliquez pour l'agrandir.",
+    "windowClose": "Fermer la fenêtre et quitter.",
+    "windowMaximize": "Agrandir la fenêtre à tout l'écran.",
+    "windowMinimize": "Réduire la fenêtre dans la barre des tâches.",
+    "windowRestore": "Rendre à la fenêtre sa taille précédente."
+  },
   "language": {
     "label": "Langue"
   },
   "panels": {
     "editor": "Éditeur",
+    "editorHint": "Modifiez les notes, les vélocités et l'automation du clip sélectionné.",
     "explorer": "Explorateur de fichiers",
+    "explorerHint": "Parcourez les samples, les projets et les plugins de cette machine.",
     "generators": "Générateurs",
+    "generatorsHint": "Les instruments et effets que vous pouvez déposer sur une piste.",
     "group": "Panneaux",
     "mixer": "Table de mixage",
+    "mixerHint": "Une tranche de console pour chaque piste — fader, panoramique, départs et vumètre.",
     "room": "Salle",
+    "roomHint": "La session que vous partagez avec jusqu'à trois autres producteurs.",
     "settings": "Réglages",
     "tooNarrow": "La fenêtre est trop étroite pour {{region}}"
   },
   "regions": {
     "arrangement": "Arrangement",
+    "arrangementHint": "La ligne temporelle — chaque piste, clip et couloir d'automation du projet.",
     "pending": "Rien ici pour l'instant — {{region}} est encore en construction."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Redimensionner {{region}}"
+  },
+  "status": {
+    "idle": "Prêt. Pointez n'importe quel élément pour savoir ce qu'il fait.",
+    "label": "Barre d'état"
   },
   "theme": {
     "dark": "Sombre",

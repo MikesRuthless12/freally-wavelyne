@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Phiên bản {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "Đang phát triển. Không có bản tải xuống cho đến phiên bản 1.0.0.",
     "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Đọc đến hết để tiếp tục.",
     "title": "Thoả thuận cấp phép"
   },
+  "hints": {
+    "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
+    "settings": "Mở Cài đặt — giao diện, ngôn ngữ, phím tắt và thiết bị. {{chord}}",
+    "splitter": "Kéo để đổi kích thước {{region}}. Phím mũi tên dịch chuyển, Home thu gọn, End khôi phục.",
+    "titlebar": "Kéo bất kỳ chỗ nào trên thanh này để di chuyển cửa sổ. Nhấp đúp để phóng to.",
+    "windowClose": "Đóng cửa sổ và thoát.",
+    "windowMaximize": "Cho cửa sổ chiếm toàn màn hình.",
+    "windowMinimize": "Thu cửa sổ xuống thanh tác vụ.",
+    "windowRestore": "Trả cửa sổ về kích thước trước đó."
+  },
   "language": {
     "label": "Ngôn ngữ"
   },
   "panels": {
     "editor": "Trình chỉnh sửa",
+    "editorHint": "Sửa nốt, lực gõ và tự động hoá bên trong clip đang chọn.",
     "explorer": "Trình duyệt tệp",
+    "explorerHint": "Duyệt các mẫu âm, dự án và plugin trên máy này.",
     "generators": "Bộ tạo",
+    "generatorsHint": "Các nhạc cụ và hiệu ứng bạn có thể thả lên một track.",
     "group": "Bảng điều khiển",
     "mixer": "Bàn trộn",
+    "mixerHint": "Một dải kênh cho mỗi track — fader, pan, send và đồng hồ đo.",
     "room": "Phòng",
+    "roomHint": "Phiên làm việc bạn chia sẻ với tối đa ba nhà sản xuất khác.",
     "settings": "Cài đặt",
     "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
   },
   "regions": {
     "arrangement": "Bố cục",
+    "arrangementHint": "Dòng thời gian — mọi track, clip và làn tự động hoá trong dự án.",
     "pending": "Chưa có gì ở đây — {{region}} vẫn đang được xây dựng."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Đổi kích thước {{region}}"
+  },
+  "status": {
+    "idle": "Sẵn sàng. Trỏ vào bất cứ thứ gì để biết nó làm gì.",
+    "label": "Thanh trạng thái"
   },
   "theme": {
     "dark": "Tối",

@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Version {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "In development. There are no downloads until version 1.0.0.",
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Read to the end to continue.",
     "title": "Licence agreement"
   },
+  "hints": {
+    "panel": "Show or hide {{region}}. {{chord}}",
+    "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
+    "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
+    "titlebar": "Drag anywhere on this bar to move the window. Double-click to maximise it.",
+    "windowClose": "Close the window and quit.",
+    "windowMaximize": "Make the window fill the screen.",
+    "windowMinimize": "Send the window down to the taskbar.",
+    "windowRestore": "Put the window back to the size it was."
+  },
   "language": {
     "label": "Language"
   },
   "panels": {
     "editor": "Editor",
+    "editorHint": "Edit the notes, velocities and automation inside the selected clip.",
     "explorer": "File Explorer",
+    "explorerHint": "Browse the samples, projects and plugins on this machine.",
     "generators": "Generators",
+    "generatorsHint": "The instruments and effects you can drop onto a track.",
     "group": "Panels",
     "mixer": "Mixer",
+    "mixerHint": "A channel strip for every track — fader, pan, sends and meter.",
     "room": "Room",
+    "roomHint": "The session you are sharing with up to three other producers.",
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
   },
   "regions": {
     "arrangement": "Arrangement",
+    "arrangementHint": "The timeline — every track, clip and automation lane in the project.",
     "pending": "Nothing here yet — {{region}} is still being built."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "Resize {{region}}"
+  },
+  "status": {
+    "idle": "Ready. Point at anything to find out what it does.",
+    "label": "Status bar"
   },
   "theme": {
     "dark": "Dark",

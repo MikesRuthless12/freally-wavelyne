@@ -92,8 +92,39 @@ describe('the titlebar', () => {
     expect(commands()).toEqual([]);
   });
 
-  it('names the product in the bar', () => {
+  it('names the product AND the build, in the bar', () => {
     render(<Titlebar />);
-    expect(screen.getByTestId('titlebar-wordmark')).toHaveTextContent('Freally Ronin');
+    // ⛔ **The version is part of the identity now**, and the assertion is a
+    // shape rather than a literal: hard-coding `0.0.1` here makes the release
+    // that bumps the version fail a titlebar test, and the obvious fix is to
+    // edit the number — which teaches nobody anything and finds nothing.
+    expect(screen.getByTestId('app-name')).toHaveTextContent(/^Freally Ronin v\d+\.\d+\.\d+/);
+  });
+
+  it('⛔ shows a real version with no backend behind it', () => {
+    // ⛔ `hasBackend` is stubbed `false` in this file, which is the browser and
+    // the Playwright case. Without the build-time fallback the bar reads
+    // "Freally Ronin vundefined" in `vite dev` and in every e2e screenshot —
+    // two of the three places this application is ever looked at.
+    render(<Titlebar />);
+    expect(screen.getByTestId('app-name')).not.toHaveTextContent('undefined');
+  });
+
+  it('carries the tagline beside it', () => {
+    render(<Titlebar />);
+    expect(screen.getByTestId('app-tagline')).toHaveTextContent(
+      'Four producers. One session. No master.',
+    );
+  });
+
+  it('⚠ tells the status bar what the bar itself does', () => {
+    // ⚠ The hint is on the **header**, not on the identity block inside it. A
+    // borderless window has no system chrome to explain itself, so every empty
+    // pixel of titlebar has to answer "what happens if I press here".
+    render(<Titlebar />);
+    expect(screen.getByTestId('titlebar')).toHaveAttribute(
+      'data-hint',
+      expect.stringContaining('move the window'),
+    );
   });
 });

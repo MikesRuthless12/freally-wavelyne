@@ -1,6 +1,5 @@
 {
   "app": {
-    "buildStatus": "Version {{version}} · {{target}}",
     "name": "Freally Ronin",
     "noDownloads": "In Entwicklung. Es gibt keine Downloads bis Version 1.0.0.",
     "subtitle": "Eine DAW mit integrierter Peer-to-Peer-Zusammenarbeit.",
@@ -19,21 +18,37 @@
     "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
     "title": "Lizenzvereinbarung"
   },
+  "hints": {
+    "panel": "{{region}} ein- oder ausblenden. {{chord}}",
+    "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
+    "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
+    "titlebar": "An einer beliebigen Stelle dieser Leiste ziehen, um das Fenster zu verschieben. Doppelklick maximiert es.",
+    "windowClose": "Fenster schließen und beenden.",
+    "windowMaximize": "Fenster auf Bildschirmgröße vergrößern.",
+    "windowMinimize": "Fenster in die Taskleiste legen.",
+    "windowRestore": "Fenster auf die vorherige Größe zurücksetzen."
+  },
   "language": {
     "label": "Sprache"
   },
   "panels": {
     "editor": "Editor",
+    "editorHint": "Noten, Anschlagstärken und Automation im ausgewählten Clip bearbeiten.",
     "explorer": "Dateibrowser",
+    "explorerHint": "Samples, Projekte und Plug-ins auf diesem Rechner durchsuchen.",
     "generators": "Generatoren",
+    "generatorsHint": "Die Instrumente und Effekte, die sich auf eine Spur ziehen lassen.",
     "group": "Bereiche",
     "mixer": "Mischpult",
+    "mixerHint": "Ein Kanalzug für jede Spur — Fader, Panorama, Sends und Aussteuerungsanzeige.",
     "room": "Raum",
+    "roomHint": "Die Session, die Sie mit bis zu drei weiteren Produzenten teilen.",
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
   },
   "regions": {
     "arrangement": "Arrangement",
+    "arrangementHint": "Die Zeitleiste — jede Spur, jeder Clip und jede Automationsspur im Projekt.",
     "pending": "Noch nichts hier — {{region}} wird noch gebaut."
   },
   "report": {
@@ -107,6 +122,10 @@
   },
   "splitter": {
     "resize": "{{region}} in der Größe ändern"
+  },
+  "status": {
+    "idle": "Bereit. Zeigen Sie auf etwas, um zu sehen, was es tut.",
+    "label": "Statusleiste"
   },
   "theme": {
     "dark": "Dunkel",

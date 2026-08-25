@@ -125,29 +125,13 @@
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
 
-  /* ─────────────────────────────────────────────────────────────────────
-   * THE WORDMARK — the footer's extruded product name.
-   *
-   * ⛔ **Roles, not colours, because the two themes want different pictures.**
-   * In the dark theme the word is metal catching a purple light. In the light
-   * theme it is purple type cut into the page, with a black side and a white
-   * highlight — owner's call, and it is a different design rather than the same
-   * one inverted. So the stylesheet asks for `--wordmark-face`, never for
-   * `--color-text`, and the two themes answer differently.
-   *
-   * ⚠ Every one is a `var()` onto an existing colour rather than a new literal.
-   * That keeps the palette to one set of values, and keeps these out of
-   * `tokens.contrast.test.ts`'s categorisation — they are compositions of
-   * already-checked colours, not new colours to check.
-   * ───────────────────────────────────────────────────────────────────── */
-  --wordmark-face: var(--color-text);
-  --wordmark-face-2: var(--color-text-2);
-  --wordmark-side: var(--color-text-2);
-  --wordmark-side-2: var(--color-text-3);
-  --wordmark-side-3: var(--color-border);
-  --wordmark-sheen: var(--color-primary);
-  --wordmark-gleam: var(--color-primary-hot);
-  --wordmark-lip: var(--color-primary);
+  /* ⚠ **The eight `--wordmark-*` roles were deleted on 2026-08-25** along with
+   * the extruded footer wordmark they dressed. They are recorded here rather
+   * than silently gone because the *reason* they existed is still true and will
+   * be true again: the two themes want different pictures of the same object,
+   * so a component with a theme-dependent design asks for a role and lets
+   * `tokens.css` answer it — it never reads `--color-text` and hopes. The
+   * meters in Phase 2 are the next thing that will need exactly this. */
 
   /* ── Typography — § F-24, the OS's own fonts ─────────────────────────
    * ⛔ No font file, no CDN, no @font-face. The system stack is guaranteed
@@ -202,12 +186,6 @@
   --duration-cut: 260ms;
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* One pass of the light along the wordmark, PLUS the rest before the next
-   * one — the pause lives inside the keyframes, so this is the whole cycle
-   * rather than the travel. ⚠ Slower than the cut: the cut is an edit and wants
-   * to be over, this is a highlight and wants to be watched. */
-  --duration-gleam: 1700ms;
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
    * The blade's line is −22° from horizontal; a CSS gradient runs perpendicular
@@ -271,6 +249,25 @@
   --lane-height: 40px; /* automation lanes */
   --ruler-height: 28px;
   --titlebar-height: 32px; /* the borderless custom titlebar */
+
+  /* ⛔ **The status strip: thin, and still readable.**
+   *
+   * 22 px is one line of `--text-small` (13 px) with 4 px of air above and
+   * below it. That combination is the whole specification, and both halves were
+   * asked for: a *small strip*, and one the end user can actually read.
+   *
+   * ⚠ **It is deliberately not `--text-micro`.** Shrinking the type is the
+   * obvious way to make a strip thinner and it is the wrong one — `--text-micro`
+   * is 11 px and `tokens.css` already restricts it to numbers, never sentences.
+   * This strip is prose, in eighteen languages, including three that need more
+   * room than English rather than less.
+   *
+   * ⚠ It is also **below `--hit-target-min`** on purpose. Nothing in the strip
+   * is clickable: it is a readout. The moment something in it becomes a control
+   * — a clip indicator to clear, a device name to press — that control carries
+   * its own 24 px target and overhangs the strip, exactly as the panel buttons
+   * do in a 32 px titlebar. */
+  --statusbar-height: 22px;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -311,20 +308,6 @@
     --peer-3: var(--light-peer-3);
     --peer-4: var(--light-peer-4);
     --blade: var(--light-blade);
-
-    /* The wordmark in the light theme: purple type, black side, white gleam.
-     * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
-     * and it is right to: a `--color-*` reference in this block would resolve
-     * through whatever the theme happened to be rather than being the light
-     * theme's own answer. */
-    --wordmark-face: var(--light-primary-hot);
-    --wordmark-face-2: var(--light-primary);
-    --wordmark-side: var(--light-blade);
-    --wordmark-side-2: var(--light-blade);
-    --wordmark-side-3: var(--light-blade);
-    --wordmark-sheen: var(--light-primary-hot);
-    --wordmark-gleam: var(--light-bg);
-    --wordmark-lip: var(--light-blade);
   }
 }
 
@@ -363,20 +346,6 @@
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
   --blade: var(--light-blade);
-
-  /* The wordmark in the light theme: purple type, black side, white gleam.
-   * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
-   * and it is right to: a `--color-*` reference in this block would resolve
-   * through whatever the theme happened to be rather than being the light
-   * theme's own answer. */
-  --wordmark-face: var(--light-primary-hot);
-  --wordmark-face-2: var(--light-primary);
-  --wordmark-side: var(--light-blade);
-  --wordmark-side-2: var(--light-blade);
-  --wordmark-side-3: var(--light-blade);
-  --wordmark-sheen: var(--light-primary-hot);
-  --wordmark-gleam: var(--light-bg);
-  --wordmark-lip: var(--light-blade);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -404,7 +373,6 @@
     --duration-generate: 0ms;
     --duration-cut: 0ms;
     --duration-splash: 0ms;
-    --duration-gleam: 0ms;
   }
 
   *,
