@@ -10,5 +10,25 @@ repository.workspace = true
 description = "The audio graph, the transport, the mixer, recording and comping."
 
 [dependencies]
+# ⛔ **The only thing in this crate that talks to an operating system.** cpal
+# gives WASAPI (shared and exclusive), CoreAudio and ALSA/PipeWire behind one
+# API. Apache-2.0.
+#
+# ⚠ **ASIO is deliberately absent**, and that is a licence decision rather than
+# a technical one: cpal's `asio` feature needs Steinberg's SDK, whose agreement
+# has not been read and recorded (Q3 in the roadmap). It is Phase N1, behind a
+# feature flag. Naming it here stops the next session adding the feature because
+# it looked like an oversight.
+cpal = "0.15"
+
+# ⚠ `midir` arrives with TASK-034, not before. `unused_crate_dependencies` is a
+# workspace warning and CI runs with `-D warnings`, so a dependency declared
+# ahead of the code that uses it is a build failure — which is the lint working:
+# a crate nobody imports is a crate in the licence graph, the audit surface and
+# the credits file for nothing.
+
+serde.workspace = true
+ts-rs.workspace = true
+
 [lints]
 workspace = true
