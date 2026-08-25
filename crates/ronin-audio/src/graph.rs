@@ -31,13 +31,32 @@
 //! can take `&mut self` honestly — the audio thread really does have the plan to
 //! itself — instead of threading interior mutability through a shared object.
 //!
-//! ## Buffer reuse
+//! ## Buffer reuse, and where it does not help
 //!
 //! [`GraphBuilder::build`] runs a linear-scan allocation over the topological
-//! order: a buffer returns to the free list after its last consumer. A hundred
-//! tracks into a bus into a master needs a handful of buffers, not a hundred and
-//! two. ⚠ It is also the reason a node's output buffer is never one of its own
-//! live inputs, which `process` relies on.
+//! order: a buffer returns to the free list after its last consumer. A **chain**
+//! of sixty-four devices therefore costs three buffers rather than sixty-five.
+//! ⚠ It is also the reason a node's output buffer is never one of its own live
+//! inputs, which `process` relies on.
+//!
+//! ⛔ **It does nothing for a wide bus, and that is arithmetic rather than a
+//! bug.** A thousand tracks summed into one master are all live at the instant
+//! the sum runs — none of them can be released until their only consumer has
+//! read them — so the plan holds a thousand and one buffers. This module's
+//! comment claimed "a hundred tracks into a bus needs a handful" until
+//! 2026-08-25, when `a_thousand_tracks_build_and_render` was written and
+//! reported 1 001. The chain test had been passing all along and was measuring a
+//! different shape.
+//!
+//! ⚠ **The cost is bounded and it is small**: scratch is `buffers × max_frames
+//! × 4` bytes, so a thousand tracks at a 512-frame block is about 2 MB and two
+//! thousand is about 4 MB. That is why this is recorded rather than fixed.
+//!
+//! ⚠ **If it ever does matter, the fix is a fused sum**, not a cleverer
+//! allocator: render each contributor, add it into an accumulator and release
+//! its buffer immediately, so a bus of any width costs two. It changes the
+//! scheduler rather than the allocation pass, so it is a real piece of work and
+//! it needs a measurement asking for it first.
 
 use std::collections::VecDeque;
 
@@ -54,11 +73,24 @@ pub struct BufferId(pub u32);
 
 /// The most nodes one plan may hold.
 ///
-/// ⛔ A ceiling, said out loud, rather than "however many fit". A plan is built
-/// from a project file and a project file is untrusted input (HANDOFF trap 3):
+/// ⛔ **A guard against untrusted input, NOT a product limit.** A plan is built
+/// from a project file and a project file is untrusted (HANDOFF trap 3):
 /// without a bound, a corrupt or hostile file is a topological sort over an
-/// arbitrary node count and an allocation to match.
-pub const MAX_NODES: usize = 8_192;
+/// arbitrary node count and an allocation to match. The bound has to exist. What
+/// it must never do is decide how big a session a producer may build.
+///
+/// ⚠ **Raised from 8 192 on 2026-08-25, and the reason is worth keeping.**
+/// `prd.md` FR-013 and FR-033 both say *unlimited* tracks and channels, and the
+/// owner confirmed it. 8 192 was comfortable for Phase 2, where a track is two
+/// nodes — but from Phase 6 every hosted plugin and every stock device is a node
+/// too, so a chain of six puts a track at roughly eight. That is 1 000 tracks,
+/// which is a ceiling a real session could reach, and it would have arrived as a
+/// mystifying "too many nodes" four phases after the number was chosen.
+///
+/// ⚠ 65 536 `Step`s is a few megabytes, so this is still a real guard: a file
+/// claiming four billion nodes is refused before anything is allocated, which is
+/// the only thing the bound was ever for.
+pub const MAX_NODES: usize = 65_536;
 
 /// The largest block a plan is prepared to render.
 ///
@@ -709,6 +741,68 @@ mod tests {
             builder.build(128).unwrap_err(),
             BuildError::TooManyNodes(MAX_NODES + 1)
         );
+    }
+
+    #[test]
+    fn the_node_ceiling_is_above_any_session_a_producer_could_build() {
+        // ⛔ **The ceiling is a guard against a corrupt file, not a product
+        // limit**, and this is what stops it quietly becoming one. FR-013 and
+        // FR-033 both say *unlimited* tracks and channels; from Phase 6 a track
+        // with a six-device chain is about eight nodes. If a future change
+        // lowers `MAX_NODES` for a memory saving, this goes red rather than a
+        // producer discovering it at track 900.
+        const NODES_PER_TRACK_WITH_A_FULL_CHAIN: usize = 8;
+        const TRACKS_A_REAL_SESSION_MIGHT_HAVE: usize = 2_000;
+        assert!(
+            MAX_NODES >= NODES_PER_TRACK_WITH_A_FULL_CHAIN * TRACKS_A_REAL_SESSION_MIGHT_HAVE,
+            "MAX_NODES is {MAX_NODES}, which caps a session at about {} tracks",
+            MAX_NODES / NODES_PER_TRACK_WITH_A_FULL_CHAIN
+        );
+    }
+
+    #[test]
+    fn a_thousand_tracks_build_and_render() {
+        // ⚠ Not a performance test — `tests/audio_thread.rs` owns the budget.
+        // This asserts the *shape* holds at scale: the topological sort, the
+        // buffer allocator and the free list all still produce a plan that
+        // renders, at a size the ceiling above claims to allow.
+        let mut builder = GraphBuilder::new();
+        let mut faders = Vec::with_capacity(1_000);
+        for _ in 0..1_000 {
+            let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+            faders.push(builder.add(NodeKind::Gain { gain: 0.001 }, &[source]));
+        }
+        let bus = builder.add(NodeKind::Sum, &faders);
+        builder.add(NodeKind::Emit { channel: 0 }, &[bus]);
+
+        let mut plan = builder.build(64).expect("a thousand tracks build");
+
+        // ⛔ **A wide bus costs one buffer per contributor, and this asserts
+        // that rather than wishing otherwise.** Every fader feeds the same sum,
+        // so every one of them is live when it runs. The first version of this
+        // test asserted `< 64` — carried over from the module comment, which was
+        // written against a *chain* and was simply wrong about fan-in. It went
+        // red immediately, which is the only reason the claim was ever checked.
+        //
+        // ⚠ The bound that matters is the memory, so that is what is bounded
+        // here: at a 512-frame block this plan is about 2 MB of scratch.
+        let contributors = 1_000;
+        assert!(
+            plan.buffer_count() <= contributors + 4,
+            "a thousand tracks took {} buffers, which is more than one each",
+            plan.buffer_count()
+        );
+        let scratch_bytes = plan.buffer_count() * 512 * size_of::<f32>();
+        assert!(
+            scratch_bytes < 4 * 1024 * 1024,
+            "a thousand tracks would need {scratch_bytes} bytes of scratch at 512 frames"
+        );
+
+        let input = [1.0_f32; 64];
+        let mut output = [0.0_f32; 64];
+        plan.process(&input, 1, &mut output, 1, 64);
+        // 1 000 sources at 0.001 gain summed into one bus.
+        assert!((output[0] - 1.0).abs() < 1e-3, "got {}", output[0]);
     }
 
     #[test]
