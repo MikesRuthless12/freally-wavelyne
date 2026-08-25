@@ -179,6 +179,12 @@
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* One pass of the light along the wordmark, PLUS the rest before the next
+   * one — the pause lives inside the keyframes, so this is the whole cycle
+   * rather than the travel. ⚠ Slower than the cut: the cut is an edit and wants
+   * to be over, this is a highlight and wants to be watched. */
+  --duration-gleam: 1700ms;
+
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
    * The blade's line is −22° from horizontal; a CSS gradient runs perpendicular
    * to the edge it draws and measures from “up” clockwise, so the wipe's gradient
@@ -346,6 +352,7 @@
     --duration-generate: 0ms;
     --duration-cut: 0ms;
     --duration-splash: 0ms;
+    --duration-gleam: 0ms;
   }
 
   *,

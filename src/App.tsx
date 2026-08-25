@@ -108,10 +108,7 @@ export default function App() {
           data-testid="workspace"
           className="flex flex-wrap items-baseline gap-[var(--space-3)]"
         >
-          <h1
-            className="m-0 font-[family-name:var(--font-display)] text-[length:var(--text-h3)] text-[var(--color-text)]"
-            data-testid="app-name"
-          >
+          <h1 className="ronin-wordmark" data-testid="app-name" data-word={t('app.name')}>
             {t('app.name')}
           </h1>
           <p className="m-0 text-[length:var(--text-small)] text-[var(--color-primary)]">
