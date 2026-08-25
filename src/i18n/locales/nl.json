@@ -6,13 +6,118 @@
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
     "tagline": "Vier producers. Eén sessie."
   },
+  "controls": {
+    "clearClip": "De clipindicator van {{channel}} wissen"
+  },
+  "eula": {
+    "agree": "Akkoord",
+    "decline": "Weigeren",
+    "declinedBody": "Er is niets verloren gegaan. Lees de overeenkomst opnieuw en ga akkoord wanneer u wilt.",
+    "declinedTitle": "Freally Ronin draait niet",
+    "readAgain": "Overeenkomst opnieuw lezen",
+    "readIt": "U hebt de hele overeenkomst gelezen.",
+    "scrollToEnd": "Lees tot het einde om verder te gaan.",
+    "title": "Licentieovereenkomst"
+  },
   "language": {
     "label": "Taal"
+  },
+  "panels": {
+    "editor": "Editor",
+    "explorer": "Bestandsverkenner",
+    "generators": "Generatoren",
+    "group": "Panelen",
+    "mixer": "Mengpaneel",
+    "room": "Ruimte",
+    "settings": "Instellingen",
+    "tooNarrow": "Het venster is te smal voor {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arrangement",
+    "pending": "Hier nog niets — {{region}} wordt nog gebouwd."
+  },
+  "report": {
+    "copied": "Gekopieerd.",
+    "copy": "Kopiëren naar klembord",
+    "dismiss": "Terug aan het werk",
+    "dismissNotice": "Sluiten",
+    "explanation": "Een paneel wordt niet meer getekend. Het afspelen ging door en er is niets verloren gegaan — de audio-engine voert niets uit van de code die faalde.",
+    "lastPage": "Onlangs stopte een paneel met tekenen.",
+    "lastPanic": "Freally Ronin is de vorige keer onverwacht afgesloten.",
+    "none": "Geen rapporten op deze computer.",
+    "openFolder": "De rapportmap openen",
+    "openIssue": "Een vooringevuld rapport in uw browser openen",
+    "preparing": "Rapport wordt voorbereid…",
+    "privacy": "Het rapport hieronder staat alleen op deze computer. Het bevat geen bestandspaden, geen projectnamen en niets over anderen. Het verlaat uw computer alleen als u ervoor kiest het te versturen.",
+    "save": "Een kopie opslaan",
+    "title": "Er ging iets mis in de interface"
+  },
+  "settings": {
+    "about": "Over",
+    "action": "Actie",
+    "appearance": "Weergave",
+    "audio": "Audio",
+    "close": "Instellingen sluiten",
+    "collaboration": "Samenwerking",
+    "conflict": "Dat is al de sneltoets voor {{action}}.",
+    "credits": "Met dank aan",
+    "creditsCount": "{{count}} componenten, allemaal gratis en met een permissieve licentie.",
+    "creditsFailed": "De componentenlijst kon niet worden gelezen.",
+    "creditsLoading": "Componentenlijst wordt gelezen…",
+    "general": "Algemeen",
+    "language": "Taal",
+    "languageDescription": "De taal van de interface. Engels eerst, de rest alfabetisch.",
+    "midi": "MIDI",
+    "noBackend": "Draait niet in de app",
+    "notYet": "Hier valt nog niets in te stellen — hier komen de {{section}}-instellingen.",
+    "plugins": "Plug-ins",
+    "pressAKey": "Druk op een toets…",
+    "privacy": "Geen account, geen telemetrie, geen enkele automatische verbinding.",
+    "rebind": "De sneltoets voor {{action}} wijzigen",
+    "recording": "Opname",
+    "reset": "Herstellen",
+    "resetAction": "{{action}} terugzetten op de standaard",
+    "scale": "Schaal van de interface",
+    "scaleDescription": "Berekend uit de vensterbreedte. Eerst vorm, dan tekst.",
+    "shortcut": "Sneltoets",
+    "shortcuts": "Sneltoetsen",
+    "shortcutsDescription": "Klik op een sneltoets en druk daarna op de gewenste toetsen.",
+    "theme": "Thema",
+    "themeDescription": "Volg het systeem, of kies er een.",
+    "title": "Instellingen",
+    "version": "Versie",
+    "viewAgreement": "Overeenkomst bekijken"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Instellingen openen"
+    },
+    "panel": {
+      "editor": "Editor tonen of verbergen",
+      "explorer": "Bestandsverkenner tonen of verbergen",
+      "generators": "Generatoren tonen of verbergen",
+      "mixer": "Mengpaneel tonen of verbergen",
+      "room": "Ruimte tonen of verbergen"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin wordt gestart",
+    "skip": "Overslaan"
+  },
+  "splitter": {
+    "resize": "Formaat van {{region}} wijzigen"
   },
   "theme": {
     "dark": "Donker",
     "label": "Thema",
     "light": "Licht",
+    "system": "Systeem",
     "toggle": "Thema wisselen"
+  },
+  "window": {
+    "close": "Sluiten",
+    "maximize": "Maximaliseren",
+    "minimize": "Minimaliseren",
+    "restore": "Vorig formaat"
   }
 }

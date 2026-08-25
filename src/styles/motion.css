@@ -1,0 +1,175 @@
+/*
+ * § F-22 — **the cut is the motion language.**
+ *
+ * ⛔ One diagonal wipe, on one axis, used by every modal open and close, every
+ * panel show and hide, and the theme swap. One gesture everywhere, so the app
+ * has a signature recognisable from a two-second clip. ⛔ **Never a second wipe
+ * implementation** — `motion.cut.test.tsx` fails the build if a component rolls
+ * its own.
+ *
+ * ## ⚠ Why a mask position and not a clip-path
+ *
+ * The obvious implementation is `clip-path: polygon(…)` with the corners
+ * animated. It is wrong here for a specific reason: percentages in `polygon()`
+ * resolve against **each axis separately**, so the edge's visual angle changes
+ * with the element's aspect ratio — the same −22° cut would look like −40° on a
+ * mixer strip and −8° on the arrangement. A `linear-gradient` angle is a true
+ * angle, identical in every box.
+ *
+ * ⚠ And the position is animated rather than the gradient's colour stops,
+ * because animating a stop needs `@property` to interpolate a custom property.
+ * That is Chromium 85+ and **Safari 16.4+**, and Tauri supports macOS 10.15 —
+ * where it would not interpolate at all and the wipe would jump. A
+ * `mask-position` is a length and every engine has interpolated one for years.
+ *
+ * ## ⛔ Reduced motion is a different path, not a faster one
+ *
+ * There is deliberately **no reduced-motion variant of the wipe** in this file.
+ * The component does not mount the wipe layer at all under the setting and uses
+ * `.ronin-fade-*` instead. Shortening the duration would still move a blade
+ * across the screen, just briefly, which is the thing the setting exists to
+ * prevent.
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The wipe.
+ *
+ * The mask is three times the box so the gradient's edge has somewhere to
+ * travel from and to, and the transparent→opaque transition is a 1 % band: a
+ * hard edge aliases into a staircase on a diagonal, and a soft one reads as a
+ * fade rather than as a blade.
+ * ───────────────────────────────────────────────────────────────────────── */
+/*
+ * ⛔ **WHICH END IS WHICH, AND WHY IT IS WRITTEN DOWN.**
+ *
+ * The mask is three times the box. At `0% 0%` the element shows the *leading*
+ * third of the gradient, which is `transparent` — **the element is invisible**.
+ * At `100% 100%` it shows the trailing third, which is opaque — **the element is
+ * fully drawn**. So an entrance ends at `100% 100%` and an exit ends at `0% 0%`.
+ *
+ * ⚠ These were the wrong way round for a whole task, and nothing caught it:
+ * every modal, every region and the splash faded to **completely invisible**
+ * about 260 ms after they appeared, while remaining perfectly clickable — CSS
+ * masking does not affect hit testing in Chromium, so `toBeVisible()`,
+ * `click()` and every attribute assertion in the suite went on passing over a
+ * blank window. It was found by *looking at a screenshot*. `motion.cut.test.tsx`
+ * now pins both ends, and `settings.spec.ts` compares real pixels.
+ */
+@keyframes ronin-cut-in {
+  from {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+
+  to {
+    -webkit-mask-position: 100% 100%;
+    mask-position: 100% 100%;
+  }
+}
+
+@keyframes ronin-cut-out {
+  from {
+    -webkit-mask-position: 100% 100%;
+    mask-position: 100% 100%;
+  }
+
+  to {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+}
+
+.ronin-cut {
+  -webkit-mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
+  mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
+  -webkit-mask-size: 300% 300%;
+  mask-size: 300% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.ronin-cut[data-cut='in'] {
+  animation: ronin-cut-in var(--duration-cut) var(--ease-blade) both;
+}
+
+.ronin-cut[data-cut='out'] {
+  animation: ronin-cut-out var(--duration-cut) var(--ease-blade) both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The blade — the leading edge of the cut.
+ *
+ * ⛔ `pointer-events: none`, always. § F-22: the cut never blocks input. A
+ * full-screen overlay that eats clicks for 260 ms is a modal that cannot be
+ * dismissed by the first person who tries.
+ * ───────────────────────────────────────────────────────────────────────── */
+@keyframes ronin-blade-sweep {
+  from {
+    transform: translate(-60%, -60%) rotate(var(--cut-tilt));
+  }
+
+  to {
+    transform: translate(60%, 60%) rotate(var(--cut-tilt));
+  }
+}
+
+.ronin-blade {
+  position: absolute;
+  inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--cut-angle),
+    transparent 49.2%,
+    var(--blade) 50%,
+    transparent 50.8%
+  );
+  opacity: 0.9;
+  animation: ronin-blade-sweep var(--duration-cut) var(--ease-blade) both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The theme swap's full-screen sweep.
+ *
+ * ⚠ The attribute changes at the midpoint, behind the blade, which is what
+ * makes the swap look like the cut *caused* it rather than like a flash that
+ * happened to coincide with one.
+ * ───────────────────────────────────────────────────────────────────────── */
+.ronin-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The reduced-motion path — a cross-fade, and no blade anywhere.
+ * ───────────────────────────────────────────────────────────────────────── */
+@keyframes ronin-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ronin-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.ronin-fade[data-cut='in'] {
+  animation: ronin-fade-in var(--duration-fast) var(--ease-standard) both;
+}
+
+.ronin-fade[data-cut='out'] {
+  animation: ronin-fade-out var(--duration-fast) var(--ease-standard) both;
+}

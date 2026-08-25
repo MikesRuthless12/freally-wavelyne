@@ -1,0 +1,178 @@
+/*
+ * The application frame — `product-vision.md` § Layout system.
+ *
+ * ⛔ **A fixed frame with resizable regions, not a scrolling document.** Every
+ * container here carries `min-height: 0` / `min-width: 0`, and that is not
+ * defensive noise: a flex or grid child's default minimum is its *content*
+ * size, so one long track name is enough to refuse to shrink, push the frame
+ * wider than the window and start the page scrolling. It is the single most
+ * common way a "fixed" DAW layout comes apart, and the locale sweep finds it
+ * first in German at 1280 px.
+ *
+ * ⚠ The four region sizes arrive as custom properties set by `AppFrame` from
+ * this machine's stored preferences. This file decides what they mean.
+ */
+
+.ronin-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ronin-frame-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── The left column: Explorer over Generators ──────────────────────────────
+ * ⚠ No splitter between them. They take half each when both are showing and
+ * all of it when one is — a fifth splitter inside a 280 px column is a control
+ * nobody can hit and a number nobody wants to choose. */
+.ronin-column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--explorer-width);
+  min-width: 0;
+}
+
+.ronin-column > .ronin-region {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── The centre: the arrangement, and the editor under it ───────────────────
+ * ⛔ `flex: 1` on the centre is § F-35 applied to the frame: the width a resize
+ * adds goes to the arrangement, which is the thing a producer wants more of —
+ * rather than being shared out evenly, or left at the right-hand end as a
+ * gutter. */
+.ronin-centre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ronin-centre > .ronin-region:first-child {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── A region ──────────────────────────────────────────────────────────────*/
+.ronin-region {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.ronin-region[data-size='room'] {
+  flex: none;
+  width: var(--room-width);
+}
+
+.ronin-region[data-size='editor'] {
+  flex: none;
+  height: var(--editor-height);
+}
+
+.ronin-region[data-size='mixer'] {
+  flex: none;
+  height: var(--mixer-height);
+}
+
+.ronin-region-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--ruler-height) * var(--ui-scale));
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+}
+
+.ronin-region-title {
+  margin: 0;
+  overflow: hidden;
+  /* ⛔ § F-35: text truncates with an ellipsis **and a title attribute**, never
+   * by clipping. The attribute is on the element; this is the other half. */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-weight: 500;
+}
+
+/* ⛔ The stretch that takes the leftover width, so the row meets the region's
+ * edge at every size. Without it the header's last item leaves a gutter, which
+ * is the § F-35 failure `resize.spec.ts` sweeps for. */
+.ronin-region-fill {
+  flex: 1;
+}
+
+.ronin-region-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ronin-region-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ── The splitters ─────────────────────────────────────────────────────────
+ *
+ * ⛔ **24 px of hit target, 6 px of layout.** § F-35 says no interactive
+ * element goes below 24 × 24 CSS px, and a 24 px gap between two panels is
+ * something no DAW has ever shipped — so the element *is* 24 px on its thin
+ * axis and gives 18 of them back with a negative margin. `background-clip:
+ * content-box` paints only the 6 px middle, so what the eye sees is a hairline
+ * and what the pointer meets is a target.
+ *
+ * ⚠ `position: relative` and a z-index, because the negative margin makes it
+ * overlap its neighbours — a static sibling would be painted over by them.
+ */
+.ronin-splitter {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  background: var(--color-border);
+  background-clip: content-box;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-splitter[data-orientation='vertical'] {
+  width: var(--hit-target-min);
+  padding-inline: calc((var(--hit-target-min) - var(--splitter-visual)) / 2);
+  margin-inline: calc((var(--hit-target-min) - var(--splitter-visual)) / -2);
+  cursor: col-resize;
+}
+
+.ronin-splitter[data-orientation='horizontal'] {
+  height: var(--hit-target-min);
+  padding-block: calc((var(--hit-target-min) - var(--splitter-visual)) / 2);
+  margin-block: calc((var(--hit-target-min) - var(--splitter-visual)) / -2);
+  cursor: row-resize;
+}
+
+.ronin-splitter:hover,
+.ronin-splitter:focus-visible {
+  background-color: var(--color-primary);
+}
+
+/* ⚠ Inside the painted line rather than around the 24 px box: a focus ring
+ * around the true target would be a fat rectangle overlapping both panels, and
+ * it would look like a bug. */
+.ronin-splitter:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}

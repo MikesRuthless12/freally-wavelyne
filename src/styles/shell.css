@@ -1,0 +1,138 @@
+/*
+ * The shell's own classes — the handful of things a utility cannot say.
+ *
+ * ⛔ Everything here is namespaced `ronin-`, and `classes.defined.test.ts`
+ * enforces that in both directions: a `ronin-` class used but not declared is
+ * an orphan, and one declared but not used is dead CSS. The namespace is what
+ * makes both checks possible at all — without it there is no way to tell a
+ * typo'd Tailwind utility (silent, no styles) from one of ours.
+ *
+ * ⚠ Every value is a token. A hex here breaks the light theme exactly as one in
+ * a component would.
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The titlebar's drag region.
+ *
+ * ⚠ The dragging itself is a Tauri command, not CSS — `data-tauri-drag-region`
+ * is a core permission Ronin does not grant, and `-webkit-app-region` is
+ * Electron's, not the webview's. What is left for CSS is the two things that
+ * make a bar *feel* like chrome rather than like a paragraph.
+ * ───────────────────────────────────────────────────────────────────────── */
+.ronin-drag-region {
+  /* ⛔ A drag that selects the wordmark on the way past leaves the text
+   * highlighted and the window where it was. */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * − □/❐ ✕
+ *
+ * ⚠ Full titlebar height and a wide target: these are the buttons a user hits
+ * fastest by throwing the pointer at the corner of the screen, and a button
+ * inset from the edge cannot be hit that way at all (Fitts's law is the whole
+ * reason the OS draws them flush).
+ * ───────────────────────────────────────────────────────────────────────── */
+.ronin-window-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-6) + var(--space-3));
+  height: var(--titlebar-height);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-window-button:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* ⛔ The one filled hover in the shell. It is also not colour-only meaning: the
+ * glyph is an ✕ whether or not the fill is there, and the button carries an
+ * `aria-label`. */
+.ronin-window-button[data-danger='true']:hover {
+  background: var(--color-error);
+  color: var(--color-bg);
+}
+
+/* ⚠ The focus ring is drawn *inside* the button rather than outside it. The
+ * default `outline-offset: 2px` from `index.css` would put the ring over the
+ * window's edge, where the top and trailing halves of it are clipped away — so
+ * the one control that most needs a visible focus state would show three
+ * quarters of one. */
+.ronin-window-button:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * The panel-glyph row — § F-34's five states.
+ *
+ * ⛔ **On and off differ in background and ring as well as in glyph colour.**
+ * Colour alone would leave the row unreadable for anybody who cannot separate
+ * purple from grey, which is a large share of the people who cannot see a
+ * difference at all — and § F-34 says so explicitly.
+ *
+ * ⚠ The row is `repeat(auto-fit, minmax(...))` rather than a flex line, which
+ * is § F-35's fluid distribution: the buttons share the leftover width instead
+ * of leaving it in a gutter at the end.
+ * ───────────────────────────────────────────────────────────────────── */
+.ronin-panel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-panel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* ⛔ § F-35: hit targets never go below 24 × 24 CSS px, whatever the scale
+   * factor says. This is the floor, written as a floor. */
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  width: calc(var(--space-6) - var(--space-1));
+  height: calc(var(--titlebar-height) - var(--space-1));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  /* OFF — the dim state. */
+  color: var(--color-text-3);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* HOVER — the glyph steps to full text colour and the surface appears. */
+.ronin-panel-button:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* ON — lit. Glyph in the brand colour, a raised surface, an inset ring, and
+ * the glow at 40 %. Four signals, only one of which is hue. */
+.ronin-panel-button[aria-pressed='true'] {
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+  box-shadow: var(--glow-primary);
+  color: var(--color-primary);
+}
+
+/* DISABLED — § F-34 says the tooltip must say *why*, which is the component's
+ * job; this is only the appearance. */
+.ronin-panel-button:disabled {
+  opacity: 0.4;
+}
+
+/* FOCUS — the standard ring, outside the button. ⚠ Unlike the window controls
+ * these are not flush with the window's edge, so the ring is not clipped and
+ * the default offset is right. */

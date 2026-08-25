@@ -6,13 +6,118 @@
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
     "tagline": "4人のプロデューサー、ひとつのセッション。"
   },
+  "controls": {
+    "clearClip": "{{channel}} のクリップ表示を消去"
+  },
+  "eula": {
+    "agree": "同意する",
+    "decline": "同意しない",
+    "declinedBody": "失われたものはありません。いつでも契約を読み直して同意できます。",
+    "declinedTitle": "Freally Ronin は動作していません",
+    "readAgain": "契約をもう一度読む",
+    "readIt": "契約をすべて読みました。",
+    "scrollToEnd": "続けるには最後まで読んでください。",
+    "title": "使用許諾契約"
+  },
   "language": {
     "label": "言語"
+  },
+  "panels": {
+    "editor": "エディター",
+    "explorer": "ファイルブラウザ",
+    "generators": "ジェネレーター",
+    "group": "パネル",
+    "mixer": "ミキサー",
+    "room": "ルーム",
+    "settings": "設定",
+    "tooNarrow": "ウィンドウの幅が {{region}} には足りません"
+  },
+  "regions": {
+    "arrangement": "アレンジ",
+    "pending": "まだ何もありません — {{region}} は制作中です。"
+  },
+  "report": {
+    "copied": "コピーしました。",
+    "copy": "クリップボードにコピー",
+    "dismiss": "作業に戻る",
+    "dismissNotice": "閉じる",
+    "explanation": "パネルの描画が止まりました。再生は止まっておらず、失われたものもありません — オーディオエンジンは失敗したコードを一切実行していません。",
+    "lastPage": "最近、パネルの描画が止まりました。",
+    "lastPanic": "前回、Freally Ronin が予期せず終了しました。",
+    "none": "このコンピューターにレポートはありません。",
+    "openFolder": "レポートのフォルダーを開く",
+    "openIssue": "内容を入れた報告をブラウザーで開く",
+    "preparing": "レポートを準備しています…",
+    "privacy": "下のレポートはこのコンピューターの中だけにあります。ファイルパスもプロジェクト名も、ほかの人に関する情報も含まれていません。送信を選んだときにだけ、この端末を離れます。",
+    "save": "コピーを保存",
+    "title": "画面で問題が起きました"
+  },
+  "settings": {
+    "about": "このアプリについて",
+    "action": "操作",
+    "appearance": "外観",
+    "audio": "オーディオ",
+    "close": "設定を閉じる",
+    "collaboration": "コラボレーション",
+    "conflict": "それはすでに {{action}} のショートカットです。",
+    "credits": "クレジット",
+    "creditsCount": "{{count}} 個のコンポーネント。すべて無料で寛容なライセンスです。",
+    "creditsFailed": "コンポーネント一覧を読み込めませんでした。",
+    "creditsLoading": "コンポーネント一覧を読み込み中…",
+    "general": "一般",
+    "language": "言語",
+    "languageDescription": "インターフェースの言語。英語が先、残りはアルファベット順。",
+    "midi": "MIDI",
+    "noBackend": "アプリ内で実行していません",
+    "notYet": "ここにはまだ設定はありません — {{section}} の設定はここに入ります。",
+    "plugins": "プラグイン",
+    "pressAKey": "キーを押してください…",
+    "privacy": "アカウントなし、テレメトリなし、自動接続も一切ありません。",
+    "rebind": "{{action}} のショートカットを変更",
+    "recording": "録音",
+    "reset": "リセット",
+    "resetAction": "{{action}} を既定に戻す",
+    "scale": "インターフェースの倍率",
+    "scaleDescription": "ウィンドウ幅から算出します。まず形、次に文字。",
+    "shortcut": "ショートカット",
+    "shortcuts": "ショートカット",
+    "shortcutsDescription": "ショートカットをクリックしてから、割り当てたいキーを押してください。",
+    "theme": "テーマ",
+    "themeDescription": "システムに従うか、選んでください。",
+    "title": "設定",
+    "version": "バージョン",
+    "viewAgreement": "契約を表示"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "設定を開く"
+    },
+    "panel": {
+      "editor": "エディターの表示を切り替え",
+      "explorer": "ファイルブラウザの表示を切り替え",
+      "generators": "ジェネレーターの表示を切り替え",
+      "mixer": "ミキサーの表示を切り替え",
+      "room": "ルームの表示を切り替え"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin を起動しています",
+    "skip": "スキップ"
+  },
+  "splitter": {
+    "resize": "{{region}} のサイズを変更"
   },
   "theme": {
     "dark": "ダーク",
     "label": "テーマ",
     "light": "ライト",
+    "system": "システム",
     "toggle": "テーマを切り替える"
+  },
+  "window": {
+    "close": "閉じる",
+    "maximize": "最大化",
+    "minimize": "最小化",
+    "restore": "元のサイズに戻す"
   }
 }

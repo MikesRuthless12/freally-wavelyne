@@ -6,13 +6,118 @@
     "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
     "tagline": "Bốn nhà sản xuất. Một phiên làm việc."
   },
+  "controls": {
+    "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
+  },
+  "eula": {
+    "agree": "Đồng ý",
+    "decline": "Từ chối",
+    "declinedBody": "Không có gì bị mất. Hãy đọc lại thoả thuận và chấp nhận bất cứ lúc nào.",
+    "declinedTitle": "Freally Ronin chưa chạy",
+    "readAgain": "Đọc lại thoả thuận",
+    "readIt": "Bạn đã đọc toàn bộ thoả thuận.",
+    "scrollToEnd": "Đọc đến hết để tiếp tục.",
+    "title": "Thoả thuận cấp phép"
+  },
   "language": {
     "label": "Ngôn ngữ"
+  },
+  "panels": {
+    "editor": "Trình chỉnh sửa",
+    "explorer": "Trình duyệt tệp",
+    "generators": "Bộ tạo",
+    "group": "Bảng điều khiển",
+    "mixer": "Bàn trộn",
+    "room": "Phòng",
+    "settings": "Cài đặt",
+    "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
+  },
+  "regions": {
+    "arrangement": "Bố cục",
+    "pending": "Chưa có gì ở đây — {{region}} vẫn đang được xây dựng."
+  },
+  "report": {
+    "copied": "Đã sao chép.",
+    "copy": "Sao chép vào bộ nhớ tạm",
+    "dismiss": "Trở lại làm việc",
+    "dismissNotice": "Bỏ qua",
+    "explanation": "Một bảng đã ngừng hiển thị. Việc phát không dừng lại và không có gì bị mất — bộ máy âm thanh không chạy phần mã bị lỗi.",
+    "lastPage": "Gần đây một bảng đã ngừng hiển thị.",
+    "lastPanic": "Lần trước Freally Ronin đã đóng bất ngờ.",
+    "none": "Không có báo cáo nào trên máy này.",
+    "openFolder": "Mở thư mục báo cáo",
+    "openIssue": "Mở báo cáo đã điền sẵn trong trình duyệt",
+    "preparing": "Đang chuẩn bị báo cáo…",
+    "privacy": "Báo cáo bên dưới chỉ nằm trên máy này. Nó không chứa đường dẫn tệp, tên dự án hay bất cứ điều gì về người khác. Nó chỉ rời khỏi máy bạn nếu bạn chọn gửi đi.",
+    "save": "Lưu một bản",
+    "title": "Có gì đó sai trong giao diện"
+  },
+  "settings": {
+    "about": "Giới thiệu",
+    "action": "Hành động",
+    "appearance": "Giao diện",
+    "audio": "Âm thanh",
+    "close": "Đóng cài đặt",
+    "collaboration": "Cộng tác",
+    "conflict": "Đó đã là phím tắt của {{action}}.",
+    "credits": "Ghi công",
+    "creditsCount": "{{count}} thành phần, tất cả đều miễn phí và có giấy phép thoáng.",
+    "creditsFailed": "Không đọc được danh sách thành phần.",
+    "creditsLoading": "Đang đọc danh sách thành phần…",
+    "general": "Chung",
+    "language": "Ngôn ngữ",
+    "languageDescription": "Ngôn ngữ giao diện. Tiếng Anh trước, phần còn lại theo bảng chữ cái.",
+    "midi": "MIDI",
+    "noBackend": "Không chạy trong ứng dụng",
+    "notYet": "Chưa có gì để đặt ở đây — cài đặt {{section}} sẽ nằm tại đây.",
+    "plugins": "Plugin",
+    "pressAKey": "Hãy bấm một phím…",
+    "privacy": "Không tài khoản, không đo từ xa, không kết nối tự động nào cả.",
+    "rebind": "Đổi phím tắt cho {{action}}",
+    "recording": "Ghi âm",
+    "reset": "Đặt lại",
+    "resetAction": "Đưa {{action}} về mặc định",
+    "scale": "Tỉ lệ giao diện",
+    "scaleDescription": "Tính từ chiều rộng cửa sổ. Hình khối trước, chữ sau.",
+    "shortcut": "Phím tắt",
+    "shortcuts": "Phím tắt",
+    "shortcutsDescription": "Nhấp vào một phím tắt rồi bấm các phím bạn muốn.",
+    "theme": "Chủ đề",
+    "themeDescription": "Theo hệ thống, hoặc tự chọn.",
+    "title": "Cài đặt",
+    "version": "Phiên bản",
+    "viewAgreement": "Xem thoả thuận"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Mở cài đặt"
+    },
+    "panel": {
+      "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
+      "explorer": "Hiện hoặc ẩn Trình duyệt tệp",
+      "generators": "Hiện hoặc ẩn Bộ tạo",
+      "mixer": "Hiện hoặc ẩn Bàn trộn",
+      "room": "Hiện hoặc ẩn Phòng"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin đang khởi động",
+    "skip": "Bỏ qua"
+  },
+  "splitter": {
+    "resize": "Đổi kích thước {{region}}"
   },
   "theme": {
     "dark": "Tối",
     "label": "Giao diện",
     "light": "Sáng",
+    "system": "Hệ thống",
     "toggle": "Đổi giao diện"
+  },
+  "window": {
+    "close": "Đóng",
+    "maximize": "Phóng to",
+    "minimize": "Thu nhỏ",
+    "restore": "Khôi phục"
   }
 }

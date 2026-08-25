@@ -1,0 +1,394 @@
+/**
+ * What this machine remembers — one document, one reader, one writer.
+ *
+ * ⛔ **Per machine, never per project.** A layout that came from somebody
+ * else's 4K display must not decide what this one opens at
+ * (`product-vision.md` § Layout system: "the machine winning when a project's
+ * layout does not fit").
+ *
+ * ## ⚠ Ronin is not the only writer of this file
+ *
+ * `src-tauri` writes the window's geometry into the same document, on the way
+ * out, under `window`. So every write here is a **read-modify-write of the
+ * whole document**: the raw object is kept and merged into, never replaced.
+ * A blind overwrite would drop the window's position every time somebody
+ * toggled a panel, and the symptom — "it forgets where the window was, but only
+ * sometimes" — is horrible to chase.
+ *
+ * ## ⚠ A file on disk is untrusted input
+ *
+ * Not because a user is an attacker, but because a user is an editor: settings
+ * files get hand-edited, half-synced between machines, and truncated by a
+ * process that died. Every value is validated on the way in and anything
+ * unrecognisable falls back to its default — ⛔ never to `undefined`, which is
+ * how a missing key becomes a crash three components away.
+ *
+ * ## ⛔ Every key here is read by something
+ *
+ * `preferences.read.test.ts` walks the tree and fails on a key nothing reads.
+ * Freally MIDI Master shipped authored-but-unread settings three times, and the
+ * fix is a gate rather than vigilance — a preference nobody reads is a control
+ * that does nothing, and nobody can tell by looking at it.
+ */
+
+import { create } from 'zustand';
+
+import { callBackend, hasBackend } from '../lib/backend';
+
+import { LOCALE_CODES } from '../i18n/locales';
+import type { ShortcutId } from '../lib/shortcuts';
+
+import type { EulaAcceptance } from './eula';
+import type { ThemeChoice } from './theme';
+
+/** The regions the titlebar's button row shows and hides. */
+export const PANEL_IDS = ['explorer', 'generators', 'editor', 'mixer', 'room'] as const;
+
+/** One of Ronin's togglable regions. */
+export type PanelId = (typeof PANEL_IDS)[number];
+
+/**
+ * The four resizable boundaries, and the region each one sizes.
+ *
+ * ⚠ Explorer and Generators share the left column and there is deliberately no
+ * splitter between them: they take half each when both are showing and all of
+ * it when one is. A fifth splitter inside a 280 px column is a control nobody
+ * can hit and a number nobody wants to choose.
+ */
+export const SPLIT_IDS = ['explorer', 'room', 'editor', 'mixer'] as const;
+
+/** One of the resizable boundaries. */
+export type SplitId = (typeof SPLIT_IDS)[number];
+
+/** How small a region may be dragged before it is simply hidden instead. */
+export const SPLIT_MIN = 140;
+
+/** How large a region may be dragged, so one panel cannot eat the window. */
+export const SPLIT_MAX = 900;
+
+/**
+ * What this machine remembers.
+ *
+ * ⛔ **A key arrives here on the task that reads it, never before** — a
+ * preference nothing reads is a control that does nothing, which is the defect
+ * `preferences.read.test.ts` exists to catch. `panelSizes` was held back from
+ * TASK-017 for exactly that reason and arrives here with the splitters that
+ * read it.
+ */
+export interface Preferences {
+  /**
+   * The theme the user chose — `system`, `light` or `dark`.
+   *
+   * ⚠ The **choice**, not the resolved appearance. Storing "light" for a user
+   * who picked `system` on a light machine would freeze them there the day they
+   * switch their OS to dark.
+   */
+  readonly theme: ThemeChoice;
+  /**
+   * The interface language, or `null` to follow the operating system.
+   *
+   * ⚠ `null` is a real value and it is the default. Storing the resolved
+   * language on first run would freeze a user on whatever their machine said
+   * that day, which is the opposite of what following the OS means.
+   */
+  readonly locale: string | null;
+  /** Which regions are showing. */
+  readonly panels: Readonly<Record<PanelId, boolean>>;
+  /**
+   * Remapped keyboard shortcuts — **only the ones the user changed**.
+   *
+   * ⚠ Sparse on purpose. Storing every default alongside them would freeze this
+   * machine on the bindings that shipped the day the file was written: change a
+   * default in a later version and every existing user keeps the old one, with
+   * nothing to tell them a new default exists.
+   */
+  readonly shortcuts: Readonly<Partial<Record<ShortcutId, string>>>;
+  /**
+   * The agreement this machine accepted, or `null`.
+   *
+   * ⛔ It records the **hash of the text**, not a flag. § F-27: a materially
+   * changed agreement has to ask again, and a boolean cannot tell the
+   * difference between "agreed" and "agreed to something else".
+   */
+  readonly eula: EulaAcceptance | null;
+  /**
+   * The crash report whose notice has been dismissed, by **name**.
+   *
+   * ⛔ Not a boolean. F-28: dismissal is recorded against that specific
+   * crash, because a notice that never comes back is a notice that never tells
+   * anybody about the next one.
+   */
+  readonly dismissedCrash: string | null;
+  /** How big each resizable region is, in CSS pixels. */
+  readonly panelSizes: Readonly<Record<SplitId, number>>;
+}
+
+/**
+ * ⚠ `room` opens showing, and it is not empty when it does — it carries
+ * § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
+ * feature most users never find.
+ */
+export const DEFAULTS: Preferences = {
+  // ⚠ `system` is the default and it is a real choice: it follows the machine,
+  // which is what somebody who has never opened Settings expects.
+  theme: 'system',
+  locale: null,
+  panels: { explorer: true, generators: true, editor: true, mixer: true, room: true },
+  shortcuts: {},
+  eula: null,
+  dismissedCrash: null,
+  // ⚠ The two column widths are `product-vision.md` § Layout system's own
+  // numbers. The two heights are chosen so the arrangement still has the
+  // majority of a 720 px window.
+  panelSizes: { explorer: 280, room: 240, editor: 260, mixer: 160 },
+};
+
+/** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
+const BROWSER_KEY = 'freally-ronin.preferences';
+
+/**
+ * How long a burst of changes is allowed to settle before it reaches the disk.
+ *
+ * ⚠ A splitter drag is a hundred changes a second. Writing each one is a
+ * hundred file writes a second on four numbers, and on Windows that is enough
+ * to make a drag stutter.
+ */
+const WRITE_DELAY_MS = 250;
+
+/**
+ * The document as it was last read, including keys this module knows nothing
+ * about — `window` belongs to Rust.
+ */
+let document: Record<string, unknown> = {};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Reads a boolean map, keeping the default for anything missing or wrong-typed. */
+function readFlags<K extends string>(
+  raw: unknown,
+  keys: readonly K[],
+  fallback: Readonly<Record<K, boolean>>,
+): Record<K, boolean> {
+  const source = isRecord(raw) ? raw : {};
+  return Object.fromEntries(
+    keys.map((key) => [key, typeof source[key] === 'boolean' ? source[key] : fallback[key]]),
+  ) as Record<K, boolean>;
+}
+
+/**
+ * Reads a size map.
+ *
+ * ⚠ **Clamped, not merely type-checked.** A hand-edited `0` is a region that
+ * cannot be grabbed to reopen and a `999999` is a region that has eaten the
+ * window — both reachable with a text editor, and neither has a way back
+ * through the interface.
+ */
+function readSizes<K extends string>(
+  raw: unknown,
+  keys: readonly K[],
+  fallback: Readonly<Record<K, number>>,
+): Record<K, number> {
+  const source = isRecord(raw) ? raw : {};
+  return Object.fromEntries(
+    keys.map((key) => {
+      const value = source[key];
+      const usable = typeof value === 'number' && Number.isFinite(value);
+      return [key, usable ? Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, value)) : fallback[key]];
+    }),
+  ) as Record<K, number>;
+}
+
+/**
+ * Reads the remapped shortcuts.
+ *
+ * ⚠ Anything that is not a non-empty string is dropped rather than coerced. A
+ * chord is matched by string comparison, so a number here would simply never
+ * fire and the action would be silently unreachable.
+ */
+function readShortcuts(raw: unknown): Partial<Record<ShortcutId, string>> {
+  if (!isRecord(raw)) return {};
+  const out: Partial<Record<ShortcutId, string>> = {};
+  for (const [id, chord] of Object.entries(raw)) {
+    if (typeof chord === 'string' && chord.trim() !== '') out[id as ShortcutId] = chord;
+  }
+  return out;
+}
+
+/**
+ * Reads the stored acceptance.
+ *
+ * ⛔ Every field has to be there and be the right type. A half-written record
+ * — a hash with no date, a date that is a string — must read as **no
+ * acceptance**, because the failure it guards against is showing somebody a
+ * usable application they never agreed to use.
+ */
+function readEula(raw: unknown): EulaAcceptance | null {
+  if (!isRecord(raw)) return null;
+  const { versionHash, acceptedAt, appVersion } = raw;
+  if (typeof versionHash !== 'string' || versionHash === '') return null;
+  if (typeof acceptedAt !== 'number' || !Number.isFinite(acceptedAt)) return null;
+  if (typeof appVersion !== 'string') return null;
+  return { versionHash, acceptedAt, appVersion };
+}
+
+/** Turns whatever was on disk into a `Preferences` that every field of is valid. */
+export function parsePreferences(raw: unknown): Preferences {
+  const source = isRecord(raw) ? raw : {};
+  const theme = source.theme;
+  const locale = source.locale;
+  return {
+    // ⛔ An unrecognised value falls back to `system`. A hand-edited
+    // `"theme": "midnight"` must not reach `applyTheme`, which would write it
+    // straight onto `<html>` and match no selector at all — an application with
+    // no colours.
+    theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : DEFAULTS.theme,
+    // ⚠ Checked against the shipped list rather than merely being a string. A
+    // hand-edited `"locale": "klingon"` would otherwise be handed to i18next,
+    // which falls back to English — leaving Settings showing a language the
+    // application is not in.
+    locale: typeof locale === 'string' && LOCALE_CODES.includes(locale) ? locale : null,
+    panels: readFlags(source.panels, PANEL_IDS, DEFAULTS.panels),
+    shortcuts: readShortcuts(source.shortcuts),
+    eula: readEula(source.eula),
+    dismissedCrash:
+      typeof source.dismissedCrash === 'string' && source.dismissedCrash !== ''
+        ? source.dismissedCrash
+        : null,
+    panelSizes: readSizes(source.panelSizes, SPLIT_IDS, DEFAULTS.panelSizes),
+  };
+}
+
+interface PreferencesState extends Preferences {
+  /** Has the stored document been read yet? */
+  readonly loaded: boolean;
+  /** Merges a patch, applies it, and schedules the write. */
+  readonly update: (patch: Partial<Preferences>) => void;
+}
+
+let writeTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Writes the merged document, wherever this build keeps it. */
+function write(): void {
+  const text = JSON.stringify(document, null, 2);
+  if (hasBackend()) {
+    void callBackend('preferences_write', { document: text });
+    return;
+  }
+  try {
+    localStorage.setItem(BROWSER_KEY, text);
+  } catch {
+    // ⚠ Private browsing, a full quota, storage disabled by policy. There is
+    // nothing useful to do and nothing to tell the user: the application works,
+    // it just will not remember. Failing louder than this would be a modal
+    // about a preference.
+  }
+}
+
+function scheduleWrite(): void {
+  if (writeTimer !== undefined) clearTimeout(writeTimer);
+  writeTimer = setTimeout(write, WRITE_DELAY_MS);
+}
+
+/**
+ * Writes now, if a write is pending.
+ *
+ * ⛔ **Without this the debounce eats the last change before a quit.** Drag a
+ * splitter and close the window inside 250 ms — which is what closing a window
+ * feels like — and the timer never fires: the size is correct on screen, gone
+ * on disk, and back to the default next launch. Found by `resize.spec.ts`,
+ * which reloaded the page straight after a drag and got 280 px where it had
+ * just set 370.
+ */
+export function flushPreferences(): void {
+  if (writeTimer === undefined) return;
+  clearTimeout(writeTimer);
+  writeTimer = undefined;
+  write();
+}
+
+/**
+ * ⚠ `pagehide` rather than `beforeunload`. `beforeunload` is unreliable in
+ * webviews and on mobile, and it is the one browsers increasingly ignore;
+ * `pagehide` fires on the paths that actually happen here — the window closing,
+ * a reload, and the webview being torn down.
+ *
+ * ⚠ Registered at module scope rather than in a component. A React effect's
+ * cleanup does not run when the process goes, which is precisely the case this
+ * covers.
+ */
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushPreferences);
+  // A minimised or backgrounded window may be killed without another event.
+  window.addEventListener('visibilitychange', () => {
+    if (window.document.visibilityState === 'hidden') flushPreferences();
+  });
+}
+
+export const usePreferences = create<PreferencesState>((set, get) => ({
+  ...DEFAULTS,
+  loaded: false,
+  update: (patch) => {
+    set(patch);
+    const state = get();
+    // ⛔ **Derived from `DEFAULTS`, not listed again.** `DEFAULTS` is already
+    // this module's declaration of what the document contains; a second
+    // hand-kept list here is a preference that applies live and never reaches
+    // disk, and `preferences.read.test.ts` gates that every key is *read*, not
+    // that every key is *written*.
+    const persisted = Object.fromEntries(
+      (Object.keys(DEFAULTS) as (keyof Preferences)[]).map((key) => [key, state[key]]),
+    );
+    // ⛔ Merge into the document rather than replacing it — `window` is Rust's.
+    document = { ...document, ...persisted };
+    scheduleWrite();
+  },
+}));
+
+/**
+ * Reads the stored document and applies it.
+ *
+ * ⚠ Called once, from `main.tsx`, **before the first render**. Rendering at
+ * defaults and then correcting is a visible flash of the wrong layout on every
+ * launch, and on a slow disk it is a long one.
+ */
+export async function loadPreferences(): Promise<void> {
+  let text: string | undefined;
+  if (hasBackend()) {
+    text = await callBackend<string | null>('preferences_read').then((value) => value ?? undefined);
+  } else {
+    try {
+      text = localStorage.getItem(BROWSER_KEY) ?? undefined;
+    } catch {
+      text = undefined;
+    }
+  }
+
+  if (text !== undefined) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (isRecord(parsed)) document = parsed;
+    } catch {
+      // ⛔ A corrupt file is a first run, not a crash. It is also not silently
+      // deleted: the next write replaces it, and until then the bad bytes are
+      // still there for anybody debugging.
+      document = {};
+    }
+  }
+
+  usePreferences.setState({ ...parsePreferences(document), loaded: true });
+}
+
+/**
+ * Forgets everything, in memory and on disk.
+ *
+ * ⚠ Exists for the tests, which otherwise leak state between files through a
+ * module-level `document` and a pending timer.
+ */
+export function resetPreferencesForTest(): void {
+  if (writeTimer !== undefined) clearTimeout(writeTimer);
+  writeTimer = undefined;
+  document = {};
+  usePreferences.setState({ ...DEFAULTS, loaded: false });
+}

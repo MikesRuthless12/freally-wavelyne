@@ -1,0 +1,50 @@
+/**
+ * Settings → Appearance.
+ *
+ * Theme, and the scale factor the interface is running at. ⚠ *Meter style*
+ * (§ F-23's blade meter) belongs here too and arrives with the meter it
+ * switches — a toggle for a drawing that does not exist yet is a control that
+ * does nothing.
+ */
+
+import { useTranslation } from 'react-i18next';
+
+import { useViewport } from '../../state/layout';
+import { THEME_CHOICES, setThemeChoice, useThemeChoice, type ThemeChoice } from '../../state/theme';
+import { scaleFor, typeScaleFor } from '../../lib/uiScale';
+import { Selector } from '../controls/Selector';
+
+export function AppearanceSection() {
+  const { t } = useTranslation();
+  const theme = useThemeChoice();
+  const width = useViewport((state) => state.width);
+  const scale = scaleFor(width);
+
+  return (
+    <div className="ronin-settings-group">
+      <Selector<ThemeChoice>
+        label={t('settings.theme')}
+        description={t('settings.themeDescription')}
+        value={theme}
+        testId="settings-theme"
+        options={THEME_CHOICES.map((choice) => ({ value: choice, label: t(`theme.${choice}`) }))}
+        onChange={setThemeChoice}
+      />
+
+      {/* ⛔ **Reported, not set.** § F-35's factor is derived from the window's
+          width and clamped; a control that let a user override it would be the
+          "second scaling mechanism" the whole single-source gate exists to
+          prevent. What is useful is being able to *see* it, because "everything
+          is too small" and "the window is narrow" look identical otherwise. */}
+      <div className="ronin-field-row">
+        <span className="ronin-field-text">
+          <span className="ronin-field-label">{t('settings.scale')}</span>
+          <span className="ronin-field-description">{t('settings.scaleDescription')}</span>
+        </span>
+        <span className="ronin-readout" data-testid="settings-scale">
+          {`${Math.round(scale * 100)}% · ${Math.round(typeScaleFor(scale) * 100)}%`}
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+/**
+ * The Settings modal — FR-004 and `prd.md` § 8.8.
+ *
+ * ⛔ **Same layout, spacing, typography and keyboard behaviour as Freally MIDI
+ * Master's**: a list of sections down the side, one panel beside it, `Esc`
+ * closes, and every change applies live and persists per machine. Nothing here
+ * has an *Apply* button, because a settings dialog with one is a settings
+ * dialog that can be wrong about what is in effect.
+ *
+ * ⛔ **It opens and closes with the cut** (§ F-22), like every other modal.
+ *
+ * ⚠ **Focus is trapped and returned.** A modal a keyboard user can tab out of
+ * is a modal they cannot get back into, and one that drops focus on close
+ * leaves them at the top of the document with no idea where they were.
+ */
+
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useSettingsOpen } from '../../state/layout';
+import { useModalKeys } from '../motion/useModal';
+import { useCut } from '../motion/useCut';
+
+import { AboutSection } from './AboutSection';
+import { AppearanceSection } from './AppearanceSection';
+import { CreditsSection } from './CreditsSection';
+import { GeneralSection } from './GeneralSection';
+import { LanguageSection } from './LanguageSection';
+import { PendingSection } from './PendingSection';
+import { ShortcutsSection } from './ShortcutsSection';
+
+/**
+ * The sections, in `prd.md` § 8.8's order.
+ *
+ * ⚠ **Five of them have no subsystem yet and say so.** The alternative was
+ * drawing controls for an audio device Ronin cannot open — a settings panel
+ * whose knobs change nothing is worse than an empty one, because the empty one
+ * is at least honest about it. Each names what has to exist first.
+ */
+interface SectionEntry {
+  readonly id: string;
+  readonly labelKey: string;
+  /**
+   * What to draw for it.
+   *
+   * ⛔ **Absent means there is no subsystem behind it yet**, and
+   * `PendingSection` says so. Carrying it in the table rather than in a ladder
+   * of `section === 'x' &&` beside the table means a section cannot be listed
+   * in the tab strip and forgotten in the panel — which drew a blank body under
+   * a selected tab, with nothing to fail.
+   */
+  readonly Panel?: () => React.JSX.Element;
+}
+
+const SECTIONS = [
+  // ⚠ General is first because it is where a crash notice appears, and a
+  // notice nobody sees is a notice that does not exist. F-28 names this section
+  // explicitly.
+  { id: 'general', labelKey: 'settings.general', Panel: GeneralSection },
+  { id: 'audio', labelKey: 'settings.audio' },
+  { id: 'midi', labelKey: 'settings.midi' },
+  { id: 'plugins', labelKey: 'settings.plugins' },
+  { id: 'recording', labelKey: 'settings.recording' },
+  { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
+  { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },
+  { id: 'collaboration', labelKey: 'settings.collaboration' },
+  { id: 'shortcuts', labelKey: 'settings.shortcuts', Panel: ShortcutsSection },
+  { id: 'credits', labelKey: 'settings.credits', Panel: CreditsSection },
+  { id: 'about', labelKey: 'settings.about', Panel: AboutSection },
+] as const satisfies readonly SectionEntry[];
+
+type SectionId = (typeof SECTIONS)[number]['id'];
+
+export function Settings() {
+  // ⚠ Read here rather than taken as props: the button that opens this lives
+  // in the titlebar and there is no component above both.
+  const open = useSettingsOpen((state) => state.open);
+  const setOpen = useSettingsOpen((state) => state.setOpen);
+  const onClose = useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+  const { t } = useTranslation();
+  const [section, setSection] = useState<SectionId>('general');
+  // ⚠ Falls back to the first entry rather than rendering nothing: `section`
+  // comes from state this component owns, so it cannot normally miss — but a
+  // blank body under a lit tab is the one failure that looks like a hang.
+  const active = SECTIONS.find((entry) => entry.id === section) ?? SECTIONS[0];
+  const Panel: (() => React.JSX.Element) | undefined = 'Panel' in active ? active.Panel : undefined;
+  const { ref: dialog, onKeyDown } = useModalKeys<HTMLDivElement>(open, onClose);
+
+  const cut = useCut(open);
+  if (!cut.rendered) return null;
+
+  const dialogNode = (
+    <div
+      ref={dialog}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('settings.title')}
+      data-testid="settings"
+      className="ronin-modal"
+      onMouseDown={(event) => {
+        event.stopPropagation();
+      }}
+      onKeyDown={onKeyDown}
+    >
+      <header data-fluid-row className="ronin-modal-header">
+        <h2 className="ronin-modal-title">{t('settings.title')}</h2>
+        <span className="ronin-region-fill" aria-hidden="true" />
+        <button
+          type="button"
+          className="ronin-modal-close"
+          aria-label={t('settings.close')}
+          title={t('settings.close')}
+          data-testid="settings-close"
+          onClick={onClose}
+        >
+          ✕
+        </button>
+      </header>
+
+      <div className="ronin-modal-body">
+        {/* ⚠ `tablist`, so a screen reader announces "5 of 10" rather than
+                reading ten unrelated buttons. */}
+        <nav role="tablist" aria-orientation="vertical" className="ronin-settings-nav">
+          {SECTIONS.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={section === entry.id}
+              data-testid={`settings-tab-${entry.id}`}
+              className="ronin-settings-tab"
+              onClick={() => {
+                setSection(entry.id);
+              }}
+            >
+              {t(entry.labelKey)}
+            </button>
+          ))}
+        </nav>
+
+        <div
+          role="tabpanel"
+          aria-label={t(active.labelKey)}
+          data-testid={`settings-panel-${section}`}
+          className="ronin-settings-panel"
+        >
+          {Panel === undefined ? <PendingSection section={t(active.labelKey)} /> : <Panel />}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ⚠ Two branches so `classes.defined.test.ts` sees both motion classes as
+  // literals — a class assembled in a ternary is invisible to it — and so
+  // § F-22's reduced-motion path is a genuinely different tree.
+  //
+  // ⚠ A click on the ground closes it, which is what every user tries first.
+  // The dialog stops the event, so a click inside does not.
+  if (cut.className === 'ronin-fade') {
+    return (
+      <div
+        className="ronin-modal-scrim ronin-fade"
+        data-cut={cut.direction}
+        data-testid="settings-scrim"
+        onMouseDown={onClose}
+      >
+        {dialogNode}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="ronin-modal-scrim ronin-cut"
+      data-cut={cut.direction}
+      data-testid="settings-scrim"
+      onMouseDown={onClose}
+    >
+      {dialogNode}
+    </div>
+  );
+}

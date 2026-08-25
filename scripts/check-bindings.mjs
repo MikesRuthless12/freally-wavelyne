@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/**
+ * The `bindings` gate — **the TypeScript in the tree matches the Rust it came
+ * from.**
+ *
+ * ⛔ Running ts-rs's own `export_bindings_*` tests is not this gate. ts-rs
+ * *writes* the files; it does not compare them. A stale `src/bindings/*.ts`
+ * committed beside a changed struct makes those tests pass, overwrite the file,
+ * and report success — and the front end goes on compiling against a shape the
+ * backend stopped sending. That is precisely the drift this gate is named
+ * after, and the naive version cannot see it.
+ *
+ * So: snapshot what is on disk, run the export, and compare the two.
+ *
+ * ⚠ **Snapshot-and-compare rather than `git status`.** Asking git would answer
+ * a different question — "is anything uncommitted?" — which is the same answer
+ * for a genuinely drifted binding and for one correctly regenerated thirty
+ * seconds ago in the middle of the task that changed the struct. A gate that
+ * goes red on every work-in-progress run is a gate that gets passed with
+ * `--no-verify`. It also means this works in a tarball with no git at all.
+ *
+ * ⚠ The regenerated files are deliberately **left in place** on failure. The
+ * fix is always "commit these", so putting them there is the whole remedy.
+ *
+ * ⛔ **The directory is emptied before the export runs, and that is what makes
+ * two of the checks below possible at all.** ts-rs only ever *writes*; it never
+ * deletes. Comparing a before-snapshot against a directory it could only have
+ * added to meant `after` was a superset of `before` by construction — so the
+ * "stale: nothing generates this any more" branch could never fire, and neither
+ * could the empty-result guard, because the previously committed files were
+ * still sitting there. Both read as protection and neither could ever run,
+ * which is TRAP 13 exactly: a gate that selects nothing must never look like a
+ * pass. Emptying first means `after` is precisely what the Rust produced.
+ *
+ * ⚠ If the export fails, the snapshot is written back before exiting. A gate
+ * must not leave a developer's tree emptier than it found it.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BINDINGS = join(ROOT, 'src', 'bindings');
+
+/** Every generated file, by name, with its contents. */
+function snapshot() {
+  if (!existsSync(BINDINGS)) return new Map();
+  return new Map(
+    readdirSync(BINDINGS)
+      .filter((name) => name.endsWith('.ts'))
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => [name, readFileSync(join(BINDINGS, name), 'utf8')]),
+  );
+}
+
+const before = snapshot();
+
+/** Puts the snapshot back, for the paths that must not leave the tree emptier. */
+function restore(files) {
+  mkdirSync(BINDINGS, { recursive: true });
+  for (const [name, contents] of files) writeFileSync(join(BINDINGS, name), contents);
+}
+
+// ⛔ Emptied, so `after` is what the Rust generated rather than what the Rust
+// generated *plus whatever was already there*. See the header.
+for (const name of before.keys()) rmSync(join(BINDINGS, name));
+
+const exported = spawnSync('cargo', ['test', '--workspace', 'export_bindings'], {
+  cwd: ROOT,
+  stdio: 'inherit',
+}).status;
+if (exported !== 0) {
+  restore(before);
+  process.stderr.write('\n⛔ the ts-rs export tests failed — the bindings were not written.\n');
+  process.exit(1);
+}
+
+const after = snapshot();
+
+// ⛔ An empty result is a failure, not a pass. If no type derives `TS` any more,
+// or `export_to` starts pointing somewhere else, every comparison below becomes
+// vacuous — two empty maps are equal — and the gate reports green for ever.
+if (after.size === 0) {
+  restore(before);
+  process.stderr.write(
+    '\n⛔ cargo test export_bindings produced no src/bindings/*.ts at all.\n' +
+      '   Either nothing derives `TS` any more, or `export_to` points elsewhere.\n' +
+      '   A gate with nothing to check must never look like a pass.\n',
+  );
+  process.exit(1);
+}
+
+const drift = [];
+for (const [name, contents] of after) {
+  if (!before.has(name)) drift.push(`${name} — new: a type crossed the seam without its binding`);
+  else if (before.get(name) !== contents) drift.push(`${name} — changed`);
+}
+for (const name of before.keys()) {
+  if (!after.has(name)) drift.push(`${name} — stale: nothing generates this any more, delete it`);
+}
+
+if (drift.length > 0) {
+  // ⚠ What is on disk now is exactly what the Rust generated: a stale file is
+  // already gone, and a changed or new one is already there to be committed.
+  process.stderr.write(
+    '\n⛔ THE BINDINGS ARE OUT OF DATE\n' +
+      drift.map((line) => `  · ${line}\n`).join('') +
+      '\nA Rust type that crosses the seam changed and its TypeScript did not.\n' +
+      'They have just been regenerated in src/bindings/ — review and commit them.\n',
+  );
+  process.exit(1);
+}
+
+process.stdout.write(`bindings: ${after.size} generated type(s) match the Rust\n`);

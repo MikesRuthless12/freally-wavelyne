@@ -48,11 +48,17 @@ const resources = Object.fromEntries(
 /**
  * The locale the app should start in.
  *
- * ⚠ Reads the browser's language, not a stored preference — Settings owns the
- * stored one and it does not exist until Phase 1. An unshipped language falls
- * back to English rather than to a half-translated near-match.
+ * ⚠ **The stored choice wins over the machine's.** Somebody who went looking
+ * for the language picker meant it; falling back to the OS language on the next
+ * launch is exactly the failure that sends them looking again. `null` — the
+ * default — means "follow the machine", which is a real choice rather than an
+ * absent one.
+ *
+ * ⚠ An unshipped language falls back to English rather than to a
+ * half-translated near-match.
  */
-export function initialLocale(): string {
+export function initialLocale(stored?: string | null): string {
+  if (typeof stored === 'string' && LOCALE_CODES.includes(stored)) return stored;
   const preferred = typeof navigator === 'undefined' ? [] : navigator.languages;
   for (const candidate of preferred ?? []) {
     if (LOCALE_CODES.includes(candidate)) return candidate;

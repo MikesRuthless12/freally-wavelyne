@@ -20,14 +20,20 @@
 //! that can lie will, and a meter through a JSON IPC channel lies under load —
 //! meters read a shared-memory ring instead, from Phase 2.
 
+pub mod crash;
+pub mod store;
+pub mod window;
+
 use serde::Serialize;
+use ts_rs::TS;
 
 /// What the front end is told about the build it is running inside.
 ///
 /// ⛔ Every field here is a fact about *this build*. Nothing about the machine,
 /// the user or the session belongs in it — charter rule 3, and the legal and
 /// privacy matrix packet-captures a whole session to check.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
 pub struct BuildInfo {
     /// The version, read from `Cargo.toml` at compile time so it cannot drift
     /// from the tag the way a hand-maintained constant does.

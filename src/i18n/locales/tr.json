@@ -6,13 +6,118 @@
     "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
     "tagline": "Dört prodüktör. Tek oturum."
   },
+  "controls": {
+    "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
+  },
+  "eula": {
+    "agree": "Kabul ediyorum",
+    "decline": "Reddet",
+    "declinedBody": "Hiçbir şey kaybolmadı. Sözleşmeyi yeniden okuyup istediğiniz zaman kabul edebilirsiniz.",
+    "declinedTitle": "Freally Ronin çalışmıyor",
+    "readAgain": "Sözleşmeyi yeniden oku",
+    "readIt": "Sözleşmenin tamamını okudunuz.",
+    "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
+    "title": "Lisans sözleşmesi"
+  },
   "language": {
     "label": "Dil"
+  },
+  "panels": {
+    "editor": "Düzenleyici",
+    "explorer": "Dosya Gezgini",
+    "generators": "Üreteçler",
+    "group": "Paneller",
+    "mixer": "Mikser",
+    "room": "Oda",
+    "settings": "Ayarlar",
+    "tooNarrow": "Pencere {{region}} için fazla dar"
+  },
+  "regions": {
+    "arrangement": "Düzenleme",
+    "pending": "Burada henüz bir şey yok — {{region}} hâlâ yapılıyor."
+  },
+  "report": {
+    "copied": "Kopyalandı.",
+    "copy": "Panoya kopyala",
+    "dismiss": "İşe dön",
+    "dismissNotice": "Kapat",
+    "explanation": "Bir panel çizilmeyi bıraktı. Çalma durmadı ve hiçbir şey kaybolmadı — ses motoru, başarısız olan kodun hiçbirini çalıştırmaz.",
+    "lastPage": "Yakın zamanda bir panel çizilmeyi bıraktı.",
+    "lastPanic": "Geçen sefer Freally Ronin beklenmedik şekilde kapandı.",
+    "none": "Bu bilgisayarda rapor yok.",
+    "openFolder": "Rapor klasörünü aç",
+    "openIssue": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
+    "preparing": "Rapor hazırlanıyor…",
+    "privacy": "Aşağıdaki rapor yalnızca bu bilgisayarda. İçinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yok. Bilgisayarınızdan yalnızca göndermeyi seçerseniz çıkar.",
+    "save": "Bir kopya kaydet",
+    "title": "Arayüzde bir şeyler ters gitti"
+  },
+  "settings": {
+    "about": "Hakkında",
+    "action": "Eylem",
+    "appearance": "Görünüm",
+    "audio": "Ses",
+    "close": "Ayarları kapat",
+    "collaboration": "İş birliği",
+    "conflict": "Bu zaten {{action}} kısayolu.",
+    "credits": "Teşekkürler",
+    "creditsCount": "{{count}} bileşen; hepsi ücretsiz ve serbest lisanslı.",
+    "creditsFailed": "Bileşen listesi okunamadı.",
+    "creditsLoading": "Bileşen listesi okunuyor…",
+    "general": "Genel",
+    "language": "Dil",
+    "languageDescription": "Arayüz dili. Önce İngilizce, kalanı alfabetik.",
+    "midi": "MIDI",
+    "noBackend": "Uygulama içinde çalışmıyor",
+    "notYet": "Burada ayarlanacak bir şey henüz yok — {{section}} ayarları buraya gelecek.",
+    "plugins": "Eklentiler",
+    "pressAKey": "Bir tuşa basın…",
+    "privacy": "Hesap yok, telemetri yok, hiçbir otomatik bağlantı yok.",
+    "rebind": "{{action}} kısayolunu değiştir",
+    "recording": "Kayıt",
+    "reset": "Sıfırla",
+    "resetAction": "{{action}} kısayolunu varsayılana döndür",
+    "scale": "Arayüz ölçeği",
+    "scaleDescription": "Pencere genişliğinden hesaplanır. Önce biçim, sonra yazı.",
+    "shortcut": "Kısayol",
+    "shortcuts": "Kısayollar",
+    "shortcutsDescription": "Bir kısayola tıklayın, sonra istediğiniz tuşlara basın.",
+    "theme": "Tema",
+    "themeDescription": "Sistemi izleyin ya da birini seçin.",
+    "title": "Ayarlar",
+    "version": "Sürüm",
+    "viewAgreement": "Sözleşmeyi görüntüle"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Ayarları aç"
+    },
+    "panel": {
+      "editor": "Düzenleyiciyi göster ya da gizle",
+      "explorer": "Dosya Gezgini'ni göster ya da gizle",
+      "generators": "Üreteçleri göster ya da gizle",
+      "mixer": "Mikseri göster ya da gizle",
+      "room": "Odayı göster ya da gizle"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin başlatılıyor",
+    "skip": "Atla"
+  },
+  "splitter": {
+    "resize": "{{region}} boyutunu değiştir"
   },
   "theme": {
     "dark": "Koyu",
     "label": "Tema",
     "light": "Açık",
+    "system": "Sistem",
     "toggle": "Temayı değiştir"
+  },
+  "window": {
+    "close": "Kapat",
+    "maximize": "Ekranı kapla",
+    "minimize": "Simge durumuna küçült",
+    "restore": "Geri yükle"
   }
 }

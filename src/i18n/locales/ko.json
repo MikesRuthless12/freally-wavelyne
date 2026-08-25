@@ -6,13 +6,118 @@
     "subtitle": "피어 투 피어 협업이 내장된 DAW.",
     "tagline": "네 명의 프로듀서, 하나의 세션."
   },
+  "controls": {
+    "clearClip": "{{channel}} 의 클립 표시 지우기"
+  },
+  "eula": {
+    "agree": "동의",
+    "decline": "거부",
+    "declinedBody": "잃어버린 것은 없습니다. 언제든 계약을 다시 읽고 동의할 수 있습니다.",
+    "declinedTitle": "Freally Ronin 이(가) 실행되고 있지 않습니다",
+    "readAgain": "계약 다시 읽기",
+    "readIt": "계약 전문을 읽으셨습니다.",
+    "scrollToEnd": "계속하려면 끝까지 읽으세요.",
+    "title": "라이선스 계약"
+  },
   "language": {
     "label": "언어"
+  },
+  "panels": {
+    "editor": "편집기",
+    "explorer": "파일 탐색기",
+    "generators": "제너레이터",
+    "group": "패널",
+    "mixer": "믹서",
+    "room": "룸",
+    "settings": "설정",
+    "tooNarrow": "창이 {{region}} 을(를) 표시하기에 너무 좁습니다"
+  },
+  "regions": {
+    "arrangement": "어레인지",
+    "pending": "아직 아무것도 없습니다 — {{region}} 은(는) 아직 만드는 중입니다."
+  },
+  "report": {
+    "copied": "복사했습니다.",
+    "copy": "클립보드에 복사",
+    "dismiss": "작업으로 돌아가기",
+    "dismissNotice": "닫기",
+    "explanation": "패널이 그려지지 않았습니다. 재생은 멈추지 않았고 잃어버린 것도 없습니다 — 오디오 엔진은 실패한 코드를 전혀 실행하지 않습니다.",
+    "lastPage": "최근에 패널이 그려지지 않았습니다.",
+    "lastPanic": "지난번에 Freally Ronin 이(가) 예기치 않게 종료되었습니다.",
+    "none": "이 컴퓨터에는 보고서가 없습니다.",
+    "openFolder": "보고서 폴더 열기",
+    "openIssue": "브라우저에서 내용이 채워진 보고 열기",
+    "preparing": "보고서를 준비하는 중…",
+    "privacy": "아래 보고서는 이 컴퓨터에만 있습니다. 파일 경로도, 프로젝트 이름도, 다른 사람에 대한 정보도 담고 있지 않습니다. 보내기를 선택할 때만 컴퓨터를 떠납니다.",
+    "save": "사본 저장",
+    "title": "인터페이스에서 문제가 발생했습니다"
+  },
+  "settings": {
+    "about": "정보",
+    "action": "동작",
+    "appearance": "모양",
+    "audio": "오디오",
+    "close": "설정 닫기",
+    "collaboration": "협업",
+    "conflict": "이미 {{action}} 의 단축키입니다.",
+    "credits": "크레딧",
+    "creditsCount": "{{count}} 개의 구성 요소, 모두 무료이며 관대한 라이선스입니다.",
+    "creditsFailed": "구성 요소 목록을 읽지 못했습니다.",
+    "creditsLoading": "구성 요소 목록을 읽는 중…",
+    "general": "일반",
+    "language": "언어",
+    "languageDescription": "인터페이스 언어. 영어가 먼저, 나머지는 가나다순.",
+    "midi": "MIDI",
+    "noBackend": "앱 안에서 실행 중이 아닙니다",
+    "notYet": "여기에는 아직 설정할 것이 없습니다 — {{section}} 설정이 여기에 들어옵니다.",
+    "plugins": "플러그인",
+    "pressAKey": "키를 누르세요…",
+    "privacy": "계정 없음, 텔레메트리 없음, 어떤 자동 연결도 없음.",
+    "rebind": "{{action}} 의 단축키 변경",
+    "recording": "녹음",
+    "reset": "초기화",
+    "resetAction": "{{action}} 을(를) 기본값으로 되돌리기",
+    "scale": "인터페이스 배율",
+    "scaleDescription": "창 너비에서 계산합니다. 형태 먼저, 그다음 글자.",
+    "shortcut": "단축키",
+    "shortcuts": "단축키",
+    "shortcutsDescription": "단축키를 클릭한 뒤 원하는 키를 누르세요.",
+    "theme": "테마",
+    "themeDescription": "시스템을 따르거나 직접 고르세요.",
+    "title": "설정",
+    "version": "버전",
+    "viewAgreement": "계약 보기"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "설정 열기"
+    },
+    "panel": {
+      "editor": "편집기 표시 전환",
+      "explorer": "파일 탐색기 표시 전환",
+      "generators": "제너레이터 표시 전환",
+      "mixer": "믹서 표시 전환",
+      "room": "룸 표시 전환"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin 을(를) 시작하는 중입니다",
+    "skip": "건너뛰기"
+  },
+  "splitter": {
+    "resize": "{{region}} 크기 조절"
   },
   "theme": {
     "dark": "다크",
     "label": "테마",
     "light": "라이트",
+    "system": "시스템",
     "toggle": "테마 전환"
+  },
+  "window": {
+    "close": "닫기",
+    "maximize": "최대화",
+    "minimize": "최소화",
+    "restore": "이전 크기로 복원"
   }
 }

@@ -6,13 +6,118 @@
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
     "tagline": "Four producers. One session."
   },
+  "controls": {
+    "clearClip": "Clear the clip indicator on {{channel}}"
+  },
+  "eula": {
+    "agree": "Agree",
+    "decline": "Decline",
+    "declinedBody": "Nothing has been lost. Read the agreement again and accept it whenever you like.",
+    "declinedTitle": "Freally Ronin is not running",
+    "readAgain": "Read the agreement again",
+    "readIt": "You have read the whole agreement.",
+    "scrollToEnd": "Read to the end to continue.",
+    "title": "Licence agreement"
+  },
   "language": {
     "label": "Language"
+  },
+  "panels": {
+    "editor": "Editor",
+    "explorer": "File Explorer",
+    "generators": "Generators",
+    "group": "Panels",
+    "mixer": "Mixer",
+    "room": "Room",
+    "settings": "Settings",
+    "tooNarrow": "The window is too narrow for {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arrangement",
+    "pending": "Nothing here yet — {{region}} is still being built."
+  },
+  "report": {
+    "copied": "Copied.",
+    "copy": "Copy to clipboard",
+    "dismiss": "Back to work",
+    "dismissNotice": "Dismiss",
+    "explanation": "A panel stopped drawing. Playback did not stop and nothing has been lost — the audio engine runs none of the code that failed.",
+    "lastPage": "A panel stopped drawing recently.",
+    "lastPanic": "Freally Ronin closed unexpectedly last time.",
+    "none": "No reports on this machine.",
+    "openFolder": "Open the reports folder",
+    "openIssue": "Open a pre-filled issue in your browser",
+    "preparing": "Preparing the report…",
+    "privacy": "The report below is on this machine only. It contains no file paths, no project names and nothing about anyone else. It leaves your computer only if you choose to send it.",
+    "save": "Save a copy",
+    "title": "Something went wrong in the interface"
+  },
+  "settings": {
+    "about": "About",
+    "action": "Action",
+    "appearance": "Appearance",
+    "audio": "Audio",
+    "close": "Close settings",
+    "collaboration": "Collaboration",
+    "conflict": "That is already the shortcut for {{action}}.",
+    "credits": "Credits",
+    "creditsCount": "{{count}} components, every one of them free and permissively licensed.",
+    "creditsFailed": "The component list could not be read.",
+    "creditsLoading": "Reading the component list…",
+    "general": "General",
+    "language": "Language",
+    "languageDescription": "The interface language. English first, the rest alphabetically.",
+    "midi": "MIDI",
+    "noBackend": "Not running in the app",
+    "notYet": "Nothing to set here yet — this is where {{section}} settings will live.",
+    "plugins": "Plugins",
+    "pressAKey": "Press a key…",
+    "privacy": "No account, no telemetry, no automatic connections of any kind.",
+    "rebind": "Change the shortcut for {{action}}",
+    "recording": "Recording",
+    "reset": "Reset",
+    "resetAction": "Reset {{action}} to its default",
+    "scale": "Interface scale",
+    "scaleDescription": "Worked out from the window's width. Geometry, then type.",
+    "shortcut": "Shortcut",
+    "shortcuts": "Shortcuts",
+    "shortcutsDescription": "Click a shortcut, then press the keys you want.",
+    "theme": "Theme",
+    "themeDescription": "Follow the system, or choose one.",
+    "title": "Settings",
+    "version": "Version",
+    "viewAgreement": "View the agreement"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Open settings"
+    },
+    "panel": {
+      "editor": "Show or hide the Editor",
+      "explorer": "Show or hide the File Explorer",
+      "generators": "Show or hide the Generators",
+      "mixer": "Show or hide the Mixer",
+      "room": "Show or hide the Room"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin is starting",
+    "skip": "Skip"
+  },
+  "splitter": {
+    "resize": "Resize {{region}}"
   },
   "theme": {
     "dark": "Dark",
     "label": "Theme",
     "light": "Light",
+    "system": "System",
     "toggle": "Switch theme"
+  },
+  "window": {
+    "close": "Close",
+    "maximize": "Maximise",
+    "minimize": "Minimise",
+    "restore": "Restore down"
   }
 }

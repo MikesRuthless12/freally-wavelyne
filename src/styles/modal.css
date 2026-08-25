@@ -1,0 +1,366 @@
+/*
+ * Modals, and the Settings modal in particular.
+ *
+ * ⚠ **Positioned siblings paint over static ones.** TRAP 6, and Freally MIDI
+ * Master lost a phase to it: an element beside something `position: absolute;
+ * inset: 0` needs positioning of its own or it sits invisible behind it. Every
+ * layer here declares its own `position` and `z-index` for exactly that reason,
+ * including the ones that look like they do not need to.
+ */
+
+.ronin-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  /* ⚠ Not `--color-bg` at an opacity: the ground behind a modal has to darken
+   * in **both** themes, and the light theme's background is nearly white. */
+  background: rgb(0 0 0 / 45%);
+}
+
+.ronin-modal {
+  position: relative;
+  z-index: 51;
+  display: flex;
+  width: min(900px, 100%);
+  height: min(620px, 100%);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+}
+
+.ronin-modal-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ronin-modal-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: calc(var(--text-h2) * var(--ui-type-scale));
+}
+
+.ronin-modal-close {
+  display: inline-flex;
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+}
+
+.ronin-modal-close:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ronin-modal-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+/* ── The section list ──────────────────────────────────────────────────────*/
+.ronin-settings-nav {
+  display: flex;
+  overflow-y: auto;
+  width: calc(var(--space-8) * 3);
+  flex: none;
+  flex-direction: column;
+  padding: var(--space-2);
+  gap: 2px;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.ronin-settings-tab {
+  min-height: var(--hit-target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+  /* ⚠ `start`, not `left`. RTL is real. */
+  text-align: start;
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.ronin-settings-tab:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* ⛔ The selected section differs in background AND in a leading rule, not in
+ * colour alone. */
+.ronin-settings-tab[aria-selected='true'] {
+  background: var(--color-surface-2);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+  color: var(--color-primary);
+}
+
+.ronin-settings-panel {
+  min-width: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.ronin-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ronin-readout {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-variant-numeric: tabular-nums;
+}
+
+.ronin-about-name {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: calc(var(--text-h2) * var(--ui-type-scale));
+}
+
+/* ── Shortcuts ─────────────────────────────────────────────────────────────*/
+.ronin-shortcut-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.ronin-shortcut-table th,
+.ronin-shortcut-table td {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.ronin-shortcut-action {
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+.ronin-shortcut-chord {
+  min-width: calc(var(--space-8) + var(--space-4));
+  min-height: var(--hit-target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ⛔ Capturing differs in the ring as well as the colour, and the button's text
+ * changes to "Press a key" — three signals, one of which is words. */
+.ronin-shortcut-chord[data-capturing='true'] {
+  border-color: var(--color-primary);
+  box-shadow: var(--glow-primary);
+  color: var(--color-primary);
+}
+
+.ronin-shortcut-reset {
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+}
+
+.ronin-shortcut-reset:disabled {
+  opacity: 0.3;
+}
+
+.ronin-shortcut-conflict {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ── Credits ───────────────────────────────────────────────────────────────*/
+.ronin-credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ronin-credit {
+  display: flex;
+  gap: var(--space-3);
+  padding-block: 2px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+}
+
+.ronin-credit-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-credit-version,
+.ronin-credit-licence {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+}
+
+/* ⚠ Visible to a screen reader, invisible on screen. `display: none` would take
+ * it out of the accessibility tree too, which is the opposite of the point.
+ *
+ * ⚠ **The 1 × 1 + `overflow: hidden` form, deliberately not `clip-path`.**
+ * The usual recipe uses `clip-path: inset(50%)`, and `motion.cut.test.tsx`
+ * forbids `clip-path` outside `motion.css` — because that is how a second wipe
+ * gets written. Rather than carve an exception into a gate that guards
+ * something else entirely, this uses the older form, which works identically
+ * and needs no exception. */
+.ronin-visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The first-run agreement — § F-27.
+ *
+ * ⛔ Above everything, including the splash and the titlebar. It is the one
+ * surface in Ronin that is deliberately impossible to get past: no dismiss, no
+ * `Esc`, and a scrim that covers the window rather than dimming it.
+ * ───────────────────────────────────────────────────────────────────────── */
+/* ⚠ Worn **with** `.ronin-modal-scrim`, which carries the six declarations the
+ * two share. Only the two that differ live here — and both are deliberate. */
+.ronin-eula-scrim {
+  /* ⛔ Above everything, including the splash and the titlebar. */
+  z-index: 300;
+  /* ⚠ Opaque, not translucent. A first-run gate you can read the application
+   * through invites the user to try to reach it. */
+  background: var(--color-bg);
+}
+
+/* ⚠ Worn with `.ronin-modal`. The float's border, radius, surface and shadow
+ * are the product's, not this dialog's — written out again, a change to the
+ * float had to be made in two places and one of them would be missed. */
+.ronin-eula {
+  width: min(820px, 100%);
+  height: min(680px, 100%);
+}
+
+.ronin-eula-inert {
+  /* ⚠ `height` and not just `min-height`: it beats both `.ronin-modal`'s
+   * `min(620px, 100%)` and `.ronin-eula`'s, so the declined card is the size of
+   * its own words rather than a full-height dialog with three lines in it. */
+  height: auto;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.ronin-eula-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+/* ⚠ The agreement is Markdown and it is shown as plain text on purpose:
+ * rendering it would put a Markdown parser between a legal document and the
+ * person agreeing to it, and any renderer bug becomes a clause nobody can
+ * read. `pre-wrap` keeps the line breaks the file has and still wraps. */
+.ronin-eula-pre {
+  margin: 0;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ronin-eula-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-eula-agree,
+.ronin-eula-decline {
+  min-height: var(--hit-target-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+.ronin-eula-agree {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-bg);
+}
+
+/* ⛔ Disabled until the text has been read to the end, and it looks disabled —
+ * a button that is greyed and still pressable is worse than either. */
+.ronin-eula-agree:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-3);
+  opacity: 0.6;
+}
+
+/* ───────────────────────────────────────────────────────────────────
+ * The crash notice in Settings → General.
+ *
+ * ⚠ A warning-coloured border and a heading, not a red banner: § F-28's second
+ * failure class left the transport running and the project intact. Alarming
+ * somebody about a blank panel is how they learn to ignore the notice that
+ * matters.
+ * ────────────────────────────────────────────────────────────────── */
+.ronin-crash-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+}
+
+.ronin-crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

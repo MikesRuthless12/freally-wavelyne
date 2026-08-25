@@ -1,0 +1,230 @@
+/**
+ * § F-22's two rules, as gates.
+ *
+ * 1. ⛔ **Never a second wipe implementation.** One gesture everywhere is the
+ *    whole premise — "a signature recognisable from a two-second clip" — and it
+ *    survives exactly as long as nobody hand-rolls a `clip-path` for one modal
+ *    in a hurry. That is a scan, because it is not a claim a reviewer can hold
+ *    in their head across a codebase.
+ *
+ * 2. ⛔ **Reduced motion is a different path, not a faster one.** The wipe layer
+ *    is never mounted under the setting, and neither is the blade. Shortening
+ *    the duration would still move a blade across the screen, just briefly,
+ *    which is exactly what makes somebody with a vestibular disorder ill.
+ */
+
+import { render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { isTestFile, walk } from '../../test/files';
+import { stripComments } from '../../styles/tokens.parse';
+
+import { CutSweep } from './Cut';
+import { useCut } from './useCut';
+
+/**
+ * A minimal consumer of `useCut`.
+ *
+ * ⚠ There is no `<Cut>` wrapper to test any more, and its absence is the
+ * point: `.ronin-cut` sets `mask-image`, which creates a stacking context, so a
+ * modal wrapped in one had its scrim trapped inside it and the layout's
+ * splitters painted over the dialog. Every consumer now puts the class on its
+ * own element — which is what this stands in for.
+ */
+function Subject({ show, children }: { show: boolean; children: React.ReactNode }) {
+  const cut = useCut(show);
+  if (!cut.rendered) return null;
+  if (cut.className === 'ronin-fade') {
+    return (
+      <div className="ronin-fade" data-cut={cut.direction} data-testid="subject">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <div className="ronin-cut" data-cut={cut.direction} data-testid="subject">
+      {children}
+    </div>
+  );
+}
+
+const SRC = join(__dirname, '..', '..');
+
+/**
+ * A file's code, without its prose.
+ *
+ * ⚠ Watched happening: the first version of this scan flagged `tokens.css`,
+ * whose comment **explains why `clip-path` is not used**. A gate that fires on
+ * its own documentation is a gate somebody deletes rather than reads — and the
+ * glyph token test learned the same lesson one directory over.
+ */
+const codeOf = (file: string): string =>
+  stripComments(readFileSync(file, 'utf8')).replace(/\/\/.*$/gm, '');
+
+/** Makes `prefers-reduced-motion: reduce` match, the way a real setting would. */
+function setReducedMotion(reduced: boolean): void {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: reduced && query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+afterEach(() => {
+  setReducedMotion(false);
+});
+
+describe('§ F-22: one wipe, and only one', () => {
+  const stylesheets = walk(SRC).filter((file) => file.endsWith('.css'));
+  const components = walk(SRC).filter((file) => /\.tsx?$/.test(file) && !isTestFile(file));
+
+  it('finds files to scan at all', () => {
+    expect(stylesheets.length).toBeGreaterThan(2);
+    expect(components.length).toBeGreaterThan(5);
+  });
+
+  it('declares every cut keyframe in one stylesheet', () => {
+    const declaring = stylesheets
+      .filter((file) => /@keyframes\s+ronin-(cut|blade)/.test(codeOf(file)))
+      .map((file) => relative(SRC, file).replaceAll('\\', '/'));
+    expect(declaring).toEqual(['styles/motion.css']);
+  });
+
+  it('lets no stylesheet but motion.css reach for a wipe', () => {
+    // ⛔ `clip-path` and `mask-image` are how a second wipe gets written. Both
+    // are legitimate elsewhere one day — a waveform clip, a meter mask — and
+    // when that day comes this list grows *with a reason beside it*, which is
+    // the point.
+    const offenders = stylesheets
+      .filter((file) => !file.endsWith(join('styles', 'motion.css')))
+      .filter((file) => /clip-path|mask-image/.test(codeOf(file)))
+      .map((file) => relative(SRC, file).replaceAll('\\', '/'));
+    expect(offenders, `a second wipe lives here:\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('lets no component animate a wipe inline', () => {
+    const offenders = components
+      .filter((file) => /clipPath|maskImage|WebkitMaskImage/.test(codeOf(file)))
+      .map((file) => relative(SRC, file).replaceAll('\\', '/'));
+    expect(offenders, `a component rolls its own wipe:\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('wipes IN to the opaque end and OUT to the transparent one', () => {
+    // ⛔ **The bug this exists for.** The mask is three times the box: at
+    // `0% 0%` the element shows the gradient's transparent third and is
+    // **invisible**; at `100% 100%` it shows the opaque third and is fully
+    // drawn. These were the wrong way round for a whole task — every modal,
+    // every region and the splash faded to blank about 260 ms after appearing,
+    // while staying perfectly clickable, because CSS masking does not affect hit
+    // testing. `toBeVisible()`, `click()` and every attribute assertion in the
+    // suite went on passing over an empty window. It was found by looking at a
+    // screenshot.
+    const css = readFileSync(join(SRC, 'styles', 'motion.css'), 'utf8');
+
+    /**
+     * The `from` and `to` mask positions of one keyframe block.
+     *
+     * ⚠ Found by `indexOf` rather than by a constructed `RegExp`. A pattern
+     * built in a template literal silently loses its backslashes — `\s` becomes
+     * a plain `s` — so the first version of this matched nothing, returned
+     * `undefined` for both ends, and would have failed *whatever* the CSS said.
+     */
+    const framesOf = (name: string) => {
+      const at = css.indexOf(`@keyframes ${name}`);
+      expect(at, `motion.css has no @keyframes ${name}`).toBeGreaterThanOrEqual(0);
+      const body = css.slice(at, css.indexOf('\n}', at));
+      const positions = [...body.matchAll(/[^-]mask-position:\s*([^;]+);/g)].map((match) =>
+        (match[1] ?? '').trim(),
+      );
+      expect(positions.length, `${name} sets no mask-position`).toBe(2);
+      return { from: positions[0], to: positions[1] };
+    };
+
+    const entering = framesOf('ronin-cut-in');
+    const leaving = framesOf('ronin-cut-out');
+
+    expect(entering.to, 'an entrance must end fully drawn').toBe('100% 100%');
+    expect(entering.from, 'an entrance must start hidden').toBe('0% 0%');
+    expect(leaving.to, 'an exit must end hidden').toBe('0% 0%');
+    expect(leaving.from, 'an exit must start fully drawn').toBe('100% 100%');
+  });
+
+  it('never lets the blade take a click', () => {
+    // ⛔ § F-22: the cut never blocks input. A full-screen overlay that eats
+    // clicks for 260 ms is a modal that cannot be dismissed by the first person
+    // who tries — and it is invisible in every screenshot.
+    const css = readFileSync(join(SRC, 'styles', 'motion.css'), 'utf8');
+    const blade = /\.ronin-blade\s*\{([^}]*)\}/.exec(css);
+    const sweep = /\.ronin-sweep\s*\{([^}]*)\}/.exec(css);
+    expect(blade?.[1], 'the blade has no pointer-events rule').toMatch(/pointer-events:\s*none/);
+    expect(sweep?.[1], 'the sweep has no pointer-events rule').toMatch(/pointer-events:\s*none/);
+  });
+});
+
+describe('§ F-22: reduced motion is a different tree', () => {
+  it('mounts the wipe layer when motion is allowed', () => {
+    setReducedMotion(false);
+    render(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveClass('ronin-cut');
+    expect(screen.getByTestId('subject')).not.toHaveClass('ronin-fade');
+  });
+
+  it('never mounts the wipe layer under the setting', () => {
+    // ⛔ THE assertion. Not "the duration is shorter" — the class that carries
+    // the mask is not on the element at all.
+    setReducedMotion(true);
+    render(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveClass('ronin-fade');
+    expect(screen.getByTestId('subject')).not.toHaveClass('ronin-cut');
+  });
+
+  it('renders no sweep at all under the setting', () => {
+    setReducedMotion(true);
+    const { container } = render(<CutSweep direction="in" />);
+    // ⛔ Nothing, not a hidden something. The theme still changes; a blade does
+    // not cross the screen while it does.
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('renders the sweep when motion is allowed', () => {
+    setReducedMotion(false);
+    render(<CutSweep direction="in" />);
+    expect(screen.getByTestId('cut-sweep')).toBeInTheDocument();
+    expect(screen.getByTestId('cut-sweep').firstElementChild).toHaveClass('ronin-blade');
+  });
+
+  it('keeps its children mounted while it leaves', () => {
+    // ⚠ The whole reason `useCut` exists. React unmounts immediately, so an
+    // exit animation needs something that outlives the decision to remove it.
+    const { rerender } = render(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    rerender(
+      <Subject show={false}>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'out');
+    expect(screen.getByText('content')).toBeInTheDocument();
+  });
+});

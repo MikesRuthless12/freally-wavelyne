@@ -1,0 +1,219 @@
+/*
+ * The splash — § F-21, `docs/splash-spec.md`.
+ *
+ * ⚠ **Positioned siblings paint over static ones** (TRAP 6). Every layer here
+ * declares its own `position` and `z-index`, including the ones that look like
+ * they do not need to: the rim-light is `inset: 0` and anything beside it
+ * without positioning of its own would sit invisible behind it. Freally MIDI
+ * Master lost a phase to exactly that.
+ *
+ * ⛔ **There is no reduced-motion variant of the leap in this file.** The
+ * component renders a different tree under the setting and the animated classes
+ * are never mounted at all — a shorter leap is still a leap.
+ */
+
+.ronin-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  background: var(--color-bg);
+}
+
+/* ── The figure ────────────────────────────────────────────────────────────
+ * ⚠ The blur placeholder is the element's *background*, so it is on screen
+ * before the real image decodes and disappears underneath it when it does —
+ * no swap, no flash, and nothing to sequence. */
+.ronin-splash-figure {
+  position: relative;
+  z-index: 2;
+  height: min(58vh, 640px);
+  width: auto;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  animation: ronin-splash-leap var(--duration-splash) var(--ease-blade) both;
+}
+
+/* ⛔ The leap: toward the viewer, not merely bigger. The translate is what makes
+ * it read as arriving rather than as zooming. */
+@keyframes ronin-splash-leap {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(0);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  /* 1400 ms of 2400 is 58 % — the leap lands where the strike begins. */
+  58% {
+    opacity: 1;
+    transform: scale(1.06) translateY(4%);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.06) translateY(4%);
+  }
+}
+
+/* ── The warm rim-light ───────────────────────────────────────────────────*/
+.ronin-splash-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgb(255 214 170 / 22%) 0%, transparent 62%);
+  animation: ronin-splash-light var(--duration-splash) var(--ease-standard) both;
+}
+
+@keyframes ronin-splash-light {
+  0% {
+    opacity: 0;
+  }
+
+  58% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0.55;
+  }
+}
+
+/* ── The wordmark ─────────────────────────────────────────────────────────*/
+.ronin-splash-wordmark {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  animation: ronin-splash-wordmark var(--duration-splash) var(--ease-standard) both;
+}
+
+@keyframes ronin-splash-wordmark {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.34em;
+  }
+
+  8% {
+    opacity: 0.3;
+  }
+
+  /* 900 ms of 2400 is 37 %, 1400 is 58 % — the wordmark reaches full just as
+   * the blade arrives. */
+  37% {
+    opacity: 0.3;
+  }
+
+  58% {
+    opacity: 1;
+    letter-spacing: 0.28em;
+  }
+
+  100% {
+    opacity: 1;
+    letter-spacing: 0.28em;
+  }
+}
+
+/* ── The strike ───────────────────────────────────────────────────────────
+ * ⛔ One `--blade` streak on the app's shared −22° axis, and a brief flash over
+ * everything. It exists only for its own 100 ms — the component mounts it and
+ * unmounts it rather than leaving it at zero opacity, because a full-screen
+ * layer that is only invisible is still a layer the compositor pays for on
+ * every frame. */
+.ronin-splash-strike {
+  position: absolute;
+  inset: -50%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--cut-angle),
+    transparent 49.4%,
+    var(--blade) 50%,
+    transparent 50.6%
+  );
+  animation: ronin-splash-strike 100ms linear both;
+}
+
+@keyframes ronin-splash-strike {
+  from {
+    transform: translate(-55%, -55%);
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(55%, 55%);
+    opacity: 1;
+  }
+}
+
+/* ── The cut ────────────────────────────────────────────────────
+ * ⛔ **There is deliberately no wipe in this file.** § F-21 asks for *"the
+ * diagonal wipe (`--duration-cut`, `--ease-blade`)"* — the same one every modal
+ * uses — so the component wears `.ronin-cut` from `motion.css` and leaves along
+ * that shared line. A second `mask-image` here would be a second implementation
+ * of the app's one gesture, and `motion.cut.test.tsx` fails the build on one.
+ * ────────────────────────────────────────────────────────────────── */
+
+/* ── The reduced-motion path ──────────────────────────────────────────────
+ * ⛔ A still frame and a determinate line. The component does not mount the
+ * animated layers at all, and `tokens.css` zeroes every duration underneath it
+ * as a floor. */
+.ronin-splash[data-reduced='true'] .ronin-splash-figure,
+.ronin-splash[data-reduced='true'] .ronin-splash-wordmark {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.ronin-splash-progress {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  width: min(320px, 60vw);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-border);
+}
+
+.ronin-splash-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+/* ── Skip ─────────────────────────────────────────────────────────────────
+ * ⛔ A real button, because a splash that can only be skipped with a mouse is
+ * one a keyboard user waits out on every launch. It sits where a version string
+ * would and is deliberately quiet. */
+.ronin-splash-skip {
+  position: absolute;
+  z-index: 6;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+}
+
+.ronin-splash-skip:hover,
+.ronin-splash-skip:focus-visible {
+  border-color: var(--color-border);
+  color: var(--color-text-2);
+}

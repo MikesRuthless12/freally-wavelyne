@@ -17,16 +17,25 @@
  * that needs a native image library is a step that breaks on somebody's machine
  * on the day they need it.
  *
- * Run: `node scripts/generate-icon.mjs`, then `npx tauri icon images/icon-source.png`
+ * ⚠ **SUPERSEDED as the shipped icon, 2026-08-24.** Owner instruction: the
+ * splash figure itself is the application icon, cut out of its own matte by
+ * `scripts/make-app-icon.mjs`, which writes `images/icon-source.png` — the file
+ * `npx tauri icon` actually consumes. The argument below still stands and is a
+ * row in `Live-To-Do.md`: judge the figure at 16 px on a real taskbar. This
+ * script is kept, writing `images/icon-mark.png`, so reversing that decision is
+ * one command rather than an archaeology exercise.
+ *
+ * Run: `node scripts/generate-icon.mjs`, then `npx tauri icon images/icon-mark.png`
  */
 
-import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
+
+import { encodePng } from './lib/png.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const SIZE = 1024;
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'images', 'icon-source.png');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'images', 'icon-mark.png');
 
 // ── The palette, from src/styles/tokens.css ─────────────────────────────────
 // ⚠ Copied rather than imported: this script runs before any bundler and CSS
@@ -112,53 +121,6 @@ for (let py = 0; py < SIZE; py += 1) {
   }
 }
 
-// ── PNG container ───────────────────────────────────────────────────────────
-function chunk(type, data) {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length, 0);
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body), 0);
-  return Buffer.concat([length, body, crc]);
-}
-
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(buffer) {
-  let c = 0xffffffff;
-  for (const byte of buffer) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-// PNG wants a filter byte in front of every scanline. Filter 0 (none) keeps
-// this readable; deflate does the compressing.
-const raw = Buffer.alloc(SIZE * (SIZE * 4 + 1));
-for (let y = 0; y < SIZE; y += 1) {
-  raw[y * (SIZE * 4 + 1)] = 0;
-  pixels.copy(raw, y * (SIZE * 4 + 1) + 1, y * SIZE * 4, (y + 1) * SIZE * 4);
-}
-
-const ihdr = Buffer.alloc(13);
-ihdr.writeUInt32BE(SIZE, 0);
-ihdr.writeUInt32BE(SIZE, 4);
-ihdr[8] = 8; // bit depth
-ihdr[9] = 6; // colour type: RGBA
-ihdr[10] = 0; // deflate
-ihdr[11] = 0; // adaptive filtering
-ihdr[12] = 0; // no interlace
-
-writeFileSync(
-  OUT,
-  Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
-  ]),
-);
+writeFileSync(OUT, encodePng({ width: SIZE, height: SIZE, data: pixels }));
 
 process.stdout.write(`wrote ${OUT} (${SIZE}x${SIZE})\n`);

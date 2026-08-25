@@ -6,13 +6,118 @@
     "subtitle": "Uma DAW com colaboração ponto a ponto integrada.",
     "tagline": "Quatro produtores. Uma sessão."
   },
+  "controls": {
+    "clearClip": "Limpar o indicador de clipe de {{channel}}"
+  },
+  "eula": {
+    "agree": "Concordo",
+    "decline": "Recusar",
+    "declinedBody": "Nada foi perdido. Leia o contrato de novo e aceite quando quiser.",
+    "declinedTitle": "O Freally Ronin não está em execução",
+    "readAgain": "Ler o contrato de novo",
+    "readIt": "Você leu todo o contrato.",
+    "scrollToEnd": "Leia até o fim para continuar.",
+    "title": "Contrato de licença"
+  },
   "language": {
     "label": "Idioma"
+  },
+  "panels": {
+    "editor": "Editor",
+    "explorer": "Explorador de arquivos",
+    "generators": "Geradores",
+    "group": "Painéis",
+    "mixer": "Mixer",
+    "room": "Sala",
+    "settings": "Configurações",
+    "tooNarrow": "A janela é estreita demais para {{region}}"
+  },
+  "regions": {
+    "arrangement": "Arranjo",
+    "pending": "Ainda não há nada aqui — {{region}} ainda está sendo construído."
+  },
+  "report": {
+    "copied": "Copiado.",
+    "copy": "Copiar para a área de transferência",
+    "dismiss": "Voltar ao trabalho",
+    "dismissNotice": "Dispensar",
+    "explanation": "Um painel parou de ser desenhado. A reprodução não parou e nada foi perdido — o motor de áudio não executa nada do código que falhou.",
+    "lastPage": "Recentemente um painel parou de ser desenhado.",
+    "lastPanic": "Da última vez o Freally Ronin fechou inesperadamente.",
+    "none": "Nenhum relatório nesta máquina.",
+    "openFolder": "Abrir a pasta de relatórios",
+    "openIssue": "Abrir um relato preenchido no seu navegador",
+    "preparing": "Preparando o relatório…",
+    "privacy": "O relatório abaixo está apenas nesta máquina. Não contém caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas. Só sai do seu computador se você escolher enviá-lo.",
+    "save": "Salvar uma cópia",
+    "title": "Algo deu errado na interface"
+  },
+  "settings": {
+    "about": "Sobre",
+    "action": "Ação",
+    "appearance": "Aparência",
+    "audio": "Áudio",
+    "close": "Fechar configurações",
+    "collaboration": "Colaboração",
+    "conflict": "Esse já é o atalho de {{action}}.",
+    "credits": "Créditos",
+    "creditsCount": "{{count}} componentes, todos gratuitos e com licença permissiva.",
+    "creditsFailed": "Não foi possível ler a lista de componentes.",
+    "creditsLoading": "Lendo a lista de componentes…",
+    "general": "Geral",
+    "language": "Idioma",
+    "languageDescription": "O idioma da interface. Inglês primeiro, o resto em ordem alfabética.",
+    "midi": "MIDI",
+    "noBackend": "Não está rodando no aplicativo",
+    "notYet": "Ainda não há nada para configurar aqui — as configurações de {{section}} virão para cá.",
+    "plugins": "Plugins",
+    "pressAKey": "Pressione uma tecla…",
+    "privacy": "Sem conta, sem telemetria, sem conexões automáticas de nenhum tipo.",
+    "rebind": "Alterar o atalho de {{action}}",
+    "recording": "Gravação",
+    "reset": "Redefinir",
+    "resetAction": "Voltar {{action}} ao padrão",
+    "scale": "Escala da interface",
+    "scaleDescription": "Calculada a partir da largura da janela. Geometria e depois texto.",
+    "shortcut": "Atalho",
+    "shortcuts": "Atalhos",
+    "shortcutsDescription": "Clique em um atalho e depois pressione as teclas que quiser.",
+    "theme": "Tema",
+    "themeDescription": "Seguir o sistema ou escolher um.",
+    "title": "Configurações",
+    "version": "Versão",
+    "viewAgreement": "Ver o contrato"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Abrir configurações"
+    },
+    "panel": {
+      "editor": "Mostrar ou ocultar o Editor",
+      "explorer": "Mostrar ou ocultar o Explorador de arquivos",
+      "generators": "Mostrar ou ocultar os Geradores",
+      "mixer": "Mostrar ou ocultar o Mixer",
+      "room": "Mostrar ou ocultar a Sala"
+    }
+  },
+  "splash": {
+    "loading": "O Freally Ronin está iniciando",
+    "skip": "Pular"
+  },
+  "splitter": {
+    "resize": "Redimensionar {{region}}"
   },
   "theme": {
     "dark": "Escuro",
     "label": "Tema",
     "light": "Claro",
+    "system": "Sistema",
     "toggle": "Alternar tema"
+  },
+  "window": {
+    "close": "Fechar",
+    "maximize": "Maximizar",
+    "minimize": "Minimizar",
+    "restore": "Restaurar"
   }
 }

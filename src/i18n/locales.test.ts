@@ -35,6 +35,9 @@ const SRC_DIR = join(__dirname, '..');
  */
 const PRESERVED = new Set<string>([
   'app.name', // "Freally Ronin" — the product's name, in every language.
+  // ⚠ MIDI is an acronym and a standard's name. It is "MIDI" in all eighteen,
+  // and `build-prompts-guide.md` names it as the example of what belongs here.
+  'settings.midi',
 ]);
 
 /**
@@ -47,6 +50,29 @@ const PRESERVED = new Set<string>([
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // "Version" is the correct word in German and in French.
   'app.buildStatus': ['de', 'fr'],
+  // "Editor" is the ordinary word for one in all five, and it is what every
+  // other DAW's localised UI uses. ⚠ Not a shortcut: Indonesian, Polish,
+  // Turkish and the rest are translated, and they are still checked.
+  'panels.editor': ['de', 'es', 'it', 'nl', 'pt-BR'],
+  // Italian and Brazilian Portuguese both use the English word for a mixing
+  // desk in a studio context — "mixer" is what the hardware is called there.
+  'panels.mixer': ['it', 'pt-BR'],
+  // "Arrangement" is the ordinary word in German, French and Dutch — all three
+  // borrowed it from the same place English did.
+  'regions.arrangement': ['de', 'fr', 'nl'],
+  // "System" is the German word, spelled identically.
+  'theme.system': ['de'],
+  // "Audio" is the ordinary word in six of them — it is Latin, and they all
+  // took it unchanged.
+  'settings.audio': ['de', 'es', 'fr', 'id', 'it', 'nl'],
+  // Same story for "Plugins", which is English borrowed wholesale.
+  'settings.plugins': ['de', 'es', 'fr', 'pt-BR'],
+  // French spells "Action", "Collaboration" and "Version" exactly as English does.
+  'settings.action': ['fr'],
+  'settings.collaboration': ['fr'],
+  'settings.version': ['de', 'fr'],
+  // "General" is the Spanish word too, spelled identically.
+  'settings.general': ['es'],
 };
 
 /**
@@ -59,11 +85,23 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
-  // `ThemeToggle` builds `theme.dark` / `theme.light` from the current choice.
-  // ⚠ `system` is deliberately not here: it has no name of its own and the
-  // component reaches for `theme.label` instead. If that changes, this test is
-  // where it should stop being silent.
-  theme: ['dark', 'light'],
+  // `ThemeToggle` and Settings → Appearance build `theme.<choice>` from the
+  // current choice. ⚠ `system` joined the group at TASK-019: it has a name of
+  // its own now, because "Theme" told the user nothing about what pressing the
+  // button would do next.
+  theme: ['dark', 'light', 'system'],
+  // Settings → Shortcuts builds `shortcuts.<id>` for every row in the registry.
+  // ⛔ Every id is listed, not just the prefix: a prefix on its own cannot prove
+  // each member resolves, and a missing one renders as its own key in a table
+  // the user is reading to learn the bindings.
+  shortcuts: [
+    'panel.explorer',
+    'panel.generators',
+    'panel.editor',
+    'panel.mixer',
+    'panel.room',
+    'app.settings',
+  ],
 };
 
 /** Flattens a nested catalog to `a.b.c` → value. */

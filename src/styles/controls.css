@@ -1,0 +1,328 @@
+/*
+ * The core controls.
+ *
+ * ⚠ `product-vision.md` § Component philosophy: **controls are physical;
+ * surfaces are not.** Knobs and faders get real gradients, a real shadow and a
+ * real bearing; panels, headers and menus stay flat. This file is where that
+ * one exception lives, and it is deliberately the only place in Ronin with a
+ * gradient in it.
+ *
+ * ⛔ Every size derives from `--ui-scale` with `--hit-target-min` as a floor.
+ * § F-35: hit targets never go below 24 × 24, whatever the factor says.
+ */
+
+/* ── The knob ──────────────────────────────────────────────────────────────*/
+.ronin-knob-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-knob {
+  display: block;
+  /* ⛔ 28 px is the floor `product-vision.md` names: below it a knob cannot be
+   * gripped, and the indicator's angle stops being readable. */
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.ronin-knob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The bearing. A light from above, which is what makes it read as an object
+ * rather than as a circle. */
+.ronin-knob-body {
+  fill: var(--color-surface-2);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
+}
+
+.ronin-knob-rim {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.ronin-knob-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ronin-knob-fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ronin-knob-pointer {
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ronin-knob[data-dragging='true'] .ronin-knob-fill {
+  stroke: var(--color-primary-hot);
+}
+
+.ronin-knob-readout,
+.ronin-fader-readout {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ The readout is brighter while the control is held — "a value readout that
+ * appears on grab". It is always in the accessibility tree; this only changes
+ * how loudly it is drawn. */
+.ronin-knob-readout[data-dragging='true'],
+.ronin-fader-readout[data-dragging='true'] {
+  color: var(--color-text);
+}
+
+/* ── The fader ─────────────────────────────────────────────────────────────*/
+.ronin-fader-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-fader {
+  position: relative;
+  /* ⛔ § F-35: below 120 px of travel a fader cannot be set. */
+  width: var(--hit-target-min);
+  height: calc(120px * var(--ui-scale));
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.ronin-fader-track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 4px;
+  translate: -50% 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+.ronin-fader-fill {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  width: 4px;
+  translate: -50% 0;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+}
+
+.ronin-fader-cap {
+  position: absolute;
+  inset-inline-start: 50%;
+  width: calc(var(--space-5) * var(--ui-scale));
+  height: 18px;
+  translate: -50% 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
+  box-shadow: var(--shadow-float);
+}
+
+/* ── The meter ─────────────────────────────────────────────────────────────*/
+.ronin-meter-wrap {
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-meter {
+  position: relative;
+  width: calc(var(--space-3) * var(--ui-scale));
+  height: calc(120px * var(--ui-scale));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+.ronin-meter-bar {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  background: var(--meter-low);
+}
+
+.ronin-meter-bar[data-band='mid'] {
+  background: var(--meter-mid);
+}
+
+.ronin-meter-bar[data-band='hot'] {
+  background: var(--meter-hot);
+}
+
+/* The peak marker — a line, so it is a shape and not only a colour. */
+.ronin-meter-peak {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--color-text);
+}
+
+/* ⛔ The latch. It is a **marker**, not a red tint: clipping has to be visible
+ * to somebody who cannot see the difference between the top of the ladder and
+ * the rest of it. */
+.ronin-meter-clip {
+  width: calc(var(--space-3) * var(--ui-scale));
+  min-width: var(--hit-target-min);
+  min-height: var(--space-3);
+  height: var(--space-3);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface-2);
+}
+
+.ronin-meter-clip[data-clipped='true'] {
+  border-color: var(--meter-clip);
+  background: var(--meter-hot);
+  box-shadow: 0 0 0 1px var(--meter-clip) inset;
+}
+
+/* ── The toggle ────────────────────────────────────────────────────────────*/
+.ronin-toggle-row,
+.ronin-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+
+.ronin-toggle-text,
+.ronin-field-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ronin-toggle-label,
+.ronin-field-label {
+  color: var(--color-text);
+  font-size: calc(var(--text-body) * var(--ui-type-scale));
+}
+
+.ronin-toggle-description,
+.ronin-field-description {
+  color: var(--color-text-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.ronin-toggle {
+  position: relative;
+  flex: none;
+  width: calc(var(--space-8) - var(--space-4));
+  height: var(--hit-target-min);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--hit-target-min);
+  background: var(--color-surface-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-toggle[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+/* ⛔ The knob's POSITION is the other half of the state. Colour alone would
+ * leave this unreadable for anybody who cannot separate the two hues. */
+.ronin-toggle-knob {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: calc(var(--hit-target-min) - 6px);
+  height: calc(var(--hit-target-min) - 6px);
+  border-radius: 50%;
+  background: var(--color-text-2);
+  transition: inset-inline-start var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-toggle[aria-checked='true'] .ronin-toggle-knob {
+  inset-inline-start: calc(100% - var(--hit-target-min) + 4px);
+  background: var(--color-bg);
+}
+
+.ronin-toggle:disabled {
+  opacity: 0.4;
+}
+
+/* ── Fields ────────────────────────────────────────────────────────────────*/
+.ronin-select,
+.ronin-number {
+  min-height: var(--hit-target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.ronin-select:disabled,
+.ronin-number:disabled {
+  opacity: 0.5;
+}
+
+.ronin-number-wrap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ronin-number {
+  width: calc(var(--space-8) + var(--space-4));
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ronin-number-unit {
+  color: var(--color-text-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ⚠ The typed-value editor sits over the control it belongs to, so the value
+ * appears where the eye already is. */
+.ronin-typed-value {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  z-index: 3;
+  width: calc(var(--space-8) + var(--space-2));
+  translate: -50% 0;
+  padding: 2px var(--space-1);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+}

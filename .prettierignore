@@ -11,6 +11,10 @@ package-lock.json
 # ⛔ Generated — regenerating them is the only way they may change.
 src/assets/credits.generated.json
 THIRD-PARTY-NOTICES.md
+# ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
+# Formatting them would make `check-bindings.mjs` report drift on a tree nobody
+# changed, every time — the gate would cry wolf until somebody turned it off.
+src/bindings
 
 # ⛔ Hand-authored prose and legal text. Prettier rewrites Markdown tables,
 # list markers and emphasis, and a formatter silently restyling a licence, an

@@ -6,13 +6,118 @@
     "subtitle": "DAW z wbudowaną współpracą peer-to-peer.",
     "tagline": "Czterech producentów. Jedna sesja."
   },
+  "controls": {
+    "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
+  },
+  "eula": {
+    "agree": "Zgadzam się",
+    "decline": "Odrzuć",
+    "declinedBody": "Nic nie zostało utracone. Przeczytaj umowę ponownie i zaakceptuj ją, kiedy zechcesz.",
+    "declinedTitle": "Freally Ronin nie działa",
+    "readAgain": "Przeczytaj umowę ponownie",
+    "readIt": "Przeczytano całą umowę.",
+    "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
+    "title": "Umowa licencyjna"
+  },
   "language": {
     "label": "Język"
+  },
+  "panels": {
+    "editor": "Edytor",
+    "explorer": "Eksplorator plików",
+    "generators": "Generatory",
+    "group": "Panele",
+    "mixer": "Mikser",
+    "room": "Pokój",
+    "settings": "Ustawienia",
+    "tooNarrow": "Okno jest za wąskie dla: {{region}}"
+  },
+  "regions": {
+    "arrangement": "Aranżacja",
+    "pending": "Jeszcze nic tu nie ma — {{region}} jest w budowie."
+  },
+  "report": {
+    "copied": "Skopiowano.",
+    "copy": "Kopiuj do schowka",
+    "dismiss": "Wróć do pracy",
+    "dismissNotice": "Odrzuć",
+    "explanation": "Panel przestał się rysować. Odtwarzanie nie zostało przerwane i nic nie zginęło — silnik dźwięku nie wykonuje kodu, który zawiódł.",
+    "lastPage": "Niedawno panel przestał się rysować.",
+    "lastPanic": "Ostatnim razem Freally Ronin zamknął się nieoczekiwanie.",
+    "none": "Brak raportów na tym komputerze.",
+    "openFolder": "Otwórz folder raportów",
+    "openIssue": "Otwórz wypełnione zgłoszenie w przeglądarce",
+    "preparing": "Przygotowywanie raportu…",
+    "privacy": "Poniższy raport jest tylko na tym komputerze. Nie zawiera ścieżek plików, nazw projektów ani niczego o innych osobach. Opuści komputer wyłącznie wtedy, gdy zdecydujesz się go wysłać.",
+    "save": "Zapisz kopię",
+    "title": "Coś poszło nie tak w interfejsie"
+  },
+  "settings": {
+    "about": "O programie",
+    "action": "Czynność",
+    "appearance": "Wygląd",
+    "audio": "Dźwięk",
+    "close": "Zamknij ustawienia",
+    "collaboration": "Współpraca",
+    "conflict": "To już jest skrót dla: {{action}}.",
+    "credits": "Podziękowania",
+    "creditsCount": "Składników: {{count}} — wszystkie darmowe i na liberalnych licencjach.",
+    "creditsFailed": "Nie udało się wczytać listy składników.",
+    "creditsLoading": "Wczytywanie listy składników…",
+    "general": "Ogólne",
+    "language": "Język",
+    "languageDescription": "Język interfejsu. Angielski pierwszy, reszta alfabetycznie.",
+    "midi": "MIDI",
+    "noBackend": "Nie działa wewnątrz aplikacji",
+    "notYet": "Nie ma tu jeszcze czego ustawiać — tu znajdą się ustawienia: {{section}}.",
+    "plugins": "Wtyczki",
+    "pressAKey": "Naciśnij klawisz…",
+    "privacy": "Bez konta, bez telemetrii, bez żadnych automatycznych połączeń.",
+    "rebind": "Zmień skrót dla: {{action}}",
+    "recording": "Nagrywanie",
+    "reset": "Przywróć",
+    "resetAction": "Przywróć domyślny skrót dla: {{action}}",
+    "scale": "Skala interfejsu",
+    "scaleDescription": "Wyliczana z szerokości okna. Najpierw kształt, potem tekst.",
+    "shortcut": "Skrót",
+    "shortcuts": "Skróty",
+    "shortcutsDescription": "Kliknij skrót, a potem naciśnij wybrane klawisze.",
+    "theme": "Motyw",
+    "themeDescription": "Podążaj za systemem albo wybierz jeden.",
+    "title": "Ustawienia",
+    "version": "Wersja",
+    "viewAgreement": "Zobacz umowę"
+  },
+  "shortcuts": {
+    "app": {
+      "settings": "Otwórz ustawienia"
+    },
+    "panel": {
+      "editor": "Pokaż lub ukryj Edytor",
+      "explorer": "Pokaż lub ukryj Eksplorator plików",
+      "generators": "Pokaż lub ukryj Generatory",
+      "mixer": "Pokaż lub ukryj Mikser",
+      "room": "Pokaż lub ukryj Pokój"
+    }
+  },
+  "splash": {
+    "loading": "Freally Ronin się uruchamia",
+    "skip": "Pomiń"
+  },
+  "splitter": {
+    "resize": "Zmień rozmiar: {{region}}"
   },
   "theme": {
     "dark": "Ciemny",
     "label": "Motyw",
     "light": "Jasny",
+    "system": "Systemowy",
     "toggle": "Zmień motyw"
+  },
+  "window": {
+    "close": "Zamknij",
+    "maximize": "Maksymalizuj",
+    "minimize": "Minimalizuj",
+    "restore": "Przywróć"
   }
 }
