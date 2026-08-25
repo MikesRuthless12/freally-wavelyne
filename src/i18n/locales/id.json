@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Versi {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "Dalam pengembangan. Tidak ada unduhan sampai versi 1.0.0.",
+    "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
+    "tagline": "Empat produser. Satu sesi."
+  },
+  "language": {
+    "label": "Bahasa"
+  },
+  "theme": {
+    "dark": "Gelap",
+    "label": "Tampilan",
+    "light": "Terang",
+    "toggle": "Ganti tampilan"
+  }
+}

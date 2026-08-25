@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "Phiên bản {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "Đang phát triển. Không có bản tải xuống cho đến phiên bản 1.0.0.",
+    "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
+    "tagline": "Bốn nhà sản xuất. Một phiên làm việc."
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  },
+  "theme": {
+    "dark": "Tối",
+    "label": "Giao diện",
+    "light": "Sáng",
+    "toggle": "Đổi giao diện"
+  }
+}

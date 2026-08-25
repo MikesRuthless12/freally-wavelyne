@@ -1,0 +1,18 @@
+{
+  "app": {
+    "buildStatus": "버전 {{version}} · {{target}}",
+    "name": "Freally Ronin",
+    "noDownloads": "개발 중입니다. 버전 1.0.0 전에는 다운로드가 없습니다.",
+    "subtitle": "피어 투 피어 협업이 내장된 DAW.",
+    "tagline": "네 명의 프로듀서, 하나의 세션."
+  },
+  "language": {
+    "label": "언어"
+  },
+  "theme": {
+    "dark": "다크",
+    "label": "테마",
+    "light": "라이트",
+    "toggle": "테마 전환"
+  }
+}

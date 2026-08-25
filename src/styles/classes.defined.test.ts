@@ -1,0 +1,123 @@
+/**
+ * Gate 3 of 4 — **no orphan classes, and no pixels where a token belongs.**
+ *
+ * Tailwind 4 generates utilities on demand, so "is this class defined?" cannot
+ * mean "does a `.foo {}` rule exist" the way it did in a hand-written
+ * stylesheet. It means two things here, and both are Build Philosophy §8:
+ *
+ *   1. ⛔ **Every arbitrary value in a class is a `var(--token)`.** A
+ *      `bg-[#1a1a1a]` or a `p-[13px]` is a hard-coded value wearing a utility's
+ *      clothes: it breaks the light theme exactly as a raw hex in a stylesheet
+ *      would, and ESLint's hex rule cannot see inside a class string.
+ *   2. ⛔ **Our own classes are namespaced `ronin-`, and every one of them is
+ *      declared in a stylesheet.** Anything not so namespaced is Tailwind's.
+ *      Without the namespace there is no way to tell a typo'd utility (silent,
+ *      no styles) from a project class (should exist) — which is what makes an
+ *      orphan-class check possible at all.
+ */
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const SRC_DIR = join(__dirname, '..');
+
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(path));
+    else out.push(path);
+  }
+  return out;
+}
+
+const files = walk(SRC_DIR);
+const componentFiles = files.filter((f) => /\.tsx$/.test(f) && !/\.(test|spec)\.tsx$/.test(f));
+const cssFiles = files.filter((f) => f.endsWith('.css'));
+
+/** Every `className="…"` / `class="…"` string literal, with the file it came from. */
+function classStrings(): Array<{ file: string; value: string }> {
+  const out: Array<{ file: string; value: string }> = [];
+  for (const file of componentFiles) {
+    const source = readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/\bclass(?:Name)?\s*=\s*"([^"]*)"/g)) {
+      if (match[1] !== undefined) out.push({ file, value: match[1] });
+    }
+  }
+  return out;
+}
+
+/** Splits a class attribute into individual class names. */
+function classNames(value: string): string[] {
+  return value.split(/\s+/).filter((c) => c !== '');
+}
+
+/** Every `.class-name` declared in our own stylesheets. */
+function declaredClasses(): Set<string> {
+  const out = new Set<string>();
+  for (const file of cssFiles) {
+    const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of source.matchAll(/\.([a-zA-Z_][\w-]*)\s*(?=[,{:.[>+~\s])/g)) {
+      if (match[1] !== undefined) out.add(match[1]);
+    }
+  }
+  return out;
+}
+
+const strings = classStrings();
+
+describe('classes.defined', () => {
+  it('finds class attributes to check at all', () => {
+    // Without this, a rename of the attribute — or a move to `clsx()` — would
+    // make every assertion below pass over an empty list.
+    expect(strings.length).toBeGreaterThan(0);
+  });
+
+  it('uses a token for every arbitrary value', () => {
+    const offenders: string[] = [];
+    for (const { file, value } of strings) {
+      for (const name of classNames(value)) {
+        const arbitrary = /\[([^\]]+)\]/.exec(name);
+        if (arbitrary === null) continue;
+        const inner = arbitrary[1] ?? '';
+        // `length:var(--x)`, `family-name:var(--x)`, `color:var(--x)` and plain
+        // `var(--x)` are all Tailwind's ways of saying "this token".
+        const isToken = /^(?:[a-z-]+:)?var\(--[\w-]+\)$/.test(inner);
+        // A ch/ratio constraint is a layout decision with no theme dimension —
+        // `max-w-[52ch]` cannot be wrong in the light theme.
+        const isTypographicMeasure = /^\d+(?:\.\d+)?(?:ch|%|fr)$/.test(inner);
+        if (!isToken && !isTypographicMeasure) {
+          offenders.push(`${file}: ${name}`);
+        }
+      }
+    }
+    expect(offenders, `hard-coded values in class names:\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('declares every ronin- class it uses', () => {
+    const declared = declaredClasses();
+    const orphans: string[] = [];
+    for (const { file, value } of strings) {
+      for (const name of classNames(value)) {
+        if (!name.startsWith('ronin-')) continue;
+        if (!declared.has(name)) orphans.push(`${file}: .${name}`);
+      }
+    }
+    expect(orphans, `undeclared project classes:\n${orphans.join('\n')}`).toEqual([]);
+  });
+
+  it('declares no ronin- class that nothing uses', () => {
+    // The other direction. A rule left behind by a deleted component is dead
+    // CSS that the next person has to decide about.
+    const used = new Set<string>();
+    for (const { value } of strings) {
+      for (const name of classNames(value)) {
+        if (name.startsWith('ronin-')) used.add(name);
+      }
+    }
+    const unused = [...declaredClasses()].filter((c) => c.startsWith('ronin-') && !used.has(c));
+    expect(unused, `declared but unused: ${unused.join(', ')}`).toEqual([]);
+  });
+});

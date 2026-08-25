@@ -1,0 +1,304 @@
+/*
+ * Freally Ronin — design tokens
+ * =============================
+ *
+ * ⛔ ONE FILE. Every colour, space, radius, duration and font stack in the
+ * product resolves here. A hard-coded `#1a1a1a` in a component breaks the light
+ * theme, and the light theme is not optional — ESLint's `no-restricted-syntax`
+ * rule makes a raw hex outside this file an error.
+ *
+ * ⛔ THE COLOUR VALUES ARE BYTE-IDENTICAL TO FREALLY MIDI MASTER.
+ * The whole Freally suite reads as one family because these hexes are the same
+ * in all of them. Changing one here is changing it for the suite, and it is a
+ * conversation with the owner rather than an edit.
+ * Source of truth: `docs/product-vision.md` § 5, which copied them from
+ * `Freally MIDI Master/src/styles/tokens.css`.
+ *
+ * ⚠ THE LIGHT PALETTE IS NAMED EXACTLY ONCE, as `--light-*`, and both light
+ * selectors map onto those names. Writing the values twice — once in the media
+ * query and once in `[data-theme='light']` — is how a one-sided edit ships an
+ * out-of-contrast theme with a completely green test suite. `tokens.contrast`
+ * parses the `--light-*` block for exactly this reason.
+ *
+ * RESOLUTION ORDER — identical to Freally MIDI Master:
+ *   1. `:root`                                                       → dark, the default
+ *   2. `@media (prefers-color-scheme: light) :root:not([data-theme])` → light
+ *   3. `:root[data-theme='dark' | 'light']`                          → explicit choice wins
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * The light palette. Named here, applied by the two selectors further down.
+ * ⛔ Light is NOT an inversion of dark — the dark accents are unreadable on
+ * white, so the purple, the cyan and every status colour are darker values
+ * chosen to clear their ratio on a white surface.
+ * ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --light-bg: #fafafc;
+  --light-surface: #ffffff;
+  --light-surface-2: #f1f2f6;
+  --light-border: #d8dbe3;
+  --light-primary: #7e22ce;
+  --light-primary-hot: #9333ea;
+  --light-signal: #0e7490;
+  --light-text: #14161c;
+  --light-text-2: #4b5361;
+  --light-text-3: #5f6673;
+  --light-success: #15803d;
+  --light-warning: #b45309;
+  --light-error: #b91c1c;
+  --light-info: #1d4ed8;
+  --light-shadow-float: 0 8px 24px rgb(15 18 26 / 0.16);
+  --light-glow-primary: 0 0 24px rgb(126 34 206 / 0.28);
+
+  /* Ronin's own tokens, light half. Same rule: named once, mapped below. */
+  --light-meter-low: #15803d;
+  --light-meter-mid: #b45309;
+  --light-meter-hot: #b91c1c;
+  --light-meter-clip: #7f1d1d;
+  --light-track-audio: #0e7490;
+  --light-track-midi: #7e22ce;
+  --light-track-group: #4b5361;
+  --light-grid-bar: #d8dbe3;
+  --light-grid-beat: #f1f2f6;
+  --light-peer-1: #7e22ce;
+  --light-peer-2: #0e7490;
+  --light-peer-3: #b45309;
+  --light-peer-4: #15803d;
+  --light-blade: #14161c;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * DARK — the default and the signature look.
+ * A near-black studio with one blade of light in it.
+ * ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --color-bg: #0b0c10; /* Window ground */
+  --color-surface: #14161c; /* Panels, track headers, modals */
+  --color-surface-2: #1b1e26; /* Raised surfaces, inputs, clip bodies */
+  --color-border: #262b36; /* Dividers, grid lines, control outlines */
+  --color-primary: #a855f7; /* Selection, active state, focus ring, brand */
+  --color-primary-hot: #c084fc; /* Hover / pressed on primary */
+  --color-signal: #22d3ee; /* ⛔ Playhead and generation FX ONLY */
+  --color-text: #e8eaf0; /* Body copy */
+  --color-text-2: #9aa3b2; /* Secondary copy */
+
+  /* ⛔ --color-text-3 is the ≥3:1 tier: large text and non-text UI only.
+   * Never small body copy, and never combined with --text-micro. */
+  --color-text-3: #6e7787;
+
+  --color-success: #4ade80; /* Confirmed, connected, armed-and-ready */
+  --color-warning: #fbbf24; /* Approaching a limit */
+  --color-error: #f87171; /* Clipping, failure, disconnected */
+  --color-info: #60a5fa; /* Neutral notice */
+
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
+  --glow-primary: 0 0 24px rgb(168 85 247 / 0.35);
+
+  /* ── Ronin's own tokens ──────────────────────────────────────────────
+   * Additions, not overrides. Nothing above changes. */
+
+  /* The mixer's meter ladder. */
+  --meter-low: #4ade80; /* −∞ to −12 dBFS */
+  --meter-mid: #fbbf24; /* −12 to −3 dBFS */
+  --meter-hot: #f87171; /* −3 to 0 dBFS */
+  --meter-clip: #ffffff; /* Over — latches until clicked */
+
+  /* Track kinds. ⚠ Defaults: a user recolours any track, and the picker offers
+   * a fixed palette drawn from these so a recoloured project still passes
+   * contrast in both themes. */
+  --track-audio: #22d3ee;
+  --track-midi: #a855f7;
+  --track-group: #9aa3b2;
+
+  /* The arrangement grid. */
+  --grid-bar: #262b36;
+  --grid-beat: #1b1e26;
+
+  /* ⛔ A peer's colour is the same in every surface, always — cursor, camera
+   * tile ring, Split Sheet row, Kumite turn indicator. Four peers, and the
+   * limit is said out loud rather than discovered. */
+  --peer-1: #a855f7;
+  --peer-2: #22d3ee;
+  --peer-3: #fbbf24;
+  --peer-4: #4ade80;
+
+  /* The cut wipe's leading edge. */
+  --blade: #e8eaf0;
+
+  /* ── Typography — § F-24, the OS's own fonts ─────────────────────────
+   * ⛔ No font file, no CDN, no @font-face. The system stack is guaranteed
+   * present for every script the OS supports, so no locale can render tofu.
+   * ⚠ THE GENERIC FAMILY COMES LAST, exactly once. A generic always matches,
+   * so anything after one is unreachable — the bug that made Freally MIDI
+   * Master's --font-mono resolve to a proportional face. `fonts.test.ts`
+   * asserts both halves of that. */
+  --font-ui:
+    system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Noto Sans',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display:
+    system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Noto Sans',
+    sans-serif;
+  --font-mono:
+    ui-monospace, 'Cascadia Mono', 'SF Mono', 'DejaVu Sans Mono', Consolas, 'Liberation Mono',
+    monospace;
+
+  /* Scale — identical to Freally MIDI Master. */
+  --text-display: 2.25rem; /* Splash wordmark, first-run */
+  --text-h1: 1.5rem; /* Modal titles */
+  --text-h2: 1.25rem; /* Section headers */
+  --text-h3: 1.125rem; /* Panel headers */
+  --text-body: 0.9375rem; /* Body */
+  --text-small: 0.8125rem; /* Track names, device labels */
+
+  /* ⛔ --text-micro is for numbers and never for sentences, and it is never
+   * combined with --color-text-3. */
+  --text-micro: 0.6875rem;
+
+  /* ── Spacing, radius, motion — identical to Freally MIDI Master ──────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-control: 6px;
+  --radius-float: 10px;
+
+  --duration-fast: 140ms;
+  --duration-generate: 640ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Ronin's own motion ──────────────────────────────────────────────
+   * One diagonal wipe — the cut — for the splash, every modal, every panel
+   * show/hide and the theme swap. One signature, recognisable from a
+   * two-second clip. */
+  --duration-cut: 260ms;
+  --duration-splash: 2400ms; /* leap → strike → cut, skippable at any point */
+  --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --track-height-min: 28px;
+  --track-height-default: 64px;
+  --track-height-max: 320px;
+  --lane-height: 40px; /* automation lanes */
+  --ruler-height: 28px;
+  --titlebar-height: 32px; /* the borderless custom titlebar */
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * LIGHT, by OS preference — only when the user has made no explicit choice.
+ * ⚠ Every declaration below is a mapping onto --light-*. If you find yourself
+ * typing a hex in this block, the value belongs in the --light-* block above.
+ * ───────────────────────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --color-bg: var(--light-bg);
+    --color-surface: var(--light-surface);
+    --color-surface-2: var(--light-surface-2);
+    --color-border: var(--light-border);
+    --color-primary: var(--light-primary);
+    --color-primary-hot: var(--light-primary-hot);
+    --color-signal: var(--light-signal);
+    --color-text: var(--light-text);
+    --color-text-2: var(--light-text-2);
+    --color-text-3: var(--light-text-3);
+    --color-success: var(--light-success);
+    --color-warning: var(--light-warning);
+    --color-error: var(--light-error);
+    --color-info: var(--light-info);
+    --shadow-float: var(--light-shadow-float);
+    --glow-primary: var(--light-glow-primary);
+    --meter-low: var(--light-meter-low);
+    --meter-mid: var(--light-meter-mid);
+    --meter-hot: var(--light-meter-hot);
+    --meter-clip: var(--light-meter-clip);
+    --track-audio: var(--light-track-audio);
+    --track-midi: var(--light-track-midi);
+    --track-group: var(--light-track-group);
+    --grid-bar: var(--light-grid-bar);
+    --grid-beat: var(--light-grid-beat);
+    --peer-1: var(--light-peer-1);
+    --peer-2: var(--light-peer-2);
+    --peer-3: var(--light-peer-3);
+    --peer-4: var(--light-peer-4);
+    --blade: var(--light-blade);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * LIGHT, chosen explicitly. Wins over the OS preference.
+ * ───────────────────────────────────────────────────────────────────────── */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: var(--light-bg);
+  --color-surface: var(--light-surface);
+  --color-surface-2: var(--light-surface-2);
+  --color-border: var(--light-border);
+  --color-primary: var(--light-primary);
+  --color-primary-hot: var(--light-primary-hot);
+  --color-signal: var(--light-signal);
+  --color-text: var(--light-text);
+  --color-text-2: var(--light-text-2);
+  --color-text-3: var(--light-text-3);
+  --color-success: var(--light-success);
+  --color-warning: var(--light-warning);
+  --color-error: var(--light-error);
+  --color-info: var(--light-info);
+  --shadow-float: var(--light-shadow-float);
+  --glow-primary: var(--light-glow-primary);
+  --meter-low: var(--light-meter-low);
+  --meter-mid: var(--light-meter-mid);
+  --meter-hot: var(--light-meter-hot);
+  --meter-clip: var(--light-meter-clip);
+  --track-audio: var(--light-track-audio);
+  --track-midi: var(--light-track-midi);
+  --track-group: var(--light-track-group);
+  --grid-bar: var(--light-grid-bar);
+  --grid-beat: var(--light-grid-beat);
+  --peer-1: var(--light-peer-1);
+  --peer-2: var(--light-peer-2);
+  --peer-3: var(--light-peer-3);
+  --peer-4: var(--light-peer-4);
+  --blade: var(--light-blade);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * DARK, chosen explicitly. The first `:root` block is already dark, so this
+ * selector exists to beat the light media query when a user asks for dark on a
+ * light-mode OS. It restates no colour — restating them is the drift.
+ * ───────────────────────────────────────────────────────────────────────── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * REDUCED MOTION — ⛔ a DIFFERENT PATH, not a faster one.
+ *
+ * The splash never mounts its animation layer under this setting; it shows a
+ * still frame and a progress bar. The cut becomes a cross-fade. Meters stop
+ * their ballistics smoothing. Those are component decisions and the components
+ * read `prefers-reduced-motion` themselves — this block is the floor
+ * underneath them, so a component that forgets still cannot animate.
+ * `motion.reduced.test.ts` asserts the floor exists.
+ * ───────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-generate: 0ms;
+    --duration-cut: 0ms;
+    --duration-splash: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
