@@ -1,0 +1,47 @@
+# ── Mission-critical planning documents — NEVER committed ──────────────
+# Kept out by pattern, not by memory. See docs/product-roadmap.md
+# § "The private-documents rule" for why each line is here.
+*[Rr]oadmap*
+*[Bb]uild-[Pp]rompts*
+*[Uu]nique-[Ff]eatures*
+*[Pp]roduct-[Vv]ision*
+/docs/prd.md
+/docs/gtm.md
+/docs/daw-matrix.md
+/docs/competitor-*.md
+/docs/research*.md
+/docs/splash-spec.md
+/docs/docs-site-plan.md
+/vision.json
+/HANDOFF.md
+/Live-To-Do.md
+/docs/runbooks/triage.md
+*.private.md
+/private/
+
+# ── Signing and updater keys — losing or leaking these is unrecoverable ─
+*.key
+*minisign*
+!*minisign*.pub
+/packaging/secrets/
+
+# ── Build output ───────────────────────────────────────────────────────
+/target/
+/node_modules/
+/dist/
+/src-tauri/target/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+
+# ── Caches and local state ─────────────────────────────────────────────
+/.plugin-cache/
+/.peaks-cache/
+/docs/img/.cache/
+.DS_Store
+Thumbs.db
+
+# ── Logs and scratch ───────────────────────────────────────────────────
+*.log
+.env*
+/scratch/

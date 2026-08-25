@@ -1,0 +1,15 @@
+# Normalise line endings in the repository to LF, and check out LF everywhere.
+# ⛔ Not cosmetic: CI runs the same `format:check` and the same shell steps on
+# Windows, macOS and Linux runners, and a file that arrives CRLF on one of them
+# fails a gate that is green on the other two.
+* text=auto eol=lf
+
+# Binary — never touched.
+*.png    binary
+*.jpg    binary
+*.ico    binary
+*.icns   binary
+*.woff2  binary
+*.wav    binary
+*.mid    binary
+*.ronin  binary
