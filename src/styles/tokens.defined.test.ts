@@ -29,7 +29,25 @@ const declared = declaredTokens(css);
 // ⚠ Test files are excluded on purpose: they quote token names in prose and
 // in regexes — `var(--x)` in a doc comment is an example, not a reference —
 // and a scanner that cannot tell the difference finds its own documentation.
-const sourceFiles = walk(SRC_DIR).filter((f) => /\.(ts|tsx|css)$/.test(f) && !isTestFile(f));
+/**
+ * ⛔ **The splash window is the one document outside the design system.**
+ *
+ * It is a separate page in a separate transparent window that shows one image
+ * and no interface at all — loading `tokens.css` there would put the whole
+ * palette on the cold-start path to style a single `<img>`. Its two custom
+ * properties are local to `src/splash/window.css` and are checked by
+ * `splash.window.test.ts` instead, which also asserts they agree with the
+ * numbers the TypeScript and the Rust use for the same schedule.
+ *
+ * ⚠ It is excluded **by exact path**, not by a pattern. A rule that skipped
+ * anything under `src/splash/` would quietly stop checking the next file added
+ * there, and this exemption is meant to cover one file.
+ */
+const OUTSIDE_THE_SYSTEM = join('splash', 'window.css');
+
+const sourceFiles = walk(SRC_DIR).filter(
+  (f) => /\.(ts|tsx|css)$/.test(f) && !isTestFile(f) && !f.endsWith(OUTSIDE_THE_SYSTEM),
+);
 
 describe('tokens.defined', () => {
   it('declares the tokens the design system names', () => {

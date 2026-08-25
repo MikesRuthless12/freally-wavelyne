@@ -13,8 +13,8 @@
  *
  * | File | Size | Drawn when |
  * |---|---|---|
- * | `splash-1x.png` | 640 px tall | Every display below 2× |
- * | `splash-2x.png` | 1280 px tall | 2× and above |
+ * | `splash-1x.png` | 768 px tall | Every display below 2× |
+ * | `splash-2x.png` | 1531 px tall — the source's full height | 2× and above |
  * | `splash-blur.png` | 48 px tall | Immediately, behind the real one |
  *
  * ⚠ **There is no `@3x`, deliberately.** The source *is* 1024 × 1536, so a 3×
@@ -51,7 +51,7 @@ const OUT = join(ROOT, 'src', 'assets', 'splash');
  * larger than anything ever drawn from it — bytes on the cold-start path buying
  * nothing.
  */
-const BASE_HEIGHT = 640;
+const BASE_HEIGHT = 768;
 
 /**
  * The placeholder's height.

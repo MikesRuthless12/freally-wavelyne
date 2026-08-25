@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "Em desenvolvimento. Não há downloads até a versão 1.0.0.",
     "subtitle": "Uma DAW com colaboração ponto a ponto integrada.",
-    "tagline": "Quatro produtores. Uma sessão."
+    "tagline": "Quatro produtores. Uma sessão. Sem mestre."
   },
   "controls": {
     "clearClip": "Limpar o indicador de clipe de {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "Atalho",
     "shortcuts": "Atalhos",
     "shortcutsDescription": "Clique em um atalho e depois pressione as teclas que quiser.",
+    "skipSplash": "Pular a tela de abertura",
+    "skipSplashDescription": "Ir direto para a área de trabalho a partir da próxima inicialização.",
     "theme": "Tema",
     "themeDescription": "Seguir o sistema ou escolher um.",
     "title": "Configurações",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "O Freally Ronin está iniciando",
-    "skip": "Pular"
+    "loading": "O Freally Ronin está iniciando"
   },
   "splitter": {
     "resize": "Redimensionar {{region}}"

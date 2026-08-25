@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "Đang phát triển. Không có bản tải xuống cho đến phiên bản 1.0.0.",
     "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
-    "tagline": "Bốn nhà sản xuất. Một phiên làm việc."
+    "tagline": "Bốn nhà sản xuất. Một phiên làm việc. Không chủ."
   },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "Phím tắt",
     "shortcuts": "Phím tắt",
     "shortcutsDescription": "Nhấp vào một phím tắt rồi bấm các phím bạn muốn.",
+    "skipSplash": "Bỏ qua màn hình khởi động",
+    "skipSplashDescription": "Đi thẳng đến không gian làm việc từ lần khởi động tới.",
     "theme": "Chủ đề",
     "themeDescription": "Theo hệ thống, hoặc tự chọn.",
     "title": "Cài đặt",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin đang khởi động",
-    "skip": "Bỏ qua"
+    "loading": "Freally Ronin đang khởi động"
   },
   "splitter": {
     "resize": "Đổi kích thước {{region}}"

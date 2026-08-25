@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -35,5 +37,18 @@ export default defineConfig({
     sourcemap: false,
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      // ⛔ **Two entry points, and the second one matters for cold start.** The
+      // splash lives in its own transparent window and its own document, so it
+      // must not pull the application in behind it — `splash.html` loads the
+      // artwork, forty lines of animation, and nothing else. Listing it here is
+      // what keeps them separate: a single-entry build would inline the splash
+      // into the app's chunk and it would arrive *after* everything it exists
+      // to cover.
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        splash: resolve(__dirname, 'splash.html'),
+      },
+    },
   },
 });

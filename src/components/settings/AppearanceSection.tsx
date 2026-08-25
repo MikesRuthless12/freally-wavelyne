@@ -10,15 +10,19 @@
 import { useTranslation } from 'react-i18next';
 
 import { useViewport } from '../../state/layout';
+import { usePreferences } from '../../state/preferences';
 import { THEME_CHOICES, setThemeChoice, useThemeChoice, type ThemeChoice } from '../../state/theme';
 import { scaleFor, typeScaleFor } from '../../lib/uiScale';
 import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
 
 export function AppearanceSection() {
   const { t } = useTranslation();
   const theme = useThemeChoice();
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
+  const skipSplash = usePreferences((state) => state.skipSplash);
+  const update = usePreferences((state) => state.update);
 
   return (
     <div className="ronin-settings-group">
@@ -29,6 +33,22 @@ export function AppearanceSection() {
         testId="settings-theme"
         options={THEME_CHOICES.map((choice) => ({ value: choice, label: t(`theme.${choice}`) }))}
         onChange={setThemeChoice}
+      />
+
+      {/* ⚠ **Always available, and deliberately not disabled on a first run.**
+          Owner decision: the splash is mandatory until it has played through
+          once, and that is enforced in Rust where the record lives — turning it
+          on during the very first launch simply takes effect from the next one.
+          A control greyed out for reasons the user cannot see is worse than one
+          whose description says when it applies. */}
+      <Toggle
+        label={t('settings.skipSplash')}
+        description={t('settings.skipSplashDescription')}
+        checked={skipSplash}
+        testId="settings-skip-splash"
+        onChange={(next) => {
+          update({ skipSplash: next });
+        }}
       />
 
       {/* ⛔ **Reported, not set.** § F-35's factor is derived from the window's

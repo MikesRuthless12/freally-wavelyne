@@ -44,6 +44,22 @@ const VISIBLE_WIDTH: i64 = 240;
 /// the top of the screen cannot be moved with a mouse at all.
 const VISIBLE_HEIGHT: i64 = 64;
 
+/// How much of that strip has to be **on screen** for the window to be usable.
+///
+/// ⛔ **Enough of it, not all of it** — and the difference is not academic.
+/// Windows gives a maximised window an invisible resize frame that hangs about
+/// 11 px off every edge, so a maximised window's stored `y` is `-11` and its
+/// height is larger than the screen. Demanding the whole 64 px strip therefore
+/// rejected **every maximised window ever stored**: Ronin quit maximised and
+/// reopened centred at 1440×900, every time, with no error and nothing to fail.
+/// Found by building the release binary and running it.
+///
+/// ⚠ 24 px is WCAG 2.1's minimum target size, which is the right question here:
+/// this asks whether a person can actually grab the drag region and move the
+/// window. The horizontal half of the guard has always asked "does enough
+/// show?"; this makes the vertical half ask the same thing.
+const GRABBABLE_HEIGHT: i64 = 24;
+
 /// Where the window was and how big it was, in physical pixels.
 ///
 /// ⚠ Physical, not logical: the numbers come from and go back to the operating
@@ -138,7 +154,8 @@ impl WindowGeometry {
                 i64::from(display.y),
                 i64::from(display.height),
             );
-            horizontal >= VISIBLE_WIDTH.min(i64::from(self.width)) && vertical >= strip
+            horizontal >= VISIBLE_WIDTH.min(i64::from(self.width))
+                && vertical >= GRABBABLE_HEIGHT.min(strip)
         })
     }
 
@@ -190,7 +207,20 @@ pub fn to_store(current: WindowGeometry, stored: Option<WindowGeometry>) -> Wind
     }
 }
 
-/// The front end's document, with **Rust's** `window` key put back.
+/// The keys in `preferences.json` that **Rust** owns.
+///
+/// ⛔ One owner per key is the whole rule. `window` is the geometry, saved on
+/// close; `splashSeen` records that the splash played all the way through, and
+/// is written from `hand_over` because the splash lives in its own window with
+/// its own document and must not become a third writer of this file.
+///
+/// ⚠ A key here is **preserved through every front-end write**. Without that,
+/// the first `update()` after a first run sends a document assembled from state
+/// read *before* Rust wrote the flag — and quietly sets it back to absent, so the
+/// splash becomes mandatory again for ever.
+const RUST_OWNED: &[&str] = &["window", "splashSeen"];
+
+/// The front end's document, with **Rust's own keys** put back.
 ///
 /// ⛔ **The mirror of [`merge_geometry`], and the other half of one rule.**
 /// Two processes write this file and each owns part of it. Rust's write already
@@ -213,15 +243,21 @@ pub fn merge_preferences(incoming: &str, on_disk: Option<&str>) -> Option<String
     if !value.is_object() {
         return None;
     }
-    let geometry = on_disk
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
-        .and_then(|document| document.get("window").cloned());
+    let stored: Option<serde_json::Value> =
+        on_disk.and_then(|text| serde_json::from_str(text).ok());
 
-    // ⚠ Only when there IS one on disk. With nothing stored yet, the front end
-    // may still be carrying a `window` it read this session, and dropping it
-    // would forget the geometry on the first write after a first run.
-    if let Some(window) = geometry {
-        value.as_object_mut()?.insert("window".to_owned(), window);
+    for key in RUST_OWNED {
+        // ⚠ Only when there IS one on disk. With nothing stored yet the front
+        // end may still be carrying a value it read this session, and dropping
+        // it would forget the geometry on the first write after a first run.
+        let Some(kept) = stored
+            .as_ref()
+            .and_then(|document| document.get(key))
+            .cloned()
+        else {
+            continue;
+        };
+        value.as_object_mut()?.insert((*key).to_owned(), kept);
     }
     serde_json::to_string_pretty(&value).ok()
 }
@@ -306,6 +342,41 @@ mod tests {
         // The body is visible; the drag region is not. There is no way to move
         // this window with a mouse.
         assert!(!geometry(100, -200).is_usable_on(&[PRIMARY]));
+    }
+
+    #[test]
+    fn a_maximised_windows_frame_overhang_does_not_make_it_unusable() {
+        // ⛔ FOUND BY RUNNING THE REAL APPLICATION. Windows gives a maximised
+        // window an invisible resize frame that hangs ~11 px off **every** edge,
+        // so `outer_position` reports `y = -11` and the stored rectangle is
+        // slightly bigger than the screen. Requiring the *whole* top strip to be
+        // on screen therefore rejected every maximised window that had ever been
+        // stored: Ronin quit maximised and reopened centred at 1440×900, every
+        // time, and nothing failed. The horizontal half of this guard already
+        // asked "does enough show?"; the vertical half asked "does all of it?".
+        let maximised = WindowGeometry {
+            x: -11,
+            y: -11,
+            width: 2582,
+            height: 1550,
+            maximized: true,
+        };
+        let display = DisplayBounds {
+            x: 0,
+            y: 0,
+            width: 2560,
+            height: 1600,
+        };
+        assert!(maximised.is_usable_on(&[display]));
+    }
+
+    #[test]
+    fn a_titlebar_too_thin_to_grab_is_still_not_usable() {
+        // ⚠ The other side of the same rule. 11 px of overhang is a window
+        // manager's frame; 56 px of overhang leaves 8 px of drag region, which
+        // is not something a person can hit.
+        assert!(!geometry(100, -56).is_usable_on(&[PRIMARY]));
+        assert!(geometry(100, -40).is_usable_on(&[PRIMARY]));
     }
 
     #[test]
@@ -575,5 +646,21 @@ mod tests {
         assert_eq!(merge_preferences("not json", Some("{}")), None);
         assert_eq!(merge_preferences("[1,2]", Some("{}")), None);
         assert_eq!(merge_preferences("null", Some("{}")), None);
+    }
+
+    #[test]
+    fn the_front_ends_write_keeps_every_key_rust_owns() {
+        // ⛔ THE test for `splashSeen`. The front end's copy of the document is
+        // read at startup — before the splash has finished and before Rust has
+        // recorded it — so without this the first theme change after a first run
+        // sets the flag back to absent and the splash is mandatory for ever.
+        let on_disk = r#"{"theme":"light","splashSeen":true,"window":{"x":7,"y":8,"width":1000,"height":700,"maximized":false}}"#;
+        let incoming = r#"{"theme":"dark"}"#;
+        let merged = merge_preferences(incoming, Some(on_disk)).expect("merged");
+        let value: serde_json::Value = serde_json::from_str(&merged).expect("valid json");
+
+        assert_eq!(value["theme"], "dark", "the front end's own key was lost");
+        assert_eq!(value["splashSeen"], true, "Rust's flag was clobbered");
+        assert_eq!(value["window"]["x"], 7, "the geometry was clobbered");
     }
 }

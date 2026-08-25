@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "قيد التطوير. لا توجد تنزيلات حتى الإصدار 1.0.0.",
     "subtitle": "محطة عمل صوتية رقمية مزوّدة بالتعاون المباشر بين الأقران.",
-    "tagline": "أربعة منتجين. جلسة واحدة."
+    "tagline": "أربعة منتجين. جلسة واحدة. بلا سيد."
   },
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "الاختصار",
     "shortcuts": "الاختصارات",
     "shortcutsDescription": "انقر على اختصار ثم اضغط المفاتيح التي تريدها.",
+    "skipSplash": "تخطّي شاشة البداية",
+    "skipSplashDescription": "الانتقال مباشرةً إلى مساحة العمل بدءًا من التشغيل التالي.",
     "theme": "السمة",
     "themeDescription": "اتبع النظام أو اختر واحدة.",
     "title": "الإعدادات",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "جارٍ تشغيل Freally Ronin",
-    "skip": "تخطٍّ"
+    "loading": "جارٍ تشغيل Freally Ronin"
   },
   "splitter": {
     "resize": "تغيير حجم {{region}}"

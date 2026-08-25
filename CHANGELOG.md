@@ -75,6 +75,66 @@ covers Phases 1 and 2 together and is tagged when Ronin makes a sound.
 - A preference changed within 250 ms of quitting was lost, because the write is
   debounced and nothing flushed it on the way out.
 
+### Changed — the splash and the icon, by owner decision (2026-08-25)
+
+⛔ **The splash is its own transparent window now.** It was an overlay inside
+the application, which meant two things it could never escape: it could not be
+bigger than the application's window — 960×600 logical on a 2560×1600 display at
+150 % scaling — and there was always *something* painted behind the cut-out
+figure. It is now `splash.html`, a separate page in a separate full-screen
+window with **no background of any colour**, built and sized in Rust from the
+monitor it opens on. What surrounds the Ronin is your desktop.
+
+- The splash bundle is **0.7 kB of JavaScript and 1 kB of CSS**, entirely
+  separate from the application's 189 kB. It is the first thing decoded on a
+  cold start.
+- **The jump is a jump.** It enters from below the bottom edge, rises to an
+  apex, and falls back down — closing on you continuously through both halves,
+  0.13 → 2.0 scale, finishing well past the edges of the screen. The keyframes
+  are samples of two smooth curves rather than hand-placed poses.
+- ⚠ **The application's window stays hidden until the splash hands over**, and
+  Rust arms a watchdog so a page that never calls back cannot leave a running
+  process with no window at all.
+
+⛔ **The app icon is drawn again, not photographed.** For one day the shipped
+icon was the splash figure cut out of its own matte; at 16 px a full-body
+photograph is mud. It is now a **katana through a severed ring**, generated from
+the design tokens by arithmetic — the ring for *four producers, one session*, the
+sword for the Ronin, on the product's own −22° axis.
+
+### Changed — the splash's timing and behaviour
+
+⛔ **It is mandatory and unskippable, the way FL Studio's is.** No skip button,
+no any-key listener. It plays the whole leap, strike and cut on every launch
+until you turn it off in **Settings → Appearance**, and that switch is only
+honoured once the splash has run through at least once on this machine — so a
+preferences file copied from another machine cannot skip a title card this one
+has never shown.
+
+⚠ **This reverses two of § F-21's rules**, deliberately: *"skippable at any
+point"* and *"never extends cold start"*. It now costs about two seconds. What
+survives is a **ceiling** — mandatory is not the same as unbounded, and a test
+still asserts it ends.
+
+⚠ **The old behaviour was worse than it looked.** The sequence cut to the strike
+the moment the application was ready, and the application is ready almost
+immediately — so on any real machine the leap played about a fifth of itself and
+the sword never came down.
+
+- **The figure is far bigger and genuinely leaps at you** — absolutely centred
+  rather than a flex child fighting the wordmark for the column, growing 2.7×
+  across the leap and ending nearly full height.
+- **The splash is dark in both themes.** On a light machine it was a small
+  figure in a white field; the product's own line is *a dark studio with one
+  blade of light in it*. It is the one surface that does not follow the theme,
+  and `splash.contrast.test.ts` checks its own colours instead.
+- **The artwork is generated at full resolution** (1531 px tall at 2×), because
+  it is now displayed large enough for the old 1280 px asset to soften.
+- ⛔ **The splash no longer wipes IN, only out.** It is the first surface on
+  screen with nothing behind it to be revealed from, and masking it in meant the
+  application frame showed *through* it for the length of the cut — a flash of
+  the very interface it exists to introduce, on every launch.
+
 **Found by the phase gate's own reviews, and fixed here:**
 
 - ⛔ **A crash report left the machine unredacted.** The Rust side redacted on
@@ -114,6 +174,12 @@ covers Phases 1 and 2 together and is tagged when Ronin makes a sound.
   i18next. The footer's language picker also never persisted the choice.
 - Focus was returned only when a modal stayed mounted, and two of the three
   unmount instead.
+- ⛔ **A maximised window never reopened maximised.** Windows gives a maximised
+  window an invisible resize frame that hangs ~11 px off every edge, so its
+  stored `y` is `-11` — and the restore guard demanded the *whole* 64 px title
+  strip be on screen. Every maximised window ever stored was therefore judged
+  unusable and silently replaced with a centred default. Found by building the
+  release binary and running it.
 
 **Gates that could not fail, now made real:**
 

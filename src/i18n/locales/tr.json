@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "Geliştirme aşamasında. Sürüm 1.0.0'a kadar indirme yok.",
     "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
-    "tagline": "Dört prodüktör. Tek oturum."
+    "tagline": "Dört prodüktör. Tek oturum. Efendisiz."
   },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
@@ -82,6 +82,8 @@
     "shortcut": "Kısayol",
     "shortcuts": "Kısayollar",
     "shortcutsDescription": "Bir kısayola tıklayın, sonra istediğiniz tuşlara basın.",
+    "skipSplash": "Açılış ekranını atla",
+    "skipSplashDescription": "Bir sonraki açılıştan itibaren doğrudan çalışma alanına git.",
     "theme": "Tema",
     "themeDescription": "Sistemi izleyin ya da birini seçin.",
     "title": "Ayarlar",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin başlatılıyor",
-    "skip": "Atla"
+    "loading": "Freally Ronin başlatılıyor"
   },
   "splitter": {
     "resize": "{{region}} boyutunu değiştir"

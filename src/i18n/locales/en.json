@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "In development. There are no downloads until version 1.0.0.",
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
-    "tagline": "Four producers. One session."
+    "tagline": "Four producers. One session. No master."
   },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "Shortcut",
     "shortcuts": "Shortcuts",
     "shortcutsDescription": "Click a shortcut, then press the keys you want.",
+    "skipSplash": "Skip the splash screen",
+    "skipSplashDescription": "Go straight to the workspace from the next launch.",
     "theme": "Theme",
     "themeDescription": "Follow the system, or choose one.",
     "title": "Settings",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin is starting",
-    "skip": "Skip"
+    "loading": "Freally Ronin is starting"
   },
   "splitter": {
     "resize": "Resize {{region}}"

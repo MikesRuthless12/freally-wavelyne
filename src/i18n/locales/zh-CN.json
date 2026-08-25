@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "开发中。1.0.0 版本之前不提供下载。",
     "subtitle": "内置点对点协作的 DAW。",
-    "tagline": "四位制作人，同一个工程。"
+    "tagline": "四位制作人，同一个工程，无主。"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示"
@@ -82,6 +82,8 @@
     "shortcut": "快捷键",
     "shortcuts": "快捷键",
     "shortcutsDescription": "点击某个快捷键，然后按下你想要的按键。",
+    "skipSplash": "跳过启动画面",
+    "skipSplashDescription": "从下次启动起直接进入工作区。",
     "theme": "主题",
     "themeDescription": "跟随系统，或自行选择。",
     "title": "设置",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin 正在启动",
-    "skip": "跳过"
+    "loading": "Freally Ronin 正在启动"
   },
   "splitter": {
     "resize": "调整 {{region}} 大小"

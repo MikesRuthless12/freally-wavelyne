@@ -79,7 +79,21 @@
   }
 }
 
-.ronin-cut {
+/*
+ * ⛔ **The mask is carried by the DIRECTION, not by the class.** A `.ronin-cut`
+ * with no `data-cut` is not cutting, and it must not be masked — the gradient's
+ * resting position is its transparent third, so an unanimated `.ronin-cut` is
+ * not "unmasked", it is **invisible**. That is exactly the bug that shipped for
+ * a whole task: every modal and the splash faded to nothing while staying
+ * clickable, because a mask does not affect hit-testing.
+ *
+ * ⚠ Every consumer that wipes both ways sets `data-cut` from `useCut`, so this
+ * changes nothing for them. It exists so a surface can wear the cut for its exit
+ * only — which the splash does, being the first thing on the screen with nothing
+ * behind it to be revealed from.
+ */
+.ronin-cut[data-cut='in'],
+.ronin-cut[data-cut='out'] {
   -webkit-mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
   mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
   -webkit-mask-size: 300% 300%;

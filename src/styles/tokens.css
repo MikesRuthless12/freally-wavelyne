@@ -125,6 +125,30 @@
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
 
+  /* ─────────────────────────────────────────────────────────────────────
+   * THE WORDMARK — the footer's extruded product name.
+   *
+   * ⛔ **Roles, not colours, because the two themes want different pictures.**
+   * In the dark theme the word is metal catching a purple light. In the light
+   * theme it is purple type cut into the page, with a black side and a white
+   * highlight — owner's call, and it is a different design rather than the same
+   * one inverted. So the stylesheet asks for `--wordmark-face`, never for
+   * `--color-text`, and the two themes answer differently.
+   *
+   * ⚠ Every one is a `var()` onto an existing colour rather than a new literal.
+   * That keeps the palette to one set of values, and keeps these out of
+   * `tokens.contrast.test.ts`'s categorisation — they are compositions of
+   * already-checked colours, not new colours to check.
+   * ───────────────────────────────────────────────────────────────────── */
+  --wordmark-face: var(--color-text);
+  --wordmark-face-2: var(--color-text-2);
+  --wordmark-side: var(--color-text-2);
+  --wordmark-side-2: var(--color-text-3);
+  --wordmark-side-3: var(--color-border);
+  --wordmark-sheen: var(--color-primary);
+  --wordmark-gleam: var(--color-primary-hot);
+  --wordmark-lip: var(--color-primary);
+
   /* ── Typography — § F-24, the OS's own fonts ─────────────────────────
    * ⛔ No font file, no CDN, no @font-face. The system stack is guaranteed
    * present for every script the OS supports, so no locale can render tofu.
@@ -176,8 +200,14 @@
    * show/hide and the theme swap. One signature, recognisable from a
    * two-second clip. */
   --duration-cut: 260ms;
-  --duration-splash: 2400ms; /* leap → strike → cut, skippable at any point */
+  --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* One pass of the light along the wordmark, PLUS the rest before the next
+   * one — the pause lives inside the keyframes, so this is the whole cycle
+   * rather than the travel. ⚠ Slower than the cut: the cut is an edit and wants
+   * to be over, this is a highlight and wants to be watched. */
+  --duration-gleam: 1700ms;
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
    * The blade's line is −22° from horizontal; a CSS gradient runs perpendicular
@@ -281,6 +311,20 @@
     --peer-3: var(--light-peer-3);
     --peer-4: var(--light-peer-4);
     --blade: var(--light-blade);
+
+    /* The wordmark in the light theme: purple type, black side, white gleam.
+     * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
+     * and it is right to: a `--color-*` reference in this block would resolve
+     * through whatever the theme happened to be rather than being the light
+     * theme's own answer. */
+    --wordmark-face: var(--light-primary-hot);
+    --wordmark-face-2: var(--light-primary);
+    --wordmark-side: var(--light-blade);
+    --wordmark-side-2: var(--light-blade);
+    --wordmark-side-3: var(--light-blade);
+    --wordmark-sheen: var(--light-primary-hot);
+    --wordmark-gleam: var(--light-bg);
+    --wordmark-lip: var(--light-blade);
   }
 }
 
@@ -319,6 +363,20 @@
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
   --blade: var(--light-blade);
+
+  /* The wordmark in the light theme: purple type, black side, white gleam.
+   * ⚠ Mapped from `--light-*` like every other token here — the gate insists,
+   * and it is right to: a `--color-*` reference in this block would resolve
+   * through whatever the theme happened to be rather than being the light
+   * theme's own answer. */
+  --wordmark-face: var(--light-primary-hot);
+  --wordmark-face-2: var(--light-primary);
+  --wordmark-side: var(--light-blade);
+  --wordmark-side-2: var(--light-blade);
+  --wordmark-side-3: var(--light-blade);
+  --wordmark-sheen: var(--light-primary-hot);
+  --wordmark-gleam: var(--light-bg);
+  --wordmark-lip: var(--light-blade);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -346,6 +404,7 @@
     --duration-generate: 0ms;
     --duration-cut: 0ms;
     --duration-splash: 0ms;
+    --duration-gleam: 0ms;
   }
 
   *,

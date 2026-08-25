@@ -24,8 +24,48 @@ import type { Page } from '@playwright/test';
  * precisely the thing least worth faking.
  */
 export async function openApp(page: Page): Promise<void> {
+  // ⛔ The splash is **mandatory and unskippable** from 2026-08-25 (owner
+  // decision, FL Studio's rule). Every test that only wants to reach the
+  // application would otherwise sit through the full leap, strike and cut —
+  // roughly two seconds each, on every one of them. Seeding the setting is the
+  // honest way past it: it is a real preference a real user can set, and
+  // `splash.spec.ts` is where the splash itself is tested, without the seed.
+  await seedPreferences(page, { skipSplash: true, splashSeen: true });
   await page.goto('/');
   await enterApp(page);
+}
+
+/**
+ * Plants preferences **before the application loads**, merging rather than
+ * replacing.
+ *
+ * ⚠ Merging matters: `openApp` seeds the splash setting and individual tests
+ * seed their own keys on top. A helper that replaced the document would make
+ * whichever ran last silently discard the other's.
+ *
+ * ⚠ `localStorage` because Playwright has no Rust behind it — `loadPreferences`
+ * falls back to exactly this key outside Tauri.
+ */
+export async function seedPreferences(page: Page, patch: Record<string, unknown>): Promise<void> {
+  await page.addInitScript((seed: Record<string, unknown>) => {
+    const KEY = 'freally-ronin.preferences';
+    let document: Record<string, unknown> = {};
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw !== null) document = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      document = {};
+    }
+    localStorage.setItem(KEY, JSON.stringify({ ...document, ...seed }));
+  }, patch);
+}
+
+/** Waits out the whole splash, for the tests that want a real first run. */
+export async function watchSplashThrough(page: Page): Promise<void> {
+  const splash = page.getByTestId('splash');
+  await splash.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+  // ⚠ Generous: the leap is 1400 ms, plus the strike and the cut on top.
+  await expect(splash).toHaveCount(0, { timeout: 8000 });
 }
 
 /** Gets past the splash and the first-run agreement, and waits for the frame. */
@@ -41,21 +81,22 @@ export async function enterApp(page: Page): Promise<void> {
  * ⚠ `Escape` rather than a click: a click lands somewhere, and "somewhere" is a
  * control in half the tests that call this.
  */
+/**
+ * Waits until the splash is gone, however it got there.
+ *
+ * ⛔ **It is no longer dismissed — nothing dismisses it.** This used to press
+ * `Escape`; there is no skip any more, so the only thing to do is wait. Callers
+ * that seeded `skipSplash` never see one, and this returns immediately.
+ *
+ * ⚠ The wait is still *for the element*, not a sampled `count()`. `goto`
+ * resolves before React mounts, so a bare count returns 0 in that gap and this
+ * would return while the full-screen overlay was still mounting — swallowing the
+ * caller's first click, in every test that opens the application.
+ */
 export async function dismissSplash(page: Page): Promise<void> {
   const splash = page.getByTestId('splash');
-
-  // ⛔ **Waited for, not sampled.** `goto` resolves before React mounts — this
-  // file's own docblock says so — so a bare `count()` returns 0 in that gap, no
-  // `Escape` is sent, and the `toHaveCount(0)` below passes instantly against a
-  // splash that has not rendered yet. The overlay then mounts *after* this
-  // function returns and swallows the caller's first click. Every test that
-  // opens the app went through here.
-  await splash.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
-
-  if ((await splash.count()) > 0) await page.keyboard.press('Escape');
-  // ⚠ The exit is the cut, so it takes `--duration-cut` to actually go. Acting
-  // while it is still on screen means acting through a full-screen overlay.
-  await expect(splash).toHaveCount(0);
+  if ((await splash.count()) === 0) return;
+  await expect(splash).toHaveCount(0, { timeout: 8000 });
 }
 
 /** Reads the agreement to the end and accepts it, if it is being asked for. */

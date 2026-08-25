@@ -13,7 +13,7 @@
  * answers.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LanguagePicker } from './components/LanguagePicker';
@@ -21,29 +21,18 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { AppFrame } from './components/layout/AppFrame';
 import { Eula } from './components/eula/Eula';
 import { Settings } from './components/settings/Settings';
-import { Splash } from './components/splash/Splash';
 import { CutSweep } from './components/motion/Cut';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor } from './lib/shortcuts';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
 import { useBuild } from './state/build';
-import { usePreferences } from './state/preferences';
 import { useThemeSweep } from './state/theme';
 
 export default function App() {
   const { t } = useTranslation();
   const build = useBuild((state) => state.info);
   const sweep = useThemeSweep();
-  const [splashDone, setSplashDone] = useState(false);
-
-  // ⚠ **What "ready" means today, and what it will mean.** The splash ends the
-  // moment there is nothing left to wait for; right now that is this machine's
-  // preferences, which `main.tsx` reads before the first render — so the splash
-  // takes its floor and leaves. ⛔ In Phase 2 the audio engine joins this
-  // signal, and that is when the flag starts doing visible work. It is wired
-  // now rather than remembered later.
-  const ready = usePreferences((state) => state.loaded);
 
   // ⛔ § F-27: **nothing works until the user chooses Agree.** The frame renders
   // behind the gate — there is nothing in it yet and hiding it would only make
@@ -96,17 +85,8 @@ export default function App() {
 
       {/* ⚠ § F-21: on a first run the splash completes and hands off to the
           agreement, not to the arrangement. */}
-      {splashDone && !accepted && <Eula />}
-      {splashDone && accepted && readingAgreement && <Eula review onClose={closeAgreement} />}
-
-      {!splashDone && (
-        <Splash
-          ready={ready}
-          onDone={() => {
-            setSplashDone(true);
-          }}
-        />
-      )}
+      {!accepted && <Eula />}
+      {accepted && readingAgreement && <Eula review onClose={closeAgreement} />}
 
       <Titlebar />
 
@@ -128,10 +108,7 @@ export default function App() {
           data-testid="workspace"
           className="flex flex-wrap items-baseline gap-[var(--space-3)]"
         >
-          <h1
-            className="m-0 font-[family-name:var(--font-display)] text-[length:var(--text-h3)] text-[var(--color-text)]"
-            data-testid="app-name"
-          >
+          <h1 className="ronin-wordmark" data-testid="app-name" data-word={t('app.name')}>
             {t('app.name')}
           </h1>
           <p className="m-0 text-[length:var(--text-small)] text-[var(--color-primary)]">

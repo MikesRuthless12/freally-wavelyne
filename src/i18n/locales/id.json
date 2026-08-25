@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "Dalam pengembangan. Tidak ada unduhan sampai versi 1.0.0.",
     "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
-    "tagline": "Empat produser. Satu sesi."
+    "tagline": "Empat produser. Satu sesi. Tanpa tuan."
   },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "Pintasan",
     "shortcuts": "Pintasan",
     "shortcutsDescription": "Klik sebuah pintasan, lalu tekan tombol yang diinginkan.",
+    "skipSplash": "Lewati layar pembuka",
+    "skipSplashDescription": "Langsung ke ruang kerja mulai peluncuran berikutnya.",
     "theme": "Tema",
     "themeDescription": "Ikuti sistem, atau pilih satu.",
     "title": "Pengaturan",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin sedang dimulai",
-    "skip": "Lewati"
+    "loading": "Freally Ronin sedang dimulai"
   },
   "splitter": {
     "resize": "Ubah ukuran {{region}}"

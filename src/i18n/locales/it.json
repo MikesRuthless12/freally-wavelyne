@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "In sviluppo. Nessun download fino alla versione 1.0.0.",
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
-    "tagline": "Quattro producer. Una sessione."
+    "tagline": "Quattro producer. Una sessione. Senza padrone."
   },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}"
@@ -82,6 +82,8 @@
     "shortcut": "Scorciatoia",
     "shortcuts": "Scorciatoie",
     "shortcutsDescription": "Fai clic su una scorciatoia, poi premi i tasti che vuoi.",
+    "skipSplash": "Salta la schermata iniziale",
+    "skipSplashDescription": "Vai direttamente all'area di lavoro dal prossimo avvio.",
     "theme": "Tema",
     "themeDescription": "Segui il sistema, oppure scegline uno.",
     "title": "Impostazioni",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin si sta avviando",
-    "skip": "Salta"
+    "loading": "Freally Ronin si sta avviando"
   },
   "splitter": {
     "resize": "Ridimensiona {{region}}"

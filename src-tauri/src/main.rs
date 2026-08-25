@@ -34,6 +34,29 @@ use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 /// default; a second window arrives with FR-008 in a later phase.
 const MAIN_WINDOW: &str = "main";
 
+/// The transparent window the splash plays in.
+const SPLASH_WINDOW: &str = "splash";
+
+/// The preference the splash sets when it has played all the way through.
+const SPLASH_SEEN: &str = "splashSeen";
+
+/// The preference that turns it off — ⛔ honoured only once `SPLASH_SEEN` is set.
+const SKIP_SPLASH: &str = "skipSplash";
+
+/// The jump, plus its fade. ⛔ Must match `LEAP_MS + LEAVE_MS` in
+/// `src/splash/entry.tsx`; `splash.window.test.ts` fails the build if they part.
+const SPLASH_MS: u64 = 2200 + 420;
+
+/// How long past the end of the animation the watchdog waits before forcing the
+/// hand-off itself.
+///
+/// ⛔ **The application must appear even if the splash page never runs.** The
+/// main window starts hidden and only `hand_over` shows it, so a JavaScript
+/// error, a missing asset or a webview that failed to create the page would
+/// otherwise leave a process with no window — running, in the task list, and
+/// impossible to reach.
+const SPLASH_GRACE_MS: u64 = 4000;
+
 /// Returns what build the front end is running inside.
 #[tauri::command]
 fn build_info() -> BuildInfo {
@@ -139,6 +162,49 @@ fn crash_list() -> Vec<CrashReport> {
 fn crash_write_page(message: String, detail: String) -> Result<String, String> {
     crash::write(CrashKind::Page, &message, &detail).map_err(|error| error.to_string())?;
     Ok(crash::compose(CrashKind::Page, &message, &detail))
+}
+
+/// The splash has finished: record it, close that window, show the application.
+///
+/// ⛔ **This is the only way the main window becomes visible on a run that
+/// plays the splash**, which is why `main.rs` also arms a watchdog — see
+/// `hand_over`. A page that threw before reaching this call would otherwise
+/// leave a running application with no window at all.
+#[tauri::command]
+fn splash_finished(app: tauri::AppHandle) {
+    hand_over(&app);
+}
+
+/// Closes the splash window if it is still open and shows the application.
+///
+/// ⚠ Idempotent on purpose: the page calls it when the animation ends and a
+/// timer calls it if the page never does. Whichever arrives first wins and the
+/// second is a no-op.
+fn hand_over(app: &tauri::AppHandle) {
+    if let Some(splash) = app.get_webview_window(SPLASH_WINDOW) {
+        let _ = splash.close();
+    }
+
+    let Some(window) = app.get_webview_window(MAIN_WINDOW) else {
+        return;
+    };
+    // ⚠ Already visible means this has run: do not re-show, re-focus or write
+    // the flag twice.
+    if window.is_visible().unwrap_or(false) {
+        return;
+    }
+
+    // ⛔ Recorded here rather than in the splash page. The splash is a second
+    // document in a second window; letting it write `preferences.json` would
+    // make it a third writer of a file two processes already share, and it would
+    // carry none of the front end's keys — so its write would drop them.
+    let existing = store::read_document(store::PREFERENCES_FILE);
+    if let Some(text) = ronin_app::prefs::merge_flag(existing.as_deref(), SPLASH_SEEN, true) {
+        let _ = store::write_document(store::PREFERENCES_FILE, &text);
+    }
+
+    let _ = window.show();
+    let _ = window.set_focus();
 }
 
 /// Opens the crash folder in the platform's file manager.
@@ -281,6 +347,69 @@ fn save_geometry(window: &WebviewWindow) {
     let _ = store::write_document(store::PREFERENCES_FILE, &text);
 }
 
+/// Should the splash play on this launch?
+///
+/// ⛔ **Both halves, and the second one is the point.** The setting alone is not
+/// enough: the splash is mandatory until it has run through at least once on
+/// this machine, so a `preferences.json` copied from another machine — or
+/// hand-edited — cannot skip a title card this one has never shown. Owner
+/// decision, 2026-08-25.
+fn should_play_splash() -> bool {
+    let Some(document) = store::read_document(store::PREFERENCES_FILE) else {
+        // No file at all is a first run, which is exactly when it must play.
+        return true;
+    };
+    !(ronin_app::prefs::flag_in(&document, SKIP_SPLASH)
+        && ronin_app::prefs::flag_in(&document, SPLASH_SEEN))
+}
+
+/// Creates the transparent splash window, sized from the monitor it opens on.
+///
+/// ⛔ **Sized in Rust, not in the config.** `tauri.conf.json` speaks in logical
+/// pixels and knows nothing about the display; the whole complaint that produced
+/// this window was that the figure was too small, and on a 2560×1600 screen at
+/// 150 % scaling the application's own 1440×900 window is 960×600 logical — so
+/// an overlay inside it could never be big. This takes most of the monitor's
+/// height instead.
+///
+/// ⛔ **It covers the whole monitor**, and that is not laziness. The jump ends
+/// with the figure far larger than the screen — owner's rule: it comes right at
+/// you — so it *has* to be cropped at the end. A window smaller than the display
+/// would crop it against the window's own edge, which is a hard straight line
+/// down the middle of the user's desktop with nothing to explain it. Cropping at
+/// the screen edge is the only crop that reads as intended.
+fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
+    let window = tauri::WebviewWindowBuilder::new(
+        app,
+        SPLASH_WINDOW,
+        tauri::WebviewUrl::App("splash.html".into()),
+    )
+    // ⛔ The three that make it a title card rather than a window: no frame,
+    // no background, and no entry in the task bar.
+    .decorations(false)
+    .transparent(true)
+    .skip_taskbar(true)
+    .always_on_top(true)
+    .resizable(false)
+    .shadow(false)
+    // ⚠ Not focused: it takes no input and there is nothing in it to reach.
+    // Stealing focus would also take it away from whatever the user was doing.
+    .focused(false)
+    .visible(true)
+    .build()?;
+
+    // ⚠ Physical pixels, like every other size in this file. `centered_on`'s
+    // display bounds are physical, and mixing the two is what made the
+    // application's own window open screen-sized at 150 % scaling.
+    if let Some(monitor) = window.primary_monitor().ok().flatten() {
+        let size = monitor.size();
+        let position = monitor.position();
+        let _ = window.set_size(PhysicalSize::new(size.width, size.height));
+        let _ = window.set_position(PhysicalPosition::new(position.x, position.y));
+    }
+    Ok(())
+}
+
 fn main() {
     install_panic_hook();
 
@@ -301,6 +430,7 @@ fn main() {
             crash_list,
             crash_write_page,
             crash_open_folder,
+            splash_finished,
             open_external,
         ])
         .setup(|app| {
@@ -321,6 +451,30 @@ fn main() {
                     ronin_app::window::MIN_HEIGHT,
                 )));
                 restore_geometry(&window, stored_geometry());
+            }
+
+            // ⛔ **The main window starts hidden** (`visible: false` in
+            // `tauri.conf.json`) and is shown by `hand_over`. Everything below
+            // decides who calls it.
+            let handle = app.handle().clone();
+            if should_play_splash() && open_splash(&handle).is_ok() {
+                // The page calls `splash_finished` when the jump ends — and this
+                // calls it anyway if the page never does. See `SPLASH_GRACE_MS`.
+                let watchdog = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(
+                        SPLASH_MS + SPLASH_GRACE_MS,
+                    ));
+                    // ⚠ A second handle for the closure: `run_on_main_thread`
+                    // borrows the one it is called on, so the closure cannot own
+                    // that same value.
+                    let inner = watchdog.clone();
+                    let _ = watchdog.run_on_main_thread(move || hand_over(&inner));
+                });
+            } else {
+                // ⚠ No splash, or it could not be created. Either way the
+                // application must appear, immediately.
+                hand_over(&handle);
             }
             Ok(())
         })

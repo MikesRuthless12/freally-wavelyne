@@ -136,3 +136,212 @@
 /* FOCUS — the standard ring, outside the button. ⚠ Unlike the window controls
  * these are not flush with the window's edge, so the ring is not clipped and
  * the default offset is right. */
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE WORDMARK — the product's name, in the footer.
+ *
+ * ⛔ **The element you can select is the SIDE of the letters; a pseudo-element
+ * carries the lit face on top.** That inversion is what makes this genuinely
+ * extruded rather than a heading with a shadow under it.
+ *
+ * The reason is a hard constraint: the face is filled with `background-clip:
+ * text`, which requires the text itself to be transparent — and `text-shadow`
+ * paints *behind* a glyph, so under a transparent one every layer of an
+ * extrusion stack shows straight through the face and the whole effect
+ * collapses into a smear. So the `<h1>` renders solid and stacks the extrusion,
+ * and `::before` paints the face over it. Pseudo-elements paint after their
+ * originating element, so no `z-index` is involved and no stacking context is
+ * created for something else to get trapped behind.
+ *
+ * ⚠ **The `<h1>` keeps the real text**, so the accessibility tree and the locale
+ * sweep both still read "Freally Ronin". `content: attr()` is decoration and is
+ * announced by nothing, which is exactly right for the copy of it on top.
+ * ───────────────────────────────────────────────────────────────────────── */
+.ronin-wordmark {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-family: var(--font-display);
+  /* ⚠ `--text-h1`, not `--text-h3`. At 18 px this was the same size as a panel
+   * header and read as ordinary body type however it was styled. */
+  font-size: var(--text-h1);
+  font-weight: 800;
+  line-height: 1.1;
+  /* Sleeker: display faces open up at this weight and want pulling back in. */
+  letter-spacing: -0.015em;
+
+  /*
+   * ⛔ **The extrusion — and every tone in it has to differ from the FOOTER, not
+   * just from the face.**
+   *
+   * The first version ramped through `--color-surface`, which is the footer's
+   * own background (`bg-[var(--color-surface)]` in `App.tsx`). In the dark
+   * theme that is `#14161c` on `#14161c`: two of the five copies were painted
+   * in the background colour and the word had no visible depth at all. It read
+   * as flat type with a faint edge, which is exactly what it was.
+   *
+   * ⚠ So the ramp runs from `--color-text-3` — the mid tone, and the only one
+   * that stands off the footer in *both* themes — down to `--color-bg`. The side
+   * of a letter is lit at the top and falls into shadow, which is what makes it
+   * read as a side rather than as an outline.
+   *
+   * ⚠ Straight down rather than diagonal: every other light in this interface
+   * comes from above, and a diagonal extrusion would put a second one in the
+   * room.
+   */
+  color: var(--wordmark-side);
+  text-shadow:
+    0 1px 0 var(--wordmark-side),
+    0 2px 0 var(--wordmark-side-2),
+    0 3px 0 var(--wordmark-side-2),
+    0 4px 0 var(--wordmark-side-3),
+    0 5px 0 var(--wordmark-side-3),
+    /*
+     * ⛔ **A crisp purple LIP at the base of the side, not a purple glow.**
+     *
+     * A black cast shadow is nothing on a near-black footer — the dark theme's
+     * ground is `#14161c` and there is barely anything darker to cast onto it,
+     * so the word had no separation from the surface and read flat however deep
+     * the side was. But a *blurred* purple at full strength is a halo rather
+     * than a shadow: it washed the whole footer in both themes.
+     *
+     * ⚠ Two hard pixels instead. It reads as the blade's light catching the
+     * bottom edge of the letters, which is the one place a dark interface can
+     * put a visible shadow, and it needs no alpha — so it works on every engine
+     * without `color-mix`, which macOS's floor does not have.
+     */
+    0 6px 0 var(--wordmark-lip),
+    0 7px 0 var(--wordmark-lip),
+    0 10px 14px rgb(0 0 0 / 45%);
+}
+
+/*
+ * ⛔ **The face is behind `@supports`, and that is not caution for its own
+ * sake.** An engine that cannot do `background-clip: text` would render this
+ * copy as transparent text over the extrusion — leaving the solid `<h1>`
+ * underneath perfectly readable. That is the whole point of building it this
+ * way round: the fallback is a normal, legible, still slightly 3D wordmark
+ * rather than an invisible product name.
+ */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .ronin-wordmark::before {
+    content: attr(data-word);
+    position: absolute;
+    inset: 0;
+
+    /*
+     * ⛔ **`text-shadow` is INHERITED, and this one line is the whole effect.**
+     *
+     * Without it the face inherits the extrusion stack above — and its own fill
+     * is transparent, so all five dark copies show *through* the letters. The
+     * only part of the face left uncovered is the two or three pixels above
+     * where the first copy starts, which is exactly what it looked like: a
+     * bright rim on top of a dark, flat word, with the gleam visible only along
+     * that rim. Two rewrites went past this before a plain `color: red` on the
+     * pseudo-element proved the geometry and the paint order had never been
+     * wrong at all.
+     */
+    text-shadow: none;
+
+    /*
+     * Two layers, and the first is painted on top.
+     *
+     *   1. **The gleam** — a band on the app's cut axis, parked off the edge
+     *      until it is asked for and transparent everywhere else.
+     *      ⚠ Its colours come from `--wordmark-*` roles rather than straight
+     *      from the palette, because the two themes want different pictures —
+     *      metal catching a purple light, and purple type catching a white
+     *      one.
+     *   2. **The face** — a vertical gradient, bright at the cap height and
+     *      falling toward the baseline, so the front of the letters agrees with
+     *      the same overhead light the extrusion does. Near-white to grey in
+     *      the dark theme; violet to deeper violet in the light one.
+     */
+    background-image:
+      /*
+       * ⛔ **The gleam is shaped like a real specular highlight, not like a
+       * band.** Light on a curved metal face does not arrive and leave at the
+       * same rate: there is a wide, faint sheen either side of a narrow, hot
+       * core, and the falloff is gradual rather than a hard edge. Five stops
+       * per side give that; the flat three-stop band it replaced read as the
+       * word changing colour, which is what a paint roller looks like rather
+       * than a reflection.
+       *
+       * ⚠ The core reaches full white in the light theme and full
+       * `--color-primary-hot` in the dark one — see `--wordmark-gleam`. A single
+       * colour cannot serve both: the face is near-white in one and deep purple
+       * in the other, and a highlight has to out-shine whatever it lands on.
+       */
+      linear-gradient(
+        var(--cut-angle),
+        transparent 30%,
+        var(--wordmark-sheen) 40%,
+        var(--wordmark-gleam) 47%,
+        var(--wordmark-gleam) 50%,
+        var(--wordmark-gleam) 53%,
+        var(--wordmark-sheen) 60%,
+        transparent 70%
+      ),
+      linear-gradient(180deg, var(--wordmark-face) 0%, var(--wordmark-face-2) 100%);
+    background-size:
+      200% 100%,
+      100% 100%;
+    background-position:
+      130% 0,
+      0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /*
+   * ⛔ **It repeats for as long as the pointer is on it.** One pass reads as a
+   * transition; a blade turning in the light does it again. The rest between
+   * passes lives inside the keyframes rather than in a second animation.
+   *
+   * ⚠ `:focus-within` and a `tabindex` are deliberately NOT used: this is a
+   * heading, not a control, and making it focusable would put a stop in the tab
+   * order that does nothing when you reach it.
+   *
+   * ⚠ Under `prefers-reduced-motion` the floor in `tokens.css` forces
+   * `animation-iteration-count: 1` and a near-zero duration. That floor is the
+   * only reason an infinite animation is safe to write here at all.
+   */
+  .ronin-wordmark:hover::before {
+    animation: ronin-wordmark-gleam var(--duration-gleam) var(--ease-blade) infinite;
+  }
+}
+
+/*
+ * ⚠ **Only the first layer travels, and it rests off-frame for most of the
+ * cycle.** Moving both would slide the lighting as well as the highlight, and
+ * the word would look dragged rather than lit. The hold from 42 % to 100 % is
+ * the pause between passes.
+ *
+ * ⚠ **130 % is off the LEFT and −30 % is off the right, which looks backwards
+ * and is not.** With a background image wider than its box the offset is
+ * `(boxWidth − imageWidth) × position`, and that first term is negative — so a
+ * larger percentage moves the image left. The streak runs left to right, the
+ * direction the blade itself travels.
+ */
+@keyframes ronin-wordmark-gleam {
+  0% {
+    background-position:
+      130% 0,
+      0 0;
+  }
+
+  42% {
+    background-position:
+      -30% 0,
+      0 0;
+  }
+
+  100% {
+    background-position:
+      -30% 0,
+      0 0;
+  }
+}

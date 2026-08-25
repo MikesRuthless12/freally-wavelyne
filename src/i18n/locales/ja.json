@@ -4,7 +4,7 @@
     "name": "Freally Ronin",
     "noDownloads": "開発中です。バージョン 1.0.0 までダウンロードはありません。",
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
-    "tagline": "4人のプロデューサー、ひとつのセッション。"
+    "tagline": "4人のプロデューサー、ひとつのセッション、主なし。"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去"
@@ -82,6 +82,8 @@
     "shortcut": "ショートカット",
     "shortcuts": "ショートカット",
     "shortcutsDescription": "ショートカットをクリックしてから、割り当てたいキーを押してください。",
+    "skipSplash": "スプラッシュ画面をスキップ",
+    "skipSplashDescription": "次回の起動からワークスペースへ直接進みます。",
     "theme": "テーマ",
     "themeDescription": "システムに従うか、選んでください。",
     "title": "設定",
@@ -101,8 +103,7 @@
     }
   },
   "splash": {
-    "loading": "Freally Ronin を起動しています",
-    "skip": "スキップ"
+    "loading": "Freally Ronin を起動しています"
   },
   "splitter": {
     "resize": "{{region}} のサイズを変更"
