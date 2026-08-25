@@ -1,0 +1,13 @@
+# ⛔ Pinned exactly, not with a range.
+#
+# An unpinned toolchain re-resolves on every clean checkout, which means CI and
+# this machine can compile the same commit with two different compilers — and
+# the difference shows up as a clippy lint that only fires on one of them, or a
+# miscompiled DSP kernel nobody can reproduce.
+#
+# Raising this is a deliberate act: bump the version, run `npm run ci:local` to
+# green, and say so in CHANGELOG.md.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

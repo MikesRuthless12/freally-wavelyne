@@ -1,0 +1,20 @@
+# Ronin's audio thread has a hard rule (Build Philosophy §3): it allocates
+# nothing, locks nothing, blocks nothing. Clippy cannot enforce that on its own
+# — the counting allocator in Phase 2 is what actually does — but the settings
+# below stop the two easiest ways to get there by accident.
+avoid-breaking-exported-api = false
+
+# A `too many arguments` warning on a DSP kernel is noise; the real ones are
+# caught by review. Eight is where Freally MIDI Master settled.
+too-many-arguments-threshold = 8
+
+# Anything larger than this being copied around by value is worth a second look
+# in a real-time codebase.
+enum-variant-size-threshold = 256
+
+# ⛔ `unwrap_used` and `expect_used` are workspace warnings and CI runs clippy
+# with `-D warnings`. Without these two, every `.unwrap()` in a test is a build
+# failure and the lint gets `#[allow]`-ed away within a week — which is how a
+# restriction lint stops restricting anything.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
