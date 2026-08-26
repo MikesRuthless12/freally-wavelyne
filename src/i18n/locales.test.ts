@@ -321,6 +321,28 @@ describe('the registries', () => {
     }
   });
 
+  it('resolves every literal key used in src/', () => {
+    // ⛔ **A `t()` key that does not exist renders as the key itself.** Nothing
+    // throws, nothing warns, and `transport.showTakes` sits in the middle of a
+    // toolbar looking like a bug somebody else introduced. This gate did not
+    // exist until two keys shipped missing and every other check stayed green.
+    //
+    // ⚠ Only LITERAL keys. Templated ones are `TEMPLATED_GROUPS`' business and
+    // are checked, member by member, by the two cases below.
+    const missing: string[] = [];
+    for (const file of walk(SRC_DIR)) {
+      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
+      const source = readFileSync(file, 'utf8');
+      for (const match of source.matchAll(/\bt\(\s*'([^']+)'/g)) {
+        const key = match[1] ?? '';
+        // ⚠ A key with no dot is not one of ours — `t` is a common name.
+        if (!key.includes('.')) continue;
+        if (english?.get(key) === undefined) missing.push(`${key} (${file})`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   it('registers every templated key group used in src/', () => {
     // ⛔ `` t(`theme.${choice}`) `` is invisible to any "is this key used" scan,
     // so a typo in the group prefix renders the key itself and nothing complains.

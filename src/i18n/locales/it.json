@@ -29,6 +29,7 @@
     "record": "Apri una ripresa e registra la traccia abilitata.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
+    "showTakes": "Apre la cartella in cui vengono scritte le registrazioni.",
     "solo": "Ascolta solo questo canale. Ctrl+clic per isolarne più di uno.",
     "splitter": "Trascina per ridimensionare {{region}}. Le frecce lo spostano, Home lo comprime, Fine lo ripristina.",
     "stop": "Arresta e chiudi la ripresa in scrittura.",
@@ -169,6 +170,7 @@
     "lastTake": "Ripresa salvata: {{path}}",
     "play": "Riproduci",
     "record": "Registra",
+    "showTakes": "Mostra le riprese",
     "state": {
       "countingIn": "Conteggio iniziale",
       "playing": "In riproduzione",

@@ -95,6 +95,11 @@ export function Region({
         data-testid={testId}
         data-size={size}
         data-cut={cut.direction}
+        // ⛔ **The whole region carries its name, not just the header.** The
+        // status bar was silent everywhere except directly over a region's
+        // titlebar, so a producer inside the mixer had no idea what they were
+        // inside of. `closest` finds this from anywhere in the body.
+        data-region={title}
         className="ronin-region ronin-fade"
       >
         {contents}
@@ -108,6 +113,9 @@ export function Region({
       data-testid={testId}
       data-size={size}
       data-cut={cut.direction}
+      // ⛔ See the other branch: the region names itself so the status bar can
+      // say what you are inside of, from anywhere within it.
+      data-region={title}
       className="ronin-region ronin-cut"
     >
       {contents}

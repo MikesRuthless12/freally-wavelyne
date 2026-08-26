@@ -45,6 +45,17 @@ import { setStatusHint } from '../../state/status';
 export const HINT_ATTRIBUTE = 'data-hint';
 
 /**
+ * The attribute a **region** carries, holding its own name.
+ *
+ * ⛔ **What you are inside of is a different question from what you are over**,
+ * and the bar was only ever answering the second. Standing anywhere in the
+ * mixer said nothing at all unless the pointer happened to be on the region's
+ * titlebar — so the one thing a producer most wants from a status bar, *where
+ * am I*, was the one thing it would not say.
+ */
+export const REGION_ATTRIBUTE = 'data-region';
+
+/**
  * The hint that applies to an event target, or `null`.
  *
  * ⛔ **`closest`, so the innermost wins.** A region header inside a region can
@@ -65,6 +76,20 @@ export function hintFrom(target: EventTarget | null): string | null {
 }
 
 /**
+ * Which region an event target sits inside, or `null`.
+ *
+ * ⚠ `closest` again, so a nested region would win over its parent — there are
+ * none today and the rule should not have to change when there are.
+ */
+export function regionFrom(target: EventTarget | null): string | null {
+  if (!(target instanceof Element)) return null;
+  const owner = target.closest(`[${REGION_ATTRIBUTE}]`);
+  if (owner === null) return null;
+  const region = owner.getAttribute(REGION_ATTRIBUTE);
+  return region === null || region === '' ? null : region;
+}
+
+/**
  * Attaches the two pointer listeners and the two focus ones, for the life of
  * the application.
  *
@@ -75,7 +100,7 @@ export function hintFrom(target: EventTarget | null): string | null {
 export function useStatusHints(): void {
   useEffect(() => {
     const onPointerOver = (event: PointerEvent) => {
-      setStatusHint('pointer', hintFrom(event.target));
+      setStatusHint('pointer', hintFrom(event.target), regionFrom(event.target));
     };
     // ⚠ `relatedTarget === null` means the pointer went somewhere that is not
     // in this document — off the window, or onto browser chrome. Every ordinary
@@ -83,17 +108,17 @@ export function useStatusHints(): void {
     // moved *to* as `relatedTarget`, and clearing on those would race the
     // `pointerover` that follows.
     const onPointerOut = (event: PointerEvent) => {
-      if (event.relatedTarget === null) setStatusHint('pointer', null);
+      if (event.relatedTarget === null) setStatusHint('pointer', null, null);
     };
     const onFocusIn = (event: FocusEvent) => {
-      setStatusHint('focus', hintFrom(event.target));
+      setStatusHint('focus', hintFrom(event.target), regionFrom(event.target));
     };
     // ⚠ Focus moving from one control to another fires `focusout` and then
     // `focusin` in the same tick, so this clear is immediately overwritten and
     // never reaches the screen. What it *does* catch is focus leaving for
     // nothing at all — a modal closing, a click on the background.
     const onFocusOut = () => {
-      setStatusHint('focus', null);
+      setStatusHint('focus', null, null);
     };
 
     document.addEventListener('pointerover', onPointerOver);

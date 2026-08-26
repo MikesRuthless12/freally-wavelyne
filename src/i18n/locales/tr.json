@@ -29,6 +29,7 @@
     "record": "Bir alım aç ve kayda hazır parçayı kaydet.",
     "resume": "Ses aygıtını yeniden açar. Projeniz olduğu gibi kalır.",
     "settings": "Ayarları aç — tema, dil, kısayollar ve aygıtlar. {{chord}}",
+    "showTakes": "Kayıtların yazıldığı klasörü açar.",
     "solo": "Yalnızca bu kanalı dinleyin. Birden fazlası için Ctrl ile tıklayın.",
     "splitter": "{{region}} bölmesini yeniden boyutlandırmak için sürükleyin. Ok tuşları taşır, Home daraltır, End geri yükler.",
     "stop": "Durdur ve yazılmakta olan alımı kapat.",
@@ -169,6 +170,7 @@
     "lastTake": "Alım kaydedildi: {{path}}",
     "play": "Oynat",
     "record": "Kaydet",
+    "showTakes": "Alımları göster",
     "state": {
       "countingIn": "Ön sayım",
       "playing": "Çalıyor",

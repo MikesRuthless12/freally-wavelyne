@@ -29,6 +29,7 @@
     "record": "Buka rekaman dan mulai merekam trek yang disiapkan.",
     "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
+    "showTakes": "Membuka folder tempat rekaman ditulis.",
     "solo": "Dengarkan kanal ini saja. Ctrl-klik untuk solo lebih dari satu.",
     "splitter": "Seret untuk mengubah ukuran {{region}}. Tombol panah menggeser, Home menciutkan, End memulihkan.",
     "stop": "Hentikan dan tutup rekaman yang sedang ditulis.",
@@ -169,6 +170,7 @@
     "lastTake": "Rekaman disimpan: {{path}}",
     "play": "Putar",
     "record": "Rekam",
+    "showTakes": "Tampilkan rekaman",
     "state": {
       "countingIn": "Hitungan awal",
       "playing": "Memutar",

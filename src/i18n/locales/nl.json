@@ -29,6 +29,7 @@
     "record": "Een opname openen en het opnameklare spoor vastleggen.",
     "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
+    "showTakes": "Opent de map waarin de opnamen worden geschreven.",
     "solo": "Hoor alleen dit kanaal. Ctrl-klik om er meerdere solo te zetten.",
     "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
     "stop": "Stoppen en de lopende opname afsluiten.",
@@ -169,6 +170,7 @@
     "lastTake": "Opname bewaard: {{path}}",
     "play": "Afspelen",
     "record": "Opnemen",
+    "showTakes": "Opnamen tonen",
     "state": {
       "countingIn": "Voortelling loopt",
       "playing": "Speelt af",

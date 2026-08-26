@@ -30,6 +30,18 @@ const POLL_MS = 1_000;
 let timer: ReturnType<typeof setInterval> | undefined;
 let watchers = 0;
 
+/**
+ * Reads the engine once, now.
+ *
+ * ⛔ **Exported because a poll is the wrong latency for a button press.** The
+ * transport draws the state the engine published, and at a one-second poll that
+ * meant Play stayed unlit for up to a second after it was pressed — which
+ * reads as a button that did not work, and is what a producer will press again.
+ */
+export async function refreshAudio(): Promise<void> {
+  await read();
+}
+
 async function read(): Promise<void> {
   const status = await callBackend<AudioStatus>('audio_status');
   if (status !== undefined) useAudioStatus.setState({ status });
