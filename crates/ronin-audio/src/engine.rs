@@ -1004,9 +1004,19 @@ mod tests {
         // where a **per-channel** level exists at all. Each tap reads the buffer
         // that channel's fader just produced, which is exactly what its strip
         // claims to be showing.
+        // ⛔ **TWO tracks, and the assertion is on the SECOND.** With one
+        // track this test passed against the old behaviour as well: master is
+        // index 0 and the track index 1, the harness renders two output lanes,
+        // and metering device lane 1 handed slot 1 the master through
+        // `pan_gains(0.0) ≈ 0.707` — comfortably over the threshold. It proved
+        // nothing. Index 2 is past every lane a stereo device has, so only a
+        // meter fed from the plan's own scratch can move it.
         let (scheduler, audio) = schedule::channel();
         let mut mixer = crate::mixer::Mixer::new();
-        let track = mixer.add(crate::mixer::ChannelKind::Track, "Vocal");
+        let first = mixer.add(crate::mixer::ChannelKind::Track, "Vocal");
+        mixer.get_mut(first).expect("exists").input = Some(0);
+        mixer.get_mut(first).expect("exists").monitor = true;
+        let track = mixer.add(crate::mixer::ChannelKind::Track, "Guitar");
         mixer.get_mut(track).expect("exists").input = Some(0);
         mixer.get_mut(track).expect("exists").monitor = true;
         scheduler.publish(Box::new(mixer.to_graph(64).expect("builds")));
@@ -1023,10 +1033,14 @@ mod tests {
 
         // ⛔ The TRACK has a meter, not just the master. That is the whole point.
         let index = mixer.index_of(track).expect("is there");
+        assert!(
+            index >= 2,
+            "the second track must sit past every device lane, not at {index}"
+        );
         let reading = meters.drain(index);
         assert!(
             reading.is_present() && reading.peak > 0.1,
-            "the track's own meter never moved: {reading:?}"
+            "the second track's own meter never moved: {reading:?}"
         );
     }
 

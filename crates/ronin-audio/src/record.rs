@@ -575,8 +575,33 @@ impl TakeSession {
             .name("ronin-take-writer".to_owned())
             .spawn(move || {
                 let mut scratch = vec![0.0_f32; DRAIN_CHUNK];
+                // ⛔ **A bounded tail, so `finish` always returns.** The old loop
+                // read the stop flag only on an EMPTY drain — so with the
+                // transport still rolling and still armed, the audio thread kept
+                // refilling the ring, `taken` was never zero, and the flag was
+                // never reached. `finish()` then joined a thread that could not
+                // finish. Before the seam moved that join off the UI thread it
+                // hung the window; after, it leaks the thread and latches
+                // `finishing` for the rest of the session.
+                //
+                // ⚠ The budget is what the ring can already hold, plus a margin.
+                // That captures the tail of the performance — the whole reason
+                // the flag is checked after draining rather than before — without
+                // promising to outrun a producer that never stops.
+                let mut tail = ring_for_thread.capacity() / DRAIN_CHUNK + 2;
                 loop {
+                    let stopping = for_thread.load(Ordering::Acquire);
                     let taken = ring_for_thread.drain(&mut scratch);
+                    if stopping {
+                        if taken > 0 {
+                            let _ = writer.write(&scratch[..taken]);
+                        }
+                        tail = tail.saturating_sub(1);
+                        if taken == 0 || tail == 0 {
+                            break;
+                        }
+                        continue;
+                    }
                     if taken > 0 {
                         // ⛔ A failed write does not end the loop. `TakeWriter`
                         // remembers the failure and keeps refusing; the loop
@@ -584,11 +609,6 @@ impl TakeSession {
                         // a full ring it cannot empty. The take is finished with
                         // whatever fitted — the roadmap's disk-full rule.
                         let _ = writer.write(&scratch[..taken]);
-                    } else if for_thread.load(Ordering::Acquire) {
-                        // ⚠ Stopped **and** drained. Checking the flag first
-                        // would discard whatever was still in the ring, which is
-                        // the last few hundred milliseconds of the take.
-                        break;
                     } else {
                         std::thread::sleep(IDLE_SLEEP);
                     }

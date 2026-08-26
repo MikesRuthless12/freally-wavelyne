@@ -871,7 +871,18 @@ impl Transport {
                     frame: span.start_frame + offset.min(span.frames.saturating_sub(1)),
                     accent: at.is_multiple_of(bar),
                 });
-                at += beat;
+                // ⛔ **The step is checked too.** Making `span_end` and `first`
+                // saturating was not enough — the loop's own increment was
+                // still a plain add, and `first` can legitimately land one
+                // `beat` short of `u64::MAX`. In a debug build that panics
+                // inside the audio callback; in release it WRAPS, `at` becomes
+                // small, the condition is true again, and the callback spins
+                // through 10^11 iterations. **An infinite loop on the audio
+                // thread is worse than the panic it replaced.**
+                let Some(next) = at.checked_add(beat) else {
+                    break;
+                };
+                at = next;
             }
         }
     }
@@ -1328,7 +1339,13 @@ mod tests {
         // unrelated frames.
         let mut transport = rolling();
         transport.set_metronome(true);
-        transport.locate(u64::MAX - 2047);
+        // ⛔ **The largest exact multiple of a 4/4 beat**, not `u64::MAX - 2047`.
+        // At the latter, `first` saturates to `u64::MAX`, `span_end` is also
+        // `u64::MAX`, and `at < span_end` is false on entry — so the loop body
+        // never ran and the test could not see the increment overflow at all.
+        // ⚠ This value enters the loop, runs the body once, and then overflows
+        // the step. It fails against the previous fix and passes against this one.
+        transport.locate(18_446_744_073_692_774_400);
         let timeline = transport.advance(512);
         // ⚠ The assertion is that it returned at all. What it clicks this far
         // out is meaningless; not taking the process down is the requirement.

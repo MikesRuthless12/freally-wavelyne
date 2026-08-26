@@ -228,9 +228,22 @@ fn start_audio() -> Audio {
                         // stream that dies without anyone unparking us is still
                         // noticed — a missed unpark would otherwise leave the
                         // application silent with no banner.
-                        while !controls_for_thread.stopped()
-                            && !reopen_for_thread.swap(false, Ordering::AcqRel)
-                        {
+                        // ⛔ **Whether the exit was ASKED FOR is remembered.**
+                        // Both this loop and the wait below used to consume
+                        // `reopen`, and this one tests before it ever parks — so
+                        // a *Resume* pressed at any point during `Engine::start`
+                        // (half a second to two, and the status bar shows the
+                        // banner for all of it) was eaten here. The device that
+                        // had just opened was torn straight back down, and the
+                        // wait below then found `reopen` already false and parked
+                        // for ever. One press guaranteed a second was needed, and
+                        // impatient clicking never converged.
+                        let mut asked_to_reopen = false;
+                        while !controls_for_thread.stopped() {
+                            if reopen_for_thread.swap(false, Ordering::AcqRel) {
+                                asked_to_reopen = true;
+                                break;
+                            }
                             std::thread::park_timeout(std::time::Duration::from_millis(250));
                         }
 
@@ -257,7 +270,10 @@ fn start_audio() -> Audio {
                         // ⚠ It is also what TASK-035 asks for: an unplugged
                         // interface offers *Resume*, it does not silently
                         // reconnect on its own.
-                        while !reopen_for_thread.swap(false, Ordering::AcqRel) {
+                        // ⚠ Skipped when the user has already asked — see
+                        // `asked_to_reopen` above. Waiting here after an explicit
+                        // *Resume* is what made one press cost two.
+                        while !asked_to_reopen && !reopen_for_thread.swap(false, Ordering::AcqRel) {
                             std::thread::park_timeout(std::time::Duration::from_millis(500));
                         }
                     }
@@ -449,15 +465,20 @@ fn record_stop(audio: tauri::State<'_, Audio>) -> Result<(), String> {
     // ⚠ Latched before the thread starts, so `record_status` reports "still
     // finishing" rather than a take that has not been written yet.
     audio.finishing.store(true, Ordering::Release);
-    let dropped = session.dropped();
     let armed = audio.arm.armed();
     let last = Arc::clone(&audio.last_take);
     let finishing = Arc::clone(&audio.finishing);
+    let ring_for_report = Arc::clone(&audio.take_ring);
 
     std::thread::Builder::new()
         .name("ronin-take-finish".to_owned())
         .spawn(move || {
             let outcome = session.finish();
+            // ⚠ **Sampled after the drain, not before.** Anything the audio
+            // thread had nowhere to put while the writer was catching up belongs
+            // in this take's report — and reading it first missed exactly the
+            // drops a slow disk causes, which is when it matters most.
+            let dropped = ring_for_report.dropped();
             if let Ok(mut guard) = last.lock() {
                 *guard = match outcome {
                     Ok(take) => ronin_app::RecordStatus {
@@ -573,8 +594,16 @@ fn mixer_state(audio: tauri::State<'_, Audio>) -> ronin_app::MixerState {
             // could not move — throwing away the engine-side fix that gave each
             // channel a tap. Found at Phase Gate 2, after the engine half was
             // already corrected.
+            //
+            // ⚠ **`None` past the end of the bank, not a slot that cannot move.**
+            // The bank is `MAX_METER_CHANNELS` and the mixer is deliberately
+            // unbounded (FR-013), so a session with more channels than that has
+            // strips with nowhere to write. A strip that renders no meter is
+            // honest; one that renders a meter frozen at −∞ is the defect this
+            // field was fixed to remove, reappearing at a higher number.
             meter: mixer
                 .index_of(channel.id)
+                .filter(|index| *index < ronin_audio::meter::MAX_METER_CHANNELS)
                 .and_then(|index| u32::try_from(index).ok()),
         })
         .collect();

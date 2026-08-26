@@ -41,7 +41,7 @@
 //! decision applied to an honest number, and mixing them is how a meter starts
 //! reporting its own animation.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
 /// How many channels one meter bank can carry.
 ///
@@ -121,6 +121,19 @@ fn rms_of(scaled: u64, frames: u32) -> f32 {
 pub struct Meters {
     slots: Box<[Slot]>,
     overflowed: AtomicBool,
+    /// ⛔ The highest channel index ever written, plus one.
+    ///
+    /// ⛔ **The bank is allocated for the maximum; the SNAPSHOT is not.** The
+    /// bank has to be `MAX_METER_CHANNELS` because it cannot be reallocated
+    /// while the audio thread reads it — but sending all 1 024 slots sixty
+    /// times a second for a session with two strips is 16 KB a frame, a
+    /// megabyte a second, and a thousand JavaScript objects per frame built on
+    /// the UI thread of a DAW.
+    ///
+    /// ⚠ It only ever grows. A removed channel leaves its slot in the snapshot
+    /// reading silence, which costs 16 bytes and is honest — far better than a
+    /// high-water mark that shrinks while the audio thread is writing past it.
+    high_water: AtomicUsize,
 }
 
 impl Meters {
@@ -135,6 +148,7 @@ impl Meters {
         Self {
             slots: slots.into_boxed_slice(),
             overflowed: AtomicBool::new(false),
+            high_water: AtomicUsize::new(0),
         }
     }
 
@@ -177,6 +191,9 @@ impl Meters {
             self.overflowed.store(true, Ordering::Relaxed);
             return;
         };
+        // ⚠ One relaxed `fetch_max` per block per channel. It is what keeps the
+        // snapshot proportional to the session rather than to the bank.
+        self.high_water.fetch_max(channel + 1, Ordering::Relaxed);
         if samples.is_empty() || stride == 0 || offset >= stride {
             return;
         }
@@ -311,7 +328,15 @@ impl Meters {
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
     pub fn snapshot_len(&self) -> usize {
-        Self::HEADER_BYTES + self.slots.len() * Self::CHANNEL_BYTES
+        Self::HEADER_BYTES + self.live() * Self::CHANNEL_BYTES
+    }
+
+    /// How many channels have ever carried a sample. ⚠ See `high_water`.
+    #[must_use]
+    fn live(&self) -> usize {
+        self.high_water
+            .load(Ordering::Relaxed)
+            .min(self.slots.len())
     }
 
     /// Writes every channel into `out`, draining as it goes.
@@ -335,11 +360,15 @@ impl Meters {
 
         out[0..4].copy_from_slice(&Self::MAGIC.to_le_bytes());
         out[4..8].copy_from_slice(&Self::LAYOUT_VERSION.to_le_bytes());
-        out[8..12].copy_from_slice(&(self.slots.len() as u32).to_le_bytes());
+        // ⚠ The count the reader trusts is what was actually written, not the
+        // size of the bank. `decodeSnapshot` checks the byte length against this
+        // number exactly, so the two must agree or every frame is rejected.
+        let live = self.live();
+        out[8..12].copy_from_slice(&(live as u32).to_le_bytes());
         let flags = u32::from(self.overflowed());
         out[12..16].copy_from_slice(&flags.to_le_bytes());
 
-        for index in 0..self.slots.len() {
+        for index in 0..live {
             let reading = self.drain(index);
             let at = Self::HEADER_BYTES + index * Self::CHANNEL_BYTES;
             out[at..at + 4].copy_from_slice(&reading.peak.to_le_bytes());
@@ -666,11 +695,16 @@ mod tests {
     fn a_snapshot_carries_the_clip_latch_and_the_overflow_flag() {
         let meters = Meters::new(2);
         meters.write(0, &[1.4; 8]);
+        // ⚠ Written so the channel is LIVE. The snapshot carries the channels
+        // that have carried a sample, not the size of the bank — so a channel
+        // that has never been touched is not in it to be asserted about.
+        meters.write(1, &[0.1; 8]);
         meters.write(9, &[0.1; 8]); // no such channel
 
         let mut buffer = vec![0_u8; meters.snapshot_len()];
         meters.snapshot_into(&mut buffer).expect("fits");
 
+        assert_eq!(&buffer[8..12], &2_u32.to_le_bytes(), "two live channels");
         assert_eq!(&buffer[12..16], &1_u32.to_le_bytes(), "overflow flag");
         assert_eq!(&buffer[28..32], &1_u32.to_le_bytes(), "channel 0 clipped");
         assert_eq!(&buffer[44..48], &0_u32.to_le_bytes(), "channel 1 clean");
@@ -700,6 +734,58 @@ mod tests {
             reading.rms > 0.5,
             "the accumulator wrapped: rms {}",
             reading.rms
+        );
+    }
+
+    #[test]
+    fn the_snapshot_is_the_size_of_the_session_not_the_size_of_the_bank() {
+        // ⛔ The bank is allocated for `MAX_METER_CHANNELS` because it cannot be
+        // reallocated while the audio thread reads it. Sending all of it sixty
+        // times a second for a session with two strips was 16 KB a frame, a
+        // megabyte a second, and a thousand JavaScript objects per frame built
+        // on the UI thread of a DAW.
+        let meters = Meters::new(MAX_METER_CHANNELS);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES,
+            "an untouched bank should send a header and nothing else"
+        );
+
+        meters.write(0, &[0.5; 8]);
+        meters.write(1, &[0.5; 8]);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES + 2 * Meters::CHANNEL_BYTES,
+            "two live channels, not a thousand"
+        );
+
+        // ⚠ And it grows to meet the session rather than being fixed at two —
+        // which was the original bug, in the other direction.
+        meters.write(64, &[0.5; 8]);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES + 65 * Meters::CHANNEL_BYTES
+        );
+    }
+
+    #[test]
+    fn a_live_channel_is_always_inside_the_snapshot() {
+        // ⛔ The failure this guards against is the dead meter returning by the
+        // back door: a strip handed slot `n` whose snapshot stops before `n`
+        // renders −∞ for ever. Every channel the plan writes must be in range.
+        let meters = Meters::new(MAX_METER_CHANNELS);
+        for channel in [0_usize, 1, 7, 63] {
+            meters.write(channel, &[0.5; 8]);
+        }
+        let mut buffer = vec![0_u8; meters.snapshot_len()];
+        let written = meters.snapshot_into(&mut buffer).expect("fits");
+
+        let count = u32::from_le_bytes([buffer[8], buffer[9], buffer[10], buffer[11]]) as usize;
+        assert_eq!(count, 64, "the highest live channel is 63, so 64 slots");
+        assert_eq!(
+            written,
+            Meters::HEADER_BYTES + count * Meters::CHANNEL_BYTES,
+            "the byte count and the header must agree, or every frame is rejected"
         );
     }
 }
