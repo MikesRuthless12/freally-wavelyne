@@ -16,6 +16,7 @@ import '../../i18n';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
 import { resetMetersForTest, useMeterState } from '../../state/meters';
+import { useAudioStatus } from '../../state/audio';
 import { resetMixerForTest, useMixer } from '../../state/mixer';
 
 import { toDecibels } from './decibels';
@@ -28,7 +29,14 @@ const { callBackend, hasBackend } = vi.hoisted(() => ({
   hasBackend: vi.fn(() => true),
 }));
 
-vi.mock('../../lib/backend', () => ({ callBackend, hasBackend }));
+// ⚠ `callBackendResult` too: the strip's arm button reaches `state/transport`,
+// which uses the result door for commands whose failure text is shown.
+vi.mock('../../lib/backend', () => ({
+  callBackend,
+  callBackendResult: (command: string, args?: Record<string, unknown>) =>
+    callBackend(command, args).then((value) => ({ value })),
+  hasBackend,
+}));
 
 function strip(overrides: Partial<Strip> = {}): Strip {
   return {
@@ -41,6 +49,9 @@ function strip(overrides: Partial<Strip> = {}): Strip {
     solo: false,
     audible: true,
     meter: null,
+    input: null,
+    monitor: false,
+    armed: false,
     ...overrides,
   };
 }
@@ -193,5 +204,82 @@ describe('toDecibels', () => {
 
   it('floors a negative rather than taking the log of one', () => {
     expect(Number.isFinite(toDecibels(-0.5))).toBe(true);
+  });
+});
+
+describe('the recording controls on a strip', () => {
+  // ⛔ **These exist because the engine shipped with nothing calling it.**
+  // Arm, monitor and input were all implemented, tested and unreachable. The
+  // claim under test is not that the button renders — it is that pressing it
+  // reaches the command it claims to.
+
+  it('arms a strip through the engine, naming the channel', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal' })]);
+    fireEvent.click(screen.getByTestId('strip-arm-4'));
+    expect(callBackend).toHaveBeenCalledWith('record_arm', { channel: 4, armed: true });
+  });
+
+  it('disarms a strip that is already armed', () => {
+    // ⚠ The button IS the state — it reads the engine's answer and writes the
+    // opposite, rather than keeping a count of its own presses.
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal', armed: true })]);
+    expect(screen.getByTestId('strip-arm-4')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByTestId('strip-arm-4'));
+    expect(callBackend).toHaveBeenCalledWith('record_arm', { channel: 4, armed: false });
+  });
+
+  it('turns monitoring on separately from arming', () => {
+    // ⛔ Two controls, deliberately. Collapsing them is how a producer tracking
+    // a loud source in a small room gets feedback the instant they arm.
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal' })]);
+    fireEvent.click(screen.getByTestId('strip-monitor-4'));
+    expect(callBackend).toHaveBeenCalledWith('mixer_set_monitor', { channel: 4, monitor: true });
+    expect(callBackend).not.toHaveBeenCalledWith('record_arm', expect.anything());
+  });
+
+  it('offers exactly the inputs the open device has, and no more', () => {
+    // ⛔ A picker offering channels the hardware lacks patches a strip to
+    // silence and gives no reason for it.
+    act(() => {
+      useAudioStatus.setState({
+        status: {
+          running: true,
+          failure: null,
+          device: 'Scarlett 2i2',
+          sampleRate: 48_000,
+          position: 0n,
+          xruns: 0,
+          stopped: false,
+          inputChannels: 2,
+          transport: 'stopped',
+        },
+      });
+    });
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal' })]);
+    const picker = screen.getByTestId('strip-input-4');
+    // ⚠ Two inputs plus the "none" that lets a strip be unpatched again.
+    expect(picker.querySelectorAll('option')).toHaveLength(3);
+  });
+
+  it('patches and unpatches an input', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal', input: 0 })]);
+    fireEvent.change(screen.getByTestId('strip-input-4'), { target: { value: '' } });
+    // ⚠ `null`, not `0` — unpatched is a different fact from "input 1".
+    expect(callBackend).toHaveBeenCalledWith('mixer_set_input', { channel: 4, input: null });
+  });
+
+  it('gives the master no arm, no monitor and no input', () => {
+    // ⛔ Everything reaches the master through the rack. Patching a device
+    // input straight to it would bypass every strip and fader above it.
+    render(<MixerRack />);
+    seed([strip({ id: 9, name: 'Master', kind: 'master' })]);
+    expect(screen.queryByTestId('strip-arm-9')).toBeNull();
+    expect(screen.queryByTestId('strip-monitor-9')).toBeNull();
+    expect(screen.queryByTestId('strip-input-9')).toBeNull();
   });
 });

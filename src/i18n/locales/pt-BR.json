@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Adiciona uma faixa ao mixer.",
+    "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",
+    "input": "Escolha qual entrada do dispositivo esta faixa capta.",
+    "monitor": "Ouça a entrada desta faixa pelas saídas. Desligado por padrão, para que um microfone não realimente.",
     "mute": "Silencia este canal. Silenciar um grupo silencia tudo dentro dele.",
     "panel": "Mostrar ou ocultar {{region}}. {{chord}}",
+    "play": "Iniciar a reprodução.",
+    "record": "Abrir uma tomada e gravar a faixa armada.",
     "resume": "Abre o dispositivo de áudio novamente. Seu projeto fica intacto.",
     "settings": "Abrir as Configurações — tema, idioma, atalhos e dispositivos. {{chord}}",
     "solo": "Ouça apenas este canal. Ctrl+clique para isolar mais de um.",
     "splitter": "Arraste para redimensionar {{region}}. As setas movem, Home recolhe e End restaura.",
+    "stop": "Parar e fechar a tomada que estiver sendo gravada.",
     "titlebar": "Arraste qualquer ponto desta barra para mover a janela. Clique duas vezes para maximizá-la.",
     "windowClose": "Fechar a janela e sair.",
     "windowMaximize": "Fazer a janela ocupar a tela inteira.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Adicionar faixa",
+    "arm": "Armar {{channel}} para gravação",
     "gain": "Fader de {{channel}}",
+    "input": "Entrada",
+    "inputChannel": "Entrada {{number}}",
+    "inputFor": "Entrada de {{channel}}",
+    "inputNone": "Nenhuma",
+    "monitor": "Monitorar {{channel}}",
     "mute": "Silenciar {{channel}}",
     "newTrack": "Faixa {{number}}",
     "noEngine": "Nenhum dispositivo de áudio está aberto, então ainda não há nada para mixar.",
@@ -151,6 +163,21 @@
     "light": "Claro",
     "system": "Sistema",
     "toggle": "Alternar tema"
+  },
+  "transport": {
+    "label": "Transporte",
+    "lastTake": "Tomada salva: {{path}}",
+    "play": "Reproduzir",
+    "record": "Gravar",
+    "state": {
+      "countingIn": "Contagem inicial",
+      "playing": "Reproduzindo",
+      "recording": "Gravando",
+      "stopped": "Parado"
+    },
+    "stop": "Parar",
+    "truncated": "A tomada foi interrompida: {{reason}}",
+    "writing": "Gravando — {{dropped}} amostras perdidas"
   },
   "window": {
     "close": "Fechar",

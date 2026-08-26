@@ -43,4 +43,20 @@ xruns: number,
 /**
  * Has the stream stopped on its own? ⚠ An interface unplugged mid-session.
  */
-stopped: boolean, };
+stopped: boolean, 
+/**
+ * How many inputs the open device has. ⚠ `0` when nothing is open.
+ *
+ * ⛔ **What the input picker offers**, so it cannot offer a channel the
+ * hardware does not have.
+ */
+inputChannels: number, 
+/**
+ * `stopped`, `playing`, `recording` or `countingIn`.
+ *
+ * ⛔ **What the transport IS, not what was asked for.** A count-in is its
+ * own state rather than a flag on recording, because during it the
+ * metronome clicks and the recorder does not — and the button has to say
+ * so.
+ */
+transport: string, };

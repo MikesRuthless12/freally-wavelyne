@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
+    "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
+    "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
+    "monitor": "Ascolta l’ingresso di questa traccia dalle uscite. Disattivato per impostazione predefinita, così un microfono non innesca il feedback.",
     "mute": "Silenzia questo canale. Silenziare un gruppo silenzia tutto ciò che contiene.",
     "panel": "Mostra o nascondi {{region}}. {{chord}}",
+    "play": "Avvia la riproduzione.",
+    "record": "Apri una ripresa e registra la traccia abilitata.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
     "solo": "Ascolta solo questo canale. Ctrl+clic per isolarne più di uno.",
     "splitter": "Trascina per ridimensionare {{region}}. Le frecce lo spostano, Home lo comprime, Fine lo ripristina.",
+    "stop": "Arresta e chiudi la ripresa in scrittura.",
     "titlebar": "Trascina un punto qualsiasi di questa barra per spostare la finestra. Doppio clic per ingrandirla.",
     "windowClose": "Chiudi la finestra ed esci.",
     "windowMaximize": "Ingrandisci la finestra a tutto schermo.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Aggiungi traccia",
+    "arm": "Abilita {{channel}} alla registrazione",
     "gain": "Fader di {{channel}}",
+    "input": "Ingresso",
+    "inputChannel": "Ingresso {{number}}",
+    "inputFor": "Ingresso di {{channel}}",
+    "inputNone": "Nessuno",
+    "monitor": "Ascolta {{channel}}",
     "mute": "Silenzia {{channel}}",
     "newTrack": "Traccia {{number}}",
     "noEngine": "Nessun dispositivo audio è aperto, quindi non c’è ancora nulla da mixare.",
@@ -151,6 +163,21 @@
     "light": "Chiaro",
     "system": "Sistema",
     "toggle": "Cambia tema"
+  },
+  "transport": {
+    "label": "Trasporto",
+    "lastTake": "Ripresa salvata: {{path}}",
+    "play": "Riproduci",
+    "record": "Registra",
+    "state": {
+      "countingIn": "Conteggio iniziale",
+      "playing": "In riproduzione",
+      "recording": "In registrazione",
+      "stopped": "Fermo"
+    },
+    "stop": "Arresta",
+    "truncated": "La ripresa è stata interrotta: {{reason}}",
+    "writing": "Registrazione — {{dropped}} campioni persi"
   },
   "window": {
     "close": "Chiudi",

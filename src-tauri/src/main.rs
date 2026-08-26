@@ -85,6 +85,12 @@ struct Audio {
     /// Is a take still being closed? ⚠ The window between *Stop* and the file
     /// being on disk, which on a stalled disk is not instant.
     finishing: Arc<AtomicBool>,
+    /// ⛔ Which strip is armed, if any.
+    ///
+    /// ⚠ **Held here rather than on the channel** because the engine's `Arm` is
+    /// one tap, so "armed" is a property of the session, not of a strip. The
+    /// strip's `armed` flag is this answer projected onto it.
+    armed_channel: Mutex<Option<u32>>,
     /// ⛔ Which take this is, within this run. **Monotonic — unlike a clock.**
     ///
     /// ⚠ The take name needs something that cannot repeat and cannot go
@@ -124,6 +130,8 @@ struct Health {
     device: Option<String>,
     /// The rate it opened at.
     sample_rate: u32,
+    /// ⚠ How many inputs it has, so the picker cannot offer one it lacks.
+    input_channels: u16,
 }
 
 /// Opens the device on a thread of its own and leaves it running.
@@ -192,6 +200,7 @@ fn start_audio() -> Audio {
                 match engine {
                     Ok(engine) => {
                         if let Ok(mut guard) = health_for_thread.lock() {
+                            guard.input_channels = engine.input_channels();
                             guard.running = true;
                             guard.failure = None;
                             guard.device = Some(engine.device_name().to_owned());
@@ -310,6 +319,7 @@ fn start_audio() -> Audio {
         last_take: Arc::new(Mutex::new(ronin_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
         take_seq: AtomicU64::new(0),
+        armed_channel: Mutex::new(None),
         device_thread: Mutex::new(handle.map(|handle| handle.thread().clone())),
     }
 }
@@ -324,6 +334,12 @@ fn start_audio() -> Audio {
 #[tauri::command]
 fn record_arm(audio: tauri::State<'_, Audio>, channel: u32, armed: bool) {
     audio.arm.set_armed(armed);
+    // ⚠ **Arming a second strip disarms the first**, which is what one engine
+    // tap means. Recorded here so the rack can draw it rather than every strip
+    // believing it is the armed one.
+    if let Ok(mut slot) = audio.armed_channel.lock() {
+        *slot = if armed { Some(channel) } else { None };
+    }
     {
         let Ok(mut mixer) = audio.mixer.lock() else {
             return;
@@ -566,6 +582,7 @@ fn republish(audio: &Audio) {
 /// The rack, as it is right now.
 #[tauri::command]
 fn mixer_state(audio: tauri::State<'_, Audio>) -> ronin_app::MixerState {
+    let armed = audio.armed_channel.lock().map(|slot| *slot).unwrap_or(None);
     let Ok(mixer) = audio.mixer.lock() else {
         return ronin_app::MixerState::default();
     };
@@ -605,6 +622,11 @@ fn mixer_state(audio: tauri::State<'_, Audio>) -> ronin_app::MixerState {
                 .index_of(channel.id)
                 .filter(|index| *index < ronin_audio::meter::MAX_METER_CHANNELS)
                 .and_then(|index| u32::try_from(index).ok()),
+            input: channel.input,
+            monitor: channel.monitor,
+            // ⚠ Compared against the session's one armed channel — see
+            // `Audio::armed_channel`.
+            armed: armed == Some(channel.id.0),
         })
         .collect();
     ronin_app::MixerState { strips }
@@ -730,6 +752,16 @@ fn audio_status(audio: tauri::State<'_, Audio>) -> ronin_app::AudioStatus {
         position: audio.controls.position(),
         xruns: audio.controls.xruns(),
         stopped: audio.controls.stopped(),
+        input_channels: health.input_channels,
+        // ⚠ Named rather than numbered. A UI switching on `2` is a UI whose
+        // meaning lives in two files.
+        transport: match audio.controls.state() {
+            ronin_audio::transport::State::Stopped => "stopped",
+            ronin_audio::transport::State::Playing => "playing",
+            ronin_audio::transport::State::Recording => "recording",
+            ronin_audio::transport::State::CountingIn => "countingIn",
+        }
+        .to_owned(),
     }
 }
 

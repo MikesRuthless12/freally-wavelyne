@@ -15,12 +15,29 @@
  * ⚠ **Dimmed, not hidden.** A strip that is inaudible because something else is
  * soloed still has to be visible and still has to be operable — that is how a
  * producer un-solos it.
+ *
+ * ⛔ **Arm, monitor and input are three separate controls and that is the
+ * point.** Patching an input does not make it audible, and arming it does not
+ * either. Collapsing any two of them is how a producer tracking a vocal in a
+ * small room gets a feedback howl the instant they arm the track — which is
+ * why `Channel::monitor` defaults to false in the engine as well.
  */
 
 import { useTranslation } from 'react-i18next';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
-import { MAX_FADER_DB, MIN_FADER_DB, pressSolo, setGain, setMute, setPan } from '../../state/mixer';
+import { useAudioStatus } from '../../state/audio';
+import {
+  MAX_FADER_DB,
+  MIN_FADER_DB,
+  pressSolo,
+  setGain,
+  setInput,
+  setMonitor,
+  setMute,
+  setPan,
+} from '../../state/mixer';
+import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
 
@@ -47,6 +64,11 @@ function formatPan(pan: number): string {
 export function ChannelStripView({ strip }: { strip: Strip }) {
   const { t } = useTranslation();
   const isMaster = strip.kind === 'master';
+  // ⛔ **The device's real input count, not a guess.** An input picker that
+  // offers channels the hardware does not have is a picker that patches a strip
+  // to silence and gives no reason. `0` when nothing is open, which correctly
+  // leaves the picker with nothing but "none".
+  const inputChannels = useAudioStatus((state) => state.status?.inputChannels ?? 0);
 
   return (
     <section
@@ -132,7 +154,69 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
           >
             S
           </button>
+          {/* ⛔ **Arm and monitor are two buttons, deliberately.** Arming says
+              "record this"; monitoring says "let me hear it". Collapsing them
+              into one control is how a producer tracking a loud source in a
+              small room gets feedback the moment they arm. */}
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="arm"
+            aria-pressed={strip.armed}
+            aria-label={t('mixer.arm', { channel: strip.name })}
+            title={t('mixer.arm', { channel: strip.name })}
+            data-hint={t('hints.arm')}
+            data-testid={`strip-arm-${strip.id}`}
+            onClick={() => {
+              void setArmed(strip.id, !strip.armed);
+            }}
+          >
+            R
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="monitor"
+            aria-pressed={strip.monitor}
+            aria-label={t('mixer.monitor', { channel: strip.name })}
+            title={t('mixer.monitor', { channel: strip.name })}
+            data-hint={t('hints.monitor')}
+            data-testid={`strip-monitor-${strip.id}`}
+            onClick={() => {
+              void setMonitor(strip.id, !strip.monitor);
+            }}
+          >
+            I
+          </button>
         </div>
+      )}
+
+      {/* ⚠ **The master has no input.** Everything reaches it through the
+          rack; patching a device input straight to it would bypass every strip
+          and every fader above it. */}
+      {!isMaster && (
+        <label className="ronin-strip-input">
+          <span className="ronin-strip-input-label">{t('mixer.input')}</span>
+          <select
+            value={strip.input === null ? '' : String(strip.input)}
+            aria-label={t('mixer.inputFor', { channel: strip.name })}
+            data-hint={t('hints.input')}
+            data-testid={`strip-input-${strip.id}`}
+            onChange={(event) => {
+              const raw = event.target.value;
+              void setInput(strip.id, raw === '' ? null : Number(raw));
+            }}
+          >
+            {/* ⚠ Always offered, so a strip can be unpatched again. A picker
+                you cannot back out of is a trap. */}
+            <option value="">{t('mixer.inputNone')}</option>
+            {Array.from({ length: inputChannels }, (_, channel) => (
+              <option key={channel} value={String(channel)}>
+                {t('mixer.inputChannel', { number: channel + 1 })}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
     </section>
   );

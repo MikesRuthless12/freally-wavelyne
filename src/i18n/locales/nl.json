@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
+    "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
+    "input": "Kies welke apparaatingang dit spoor opneemt.",
+    "monitor": "Luister de ingang van dit spoor mee via de uitgangen. Standaard uit, zodat een microfoon niet kan rondzingen.",
     "mute": "Dempt dit kanaal. Een groep dempen dempt alles erin.",
     "panel": "{{region}} tonen of verbergen. {{chord}}",
+    "play": "Afspelen starten.",
+    "record": "Een opname openen en het opnameklare spoor vastleggen.",
     "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
     "solo": "Hoor alleen dit kanaal. Ctrl-klik om er meerdere solo te zetten.",
     "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
+    "stop": "Stoppen en de lopende opname afsluiten.",
     "titlebar": "Sleep ergens op deze balk om het venster te verplaatsen. Dubbelklik om te maximaliseren.",
     "windowClose": "Venster sluiten en afsluiten.",
     "windowMaximize": "Het venster het hele scherm laten vullen.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Track toevoegen",
+    "arm": "{{channel}} opnameklaar maken",
     "gain": "Fader van {{channel}}",
+    "input": "Ingang",
+    "inputChannel": "Ingang {{number}}",
+    "inputFor": "Ingang van {{channel}}",
+    "inputNone": "Geen",
+    "monitor": "{{channel}} meeluisteren",
     "mute": "{{channel}} dempen",
     "newTrack": "Track {{number}}",
     "noEngine": "Er is geen audioapparaat geopend, dus er valt nog niets te mixen.",
@@ -151,6 +163,21 @@
     "light": "Licht",
     "system": "Systeem",
     "toggle": "Thema wisselen"
+  },
+  "transport": {
+    "label": "Transportbalk",
+    "lastTake": "Opname bewaard: {{path}}",
+    "play": "Afspelen",
+    "record": "Opnemen",
+    "state": {
+      "countingIn": "Voortelling loopt",
+      "playing": "Speelt af",
+      "recording": "Neemt op",
+      "stopped": "Gestopt"
+    },
+    "stop": "Stoppen",
+    "truncated": "De opname is voortijdig gestopt: {{reason}}",
+    "writing": "Opname — {{dropped}} samples verloren"
   },
   "window": {
     "close": "Sluiten",

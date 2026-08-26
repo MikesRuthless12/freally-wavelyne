@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Add a track to the mixer.",
+    "arm": "Arm this track so the next take records it. One track at a time.",
+    "input": "Choose which device input this track captures.",
+    "monitor": "Hear this track's input through the outputs. Off by default, so a microphone cannot feed back.",
     "mute": "Silence this channel. Muting a group silences everything in it.",
     "panel": "Show or hide {{region}}. {{chord}}",
+    "play": "Start playback.",
+    "record": "Open a take and start recording the armed track.",
     "resume": "Open the audio device again. Your project is untouched.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
     "solo": "Hear this channel alone. Ctrl-click to solo more than one.",
     "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
+    "stop": "Stop, and close the take if one is being written.",
     "titlebar": "Drag anywhere on this bar to move the window. Double-click to maximise it.",
     "windowClose": "Close the window and quit.",
     "windowMaximize": "Make the window fill the screen.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Add track",
+    "arm": "Arm {{channel}} for recording",
     "gain": "{{channel}} fader",
+    "input": "Input",
+    "inputChannel": "Input {{number}}",
+    "inputFor": "{{channel}} input",
+    "inputNone": "None",
+    "monitor": "Monitor {{channel}}",
     "mute": "Mute {{channel}}",
     "newTrack": "Track {{number}}",
     "noEngine": "No audio device is open, so there is nothing to mix yet.",
@@ -151,6 +163,21 @@
     "light": "Light",
     "system": "System",
     "toggle": "Switch theme"
+  },
+  "transport": {
+    "label": "Transport",
+    "lastTake": "Take saved: {{path}}",
+    "play": "Play",
+    "record": "Record",
+    "state": {
+      "countingIn": "Counting in",
+      "playing": "Playing",
+      "recording": "Recording",
+      "stopped": "Stopped"
+    },
+    "stop": "Stop",
+    "truncated": "The take was cut short: {{reason}}",
+    "writing": "Recording — {{dropped}} samples dropped"
   },
   "window": {
     "close": "Close",

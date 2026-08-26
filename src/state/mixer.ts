@@ -95,6 +95,28 @@ export async function pressSolo(channel: number, additive: boolean): Promise<voi
   await change('mixer_press_solo', { channel, additive });
 }
 
+/**
+ * Patches a strip to a device input, or unpatches it.
+ *
+ * ⚠ **Patched is not monitored.** Choosing an input does not make it audible —
+ * see [[setMonitor]]. A producer who has selected a microphone and left
+ * monitoring off wants the take recorded and their room quiet.
+ */
+export async function setInput(channel: number, input: number | null): Promise<void> {
+  await change('mixer_set_input', { channel, input });
+}
+
+/**
+ * Passes a strip's input through to the output, or stops.
+ *
+ * ⛔ **Off by default and it must stay that way.** A strip that monitored the
+ * instant an input was chosen puts a live microphone into the monitors at
+ * whatever volume they happen to be on, which is feedback in somebody's room.
+ */
+export async function setMonitor(channel: number, monitor: boolean): Promise<void> {
+  await change('mixer_set_monitor', { channel, monitor });
+}
+
 /** Adds a track. */
 export async function addTrack(name: string): Promise<void> {
   await change('mixer_add_track', { name });

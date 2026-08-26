@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
+    "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
+    "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
+    "monitor": "Słuchaj wejścia tej ścieżki przez wyjścia. Domyślnie wyłączone, aby mikrofon nie sprzęgał.",
     "mute": "Wycisza ten kanał. Wyciszenie grupy wycisza wszystko w niej.",
     "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
+    "play": "Rozpocznij odtwarzanie.",
+    "record": "Otwórz nagranie i zarejestruj uzbrojoną ścieżkę.",
     "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
     "solo": "Słuchaj tylko tego kanału. Ctrl+kliknięcie, aby wybrać więcej niż jeden.",
     "splitter": "Przeciągnij, aby zmienić rozmiar: {{region}}. Strzałki przesuwają, Home zwija, End przywraca.",
+    "stop": "Zatrzymaj i zamknij zapisywane nagranie.",
     "titlebar": "Przeciągnij w dowolnym miejscu tego paska, aby przesunąć okno. Kliknij dwukrotnie, aby je zmaksymalizować.",
     "windowClose": "Zamknij okno i zakończ.",
     "windowMaximize": "Rozciągnij okno na cały ekran.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Dodaj ścieżkę",
+    "arm": "Uzbrój {{channel}} do nagrania",
     "gain": "Suwak {{channel}}",
+    "input": "Wejście",
+    "inputChannel": "Wejście {{number}}",
+    "inputFor": "Wejście ścieżki {{channel}}",
+    "inputNone": "Brak",
+    "monitor": "Odsłuch {{channel}}",
     "mute": "Wycisz {{channel}}",
     "newTrack": "Ścieżka {{number}}",
     "noEngine": "Żadne urządzenie audio nie jest otwarte, więc nie ma jeszcze czego miksować.",
@@ -151,6 +163,21 @@
     "light": "Jasny",
     "system": "Systemowy",
     "toggle": "Zmień motyw"
+  },
+  "transport": {
+    "label": "Sterowanie odtwarzaniem",
+    "lastTake": "Zapisano nagranie: {{path}}",
+    "play": "Odtwórz",
+    "record": "Nagrywaj",
+    "state": {
+      "countingIn": "Odliczanie wstępne",
+      "playing": "Odtwarzanie",
+      "recording": "Nagrywanie",
+      "stopped": "Zatrzymano"
+    },
+    "stop": "Zatrzymaj",
+    "truncated": "Nagranie zostało przerwane: {{reason}}",
+    "writing": "Nagrywanie — utracono {{dropped}} próbek"
   },
   "window": {
     "close": "Zamknij",

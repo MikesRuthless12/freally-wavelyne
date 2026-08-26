@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Miksere bir parça ekler.",
+    "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
+    "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
+    "monitor": "Bu parçanın girişini çıkışlardan dinle. Mikrofon geri besleme yapmasın diye varsayılan olarak kapalı.",
     "mute": "Bu kanalı susturur. Bir grubu susturmak içindeki her şeyi susturur.",
     "panel": "{{region}} bölmesini göster veya gizle. {{chord}}",
+    "play": "Çalmayı başlat.",
+    "record": "Bir alım aç ve kayda hazır parçayı kaydet.",
     "resume": "Ses aygıtını yeniden açar. Projeniz olduğu gibi kalır.",
     "settings": "Ayarları aç — tema, dil, kısayollar ve aygıtlar. {{chord}}",
     "solo": "Yalnızca bu kanalı dinleyin. Birden fazlası için Ctrl ile tıklayın.",
     "splitter": "{{region}} bölmesini yeniden boyutlandırmak için sürükleyin. Ok tuşları taşır, Home daraltır, End geri yükler.",
+    "stop": "Durdur ve yazılmakta olan alımı kapat.",
     "titlebar": "Pencereyi taşımak için bu çubuğun herhangi bir yerinden sürükleyin. Büyütmek için çift tıklayın.",
     "windowClose": "Pencereyi kapat ve çık.",
     "windowMaximize": "Pencereyi ekranı kaplayacak şekilde büyüt.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Parça ekle",
+    "arm": "{{channel}} kanalını kayda hazırla",
     "gain": "{{channel}} sürgüsü",
+    "input": "Giriş",
+    "inputChannel": "Giriş {{number}}",
+    "inputFor": "{{channel}} girişi",
+    "inputNone": "Yok",
+    "monitor": "{{channel}} dinle",
     "mute": "{{channel}} sesini kes",
     "newTrack": "Parça {{number}}",
     "noEngine": "Açık bir ses aygıtı yok, bu yüzden henüz miksleyecek bir şey yok.",
@@ -151,6 +163,21 @@
     "light": "Açık",
     "system": "Sistem",
     "toggle": "Temayı değiştir"
+  },
+  "transport": {
+    "label": "Oynatma denetimi",
+    "lastTake": "Alım kaydedildi: {{path}}",
+    "play": "Oynat",
+    "record": "Kaydet",
+    "state": {
+      "countingIn": "Ön sayım",
+      "playing": "Çalıyor",
+      "recording": "Kaydediyor",
+      "stopped": "Durduruldu"
+    },
+    "stop": "Durdur",
+    "truncated": "Alım yarıda kesildi: {{reason}}",
+    "writing": "Kaydediliyor — {{dropped}} örnek kayboldu"
   },
   "window": {
     "close": "Kapat",

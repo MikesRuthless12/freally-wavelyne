@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Tambahkan trek ke mixer.",
+    "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
+    "input": "Pilih masukan perangkat mana yang direkam trek ini.",
+    "monitor": "Dengarkan masukan trek ini lewat keluaran. Mati secara bawaan, agar mikrofon tidak menimbulkan dengung.",
     "mute": "Bisukan kanal ini. Membisukan grup akan membisukan semua isinya.",
     "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
+    "play": "Mulai pemutaran.",
+    "record": "Buka rekaman dan mulai merekam trek yang disiapkan.",
     "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
     "solo": "Dengarkan kanal ini saja. Ctrl-klik untuk solo lebih dari satu.",
     "splitter": "Seret untuk mengubah ukuran {{region}}. Tombol panah menggeser, Home menciutkan, End memulihkan.",
+    "stop": "Hentikan dan tutup rekaman yang sedang ditulis.",
     "titlebar": "Seret di mana saja pada bilah ini untuk memindahkan jendela. Klik dua kali untuk memaksimalkannya.",
     "windowClose": "Tutup jendela dan keluar.",
     "windowMaximize": "Buat jendela memenuhi layar.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Tambah trek",
+    "arm": "Siapkan {{channel}} untuk merekam",
     "gain": "Fader {{channel}}",
+    "input": "Masukan",
+    "inputChannel": "Masukan {{number}}",
+    "inputFor": "Masukan {{channel}}",
+    "inputNone": "Tidak ada",
+    "monitor": "Pantau {{channel}}",
     "mute": "Bisukan {{channel}}",
     "newTrack": "Trek {{number}}",
     "noEngine": "Tidak ada perangkat audio yang terbuka, jadi belum ada yang bisa dicampur.",
@@ -151,6 +163,21 @@
     "light": "Terang",
     "system": "Sistem",
     "toggle": "Ganti tampilan"
+  },
+  "transport": {
+    "label": "Kontrol pemutaran",
+    "lastTake": "Rekaman disimpan: {{path}}",
+    "play": "Putar",
+    "record": "Rekam",
+    "state": {
+      "countingIn": "Hitungan awal",
+      "playing": "Memutar",
+      "recording": "Merekam",
+      "stopped": "Berhenti"
+    },
+    "stop": "Berhenti",
+    "truncated": "Rekaman terpotong: {{reason}}",
+    "writing": "Merekam — {{dropped}} sampel hilang"
   },
   "window": {
     "close": "Tutup",

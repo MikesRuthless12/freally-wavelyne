@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
+    "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
+    "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
+    "monitor": "Den Eingang dieser Spur über die Ausgänge mithören. Standardmäßig aus, damit kein Mikrofon rückkoppelt.",
     "mute": "Diesen Kanal stummschalten. Eine stumme Gruppe schaltet alles darin stumm.",
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
+    "play": "Wiedergabe starten.",
+    "record": "Eine Aufnahme öffnen und die aufnahmebereite Spur aufzeichnen.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
     "solo": "Nur diesen Kanal hören. Mit Strg-Klick mehrere solo schalten.",
     "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
+    "stop": "Anhalten und eine laufende Aufnahme abschließen.",
     "titlebar": "An einer beliebigen Stelle dieser Leiste ziehen, um das Fenster zu verschieben. Doppelklick maximiert es.",
     "windowClose": "Fenster schließen und beenden.",
     "windowMaximize": "Fenster auf Bildschirmgröße vergrößern.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Spur hinzufügen",
+    "arm": "{{channel}} aufnahmebereit schalten",
     "gain": "Regler für {{channel}}",
+    "input": "Eingang",
+    "inputChannel": "Eingang {{number}}",
+    "inputFor": "Eingang von {{channel}}",
+    "inputNone": "Keiner",
+    "monitor": "{{channel}} mithören",
     "mute": "{{channel}} stummschalten",
     "newTrack": "Spur {{number}}",
     "noEngine": "Es ist kein Audiogerät geöffnet, also gibt es noch nichts zu mischen.",
@@ -151,6 +163,21 @@
     "light": "Hell",
     "system": "System",
     "toggle": "Erscheinungsbild wechseln"
+  },
+  "transport": {
+    "label": "Transportsteuerung",
+    "lastTake": "Aufnahme gespeichert: {{path}}",
+    "play": "Wiedergabe",
+    "record": "Aufnahme",
+    "state": {
+      "countingIn": "Einzähler läuft",
+      "playing": "Wiedergabe läuft",
+      "recording": "Aufnahme läuft",
+      "stopped": "Angehalten"
+    },
+    "stop": "Stopp",
+    "truncated": "Die Aufnahme wurde vorzeitig beendet: {{reason}}",
+    "writing": "Aufnahme läuft — {{dropped}} Samples verloren"
   },
   "window": {
     "close": "Schließen",

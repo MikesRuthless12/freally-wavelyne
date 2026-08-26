@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Añade una pista al mezclador.",
+    "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
+    "input": "Elige qué entrada del dispositivo captura esta pista.",
+    "monitor": "Escucha la entrada de esta pista por las salidas. Desactivado por defecto, para que un micrófono no acople.",
     "mute": "Silencia este canal. Silenciar un grupo silencia todo lo que contiene.",
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
+    "play": "Iniciar la reproducción.",
+    "record": "Abrir una toma y empezar a grabar la pista armada.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
     "solo": "Escucha solo este canal. Ctrl+clic para aislar más de uno.",
     "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
+    "stop": "Detener y cerrar la toma si se está escribiendo alguna.",
     "titlebar": "Arrastra cualquier punto de esta barra para mover la ventana. Haz doble clic para maximizarla.",
     "windowClose": "Cerrar la ventana y salir.",
     "windowMaximize": "Hacer que la ventana ocupe toda la pantalla.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Añadir pista",
+    "arm": "Armar {{channel}} para grabar",
     "gain": "Fader de {{channel}}",
+    "input": "Entrada",
+    "inputChannel": "Entrada {{number}}",
+    "inputFor": "Entrada de {{channel}}",
+    "inputNone": "Ninguna",
+    "monitor": "Monitorizar {{channel}}",
     "mute": "Silenciar {{channel}}",
     "newTrack": "Pista {{number}}",
     "noEngine": "No hay ningún dispositivo de audio abierto, así que todavía no hay nada que mezclar.",
@@ -151,6 +163,21 @@
     "light": "Claro",
     "system": "Sistema",
     "toggle": "Cambiar tema"
+  },
+  "transport": {
+    "label": "Transporte",
+    "lastTake": "Toma guardada: {{path}}",
+    "play": "Reproducir",
+    "record": "Grabar",
+    "state": {
+      "countingIn": "Claqueta previa",
+      "playing": "Reproduciendo",
+      "recording": "Grabando",
+      "stopped": "Detenido"
+    },
+    "stop": "Detener",
+    "truncated": "La toma se cortó antes de tiempo: {{reason}}",
+    "writing": "Grabando: {{dropped}} muestras perdidas"
   },
   "window": {
     "close": "Cerrar",

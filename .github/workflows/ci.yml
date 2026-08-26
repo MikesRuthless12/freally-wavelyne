@@ -191,3 +191,127 @@ jobs:
       # behaviour we want, and it means the install step is load-bearing.
       - name: The supply-chain gates
         run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny
+
+  # ── release ────────────────────────────────────────────────────────────────
+  # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
+  #
+  # ⛔ THIS IS THE ONLY JOB THAT BUILDS WHAT A USER WOULD INSTALL. Everything
+  # above compiles in debug and runs the front end from Vite's output. Phase
+  # Gate 2 found three defects that were green in every one of those gates and
+  # completely broken in the shipped application — one of them, a missing CORS
+  # header on the meter scheme, is INVISIBLE in `tauri dev` by construction,
+  # because the dev server and the page share an origin. A release build is the
+  # only gate that can see that class of bug.
+  #
+  # ⚠ It is slow — release LTO with one codegen unit, three times over — and it
+  # is worth it for exactly that reason.
+  #
+  # ⛔ Artifacts are RETAINED, NEVER PUBLISHED (charter rule 5). Nothing here
+  # creates a release, pushes a tag, or uploads anywhere but the run's own
+  # artifact store.
+  release:
+    name: release · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Install the Linux webview and audio libraries
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev xvfb
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Rust toolchain
+        run: |
+          rustup show active-toolchain
+          rustc --version
+
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        with:
+          workspaces: '. -> target'
+          # ⚠ Keyed apart from the quality job: a release profile and a debug
+          # profile share a target directory and poison each other's cache.
+          key: release-${{ matrix.os }}
+
+      - run: npm ci
+
+      - name: Build the installers
+        run: npm run tauri:build
+
+      # ⛔ **Does the PACKAGED binary actually start?** This is the step the
+      # three Phase Gate 2 defects would have had to survive. A binary that
+      # launches, stays up, and does not abort is not proof the audio works —
+      # a runner has no sound card — but it is proof the app is not dead on
+      # arrival, which no other gate here checks.
+      #
+      # ⚠ Linux only: it is the one runner where a windowed application can be
+      # started headlessly without a signing or permissions prompt.
+      - name: The packaged binary starts and stays up
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -euo pipefail
+          binary=target/release/freally-ronin
+          test -x "$binary" || { echo "no release binary at $binary"; exit 1; }
+          xvfb-run --auto-servernum "$binary" > launch.log 2>&1 &
+          pid=$!
+          # ⚠ Ten seconds: long enough to clear the splash and mount the shell,
+          # short enough that a hung runner is still a fast failure.
+          sleep 10
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "⛔ the packaged application exited on its own:"
+            cat launch.log
+            exit 1
+          fi
+          kill "$pid" 2>/dev/null || true
+          echo "✅ the packaged application launched and stayed up"
+          cat launch.log || true
+
+      # ⛔ Hashed, because THE DEFINITION OF DONE asks for it and because an
+      # artifact nobody can identify later is an artifact nobody can trust.
+      - name: Hash the bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          hash_all() {
+            find target/release/bundle -type f \
+              \( -name '*.msi' -o -name '*.exe' -o -name '*.dmg' \
+                 -o -name '*.AppImage' -o -name '*.deb' \) -print0 2>/dev/null \
+              | while IFS= read -r -d '' file; do
+                  if command -v sha256sum > /dev/null; then
+                    sha256sum "$file"
+                  else
+                    shasum -a 256 "$file"
+                  fi
+                done
+          }
+          hash_all | tee "bundle-sha256-${{ matrix.os }}.txt"
+          test -s "bundle-sha256-${{ matrix.os }}.txt" || {
+            echo "⛔ no bundles were produced"; exit 1;
+          }
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            target/release/bundle/**/*.msi
+            target/release/bundle/**/*.exe
+            target/release/bundle/**/*.dmg
+            target/release/bundle/**/*.AppImage
+            target/release/bundle/**/*.deb
+            bundle-sha256-${{ matrix.os }}.txt
+          # ⚠ Retained, not published. Long enough to install and test by hand.
+          retention-days: 14
+          if-no-files-found: error
