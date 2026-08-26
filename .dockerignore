@@ -1,0 +1,29 @@
+# ⛔ Build output and dependencies are NEVER copied into the image.
+#
+# `target/` is a Windows-host build tree — the object files are not portable and
+# copying them in would both take minutes and poison the container's own build.
+# `node_modules/` has the same problem with native modules.
+#
+# ⚠ Everything here is also the reason the image builds in a reasonable time:
+# without it the context is gigabytes of artefacts the container rebuilds anyway.
+target/
+node_modules/
+dist/
+out/
+.git/
+
+# ⛔ The private planning documents. They are gitignored, and an image layer is
+# every bit as public as a commit once it is pushed anywhere.
+docs/prd.md
+docs/product-roadmap.md
+*[Rr]oadmap*
+
+# Editor and OS noise.
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# ⚠ Playwright's output is regenerated inside the container if it is needed.
+playwright-report/
+test-results/

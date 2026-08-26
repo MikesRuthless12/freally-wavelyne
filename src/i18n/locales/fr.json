@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Ajoute une piste à la console.",
+    "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
+    "input": "Choisir quelle entrée du périphérique cette piste capte.",
+    "monitor": "Écouter l’entrée de cette piste par les sorties. Désactivé par défaut, pour qu’un micro ne provoque pas de larsen.",
     "mute": "Coupe ce canal. Couper un groupe coupe tout ce qu’il contient.",
     "panel": "Afficher ou masquer {{region}}. {{chord}}",
+    "play": "Démarrer la lecture.",
+    "record": "Ouvrir une prise et enregistrer la piste armée.",
     "resume": "Rouvre le périphérique audio. Votre projet est intact.",
     "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
     "solo": "N’écouter que ce canal. Ctrl+clic pour en isoler plusieurs.",
     "splitter": "Faites glisser pour redimensionner {{region}}. Les flèches le déplacent, Origine le replie, Fin le restaure.",
+    "stop": "Arrêter et fermer la prise en cours d’écriture.",
     "titlebar": "Faites glisser n'importe où sur cette barre pour déplacer la fenêtre. Double-cliquez pour l'agrandir.",
     "windowClose": "Fermer la fenêtre et quitter.",
     "windowMaximize": "Agrandir la fenêtre à tout l'écran.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Ajouter une piste",
+    "arm": "Armer {{channel}} pour l’enregistrement",
     "gain": "Curseur de {{channel}}",
+    "input": "Entrée",
+    "inputChannel": "Entrée {{number}}",
+    "inputFor": "Entrée de {{channel}}",
+    "inputNone": "Aucune",
+    "monitor": "Écouter {{channel}}",
     "mute": "Couper {{channel}}",
     "newTrack": "Piste {{number}}",
     "noEngine": "Aucun périphérique audio n'est ouvert, il n'y a donc rien à mixer pour l'instant.",
@@ -151,6 +163,21 @@
     "light": "Clair",
     "system": "Système",
     "toggle": "Changer de thème"
+  },
+  "transport": {
+    "label": "Commandes de transport",
+    "lastTake": "Prise enregistrée : {{path}}",
+    "play": "Lecture",
+    "record": "Enregistrer",
+    "state": {
+      "countingIn": "Décompte en cours",
+      "playing": "Lecture en cours",
+      "recording": "Enregistrement en cours",
+      "stopped": "Arrêté"
+    },
+    "stop": "Arrêter",
+    "truncated": "La prise a été interrompue : {{reason}}",
+    "writing": "Enregistrement — {{dropped}} échantillons perdus"
   },
   "window": {
     "close": "Fermer",

@@ -38,6 +38,7 @@ import { observeScale } from '../../lib/uiScale';
 import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
 
 import { MixerRack } from '../mixer/MixerRack';
+import { TransportBar } from '../transport/TransportBar';
 
 import { Region } from './Region';
 import { Splitter } from './Splitter';
@@ -195,6 +196,11 @@ export function AppFrame() {
         size="mixer"
         show={shown.mixer}
       >
+        {/* ⚠ **The transport lives above the rack because the rack is the only
+            surface Phase 2 has.** It belongs to the application rather than to
+            the mixer, and moves out when the arrangement view arrives in Phase
+            4 — recorded here so the move is a decision rather than a surprise. */}
+        <TransportBar />
         <MixerRack />
       </Region>
     </main>

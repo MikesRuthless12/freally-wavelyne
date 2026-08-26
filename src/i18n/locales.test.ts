@@ -111,6 +111,13 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // `TransportBar` builds `transport.state.<state>` from what the ENGINE
+  // published, not from what was clicked. ⛔ All four are listed because
+  // `countingIn` is the one that matters most and the easiest to leave out: it
+  // is a state of its own, and during it the metronome clicks while the
+  // recorder does not write. A missing member would render the key itself in
+  // the one readout that says whether a take is being captured.
+  'transport.state': ['stopped', 'playing', 'recording', 'countingIn'],
   // `ThemeToggle` and Settings → Appearance build `theme.<choice>` from the
   // current choice. ⚠ `system` joined the group at TASK-019: it has a name of
   // its own now, because "Theme" told the user nothing about what pressing the

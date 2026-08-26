@@ -298,6 +298,112 @@
   color: var(--color-warning);
 }
 
+/* ⛔ Arm lit is the error tone, and that is deliberate rather than decorative.
+ * An armed track is the one that will be written to disk, and a session left
+ * armed by accident is how a take lands on the wrong track. It must not look
+ * like every other lit control. */
+.ronin-strip-button[data-role='arm'][aria-pressed='true'] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* ⚠ Monitoring lit is the signal tone — it means sound is reaching the
+ * outputs right now, which is a different kind of fact from "this will record". */
+.ronin-strip-button[data-role='monitor'][aria-pressed='true'] {
+  border-color: var(--color-signal);
+  color: var(--color-signal);
+}
+
+.ronin-strip-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+/* ⚠ The word 'Input' above the picker, so the control is labelled visibly and
+ * not only to a screen reader. */
+.ronin-strip-input-label {
+  color: var(--color-text-3);
+}
+
+.ronin-strip-input select {
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.ronin-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ronin-transport-buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ⛔ § F-35's floor again: a transport button is the one a producer hits
+ * without looking, so it never shrinks below the minimum hit target. */
+.ronin-transport-button {
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* ⚠ A disabled transport is dimmed, never hidden. A button that disappears
+ * when no device is open leaves a producer wondering where it went. */
+.ronin-transport-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ronin-transport-button[data-role='play'][aria-pressed='true'] {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+/* ⚠ Record lit matches the armed strip, so the two read as one fact. */
+.ronin-transport-button[data-role='record'][aria-pressed='true'] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.ronin-transport-state {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+.ronin-transport-take {
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  /* ⚠ A long take path must not push the buttons off the strip. */
+  overflow-wrap: anywhere;
+}
+
+/* ⛔ A truncated take and a refused command are warnings, not errors: the take
+ * is still there and still playable. The tone says "read this", not "it broke". */
+.ronin-transport-warning {
+  font-size: var(--text-micro);
+  color: var(--color-warning);
+  overflow-wrap: anywhere;
+}
+
 .ronin-mixer-add {
   flex: none;
   margin: var(--space-2);

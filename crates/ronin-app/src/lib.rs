@@ -141,6 +141,18 @@ pub struct AudioStatus {
     pub xruns: u32,
     /// Has the stream stopped on its own? ⚠ An interface unplugged mid-session.
     pub stopped: bool,
+    /// How many inputs the open device has. ⚠ `0` when nothing is open.
+    ///
+    /// ⛔ **What the input picker offers**, so it cannot offer a channel the
+    /// hardware does not have.
+    pub input_channels: u16,
+    /// `stopped`, `playing`, `recording` or `countingIn`.
+    ///
+    /// ⛔ **What the transport IS, not what was asked for.** A count-in is its
+    /// own state rather than a flag on recording, because during it the
+    /// metronome clicks and the recorder does not — and the button has to say
+    /// so.
+    pub transport: String,
 }
 
 /// One mixer strip, as the UI draws it.
@@ -173,6 +185,24 @@ pub struct ChannelStrip {
     pub audible: bool,
     /// Which meter slot draws this strip, if any.
     pub meter: Option<u32>,
+    /// ⛔ Which device input this strip captures, if any.
+    ///
+    /// ⚠ **Patched is not monitored.** A producer who has chosen input 3 and
+    /// left monitoring off wants the take recorded and their room quiet — see
+    /// `monitor`.
+    pub input: Option<u16>,
+    /// Is the input being passed through to the output?
+    ///
+    /// ⛔ **Defaults false and must stay that way.** A strip that monitored the
+    /// moment an input was chosen puts a microphone into the monitors at
+    /// whatever volume they happen to be on.
+    pub monitor: bool,
+    /// Is this the strip that records?
+    ///
+    /// ⚠ **One at a time in Phase 2.** `Arm` is a single tap in the engine;
+    /// many armed tracks needs the taps carried in the render plan, which is
+    /// TASK-059's territory. Arming a second strip disarms the first.
+    pub armed: bool,
 }
 
 /// The whole rack.

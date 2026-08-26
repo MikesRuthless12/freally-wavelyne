@@ -49,3 +49,6 @@ Thumbs.db
 *.log
 .env*
 /scratch/
+
+# Build output extracted from the Linux container. ⚠ Never committed.
+/out/

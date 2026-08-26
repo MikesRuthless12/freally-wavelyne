@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "Thêm một track vào bàn trộn.",
+    "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",
+    "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
+    "monitor": "Nghe đầu vào của rãnh này qua ngõ ra. Mặc định tắt, để micrô không bị hú.",
     "mute": "Tắt tiếng kênh này. Tắt tiếng một nhóm sẽ tắt tiếng mọi thứ bên trong.",
     "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
+    "play": "Bắt đầu phát.",
+    "record": "Mở một bản thu và ghi rãnh đã sẵn sàng.",
     "resume": "Mở lại thiết bị âm thanh. Dự án của bạn không bị ảnh hưởng.",
     "settings": "Mở Cài đặt — giao diện, ngôn ngữ, phím tắt và thiết bị. {{chord}}",
     "solo": "Chỉ nghe kênh này. Ctrl-nhấp để solo nhiều kênh.",
     "splitter": "Kéo để đổi kích thước {{region}}. Phím mũi tên dịch chuyển, Home thu gọn, End khôi phục.",
+    "stop": "Dừng và đóng bản thu đang được ghi.",
     "titlebar": "Kéo bất kỳ chỗ nào trên thanh này để di chuyển cửa sổ. Nhấp đúp để phóng to.",
     "windowClose": "Đóng cửa sổ và thoát.",
     "windowMaximize": "Cho cửa sổ chiếm toàn màn hình.",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "Thêm track",
+    "arm": "Bật sẵn sàng thu cho {{channel}}",
     "gain": "Fader của {{channel}}",
+    "input": "Đầu vào",
+    "inputChannel": "Đầu vào {{number}}",
+    "inputFor": "Đầu vào của {{channel}}",
+    "inputNone": "Không có",
+    "monitor": "Nghe thử {{channel}}",
     "mute": "Tắt tiếng {{channel}}",
     "newTrack": "Track {{number}}",
     "noEngine": "Chưa có thiết bị âm thanh nào được mở, nên chưa có gì để phối.",
@@ -151,6 +163,21 @@
     "light": "Sáng",
     "system": "Hệ thống",
     "toggle": "Đổi giao diện"
+  },
+  "transport": {
+    "label": "Điều khiển phát",
+    "lastTake": "Đã lưu bản thu: {{path}}",
+    "play": "Phát",
+    "record": "Thu âm",
+    "state": {
+      "countingIn": "Đang đếm vào",
+      "playing": "Đang phát",
+      "recording": "Đang thu",
+      "stopped": "Đã dừng"
+    },
+    "stop": "Dừng",
+    "truncated": "Bản thu bị cắt ngắn: {{reason}}",
+    "writing": "Đang thu — mất {{dropped}} mẫu"
   },
   "window": {
     "close": "Đóng",

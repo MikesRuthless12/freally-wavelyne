@@ -46,4 +46,28 @@ audible: boolean,
 /**
  * Which meter slot draws this strip, if any.
  */
-meter: number | null, };
+meter: number | null, 
+/**
+ * ⛔ Which device input this strip captures, if any.
+ *
+ * ⚠ **Patched is not monitored.** A producer who has chosen input 3 and
+ * left monitoring off wants the take recorded and their room quiet — see
+ * `monitor`.
+ */
+input: number | null, 
+/**
+ * Is the input being passed through to the output?
+ *
+ * ⛔ **Defaults false and must stay that way.** A strip that monitored the
+ * moment an input was chosen puts a microphone into the monitors at
+ * whatever volume they happen to be on.
+ */
+monitor: boolean, 
+/**
+ * Is this the strip that records?
+ *
+ * ⚠ **One at a time in Phase 2.** `Arm` is a single tap in the engine;
+ * many armed tracks needs the taps carried in the render plan, which is
+ * TASK-059's territory. Arming a second strip disarms the first.
+ */
+armed: boolean, };

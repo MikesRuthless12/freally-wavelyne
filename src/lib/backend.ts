@@ -52,3 +52,38 @@ export async function callBackend<T>(
     return undefined;
   }
 }
+
+/**
+ * Calls a command whose **failure text is part of the product**.
+ *
+ * ⛔ **A deliberate second door, and a narrow one.** `callBackend` folds every
+ * failure into `undefined` on purpose, and that is right for almost everything:
+ * a fader that did not move redraws from the engine on the next read, and the
+ * reason would tell a producer nothing they can act on.
+ *
+ * ⚠ **Recording is the exception.** "No writable takes folder", "nothing is
+ * armed" and "the previous take is still being written" are each a sentence
+ * that tells a producer exactly what to do next, and swallowing them leaves a
+ * Record button that appears to do nothing. Losing a performance because the
+ * folder was read-only and nobody was told is not a state this application may
+ * have.
+ *
+ * ⛔ Use this **only** where the message is shown to a human. Anything that
+ * merely logs it should use `callBackend` — a second error path nobody reads is
+ * how the two drift.
+ */
+export async function callBackendResult<T>(
+  command: string,
+  args?: Record<string, unknown>,
+): Promise<{ readonly value?: T; readonly error?: string }> {
+  if (!hasBackend()) return {};
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return { value: await invoke<T>(command, args) };
+  } catch (reason) {
+    // ⚠ Tauri rejects with whatever the command's `Err` serialised to, which
+    // for Ronin is always a `String`. Anything else is still shown rather than
+    // hidden — an unreadable reason beats a silent button.
+    return { error: typeof reason === 'string' ? reason : String(reason) };
+  }
+}

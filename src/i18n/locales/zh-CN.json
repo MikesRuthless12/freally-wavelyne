@@ -20,12 +20,18 @@
   },
   "hints": {
     "addTrack": "在混音台中添加一条音轨。",
+    "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
+    "input": "选择此音轨录制设备的哪一路输入。",
+    "monitor": "通过输出监听此音轨的输入。默认关闭，以免话筒产生啸叫。",
     "mute": "静音此通道。静音编组会同时静音其中的一切。",
     "panel": "显示或隐藏{{region}}。{{chord}}",
+    "play": "开始播放。",
+    "record": "新建一条录音，开始录制待命的音轨。",
     "resume": "重新打开音频设备。你的工程不受影响。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
     "solo": "只听此通道。按住 Ctrl 单击可同时独奏多个。",
     "splitter": "拖动以调整{{region}}的大小。方向键微调，Home 折叠，End 还原。",
+    "stop": "停止，并关闭正在写入的录音。",
     "titlebar": "拖动此栏的任意位置可移动窗口。双击可最大化。",
     "windowClose": "关闭窗口并退出。",
     "windowMaximize": "让窗口铺满屏幕。",
@@ -37,7 +43,13 @@
   },
   "mixer": {
     "addTrack": "添加音轨",
+    "arm": "将 {{channel}} 设为录音待命",
     "gain": "{{channel}} 推子",
+    "input": "输入",
+    "inputChannel": "输入 {{number}}",
+    "inputFor": "{{channel}} 的输入",
+    "inputNone": "无",
+    "monitor": "监听 {{channel}}",
     "mute": "静音 {{channel}}",
     "newTrack": "音轨 {{number}}",
     "noEngine": "没有打开任何音频设备，因此暂时无可混音。",
@@ -151,6 +163,21 @@
     "light": "浅色",
     "system": "跟随系统",
     "toggle": "切换主题"
+  },
+  "transport": {
+    "label": "走带控制",
+    "lastTake": "录音已保存：{{path}}",
+    "play": "播放",
+    "record": "录音",
+    "state": {
+      "countingIn": "预备计数中",
+      "playing": "正在播放",
+      "recording": "正在录音",
+      "stopped": "已停止"
+    },
+    "stop": "停止",
+    "truncated": "录音被提前中断：{{reason}}",
+    "writing": "正在录音 — 丢失 {{dropped}} 个采样"
   },
   "window": {
     "close": "关闭",
