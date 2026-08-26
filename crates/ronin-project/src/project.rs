@@ -1,0 +1,1563 @@
+//! The project itself, and ⛔ **the one function in this crate that changes it.**
+//!
+//! # Why every field here is private
+//!
+//! ⛔ **The rule "every mutation is an `Operation`" is structural, not
+//! remembered.** `Project`'s collections are private and every accessor hands
+//! back a shared reference, so there is no way to obtain a `&mut Track` at all —
+//! [`Project::apply`] is the only path from an edit to the model.
+//!
+//! ⚠ **A `pub` field would have defeated the whole phase in one keystroke.**
+//! `tests/every_mutation_is_an_op.rs` walks this crate's source and fails on any
+//! public `&mut self` method outside a short allowlist, but no test can catch
+//! `project.tracks.get_mut(&id).unwrap().name = …` if the field is reachable.
+//! Making it unreachable is cheaper than watching for it.
+//!
+//! # Why clips are a flat map
+//!
+//! ⚠ `prd.md` § 3 draws `Track { clips: [Clip] }`, and the relationship is
+//! preserved — a clip carries its `track_id`. The **storage** is flat because
+//! every operation addresses a clip by id: with clips nested, `Target::Clip`
+//! costs a scan across every track, and FR-013's 200 tracks × 2,000 clips is
+//! 400,000 of them. FR-012 wants ten thousand operations undone in under 16 ms,
+//! which a linear scan per edit cannot do.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+use ts_rs::TS;
+
+use crate::clip::{Clip, ClipContent};
+use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, ProjectId, TrackId};
+use crate::log::OperationLog;
+use crate::op::{
+    ClipField, Edit, MidiSourceField, NoteField, OpKind, Operation, ProjectField, Target,
+    TrackField, Value, MAX_GAIN_DB, MAX_NAME_LEN, MIN_GAIN_DB,
+};
+use crate::source::{AudioSource, MidiSource, Note};
+use crate::track::{DeviceChain, Track};
+
+/// Ticks per quarter note. ⛔ Fixed for the life of the format.
+pub const PPQ: u32 = 960;
+
+/// The schema this build reads and writes.
+///
+/// ⛔ **A project written by a newer Ronin refuses to open, names both
+/// versions, and never silently drops fields it does not understand** — FR-010
+/// and `prd.md` § 12.
+pub const SCHEMA_VERSION: u32 = 1;
+
+/// The slowest tempo a project may hold.
+pub const MIN_TEMPO: f64 = 5.0;
+/// The fastest tempo a project may hold.
+pub const MAX_TEMPO: f64 = 999.0;
+
+/// How a tempo change arrives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum TempoCurve {
+    /// It happens on the tick.
+    #[default]
+    Instant,
+    /// It ramps from the previous mark.
+    Linear,
+}
+
+/// One entry in the tempo map.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct TempoMark {
+    /// Where it takes effect.
+    pub tick: u64,
+    /// Beats per minute from here.
+    pub bpm: f64,
+    /// How it arrives.
+    pub curve: TempoCurve,
+}
+
+/// One entry in the time-signature map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct TimeSigMark {
+    /// Where it takes effect.
+    pub tick: u64,
+    /// Beats per bar.
+    pub numerator: u8,
+    /// What kind of beat.
+    pub denominator: u8,
+}
+
+/// The loop brace.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct LoopSpan {
+    /// Where it starts, in ticks.
+    pub start: u64,
+    /// Where it ends, in ticks.
+    pub end: u64,
+    /// Whether it is on.
+    pub enabled: bool,
+}
+
+/// A named position on the timeline.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Marker {
+    /// Where it sits.
+    pub tick: u64,
+    /// What it is called.
+    pub name: String,
+    /// Its colour.
+    pub color: u32,
+}
+
+/// A row of the clip launcher.
+///
+/// ⚠ **Post-1.0 (TASK-177).** The field exists in [`Project`] from Phase 3 so
+/// the container format does not need a schema bump when the launcher arrives;
+/// it is written empty and read back until then.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Scene {
+    /// What it is called.
+    pub name: String,
+    /// Which clip sits in each track's slot.
+    pub slots: Vec<(TrackId, Option<ClipId>)>,
+}
+
+/// Settings that belong to the project rather than to the machine.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ProjectSettings {
+    /// The grid the arrangement snaps to, in ticks. Zero is off.
+    pub snap_ticks: u64,
+    /// Whether the metronome is on.
+    pub metronome: bool,
+}
+
+/// Why an operation could not be applied.
+///
+/// ⛔ **Every one of these is an error, never a panic and never an abort.** A
+/// project file and a peer's message are both untrusted input — `prd.md` § 2.7
+/// and § 12 — and "corrupt or hostile project file" must error with a reason.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum ApplyError {
+    /// The target names something that is not there.
+    #[error("nothing to change at {0}")]
+    NoSuchTarget(String),
+    /// The value is the wrong kind for the target.
+    #[error("{target} cannot hold {value}")]
+    WrongValue {
+        /// Where the edit landed.
+        target: String,
+        /// What it tried to put there.
+        value: String,
+    },
+    /// The value is the right kind and out of range.
+    #[error("{what} is out of range: {detail}")]
+    OutOfRange {
+        /// Which field.
+        what: String,
+        /// Why it was refused.
+        detail: String,
+    },
+    /// The edit would leave a device chain that is not `Note* Instrument? Audio*`.
+    #[error("that would leave an invalid device chain on track {0}")]
+    InvalidChain(TrackId),
+    /// A clip would point at a source that is not in the project.
+    #[error("clip {clip} points at a source that is not in this project")]
+    DanglingSource {
+        /// Which clip.
+        clip: ClipId,
+    },
+}
+
+/// ⛔ **The project.** One file, one operation log, one way in.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Project {
+    schema_version: u32,
+    id: ProjectId,
+    name: String,
+    created_at: i64,
+    modified_at: i64,
+    ronin_version: String,
+    tempo_map: Vec<TempoMark>,
+    time_sig_map: Vec<TimeSigMark>,
+    sample_rate: u32,
+    ppq: u32,
+    loop_span: LoopSpan,
+    markers: Vec<Marker>,
+    tracks: BTreeMap<TrackId, Track>,
+    track_order: Vec<TrackId>,
+    clips: BTreeMap<ClipId, Clip>,
+    midi_sources: BTreeMap<MidiSourceId, MidiSource>,
+    audio_sources: BTreeMap<AudioSourceId, AudioSource>,
+    master_chain: DeviceChain,
+    scenes: Vec<Scene>,
+    settings: ProjectSettings,
+    log: OperationLog,
+}
+
+impl Project {
+    /// An empty project belonging to one author.
+    #[must_use]
+    pub fn new(author: AuthorId, name: impl Into<String>, created_at: i64) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            id: ProjectId::new(),
+            name: name.into(),
+            created_at,
+            modified_at: created_at,
+            ronin_version: env!("CARGO_PKG_VERSION").to_owned(),
+            tempo_map: vec![TempoMark {
+                tick: 0,
+                bpm: 120.0,
+                curve: TempoCurve::Instant,
+            }],
+            time_sig_map: vec![TimeSigMark {
+                tick: 0,
+                numerator: 4,
+                denominator: 4,
+            }],
+            sample_rate: 48_000,
+            ppq: PPQ,
+            loop_span: LoopSpan::default(),
+            markers: Vec::new(),
+            tracks: BTreeMap::new(),
+            track_order: Vec::new(),
+            clips: BTreeMap::new(),
+            midi_sources: BTreeMap::new(),
+            audio_sources: BTreeMap::new(),
+            master_chain: DeviceChain::default(),
+            scenes: Vec::new(),
+            settings: ProjectSettings::default(),
+            log: OperationLog::new(author),
+        }
+    }
+
+    // ── Reading ─────────────────────────────────────────────────────────────
+    //
+    // ⚠ Every one of these hands back a shared reference. There is deliberately
+    // no `_mut` anywhere in this file except inside `apply`.
+
+    /// The schema this project was written against.
+    #[must_use]
+    pub const fn schema_version(&self) -> u32 {
+        self.schema_version
+    }
+
+    /// Its identity.
+    #[must_use]
+    pub const fn id(&self) -> ProjectId {
+        self.id
+    }
+
+    /// What the producer calls it.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// When it was made, in milliseconds since the Unix epoch.
+    #[must_use]
+    pub const fn created_at(&self) -> i64 {
+        self.created_at
+    }
+
+    /// When it last changed.
+    #[must_use]
+    pub const fn modified_at(&self) -> i64 {
+        self.modified_at
+    }
+
+    /// Which Ronin wrote it.
+    #[must_use]
+    pub fn ronin_version(&self) -> &str {
+        &self.ronin_version
+    }
+
+    /// The tempo map.
+    #[must_use]
+    pub fn tempo_map(&self) -> &[TempoMark] {
+        &self.tempo_map
+    }
+
+    /// The tempo at tick zero.
+    #[must_use]
+    pub fn tempo(&self) -> f64 {
+        self.tempo_map.first().map_or(120.0, |mark| mark.bpm)
+    }
+
+    /// The time-signature map.
+    #[must_use]
+    pub fn time_sig_map(&self) -> &[TimeSigMark] {
+        &self.time_sig_map
+    }
+
+    /// The session's sample rate.
+    #[must_use]
+    pub const fn sample_rate(&self) -> u32 {
+        self.sample_rate
+    }
+
+    /// Ticks per quarter note.
+    #[must_use]
+    pub const fn ppq(&self) -> u32 {
+        self.ppq
+    }
+
+    /// The loop brace.
+    #[must_use]
+    pub const fn loop_span(&self) -> LoopSpan {
+        self.loop_span
+    }
+
+    /// The markers.
+    #[must_use]
+    pub fn markers(&self) -> &[Marker] {
+        &self.markers
+    }
+
+    /// One track.
+    #[must_use]
+    pub fn track(&self, id: TrackId) -> Option<&Track> {
+        self.tracks.get(&id)
+    }
+
+    /// Every track, in the order it is drawn.
+    #[must_use]
+    pub fn tracks(&self) -> Vec<&Track> {
+        self.track_order
+            .iter()
+            .filter_map(|id| self.tracks.get(id))
+            .collect()
+    }
+
+    /// How many tracks there are.
+    #[must_use]
+    pub fn track_count(&self) -> usize {
+        self.tracks.len()
+    }
+
+    /// One clip.
+    #[must_use]
+    pub fn clip(&self, id: ClipId) -> Option<&Clip> {
+        self.clips.get(&id)
+    }
+
+    /// Every clip on one track, in tick order.
+    #[must_use]
+    pub fn clips_on(&self, track: TrackId) -> Vec<&Clip> {
+        let mut clips: Vec<&Clip> = self
+            .clips
+            .values()
+            .filter(|clip| clip.track_id == track)
+            .collect();
+        clips.sort_by_key(|clip| (clip.start_tick, clip.id));
+        clips
+    }
+
+    /// How many clips there are, on every track.
+    #[must_use]
+    pub fn clip_count(&self) -> usize {
+        self.clips.len()
+    }
+
+    /// One pattern.
+    #[must_use]
+    pub fn midi_source(&self, id: MidiSourceId) -> Option<&MidiSource> {
+        self.midi_sources.get(&id)
+    }
+
+    /// Every pattern.
+    pub fn midi_sources(&self) -> impl Iterator<Item = &MidiSource> {
+        self.midi_sources.values()
+    }
+
+    /// One set of samples.
+    #[must_use]
+    pub fn audio_source(&self, id: AudioSourceId) -> Option<&AudioSource> {
+        self.audio_sources.get(&id)
+    }
+
+    /// Every set of samples.
+    pub fn audio_sources(&self) -> impl Iterator<Item = &AudioSource> {
+        self.audio_sources.values()
+    }
+
+    /// The master chain.
+    #[must_use]
+    pub const fn master_chain(&self) -> &DeviceChain {
+        &self.master_chain
+    }
+
+    /// The clip-launcher scenes. ⚠ Empty until TASK-177.
+    #[must_use]
+    pub fn scenes(&self) -> &[Scene] {
+        &self.scenes
+    }
+
+    /// The project's own settings.
+    #[must_use]
+    pub const fn settings(&self) -> &ProjectSettings {
+        &self.settings
+    }
+
+    /// The operation log.
+    #[must_use]
+    pub const fn log(&self) -> &OperationLog {
+        &self.log
+    }
+
+    /// ⛔ **How many clips point at this pattern.**
+    ///
+    /// What *Make unique* is for, and what the piano roll shows so a producer
+    /// knows an edit is about to change thirty-two placements rather than one.
+    #[must_use]
+    pub fn placements_of(&self, source: MidiSourceId) -> usize {
+        self.clips
+            .values()
+            .filter(|clip| clip.content.midi_source() == Some(source))
+            .count()
+    }
+
+    // ── Writing ─────────────────────────────────────────────────────────────
+
+    /// ⛔ **The only function in this crate that changes project state.**
+    ///
+    /// It applies each [`Edit`]'s `after` in order, and hands back the operation
+    /// with every `before` **reconciled to what was actually displaced**.
+    ///
+    /// ⚠ **That reconciliation is what makes undo correct by construction.** A
+    /// builder in [`crate::ops`] fills `before` by reading the project it was
+    /// given; if the operation is then applied to a project that has moved on —
+    /// a peer's edit landed first, a recovery replayed in a different order —
+    /// the guessed `before` would be wrong and the undo would restore a value
+    /// that was never there. Reading it here, at the moment of the change,
+    /// cannot be wrong.
+    ///
+    /// ⛔ **It validates before it writes, and it writes nothing on failure.**
+    /// A project file and a peer's message are both untrusted. Every edit is
+    /// checked first, so a hostile operation with one good edit and one bad one
+    /// leaves the project exactly as it was rather than half-changed.
+    ///
+    /// This does **not** append to the log — see [`crate::log::OperationLog::append`]
+    /// for why the two are separate.
+    pub fn apply(&mut self, operation: &Operation) -> Result<Operation, ApplyError> {
+        // ⛔ All-or-nothing, and ⚠ **checked against a view that carries the
+        // earlier edits of this same operation.** An operation is one gesture,
+        // so an edit inside it may legitimately depend on the one before it:
+        // *Make unique* adds the forked pattern and then points the clip at it,
+        // and checking both against the pre-operation project refuses the second
+        // as a dangling reference. `Staged` holds only the ids and values this
+        // operation touches, so a refusal still costs no copy of the model.
+        let mut staged = Staged::new(self);
+        for edit in &operation.edits {
+            staged.check(edit)?;
+            staged.absorb(edit);
+        }
+
+        let mut applied = operation.clone();
+        for (edit, slot) in operation.edits.iter().zip(&mut applied.edits) {
+            slot.before = self.write(edit);
+        }
+        self.modified_at = operation.timestamp;
+        Ok(applied)
+    }
+
+    /// ⛔ **Stamps a gesture, applies it, and records it — the one way in.**
+    ///
+    /// Everything a producer does arrives here: [`crate::ops`] builds the edits,
+    /// this mints the Lamport stamp, [`Self::apply`] writes them and reconciles
+    /// every `before`, and the log keeps the result.
+    ///
+    /// ⚠ **A gesture that changes nothing is not recorded**, and that is not an
+    /// optimisation — a drag that ended where it started must not cost an undo
+    /// press. `Ok(None)` says so.
+    ///
+    /// ⚠ **The timestamp is passed in rather than read from a clock here.** A
+    /// wall clock inside a mutation makes every test that touches the model
+    /// non-deterministic, and at Phase Gate 2 a wall clock reached for inside a
+    /// write path cost a take-corruption race. The seam supplies it.
+    pub fn commit(
+        &mut self,
+        gesture: (OpKind, Vec<Edit>),
+        timestamp: i64,
+    ) -> Result<Option<Operation>, ApplyError> {
+        let author = self.log.author();
+        self.commit_as(author, gesture, timestamp)
+    }
+
+    /// ⛔ **Commits a gesture on behalf of somebody other than the person at
+    /// this machine.**
+    ///
+    /// ⚠ **The one caller today is [`crate::template`], and the author it passes
+    /// is [`crate::id::AuthorId::nil`]** — nobody. A template's tracks are how
+    /// the session *started*, not something the producer did, and undo is per
+    /// author, so nil-authored operations sit in the log (Session Rewind and the
+    /// journal both need them) and in nobody's undo stack.
+    ///
+    /// ⚠ It exists so that the template does not have to hand-build an
+    /// `Operation` and call `accept` — which is a second way to construct one in
+    /// the crate whose whole premise is that there is exactly one, and which
+    /// silently discarded every `ApplyError` at three call sites.
+    pub fn commit_as(
+        &mut self,
+        author: AuthorId,
+        gesture: (OpKind, Vec<Edit>),
+        timestamp: i64,
+    ) -> Result<Option<Operation>, ApplyError> {
+        let (kind, edits) = gesture;
+        if edits.is_empty() {
+            return Ok(None);
+        }
+
+        let lamport = self.log.next_stamp();
+        let operation = Operation::new(author, lamport, kind, edits, timestamp);
+
+        let applied = self.apply(&operation)?;
+        // ⚠ Emptiness is judged **after** apply, because a builder leaves
+        // `before` absent and only the reconciliation knows whether the value
+        // actually moved.
+        if applied.is_empty() {
+            return Ok(None);
+        }
+        self.log.append_coalescing(applied.clone());
+        Ok(Some(applied))
+    }
+
+    /// Applies and records an operation that came from somewhere else — a peer,
+    /// a journal replay, or an undo.
+    ///
+    /// ⚠ Unlike [`Self::commit`] this does **not** mint a stamp: the operation
+    /// already has one, and re-stamping it would break the total order two peers
+    /// agreed on.
+    pub fn accept(&mut self, operation: &Operation) -> Result<Operation, ApplyError> {
+        let applied = self.apply(operation)?;
+        self.log.append(applied.clone());
+        Ok(applied)
+    }
+
+    /// Records an operation in the log without applying it.
+    ///
+    /// ⚠ **Not project content**, which is why it is on the allowlist in
+    /// `tests/every_mutation_is_an_op.rs`: the log is the record of what
+    /// happened, and appending to it changes no track, clip or note.
+    pub fn record(&mut self, operation: Operation) {
+        self.log.append(operation);
+    }
+
+    /// The next Lamport stamp. ⚠ Not project content — see [`Self::record`].
+    pub fn next_stamp(&mut self) -> u64 {
+        self.log.next_stamp()
+    }
+
+    /// Applies one edit and hands back what was displaced.
+    ///
+    /// ⛔ Only ever called after [`Self::check`] has passed for every edit in
+    /// the operation, which is why the arms here can be total.
+    #[allow(clippy::too_many_lines)]
+    fn write(&mut self, edit: &Edit) -> Value {
+        match &edit.target {
+            Target::ProjectField { field } => self.write_project_field(*field, &edit.after),
+
+            Target::Track { id } => match &edit.after {
+                Value::Absent => {
+                    let displaced = self
+                        .tracks
+                        .remove(id)
+                        .map_or(Value::Absent, |track| Value::Track(Box::new(track)));
+                    self.track_order.retain(|other| other != id);
+                    // ⛔ A track's clips go with it. Leaving them behind would
+                    // put orphans in the map that nothing draws and nothing can
+                    // reach — and the undo would then restore a track with no
+                    // clips on it.
+                    self.clips.retain(|_, clip| clip.track_id != *id);
+                    displaced
+                }
+                Value::Track(track) => {
+                    let displaced = self
+                        .tracks
+                        .insert(*id, (**track).clone())
+                        .map_or(Value::Absent, |old| Value::Track(Box::new(old)));
+                    if !self.track_order.contains(id) {
+                        self.track_order.push(*id);
+                    }
+                    displaced
+                }
+                _ => Value::Absent,
+            },
+
+            Target::TrackField { id, field } => {
+                self.tracks.get_mut(id).map_or(Value::Absent, |track| {
+                    write_track_field(track, *field, &edit.after)
+                })
+            }
+
+            Target::Clip { id } => match &edit.after {
+                Value::Absent => self
+                    .clips
+                    .remove(id)
+                    .map_or(Value::Absent, |clip| Value::Clip(Box::new(clip))),
+                Value::Clip(clip) => self
+                    .clips
+                    .insert(*id, (**clip).clone())
+                    .map_or(Value::Absent, |old| Value::Clip(Box::new(old))),
+                _ => Value::Absent,
+            },
+
+            Target::ClipField { id, field } => {
+                self.clips.get_mut(id).map_or(Value::Absent, |clip| {
+                    write_clip_field(clip, *field, &edit.after)
+                })
+            }
+
+            Target::MidiSource { id } => match &edit.after {
+                Value::Absent => self
+                    .midi_sources
+                    .remove(id)
+                    .map_or(Value::Absent, |source| Value::MidiSource(Box::new(source))),
+                Value::MidiSource(source) => self
+                    .midi_sources
+                    .insert(*id, (**source).clone())
+                    .map_or(Value::Absent, |old| Value::MidiSource(Box::new(old))),
+                _ => Value::Absent,
+            },
+
+            Target::MidiSourceField { id, field } => {
+                self.midi_sources
+                    .get_mut(id)
+                    .map_or(Value::Absent, |source| match field {
+                        MidiSourceField::Name => {
+                            let previous = std::mem::take(&mut source.name);
+                            if let Some(text) = edit.after.as_text() {
+                                source.name = text.to_owned();
+                            }
+                            Value::Text(previous)
+                        }
+                        MidiSourceField::LengthTicks => {
+                            let previous = source.length_ticks;
+                            if let Some(ticks) = edit.after.as_ticks() {
+                                source.length_ticks = ticks;
+                            }
+                            Value::Ticks(previous)
+                        }
+                    })
+            }
+
+            Target::AudioSource { id } => match &edit.after {
+                Value::Absent => self
+                    .audio_sources
+                    .remove(id)
+                    .map_or(Value::Absent, |source| Value::AudioSource(Box::new(source))),
+                Value::AudioSource(source) => self
+                    .audio_sources
+                    .insert(*id, (**source).clone())
+                    .map_or(Value::Absent, |old| Value::AudioSource(Box::new(old))),
+                _ => Value::Absent,
+            },
+
+            Target::Note { source, id } => {
+                self.midi_sources
+                    .get_mut(source)
+                    .map_or(Value::Absent, |pattern| match &edit.after {
+                        Value::Absent => pattern
+                            .notes
+                            .remove(id)
+                            .map_or(Value::Absent, |note| Value::Note(Box::new(note))),
+                        Value::Note(note) => pattern
+                            .notes
+                            .insert(*id, (**note).clone())
+                            .map_or(Value::Absent, |old| Value::Note(Box::new(old))),
+                        _ => Value::Absent,
+                    })
+            }
+
+            Target::NoteField { source, id, field } => self
+                .midi_sources
+                .get_mut(source)
+                .and_then(|pattern| pattern.notes.get_mut(id))
+                .map_or(Value::Absent, |note| {
+                    write_note_field(note, *field, &edit.after)
+                }),
+        }
+    }
+
+    fn write_project_field(&mut self, field: ProjectField, after: &Value) -> Value {
+        match field {
+            ProjectField::Name => {
+                let previous = std::mem::take(&mut self.name);
+                if let Some(text) = after.as_text() {
+                    self.name = text.to_owned();
+                }
+                Value::Text(previous)
+            }
+            ProjectField::Tempo => {
+                let previous = self.tempo();
+                if let Some(bpm) = after.as_real() {
+                    if let Some(mark) = self.tempo_map.first_mut() {
+                        mark.bpm = bpm;
+                    } else {
+                        self.tempo_map.push(TempoMark {
+                            tick: 0,
+                            bpm,
+                            curve: TempoCurve::Instant,
+                        });
+                    }
+                }
+                Value::Real(previous)
+            }
+            ProjectField::LoopStart => {
+                let previous = self.loop_span.start;
+                if let Some(ticks) = after.as_ticks() {
+                    self.loop_span.start = ticks;
+                }
+                Value::Ticks(previous)
+            }
+            ProjectField::LoopEnd => {
+                let previous = self.loop_span.end;
+                if let Some(ticks) = after.as_ticks() {
+                    self.loop_span.end = ticks;
+                }
+                Value::Ticks(previous)
+            }
+            ProjectField::LoopEnabled => {
+                let previous = self.loop_span.enabled;
+                if let Some(flag) = after.as_bool() {
+                    self.loop_span.enabled = flag;
+                }
+                Value::Bool(previous)
+            }
+
+            // ── The compound fields ─────────────────────────────────────
+            //
+            // ⚠ Each swaps the whole value and hands the old one back, which is
+            // what makes undo generic here as everywhere else.
+            ProjectField::TempoMap => {
+                let previous = std::mem::take(&mut self.tempo_map);
+                if let Value::TempoMap(map) = after {
+                    self.tempo_map.clone_from(map);
+                }
+                Value::TempoMap(previous)
+            }
+            ProjectField::TimeSigMap => {
+                let previous = std::mem::take(&mut self.time_sig_map);
+                if let Value::TimeSigMap(map) = after {
+                    self.time_sig_map.clone_from(map);
+                }
+                Value::TimeSigMap(previous)
+            }
+            ProjectField::Markers => {
+                let previous = std::mem::take(&mut self.markers);
+                if let Value::Markers(markers) = after {
+                    self.markers.clone_from(markers);
+                }
+                Value::Markers(previous)
+            }
+            ProjectField::Settings => {
+                let previous = std::mem::take(&mut self.settings);
+                if let Value::Settings(settings) = after {
+                    self.settings = (**settings).clone();
+                }
+                Value::Settings(Box::new(previous))
+            }
+            ProjectField::MasterChain => {
+                let previous = std::mem::take(&mut self.master_chain);
+                if let Value::Chain(chain) = after {
+                    self.master_chain = (**chain).clone();
+                }
+                Value::Chain(Box::new(previous))
+            }
+            ProjectField::TrackOrder => {
+                let previous = std::mem::take(&mut self.track_order);
+                if let Value::TrackOrder(order) = after {
+                    self.track_order.clone_from(order);
+                }
+                Value::TrackOrder(previous)
+            }
+        }
+    }
+}
+
+// ── Validation ──────────────────────────────────────────────────────────────
+
+/// Whether an id is present, counting what this operation has already staged.
+///
+/// ⚠ The staged answer wins when there is one — an entity this operation added
+/// exists for the edits after it, and one it removed does not.
+fn staged_exists<K: Ord, V>(staged: &BTreeMap<K, bool>, real: &BTreeMap<K, V>, id: &K) -> bool {
+    staged
+        .get(id)
+        .copied()
+        .unwrap_or_else(|| real.contains_key(id))
+}
+
+/// ⛔ **An entity must carry the id it is filed under.**
+///
+/// ⚠ Nothing in Ronin's own code can produce a mismatch — every builder derives
+/// the target from the value. A **file** can: the log inside a `.ronin` is
+/// untrusted, and a value keyed under an id it does not carry leaves an entity
+/// that draws and plays and that no later operation can address, because every
+/// operation addresses by the id the entity carries.
+fn check_identity<I: PartialEq + std::fmt::Display>(
+    target: I,
+    carried: I,
+    what: &str,
+) -> Result<(), ApplyError> {
+    if target == carried {
+        Ok(())
+    } else {
+        Err(ApplyError::WrongValue {
+            target: format!("{what} {target}"),
+            value: format!("a {what} that calls itself {carried}"),
+        })
+    }
+}
+
+/// Turns "is it there" into the error that names what was missing.
+fn require<I: std::fmt::Display>(present: bool, what: &str, id: I) -> Result<(), ApplyError> {
+    if present {
+        Ok(())
+    } else {
+        Err(ApplyError::NoSuchTarget(format!("{what} {id}")))
+    }
+}
+
+/// The project as it will look **part-way through one operation**.
+///
+/// ⛔ **This exists because an operation is one gesture, not a list of
+/// independent changes.** *Make unique* adds a forked pattern and then points a
+/// clip at it; a paste adds a pattern and then the notes in it. Checking every
+/// edit against the project as it stood before the operation started refuses the
+/// second half of each of those as a dangling reference — a bug that appears
+/// only once two edits in one operation depend on each other, and therefore
+/// never in a unit test of either half. ⚠ It was found by
+/// `tests/patterns_are_references.rs`, which asks what a producer would see
+/// rather than what a function returns.
+///
+/// ⚠ **It does not weaken all-or-nothing.** Nothing here writes to the project:
+/// it records what the earlier edits *would* have done, in maps holding only the
+/// ids this one operation touches. If a later edit fails, the project has still
+/// not been written to at all.
+struct Staged<'a> {
+    project: &'a Project,
+    /// Tracks this operation adds (`true`) or removes (`false`).
+    tracks: BTreeMap<TrackId, bool>,
+    /// Clips this operation adds, by value, or removes (`None`).
+    ///
+    /// ⚠ By value rather than by presence, because a clip field check reads the
+    /// clip — trimming one this same operation just added has to measure against
+    /// the length it was added with.
+    clips: BTreeMap<ClipId, Option<Box<Clip>>>,
+    /// Patterns this operation adds (`true`) or removes (`false`).
+    midi_sources: BTreeMap<MidiSourceId, bool>,
+    /// Sample sets this operation adds (`true`) or removes (`false`).
+    audio_sources: BTreeMap<AudioSourceId, bool>,
+    /// Notes this operation adds, by value, or removes (`None`).
+    notes: BTreeMap<(MidiSourceId, NoteId), Option<Box<Note>>>,
+}
+
+impl<'a> Staged<'a> {
+    fn new(project: &'a Project) -> Self {
+        Self {
+            project,
+            tracks: BTreeMap::new(),
+            clips: BTreeMap::new(),
+            midi_sources: BTreeMap::new(),
+            audio_sources: BTreeMap::new(),
+            notes: BTreeMap::new(),
+        }
+    }
+
+    /// Records what an edit that has already passed [`Self::check`] will do.
+    fn absorb(&mut self, edit: &Edit) {
+        match (&edit.target, &edit.after) {
+            (Target::Track { id }, after) => {
+                self.tracks.insert(*id, !after.is_absent());
+            }
+            (Target::Clip { id }, Value::Clip(clip)) => {
+                self.clips.insert(*id, Some(clip.clone()));
+            }
+            (Target::Clip { id }, Value::Absent) => {
+                self.clips.insert(*id, None);
+            }
+            (Target::MidiSource { id }, after) => {
+                self.midi_sources.insert(*id, !after.is_absent());
+            }
+            (Target::AudioSource { id }, after) => {
+                self.audio_sources.insert(*id, !after.is_absent());
+            }
+            (Target::Note { source, id }, Value::Note(note)) => {
+                self.notes.insert((*source, *id), Some(note.clone()));
+            }
+            (Target::Note { source, id }, Value::Absent) => {
+                self.notes.insert((*source, *id), None);
+            }
+            // ⚠ A field edit changes no identity, so it stages nothing. Two
+            // field edits to one target inside one operation are checked
+            // independently and the last one wins, which is what `write` does.
+            _ => {}
+        }
+    }
+
+    fn track_exists(&self, id: TrackId) -> bool {
+        staged_exists(&self.tracks, &self.project.tracks, &id)
+    }
+
+    fn midi_source_exists(&self, id: MidiSourceId) -> bool {
+        staged_exists(&self.midi_sources, &self.project.midi_sources, &id)
+    }
+
+    fn audio_source_exists(&self, id: AudioSourceId) -> bool {
+        staged_exists(&self.audio_sources, &self.project.audio_sources, &id)
+    }
+
+    fn require_track(&self, id: TrackId) -> Result<(), ApplyError> {
+        require(self.track_exists(id), "track", id)
+    }
+
+    fn require_clip(&self, id: ClipId) -> Result<&Clip, ApplyError> {
+        match self.clips.get(&id) {
+            Some(Some(clip)) => Ok(clip),
+            Some(None) => Err(ApplyError::NoSuchTarget(format!("clip {id}"))),
+            None => self
+                .project
+                .clips
+                .get(&id)
+                .ok_or_else(|| ApplyError::NoSuchTarget(format!("clip {id}"))),
+        }
+    }
+
+    fn require_midi_source(&self, id: MidiSourceId) -> Result<(), ApplyError> {
+        require(self.midi_source_exists(id), "pattern", id)
+    }
+
+    fn require_note(&self, source: MidiSourceId, id: NoteId) -> Result<&Note, ApplyError> {
+        match self.notes.get(&(source, id)) {
+            Some(Some(note)) => Ok(note),
+            Some(None) => Err(ApplyError::NoSuchTarget(format!("note {id}"))),
+            None => self
+                .project
+                .midi_sources
+                .get(&source)
+                .and_then(|pattern| pattern.notes.get(&id))
+                .ok_or_else(|| ApplyError::NoSuchTarget(format!("note {id}"))),
+        }
+    }
+
+    /// ⛔ A clip may not point at a source that is not in the project.
+    ///
+    /// ⚠ This is the invariant § 2.4b rests on. A dangling reference draws as
+    /// nothing, plays as nothing, and survives a save — so it becomes a
+    /// permanent hole in somebody's arrangement that no error ever mentioned.
+    fn require_clip_source(&self, clip: &Clip) -> Result<(), ApplyError> {
+        let present = match &clip.content {
+            ClipContent::Audio { source_id, .. } => self.audio_source_exists(*source_id),
+            ClipContent::Midi { source_id, .. } => self.midi_source_exists(*source_id),
+        };
+        if present {
+            Ok(())
+        } else {
+            Err(ApplyError::DanglingSource { clip: clip.id })
+        }
+    }
+
+    /// Whether this edit may be applied. ⛔ Never writes to the project.
+    fn check(&self, edit: &Edit) -> Result<(), ApplyError> {
+        match (&edit.target, &edit.after) {
+            // A removal is always allowed; the target simply may not be there.
+            (_, Value::Absent) => Ok(()),
+
+            // ⚠ The track order is the one project field whose value has to be
+            // checked against the project rather than against itself: an order
+            // naming a track that is not there would leave `tracks()` short.
+            (
+                Target::ProjectField {
+                    field: ProjectField::TrackOrder,
+                },
+                Value::TrackOrder(order),
+            ) => {
+                for id in order {
+                    self.require_track(*id)?;
+                }
+                Ok(())
+            }
+            (Target::ProjectField { field }, value) => check_project_field(*field, value),
+
+            (Target::Track { id }, Value::Track(track)) => {
+                // ⛔ **The value's own id must match the target it lands at.**
+                // Otherwise a hostile file leaves `tracks[k].id != k`, and every
+                // later operation addressing that track by its own id finds
+                // nothing — a track that draws, plays, and cannot be edited.
+                check_identity(*id, track.id, "track")?;
+                check_name(&track.name)?;
+                check_gain(track.gain_db)?;
+                check_pan(track.pan)?;
+                if !track.chain.is_valid() {
+                    return Err(ApplyError::InvalidChain(track.id));
+                }
+                Ok(())
+            }
+            (Target::TrackField { id, field }, value) => {
+                self.require_track(*id)?;
+                check_track_field(*field, value)
+            }
+            (Target::Clip { id }, Value::Clip(clip)) => {
+                check_identity(*id, clip.id, "clip")?;
+                check_name(&clip.name)?;
+                check_span(clip.start_tick, clip.length_ticks, "clip")?;
+                // ⛔ **The gain, like the track arm's.** It was missing, and a
+                // whole-clip value from a hostile file could carry a
+                // non-finite one straight past validation. ⚠ Nothing reads it
+                // yet — the mixer is not fed from the project model until Phase
+                // 4 — which is exactly why it is closed now rather than after
+                // the arrangement view wires the two together.
+                check_gain(clip.gain_db)?;
+                self.require_clip_source(clip)?;
+                Ok(())
+            }
+            (Target::ClipField { id, field }, value) => {
+                let clip = self.require_clip(*id)?;
+                check_clip_field(clip, *field, value)
+            }
+
+            (Target::MidiSource { id }, Value::MidiSource(source)) => {
+                check_identity(*id, source.id, "pattern")?;
+                check_name(&source.name)?;
+                for (key, note) in &source.notes {
+                    // ⚠ Same rule one level down: a note keyed under an id it
+                    // does not carry is unaddressable.
+                    check_identity(*key, note.id, "note")?;
+                    check_note(note)?;
+                }
+                Ok(())
+            }
+            (Target::MidiSourceField { id, field }, value) => {
+                self.require_midi_source(*id)?;
+                check_midi_source_field(*field, value)
+            }
+            (Target::AudioSource { id }, Value::AudioSource(source)) => {
+                check_identity(*id, source.id, "set of samples")?;
+                check_name(&source.name)
+            }
+
+            (Target::Note { source, id }, Value::Note(note)) => {
+                check_identity(*id, note.id, "note")?;
+                self.require_midi_source(*source)?;
+                check_note(note)
+            }
+            (Target::NoteField { source, id, field }, value) => {
+                let note = self.require_note(*source, *id)?;
+                check_note_field(note, *field, value)
+            }
+
+            (target, value) => Err(ApplyError::WrongValue {
+                target: format!("{target:?}"),
+                value: value_name(value).to_owned(),
+            }),
+        }
+    }
+}
+
+// ── Field-level validation and writing ──────────────────────────────────────
+
+fn value_name(value: &Value) -> &'static str {
+    match value {
+        Value::Absent => "nothing",
+        Value::Bool(_) => "a flag",
+        Value::Int(_) => "a whole number",
+        Value::Real(_) => "a real",
+        Value::Text(_) => "text",
+        Value::Ticks(_) => "a tick position",
+        Value::Track(_) => "a track",
+        Value::Clip(_) => "a clip",
+        Value::Note(_) => "a note",
+        Value::MidiSource(_) => "a pattern",
+        Value::AudioSource(_) => "a set of samples",
+        Value::TrackOrder(_) => "a track order",
+        Value::TempoMap(_) => "a tempo map",
+        Value::TimeSigMap(_) => "a time-signature map",
+        Value::Markers(_) => "a set of markers",
+        Value::Settings(_) => "a settings block",
+        Value::Chain(_) => "a device chain",
+    }
+}
+
+fn wrong(target: &str, value: &Value) -> ApplyError {
+    ApplyError::WrongValue {
+        target: target.to_owned(),
+        value: value_name(value).to_owned(),
+    }
+}
+
+/// ⛔ Untrusted input. See [`MAX_NAME_LEN`].
+fn check_name(name: &str) -> Result<(), ApplyError> {
+    if name.len() > MAX_NAME_LEN {
+        return Err(ApplyError::OutOfRange {
+            what: "a name".to_owned(),
+            detail: format!("{} bytes, and the limit is {MAX_NAME_LEN}", name.len()),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ Non-finite reals are refused everywhere.
+///
+/// ⚠ A `NaN` gain is not merely wrong, it is *unequal to itself* — so an undo
+/// comparing `before` to `after` would never see them as the same value, and a
+/// mixer multiplying by it silences the whole master for the rest of the
+/// session with nothing in any log.
+fn check_finite(what: &str, value: f64) -> Result<(), ApplyError> {
+    if value.is_finite() {
+        Ok(())
+    } else {
+        Err(ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: "not a finite number".to_owned(),
+        })
+    }
+}
+
+fn check_gain(gain_db: f32) -> Result<(), ApplyError> {
+    check_finite("a gain", f64::from(gain_db))?;
+    if (MIN_GAIN_DB..=MAX_GAIN_DB).contains(&gain_db) {
+        Ok(())
+    } else {
+        Err(ApplyError::OutOfRange {
+            what: "a gain".to_owned(),
+            detail: format!("{gain_db} dB, and the range is {MIN_GAIN_DB}..={MAX_GAIN_DB}"),
+        })
+    }
+}
+
+fn check_pan(pan: f32) -> Result<(), ApplyError> {
+    check_finite("a pan", f64::from(pan))?;
+    if (-1.0..=1.0).contains(&pan) {
+        Ok(())
+    } else {
+        Err(ApplyError::OutOfRange {
+            what: "a pan".to_owned(),
+            detail: format!("{pan}, and the range is -1.0..=1.0"),
+        })
+    }
+}
+
+/// ⛔ A span whose end overflows is refused rather than saturated.
+///
+/// ⚠ Saturating here would silently move the end of somebody's clip to the end
+/// of representable time. The Phase Gate 2 lesson was that a saturating fix
+/// which misses one increment is worse than the panic it replaced; refusing the
+/// value at the boundary is what stops the question arising downstream.
+fn check_span(start: u64, length: u64, what: &str) -> Result<(), ApplyError> {
+    if length == 0 {
+        return Err(ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: "zero length".to_owned(),
+        });
+    }
+    if start.checked_add(length).is_none() {
+        return Err(ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: "the end of it would overflow".to_owned(),
+        });
+    }
+    Ok(())
+}
+
+fn check_note(note: &Note) -> Result<(), ApplyError> {
+    check_span(note.start_tick, note.length_ticks, "note")?;
+    if note.pitch > 127 {
+        return Err(ApplyError::OutOfRange {
+            what: "a pitch".to_owned(),
+            detail: format!("{}, and MIDI stops at 127", note.pitch),
+        });
+    }
+    if note.velocity == 0 || note.velocity > 127 {
+        return Err(ApplyError::OutOfRange {
+            what: "a velocity".to_owned(),
+            detail: format!("{}, and the range is 1..=127", note.velocity),
+        });
+    }
+    if note.release_velocity > 127 {
+        return Err(ApplyError::OutOfRange {
+            what: "a release velocity".to_owned(),
+            detail: format!("{}, and MIDI stops at 127", note.release_velocity),
+        });
+    }
+    if note.channel > 15 {
+        return Err(ApplyError::OutOfRange {
+            what: "a MIDI channel".to_owned(),
+            detail: format!("{}, and there are sixteen", note.channel),
+        });
+    }
+    Ok(())
+}
+
+fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyError> {
+    match (field, value) {
+        (ProjectField::Name, Value::Text(name)) => check_name(name),
+        (ProjectField::Tempo, Value::Real(bpm)) => {
+            check_finite("a tempo", *bpm)?;
+            if (MIN_TEMPO..=MAX_TEMPO).contains(bpm) {
+                Ok(())
+            } else {
+                Err(ApplyError::OutOfRange {
+                    what: "a tempo".to_owned(),
+                    detail: format!("{bpm} BPM, and the range is {MIN_TEMPO}..={MAX_TEMPO}"),
+                })
+            }
+        }
+        (ProjectField::LoopStart | ProjectField::LoopEnd, Value::Ticks(_))
+        | (ProjectField::LoopEnabled, Value::Bool(_))
+        | (ProjectField::TimeSigMap, Value::TimeSigMap(_))
+        | (ProjectField::Settings, Value::Settings(_))
+        | (ProjectField::TrackOrder, Value::TrackOrder(_)) => Ok(()),
+        (ProjectField::TempoMap, Value::TempoMap(map)) => {
+            // ⛔ Every mark, not just the first. A tempo map is untrusted input
+            // like anything else that arrives in a file.
+            for mark in map {
+                check_finite("a tempo", mark.bpm)?;
+                if !(MIN_TEMPO..=MAX_TEMPO).contains(&mark.bpm) {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a tempo".to_owned(),
+                        detail: format!(
+                            "{} BPM, and the range is {MIN_TEMPO}..={MAX_TEMPO}",
+                            mark.bpm
+                        ),
+                    });
+                }
+            }
+            Ok(())
+        }
+        (ProjectField::Markers, Value::Markers(markers)) => {
+            for marker in markers {
+                check_name(&marker.name)?;
+            }
+            Ok(())
+        }
+        (ProjectField::MasterChain, Value::Chain(chain)) => {
+            if chain.is_valid() {
+                Ok(())
+            } else {
+                Err(ApplyError::InvalidChain(TrackId::nil()))
+            }
+        }
+        (field, value) => Err(wrong(&format!("{field:?}"), value)),
+    }
+}
+
+fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError> {
+    match (field, value) {
+        (TrackField::Name, Value::Text(name)) => check_name(name),
+        // ⚠ No `check_finite` here: `check_gain` and `check_pan` open with it,
+        // and a non-finite `f64` casts to a non-finite `f32`.
+        (TrackField::GainDb, Value::Real(gain)) => check_gain(*gain as f32),
+        (TrackField::Pan, Value::Real(pan)) => check_pan(*pan as f32),
+        (TrackField::Color | TrackField::Height, Value::Int(_))
+        | (
+            TrackField::Muted
+            | TrackField::Soloed
+            | TrackField::Armed
+            | TrackField::Monitor
+            | TrackField::Frozen,
+            Value::Bool(_),
+        ) => Ok(()),
+        (field, value) => Err(wrong(&format!("{field:?}"), value)),
+    }
+}
+
+fn check_clip_field(clip: &Clip, field: ClipField, value: &Value) -> Result<(), ApplyError> {
+    match (field, value) {
+        (ClipField::Name, Value::Text(name)) => check_name(name),
+        (ClipField::StartTick, Value::Ticks(start)) => {
+            check_span(*start, clip.length_ticks, "clip")
+        }
+        (ClipField::LengthTicks, Value::Ticks(length)) => {
+            check_span(clip.start_tick, *length, "clip")
+        }
+        (ClipField::ContentOffsetTicks, Value::Ticks(_)) => Ok(()),
+        (ClipField::GainDb, Value::Real(gain)) => check_gain(*gain as f32),
+        (ClipField::TransposeSemis, Value::Int(semis)) => {
+            if (-127..=127).contains(semis) {
+                Ok(())
+            } else {
+                Err(ApplyError::OutOfRange {
+                    what: "a transposition".to_owned(),
+                    detail: format!("{semis} semitones, and the range is -127..=127"),
+                })
+            }
+        }
+        (ClipField::Muted | ClipField::LoopEnabled, Value::Bool(_)) => Ok(()),
+        (field, value) => Err(wrong(&format!("{field:?}"), value)),
+    }
+}
+
+fn check_midi_source_field(field: MidiSourceField, value: &Value) -> Result<(), ApplyError> {
+    match (field, value) {
+        (MidiSourceField::Name, Value::Text(name)) => check_name(name),
+        (MidiSourceField::LengthTicks, Value::Ticks(length)) => {
+            if *length == 0 {
+                Err(ApplyError::OutOfRange {
+                    what: "a pattern length".to_owned(),
+                    detail: "zero".to_owned(),
+                })
+            } else {
+                Ok(())
+            }
+        }
+        (field, value) => Err(wrong(&format!("{field:?}"), value)),
+    }
+}
+
+fn check_note_field(note: &Note, field: NoteField, value: &Value) -> Result<(), ApplyError> {
+    let mut candidate = note.clone();
+    match (field, value) {
+        (NoteField::StartTick, Value::Ticks(start)) => candidate.start_tick = *start,
+        (NoteField::LengthTicks, Value::Ticks(length)) => candidate.length_ticks = *length,
+        (NoteField::Pitch, Value::Int(pitch)) => {
+            candidate.pitch = u8::try_from(*pitch).map_err(|_| ApplyError::OutOfRange {
+                what: "a pitch".to_owned(),
+                detail: format!("{pitch}, and MIDI stops at 127"),
+            })?;
+        }
+        (NoteField::Velocity, Value::Int(velocity)) => {
+            candidate.velocity = u8::try_from(*velocity).map_err(|_| ApplyError::OutOfRange {
+                what: "a velocity".to_owned(),
+                detail: format!("{velocity}, and the range is 1..=127"),
+            })?;
+        }
+        (NoteField::Channel, Value::Int(channel)) => {
+            candidate.channel = u8::try_from(*channel).map_err(|_| ApplyError::OutOfRange {
+                what: "a MIDI channel".to_owned(),
+                detail: format!("{channel}, and there are sixteen"),
+            })?;
+        }
+        (field, value) => return Err(wrong(&format!("{field:?}"), value)),
+    }
+    // ⚠ Checked as a whole note rather than field by field, so a length change
+    // that would overflow against the existing start is caught here rather than
+    // by the scheduler.
+    check_note(&candidate)
+}
+
+fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Value {
+    match field {
+        TrackField::Name => {
+            let previous = std::mem::take(&mut track.name);
+            if let Some(text) = after.as_text() {
+                track.name = text.to_owned();
+            }
+            Value::Text(previous)
+        }
+        TrackField::Color => {
+            let previous = track.color;
+            if let Some(color) = after.as_int() {
+                track.color = color as u32;
+            }
+            Value::Int(i64::from(previous))
+        }
+        TrackField::Height => {
+            let previous = track.height;
+            if let Some(height) = after.as_int() {
+                track.height = height as u32;
+            }
+            Value::Int(i64::from(previous))
+        }
+        TrackField::GainDb => {
+            let previous = track.gain_db;
+            if let Some(gain) = after.as_real() {
+                track.gain_db = gain as f32;
+            }
+            Value::Real(f64::from(previous))
+        }
+        TrackField::Pan => {
+            let previous = track.pan;
+            if let Some(pan) = after.as_real() {
+                track.pan = pan as f32;
+            }
+            Value::Real(f64::from(previous))
+        }
+        TrackField::Muted => flag(&mut track.muted, after),
+        TrackField::Soloed => flag(&mut track.soloed, after),
+        TrackField::Armed => flag(&mut track.armed, after),
+        TrackField::Monitor => flag(&mut track.monitor, after),
+        TrackField::Frozen => flag(&mut track.frozen, after),
+    }
+}
+
+fn write_clip_field(clip: &mut Clip, field: ClipField, after: &Value) -> Value {
+    match field {
+        ClipField::Name => {
+            let previous = std::mem::take(&mut clip.name);
+            if let Some(text) = after.as_text() {
+                clip.name = text.to_owned();
+            }
+            Value::Text(previous)
+        }
+        ClipField::StartTick => ticks(&mut clip.start_tick, after),
+        ClipField::LengthTicks => ticks(&mut clip.length_ticks, after),
+        ClipField::ContentOffsetTicks => ticks(&mut clip.content_offset_ticks, after),
+        ClipField::GainDb => {
+            let previous = clip.gain_db;
+            if let Some(gain) = after.as_real() {
+                clip.gain_db = gain as f32;
+            }
+            Value::Real(f64::from(previous))
+        }
+        ClipField::Muted => flag(&mut clip.muted, after),
+        ClipField::LoopEnabled => flag(&mut clip.loop_enabled, after),
+        ClipField::TransposeSemis => {
+            let previous = clip.content.transpose_semis();
+            if let Some(semis) = after.as_int() {
+                let semis = semis as i8;
+                match &mut clip.content {
+                    ClipContent::Audio {
+                        transpose_semis, ..
+                    }
+                    | ClipContent::Midi {
+                        transpose_semis, ..
+                    } => *transpose_semis = semis,
+                }
+            }
+            Value::Int(i64::from(previous))
+        }
+    }
+}
+
+fn write_note_field(note: &mut Note, field: NoteField, after: &Value) -> Value {
+    match field {
+        NoteField::StartTick => ticks(&mut note.start_tick, after),
+        NoteField::LengthTicks => ticks(&mut note.length_ticks, after),
+        NoteField::Pitch => byte(&mut note.pitch, after),
+        NoteField::Velocity => byte(&mut note.velocity, after),
+        NoteField::Channel => byte(&mut note.channel, after),
+    }
+}
+
+fn flag(slot: &mut bool, after: &Value) -> Value {
+    let previous = *slot;
+    if let Some(value) = after.as_bool() {
+        *slot = value;
+    }
+    Value::Bool(previous)
+}
+
+fn ticks(slot: &mut u64, after: &Value) -> Value {
+    let previous = *slot;
+    if let Some(value) = after.as_ticks() {
+        *slot = value;
+    }
+    Value::Ticks(previous)
+}
+
+fn byte(slot: &mut u8, after: &Value) -> Value {
+    let previous = *slot;
+    if let Some(value) = after.as_int() {
+        if let Ok(value) = u8::try_from(value) {
+            *slot = value;
+        }
+    }
+    Value::Int(i64::from(previous))
+}
+
+#[cfg(test)]
+mod identity_tests {
+    use super::*;
+    use crate::id::AuthorId;
+    use crate::op::{Edit, OpKind, Operation};
+    use crate::track::{Track, TrackKind};
+
+    /// ⛔ **An entity keyed under an id it does not carry is unaddressable.**
+    ///
+    /// Nothing in Ronin's own code can produce one — every builder derives the
+    /// target from the value — but the operation log inside a `.ronin` is
+    /// untrusted, and a hostile file could. The result would be a track that
+    /// draws, plays, and that no later operation can touch, because every
+    /// operation addresses by the id the entity carries.
+    #[test]
+    fn a_track_filed_under_an_id_it_does_not_carry_is_refused() {
+        let author = AuthorId::new();
+        let mut project = Project::new(author, "Hostile", 0);
+
+        let track = Track::new(TrackKind::Audio, "Impostor");
+        let elsewhere = TrackId::new();
+        assert_ne!(track.id, elsewhere);
+
+        let operation = Operation::new(
+            author,
+            1,
+            OpKind::AddTrack,
+            vec![Edit::new(
+                Target::Track { id: elsewhere },
+                Value::Absent,
+                Value::Track(Box::new(track)),
+            )],
+            0,
+        );
+
+        assert!(project.apply(&operation).is_err());
+        assert_eq!(project.track_count(), 0, "and nothing was written");
+    }
+
+    #[test]
+    fn a_clip_gain_that_is_not_a_number_is_refused() {
+        // ⚠ The whole-clip arm did not check the gain, while the whole-track arm
+        // did. Nothing reads `Clip::gain_db` until Phase 4 wires clips to the
+        // mixer — which is exactly why it is closed now.
+        let author = AuthorId::new();
+        let mut project = Project::new(author, "Hostile", 0);
+
+        let source = crate::source::MidiSource::empty("Verse", 3840);
+        let source_id = source.id;
+        project
+            .commit(crate::ops::add_midi_source(source), 1)
+            .unwrap();
+        let track = Track::new(TrackKind::Midi, "Drums");
+        let track_id = track.id;
+        project.commit(crate::ops::add_track(track), 2).unwrap();
+
+        let clip = Clip {
+            id: ClipId::new(),
+            track_id,
+            start_tick: 0,
+            length_ticks: 3840,
+            content_offset_ticks: 0,
+            loop_enabled: false,
+            fade_in: crate::clip::Fade::default(),
+            fade_out: crate::clip::Fade::default(),
+            gain_db: f32::NAN,
+            color: None,
+            name: "Nasty".to_owned(),
+            muted: false,
+            content: ClipContent::Midi {
+                source_id,
+                transpose_semis: 0,
+            },
+        };
+
+        let operation = Operation::new(
+            author,
+            3,
+            OpKind::AddClip,
+            vec![Edit::new(
+                Target::Clip { id: clip.id },
+                Value::Absent,
+                Value::Clip(Box::new(clip)),
+            )],
+            0,
+        );
+
+        assert!(project.apply(&operation).is_err());
+        assert_eq!(project.clip_count(), 0);
+    }
+}

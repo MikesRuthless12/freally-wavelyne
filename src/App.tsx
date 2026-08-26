@@ -30,10 +30,28 @@ import { CutSweep } from './components/motion/Cut';
 import { StatusBar } from './components/status/StatusBar';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
-import { actionFor } from './lib/shortcuts';
+import { actionFor, isTyping } from './lib/shortcuts';
+import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from './state/project';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
 import { useThemeSweep } from './state/theme';
+
+/**
+ * The chords that reach the project, and what each one runs.
+ *
+ * ⚠ **Module scope, not inside the handler.** It was rebuilt — an object plus
+ * six closures — on every `keydown` in the window, before the guard that
+ * discards most of them had even run. All six are module-level imports, so
+ * there is nothing to capture.
+ */
+const PROJECT_ACTIONS: Partial<Record<string, () => Promise<void>>> = {
+  'project.new': newProject,
+  'project.open': () => openProject(),
+  'project.save': saveProject,
+  'project.saveAs': saveProjectAs,
+  'project.undo': undo,
+  'project.redo': redo,
+};
 
 export default function App() {
   const sweep = useThemeSweep();
@@ -68,6 +86,19 @@ export default function App() {
       if (action === 'app.settings') {
         event.preventDefault();
         useSettingsOpen.getState().toggle();
+        return;
+      }
+
+      // ⛔ **The project chords, and `isTyping` guards them.** `Mod+Z` inside a
+      // track-name field has to be the field's own undo, not the project's —
+      // otherwise renaming a track and pressing undo once deletes the track
+      // instead of taking back a letter, which is the kind of bug a producer
+      // reports as "it ate my session".
+      const run = PROJECT_ACTIONS[action];
+      if (run !== undefined) {
+        if (isTyping(event.target)) return;
+        event.preventDefault();
+        void run();
         return;
       }
 

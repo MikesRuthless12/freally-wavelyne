@@ -1,0 +1,233 @@
+/**
+ * The File menu, and the four states it has to draw.
+ *
+ * ⛔ **The tests that matter here are the ones about a state nobody looks at on
+ * the happy path**: a project a newer Ronin wrote, and a recovery offer after a
+ * crash. Both are reachable only by doing something unusual, and both are the
+ * moment a producer is most likely to lose work.
+ *
+ * ⚠ Watched failing: removing the `disabled` from *Save* turns
+ * `a read-only project cannot be saved in place` red; removing the
+ * `problem.path` branch turns `a newer project offers read-only` red; and
+ * dropping `data-present` turns `a missing project greys out` red.
+ */
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '../../i18n';
+
+import type { ProjectSummary } from '../../bindings/ProjectSummary';
+import { useProject } from '../../state/project';
+
+import { FileMenu } from './FileMenu';
+
+const { callBackend, callBackendResult, hasBackend } = vi.hoisted(() => ({
+  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve(undefined),
+  ),
+  callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve({}),
+  ),
+  hasBackend: vi.fn(() => false),
+}));
+
+vi.mock('../../lib/backend', () => ({ callBackend, callBackendResult, hasBackend }));
+
+/** A summary with everything false, so each test says only what it is about. */
+function summary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
+  return {
+    name: 'Untitled',
+    path: null,
+    dirty: false,
+    readOnly: false,
+    trackCount: 4,
+    clipCount: 0,
+    patternCount: 0,
+    canUndo: false,
+    canRedo: false,
+    undoLabelKey: null,
+    redoLabelKey: null,
+    operations: 0,
+    // ⚠ `bigint`, not `number`: Rust's `u64` and `i64` cross the seam as one,
+    // which is what stops a tick position past 2^53 arriving silently rounded.
+    flushIntervalMs: 3000n,
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  callBackend.mockClear();
+  callBackendResult.mockClear();
+  useProject.setState({
+    summary: undefined,
+    recent: { entries: [] },
+    recovery: undefined,
+    problem: undefined,
+  });
+});
+
+describe('the File menu', () => {
+  it('names the project, and marks unsaved work with a shape rather than a colour', () => {
+    // ⛔ Part D: no colour-only meaning. A producer who cannot distinguish the
+    // accent from the body colour still has to be able to see the project is
+    // dirty.
+    useProject.setState({ summary: summary({ name: 'Night session', dirty: true }) });
+    render(<FileMenu />);
+
+    expect(screen.getByTestId('project-name')).toHaveTextContent('Night session');
+    expect(screen.getByTestId('project-dirty')).toBeInTheDocument();
+  });
+
+  it('shows no unsaved marker on a project with nothing to save', () => {
+    useProject.setState({ summary: summary({ dirty: false }) });
+    render(<FileMenu />);
+    expect(screen.queryByTestId('project-dirty')).not.toBeInTheDocument();
+  });
+
+  it('greys out undo until there is something to undo, and names the gesture', () => {
+    useProject.setState({ summary: summary({ canUndo: true, undoLabelKey: 'op.addTrack' }) });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    const undo = screen.getByTestId('menu-undo');
+    expect(undo).toBeEnabled();
+    // ⚠ "Undo Add track", not "Undo" — the key came from Rust and this side
+    // translated it.
+    expect(undo).toHaveTextContent('Add track');
+    expect(screen.getByTestId('menu-redo')).toBeDisabled();
+  });
+
+  it('a read-only project cannot be saved in place', () => {
+    // ⛔ A save from a project a newer Ronin wrote would write this build's
+    // schema and drop everything it did not understand. *Save as* stays, because
+    // writing a copy somewhere else is the producer's call.
+    useProject.setState({ summary: summary({ readOnly: true, path: '/songs/newer.ronin' }) });
+    render(<FileMenu />);
+
+    expect(screen.getByTestId('project-read-only')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('menu-save')).toBeDisabled();
+    expect(screen.getByTestId('menu-save-as')).toBeEnabled();
+  });
+
+  it('states how much a power cut could cost', () => {
+    // ⚠ "Your work is always saved" is a promise, and this is the size of the
+    // asterisk on it. The number comes from Rust so the two cannot drift.
+    useProject.setState({ summary: summary({ flushIntervalMs: 3000n }) });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('flush-window')).toHaveTextContent('3');
+  });
+
+  it('offers a recovery rather than applying one, and says the file is untouched', () => {
+    // ⛔ Replaying a journal over somebody's saved file without asking is the
+    // version of this feature that destroys work instead of saving it.
+    useProject.setState({
+      summary: summary(),
+      recovery: {
+        name: 'Night session',
+        path: '/songs/night.ronin',
+        replayed: 12,
+        endedMidRecord: true,
+        skipped: 0,
+      },
+    });
+    render(<FileMenu />);
+
+    const offer = screen.getByTestId('recovery-offer');
+    expect(offer).toHaveTextContent('Night session');
+    expect(offer).toHaveTextContent('12');
+    // ⛔ The sentence that makes the choice safe to make.
+    expect(offer).toHaveTextContent('has not been changed');
+    expect(screen.getByTestId('recovery-accept')).toBeInTheDocument();
+    expect(screen.getByTestId('recovery-discard')).toBeInTheDocument();
+  });
+
+  it('a newer project names both versions and offers read-only', () => {
+    // ⛔ FR-010. A refusal with no way forward is a dead end rather than an
+    // error, which is why the offer is attached to the message.
+    useProject.setState({
+      summary: summary(),
+      problem: {
+        message:
+          'this project was saved by Ronin 9.9.9 using project format 2, and this Ronin reads format 1. It can be opened read-only.',
+        path: '/songs/newer.ronin',
+      },
+    });
+    render(<FileMenu />);
+
+    const problem = screen.getByTestId('project-problem');
+    expect(problem).toHaveTextContent('9.9.9');
+    expect(problem).toHaveTextContent('format 2');
+    expect(problem).toHaveTextContent('format 1');
+    expect(screen.getByTestId('problem-read-only')).toBeInTheDocument();
+  });
+
+  it('a problem with no file behind it offers no read-only', () => {
+    // ⚠ "The takes folder is not writable" has no path to reopen, and a button
+    // that cannot work is worse than no button.
+    useProject.setState({ summary: summary(), problem: { message: 'the disk is full' } });
+    render(<FileMenu />);
+    expect(screen.queryByTestId('problem-read-only')).not.toBeInTheDocument();
+    expect(screen.getByTestId('problem-dismiss')).toBeInTheDocument();
+  });
+
+  it('the recent list has a designed empty state', () => {
+    // ⛔ All four states are designed. A first run has no recent projects and a
+    // blank rectangle reads as a bug.
+    useProject.setState({ summary: summary(), recent: { entries: [] } });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('recent-empty')).toBeInTheDocument();
+  });
+
+  it('a missing project greys out and keeps its row', () => {
+    // ⛔ A row that vanished cannot come back when the drive is plugged in
+    // again, which is why a missing file is marked rather than removed.
+    useProject.setState({
+      summary: summary(),
+      recent: {
+        entries: [
+          { path: '/here/one.ronin', name: 'One', lastOpened: 1n, present: true },
+          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1n, present: false },
+        ],
+      },
+    });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    const rows = screen.getAllByTestId('recent-row');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toHaveAttribute('data-present', 'false');
+    // ⚠ Its *Open* is disabled and its *Show in folder* is not — revealing where
+    // it was is how somebody works out which drive to plug in.
+    expect(screen.getAllByTestId('recent-open')[1]).toBeDisabled();
+    expect(screen.getAllByTestId('recent-reveal')[1]).toBeEnabled();
+  });
+
+  it('closes on Escape', () => {
+    // ⚠ A popover a keyboard user cannot leave is worse than no popover.
+    useProject.setState({ summary: summary() });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('file-menu')).toBeInTheDocument();
+
+    // ⚠ On the popover, not on `document`. The shared contract scopes the key
+    // to the surface that owns it rather than hijacking `Escape` for the whole
+    // window — which is what stops two open dialogs both closing on one press.
+    fireEvent.keyDown(screen.getByTestId('file-menu'), { key: 'Escape' });
+    expect(screen.queryByTestId('file-menu')).not.toBeInTheDocument();
+  });
+
+  it('asks Rust for the project, the recent list and any recovery when it mounts', () => {
+    // ⛔ A producer whose machine died mid-take must be told before they touch
+    // anything, which means the read happens on mount rather than on the first
+    // press of the menu.
+    render(<FileMenu />);
+    const asked = callBackend.mock.calls.map((call) => String(call[0]));
+    expect(asked).toContain('project_summary');
+    expect(asked).toContain('project_recent');
+    expect(asked).toContain('project_recovery_offer');
+  });
+});

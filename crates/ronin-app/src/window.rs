@@ -294,6 +294,48 @@ pub fn merge_geometry(document: Option<&str>, geometry: WindowGeometry) -> Optio
     serde_json::to_string_pretty(&value).ok()
 }
 
+/// Which window a **second** launch of Ronin should bring to the front.
+///
+/// ⛔ **A second launch must never die silently** — TASK-036A. A double-click
+/// that appears to do nothing is a bug report, and the user's very next move is
+/// to double-click again. So the process that already exists has to visibly
+/// answer for the one that refused to start.
+///
+/// ⛔ **The rule is "focus what is already visible", never "show something".**
+/// The main window starts hidden and stays hidden until the splash hands over,
+/// so a second launch during the splash that called `show()` on `main` would
+/// put a half-drawn application on screen underneath the title card and race
+/// the hand-over for which window ends up focused.
+///
+/// ⚠ Pure, and here rather than in `src-tauri`, for the reason the rest of this
+/// module is: the interesting cases are "the splash is up and `main` is hidden"
+/// and "neither is visible yet", and neither can be produced on a CI runner.
+/// `src-tauri` supplies the real visibility and maps the answer back to a
+/// window label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FocusTarget {
+    /// The splash is up: it is the only visible window, and it is the one to raise.
+    Splash,
+    /// The hand-over has happened: raise the application itself.
+    Main,
+    /// ⛔ **Neither window is visible — raise nothing.** The first process is
+    /// still starting up, and the correct answer is to leave it alone rather
+    /// than to force a window into existence early.
+    Neither,
+}
+
+/// Picks the window a second launch should raise. See [`FocusTarget`].
+#[must_use]
+pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
+    if splash_visible {
+        FocusTarget::Splash
+    } else if main_visible {
+        FocusTarget::Main
+    } else {
+        FocusTarget::Neither
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -662,5 +704,36 @@ mod tests {
         assert_eq!(value["theme"], "dark", "the front end's own key was lost");
         assert_eq!(value["splashSeen"], true, "Rust's flag was clobbered");
         assert_eq!(value["window"]["x"], 7, "the geometry was clobbered");
+    }
+
+    // ── TASK-036A: what a second launch raises ──────────────────────────────
+
+    #[test]
+    fn a_second_launch_during_the_splash_raises_the_splash() {
+        // ⛔ The case that matters. `main` is hidden here *because* the
+        // hand-over has not run; answering `Main` would mean showing a
+        // half-drawn application under the title card.
+        assert_eq!(focus_target(true, false), FocusTarget::Splash);
+    }
+
+    #[test]
+    fn a_second_launch_after_the_handover_raises_the_application() {
+        assert_eq!(focus_target(false, true), FocusTarget::Main);
+    }
+
+    #[test]
+    fn the_splash_wins_while_both_are_somehow_visible() {
+        // ⚠ Should not happen — `hand_over` closes the splash before showing
+        // `main` — but the ordering has to be decided rather than left to
+        // whichever window a lookup happened to return first.
+        assert_eq!(focus_target(true, true), FocusTarget::Splash);
+    }
+
+    #[test]
+    fn a_second_launch_before_any_window_exists_raises_nothing() {
+        // ⛔ Never "show the main window" as a fallback. The first process is
+        // mid-startup and will show its own window; forcing one here is the
+        // early half-drawn window this whole rule exists to prevent.
+        assert_eq!(focus_target(false, false), FocusTarget::Neither);
     }
 }

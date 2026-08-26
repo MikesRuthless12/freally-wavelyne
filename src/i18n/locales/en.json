@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
+    "fileMenu": "New, open, save, undo, and the projects you have been working on.",
     "input": "Choose which device input this track captures.",
     "monitor": "Hear this track's input through the outputs. Off by default, so a microphone cannot feed back.",
     "mute": "Silence this channel. Muting a group silences everything in it.",
     "panel": "Show or hide {{region}}. {{chord}}",
     "play": "Start playback.",
+    "recentClear": "Empty this list. It is a record of what you have been working on.",
+    "recentForget": "Take this project out of the list. The file itself is untouched.",
+    "recentOpen": "Open this project.",
+    "recentReveal": "Show this project in your file manager.",
     "record": "Open a take and start recording the armed track.",
     "resume": "Open the audio device again. Your project is untouched.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "{{channel}} pan",
     "solo": "Solo {{channel}}"
   },
+  "op": {
+    "addClip": "Add clip",
+    "addNotes": "Add notes",
+    "addTrack": "Add track",
+    "editClip": "Edit clip",
+    "editNotes": "Edit notes",
+    "editProject": "Project change",
+    "editSource": "Edit pattern",
+    "editTrack": "Edit track",
+    "makeUnique": "Make unique",
+    "mix": "Mix change",
+    "moveClips": "Move clips",
+    "moveNotes": "Move notes",
+    "removeClip": "Remove clip",
+    "removeNotes": "Remove notes",
+    "removeTrack": "Remove track",
+    "reorderTracks": "Reorder tracks",
+    "trimClip": "Trim clip"
+  },
   "panels": {
     "editor": "Editor",
     "editorHint": "Edit the notes, velocities and automation inside the selected clip.",
@@ -71,6 +95,34 @@
     "roomHint": "The session you are sharing with up to three other producers.",
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
+  },
+  "project": {
+    "clearRecent": "Clear the list",
+    "dismiss": "Dismiss",
+    "file": "File",
+    "flushWindow": "Your work is journalled as you go. A power cut could cost at most {{seconds}} seconds.",
+    "forget": "Forget",
+    "new": "New project",
+    "open": "Open…",
+    "openReadOnly": "Open read-only",
+    "readOnly": "read-only",
+    "recent": "Recent projects",
+    "recentEmpty": "Nothing here yet. Projects you open or save will be listed.",
+    "recentMissing": "not where it was",
+    "recoveryAccept": "Recover my work",
+    "recoveryBody": "Ronin did not close cleanly. {{count}} changes to {{name}} were journalled and can be brought back.",
+    "recoveryDiscard": "Discard",
+    "recoveryTitle": "There is unsaved work from last time",
+    "recoveryUntouched": "Your saved project has not been changed. Nothing is written until you save.",
+    "redo": "Redo {{gesture}}",
+    "resetDefault": "Reset the default session",
+    "reveal": "Show in folder",
+    "save": "Save",
+    "saveAs": "Save as…",
+    "saveAsDefault": "Save this as the default session",
+    "undo": "Undo {{gesture}}",
+    "unsaved": "unsaved changes",
+    "untitled": "Untitled"
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -141,6 +193,14 @@
       "generators": "Show or hide the Generators",
       "mixer": "Show or hide the Mixer",
       "room": "Show or hide the Room"
+    },
+    "project": {
+      "new": "New project",
+      "open": "Open a project",
+      "redo": "Redo",
+      "save": "Save",
+      "saveAs": "Save as",
+      "undo": "Undo"
     }
   },
   "splash": {

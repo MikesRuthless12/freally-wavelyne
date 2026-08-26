@@ -33,6 +33,36 @@ ronin-app.workspace = true
 # ⚠ The engine, for the meter protocol and the transport commands.
 ronin-audio.workspace = true
 
+# The project model, for the file commands and the `.ronin` extension.
+ronin-project.workspace = true
+
+# ⛔ **One instance of Ronin, not several** — TASK-036A. The first
+# `tauri-plugin-*` in the tree, so it went through `cargo deny` and
+# `ATTRIBUTION.md` like any other dependency; it is Apache-2.0 / MIT, which is
+# already on the allowlist.
+#
+# ⚠ **Rolling this by hand is three platform bugs.** It is a named mutex on
+# Windows, an abstract socket or an advisory lock on Linux, and a Distributed
+# Notification on macOS — the plugin exists because each of those is a separate
+# way to leave a *stale* lock that refuses to launch for ever. See the callback
+# in `main.rs` for what the second instance actually does.
+tauri-plugin-single-instance = "2"
+
+# The native Save As / Open picker — TASK-041. Apache-2.0 / MIT.
+#
+# ⛔ **Used from Rust, never from JavaScript.** The plugin has a JS bridge that
+# needs a capability grant; Ronin does not use it. `DialogExt` from inside a
+# `#[tauri::command]` is the same picker with no new surface exposed to the
+# webview, which matters because a page that can open a native file dialog is a
+# page that can start a read of any path the user can be talked into choosing.
+#
+# ⚠ **`xdg-portal` rather than the default `gtk3` backend on Linux**, which is
+# what `ATTRIBUTION.md` already recorded as the intent. The portal is the
+# sandbox-friendly route and it keeps a GTK dependency chain out of the licence
+# graph — see `deny.toml` on why "it is only a build dependency" is not a case
+# anybody wants to argue.
+tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
+
 # ⚠ Test-only. The preferences document crosses this crate, but the rule for
 # merging into it lives in `ronin_app::window` where it can be tested without a
 # window — so nothing here parses JSON any more except the tests that read

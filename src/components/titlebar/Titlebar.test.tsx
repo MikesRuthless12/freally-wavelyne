@@ -33,8 +33,22 @@ const { callBackend, hasBackend } = vi.hoisted(() => ({
 
 vi.mock('../../lib/backend', () => ({ callBackend, hasBackend }));
 
-/** Every command name the titlebar asked the backend for, in order. */
-const commands = (): string[] => callBackend.mock.calls.map((call) => String(call[0]));
+/**
+ * Every **window** command the titlebar asked the backend for, in order.
+ *
+ * ⚠ **Filtered to `window_`, and that is not a loosening.** Every assertion in
+ * this file is about the drag region — does a press on a control reach the
+ * control, or does the OS move loop swallow it. The File menu inside the bar
+ * reads the project, the recent list and the recovery offer when it mounts;
+ * those are a different feature with its own tests, and letting them into this
+ * list would mean every future read anywhere in the titlebar breaks a drag-region
+ * test for no reason. The strictness that matters — `toEqual`, exact order — is
+ * kept.
+ */
+const commands = (): string[] =>
+  callBackend.mock.calls
+    .map((call) => String(call[0]))
+    .filter((name) => name.startsWith('window_'));
 
 beforeEach(() => {
   callBackend.mockClear();

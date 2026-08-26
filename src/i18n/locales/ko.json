@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "믹서에 트랙을 추가합니다.",
     "arm": "이 트랙을 녹음 대기로 두어 다음 테이크가 녹음하도록 합니다. 한 번에 한 트랙만 가능합니다.",
+    "fileMenu": "새로 만들기, 열기, 저장, 실행 취소, 그리고 작업해 온 프로젝트.",
     "input": "이 트랙이 녹음할 장치 입력을 선택합니다.",
     "monitor": "이 트랙의 입력을 출력으로 들습니다. 마이크 하울링을 막기 위해 기본값은 꺼짐입니다.",
     "mute": "이 채널을 소리 없게 합니다. 그룹을 음소거하면 그 안의 모든 것이 음소거됩니다.",
     "panel": "{{region}}을(를) 표시하거나 숨깁니다. {{chord}}",
     "play": "재생을 시작합니다.",
+    "recentClear": "이 목록을 비웁니다. 무엇을 작업해 왔는지의 기록입니다.",
+    "recentForget": "이 프로젝트를 목록에서 뺍니다. 파일 자체는 그대로입니다.",
+    "recentOpen": "이 프로젝트를 엽니다.",
+    "recentReveal": "이 프로젝트를 파일 관리자에서 보여 줍니다.",
     "record": "테이크를 열고 대기 중인 트랙을 녹음합니다.",
     "resume": "오디오 장치를 다시 엽니다. 프로젝트는 그대로입니다.",
     "settings": "설정 열기 — 테마, 언어, 단축키, 장치. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "{{channel}} 팬",
     "solo": "{{channel}} 솔로"
   },
+  "op": {
+    "addClip": "클립 추가",
+    "addNotes": "노트 추가",
+    "addTrack": "트랙 추가",
+    "editClip": "클립 편집",
+    "editNotes": "노트 편집",
+    "editProject": "프로젝트 변경",
+    "editSource": "패턴 편집",
+    "editTrack": "트랙 편집",
+    "makeUnique": "고유하게 만들기",
+    "mix": "믹스 변경",
+    "moveClips": "클립 이동",
+    "moveNotes": "노트 이동",
+    "removeClip": "클립 삭제",
+    "removeNotes": "노트 삭제",
+    "removeTrack": "트랙 삭제",
+    "reorderTracks": "트랙 순서 변경",
+    "trimClip": "클립 다듬기"
+  },
   "panels": {
     "editor": "편집기",
     "editorHint": "선택한 클립 안의 노트, 벨로시티, 오토메이션을 편집합니다.",
@@ -71,6 +95,34 @@
     "roomHint": "최대 세 명의 다른 프로듀서와 공유하는 세션입니다.",
     "settings": "설정",
     "tooNarrow": "창이 {{region}} 을(를) 표시하기에 너무 좁습니다"
+  },
+  "project": {
+    "clearRecent": "목록 비우기",
+    "dismiss": "닫기",
+    "file": "파일",
+    "flushWindow": "작업은 진행하는 대로 기록됩니다. 정전이 나도 최대 {{seconds}}초만 잃습니다.",
+    "forget": "목록에서 지우기",
+    "new": "새 프로젝트",
+    "open": "열기…",
+    "openReadOnly": "읽기 전용으로 열기",
+    "readOnly": "읽기 전용",
+    "recent": "최근 프로젝트",
+    "recentEmpty": "아직 없습니다. 열거나 저장한 프로젝트가 여기에 표시됩니다.",
+    "recentMissing": "원래 자리에 없습니다",
+    "recoveryAccept": "작업 되살리기",
+    "recoveryBody": "Ronin이 정상적으로 종료되지 않았습니다. {{name}}의 변경 {{count}}건이 기록되어 있어 되살릴 수 있습니다.",
+    "recoveryDiscard": "버리기",
+    "recoveryTitle": "지난번의 저장되지 않은 작업이 있습니다",
+    "recoveryUntouched": "저장된 프로젝트는 그대로입니다. 저장하기 전까지 아무것도 쓰지 않습니다.",
+    "redo": "{{gesture}} 다시 실행",
+    "resetDefault": "기본 세션 되돌리기",
+    "reveal": "폴더에서 보기",
+    "save": "저장",
+    "saveAs": "다른 이름으로 저장…",
+    "saveAsDefault": "이것을 기본 세션으로 저장",
+    "undo": "{{gesture}} 실행 취소",
+    "unsaved": "저장되지 않은 변경",
+    "untitled": "제목 없음"
   },
   "regions": {
     "arrangement": "어레인지",
@@ -141,6 +193,14 @@
       "generators": "제너레이터 표시 전환",
       "mixer": "믹서 표시 전환",
       "room": "룸 표시 전환"
+    },
+    "project": {
+      "new": "새 프로젝트",
+      "open": "프로젝트 열기",
+      "redo": "다시 실행",
+      "save": "저장",
+      "saveAs": "다른 이름으로 저장",
+      "undo": "실행 취소"
     }
   },
   "splash": {

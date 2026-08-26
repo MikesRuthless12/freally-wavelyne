@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
+    "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
     "monitor": "Słuchaj wejścia tej ścieżki przez wyjścia. Domyślnie wyłączone, aby mikrofon nie sprzęgał.",
     "mute": "Wycisza ten kanał. Wyciszenie grupy wycisza wszystko w niej.",
     "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
     "play": "Rozpocznij odtwarzanie.",
+    "recentClear": "Opróżnij tę listę. To zapis tego, nad czym pracowałeś.",
+    "recentForget": "Usuń ten projekt z listy. Sam plik pozostaje nietknięty.",
+    "recentOpen": "Otwórz ten projekt.",
+    "recentReveal": "Pokaż ten projekt w menedżerze plików.",
     "record": "Otwórz nagranie i zarejestruj uzbrojoną ścieżkę.",
     "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Panorama {{channel}}",
     "solo": "Solo na {{channel}}"
   },
+  "op": {
+    "addClip": "Dodaj klip",
+    "addNotes": "Dodaj nuty",
+    "addTrack": "Dodaj ścieżkę",
+    "editClip": "Edytuj klip",
+    "editNotes": "Edytuj nuty",
+    "editProject": "Zmiana projektu",
+    "editSource": "Edytuj wzorzec",
+    "editTrack": "Edytuj ścieżkę",
+    "makeUnique": "Uczyń unikalnym",
+    "mix": "Zmiana miksu",
+    "moveClips": "Przesuń klipy",
+    "moveNotes": "Przesuń nuty",
+    "removeClip": "Usuń klip",
+    "removeNotes": "Usuń nuty",
+    "removeTrack": "Usuń ścieżkę",
+    "reorderTracks": "Zmień kolejność ścieżek",
+    "trimClip": "Przytnij klip"
+  },
   "panels": {
     "editor": "Edytor",
     "editorHint": "Edytuj nuty, dynamikę i automatykę w wybranym klipie.",
@@ -71,6 +95,34 @@
     "roomHint": "Sesja, którą dzielisz z maksymalnie trzema innymi producentami.",
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
+  },
+  "project": {
+    "clearRecent": "Wyczyść listę",
+    "dismiss": "Zamknij",
+    "file": "Plik",
+    "flushWindow": "Twoja praca jest zapisywana na bieżąco. Zanik zasilania kosztowałby najwyżej {{seconds}} sekund.",
+    "forget": "Zapomnij",
+    "new": "Nowy projekt",
+    "open": "Otwórz…",
+    "openReadOnly": "Otwórz tylko do odczytu",
+    "readOnly": "tylko do odczytu",
+    "recent": "Ostatnie projekty",
+    "recentEmpty": "Jeszcze nic. Otwarte lub zapisane projekty pojawią się tutaj.",
+    "recentMissing": "już nie ma go w tym miejscu",
+    "recoveryAccept": "Odzyskaj moją pracę",
+    "recoveryBody": "Ronin nie zamknął się poprawnie. Zapisano {{count}} zmian w {{name}} i można je przywrócić.",
+    "recoveryDiscard": "Odrzuć",
+    "recoveryTitle": "Została niezapisana praca z poprzedniego razu",
+    "recoveryUntouched": "Twój zapisany projekt nie został zmieniony. Nic nie zostanie zapisane, dopóki nie zapiszesz.",
+    "redo": "Ponów {{gesture}}",
+    "resetDefault": "Przywróć domyślną sesję",
+    "reveal": "Pokaż w folderze",
+    "save": "Zapisz",
+    "saveAs": "Zapisz jako…",
+    "saveAsDefault": "Zapisz jako domyślną sesję",
+    "undo": "Cofnij {{gesture}}",
+    "unsaved": "niezapisane zmiany",
+    "untitled": "Bez tytułu"
   },
   "regions": {
     "arrangement": "Aranżacja",
@@ -141,6 +193,14 @@
       "generators": "Pokaż lub ukryj Generatory",
       "mixer": "Pokaż lub ukryj Mikser",
       "room": "Pokaż lub ukryj Pokój"
+    },
+    "project": {
+      "new": "Nowy projekt",
+      "open": "Otwórz projekt",
+      "redo": "Ponów",
+      "save": "Zapisz",
+      "saveAs": "Zapisz jako",
+      "undo": "Cofnij"
     }
   },
   "splash": {

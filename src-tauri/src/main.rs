@@ -28,8 +28,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use ronin_app::crash::{self, CrashKind, CrashReport};
+use ronin_app::session::{self, ProjectSummary, RecoveryOffer, Session};
 use ronin_app::store;
-use ronin_app::window::{DisplayBounds, WindowGeometry};
+use ronin_app::window::{DisplayBounds, FocusTarget, WindowGeometry};
 use ronin_app::BuildInfo;
 use ronin_audio::engine::{Controls, Engine};
 use ronin_audio::meter::Meters;
@@ -817,6 +818,425 @@ const SPLASH_MS: u64 = 2520 + 420;
 /// otherwise leave a process with no window — running, in the task list, and
 /// impossible to reach.
 const SPLASH_GRACE_MS: u64 = 4000;
+// ─────────────────────────────────────────────────────────────────────────────
+// The project — TASK-041, TASK-041A, TASK-042
+//
+// ⛔ **Every one of these is one line of plumbing over a `Session` method**, and
+// that is the point. Phase Gate 2 found three features that were fully built,
+// fully unit-tested and did not work at all, because the logic that joined them
+// lived in exactly this layer and nothing tested it. `ronin_app::session` is
+// where the joining happens, with tests that run without a window.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The open project, the undo history, the journal and the recent list.
+struct Project(Mutex<Session>);
+
+/// Milliseconds since the Unix epoch.
+///
+/// ⛔ **Read HERE, at the seam, and passed down.** Nothing in `ronin-project`
+/// reads a clock: a wall clock inside a mutation makes every test that touches
+/// the model non-deterministic, and at Phase Gate 2 a wall clock reached for
+/// inside a write path cost a take-corruption race.
+///
+/// ⚠ It is metadata only. The log is ordered by Lamport stamp, never by this.
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|since| i64::try_from(since.as_millis()).unwrap_or(i64::MAX))
+        .unwrap_or(0)
+}
+
+/// Runs something with the session, or says the session is wedged.
+///
+/// ⚠ A poisoned mutex means a previous command panicked while holding it. The
+/// project is then of unknown consistency, so the honest answer is an error the
+/// producer can see rather than a silently wrong project.
+fn with_session<T>(
+    state: &tauri::State<'_, Project>,
+    body: impl FnOnce(&mut Session) -> T,
+) -> Result<T, String> {
+    let mut guard = state
+        .0
+        .lock()
+        .map_err(|_| "the project is in an unknown state after an earlier failure".to_owned())?;
+    Ok(body(&mut guard))
+}
+
+/// What the front end draws the File menu and the title from.
+#[tauri::command]
+fn project_summary(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    with_session(&project, |session| session.summary())
+}
+
+/// Starts a new session from the default template.
+///
+/// ⚠ The caller has already dealt with unsaved changes — this does not prompt,
+/// because a prompt belongs where the producer can see the project it is about.
+#[tauri::command]
+fn project_new(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    let template = session::read_template();
+    with_session(&project, |session| {
+        let author = session.author();
+        let recent = session.recent().clone();
+        *session = Session::new(author, &template, now_ms(), session::journal_dir());
+        session.set_recent(recent);
+        session.summary()
+    })
+}
+
+/// Opens a project, asking for a path when none is given.
+///
+/// ⛔ A file from a newer Ronin comes back as an error **naming both versions**,
+/// and the front end offers read-only from there. Never a silent partial open.
+#[tauri::command]
+fn project_open(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    path: Option<String>,
+) -> Result<Option<ProjectSummary>, String> {
+    let chosen = match path {
+        // ⛔ **A path from the webview is only accepted if Ronin already has a
+        // record of it** — the open project, the one just chosen, or a recent
+        // row. A page can pass any string; it cannot pick a file for somebody.
+        // ⚠ Without this the check in `project_reveal` was circular: open any
+        // path, and a successful open put it in the very list that check reads.
+        Some(text) => {
+            let candidate = std::path::PathBuf::from(text);
+            if !with_session(&project, |session| session.knows(&candidate))? {
+                return Err(
+                    "Ronin has no record of that project — open it from the file picker".to_owned(),
+                );
+            }
+            candidate
+        }
+        // ⚠ Cancelling a dialog is not an error. `None` says "the producer
+        // changed their mind", which is a different thing from a failure and
+        // must not raise one.
+        None => match pick_open(&app) {
+            Some(chosen) => chosen,
+            None => return Ok(None),
+        },
+    };
+
+    let opened = with_session(&project, |session| session.open(&chosen, now_ms()))?;
+    match opened {
+        Ok(()) => {
+            persist_recent(&project);
+            with_session(&project, |session| session.summary()).map(Some)
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+/// Opens a project a newer Ronin wrote, read-only.
+///
+/// ⚠ Only after `project_open` has refused it and the producer has been told
+/// why — which is why this is a separate command rather than a flag.
+#[tauri::command]
+fn project_open_read_only(
+    project: tauri::State<'_, Project>,
+    path: String,
+) -> Result<ProjectSummary, String> {
+    let chosen = std::path::PathBuf::from(path);
+    // ⛔ Same rule as `project_open`. ⚠ `Session::open` records the path
+    // **before** it reads, so a file refused for being from a newer Ronin is
+    // still known here — which is exactly the follow-up this command is for.
+    if !with_session(&project, |session| session.knows(&chosen))? {
+        return Err("Ronin has no record of that project".to_owned());
+    }
+    with_session(&project, |session| {
+        session.open_read_only(&chosen, now_ms())
+    })?
+    .map_err(|error| error.to_string())?;
+    persist_recent(&project);
+    with_session(&project, |session| session.summary())
+}
+
+/// Writes the project back where it came from, asking for a path if it has none.
+#[tauri::command]
+fn project_save(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<ProjectSummary>, String> {
+    let saved = with_session(&project, |session| session.save(now_ms()))?
+        .map_err(|error| error.to_string())?;
+    if saved {
+        persist_recent(&project);
+        return with_session(&project, |session| session.summary()).map(Some);
+    }
+    project_save_as(app, project)
+}
+
+/// Writes the project somewhere the producer chooses.
+///
+/// ⛔ **It takes no path, and that is the whole security property.** It used to
+/// accept one from the front end, write it with no check, and — worse — record
+/// it as "offered", which is what `Session::knows` consults. So one call with
+/// any string both clobbered that file (`io::save` creates missing parents and
+/// renames over the target) **and unlocked `project_open`, `project_reveal` and
+/// `project_open_read_only` for the same path.** The gate was enforced on three
+/// commands of four and defeated by the fourth.
+///
+/// ⚠ Ronin's own front end never passed one: `src/state/project.ts` calls this
+/// with `{}`. The parameter was pure attack surface.
+///
+/// ⛔ **A path is trustworthy because the producer picked it in a native
+/// dialog.** A page can hand a command any string; it cannot pick a file for
+/// somebody. That is the only thing `remember_offer` may ever be called on.
+#[tauri::command]
+fn project_save_as(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<ProjectSummary>, String> {
+    let suggested = with_session(&project, |session| session.project().name().to_owned())?;
+    let Some(chosen) = pick_save(&app, &suggested) else {
+        // ⚠ Cancelling a dialog is not an error.
+        return Ok(None);
+    };
+
+    with_session(&project, |session| {
+        // ⚠ Only ever a picker result — see the note above.
+        session.remember_offer(&chosen);
+        session.save_as(&chosen, now_ms())
+    })?
+    .map_err(|error| error.to_string())?;
+    persist_recent(&project);
+    with_session(&project, |session| session.summary()).map(Some)
+}
+
+/// Undoes this author's last operation. ⛔ Never anybody else's.
+#[tauri::command]
+fn project_undo(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    // ⛔ **The refusal is reported, not swallowed.** `let _ =` handed back an
+    // unchanged summary, so a producer pressing Undo on a project a newer Ronin
+    // wrote got silence — the one failure mode the front end's error path exists
+    // to prevent.
+    with_session(&project, |session| {
+        session
+            .undo(now_ms())
+            .map(|_| session.summary())
+            .map_err(|error| error.to_string())
+    })?
+}
+
+/// Redoes this author's last undo.
+#[tauri::command]
+fn project_redo(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    with_session(&project, |session| {
+        session
+            .redo(now_ms())
+            .map(|_| session.summary())
+            .map_err(|error| error.to_string())
+    })?
+}
+
+/// Changes the recent list and writes it back.
+///
+/// ⛔ **One body, three commands.** They were three copies of the same five
+/// lines differing only in which method was called — and each did the
+/// `clone` / mutate / `set_recent(clone)` dance twice.
+fn edit_recent(
+    project: &tauri::State<'_, Project>,
+    body: impl FnOnce(&mut ronin_project::io::RecentProjects),
+    persist: bool,
+) -> Result<ronin_project::io::RecentProjects, String> {
+    let recent = with_session(project, |session| {
+        let mut recent = session.recent().clone();
+        body(&mut recent);
+        session.set_recent(recent.clone());
+        recent
+    })?;
+    if persist {
+        session::write_recent(&recent);
+    }
+    Ok(recent)
+}
+
+/// The recent-projects list, with each row re-checked against the disk.
+///
+/// ⛔ **Re-checked on every read**, because a drive is unplugged between one
+/// look at the menu and the next. A missing file greys out and keeps its row so
+/// plugging the drive back in restores it.
+///
+/// ⚠ Not persisted: presence is a fact about the disk right now, not something
+/// worth writing down.
+#[tauri::command]
+fn project_recent(
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_project::io::RecentProjects, String> {
+    edit_recent(
+        &project,
+        ronin_project::io::RecentProjects::refresh_presence,
+        false,
+    )
+}
+
+/// Takes one row out of the recent list. ⚠ The list is the user's to edit.
+#[tauri::command]
+fn project_recent_remove(
+    project: tauri::State<'_, Project>,
+    path: String,
+) -> Result<ronin_project::io::RecentProjects, String> {
+    edit_recent(&project, |recent| recent.remove(&path), true)
+}
+
+/// Empties the recent list.
+///
+/// ⚠ **A record of what somebody has been working on, so it is theirs to
+/// clear** — TASK-041A.
+#[tauri::command]
+fn project_recent_clear(
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_project::io::RecentProjects, String> {
+    edit_recent(&project, ronin_project::io::RecentProjects::clear, true)
+}
+
+/// ⛔ **Shows a project in the operating system's file manager.**
+///
+/// TASK-041A: *"the action people reach for most after open"*, and it was not
+/// specified anywhere until that task.
+///
+/// ⛔ **The path is checked against the recent list before it reaches the
+/// platform**, so an arbitrary string from the front end cannot become an
+/// argument to Explorer, Finder or `xdg-open`. The same shape as
+/// `crash_open_folder` and `takes_open_folder`, which build their paths here
+/// rather than accepting them.
+#[tauri::command]
+fn project_reveal(project: tauri::State<'_, Project>, path: String) -> Result<(), String> {
+    let target = std::path::PathBuf::from(&path);
+    if !with_session(&project, |session| session.knows(&target))? {
+        return Err("that project is not one Ronin has open or has a record of".to_owned());
+    }
+    reveal_path(&target)
+}
+
+/// The recovery offer, if a previous session did not close cleanly.
+///
+/// ⛔ **Offered, never applied.** See `ronin_project::journal`.
+#[tauri::command]
+fn project_recovery_offer(
+    project: tauri::State<'_, Project>,
+) -> Result<Option<RecoveryOffer>, String> {
+    with_session(&project, |session| session.recovery_offer())
+}
+
+/// Takes the recovery. ⚠ The `.ronin` on disk is untouched until a save.
+#[tauri::command]
+fn project_recovery_accept(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    with_session(&project, |session| {
+        session.accept_recovery();
+        session.summary()
+    })
+}
+
+/// Throws the recovery away. ⛔ Discard means discard.
+#[tauri::command]
+fn project_recovery_discard(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+    with_session(&project, |session| {
+        session.discard_recovery();
+        session.summary()
+    })
+}
+
+/// Saves the current arrangement as what `New Project` opens.
+///
+/// ⛔ Never clips and never audio — a template that carried somebody's vocal
+/// take would put it in every new session.
+#[tauri::command]
+fn project_save_default(project: tauri::State<'_, Project>) -> Result<bool, String> {
+    let template = with_session(&project, |session| session.as_default_template())?;
+    Ok(session::write_template(&template))
+}
+
+/// ⛔ *Reset to the factory default* — forgets the producer's own.
+#[tauri::command]
+fn project_reset_default() -> bool {
+    session::reset_template()
+}
+
+/// Flushes the journal because something finished.
+///
+/// ⚠ The front end names the boundary; the interval is Rust's business. See
+/// `ronin_project::journal::FlushReason` for why only some of them sync.
+#[tauri::command]
+fn project_flush(
+    project: tauri::State<'_, Project>,
+    reason: ronin_project::journal::FlushReason,
+) -> Result<(), String> {
+    with_session(&project, |session| session.flush(reason))
+}
+
+/// Writes the recent list to disk after it has changed.
+fn persist_recent(project: &tauri::State<'_, Project>) {
+    if let Ok(recent) = with_session(project, |session| session.recent().clone()) {
+        session::write_recent(&recent);
+    }
+}
+
+/// Asks for a project to open.
+///
+/// ⚠ Blocking, and deliberately so: a Tauri sync command already runs off the
+/// main thread, and `blocking_pick_file` is the plugin's own supported way to
+/// ask from one. The alternative — an async command plus a callback — would put
+/// the dialog's result on a different thread from the session lock.
+fn pick_open(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter("Ronin project", &[ronin_project::file::EXTENSION])
+        .blocking_pick_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
+/// Asks where to write a project.
+fn pick_save(app: &tauri::AppHandle, suggested: &str) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter("Ronin project", &[ronin_project::file::EXTENSION])
+        .set_file_name(format!("{suggested}.{}", ronin_project::file::EXTENSION))
+        .blocking_save_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
+/// Opens the file manager with a file **selected**, not merely its folder.
+///
+/// ⚠ Three different incantations, and none of them is `open_path`: selecting a
+/// file is a different verb from opening a folder, and the folder-only fallback
+/// at the end is what a desktop with neither Explorer nor Finder gets.
+fn reveal_path(path: &std::path::Path) -> Result<(), String> {
+    // ⚠ `spawn`, not `output`: the file manager keeps running after Ronin stops
+    // caring, and waiting on it would block this command for as long as the
+    // window is open.
+    #[cfg(windows)]
+    {
+        // ⚠ `/select,` takes the path as one argument with no space after the
+        // comma. Explorer is the one caller here that does not want quoting.
+        std::process::Command::new("explorer")
+            .arg(format!("/select,{}", path.display()))
+            .spawn()
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("-R")
+            .arg(path)
+            .spawn()
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    }
+
+    #[cfg(all(not(windows), not(target_os = "macos")))]
+    {
+        // ⚠ There is no portable "select this file" on Linux, so the folder is
+        // opened instead. A folder that opens beats a button that does nothing.
+        let folder = path.parent().unwrap_or(path);
+        open_path(&folder.to_string_lossy())
+    }
+}
 
 /// Returns what build the front end is running inside.
 #[tauri::command]
@@ -965,6 +1385,54 @@ fn hand_over(app: &tauri::AppHandle) {
     }
 
     let _ = window.show();
+    let _ = window.set_focus();
+}
+
+/// Brings the running Ronin to the front, because a second one just tried to start.
+///
+/// ⛔ **A second launch must never die silently.** A double-click that appears
+/// to do nothing is a bug report, and the user's very next move is to
+/// double-click again — so the one process that already exists has to *visibly*
+/// answer for the one that did not.
+///
+/// ⛔ **It never calls `show()` on the main window, and that is the whole
+/// subtlety here.** `main` starts hidden and stays hidden until `hand_over`
+/// runs (see `tauri.conf.json` § `visible: false`); showing it from here would
+/// put a half-drawn application on screen underneath the splash and race the
+/// hand-over for the window that ends up focused. So this focuses whichever
+/// window is *already* visible: the splash while it is playing, `main` after.
+///
+/// ⚠ The order of `unminimize` and `set_focus` matters; the reason is at the
+/// call site.
+fn focus_existing(app: &tauri::AppHandle) {
+    // ⚠ The rule itself is in `ronin_app::window`, where it is pure and can be
+    // tested without a window — the two cases that matter ("the splash is up
+    // and `main` is hidden" and "neither exists yet") cannot be produced on a
+    // CI runner. This half supplies the real visibility and maps the answer
+    // back to a label.
+    let visible = |label: &str| {
+        app.get_webview_window(label)
+            .and_then(|window| window.is_visible().ok())
+            .unwrap_or(false)
+    };
+
+    let label = match ronin_app::window::focus_target(visible(SPLASH_WINDOW), visible(MAIN_WINDOW))
+    {
+        FocusTarget::Splash => SPLASH_WINDOW,
+        FocusTarget::Main => MAIN_WINDOW,
+        // ⛔ Raise nothing. See `FocusTarget::Neither`.
+        FocusTarget::Neither => return,
+    };
+
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+
+    // ⚠ `unminimize` before `set_focus`, in that order. A minimised window that
+    // is only focused stays minimised on Windows — the taskbar button
+    // highlights and nothing appears, which looks exactly like the silent death
+    // this exists to prevent.
+    let _ = window.unminimize();
     let _ = window.set_focus();
 }
 
@@ -1233,13 +1701,58 @@ fn main() {
     let audio = start_audio();
     let meters_for_protocol = Arc::clone(&audio.meters);
 
+    // ⛔ **The session is built before the window**, so the recovery offer is
+    // ready the moment the front end asks for it. A producer whose machine died
+    // mid-take should not have to wait for a second round trip to find out
+    // their work is still there.
+    let mut session = Session::new(
+        ronin_project::id::AuthorId::new(),
+        &session::read_template(),
+        now_ms(),
+        session::journal_dir(),
+    );
+    session.set_recent(session::read_recent());
+    let project = Project(Mutex::new(session));
+
     // ⚠ The `#[allow]` belongs to the builder chain below, whose final
     // `.expect()` is deliberate — see the comment above it. Anything inserted
     // between an attribute and its statement silently moves the exemption onto
     // the wrong thing, which is exactly what happened here once.
     #[allow(clippy::expect_used)]
     tauri::Builder::default()
+        // ⛔ **One instance of Ronin, not several** — TASK-036A, and it is
+        // registered before anything else so it runs before a window, a device
+        // or a preferences write can happen in a process that is about to go.
+        //
+        // ⛔ **The four things a second instance breaks, in the order they hurt:**
+        // 1. **The audio device.** WASAPI exclusive mode (TASK-097B) is
+        //    *exclusive* — the second process cannot open the interface, and
+        //    what the producer sees is a banner naming their hardware, which
+        //    reads as "my interface is broken".
+        // 2. **`preferences.json`.** Two processes writing it clobber each
+        //    other and the loser's geometry, theme and language quietly revert.
+        // 3. **The takes folder.** ⚠ The per-session take counter is **per
+        //    process**, so it does not separate two of them. What actually
+        //    saves the take is `create_new` in `wav.rs`, which turns a
+        //    collision into a retry instead of a truncation — that guard stays
+        //    load-bearing whatever happens to this task.
+        // 4. Two engines, two device threads and two meter banks polled at
+        //    frame rate, competing for the cores the audio thread needs.
+        //
+        // ⚠ **Orthogonal to detachable panels (TASK-063A).** Those are more
+        // windows of *this* process; this is a second process. Nobody should
+        // fix one by breaking the other.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            // ⚠ `_argv` is where a `.ronin` path arrives once there is
+            // something to open — the second instance hands its argument to
+            // this one and this one opens it. Wired at TASK-041, where `open`
+            // exists; carrying the argument before then would be a parameter
+            // nobody reads, which HANDOFF trap 10 is written against.
+            focus_existing(app);
+        }))
+        .plugin(tauri_plugin_dialog::init())
         .manage(audio)
+        .manage(project)
         // ⛔ **The meters do NOT go through `invoke`.** The roadmap is explicit
         // — *"a meter through a JSON channel is a meter that lies under load"* —
         // because `invoke` is a queue: under load the replies arrive late and in
@@ -1322,6 +1835,24 @@ fn main() {
             record_status,
             takes_open_folder,
             meter_clear_clip,
+            project_summary,
+            project_new,
+            project_open,
+            project_open_read_only,
+            project_save,
+            project_save_as,
+            project_undo,
+            project_redo,
+            project_recent,
+            project_recent_remove,
+            project_recent_clear,
+            project_reveal,
+            project_recovery_offer,
+            project_recovery_accept,
+            project_recovery_discard,
+            project_save_default,
+            project_reset_default,
+            project_flush,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

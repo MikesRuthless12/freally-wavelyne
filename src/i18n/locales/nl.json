@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
+    "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
     "monitor": "Luister de ingang van dit spoor mee via de uitgangen. Standaard uit, zodat een microfoon niet kan rondzingen.",
     "mute": "Dempt dit kanaal. Een groep dempen dempt alles erin.",
     "panel": "{{region}} tonen of verbergen. {{chord}}",
     "play": "Afspelen starten.",
+    "recentClear": "Deze lijst legen. Het is een overzicht van waar je aan hebt gewerkt.",
+    "recentForget": "Dit project uit de lijst halen. Het bestand blijft ongemoeid.",
+    "recentOpen": "Dit project openen.",
+    "recentReveal": "Dit project in je bestandsbeheer tonen.",
     "record": "Een opname openen en het opnameklare spoor vastleggen.",
     "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Panorama van {{channel}}",
     "solo": "{{channel}} solo zetten"
   },
+  "op": {
+    "addClip": "Clip toevoegen",
+    "addNotes": "Noten toevoegen",
+    "addTrack": "Track toevoegen",
+    "editClip": "Clip bewerken",
+    "editNotes": "Noten bewerken",
+    "editProject": "Projectwijziging",
+    "editSource": "Patroon bewerken",
+    "editTrack": "Track bewerken",
+    "makeUnique": "Uniek maken",
+    "mix": "Mixwijziging",
+    "moveClips": "Clips verplaatsen",
+    "moveNotes": "Noten verplaatsen",
+    "removeClip": "Clip verwijderen",
+    "removeNotes": "Noten verwijderen",
+    "removeTrack": "Track verwijderen",
+    "reorderTracks": "Tracks herschikken",
+    "trimClip": "Clip inkorten"
+  },
   "panels": {
     "editor": "Editor",
     "editorHint": "Bewerk de noten, aanslagsterktes en automatisering in de geselecteerde clip.",
@@ -71,6 +95,34 @@
     "roomHint": "De sessie die je deelt met maximaal drie andere producers.",
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
+  },
+  "project": {
+    "clearRecent": "Lijst wissen",
+    "dismiss": "Sluiten",
+    "file": "Bestand",
+    "flushWindow": "Je werk wordt onderweg vastgelegd. Een stroomstoring kost hoogstens {{seconds}} seconden.",
+    "forget": "Vergeten",
+    "new": "Nieuw project",
+    "open": "Openen…",
+    "openReadOnly": "Alleen-lezen openen",
+    "readOnly": "alleen-lezen",
+    "recent": "Recente projecten",
+    "recentEmpty": "Nog niets. Projecten die je opent of opslaat verschijnen hier.",
+    "recentMissing": "niet meer waar het stond",
+    "recoveryAccept": "Mijn werk terughalen",
+    "recoveryBody": "Ronin is niet netjes afgesloten. {{count}} wijzigingen aan {{name}} zijn vastgelegd en kunnen terug.",
+    "recoveryDiscard": "Weggooien",
+    "recoveryTitle": "Er is niet-opgeslagen werk van de vorige keer",
+    "recoveryUntouched": "Je opgeslagen project is niet gewijzigd. Er wordt niets geschreven tot je opslaat.",
+    "redo": "{{gesture}} opnieuw",
+    "resetDefault": "Standaardsessie herstellen",
+    "reveal": "In map tonen",
+    "save": "Opslaan",
+    "saveAs": "Opslaan als…",
+    "saveAsDefault": "Als standaardsessie opslaan",
+    "undo": "{{gesture}} ongedaan maken",
+    "unsaved": "niet-opgeslagen wijzigingen",
+    "untitled": "Naamloos"
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -141,6 +193,14 @@
       "generators": "Generatoren tonen of verbergen",
       "mixer": "Mengpaneel tonen of verbergen",
       "room": "Ruimte tonen of verbergen"
+    },
+    "project": {
+      "new": "Nieuw project",
+      "open": "Een project openen",
+      "redo": "Opnieuw",
+      "save": "Opslaan",
+      "saveAs": "Opslaan als",
+      "undo": "Ongedaan maken"
     }
   },
   "splash": {

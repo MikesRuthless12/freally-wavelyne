@@ -32,7 +32,13 @@ export type ShortcutId =
   | 'panel.editor'
   | 'panel.mixer'
   | 'panel.room'
-  | 'app.settings';
+  | 'app.settings'
+  | 'project.new'
+  | 'project.open'
+  | 'project.save'
+  | 'project.saveAs'
+  | 'project.undo'
+  | 'project.redo';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -42,7 +48,7 @@ export type ShortcutId =
  * is a shortcut the Settings list promises and nothing delivers, which is the
  * same defect as a control nobody reads.
  */
-export type ShortcutGroup = 'panels' | 'application';
+export type ShortcutGroup = 'panels' | 'application' | 'project';
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -71,6 +77,22 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // that is when the modal it opens started existing — an entry with no handler
   // behind it is a shortcut the Settings list promises and nothing delivers.
   { id: 'app.settings', chord: 'Mod+,', group: 'application' },
+
+  // ⛔ **The six every DAW and every editor already agrees on.** They join the
+  // table at TASK-041, when the File menu behind them started existing — an
+  // entry here with no handler is a shortcut the Settings list promises and
+  // nothing delivers.
+  //
+  // ⚠ `Mod+Shift+Z` for redo rather than `Mod+Y`. Both are in use in the wild;
+  // `Mod+Shift+Z` is what macOS, Ableton and Bitwig use and it is the one a
+  // producer's fingers already know. `Mod+Y` is rebindable like everything
+  // else, which is the answer for anyone who wants it.
+  { id: 'project.new', chord: 'Mod+N', group: 'project' },
+  { id: 'project.open', chord: 'Mod+O', group: 'project' },
+  { id: 'project.save', chord: 'Mod+S', group: 'project' },
+  { id: 'project.saveAs', chord: 'Mod+Shift+S', group: 'project' },
+  { id: 'project.undo', chord: 'Mod+Z', group: 'project' },
+  { id: 'project.redo', chord: 'Mod+Shift+Z', group: 'project' },
 ];
 
 /** The chord this action ships with, before any remapping. */

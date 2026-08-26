@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "ミキサーにトラックを追加します。",
     "arm": "このトラックを録音待機にして、次のテイクで録音します。一度に一トラックだけです。",
+    "fileMenu": "新規、開く、保存、元に戻す、そして作業中のプロジェクト。",
     "input": "このトラックが録音するデバイス入力を選びます。",
     "monitor": "このトラックの入力を出力から聴きます。マイクがハウリングしないよう既定ではオフです。",
     "mute": "このチャンネルを消音します。グループをミュートすると中身もすべて消音されます。",
     "panel": "{{region}} の表示と非表示を切り替えます。{{chord}}",
     "play": "再生を開始します。",
+    "recentClear": "このリストを空にします。何に取り組んできたかの記録です。",
+    "recentForget": "このプロジェクトをリストから外します。ファイル自体はそのままです。",
+    "recentOpen": "このプロジェクトを開きます。",
+    "recentReveal": "このプロジェクトをファイルマネージャーで表示します。",
     "record": "テイクを開き、録音待機のトラックを録音します。",
     "resume": "オーディオデバイスを開き直します。プロジェクトはそのままです。",
     "settings": "設定を開きます — テーマ、言語、ショートカット、デバイス。{{chord}}",
@@ -57,6 +62,25 @@
     "pan": "{{channel}} のパン",
     "solo": "{{channel}} をソロ"
   },
+  "op": {
+    "addClip": "クリップ追加",
+    "addNotes": "ノート追加",
+    "addTrack": "トラック追加",
+    "editClip": "クリップ編集",
+    "editNotes": "ノート編集",
+    "editProject": "プロジェクト変更",
+    "editSource": "パターン編集",
+    "editTrack": "トラック編集",
+    "makeUnique": "固有化",
+    "mix": "ミックス変更",
+    "moveClips": "クリップ移動",
+    "moveNotes": "ノート移動",
+    "removeClip": "クリップ削除",
+    "removeNotes": "ノート削除",
+    "removeTrack": "トラック削除",
+    "reorderTracks": "トラック並べ替え",
+    "trimClip": "クリップのトリム"
+  },
   "panels": {
     "editor": "エディター",
     "editorHint": "選択したクリップ内のノート、ベロシティ、オートメーションを編集します。",
@@ -71,6 +95,34 @@
     "roomHint": "最大 3 人の他のプロデューサーと共有しているセッションです。",
     "settings": "設定",
     "tooNarrow": "ウィンドウの幅が {{region}} には足りません"
+  },
+  "project": {
+    "clearRecent": "リストを消去",
+    "dismiss": "閉じる",
+    "file": "ファイル",
+    "flushWindow": "作業は進めながら記録されています。停電で失われるのは最大 {{seconds}} 秒です。",
+    "forget": "履歴から削除",
+    "new": "新規プロジェクト",
+    "open": "開く…",
+    "openReadOnly": "読み取り専用で開く",
+    "readOnly": "読み取り専用",
+    "recent": "最近のプロジェクト",
+    "recentEmpty": "まだ何もありません。開いたり保存したプロジェクトがここに並びます。",
+    "recentMissing": "元の場所にありません",
+    "recoveryAccept": "作業を復元する",
+    "recoveryBody": "Ronin が正常に終了しませんでした。{{name}} への変更 {{count}} 件が記録されており、復元できます。",
+    "recoveryDiscard": "破棄",
+    "recoveryTitle": "前回の未保存の作業があります",
+    "recoveryUntouched": "保存済みのプロジェクトは変更されていません。保存するまで何も書き込まれません。",
+    "redo": "{{gesture}} をやり直す",
+    "resetDefault": "既定のセッションを戻す",
+    "reveal": "フォルダーで表示",
+    "save": "保存",
+    "saveAs": "名前を付けて保存…",
+    "saveAsDefault": "これを既定のセッションにする",
+    "undo": "{{gesture}} を元に戻す",
+    "unsaved": "未保存の変更",
+    "untitled": "無題"
   },
   "regions": {
     "arrangement": "アレンジ",
@@ -141,6 +193,14 @@
       "generators": "ジェネレーターの表示を切り替え",
       "mixer": "ミキサーの表示を切り替え",
       "room": "ルームの表示を切り替え"
+    },
+    "project": {
+      "new": "新規プロジェクト",
+      "open": "プロジェクトを開く",
+      "redo": "やり直す",
+      "save": "保存",
+      "saveAs": "名前を付けて保存",
+      "undo": "元に戻す"
     }
   },
   "splash": {

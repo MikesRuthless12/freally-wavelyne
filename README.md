@@ -54,9 +54,17 @@ allocation, lock or syscall in the callback — enforced by a counting allocator
 armed around the callback rather than by inspection. The shell and the sound are
 the two halves of the `v0.1.0` rung.
 
-⛔ **It is not yet a DAW.** There is no project file and no plugin hosting, so
-the regions below the titlebar are honest empty states rather than editors. The
-ladder is in the changelog.
+**Done — it keeps your work.** The `.ronin` project file, the operation log
+every change goes through, unlimited per-author undo, save and open with a
+session history, a default session `New Project` opens, and crash recovery to
+the moment of the crash. A corrupt or hostile project file errors with a reason
+rather than taking the process down, and every length in it is bounds-checked
+before it reaches an allocator.
+
+⛔ **It is not yet a DAW.** There is no arrangement view and no plugin hosting,
+so the regions below the titlebar are honest empty states rather than editors —
+the model is there and the surface that draws it is next. The ladder is in the
+changelog.
 
 ## What it is
 

@@ -21,5 +21,15 @@ serde.workspace = true
 serde_json.workspace = true
 ts-rs.workspace = true
 
+# ⚠ The project model, the operation log, undo and the `.ronin` container.
+# `session` is what a producer's *Save*, *Undo* and *Open recent* actually
+# reach, and it lives here rather than in `src-tauri` for the same reason
+# `window` does: it can be tested without a window.
+ronin-project.workspace = true
+
+# ⚠ `SessionError` — a read-only project refusing an edit is a different thing
+# from a gesture that changed nothing, and the seam has to say which.
+thiserror.workspace = true
+
 [lints]
 workspace = true

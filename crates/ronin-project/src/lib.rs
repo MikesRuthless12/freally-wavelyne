@@ -1,16 +1,55 @@
 //! # `ronin-project`
 //!
-//! The `.ronin` project model, the operation log, undo/redo, autosave and Session Rewind.
+//! The `.ronin` project model, the operation log, undo/redo, autosave and
+//! Session Rewind.
 //!
-//! ⛔ Everything downstream — undo, redo, collaboration, Session Rewind and the
-//! Split Sheet — is **four readings of one log**. Build Philosophy §4: every
-//! mutation is an `Operation`, and `tests/every_mutation_is_an_op.rs` walks the
-//! public mutation surface to prove no function bypasses it. That test is
-//! written *with* the log, in Phase 3, not after it.
+//! ⛔ **Everything downstream — undo, redo, collaboration, Session Rewind and
+//! the Split Sheet — is four readings of one log.** Build Philosophy § 4: every
+//! mutation is an [`op::Operation`], and `tests/every_mutation_is_an_op.rs`
+//! walks this crate's own source to prove no function bypasses it.
 //!
-//! ⚠ **Phase 0 stub.** This crate is a member of the workspace from the first
-//! commit so the module boundaries are decided rather than discovered. It is
-//! filled in at the phase named in `docs/product-roadmap.md`.
+//! # The three things that cannot be retrofitted
+//!
+//! This is the phase the roadmap calls out as unrecoverable if it is got wrong,
+//! and there are exactly three decisions in it that a later phase cannot undo:
+//!
+//! 1. ⛔ **Every mutation is an operation.** [`Project::apply`] is the only
+//!    function that changes project state, and it is enforced structurally —
+//!    every field of [`Project`] is private and no accessor hands back a `&mut`.
+//! 2. ⛔ **A clip references its content; it never owns it.** Both kinds. See
+//!    [`source`] and `prd.md` § 2.4b.
+//! 3. ⛔ **Undo is per author**, from the first commit, before there is anybody
+//!    else in the session. See [`history`].
+//!
+//! # Where to start reading
+//!
+//! [`ops`] builds gestures, [`Project::commit`] stamps and applies them,
+//! [`log`] keeps them, [`history`] reverses them and [`file`] writes them to
+//! disk, [`io`] puts it on the file system and [`template`] decides what a new
+//! session opens with. [`journal`] is what makes a crash cost nothing.
+
+pub mod clip;
+pub mod file;
+pub mod history;
+pub mod id;
+pub mod io;
+pub mod journal;
+pub mod log;
+pub mod op;
+pub mod ops;
+pub mod project;
+pub mod source;
+pub mod template;
+pub mod track;
+
+pub use clip::{Clip, ClipContent};
+pub use history::History;
+pub use id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, OpId, TrackId};
+pub use log::OperationLog;
+pub use op::{Edit, OpKind, Operation, Target, Value};
+pub use project::{ApplyError, Project, SCHEMA_VERSION};
+pub use source::{AudioSource, MidiSource, Note};
+pub use track::{Track, TrackKind};
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.
@@ -19,6 +58,12 @@ pub const CRATE_NAME: &str = "ronin-project";
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ⚠ `syn` is a dev-dependency used only by `tests/every_mutation_is_an_op.rs`,
+    // and the lib's own test binary links it too — so `unused_crate_dependencies`
+    // fires here. Same idiom as `ronin-audio`'s gate: named, not `#[allow]`-ed,
+    // so a dependency that becomes genuinely unused is still a build failure.
+    use syn as _;
 
     #[test]
     fn crate_is_reachable() {

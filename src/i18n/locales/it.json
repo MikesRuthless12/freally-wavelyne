@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
+    "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
     "monitor": "Ascolta l’ingresso di questa traccia dalle uscite. Disattivato per impostazione predefinita, così un microfono non innesca il feedback.",
     "mute": "Silenzia questo canale. Silenziare un gruppo silenzia tutto ciò che contiene.",
     "panel": "Mostra o nascondi {{region}}. {{chord}}",
     "play": "Avvia la riproduzione.",
+    "recentClear": "Svuota questo elenco. È il registro di ciò su cui hai lavorato.",
+    "recentForget": "Togli questo progetto dall'elenco. Il file resta intatto.",
+    "recentOpen": "Apri questo progetto.",
+    "recentReveal": "Mostra questo progetto nel gestore file.",
     "record": "Apri una ripresa e registra la traccia abilitata.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Panorama di {{channel}}",
     "solo": "Assolo su {{channel}}"
   },
+  "op": {
+    "addClip": "Aggiungi clip",
+    "addNotes": "Aggiungi note",
+    "addTrack": "Aggiungi traccia",
+    "editClip": "Modifica clip",
+    "editNotes": "Modifica note",
+    "editProject": "Modifica progetto",
+    "editSource": "Modifica pattern",
+    "editTrack": "Modifica traccia",
+    "makeUnique": "Rendi unico",
+    "mix": "Modifica del mix",
+    "moveClips": "Sposta clip",
+    "moveNotes": "Sposta note",
+    "removeClip": "Rimuovi clip",
+    "removeNotes": "Rimuovi note",
+    "removeTrack": "Rimuovi traccia",
+    "reorderTracks": "Riordina tracce",
+    "trimClip": "Accorcia clip"
+  },
   "panels": {
     "editor": "Editor",
     "editorHint": "Modifica note, velocity e automazioni all'interno del clip selezionato.",
@@ -71,6 +95,34 @@
     "roomHint": "La sessione che condividi con un massimo di altri tre producer.",
     "settings": "Impostazioni",
     "tooNarrow": "La finestra è troppo stretta per {{region}}"
+  },
+  "project": {
+    "clearRecent": "Svuota l'elenco",
+    "dismiss": "Chiudi",
+    "file": "File",
+    "flushWindow": "Il tuo lavoro viene registrato mentre procedi. Un blackout costerebbe al massimo {{seconds}} secondi.",
+    "forget": "Dimentica",
+    "new": "Nuovo progetto",
+    "open": "Apri…",
+    "openReadOnly": "Apri in sola lettura",
+    "readOnly": "sola lettura",
+    "recent": "Progetti recenti",
+    "recentEmpty": "Ancora niente. I progetti che apri o salvi compariranno qui.",
+    "recentMissing": "non è più dov'era",
+    "recoveryAccept": "Recupera il mio lavoro",
+    "recoveryBody": "Ronin non si è chiuso correttamente. {{count}} modifiche a {{name}} sono state registrate e si possono recuperare.",
+    "recoveryDiscard": "Scarta",
+    "recoveryTitle": "C'è del lavoro non salvato dalla volta scorsa",
+    "recoveryUntouched": "Il progetto salvato non è stato toccato. Non viene scritto nulla finché non salvi.",
+    "redo": "Ripeti {{gesture}}",
+    "resetDefault": "Ripristina la sessione predefinita",
+    "reveal": "Mostra nella cartella",
+    "save": "Salva",
+    "saveAs": "Salva con nome…",
+    "saveAsDefault": "Salva come sessione predefinita",
+    "undo": "Annulla {{gesture}}",
+    "unsaved": "modifiche non salvate",
+    "untitled": "Senza titolo"
   },
   "regions": {
     "arrangement": "Arrangiamento",
@@ -141,6 +193,14 @@
       "generators": "Mostra o nascondi i Generatori",
       "mixer": "Mostra o nascondi il Mixer",
       "room": "Mostra o nascondi la Sala"
+    },
+    "project": {
+      "new": "Nuovo progetto",
+      "open": "Apri un progetto",
+      "redo": "Ripeti",
+      "save": "Salva",
+      "saveAs": "Salva con nome",
+      "undo": "Annulla"
     }
   },
   "splash": {

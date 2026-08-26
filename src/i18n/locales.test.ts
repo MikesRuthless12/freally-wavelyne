@@ -55,6 +55,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Italian and Brazilian Portuguese both use the English word for a mixing
   // desk in a studio context — "mixer" is what the hardware is called there.
   'panels.mixer': ['it', 'pt-BR'],
+  // ⚠ Italian writes "File" exactly as English does — it is the word on every
+  // Italian application's menu bar, and "Archivio" would read as an archive
+  // rather than as the File menu.
+  'project.file': ['it'],
   // "Arrangement" is the ordinary word in German, French and Dutch — all three
   // borrowed it from the same place English did.
   'regions.arrangement': ['de', 'fr', 'nl'],

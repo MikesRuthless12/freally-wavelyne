@@ -1,0 +1,205 @@
+/**
+ * The open project, as the UI sees it.
+ *
+ * ⛔ **Rust owns the project and this holds a projection of it.** Every change
+ * is posted and the answer comes back; nothing here edits a local copy and hopes
+ * the two agree. Same rule as `state/mixer.ts`, and for the same reason —
+ * Build Philosophy §5 is resolved by not having two answers to one question.
+ *
+ * ⚠ **A summary, not the model.** The arrangement view (Phase 4) will read
+ * tracks and clips; a File menu needs a name, a dirty flag and whether undo is
+ * available, and pushing four hundred thousand clips through `invoke` to decide
+ * whether to grey out a menu item is exactly the shape `prd.md` § 2.4 warns
+ * about for meters.
+ */
+
+import { create } from 'zustand';
+
+import type { ProjectSummary } from '../bindings/ProjectSummary';
+import type { RecentProjects } from '../bindings/RecentProjects';
+import type { FlushReason } from '../bindings/FlushReason';
+import type { RecoveryOffer } from '../bindings/RecoveryOffer';
+import { callBackend, callBackendResult } from '../lib/backend';
+
+interface Store {
+  /** ⚠ `undefined` until the first read answers. Outside Tauri it stays so. */
+  readonly summary?: ProjectSummary | undefined;
+  /** The recent-projects list, refreshed against the disk on every read. */
+  readonly recent: RecentProjects;
+  /** ⛔ A crash recovery waiting to be accepted or discarded. */
+  readonly recovery?: RecoveryOffer | undefined;
+  /**
+   * ⛔ The last thing that went wrong, in the producer's words.
+   *
+   * ⚠ Kept in state rather than thrown, because "this project was saved by a
+   * newer Ronin" is a **sentence with an action attached** — open it read-only —
+   * not a failure to swallow. See `callBackendResult`.
+   */
+  readonly problem?: { readonly message: string; readonly path?: string | undefined } | undefined;
+}
+
+export const useProject = create<Store>(() => ({ recent: { entries: [] } }));
+
+/** Reads the summary back from Rust. */
+export async function refreshProject(): Promise<void> {
+  const summary = await callBackend<ProjectSummary>('project_summary');
+  if (summary === undefined) return;
+  useProject.setState({ summary });
+}
+
+/** Reads the recent list, which Rust re-checks against the disk as it answers. */
+export async function refreshRecent(): Promise<void> {
+  const recent = await callBackend<RecentProjects>('project_recent');
+  if (recent === undefined) return;
+  useProject.setState({ recent });
+}
+
+/** Asks whether a previous session left something to recover. */
+export async function refreshRecovery(): Promise<void> {
+  const recovery = await callBackend<RecoveryOffer | null>('project_recovery_offer');
+  useProject.setState({ recovery: recovery ?? undefined });
+}
+
+/** Clears whatever went wrong last. */
+export function dismissProblem(): void {
+  useProject.setState({ problem: undefined });
+}
+
+/**
+ * Posts a command and reads the project back.
+ *
+ * ⛔ **`callBackendResult`, not `callBackend`** — the narrow second door. Every
+ * failure here is a sentence a producer can act on: *"this project was saved by
+ * Ronin 9.9.9 using project format 2, and this Ronin reads format 1"* tells them
+ * to open it read-only, and *"the file ends before its directory does"* tells
+ * them the file is damaged. Folding those into `undefined` leaves a menu item
+ * that appears to do nothing, which is the failure mode this application is
+ * least allowed to have with somebody's session.
+ */
+async function post(
+  command: string,
+  args?: Record<string, unknown>,
+  /**
+   * ⛔ **Whether this command can have changed the recent list.**
+   *
+   * ⚠ Only the file commands can. It used to refresh after *every* post,
+   * including undo and redo — and `project_recent` stats every row on the disk
+   * while holding the session lock, so `Mod+Z` held down issued thirty extra
+   * round trips a second and six hundred `is_file()` calls. With one recent
+   * entry on a disconnected network share, each of those blocks for the SMB
+   * timeout and every project command freezes behind it. FR-012 wants undo
+   * under 16 ms.
+   */
+  touchesRecent = false,
+): Promise<ProjectSummary | undefined> {
+  const { value, error } = await callBackendResult<ProjectSummary | null>(command, args);
+  if (error !== undefined) {
+    useProject.setState({
+      problem: { message: error, path: typeof args?.path === 'string' ? args.path : undefined },
+    });
+    return undefined;
+  }
+  // ⚠ `null` is a **cancelled dialog**, not a failure. It must clear no state
+  // and raise nothing: the producer changed their mind.
+  if (value === undefined || value === null) return undefined;
+  useProject.setState({ summary: value, problem: undefined });
+  if (touchesRecent) await refreshRecent();
+  return value;
+}
+
+/** Opens a new session from the default template. */
+export async function newProject(): Promise<void> {
+  await post('project_new', {}, true);
+}
+
+/** Opens a project — from a path, or from a picker when none is given. */
+export async function openProject(path?: string): Promise<void> {
+  await post('project_open', path === undefined ? {} : { path }, true);
+}
+
+/**
+ * Opens a project a newer Ronin wrote, read-only.
+ *
+ * ⚠ Reachable only from the problem the refusal produced, which is what stops a
+ * newer project being opened, edited and saved back with half its fields gone.
+ */
+export async function openReadOnly(path: string): Promise<void> {
+  await post('project_open_read_only', { path }, true);
+}
+
+/** Writes the project back where it came from. */
+export async function saveProject(): Promise<void> {
+  await post('project_save', {}, true);
+}
+
+/** Writes the project somewhere the producer chooses. */
+export async function saveProjectAs(): Promise<void> {
+  await post('project_save_as', {}, true);
+}
+
+/** Undoes this author's last operation. ⛔ Never anybody else's. */
+export async function undo(): Promise<void> {
+  await post('project_undo');
+}
+
+/** Redoes this author's last undo. */
+export async function redo(): Promise<void> {
+  await post('project_redo');
+}
+
+/** Takes one row out of the recent list. ⚠ The list is the user's to edit. */
+export async function forgetRecent(path: string): Promise<void> {
+  const recent = await callBackend<RecentProjects>('project_recent_remove', { path });
+  if (recent !== undefined) useProject.setState({ recent });
+}
+
+/** Empties the recent list. */
+export async function clearRecent(): Promise<void> {
+  const recent = await callBackend<RecentProjects>('project_recent_clear');
+  if (recent !== undefined) useProject.setState({ recent });
+}
+
+/**
+ * Shows a project in the operating system's file manager.
+ *
+ * ⚠ Rust refuses a path it has no record of, so this cannot become a way for
+ * the page to hand an arbitrary string to Explorer or Finder.
+ */
+export async function revealProject(path: string): Promise<void> {
+  const { error } = await callBackendResult('project_reveal', { path });
+  if (error !== undefined) useProject.setState({ problem: { message: error, path } });
+}
+
+/** Takes the crash recovery. ⚠ The `.ronin` on disk is untouched until a save. */
+export async function acceptRecovery(): Promise<void> {
+  await post('project_recovery_accept');
+  useProject.setState({ recovery: undefined });
+}
+
+/** Throws the crash recovery away. ⛔ Discard means discard. */
+export async function discardRecovery(): Promise<void> {
+  await post('project_recovery_discard');
+  useProject.setState({ recovery: undefined });
+}
+
+/** Saves the current arrangement as what `New Project` opens. */
+export async function saveAsDefaultSession(): Promise<boolean> {
+  return (await callBackend<boolean>('project_save_default')) ?? false;
+}
+
+/** ⛔ *Reset to the factory default* — forgets the producer's own. */
+export async function resetDefaultSession(): Promise<boolean> {
+  return (await callBackend<boolean>('project_reset_default')) ?? false;
+}
+
+/**
+ * Tells Rust something finished, so the journal reaches the platter now.
+ *
+ * ⚠ The front end names the **boundary**; the interval is Rust's business. See
+ * `ronin_project::journal::FlushReason` for which reasons sync and why an
+ * `fsync` per operation would stall the UI during exactly the gesture the
+ * journal protects.
+ */
+export async function flushJournal(reason: FlushReason): Promise<void> {
+  await callBackend('project_flush', { reason });
+}
