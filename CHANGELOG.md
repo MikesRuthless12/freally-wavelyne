@@ -253,6 +253,53 @@ covered the pieces and never the seam between them.
 - **The metronome could overflow and panic inside the audio callback** on a
   locate near the end of the range.
 
+### Fixed — what a review of the fixes found
+
+⛔ **A second review, scoped to the fix commit rather than the bugs.** It found
+six more defects, **two severe, and one of them created by a fix.** Written down
+because that is the argument for the pass existing at all.
+
+- ⛔ **An infinite loop in the audio callback.** Making the metronome's
+  `span_end` and `first` saturating missed the loop's own step. In a release
+  build it wrapped and spun through ~10¹¹ iterations — **worse than the panic it
+  replaced.**
+- ⛔ **One *Resume* press cost two, and could park the device thread for ever.**
+  Two loops consumed the same reopen flag, so a press during the half-second to
+  two-second device open tore down the device that had just opened.
+- **A take could never finish** if the transport was still rolling: the writer
+  read its stop flag only on an empty drain, and the audio thread kept refilling
+  the ring. The drain tail is now bounded.
+- **A strip past the meter bank was handed a slot that does not exist** — the
+  dead-meter defect returning at a higher channel number. It now gets no meter,
+  which is honest, rather than one frozen at −∞.
+- **The meter snapshot carried all 1 024 slots sixty times a second** — 16 KB a
+  frame for a session with two strips. It now carries the channels that have
+  actually carried a sample.
+- **The dropped-sample count was read before the drain**, so it missed exactly
+  the drops a slow disk causes.
+
+⚠ **Two tests could not fail**, which is worse than not having them — both
+written at this gate, both now fixed: a metronome test whose input never entered
+the loop it was testing, and a per-strip meter test with one track, where the
+master leaked into the slot through the pan law and passed against the very
+behaviour it was written to reject.
+
+### Fixed — what the security review walked into
+
+⚠ **The `/security-review` found no HIGH or MEDIUM vulnerability.** It cleared
+the meter scheme's CORS header specifically: `register_uri_scheme_protocol` is a
+webview interception rather than a socket, so the address is unreachable from
+off the machine. What it found on the way past was worse than what it looked for.
+
+- ⛔ **A take could be silently truncated.** Take files were named from a wall
+  clock under a comment claiming a monotonic counter, and the writer used
+  `File::create`, which truncates. ⚠ Latent until closing a take moved off the UI
+  thread — after which a new take could overwrite one still being written. Now
+  `create_new`, a real per-session sequence, and a guard that refuses to start
+  while the previous take is still closing.
+- **`Access-Control-Allow-Origin` is an allowlist rather than `*`** — taken as
+  hardening, not because it was exploitable.
+
 ### Changed — Windows audio, by owner decision (2026-08-25)
 
 - ⛔ **ASIO is out of the product.** Steinberg dual-licensed the SDK in October

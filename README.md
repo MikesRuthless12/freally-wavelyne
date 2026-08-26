@@ -48,13 +48,15 @@ the resizable layout frame, the Settings modal, the keyboard shortcut table, the
 core controls, the splash, the first-run agreement, and local crash reporting
 that never sends anything.
 
-**Next — it makes a sound.** Audio device I/O, the transport, the mixer with
-real metering, recording and MIDI input. `v0.1.0` is tagged when that lands;
-the shell and the sound are two halves of one rung.
+**Done — it makes a sound.** Audio device I/O, the transport, the mixer with
+real metering, recording to disk and MIDI input. The engine renders with no
+allocation, lock or syscall in the callback — enforced by a counting allocator
+armed around the callback rather than by inspection. The shell and the sound are
+the two halves of the `v0.1.0` rung.
 
-⛔ **It is not yet a DAW.** There is no audio engine, no project file and no
-plugin hosting, so the regions below the titlebar are honest empty states rather
-than editors. The ladder is in the changelog.
+⛔ **It is not yet a DAW.** There is no project file and no plugin hosting, so
+the regions below the titlebar are honest empty states rather than editors. The
+ladder is in the changelog.
 
 ## What it is
 
