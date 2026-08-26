@@ -7,7 +7,7 @@ export type Marker = {
 /**
  * Where it sits.
  */
-tick: bigint, 
+tick: number, 
 /**
  * What it is called.
  */

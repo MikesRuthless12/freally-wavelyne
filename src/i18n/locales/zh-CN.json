@@ -5,8 +5,38 @@
     "subtitle": "内置点对点协作的 DAW。",
     "tagline": "四位制作人，同一个工程，无主。"
   },
+  "arrangement": {
+    "addMarker": "在播放头处添加标记",
+    "canvas": "时间线",
+    "colourNumber": "颜色 {{number}}",
+    "colours": "轨道颜色",
+    "hasGenerator": "此轨道上有一个乐器。",
+    "importAudio": "将录音导入所选轨道",
+    "length": "{{limit}} 分钟中的 {{length}}",
+    "markerName": "标记 {{number}}",
+    "noProject": "尚未打开工程，因此还没有可编排的内容。",
+    "recolour": "为 {{track}} 重新着色",
+    "resizeTrack": "调整 {{track}} 的高度",
+    "ruler": "标尺",
+    "snap": "吸附",
+    "tempo": "速度",
+    "tool": "工具",
+    "zoom": "缩放",
+    "zoomIn": "放大",
+    "zoomOut": "缩小"
+  },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示"
+  },
+  "countIn": {
+    "bars-1": "1 小节",
+    "bars-2": "2 小节",
+    "bars-3": "3 小节",
+    "bars-4": "4 小节",
+    "off": "无",
+    "seconds-3": "3 秒",
+    "seconds-4": "4 秒",
+    "seconds-5": "5 秒"
   },
   "eula": {
     "agree": "同意",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "在混音台中添加一条音轨。",
     "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
+    "arrangementCanvas": "拖动片段以移动，拖动边缘以修剪，拖动上角以淡入淡出。Delete 删除所选内容。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
+    "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
+    "marker": "在播放头所在位置放置一个具名标记。",
     "monitor": "通过输出监听此音轨的输入。默认关闭，以免话筒产生啸叫。",
     "mute": "静音此通道。静音编组会同时静音其中的一切。",
     "panel": "显示或隐藏{{region}}。{{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "打开这个项目。",
     "recentReveal": "在文件管理器中显示这个项目。",
     "record": "新建一条录音，开始录制待命的音轨。",
+    "removeTrack": "删除选中的轨道及其上的所有内容。撤销一次即可全部恢复。",
     "resume": "重新打开音频设备。你的工程不受影响。",
+    "ruler": "点击移动播放头，拖动以擦洗。Alt+拖动可绘制循环。末端的手柄设置工程长度。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
     "showTakes": "打开录音写入的文件夹。",
+    "snap": "拖动吸附到哪个网格。自适应跟随缩放。",
     "solo": "只听此通道。按住 Ctrl 单击可同时独奏多个。",
     "splitter": "拖动以调整{{region}}的大小。方向键微调，Home 折叠，End 还原。",
     "stop": "停止，并关闭正在写入的录音。",
+    "tempo": "工程起点的每分钟拍数。一切都以 tick 计，秒由此推导。",
     "titlebar": "拖动此栏的任意位置可移动窗口。双击可最大化。",
+    "tool": "指针的作用：选择、切割或绘制。",
+    "trackColour": "为此轨道重新着色。没有自身颜色的片段会跟随它。",
+    "trackKind": "选择“添加轨道”将创建哪种轨道。",
     "windowClose": "关闭窗口并退出。",
     "windowMaximize": "让窗口铺满屏幕。",
     "windowMinimize": "把窗口收进任务栏。",
-    "windowRestore": "把窗口还原成原来的大小。"
+    "windowRestore": "把窗口还原成原来的大小。",
+    "zoom": "缩放时间线。Ctrl 加滚轮以指针位置为中心缩放。"
   },
   "language": {
     "label": "语言"
@@ -55,12 +96,21 @@
     "inputChannel": "输入 {{number}}",
     "inputFor": "{{channel}} 的输入",
     "inputNone": "无",
+    "kind": {
+      "audio": "音频",
+      "group": "编组",
+      "midi": "MIDI"
+    },
     "monitor": "监听 {{channel}}",
     "mute": "静音 {{channel}}",
     "newTrack": "音轨 {{number}}",
     "noEngine": "没有打开任何音频设备，因此暂时无可混音。",
     "pan": "{{channel}} 声像",
-    "solo": "独奏 {{channel}}"
+    "removeTrack": "删除轨道",
+    "removeTrackNamed": "删除 {{track}}",
+    "renameTrack": "重命名 {{channel}}",
+    "solo": "独奏 {{channel}}",
+    "trackKind": "类型"
   },
   "op": {
     "addClip": "添加片段",
@@ -123,6 +173,10 @@
     "undo": "撤销{{gesture}}",
     "unsaved": "未保存的改动",
     "untitled": "未命名"
+  },
+  "recording": {
+    "countIn": "预备拍",
+    "countInDescription": "默认关闭：按下录音键的那一刻即开始录音。"
   },
   "regions": {
     "arrangement": "编曲",
@@ -203,6 +257,16 @@
       "undo": "撤销"
     }
   },
+  "snap": {
+    "adaptive": "自适应",
+    "bar": "小节",
+    "eighth": "八分",
+    "half": "二分",
+    "off": "关闭",
+    "quarter": "四分",
+    "sixteenth": "十六分",
+    "triplet": "三连音"
+  },
   "splash": {
     "loading": "Freally Ronin 正在启动"
   },
@@ -225,6 +289,11 @@
     "system": "跟随系统",
     "toggle": "切换主题"
   },
+  "tool": {
+    "blade": "切割",
+    "draw": "绘制",
+    "pointer": "选择"
+  },
   "transport": {
     "label": "走带控制",
     "lastTake": "录音已保存：{{path}}",
@@ -238,6 +307,7 @@
       "stopped": "已停止"
     },
     "stop": "停止",
+    "stopRecording": "停止录音",
     "truncated": "录音被提前中断：{{reason}}",
     "writing": "正在录音 — 丢失 {{dropped}} 个采样"
   },

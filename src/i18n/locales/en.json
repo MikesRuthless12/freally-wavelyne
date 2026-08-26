@@ -5,8 +5,38 @@
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
     "tagline": "Four producers. One session. No master."
   },
+  "arrangement": {
+    "addMarker": "Add a marker at the playhead",
+    "canvas": "Timeline",
+    "colourNumber": "Colour {{number}}",
+    "colours": "Track colours",
+    "hasGenerator": "This track has an instrument on it.",
+    "importAudio": "Import a recording onto the selected track",
+    "length": "{{length}} of {{limit}} min",
+    "markerName": "Marker {{number}}",
+    "noProject": "No project is open, so there is nothing to arrange yet.",
+    "recolour": "Recolour {{track}}",
+    "resizeTrack": "Resize {{track}}",
+    "ruler": "Ruler",
+    "snap": "Snap",
+    "tempo": "Tempo",
+    "tool": "Tool",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 bar",
+    "bars-2": "2 bars",
+    "bars-3": "3 bars",
+    "bars-4": "4 bars",
+    "off": "None",
+    "seconds-3": "3 seconds",
+    "seconds-4": "4 seconds",
+    "seconds-5": "5 seconds"
   },
   "eula": {
     "agree": "Agree",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
+    "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
+    "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
+    "marker": "Drop a named marker where the playhead is.",
     "monitor": "Hear this track's input through the outputs. Off by default, so a microphone cannot feed back.",
     "mute": "Silence this channel. Muting a group silences everything in it.",
     "panel": "Show or hide {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Open this project.",
     "recentReveal": "Show this project in your file manager.",
     "record": "Open a take and start recording the armed track.",
+    "removeTrack": "Delete the selected track and everything on it. One undo brings it all back.",
     "resume": "Open the audio device again. Your project is untouched.",
+    "ruler": "Click to move the playhead, drag to scrub. Alt-drag draws a loop. The handle at the end sets the project length.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
     "showTakes": "Open the folder your recordings are written into.",
+    "snap": "Which grid a drag lands on. Adaptive follows the zoom.",
     "solo": "Hear this channel alone. Ctrl-click to solo more than one.",
     "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
     "stop": "Stop, and close the take if one is being written.",
+    "tempo": "Beats per minute at the start of the project. Everything is in ticks; seconds follow from this.",
     "titlebar": "Drag anywhere on this bar to move the window. Double-click to maximise it.",
+    "tool": "What the pointer does: select, cut, or draw.",
+    "trackColour": "Recolour this track. Clips without a colour of their own follow it.",
+    "trackKind": "Choose what kind of track Add track will create.",
     "windowClose": "Close the window and quit.",
     "windowMaximize": "Make the window fill the screen.",
     "windowMinimize": "Send the window down to the taskbar.",
-    "windowRestore": "Put the window back to the size it was."
+    "windowRestore": "Put the window back to the size it was.",
+    "zoom": "Zoom the timeline. Ctrl and the wheel zooms under the pointer."
   },
   "language": {
     "label": "Language"
@@ -55,12 +96,21 @@
     "inputChannel": "Input {{number}}",
     "inputFor": "{{channel}} input",
     "inputNone": "None",
+    "kind": {
+      "audio": "Audio",
+      "group": "Group",
+      "midi": "MIDI"
+    },
     "monitor": "Monitor {{channel}}",
     "mute": "Mute {{channel}}",
     "newTrack": "Track {{number}}",
     "noEngine": "No audio device is open, so there is nothing to mix yet.",
     "pan": "{{channel}} pan",
-    "solo": "Solo {{channel}}"
+    "removeTrack": "Remove track",
+    "removeTrackNamed": "Remove {{track}}",
+    "renameTrack": "Rename {{channel}}",
+    "solo": "Solo {{channel}}",
+    "trackKind": "Kind"
   },
   "op": {
     "addClip": "Add clip",
@@ -123,6 +173,10 @@
     "undo": "Undo {{gesture}}",
     "unsaved": "unsaved changes",
     "untitled": "Untitled"
+  },
+  "recording": {
+    "countIn": "Count-in",
+    "countInDescription": "Off by default: Record starts recording the moment you press it."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -203,6 +257,16 @@
       "undo": "Undo"
     }
   },
+  "snap": {
+    "adaptive": "Adaptive",
+    "bar": "Bar",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Off",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triplets"
+  },
   "splash": {
     "loading": "Freally Ronin is starting"
   },
@@ -225,6 +289,11 @@
     "system": "System",
     "toggle": "Switch theme"
   },
+  "tool": {
+    "blade": "Cut",
+    "draw": "Draw",
+    "pointer": "Select"
+  },
   "transport": {
     "label": "Transport",
     "lastTake": "Take saved: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Stopped"
     },
     "stop": "Stop",
+    "stopRecording": "Stop recording",
     "truncated": "The take was cut short: {{reason}}",
     "writing": "Recording — {{dropped}} samples dropped"
   },

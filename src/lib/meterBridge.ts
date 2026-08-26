@@ -31,11 +31,18 @@ import { hasBackend } from './backend';
 /** `RMET`. ⚠ Little-endian, so the first byte on the wire is `0x54`. */
 export const METER_MAGIC = 0x524d4554;
 
-/** The layout this file knows how to read. */
-export const METER_LAYOUT_VERSION = 1;
+/**
+ * The layout this file knows how to read.
+ *
+ * ⚠ Version 2 added the transport to the header — see [[TransportReading]].
+ * ⛔ The reader **refuses** a version it does not know rather than misreading
+ * it: a stale handler from a previous build would otherwise decode plausible
+ * numbers and draw them as meters.
+ */
+export const METER_LAYOUT_VERSION = 2;
 
 /** Bytes before the first channel. */
-export const METER_HEADER_BYTES = 16;
+export const METER_HEADER_BYTES = 32;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -58,11 +65,45 @@ export interface ChannelReading {
   readonly frames: number;
 }
 
-/** One frame's worth of meters. */
+/**
+ * ⛔ **Where the playhead actually reached** — TASK-045A.
+ *
+ * ⚠ **It rides in the meter snapshot, and that is the whole design.** The
+ * arrangement's playhead has to be smooth at 60 fps *and* must never be
+ * interpolated ahead of the engine — a playhead that predicts is wrong every
+ * time a buffer is late, and it looks like the audio is stuttering when it is
+ * not. The only other way to read the position sixty times a second is
+ * `invoke`, which is a queue: under load the replies arrive late and in a
+ * batch, which is exactly the lie the meters take this path to avoid.
+ */
+export interface TransportReading {
+  /** Where the playhead actually reached, in subticks. */
+  readonly position: number;
+  /** `stopped`, `playing`, `recording` or `countingIn`. */
+  readonly state: TransportCode;
+  /** ⛔ Device gaps. Never smoothed. */
+  readonly xruns: number;
+}
+
+/**
+ * What the transport is doing, as the engine published it.
+ *
+ * ⛔ **Mirrored by hand from `ronin_audio::transport::State::code`**, which
+ * writes the numbers out for exactly this reason: an implicit discriminant is
+ * the declaration order, and a variant added in the middle would silently make
+ * this decode a record light onto a transport that is only playing.
+ */
+export const TRANSPORT_CODES = ['stopped', 'playing', 'recording', 'countingIn'] as const;
+
+export type TransportCode = (typeof TRANSPORT_CODES)[number];
+
+/** One frame's worth of meters, and the playhead that went with them. */
 export interface MeterSnapshot {
   readonly channels: readonly ChannelReading[];
   /** ⛔ The engine tried to meter a channel the bank has no slot for. */
   readonly overflowed: boolean;
+  /** ⛔ Where the playhead actually reached. See [[TransportReading]]. */
+  readonly transport: TransportReading;
 }
 
 /**
@@ -93,6 +134,21 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
 
   const overflowed = (view.getUint32(12, true) & 1) === 1;
 
+  // ⚠ `getBigUint64` and then `Number`, because a subtick position is a `u64`
+  // in Rust. Two hours at 960 PPQ and 32 subticks is about 4.4 × 10⁸, which is
+  // comfortably inside `Number.MAX_SAFE_INTEGER` — but reading it as two 32-bit
+  // halves and recombining them by hand is how the top half gets dropped.
+  const position = Number(view.getBigUint64(16, true));
+  const code = view.getUint32(24, true);
+  const transport: TransportReading = {
+    position,
+    // ⚠ A code this build does not know reads as `stopped` rather than as
+    // `undefined`: a transport readout that renders nothing at all is worse
+    // than one that is conservative.
+    state: TRANSPORT_CODES[code] ?? 'stopped',
+    xruns: view.getUint32(28, true),
+  };
+
   const channels: ChannelReading[] = [];
   for (let index = 0; index < count; index += 1) {
     const at = METER_HEADER_BYTES + index * METER_CHANNEL_BYTES;
@@ -104,7 +160,7 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     });
   }
 
-  return { channels, overflowed };
+  return { channels, overflowed, transport };
 }
 
 /**

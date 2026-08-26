@@ -14,11 +14,33 @@ export type ChannelStrip = {
  */
 id: number, 
 /**
+ * ⛔ **The project track this strip draws** — `None` for the master.
+ *
+ * ⚠ **This is the strip's real identity.** TASK-045B: a track is a project
+ * entity and the mixer is a projection of it, so every gesture the rack
+ * makes names a `TrackId` and becomes an `Operation`. The `id` above is the
+ * engine's channel, which is what decides the meter slot and nothing else.
+ *
+ * ⛔ `None` is also how the front end knows which strip cannot be deleted
+ * or dragged: the master has no `Track` behind it, everything sums into it,
+ * and a rack without one has nowhere to put the audio.
+ */
+trackId: string | null, 
+/**
+ * The group this strip is folded into, if any. ⚠ TASK-050.
+ */
+parentId: string | null, 
+/**
  * The track's name. ⛔ One name — a track *is* its mixer channel.
  */
 name: string, 
 /**
- * `track`, `group` or `master`.
+ * `audio`, `midi`, `group` or `master`.
+ *
+ * ⚠ **Audio and MIDI are distinct here**, not both "track": the arrangement
+ * draws them in different colours and in different shapes (TASK-046), and a
+ * drop of the wrong kind onto one is refused (TASK-049). One name for both
+ * would put that distinction in a second place.
  */
 kind: string, 
 /**

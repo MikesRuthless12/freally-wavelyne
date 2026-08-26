@@ -5,8 +5,38 @@
     "subtitle": "Una DAW con colaboración entre pares integrada.",
     "tagline": "Cuatro productores. Una sesión. Sin amo."
   },
+  "arrangement": {
+    "addMarker": "Añadir un marcador en el cabezal",
+    "canvas": "Línea de tiempo",
+    "colourNumber": "Color {{number}}",
+    "colours": "Colores de pista",
+    "hasGenerator": "Esta pista tiene un instrumento.",
+    "importAudio": "Importar una grabación en la pista seleccionada",
+    "length": "{{length}} de {{limit}} min",
+    "markerName": "Marcador {{number}}",
+    "noProject": "No hay ningún proyecto abierto, así que todavía no hay nada que arreglar.",
+    "recolour": "Cambiar el color de {{track}}",
+    "resizeTrack": "Cambiar el alto de {{track}}",
+    "ruler": "Regla",
+    "snap": "Ajuste",
+    "tempo": "Tempo",
+    "tool": "Herramienta",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar"
+  },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 compás",
+    "bars-2": "2 compases",
+    "bars-3": "3 compases",
+    "bars-4": "4 compases",
+    "off": "Ninguna",
+    "seconds-3": "3 segundos",
+    "seconds-4": "4 segundos",
+    "seconds-5": "5 segundos"
   },
   "eula": {
     "agree": "Aceptar",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
+    "arrangementCanvas": "Arrastra clips para moverlos, sus bordes para recortar y sus esquinas superiores para fundir. Supr elimina la selección.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
+    "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
+    "marker": "Coloca un marcador con nombre donde está el cabezal.",
     "monitor": "Escucha la entrada de esta pista por las salidas. Desactivado por defecto, para que un micrófono no acople.",
     "mute": "Silencia este canal. Silenciar un grupo silencia todo lo que contiene.",
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Abrir este proyecto.",
     "recentReveal": "Mostrar este proyecto en tu gestor de archivos.",
     "record": "Abrir una toma y empezar a grabar la pista armada.",
+    "removeTrack": "Elimina la pista seleccionada y todo lo que hay en ella. Un deshacer lo devuelve todo.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
+    "ruler": "Haz clic para mover el cabezal, arrastra para desplazarte. Alt+arrastrar dibuja un bucle. El tirador del final fija la duración del proyecto.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
     "showTakes": "Abre la carpeta donde se guardan las grabaciones.",
+    "snap": "En qué rejilla cae un arrastre. Adaptativa sigue al zoom.",
     "solo": "Escucha solo este canal. Ctrl+clic para aislar más de uno.",
     "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
     "stop": "Detener y cerrar la toma si se está escribiendo alguna.",
+    "tempo": "Pulsos por minuto al inicio del proyecto. Todo está en tics; los segundos se derivan de esto.",
     "titlebar": "Arrastra cualquier punto de esta barra para mover la ventana. Haz doble clic para maximizarla.",
+    "tool": "Qué hace el puntero: seleccionar, cortar o dibujar.",
+    "trackColour": "Cambia el color de esta pista. Los clips sin color propio la siguen.",
+    "trackKind": "Elige qué tipo de pista creará Añadir pista.",
     "windowClose": "Cerrar la ventana y salir.",
     "windowMaximize": "Hacer que la ventana ocupe toda la pantalla.",
     "windowMinimize": "Enviar la ventana a la barra de tareas.",
-    "windowRestore": "Devolver la ventana al tamaño que tenía."
+    "windowRestore": "Devolver la ventana al tamaño que tenía.",
+    "zoom": "Amplía la línea de tiempo. Ctrl y la rueda amplían bajo el puntero."
   },
   "language": {
     "label": "Idioma"
@@ -55,12 +96,21 @@
     "inputChannel": "Entrada {{number}}",
     "inputFor": "Entrada de {{channel}}",
     "inputNone": "Ninguna",
+    "kind": {
+      "audio": "Audio",
+      "group": "Grupo",
+      "midi": "MIDI"
+    },
     "monitor": "Monitorizar {{channel}}",
     "mute": "Silenciar {{channel}}",
     "newTrack": "Pista {{number}}",
     "noEngine": "No hay ningún dispositivo de audio abierto, así que todavía no hay nada que mezclar.",
     "pan": "Panorama de {{channel}}",
-    "solo": "Solo en {{channel}}"
+    "removeTrack": "Eliminar pista",
+    "removeTrackNamed": "Eliminar {{track}}",
+    "renameTrack": "Renombrar {{channel}}",
+    "solo": "Solo en {{channel}}",
+    "trackKind": "Tipo"
   },
   "op": {
     "addClip": "Añadir clip",
@@ -123,6 +173,10 @@
     "undo": "Deshacer {{gesture}}",
     "unsaved": "cambios sin guardar",
     "untitled": "Sin título"
+  },
+  "recording": {
+    "countIn": "Cuenta atrás",
+    "countInDescription": "Desactivada por defecto: Grabar empieza a grabar en cuanto lo pulsas."
   },
   "regions": {
     "arrangement": "Arreglo",
@@ -203,6 +257,16 @@
       "undo": "Deshacer"
     }
   },
+  "snap": {
+    "adaptive": "Adaptativa",
+    "bar": "Compás",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Desactivado",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Tresillos"
+  },
   "splash": {
     "loading": "Freally Ronin se está iniciando"
   },
@@ -225,6 +289,11 @@
     "system": "Sistema",
     "toggle": "Cambiar tema"
   },
+  "tool": {
+    "blade": "Cortar",
+    "draw": "Dibujar",
+    "pointer": "Seleccionar"
+  },
   "transport": {
     "label": "Transporte",
     "lastTake": "Toma guardada: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Detenido"
     },
     "stop": "Detener",
+    "stopRecording": "Detener la grabación",
     "truncated": "La toma se cortó antes de tiempo: {{reason}}",
     "writing": "Grabando: {{dropped}} muestras perdidas"
   },

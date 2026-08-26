@@ -5,8 +5,38 @@
     "subtitle": "Uma DAW com colaboração ponto a ponto integrada.",
     "tagline": "Quatro produtores. Uma sessão. Sem mestre."
   },
+  "arrangement": {
+    "addMarker": "Adicionar um marcador no cursor de reprodução",
+    "canvas": "Linha do tempo",
+    "colourNumber": "Cor {{number}}",
+    "colours": "Cores de faixa",
+    "hasGenerator": "Esta faixa tem um instrumento.",
+    "importAudio": "Importar uma gravação para a faixa selecionada",
+    "length": "{{length}} de {{limit}} min",
+    "markerName": "Marcador {{number}}",
+    "noProject": "Nenhum projeto está aberto, então ainda não há nada para arranjar.",
+    "recolour": "Mudar a cor de {{track}}",
+    "resizeTrack": "Redimensionar {{track}}",
+    "ruler": "Régua",
+    "snap": "Encaixe",
+    "tempo": "Andamento",
+    "tool": "Ferramenta",
+    "zoom": "Zoom",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir"
+  },
   "controls": {
     "clearClip": "Limpar o indicador de clipe de {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 compasso",
+    "bars-2": "2 compassos",
+    "bars-3": "3 compassos",
+    "bars-4": "4 compassos",
+    "off": "Nenhuma",
+    "seconds-3": "3 segundos",
+    "seconds-4": "4 segundos",
+    "seconds-5": "5 segundos"
   },
   "eula": {
     "agree": "Concordo",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Adiciona uma faixa ao mixer.",
     "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",
+    "arrangementCanvas": "Arraste clipes para movê-los, suas bordas para aparar, seus cantos superiores para fades. Delete remove a seleção.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
+    "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
+    "marker": "Coloca um marcador nomeado onde está o cursor de reprodução.",
     "monitor": "Ouça a entrada desta faixa pelas saídas. Desligado por padrão, para que um microfone não realimente.",
     "mute": "Silencia este canal. Silenciar um grupo silencia tudo dentro dele.",
     "panel": "Mostrar ou ocultar {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Abrir este projeto.",
     "recentReveal": "Mostrar este projeto no seu gerenciador de arquivos.",
     "record": "Abrir uma tomada e gravar a faixa armada.",
+    "removeTrack": "Exclui a faixa selecionada e tudo nela. Um desfazer traz tudo de volta.",
     "resume": "Abre o dispositivo de áudio novamente. Seu projeto fica intacto.",
+    "ruler": "Clique para mover o cursor de reprodução, arraste para varrer. Alt+arrastar desenha um loop. A alça no fim define a duração do projeto.",
     "settings": "Abrir as Configurações — tema, idioma, atalhos e dispositivos. {{chord}}",
     "showTakes": "Abre a pasta onde as gravações são escritas.",
+    "snap": "Em qual grade um arraste pousa. Adaptativa segue o zoom.",
     "solo": "Ouça apenas este canal. Ctrl+clique para isolar mais de um.",
     "splitter": "Arraste para redimensionar {{region}}. As setas movem, Home recolhe e End restaura.",
     "stop": "Parar e fechar a tomada que estiver sendo gravada.",
+    "tempo": "Batidas por minuto no início do projeto. Tudo está em ticks; os segundos derivam disso.",
     "titlebar": "Arraste qualquer ponto desta barra para mover a janela. Clique duas vezes para maximizá-la.",
+    "tool": "O que o ponteiro faz: selecionar, cortar ou desenhar.",
+    "trackColour": "Muda a cor desta faixa. Clipes sem cor própria a acompanham.",
+    "trackKind": "Escolha que tipo de faixa Adicionar faixa vai criar.",
     "windowClose": "Fechar a janela e sair.",
     "windowMaximize": "Fazer a janela ocupar a tela inteira.",
     "windowMinimize": "Enviar a janela para a barra de tarefas.",
-    "windowRestore": "Devolver a janela ao tamanho anterior."
+    "windowRestore": "Devolver a janela ao tamanho anterior.",
+    "zoom": "Amplia a linha do tempo. Ctrl e a roda ampliam sob o ponteiro."
   },
   "language": {
     "label": "Idioma"
@@ -55,12 +96,21 @@
     "inputChannel": "Entrada {{number}}",
     "inputFor": "Entrada de {{channel}}",
     "inputNone": "Nenhuma",
+    "kind": {
+      "audio": "Áudio",
+      "group": "Grupo",
+      "midi": "MIDI"
+    },
     "monitor": "Monitorar {{channel}}",
     "mute": "Silenciar {{channel}}",
     "newTrack": "Faixa {{number}}",
     "noEngine": "Nenhum dispositivo de áudio está aberto, então ainda não há nada para mixar.",
     "pan": "Panorâmica de {{channel}}",
-    "solo": "Solo em {{channel}}"
+    "removeTrack": "Remover faixa",
+    "removeTrackNamed": "Remover {{track}}",
+    "renameTrack": "Renomear {{channel}}",
+    "solo": "Solo em {{channel}}",
+    "trackKind": "Tipo"
   },
   "op": {
     "addClip": "Adicionar clipe",
@@ -123,6 +173,10 @@
     "undo": "Desfazer {{gesture}}",
     "unsaved": "alterações não salvas",
     "untitled": "Sem título"
+  },
+  "recording": {
+    "countIn": "Contagem",
+    "countInDescription": "Desligada por padrão: Gravar começa a gravar no instante em que você aperta."
   },
   "regions": {
     "arrangement": "Arranjo",
@@ -203,6 +257,16 @@
       "undo": "Desfazer"
     }
   },
+  "snap": {
+    "adaptive": "Adaptativo",
+    "bar": "Compasso",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Desligado",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Tercinas"
+  },
   "splash": {
     "loading": "O Freally Ronin está iniciando"
   },
@@ -225,6 +289,11 @@
     "system": "Sistema",
     "toggle": "Alternar tema"
   },
+  "tool": {
+    "blade": "Cortar",
+    "draw": "Desenhar",
+    "pointer": "Selecionar"
+  },
   "transport": {
     "label": "Transporte",
     "lastTake": "Tomada salva: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Parado"
     },
     "stop": "Parar",
+    "stopRecording": "Parar a gravação",
     "truncated": "A tomada foi interrompida: {{reason}}",
     "writing": "Gravando — {{dropped}} amostras perdidas"
   },

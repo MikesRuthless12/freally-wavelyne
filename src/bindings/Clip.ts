@@ -23,11 +23,11 @@ trackId: TrackId,
 /**
  * Where it starts on the timeline, in ticks.
  */
-startTick: bigint, 
+startTick: number, 
 /**
  * How long it plays for, in ticks.
  */
-lengthTicks: bigint, 
+lengthTicks: number, 
 /**
  * How far into the source the clip begins, in ticks.
  *
@@ -35,7 +35,7 @@ lengthTicks: bigint,
  * moving this drags the material along with the clip, which is a move
  * rather than a trim.
  */
-contentOffsetTicks: bigint, 
+contentOffsetTicks: number, 
 /**
  * Whether the content repeats to fill `length_ticks`.
  */

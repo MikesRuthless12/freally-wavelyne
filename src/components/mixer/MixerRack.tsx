@@ -1,5 +1,11 @@
 /**
- * The mixer rack: a strip per channel, the master last.
+ * The mixer rack: a strip per track, the master last.
+ *
+ * ⛔ **The order is the PROJECT's** — owner's requirement, TASK-045D. Dragging a
+ * strip commits a `ReorderTracks` operation, so it is one undo press, it is in
+ * the file, and the arrangement's track headers read the same answer. A rack
+ * that sorted its own copy would be a second answer to "what order are the
+ * tracks in".
  *
  * ⛔ **The meters are polled once for the whole rack**, by `watchMeters`, and
  * each strip selects out of the result. Forty strips each opening their own read
@@ -12,22 +18,37 @@
  * for the life of the session.
  *
  * ⚠ **The empty state is honest.** Outside Tauri — `vite dev`, Playwright —
- * there is no engine, so there are no strips and it says so rather than drawing
+ * there is no backend, so there are no strips and it says so rather than drawing
  * a master that is not connected to anything.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { watchMeters } from '../../state/meters';
-import { addTrack, refreshMixer, useMixer } from '../../state/mixer';
+import { addTrack, refreshMixer, removeTrack, reorderTracks } from '../../state/mixer';
+import { useMixer } from '../../state/seam';
 
 import { ChannelStripView } from './ChannelStrip';
+
+/** What *Add track* offers. ⚠ Audio and MIDI are different things to a project. */
+const KINDS = ['audio', 'midi', 'group'] as const;
 
 export function MixerRack() {
   const { t } = useTranslation();
   const strips = useMixer((state) => state.strips);
   const loaded = useMixer((state) => state.loaded);
+  const selected = useMixer((state) => state.selected);
+  const problem = useMixer((state) => state.problem);
+  const [kind, setKind] = useState<(typeof KINDS)[number]>('audio');
+
+  /**
+   * ⚠ **Refs, not state.** A reorder drag updates on every `dragover`, which is
+   * many times a second over the same two ids; putting them in state would
+   * re-render the whole rack on each one for a value nothing draws.
+   */
+  const dragging = useRef<string | null>(null);
+  const over = useRef<string | null>(null);
 
   useEffect(() => {
     void refreshMixer();
@@ -43,35 +64,133 @@ export function MixerRack() {
     );
   }
 
+  /** The tracks, in the order they are drawn. ⚠ The master is not one. */
+  const order = strips
+    .filter((strip) => strip.trackId !== null)
+    .map((strip) => strip.trackId as string);
+
+  const commitReorder = (): void => {
+    const from = dragging.current;
+    const to = over.current;
+    dragging.current = null;
+    over.current = null;
+    if (from === null || to === null || from === to) return;
+    const fromAt = order.indexOf(from);
+    const toAt = order.indexOf(to);
+    if (fromAt < 0 || toAt < 0) return;
+    const without = order.filter((id) => id !== from);
+    const at = without.indexOf(to);
+    if (at < 0) return;
+    // ⛔ **Dragging forward lands AFTER the target; dragging back lands
+    // before.** ⚠ Inserting at the target's index either way is the obvious
+    // version and it is wrong in one direction: dragging the first strip onto
+    // the second removes it and puts it back where it was, so the drag appears
+    // to do nothing. That is the bug every hand-rolled reorder ships with once.
+    without.splice(fromAt < toAt ? at + 1 : at, 0, from);
+    void reorderTracks(without);
+  };
+
   return (
-    <div className="ronin-mixer" data-testid="mixer-rack">
+    <div
+      className="ronin-mixer"
+      data-testid="mixer-rack"
+      // ⛔ **Delete removes the selected track** — owner's requirement,
+      // TASK-045C. On the rack rather than on each strip, because a strip that
+      // owned the key would need focus, and a producer who selected a strip by
+      // clicking its fader has focus on the fader.
+      //
+      // ⚠ `tabIndex={-1}` so the rack can hold focus without joining the tab
+      // order — the strips' own controls are what a keyboard walks.
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+        if (selected === null) return;
+        // ⚠ Never while somebody is typing in the rename field, which stops
+        // the event itself — this is the second guard, for a text input added
+        // later that forgets to.
+        const target = event.target as HTMLElement | null;
+        if (target?.tagName === 'INPUT' || target?.tagName === 'SELECT') return;
+        event.preventDefault();
+        void removeTrack(selected);
+      }}
+    >
       {/* ⛔ `data-fluid-row`: the rack must meet the panel's trailing edge at
           every width, which `resize.spec.ts` sweeps at eight of them. */}
       <div data-fluid-row className="ronin-mixer-strips">
-        {/* ⚠ Master last, and it is sorted here rather than assumed. The engine
-            returns creation order, and the master is created first. */}
-        {[...strips]
-          .sort((left, right) => Number(left.kind === 'master') - Number(right.kind === 'master'))
-          .map((strip) => (
-            <ChannelStripView key={strip.id} strip={strip} />
-          ))}
+        {strips.map((strip) => (
+          <ChannelStripView
+            key={strip.id}
+            strip={strip}
+            onDragStart={(track) => {
+              dragging.current = track;
+            }}
+            onDragOver={(track) => {
+              over.current = track;
+            }}
+            onDrop={commitReorder}
+          />
+        ))}
         <span className="ronin-region-fill" aria-hidden="true" />
       </div>
 
-      <button
-        type="button"
-        className="ronin-mixer-add"
-        data-testid="mixer-add-track"
-        data-hint={t('hints.addTrack')}
-        onClick={() => {
-          // ⚠ Named by position, which is what every DAW does and what a
-          // producer immediately renames. An untitled strip is one nobody can
-          // refer to out loud in a session.
-          void addTrack(t('mixer.newTrack', { number: strips.length }));
-        }}
-      >
-        {t('mixer.addTrack')}
-      </button>
+      <div className="ronin-mixer-actions">
+        <label className="ronin-mixer-kind">
+          <span className="ronin-strip-input-label">{t('mixer.trackKind')}</span>
+          <select
+            value={kind}
+            aria-label={t('mixer.trackKind')}
+            data-hint={t('hints.trackKind')}
+            data-testid="mixer-track-kind"
+            onChange={(event) => {
+              setKind(event.target.value as (typeof KINDS)[number]);
+            }}
+          >
+            {KINDS.map((option) => (
+              <option key={option} value={option}>
+                {t(`mixer.kind.${option}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          className="ronin-mixer-add"
+          data-testid="mixer-add-track"
+          data-hint={t('hints.addTrack')}
+          onClick={() => {
+            // ⚠ Named by position, which is what every DAW does and what a
+            // producer immediately renames. An untitled strip is one nobody can
+            // refer to out loud in a session.
+            void addTrack(kind, t('mixer.newTrack', { number: order.length + 1 }));
+          }}
+        >
+          {t('mixer.addTrack')}
+        </button>
+
+        {/* ⛔ **A button as well as the key.** Delete is the gesture a producer
+            reaches for, and a destructive action that exists only as a keyboard
+            shortcut is one that half the people who need it never find. */}
+        <button
+          type="button"
+          className="ronin-mixer-add"
+          data-role="remove"
+          disabled={selected === null}
+          data-testid="mixer-remove-track"
+          data-hint={t('hints.removeTrack')}
+          onClick={() => {
+            if (selected !== null) void removeTrack(selected);
+          }}
+        >
+          {t('mixer.removeTrack')}
+        </button>
+      </div>
+
+      {problem !== undefined && (
+        <p className="ronin-mixer-problem" role="status" data-testid="mixer-problem">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

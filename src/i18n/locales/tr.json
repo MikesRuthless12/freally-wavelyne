@@ -5,8 +5,38 @@
     "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
     "tagline": "Dört prodüktör. Tek oturum. Efendisiz."
   },
+  "arrangement": {
+    "addMarker": "Oynatma başlığına işaret ekle",
+    "canvas": "Zaman çizelgesi",
+    "colourNumber": "Renk {{number}}",
+    "colours": "Parça renkleri",
+    "hasGenerator": "Bu parçada bir enstrüman var.",
+    "importAudio": "Seçili parçaya bir kayıt aktar",
+    "length": "{{limit}} dakikanın {{length}} kadarı",
+    "markerName": "İşaret {{number}}",
+    "noProject": "Açık bir proje yok, bu yüzden henüz düzenlenecek bir şey de yok.",
+    "recolour": "{{track}} rengini değiştir",
+    "resizeTrack": "{{track}} boyutunu değiştir",
+    "ruler": "Cetvel",
+    "snap": "Yapıştır",
+    "tempo": "Tempo",
+    "tool": "Araç",
+    "zoom": "Yakınlaştırma",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır"
+  },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
+  },
+  "countIn": {
+    "bars-1": "1 ölçü",
+    "bars-2": "2 ölçü",
+    "bars-3": "3 ölçü",
+    "bars-4": "4 ölçü",
+    "off": "Yok",
+    "seconds-3": "3 saniye",
+    "seconds-4": "4 saniye",
+    "seconds-5": "5 saniye"
   },
   "eula": {
     "agree": "Kabul ediyorum",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Miksere bir parça ekler.",
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
+    "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
+    "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
+    "marker": "Oynatma başlığının bulunduğu yere adlandırılmış bir işaret bırakır.",
     "monitor": "Bu parçanın girişini çıkışlardan dinle. Mikrofon geri besleme yapmasın diye varsayılan olarak kapalı.",
     "mute": "Bu kanalı susturur. Bir grubu susturmak içindeki her şeyi susturur.",
     "panel": "{{region}} bölmesini göster veya gizle. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Bu projeyi aç.",
     "recentReveal": "Bu projeyi dosya yöneticinde göster.",
     "record": "Bir alım aç ve kayda hazır parçayı kaydet.",
+    "removeTrack": "Seçili parçayı ve üzerindeki her şeyi siler. Tek bir geri alma hepsini geri getirir.",
     "resume": "Ses aygıtını yeniden açar. Projeniz olduğu gibi kalır.",
+    "ruler": "Oynatma başlığını taşımak için tıklayın, taramak için sürükleyin. Alt+sürükleme döngü çizer. Sondaki tutamaç proje uzunluğunu belirler.",
     "settings": "Ayarları aç — tema, dil, kısayollar ve aygıtlar. {{chord}}",
     "showTakes": "Kayıtların yazıldığı klasörü açar.",
+    "snap": "Bir sürüklemenin oturacağı ızgara. Uyarlanır yakınlaştırmayı izler.",
     "solo": "Yalnızca bu kanalı dinleyin. Birden fazlası için Ctrl ile tıklayın.",
     "splitter": "{{region}} bölmesini yeniden boyutlandırmak için sürükleyin. Ok tuşları taşır, Home daraltır, End geri yükler.",
     "stop": "Durdur ve yazılmakta olan alımı kapat.",
+    "tempo": "Projenin başındaki dakikadaki vuruş sayısı. Her şey tick cinsinden; saniyeler buradan türer.",
     "titlebar": "Pencereyi taşımak için bu çubuğun herhangi bir yerinden sürükleyin. Büyütmek için çift tıklayın.",
+    "tool": "İşaretçinin yaptığı: seçmek, kesmek ya da çizmek.",
+    "trackColour": "Bu parçanın rengini değiştirir. Kendi rengi olmayan klipler onu izler.",
+    "trackKind": "Parça ekle düğmesinin hangi tür parça oluşturacağını seçin.",
     "windowClose": "Pencereyi kapat ve çık.",
     "windowMaximize": "Pencereyi ekranı kaplayacak şekilde büyüt.",
     "windowMinimize": "Pencereyi görev çubuğuna indir.",
-    "windowRestore": "Pencereyi önceki boyutuna geri döndür."
+    "windowRestore": "Pencereyi önceki boyutuna geri döndür.",
+    "zoom": "Zaman çizelgesini yakınlaştırır. Ctrl ve tekerlek işaretçinin altını yakınlaştırır."
   },
   "language": {
     "label": "Dil"
@@ -55,12 +96,21 @@
     "inputChannel": "Giriş {{number}}",
     "inputFor": "{{channel}} girişi",
     "inputNone": "Yok",
+    "kind": {
+      "audio": "Ses",
+      "group": "Grup",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} dinle",
     "mute": "{{channel}} sesini kes",
     "newTrack": "Parça {{number}}",
     "noEngine": "Açık bir ses aygıtı yok, bu yüzden henüz miksleyecek bir şey yok.",
     "pan": "{{channel}} dengesi",
-    "solo": "{{channel}} solo"
+    "removeTrack": "Parçayı kaldır",
+    "removeTrackNamed": "{{track}} kaldır",
+    "renameTrack": "{{channel}} adını değiştir",
+    "solo": "{{channel}} solo",
+    "trackKind": "Tür"
   },
   "op": {
     "addClip": "Klip ekle",
@@ -123,6 +173,10 @@
     "undo": "{{gesture}} geri al",
     "unsaved": "kaydedilmemiş değişiklikler",
     "untitled": "Adsız"
+  },
+  "recording": {
+    "countIn": "Geri sayım",
+    "countInDescription": "Varsayılan olarak kapalı: Kayıt, düğmeye bastığınız anda başlar."
   },
   "regions": {
     "arrangement": "Düzenleme",
@@ -203,6 +257,16 @@
       "undo": "Geri al"
     }
   },
+  "snap": {
+    "adaptive": "Uyarlanır",
+    "bar": "Ölçü",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Kapalı",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triole"
+  },
   "splash": {
     "loading": "Freally Ronin başlatılıyor"
   },
@@ -225,6 +289,11 @@
     "system": "Sistem",
     "toggle": "Temayı değiştir"
   },
+  "tool": {
+    "blade": "Kes",
+    "draw": "Çiz",
+    "pointer": "Seç"
+  },
   "transport": {
     "label": "Oynatma denetimi",
     "lastTake": "Alım kaydedildi: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Durduruldu"
     },
     "stop": "Durdur",
+    "stopRecording": "Kaydı durdur",
     "truncated": "Alım yarıda kesildi: {{reason}}",
     "writing": "Kaydediliyor — {{dropped}} örnek kayboldu"
   },

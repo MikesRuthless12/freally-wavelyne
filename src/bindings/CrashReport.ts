@@ -12,7 +12,7 @@ name: string,
 /**
  * Epoch seconds, parsed from the name.
  */
-at: bigint, 
+at: number, 
 /**
  * `panic` or `page`.
  */

@@ -5,8 +5,38 @@
     "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
     "tagline": "Bốn nhà sản xuất. Một phiên làm việc. Không chủ."
   },
+  "arrangement": {
+    "addMarker": "Thêm điểm đánh dấu tại đầu phát",
+    "canvas": "Dòng thời gian",
+    "colourNumber": "Màu {{number}}",
+    "colours": "Màu track",
+    "hasGenerator": "Track này có một nhạc cụ.",
+    "importAudio": "Nhập bản ghi vào track đang chọn",
+    "length": "{{length}} trên {{limit}} phút",
+    "markerName": "Đánh dấu {{number}}",
+    "noProject": "Chưa có dự án nào được mở, nên chưa có gì để sắp xếp.",
+    "recolour": "Đổi màu {{track}}",
+    "resizeTrack": "Đổi kích thước {{track}}",
+    "ruler": "Thước",
+    "snap": "Bám lưới",
+    "tempo": "Nhịp độ",
+    "tool": "Công cụ",
+    "zoom": "Thu phóng",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ"
+  },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 ô nhịp",
+    "bars-2": "2 ô nhịp",
+    "bars-3": "3 ô nhịp",
+    "bars-4": "4 ô nhịp",
+    "off": "Không",
+    "seconds-3": "3 giây",
+    "seconds-4": "4 giây",
+    "seconds-5": "5 giây"
   },
   "eula": {
     "agree": "Đồng ý",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Thêm một track vào bàn trộn.",
     "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",
+    "arrangementCanvas": "Kéo clip để di chuyển, kéo cạnh để cắt, kéo góc trên để fade. Delete xoá phần đang chọn.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
+    "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
+    "marker": "Đặt một điểm đánh dấu có tên tại vị trí đầu phát.",
     "monitor": "Nghe đầu vào của rãnh này qua ngõ ra. Mặc định tắt, để micrô không bị hú.",
     "mute": "Tắt tiếng kênh này. Tắt tiếng một nhóm sẽ tắt tiếng mọi thứ bên trong.",
     "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Mở dự án này.",
     "recentReveal": "Hiện dự án này trong trình quản lý tệp.",
     "record": "Mở một bản thu và ghi rãnh đã sẵn sàng.",
+    "removeTrack": "Xoá track đang chọn và mọi thứ trên đó. Một lần hoàn tác đưa tất cả trở lại.",
     "resume": "Mở lại thiết bị âm thanh. Dự án của bạn không bị ảnh hưởng.",
+    "ruler": "Nhấp để chuyển đầu phát, kéo để tua. Alt+kéo vẽ vòng lặp. Tay nắm ở cuối đặt độ dài dự án.",
     "settings": "Mở Cài đặt — giao diện, ngôn ngữ, phím tắt và thiết bị. {{chord}}",
     "showTakes": "Mở thư mục nơi các bản thu được ghi.",
+    "snap": "Lưới mà thao tác kéo sẽ bám vào. Thích ứng đi theo mức thu phóng.",
     "solo": "Chỉ nghe kênh này. Ctrl-nhấp để solo nhiều kênh.",
     "splitter": "Kéo để đổi kích thước {{region}}. Phím mũi tên dịch chuyển, Home thu gọn, End khôi phục.",
     "stop": "Dừng và đóng bản thu đang được ghi.",
+    "tempo": "Số phách mỗi phút ở đầu dự án. Mọi thứ tính bằng tick; giây được suy ra từ đây.",
     "titlebar": "Kéo bất kỳ chỗ nào trên thanh này để di chuyển cửa sổ. Nhấp đúp để phóng to.",
+    "tool": "Con trỏ làm gì: chọn, cắt hoặc vẽ.",
+    "trackColour": "Đổi màu track này. Các clip không có màu riêng sẽ theo nó.",
+    "trackKind": "Chọn loại track mà nút Thêm track sẽ tạo.",
     "windowClose": "Đóng cửa sổ và thoát.",
     "windowMaximize": "Cho cửa sổ chiếm toàn màn hình.",
     "windowMinimize": "Thu cửa sổ xuống thanh tác vụ.",
-    "windowRestore": "Trả cửa sổ về kích thước trước đó."
+    "windowRestore": "Trả cửa sổ về kích thước trước đó.",
+    "zoom": "Thu phóng dòng thời gian. Ctrl và con lăn thu phóng ngay dưới con trỏ."
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -55,12 +96,21 @@
     "inputChannel": "Đầu vào {{number}}",
     "inputFor": "Đầu vào của {{channel}}",
     "inputNone": "Không có",
+    "kind": {
+      "audio": "Âm thanh",
+      "group": "Nhóm",
+      "midi": "MIDI"
+    },
     "monitor": "Nghe thử {{channel}}",
     "mute": "Tắt tiếng {{channel}}",
     "newTrack": "Track {{number}}",
     "noEngine": "Chưa có thiết bị âm thanh nào được mở, nên chưa có gì để phối.",
     "pan": "Pan của {{channel}}",
-    "solo": "Solo {{channel}}"
+    "removeTrack": "Xoá track",
+    "removeTrackNamed": "Xoá {{track}}",
+    "renameTrack": "Đổi tên {{channel}}",
+    "solo": "Solo {{channel}}",
+    "trackKind": "Loại"
   },
   "op": {
     "addClip": "Thêm clip",
@@ -123,6 +173,10 @@
     "undo": "Hoàn tác {{gesture}}",
     "unsaved": "thay đổi chưa lưu",
     "untitled": "Chưa đặt tên"
+  },
+  "recording": {
+    "countIn": "Đếm vào",
+    "countInDescription": "Mặc định tắt: Ghi bắt đầu ngay khi bạn nhấn."
   },
   "regions": {
     "arrangement": "Bố cục",
@@ -203,6 +257,16 @@
       "undo": "Hoàn tác"
     }
   },
+  "snap": {
+    "adaptive": "Thích ứng",
+    "bar": "Ô nhịp",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Tắt",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Chùm ba"
+  },
   "splash": {
     "loading": "Freally Ronin đang khởi động"
   },
@@ -225,6 +289,11 @@
     "system": "Hệ thống",
     "toggle": "Đổi giao diện"
   },
+  "tool": {
+    "blade": "Cắt",
+    "draw": "Vẽ",
+    "pointer": "Chọn"
+  },
   "transport": {
     "label": "Điều khiển phát",
     "lastTake": "Đã lưu bản thu: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Đã dừng"
     },
     "stop": "Dừng",
+    "stopRecording": "Dừng ghi",
     "truncated": "Bản thu bị cắt ngắn: {{reason}}",
     "writing": "Đang thu — mất {{dropped}} mẫu"
   },

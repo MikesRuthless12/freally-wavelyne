@@ -5,8 +5,38 @@
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
     "tagline": "4人のプロデューサー、ひとつのセッション、主なし。"
   },
+  "arrangement": {
+    "addMarker": "再生位置にマーカーを追加",
+    "canvas": "タイムライン",
+    "colourNumber": "色 {{number}}",
+    "colours": "トラックの色",
+    "hasGenerator": "このトラックには楽器があります。",
+    "importAudio": "選択中のトラックに録音を読み込む",
+    "length": "{{limit}} 分中 {{length}}",
+    "markerName": "マーカー {{number}}",
+    "noProject": "プロジェクトが開かれていないため、まだ並べるものがありません。",
+    "recolour": "{{track}} の色を変更",
+    "resizeTrack": "{{track}} の高さを変更",
+    "ruler": "ルーラー",
+    "snap": "スナップ",
+    "tempo": "テンポ",
+    "tool": "ツール",
+    "zoom": "ズーム",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小"
+  },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去"
+  },
+  "countIn": {
+    "bars-1": "1 小節",
+    "bars-2": "2 小節",
+    "bars-3": "3 小節",
+    "bars-4": "4 小節",
+    "off": "なし",
+    "seconds-3": "3 秒",
+    "seconds-4": "4 秒",
+    "seconds-5": "5 秒"
   },
   "eula": {
     "agree": "同意する",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "ミキサーにトラックを追加します。",
     "arm": "このトラックを録音待機にして、次のテイクで録音します。一度に一トラックだけです。",
+    "arrangementCanvas": "クリップをドラッグで移動、端でトリム、上の角でフェード。Delete で選択を削除します。",
     "fileMenu": "新規、開く、保存、元に戻す、そして作業中のプロジェクト。",
+    "import": "選択中のオーディオトラックの、再生位置に録音を置きます。",
     "input": "このトラックが録音するデバイス入力を選びます。",
+    "marker": "再生位置に名前付きのマーカーを置きます。",
     "monitor": "このトラックの入力を出力から聴きます。マイクがハウリングしないよう既定ではオフです。",
     "mute": "このチャンネルを消音します。グループをミュートすると中身もすべて消音されます。",
     "panel": "{{region}} の表示と非表示を切り替えます。{{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "このプロジェクトを開きます。",
     "recentReveal": "このプロジェクトをファイルマネージャーで表示します。",
     "record": "テイクを開き、録音待機のトラックを録音します。",
+    "removeTrack": "選択中のトラックとその中身を削除します。取り消し 1 回ですべて戻ります。",
     "resume": "オーディオデバイスを開き直します。プロジェクトはそのままです。",
+    "ruler": "クリックで再生位置を移動、ドラッグでスクラブ。Alt+ドラッグでループを描きます。末尾のハンドルでプロジェクトの長さを決めます。",
     "settings": "設定を開きます — テーマ、言語、ショートカット、デバイス。{{chord}}",
     "showTakes": "録音が書き込まれるフォルダーを開きます。",
+    "snap": "ドラッグが吸着するグリッド。適応はズームに追従します。",
     "solo": "このチャンネルだけを聴きます。Ctrl キーを押しながらクリックで複数ソロにできます。",
     "splitter": "ドラッグして {{region}} の大きさを変えます。矢印キーで動かし、Home で折りたたみ、End で元に戻します。",
     "stop": "停止し、書き込み中のテイクを閉じます。",
+    "tempo": "プロジェクト冒頭の 1 分あたりの拍数。すべてはティックで、秒はここから導かれます。",
     "titlebar": "このバーのどこでもドラッグするとウィンドウを移動できます。ダブルクリックで最大化します。",
+    "tool": "ポインタの動作：選択、カット、描画。",
+    "trackColour": "このトラックの色を変えます。独自の色を持たないクリップはこれに従います。",
+    "trackKind": "「トラックを追加」で作成するトラックの種類を選びます。",
     "windowClose": "ウィンドウを閉じて終了します。",
     "windowMaximize": "ウィンドウを画面いっぱいに広げます。",
     "windowMinimize": "ウィンドウをタスクバーにしまいます。",
-    "windowRestore": "ウィンドウを元の大きさに戻します。"
+    "windowRestore": "ウィンドウを元の大きさに戻します。",
+    "zoom": "タイムラインをズームします。Ctrl+ホイールでポインタの位置を中心に拡大します。"
   },
   "language": {
     "label": "言語"
@@ -55,12 +96,21 @@
     "inputChannel": "入力 {{number}}",
     "inputFor": "{{channel}} の入力",
     "inputNone": "なし",
+    "kind": {
+      "audio": "オーディオ",
+      "group": "グループ",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} をモニターする",
     "mute": "{{channel}} をミュート",
     "newTrack": "トラック {{number}}",
     "noEngine": "オーディオデバイスが開いていないため、まだミックスするものがありません。",
     "pan": "{{channel}} のパン",
-    "solo": "{{channel}} をソロ"
+    "removeTrack": "トラックを削除",
+    "removeTrackNamed": "{{track}} を削除",
+    "renameTrack": "{{channel}} の名前を変更",
+    "solo": "{{channel}} をソロ",
+    "trackKind": "種類"
   },
   "op": {
     "addClip": "クリップ追加",
@@ -123,6 +173,10 @@
     "undo": "{{gesture}} を元に戻す",
     "unsaved": "未保存の変更",
     "untitled": "無題"
+  },
+  "recording": {
+    "countIn": "カウントイン",
+    "countInDescription": "既定はオフ。録音ボタンを押した瞬間から録音が始まります。"
   },
   "regions": {
     "arrangement": "アレンジ",
@@ -203,6 +257,16 @@
       "undo": "元に戻す"
     }
   },
+  "snap": {
+    "adaptive": "適応",
+    "bar": "小節",
+    "eighth": "8分",
+    "half": "2分",
+    "off": "オフ",
+    "quarter": "4分",
+    "sixteenth": "16分",
+    "triplet": "3連符"
+  },
   "splash": {
     "loading": "Freally Ronin を起動しています"
   },
@@ -225,6 +289,11 @@
     "system": "システム",
     "toggle": "テーマを切り替える"
   },
+  "tool": {
+    "blade": "カット",
+    "draw": "描画",
+    "pointer": "選択"
+  },
   "transport": {
     "label": "トランスポート",
     "lastTake": "テイクを保存しました: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "停止中"
     },
     "stop": "停止",
+    "stopRecording": "録音を停止",
     "truncated": "テイクが途中で終わりました: {{reason}}",
     "writing": "録音中 — {{dropped}} サンプル欠落"
   },

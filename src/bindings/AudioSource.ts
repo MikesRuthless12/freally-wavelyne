@@ -39,7 +39,7 @@ sampleRate: number,
 /**
  * How many frames long it is.
  */
-frames: bigint, 
+frames: number, 
 /**
  * The chunk holding the drawn waveform, if it has been computed.
  */

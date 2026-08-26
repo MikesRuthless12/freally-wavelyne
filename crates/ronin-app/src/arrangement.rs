@@ -1,0 +1,1152 @@
+//! ⛔ **The arrangement view's half of the seam** — Phase 4, TASK-045 to
+//! TASK-051.
+//!
+//! # Why a window rather than the project
+//!
+//! ⛔ FR-013 is **200 tracks × 2 000 clips**, which is 400 000 clips. Sending
+//! them through `invoke` is hundreds of megabytes of JSON per read, and
+//! `prd.md` § 2.4 already names that shape as the mistake the meter path exists
+//! to avoid. So the front end asks for **what is on screen**: a window of
+//! tracks, and the clips inside a span of ticks. `Project::clips_between`
+//! answers it from a per-track index in time proportional to what is visible.
+//!
+//! ⚠ **The track list is not windowed and does not need to be.** Two hundred
+//! track headers is a few kilobytes; two hundred thousand clips is not.
+//!
+//! # ⛔ One door in
+//!
+//! Every edit the arrangement can make is one variant of [`ArrangementEdit`],
+//! and every variant becomes a `ronin_project::ops` gesture. There is no second
+//! path from the interface to the model — the same rule `mixer` follows, for
+//! the same reason: undo, redo, the journal, Session Rewind and the Split Sheet
+//! are four readings of one log, and a mutation that bypasses it breaks all
+//! four silently.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use ronin_project::clip::{Fade, FadeCurve};
+use ronin_project::id::{ClipId, MidiSourceId, TrackId};
+use ronin_project::op::{Edit, OpKind};
+use ronin_project::ops;
+use ronin_project::project::{Marker, ProjectSettings, TimeSigMark};
+use ronin_project::track::TrackKind;
+use ronin_project::{length, Project};
+
+/// How many notes a pattern outline carries before it is truncated.
+///
+/// ⛔ **A bound, because a pattern is untrusted input.** A file can declare a
+/// pattern with a million notes in it, and the arrangement draws a clip a
+/// centimetre high — past a few thousand strokes there is nothing left to see
+/// and every one of them costs a JSON object across the seam. ⚠ The outline says
+/// when it was truncated rather than pretending it was not.
+pub const MAX_OUTLINE_NOTES: usize = 2_048;
+
+/// One track, as the arrangement's headers draw it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ArrangementTrack {
+    /// Its identity.
+    pub id: String,
+    /// `audio`, `midi`, `group` or `master`.
+    ///
+    /// ⛔ **Audio and MIDI are distinct**, because TASK-046 draws them in
+    /// different colours *and* different shapes, and TASK-049 refuses a drop of
+    /// the wrong kind onto one.
+    pub kind: String,
+    /// What the producer calls it.
+    pub name: String,
+    /// Its colour, as `0x00RRGGBB`.
+    pub color: u32,
+    /// How tall it draws, in pixels.
+    pub height: u32,
+    /// The group it is folded into, if any.
+    pub parent_id: Option<String>,
+    /// How deep in the group tree it sits, for the header's indent.
+    ///
+    /// ⚠ Computed here rather than in the front end: the walk is bounded
+    /// against a cyclic file, and doing it per frame in TypeScript would be a
+    /// second implementation of the same walk.
+    pub depth: u32,
+    /// Muted by its own button.
+    pub muted: bool,
+    /// Soloed.
+    pub soloed: bool,
+    /// Armed for recording.
+    pub armed: bool,
+    /// Monitoring its input.
+    pub monitor: bool,
+    /// Rendered to audio to save CPU.
+    pub frozen: bool,
+    /// ⚠ Whether the chain has an instrument in it, for the generator badge.
+    pub has_generator: bool,
+    /// How many clips are on it, so a collapsed group can say what it holds.
+    pub clip_count: u32,
+}
+
+/// One clip, as the arrangement draws it.
+///
+/// ⚠ **Not a `Clip`.** The model's clip carries warp markers and a source start
+/// frame that nothing on screen reads; this carries what is drawn, and the
+/// content itself arrives separately as an outline that many clips share.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ArrangementClip {
+    /// Its identity.
+    pub id: String,
+    /// The track it sits on.
+    pub track_id: String,
+    /// Where it starts, in ticks.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How long it plays, in ticks.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// How far into the source it begins.
+    #[ts(type = "number")]
+    pub content_offset_ticks: u64,
+    /// What the producer calls it.
+    pub name: String,
+    /// Its own colour, or `None` to inherit the track's.
+    pub color: Option<u32>,
+    /// Muted.
+    pub muted: bool,
+    /// Clip gain, in decibels.
+    pub gain_db: f32,
+    /// Whether the content repeats to fill the clip.
+    pub loop_enabled: bool,
+    /// How long the fade in lasts, in ticks.
+    #[ts(type = "number")]
+    pub fade_in_ticks: u64,
+    /// How long the fade out lasts.
+    #[ts(type = "number")]
+    pub fade_out_ticks: u64,
+    /// `audio` or `midi`.
+    pub content: String,
+    /// Which source it points at. ⚠ **Many clips share one** — that is what
+    /// makes a pattern a pattern (§ 2.4b), and it is why the outline is fetched
+    /// by source rather than by clip.
+    pub source_id: String,
+    /// Per-placement transposition, in semitones.
+    pub transpose_semis: i8,
+    /// ⛔ How many clips point at this source. What *Make unique* is for, and
+    /// what tells a producer an edit is about to change thirty-two placements.
+    pub placements: u32,
+}
+
+/// What the arrangement needs to draw a frame that is not clips.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ArrangementView {
+    /// Every track, in the order it is drawn.
+    pub tracks: Vec<ArrangementTrack>,
+    /// ⛔ How far the timeline runs, in ticks — the end marker.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// Where the last clip, marker or loop end actually falls.
+    ///
+    /// ⚠ **What makes the ruler grow as content is placed near its end**
+    /// (TASK-045A) without an operation being committed for it.
+    #[ts(type = "number")]
+    pub content_end_ticks: u64,
+    /// ⛔ The two-hour ceiling, in ticks, for this project's tempo map.
+    #[ts(type = "number")]
+    pub max_length_ticks: u64,
+    /// The same ceiling in minutes, so the message can name it.
+    #[ts(type = "number")]
+    pub max_length_minutes: u64,
+    /// Ticks per quarter note.
+    pub ppq: u32,
+    /// The tempo map. ⚠ Everything is in ticks; seconds are derived.
+    pub tempo_map: Vec<ronin_project::project::TempoMark>,
+    /// The time-signature map, which is what the ruler's bars come from.
+    pub time_sig_map: Vec<TimeSigMark>,
+    /// The loop brace.
+    pub loop_span: ronin_project::project::LoopSpan,
+    /// The markers.
+    pub markers: Vec<Marker>,
+    /// The grid the arrangement snaps to, and whether the metronome is on.
+    pub settings: ProjectSettings,
+    /// How long the whole timeline lasts, in seconds, for the readout.
+    pub length_seconds: f64,
+}
+
+/// One note in a pattern's outline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct OutlineNote {
+    /// Where it starts, in ticks from the start of the pattern.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How long it lasts.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// Its pitch.
+    pub pitch: u8,
+}
+
+/// ⛔ **What a MIDI clip draws** — TASK-047, *clips drawn from their own
+/// content*.
+///
+/// ⚠ **Fetched by source, not by clip.** Thirty-two placements of one pattern
+/// share one outline, so a screen full of them is one round trip rather than
+/// thirty-two.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct PatternOutline {
+    /// Which pattern this is.
+    pub source_id: String,
+    /// How long the pattern is.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// The lowest pitch in it, so the clip can scale its rows to what is there.
+    pub low_pitch: u8,
+    /// The highest.
+    pub high_pitch: u8,
+    /// The notes, in time order.
+    pub notes: Vec<OutlineNote>,
+    /// ⚠ Whether there were more than [`MAX_OUTLINE_NOTES`] of them. Said out
+    /// loud rather than drawn as if the pattern were shorter than it is.
+    pub truncated: bool,
+}
+
+/// ⛔ **Every edit the arrangement can make, as one door.**
+///
+/// ⚠ Internally tagged and `camelCase`, like every other type that crosses the
+/// seam — see `ronin_project::op` for why the wire shape is decided once.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "do")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum ArrangementEdit {
+    /// Drags clips along the timeline, and between tracks.
+    MoveClips {
+        /// Where each one lands.
+        moves: Vec<ClipLanding>,
+    },
+    /// ⚠ `Ctrl`/`Cmd`-drag: the same landing, as copies.
+    CopyClips {
+        /// Where each copy lands.
+        moves: Vec<ClipLanding>,
+    },
+    /// Moves one clip's edge.
+    TrimClip {
+        /// Which clip.
+        clip: String,
+        /// Where it starts now.
+        #[ts(type = "number")]
+        start_tick: u64,
+        /// How long it is now.
+        #[ts(type = "number")]
+        length_ticks: u64,
+        /// How far into the source it begins now.
+        #[ts(type = "number")]
+        content_offset_ticks: u64,
+    },
+    /// ⛔ The blade. ⚠ Plural: one stroke across four clips is one undo press.
+    SplitClips {
+        /// Which clips.
+        clips: Vec<String>,
+        /// Where the cut falls.
+        #[ts(type = "number")]
+        at_tick: u64,
+    },
+    /// Deletes clips.
+    RemoveClips {
+        /// Which clips.
+        clips: Vec<String>,
+    },
+    /// Renames one.
+    RenameClip {
+        /// Which clip.
+        clip: String,
+        /// What it is called now.
+        name: String,
+    },
+    /// Recolours one, or gives it back its track's colour.
+    SetClipColor {
+        /// Which clip.
+        clip: String,
+        /// Its colour, or nothing.
+        color: Option<u32>,
+    },
+    /// Moves a clip's gain.
+    SetClipGain {
+        /// Which clip.
+        clip: String,
+        /// How much, in decibels.
+        gain_db: f32,
+    },
+    /// Mutes or unmutes a clip.
+    SetClipMuted {
+        /// Which clip.
+        clip: String,
+        /// Whether it is muted.
+        muted: bool,
+    },
+    /// Turns a clip's content repeat on or off.
+    SetClipLoop {
+        /// Which clip.
+        clip: String,
+        /// Whether it repeats.
+        loop_enabled: bool,
+    },
+    /// Drags a fade from a clip's top corner.
+    SetClipFades {
+        /// Which clip.
+        clip: String,
+        /// How long the fade in is, in ticks.
+        #[ts(type = "number")]
+        fade_in_ticks: u64,
+        /// How long the fade out is.
+        #[ts(type = "number")]
+        fade_out_ticks: u64,
+        /// Which shape both take.
+        curve: FadeCurve,
+    },
+    /// ⛔ Forks a clip off the pattern it shares — *Make unique*.
+    MakeClipUnique {
+        /// Which clip.
+        clip: String,
+    },
+    /// Places an empty pattern on a MIDI track.
+    PlacePattern {
+        /// Which track.
+        track: String,
+        /// Where it starts.
+        #[ts(type = "number")]
+        start_tick: u64,
+        /// How long it is.
+        #[ts(type = "number")]
+        length_ticks: u64,
+    },
+    /// Drags a track's bottom edge.
+    SetTrackHeight {
+        /// Which track.
+        track: String,
+        /// How tall, in pixels.
+        height: u32,
+    },
+    /// Recolours a track.
+    SetTrackColor {
+        /// Which track.
+        track: String,
+        /// Its colour, as `0x00RRGGBB`.
+        color: u32,
+    },
+    /// Folds a track into a group, or takes it out of one.
+    SetTrackParent {
+        /// Which track.
+        track: String,
+        /// Which group, or nothing.
+        parent: Option<String>,
+    },
+    /// ⛔ Drags the end of the timeline. The ceiling is two hours.
+    SetLength {
+        /// How far it runs now.
+        #[ts(type = "number")]
+        ticks: u64,
+    },
+    /// Drags the loop brace.
+    SetLoop {
+        /// Where it starts.
+        #[ts(type = "number")]
+        start: u64,
+        /// Where it ends.
+        #[ts(type = "number")]
+        end: u64,
+        /// Whether it is on.
+        enabled: bool,
+    },
+    /// Replaces every marker on the timeline.
+    SetMarkers {
+        /// The markers.
+        markers: Vec<Marker>,
+    },
+    /// Replaces the whole tempo map.
+    SetTempoMap {
+        /// The map.
+        map: Vec<ronin_project::project::TempoMark>,
+    },
+    /// Replaces the whole time-signature map.
+    SetTimeSigMap {
+        /// The map.
+        map: Vec<TimeSigMark>,
+    },
+    /// Changes the snap grid, or turns it off with a zero.
+    SetSnap {
+        /// The grid, in ticks.
+        #[ts(type = "number")]
+        ticks: u64,
+    },
+    /// Turns the metronome on or off.
+    SetMetronome {
+        /// Whether it clicks.
+        on: bool,
+    },
+}
+
+/// Where one clip lands.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ClipLanding {
+    /// Which clip.
+    pub clip: String,
+    /// Which track it lands on.
+    pub track: String,
+    /// Where it starts.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+}
+
+/// Why an arrangement edit could not become a gesture.
+///
+/// ⚠ **A sentence, not a code.** Every one of these is shown to a producer, and
+/// "the timeline runs to 120 minutes" is a thing somebody can act on where
+/// "E_RANGE" is not.
+pub type EditError = String;
+
+/// ⛔ **Turns one arrangement edit into one gesture.**
+///
+/// ⚠ It reads the project and never writes to it — `Session::commit` is what
+/// applies the result, exactly as everywhere else in the product.
+///
+/// # Errors
+/// Names the thing that was not there, in the producer's words.
+#[allow(clippy::too_many_lines)]
+pub fn gesture(
+    project: &Project,
+    edit: &ArrangementEdit,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    match edit {
+        ArrangementEdit::MoveClips { moves } => Ok(ops::move_clips_to(project, &landings(moves)?)),
+        ArrangementEdit::CopyClips { moves } => {
+            Ok(ops::duplicate_clips(project, &landings(moves)?))
+        }
+        ArrangementEdit::TrimClip {
+            clip,
+            start_tick,
+            length_ticks,
+            content_offset_ticks,
+        } => Ok(ops::trim_clip(
+            clip_id(clip)?,
+            *start_tick,
+            *length_ticks,
+            *content_offset_ticks,
+        )),
+        ArrangementEdit::SplitClips { clips, at_tick } => {
+            // ⛔ **One operation for the whole stroke.** A blade drawn across
+            // four clips is one gesture, so undoing it is one press — see
+            // `op::Operation`'s note on granularity.
+            let mut edits = Vec::new();
+            for text in clips {
+                if let Some((_, mut cut)) = ops::split_clip(project, clip_id(text)?, *at_tick) {
+                    edits.append(&mut cut);
+                }
+            }
+            if edits.is_empty() {
+                return Err("the cut did not fall inside any of those clips".to_owned());
+            }
+            Ok((OpKind::TrimClip, edits))
+        }
+        ArrangementEdit::RemoveClips { clips } => {
+            let ids: Result<Vec<ClipId>, EditError> =
+                clips.iter().map(|text| clip_id(text)).collect();
+            Ok(ops::remove_clips(&ids?))
+        }
+        ArrangementEdit::RenameClip { clip, name } => {
+            Ok(ops::rename_clip(clip_id(clip)?, name.clone()))
+        }
+        ArrangementEdit::SetClipColor { clip, color } => {
+            ops::set_clip_color(project, clip_id(clip)?, *color)
+                .ok_or_else(|| "there is no such clip".to_owned())
+        }
+        ArrangementEdit::SetClipGain { clip, gain_db } => {
+            Ok(ops::set_clip_gain(clip_id(clip)?, *gain_db))
+        }
+        ArrangementEdit::SetClipMuted { clip, muted } => {
+            Ok(ops::set_clip_muted(clip_id(clip)?, *muted))
+        }
+        ArrangementEdit::SetClipLoop { clip, loop_enabled } => {
+            Ok(ops::set_clip_loop(clip_id(clip)?, *loop_enabled))
+        }
+        ArrangementEdit::SetClipFades {
+            clip,
+            fade_in_ticks,
+            fade_out_ticks,
+            curve,
+        } => ops::set_clip_fades(
+            project,
+            clip_id(clip)?,
+            Fade {
+                length_ticks: *fade_in_ticks,
+                curve: *curve,
+            },
+            Fade {
+                length_ticks: *fade_out_ticks,
+                curve: *curve,
+            },
+        )
+        .ok_or_else(|| "there is no such clip".to_owned()),
+        ArrangementEdit::MakeClipUnique { clip } => ops::make_clip_unique(project, clip_id(clip)?)
+            .ok_or_else(|| "only a MIDI clip can be made unique".to_owned()),
+        ArrangementEdit::PlacePattern {
+            track,
+            start_tick,
+            length_ticks,
+        } => {
+            let id = track_id(track)?;
+            let found = project
+                .track(id)
+                .ok_or_else(|| "there is no such track".to_owned())?;
+            if found.kind != TrackKind::Midi {
+                // ⛔ TASK-049's rule, at the model rather than at the cursor: a
+                // pattern belongs on a MIDI track and nowhere else.
+                return Err("a pattern can only go on a MIDI track".to_owned());
+            }
+            let pattern = ronin_project::source::MidiSource::empty("Pattern", *length_ticks);
+            let source_id = pattern.id;
+            let (_, mut edits) = ops::add_midi_source(pattern);
+            // ⚠ The pattern first, then the clip that points at it — the second
+            // edit sees the first through `Staged`. Reversed, it is refused as a
+            // dangling reference.
+            let (_, mut placed) = ops::place_pattern(
+                id,
+                source_id,
+                *start_tick,
+                *length_ticks,
+                pattern_name(project),
+            );
+            edits.append(&mut placed);
+            Ok((OpKind::AddClip, edits))
+        }
+        ArrangementEdit::SetTrackHeight { track, height } => {
+            Ok(ops::set_track_height(track_id(track)?, *height))
+        }
+        ArrangementEdit::SetTrackColor { track, color } => {
+            Ok(ops::set_track_color(track_id(track)?, *color))
+        }
+        ArrangementEdit::SetTrackParent { track, parent } => {
+            let parent = match parent {
+                Some(text) => Some(track_id(text)?),
+                None => None,
+            };
+            ops::set_track_parent(project, track_id(track)?, parent).ok_or_else(|| {
+                "a track cannot be folded into itself or into one of its own children".to_owned()
+            })
+        }
+        ArrangementEdit::SetLength { ticks } => Ok(ops::set_length(*ticks)),
+        ArrangementEdit::SetLoop {
+            start,
+            end,
+            enabled,
+        } => Ok(ops::set_loop(*start, *end, *enabled)),
+        ArrangementEdit::SetMarkers { markers } => Ok(ops::set_markers(markers.clone())),
+        ArrangementEdit::SetTempoMap { map } => Ok(ops::set_tempo_map(map.clone())),
+        ArrangementEdit::SetTimeSigMap { map } => Ok(ops::set_time_sig_map(map.clone())),
+        ArrangementEdit::SetSnap { ticks } => Ok(ops::set_settings(ProjectSettings {
+            snap_ticks: *ticks,
+            ..project.settings().clone()
+        })),
+        ArrangementEdit::SetMetronome { on } => Ok(ops::set_settings(ProjectSettings {
+            metronome: *on,
+            ..project.settings().clone()
+        })),
+    }
+}
+
+/// A name for a new pattern that says which one it is.
+fn pattern_name(project: &Project) -> String {
+    format!("Pattern {}", project.midi_sources().count() + 1)
+}
+
+/// Parses every landing, or names the first one that is not an id.
+fn landings(moves: &[ClipLanding]) -> Result<Vec<(ClipId, TrackId, u64)>, EditError> {
+    moves
+        .iter()
+        .map(|landing| {
+            Ok((
+                clip_id(&landing.clip)?,
+                track_id(&landing.track)?,
+                landing.start_tick,
+            ))
+        })
+        .collect()
+}
+
+/// ⛔ Garbage is an error, never a nil id — see `ronin_project::id`.
+fn clip_id(text: &str) -> Result<ClipId, EditError> {
+    ClipId::parse(text).ok_or_else(|| "that is not a clip id".to_owned())
+}
+
+/// The same, for a track.
+fn track_id(text: &str) -> Result<TrackId, EditError> {
+    TrackId::parse(text).ok_or_else(|| "that is not a track id".to_owned())
+}
+
+/// The same, for a pattern.
+fn source_id(text: &str) -> Result<MidiSourceId, EditError> {
+    MidiSourceId::parse(text).ok_or_else(|| "that is not a pattern id".to_owned())
+}
+
+/// ⛔ **Everything the arrangement draws that is not a clip.**
+#[must_use]
+pub fn view(project: &Project) -> ArrangementView {
+    let tracks = project
+        .tracks()
+        .iter()
+        .map(|track| ArrangementTrack {
+            id: track.id.to_string(),
+            kind: match track.kind {
+                TrackKind::Audio => "audio",
+                TrackKind::Midi => "midi",
+                TrackKind::Group => "group",
+                TrackKind::Master => "master",
+            }
+            .to_owned(),
+            name: track.name.clone(),
+            color: track.color,
+            height: track.height,
+            parent_id: track.parent_id.map(|parent| parent.to_string()),
+            depth: depth_of(project, track.id),
+            muted: track.muted,
+            soloed: track.soloed,
+            armed: track.armed,
+            monitor: track.monitor,
+            frozen: track.frozen,
+            has_generator: track
+                .chain
+                .devices
+                .iter()
+                .any(|device| device.domain == ronin_project::track::Domain::Instrument),
+            // ⚠ From the index, not by building the list — see
+            // `Project::clip_count_on`.
+            clip_count: project.clip_count_on(track.id) as u32,
+        })
+        .collect();
+
+    let length_ticks = project.length_ticks();
+    ArrangementView {
+        tracks,
+        length_ticks,
+        content_end_ticks: project.content_end_tick(),
+        max_length_ticks: project.max_length_ticks(),
+        max_length_minutes: length::MAX_LENGTH_MINUTES,
+        ppq: project.ppq(),
+        tempo_map: project.tempo_map().to_vec(),
+        time_sig_map: project.time_sig_map().to_vec(),
+        loop_span: project.loop_span(),
+        markers: project.markers().to_vec(),
+        settings: project.settings().clone(),
+        length_seconds: project.seconds_at(project.timeline_end_tick()),
+    }
+}
+
+/// How deep in the group tree a track sits.
+///
+/// ⚠ Bounded by the track count. A project file can carry a parent cycle, and an
+/// unbounded walk over one hangs the arrangement on open — the same guard
+/// `ops::set_track_parent` and `Mixer::feeds` both carry.
+fn depth_of(project: &Project, track: TrackId) -> u32 {
+    let mut depth = 0;
+    let mut at = project.track(track).and_then(|found| found.parent_id);
+    for _ in 0..project.track_count() {
+        let Some(current) = at else {
+            break;
+        };
+        depth += 1;
+        at = project.track(current).and_then(|found| found.parent_id);
+    }
+    depth
+}
+
+/// ⛔ **The clips inside the visible window** — the virtualised read.
+///
+/// ⚠ Half-open in ticks, and a clip counts if any part of it is inside. A clip
+/// that started before the window and is still playing is the case a naive
+/// filter drops, and it draws as a hole in the middle of somebody's arrangement.
+#[must_use]
+pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<ArrangementClip> {
+    let mut found = Vec::new();
+    for track in tracks {
+        for clip in project.clips_between(*track, from, to) {
+            let (content, source, transpose) = match &clip.content {
+                ronin_project::ClipContent::Audio {
+                    source_id,
+                    transpose_semis,
+                    ..
+                } => ("audio", source_id.to_string(), *transpose_semis),
+                ronin_project::ClipContent::Midi {
+                    source_id,
+                    transpose_semis,
+                } => ("midi", source_id.to_string(), *transpose_semis),
+            };
+            found.push(ArrangementClip {
+                id: clip.id.to_string(),
+                track_id: clip.track_id.to_string(),
+                start_tick: clip.start_tick,
+                length_ticks: clip.length_ticks,
+                content_offset_ticks: clip.content_offset_ticks,
+                name: clip.name.clone(),
+                color: clip.color,
+                muted: clip.muted,
+                gain_db: clip.gain_db,
+                loop_enabled: clip.loop_enabled,
+                fade_in_ticks: clip.fade_in.length_ticks,
+                fade_out_ticks: clip.fade_out.length_ticks,
+                content: content.to_owned(),
+                source_id: source,
+                transpose_semis: transpose,
+                placements: clip
+                    .content
+                    .midi_source()
+                    .map_or(1, |id| project.placements_of(id) as u32),
+            });
+        }
+    }
+    found
+}
+
+/// ⛔ **What a MIDI clip draws** — one outline per pattern, however many clips
+/// point at it.
+///
+/// # Errors
+/// When the id is not a pattern id, or names a pattern this project does not
+/// have.
+pub fn outline(project: &Project, source: &str) -> Result<PatternOutline, EditError> {
+    let id = source_id(source)?;
+    let pattern = project
+        .midi_source(id)
+        .ok_or_else(|| "there is no such pattern".to_owned())?;
+
+    let ordered = pattern.notes_in_time_order();
+    let truncated = ordered.len() > MAX_OUTLINE_NOTES;
+    let notes: Vec<OutlineNote> = ordered
+        .iter()
+        .take(MAX_OUTLINE_NOTES)
+        .map(|note| OutlineNote {
+            start_tick: note.start_tick,
+            length_ticks: note.length_ticks,
+            pitch: note.pitch,
+        })
+        .collect();
+
+    // ⚠ The range over EVERY note, not only the ones that survived the cap —
+    // otherwise a truncated pattern draws its notes at the wrong height.
+    let low = ordered.iter().map(|note| note.pitch).min().unwrap_or(60);
+    let high = ordered.iter().map(|note| note.pitch).max().unwrap_or(72);
+
+    Ok(PatternOutline {
+        source_id: id.to_string(),
+        length_ticks: pattern.length_ticks,
+        low_pitch: low,
+        high_pitch: high,
+        notes,
+        truncated,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ronin_project::id::AuthorId;
+    use ronin_project::track::Track;
+
+    const BAR: u64 = 3840;
+
+    fn session() -> (Project, TrackId, ClipId, MidiSourceId) {
+        let author = AuthorId::new();
+        let mut project = Project::new(author, "Arrangement", 0);
+        let track = Track::new(TrackKind::Midi, "Drums");
+        let track_id = track.id;
+        project.commit(ops::add_track(track), 1).unwrap().unwrap();
+
+        let pattern = ronin_project::source::MidiSource::empty("Verse", BAR);
+        let source = pattern.id;
+        project
+            .commit(ops::add_midi_source(pattern), 2)
+            .unwrap()
+            .unwrap();
+        let placed = project
+            .commit(ops::place_pattern(track_id, source, 0, BAR, "Verse 1"), 3)
+            .unwrap()
+            .unwrap();
+        let clip = placed
+            .edits
+            .iter()
+            .find_map(|edit| match &edit.after {
+                ronin_project::Value::Clip(clip) => Some(clip.id),
+                _ => None,
+            })
+            .expect("a clip");
+        (project, track_id, clip, source)
+    }
+
+    fn run(project: &mut Project, edit: &ArrangementEdit, at: i64) {
+        let gesture = gesture(project, edit).expect("the edit becomes a gesture");
+        project
+            .commit(gesture, at)
+            .expect("and the gesture applies")
+            .expect("and it changed something");
+    }
+
+    #[test]
+    fn the_view_carries_what_the_ruler_and_the_headers_need() {
+        let (project, track, _, _) = session();
+        let view = view(&project);
+        assert_eq!(view.tracks.len(), 1);
+        assert_eq!(view.tracks[0].id, track.to_string());
+        assert_eq!(view.tracks[0].kind, "midi");
+        assert_eq!(view.tracks[0].clip_count, 1);
+        assert_eq!(view.ppq, 960);
+        assert_eq!(view.max_length_minutes, 120);
+        assert!(view.max_length_ticks > view.length_ticks);
+        assert!(view.length_seconds > 0.0);
+    }
+
+    #[test]
+    fn the_window_asks_for_what_is_on_screen_and_gets_it() {
+        let (project, track, clip, _) = session();
+        let visible = clips(&project, &[track], 0, BAR * 4);
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].id, clip.to_string());
+        assert_eq!(visible[0].content, "midi");
+        assert!(clips(&project, &[track], BAR * 8, BAR * 9).is_empty());
+    }
+
+    #[test]
+    fn a_blade_across_four_clips_is_one_operation() {
+        // ⛔ Granularity is a product decision: one stroke, one undo press.
+        let (mut project, track, _, source) = session();
+        let mut ids = Vec::new();
+        for n in 1..4 {
+            let placed = project
+                .commit(
+                    ops::place_pattern(track, source, BAR * n, BAR, format!("Verse {n}")),
+                    10 + n as i64,
+                )
+                .unwrap()
+                .unwrap();
+            ids.push(
+                placed
+                    .edits
+                    .iter()
+                    .find_map(|edit| match &edit.after {
+                        ronin_project::Value::Clip(clip) => Some(clip.id.to_string()),
+                        _ => None,
+                    })
+                    .expect("a clip"),
+            );
+        }
+        // The blade falls in the middle of the second clip only.
+        let edit = ArrangementEdit::SplitClips {
+            clips: ids.clone(),
+            at_tick: BAR + BAR / 2,
+        };
+        let (kind, edits) = gesture(&project, &edit).expect("a cut");
+        assert_eq!(kind, OpKind::TrimClip);
+        assert_eq!(edits.len(), 2, "one clip cut, two halves");
+
+        // ⚠ And a stroke that misses everything says so rather than committing
+        // an operation that changes nothing.
+        let miss = ArrangementEdit::SplitClips {
+            clips: ids,
+            at_tick: BAR * 40,
+        };
+        assert!(gesture(&project, &miss).is_err());
+    }
+
+    #[test]
+    fn a_pattern_can_only_be_placed_on_a_midi_track() {
+        // ⛔ TASK-049's rule, at the model. The cursor refuses it too, but the
+        // model is what makes the refusal true.
+        let (mut project, _, _, _) = session();
+        let audio = Track::new(TrackKind::Audio, "Vocal");
+        let audio_id = audio.id;
+        project.commit(ops::add_track(audio), 20).unwrap().unwrap();
+
+        let edit = ArrangementEdit::PlacePattern {
+            track: audio_id.to_string(),
+            start_tick: 0,
+            length_ticks: BAR,
+        };
+        let refused = gesture(&project, &edit);
+        assert!(refused.is_err(), "{refused:?}");
+        assert!(refused.unwrap_err().contains("MIDI"));
+    }
+
+    #[test]
+    fn placing_a_pattern_brings_the_pattern_with_it() {
+        let (mut project, track, _, _) = session();
+        let before = project.midi_sources().count();
+        run(
+            &mut project,
+            &ArrangementEdit::PlacePattern {
+                track: track.to_string(),
+                start_tick: BAR * 4,
+                length_ticks: BAR * 2,
+            },
+            21,
+        );
+        assert_eq!(project.midi_sources().count(), before + 1);
+        assert_eq!(project.clips_on(track).len(), 2);
+    }
+
+    #[test]
+    fn every_clip_edit_reaches_the_clip_through_the_one_door() {
+        let (mut project, track, clip, _) = session();
+        let text = clip.to_string();
+
+        run(
+            &mut project,
+            &ArrangementEdit::RenameClip {
+                clip: text.clone(),
+                name: "Chorus".to_owned(),
+            },
+            30,
+        );
+        assert_eq!(project.clip(clip).unwrap().name, "Chorus");
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetClipGain {
+                clip: text.clone(),
+                gain_db: -3.0,
+            },
+            31,
+        );
+        assert!((project.clip(clip).unwrap().gain_db + 3.0).abs() < f32::EPSILON);
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetClipFades {
+                clip: text.clone(),
+                fade_in_ticks: 120,
+                fade_out_ticks: 240,
+                curve: FadeCurve::EqualPower,
+            },
+            32,
+        );
+        assert_eq!(project.clip(clip).unwrap().fade_in.length_ticks, 120);
+
+        run(
+            &mut project,
+            &ArrangementEdit::MoveClips {
+                moves: vec![ClipLanding {
+                    clip: text.clone(),
+                    track: track.to_string(),
+                    start_tick: BAR * 6,
+                }],
+            },
+            33,
+        );
+        assert_eq!(project.clip(clip).unwrap().start_tick, BAR * 6);
+
+        run(
+            &mut project,
+            &ArrangementEdit::CopyClips {
+                moves: vec![ClipLanding {
+                    clip: text.clone(),
+                    track: track.to_string(),
+                    start_tick: BAR * 8,
+                }],
+            },
+            34,
+        );
+        assert_eq!(project.clips_on(track).len(), 2);
+
+        run(
+            &mut project,
+            &ArrangementEdit::MakeClipUnique { clip: text.clone() },
+            35,
+        );
+        assert_eq!(project.midi_sources().count(), 2, "the clip forked");
+
+        run(
+            &mut project,
+            &ArrangementEdit::RemoveClips { clips: vec![text] },
+            36,
+        );
+        assert!(project.clip(clip).is_none());
+    }
+
+    #[test]
+    fn the_timeline_edits_reach_the_project_header() {
+        let (mut project, _, _, _) = session();
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetLength { ticks: BAR * 64 },
+            40,
+        );
+        assert_eq!(project.length_ticks(), BAR * 64);
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetLoop {
+                start: BAR,
+                end: BAR * 5,
+                enabled: true,
+            },
+            41,
+        );
+        assert!(project.loop_span().enabled);
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetMarkers {
+                markers: vec![Marker {
+                    tick: BAR * 2,
+                    name: "Drop".to_owned(),
+                    color: 0x00FF_0055,
+                }],
+            },
+            42,
+        );
+        assert_eq!(project.markers().len(), 1);
+
+        run(&mut project, &ArrangementEdit::SetSnap { ticks: 480 }, 43);
+        assert_eq!(project.settings().snap_ticks, 480);
+        run(
+            &mut project,
+            &ArrangementEdit::SetMetronome { on: true },
+            44,
+        );
+        assert!(project.settings().metronome);
+        // ⚠ And the snap survived the metronome edit, which a settings replace
+        // that did not read the existing block would have wiped.
+        assert_eq!(project.settings().snap_ticks, 480);
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetTimeSigMap {
+                map: vec![TimeSigMark {
+                    tick: 0,
+                    numerator: 7,
+                    denominator: 8,
+                }],
+            },
+            45,
+        );
+        assert_eq!(project.time_sig_map()[0].numerator, 7);
+    }
+
+    #[test]
+    fn an_outline_is_fetched_once_however_many_placements_share_it() {
+        let (mut project, track, _, source) = session();
+        let author = project.log().author();
+        project
+            .commit(
+                ops::add_notes(
+                    source,
+                    vec![
+                        ops::note(author, 0, 240, 36, 100),
+                        ops::note(author, 960, 240, 42, 90),
+                    ],
+                ),
+                50,
+            )
+            .unwrap()
+            .unwrap();
+        for n in 1..8 {
+            project
+                .commit(
+                    ops::place_pattern(track, source, BAR * n, BAR, "Verse"),
+                    50 + n as i64,
+                )
+                .unwrap()
+                .unwrap();
+        }
+
+        let outline = outline(&project, &source.to_string()).expect("an outline");
+        assert_eq!(outline.notes.len(), 2);
+        assert_eq!(outline.low_pitch, 36);
+        assert_eq!(outline.high_pitch, 42);
+        assert!(!outline.truncated);
+
+        // ⛔ Eight clips, one pattern — which is what makes a pattern a pattern.
+        let drawn = clips(&project, &[track], 0, BAR * 16);
+        assert_eq!(drawn.len(), 8);
+        for clip in &drawn {
+            assert_eq!(clip.source_id, source.to_string());
+            assert_eq!(clip.placements, 8);
+        }
+    }
+
+    #[test]
+    fn a_pattern_with_more_notes_than_the_cap_says_so() {
+        // ⛔ Untrusted input. A file can declare a million notes and the clip is
+        // a centimetre high; the outline is bounded and honest about it.
+        let (mut project, _, _, source) = session();
+        let author = project.log().author();
+        let notes: Vec<_> = (0..(MAX_OUTLINE_NOTES as u64 + 10))
+            .map(|n| ops::note(author, n * 4, 4, 60, 100))
+            .collect();
+        project
+            .commit(ops::add_notes(source, notes), 60)
+            .unwrap()
+            .unwrap();
+
+        let outline = outline(&project, &source.to_string()).expect("an outline");
+        assert_eq!(outline.notes.len(), MAX_OUTLINE_NOTES);
+        assert!(outline.truncated);
+    }
+
+    #[test]
+    fn garbage_from_the_webview_is_an_error_and_never_a_nil_id() {
+        let (project, _, _, _) = session();
+        for edit in [
+            ArrangementEdit::RenameClip {
+                clip: "not-an-id".to_owned(),
+                name: "x".to_owned(),
+            },
+            ArrangementEdit::SetTrackHeight {
+                track: String::new(),
+                height: 100,
+            },
+        ] {
+            assert!(gesture(&project, &edit).is_err(), "{edit:?}");
+        }
+        assert!(outline(&project, "nonsense").is_err());
+    }
+
+    #[test]
+    fn a_group_reports_its_depth_so_the_header_can_indent_it() {
+        let (mut project, track, _, _) = session();
+        let group = Track::new(TrackKind::Group, "Bus");
+        let group_id = group.id;
+        project.commit(ops::add_track(group), 70).unwrap().unwrap();
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetTrackParent {
+                track: track.to_string(),
+                parent: Some(group_id.to_string()),
+            },
+            71,
+        );
+        let view = view(&project);
+        let child = view
+            .tracks
+            .iter()
+            .find(|found| found.id == track.to_string())
+            .expect("the child");
+        assert_eq!(child.depth, 1);
+        assert_eq!(child.parent_id, Some(group_id.to_string()));
+
+        // ⛔ And a fold into itself is refused with a sentence, not a panic.
+        let refused = gesture(
+            &project,
+            &ArrangementEdit::SetTrackParent {
+                track: group_id.to_string(),
+                parent: Some(group_id.to_string()),
+            },
+        );
+        assert!(refused.is_err());
+    }
+}

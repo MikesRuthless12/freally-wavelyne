@@ -1,11 +1,19 @@
 /**
  * The mixer, as the UI sees it.
  *
- * ⛔ **The engine owns the mixer and this holds a projection of it.** Every
- * change is posted to Rust and the answer comes back from Rust; nothing here
- * edits a local copy and hopes the two agree. That is Build Philosophy §5 —
- * *"where two pieces of code can answer the same question, add a test that they
- * agree"* — resolved by not having two.
+ * ⛔ **A track is a PROJECT entity, and the rack is a projection of it.**
+ * TASK-045B. Every gesture here names a `trackId` and becomes an `Operation`,
+ * so a fader move is undoable, saved, journalled and — in Phase 9 — broadcast,
+ * exactly like every other change in the product.
+ *
+ * ⚠ **This replaced a rack that edited `ronin_audio::mixer::Mixer` directly.**
+ * Nothing in the interface committed a project operation, so Undo and Redo were
+ * permanently greyed out, the unsaved marker never appeared and the journal was
+ * always empty — with a full set of green tests proving the model could do all
+ * of it. See `crates/ronin-app/src/mixer.rs`.
+ *
+ * ⛔ **One direction.** Nothing here edits a local copy and hopes the two
+ * agree — Build Philosophy §5, resolved by not having two.
  *
  * ⚠ **`audible` is computed in Rust, not here.** The solo rule (a soloed track
  * inside a group, a soloed group, a muted ancestor beating a solo) is subtle
@@ -14,19 +22,12 @@
  * broken".
  */
 
-import { create } from 'zustand';
-
-import type { ChannelStrip } from '../bindings/ChannelStrip';
 import type { MixerState } from '../bindings/MixerState';
-import { callBackend } from '../lib/backend';
+import { callBackend, callBackendResult } from '../lib/backend';
 
-interface Store {
-  readonly strips: readonly ChannelStrip[];
-  /** ⚠ `false` until the first read answers. Outside Tauri it stays false. */
-  readonly loaded: boolean;
-}
+import { useMixer } from './seam';
 
-export const useMixer = create<Store>(() => ({ strips: [], loaded: false }));
+export { useMixer } from './seam';
 
 /**
  * The top of the fader's travel, in decibels.
@@ -56,32 +57,50 @@ export async function refreshMixer(): Promise<void> {
 }
 
 /**
- * Posts a change and reads the result back.
+ * Posts a change and takes the rack out of the answer.
  *
- * ⛔ **Refreshed after every change, and that is not laziness.** A fader move
- * changes one number, but a *solo* press changes `audible` on every strip in the
- * session — and a mute on a group changes it for all of its children. Updating
- * only the strip that was touched would leave the rest of the rack lit wrongly
- * until something else happened to refresh it.
+ * ⛔ **One round trip, not two.** Every mixer command returns the whole rack,
+ * because a change to one strip changes others: a solo press changes `audible`
+ * on every strip in the session, and a mute on a group changes it for all of
+ * its children. It used to post and then read back separately, which meant two
+ * sequential IPC hops before a button visibly moved — owner's requirement,
+ * 2026-08-26: pressing a button has to feel instantaneous.
  */
-async function change(command: string, args: Record<string, unknown>): Promise<void> {
-  await callBackend(command, args);
-  await refreshMixer();
+async function change(command: string, args: Record<string, unknown>): Promise<boolean> {
+  const { value, error } = await callBackendResult<MixerState>(command, args);
+  if (error !== undefined) {
+    useMixer.setState({ problem: error });
+    return false;
+  }
+  if (value === undefined) return false;
+  useMixer.setState({ strips: value.strips, loaded: true, problem: undefined });
+  return true;
 }
 
-/** Moves a fader. */
-export async function setGain(channel: number, gainDb: number): Promise<void> {
-  await change('mixer_set_gain', { channel, gainDb });
+/** Clears whatever was refused last. */
+export function dismissMixerProblem(): void {
+  useMixer.setState({ problem: undefined });
 }
 
-/** Moves a pan control. */
-export async function setPan(channel: number, pan: number): Promise<void> {
-  await change('mixer_set_pan', { channel, pan });
+/**
+ * Moves a fader.
+ *
+ * ⚠ `track` is `null` for the master, which is a project **field** rather than
+ * a `Track` — it is the one channel nobody adds, removes, arms or folds into a
+ * group. See `ronin_project::op::ProjectField::MasterGainDb`.
+ */
+export async function setGain(track: string | null, gainDb: number): Promise<void> {
+  await change('mixer_set_gain', { track, gainDb });
+}
+
+/** Moves a pan control. ⚠ See [[setGain]] for the master. */
+export async function setPan(track: string | null, pan: number): Promise<void> {
+  await change('mixer_set_pan', { track, pan });
 }
 
 /** Presses mute. */
-export async function setMute(channel: number, mute: boolean): Promise<void> {
-  await change('mixer_set_mute', { channel, mute });
+export async function setMute(track: string, mute: boolean): Promise<void> {
+  await change('mixer_set_mute', { track, mute });
 }
 
 /**
@@ -91,8 +110,8 @@ export async function setMute(channel: number, mute: boolean): Promise<void> {
  * event rather than this deciding — a store that sniffed the keyboard would be
  * a second place that knows what the modifier means.
  */
-export async function pressSolo(channel: number, additive: boolean): Promise<void> {
-  await change('mixer_press_solo', { channel, additive });
+export async function pressSolo(track: string, additive: boolean): Promise<void> {
+  await change('mixer_press_solo', { track, additive });
 }
 
 /**
@@ -102,8 +121,8 @@ export async function pressSolo(channel: number, additive: boolean): Promise<voi
  * see [[setMonitor]]. A producer who has selected a microphone and left
  * monitoring off wants the take recorded and their room quiet.
  */
-export async function setInput(channel: number, input: number | null): Promise<void> {
-  await change('mixer_set_input', { channel, input });
+export async function setInput(track: string, input: number | null): Promise<void> {
+  await change('mixer_set_input', { track, input });
 }
 
 /**
@@ -113,13 +132,51 @@ export async function setInput(channel: number, input: number | null): Promise<v
  * instant an input was chosen puts a live microphone into the monitors at
  * whatever volume they happen to be on, which is feedback in somebody's room.
  */
-export async function setMonitor(channel: number, monitor: boolean): Promise<void> {
-  await change('mixer_set_monitor', { channel, monitor });
+export async function setMonitor(track: string, monitor: boolean): Promise<void> {
+  await change('mixer_set_monitor', { track, monitor });
 }
 
-/** Adds a track. */
-export async function addTrack(name: string): Promise<void> {
-  await change('mixer_add_track', { name });
+/** Adds a track. ⚠ `kind` is `audio`, `midi` or `group`. */
+export async function addTrack(kind: string, name: string): Promise<void> {
+  await change('mixer_add_track', { kind, name });
+}
+
+/** Renames a track. ⛔ One name — a track *is* its mixer strip. */
+export async function renameTrack(track: string, name: string): Promise<void> {
+  await change('mixer_rename_track', { track, name });
+}
+
+/**
+ * ⛔ **Deletes the selected track** — owner's requirement, TASK-045C.
+ *
+ * ⚠ **The next track is selected**, falling back to the previous one when the
+ * last track was the one deleted. The neighbour is asked for **before** the
+ * delete, because afterwards the deleted track is not in the order to have one.
+ *
+ * ⛔ The master cannot be deleted and there is no argument that would name it:
+ * it has no `trackId` at all.
+ */
+export async function removeTrack(track: string): Promise<void> {
+  const next = await callBackend<string | null>('mixer_next_selection', { track });
+  if (await change('mixer_remove_track', { track })) {
+    useMixer.setState({ selected: next ?? null });
+  }
+}
+
+/**
+ * ⛔ **Reorders the rack** — owner's requirement, TASK-045D.
+ *
+ * ⚠ One operation for the whole drag, so one undo press puts the order back.
+ * The order is the **project's**, which is what the arrangement's track headers
+ * and the `.ronin` file read too.
+ */
+export async function reorderTracks(order: readonly string[]): Promise<void> {
+  await change('mixer_reorder_tracks', { order: [...order] });
+}
+
+/** Selects a strip, or clears the selection. */
+export function selectStrip(track: string | null): void {
+  useMixer.setState({ selected: track });
 }
 
 /** Clears a latched clip indicator. */
@@ -129,5 +186,5 @@ export async function clearClip(channel: number): Promise<void> {
 
 /** ⚠ Tests only. */
 export function resetMixerForTest(): void {
-  useMixer.setState({ strips: [], loaded: false });
+  useMixer.setState({ strips: [], loaded: false, selected: null, problem: undefined });
 }

@@ -366,7 +366,12 @@ pub fn read(path: &Path) -> Result<Replay, JournalError> {
                 Err(_) => replay.skipped += 1,
             },
             RECORD_SNAPSHOT => match serde_json::from_slice::<Project>(payload) {
-                Ok(project) => {
+                Ok(mut project) => {
+                    // ⛔ **The second of the two doors a `Project` arrives
+                    // through from disk.** The per-track clip index is derived
+                    // and is not in the record; it is rebuilt from the clips
+                    // that are. See `Project::reindex`.
+                    project.reindex();
                     // ⚠ A snapshot supersedes everything before it, which is
                     // what makes replay bounded rather than proportional to the
                     // session.

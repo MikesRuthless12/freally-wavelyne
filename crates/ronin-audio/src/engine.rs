@@ -87,6 +87,14 @@ pub struct Controls {
     /// because if the hardware has gone, stopping is right whatever was asked
     /// for.
     device_stop: AtomicBool,
+    /// ⛔ **How long the count-in is, in subticks.** Zero is none.
+    ///
+    /// ⚠ Read by the callback at the moment a record request is taken, rather
+    /// than being pushed into the transport from the UI thread — the transport
+    /// belongs to the audio thread and nothing else may write to it. One atomic,
+    /// because a count-in is one distance: see
+    /// `ronin_audio::transport::Transport::count_in_subticks`.
+    count_in: AtomicU64,
 }
 
 impl Controls {
@@ -103,6 +111,21 @@ impl Controls {
     /// Asks the transport to record.
     pub fn record(&self) {
         self.request.store(REQUEST_RECORD, Ordering::Release);
+    }
+
+    /// ⛔ **Sets the count-in, in subticks.** Zero — the default — is none.
+    ///
+    /// ⚠ Written by the UI thread and read by the callback when it takes a
+    /// record request, so a producer who changes the setting mid-session gets
+    /// the new value on their next take rather than on their next launch.
+    pub fn set_count_in(&self, subticks: u64) {
+        self.count_in.store(subticks, Ordering::Release);
+    }
+
+    /// How long the count-in is, in subticks.
+    #[must_use]
+    pub fn count_in(&self) -> u64 {
+        self.count_in.load(Ordering::Acquire)
     }
 
     /// Asks the playhead to move, in subticks.
@@ -193,7 +216,12 @@ impl Controls {
         match self.request.swap(REQUEST_NONE, Ordering::AcqRel) {
             REQUEST_PLAY => transport.play(),
             REQUEST_STOP => transport.stop(),
-            REQUEST_RECORD => transport.record(),
+            REQUEST_RECORD => {
+                // ⛔ Read here, on the audio thread, at the moment the request
+                // is taken — so the take counts in by what Settings says now.
+                transport.set_count_in_subticks(self.count_in());
+                transport.record();
+            }
             _ => {}
         }
         // ⛔ **Applied LAST, and from its own word.** A device that has failed
@@ -1113,7 +1141,12 @@ mod tests {
         // the same block. One ordinary button — "record from the selection
         // start" — posts both inside one block gap.
         let mut harness = harness();
-        harness.transport.set_count_in(1);
+        // ⚠ Through `Controls`, which is where the count-in now lives: the
+        // transport belongs to the audio thread, and the callback reads the
+        // setting at the moment it takes the record request.
+        harness
+            .controls
+            .set_count_in(harness.transport.signatures().at(0).subticks_per_bar());
 
         harness.controls.locate(8 * SUBTICKS_PER_QUARTER);
         harness.controls.record();

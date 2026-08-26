@@ -1,0 +1,384 @@
+/**
+ * The arrangement, as the UI sees it — Phase 4.
+ *
+ * ⛔ **Rust owns the project and this holds a projection of it.** Same rule as
+ * `state/mixer.ts` and `state/project.ts`, for the same reason: Build
+ * Philosophy §5 is resolved by not having two answers to one question. Every
+ * edit is one [[ArrangementEdit]] posted to the one door, and what comes back
+ * is what the model actually holds.
+ *
+ * ⛔ **A window, not the project.** FR-013 is 200 tracks × 2 000 clips, and
+ * pushing four hundred thousand clips through `invoke` is the shape `prd.md`
+ * § 2.4 names as the mistake the meter path exists to avoid. The store keeps
+ * the clips inside the visible span of ticks and reloads when the view moves
+ * past the margin it fetched.
+ *
+ * ⚠ **The playhead is NOT here.** It arrives at frame rate in the meter
+ * snapshot — see `state/meters.ts` — because a playhead through `invoke` is a
+ * playhead that lags under exactly the load that makes somebody watch it.
+ */
+
+import type { ArrangementClip } from '../bindings/ArrangementClip';
+import type { ArrangementEdit } from '../bindings/ArrangementEdit';
+import type { PatternOutline } from '../bindings/PatternOutline';
+import type { Peaks } from '../bindings/Peaks';
+import type { SeamState } from '../bindings/SeamState';
+import { callBackend, callBackendResult } from '../lib/backend';
+import { snapTicks, snapTo, type SnapMode } from '../lib/bars';
+
+import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
+
+export { useArrangement, DEFAULT_PIXELS_PER_TICK, TOOLS, type Tool } from './seam';
+
+/**
+ * ⛔ **Subticks per tick, mirrored from `ronin_audio::transport`.**
+ *
+ * ⚠ The playhead arrives in subticks because that is the unit the transport
+ * counts in; the arrangement draws in ticks. A mirrored constant is safe here
+ * for the reason `MAX_FADER_DB`'s is: nothing on this side ever sends a subtick
+ * back, so a drift would change where the line is drawn and could not change
+ * what the audio does. ⚠ `transport.locate` is the one exception, and it
+ * multiplies by this same constant.
+ */
+export const SUBTICKS_PER_TICK = 1 << 16;
+
+/** The smallest zoom: how few pixels one tick may be worth. */
+export const MIN_PIXELS_PER_TICK = 0.0008;
+
+/** The largest: one tick nearly a pixel wide, which is sample-level editing. */
+export const MAX_PIXELS_PER_TICK = 0.8;
+
+/**
+ * How far outside the visible span the clip window is fetched.
+ *
+ * ⚠ **A margin rather than an exact fit**, so an ordinary scroll redraws from
+ * what is already here instead of waiting for a round trip. Half a screen each
+ * way is the point where a fast drag still finds clips already loaded and a
+ * slow one is not fetching four times as much as it draws.
+ */
+const WINDOW_MARGIN = 0.5;
+
+/** Reads the arrangement, the rack and the project summary back. */
+export async function refreshArrangement(): Promise<void> {
+  absorb(await callBackend<SeamState>('arrangement_state'));
+}
+
+/**
+ * ⛔ **The one door from a gesture to the model.**
+ *
+ * ⚠ `callBackendResult`, not `callBackend`: every refusal here is a sentence a
+ * producer can act on — the two-hour ceiling, a fold that would make a track its
+ * own parent, a pattern dropped on an audio track. Swallowing them leaves a drag
+ * that appears to do nothing, which is the failure this application is least
+ * allowed to have with somebody's arrangement.
+ */
+export async function edit(change: ArrangementEdit): Promise<boolean> {
+  const { value, error } = await callBackendResult<SeamState>('arrangement_edit', {
+    edit: change,
+  });
+  if (error !== undefined) {
+    useArrangement.setState({ problem: error });
+    return false;
+  }
+  if (value === undefined) return false;
+  absorb(value);
+  // ⚠ The clips are refetched because an edit can add, remove or move any of
+  // them — including outside the window, which is where a `Ctrl`-drag copy
+  // lands when the producer drags past the edge.
+  await reloadClips(true);
+  return true;
+}
+
+/** Clears whatever was refused last. */
+export function dismissArrangementProblem(): void {
+  useArrangement.setState({ problem: undefined });
+}
+
+/** How wide the canvas is, in ticks, at the current zoom. */
+function visibleTicks(width: number): number {
+  const { pixelsPerTick } = useArrangement.getState();
+  return width / Math.max(pixelsPerTick, MIN_PIXELS_PER_TICK);
+}
+
+/** How wide the canvas is, in CSS pixels. ⚠ Published by the component. */
+let canvasWidth = 1200;
+
+/** Records the canvas width, so the window loader knows what is on screen. */
+export function setCanvasWidth(width: number): void {
+  canvasWidth = Math.max(1, width);
+}
+
+/**
+ * Fetches the clips for the visible span, if the one we have does not cover it.
+ *
+ * ⚠ `force` is for after an edit, where the clips changed without the window
+ * moving.
+ */
+export async function reloadClips(force = false): Promise<void> {
+  const state = useArrangement.getState();
+  const view = state.view;
+  if (view === undefined) return;
+
+  const span = visibleTicks(canvasWidth);
+  const margin = span * WINDOW_MARGIN;
+  const from = Math.max(0, Math.floor(state.scrollTicks - margin));
+  const to = Math.ceil(state.scrollTicks + span + margin);
+
+  if (!force && from >= state.window.from && to <= state.window.to) return;
+
+  const tracks = view.tracks.map((track) => track.id);
+  if (tracks.length === 0) {
+    useArrangement.setState({ clips: [], window: { from, to } });
+    return;
+  }
+  const clips = await callBackend<ArrangementClip[]>('arrangement_clips', {
+    tracks,
+    fromTick: from,
+    toTick: to,
+  });
+  if (clips === undefined) return;
+  useArrangement.setState({ clips, window: { from, to } });
+  void loadContentFor(clips);
+}
+
+/**
+ * Fetches the outlines and waveforms the visible clips need.
+ *
+ * ⛔ **By source, not by clip**, because thirty-two placements of one pattern
+ * share one outline — which is what makes a pattern a pattern (§ 2.4b) and what
+ * turns a screen full of them into one round trip.
+ *
+ * ⚠ A source that fails is remembered as failed rather than retried every
+ * frame: a recording whose file has moved would otherwise be a fetch a second,
+ * for ever, for a clip that draws as missing either way.
+ */
+const asked = new Set<string>();
+
+async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> {
+  const midi = new Set<string>();
+  const audio = new Set<string>();
+  for (const clip of clips) {
+    if (asked.has(clip.sourceId)) continue;
+    if (clip.content === 'midi') midi.add(clip.sourceId);
+    else audio.add(clip.sourceId);
+  }
+  for (const source of midi) {
+    asked.add(source);
+    const outline = await callBackend<PatternOutline>('arrangement_outline', { source });
+    if (outline !== undefined) {
+      useArrangement.setState((state) => ({
+        outlines: { ...state.outlines, [source]: outline },
+      }));
+    }
+  }
+  for (const source of audio) {
+    asked.add(source);
+    const peaks = await callBackend<Peaks>('arrangement_peaks', { source });
+    if (peaks !== undefined) {
+      useArrangement.setState((state) => ({ peaks: { ...state.peaks, [source]: peaks } }));
+    }
+  }
+}
+
+/**
+ * ⛔ **Zoom, anchored under the pointer.**
+ *
+ * ⚠ **Logarithmic**, so one wheel notch is the same *proportional* change at
+ * every zoom — a linear step is unusably coarse zoomed in and unusably fine
+ * zoomed out. ⛔ And anchored: the tick under the cursor stays under the cursor,
+ * which is the difference between zooming and zooming-and-then-hunting.
+ */
+export function zoomAt(factor: number, pointerX: number): void {
+  const state = useArrangement.getState();
+  const before = state.pixelsPerTick;
+  const after = Math.min(MAX_PIXELS_PER_TICK, Math.max(MIN_PIXELS_PER_TICK, before * factor));
+  if (after === before) return;
+  // The tick the pointer is over, before and after.
+  const tickUnder = state.scrollTicks + pointerX / before;
+  const scrollTicks = Math.max(0, tickUnder - pointerX / after);
+  useArrangement.setState({ pixelsPerTick: after, scrollTicks });
+  void reloadClips();
+}
+
+/** Scrolls the timeline, never past the beginning. */
+export function scrollTicksBy(delta: number): void {
+  useArrangement.setState((state) => ({
+    scrollTicks: Math.max(0, state.scrollTicks + delta),
+  }));
+  void reloadClips();
+}
+
+/** Scrolls to an absolute tick. */
+export function scrollToTick(tick: number): void {
+  useArrangement.setState({ scrollTicks: Math.max(0, tick) });
+  void reloadClips();
+}
+
+/** Scrolls the track list. */
+export function scrollTracksBy(delta: number, max: number): void {
+  useArrangement.setState((state) => ({
+    scrollY: Math.min(Math.max(0, max), Math.max(0, state.scrollY + delta)),
+  }));
+}
+
+/** Chooses the snap grid. */
+export function setSnap(snap: SnapMode): void {
+  useArrangement.setState({ snap });
+}
+
+/** Chooses the tool the pointer performs. */
+export function setTool(tool: Tool): void {
+  useArrangement.setState({ tool });
+}
+
+/** How many ticks the current grid division is. */
+export function currentGrid(): number {
+  const state = useArrangement.getState();
+  const view = state.view;
+  if (view === undefined) return 0;
+  const signature = view.timeSigMap[0] ?? { tick: 0, numerator: 4, denominator: 4 };
+  return snapTicks(state.snap, signature, view.ppq, state.pixelsPerTick);
+}
+
+/** A tick, snapped to the current grid. */
+export function snapTick(tick: number): number {
+  return snapTo(tick, currentGrid());
+}
+
+/** Replaces the selection. */
+export function selectClips(ids: readonly string[]): void {
+  useArrangement.setState({ selection: [...ids] });
+}
+
+/** Adds to or removes from the selection — `Shift`/`Ctrl`-click. */
+export function toggleClip(id: string): void {
+  useArrangement.setState((state) => ({
+    selection: state.selection.includes(id)
+      ? state.selection.filter((other) => other !== id)
+      : [...state.selection, id],
+  }));
+}
+
+/** Moves the playhead. ⚠ In ticks; the transport counts in subticks. */
+export async function locateTick(tick: number): Promise<void> {
+  await callBackend('transport_locate', {
+    subticks: Math.max(0, Math.round(tick)) * SUBTICKS_PER_TICK,
+  });
+}
+
+/** ⚠ Tests only. */
+export function resetArrangementForTest(): void {
+  asked.clear();
+  canvasWidth = 1200;
+  useArrangement.setState({
+    view: undefined,
+    clips: [],
+    window: { from: 0, to: 0 },
+    outlines: {},
+    peaks: {},
+    selection: [],
+    pixelsPerTick: DEFAULT_PIXELS_PER_TICK,
+    scrollTicks: 0,
+    scrollY: 0,
+    snap: 'adaptive',
+    tool: 'pointer',
+    problem: undefined,
+  });
+}
+
+/**
+ * ⛔ **Puts a recording on a track** — TASK-049.
+ *
+ * ⚠ `path` is what a drag from Ronin's own File Explorer will carry. Until that
+ * panel exists, `undefined` opens the native picker — the same property that
+ * makes a picker's result trustworthy anywhere else in the product: a page can
+ * hand a command any string, but it cannot pick a file for somebody.
+ *
+ * ⛔ **Audio onto audio tracks.** Rust refuses anything else with a sentence,
+ * and the cursor refuses it before the drop — the rule is in both places
+ * because one of them is what stops the mistake and the other is what makes the
+ * refusal true.
+ */
+export async function importAudio(
+  track: string,
+  startTick: number,
+  path?: string,
+): Promise<boolean> {
+  const { value, error } = await callBackendResult<SeamState | null>('arrangement_import', {
+    path: path ?? null,
+    track,
+    startTick: Math.max(0, Math.round(startTick)),
+  });
+  if (error !== undefined) {
+    useArrangement.setState({ problem: error });
+    return false;
+  }
+  // ⚠ `null` is a cancelled picker, not a failure.
+  if (value === undefined || value === null) return false;
+  absorb(value);
+  await reloadClips(true);
+  return true;
+}
+
+/**
+ * Puts a marker on the timeline.
+ *
+ * ⚠ **The whole set is replaced**, because that is the shape the model's one
+ * compound field takes — see `ProjectField::Markers`. It is still one operation
+ * and one undo press.
+ */
+export async function addMarker(tick: number, name: string): Promise<void> {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return;
+  const markers = [
+    ...view.markers.filter((marker) => marker.tick !== Math.round(tick)),
+    { tick: Math.max(0, Math.round(tick)), name, color: 0x00fb_bf24 },
+  ].sort((left, right) => left.tick - right.tick);
+  await edit({ do: 'setMarkers', markers });
+}
+
+/** Takes a marker off the timeline. */
+export async function removeMarker(tick: number): Promise<void> {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return;
+  await edit({ do: 'setMarkers', markers: view.markers.filter((m) => m.tick !== tick) });
+}
+
+/**
+ * Sets the tempo at the start of the project.
+ *
+ * ⚠ **The mark at tick zero, not the whole map.** A producer typing in the
+ * tempo field means "this session is at 128", and replacing the map would throw
+ * away every tempo change they had drawn.
+ */
+export async function setTempo(bpm: number): Promise<void> {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return;
+  const map =
+    view.tempoMap.length === 0
+      ? [{ tick: 0, bpm, curve: 'instant' as const }]
+      : view.tempoMap.map((mark, at) => (at === 0 ? { ...mark, bpm } : mark));
+  await edit({ do: 'setTempoMap', map });
+}
+
+/** Sets the time signature at the start of the project. */
+export async function setTimeSignature(numerator: number, denominator: number): Promise<void> {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return;
+  const map =
+    view.timeSigMap.length === 0
+      ? [{ tick: 0, numerator, denominator }]
+      : view.timeSigMap.map((mark, at) => (at === 0 ? { ...mark, numerator, denominator } : mark));
+  await edit({ do: 'setTimeSigMap', map });
+}
+
+/**
+ * ⛔ **Folds a track into a group, or takes it out of one** — TASK-050.
+ *
+ * ⚠ Refused with a sentence when it would make a track its own ancestor. A
+ * cycle is silence plus an unbounded walk, and it is caught in the model rather
+ * than discovered in the mixer.
+ */
+export async function setTrackParent(track: string, parent: string | null): Promise<void> {
+  await edit({ do: 'setTrackParent', track, parent });
+}

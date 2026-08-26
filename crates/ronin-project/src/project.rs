@@ -22,7 +22,7 @@
 //! 400,000 of them. FR-012 wants ten thousand operations undone in under 16 ms,
 //! which a linear scan per edit cannot do.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -30,6 +30,7 @@ use ts_rs::TS;
 
 use crate::clip::{Clip, ClipContent};
 use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, ProjectId, TrackId};
+use crate::length;
 use crate::log::OperationLog;
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, Operation, ProjectField, Target,
@@ -71,6 +72,7 @@ pub enum TempoCurve {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct TempoMark {
     /// Where it takes effect.
+    #[ts(type = "number")]
     pub tick: u64,
     /// Beats per minute from here.
     pub bpm: f64,
@@ -84,6 +86,7 @@ pub struct TempoMark {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct TimeSigMark {
     /// Where it takes effect.
+    #[ts(type = "number")]
     pub tick: u64,
     /// Beats per bar.
     pub numerator: u8,
@@ -97,8 +100,10 @@ pub struct TimeSigMark {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct LoopSpan {
     /// Where it starts, in ticks.
+    #[ts(type = "number")]
     pub start: u64,
     /// Where it ends, in ticks.
+    #[ts(type = "number")]
     pub end: u64,
     /// Whether it is on.
     pub enabled: bool,
@@ -110,6 +115,7 @@ pub struct LoopSpan {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct Marker {
     /// Where it sits.
+    #[ts(type = "number")]
     pub tick: u64,
     /// What it is called.
     pub name: String,
@@ -138,6 +144,7 @@ pub struct Scene {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct ProjectSettings {
     /// The grid the arrangement snaps to, in ticks. Zero is off.
+    #[ts(type = "number")]
     pub snap_ticks: u64,
     /// Whether the metronome is on.
     pub metronome: bool,
@@ -188,7 +195,9 @@ pub struct Project {
     schema_version: u32,
     id: ProjectId,
     name: String,
+    #[ts(type = "number")]
     created_at: i64,
+    #[ts(type = "number")]
     modified_at: i64,
     ronin_version: String,
     tempo_map: Vec<TempoMark>,
@@ -205,7 +214,160 @@ pub struct Project {
     master_chain: DeviceChain,
     scenes: Vec<Scene>,
     settings: ProjectSettings,
+    /// ⛔ **The master fader and pan** — see [`crate::op::ProjectField`].
+    ///
+    /// ⚠ `serde(default)` for the same reason `length_ticks` has one: a
+    /// `.ronin` written before these existed opens at unity and centred, which
+    /// is what it sounded like when it was saved.
+    #[serde(default)]
+    master_gain_db: f32,
+    #[serde(default)]
+    master_pan: f32,
+    /// ⛔ **How far the timeline runs** — TASK-045A, owner's requirement.
+    ///
+    /// ⚠ `serde(default)` because it arrives in schema 1 after the first
+    /// projects were written: a `.ronin` saved before this field existed opens
+    /// with a zero here, and [`Self::length_ticks`] answers with the default
+    /// length rather than with a timeline of nothing. ⛔ FR-010 — never refuse a
+    /// file for a field it could not have had.
+    #[serde(default)]
+    #[ts(type = "number")]
+    length_ticks: u64,
     log: OperationLog,
+    /// ⛔ **Which clips sit on which track, in tick order.**
+    ///
+    /// ⚠ **Derived, never authored.** [`Self::write`] is the only thing that
+    /// touches it, and it is rebuilt by [`Self::reindex`] at the two doors a
+    /// project can arrive through from disk.
+    ///
+    /// ⛔ **Why it exists at all.** `clips_on` used to filter the whole clip
+    /// map, which is O(every clip in the project) per call. FR-013 is 200 tracks
+    /// × 2 000 clips — 400 000 of them — and the arrangement view asks per
+    /// track, per frame. The flat map is still the storage (see the module
+    /// header for why); this is the order the arrangement reads it in.
+    ///
+    /// ⚠ **It is compared by `PartialEq` on purpose.** That is what makes a
+    /// door that forgets to `reindex` fail `a_session_survives_a_round_trip`
+    /// loudly instead of silently answering "no clips on that track".
+    #[serde(skip)]
+    #[ts(skip)]
+    index: ClipIndex,
+}
+
+/// ⛔ **The per-track clip index.** See [`Project::index`].
+///
+/// ⚠ A `BTreeSet` of `(start_tick, id)` rather than a `Vec`: a clip's start
+/// moves on every drag, and keeping a vector sorted through that is a linear
+/// remove plus a linear insert per moved clip — one gesture moving eight clips
+/// on a 2 000-clip track would walk 32 000 entries. The set is `log n` both
+/// ways, and `(start, id)` keeps two clips that begin on the same tick
+/// distinct and deterministically ordered.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct ClipIndex {
+    by_track: BTreeMap<TrackId, TrackClips>,
+    /// ⛔ **How many clips point at each pattern.**
+    ///
+    /// ⚠ **Found by the FR-013 perf gate, and it was the worst thing in Phase
+    /// 4.** `placements_of` counted by walking every clip in the project — and
+    /// the arrangement asks it **once per visible clip**, so a screenful of
+    /// sixty-five clips over a 400 000-clip project was sixty-five scans of four
+    /// hundred thousand entries. Measured: **57 seconds for one frame's query.**
+    /// A count kept here is `log n` and cannot drift, because
+    /// [`Project::write`] is the only thing that changes a clip.
+    by_source: BTreeMap<MidiSourceId, u32>,
+    /// ⛔ **Every clip's end tick, as a multiset.**
+    ///
+    /// ⚠ Same shape and same reason as [`TrackClips::lengths`]: the arrangement
+    /// asks `content_end_tick` on every read to decide how far the ruler runs,
+    /// and answering it by walking every clip cost 22 ms at FR-013's size —
+    /// more than a frame, for one number. A high-water mark would not do: it
+    /// never comes back down when the last clip is deleted, and a value that
+    /// differed between a live project and the same project reopened would
+    /// break the `PartialEq` that catches a door forgetting to reindex.
+    ends: BTreeMap<u64, u32>,
+}
+
+/// One track's clips, in the order the arrangement draws them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct TrackClips {
+    /// `(start_tick, id)`, so two clips beginning on the same tick stay
+    /// distinct and deterministically ordered.
+    order: BTreeSet<(u64, ClipId)>,
+    /// ⛔ **How long the longest clip on this track is**, as a multiset of
+    /// lengths.
+    ///
+    /// ⚠ **This is what makes the window query exact rather than nearly
+    /// right.** The index is keyed by *start*, so a clip that began four bars
+    /// before the visible window and runs into it sorts before the window and a
+    /// forward-only scan misses it — which draws as a hole in the middle of
+    /// somebody's arrangement. Knowing the longest clip on the track bounds how
+    /// far back the scan has to reach, exactly.
+    ///
+    /// ⚠ A multiset rather than a single `u64` high-water mark, because a
+    /// high-water mark never comes back down after the long clip is deleted —
+    /// and a value that differs between a live project and the same project
+    /// reopened would break the `PartialEq` that catches a door forgetting to
+    /// reindex.
+    lengths: BTreeMap<u64, u32>,
+}
+
+impl TrackClips {
+    /// The longest clip on this track, in ticks.
+    fn longest(&self) -> u64 {
+        self.lengths.keys().next_back().copied().unwrap_or(0)
+    }
+}
+
+impl ClipIndex {
+    /// Puts a clip in its track's order.
+    fn insert(&mut self, clip: &Clip) {
+        let track = self.by_track.entry(clip.track_id).or_default();
+        track.order.insert((clip.start_tick, clip.id));
+        *track.lengths.entry(clip.length_ticks).or_insert(0) += 1;
+        *self.ends.entry(clip.end_tick()).or_insert(0) += 1;
+        if let Some(source) = clip.content.midi_source() {
+            *self.by_source.entry(source).or_insert(0) += 1;
+        }
+    }
+
+    /// Decrements a multiset entry, dropping it at zero.
+    ///
+    /// ⚠ Shared by all three counters so they cannot fall out of step with each
+    /// other — three copies of "subtract one, remove at zero" is three places
+    /// for an off-by-one that only shows up after a delete.
+    fn release<K: Ord + Copy>(counts: &mut BTreeMap<K, u32>, key: K) {
+        if let Some(count) = counts.get_mut(&key) {
+            *count -= 1;
+            if *count == 0 {
+                counts.remove(&key);
+            }
+        }
+    }
+
+    /// Takes a clip out of its track's order.
+    ///
+    /// ⚠ Takes the clip **as it was**, not the id alone: the key carries the
+    /// start tick, so removing by id would need a scan of the whole track.
+    fn remove(&mut self, clip: &Clip) {
+        if !self.by_track.contains_key(&clip.track_id) {
+            return;
+        }
+        Self::release(&mut self.ends, clip.end_tick());
+        if let Some(source) = clip.content.midi_source() {
+            Self::release(&mut self.by_source, source);
+        }
+        let Some(track) = self.by_track.get_mut(&clip.track_id) else {
+            return;
+        };
+        track.order.remove(&(clip.start_tick, clip.id));
+        Self::release(&mut track.lengths, clip.length_ticks);
+        if track.order.is_empty() {
+            // ⚠ Emptied rather than left behind. A session that adds and
+            // removes ten thousand tracks would otherwise keep ten thousand
+            // empty sets alive for the life of the project.
+            self.by_track.remove(&clip.track_id);
+        }
+    }
 }
 
 impl Project {
@@ -241,7 +403,21 @@ impl Project {
             master_chain: DeviceChain::default(),
             scenes: Vec::new(),
             settings: ProjectSettings::default(),
+            master_gain_db: 0.0,
+            master_pan: 0.0,
+            // ⚠ Read from the tempo map that was just built, not from a
+            // constant: five minutes is five minutes at whatever tempo the
+            // project opens at. See `length`.
+            length_ticks: length::default_ticks(
+                PPQ,
+                &[TempoMark {
+                    tick: 0,
+                    bpm: 120.0,
+                    curve: TempoCurve::Instant,
+                }],
+            ),
             log: OperationLog::new(author),
+            index: ClipIndex::default(),
         }
     }
 
@@ -356,15 +532,156 @@ impl Project {
     }
 
     /// Every clip on one track, in tick order.
+    ///
+    /// ⛔ **O(the clips on that track)**, through [`Self::index`], not O(every
+    /// clip in the project). The arrangement asks this per track while it
+    /// draws, and FR-013's project has 400 000 clips in it.
     #[must_use]
     pub fn clips_on(&self, track: TrackId) -> Vec<&Clip> {
-        let mut clips: Vec<&Clip> = self
-            .clips
-            .values()
-            .filter(|clip| clip.track_id == track)
-            .collect();
-        clips.sort_by_key(|clip| (clip.start_tick, clip.id));
-        clips
+        self.index
+            .by_track
+            .get(&track)
+            .map(|entry| {
+                entry
+                    .order
+                    .iter()
+                    .filter_map(|(_, id)| self.clips.get(id))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// ⛔ **Every clip on one track that is visible in a span of ticks.**
+    ///
+    /// What the arrangement's virtualised window actually asks for. `from` and
+    /// `to` are half-open, and a clip counts if any part of it is inside —
+    /// including one that starts before the window and runs into it, which is
+    /// the case a naive `start >= from` filter drops and which draws as a hole
+    /// in the middle of somebody's arrangement.
+    ///
+    /// ⚠ The scan starts at the **first clip that could still be playing**
+    /// rather than at the head of the track, which is what keeps this
+    /// proportional to what is on screen. ⛔ It cannot simply start at `from`:
+    /// the index is keyed by start tick, and a two-minute clip that began four
+    /// bars ago sorts before the window.
+    #[must_use]
+    pub fn clips_between(&self, track: TrackId, from: u64, to: u64) -> Vec<&Clip> {
+        let Some(entry) = self.index.by_track.get(&track) else {
+            return Vec::new();
+        };
+        if to <= from {
+            return Vec::new();
+        }
+        // ⛔ **Exactly as far back as the longest clip on this track**, and no
+        // further. Anything starting earlier than that cannot possibly still be
+        // playing at `from`. See `TrackClips::lengths`.
+        let reach = from.saturating_sub(entry.longest());
+        let mut found: Vec<&Clip> = Vec::new();
+        for (_, id) in entry
+            .order
+            .range((reach, ClipId::nil())..(to, ClipId::nil()))
+        {
+            if let Some(clip) = self.clips.get(id) {
+                if clip.end_tick() > from {
+                    found.push(clip);
+                }
+            }
+        }
+        found
+    }
+
+    /// ⛔ **How many clips are on one track**, without building a list of them.
+    ///
+    /// ⚠ **Found by the FR-013 perf gate**, not by review. The arrangement's
+    /// track headers show a clip count, and `clips_on(id).len()` was answering
+    /// it — which allocates a `Vec` of every clip on the track, per track, per
+    /// read. At 200 tracks × 2 000 clips that is four hundred thousand
+    /// references materialised to produce two hundred integers, and it put the
+    /// whole-project cost back into a call that had just been made proportional
+    /// to the window.
+    #[must_use]
+    pub fn clip_count_on(&self, track: TrackId) -> usize {
+        self.index
+            .by_track
+            .get(&track)
+            .map_or(0, |entry| entry.order.len())
+    }
+
+    /// ⛔ **The tick the last clip in the project ends on.**
+    ///
+    /// What makes the ruler *grow as content is placed near its end* — TASK-045A
+    /// — without any operation being committed for it. The timeline the
+    /// arrangement draws is the larger of this and [`Self::length_ticks`], so
+    /// dropping a clip past the end extends the view and costs no undo press.
+    #[must_use]
+    pub fn content_end_tick(&self) -> u64 {
+        // ⚠ The clips' end comes from the index — see `ClipIndex::ends`. The
+        // markers and the loop brace are walked, and that is fine: there are
+        // tens of them, not four hundred thousand.
+        self.index
+            .ends
+            .keys()
+            .next_back()
+            .copied()
+            .into_iter()
+            .chain(self.markers.iter().map(|marker| marker.tick))
+            .chain(std::iter::once(self.loop_span.end))
+            .max()
+            .unwrap_or(0)
+    }
+
+    /// ⛔ **How far the timeline runs**, in ticks — the end marker a producer
+    /// can drag.
+    ///
+    /// ⚠ A project written before this field existed carries a zero, and gets
+    /// the default length rather than a timeline of nothing. See the field.
+    #[must_use]
+    pub fn length_ticks(&self) -> u64 {
+        if self.length_ticks == 0 {
+            length::default_ticks(self.ppq, &self.tempo_map)
+        } else {
+            self.length_ticks
+        }
+    }
+
+    /// ⛔ **The two-hour ceiling, in ticks, for this project's tempo map.**
+    #[must_use]
+    pub fn max_length_ticks(&self) -> u64 {
+        length::max_ticks(self.ppq, &self.tempo_map)
+    }
+
+    /// How far the arrangement draws: the length, or the content if it runs
+    /// past it, and never past the ceiling.
+    #[must_use]
+    pub fn timeline_end_tick(&self) -> u64 {
+        self.length_ticks()
+            .max(self.content_end_tick())
+            .min(self.max_length_ticks())
+    }
+
+    /// Where a tick falls, in seconds. ⚠ Derived — see [`crate::timeline`].
+    #[must_use]
+    pub fn seconds_at(&self, tick: u64) -> f64 {
+        crate::timeline::seconds_at(tick, self.ppq, &self.tempo_map)
+    }
+
+    /// ⛔ **Rebuilds the derived clip index.**
+    ///
+    /// ⚠ `pub(crate)`, deliberately: it changes no project content — every
+    /// clip, track and note is exactly where it was — but it is not something a
+    /// caller outside this crate should be able to reach, and the mutation gate
+    /// only inspects `pub`. The two doors that need it are the manifest reader
+    /// and the journal's snapshot record, which are the only two places a
+    /// `Project` is deserialised.
+    ///
+    /// ⛔ **Forgetting it is a loud failure, not a quiet one**, because the
+    /// index takes part in `PartialEq` — see the field.
+    pub(crate) fn reindex(&mut self) {
+        let mut index = ClipIndex::default();
+        for clip in self.clips.values() {
+            index.insert(clip);
+        }
+        self.index = index;
     }
 
     /// How many clips there are, on every track.
@@ -401,6 +718,18 @@ impl Project {
         &self.master_chain
     }
 
+    /// The master fader, in decibels.
+    #[must_use]
+    pub const fn master_gain_db(&self) -> f32 {
+        self.master_gain_db
+    }
+
+    /// The master's pan.
+    #[must_use]
+    pub const fn master_pan(&self) -> f32 {
+        self.master_pan
+    }
+
     /// The clip-launcher scenes. ⚠ Empty until TASK-177.
     #[must_use]
     pub fn scenes(&self) -> &[Scene] {
@@ -425,10 +754,9 @@ impl Project {
     /// knows an edit is about to change thirty-two placements rather than one.
     #[must_use]
     pub fn placements_of(&self, source: MidiSourceId) -> usize {
-        self.clips
-            .values()
-            .filter(|clip| clip.content.midi_source() == Some(source))
-            .count()
+        // ⛔ From the index. See `ClipIndex::by_source` for the 57-second frame
+        // this replaced.
+        self.index.by_source.get(&source).copied().unwrap_or(0) as usize
     }
 
     // ── Writing ─────────────────────────────────────────────────────────────
@@ -583,6 +911,9 @@ impl Project {
                     // reach — and the undo would then restore a track with no
                     // clips on it.
                     self.clips.retain(|_, clip| clip.track_id != *id);
+                    // ⚠ And so does its whole entry in the index, which is one
+                    // removal rather than one per clip.
+                    self.index.by_track.remove(id);
                     displaced
                 }
                 Value::Track(track) => {
@@ -604,22 +935,45 @@ impl Project {
                 })
             }
 
+            // ⚠ Both arms keep [`Self::index`] in step. It is the only
+            // derived state in the project, and this is the only function that
+            // writes any state at all — so there is exactly one place it can
+            // fall out of step, which is this one.
             Target::Clip { id } => match &edit.after {
-                Value::Absent => self
-                    .clips
-                    .remove(id)
-                    .map_or(Value::Absent, |clip| Value::Clip(Box::new(clip))),
-                Value::Clip(clip) => self
-                    .clips
-                    .insert(*id, (**clip).clone())
-                    .map_or(Value::Absent, |old| Value::Clip(Box::new(old))),
+                Value::Absent => self.clips.remove(id).map_or(Value::Absent, |clip| {
+                    self.index.remove(&clip);
+                    Value::Clip(Box::new(clip))
+                }),
+                Value::Clip(clip) => {
+                    let displaced = self.clips.insert(*id, (**clip).clone());
+                    if let Some(old) = &displaced {
+                        // ⛔ Removed under its OLD key. A whole-clip replace is
+                        // how a clip moves between tracks, so the track it is
+                        // filed under may be about to change.
+                        self.index.remove(old);
+                    }
+                    self.index.insert(clip);
+                    displaced.map_or(Value::Absent, |old| Value::Clip(Box::new(old)))
+                }
                 _ => Value::Absent,
             },
 
             Target::ClipField { id, field } => {
-                self.clips.get_mut(id).map_or(Value::Absent, |clip| {
+                // ⚠ The clip is taken out of the index under the key it had,
+                // changed, and put back under the key it has. `start_tick` and
+                // `length_ticks` are both part of that key, and both are
+                // dragged constantly.
+                let Some(before) = self.clips.get(id).cloned() else {
+                    return Value::Absent;
+                };
+                self.index.remove(&before);
+                let displaced = self.clips.get_mut(id).map_or(Value::Absent, |clip| {
                     write_clip_field(clip, *field, &edit.after)
-                })
+                });
+                if let Some(after) = self.clips.get(id) {
+                    self.index.insert(after);
+                }
+                displaced
             }
 
             Target::MidiSource { id } => match &edit.after {
@@ -737,6 +1091,30 @@ impl Project {
                     self.loop_span.enabled = flag;
                 }
                 Value::Bool(previous)
+            }
+            ProjectField::MasterGainDb => {
+                let previous = self.master_gain_db;
+                if let Some(gain) = after.as_real() {
+                    self.master_gain_db = gain as f32;
+                }
+                Value::Real(f64::from(previous))
+            }
+            ProjectField::MasterPan => {
+                let previous = self.master_pan;
+                if let Some(pan) = after.as_real() {
+                    self.master_pan = pan as f32;
+                }
+                Value::Real(f64::from(previous))
+            }
+            ProjectField::Length => {
+                // ⚠ `length_ticks()` rather than the field, so an undo of the
+                // first ever length drag restores the default the project was
+                // drawn with rather than the zero a pre-TASK-045A file carried.
+                let previous = self.length_ticks();
+                if let Some(ticks) = after.as_ticks() {
+                    self.length_ticks = ticks;
+                }
+                Value::Ticks(previous)
             }
 
             // ── The compound fields ─────────────────────────────────────
@@ -972,6 +1350,31 @@ impl<'a> Staged<'a> {
         }
     }
 
+    /// ⛔ **The two-hour ceiling, enforced in one place.**
+    ///
+    /// TASK-045A: *said out loud, enforced in one place, and reported when it
+    /// is reached rather than silently refusing a drop.* Every tick that can
+    /// extend the timeline — a clip's end, the loop brace, a marker, the
+    /// length marker itself — comes through here, and the message names the
+    /// limit in minutes and where the producer actually was.
+    ///
+    /// ⚠ It is also the bound that stops a hostile file: the peak cache, the
+    /// undo log and the arrangement's virtualised window are all sized from the
+    /// timeline, so an unbounded tick in a manifest is an allocation until the
+    /// process dies (HANDOFF trap 3).
+    fn check_inside_timeline(&self, tick: u64) -> Result<(), ApplyError> {
+        let ppq = self.project.ppq;
+        let map = &self.project.tempo_map;
+        if length::fits(tick, ppq, map) {
+            Ok(())
+        } else {
+            Err(ApplyError::OutOfRange {
+                what: "the timeline".to_owned(),
+                detail: length::too_long(tick, ppq, map),
+            })
+        }
+    }
+
     /// Whether this edit may be applied. ⛔ Never writes to the project.
     fn check(&self, edit: &Edit) -> Result<(), ApplyError> {
         match (&edit.target, &edit.after) {
@@ -989,6 +1392,38 @@ impl<'a> Staged<'a> {
             ) => {
                 for id in order {
                     self.require_track(*id)?;
+                }
+                Ok(())
+            }
+            (
+                Target::ProjectField {
+                    field: ProjectField::Length,
+                },
+                Value::Ticks(ticks),
+            ) => {
+                if *ticks < length::MIN_LENGTH_TICKS {
+                    return Err(ApplyError::OutOfRange {
+                        what: "the timeline".to_owned(),
+                        detail: format!("{ticks} ticks, and a project is at least one bar long"),
+                    });
+                }
+                self.check_inside_timeline(*ticks)
+            }
+            (
+                Target::ProjectField {
+                    field: ProjectField::LoopEnd,
+                },
+                Value::Ticks(ticks),
+            ) => self.check_inside_timeline(*ticks),
+            (
+                Target::ProjectField {
+                    field: ProjectField::Markers,
+                },
+                Value::Markers(markers),
+            ) => {
+                for marker in markers {
+                    check_name(&marker.name)?;
+                    self.check_inside_timeline(marker.tick)?;
                 }
                 Ok(())
             }
@@ -1023,12 +1458,30 @@ impl<'a> Staged<'a> {
                 // 4 — which is exactly why it is closed now rather than after
                 // the arrangement view wires the two together.
                 check_gain(clip.gain_db)?;
+                // ⛔ A clip cannot be placed past the end of representable
+                // time, and "the end of time" is two hours — see
+                // `check_inside_timeline`.
+                self.check_inside_timeline(clip.end_tick())?;
                 self.require_clip_source(clip)?;
                 Ok(())
             }
             (Target::ClipField { id, field }, value) => {
                 let clip = self.require_clip(*id)?;
-                check_clip_field(clip, *field, value)
+                check_clip_field(clip, *field, value)?;
+                // ⚠ The end the clip WOULD have. Checking `clip.end_tick()`
+                // here would measure the edge that is being moved away from,
+                // which is the shape of bug that lets a drag land past the
+                // ceiling and only fail on the next unrelated edit.
+                let end = match (field, value) {
+                    (ClipField::StartTick, Value::Ticks(start)) => {
+                        start.saturating_add(clip.length_ticks)
+                    }
+                    (ClipField::LengthTicks, Value::Ticks(len)) => {
+                        clip.start_tick.saturating_add(*len)
+                    }
+                    _ => clip.end_tick(),
+                };
+                self.check_inside_timeline(end)
             }
 
             (Target::MidiSource { id }, Value::MidiSource(source)) => {
@@ -1206,6 +1659,11 @@ fn check_note(note: &Note) -> Result<(), ApplyError> {
 fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyError> {
     match (field, value) {
         (ProjectField::Name, Value::Text(name)) => check_name(name),
+        // ⚠ The same range the tracks get, and through the same two functions —
+        // a master that could hold a `NaN` gain silences the whole session for
+        // the rest of it with nothing in any log. See `check_finite`.
+        (ProjectField::MasterGainDb, Value::Real(gain)) => check_gain(*gain as f32),
+        (ProjectField::MasterPan, Value::Real(pan)) => check_pan(*pan as f32),
         (ProjectField::Tempo, Value::Real(bpm)) => {
             check_finite("a tempo", *bpm)?;
             if (MIN_TEMPO..=MAX_TEMPO).contains(bpm) {

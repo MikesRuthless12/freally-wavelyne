@@ -89,6 +89,23 @@ impl State {
     pub fn is_writing(self) -> bool {
         matches!(self, Self::Recording)
     }
+
+    /// ⛔ **The number this state travels as**, in the meter snapshot.
+    ///
+    /// ⚠ **Written out rather than `self as u32`.** An implicit discriminant is
+    /// the declaration order, so adding a variant in the middle would silently
+    /// change what the front end decodes — and the failure would be a record
+    /// light on a transport that is only playing. The mapping is mirrored in
+    /// `src/lib/meterBridge.ts` and both sides assert the same literal buffer.
+    #[must_use]
+    pub const fn code(self) -> u32 {
+        match self {
+            Self::Stopped => 0,
+            Self::Playing => 1,
+            Self::Recording => 2,
+            Self::CountingIn => 3,
+        }
+    }
 }
 
 /// How the tempo gets from one point to the next.
@@ -489,6 +506,15 @@ pub struct LoopRegion {
     pub enabled: bool,
 }
 
+/// ⛔ **The longest count-in the transport will accept**, in subticks.
+///
+/// ⚠ Eight bars of four-four at 960 PPQ, which is the longest count-in any DAW
+/// offers and comfortably past the four bars the interface can ask for. It is a
+/// bound against a preferences file rather than a limit anybody reaches: the
+/// count-in moves the playhead **backwards**, and an unbounded one moves it
+/// somewhere the producer cannot see it went.
+pub const MAX_COUNT_IN_SUBTICKS: u64 = 8 * 4 * 960 * SUBTICKS_PER_TICK;
+
 /// The transport.
 #[derive(Clone, Debug)]
 pub struct Transport {
@@ -502,8 +528,15 @@ pub struct Transport {
     tempo: TempoMap,
     signatures: TimeSignatureMap,
     metronome: bool,
-    /// Bars of count-in before recording starts.
-    count_in_bars: u8,
+    /// ⛔ **How far back recording counts in from, in subticks.**
+    ///
+    /// ⚠ **One number, not a bars-or-seconds pair.** The owner's requirement is
+    /// a count-in of 3–5 seconds **or** 1–4 bars, and two fields would be two
+    /// mechanisms that can disagree about which one is in force. Both reduce to
+    /// a distance, and the seam — which has the project's tempo map and metre
+    /// map — is what turns the producer's choice into one. See
+    /// `ronin_project::timeline`.
+    count_in_subticks: u64,
     /// Where recording will begin once the count-in finishes.
     record_from: u64,
 }
@@ -521,7 +554,9 @@ impl Transport {
             tempo: TempoMap::default(),
             signatures: TimeSignatureMap::default(),
             metronome: false,
-            count_in_bars: 0,
+            // ⛔ **No count-in unless the producer asks for one in Settings.**
+            // Owner's requirement: Record means record, on the press.
+            count_in_subticks: 0,
             record_from: 0,
         }
     }
@@ -589,9 +624,20 @@ impl Transport {
         self.metronome
     }
 
-    /// Sets the count-in length, in bars.
-    pub fn set_count_in(&mut self, bars: u8) {
-        self.count_in_bars = bars.min(8);
+    /// ⛔ **Sets the count-in, as a distance in subticks.** Zero is none.
+    ///
+    /// ⚠ Bounded, because it arrives from a preferences file: an eight-bar
+    /// count-in at five BPM is under a minute, and anything past
+    /// [`MAX_COUNT_IN_SUBTICKS`] would move the playhead somewhere the producer
+    /// cannot see it went.
+    pub fn set_count_in_subticks(&mut self, subticks: u64) {
+        self.count_in_subticks = subticks.min(MAX_COUNT_IN_SUBTICKS);
+    }
+
+    /// How long the count-in is, in subticks.
+    #[must_use]
+    pub fn count_in_subticks(&self) -> u64 {
+        self.count_in_subticks
     }
 
     /// Sets or clears the loop region.
@@ -639,16 +685,15 @@ impl Transport {
     /// the first note after the bar line the producer was counting into.
     pub fn record(&mut self) {
         self.record_from = self.position;
-        if self.count_in_bars == 0 {
+        // ⛔ **Zero is the default and it means "now".** Owner's requirement:
+        // pressing Record starts recording on that press unless a count-in has
+        // been switched on in Settings.
+        if self.count_in_subticks == 0 {
             self.state = State::Recording;
             self.remainder = 0.0;
             return;
         }
-        let signature = self.signatures.at(self.tick());
-        let back = signature
-            .subticks_per_bar()
-            .saturating_mul(u64::from(self.count_in_bars));
-        self.position = self.position.saturating_sub(back);
+        self.position = self.position.saturating_sub(self.count_in_subticks);
         self.state = State::CountingIn;
         self.remainder = 0.0;
     }
@@ -1118,12 +1163,38 @@ mod tests {
         assert!(transport.tick() < 100);
     }
 
+    /// How many subticks a number of bars is, at the metre this transport is in.
+    ///
+    /// ⚠ The conversion the SEAM does in the shipped product — see
+    /// `Transport::set_count_in_subticks`. Written out here so the tests
+    /// exercise the same one number the engine actually reads.
+    fn bars(transport: &Transport, count: u64) -> u64 {
+        transport.signatures().at(0).subticks_per_bar() * count
+    }
+
+    #[test]
+    fn a_count_in_of_nothing_is_the_default_and_records_on_the_press() {
+        // ⛔ Owner's requirement: Record means record, on the press. A count-in
+        // happens only when one has been switched on in Settings.
+        let transport = Transport::new(RATE);
+        assert_eq!(transport.count_in_subticks(), 0);
+    }
+
+    #[test]
+    fn a_count_in_from_a_preferences_file_is_bounded() {
+        // ⛔ Untrusted input. The count-in moves the playhead BACKWARDS, and an
+        // unbounded one moves it somewhere the producer cannot see it went.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in_subticks(u64::MAX);
+        assert_eq!(transport.count_in_subticks(), MAX_COUNT_IN_SUBTICKS);
+    }
+
     #[test]
     fn recording_with_a_count_in_moves_the_playhead_back_not_forward() {
         // ⛔ A count-in that pushed the start later would put the first note
         // after the bar line the producer was counting into.
         let mut transport = Transport::new(RATE);
-        transport.set_count_in(2);
+        transport.set_count_in_subticks(bars(&transport, 2));
         transport.locate_tick(u64::from(PPQ) * 8); // bar 3 in 4/4
         transport.record();
 
@@ -1138,7 +1209,7 @@ mod tests {
     #[test]
     fn the_count_in_hands_over_to_recording_at_the_right_place() {
         let mut transport = Transport::new(RATE);
-        transport.set_count_in(1);
+        transport.set_count_in_subticks(bars(&transport, 1));
         transport.locate_tick(u64::from(PPQ) * 4);
         transport.record();
         assert_eq!(transport.state(), State::CountingIn);
@@ -1205,7 +1276,7 @@ mod tests {
         // case where the metronome plays whatever the setting says.
         let mut transport = Transport::new(RATE);
         transport.set_metronome(false);
-        transport.set_count_in(1);
+        transport.set_count_in_subticks(bars(&transport, 1));
         transport.locate_tick(u64::from(PPQ) * 4);
         transport.record();
 

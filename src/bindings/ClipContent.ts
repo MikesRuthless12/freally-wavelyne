@@ -21,7 +21,7 @@ sourceId: AudioSourceId,
 /**
  * Where in those samples the clip starts.
  */
-sourceStartFrame: bigint, 
+sourceStartFrame: number, 
 /**
  * How it is fitted to the tempo map.
  */

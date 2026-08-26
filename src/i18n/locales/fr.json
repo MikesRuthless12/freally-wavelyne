@@ -5,8 +5,38 @@
     "subtitle": "Une DAW avec la collaboration pair-à-pair intégrée.",
     "tagline": "Quatre producteurs. Une seule session. Sans maître."
   },
+  "arrangement": {
+    "addMarker": "Ajouter un repère à la tête de lecture",
+    "canvas": "Chronologie",
+    "colourNumber": "Couleur {{number}}",
+    "colours": "Couleurs de piste",
+    "hasGenerator": "Cette piste porte un instrument.",
+    "importAudio": "Importer un enregistrement sur la piste sélectionnée",
+    "length": "{{length}} sur {{limit}} min",
+    "markerName": "Repère {{number}}",
+    "noProject": "Aucun projet ouvert, il n’y a donc encore rien à arranger.",
+    "recolour": "Recolorer {{track}}",
+    "resizeTrack": "Redimensionner {{track}}",
+    "ruler": "Règle",
+    "snap": "Aimantation",
+    "tempo": "Tempo",
+    "tool": "Outil",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière"
+  },
   "controls": {
     "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 mesure",
+    "bars-2": "2 mesures",
+    "bars-3": "3 mesures",
+    "bars-4": "4 mesures",
+    "off": "Aucun",
+    "seconds-3": "3 secondes",
+    "seconds-4": "4 secondes",
+    "seconds-5": "5 secondes"
   },
   "eula": {
     "agree": "Accepter",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Ajoute une piste à la console.",
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
+    "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
+    "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
+    "marker": "Place un repère nommé à la position de la tête de lecture.",
     "monitor": "Écouter l’entrée de cette piste par les sorties. Désactivé par défaut, pour qu’un micro ne provoque pas de larsen.",
     "mute": "Coupe ce canal. Couper un groupe coupe tout ce qu’il contient.",
     "panel": "Afficher ou masquer {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Ouvrir ce projet.",
     "recentReveal": "Afficher ce projet dans ton gestionnaire de fichiers.",
     "record": "Ouvrir une prise et enregistrer la piste armée.",
+    "removeTrack": "Supprime la piste sélectionnée et tout ce qu’elle contient. Une annulation ramène le tout.",
     "resume": "Rouvre le périphérique audio. Votre projet est intact.",
+    "ruler": "Cliquez pour déplacer la tête de lecture, faites glisser pour balayer. Alt+glisser trace une boucle. La poignée de fin définit la durée du projet.",
     "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
     "showTakes": "Ouvrir le dossier où les enregistrements sont écrits.",
+    "snap": "Sur quelle grille un glissement se pose. Adaptative suit le zoom.",
     "solo": "N’écouter que ce canal. Ctrl+clic pour en isoler plusieurs.",
     "splitter": "Faites glisser pour redimensionner {{region}}. Les flèches le déplacent, Origine le replie, Fin le restaure.",
     "stop": "Arrêter et fermer la prise en cours d’écriture.",
+    "tempo": "Battements par minute au début du projet. Tout est en tics ; les secondes en découlent.",
     "titlebar": "Faites glisser n'importe où sur cette barre pour déplacer la fenêtre. Double-cliquez pour l'agrandir.",
+    "tool": "Ce que fait le pointeur : sélectionner, couper ou dessiner.",
+    "trackColour": "Recolore cette piste. Les clips sans couleur propre la suivent.",
+    "trackKind": "Choisissez le type de piste que « Ajouter une piste » créera.",
     "windowClose": "Fermer la fenêtre et quitter.",
     "windowMaximize": "Agrandir la fenêtre à tout l'écran.",
     "windowMinimize": "Réduire la fenêtre dans la barre des tâches.",
-    "windowRestore": "Rendre à la fenêtre sa taille précédente."
+    "windowRestore": "Rendre à la fenêtre sa taille précédente.",
+    "zoom": "Zoome la timeline. Ctrl et la molette zooment sous le pointeur."
   },
   "language": {
     "label": "Langue"
@@ -55,12 +96,21 @@
     "inputChannel": "Entrée {{number}}",
     "inputFor": "Entrée de {{channel}}",
     "inputNone": "Aucune",
+    "kind": {
+      "audio": "Audio",
+      "group": "Groupe",
+      "midi": "MIDI"
+    },
     "monitor": "Écouter {{channel}}",
     "mute": "Couper {{channel}}",
     "newTrack": "Piste {{number}}",
     "noEngine": "Aucun périphérique audio n'est ouvert, il n'y a donc rien à mixer pour l'instant.",
     "pan": "Panoramique de {{channel}}",
-    "solo": "Isoler {{channel}}"
+    "removeTrack": "Supprimer la piste",
+    "removeTrackNamed": "Supprimer {{track}}",
+    "renameTrack": "Renommer {{channel}}",
+    "solo": "Isoler {{channel}}",
+    "trackKind": "Type"
   },
   "op": {
     "addClip": "Ajouter un clip",
@@ -123,6 +173,10 @@
     "undo": "Annuler {{gesture}}",
     "unsaved": "modifications non enregistrées",
     "untitled": "Sans titre"
+  },
+  "recording": {
+    "countIn": "Décompte",
+    "countInDescription": "Désactivé par défaut : l’enregistrement démarre dès que vous appuyez."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -203,6 +257,16 @@
       "undo": "Annuler"
     }
   },
+  "snap": {
+    "adaptive": "Adaptative",
+    "bar": "Mesure",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Désactivée",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triolets"
+  },
   "splash": {
     "loading": "Freally Ronin démarre"
   },
@@ -225,6 +289,11 @@
     "system": "Système",
     "toggle": "Changer de thème"
   },
+  "tool": {
+    "blade": "Couper",
+    "draw": "Dessiner",
+    "pointer": "Sélectionner"
+  },
   "transport": {
     "label": "Commandes de transport",
     "lastTake": "Prise enregistrée : {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Arrêté"
     },
     "stop": "Arrêter",
+    "stopRecording": "Arrêter l’enregistrement",
     "truncated": "La prise a été interrompue : {{reason}}",
     "writing": "Enregistrement — {{dropped}} échantillons perdus"
   },

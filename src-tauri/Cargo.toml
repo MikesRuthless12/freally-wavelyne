@@ -36,6 +36,11 @@ ronin-audio.workspace = true
 # The project model, for the file commands and the `.ronin` extension.
 ronin-project.workspace = true
 
+# ⚠ The waveform peak cache — TASK-047. It reads somebody else's `.wav` off a
+# disk, which is the one thing the audio thread may never do, so it is a file
+# concern rather than an audio one.
+ronin-explorer.workspace = true
+
 # ⛔ **One instance of Ronin, not several** — TASK-036A. The first
 # `tauri-plugin-*` in the tree, so it went through `cargo deny` and
 # `ATTRIBUTION.md` like any other dependency; it is Apache-2.0 / MIT, which is

@@ -7,11 +7,11 @@ export type LoopSpan = {
 /**
  * Where it starts, in ticks.
  */
-start: bigint, 
+start: number, 
 /**
  * Where it ends, in ticks.
  */
-end: bigint, 
+end: number, 
 /**
  * Whether it is on.
  */

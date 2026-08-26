@@ -5,8 +5,38 @@
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
     "tagline": "Vier producers. Eén sessie. Geen meester."
   },
+  "arrangement": {
+    "addMarker": "Marker bij de afspeelkop toevoegen",
+    "canvas": "Tijdlijn",
+    "colourNumber": "Kleur {{number}}",
+    "colours": "Trackkleuren",
+    "hasGenerator": "Deze track heeft een instrument.",
+    "importAudio": "Een opname importeren op de geselecteerde track",
+    "length": "{{length}} van {{limit}} min",
+    "markerName": "Marker {{number}}",
+    "noProject": "Er is geen project geopend, dus er valt nog niets te arrangeren.",
+    "recolour": "{{track}} verkleuren",
+    "resizeTrack": "{{track}} van hoogte veranderen",
+    "ruler": "Liniaal",
+    "snap": "Uitlijnen",
+    "tempo": "Tempo",
+    "tool": "Gereedschap",
+    "zoom": "Zoom",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen"
+  },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen"
+  },
+  "countIn": {
+    "bars-1": "1 maat",
+    "bars-2": "2 maten",
+    "bars-3": "3 maten",
+    "bars-4": "4 maten",
+    "off": "Geen",
+    "seconds-3": "3 seconden",
+    "seconds-4": "4 seconden",
+    "seconds-5": "5 seconden"
   },
   "eula": {
     "agree": "Akkoord",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
+    "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
+    "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
+    "marker": "Plaatst een benoemde marker waar de afspeelkop staat.",
     "monitor": "Luister de ingang van dit spoor mee via de uitgangen. Standaard uit, zodat een microfoon niet kan rondzingen.",
     "mute": "Dempt dit kanaal. Een groep dempen dempt alles erin.",
     "panel": "{{region}} tonen of verbergen. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Dit project openen.",
     "recentReveal": "Dit project in je bestandsbeheer tonen.",
     "record": "Een opname openen en het opnameklare spoor vastleggen.",
+    "removeTrack": "Verwijdert de geselecteerde track en alles erop. Eén keer ongedaan maken zet alles terug.",
     "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
+    "ruler": "Klik om de afspeelkop te verplaatsen, sleep om te scrubben. Alt+slepen tekent een lus. De greep aan het einde bepaalt de projectlengte.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
     "showTakes": "Opent de map waarin de opnamen worden geschreven.",
+    "snap": "Op welk raster een sleep landt. Adaptief volgt de zoom.",
     "solo": "Hoor alleen dit kanaal. Ctrl-klik om er meerdere solo te zetten.",
     "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
     "stop": "Stoppen en de lopende opname afsluiten.",
+    "tempo": "Slagen per minuut aan het begin van het project. Alles is in ticks; seconden volgen hieruit.",
     "titlebar": "Sleep ergens op deze balk om het venster te verplaatsen. Dubbelklik om te maximaliseren.",
+    "tool": "Wat de aanwijzer doet: selecteren, knippen of tekenen.",
+    "trackColour": "Verkleurt deze track. Clips zonder eigen kleur volgen hem.",
+    "trackKind": "Kies wat voor track Track toevoegen aanmaakt.",
     "windowClose": "Venster sluiten en afsluiten.",
     "windowMaximize": "Het venster het hele scherm laten vullen.",
     "windowMinimize": "Het venster naar de taakbalk sturen.",
-    "windowRestore": "Het venster terugzetten op de vorige grootte."
+    "windowRestore": "Het venster terugzetten op de vorige grootte.",
+    "zoom": "Zoomt de tijdlijn. Ctrl en het wiel zoomen onder de aanwijzer."
   },
   "language": {
     "label": "Taal"
@@ -55,12 +96,21 @@
     "inputChannel": "Ingang {{number}}",
     "inputFor": "Ingang van {{channel}}",
     "inputNone": "Geen",
+    "kind": {
+      "audio": "Audio",
+      "group": "Groep",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} meeluisteren",
     "mute": "{{channel}} dempen",
     "newTrack": "Track {{number}}",
     "noEngine": "Er is geen audioapparaat geopend, dus er valt nog niets te mixen.",
     "pan": "Panorama van {{channel}}",
-    "solo": "{{channel}} solo zetten"
+    "removeTrack": "Track verwijderen",
+    "removeTrackNamed": "{{track}} verwijderen",
+    "renameTrack": "{{channel}} hernoemen",
+    "solo": "{{channel}} solo zetten",
+    "trackKind": "Soort"
   },
   "op": {
     "addClip": "Clip toevoegen",
@@ -123,6 +173,10 @@
     "undo": "{{gesture}} ongedaan maken",
     "unsaved": "niet-opgeslagen wijzigingen",
     "untitled": "Naamloos"
+  },
+  "recording": {
+    "countIn": "Aftellen",
+    "countInDescription": "Standaard uit: Opnemen begint op het moment dat je erop drukt."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -203,6 +257,16 @@
       "undo": "Ongedaan maken"
     }
   },
+  "snap": {
+    "adaptive": "Adaptief",
+    "bar": "Maat",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Uit",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triolen"
+  },
   "splash": {
     "loading": "Freally Ronin wordt gestart"
   },
@@ -225,6 +289,11 @@
     "system": "Systeem",
     "toggle": "Thema wisselen"
   },
+  "tool": {
+    "blade": "Knippen",
+    "draw": "Tekenen",
+    "pointer": "Selecteren"
+  },
   "transport": {
     "label": "Transportbalk",
     "lastTake": "Opname bewaard: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Gestopt"
     },
     "stop": "Stoppen",
+    "stopRecording": "Opname stoppen",
     "truncated": "De opname is voortijdig gestopt: {{reason}}",
     "writing": "Opname — {{dropped}} samples verloren"
   },

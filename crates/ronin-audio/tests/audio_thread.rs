@@ -762,7 +762,8 @@ fn taking_a_meter_snapshot_allocates_nothing() {
     }
     let mut buffer = vec![0_u8; meters.snapshot_len()];
 
-    let (written, counted) = armed(|| meters.snapshot_into(&mut buffer));
+    let (written, counted) =
+        armed(|| meters.snapshot_into(&mut buffer, ronin_audio::meter::Playhead::default()));
     assert!(written.is_some());
     assert!(counted.is_clean(), "a snapshot allocated {counted:?}");
 }

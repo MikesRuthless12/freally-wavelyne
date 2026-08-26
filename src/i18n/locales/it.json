@@ -5,8 +5,38 @@
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
     "tagline": "Quattro producer. Una sessione. Senza padrone."
   },
+  "arrangement": {
+    "addMarker": "Aggiungi un marcatore alla testina",
+    "canvas": "Linea temporale",
+    "colourNumber": "Colore {{number}}",
+    "colours": "Colori traccia",
+    "hasGenerator": "Questa traccia ha uno strumento.",
+    "importAudio": "Importa una registrazione nella traccia selezionata",
+    "length": "{{length}} su {{limit}} min",
+    "markerName": "Marcatore {{number}}",
+    "noProject": "Nessun progetto aperto, quindi non c’è ancora nulla da arrangiare.",
+    "recolour": "Ricolora {{track}}",
+    "resizeTrack": "Ridimensiona {{track}}",
+    "ruler": "Righello",
+    "snap": "Aggancio",
+    "tempo": "Tempo",
+    "tool": "Strumento",
+    "zoom": "Zoom",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci"
+  },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 battuta",
+    "bars-2": "2 battute",
+    "bars-3": "3 battute",
+    "bars-4": "4 battute",
+    "off": "Nessuno",
+    "seconds-3": "3 secondi",
+    "seconds-4": "4 secondi",
+    "seconds-5": "5 secondi"
   },
   "eula": {
     "agree": "Accetto",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
+    "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
+    "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
+    "marker": "Colloca un marcatore con un nome dove si trova la testina.",
     "monitor": "Ascolta l’ingresso di questa traccia dalle uscite. Disattivato per impostazione predefinita, così un microfono non innesca il feedback.",
     "mute": "Silenzia questo canale. Silenziare un gruppo silenzia tutto ciò che contiene.",
     "panel": "Mostra o nascondi {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Apri questo progetto.",
     "recentReveal": "Mostra questo progetto nel gestore file.",
     "record": "Apri una ripresa e registra la traccia abilitata.",
+    "removeTrack": "Elimina la traccia selezionata e tutto ciò che contiene. Un annulla riporta tutto.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
+    "ruler": "Fai clic per spostare la testina, trascina per scorrere. Alt+trascina disegna un loop. La maniglia finale imposta la durata del progetto.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
     "showTakes": "Apre la cartella in cui vengono scritte le registrazioni.",
+    "snap": "Su quale griglia si posa un trascinamento. Adattiva segue lo zoom.",
     "solo": "Ascolta solo questo canale. Ctrl+clic per isolarne più di uno.",
     "splitter": "Trascina per ridimensionare {{region}}. Le frecce lo spostano, Home lo comprime, Fine lo ripristina.",
     "stop": "Arresta e chiudi la ripresa in scrittura.",
+    "tempo": "Battiti al minuto all’inizio del progetto. Tutto è in tick; i secondi ne derivano.",
     "titlebar": "Trascina un punto qualsiasi di questa barra per spostare la finestra. Doppio clic per ingrandirla.",
+    "tool": "Cosa fa il puntatore: selezionare, tagliare o disegnare.",
+    "trackColour": "Ricolora questa traccia. I clip senza un colore proprio la seguono.",
+    "trackKind": "Scegli che tipo di traccia creerà Aggiungi traccia.",
     "windowClose": "Chiudi la finestra ed esci.",
     "windowMaximize": "Ingrandisci la finestra a tutto schermo.",
     "windowMinimize": "Riduci la finestra nella barra delle applicazioni.",
-    "windowRestore": "Riporta la finestra alle dimensioni precedenti."
+    "windowRestore": "Riporta la finestra alle dimensioni precedenti.",
+    "zoom": "Ingrandisce la timeline. Ctrl e la rotellina ingrandiscono sotto il puntatore."
   },
   "language": {
     "label": "Lingua"
@@ -55,12 +96,21 @@
     "inputChannel": "Ingresso {{number}}",
     "inputFor": "Ingresso di {{channel}}",
     "inputNone": "Nessuno",
+    "kind": {
+      "audio": "Audio",
+      "group": "Gruppo",
+      "midi": "MIDI"
+    },
     "monitor": "Ascolta {{channel}}",
     "mute": "Silenzia {{channel}}",
     "newTrack": "Traccia {{number}}",
     "noEngine": "Nessun dispositivo audio è aperto, quindi non c’è ancora nulla da mixare.",
     "pan": "Panorama di {{channel}}",
-    "solo": "Assolo su {{channel}}"
+    "removeTrack": "Rimuovi traccia",
+    "removeTrackNamed": "Rimuovi {{track}}",
+    "renameTrack": "Rinomina {{channel}}",
+    "solo": "Assolo su {{channel}}",
+    "trackKind": "Tipo"
   },
   "op": {
     "addClip": "Aggiungi clip",
@@ -123,6 +173,10 @@
     "undo": "Annulla {{gesture}}",
     "unsaved": "modifiche non salvate",
     "untitled": "Senza titolo"
+  },
+  "recording": {
+    "countIn": "Preconteggio",
+    "countInDescription": "Disattivato di default: la registrazione parte nel momento in cui premi."
   },
   "regions": {
     "arrangement": "Arrangiamento",
@@ -203,6 +257,16 @@
       "undo": "Annulla"
     }
   },
+  "snap": {
+    "adaptive": "Adattiva",
+    "bar": "Battuta",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Disattivato",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Terzine"
+  },
   "splash": {
     "loading": "Freally Ronin si sta avviando"
   },
@@ -225,6 +289,11 @@
     "system": "Sistema",
     "toggle": "Cambia tema"
   },
+  "tool": {
+    "blade": "Taglia",
+    "draw": "Disegna",
+    "pointer": "Seleziona"
+  },
   "transport": {
     "label": "Trasporto",
     "lastTake": "Ripresa salvata: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Fermo"
     },
     "stop": "Arresta",
+    "stopRecording": "Ferma la registrazione",
     "truncated": "La ripresa è stata interrotta: {{reason}}",
     "writing": "Registrazione — {{dropped}} campioni persi"
   },

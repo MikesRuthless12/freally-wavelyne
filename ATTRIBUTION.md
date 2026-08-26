@@ -50,6 +50,7 @@ because it says what each component is **for**, which a generated list cannot.
 | symphonia | MPL-2.0 |
 | rubato, rustfft, realfft, hound | MIT / Apache-2.0 |
 | midly, rand, rand_chacha, ts-rs | MIT / Apache-2.0 |
+| `sha2` — TASK-049, the content hash of an imported recording | MIT / Apache-2.0 (RustCrypto). ⚠ **Not used for security.** `AudioSource::sha256` is a *content address*: it lets a room tell "the same take" from "a different take with the same name" without sending the audio, and it is what makes an embedded source de-duplicable (`prd.md` § 2.4). Nothing in Ronin authenticates with it. ⛔ It is a real SHA-256 rather than a cheaper hash because the value goes in the `.ronin` file and on the wire in Phase 9, and changing what it means later is a version break across peers |
 | rfd (xdg-portal backend on Linux) | MIT |
 | clack / clack-host (CLAP hosting) | MIT |
 | Opus | BSD-3 |

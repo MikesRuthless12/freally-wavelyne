@@ -30,8 +30,10 @@ pub enum StretchMode {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct WarpMarker {
     /// Where it sits in the source, in frames.
+    #[ts(type = "number")]
     pub source_frame: u64,
     /// Where that lands on the grid, in ticks.
+    #[ts(type = "number")]
     pub tick: u64,
 }
 
@@ -57,6 +59,7 @@ pub enum FadeCurve {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct Fade {
     /// How long it lasts, in ticks. Zero means no fade.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// Its shape.
     pub curve: FadeCurve,
@@ -87,6 +90,7 @@ pub enum ClipContent {
         /// The set of samples this placement plays.
         source_id: AudioSourceId,
         /// Where in those samples the clip starts.
+        #[ts(type = "number")]
         source_start_frame: u64,
         /// How it is fitted to the tempo map.
         stretch: StretchMode,
@@ -156,14 +160,17 @@ pub struct Clip {
     /// [`crate::Project::clips`] for why.
     pub track_id: TrackId,
     /// Where it starts on the timeline, in ticks.
+    #[ts(type = "number")]
     pub start_tick: u64,
     /// How long it plays for, in ticks.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// How far into the source the clip begins, in ticks.
     ///
     /// ⚠ This is what a trim from the left changes. Moving `start_tick` without
     /// moving this drags the material along with the clip, which is a move
     /// rather than a trim.
+    #[ts(type = "number")]
     pub content_offset_ticks: u64,
     /// Whether the content repeats to fill `length_ticks`.
     pub loop_enabled: bool,

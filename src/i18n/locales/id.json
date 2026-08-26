@@ -5,8 +5,38 @@
     "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
     "tagline": "Empat produser. Satu sesi. Tanpa tuan."
   },
+  "arrangement": {
+    "addMarker": "Tambahkan penanda di playhead",
+    "canvas": "Linimasa",
+    "colourNumber": "Warna {{number}}",
+    "colours": "Warna trek",
+    "hasGenerator": "Trek ini memiliki instrumen.",
+    "importAudio": "Impor rekaman ke trek terpilih",
+    "length": "{{length}} dari {{limit}} mnt",
+    "markerName": "Penanda {{number}}",
+    "noProject": "Tidak ada proyek yang terbuka, jadi belum ada yang bisa ditata.",
+    "recolour": "Ubah warna {{track}}",
+    "resizeTrack": "Ubah tinggi {{track}}",
+    "ruler": "Penggaris",
+    "snap": "Jepret",
+    "tempo": "Tempo",
+    "tool": "Alat",
+    "zoom": "Perbesaran",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil"
+  },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 birama",
+    "bars-2": "2 birama",
+    "bars-3": "3 birama",
+    "bars-4": "4 birama",
+    "off": "Tidak ada",
+    "seconds-3": "3 detik",
+    "seconds-4": "4 detik",
+    "seconds-5": "5 detik"
   },
   "eula": {
     "agree": "Setuju",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Tambahkan trek ke mixer.",
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
+    "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
+    "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
+    "marker": "Letakkan penanda bernama di posisi playhead.",
     "monitor": "Dengarkan masukan trek ini lewat keluaran. Mati secara bawaan, agar mikrofon tidak menimbulkan dengung.",
     "mute": "Bisukan kanal ini. Membisukan grup akan membisukan semua isinya.",
     "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Buka proyek ini.",
     "recentReveal": "Tampilkan proyek ini di pengelola berkas.",
     "record": "Buka rekaman dan mulai merekam trek yang disiapkan.",
+    "removeTrack": "Menghapus trek terpilih beserta isinya. Satu kali urungkan mengembalikan semuanya.",
     "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
+    "ruler": "Klik untuk memindahkan playhead, seret untuk scrub. Alt+seret menggambar loop. Pegangan di ujung mengatur panjang proyek.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
     "showTakes": "Membuka folder tempat rekaman ditulis.",
+    "snap": "Kisi tempat seretan mendarat. Adaptif mengikuti perbesaran.",
     "solo": "Dengarkan kanal ini saja. Ctrl-klik untuk solo lebih dari satu.",
     "splitter": "Seret untuk mengubah ukuran {{region}}. Tombol panah menggeser, Home menciutkan, End memulihkan.",
     "stop": "Hentikan dan tutup rekaman yang sedang ditulis.",
+    "tempo": "Ketukan per menit di awal proyek. Semuanya dalam tick; detik mengikuti dari sini.",
     "titlebar": "Seret di mana saja pada bilah ini untuk memindahkan jendela. Klik dua kali untuk memaksimalkannya.",
+    "tool": "Apa yang dilakukan penunjuk: memilih, memotong, atau menggambar.",
+    "trackColour": "Ubah warna trek ini. Klip tanpa warna sendiri mengikutinya.",
+    "trackKind": "Pilih jenis trek yang akan dibuat oleh Tambah trek.",
     "windowClose": "Tutup jendela dan keluar.",
     "windowMaximize": "Buat jendela memenuhi layar.",
     "windowMinimize": "Kirim jendela ke bilah tugas.",
-    "windowRestore": "Kembalikan jendela ke ukuran sebelumnya."
+    "windowRestore": "Kembalikan jendela ke ukuran sebelumnya.",
+    "zoom": "Perbesar linimasa. Ctrl dan roda memperbesar di bawah penunjuk."
   },
   "language": {
     "label": "Bahasa"
@@ -55,12 +96,21 @@
     "inputChannel": "Masukan {{number}}",
     "inputFor": "Masukan {{channel}}",
     "inputNone": "Tidak ada",
+    "kind": {
+      "audio": "Audio",
+      "group": "Grup",
+      "midi": "MIDI"
+    },
     "monitor": "Pantau {{channel}}",
     "mute": "Bisukan {{channel}}",
     "newTrack": "Trek {{number}}",
     "noEngine": "Tidak ada perangkat audio yang terbuka, jadi belum ada yang bisa dicampur.",
     "pan": "Pan {{channel}}",
-    "solo": "Solo {{channel}}"
+    "removeTrack": "Hapus trek",
+    "removeTrackNamed": "Hapus {{track}}",
+    "renameTrack": "Ganti nama {{channel}}",
+    "solo": "Solo {{channel}}",
+    "trackKind": "Jenis"
   },
   "op": {
     "addClip": "Tambah klip",
@@ -123,6 +173,10 @@
     "undo": "Batalkan {{gesture}}",
     "unsaved": "perubahan belum tersimpan",
     "untitled": "Tanpa judul"
+  },
+  "recording": {
+    "countIn": "Hitungan awal",
+    "countInDescription": "Mati secara bawaan: Rekam mulai merekam begitu Anda menekannya."
   },
   "regions": {
     "arrangement": "Aransemen",
@@ -203,6 +257,16 @@
       "undo": "Batalkan"
     }
   },
+  "snap": {
+    "adaptive": "Adaptif",
+    "bar": "Birama",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Mati",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triol"
+  },
   "splash": {
     "loading": "Freally Ronin sedang dimulai"
   },
@@ -225,6 +289,11 @@
     "system": "Sistem",
     "toggle": "Ganti tampilan"
   },
+  "tool": {
+    "blade": "Potong",
+    "draw": "Gambar",
+    "pointer": "Pilih"
+  },
   "transport": {
     "label": "Kontrol pemutaran",
     "lastTake": "Rekaman disimpan: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Berhenti"
     },
     "stop": "Berhenti",
+    "stopRecording": "Hentikan perekaman",
     "truncated": "Rekaman terpotong: {{reason}}",
     "writing": "Merekam — {{dropped}} sampel hilang"
   },

@@ -1,0 +1,306 @@
+/**
+ * One track's header — TASK-046.
+ *
+ * ⛔ **Audio and MIDI are distinct by colour AND by shape.** The roadmap is
+ * explicit about both, and the reason is the one every accessibility rule gives:
+ * colour alone is not a signal. The kind badge is a different silhouette for
+ * each — a bar for audio, a stack of note stems for MIDI, a bracket for a
+ * group — so the distinction survives a monochrome display and every kind of
+ * colour blindness.
+ *
+ * ⛔ **DOM, not canvas, and that is not an inconsistency.** Two hundred headers
+ * is a few hundred elements and they are virtualised to what is on screen;
+ * two thousand *clips* is what the canvas exists for. Headers hold real
+ * controls — a name field, a colour picker, a select — and re-implementing
+ * focus, editing and a picker on a canvas is how a DAW ends up with a track
+ * name you cannot select text in.
+ */
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
+import { edit } from '../../state/arrangement';
+import {
+  pressSolo,
+  removeTrack,
+  renameTrack,
+  selectStrip,
+  setMonitor,
+  setMute,
+} from '../../state/mixer';
+import { useMixer } from '../../state/seam';
+import { setArmed } from '../../state/transport';
+import { Glyph } from '../glyphs/Glyph';
+
+import { hexOf, MAX_TRACK_HEIGHT, MIN_TRACK_HEIGHT } from './layout';
+
+/**
+ * The colours a track may be recoloured to.
+ *
+ * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
+ * every one of these is checked for contrast in both themes, so a recoloured
+ * project is still readable on somebody else's display. A free picker is how a
+ * producer chooses a colour that is invisible in the light theme.
+ */
+const COLOURS = [
+  0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
+  0x0078_8296,
+];
+
+export function TrackHeader({
+  track,
+  onDragStart,
+  onDropOn,
+}: {
+  track: ArrangementTrack;
+  /** ⚠ Grouping is a drag between headers — see `Arrangement`. */
+  onDragStart?: (id: string) => void;
+  onDropOn?: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const selected = useMixer((state) => state.selected) === track.id;
+  const [renaming, setRenaming] = useState(false);
+  const [picking, setPicking] = useState(false);
+
+  const height = Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, track.height));
+  const short = height < 56;
+
+  return (
+    <div
+      className="ronin-track-header"
+      style={{
+        height: `${height}px`,
+        // ⚠ The indent is the group depth, computed in Rust where the walk is
+        // bounded against a cyclic file — see `arrangement::depth_of`.
+        paddingInlineStart: `calc(var(--space-2) + ${track.depth} * var(--space-3))`,
+      }}
+      data-kind={track.kind}
+      data-selected={selected}
+      data-short={short}
+      data-testid={`track-header-${track.id}`}
+      onPointerDown={() => {
+        selectStrip(track.id);
+      }}
+      // ⛔ **TASK-050: dragging a header onto a GROUP folds the track into it,
+      // and onto anything else takes it out.** ⚠ A group is a real bus with its
+      // own chain and fader — the relationship is on the track, and the mixer
+      // re-reads it, so muting the group silences everything in it.
+      draggable={onDragStart !== undefined}
+      onDragStart={(event) => {
+        event.stopPropagation();
+        onDragStart?.(track.id);
+      }}
+      onDragOver={(event) => {
+        event.preventDefault();
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        onDropOn?.(track.id);
+      }}
+    >
+      {/* ⛔ The kind badge: a different SHAPE per kind, not only a colour. */}
+      <span
+        className="ronin-track-kind"
+        style={{ color: hexOf(track.color) }}
+        aria-hidden="true"
+        data-kind={track.kind}
+      >
+        <Glyph name={track.kind === 'midi' ? 'pianoRoll' : 'arrangement'} size={12} />
+      </span>
+
+      {renaming ? (
+        <input
+          className="ronin-track-name-field"
+          autoFocus
+          defaultValue={track.name}
+          aria-label={t('mixer.renameTrack', { channel: track.name })}
+          data-testid={`track-rename-${track.id}`}
+          onBlur={(event) => {
+            setRenaming(false);
+            const wanted = event.target.value.trim();
+            if (wanted !== '' && wanted !== track.name) void renameTrack(track.id, wanted);
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === 'Enter') event.currentTarget.blur();
+            if (event.key === 'Escape') {
+              event.currentTarget.value = track.name;
+              event.currentTarget.blur();
+            }
+          }}
+        />
+      ) : (
+        <span
+          className="ronin-track-name"
+          title={track.name}
+          onDoubleClick={() => {
+            setRenaming(true);
+          }}
+        >
+          {track.name}
+        </span>
+      )}
+
+      {/* ⚠ The generator badge. A MIDI track with no instrument makes no sound,
+          and this is the difference a producer needs to see before they wonder
+          why. */}
+      {track.hasGenerator && (
+        // ⚠ **A glyph, not an abbreviation.** "INS" is English wearing a badge:
+        // no other language abbreviates it that way, and every attempt to do so
+        // would have needed a per-locale exemption from the translation gate.
+        // Ronin ships twelve glyphs for exactly this, and a picture needs no
+        // translation. The sentence is on the title, where a screen reader and
+        // a hovering pointer both find it.
+        <span className="ronin-track-badge" title={t('arrangement.hasGenerator')}>
+          <Glyph name="generators" size={10} />
+        </span>
+      )}
+
+      <span className="ronin-region-fill" aria-hidden="true" />
+
+      {!short && (
+        <div className="ronin-track-buttons">
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="mute"
+            aria-pressed={track.muted}
+            aria-label={t('mixer.mute', { channel: track.name })}
+            data-hint={t('hints.mute')}
+            data-testid={`track-mute-${track.id}`}
+            onClick={() => {
+              void setMute(track.id, !track.muted);
+            }}
+          >
+            M
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="solo"
+            aria-pressed={track.soloed}
+            aria-label={t('mixer.solo', { channel: track.name })}
+            data-hint={t('hints.solo')}
+            data-testid={`track-solo-${track.id}`}
+            onClick={(event) => {
+              void pressSolo(track.id, event.ctrlKey || event.metaKey);
+            }}
+          >
+            S
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="arm"
+            aria-pressed={track.armed}
+            aria-label={t('mixer.arm', { channel: track.name })}
+            data-hint={t('hints.arm')}
+            data-testid={`track-arm-${track.id}`}
+            onClick={() => {
+              void setArmed(track.id, !track.armed);
+            }}
+          >
+            R
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="monitor"
+            aria-pressed={track.monitor}
+            aria-label={t('mixer.monitor', { channel: track.name })}
+            data-hint={t('hints.monitor')}
+            data-testid={`track-monitor-${track.id}`}
+            onClick={() => {
+              void setMonitor(track.id, !track.monitor);
+            }}
+          >
+            I
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="colour"
+            aria-expanded={picking}
+            aria-label={t('arrangement.recolour', { track: track.name })}
+            data-hint={t('hints.trackColour')}
+            data-testid={`track-colour-${track.id}`}
+            onClick={() => {
+              setPicking((open) => !open);
+            }}
+          >
+            ●
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            data-role="remove"
+            aria-label={t('mixer.removeTrackNamed', { track: track.name })}
+            data-hint={t('hints.removeTrack')}
+            data-testid={`track-remove-${track.id}`}
+            onClick={() => {
+              void removeTrack(track.id);
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {picking && (
+        <div className="ronin-track-colours" role="group" aria-label={t('arrangement.colours')}>
+          {COLOURS.map((colour) => (
+            <button
+              key={colour}
+              type="button"
+              className="ronin-track-swatch"
+              style={{ background: hexOf(colour) }}
+              aria-label={t('arrangement.colourNumber', { number: COLOURS.indexOf(colour) + 1 })}
+              onClick={() => {
+                setPicking(false);
+                void edit({ do: 'setTrackColor', track: track.id, color: colour });
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* ⛔ **The height drag.** A grab strip along the bottom edge, which is
+          where every DAW puts it — and it commits one operation on release, not
+          one per pixel. */}
+      <button
+        type="button"
+        className="ronin-track-resize"
+        aria-label={t('arrangement.resizeTrack', { track: track.name })}
+        data-testid={`track-resize-${track.id}`}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          const start = event.clientY;
+          const was = height;
+          const target = event.currentTarget;
+          target.setPointerCapture(event.pointerId);
+          const move = (moved: PointerEvent): void => {
+            const wanted = Math.round(was + (moved.clientY - start));
+            target.parentElement?.style.setProperty(
+              'height',
+              `${Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, wanted))}px`,
+            );
+          };
+          const up = (ended: PointerEvent): void => {
+            target.removeEventListener('pointermove', move);
+            target.removeEventListener('pointerup', up);
+            const wanted = Math.min(
+              MAX_TRACK_HEIGHT,
+              Math.max(MIN_TRACK_HEIGHT, Math.round(was + (ended.clientY - start))),
+            );
+            if (wanted !== was) {
+              void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
+            }
+          };
+          target.addEventListener('pointermove', move);
+          target.addEventListener('pointerup', up);
+        }}
+      />
+    </div>
+  );
+}

@@ -7,9 +7,13 @@
 //! arrow press. The preview playhead sits over what is actually being heard, all
 //! the way to the end — that one was got wrong twice.
 //!
-//! ⚠ **Phase 0 stub.** This crate is a member of the workspace from the first
-//! commit so the module boundaries are decided rather than discovered. It is
-//! filled in at the phase named in `docs/product-roadmap.md`.
+//! ⚠ **The index and the preview player are still stubs.** [`peaks`] is the
+//! first module with something in it — TASK-047, *clips drawn from their own
+//! content* — and it is here rather than in `ronin-audio` because it is a
+//! **file** concern: it reads somebody else's `.wav` off a disk, which is the
+//! one thing the audio thread may never do.
+
+pub mod peaks;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

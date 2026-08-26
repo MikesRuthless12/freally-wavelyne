@@ -324,6 +324,39 @@ impl Mixer {
         id
     }
 
+    /// ⛔ **Takes a channel out of the rack** — TASK-045C, owner's requirement.
+    ///
+    /// ⚠ **The master cannot be removed**, and that is not a policy somebody
+    /// remembers to check at the call site: everything in the rack sums into it,
+    /// so a mixer without one has nowhere to put the audio and `to_graph` would
+    /// have no output node to build. It returns `false` rather than erroring —
+    /// "there is nothing to remove here" is the same answer for the master as
+    /// for an id that was never in the rack.
+    ///
+    /// ⛔ **A removed group's children are re-routed to its parent, not
+    /// orphaned.** A channel whose `parent` names a channel that is gone is
+    /// silent, and silent for a reason nothing in the interface can show. The
+    /// master's own children are what a top-level group's children become.
+    ///
+    /// ⚠ Sends **into** the removed channel go too, for the same reason: a send
+    /// to a destination that is not there is a fader with no path under it.
+    pub fn remove(&mut self, id: ChannelId) -> bool {
+        if id == self.master || self.get(id).is_none() {
+            return false;
+        }
+        let inherited = self.get(id).and_then(|channel| channel.parent);
+        self.channels.retain(|channel| channel.id != id);
+        for channel in &mut self.channels {
+            if channel.parent == Some(id) {
+                // ⚠ `unwrap_or(self.master)` — a channel that had no parent can
+                // only have been the master, and the master is not removable.
+                channel.parent = Some(inherited.unwrap_or(self.master));
+            }
+            channel.sends.retain(|send| send.to != id);
+        }
+        true
+    }
+
     /// Routes a channel into a group (or into the master).
     ///
     /// # Errors

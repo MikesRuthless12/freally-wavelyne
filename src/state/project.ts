@@ -13,32 +13,16 @@
  * about for meters.
  */
 
-import { create } from 'zustand';
-
 import type { ProjectSummary } from '../bindings/ProjectSummary';
 import type { RecentProjects } from '../bindings/RecentProjects';
 import type { FlushReason } from '../bindings/FlushReason';
 import type { RecoveryOffer } from '../bindings/RecoveryOffer';
+import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 
-interface Store {
-  /** ⚠ `undefined` until the first read answers. Outside Tauri it stays so. */
-  readonly summary?: ProjectSummary | undefined;
-  /** The recent-projects list, refreshed against the disk on every read. */
-  readonly recent: RecentProjects;
-  /** ⛔ A crash recovery waiting to be accepted or discarded. */
-  readonly recovery?: RecoveryOffer | undefined;
-  /**
-   * ⛔ The last thing that went wrong, in the producer's words.
-   *
-   * ⚠ Kept in state rather than thrown, because "this project was saved by a
-   * newer Ronin" is a **sentence with an action attached** — open it read-only —
-   * not a failure to swallow. See `callBackendResult`.
-   */
-  readonly problem?: { readonly message: string; readonly path?: string | undefined } | undefined;
-}
+import { absorb, useProject } from './seam';
 
-export const useProject = create<Store>(() => ({ recent: { entries: [] } }));
+export { useProject } from './seam';
 
 /** Reads the summary back from Rust. */
 export async function refreshProject(): Promise<void> {
@@ -91,8 +75,8 @@ async function post(
    * under 16 ms.
    */
   touchesRecent = false,
-): Promise<ProjectSummary | undefined> {
-  const { value, error } = await callBackendResult<ProjectSummary | null>(command, args);
+): Promise<SeamState | undefined> {
+  const { value, error } = await callBackendResult<SeamState | null>(command, args);
   if (error !== undefined) {
     useProject.setState({
       problem: { message: error, path: typeof args?.path === 'string' ? args.path : undefined },
@@ -102,7 +86,10 @@ async function post(
   // ⚠ `null` is a **cancelled dialog**, not a failure. It must clear no state
   // and raise nothing: the producer changed their mind.
   if (value === undefined || value === null) return undefined;
-  useProject.setState({ summary: value, problem: undefined });
+  // ⛔ **The whole seam, in one answer.** Undoing *Add track* has to take the
+  // strip out of the rack and the header out of the arrangement, not only flip
+  // the dirty marker — see `state/seam.ts`.
+  absorb(value);
   if (touchesRecent) await refreshRecent();
   return value;
 }

@@ -5,8 +5,38 @@
     "subtitle": "Eine DAW mit integrierter Peer-to-Peer-Zusammenarbeit.",
     "tagline": "Vier Produzenten. Eine Session. Kein Meister."
   },
+  "arrangement": {
+    "addMarker": "Marker am Abspielkopf setzen",
+    "canvas": "Zeitleiste",
+    "colourNumber": "Farbe {{number}}",
+    "colours": "Spurfarben",
+    "hasGenerator": "Auf dieser Spur liegt ein Instrument.",
+    "importAudio": "Aufnahme auf die gewählte Spur importieren",
+    "length": "{{length}} von {{limit}} Min.",
+    "markerName": "Marker {{number}}",
+    "noProject": "Kein Projekt geöffnet, also gibt es noch nichts zu arrangieren.",
+    "recolour": "{{track}} umfärben",
+    "resizeTrack": "{{track}} in der Höhe ändern",
+    "ruler": "Lineal",
+    "snap": "Raster",
+    "tempo": "Tempo",
+    "tool": "Werkzeug",
+    "zoom": "Zoom",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
+  },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
+  },
+  "countIn": {
+    "bars-1": "1 Takt",
+    "bars-2": "2 Takte",
+    "bars-3": "3 Takte",
+    "bars-4": "4 Takte",
+    "off": "Keiner",
+    "seconds-3": "3 Sekunden",
+    "seconds-4": "4 Sekunden",
+    "seconds-5": "5 Sekunden"
   },
   "eula": {
     "agree": "Zustimmen",
@@ -21,8 +51,11 @@
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
+    "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
+    "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
+    "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
     "monitor": "Den Eingang dieser Spur über die Ausgänge mithören. Standardmäßig aus, damit kein Mikrofon rückkoppelt.",
     "mute": "Diesen Kanal stummschalten. Eine stumme Gruppe schaltet alles darin stumm.",
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
@@ -32,17 +65,25 @@
     "recentOpen": "Dieses Projekt öffnen.",
     "recentReveal": "Dieses Projekt im Dateimanager zeigen.",
     "record": "Eine Aufnahme öffnen und die aufnahmebereite Spur aufzeichnen.",
+    "removeTrack": "Löscht die gewählte Spur und alles darauf. Ein Rückgängig holt alles zurück.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
+    "ruler": "Klicken bewegt den Abspielkopf, Ziehen scrubbt. Alt+Ziehen zeichnet eine Schleife. Der Griff am Ende legt die Projektlänge fest.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
     "showTakes": "Den Ordner öffnen, in den die Aufnahmen geschrieben werden.",
+    "snap": "Auf welchem Raster ein Zug landet. Adaptiv folgt dem Zoom.",
     "solo": "Nur diesen Kanal hören. Mit Strg-Klick mehrere solo schalten.",
     "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
     "stop": "Anhalten und eine laufende Aufnahme abschließen.",
+    "tempo": "Schläge pro Minute am Projektanfang. Alles liegt in Ticks; Sekunden folgen daraus.",
     "titlebar": "An einer beliebigen Stelle dieser Leiste ziehen, um das Fenster zu verschieben. Doppelklick maximiert es.",
+    "tool": "Was der Zeiger tut: auswählen, schneiden oder zeichnen.",
+    "trackColour": "Färbt diese Spur um. Clips ohne eigene Farbe folgen ihr.",
+    "trackKind": "Wählen Sie, welche Art von Spur „Spur hinzufügen“ anlegt.",
     "windowClose": "Fenster schließen und beenden.",
     "windowMaximize": "Fenster auf Bildschirmgröße vergrößern.",
     "windowMinimize": "Fenster in die Taskleiste legen.",
-    "windowRestore": "Fenster auf die vorherige Größe zurücksetzen."
+    "windowRestore": "Fenster auf die vorherige Größe zurücksetzen.",
+    "zoom": "Zoomt die Zeitleiste. Strg und Mausrad zoomt unter dem Zeiger."
   },
   "language": {
     "label": "Sprache"
@@ -55,12 +96,21 @@
     "inputChannel": "Eingang {{number}}",
     "inputFor": "Eingang von {{channel}}",
     "inputNone": "Keiner",
+    "kind": {
+      "audio": "Audio",
+      "group": "Gruppe",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} mithören",
     "mute": "{{channel}} stummschalten",
     "newTrack": "Spur {{number}}",
     "noEngine": "Es ist kein Audiogerät geöffnet, also gibt es noch nichts zu mischen.",
     "pan": "Panorama für {{channel}}",
-    "solo": "{{channel}} solo schalten"
+    "removeTrack": "Spur entfernen",
+    "removeTrackNamed": "{{track}} entfernen",
+    "renameTrack": "{{channel}} umbenennen",
+    "solo": "{{channel}} solo schalten",
+    "trackKind": "Art"
   },
   "op": {
     "addClip": "Clip hinzufügen",
@@ -123,6 +173,10 @@
     "undo": "{{gesture}} rückgängig",
     "unsaved": "ungespeicherte Änderungen",
     "untitled": "Ohne Titel"
+  },
+  "recording": {
+    "countIn": "Einzähler",
+    "countInDescription": "Standardmäßig aus: Aufnahme beginnt in dem Moment, in dem Sie drücken."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -203,6 +257,16 @@
       "undo": "Rückgängig"
     }
   },
+  "snap": {
+    "adaptive": "Adaptiv",
+    "bar": "Takt",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Aus",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triolen"
+  },
   "splash": {
     "loading": "Freally Ronin startet"
   },
@@ -225,6 +289,11 @@
     "system": "System",
     "toggle": "Erscheinungsbild wechseln"
   },
+  "tool": {
+    "blade": "Schneiden",
+    "draw": "Zeichnen",
+    "pointer": "Auswählen"
+  },
   "transport": {
     "label": "Transportsteuerung",
     "lastTake": "Aufnahme gespeichert: {{path}}",
@@ -238,6 +307,7 @@
       "stopped": "Angehalten"
     },
     "stop": "Stopp",
+    "stopRecording": "Aufnahme stoppen",
     "truncated": "Die Aufnahme wurde vorzeitig beendet: {{reason}}",
     "writing": "Aufnahme läuft — {{dropped}} Samples verloren"
   },

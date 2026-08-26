@@ -35,7 +35,7 @@ sampleRate: number,
 /**
  * The playhead, in subticks, as the audio thread last published it.
  */
-position: bigint, 
+position: number, 
 /**
  * ⛔ Device gaps. Never smoothed, never reset except by the user.
  */

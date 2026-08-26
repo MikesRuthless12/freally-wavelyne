@@ -1,0 +1,663 @@
+//! ⛔ **The waveform peak cache** — TASK-047, *clips drawn from their own
+//! content*.
+//!
+//! # Why a cache and not "read the file while drawing"
+//!
+//! A three-minute stereo take at 48 kHz is about 17 million frames. Drawing a
+//! clip two hundred pixels wide means finding the loudest and quietest sample in
+//! each of two hundred buckets — 17 million reads. At 60 fps, with forty clips
+//! on screen, that is not a slow frame, it is a frozen application.
+//!
+//! ⚠ **And it must not happen on the audio thread or on the UI thread.** Build
+//! Philosophy § 3: the audio thread allocates nothing, locks nothing and blocks
+//! nothing, and a file read is all three. The UI thread is not allowed to block
+//! either — a producer dragging a fader while a peak file is computed would feel
+//! the disk.
+//!
+//! So the peaks are computed **once per source**, at a fixed resolution, and
+//! cached beside the project. Drawing then means reading a few hundred bytes and
+//! scaling them, which is what fits in a frame.
+//!
+//! # ⛔ The resolution is fixed, and the drawing scales
+//!
+//! ⚠ **One cache per source, not one per zoom level.** A cache keyed by zoom is
+//! a cache that is recomputed every time somebody scrolls the wheel, which is
+//! the opposite of what it is for. [`PEAK_FRAMES`] is small enough that a
+//! fully zoomed-in clip still has more peaks than pixels, and combining
+//! adjacent buckets to draw a zoomed-out clip is a max and a min over a handful
+//! of bytes.
+//!
+//! # ⛔ A `.wav` is untrusted input
+//!
+//! `prd.md` § 2.7. Every length in the header is somebody else's number, and
+//! nothing here allocates from one: the reader walks the file in a fixed
+//! buffer, refuses a chunk that claims more bytes than the file holds, and
+//! errors rather than panicking on every shape a corrupt file can take. That is
+//! the bug Freally MIDI Master found in `nih-plug`, where an untrusted `u64`
+//! reached `Vec::with_capacity` and turned a corrupt file into a process
+//! **abort** that no host and no error handler can catch.
+
+use std::fs::File;
+use std::io::{self, BufReader, Read, Seek, SeekFrom};
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use ts_rs::TS;
+
+/// ⛔ **How many frames one peak covers.**
+///
+/// ⚠ 512 frames is about 10.7 ms at 48 kHz, so a three-minute take becomes
+/// roughly 34 000 peaks — 68 kB as a pair of bytes each. Small enough to hold
+/// every source in a session in memory, fine enough that a clip zoomed in to one
+/// bar across the whole window still has more peaks than it has pixels.
+pub const PEAK_FRAMES: u32 = 512;
+
+/// ⛔ **The most peaks one source may produce.**
+///
+/// ⚠ At [`PEAK_FRAMES`] this is about eleven hours of audio, which is well past
+/// the two-hour project ceiling — so it is a bound against a hostile header
+/// rather than a limit anybody reaches. Without it, a `.wav` declaring a
+/// four-terabyte data chunk allocates until the process dies (HANDOFF trap 3).
+pub const MAX_PEAKS: usize = 4_000_000;
+
+/// How large a read buffer the scan uses, in frames.
+///
+/// ⚠ Fixed, and allocated once. Nothing here sizes an allocation from the file.
+const SCAN_FRAMES: usize = 4_096;
+
+/// ⛔ **The drawn shape of one set of samples.**
+///
+/// Two bytes per bucket: the quietest and the loudest sample in it, mapped from
+/// −1.0…1.0 onto 0…255. ⚠ **Bytes rather than floats** because this crosses the
+/// seam as JSON: a thirty-four-thousand-peak source is 68 kB of small integers
+/// rather than 800 kB of `-0.7071067811865476`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Peaks {
+    /// How many frames each pair covers.
+    pub frames_per_peak: u32,
+    /// How many frames the source has.
+    #[ts(type = "number")]
+    pub frames: u64,
+    /// How many channels it has. ⚠ The peaks are of the **mix** of them — a
+    /// clip drawn in an arrangement two centimetres high has no room for two
+    /// waveforms, and every DAW draws the sum.
+    pub channels: u16,
+    /// The rate the file is at.
+    pub sample_rate: u32,
+    /// The quietest sample in each bucket, as 0…255 over −1.0…1.0.
+    #[ts(type = "number[]")]
+    pub low: Vec<u8>,
+    /// The loudest sample in each bucket.
+    #[ts(type = "number[]")]
+    pub high: Vec<u8>,
+    /// ⚠ Whether the scan stopped at [`MAX_PEAKS`]. Said out loud rather than
+    /// drawing a shorter waveform as if that were the whole file.
+    pub truncated: bool,
+    /// ⛔ **The content hash of the SAMPLE DATA**, not of the file.
+    ///
+    /// ⚠ **The data chunk rather than the whole file, deliberately.** Two files
+    /// holding identical audio with different metadata — a different `LIST`
+    /// chunk, a different `bext` — are the same take, and a room asking "does
+    /// the other end already have this?" wants them to answer the same. Hashing
+    /// the container would say no.
+    ///
+    /// ⚠ Empty when the scan stopped early: a hash of part of a file is a hash
+    /// of a different file, and a wrong content address is worse than none.
+    #[ts(type = "number[]")]
+    pub sha256: Vec<u8>,
+}
+
+impl Peaks {
+    /// How many buckets there are.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.low.len().min(self.high.len())
+    }
+
+    /// Whether there is nothing to draw.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// Why a `.wav` could not be read.
+///
+/// ⛔ **Errors, never panics, never aborts** — whatever the bytes are.
+#[derive(Debug)]
+pub enum PeakError {
+    /// The file could not be opened or read.
+    Io(io::Error),
+    /// It is not a RIFF/WAVE file at all.
+    NotWave,
+    /// It is a WAVE this build cannot decode — see [`Format`].
+    Unsupported(String),
+    /// A chunk claims more bytes than the file holds.
+    ///
+    /// ⚠ Its own variant rather than an `Io` error, because it is the shape a
+    /// **hostile** file takes and it is worth being able to see that in a log.
+    Truncated,
+}
+
+impl std::fmt::Display for PeakError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Io(error) => write!(f, "that file could not be read: {error}"),
+            Self::NotWave => write!(f, "that is not a WAVE file"),
+            Self::Unsupported(what) => {
+                write!(f, "that WAVE file is {what}, which Ronin does not read yet")
+            }
+            Self::Truncated => write!(f, "that file ends before its own header says it should"),
+        }
+    }
+}
+
+impl std::error::Error for PeakError {}
+
+impl From<io::Error> for PeakError {
+    fn from(error: io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+/// What the samples in a `.wav` actually are.
+///
+/// ⚠ The three shapes a producer's files are actually in. ⛔ Anything else is
+/// named in the error rather than guessed at — a wrong guess draws a waveform
+/// that is not the audio, which is worse than saying "not yet".
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Format {
+    /// 16-bit signed integers.
+    Pcm16,
+    /// 24-bit signed integers.
+    Pcm24,
+    /// 32-bit floats — what Ronin's own takes are.
+    Float32,
+}
+
+/// What the `fmt ` chunk said.
+#[derive(Clone, Copy, Debug)]
+struct Spec {
+    format: Format,
+    channels: u16,
+    sample_rate: u32,
+    /// Where the sample data begins, and how many bytes of it there are.
+    data_at: u64,
+    data_bytes: u64,
+}
+
+/// ⛔ **Reads a `.wav` and computes its drawn shape.**
+///
+/// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
+/// whole file. The seam runs it on a worker and hands back the result.
+///
+/// # Errors
+/// See [`PeakError`]. Every shape a corrupt or hostile file can take is one of
+/// them, and none of them is a panic.
+pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
+    let file = File::open(path)?;
+    let length = file.metadata()?.len();
+    let mut reader = BufReader::new(file);
+    let spec = read_header(&mut reader, length)?;
+
+    reader.seek(SeekFrom::Start(spec.data_at))?;
+    let bytes_per_sample = match spec.format {
+        Format::Pcm16 => 2_u64,
+        Format::Pcm24 => 3,
+        Format::Float32 => 4,
+    };
+    let channels = u64::from(spec.channels.max(1));
+    let bytes_per_frame = bytes_per_sample * channels;
+    let frames = spec.data_bytes / bytes_per_frame;
+
+    let mut low: Vec<u8> = Vec::new();
+    let mut high: Vec<u8> = Vec::new();
+    // ⚠ Allocated once, from a constant. Nothing here is sized from the file.
+    let mut buffer = vec![0_u8; SCAN_FRAMES * bytes_per_frame as usize];
+
+    let mut remaining = spec.data_bytes;
+    let mut hasher = Sha256::new();
+    let mut bucket_frames = 0_u32;
+    let mut bucket_low = f32::MAX;
+    let mut bucket_high = f32::MIN;
+    let mut truncated = false;
+
+    while remaining > 0 {
+        let wanted = remaining.min(buffer.len() as u64) as usize;
+        // ⚠ Aligned to whole frames, so a chunk that ends mid-frame does not
+        // slide every later sample by a byte and draw noise.
+        let wanted = wanted - (wanted % bytes_per_frame as usize);
+        if wanted == 0 {
+            break;
+        }
+        let slice = &mut buffer[..wanted];
+        match reader.read_exact(slice) {
+            Ok(()) => {}
+            // ⛔ A file that ends early is not a panic and not a refusal: the
+            // peaks computed so far are the shape of the audio that is there.
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {
+                truncated = true;
+                break;
+            }
+            Err(error) => return Err(error.into()),
+        }
+        remaining -= wanted as u64;
+        // ⚠ Over the bytes as they came off the disk, so the hash does not
+        // depend on how this build happens to decode them.
+        hasher.update(&*slice);
+
+        for frame in slice.chunks_exact(bytes_per_frame as usize) {
+            let mut sum = 0.0_f32;
+            for sample in frame.chunks_exact(bytes_per_sample as usize) {
+                sum += decode(spec.format, sample);
+            }
+            // ⚠ The mix, scaled by the channel count so a stereo file does not
+            // draw at twice the height of the same audio in mono.
+            let mixed = sum / channels as f32;
+            // ⛔ **A non-finite sample is not a peak.** `f32::min` and `f32::max`
+            // both *ignore* a `NaN` operand, so an all-`NaN` file would leave
+            // the accumulators at their sentinels and draw as a full-height
+            // block — the loudest thing in the session, from a corrupt file.
+            // Reading it as silence is the honest answer.
+            let mixed = if mixed.is_finite() { mixed } else { 0.0 };
+            bucket_low = bucket_low.min(mixed);
+            bucket_high = bucket_high.max(mixed);
+            bucket_frames += 1;
+            if bucket_frames >= PEAK_FRAMES {
+                low.push(encode(bucket_low));
+                high.push(encode(bucket_high));
+                bucket_frames = 0;
+                bucket_low = f32::MAX;
+                bucket_high = f32::MIN;
+                if low.len() >= MAX_PEAKS {
+                    truncated = true;
+                    remaining = 0;
+                    break;
+                }
+            }
+        }
+    }
+
+    // ⚠ The tail. Without this the last fraction of a bucket is dropped, and a
+    // clip shorter than one bucket draws as nothing at all.
+    if bucket_frames > 0 && low.len() < MAX_PEAKS {
+        low.push(encode(bucket_low));
+        high.push(encode(bucket_high));
+    }
+
+    Ok(Peaks {
+        frames_per_peak: PEAK_FRAMES,
+        frames,
+        channels: spec.channels,
+        sample_rate: spec.sample_rate,
+        low,
+        high,
+        truncated,
+        // ⛔ Only when the whole of the data was read. See the field.
+        sha256: if truncated {
+            Vec::new()
+        } else {
+            hasher.finalize().to_vec()
+        },
+    })
+}
+
+/// Maps −1.0…1.0 onto 0…255, clamping whatever the file held.
+///
+/// ⚠ **Clamped rather than wrapped.** A `.wav` can hold samples past full scale
+/// — a normalised master often does — and wrapping would draw the loudest part
+/// of somebody's track as silence.
+///
+/// ⚠ The sentinels a bucket starts at are non-finite in effect (`f32::MAX` and
+/// `f32::MIN`), so a bucket that saw no frame at all draws as the middle rather
+/// than as a full-height block.
+fn encode(value: f32) -> u8 {
+    if !value.is_finite() || value == f32::MAX || value == f32::MIN {
+        return 128;
+    }
+    let clamped = value.clamp(-1.0, 1.0);
+    ((clamped + 1.0) * 127.5).round().clamp(0.0, 255.0) as u8
+}
+
+/// The other direction, for a caller that wants the value back.
+#[must_use]
+pub fn decode_peak(byte: u8) -> f32 {
+    f32::from(byte) / 127.5 - 1.0
+}
+
+/// One sample, whatever shape it was stored in.
+fn decode(format: Format, bytes: &[u8]) -> f32 {
+    match format {
+        Format::Pcm16 => {
+            let raw = i16::from_le_bytes([bytes[0], bytes[1]]);
+            f32::from(raw) / 32_768.0
+        }
+        Format::Pcm24 => {
+            // ⚠ Sign-extended by hand: there is no `i24`.
+            let raw =
+                i32::from(bytes[2]) << 24 | i32::from(bytes[1]) << 16 | i32::from(bytes[0]) << 8;
+            (raw >> 8) as f32 / 8_388_608.0
+        }
+        Format::Float32 => f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]),
+    }
+}
+
+/// Walks the RIFF chunks and finds the format and the data.
+///
+/// ⛔ Every length is checked against the file's real size before it is used.
+fn read_header(reader: &mut BufReader<File>, length: u64) -> Result<Spec, PeakError> {
+    let mut riff = [0_u8; 12];
+    reader
+        .read_exact(&mut riff)
+        .map_err(|_| PeakError::NotWave)?;
+    if &riff[0..4] != b"RIFF" || &riff[8..12] != b"WAVE" {
+        return Err(PeakError::NotWave);
+    }
+
+    let mut format: Option<(Format, u16, u32)> = None;
+    let mut at = 12_u64;
+
+    // ⚠ Bounded by the file's own size rather than by "until the data chunk".
+    // A file whose chunk headers loop would otherwise spin here for ever.
+    while at + 8 <= length {
+        reader.seek(SeekFrom::Start(at))?;
+        let mut header = [0_u8; 8];
+        if reader.read_exact(&mut header).is_err() {
+            break;
+        }
+        let id = [header[0], header[1], header[2], header[3]];
+        let size = u64::from(u32::from_le_bytes([
+            header[4], header[5], header[6], header[7],
+        ]));
+        let body = at + 8;
+        // ⛔ The chunk claims more than the file holds.
+        if body + size > length {
+            // ⚠ A `data` chunk whose length runs past the end is the common
+            // shape of a take that was interrupted, and the audio that IS there
+            // is still worth drawing — so it is clamped rather than refused.
+            if &id == b"data" {
+                if let Some((format, channels, rate)) = format {
+                    return Ok(Spec {
+                        format,
+                        channels,
+                        sample_rate: rate,
+                        data_at: body,
+                        data_bytes: length.saturating_sub(body),
+                    });
+                }
+            }
+            return Err(PeakError::Truncated);
+        }
+
+        if &id == b"fmt " {
+            format = Some(read_fmt(reader, size)?);
+        } else if &id == b"data" {
+            let Some((format, channels, rate)) = format else {
+                // ⛔ Data before format. Refused rather than guessed at.
+                return Err(PeakError::Unsupported(
+                    "missing its format chunk".to_owned(),
+                ));
+            };
+            return Ok(Spec {
+                format,
+                channels,
+                sample_rate: rate,
+                data_at: body,
+                data_bytes: size,
+            });
+        }
+
+        // ⚠ RIFF chunks are word-aligned, and a file whose chunk claims zero
+        // bytes would otherwise never advance.
+        at = body + size + (size % 2);
+        if size == 0 && &id != b"data" {
+            at = at.max(body + 2);
+        }
+    }
+    Err(PeakError::NotWave)
+}
+
+/// Reads the `fmt ` chunk.
+fn read_fmt(reader: &mut BufReader<File>, size: u64) -> Result<(Format, u16, u32), PeakError> {
+    if size < 16 {
+        return Err(PeakError::Unsupported("missing its format".to_owned()));
+    }
+    let mut fmt = [0_u8; 16];
+    reader.read_exact(&mut fmt)?;
+    let tag = u16::from_le_bytes([fmt[0], fmt[1]]);
+    let channels = u16::from_le_bytes([fmt[2], fmt[3]]);
+    let sample_rate = u32::from_le_bytes([fmt[4], fmt[5], fmt[6], fmt[7]]);
+    let bits = u16::from_le_bytes([fmt[14], fmt[15]]);
+
+    // ⚠ `0xFFFE` is WAVE_FORMAT_EXTENSIBLE, which is what a 24-bit file from
+    // most interfaces actually declares. Its real format is in a sub-format
+    // GUID; the bit depth is enough to draw a waveform, and guessing wrong
+    // about the GUID would only ever be a float file read as integers, which
+    // this rejects by depth anyway.
+    let format = match (tag, bits) {
+        (1 | 0xFFFE, 16) => Format::Pcm16,
+        (1 | 0xFFFE, 24) => Format::Pcm24,
+        (3 | 0xFFFE, 32) => Format::Float32,
+        (1, 32) => return Err(PeakError::Unsupported("32-bit integer PCM".to_owned())),
+        (tag, bits) => {
+            return Err(PeakError::Unsupported(format!(
+                "format {tag} at {bits} bits"
+            )))
+        }
+    };
+    if channels == 0 || sample_rate == 0 {
+        return Err(PeakError::Unsupported(
+            "declaring no channels or no sample rate".to_owned(),
+        ));
+    }
+    Ok((format, channels, sample_rate))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    /// Writes a float `.wav` the way `ronin_audio::wav` does.
+    fn write_wav(path: &Path, channels: u16, rate: u32, samples: &[f32]) {
+        let data_bytes = (samples.len() * 4) as u32;
+        let mut file = File::create(path).unwrap();
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&16_u32.to_le_bytes());
+        header.extend_from_slice(&3_u16.to_le_bytes());
+        header.extend_from_slice(&channels.to_le_bytes());
+        header.extend_from_slice(&rate.to_le_bytes());
+        header.extend_from_slice(&(rate * u32::from(channels) * 4).to_le_bytes());
+        header.extend_from_slice(&(channels * 4).to_le_bytes());
+        header.extend_from_slice(&32_u16.to_le_bytes());
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&data_bytes.to_le_bytes());
+        file.write_all(&header).unwrap();
+        for sample in samples {
+            file.write_all(&sample.to_le_bytes()).unwrap();
+        }
+    }
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join("ronin-peaks-tests");
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join(name)
+    }
+
+    #[test]
+    fn a_full_scale_square_reads_as_the_full_range() {
+        let path = temp("square.wav");
+        let samples: Vec<f32> = (0..PEAK_FRAMES * 4)
+            .map(|n| if n % 2 == 0 { 1.0 } else { -1.0 })
+            .collect();
+        write_wav(&path, 1, 48_000, &samples);
+
+        let peaks = scan(&path).unwrap();
+        assert_eq!(peaks.len(), 4);
+        assert_eq!(peaks.channels, 1);
+        assert_eq!(peaks.sample_rate, 48_000);
+        for bucket in 0..peaks.len() {
+            assert_eq!(peaks.high[bucket], 255);
+            assert_eq!(peaks.low[bucket], 0);
+        }
+        assert!(!peaks.truncated);
+        assert_eq!(peaks.sha256.len(), 32);
+    }
+
+    #[test]
+    fn the_content_hash_is_of_the_audio_and_not_of_the_container() {
+        // ⛔ Two files with identical audio and different metadata are the same
+        // take, and a room asking "do you already have this?" has to say so.
+        let plain = temp("hash-plain.wav");
+        let tagged = temp("hash-tagged.wav");
+        let samples: Vec<f32> = (0..PEAK_FRAMES)
+            .map(|n| f32::from(n as i16) / 4096.0)
+            .collect();
+        write_wav(&plain, 1, 48_000, &samples);
+        write_wav(&tagged, 1, 48_000, &samples);
+
+        // A `LIST` chunk spliced in before the data, as a tagging tool writes.
+        let mut bytes = std::fs::read(&tagged).unwrap();
+        let mut extra = Vec::new();
+        extra.extend_from_slice(b"LIST");
+        extra.extend_from_slice(&4_u32.to_le_bytes());
+        extra.extend_from_slice(b"INFO");
+        bytes.splice(36..36, extra);
+        let riff = (bytes.len() as u32 - 8).to_le_bytes();
+        bytes[4..8].copy_from_slice(&riff);
+        std::fs::write(&tagged, &bytes).unwrap();
+
+        let a = scan(&plain).unwrap();
+        let b = scan(&tagged).unwrap();
+        assert_eq!(a.sha256, b.sha256);
+        assert_eq!(a.len(), b.len());
+
+        // ⚠ And different audio hashes differently, or the check above is
+        // passing because everything hashes the same.
+        let other = temp("hash-other.wav");
+        write_wav(&other, 1, 48_000, &vec![0.25; PEAK_FRAMES as usize]);
+        assert_ne!(scan(&other).unwrap().sha256, a.sha256);
+    }
+
+    #[test]
+    fn silence_reads_as_the_middle_rather_than_as_the_bottom() {
+        // ⚠ A waveform drawn from a peak file that mapped silence to zero would
+        // draw a full-height rectangle for a silent take.
+        let path = temp("silence.wav");
+        write_wav(&path, 1, 48_000, &vec![0.0; PEAK_FRAMES as usize * 2]);
+        let peaks = scan(&path).unwrap();
+        for bucket in 0..peaks.len() {
+            assert_eq!(peaks.low[bucket], 128);
+            assert_eq!(peaks.high[bucket], 128);
+        }
+    }
+
+    #[test]
+    fn the_tail_of_a_file_shorter_than_one_bucket_is_still_drawn() {
+        // ⛔ Without the tail, a clip shorter than 512 frames draws as nothing.
+        let path = temp("short.wav");
+        write_wav(&path, 1, 48_000, &[0.5; 100]);
+        let peaks = scan(&path).unwrap();
+        assert_eq!(peaks.len(), 1);
+        assert!(peaks.high[0] > 128);
+    }
+
+    #[test]
+    fn a_stereo_file_draws_the_mix_rather_than_twice_the_height() {
+        let path = temp("stereo.wav");
+        let samples: Vec<f32> = (0..PEAK_FRAMES * 2).map(|_| 0.5).collect();
+        write_wav(&path, 2, 48_000, &samples);
+        let peaks = scan(&path).unwrap();
+        assert_eq!(peaks.channels, 2);
+        // ⚠ 0.5 in both channels is 0.5, not 1.0.
+        assert!((decode_peak(peaks.high[0]) - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_sample_past_full_scale_is_clamped_rather_than_wrapped() {
+        // ⛔ A normalised master often holds these, and wrapping would draw the
+        // loudest part of somebody's track as silence.
+        let path = temp("hot.wav");
+        write_wav(&path, 1, 48_000, &vec![4.0; PEAK_FRAMES as usize]);
+        let peaks = scan(&path).unwrap();
+        assert_eq!(peaks.high[0], 255);
+    }
+
+    #[test]
+    fn a_nan_in_a_file_draws_as_the_middle_and_never_as_a_peak() {
+        let path = temp("nan.wav");
+        write_wav(&path, 1, 48_000, &vec![f32::NAN; PEAK_FRAMES as usize]);
+        let peaks = scan(&path).unwrap();
+        assert_eq!(peaks.high[0], 128);
+        assert_eq!(peaks.low[0], 128);
+    }
+
+    #[test]
+    fn a_hostile_or_damaged_file_errors_and_never_panics() {
+        // ⛔ `prd.md` § 12. Every one of these is a real shape somebody could
+        // hand Ronin, and not one of them may take the process down.
+        for (name, bytes) in [
+            ("empty.wav", Vec::new()),
+            ("nonsense.wav", b"PK\x03\x04".to_vec()),
+            ("riff-only.wav", b"RIFF\x00\x00\x00\x00WAVE".to_vec()),
+            ("zeros.wav", vec![0_u8; 4096]),
+            ("ones.wav", vec![0xFF_u8; 4096]),
+        ] {
+            let path = temp(name);
+            File::create(&path).unwrap().write_all(&bytes).unwrap();
+            let _ = scan(&path);
+        }
+    }
+
+    #[test]
+    fn a_data_chunk_claiming_more_than_the_file_holds_draws_what_is_there() {
+        // ⚠ The shape a take interrupted by a power cut takes. The audio that
+        // IS there is worth drawing — refusing it would lose the recovery.
+        let path = temp("interrupted.wav");
+        write_wav(&path, 1, 48_000, &vec![0.75; PEAK_FRAMES as usize * 2]);
+        // Rewrite the data length as four times what was actually written.
+        let mut bytes = std::fs::read(&path).unwrap();
+        let claimed = (PEAK_FRAMES * 4 * 4).to_le_bytes();
+        bytes[40..44].copy_from_slice(&claimed);
+        std::fs::write(&path, &bytes).unwrap();
+
+        let peaks = scan(&path).unwrap();
+        assert!(peaks.len() >= 2, "the audio that is there is still drawn");
+        assert!(peaks.high[0] > 200);
+    }
+
+    #[test]
+    fn a_sixteen_bit_file_reads_at_the_right_level() {
+        let path = temp("pcm16.wav");
+        let frames = PEAK_FRAMES as usize;
+        let data_bytes = (frames * 2) as u32;
+        let mut file = File::create(&path).unwrap();
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&16_u32.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&48_000_u32.to_le_bytes());
+        header.extend_from_slice(&96_000_u32.to_le_bytes());
+        header.extend_from_slice(&2_u16.to_le_bytes());
+        header.extend_from_slice(&16_u16.to_le_bytes());
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&data_bytes.to_le_bytes());
+        file.write_all(&header).unwrap();
+        for _ in 0..frames {
+            file.write_all(&16_384_i16.to_le_bytes()).unwrap();
+        }
+        drop(file);
+
+        let peaks = scan(&path).unwrap();
+        assert!((decode_peak(peaks.high[0]) - 0.5).abs() < 0.01);
+    }
+}

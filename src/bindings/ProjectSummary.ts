@@ -63,4 +63,4 @@ operations: number,
  * [`journal::FLUSH_INTERVAL_MS`] — the promise's asterisk, stated rather
  * than implied.
  */
-flushIntervalMs: bigint, };
+flushIntervalMs: number, };

@@ -1,0 +1,282 @@
+/*
+ * The arrangement view — Phase 4.
+ *
+ * ⛔ **A fixed frame with one scroll position.** The ruler, the headers and the
+ * canvas are three elements showing one timeline, and they are kept in step by
+ * *sharing* the scroll rather than by three listeners agreeing about it — which
+ * is how a ruler ends up a few pixels out from the clips it is measuring.
+ *
+ * ⚠ **Almost nothing here is a colour.** The clips, the grid and the playhead
+ * are painted on a canvas, which cannot read a `var(--token)` — the palette is
+ * resolved once per frame in `draw.ts` and passed in. What is left in this file
+ * is the frame around it.
+ */
+
+.ronin-arrangement {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* ── The toolbar ───────────────────────────────────────────────────────────*/
+.ronin-arr-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.ronin-arr-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-arr-field select {
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ The tempo. `font-variant-numeric: tabular-nums` so the field does not
+ * change width as the digits change — a control that jitters while you type in
+ * it is one nobody trusts. */
+.ronin-arr-number {
+  width: calc(var(--space-8) * var(--ui-scale));
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.ronin-arr-tools,
+.ronin-arr-zoom {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ⛔ How long the project is, and what the ceiling is — TASK-045A wants the
+ * limit said out loud rather than discovered at a refused drop. */
+.ronin-arr-length {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A refusal, in the producer's words — "118.4 minutes in, and a Ronin project
+ * runs to 120 minutes" is a sentence somebody can act on. */
+.ronin-arr-problem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+/* ── The grid ──────────────────────────────────────────────────────────────*/
+.ronin-arr-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  /* ⚠ The header column is fixed and the timeline takes everything left over —
+   * § F-35 applied to the arrangement: the space a resize adds goes to the
+   * thing a producer wants more of. */
+  grid-template-columns: var(--track-header-width) minmax(0, 1fr);
+  grid-template-rows: var(--ruler-height) minmax(0, 1fr);
+}
+
+.ronin-arr-corner {
+  border-inline-end: 1px solid var(--color-border);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ronin-arr-ruler {
+  position: relative;
+  min-width: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ronin-arr-headers {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ronin-arr-headers-inner {
+  position: relative;
+  inset-inline: 0;
+}
+
+.ronin-arr-canvas {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* ⛔ The blade's cursor. A tool whose cursor does not change is a tool nobody
+ * knows is armed — and the blade deletes nothing but it does cut, which is a
+ * change a producer should see coming. */
+.ronin-arr-canvas[data-tool='blade'] {
+  cursor: crosshair;
+}
+
+.ronin-arr-canvas[data-tool='draw'] {
+  cursor: cell;
+}
+
+.ronin-arr-canvas:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.ronin-arr-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── One track's header ────────────────────────────────────────────────────*/
+.ronin-track-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+/* ⛔ **Audio and MIDI differ by SHAPE as well as by colour.** Colour alone is
+ * not a signal — the badge is a different silhouette per kind, so the
+ * distinction survives a monochrome display and every kind of colour blindness.
+ * The bar is the kind's colour and the shape is the glyph inside it. */
+.ronin-track-kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-4) * var(--ui-scale));
+  align-self: stretch;
+  border-inline-start: 3px solid currentcolor;
+}
+
+.ronin-track-kind[data-kind='group'] {
+  border-inline-start-style: double;
+  border-inline-start-width: 5px;
+}
+
+.ronin-track-kind[data-kind='midi'] {
+  border-inline-start-style: dashed;
+}
+
+.ronin-track-header[data-selected='true'] {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.ronin-track-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-track-name-field {
+  min-width: 0;
+  flex: 1;
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ A MIDI track with no instrument makes no sound, and this is the difference
+ * a producer needs to see before they wonder why. */
+.ronin-track-badge {
+  flex: none;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+}
+
+.ronin-track-buttons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.ronin-track-colours {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  inset-block-start: 100%;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-float);
+}
+
+.ronin-track-swatch {
+  width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ The height grab. Along the bottom edge, where every DAW puts it — and it
+ * commits one operation on release rather than one per pixel. */
+.ronin-track-resize {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 5px;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.ronin-track-resize:hover {
+  background: var(--color-primary);
+}
+
+/* ⚠ A short track hides its buttons rather than overflowing them — the mixer
+ * strip is where those live at any height, and a row 28 px tall has room for a
+ * name or for six buttons but not for both. */
+.ronin-track-header[data-short='true'] .ronin-track-badge {
+  display: none;
+}

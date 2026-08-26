@@ -41,12 +41,14 @@
  * rather than as a circle. */
 .ronin-knob-body {
   fill: var(--color-surface-2);
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 55%));
 }
 
+/* ⚠ The bearing's edge, darkened rather than merely bordered — a rim the same
+ * value as the panel is a circle, not an object. */
 .ronin-knob-rim {
   fill: none;
-  stroke: var(--color-border);
+  stroke: var(--color-bg);
   stroke-width: 1.5;
 }
 
@@ -64,9 +66,11 @@
   stroke-linecap: round;
 }
 
+/* ⛔ The pointer, and it is the knob's cap: the one part that must not blend
+ * into the body behind it. Same report as the fader's, 2026-08-26. */
 .ronin-knob-pointer {
-  stroke: var(--color-text);
-  stroke-width: 3;
+  stroke: var(--fader-cap);
+  stroke-width: 3.5;
   stroke-linecap: round;
 }
 
@@ -101,44 +105,132 @@
 
 .ronin-fader {
   position: relative;
-  /* ⛔ § F-35: below 120 px of travel a fader cannot be set. */
-  width: var(--hit-target-min);
+  /* ⛔ § F-35: below 120 px of travel a fader cannot be set.
+   * ⚠ Wider than the groove, because the cap overhangs it on both sides — that
+   * overhang is most of what makes the control read as a cap in a slot rather
+   * than as a block on a line. */
+  width: calc(var(--space-5) * var(--ui-scale));
+  min-width: var(--hit-target-min);
   height: calc(120px * var(--ui-scale));
   cursor: ns-resize;
   touch-action: none;
 }
 
+/* ── The groove ────────────────────────────────────────────────────────────
+ * ⛔ **A recess, and it reads by its edges.** Owner's report, 2026-08-26: the
+ * control blended into the strip. On a near-black palette there is no colour
+ * 3:1 darker than the ground — the maths has no solution — so a slot cannot be
+ * made legible by its fill. It is made legible the way a real one is: a dark
+ * well, a shadow cast into it from above, and a bright lower lip catching the
+ * light. See `tokens.css`. */
 .ronin-fader-track {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 50%;
-  width: 4px;
+  width: 7px;
   translate: -50% 0;
   border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 40%);
+  background: var(--fader-groove);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 60%),
+    inset 0 -1px 0 var(--color-border),
+    0 1px 0 var(--color-border);
 }
 
+/* How far up the fader is set. ⚠ Inside the groove, and narrower than it, so
+ * the well's own edges stay visible the whole way up. */
 .ronin-fader-fill {
   position: absolute;
-  inset-block-end: 0;
+  inset-block-end: 1px;
   inset-inline-start: 50%;
-  width: 4px;
+  width: 3px;
   translate: -50% 0;
   border-radius: var(--radius-control);
   background: var(--color-primary);
 }
 
+.ronin-fader[data-dragging='true'] .ronin-fader-fill {
+  background: var(--color-primary-hot);
+}
+
+/* ── The scale ─────────────────────────────────────────────────────────────
+ * ⚠ Behind the cap and outside the groove, so the cap can travel the whole
+ * slot without covering the marks a producer is aiming at. */
+.ronin-fader-scale {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ronin-fader-tick {
+  position: absolute;
+  inset-inline-start: 50%;
+  height: 1px;
+  /* ⚠ The full width of the control. The cap covers the marks it is sitting
+   * on, which is what a real one does — the marks that matter are the ones the
+   * producer is aiming AT. */
+  width: 100%;
+  translate: -50% 0;
+  background: var(--color-border);
+}
+
+/* ⚠ Unity. The one mark a producer looks for without reading a number. */
+.ronin-fader-tick[data-strong='true'] {
+  height: 2px;
+  background: var(--color-text-3);
+}
+
+/* ── The cap ───────────────────────────────────────────────────────────────
+ * ⛔ **The part that must be unmistakably not-the-background**, and the part
+ * `tokens.contrast.test.ts` measures. `--fader-cap` is checked against all
+ * three grounds in both themes — see the token and `Fader.tsx`. */
 .ronin-fader-cap {
   position: absolute;
   inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: calc(var(--space-5) * var(--ui-scale));
-  height: 18px;
+  min-width: var(--hit-target-min);
+  /* ⚠ 22 px, mirrored in `Fader.tsx` as `CAP_HEIGHT` — the component positions
+   * the cap by subtracting it, so the two must agree or the top of the travel
+   * hangs off the end of the groove. */
+  height: 22px;
   translate: -50% 0;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-bg);
   border-radius: var(--radius-control);
-  background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
-  box-shadow: var(--shadow-float);
+  /* A light from above: the top face catches it, the bottom is in shade. */
+  background: linear-gradient(
+    180deg,
+    var(--fader-cap),
+    color-mix(in srgb, var(--fader-cap) 72%, black)
+  );
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 22%) inset,
+    0 3px 6px rgb(0 0 0 / 55%);
+}
+
+/* The grip. ⚠ Drawn only on the cap, never against a ground — which is why it
+ * is exempt from the contrast gate rather than measured by it. */
+.ronin-fader-grip {
+  width: 60%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fader-grip);
+  opacity: 0.65;
+}
+
+.ronin-fader[data-dragging='true'] .ronin-fader-cap {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 30%) inset,
+    0 4px 10px rgb(0 0 0 / 65%);
+}
+
+.ronin-fader:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* ── The meter ─────────────────────────────────────────────────────────────*/

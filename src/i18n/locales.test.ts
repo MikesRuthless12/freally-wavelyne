@@ -38,6 +38,8 @@ const PRESERVED = new Set<string>([
   // ⚠ MIDI is an acronym and a standard's name. It is "MIDI" in all eighteen,
   // and `build-prompts-guide.md` names it as the example of what belongs here.
   'settings.midi',
+  // ⚠ The same word, as the kind of track a producer picks in the mixer.
+  'mixer.kind.midi',
 ]);
 
 /**
@@ -88,6 +90,26 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ It is **not** in `PRESERVED`, because four of the eighteen genuinely do
   // translate it — Arabic, Hindi, Russian and Ukrainian all render it in their
   // own script — and marking it preserved would stop those four being checked.
+  // "Audio" is Latin and six of them took it unchanged — the same list
+  // `settings.audio` already carries, for the same word.
+  'mixer.kind.audio': ['de', 'es', 'fr', 'id', 'it', 'nl'],
+  // ⚠ "Zoom" is the ordinary word in all six. It is not in PRESERVED because
+  // the other twelve genuinely do translate it, and marking it preserved would
+  // stop those twelve being checked.
+  'arrangement.zoom': ['de', 'es', 'fr', 'it', 'nl', 'pt-BR'],
+  // ⚠ "Tempo" is Italian, and Italian is where the other five borrowed it from.
+  'arrangement.tempo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
+  // ⚠ "Marker" is the word in German and Dutch, and Polish took it too.
+  'arrangement.markerName': ['de', 'nl'],
+  // ⛔ The four fractional grid values are NUMERALS, and a numeral is not a
+  // translation. ⚠ Six of the eighteen do render them differently — Arabic and
+  // Hindi in their own digits, Japanese, Korean and Chinese as "2分" and the
+  // like — which is exactly why these are per-locale exemptions rather than
+  // PRESERVED entries.
+  'snap.half': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.quarter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.eighth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.sixteenth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'status.sampleRate': [
     'de',
     'es',
@@ -131,6 +153,17 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // ⛔ Every id is listed, not just the prefix: a prefix on its own cannot prove
   // each member resolves, and a missing one renders as its own key in a table
   // the user is reading to learn the bindings.
+  // The mixer's *Add track* picker builds `mixer.kind.<kind>` from the three
+  // kinds a producer can create. ⛔ All three listed: a missing one renders as
+  // its own key inside the picker that decides what a new track IS.
+  'mixer.kind': ['audio', 'midi', 'group'],
+  // The arrangement's snap picker. ⚠ Every member, for the same reason.
+  snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  // The arrangement's tool row.
+  tool: ['pointer', 'blade', 'draw'],
+  // Settings → Recording's count-in picker. ⛔ The list IS the owner's
+  // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
+  countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
   shortcuts: [
     'panel.explorer',
     'panel.generators',

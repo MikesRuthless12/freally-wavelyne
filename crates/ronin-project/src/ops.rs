@@ -15,8 +15,8 @@
 //! [`move_notes`] with forty ids, which becomes one operation with forty edits
 //! and one undo press — not forty calls to a single-note mover.
 
-use crate::clip::{Clip, ClipContent, Fade};
-use crate::id::{AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
+use crate::clip::{Clip, ClipContent, Fade, StretchMode};
+use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
 };
@@ -101,6 +101,25 @@ pub fn set_loop(start: u64, end: u64, enabled: bool) -> Gesture {
     )
 }
 
+/// ⛔ **Drags the end of the timeline** — TASK-045A.
+///
+/// ⚠ The ceiling is two hours and it is **not** applied here. A builder never
+/// validates: [`crate::Project::apply`] is the one place that refuses a value,
+/// and it refuses this one with a sentence naming the limit. A clamp here would
+/// silently move the producer's drag somewhere they did not put it.
+#[must_use]
+pub fn set_length(ticks: u64) -> Gesture {
+    (
+        OpKind::EditProject,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::Length,
+            },
+            Value::Ticks(ticks),
+        )],
+    )
+}
+
 /// Replaces the whole tempo map.
 ///
 /// ⚠ Different from [`set_tempo`], which moves the mark at tick zero. This is
@@ -160,6 +179,34 @@ pub fn set_settings(settings: ProjectSettings) -> Gesture {
     )
 }
 
+/// Moves the master fader. ⚠ [`OpKind::Mix`], so a drag is one undo press.
+#[must_use]
+pub fn set_master_gain(gain_db: f32) -> Gesture {
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::MasterGainDb,
+            },
+            Value::Real(f64::from(gain_db)),
+        )],
+    )
+}
+
+/// Moves the master pan. ⚠ Coalescing, like the fader.
+#[must_use]
+pub fn set_master_pan(pan: f32) -> Gesture {
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::MasterPan,
+            },
+            Value::Real(f64::from(pan)),
+        )],
+    )
+}
+
 /// Replaces the master chain.
 #[must_use]
 pub fn set_master_chain(chain: DeviceChain) -> Gesture {
@@ -192,6 +239,23 @@ pub fn add_track(track: Track) -> Gesture {
 #[must_use]
 pub fn add_new_track(kind: TrackKind, name: impl Into<String>) -> Gesture {
     add_track(Track::new(kind, name))
+}
+
+/// ⛔ **Replaces a whole track**, for the compound fields.
+///
+/// ⚠ Routing, sends and the device chain are not `TrackField`s — that list is
+/// deliberately only the scalars that get dragged, because a whole-track value
+/// costs more bytes and a fader move is not rare. This is the general door, and
+/// `apply` validates the replacement exactly as it validates an add.
+#[must_use]
+pub fn replace_track(track: Track) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Track { id: track.id },
+            Value::Track(Box::new(track)),
+        )],
+    )
 }
 
 /// Removes a track.
@@ -277,6 +341,80 @@ pub fn set_track_flag(id: TrackId, field: TrackField, on: bool) -> Gesture {
         OpKind::Mix,
         vec![edit(Target::TrackField { id, field }, Value::Bool(on))],
     )
+}
+
+/// Sets how tall a track draws. ⚠ [`OpKind::EditTrack`] — a height drag is one
+/// undo press because the gesture is one drag, not because heights coalesce.
+#[must_use]
+pub fn set_track_height(id: TrackId, height: u32) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::Height,
+            },
+            Value::Int(i64::from(height)),
+        )],
+    )
+}
+
+/// ⛔ **Folds a track into a group, or takes it out of one** — TASK-050.
+///
+/// ⚠ **A whole-track replace rather than a scalar field**, and that is a
+/// decision rather than a shortcut. `parent_id` is an `Option<TrackId>` and
+/// [`Value`] has no variant that can carry one; adding a reference variant
+/// would widen the wire format Phase 9 reads, for a field that changes only
+/// when somebody drags a track into a folder. `Target::Track` already replaces
+/// a whole track including its chain, routing and sends, and undo is generic
+/// over it.
+///
+/// ⚠ Returns `None` when the track is not in the project, or when the move
+/// would make a track its own ancestor — a cycle is silence plus an unbounded
+/// walk in the mixer's `audible`, and it is refused here rather than discovered
+/// there.
+#[must_use]
+pub fn set_track_parent(
+    project: &Project,
+    id: TrackId,
+    parent: Option<TrackId>,
+) -> Option<Gesture> {
+    let track = project.track(id)?;
+    if let Some(parent_id) = parent {
+        if parent_id == id || is_descendant(project, parent_id, id) {
+            return None;
+        }
+        project.track(parent_id)?;
+    }
+    Some((
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Track { id },
+            Value::Track(Box::new(Track {
+                parent_id: parent,
+                ..track.clone()
+            })),
+        )],
+    ))
+}
+
+/// Whether `candidate` sits anywhere under `ancestor`.
+///
+/// ⚠ Bounded by the track count rather than by "until the parent is `None`". A
+/// project file is untrusted input and can carry a cycle already; walking one
+/// without a bound is a hang on open.
+fn is_descendant(project: &Project, candidate: TrackId, ancestor: TrackId) -> bool {
+    let mut at = Some(candidate);
+    for _ in 0..project.track_count() {
+        let Some(current) = at else {
+            return false;
+        };
+        if current == ancestor {
+            return true;
+        }
+        at = project.track(current).and_then(|track| track.parent_id);
+    }
+    false
 }
 
 /// Replaces the order tracks are drawn in.
@@ -379,6 +517,270 @@ pub fn place_pattern(
             transpose_semis: 0,
         },
     })
+}
+
+/// ⛔ **An audio clip with Ronin's defaults**, playing a source from its start.
+#[must_use]
+pub fn audio_clip(
+    track_id: TrackId,
+    source: AudioSourceId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Clip {
+    Clip {
+        id: ClipId::new(),
+        track_id,
+        start_tick,
+        length_ticks,
+        content_offset_ticks: 0,
+        // ⛔ Audio does not loop by default. A sample that repeated to fill the
+        // clip the moment it landed would be a producer's vocal take stuttering
+        // on the first drop.
+        loop_enabled: false,
+        fade_in: Fade::default(),
+        fade_out: Fade::default(),
+        gain_db: 0.0,
+        color: None,
+        name: name.into(),
+        muted: false,
+        content: ClipContent::Audio {
+            source_id: source,
+            source_start_frame: 0,
+            stretch: StretchMode::Off,
+            transpose_semis: 0,
+            warp_markers: Vec::new(),
+        },
+    }
+}
+
+/// Places a set of samples already in the project on a track.
+#[must_use]
+pub fn place_audio(
+    track_id: TrackId,
+    source: AudioSourceId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Gesture {
+    add_clip(audio_clip(track_id, source, start_tick, length_ticks, name))
+}
+
+/// ⛔ **A dropped file, as one gesture** — TASK-049: the source arrives and the
+/// clip that plays it lands on the track, in one operation and one undo press.
+///
+/// ⚠ **The order of the two edits is load-bearing.** A clip pointing at a
+/// source that is not in the project is refused, and `Staged` is what lets the
+/// second edit see the first — see `Project::apply`. Reversed, this operation
+/// would not apply at all.
+#[must_use]
+pub fn import_audio(
+    source: AudioSource,
+    track_id: TrackId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Gesture {
+    let source_id = source.id;
+    let clip = audio_clip(track_id, source_id, start_tick, length_ticks, name);
+    (
+        OpKind::AddClip,
+        vec![
+            edit(
+                Target::AudioSource { id: source_id },
+                Value::AudioSource(Box::new(source)),
+            ),
+            edit(Target::Clip { id: clip.id }, Value::Clip(Box::new(clip))),
+        ],
+    )
+}
+
+/// ⛔ **Moves clips between tracks, and along the timeline, in one gesture.**
+///
+/// ⚠ A whole-clip replace rather than a `ClipField`, because the track a clip
+/// sits on is not one of the scalar fields that get dragged as numbers — see
+/// `op::ClipField` for why that list is deliberately short.
+///
+/// ⚠ Clips that are not in the project are skipped rather than refused: a
+/// selection can outlive one of its members when a peer removes it mid-drag,
+/// and dropping seven clips because the eighth went away is worse.
+#[must_use]
+pub fn move_clips_to(project: &Project, moves: &[(ClipId, TrackId, u64)]) -> Gesture {
+    (
+        OpKind::MoveClips,
+        moves
+            .iter()
+            .filter_map(|(id, track, start)| {
+                let clip = project.clip(*id)?;
+                Some(edit(
+                    Target::Clip { id: *id },
+                    Value::Clip(Box::new(Clip {
+                        track_id: *track,
+                        start_tick: *start,
+                        ..clip.clone()
+                    })),
+                ))
+            })
+            .collect(),
+    )
+}
+
+/// ⛔ **Cuts a clip in two at a tick** — the blade, TASK-048.
+///
+/// One operation: the left half is the original clip trimmed, the right half is
+/// a new clip whose content offset has moved by exactly as much as its start
+/// did. ⚠ That second half is what makes a split a split rather than two
+/// truncations — without it the right-hand piece replays the material from the
+/// beginning.
+///
+/// ⚠ Returns `None` when the tick is not strictly inside the clip. A cut on an
+/// edge is not an error, it is a gesture that does nothing.
+#[must_use]
+pub fn split_clip(project: &Project, id: ClipId, at_tick: u64) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    if at_tick <= clip.start_tick || at_tick >= clip.end_tick() {
+        return None;
+    }
+    let left_length = at_tick - clip.start_tick;
+    let right = Clip {
+        id: ClipId::new(),
+        start_tick: at_tick,
+        length_ticks: clip.length_ticks - left_length,
+        // ⛔ The material moves with the edge. See above.
+        content_offset_ticks: clip.content_offset_ticks.saturating_add(left_length),
+        // ⚠ The fade in stays on the left half and the fade out on the right.
+        // A split that copied both onto both halves would put a fade in the
+        // middle of a continuous take.
+        fade_in: Fade::default(),
+        ..clip.clone()
+    };
+    let left = Clip {
+        length_ticks: left_length,
+        fade_out: Fade::default(),
+        ..clip.clone()
+    };
+    Some((
+        OpKind::TrimClip,
+        vec![
+            edit(Target::Clip { id }, Value::Clip(Box::new(left))),
+            edit(Target::Clip { id: right.id }, Value::Clip(Box::new(right))),
+        ],
+    ))
+}
+
+/// ⛔ **Copies clips**, as `Ctrl`/`Cmd`-drag does — one operation for the whole
+/// selection.
+#[must_use]
+pub fn duplicate_clips(project: &Project, copies: &[(ClipId, TrackId, u64)]) -> Gesture {
+    (
+        OpKind::AddClip,
+        copies
+            .iter()
+            .filter_map(|(id, track, start)| {
+                let clip = project.clip(*id)?;
+                let copy = Clip {
+                    id: ClipId::new(),
+                    track_id: *track,
+                    start_tick: *start,
+                    ..clip.clone()
+                };
+                Some(edit(
+                    Target::Clip { id: copy.id },
+                    Value::Clip(Box::new(copy)),
+                ))
+            })
+            .collect(),
+    )
+}
+
+/// Sets a clip's gain. ⚠ [`OpKind::Mix`], so a drag is one undo press.
+#[must_use]
+pub fn set_clip_gain(id: ClipId, gain_db: f32) -> Gesture {
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::ClipField {
+                id,
+                field: ClipField::GainDb,
+            },
+            Value::Real(f64::from(gain_db)),
+        )],
+    )
+}
+
+/// Mutes or unmutes a clip.
+#[must_use]
+pub fn set_clip_muted(id: ClipId, muted: bool) -> Gesture {
+    (
+        OpKind::EditClip,
+        vec![edit(
+            Target::ClipField {
+                id,
+                field: ClipField::Muted,
+            },
+            Value::Bool(muted),
+        )],
+    )
+}
+
+/// Turns a clip's content repeat on or off.
+#[must_use]
+pub fn set_clip_loop(id: ClipId, looping: bool) -> Gesture {
+    (
+        OpKind::EditClip,
+        vec![edit(
+            Target::ClipField {
+                id,
+                field: ClipField::LoopEnabled,
+            },
+            Value::Bool(looping),
+        )],
+    )
+}
+
+/// Recolours a clip, or gives it back its track's colour with `None`.
+///
+/// ⚠ A whole-clip replace: the colour is an `Option<u32>` and [`Value`] has no
+/// variant for "a number, or nothing". See [`set_track_parent`] for the same
+/// argument one level up.
+#[must_use]
+pub fn set_clip_color(project: &Project, id: ClipId, color: Option<u32>) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    Some((
+        OpKind::EditClip,
+        vec![edit(
+            Target::Clip { id },
+            Value::Clip(Box::new(Clip {
+                color,
+                ..clip.clone()
+            })),
+        )],
+    ))
+}
+
+/// ⛔ **Drags a fade from a clip's top corner** — TASK-048.
+///
+/// ⚠ Both fades in one gesture, because a crossfade moves two edges at once and
+/// undoing it has to put both back.
+#[must_use]
+pub fn set_clip_fades(
+    project: &Project,
+    id: ClipId,
+    fade_in: Fade,
+    fade_out: Fade,
+) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    Some((
+        OpKind::EditClip,
+        vec![edit(
+            Target::Clip { id },
+            Value::Clip(Box::new(Clip {
+                fade_in,
+                fade_out,
+                ..clip.clone()
+            })),
+        )],
+    ))
 }
 
 /// Removes clips. ⚠ Plural — deleting a selection is one gesture.

@@ -8,7 +8,7 @@ export type TempoMark = {
 /**
  * Where it takes effect.
  */
-tick: bigint, 
+tick: number, 
 /**
  * Beats per minute from here.
  */

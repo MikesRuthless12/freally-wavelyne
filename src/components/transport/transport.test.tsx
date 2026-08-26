@@ -58,7 +58,7 @@ function status(overrides: Partial<AudioStatus> = {}): AudioStatus {
     failure: null,
     device: 'Scarlett 2i2',
     sampleRate: 48_000,
-    position: 0n,
+    position: 0,
     xruns: 0,
     stopped: false,
     inputChannels: 2,
@@ -107,55 +107,68 @@ describe('the transport', () => {
     expect(posted()).toContain('transport_play');
   });
 
-  it('opens the take BEFORE it rolls', async () => {
-    // ⛔ The order is the whole point. `record_start` can fail — an unwritable
-    // folder, a full disk — and a transport that had already rolled would mean
-    // a performance with nowhere to go.
+  it('⛔ opens the take and rolls in ONE command, with no round trip between', async () => {
+    // ⛔ **Owner's requirement, 2026-08-26:** recording has to start on the
+    // press. It used to be two commands with a JavaScript `await` between
+    // them — `record_start`, then `transport_record` — and that IPC round trip
+    // is the gap a producer was hearing at the front of every take.
+    //
+    // ⚠ **The ordering guarantee did not disappear with the second command; it
+    // moved into Rust**, where `src-tauri/tests/record_opens_before_it_rolls.rs`
+    // asserts it over the source. The file is still opened before the transport
+    // rolls, because an unwritable folder has to be "choose another folder"
+    // rather than "that performance is gone".
     render(<TransportBar />);
     seed();
     fireEvent.click(screen.getByTestId('transport-record'));
-    // ⚠ The second command is posted after the first RESOLVES, so this has to
-    // wait for it rather than assert on the same tick.
     await waitFor(() => {
-      expect(posted()).toContain('transport_record');
+      expect(posted()).toContain('transport_toggle_record');
     });
     const order = posted();
-    const opened = order.indexOf('record_start');
-    const rolled = order.indexOf('transport_record');
-    expect(opened, 'the take was never opened').toBeGreaterThanOrEqual(0);
-    expect(rolled, 'the transport never rolled').toBeGreaterThanOrEqual(0);
-    expect(opened, 'the transport rolled before the file was opened').toBeLessThan(rolled);
+    expect(order).not.toContain('record_start');
+    expect(order).not.toContain('transport_record');
+    // ⚠ One command for the press, not two. The count is the claim.
+    expect(order.filter((command) => command === 'transport_toggle_record')).toHaveLength(1);
   });
 
-  it('does not roll at all when the take cannot be opened, and says why', async () => {
-    // ⛔ A Record button that silently does nothing is how a producer discovers
-    // at the end of a session that the folder was read-only.
-    callBackendResult.mockImplementation((command: string) => {
-      calls.push(command);
-      return Promise.resolve({ error: 'no writable takes folder' });
-    });
+  it('⛔ stops the take when Record is pressed a second time', async () => {
+    // ⛔ Owner's requirement: "or after I press the Record button again to turn
+    // it off." Rust decides which of the two the press means, from whether a
+    // take is open — so there is one answer rather than a front end guessing
+    // from a state that may be a second old.
     render(<TransportBar />);
-    seed();
+    seed({ transport: 'recording' });
     fireEvent.click(screen.getByTestId('transport-record'));
     await waitFor(() => {
-      expect(screen.getByTestId('transport-error')).toHaveTextContent(/no writable takes folder/i);
+      expect(posted()).toContain('transport_toggle_record');
     });
-    // ⛔ Asserted AFTER the error has rendered, so this is not merely racing
-    // the command it is claiming never happened.
-    expect(posted()).not.toContain('transport_record');
   });
 
-  it('stops the transport before it closes the take', async () => {
-    // ⚠ Closing the file while the engine is still filling the ring means the
-    // writer is chasing a producer that has not stopped producing.
+  it('⛔ acknowledges the press at once without claiming the engine agreed', () => {
+    // ⛔ **The two claims are different and only one of them could be wrong.**
+    // `data-pending` says "I heard you"; `aria-pressed` says what the ENGINE
+    // published. A button that lit `aria-pressed` on click would be lying for
+    // one audio block — and that block is the one being listened to.
+    render(<TransportBar />);
+    seed();
+    fireEvent.click(screen.getByTestId('transport-play'));
+    const button = screen.getByTestId('transport-play');
+    expect(button).toHaveAttribute('data-pending', 'true');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('⛔ stops the transport and closes the take in ONE command', async () => {
+    // ⚠ It used to be `transport_stop` and then `record_stop`, with an `await`
+    // between them — a round trip of audio nobody asked to keep. The order
+    // still matters and is still guaranteed: `src-tauri`'s own gate asserts
+    // that `transport_stop` stops the transport before it closes the take.
     render(<TransportBar />);
     seed({ transport: 'recording' });
     fireEvent.click(screen.getByTestId('transport-stop'));
     await waitFor(() => {
-      expect(posted()).toContain('record_stop');
+      expect(posted()).toContain('transport_stop');
     });
-    const order = posted();
-    expect(order.indexOf('transport_stop')).toBeLessThan(order.indexOf('record_stop'));
+    expect(posted()).not.toContain('record_stop');
   });
 
   it('draws the state the ENGINE published, not the button that was pressed', () => {

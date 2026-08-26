@@ -58,6 +58,17 @@
   --light-track-audio: #0e7490;
   --light-track-midi: #7e22ce;
   --light-track-group: #4b5361;
+
+  /* ⛔ The fader. Owner's report, 2026-08-26: "the slider needs to be different
+   * colours than the background, not the same colour as the background, they
+   * blend in too much." The cap was `--color-surface-2` fading to
+   * `--color-surface`, which IS the strip behind it — so the control had no
+   * edge at all in its lower half. `--fader-cap` is checked against all three
+   * grounds by `tokens.contrast.test.ts`, because blending in is measurable and
+   * the fix has to be measured rather than eyeballed. */
+  --light-fader-cap: #5b6373;
+  --light-fader-grip: #f1f2f6;
+  --light-fader-groove: #d0d4dd;
   --light-grid-bar: #d8dbe3;
   --light-grid-beat: #f1f2f6;
   --light-peer-1: #7e22ce;
@@ -109,6 +120,19 @@
   --track-audio: #22d3ee;
   --track-midi: #a855f7;
   --track-group: #9aa3b2;
+
+  /* ⛔ **The fader is an object, and it has to look like one.** Owner's report,
+   * 2026-08-26. See the light half for the defect this replaces.
+   *
+   * ⚠ **The cap carries the contrast, the groove does not, and that is
+   * physics rather than a shortcut.** You cannot make anything 3:1 *darker*
+   * than a near-black ground — the maths has no solution — so a recess on this
+   * palette reads by its edges, exactly as a real one does. The cap is the part
+   * that must be unmistakably not-the-background, and it is the part the gate
+   * measures. */
+  --fader-cap: #c3cad8;
+  --fader-grip: #14161c;
+  --fader-groove: #05060a;
 
   /* The arrangement grid. */
   --grid-bar: #262b36;
@@ -204,6 +228,11 @@
    * works out to. Named once so `resize_hit_targets.spec.ts` and every control
    * are measuring against the same number. */
   --hit-target-min: 24px;
+
+  /* ⚠ The arrangement's header column. `--ruler-height`, `--track-height-min`
+   * and `--track-height-max` are already declared below with the rest of the
+   * layout metrics; this is the one the arrangement added. */
+  --track-header-width: 196px;
 
   /* ⚠ What a splitter *looks* like. It is not what a splitter *is*: the
    * element is `--hit-target-min` on its thin axis and gives the difference back
@@ -301,6 +330,9 @@
     --track-audio: var(--light-track-audio);
     --track-midi: var(--light-track-midi);
     --track-group: var(--light-track-group);
+    --fader-cap: var(--light-fader-cap);
+    --fader-grip: var(--light-fader-grip);
+    --fader-groove: var(--light-fader-groove);
     --grid-bar: var(--light-grid-bar);
     --grid-beat: var(--light-grid-beat);
     --peer-1: var(--light-peer-1);
@@ -339,6 +371,9 @@
   --track-audio: var(--light-track-audio);
   --track-midi: var(--light-track-midi);
   --track-group: var(--light-track-group);
+  --fader-cap: var(--light-fader-cap);
+  --fader-grip: var(--light-fader-grip);
+  --fader-groove: var(--light-fader-groove);
   --grid-bar: var(--light-grid-bar);
   --grid-beat: var(--light-grid-beat);
   --peer-1: var(--light-peer-1);

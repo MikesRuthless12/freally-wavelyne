@@ -49,9 +49,12 @@ function summary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
     undoLabelKey: null,
     redoLabelKey: null,
     operations: 0,
-    // ⚠ `bigint`, not `number`: Rust's `u64` and `i64` cross the seam as one,
-    // which is what stops a tick position past 2^53 arriving silently rounded.
-    flushIntervalMs: 3000n,
+    // ⚠ **A `number`, and that is what actually arrives.** Tauri's IPC is
+    // JSON: serde writes a Rust `u64` as a JSON number and `JSON.parse`
+    // produces a `number`. The binding used to say `bigint`, which was a type
+    // that was wrong at runtime and only failed at the first arithmetic — see
+    // the `bigint` gate in `scripts/check-bindings.mjs`.
+    flushIntervalMs: 3000,
     ...overrides,
   };
 }
@@ -114,7 +117,7 @@ describe('the File menu', () => {
   it('states how much a power cut could cost', () => {
     // ⚠ "Your work is always saved" is a promise, and this is the size of the
     // asterisk on it. The number comes from Rust so the two cannot drift.
-    useProject.setState({ summary: summary({ flushIntervalMs: 3000n }) });
+    useProject.setState({ summary: summary({ flushIntervalMs: 3000 }) });
     render(<FileMenu />);
     fireEvent.click(screen.getByTestId('file-menu-button'));
     expect(screen.getByTestId('flush-window')).toHaveTextContent('3');
@@ -189,8 +192,8 @@ describe('the File menu', () => {
       summary: summary(),
       recent: {
         entries: [
-          { path: '/here/one.ronin', name: 'One', lastOpened: 1n, present: true },
-          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1n, present: false },
+          { path: '/here/one.ronin', name: 'One', lastOpened: 1, present: true },
+          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1, present: false },
         ],
       },
     });

@@ -71,6 +71,7 @@ pub struct CrashReport {
     /// The file's name. ⚠ Also the **identity** a dismissal is recorded against.
     pub name: String,
     /// Epoch seconds, parsed from the name.
+    #[ts(type = "number")]
     pub at: i64,
     /// `panic` or `page`.
     pub kind: CrashKind,

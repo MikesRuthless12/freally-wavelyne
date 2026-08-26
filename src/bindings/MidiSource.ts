@@ -26,7 +26,7 @@ name: string,
  * the first beat is still one bar long, and that is what a looping clip
  * repeats.
  */
-lengthTicks: bigint, 
+lengthTicks: number, 
 /**
  * The notes, addressed by id.
  *

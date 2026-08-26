@@ -37,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { observeScale } from '../../lib/uiScale';
 import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
 
+import { Arrangement } from '../arrangement/Arrangement';
 import { MixerRack } from '../mixer/MixerRack';
 import { TransportBar } from '../transport/TransportBar';
 
@@ -144,6 +145,14 @@ export function AppFrame() {
         )}
 
         <div className="ronin-centre">
+          {/* ⛔ **The transport moved here in Phase 4**, as `AppFrame` said it
+              would when it lived above the mixer rack. It belongs to the
+              application rather than to any one panel, and it sits over the
+              arrangement because that is the surface it drives — and because
+              the mixer is a panel a producer can hide, which would have taken
+              Play with it. */}
+          <TransportBar />
+
           {/* ⚠ The arrangement is not a togglable region and has no button: it
               is what the window is *for*. Hiding it would leave a DAW with
               nowhere to put a clip. */}
@@ -152,7 +161,9 @@ export function AppFrame() {
             title={t('regions.arrangement')}
             hint={t('regions.arrangementHint')}
             testId="region-arrangement"
-          />
+          >
+            <Arrangement />
+          </Region>
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
               6 px line fading is not a gesture anybody reads, and animating it
               would leave a hairline floating over the space its panel used to
@@ -196,11 +207,6 @@ export function AppFrame() {
         size="mixer"
         show={shown.mixer}
       >
-        {/* ⚠ **The transport lives above the rack because the rack is the only
-            surface Phase 2 has.** It belongs to the application rather than to
-            the mixer, and moves out when the arrangement view arrives in Phase
-            4 — recorded here so the move is a decision rather than a surprise. */}
-        <TransportBar />
         <MixerRack />
       </Region>
     </main>

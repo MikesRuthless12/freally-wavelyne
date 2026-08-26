@@ -14,7 +14,12 @@
 
 import { create } from 'zustand';
 
-import { readMeters, type ChannelReading, type MeterSnapshot } from '../lib/meterBridge';
+import {
+  readMeters,
+  type ChannelReading,
+  type MeterSnapshot,
+  type TransportReading,
+} from '../lib/meterBridge';
 
 interface MeterState {
   /** The most recent snapshot, or `null` before the first read succeeds. */
@@ -65,6 +70,22 @@ export function watchMeters(): () => void {
       watchers = 0;
     }
   };
+}
+
+/**
+ * ⛔ **Where the playhead actually reached**, at frame rate.
+ *
+ * ⚠ **Never interpolated.** TASK-045A is explicit: the playhead is drawn from
+ * the position the audio thread published, and a playhead that predicts is
+ * wrong every time a buffer is late — which looks like the audio is stuttering
+ * when it is not.
+ *
+ * ⚠ `null` before the first read answers, and outside Tauri for ever. The
+ * arrangement draws no playhead rather than one parked at bar 1, because a
+ * playhead at bar 1 is a claim and "no engine" is the truth.
+ */
+export function usePlayhead(): TransportReading | null {
+  return useMeterState((state) => state.snapshot?.transport ?? null);
 }
 
 /**

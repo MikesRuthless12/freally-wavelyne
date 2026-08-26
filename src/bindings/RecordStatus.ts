@@ -19,7 +19,7 @@ lastTake: string | null,
 /**
  * How many frames it holds.
  */
-lastFrames: bigint, 
+lastFrames: number, 
 /**
  * ⛔ Why the last take is shorter than the performance was, if it is.
  *
@@ -33,4 +33,4 @@ truncatedBy: string | null,
  * Never smoothed and never hidden at zero: a producer needs to know this is
  * zero as much as they need to know it is four hundred.
  */
-dropped: bigint, };
+dropped: number, };

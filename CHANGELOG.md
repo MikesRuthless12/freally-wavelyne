@@ -10,11 +10,90 @@ verified but not published.
 
 ## [Unreleased]
 
-**The project — `.ronin`, the operation log, unlimited undo.** Phase 3, the
-first half of the `v0.2.0` rung. ⚠ Not tagged; the rung tags when the
-arrangement view lands beside it.
+**The arrangement view, and the project underneath it.** Phases 3 and 4
+together — the whole `v0.2.0` rung.
 
-### Added
+### Added — the arrangement (Phase 4)
+
+- **The arrangement view.** A timeline you can work in: a ruler with bars and
+  beats, a grid that follows the zoom, clips drawn from their own content, and
+  track headers down the side. Zoom is logarithmic and anchored under the
+  pointer, so the bar you are looking at stays where you are looking.
+- **Clips drawn from what they actually are.** An audio clip draws its real
+  waveform from a cached peak file; a MIDI clip draws its notes, at the pitches
+  that are in it. ⛔ A clip whose content has not arrived yet draws its body and
+  nothing else — a placeholder waveform is a lie about audio.
+- **Move, copy, trim, split, fade, mute, loop, rename and recolour**, and **every
+  one is a single press of undo** however many clips it touched. `Alt`-drag
+  copies. Trim from either edge; the material moves with the edge rather than
+  sliding under it. The blade cuts every selected clip in one stroke.
+- **The playhead.** A cyan line — the one colour reserved for *now* — drawn from
+  the position the audio thread **actually reached**, sixty times a second.
+  ⛔ Never interpolated ahead of the engine: a playhead that predicts is wrong
+  every time a buffer is late, and it looks like the audio is stuttering when it
+  is not. Click the ruler to locate, drag to scrub.
+- **A timeline that grows.** The ruler extends as you place content near its
+  end, and you can drag the end marker further out by hand. ⛔ The ceiling is
+  **two hours**, said out loud in the toolbar and reported when you reach it —
+  never a drop that silently does nothing.
+- **Track groups.** Drag a track header onto a group and it folds in. ⛔ A group
+  is a real bus with its own fader and chain, so muting it silences everything
+  in it — not a drawing convenience.
+- **Markers, the loop brace, tempo and time signature**, all on the timeline
+  rather than in a dialog. `Alt`-drag the ruler to draw a loop.
+- **Snap**, including *adaptive* — the grid follows the zoom, so it is always
+  the finest division you can actually see.
+- **200 tracks × 2 000 clips.** Measured, not claimed: a screenful of a
+  400 000-clip project is answered in **2.4 ms** against a 16 ms frame.
+
+### Added — the mixer becomes part of the project
+
+- **Every mixer control is now an undoable change.** A fader move, a mute, a
+  solo, an arm, an input choice and a rename all go into the operation log, into
+  the file and into the crash journal — because a track is a **project** entity
+  and the mixer is a projection of it. ⛔ Before this, nothing in the interface
+  committed an operation at all: Undo and Redo were permanently greyed out and
+  the recovery offer could never appear.
+- **Select a strip and press `Delete`** to remove that track and everything on
+  it, in one undo press. Selection moves to the next track. ⛔ The master cannot
+  be deleted.
+- **Drag strips to reorder them**, in one undo press. The order is the
+  project's, so the mixer, the arrangement and the saved file always agree.
+- **The master fader is saved.** It was the one control in the mixer that was
+  neither undoable nor written to the file — a session mixed to −3 dB opened at
+  unity the next morning.
+- **Double-click a strip's name to rename the track.**
+
+### Added — the transport
+
+- **Record starts on the press and stops on the press**, and pressing Record
+  again turns it off. ⛔ There is **no count-in unless you switch one on** in
+  Settings → Recording, where it offers 3–5 seconds or 1–4 bars.
+- **Play, Stop, Record, Arm, Input, Mute and Solo all answer immediately.** Each
+  press is one round trip instead of two, and the button acknowledges the press
+  while the engine's answer is in flight. ⛔ What it *draws* is still what the
+  engine published — the acknowledgement is of the press, never a claim about
+  the audio.
+- **The transport moved out of the mixer** to sit over the arrangement, so
+  hiding the mixer panel no longer hides Play.
+- **Double-clicking a `.ronin` file opens it**, whether or not Ronin is already
+  running.
+
+### Fixed
+
+- **The status bar said what a panel was *for* only over its titlebar.** One
+  pixel below the title it fell back to the idle sentence. It now reads the same
+  from anywhere inside a region.
+- **The mixer's fader looked like a square.** Its cap was the same colour as the
+  strip behind it, so the control had no edge across its lower half. It now has
+  a groove, a cap with a grip and a scale — and the contrast is **measured**
+  against every background in both themes rather than eyeballed.
+- **A resting mouse silenced the keyboard.** With hints on whole panels, a mouse
+  left anywhere in the window out-ranked the keyboard for the rest of the
+  session — blank for exactly the people who most need the status bar. The
+  gesture that moved *last* now answers.
+
+### Added — the project (Phase 3)
 
 - **One instance of Ronin, not several.** Launching Ronin while it is already
   running brings the existing window to the front instead of starting a second

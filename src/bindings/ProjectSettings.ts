@@ -7,7 +7,7 @@ export type ProjectSettings = {
 /**
  * The grid the arrangement snaps to, in ticks. Zero is off.
  */
-snapTicks: bigint, 
+snapTicks: number, 
 /**
  * Whether the metronome is on.
  */

@@ -15,7 +15,7 @@ name: string,
 /**
  * When it was last opened, in milliseconds since the Unix epoch.
  */
-lastOpened: bigint, 
+lastOpened: number, 
 /**
  * ⛔ **Whether the file is still there.**
  *

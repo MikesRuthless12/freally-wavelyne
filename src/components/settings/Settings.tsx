@@ -27,6 +27,7 @@ import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
 import { LanguageSection } from './LanguageSection';
 import { PendingSection } from './PendingSection';
+import { RecordingSection } from './RecordingSection';
 import { ShortcutsSection } from './ShortcutsSection';
 
 /**
@@ -60,7 +61,7 @@ const SECTIONS = [
   { id: 'audio', labelKey: 'settings.audio' },
   { id: 'midi', labelKey: 'settings.midi' },
   { id: 'plugins', labelKey: 'settings.plugins' },
-  { id: 'recording', labelKey: 'settings.recording' },
+  { id: 'recording', labelKey: 'settings.recording', Panel: RecordingSection },
   { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
   { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },
   { id: 'collaboration', labelKey: 'settings.collaboration' },

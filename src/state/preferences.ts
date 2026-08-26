@@ -33,6 +33,8 @@
 
 import { create } from 'zustand';
 
+import { isCountInId } from './countIn';
+
 import { callBackend, hasBackend } from '../lib/backend';
 
 import { LOCALE_CODES } from '../i18n/locales';
@@ -136,6 +138,21 @@ export interface Preferences {
    * writing one file from erasing each other.
    */
   readonly skipSplash: boolean;
+  /**
+   * ⛔ **How long the count-in is** — owner's requirement, TASK-045H.
+   *
+   * ⚠ **Off by default**, because Record means record on the press. A count-in
+   * is a thing a producer asks for, not a thing that happens to them.
+   *
+   * ⚠ Stored as the choice's id (`off`, `seconds-4`, `bars-2`) rather than as a
+   * mode and an amount. Two fields is two things a hand-edited file can put out
+   * of step — `"mode": "off", "amount": 4` has no defensible meaning — and the
+   * list of choices IS the specification. See `RecordingSection`.
+   *
+   * ⚠ **Per machine, like every other preference.** A session opened on
+   * somebody else's machine must not silently start counting them in.
+   */
+  readonly countIn: string;
 }
 
 /**
@@ -160,6 +177,8 @@ export const DEFAULTS: Preferences = {
   // decided in Rust, which also owns the `splashSeen` record it depends on —
   // see the note on `skipSplash`.
   skipSplash: false,
+  // ⛔ Off. See the field.
+  countIn: 'off',
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -279,6 +298,15 @@ export function parsePreferences(raw: unknown): Preferences {
     // ⚠ `=== true` rather than truthiness: a hand-edited `"skipSplash": "yes"`
     // is not a yes, and the default is the safe direction — show the splash.
     skipSplash: source.skipSplash === true,
+    // ⚠ Checked against the shipped list rather than merely being a string: a
+    // hand-edited `"countIn": "bars-97"` would otherwise reach the engine as a
+    // ninety-seven-bar count-in, which the transport would bound but which
+    // nothing in the interface could explain.
+    // ⚠ Checked against the shipped list rather than merely being a string: a
+    // hand-edited `"countIn": "bars-97"` would otherwise reach the engine as a
+    // ninety-seven-bar count-in, which the transport would bound but which
+    // nothing in the interface could explain.
+    countIn: isCountInId(source.countIn) ? source.countIn : DEFAULTS.countIn,
   };
 }
 
