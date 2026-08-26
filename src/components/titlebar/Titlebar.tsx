@@ -25,6 +25,8 @@ import { useTranslation } from 'react-i18next';
 import { callBackend } from '../../lib/backend';
 import { useBuild } from '../../state/build';
 
+import { FileMenu } from '../menus/FileMenu';
+
 import { PanelButtons } from './PanelButtons';
 import { WindowControls } from './WindowControls';
 
@@ -179,6 +181,12 @@ export function Titlebar() {
           {t('app.tagline')}
         </span>
       </span>
+
+      {/* ⛔ **The File menu, beside the identity rather than under it.** Ronin
+          draws its own titlebar, so there is no OS menu bar to hang this on —
+          and a producer looks for *File* at the top left of the window on every
+          platform, which is exactly where this is. */}
+      <FileMenu />
 
       {/* ⛔ `flex-1` and nothing else. This is the stretch that makes the bar
           meet the window's edge at every width — § F-35's "no fixed pixel width

@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
+    "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
     "monitor": "Den Eingang dieser Spur über die Ausgänge mithören. Standardmäßig aus, damit kein Mikrofon rückkoppelt.",
     "mute": "Diesen Kanal stummschalten. Eine stumme Gruppe schaltet alles darin stumm.",
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
     "play": "Wiedergabe starten.",
+    "recentClear": "Diese Liste leeren. Sie hält fest, woran du gearbeitet hast.",
+    "recentForget": "Dieses Projekt aus der Liste nehmen. Die Datei bleibt unberührt.",
+    "recentOpen": "Dieses Projekt öffnen.",
+    "recentReveal": "Dieses Projekt im Dateimanager zeigen.",
     "record": "Eine Aufnahme öffnen und die aufnahmebereite Spur aufzeichnen.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Panorama für {{channel}}",
     "solo": "{{channel}} solo schalten"
   },
+  "op": {
+    "addClip": "Clip hinzufügen",
+    "addNotes": "Noten hinzufügen",
+    "addTrack": "Spur hinzufügen",
+    "editClip": "Clip ändern",
+    "editNotes": "Noten ändern",
+    "editProject": "Projekt ändern",
+    "editSource": "Pattern ändern",
+    "editTrack": "Spur ändern",
+    "makeUnique": "Verselbständigen",
+    "mix": "Mischung ändern",
+    "moveClips": "Clips verschieben",
+    "moveNotes": "Noten verschieben",
+    "removeClip": "Clip entfernen",
+    "removeNotes": "Noten entfernen",
+    "removeTrack": "Spur entfernen",
+    "reorderTracks": "Spuren umsortieren",
+    "trimClip": "Clip kürzen"
+  },
   "panels": {
     "editor": "Editor",
     "editorHint": "Noten, Anschlagstärken und Automation im ausgewählten Clip bearbeiten.",
@@ -71,6 +95,34 @@
     "roomHint": "Die Session, die Sie mit bis zu drei weiteren Produzenten teilen.",
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
+  },
+  "project": {
+    "clearRecent": "Liste leeren",
+    "dismiss": "Schließen",
+    "file": "Datei",
+    "flushWindow": "Deine Arbeit wird laufend protokolliert. Ein Stromausfall kostet höchstens {{seconds}} Sekunden.",
+    "forget": "Entfernen",
+    "new": "Neues Projekt",
+    "open": "Öffnen…",
+    "openReadOnly": "Schreibgeschützt öffnen",
+    "readOnly": "schreibgeschützt",
+    "recent": "Zuletzt verwendete Projekte",
+    "recentEmpty": "Noch nichts hier. Geöffnete oder gespeicherte Projekte erscheinen hier.",
+    "recentMissing": "nicht mehr am selben Ort",
+    "recoveryAccept": "Arbeit wiederherstellen",
+    "recoveryBody": "Ronin wurde nicht sauber beendet. {{count}} Änderungen an {{name}} wurden protokolliert und lassen sich zurückholen.",
+    "recoveryDiscard": "Verwerfen",
+    "recoveryTitle": "Es gibt ungespeicherte Arbeit von letztem Mal",
+    "recoveryUntouched": "Dein gespeichertes Projekt wurde nicht verändert. Es wird nichts geschrieben, bis du speicherst.",
+    "redo": "{{gesture}} wiederholen",
+    "resetDefault": "Standardsitzung zurücksetzen",
+    "reveal": "Im Ordner zeigen",
+    "save": "Speichern",
+    "saveAs": "Speichern unter…",
+    "saveAsDefault": "Als Standardsitzung speichern",
+    "undo": "{{gesture}} rückgängig",
+    "unsaved": "ungespeicherte Änderungen",
+    "untitled": "Ohne Titel"
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -141,6 +193,14 @@
       "generators": "Generatoren ein- oder ausblenden",
       "mixer": "Mischpult ein- oder ausblenden",
       "room": "Raum ein- oder ausblenden"
+    },
+    "project": {
+      "new": "Neues Projekt",
+      "open": "Projekt öffnen",
+      "redo": "Wiederholen",
+      "save": "Speichern",
+      "saveAs": "Speichern unter",
+      "undo": "Rückgängig"
     }
   },
   "splash": {

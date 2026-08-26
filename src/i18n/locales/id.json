@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Tambahkan trek ke mixer.",
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
+    "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
     "monitor": "Dengarkan masukan trek ini lewat keluaran. Mati secara bawaan, agar mikrofon tidak menimbulkan dengung.",
     "mute": "Bisukan kanal ini. Membisukan grup akan membisukan semua isinya.",
     "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
     "play": "Mulai pemutaran.",
+    "recentClear": "Kosongkan daftar ini. Ini catatan apa yang sedang kamu kerjakan.",
+    "recentForget": "Keluarkan proyek ini dari daftar. Berkasnya tidak disentuh.",
+    "recentOpen": "Buka proyek ini.",
+    "recentReveal": "Tampilkan proyek ini di pengelola berkas.",
     "record": "Buka rekaman dan mulai merekam trek yang disiapkan.",
     "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Pan {{channel}}",
     "solo": "Solo {{channel}}"
   },
+  "op": {
+    "addClip": "Tambah klip",
+    "addNotes": "Tambah not",
+    "addTrack": "Tambah trek",
+    "editClip": "Ubah klip",
+    "editNotes": "Ubah not",
+    "editProject": "Perubahan proyek",
+    "editSource": "Ubah pola",
+    "editTrack": "Ubah trek",
+    "makeUnique": "Jadikan unik",
+    "mix": "Perubahan mix",
+    "moveClips": "Pindahkan klip",
+    "moveNotes": "Pindahkan not",
+    "removeClip": "Hapus klip",
+    "removeNotes": "Hapus not",
+    "removeTrack": "Hapus trek",
+    "reorderTracks": "Atur ulang trek",
+    "trimClip": "Pangkas klip"
+  },
   "panels": {
     "editor": "Penyunting",
     "editorHint": "Sunting not, velositas, dan otomasi di dalam klip terpilih.",
@@ -71,6 +95,34 @@
     "roomHint": "Sesi yang Anda bagikan dengan maksimal tiga produser lain.",
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
+  },
+  "project": {
+    "clearRecent": "Kosongkan daftar",
+    "dismiss": "Tutup",
+    "file": "Berkas",
+    "flushWindow": "Pekerjaanmu dicatat sambil jalan. Mati listrik paling banyak menghabiskan {{seconds}} detik.",
+    "forget": "Lupakan",
+    "new": "Proyek baru",
+    "open": "Buka…",
+    "openReadOnly": "Buka hanya-baca",
+    "readOnly": "hanya-baca",
+    "recent": "Proyek terakhir",
+    "recentEmpty": "Belum ada apa-apa. Proyek yang kamu buka atau simpan akan muncul di sini.",
+    "recentMissing": "tidak lagi di tempatnya",
+    "recoveryAccept": "Pulihkan pekerjaanku",
+    "recoveryBody": "Ronin tidak tertutup dengan bersih. {{count}} perubahan pada {{name}} tercatat dan bisa dikembalikan.",
+    "recoveryDiscard": "Buang",
+    "recoveryTitle": "Ada pekerjaan yang belum tersimpan dari sebelumnya",
+    "recoveryUntouched": "Proyek tersimpanmu tidak berubah. Tidak ada yang ditulis sampai kamu menyimpan.",
+    "redo": "Ulangi {{gesture}}",
+    "resetDefault": "Setel ulang sesi bawaan",
+    "reveal": "Tampilkan di folder",
+    "save": "Simpan",
+    "saveAs": "Simpan sebagai…",
+    "saveAsDefault": "Simpan sebagai sesi bawaan",
+    "undo": "Batalkan {{gesture}}",
+    "unsaved": "perubahan belum tersimpan",
+    "untitled": "Tanpa judul"
   },
   "regions": {
     "arrangement": "Aransemen",
@@ -141,6 +193,14 @@
       "generators": "Tampilkan atau sembunyikan Pembangkit",
       "mixer": "Tampilkan atau sembunyikan Pencampur",
       "room": "Tampilkan atau sembunyikan Ruang"
+    },
+    "project": {
+      "new": "Proyek baru",
+      "open": "Buka proyek",
+      "redo": "Ulangi",
+      "save": "Simpan",
+      "saveAs": "Simpan sebagai",
+      "undo": "Batalkan"
     }
   },
   "splash": {

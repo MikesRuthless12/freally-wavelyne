@@ -1,0 +1,771 @@
+//! ⛔ **The `Operation`. Every mutation in the entire product is one of these.**
+//!
+//! Undo, redo, collaboration, Session Rewind and the Split Sheet are **four
+//! readings of one log**. A mutation that bypasses it breaks all four, silently,
+//! and only one of them will be noticed.
+//! [`crate::Project::apply`] is the only function in this crate that changes
+//! project state, and `tests/every_mutation_is_an_op.rs` walks the source to
+//! prove no second one has appeared.
+//!
+//! # The wire format is decided here
+//!
+//! ⛔ **This is the collaboration protocol in Phase 9** — `prd.md` § 4.3 — so
+//! changing the shape later means a version break across peers. Three rules
+//! hold it still:
+//!
+//! - Every struct is `camelCase` and every enum is **internally tagged** with an
+//!   explicit `rename_all`, so renaming a Rust identifier cannot silently change
+//!   what a peer receives. Each of those has a test asserting the literal text.
+//! - **Ordering is by [`Operation::lamport`], never by
+//!   [`Operation::timestamp`].** The timestamp is metadata for the human reading
+//!   the history; a wall clock is not monotonic, is not agreed between peers,
+//!   and goes backwards twice a year. ⚠ At Phase Gate 2 a take name came from a
+//!   wall clock under a comment claiming a monotonic counter, and it cost a
+//!   corruption race. The same mistake here would reorder the log.
+//! - An operation carries **both** halves of every change. Undo is then generic:
+//!   it does not need per-kind inverse logic, because each [`Edit`] already
+//!   knows what was there before.
+//!
+//! # Granularity is a product decision
+//!
+//! ⚠ A marquee drag moving forty notes is **one** operation with forty
+//! [`Edit`]s, not forty operations. If undo takes forty presses to reverse one
+//! gesture, the feature is wrong even though the code is right.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::clip::Clip;
+use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, OpId, TrackId};
+use crate::project::{Marker, ProjectSettings, TempoMark, TimeSigMark};
+use crate::source::{AudioSource, MidiSource, Note};
+use crate::track::{DeviceChain, Track};
+
+/// The longest a name may be, in bytes.
+///
+/// ⛔ **Because a project file is untrusted input** — § 2.7. A name is a
+/// length-prefixed string, and a hostile file that declares a four-gigabyte
+/// track name is a denial of service that costs one integer to write. The cap is
+/// generous for anything a person would type and small enough that ten thousand
+/// of them are still nothing.
+pub const MAX_NAME_LEN: usize = 512;
+
+/// The quietest a fader goes, in decibels.
+pub const MIN_GAIN_DB: f32 = -144.0;
+/// The loudest a fader goes, in decibels.
+pub const MAX_GAIN_DB: f32 = 24.0;
+
+/// What gesture an operation came from.
+///
+/// ⛔ **A label, never the mechanism.** What an operation *does* is entirely in
+/// its [`Edit`]s; this exists so undo can say *"Undo Move notes"* rather than
+/// *"Undo"*, so the Split Sheet can say what kind of contribution somebody made,
+/// and so a fader drag can coalesce with the one before it. Adding a variant is
+/// cheap; changing what one *means* is a wire break.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum OpKind {
+    /// A track appeared.
+    AddTrack,
+    /// A track went away.
+    RemoveTrack,
+    /// Something about a track changed that is not its fader.
+    EditTrack,
+    /// A fader, pan, mute, solo, arm or monitor moved. ⚠ Coalescable.
+    Mix,
+    /// The order tracks are drawn in changed.
+    ReorderTracks,
+    /// A clip appeared.
+    AddClip,
+    /// A clip went away.
+    RemoveClip,
+    /// Clips moved along the timeline, or between tracks.
+    MoveClips,
+    /// A clip's edges moved.
+    TrimClip,
+    /// Something else about a clip changed.
+    EditClip,
+    /// ⛔ A clip was forked off its shared source — *Make unique*.
+    MakeUnique,
+    /// Notes appeared in a pattern.
+    AddNotes,
+    /// Notes went away.
+    RemoveNotes,
+    /// Notes moved in time or in pitch.
+    MoveNotes,
+    /// Something else about notes changed — velocity, channel.
+    EditNotes,
+    /// A source appeared or changed.
+    EditSource,
+    /// Tempo, metre, loop, name — something about the project itself.
+    EditProject,
+}
+
+impl OpKind {
+    /// Whether two consecutive operations of this kind should merge into one.
+    ///
+    /// ⛔ **Only [`Self::Mix`].** A fader drag emits an operation per frame and
+    /// undoing it one frame at a time is not a feature. ⚠ Everything else stays
+    /// separate: coalescing two note edits would make undo skip past a change
+    /// the producer meant to reverse on its own.
+    #[must_use]
+    pub const fn coalesces(self) -> bool {
+        matches!(self, Self::Mix)
+    }
+
+    /// A stable key for the undo label, for the front end to translate.
+    ///
+    /// ⚠ Not a translated string. Rust has no locale here, and eighteen
+    /// catalogues live on the other side of the seam.
+    #[must_use]
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            Self::AddTrack => "op.addTrack",
+            Self::RemoveTrack => "op.removeTrack",
+            Self::EditTrack => "op.editTrack",
+            Self::Mix => "op.mix",
+            Self::ReorderTracks => "op.reorderTracks",
+            Self::AddClip => "op.addClip",
+            Self::RemoveClip => "op.removeClip",
+            Self::MoveClips => "op.moveClips",
+            Self::TrimClip => "op.trimClip",
+            Self::EditClip => "op.editClip",
+            Self::MakeUnique => "op.makeUnique",
+            Self::AddNotes => "op.addNotes",
+            Self::RemoveNotes => "op.removeNotes",
+            Self::MoveNotes => "op.moveNotes",
+            Self::EditNotes => "op.editNotes",
+            Self::EditSource => "op.editSource",
+            Self::EditProject => "op.editProject",
+        }
+    }
+}
+
+/// A field of the project itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum ProjectField {
+    /// What the producer calls it.
+    Name,
+    /// Beats per minute at tick zero.
+    ///
+    /// ⚠ The single-tempo case. A full tempo map replaces the whole project
+    /// header and is not a scalar target.
+    Tempo,
+    /// Where the loop starts, in ticks.
+    LoopStart,
+    /// Where it ends, in ticks.
+    LoopEnd,
+    /// Whether it is on.
+    LoopEnabled,
+
+    // ── The compound fields ─────────────────────────────────────────────
+    //
+    // ⛔ **These are the project header's whole-entity tier**, and they are
+    // here rather than as separate `Target` variants because the header is one
+    // entity: `Target::Track` already replaces a whole track including its
+    // device chain, routing and sends, and this is the same idea applied to the
+    // one entity that has no id.
+    //
+    // ⚠ **They were missing, and the cost was real**: with only the scalars
+    // above, nothing could change the tempo map, the metre, the markers, the
+    // settings or the master chain — so `Template::open` dropped all five, and
+    // the factory default's own snap grid never reached a new project.
+    /// The whole tempo map. ⚠ [`Self::Tempo`] is the scalar for dragging one.
+    TempoMap,
+    /// The whole time-signature map.
+    TimeSigMap,
+    /// Every marker on the timeline.
+    Markers,
+    /// The project's own settings.
+    Settings,
+    /// The master chain.
+    MasterChain,
+    /// The order tracks are drawn in.
+    TrackOrder,
+}
+
+/// One scalar field of a track.
+///
+/// ⛔ **Only the fields that are dragged.** Anything compound — the device
+/// chain, routing, sends — replaces the whole [`Track`] through
+/// [`Target::Track`]. That costs more bytes and is completely general; a device
+/// edit is rare, and a fader drag is not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum TrackField {
+    /// Its name.
+    Name,
+    /// Its colour.
+    Color,
+    /// How tall it draws.
+    Height,
+    /// Fader position, in decibels.
+    GainDb,
+    /// Pan, −1.0 to 1.0.
+    Pan,
+    /// Muted.
+    Muted,
+    /// Soloed.
+    Soloed,
+    /// Armed for recording.
+    Armed,
+    /// Input monitoring.
+    Monitor,
+    /// Frozen to audio.
+    Frozen,
+}
+
+/// One scalar field of a clip. See [`TrackField`] for why the list is short.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum ClipField {
+    /// Where it starts.
+    StartTick,
+    /// How long it plays.
+    LengthTicks,
+    /// How far into the source it begins.
+    ContentOffsetTicks,
+    /// Clip gain, in decibels.
+    GainDb,
+    /// Muted.
+    Muted,
+    /// Its name.
+    Name,
+    /// Whether the content repeats.
+    LoopEnabled,
+    /// Per-placement transposition.
+    TransposeSemis,
+}
+
+/// One scalar field of a note.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum NoteField {
+    /// Where it starts, in ticks from the start of its source.
+    StartTick,
+    /// How long it lasts.
+    LengthTicks,
+    /// Its pitch.
+    Pitch,
+    /// Its velocity.
+    Velocity,
+    /// Its MIDI channel.
+    Channel,
+}
+
+/// One scalar field of a pattern.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum MidiSourceField {
+    /// What the producer calls it.
+    Name,
+    /// How long the pattern is.
+    LengthTicks,
+}
+
+/// ⛔ **A place in the project that an [`Edit`] addresses.**
+///
+/// Conflicts resolve last-writer-wins **per target** — `prd.md` § 2.5 — so the
+/// grain of this enum is the grain of the conflict model. Two peers dragging two
+/// different notes touch two different targets and never contend; two peers
+/// dragging the *same* note contend, and the higher Lamport stamp wins.
+///
+/// ⚠ **A whole-entity variant with an [`Value::Absent`] on one side is an add or
+/// a remove.** There is no separate `AddTrack` target, because "the track that
+/// used to be here is now nothing" is exactly what a removal is, and expressing
+/// it that way is what makes undo generic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+// ⛔ `rename_all_fields` as well as `rename_all` — see `ClipContent`.
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "at")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Target {
+    /// A field of the project header.
+    ProjectField {
+        /// Which one.
+        field: ProjectField,
+    },
+    /// A whole track. `Absent` on either side is an add or a remove.
+    Track {
+        /// Which track.
+        id: TrackId,
+    },
+    /// One scalar field of a track.
+    TrackField {
+        /// Which track.
+        id: TrackId,
+        /// Which field.
+        field: TrackField,
+    },
+    /// A whole clip.
+    Clip {
+        /// Which clip.
+        id: ClipId,
+    },
+    /// One scalar field of a clip.
+    ClipField {
+        /// Which clip.
+        id: ClipId,
+        /// Which field.
+        field: ClipField,
+    },
+    /// A whole pattern.
+    MidiSource {
+        /// Which pattern.
+        id: MidiSourceId,
+    },
+    /// One scalar field of a pattern.
+    MidiSourceField {
+        /// Which pattern.
+        id: MidiSourceId,
+        /// Which field.
+        field: MidiSourceField,
+    },
+    /// A whole set of samples.
+    AudioSource {
+        /// Which one.
+        id: AudioSourceId,
+    },
+    /// A whole note, inside a pattern.
+    Note {
+        /// Which pattern it lives in.
+        source: MidiSourceId,
+        /// Which note.
+        id: NoteId,
+    },
+    /// One scalar field of a note.
+    NoteField {
+        /// Which pattern it lives in.
+        source: MidiSourceId,
+        /// Which note.
+        id: NoteId,
+        /// Which field.
+        field: NoteField,
+    },
+}
+
+/// What lives at a [`Target`].
+///
+/// ⚠ The large variants are boxed. `clippy.toml` sets
+/// `enum-variant-size-threshold = 256`, and an operation is copied into the log,
+/// into the journal and onto the wire — an enum as wide as its widest member
+/// would make every fader move carry the footprint of a whole track.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", tag = "is", content = "v")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Value {
+    /// ⛔ Nothing is here. On the `before` side this is an add; on the `after`
+    /// side it is a remove.
+    Absent,
+    /// A flag.
+    Bool(bool),
+    /// A whole number — a colour, a height, a pitch, a semitone offset.
+    Int(i64),
+    /// A real — a gain, a pan. ⚠ Non-finite values are refused on apply.
+    Real(f64),
+    /// Text — a name.
+    Text(String),
+    /// A position or a duration, in ticks.
+    Ticks(u64),
+    /// A whole track.
+    Track(Box<Track>),
+    /// A whole clip.
+    Clip(Box<Clip>),
+    /// A whole note.
+    Note(Box<Note>),
+    /// A whole pattern.
+    MidiSource(Box<MidiSource>),
+    /// A whole set of samples.
+    AudioSource(Box<AudioSource>),
+    /// The order tracks are drawn in.
+    TrackOrder(Vec<TrackId>),
+    /// A whole tempo map.
+    TempoMap(Vec<TempoMark>),
+    /// A whole time-signature map.
+    TimeSigMap(Vec<TimeSigMark>),
+    /// Every marker on the timeline.
+    Markers(Vec<Marker>),
+    /// The project's own settings.
+    Settings(Box<ProjectSettings>),
+    /// A device chain.
+    Chain(Box<DeviceChain>),
+}
+
+impl Value {
+    /// Whether this is [`Self::Absent`].
+    #[must_use]
+    pub const fn is_absent(&self) -> bool {
+        matches!(self, Self::Absent)
+    }
+
+    /// The boolean here, if there is one.
+    #[must_use]
+    pub const fn as_bool(&self) -> Option<bool> {
+        match self {
+            Self::Bool(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    /// The whole number here, if there is one.
+    #[must_use]
+    pub const fn as_int(&self) -> Option<i64> {
+        match self {
+            Self::Int(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    /// The real here, if there is one.
+    #[must_use]
+    pub const fn as_real(&self) -> Option<f64> {
+        match self {
+            Self::Real(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    /// The tick position here, if there is one.
+    #[must_use]
+    pub const fn as_ticks(&self) -> Option<u64> {
+        match self {
+            Self::Ticks(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    /// The text here, if there is any.
+    #[must_use]
+    pub fn as_text(&self) -> Option<&str> {
+        match self {
+            Self::Text(value) => Some(value),
+            _ => None,
+        }
+    }
+}
+
+/// ⛔ **One change, with both of its halves.**
+///
+/// Carrying `before` is what makes undo generic — reversing an operation is
+/// swapping the two sides of every edit and applying it, with no per-kind
+/// inverse logic anywhere. It is also what makes a 500-deep undo affordable: the
+/// log holds the values, so nothing has to be replayed from the start of the
+/// session to find out what a field used to be.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Edit {
+    /// Where the change lands.
+    pub target: Target,
+    /// What was there.
+    pub before: Value,
+    /// What is there now.
+    pub after: Value,
+}
+
+impl Edit {
+    /// A change at one target.
+    #[must_use]
+    pub const fn new(target: Target, before: Value, after: Value) -> Self {
+        Self {
+            target,
+            before,
+            after,
+        }
+    }
+
+    /// This edit, backwards.
+    #[must_use]
+    pub fn reversed(&self) -> Self {
+        Self {
+            target: self.target,
+            before: self.after.clone(),
+            after: self.before.clone(),
+        }
+    }
+}
+
+/// ⛔ **Every mutation in the entire product.**
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Operation {
+    /// Its identity.
+    pub id: OpId,
+    /// Who did it.
+    pub author: AuthorId,
+    /// ⛔ **The ordering key, and the only one.** Never the timestamp.
+    pub lamport: u64,
+    /// What gesture it came from. A label — see [`OpKind`].
+    pub kind: OpKind,
+    /// ⛔ **The changes. Plural.** A marquee drag moving forty notes is one
+    /// operation with forty of these.
+    pub edits: Vec<Edit>,
+    /// Milliseconds since the Unix epoch, for the human reading the history.
+    ///
+    /// ⛔ **Never used for ordering.** A wall clock is not monotonic, is not
+    /// agreed between peers, and goes backwards twice a year.
+    pub timestamp: i64,
+    /// The operation this one reverses, when it is an undo.
+    ///
+    /// ⛔ **This one field is the entire undo model, and redo is the same act.**
+    /// An undo is a normal operation that happens to reverse another; a *redo*
+    /// is an operation that reverses **the undo**. So there is no redo stack to
+    /// keep in step with anything, no second history to persist beside the log,
+    /// and Session Rewind scrubbing back through an undo sees exactly what
+    /// happened rather than a gap where something was removed.
+    ///
+    /// ⚠ **The alternative — popping the log — was rejected and it is worth
+    /// knowing why.** A popped log cannot be broadcast (a peer has already
+    /// applied the operation you just deleted), cannot be scrubbed, and cannot
+    /// answer "who wrote this" for the Split Sheet. All four readings of the log
+    /// need it to be a record of what *happened*, not of what currently stands.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undoes: Option<OpId>,
+}
+
+impl Operation {
+    /// Builds an operation. ⚠ The lamport stamp comes from
+    /// [`crate::log::OperationLog::next_stamp`], never from here.
+    #[must_use]
+    pub fn new(
+        author: AuthorId,
+        lamport: u64,
+        kind: OpKind,
+        edits: Vec<Edit>,
+        timestamp: i64,
+    ) -> Self {
+        Self {
+            id: OpId::new(),
+            author,
+            lamport,
+            kind,
+            edits,
+            timestamp,
+            undoes: None,
+        }
+    }
+
+    /// An operation that reverses another. See [`Self::undoes`].
+    #[must_use]
+    pub fn undoing(&self, author: AuthorId, lamport: u64, timestamp: i64) -> Self {
+        Self {
+            undoes: Some(self.id),
+            ..self.inverse(author, lamport, timestamp)
+        }
+    }
+
+    /// This operation, backwards — a new operation that undoes it.
+    ///
+    /// ⛔ **Generic, with no per-kind logic**, because every [`Edit`] carries
+    /// both halves. ⚠ The edits are reversed **in reverse order**: two edits
+    /// touching the same target in one gesture have to be undone last-first or
+    /// the second one's `before` overwrites the first one's.
+    #[must_use]
+    pub fn inverse(&self, author: AuthorId, lamport: u64, timestamp: i64) -> Self {
+        Self {
+            id: OpId::new(),
+            author,
+            lamport,
+            kind: self.kind,
+            edits: self.edits.iter().rev().map(Edit::reversed).collect(),
+            timestamp,
+            undoes: None,
+        }
+    }
+
+    /// How many places this operation touches.
+    #[must_use]
+    pub fn target_count(&self) -> usize {
+        self.edits.len()
+    }
+
+    /// Whether this operation changes nothing.
+    ///
+    /// ⚠ An empty operation is not an error, it is a gesture that turned out to
+    /// be a no-op — a drag that ended where it started. It is simply not
+    /// recorded, so undo does not spend a press on it.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.edits.is_empty() || self.edits.iter().all(|edit| edit.before == edit.after)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn op(edits: Vec<Edit>) -> Operation {
+        Operation::new(
+            AuthorId::new(),
+            1,
+            OpKind::MoveNotes,
+            edits,
+            1_700_000_000_000,
+        )
+    }
+
+    fn field_edit(before: u64, after: u64) -> Edit {
+        Edit::new(
+            Target::NoteField {
+                source: MidiSourceId::nil(),
+                id: NoteId::nil(),
+                field: NoteField::StartTick,
+            },
+            Value::Ticks(before),
+            Value::Ticks(after),
+        )
+    }
+
+    #[test]
+    fn a_marquee_drag_of_forty_notes_is_one_operation_with_forty_targets() {
+        // ⛔ Granularity is a product decision, not an implementation detail.
+        // If undo takes forty presses to reverse one gesture, the feature is
+        // wrong even though the code is right.
+        let edits: Vec<Edit> = (0..40)
+            .map(|n| field_edit(n * 240, n * 240 + 120))
+            .collect();
+        let operation = op(edits);
+        assert_eq!(operation.target_count(), 40);
+    }
+
+    #[test]
+    fn an_inverse_swaps_every_half_of_every_edit() {
+        let operation = op(vec![field_edit(0, 480), field_edit(960, 1440)]);
+        let back = operation.inverse(operation.author, 2, 1_700_000_000_001);
+
+        assert_eq!(back.edits.len(), 2);
+        // ⚠ Reversed in reverse order — see `Operation::inverse`.
+        assert_eq!(back.edits[0].before, Value::Ticks(1440));
+        assert_eq!(back.edits[0].after, Value::Ticks(960));
+        assert_eq!(back.edits[1].before, Value::Ticks(480));
+        assert_eq!(back.edits[1].after, Value::Ticks(0));
+    }
+
+    #[test]
+    fn an_inverse_of_an_inverse_is_the_original_change() {
+        let operation = op(vec![field_edit(0, 480), field_edit(960, 1440)]);
+        let there = operation.inverse(operation.author, 2, 0);
+        let back = there.inverse(operation.author, 3, 0);
+
+        let halves = |o: &Operation| {
+            o.edits
+                .iter()
+                .map(|e| (e.before.clone(), e.after.clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(halves(&back), halves(&operation));
+    }
+
+    #[test]
+    fn an_inverse_keeps_the_gesture_label_but_takes_a_new_identity() {
+        // ⚠ The label is what the undo menu reads. The id is not reused,
+        // because an undo is its own entry in the log — that is what Session
+        // Rewind scrubs through.
+        let operation = op(vec![field_edit(0, 480)]);
+        let back = operation.inverse(operation.author, 2, 0);
+        assert_eq!(back.kind, operation.kind);
+        assert_ne!(back.id, operation.id);
+        assert_eq!(back.lamport, 2);
+    }
+
+    #[test]
+    fn a_gesture_that_ended_where_it_started_is_empty() {
+        // ⚠ Not an error — a drag that went nowhere. It is simply not recorded,
+        // so undo does not spend a press on it.
+        assert!(op(vec![field_edit(480, 480)]).is_empty());
+        assert!(op(Vec::new()).is_empty());
+        assert!(!op(vec![field_edit(0, 480)]).is_empty());
+    }
+
+    #[test]
+    fn only_a_mix_gesture_coalesces() {
+        // ⛔ A fader drag emits an operation per frame; undoing it one frame at
+        // a time is not a feature. ⚠ Everything else stays separate.
+        assert!(OpKind::Mix.coalesces());
+        for kind in [
+            OpKind::AddTrack,
+            OpKind::MoveNotes,
+            OpKind::TrimClip,
+            OpKind::EditProject,
+            OpKind::MakeUnique,
+        ] {
+            assert!(!kind.coalesces(), "{kind:?} must not coalesce");
+        }
+    }
+
+    #[test]
+    fn the_wire_shape_of_an_operation_is_the_one_phase_9_will_read() {
+        // ⛔ This is the collaboration protocol. A Rust rename must not change
+        // it, so the literal text is asserted rather than the round trip.
+        let operation = Operation::new(
+            AuthorId::nil(),
+            7,
+            OpKind::MoveNotes,
+            vec![field_edit(0, 480)],
+            1_700_000_000_000,
+        );
+        let json = serde_json::to_string(&operation).unwrap();
+
+        assert!(json.contains("\"lamport\":7"), "{json}");
+        assert!(json.contains("\"kind\":\"moveNotes\""), "{json}");
+        assert!(json.contains("\"edits\":["), "{json}");
+        assert!(json.contains("\"at\":\"noteField\""), "{json}");
+        assert!(json.contains("\"field\":\"startTick\""), "{json}");
+        assert!(json.contains("\"is\":\"ticks\""), "{json}");
+        assert!(json.contains("\"timestamp\":1700000000000"), "{json}");
+    }
+
+    #[test]
+    fn an_operation_round_trips_through_its_wire_format() {
+        let operation = op(vec![
+            field_edit(0, 480),
+            Edit::new(
+                Target::TrackField {
+                    id: TrackId::nil(),
+                    field: TrackField::GainDb,
+                },
+                Value::Real(0.0),
+                Value::Real(-6.0),
+            ),
+            Edit::new(
+                Target::Track { id: TrackId::nil() },
+                Value::Absent,
+                Value::Track(Box::new(crate::track::Track::new(
+                    crate::track::TrackKind::Audio,
+                    "Vocal",
+                ))),
+            ),
+        ]);
+        let json = serde_json::to_string(&operation).unwrap();
+        let back: Operation = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, operation);
+    }
+
+    #[test]
+    fn absent_is_how_an_add_and_a_remove_are_expressed() {
+        // ⚠ There is no separate `AddTrack` target: "the track that used to be
+        // here is now nothing" IS a removal, and expressing it that way is what
+        // makes undo generic.
+        let add = Edit::new(
+            Target::Track { id: TrackId::nil() },
+            Value::Absent,
+            Value::Track(Box::new(crate::track::Track::new(
+                crate::track::TrackKind::Midi,
+                "Keys",
+            ))),
+        );
+        assert!(add.before.is_absent());
+        assert!(!add.after.is_absent());
+
+        let remove = add.reversed();
+        assert!(!remove.before.is_absent());
+        assert!(remove.after.is_absent());
+    }
+}

@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Thêm một track vào bàn trộn.",
     "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",
+    "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
     "monitor": "Nghe đầu vào của rãnh này qua ngõ ra. Mặc định tắt, để micrô không bị hú.",
     "mute": "Tắt tiếng kênh này. Tắt tiếng một nhóm sẽ tắt tiếng mọi thứ bên trong.",
     "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
     "play": "Bắt đầu phát.",
+    "recentClear": "Xoá danh sách này. Đây là ghi chép về những gì bạn đang làm.",
+    "recentForget": "Bỏ dự án này khỏi danh sách. Tệp vẫn nguyên vẹn.",
+    "recentOpen": "Mở dự án này.",
+    "recentReveal": "Hiện dự án này trong trình quản lý tệp.",
     "record": "Mở một bản thu và ghi rãnh đã sẵn sàng.",
     "resume": "Mở lại thiết bị âm thanh. Dự án của bạn không bị ảnh hưởng.",
     "settings": "Mở Cài đặt — giao diện, ngôn ngữ, phím tắt và thiết bị. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Pan của {{channel}}",
     "solo": "Solo {{channel}}"
   },
+  "op": {
+    "addClip": "Thêm clip",
+    "addNotes": "Thêm nốt",
+    "addTrack": "Thêm track",
+    "editClip": "Sửa clip",
+    "editNotes": "Sửa nốt",
+    "editProject": "Thay đổi dự án",
+    "editSource": "Sửa mẫu",
+    "editTrack": "Sửa track",
+    "makeUnique": "Tách riêng",
+    "mix": "Thay đổi hoà âm",
+    "moveClips": "Di chuyển clip",
+    "moveNotes": "Di chuyển nốt",
+    "removeClip": "Xoá clip",
+    "removeNotes": "Xoá nốt",
+    "removeTrack": "Xoá track",
+    "reorderTracks": "Sắp xếp lại track",
+    "trimClip": "Cắt clip"
+  },
   "panels": {
     "editor": "Trình chỉnh sửa",
     "editorHint": "Sửa nốt, lực gõ và tự động hoá bên trong clip đang chọn.",
@@ -71,6 +95,34 @@
     "roomHint": "Phiên làm việc bạn chia sẻ với tối đa ba nhà sản xuất khác.",
     "settings": "Cài đặt",
     "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
+  },
+  "project": {
+    "clearRecent": "Xoá danh sách",
+    "dismiss": "Bỏ qua",
+    "file": "Tệp",
+    "flushWindow": "Công việc của bạn được ghi nhật ký liên tục. Mất điện chỉ tốn nhiều nhất {{seconds}} giây.",
+    "forget": "Quên",
+    "new": "Dự án mới",
+    "open": "Mở…",
+    "openReadOnly": "Mở ở chế độ chỉ đọc",
+    "readOnly": "chỉ đọc",
+    "recent": "Dự án gần đây",
+    "recentEmpty": "Chưa có gì. Các dự án bạn mở hoặc lưu sẽ hiện ở đây.",
+    "recentMissing": "không còn ở chỗ cũ",
+    "recoveryAccept": "Khôi phục công việc của tôi",
+    "recoveryBody": "Ronin đã không đóng đúng cách. {{count}} thay đổi với {{name}} đã được ghi lại và có thể lấy về.",
+    "recoveryDiscard": "Bỏ",
+    "recoveryTitle": "Còn công việc chưa lưu từ lần trước",
+    "recoveryUntouched": "Dự án đã lưu của bạn chưa hề thay đổi. Không có gì được ghi cho tới khi bạn lưu.",
+    "redo": "Làm lại {{gesture}}",
+    "resetDefault": "Đặt lại phiên mặc định",
+    "reveal": "Hiện trong thư mục",
+    "save": "Lưu",
+    "saveAs": "Lưu thành…",
+    "saveAsDefault": "Lưu làm phiên mặc định",
+    "undo": "Hoàn tác {{gesture}}",
+    "unsaved": "thay đổi chưa lưu",
+    "untitled": "Chưa đặt tên"
   },
   "regions": {
     "arrangement": "Bố cục",
@@ -141,6 +193,14 @@
       "generators": "Hiện hoặc ẩn Bộ tạo",
       "mixer": "Hiện hoặc ẩn Bàn trộn",
       "room": "Hiện hoặc ẩn Phòng"
+    },
+    "project": {
+      "new": "Dự án mới",
+      "open": "Mở một dự án",
+      "redo": "Làm lại",
+      "save": "Lưu",
+      "saveAs": "Lưu thành",
+      "undo": "Hoàn tác"
     }
   },
   "splash": {

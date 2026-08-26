@@ -8,6 +8,61 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [Unreleased]
+
+**The project — `.ronin`, the operation log, unlimited undo.** Phase 3, the
+first half of the `v0.2.0` rung. ⚠ Not tagged; the rung tags when the
+arrangement view lands beside it.
+
+### Added
+
+- **One instance of Ronin, not several.** Launching Ronin while it is already
+  running brings the existing window to the front instead of starting a second
+  process. ⛔ Two Ronins would fight over the audio device, over
+  `preferences.json` and over the takes folder — and the first of those shows up
+  as a banner that reads like broken hardware.
+- **The operation log.** Every change a producer makes is one `Operation`, and
+  undo, redo, collaboration, Session Rewind and the authorship ledger are four
+  readings of that one log. A compound gesture is **one** operation — dragging
+  forty notes takes one press of undo, not forty.
+- **Unlimited undo and redo, per author.** `Ctrl`/`⌘`+`Z` undoes *your* last
+  change and never somebody else's, from the first commit, before there is
+  anybody to share a session with. 10,000 operations measure **5.8 MB** and the
+  slowest single undo **7 µs** — against budgets of 200 MB and 16 ms.
+- **Patterns.** A clip *references* its content and never owns it — for MIDI as
+  well as for audio. Place a four-bar drum part thirty-two times and there are
+  thirty-two clips and **one** pattern: edit it once and every placement
+  changes. *Make unique* is an explicit action that forks it.
+- **The `.ronin` file.** A versioned container: a JSON manifest plus binary
+  chunks. ⛔ Every length is bounds-checked before it reaches an allocator, so a
+  corrupt or hostile file **errors with a reason** and never aborts the process.
+  Every prefix of a valid file and every single-byte mutation of one are tested.
+- **Save, Save As, Open, and a session history you can act on.** Recent projects
+  can be opened, **revealed in your file manager**, forgotten one at a time or
+  cleared — the list is a record of what you have been working on, so it is
+  yours to clear. A project whose file has moved greys out and **keeps its row**,
+  so plugging the drive back in restores it.
+- **A default session.** Save the arrangement you always start from — tracks,
+  names, colours, routing, device chains, tempo and metre — and `New Project`
+  opens it. ⛔ Never your clips and never your audio. *Reset to the factory
+  default* puts Ronin's own back.
+- **Crash recovery to the moment of the crash.** Every operation is journalled
+  to a sidecar as it happens, so there is nothing to do at crash time — the work
+  is already on disk. ⛔ Recovery is **offered**, never applied: your saved
+  project is not written until you say so. The window a power cut could cost is
+  stated in the File menu rather than implied.
+- **A file from a newer Ronin refuses to open, names both versions**, and offers
+  read-only. ⛔ And a field this build does not understand is carried through a
+  save rather than silently dropped.
+- **`Ctrl`/`⌘` + `N`, `O`, `S`, `Shift+S`, `Z` and `Shift+Z`**, all remappable,
+  and all ignored while you are typing in a field.
+
+### Changed
+
+- A save never truncates the file it is replacing. The new project is written
+  beside the old one, synced to the platter, and only then renamed over it — so
+  there is no instant at which the path holds half a project.
+
 ## [0.1.0] — 2026-08-25
 
 **The shell, and a sound.** Phases 1 and 2 together — the first rung where

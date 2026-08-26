@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
+    "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
     "monitor": "Escucha la entrada de esta pista por las salidas. Desactivado por defecto, para que un micrófono no acople.",
     "mute": "Silencia este canal. Silenciar un grupo silencia todo lo que contiene.",
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
     "play": "Iniciar la reproducción.",
+    "recentClear": "Vaciar esta lista. Es un registro de lo que has estado haciendo.",
+    "recentForget": "Quitar este proyecto de la lista. El archivo no se toca.",
+    "recentOpen": "Abrir este proyecto.",
+    "recentReveal": "Mostrar este proyecto en tu gestor de archivos.",
     "record": "Abrir una toma y empezar a grabar la pista armada.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
@@ -57,6 +62,25 @@
     "pan": "Panorama de {{channel}}",
     "solo": "Solo en {{channel}}"
   },
+  "op": {
+    "addClip": "Añadir clip",
+    "addNotes": "Añadir notas",
+    "addTrack": "Añadir pista",
+    "editClip": "Editar clip",
+    "editNotes": "Editar notas",
+    "editProject": "Cambio de proyecto",
+    "editSource": "Editar patrón",
+    "editTrack": "Editar pista",
+    "makeUnique": "Hacer único",
+    "mix": "Cambio de mezcla",
+    "moveClips": "Mover clips",
+    "moveNotes": "Mover notas",
+    "removeClip": "Quitar clip",
+    "removeNotes": "Quitar notas",
+    "removeTrack": "Quitar pista",
+    "reorderTracks": "Reordenar pistas",
+    "trimClip": "Recortar clip"
+  },
   "panels": {
     "editor": "Editor",
     "editorHint": "Edita las notas, las velocidades y la automatización dentro del clip seleccionado.",
@@ -71,6 +95,34 @@
     "roomHint": "La sesión que compartes con hasta otros tres productores.",
     "settings": "Ajustes",
     "tooNarrow": "La ventana es demasiado estrecha para {{region}}"
+  },
+  "project": {
+    "clearRecent": "Vaciar la lista",
+    "dismiss": "Descartar",
+    "file": "Archivo",
+    "flushWindow": "Tu trabajo se registra sobre la marcha. Un corte de luz costaría como máximo {{seconds}} segundos.",
+    "forget": "Olvidar",
+    "new": "Proyecto nuevo",
+    "open": "Abrir…",
+    "openReadOnly": "Abrir solo lectura",
+    "readOnly": "solo lectura",
+    "recent": "Proyectos recientes",
+    "recentEmpty": "Aún no hay nada. Los proyectos que abras o guardes aparecerán aquí.",
+    "recentMissing": "ya no está donde estaba",
+    "recoveryAccept": "Recuperar mi trabajo",
+    "recoveryBody": "Ronin no se cerró correctamente. Se registraron {{count}} cambios en {{name}} y se pueden recuperar.",
+    "recoveryDiscard": "Descartar",
+    "recoveryTitle": "Hay trabajo sin guardar de la última vez",
+    "recoveryUntouched": "Tu proyecto guardado no ha cambiado. No se escribe nada hasta que guardes.",
+    "redo": "Rehacer {{gesture}}",
+    "resetDefault": "Restablecer la sesión predeterminada",
+    "reveal": "Mostrar en la carpeta",
+    "save": "Guardar",
+    "saveAs": "Guardar como…",
+    "saveAsDefault": "Guardar como sesión predeterminada",
+    "undo": "Deshacer {{gesture}}",
+    "unsaved": "cambios sin guardar",
+    "untitled": "Sin título"
   },
   "regions": {
     "arrangement": "Arreglo",
@@ -141,6 +193,14 @@
       "generators": "Mostrar u ocultar los Generadores",
       "mixer": "Mostrar u ocultar el Mezclador",
       "room": "Mostrar u ocultar la Sala"
+    },
+    "project": {
+      "new": "Proyecto nuevo",
+      "open": "Abrir un proyecto",
+      "redo": "Rehacer",
+      "save": "Guardar",
+      "saveAs": "Guardar como",
+      "undo": "Deshacer"
     }
   },
   "splash": {

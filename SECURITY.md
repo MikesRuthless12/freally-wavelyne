@@ -15,7 +15,8 @@ Freally Ronin parses untrusted input in five places, and all five are in scope:
 
 | Surface | Why it matters |
 |---|---|
-| **`.ronin` project files** | Arrive by download, by message, from a collaborator |
+| **`.ronin` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
+| **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
 | **Plugin state blobs** | Written by third-party plugins, restored by us |
 | **Recipe strings** | Pasted from Discord by design |
 | **Room codes** | Pasted from anywhere |
@@ -24,6 +25,21 @@ Freally Ronin parses untrusted input in five places, and all five are in scope:
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
 boundary, the auto-updater's signature verification, and anything that causes
 Ronin to make a network request the user did not initiate.
+
+⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
+runs in a WebView with a strict CSP and no remote content, but a command it can
+call is a command that must not be persuaded to do something the person at the
+keyboard did not ask for. ⛔ **So a file path that arrives from the interface is
+only ever accepted if Ronin already has a record of it** — the open project, a
+row in the recent list, or the one just chosen in a native dialog. Anything else
+has to come through the file picker, because a page can pass any string and
+cannot pick a file for somebody.
+
+⚠ **A save writes beside your project, never through something already there.**
+The temporary file carries a random name and is created with `O_EXCL`, so a
+symbolic link planted where it would go is refused rather than followed — which
+matters when projects live on a shared drive, a synced folder, or any directory
+somebody else can write to.
 
 ## What is not a vulnerability
 

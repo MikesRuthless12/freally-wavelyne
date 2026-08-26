@@ -19,6 +19,7 @@
 @import './layout.css';
 @import './controls.css';
 @import './modal.css';
+@import './menus.css';
 
 /*
  * ⛔ `@theme inline` rather than `@theme`.

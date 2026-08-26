@@ -72,6 +72,19 @@ pub fn crash_dir() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("crashes"))
 }
 
+/// A named folder inside Ronin's data directory, created if it is not there.
+///
+/// ⚠ **Extracted at the third caller, not the fifth.** Takes, journals and the
+/// crash reports each wrote the same four lines in a different file, and only
+/// two of the three created the directory — which is exactly the split that
+/// produces a fourth one that forgets.
+#[must_use]
+pub fn sub_dir(name: &str) -> Option<PathBuf> {
+    let dir = data_dir()?.join(name);
+    fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
 /// Reads a document from the data directory.
 ///
 /// ⚠ A missing file and an unreadable one both come back as `None`. That is

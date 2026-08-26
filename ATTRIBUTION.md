@@ -38,6 +38,7 @@ because it says what each component is **for**, which a generated list cannot.
 | Component | Licence |
 |---|---|
 | Tauri 2, wry, tao | MIT / Apache-2.0 |
+| `tauri-plugin-single-instance` — TASK-036A, one running Ronin | MIT / Apache-2.0. ⚠ **The first `tauri-plugin-*` in the tree.** It brings the `zbus` D-Bus stack in on Linux (MIT) — that is the Linux half of the lock, and `check-denylist.mjs` still passes because D-Bus is not an HTTP client |
 | React, React DOM | MIT |
 | Vite, Vitest, TypeScript, ESLint, Prettier | MIT / Apache-2.0 |
 | Tailwind CSS | MIT |

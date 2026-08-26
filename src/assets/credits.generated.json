@@ -1,14 +1,14 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 840,
+    "total": 909,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
       "Unlicense": 12,
       "BSD-3-Clause": 9,
-      "Apache-2.0": 79,
-      "MIT": 645,
+      "Apache-2.0": 98,
+      "MIT": 691,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
@@ -16,8 +16,8 @@
       "CC0-1.0": 1,
       "Unicode-3.0": 18,
       "ISC": 18,
-      "BSD-2-Clause": 9,
-      "Apache-2.0 WITH LLVM-exception": 4,
+      "Apache-2.0 WITH LLVM-exception": 6,
+      "BSD-2-Clause": 11,
       "MIT AND Unicode-3.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
@@ -139,6 +139,130 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/anyhow"
+    },
+    {
+      "kind": "crate",
+      "name": "ashpd",
+      "version": "0.11.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Bilal Elmoussaoui <bil.elmoussaoui@gmail.com>"
+      ],
+      "url": "https://github.com/bilelmoussaoui/ashpd"
+    },
+    {
+      "kind": "crate",
+      "name": "async-broadcast",
+      "version": "0.7.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "Yoshua Wuyts <yoshuawuyts@gmail.com>",
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/smol-rs/async-broadcast"
+    },
+    {
+      "kind": "crate",
+      "name": "async-channel",
+      "version": "2.5.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>"
+      ],
+      "url": "https://github.com/smol-rs/async-channel"
+    },
+    {
+      "kind": "crate",
+      "name": "async-executor",
+      "version": "1.14.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/async-executor"
+    },
+    {
+      "kind": "crate",
+      "name": "async-io",
+      "version": "2.6.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>"
+      ],
+      "url": "https://github.com/smol-rs/async-io"
+    },
+    {
+      "kind": "crate",
+      "name": "async-lock",
+      "version": "3.4.2",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>"
+      ],
+      "url": "https://github.com/smol-rs/async-lock"
+    },
+    {
+      "kind": "crate",
+      "name": "async-process",
+      "version": "2.5.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>"
+      ],
+      "url": "https://github.com/smol-rs/async-process"
+    },
+    {
+      "kind": "crate",
+      "name": "async-recursion",
+      "version": "1.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Robert Usher <266585+dcchut@users.noreply.github.com>"
+      ],
+      "url": "https://github.com/dcchut/async-recursion"
+    },
+    {
+      "kind": "crate",
+      "name": "async-signal",
+      "version": "0.2.14",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/async-signal"
+    },
+    {
+      "kind": "crate",
+      "name": "async-task",
+      "version": "4.7.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>"
+      ],
+      "url": "https://github.com/smol-rs/async-task"
+    },
+    {
+      "kind": "crate",
+      "name": "async-trait",
+      "version": "0.1.92",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "David Tolnay <dtolnay@gmail.com>"
+      ],
+      "url": "https://github.com/dtolnay/async-trait"
     },
     {
       "kind": "crate",
@@ -287,6 +411,15 @@
         "Mads Marquart <mads@marquart.dk>"
       ],
       "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
+      "name": "blocking",
+      "version": "1.7.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/smol-rs/blocking"
     },
     {
       "kind": "crate",
@@ -528,6 +661,19 @@
         "Markus Westerlind <marwes91@gmail.com>"
       ],
       "url": "https://github.com/Marwes/combine"
+    },
+    {
+      "kind": "crate",
+      "name": "concurrent-queue",
+      "version": "2.5.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "Taiki Endo <te316e89@gmail.com>",
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/concurrent-queue"
     },
     {
       "kind": "crate",
@@ -916,6 +1062,17 @@
     },
     {
       "kind": "crate",
+      "name": "dlib",
+      "version": "0.5.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/elinorbgr/dlib"
+    },
+    {
+      "kind": "crate",
       "name": "dlopen2",
       "version": "0.8.2",
       "licence": "MIT",
@@ -950,6 +1107,18 @@
         "importcjj <importcjj@gmail.com>"
       ],
       "url": "https://github.com/niklak/dom_query"
+    },
+    {
+      "kind": "crate",
+      "name": "downcast-rs",
+      "version": "1.2.1",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Ashish Myles <marcianx@gmail.com>",
+        "Runji Wang <wangrunji0408@163.com>"
+      ],
+      "url": "https://github.com/marcianx/downcast-rs"
     },
     {
       "kind": "crate",
@@ -1088,6 +1257,41 @@
     },
     {
       "kind": "crate",
+      "name": "endi",
+      "version": "1.1.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeenix@gmail.com>"
+      ],
+      "url": "https://github.com/zeenix/endi"
+    },
+    {
+      "kind": "crate",
+      "name": "enumflags2",
+      "version": "0.7.12",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "maik klein <maikklein@googlemail.com>",
+        "Maja Kądziołka <maya@compilercrim.es>"
+      ],
+      "url": "https://github.com/meithecatte/enumflags2"
+    },
+    {
+      "kind": "crate",
+      "name": "enumflags2_derive",
+      "version": "0.7.12",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "maik klein <maikklein@googlemail.com>",
+        "Maja Kądziołka <maya@compilercrim.es>"
+      ],
+      "url": "https://github.com/meithecatte/enumflags2"
+    },
+    {
+      "kind": "crate",
       "name": "equivalent",
       "version": "1.0.2",
       "licence": "Apache-2.0 OR MIT",
@@ -1105,6 +1309,41 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/erased-serde"
+    },
+    {
+      "kind": "crate",
+      "name": "errno",
+      "version": "0.3.14",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Chris Wong <lambda.fairy@gmail.com>",
+        "Dan Gohman <dev@sunfishcode.online>"
+      ],
+      "url": "https://github.com/lambda-fairy/rust-errno"
+    },
+    {
+      "kind": "crate",
+      "name": "event-listener",
+      "version": "5.4.2",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/event-listener"
+    },
+    {
+      "kind": "crate",
+      "name": "event-listener-strategy",
+      "version": "0.5.4",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/event-listener-strategy"
     },
     {
       "kind": "crate",
@@ -1261,6 +1500,18 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/rust-lang/futures-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "futures-lite",
+      "version": "2.6.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "Contributors to futures-rs"
+      ],
+      "url": "https://github.com/smol-rs/futures-lite"
     },
     {
       "kind": "crate",
@@ -1569,6 +1820,17 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/withoutboats/heck"
+    },
+    {
+      "kind": "crate",
+      "name": "hermit-abi",
+      "version": "0.5.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Stefan Lankes"
+      ],
+      "url": "https://github.com/hermit-os/hermit-rs"
     },
     {
       "kind": "crate",
@@ -2120,6 +2382,17 @@
     },
     {
       "kind": "crate",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "licence": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "taken": "Apache-2.0 WITH LLVM-exception",
+      "authors": [
+        "Dan Gohman <dev@sunfishcode.online>"
+      ],
+      "url": "https://github.com/sunfishcode/linux-raw-sys"
+    },
+    {
+      "kind": "crate",
       "name": "litemap",
       "version": "0.8.3",
       "licence": "Unicode-3.0",
@@ -2604,6 +2877,18 @@
     },
     {
       "kind": "crate",
+      "name": "ordered-stream",
+      "version": "0.2.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Daniel De Graaf <code@danieldg.net>",
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/danieldg/ordered-stream"
+    },
+    {
+      "kind": "crate",
       "name": "pango",
       "version": "0.18.3",
       "licence": "MIT",
@@ -2623,6 +2908,18 @@
         "The gtk-rs Project Developers"
       ],
       "url": "https://github.com/gtk-rs/gtk-rs-core"
+    },
+    {
+      "kind": "crate",
+      "name": "parking",
+      "version": "2.2.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/smol-rs/parking"
     },
     {
       "kind": "crate",
@@ -2723,6 +3020,18 @@
     },
     {
       "kind": "crate",
+      "name": "piper",
+      "version": "0.2.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/piper"
+    },
+    {
+      "kind": "crate",
       "name": "pkg-config",
       "version": "0.3.34",
       "licence": "MIT OR Apache-2.0",
@@ -2767,6 +3076,29 @@
     },
     {
       "kind": "crate",
+      "name": "polling",
+      "version": "3.11.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Stjepan Glavina <stjepang@gmail.com>",
+        "John Nunley <dev@notgull.net>"
+      ],
+      "url": "https://github.com/smol-rs/polling"
+    },
+    {
+      "kind": "crate",
+      "name": "pollster",
+      "version": "0.4.0",
+      "licence": "Apache-2.0/MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Joshua Barretto <joshua.s.barretto@gmail.com>"
+      ],
+      "url": "https://github.com/zesterer/pollster"
+    },
+    {
+      "kind": "crate",
       "name": "portable-atomic",
       "version": "1.15.0",
       "licence": "Apache-2.0 OR MIT",
@@ -2804,6 +3136,17 @@
         "Jacob Pratt <jacob@jhpratt.dev>"
       ],
       "url": "https://github.com/jhpratt/powerfmt"
+    },
+    {
+      "kind": "crate",
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The CryptoCorrosion Contributors"
+      ],
+      "url": "https://github.com/cryptocorrosion/cryptocorrosion"
     },
     {
       "kind": "crate",
@@ -2923,6 +3266,43 @@
     },
     {
       "kind": "crate",
+      "name": "rand",
+      "version": "0.9.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rand Project Developers",
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-random/rand"
+    },
+    {
+      "kind": "crate",
+      "name": "rand_chacha",
+      "version": "0.9.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rand Project Developers",
+        "The Rust Project Developers",
+        "The CryptoCorrosion Contributors"
+      ],
+      "url": "https://github.com/rust-random/rand"
+    },
+    {
+      "kind": "crate",
+      "name": "rand_core",
+      "version": "0.9.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rand Project Developers",
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-random/rand"
+    },
+    {
+      "kind": "crate",
       "name": "raw-window-handle",
       "version": "0.6.2",
       "licence": "MIT OR Apache-2.0 OR Zlib",
@@ -3026,6 +3406,17 @@
     },
     {
       "kind": "crate",
+      "name": "rfd",
+      "version": "0.16.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Poly <marynczak.bartlomiej@gmail.com>"
+      ],
+      "url": "https://github.com/PolyMeilex/rfd"
+    },
+    {
+      "kind": "crate",
       "name": "rustc_version",
       "version": "0.4.1",
       "licence": "MIT OR Apache-2.0",
@@ -3043,6 +3434,18 @@
         "The Rust Project Developers"
       ],
       "url": "https://github.com/rust-lang/rustc-hash"
+    },
+    {
+      "kind": "crate",
+      "name": "rustix",
+      "version": "1.1.4",
+      "licence": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "taken": "Apache-2.0 WITH LLVM-exception",
+      "authors": [
+        "Dan Gohman <dev@sunfishcode.online>",
+        "Jakub Konka <kubkon@jakubkonka.com>"
+      ],
+      "url": "https://github.com/bytecodealliance/rustix"
     },
     {
       "kind": "crate",
@@ -3109,6 +3512,17 @@
         "Graham Esau <gesau@hotmail.co.uk>"
       ],
       "url": "https://github.com/GREsau/schemars"
+    },
+    {
+      "kind": "crate",
+      "name": "scoped-tls",
+      "version": "1.0.1",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/alexcrichton/scoped-tls"
     },
     {
       "kind": "crate",
@@ -3341,6 +3755,18 @@
         "Garrett Berg <googberg@gmail.com>"
       ],
       "url": "https://github.com/comex/rust-shlex"
+    },
+    {
+      "kind": "crate",
+      "name": "signal-hook-registry",
+      "version": "1.4.8",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Michal 'vorner' Vaner <vorner@vorner.cz>",
+        "Masaki Hara <ackie.h.gmai@gmail.com>"
+      ],
+      "url": "https://github.com/vorner/signal-hook"
     },
     {
       "kind": "crate",
@@ -3630,6 +4056,50 @@
     },
     {
       "kind": "crate",
+      "name": "tauri-plugin",
+      "version": "2.6.3",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/tauri"
+    },
+    {
+      "kind": "crate",
+      "name": "tauri-plugin-dialog",
+      "version": "2.7.2",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
+      "name": "tauri-plugin-fs",
+      "version": "2.5.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
+      "name": "tauri-plugin-single-instance",
+      "version": "2.4.3",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
       "name": "tauri-runtime",
       "version": "2.11.3",
       "licence": "Apache-2.0 OR MIT",
@@ -3672,6 +4142,20 @@
         "Max Resch <resch.max@gmail.com>"
       ],
       "url": "https://github.com/tauri-apps/winres"
+    },
+    {
+      "kind": "crate",
+      "name": "tempfile",
+      "version": "3.27.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Allen <steven@stebalien.com>",
+        "The Rust Project Developers",
+        "Ashley Mannix <ashleymannix@live.com.au>",
+        "Jason White <me@jasonwhite.io>"
+      ],
+      "url": "https://github.com/Stebalien/tempfile"
     },
     {
       "kind": "crate",
@@ -3999,6 +4483,19 @@
     },
     {
       "kind": "crate",
+      "name": "tracing-attributes",
+      "version": "0.1.31",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Tokio Contributors <team@tokio.rs>",
+        "Eliza Weisman <eliza@buoyant.io>",
+        "David Barsky <dbarsky@amazon.com>"
+      ],
+      "url": "https://github.com/tokio-rs/tracing"
+    },
+    {
+      "kind": "crate",
       "name": "tracing-core",
       "version": "0.1.36",
       "licence": "MIT",
@@ -4069,6 +4566,18 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/paholg/typenum"
+    },
+    {
+      "kind": "crate",
+      "name": "uds_windows",
+      "version": "1.2.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Azure IoT Edge Devs",
+        "Harald Hoyer <harald@redhat.com>"
+      ],
+      "url": "https://github.com/haraldh/rust_uds_windows"
     },
     {
       "kind": "crate",
@@ -4158,6 +4667,18 @@
         "The rust-url developers"
       ],
       "url": "https://github.com/servo/rust-url"
+    },
+    {
+      "kind": "crate",
+      "name": "urlencoding",
+      "version": "2.1.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Kornel <kornel@geekhood.net>",
+        "Bertram Truong <b@bertramtruong.com>"
+      ],
+      "url": "https://github.com/kornelski/rust_urlencoding"
     },
     {
       "kind": "crate",
@@ -4350,6 +4871,61 @@
     },
     {
       "kind": "crate",
+      "name": "wayland-backend",
+      "version": "0.3.17",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/smithay/wayland-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "wayland-client",
+      "version": "0.31.15",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/smithay/wayland-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "wayland-protocols",
+      "version": "0.32.13",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/smithay/wayland-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "wayland-scanner",
+      "version": "0.31.11",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/smithay/wayland-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "wayland-sys",
+      "version": "0.31.11",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Elinor Berger <elinor@safaradeg.net>"
+      ],
+      "url": "https://github.com/smithay/wayland-rs"
+    },
+    {
+      "kind": "crate",
       "name": "web_atoms",
       "version": "0.2.6",
       "licence": "MIT OR Apache-2.0",
@@ -4527,6 +5103,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows_aarch64_msvc",
       "version": "0.42.2",
       "licence": "MIT OR Apache-2.0",
@@ -4549,6 +5134,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows_aarch64_msvc",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows_i686_gnu",
       "version": "0.42.2",
       "licence": "MIT OR Apache-2.0",
@@ -4567,6 +5161,15 @@
       "authors": [
         "Microsoft"
       ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows_i686_gnu",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
       "url": "https://github.com/microsoft/windows-rs"
     },
     {
@@ -4582,6 +5185,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows_i686_gnullvm",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows_i686_msvc",
       "version": "0.42.2",
       "licence": "MIT OR Apache-2.0",
@@ -4600,6 +5212,15 @@
       "authors": [
         "Microsoft"
       ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows_i686_msvc",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
       "url": "https://github.com/microsoft/windows-rs"
     },
     {
@@ -4626,6 +5247,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows_x86_64_gnullvm",
       "version": "0.42.2",
       "licence": "MIT OR Apache-2.0",
@@ -4648,6 +5278,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows_x86_64_msvc",
       "version": "0.42.2",
       "licence": "MIT OR Apache-2.0",
@@ -4666,6 +5305,15 @@
       "authors": [
         "Microsoft"
       ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
       "url": "https://github.com/microsoft/windows-rs"
     },
     {
@@ -4873,6 +5521,17 @@
     {
       "kind": "crate",
       "name": "windows-sys",
+      "version": "0.60.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Microsoft"
+      ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-sys",
       "version": "0.61.2",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
@@ -4899,6 +5558,15 @@
       "authors": [
         "Microsoft"
       ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
       "url": "https://github.com/microsoft/windows-rs"
     },
     {
@@ -5042,6 +5710,69 @@
     },
     {
       "kind": "crate",
+      "name": "zbus",
+      "version": "5.19.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "crate",
+      "name": "zbus_macros",
+      "version": "5.19.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Marc-André Lureau <marcandre.lureau@redhat.com>",
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "crate",
+      "name": "zbus_names",
+      "version": "4.3.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "crate",
+      "name": "zcheapstr",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zcheapstr/"
+    },
+    {
+      "kind": "crate",
+      "name": "zerocopy",
+      "version": "0.8.56",
+      "licence": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "taken": "BSD-2-Clause",
+      "authors": [],
+      "url": "https://github.com/google/zerocopy"
+    },
+    {
+      "kind": "crate",
+      "name": "zerocopy-derive",
+      "version": "0.8.56",
+      "licence": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "taken": "BSD-2-Clause",
+      "authors": [],
+      "url": "https://github.com/google/zerocopy"
+    },
+    {
+      "kind": "crate",
       "name": "zerofrom",
       "version": "0.1.8",
       "licence": "Unicode-3.0",
@@ -5105,6 +5836,40 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/zmij"
+    },
+    {
+      "kind": "crate",
+      "name": "zvariant",
+      "version": "5.15.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "crate",
+      "name": "zvariant_derive",
+      "version": "5.15.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "crate",
+      "name": "zvariant_utils",
+      "version": "4.2.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zeeshan Ali Khan <zeeshanak@gnome.org>",
+        "turbocooler <turbocooler@cocaine.ninja>"
+      ],
+      "url": "https://github.com/z-galaxy/zbus/"
     },
     {
       "kind": "npm",

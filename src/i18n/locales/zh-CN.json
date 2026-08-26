@@ -21,11 +21,16 @@
   "hints": {
     "addTrack": "在混音台中添加一条音轨。",
     "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
+    "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
     "input": "选择此音轨录制设备的哪一路输入。",
     "monitor": "通过输出监听此音轨的输入。默认关闭，以免话筒产生啸叫。",
     "mute": "静音此通道。静音编组会同时静音其中的一切。",
     "panel": "显示或隐藏{{region}}。{{chord}}",
     "play": "开始播放。",
+    "recentClear": "清空这个列表。它记录着你都在做些什么。",
+    "recentForget": "把这个项目从列表里移除。文件本身不受影响。",
+    "recentOpen": "打开这个项目。",
+    "recentReveal": "在文件管理器中显示这个项目。",
     "record": "新建一条录音，开始录制待命的音轨。",
     "resume": "重新打开音频设备。你的工程不受影响。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
@@ -57,6 +62,25 @@
     "pan": "{{channel}} 声像",
     "solo": "独奏 {{channel}}"
   },
+  "op": {
+    "addClip": "添加片段",
+    "addNotes": "添加音符",
+    "addTrack": "添加轨道",
+    "editClip": "编辑片段",
+    "editNotes": "编辑音符",
+    "editProject": "项目改动",
+    "editSource": "编辑样式",
+    "editTrack": "编辑轨道",
+    "makeUnique": "独立化",
+    "mix": "混音改动",
+    "moveClips": "移动片段",
+    "moveNotes": "移动音符",
+    "removeClip": "删除片段",
+    "removeNotes": "删除音符",
+    "removeTrack": "删除轨道",
+    "reorderTracks": "重排轨道",
+    "trimClip": "修剪片段"
+  },
   "panels": {
     "editor": "编辑器",
     "editorHint": "编辑所选片段内的音符、力度和自动化。",
@@ -71,6 +95,34 @@
     "roomHint": "你与最多三位其他制作人共享的这次会话。",
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
+  },
+  "project": {
+    "clearRecent": "清空列表",
+    "dismiss": "关闭",
+    "file": "文件",
+    "flushWindow": "你的工作会随手记录。断电最多只会损失 {{seconds}} 秒。",
+    "forget": "从列表移除",
+    "new": "新建项目",
+    "open": "打开…",
+    "openReadOnly": "以只读方式打开",
+    "readOnly": "只读",
+    "recent": "最近的项目",
+    "recentEmpty": "还没有内容。你打开或保存的项目会列在这里。",
+    "recentMissing": "已不在原处",
+    "recoveryAccept": "恢复我的工作",
+    "recoveryBody": "Ronin 上次没有正常关闭。对 {{name}} 的 {{count}} 处改动已记录，可以找回。",
+    "recoveryDiscard": "丢弃",
+    "recoveryTitle": "上次还有未保存的工作",
+    "recoveryUntouched": "你保存的项目没有被改动。在你保存之前不会写入任何内容。",
+    "redo": "重做{{gesture}}",
+    "resetDefault": "重置默认会话",
+    "reveal": "在文件夹中显示",
+    "save": "保存",
+    "saveAs": "另存为…",
+    "saveAsDefault": "保存为默认会话",
+    "undo": "撤销{{gesture}}",
+    "unsaved": "未保存的改动",
+    "untitled": "未命名"
   },
   "regions": {
     "arrangement": "编曲",
@@ -141,6 +193,14 @@
       "generators": "显示或隐藏生成器",
       "mixer": "显示或隐藏混音台",
       "room": "显示或隐藏房间"
+    },
+    "project": {
+      "new": "新建项目",
+      "open": "打开项目",
+      "redo": "重做",
+      "save": "保存",
+      "saveAs": "另存为",
+      "undo": "撤销"
     }
   },
   "splash": {

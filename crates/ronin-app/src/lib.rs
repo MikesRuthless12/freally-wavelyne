@@ -22,6 +22,7 @@
 
 pub mod crash;
 pub mod prefs;
+pub mod session;
 pub mod store;
 pub mod window;
 
@@ -222,9 +223,7 @@ pub struct MixerState {
 /// can find, which is better than a take that only exists in memory.
 #[must_use]
 pub fn takes_dir() -> Option<std::path::PathBuf> {
-    let dir = store::data_dir()?.join("Takes");
-    std::fs::create_dir_all(&dir).ok()?;
-    Some(dir)
+    store::sub_dir("Takes")
 }
 
 /// What the UI is told about recording.
