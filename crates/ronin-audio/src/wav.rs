@@ -25,7 +25,7 @@
 //! takes away. It also keeps a crate out of the licence graph, the audit surface
 //! and the credits page for sixty lines of code.
 
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{self, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
@@ -102,7 +102,19 @@ impl TakeWriter {
     /// Anything the filesystem raises.
     pub fn create(path: impl AsRef<Path>, channels: u16, sample_rate: u32) -> io::Result<Self> {
         let path = path.as_ref().to_path_buf();
-        let mut file = File::create(&path)?;
+        // ⛔ **`create_new`, never `create`.** `File::create` TRUNCATES an
+        // existing file, and a take is the one thing in this application that
+        // cannot be regenerated — a performance happened once. Refusing to open
+        // an existing path turns a silent data loss into an error the caller can
+        // handle by choosing another name.
+        //
+        // ⚠ It is also atomic, which a `path.exists()` check is not: the file
+        // being finished is written by another thread, so anything that tests
+        // and then opens has a window between the two.
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)?;
         file.write_all(&header(channels.max(1), sample_rate, 0))?;
         Ok(Self {
             file,
@@ -610,6 +622,36 @@ mod tests {
         );
         // ⛔ And the file is playable.
         assert_eq!(repair(&path), Ok(8));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn creating_a_take_over_an_existing_file_fails_rather_than_truncating() {
+        // ⛔ **A performance happened once.** `File::create` truncates, so a
+        // name collision destroyed the take being written instead of failing —
+        // and `record_stop` now closes the file on a writer thread, so the file
+        // being overwritten can be one that is still open.
+        //
+        // ⚠ Found at Phase Gate 2 by the security review, which noticed
+        // `record_start`'s comment claimed a monotonic counter while the code
+        // used a millisecond wall clock.
+        let path = scratch("no-truncate");
+        let _ = std::fs::remove_file(&path);
+
+        let first = TakeWriter::create(&path, 1, 48_000);
+        assert!(first.is_ok(), "the first take should open");
+        drop(first);
+        let before = std::fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0);
+        assert!(before > 0, "the header should have been written");
+
+        let second = TakeWriter::create(&path, 1, 48_000);
+        let Err(error) = second else {
+            panic!("a second take opened over the first — it has been truncated");
+        };
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+
+        let after = std::fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0);
+        assert_eq!(after, before, "the existing take was modified");
         let _ = std::fs::remove_file(&path);
     }
 }

@@ -24,7 +24,7 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use ronin_app::crash::{self, CrashKind, CrashReport};
@@ -85,6 +85,11 @@ struct Audio {
     /// Is a take still being closed? ⚠ The window between *Stop* and the file
     /// being on disk, which on a stalled disk is not instant.
     finishing: Arc<AtomicBool>,
+    /// ⛔ Which take this is, within this run. **Monotonic — unlike a clock.**
+    ///
+    /// ⚠ The take name needs something that cannot repeat and cannot go
+    /// backwards. A wall clock does both. See `record_start`.
+    take_seq: AtomicU64,
     /// ⚠ So *Resume* wakes the thread rather than waiting for its next poll.
     device_thread: Mutex<Option<std::thread::Thread>>,
     /// ⛔ **The mixer, and the seam owns it.** A `Mutex` is correct here and
@@ -288,6 +293,7 @@ fn start_audio() -> Audio {
         take: Mutex::new(None),
         last_take: Arc::new(Mutex::new(ronin_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
+        take_seq: AtomicU64::new(0),
         device_thread: Mutex::new(handle.map(|handle| handle.thread().clone())),
     }
 }
@@ -359,24 +365,60 @@ fn record_start(audio: tauri::State<'_, Audio>) -> Result<String, String> {
         return Err("a take is already being written".to_owned());
     }
 
+    // ⛔ **A take still being closed blocks a new one, and that is deliberate.**
+    // `record_stop` hands the session to a writer thread that is still draining
+    // the ring and patching the header. Starting here would `clear()` that ring
+    // out from under it — losing the tail of the previous performance — and
+    // could hand the new take a name the old one is still writing.
+    //
+    // ⚠ The window is milliseconds on a healthy disk. Refusing with a reason a
+    // producer can act on is better than a take that is quietly short.
+    if audio.finishing.load(Ordering::Acquire) {
+        return Err("the previous take is still being written".to_owned());
+    }
+
     let dir = ronin_app::takes_dir().ok_or_else(|| "no writable takes folder".to_owned())?;
-    // ⚠ Named by a monotonic counter rather than a clock: two takes started in
-    // the same second must not collide, and a wall clock can go backwards.
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|since| since.as_millis())
-        .unwrap_or(0);
-    let path = dir.join(format!("take-{stamp}.wav"));
 
     // ⛔ **The ring is emptied first.** Whatever was still in it when the last
     // take stopped would otherwise be the first thing written to this one — a
     // fragment of the previous performance at the top of every take.
     audio.take_ring.clear();
 
-    let session = TakeSession::start(&path, 1, 48_000, Arc::clone(&audio.take_ring))
-        .map_err(|error| error.to_string())?;
-    let shown = session.ring().capacity();
-    let _ = shown;
+    // ⛔ **A clock for the human, a COUNTER for uniqueness.** The comment here
+    // used to claim a monotonic counter and the code used a millisecond clock,
+    // which is not the same thing: a wall clock can go backwards over an NTP
+    // step or a DST change, and two takes inside one millisecond collide.
+    //
+    // ⚠ That mattered more than it looks. `TakeWriter::create` used
+    // `File::create`, which TRUNCATES — so a collision destroyed the take being
+    // written rather than failing. Both halves are fixed: the name carries a
+    // per-session sequence, and the writer now uses `create_new` so a collision
+    // is an error rather than a silent loss. ⚠ Found by the Phase Gate 2
+    // security review, which noticed the comment did not describe the code.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|since| since.as_secs())
+        .unwrap_or(0);
+
+    let mut opened = None;
+    for _ in 0..64 {
+        let seq = audio.take_seq.fetch_add(1, Ordering::Relaxed);
+        let candidate = dir.join(format!("take-{stamp}-{seq:04}.wav"));
+        match TakeSession::start(&candidate, 1, 48_000, Arc::clone(&audio.take_ring)) {
+            Ok(session) => {
+                opened = Some((candidate, session));
+                break;
+            }
+            // ⚠ The name was taken — by an earlier session, or by a take still
+            // closing. Step the sequence and try the next one.
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    let Some((path, session)) = opened else {
+        return Err("could not find an unused take name".to_owned());
+    };
     *slot = Some(session);
     Ok(path.to_string_lossy().into_owned())
 }
@@ -1068,6 +1110,43 @@ fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Which origin may read the meter snapshot.
+///
+/// ⛔ **An allowlist, echoed back — not `*`.** `Access-Control-Allow-Origin`
+/// carries exactly one origin, and the app's is not the same string on every
+/// platform: `http://tauri.localhost` on Windows, `tauri://localhost`
+/// elsewhere. So the request's own `Origin` is matched against the list and
+/// echoed back when it belongs.
+///
+/// ⚠ **The dev server is on the list in debug builds only.** `tauri dev` serves
+/// the page from `http://127.0.0.1:1420`, so a release-only origin would leave
+/// every meter dead in development — the exact bug this header was added to
+/// fix, moved rather than removed. `debug_assertions` keeps it out of a shipped
+/// binary.
+///
+/// ⚠ An unrecognised or absent `Origin` is given the production origin, which
+/// the browser then refuses to match. That is the safe direction to fail.
+fn allowed_origin(headers: &tauri::http::HeaderMap) -> &'static str {
+    #[cfg(windows)]
+    const APP: &str = "http://tauri.localhost";
+    #[cfg(not(windows))]
+    const APP: &str = "tauri://localhost";
+
+    const ALLOWED: &[&str] = &[
+        APP,
+        #[cfg(debug_assertions)]
+        "http://127.0.0.1:1420",
+        #[cfg(debug_assertions)]
+        "http://localhost:1420",
+    ];
+
+    headers
+        .get("Origin")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|origin| ALLOWED.iter().find(|allowed| **allowed == origin).copied())
+        .unwrap_or(APP)
+}
+
 fn main() {
     install_panic_hook();
 
@@ -1093,7 +1172,7 @@ fn main() {
         //
         // ⚠ The layout is mirrored by hand in `src/lib/meterBridge.ts`, and both
         // sides assert the same literal buffer. See `meter.rs`.
-        .register_uri_scheme_protocol("meter", move |_app, _request| {
+        .register_uri_scheme_protocol("meter", move |_app, request| {
             let mut body = vec![0_u8; meters_for_protocol.snapshot_len()];
             let written = meters_for_protocol.snapshot_into(&mut body).unwrap_or(0);
             body.truncate(written);
@@ -1106,6 +1185,12 @@ fn main() {
                 // user-registered scheme; its own built-in `asset:` and `tauri:`
                 // protocols set this by hand for exactly this reason.
                 //
+                // ⚠ **The app's own origin, not `*`.** The wildcard worked and
+                // was not exploitable — the scheme is a webview interception,
+                // not a socket, so there is nothing off-machine to reach it —
+                // but a header copied to a future protocol that *does* serve
+                // something worth reading would be. See `allowed_origin`.
+                //
                 // ⚠ The CSP already allows the scheme — **CSP is not CORS.**
                 // Without this the browser issues the GET (so the bank is still
                 // drained sixty times a second), then discards the response,
@@ -1113,7 +1198,10 @@ fn main() {
                 // the whole session. Found at Phase Gate 2; no test could see it,
                 // because the layout gate decodes a literal buffer and Playwright
                 // short-circuits on `hasBackend()`.
-                .header("Access-Control-Allow-Origin", "*")
+                .header(
+                    "Access-Control-Allow-Origin",
+                    allowed_origin(request.headers()),
+                )
                 .header("Content-Type", "application/octet-stream")
                 // ⚠ A meter must never be cached. A cached meter is a meter
                 // showing the past, which is the failure this path exists to
@@ -1287,5 +1375,52 @@ mod tests {
         // not a floating panel, and a transparent window on Windows loses the
         // drop shadow and the snap preview.
         assert_eq!(value["app"]["windows"][0]["transparent"], false);
+    }
+
+    #[test]
+    fn the_meter_origin_is_never_a_wildcard() {
+        // ⛔ It was `*`. That was not exploitable — the scheme is a webview
+        // interception rather than a socket, so nothing off-machine can reach it
+        // — but a header copied to a future protocol serving something worth
+        // reading would be. This asserts the shape, so the wildcard cannot come
+        // back by being pasted somewhere new.
+        let empty = tauri::http::HeaderMap::new();
+        let fallback = allowed_origin(&empty);
+        assert_ne!(fallback, "*", "the meter scheme is answering every origin");
+        assert!(
+            fallback.contains("localhost"),
+            "an absent Origin should fall back to the app's own: {fallback}"
+        );
+    }
+
+    #[test]
+    fn an_unknown_origin_is_not_echoed_back() {
+        // ⚠ The failure to avoid is echoing whatever asked, which is a wildcard
+        // wearing a disguise.
+        let mut headers = tauri::http::HeaderMap::new();
+        headers.insert(
+            "Origin",
+            tauri::http::HeaderValue::from_static("https://example.invalid"),
+        );
+        let answer = allowed_origin(&headers);
+        assert_ne!(answer, "https://example.invalid", "it echoed a stranger");
+    }
+
+    #[test]
+    fn the_apps_own_origin_is_allowed() {
+        // ⚠ The other half: an allowlist that allows nothing would make every
+        // meter dead, which is the bug the header was added to fix.
+        let origin = if cfg!(windows) {
+            "http://tauri.localhost"
+        } else {
+            "tauri://localhost"
+        };
+        let mut headers = tauri::http::HeaderMap::new();
+        let value = match tauri::http::HeaderValue::from_str(origin) {
+            Ok(value) => value,
+            Err(error) => panic!("the app origin is not a header value: {error}"),
+        };
+        headers.insert("Origin", value);
+        assert_eq!(allowed_origin(&headers), origin);
     }
 }
