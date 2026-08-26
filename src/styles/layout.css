@@ -262,8 +262,27 @@
   gap: var(--space-1);
 }
 
+/* ⛔ **It WRAPS, and that is the whole fix.** Four buttons at the 24 px hit-target
+ * floor with 4 px gaps need 108 px; a 72 px strip has 62 px of content width
+ * once padding and border are taken. The row was `display: flex` with no wrap
+ * inside a column that centres its children, so it overflowed **23 px on each
+ * side** — the mute button sat outside its own strip, over the neighbouring
+ * one, and off the left edge of the panel entirely for the first track.
+ *
+ * ⛔ **Shrinking the buttons was not an option.** § F-35 puts a hard floor at
+ * `--hit-target-min`, and a 16 px mute button is one a producer misses mid-take.
+ * So the row reflows to two-by-two instead, and stays a single row wherever
+ * there is width for one.
+ *
+ * ⚠ **`align-self: stretch` is load-bearing.** `.ronin-strip` sets
+ * `align-items: center`, so this row would otherwise size to its content —
+ * `max-content`, 108 px — and `flex-wrap` would have nothing to wrap against.
+ * Stretching it to the strip'''s content box is what gives the wrap a width. */
 .ronin-strip-buttons {
   display: flex;
+  align-self: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-1);
 }
 
