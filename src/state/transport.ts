@@ -19,6 +19,8 @@ import { create } from 'zustand';
 import type { RecordStatus } from '../bindings/RecordStatus';
 import { callBackend, callBackendResult } from '../lib/backend';
 
+import { refreshAudio } from './audio';
+
 interface Store {
   /** ⛔ What the last recording command answered, if it refused. */
   readonly error: string | null;
@@ -35,9 +37,22 @@ export async function refreshRecord(): Promise<void> {
   useTransport.setState({ record: status });
 }
 
-/** Rolls. */
+/**
+ * Rolls.
+ *
+ * ⚠ **The status is re-read immediately rather than waited for.** The engine
+ * publishes what it did, and the poll that normally carries it runs once a
+ * second — so without this the button sat unlit for up to a second after being
+ * pressed, which reads as a button that did nothing.
+ *
+ * ⚠ **It also clears a previous refusal.** "Nothing is armed" is about the
+ * press that produced it; leaving it on screen through the next action makes it
+ * look like a permanent fault.
+ */
 export async function play(): Promise<void> {
+  useTransport.setState({ error: null });
   await callBackend('transport_play');
+  await refreshAudio();
 }
 
 /**
@@ -48,8 +63,10 @@ export async function play(): Promise<void> {
  * stopped producing — the take's own tail is what it would lose.
  */
 export async function stop(): Promise<void> {
+  useTransport.setState({ error: null });
   await callBackend('transport_stop');
   await callBackend('record_stop');
+  await refreshAudio();
   await refreshRecord();
 }
 
@@ -76,6 +93,7 @@ export async function record(): Promise<void> {
   }
   await callBackend('transport_record');
   useTransport.setState({ error: null });
+  await refreshAudio();
   await refreshRecord();
 }
 
@@ -86,8 +104,22 @@ export async function record(): Promise<void> {
  * Arming a second disarms the first, and the rack redraws to say so.
  */
 export async function setArmed(channel: number, armed: boolean): Promise<void> {
+  // ⚠ Arming is the answer to "nothing is armed", so the refusal goes with it.
+  useTransport.setState({ error: null });
   await callBackend('record_arm', { channel, armed });
   await refreshRecord();
+}
+
+/**
+ * Opens the folder takes are written into.
+ *
+ * ⛔ **Because "where did my recording go" is the question that makes this
+ * untestable.** Phase 2 has no arrangement view to draw a clip in — that is
+ * TASK-045 to TASK-047 in Phase 4 — so a take IS a file, and a file nobody can
+ * find is indistinguishable from a recording that never happened.
+ */
+export async function openTakesFolder(): Promise<void> {
+  await callBackend('takes_open_folder');
 }
 
 /** ⚠ Records why a command refused, for the strip to show. */

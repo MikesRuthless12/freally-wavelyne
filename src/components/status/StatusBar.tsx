@@ -37,11 +37,16 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
-import { useStatusHint } from '../../state/status';
+import { useStatusHint, useStatusRegion } from '../../state/status';
 
 export function StatusBar() {
   const { t } = useTranslation();
   const hint = useStatusHint();
+  // ⛔ **Where you are, which is a different question from what you are over.**
+  // `data-hint` lived on a region's header alone, so standing anywhere inside
+  // the mixer left this strip saying nothing — and "where am I" is the question
+  // a status bar is most often asked.
+  const region = useStatusRegion();
   const status = useAudioStatus((state) => state.status);
 
   useEffect(() => watchAudio(), []);
@@ -60,6 +65,14 @@ export function StatusBar() {
       className="ronin-statusbar"
       data-fluid-row
     >
+      {/* ⚠ The region is its own element rather than being pasted into the
+          sentence, so it can be styled apart and so a test can read either
+          half without parsing a separator out of a translated string. */}
+      {region !== null && (
+        <span className="ronin-status-region" data-testid="status-region" aria-hidden="true">
+          {region}
+        </span>
+      )}
       <p className="ronin-status-line" data-testid="status-hint" aria-hidden="true">
         {line}
       </p>

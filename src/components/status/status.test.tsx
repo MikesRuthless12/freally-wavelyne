@@ -168,7 +168,9 @@ describe('the status bar', () => {
     // assertion that only reads the end state.
     const seen: Array<string | null> = [];
     const stop = useStatusState.subscribe((state) => {
-      seen.push(state.pointer ?? state.focus);
+      // ⚠ A slot now holds a hint AND the region it is inside; the flicker this
+      // guards against is still a flicker of the HINT.
+      seen.push((state.pointer ?? state.focus)?.hint ?? null);
     });
 
     // The real sequence: out on the one being left, with the one being entered
@@ -235,7 +237,8 @@ describe('the store', () => {
     render(<Harness />);
     const publish = (source: 'pointer' | 'focus', hint: string | null) => {
       act(() => {
-        setStatusHint(source, hint);
+        // ⚠ No region: these cases are about which SLOT wins, not about where.
+        setStatusHint(source, hint, null);
       });
     };
 
@@ -247,5 +250,32 @@ describe('the store', () => {
     // ⛔ The focus slot survived. If one `setStatusHint` could overwrite the
     // other's value, this would read the idle sentence.
     expect(line()).toBe('from the keyboard');
+  });
+});
+
+describe('the region context', () => {
+  it('does not let a region with no hint silence the keyboard', () => {
+    // ⛔ **The regression that reached e2e.** A pointer resting inside a region
+    // but over nothing hinted stores a slot that is non-null with a null hint.
+    // Resolving the whole slot before reading the hint made that slot win and
+    // its null hint suppress the keyboard's — so tabbing to a control said
+    // nothing whenever the mouse happened to be lying in a panel.
+    render(<Harness />);
+    act(() => {
+      setStatusHint('pointer', null, 'Mixer');
+      setStatusHint('focus', 'Close the window', null);
+    });
+    expect(line()).toBe('Close the window');
+  });
+
+  it('lets the pointer win the hint when it has one', () => {
+    // ⚠ The original rule, unchanged: the pointer is the more deliberate
+    // gesture, so when both answer, it decides.
+    render(<Harness />);
+    act(() => {
+      setStatusHint('pointer', 'from the pointer', 'Mixer');
+      setStatusHint('focus', 'from the keyboard', 'Editor');
+    });
+    expect(line()).toBe('from the pointer');
   });
 });

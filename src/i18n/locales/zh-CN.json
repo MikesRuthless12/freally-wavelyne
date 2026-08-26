@@ -29,6 +29,7 @@
     "record": "新建一条录音，开始录制待命的音轨。",
     "resume": "重新打开音频设备。你的工程不受影响。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
+    "showTakes": "打开录音写入的文件夹。",
     "solo": "只听此通道。按住 Ctrl 单击可同时独奏多个。",
     "splitter": "拖动以调整{{region}}的大小。方向键微调，Home 折叠，End 还原。",
     "stop": "停止，并关闭正在写入的录音。",
@@ -169,6 +170,7 @@
     "lastTake": "录音已保存：{{path}}",
     "play": "播放",
     "record": "录音",
+    "showTakes": "显示录音",
     "state": {
       "countingIn": "预备计数中",
       "playing": "正在播放",

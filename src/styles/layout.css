@@ -337,6 +337,18 @@
   font-size: var(--text-micro);
 }
 
+/* ⚠ The region name reads as context rather than as the sentence, so it is
+ * dimmer and set apart — the hint is what the eye should land on. */
+.ronin-status-region {
+  flex: none;
+  padding-right: var(--space-2);
+  border-right: 1px solid var(--color-border);
+  margin-right: var(--space-2);
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
 .ronin-transport {
   display: flex;
   flex-wrap: wrap;

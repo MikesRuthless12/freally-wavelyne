@@ -29,6 +29,7 @@
     "record": "Ouvrir une prise et enregistrer la piste armée.",
     "resume": "Rouvre le périphérique audio. Votre projet est intact.",
     "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
+    "showTakes": "Ouvrir le dossier où les enregistrements sont écrits.",
     "solo": "N’écouter que ce canal. Ctrl+clic pour en isoler plusieurs.",
     "splitter": "Faites glisser pour redimensionner {{region}}. Les flèches le déplacent, Origine le replie, Fin le restaure.",
     "stop": "Arrêter et fermer la prise en cours d’écriture.",
@@ -169,6 +170,7 @@
     "lastTake": "Prise enregistrée : {{path}}",
     "play": "Lecture",
     "record": "Enregistrer",
+    "showTakes": "Afficher les prises",
     "state": {
       "countingIn": "Décompte en cours",
       "playing": "Lecture en cours",

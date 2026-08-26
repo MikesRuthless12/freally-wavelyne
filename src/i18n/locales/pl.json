@@ -29,6 +29,7 @@
     "record": "Otwórz nagranie i zarejestruj uzbrojoną ścieżkę.",
     "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
+    "showTakes": "Otwiera folder, do którego zapisywane są nagrania.",
     "solo": "Słuchaj tylko tego kanału. Ctrl+kliknięcie, aby wybrać więcej niż jeden.",
     "splitter": "Przeciągnij, aby zmienić rozmiar: {{region}}. Strzałki przesuwają, Home zwija, End przywraca.",
     "stop": "Zatrzymaj i zamknij zapisywane nagranie.",
@@ -169,6 +170,7 @@
     "lastTake": "Zapisano nagranie: {{path}}",
     "play": "Odtwórz",
     "record": "Nagrywaj",
+    "showTakes": "Pokaż nagrania",
     "state": {
       "countingIn": "Odliczanie wstępne",
       "playing": "Odtwarzanie",

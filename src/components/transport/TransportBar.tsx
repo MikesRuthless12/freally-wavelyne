@@ -21,7 +21,14 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAudioStatus } from '../../state/audio';
-import { record, refreshRecord, stop, play, useTransport } from '../../state/transport';
+import {
+  openTakesFolder,
+  record,
+  refreshRecord,
+  stop,
+  play,
+  useTransport,
+} from '../../state/transport';
 
 /** ⚠ How often the take's size and drop count are re-read while it writes. */
 const POLL_MS = 1_000;
@@ -104,6 +111,26 @@ export function TransportBar() {
           }}
         >
           ●
+        </button>
+        {/* ⛔ **Because Phase 2 has nowhere to DRAW a take.** The arrangement
+            view and its clips are TASK-045 to TASK-047 in Phase 4, so a
+            recording is a file on disk and nothing else — and a file a
+            producer cannot find is indistinguishable from a recording that
+            never happened. This is the shortest path from "I pressed record"
+            to "here it is". */}
+        <button
+          type="button"
+          className="ronin-transport-button"
+          data-role="takes"
+          aria-label={t('transport.showTakes')}
+          title={t('transport.showTakes')}
+          data-hint={t('hints.showTakes')}
+          data-testid="transport-takes"
+          onClick={() => {
+            void openTakesFolder();
+          }}
+        >
+          …
         </button>
       </div>
 

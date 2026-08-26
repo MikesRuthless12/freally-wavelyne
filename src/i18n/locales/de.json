@@ -29,6 +29,7 @@
     "record": "Eine Aufnahme öffnen und die aufnahmebereite Spur aufzeichnen.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
+    "showTakes": "Den Ordner öffnen, in den die Aufnahmen geschrieben werden.",
     "solo": "Nur diesen Kanal hören. Mit Strg-Klick mehrere solo schalten.",
     "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
     "stop": "Anhalten und eine laufende Aufnahme abschließen.",
@@ -169,6 +170,7 @@
     "lastTake": "Aufnahme gespeichert: {{path}}",
     "play": "Wiedergabe",
     "record": "Aufnahme",
+    "showTakes": "Aufnahmen anzeigen",
     "state": {
       "countingIn": "Einzähler läuft",
       "playing": "Wiedergabe läuft",

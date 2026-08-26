@@ -980,6 +980,22 @@ fn crash_open_folder() -> Result<(), String> {
     open_path(&dir.to_string_lossy())
 }
 
+/// Opens the folder takes are written into.
+///
+/// ⛔ **Because "where did my recording go" is what makes Phase 2 untestable.**
+/// There is no arrangement view to draw a clip in yet — that is TASK-045 to
+/// TASK-047 — so a take IS a file on disk, and a file a producer cannot find is
+/// indistinguishable from a recording that never happened.
+///
+/// ⚠ Same shape as `crash_open_folder`: the path is built HERE from the app's
+/// own data directory and never accepted from the front end, so there is no
+/// caller-supplied string reaching the platform opener.
+#[tauri::command]
+fn takes_open_folder() -> Result<(), String> {
+    let dir = ronin_app::takes_dir().ok_or("this machine has no writable takes folder")?;
+    open_path(&dir.to_string_lossy())
+}
+
 /// Hands a URL to the user's browser.
 ///
 /// ⛔ **Ronin never makes the request.** F-28's "open a pre-filled GitHub
@@ -1304,6 +1320,7 @@ fn main() {
             record_start,
             record_stop,
             record_status,
+            takes_open_folder,
             meter_clear_clip,
         ])
         .setup(|app| {

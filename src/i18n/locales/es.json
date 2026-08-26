@@ -29,6 +29,7 @@
     "record": "Abrir una toma y empezar a grabar la pista armada.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
+    "showTakes": "Abre la carpeta donde se guardan las grabaciones.",
     "solo": "Escucha solo este canal. Ctrl+clic para aislar más de uno.",
     "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
     "stop": "Detener y cerrar la toma si se está escribiendo alguna.",
@@ -169,6 +170,7 @@
     "lastTake": "Toma guardada: {{path}}",
     "play": "Reproducir",
     "record": "Grabar",
+    "showTakes": "Mostrar tomas",
     "state": {
       "countingIn": "Claqueta previa",
       "playing": "Reproduciendo",

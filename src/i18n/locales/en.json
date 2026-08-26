@@ -29,6 +29,7 @@
     "record": "Open a take and start recording the armed track.",
     "resume": "Open the audio device again. Your project is untouched.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
+    "showTakes": "Open the folder your recordings are written into.",
     "solo": "Hear this channel alone. Ctrl-click to solo more than one.",
     "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
     "stop": "Stop, and close the take if one is being written.",
@@ -169,6 +170,7 @@
     "lastTake": "Take saved: {{path}}",
     "play": "Play",
     "record": "Record",
+    "showTakes": "Show takes",
     "state": {
       "countingIn": "Counting in",
       "playing": "Playing",

@@ -29,6 +29,7 @@
     "record": "Abrir uma tomada e gravar a faixa armada.",
     "resume": "Abre o dispositivo de áudio novamente. Seu projeto fica intacto.",
     "settings": "Abrir as Configurações — tema, idioma, atalhos e dispositivos. {{chord}}",
+    "showTakes": "Abre a pasta onde as gravações são escritas.",
     "solo": "Ouça apenas este canal. Ctrl+clique para isolar mais de um.",
     "splitter": "Arraste para redimensionar {{region}}. As setas movem, Home recolhe e End restaura.",
     "stop": "Parar e fechar a tomada que estiver sendo gravada.",
@@ -169,6 +170,7 @@
     "lastTake": "Tomada salva: {{path}}",
     "play": "Reproduzir",
     "record": "Gravar",
+    "showTakes": "Mostrar tomadas",
     "state": {
       "countingIn": "Contagem inicial",
       "playing": "Reproduzindo",
