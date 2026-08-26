@@ -19,8 +19,12 @@
     "title": "Licentieovereenkomst"
   },
   "hints": {
+    "addTrack": "Voegt een track toe aan de mixer.",
+    "mute": "Dempt dit kanaal. Een groep dempen dempt alles erin.",
     "panel": "{{region}} tonen of verbergen. {{chord}}",
+    "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
+    "solo": "Hoor alleen dit kanaal. Ctrl-klik om er meerdere solo te zetten.",
     "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
     "titlebar": "Sleep ergens op deze balk om het venster te verplaatsen. Dubbelklik om te maximaliseren.",
     "windowClose": "Venster sluiten en afsluiten.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Taal"
+  },
+  "mixer": {
+    "addTrack": "Track toevoegen",
+    "gain": "Fader van {{channel}}",
+    "mute": "{{channel}} dempen",
+    "newTrack": "Track {{number}}",
+    "noEngine": "Er is geen audioapparaat geopend, dus er valt nog niets te mixen.",
+    "pan": "Panorama van {{channel}}",
+    "solo": "{{channel}} solo zetten"
   },
   "panels": {
     "editor": "Editor",
@@ -124,8 +137,13 @@
     "resize": "Formaat van {{region}} wijzigen"
   },
   "status": {
+    "deviceStopped": "{{device}} is gestopt.",
     "idle": "Klaar. Wijs iets aan om te zien wat het doet.",
-    "label": "Statusbalk"
+    "label": "Statusbalk",
+    "resume": "Hervatten",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Het audioapparaat",
+    "xruns": "{{count}} onderbrekingen"
   },
   "theme": {
     "dark": "Donker",

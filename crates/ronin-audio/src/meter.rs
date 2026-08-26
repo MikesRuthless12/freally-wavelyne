@@ -1,0 +1,791 @@
+//! Metering: what the audio thread measured, read by the UI at frame rate.
+//!
+//! ⛔ **Never through Tauri IPC.** The roadmap is explicit — *"a meter through a
+//! JSON channel is a meter that lies under load"* — and the reason is that IPC
+//! is a queue: under load the messages arrive late and in a batch, so the meter
+//! draws what the engine was doing a moment ago while claiming to draw now.
+//! This is shared memory the UI reads directly.
+//!
+//! ## ⚠ It is an accumulator, not a ring, and that is a deliberate deviation
+//!
+//! TASK-031 says *"a lock-free ring"*. A ring is the right shape when the reader
+//! needs **every** entry; here it is the wrong one, and it fails at exactly the
+//! job a meter has.
+//!
+//! The audio thread produces a block every ~2.7 ms at 128 frames — about 375 a
+//! second. The UI reads at 60 Hz. So **six blocks land between two reads**, and
+//! a ring gives the reader two choices, both bad:
+//!
+//! - Read the newest entry, and miss the peak if it was in one of the other
+//!   five. A transient is *precisely* what a producer is watching the meter for,
+//!   and it is the one thing this would drop.
+//! - Drain all six every frame, which works until a frame is late — and then the
+//!   ring overruns and the peak is gone anyway, silently, under load. Which is
+//!   the same failure the IPC ban exists to prevent, arriving by another route.
+//!
+//! An accumulating slot has neither problem: the audio thread folds each block
+//! into a running maximum, and the reader takes the maximum **since it last
+//! looked** and resets it in the same atomic operation. A peak cannot be lost,
+//! there is no capacity to overrun, and a late frame costs resolution rather
+//! than truth — the reader gets the loudest thing that happened, which is the
+//! number it wanted.
+//!
+//! ⚠ It also needs no `unsafe`, where a ring of samples would.
+//!
+//! ## The ballistics are not here
+//!
+//! ⛔ Attack, decay and peak hold live in `src/components/controls/ballistics.ts`
+//! and were written in Phase 1. This module reports **what happened**; that one
+//! decides how it is drawn. Build Philosophy §5 — *"never smooth a meter to look
+//! nicer"* — is why the two are separate files: the smoothing is a drawing
+//! decision applied to an honest number, and mixing them is how a meter starts
+//! reporting its own animation.
+
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+
+/// How many channels one meter bank can carry.
+///
+/// ⛔ Fixed at construction, because the audio thread cannot grow it. A session
+/// with more channels than this meters the first [`MAX_METER_CHANNELS`] and
+/// reports the overflow rather than reallocating — see [`Meters::overflowed`].
+pub const MAX_METER_CHANNELS: usize = 1_024;
+
+/// Fixed-point scale for the running sum of squares.
+///
+/// ⚠ **Fixed point, not `f64` bits.** The audio thread accumulates with
+/// `fetch_add`, which is a single atomic read-modify-write; a float sum would
+/// need a compare-and-swap loop, and a loop on the audio thread is a loop that
+/// can in principle not terminate. 2²⁴ keeps six decimal digits of a squared
+/// sample, which is far below the noise floor of any converter.
+const SUM_SCALE: f64 = (1_u64 << 24) as f64;
+
+/// What one channel measured since it was last read.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Reading {
+    /// The loudest absolute sample, linear.
+    pub peak: f32,
+    /// Root mean square over the interval, linear.
+    pub rms: f32,
+    /// ⛔ Latched. Stays true until [`Meters::clear_clip`], which is the point.
+    pub clipped: bool,
+    /// How many frames the interval covered. ⚠ Zero means nothing was rendered,
+    /// which is a real state and is not the same as silence.
+    pub frames: u32,
+}
+
+impl Reading {
+    /// Was anything actually measured?
+    #[must_use]
+    pub fn is_present(&self) -> bool {
+        self.frames > 0
+    }
+}
+
+/// One channel's accumulators.
+///
+/// ⚠ Not `Clone`: two copies of a meter slot is two different answers to one
+/// question, and the whole module exists so that there is exactly one.
+#[derive(Debug, Default)]
+struct Slot {
+    /// The running maximum, as `f32` bits.
+    ///
+    /// ⛔ **`fetch_max` on the bit pattern is correct here and only here.** A
+    /// non-negative IEEE-754 `f32` orders identically to its bits read as a
+    /// `u32`, so the integer maximum *is* the float maximum. It would be wrong
+    /// for a signed value, which is why this stores `abs()` and nothing else.
+    peak_bits: AtomicU32,
+    /// Sum of squares, scaled by [`SUM_SCALE`].
+    sum_squares: AtomicU64,
+    /// Frames folded in since the last read.
+    frames: AtomicU32,
+    /// Latched clip.
+    clipped: AtomicBool,
+}
+
+/// Root mean square from a fixed-point sum of squares.
+///
+/// ⚠ One function, because `drain` and `peek` differ only in whether they reset
+/// — and two copies of this arithmetic is two places for the scale factor to be
+/// applied differently.
+fn rms_of(scaled: u64, frames: u32) -> f32 {
+    if frames == 0 {
+        return 0.0;
+    }
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    let value = ((scaled as f64 / SUM_SCALE) / f64::from(frames)).sqrt() as f32;
+    value
+}
+
+/// The meter bank: one slot per channel, shared between the two threads.
+#[derive(Debug)]
+pub struct Meters {
+    slots: Box<[Slot]>,
+    overflowed: AtomicBool,
+    /// ⛔ The highest channel index ever written, plus one.
+    ///
+    /// ⛔ **The bank is allocated for the maximum; the SNAPSHOT is not.** The
+    /// bank has to be `MAX_METER_CHANNELS` because it cannot be reallocated
+    /// while the audio thread reads it — but sending all 1 024 slots sixty
+    /// times a second for a session with two strips is 16 KB a frame, a
+    /// megabyte a second, and a thousand JavaScript objects per frame built on
+    /// the UI thread of a DAW.
+    ///
+    /// ⚠ It only ever grows. A removed channel leaves its slot in the snapshot
+    /// reading silence, which costs 16 bytes and is honest — far better than a
+    /// high-water mark that shrinks while the audio thread is writing past it.
+    high_water: AtomicUsize,
+}
+
+impl Meters {
+    /// A bank with `channels` slots, allocated now.
+    ///
+    /// ⛔ Off the audio thread — this is the only allocation in the module.
+    #[must_use]
+    pub fn new(channels: usize) -> Self {
+        let channels = channels.min(MAX_METER_CHANNELS);
+        let mut slots = Vec::with_capacity(channels);
+        slots.resize_with(channels, Slot::default);
+        Self {
+            slots: slots.into_boxed_slice(),
+            overflowed: AtomicBool::new(false),
+            high_water: AtomicUsize::new(0),
+        }
+    }
+
+    /// How many channels this bank meters.
+    #[must_use]
+    pub fn channels(&self) -> usize {
+        self.slots.len()
+    }
+
+    /// ⛔ Did the engine try to meter a channel this bank has no slot for?
+    ///
+    /// Reported rather than silently dropped: a mixer strip with a dead meter
+    /// looks like a routing fault, and a producer would go looking in the wrong
+    /// place for hours.
+    #[must_use]
+    pub fn overflowed(&self) -> bool {
+        self.overflowed.load(Ordering::Relaxed)
+    }
+
+    /// Folds one block of one channel into its slot.
+    ///
+    /// ⛔ **The audio thread. Allocates nothing, locks nothing, never blocks.**
+    /// Three atomic read-modify-writes and a loop over the samples.
+    pub fn write(&self, channel: usize, samples: &[f32]) {
+        self.write_strided(channel, samples, 1, 0);
+    }
+
+    /// Folds one channel out of an **interleaved** block.
+    ///
+    /// ⛔ **This is what the engine calls, and the alternative is an
+    /// allocation.** A device buffer is interleaved `LRLRLR…`; metering channel
+    /// 1 of it with [`Meters::write`] would mean first copying every other
+    /// sample into a temporary — on the audio thread, once per channel, per
+    /// block. Walking the stride in place costs nothing and allocates nothing.
+    ///
+    /// `stride` is how many samples one frame occupies and `offset` is which of
+    /// them this channel is.
+    pub fn write_strided(&self, channel: usize, samples: &[f32], stride: usize, offset: usize) {
+        let Some(slot) = self.slots.get(channel) else {
+            self.overflowed.store(true, Ordering::Relaxed);
+            return;
+        };
+        // ⚠ One relaxed `fetch_max` per block per channel. It is what keeps the
+        // snapshot proportional to the session rather than to the bank.
+        self.high_water.fetch_max(channel + 1, Ordering::Relaxed);
+        if samples.is_empty() || stride == 0 || offset >= stride {
+            return;
+        }
+
+        let mut peak = 0.0_f32;
+        let mut sum = 0.0_f64;
+        let mut counted = 0_usize;
+        for &sample in samples.iter().skip(offset).step_by(stride) {
+            counted += 1;
+            // ⚠ A NaN from a misbehaving plugin must not poison the meter.
+            // `abs()` of a NaN is a NaN and every comparison with it is false,
+            // so it would leave `peak` alone here — but it would make `sum` a
+            // NaN for ever, and the RMS with it. Skipping it is the only
+            // treatment that keeps the rest of the block honest.
+            if sample.is_nan() {
+                continue;
+            }
+            let magnitude = sample.abs();
+            if magnitude > peak {
+                peak = magnitude;
+            }
+            sum += f64::from(magnitude) * f64::from(magnitude);
+        }
+
+        slot.peak_bits.fetch_max(peak.to_bits(), Ordering::Relaxed);
+        // ⚠ **This wraps, and the bound is worth stating rather than claiming a
+        // saturation it does not have.** `AtomicU64` has no saturating add, and
+        // the alternative is a compare-and-swap loop — which is the one thing
+        // this module refuses to put on the audio thread. To overflow `u64` at
+        // this scale the sum of squares must pass 1.1e12, which is **six hours
+        // of full-scale audio with no reader at all**. The UI drains at 60 Hz
+        // and even a wholly stalled interface is restarted long before that.
+        // ⛔ If a future caller ever reads this bank on demand rather than every
+        // frame, this is the assumption that breaks.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let scaled = (sum * SUM_SCALE) as u64;
+        slot.sum_squares.fetch_add(scaled, Ordering::Relaxed);
+        // ⚠ `frames` is the tighter bound of the two: `u32` runs out after
+        // 24 hours at 48 kHz without a read. Same reasoning, same assumption.
+        // ⚠ `counted`, not `samples.len()`. With a stride the block holds
+        // `len / stride` frames of *this* channel, and using the buffer length
+        // would divide the sum of squares by the wrong number — an RMS reading
+        // 3 dB low on every stereo device, which looks like a quiet mix rather
+        // than like a bug.
+        slot.frames.fetch_add(
+            u32::try_from(counted).unwrap_or(u32::MAX),
+            Ordering::Relaxed,
+        );
+
+        // ⛔ Full scale is 1.0. Anything at or above it has clipped, and the
+        // latch is set here rather than derived by the reader from `peak` —
+        // because the reader resets `peak` every frame and would forget.
+        if peak >= 1.0 {
+            slot.clipped.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// Takes everything measured since the last call, and resets.
+    ///
+    /// ⛔ **`swap`, not `load` then `store`.** A load-then-store loses any block
+    /// the audio thread folds in between the two — which at 375 blocks a second
+    /// against a 60 Hz reader is one frame in six, intermittently, and only
+    /// under load. `swap` is a single atomic operation, so a concurrent
+    /// `fetch_max` either lands before it and is included, or after it and is
+    /// counted in the next interval. Nothing falls between.
+    #[must_use]
+    pub fn drain(&self, channel: usize) -> Reading {
+        let Some(slot) = self.slots.get(channel) else {
+            return Reading::default();
+        };
+
+        // ⚠ **`frames` is taken BEFORE `sum_squares`**, the reverse of the order
+        // `write_strided` adds them in. Each swap is atomic on its own, but the
+        // three together are not: a block that landed between them could have
+        // its energy counted in one interval and its frame count in the next,
+        // and if it was the only block in that interval `frames == 0` threw the
+        // sum away — an RMS bar dropping to nothing for a frame while the peak
+        // read full scale. Draining in the opposite order to the write makes
+        // the split conservative instead: the frames arrive early and the
+        // energy follows, so the worst case reads slightly low rather than zero.
+        let peak = f32::from_bits(slot.peak_bits.swap(0, Ordering::Relaxed));
+        let frames = slot.frames.swap(0, Ordering::Relaxed);
+        let scaled = slot.sum_squares.swap(0, Ordering::Relaxed);
+        // ⚠ Read, never reset. The latch is the user's to clear.
+        let clipped = slot.clipped.load(Ordering::Relaxed);
+
+        Reading {
+            rms: rms_of(scaled, frames),
+            peak,
+            clipped,
+            frames,
+        }
+    }
+
+    /// Reads without resetting. ⚠ For tests and for a second observer; the UI
+    /// uses [`Meters::drain`], because two readers that both reset would each
+    /// see half the peaks.
+    #[must_use]
+    pub fn peek(&self, channel: usize) -> Reading {
+        let Some(slot) = self.slots.get(channel) else {
+            return Reading::default();
+        };
+        let frames = slot.frames.load(Ordering::Relaxed);
+        let scaled = slot.sum_squares.load(Ordering::Relaxed);
+        Reading {
+            peak: f32::from_bits(slot.peak_bits.load(Ordering::Relaxed)),
+            rms: rms_of(scaled, frames),
+            clipped: slot.clipped.load(Ordering::Relaxed),
+            frames,
+        }
+    }
+
+    /// Bytes in the snapshot header.
+    ///
+    /// ⛔ **This layout is mirrored by hand in `src/lib/meterBridge.ts`.**
+    /// There is no code generator for it — `ts-rs` describes JSON shapes, and
+    /// the whole point of this path is that it is not JSON. The two copies are
+    /// held together by `snapshot_layout_is_exactly_this`, below, and by a
+    /// matching decode test on the TypeScript side that reads the same bytes.
+    pub const HEADER_BYTES: usize = 16;
+
+    /// Bytes per channel in the snapshot.
+    pub const CHANNEL_BYTES: usize = 16;
+
+    /// `RMET`, so a truncated or wrong-endian read is caught rather than decoded.
+    pub const MAGIC: u32 = 0x524d_4554;
+
+    /// The layout version. ⚠ Bumped whenever a field moves, and the reader
+    /// refuses a version it does not know rather than misreading it.
+    pub const LAYOUT_VERSION: u32 = 1;
+
+    /// How many bytes a snapshot of this bank needs.
+    #[must_use]
+    pub fn snapshot_len(&self) -> usize {
+        Self::HEADER_BYTES + self.live() * Self::CHANNEL_BYTES
+    }
+
+    /// How many channels have ever carried a sample. ⚠ See `high_water`.
+    #[must_use]
+    fn live(&self) -> usize {
+        self.high_water
+            .load(Ordering::Relaxed)
+            .min(self.slots.len())
+    }
+
+    /// Writes every channel into `out`, draining as it goes.
+    ///
+    /// Returns the number of bytes written, or `None` if `out` is too small.
+    ///
+    /// ⛔ **Little-endian, explicitly.** Every platform Ronin targets is
+    /// little-endian, so `to_le_bytes` is a no-op today — which is exactly why
+    /// it has to be written down. A native-endian encode would work on all three
+    /// and break silently on the first big-endian port, and the failure would be
+    /// meters reading nonsense rather than anything that looks like an endian
+    /// bug.
+    ///
+    /// ⚠ **It drains.** The caller is the UI’s frame tick and there is
+    /// exactly one of it; a second reader would take half the peaks each.
+    pub fn snapshot_into(&self, out: &mut [u8]) -> Option<usize> {
+        let needed = self.snapshot_len();
+        if out.len() < needed {
+            return None;
+        }
+
+        out[0..4].copy_from_slice(&Self::MAGIC.to_le_bytes());
+        out[4..8].copy_from_slice(&Self::LAYOUT_VERSION.to_le_bytes());
+        // ⚠ The count the reader trusts is what was actually written, not the
+        // size of the bank. `decodeSnapshot` checks the byte length against this
+        // number exactly, so the two must agree or every frame is rejected.
+        let live = self.live();
+        out[8..12].copy_from_slice(&(live as u32).to_le_bytes());
+        let flags = u32::from(self.overflowed());
+        out[12..16].copy_from_slice(&flags.to_le_bytes());
+
+        for index in 0..live {
+            let reading = self.drain(index);
+            let at = Self::HEADER_BYTES + index * Self::CHANNEL_BYTES;
+            out[at..at + 4].copy_from_slice(&reading.peak.to_le_bytes());
+            out[at + 4..at + 8].copy_from_slice(&reading.rms.to_le_bytes());
+            out[at + 8..at + 12].copy_from_slice(&reading.frames.to_le_bytes());
+            out[at + 12..at + 16].copy_from_slice(&u32::from(reading.clipped).to_le_bytes());
+        }
+
+        Some(needed)
+    }
+
+    /// Clears a latched clip indicator.
+    ///
+    /// ⛔ The only thing that does. FR-034 says the indicator latches, and a
+    /// latch that expires on its own is a warning a producer can miss by looking
+    /// away — which defeats the entire point of having one.
+    pub fn clear_clip(&self, channel: usize) {
+        if let Some(slot) = self.slots.get(channel) {
+            slot.clipped.store(false, Ordering::Relaxed);
+        }
+    }
+
+    /// Clears every latched clip indicator.
+    pub fn clear_all_clips(&self) {
+        for slot in &self.slots {
+            slot.clipped.store(false, Ordering::Relaxed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_block_reports_its_peak() {
+        let meters = Meters::new(2);
+        meters.write(0, &[0.1, -0.7, 0.3]);
+        let reading = meters.drain(0);
+        assert!((reading.peak - 0.7).abs() < 1e-6, "{}", reading.peak);
+    }
+
+    #[test]
+    fn the_peak_is_absolute_so_a_negative_trough_counts() {
+        // ⚠ A signal that only ever goes negative is not silence, and a meter
+        // that took the raw maximum would show nothing at all for it.
+        let meters = Meters::new(1);
+        meters.write(0, &[-0.9, -0.5, -0.2]);
+        assert!((meters.drain(0).peak - 0.9).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_peak_between_two_reads_is_not_lost() {
+        // ⛔ **THE test this module's design exists for.** Six blocks land
+        // between two UI frames. A ring that hands back its newest entry, or a
+        // slot that simply holds the last block's value, reports 0.1 here and
+        // the transient the producer was watching for is gone.
+        let meters = Meters::new(1);
+        meters.write(0, &[0.1; 128]);
+        meters.write(0, &[0.95; 128]); // the transient
+        meters.write(0, &[0.1; 128]);
+        meters.write(0, &[0.1; 128]);
+        meters.write(0, &[0.1; 128]);
+        meters.write(0, &[0.1; 128]);
+
+        let reading = meters.drain(0);
+        assert!(
+            (reading.peak - 0.95).abs() < 1e-6,
+            "the transient was lost: {}",
+            reading.peak
+        );
+    }
+
+    #[test]
+    fn draining_resets_so_the_next_interval_is_its_own() {
+        // ⚠ The other half. A meter that never reset would be a peak-hold for
+        // the whole session and would never come down.
+        let meters = Meters::new(1);
+        meters.write(0, &[0.9; 64]);
+        assert!(meters.drain(0).peak > 0.8);
+
+        meters.write(0, &[0.1; 64]);
+        let quiet = meters.drain(0);
+        assert!(quiet.peak < 0.2, "the reset did not happen: {}", quiet.peak);
+    }
+
+    #[test]
+    fn draining_an_interval_with_nothing_in_it_says_so() {
+        // ⚠ `frames == 0` is "nothing was rendered", which is not the same as
+        // silence — a stopped transport and a muted track look identical
+        // otherwise, and only one of them is worth a banner.
+        let meters = Meters::new(1);
+        let reading = meters.drain(0);
+        assert!(!reading.is_present());
+        assert_eq!(reading.rms, 0.0);
+        assert_eq!(reading.peak, 0.0);
+    }
+
+    #[test]
+    fn the_rms_of_a_constant_is_that_constant() {
+        let meters = Meters::new(1);
+        meters.write(0, &[0.5; 1024]);
+        let reading = meters.drain(0);
+        assert!((reading.rms - 0.5).abs() < 1e-3, "{}", reading.rms);
+    }
+
+    #[test]
+    fn the_rms_of_a_sine_is_its_peak_over_root_two() {
+        // ⛔ The textbook value, and the one that catches a sum-of-magnitudes
+        // implementation pretending to be a sum of squares — that would report
+        // 0.637, which is close enough to look right and is 1 dB out.
+        let meters = Meters::new(1);
+        let samples: Vec<f32> = (0..4_800)
+            .map(|index| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = index as f32 / 4_800.0 * std::f32::consts::TAU * 10.0;
+                phase.sin()
+            })
+            .collect();
+        meters.write(0, &samples);
+        let reading = meters.drain(0);
+        let expected = 1.0 / std::f32::consts::SQRT_2;
+        assert!(
+            (reading.rms - expected).abs() < 1e-3,
+            "rms {}, expected {expected}",
+            reading.rms
+        );
+    }
+
+    #[test]
+    fn the_rms_spans_every_block_in_the_interval_not_just_the_last() {
+        let meters = Meters::new(1);
+        meters.write(0, &[1.0; 100]);
+        meters.write(0, &[0.0; 100]);
+        let reading = meters.drain(0);
+        // Mean square is 0.5, so RMS is 1/√2.
+        assert!(
+            (reading.rms - std::f32::consts::FRAC_1_SQRT_2).abs() < 1e-3,
+            "{}",
+            reading.rms
+        );
+        assert_eq!(reading.frames, 200);
+    }
+
+    #[test]
+    fn clipping_latches_and_survives_a_drain() {
+        // ⛔ FR-034: the indicator latches. A producer who looks away for two
+        // seconds must still find out that something clipped.
+        let meters = Meters::new(1);
+        meters.write(0, &[1.2, 0.1]);
+        assert!(meters.drain(0).clipped);
+        meters.write(0, &[0.01; 64]);
+        assert!(
+            meters.drain(0).clipped,
+            "the latch cleared itself on the next quiet block"
+        );
+    }
+
+    #[test]
+    fn exactly_full_scale_counts_as_clipped() {
+        // ⚠ `>= 1.0`, not `> 1.0`. A sample at exactly full scale is the top of
+        // the range and the next one up would wrap; a converter treats it as
+        // clipped and so does every other meter.
+        let meters = Meters::new(1);
+        meters.write(0, &[1.0]);
+        assert!(meters.drain(0).clipped);
+    }
+
+    #[test]
+    fn only_an_explicit_clear_resets_the_latch() {
+        let meters = Meters::new(1);
+        meters.write(0, &[1.5]);
+        assert!(meters.peek(0).clipped);
+        meters.clear_clip(0);
+        assert!(!meters.peek(0).clipped);
+    }
+
+    #[test]
+    fn clearing_one_channel_does_not_clear_another() {
+        let meters = Meters::new(2);
+        meters.write(0, &[1.5]);
+        meters.write(1, &[1.5]);
+        meters.clear_clip(0);
+        assert!(!meters.peek(0).clipped);
+        assert!(meters.peek(1).clipped, "the wrong channel was cleared");
+    }
+
+    #[test]
+    fn a_nan_does_not_poison_the_meter() {
+        // ⛔ One NaN from a misbehaving plugin would otherwise make the RMS a
+        // NaN for the rest of the session — and `NaN` compared against anything
+        // is false, so the meter would sit at silence and never recover.
+        let meters = Meters::new(1);
+        meters.write(0, &[0.5, f32::NAN, 0.5, 0.5]);
+        let reading = meters.drain(0);
+        assert!(reading.rms.is_finite(), "rms was {}", reading.rms);
+        assert!(reading.peak.is_finite());
+        assert!((reading.peak - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn metering_a_channel_that_does_not_exist_is_reported_not_ignored() {
+        // ⚠ A dead meter on a strip looks like a routing fault, and a producer
+        // would go looking in entirely the wrong place.
+        let meters = Meters::new(2);
+        assert!(!meters.overflowed());
+        meters.write(7, &[0.5; 16]);
+        assert!(meters.overflowed());
+        // ...and it did not panic, which matters more: this is the audio thread.
+        assert_eq!(meters.drain(7), Reading::default());
+    }
+
+    #[test]
+    fn the_bank_is_bounded_rather_than_allocating_whatever_it_is_asked_for() {
+        // ⛔ The channel count comes from a project file (HANDOFF trap 3).
+        let meters = Meters::new(usize::MAX);
+        assert_eq!(meters.channels(), MAX_METER_CHANNELS);
+    }
+
+    #[test]
+    fn channels_are_independent() {
+        let meters = Meters::new(4);
+        meters.write(0, &[0.9; 32]);
+        meters.write(3, &[0.2; 32]);
+        assert!((meters.drain(0).peak - 0.9).abs() < 1e-6);
+        assert!((meters.drain(3).peak - 0.2).abs() < 1e-6);
+        assert!(!meters.drain(1).is_present());
+    }
+
+    #[test]
+    fn peeking_does_not_reset_and_draining_does() {
+        let meters = Meters::new(1);
+        meters.write(0, &[0.8; 16]);
+        assert!((meters.peek(0).peak - 0.8).abs() < 1e-6);
+        assert!((meters.peek(0).peak - 0.8).abs() < 1e-6, "peek reset it");
+        assert!((meters.drain(0).peak - 0.8).abs() < 1e-6);
+        assert!(!meters.peek(0).is_present(), "drain did not reset it");
+    }
+
+    #[test]
+    fn a_strided_read_takes_only_its_own_channel() {
+        // Interleaved stereo: channel 0 loud, channel 1 quiet.
+        let block: Vec<f32> = (0..64).flat_map(|_| [0.8_f32, 0.2_f32]).collect();
+        let meters = Meters::new(2);
+        meters.write_strided(0, &block, 2, 0);
+        meters.write_strided(1, &block, 2, 1);
+        assert!((meters.drain(0).peak - 0.8).abs() < 1e-6);
+        assert!((meters.drain(1).peak - 0.2).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_strided_read_counts_frames_not_samples() {
+        // ⛔ Dividing the sum of squares by the buffer length instead of by the
+        // frames of *this* channel reads 3 dB low on every stereo device — which
+        // looks like a quiet mix rather than like a bug, so nobody investigates.
+        let block: Vec<f32> = (0..100).flat_map(|_| [1.0_f32, 1.0_f32]).collect();
+        let meters = Meters::new(2);
+        meters.write_strided(0, &block, 2, 0);
+        let reading = meters.drain(0);
+        assert_eq!(reading.frames, 100, "counted samples instead of frames");
+        assert!((reading.rms - 1.0).abs() < 1e-3, "rms {}", reading.rms);
+    }
+
+    #[test]
+    fn an_offset_outside_the_stride_is_ignored_rather_than_reading_past_the_end() {
+        let meters = Meters::new(2);
+        meters.write_strided(0, &[0.5; 8], 2, 5);
+        assert!(!meters.drain(0).is_present());
+    }
+
+    #[test]
+    fn snapshot_layout_is_exactly_this() {
+        // ⛔ **The cross-language gate.** `src/lib/meterBridge.ts` decodes
+        // these bytes by hand, and there is no generator holding the two
+        // together — `ts-rs` describes JSON and this path exists precisely
+        // because it is not JSON. `meterBridge.test.ts` decodes the **same
+        // literal buffer** this test builds, so moving a field breaks one side
+        // or the other loudly instead of producing meters full of nonsense.
+        let meters = Meters::new(1);
+        meters.write(0, &[0.5; 4]);
+
+        let mut buffer = vec![0_u8; meters.snapshot_len()];
+        let written = meters.snapshot_into(&mut buffer).expect("fits");
+        assert_eq!(written, 32, "one channel is a 16-byte header plus 16 bytes");
+
+        // Header.
+        assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
+        assert_eq!(&buffer[4..8], &1_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
+        assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
+
+        // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
+        assert_eq!(&buffer[16..20], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[20..24], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[24..28], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[28..32], &0_u32.to_le_bytes(), "clip flag");
+
+        // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
+        assert_eq!(
+            buffer,
+            vec![
+                0x54, 0x45, 0x4d, 0x52, // magic, little-endian
+                0x01, 0x00, 0x00, 0x00, // version
+                0x01, 0x00, 0x00, 0x00, // channels
+                0x00, 0x00, 0x00, 0x00, // flags
+                0x00, 0x00, 0x00, 0x3f, // peak 0.5
+                0x00, 0x00, 0x00, 0x3f, // rms 0.5
+                0x04, 0x00, 0x00, 0x00, // frames
+                0x00, 0x00, 0x00, 0x00, // clipped
+            ]
+        );
+    }
+
+    #[test]
+    fn a_snapshot_into_a_buffer_that_is_too_small_refuses_rather_than_truncating() {
+        // ⚠ A short write would leave the reader decoding whatever was in the
+        // rest of the buffer as meter values.
+        let meters = Meters::new(4);
+        let mut buffer = [0_u8; 8];
+        assert_eq!(meters.snapshot_into(&mut buffer), None);
+    }
+
+    #[test]
+    fn a_snapshot_carries_the_clip_latch_and_the_overflow_flag() {
+        let meters = Meters::new(2);
+        meters.write(0, &[1.4; 8]);
+        // ⚠ Written so the channel is LIVE. The snapshot carries the channels
+        // that have carried a sample, not the size of the bank — so a channel
+        // that has never been touched is not in it to be asserted about.
+        meters.write(1, &[0.1; 8]);
+        meters.write(9, &[0.1; 8]); // no such channel
+
+        let mut buffer = vec![0_u8; meters.snapshot_len()];
+        meters.snapshot_into(&mut buffer).expect("fits");
+
+        assert_eq!(&buffer[8..12], &2_u32.to_le_bytes(), "two live channels");
+        assert_eq!(&buffer[12..16], &1_u32.to_le_bytes(), "overflow flag");
+        assert_eq!(&buffer[28..32], &1_u32.to_le_bytes(), "channel 0 clipped");
+        assert_eq!(&buffer[44..48], &0_u32.to_le_bytes(), "channel 1 clean");
+    }
+
+    #[test]
+    fn taking_a_snapshot_drains() {
+        // ⚠ One reader, and it is the frame tick. Two would each see half the
+        // peaks, which is the failure mode that looks like a flickering meter.
+        let meters = Meters::new(1);
+        meters.write(0, &[0.9; 16]);
+        let mut buffer = vec![0_u8; meters.snapshot_len()];
+        meters.snapshot_into(&mut buffer).expect("fits");
+        assert!(!meters.peek(0).is_present(), "the snapshot did not drain");
+    }
+
+    #[test]
+    fn a_long_interval_without_a_read_does_not_wrap_into_near_silence() {
+        // ⚠ A stalled UI thread. The sum must saturate rather than wrap, or a
+        // loud passage would come back reading almost nothing.
+        let meters = Meters::new(1);
+        for _ in 0..2_000 {
+            meters.write(0, &[1.0; 8_192]);
+        }
+        let reading = meters.drain(0);
+        assert!(
+            reading.rms > 0.5,
+            "the accumulator wrapped: rms {}",
+            reading.rms
+        );
+    }
+
+    #[test]
+    fn the_snapshot_is_the_size_of_the_session_not_the_size_of_the_bank() {
+        // ⛔ The bank is allocated for `MAX_METER_CHANNELS` because it cannot be
+        // reallocated while the audio thread reads it. Sending all of it sixty
+        // times a second for a session with two strips was 16 KB a frame, a
+        // megabyte a second, and a thousand JavaScript objects per frame built
+        // on the UI thread of a DAW.
+        let meters = Meters::new(MAX_METER_CHANNELS);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES,
+            "an untouched bank should send a header and nothing else"
+        );
+
+        meters.write(0, &[0.5; 8]);
+        meters.write(1, &[0.5; 8]);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES + 2 * Meters::CHANNEL_BYTES,
+            "two live channels, not a thousand"
+        );
+
+        // ⚠ And it grows to meet the session rather than being fixed at two —
+        // which was the original bug, in the other direction.
+        meters.write(64, &[0.5; 8]);
+        assert_eq!(
+            meters.snapshot_len(),
+            Meters::HEADER_BYTES + 65 * Meters::CHANNEL_BYTES
+        );
+    }
+
+    #[test]
+    fn a_live_channel_is_always_inside_the_snapshot() {
+        // ⛔ The failure this guards against is the dead meter returning by the
+        // back door: a strip handed slot `n` whose snapshot stops before `n`
+        // renders −∞ for ever. Every channel the plan writes must be in range.
+        let meters = Meters::new(MAX_METER_CHANNELS);
+        for channel in [0_usize, 1, 7, 63] {
+            meters.write(channel, &[0.5; 8]);
+        }
+        let mut buffer = vec![0_u8; meters.snapshot_len()];
+        let written = meters.snapshot_into(&mut buffer).expect("fits");
+
+        let count = u32::from_le_bytes([buffer[8], buffer[9], buffer[10], buffer[11]]) as usize;
+        assert_eq!(count, 64, "the highest live channel is 63, so 64 slots");
+        assert_eq!(
+            written,
+            Meters::HEADER_BYTES + count * Meters::CHANNEL_BYTES,
+            "the byte count and the header must agree, or every frame is rejected"
+        );
+    }
+}

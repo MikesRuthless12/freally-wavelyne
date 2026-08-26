@@ -1,0 +1,151 @@
+/**
+ * The cross-language layout gate, TypeScript half.
+ *
+ * ⛔ **The buffer below is a byte-for-byte copy of the one
+ * `crates/ronin-audio/src/meter.rs`'s `snapshot_layout_is_exactly_this` builds
+ * and asserts.** There is no generator holding the two sides together — `ts-rs`
+ * describes JSON shapes and this path exists precisely because it is not JSON —
+ * so this literal *is* the contract. Move a field in Rust and its test goes red;
+ * move it here and this one does. The failure that neither would catch — both
+ * sides changed in the same wrong way — is the one a person has to look at, and
+ * it is why the bytes are spelled out rather than computed.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  METER_CHANNEL_BYTES,
+  METER_HEADER_BYTES,
+  METER_LAYOUT_VERSION,
+  decodeSnapshot,
+} from './meterBridge';
+
+/**
+ * One channel, peak 0.5, rms 0.5, 4 frames, not clipped, no overflow.
+ *
+ * ⚠ Identical to the `assert_eq!` in `meter.rs`. If you edit one, edit both —
+ * and if you cannot say why, that is the signal to stop.
+ */
+const GOLDEN = new Uint8Array([
+  0x54,
+  0x45,
+  0x4d,
+  0x52, // magic "RMET", little-endian
+  0x01,
+  0x00,
+  0x00,
+  0x00, // version
+  0x01,
+  0x00,
+  0x00,
+  0x00, // channel count
+  0x00,
+  0x00,
+  0x00,
+  0x00, // flags
+  0x00,
+  0x00,
+  0x00,
+  0x3f, // peak 0.5
+  0x00,
+  0x00,
+  0x00,
+  0x3f, // rms 0.5
+  0x04,
+  0x00,
+  0x00,
+  0x00, // frames
+  0x00,
+  0x00,
+  0x00,
+  0x00, // clipped
+]);
+
+/** A buffer of `count` channels with the header filled in correctly. */
+function build(count: number, flags = 0): ArrayBuffer {
+  const buffer = new ArrayBuffer(METER_HEADER_BYTES + count * METER_CHANNEL_BYTES);
+  const view = new DataView(buffer);
+  view.setUint32(0, 0x524d4554, true);
+  view.setUint32(4, METER_LAYOUT_VERSION, true);
+  view.setUint32(8, count, true);
+  view.setUint32(12, flags, true);
+  return buffer;
+}
+
+describe('the meter snapshot layout', () => {
+  it('⛔ decodes the exact bytes Rust produces', () => {
+    const snapshot = decodeSnapshot(GOLDEN.buffer);
+    expect(snapshot).not.toBeNull();
+    expect(snapshot?.channels).toHaveLength(1);
+    expect(snapshot?.channels[0]?.peak).toBeCloseTo(0.5, 6);
+    expect(snapshot?.channels[0]?.rms).toBeCloseTo(0.5, 6);
+    expect(snapshot?.channels[0]?.frames).toBe(4);
+    expect(snapshot?.channels[0]?.clipped).toBe(false);
+    expect(snapshot?.overflowed).toBe(false);
+  });
+
+  it('reads the clip latch and the overflow flag', () => {
+    const buffer = build(1, 1);
+    const view = new DataView(buffer);
+    view.setUint32(METER_HEADER_BYTES + 12, 1, true);
+    const snapshot = decodeSnapshot(buffer);
+    expect(snapshot?.overflowed).toBe(true);
+    expect(snapshot?.channels[0]?.clipped).toBe(true);
+  });
+
+  it('⛔ refuses a buffer whose magic is wrong', () => {
+    // A stale handler from a previous build, or another protocol answering.
+    // Decoding it would draw plausible-looking meters from somebody else's
+    // bytes, and a producer believes a meter.
+    const buffer = build(1);
+    new DataView(buffer).setUint32(0, 0xdead_beef, true);
+    expect(decodeSnapshot(buffer)).toBeNull();
+  });
+
+  it('⛔ refuses a layout version it does not know', () => {
+    // ⚠ The field exists so that a future change is a refusal rather than a
+    // misread. A reader that ignored it would decode v2 as v1 silently.
+    const buffer = build(1);
+    new DataView(buffer).setUint32(4, METER_LAYOUT_VERSION + 1, true);
+    expect(decodeSnapshot(buffer)).toBeNull();
+  });
+
+  it('⛔ refuses a truncated buffer rather than decoding what is there', () => {
+    const buffer = build(4).slice(0, METER_HEADER_BYTES + METER_CHANNEL_BYTES);
+    expect(decodeSnapshot(buffer)).toBeNull();
+  });
+
+  it('⛔ refuses a buffer longer than its header claims', () => {
+    // ⚠ Not `>=`. Extra bytes mean the two sides disagree about the layout,
+    // which is exactly as wrong as too few — and is the direction a reader
+    // written with `>=` would sail straight past.
+    const short = build(1);
+    const padded = new Uint8Array(short.byteLength + 8);
+    padded.set(new Uint8Array(short));
+    expect(decodeSnapshot(padded.buffer)).toBeNull();
+  });
+
+  it('refuses a buffer smaller than the header', () => {
+    expect(decodeSnapshot(new ArrayBuffer(4))).toBeNull();
+  });
+
+  it('decodes an empty bank as no channels rather than as a failure', () => {
+    // ⚠ A session with nothing in it is a real state and it is the first one
+    // every launch is in.
+    const snapshot = decodeSnapshot(build(0));
+    expect(snapshot).not.toBeNull();
+    expect(snapshot?.channels).toHaveLength(0);
+  });
+
+  it('keeps the channels in order', () => {
+    const buffer = build(3);
+    const view = new DataView(buffer);
+    for (let index = 0; index < 3; index += 1) {
+      view.setFloat32(METER_HEADER_BYTES + index * METER_CHANNEL_BYTES, (index + 1) / 10, true);
+    }
+    const snapshot = decodeSnapshot(buffer);
+    expect(snapshot?.channels.map((channel) => Number(channel.peak.toFixed(1)))).toEqual([
+      0.1, 0.2, 0.3,
+    ]);
+  });
+});

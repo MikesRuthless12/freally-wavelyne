@@ -19,8 +19,12 @@
     "title": "Acuerdo de licencia"
   },
   "hints": {
+    "addTrack": "Añade una pista al mezclador.",
+    "mute": "Silencia este canal. Silenciar un grupo silencia todo lo que contiene.",
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
+    "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
+    "solo": "Escucha solo este canal. Ctrl+clic para aislar más de uno.",
     "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
     "titlebar": "Arrastra cualquier punto de esta barra para mover la ventana. Haz doble clic para maximizarla.",
     "windowClose": "Cerrar la ventana y salir.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Idioma"
+  },
+  "mixer": {
+    "addTrack": "Añadir pista",
+    "gain": "Fader de {{channel}}",
+    "mute": "Silenciar {{channel}}",
+    "newTrack": "Pista {{number}}",
+    "noEngine": "No hay ningún dispositivo de audio abierto, así que todavía no hay nada que mezclar.",
+    "pan": "Panorama de {{channel}}",
+    "solo": "Solo en {{channel}}"
   },
   "panels": {
     "editor": "Editor",
@@ -124,8 +137,13 @@
     "resize": "Redimensionar {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} se ha detenido.",
     "idle": "Listo. Apunta a cualquier cosa para ver qué hace.",
-    "label": "Barra de estado"
+    "label": "Barra de estado",
+    "resume": "Reanudar",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "El dispositivo de audio",
+    "xruns": "{{count}} cortes"
   },
   "theme": {
     "dark": "Oscuro",

@@ -9,9 +9,19 @@
 //! `process` runs — and it is written in Phase 2, before the graph gets
 //! complicated enough to make retrofitting it an audit of twelve phases.
 //!
-//! ⚠ **Phase 0 stub.** This crate is a member of the workspace from the first
-//! commit so the module boundaries are decided rather than discovered. It is
-//! filled in at the phase named in `docs/product-roadmap.md`.
+//! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
+
+pub mod device;
+pub mod engine;
+pub mod graph;
+pub mod latency;
+pub mod meter;
+pub mod midi;
+pub mod mixer;
+pub mod record;
+pub mod schedule;
+pub mod transport;
+pub mod wav;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

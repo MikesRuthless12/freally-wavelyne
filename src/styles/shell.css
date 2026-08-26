@@ -245,3 +245,53 @@
   font-size: var(--text-small);
   line-height: 1;
 }
+
+/*
+ * The engine readouts at the trailing end of the status strip — TASK-035.
+ *
+ * ⚠ **Nothing here grows.** The strip is a fixed height and the hint beside
+ * these is what gives up space when the window narrows; a device name that
+ * pushed the layout would make the whole strip reflow as the device changed.
+ */
+.ronin-status-engine {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+/* ⛔ Monospace for anything that counts. A proportional face changes width as
+ * the digits change and the whole line shuffles sideways — the same reason the
+ * preview player's time readout is specified as mono. */
+.ronin-status-number {
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+/* ⚠ A non-zero xrun count is the warning tone AND it is still a number, so it
+ * is not colour-only meaning: the count itself is the information. */
+.ronin-status-number[data-hot='true'] {
+  color: var(--color-warning);
+}
+
+/* ⛔ § F-35's floor still applies to a control in a 22 px strip: the button
+ * overhangs the strip rather than shrinking below a hittable size, exactly as
+ * the panel buttons do in a 32 px titlebar. */
+.ronin-status-resume {
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-warning);
+  font-size: var(--text-micro);
+}
+
+.ronin-status-resume:hover {
+  background: var(--color-surface-2);
+}

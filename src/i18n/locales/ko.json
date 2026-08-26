@@ -19,8 +19,12 @@
     "title": "라이선스 계약"
   },
   "hints": {
+    "addTrack": "믹서에 트랙을 추가합니다.",
+    "mute": "이 채널을 소리 없게 합니다. 그룹을 음소거하면 그 안의 모든 것이 음소거됩니다.",
     "panel": "{{region}}을(를) 표시하거나 숨깁니다. {{chord}}",
+    "resume": "오디오 장치를 다시 엽니다. 프로젝트는 그대로입니다.",
     "settings": "설정 열기 — 테마, 언어, 단축키, 장치. {{chord}}",
+    "solo": "이 채널만 듣습니다. Ctrl 키를 누른 채 클릭하면 여러 개를 솔로할 수 있습니다.",
     "splitter": "끌어서 {{region}} 크기를 조절합니다. 화살표 키로 옮기고, Home으로 접고, End로 되돌립니다.",
     "titlebar": "이 막대의 아무 곳이나 끌어 창을 옮깁니다. 두 번 클릭하면 최대화됩니다.",
     "windowClose": "창을 닫고 종료합니다.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "언어"
+  },
+  "mixer": {
+    "addTrack": "트랙 추가",
+    "gain": "{{channel}} 페이더",
+    "mute": "{{channel}} 음소거",
+    "newTrack": "트랙 {{number}}",
+    "noEngine": "열린 오디오 장치가 없어 아직 믹스할 것이 없습니다.",
+    "pan": "{{channel}} 팬",
+    "solo": "{{channel}} 솔로"
   },
   "panels": {
     "editor": "편집기",
@@ -124,8 +137,13 @@
     "resize": "{{region}} 크기 조절"
   },
   "status": {
+    "deviceStopped": "{{device}}이(가) 중지되었습니다.",
     "idle": "준비됨. 무엇이든 가리키면 그것이 하는 일이 표시됩니다.",
-    "label": "상태 표시줄"
+    "label": "상태 표시줄",
+    "resume": "다시 시작",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "오디오 장치",
+    "xruns": "끊김 {{count}}"
   },
   "theme": {
     "dark": "다크",

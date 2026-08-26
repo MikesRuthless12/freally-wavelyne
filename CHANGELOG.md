@@ -8,10 +8,11 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
-## [Unreleased]
+## [0.1.0] — 2026-08-25
 
-**The shell.** Phase 1 of the `v0.1.0` rung. ⚠ **Not a rung tag** — `v0.1.0`
-covers Phases 1 and 2 together and is tagged when Ronin makes a sound.
+**The shell, and a sound.** Phases 1 and 2 together — the first rung where
+Ronin looks like itself **and** opens a device, keeps time, mixes, meters and
+records. ⚠ Built and verified, **not published** (charter rule 5).
 
 ### Added
 
@@ -193,6 +194,81 @@ the sword never came down.
   that opened the application.
 
 ---
+
+### Added — the audio engine (Phase 2)
+
+- **A real-time audio engine** that opens a device and renders blocks with
+  **no allocation, no lock and no syscall in the callback** — enforced by a
+  counting global allocator armed around the callback, not by inspection.
+- **A lock-free render graph** handed to the audio thread by atomic pointer
+  swap, with the retired plan freed on the UI thread. The audio thread never
+  frees anything and never waits.
+- **The transport**: play, stop, record, locate, loop, a tempo map, a
+  time-signature map, a metronome and a count-in — all in fixed-point
+  subticks (960 PPQ × 65 536) so an hour-long session does not drift.
+- **The mixer**: channels, fader, constant-power pan (−3.01 dB centre), mute,
+  solo, sends, groups and a master, ordered by a topological sort over both
+  parent and send relations.
+- **Metering into a shared bank**, read over a custom URI scheme rather than
+  JSON IPC — a fixed binary layout, so sixty reads a second cost no parsing.
+- **Audio recording**: arm, input select, monitoring (**off by default**),
+  count-in and punch, written direct-to-disk through a lock-free ring by a
+  writer thread. The WAV header is written **before** the first sample, and a
+  take whose header never got patched is recoverable from the file size.
+- **MIDI input** with a lossless pack/unpack over a lock-free queue.
+- **Device hot-plug and sample-rate change handling** — unplug an interface and
+  the transport stops, the strip names the device and the project is untouched;
+  *Resume* reopens it.
+
+### Fixed — what Phase Gate 2's review found
+
+⛔ **Three of these were fully built and fully unit-tested, and did not work at
+all in the shipped application.** They are listed in that spirit: the tests
+covered the pieces and never the seam between them.
+
+- ⛔ **Recording never ran outside the tests.** The production callback passed
+  no record tap — every part of the path existed and nothing called it.
+- ⛔ **Every track meter was dead.** A strip's meter slot was assigned only to
+  the master, and the bank was sized for two channels regardless of track count.
+- ⛔ **No meter could move in the packaged build.** The snapshot is served from
+  a different origin than the page and carried no `Access-Control-Allow-Origin`.
+  The CSP already allowed the scheme — **CSP is not CORS**, and a dev server
+  never shows it.
+- ⛔ **Any loop that did not start at bar 1 jumped to the project start.** The
+  wrap subtracted a *tick* value from a *subtick* position. ⚠ Every existing
+  loop test used bar 1, where the broken arithmetic is accidentally correct.
+- **A mid-block loop wrap replayed the head of the input**, because each span
+  advanced the output slice but not the input one — a stutter on every repeat
+  while monitoring.
+- **A locate arriving with a record ate the count-in.** One ordinary button
+  ("record from the selection start") posts both inside a single block gap.
+- ⛔ **Pressing *Stop* could freeze the window.** The take was closed on the UI
+  thread, joining a writer that may be blocked on a stalled disk — and Ronin
+  draws its own titlebar, so there was no OS chrome to fall back on.
+- **A device that failed on its first block was reopened in a tight loop**, with
+  no pause and no cap; and an error raised while the stream was opening could be
+  swallowed, leaving a silent application reporting a healthy device.
+- **Mixer edits made while a device was opening were dropped** from the audio
+  path, so a fader moved during a reconnect read one value and sounded another.
+- **The metronome could overflow and panic inside the audio callback** on a
+  locate near the end of the range.
+
+### Changed — Windows audio, by owner decision (2026-08-25)
+
+- ⛔ **ASIO is out of the product.** Steinberg dual-licensed the SDK in October
+  2025 (GPLv3-or-later, **or** a free proprietary agreement). ⛔ **The GPLv3
+  option was rejected**: it would put Ronin's own source under copyleft, and the
+  GPL **expressly permits others to sell** what they receive. The proprietary
+  option — free, one signature, closed-source-permitted — was declined rather
+  than sign a contract for a capability WASAPI already delivers. ⚠ **It remains
+  available and reversible; nothing in the code depends on the choice.**
+- **Windows low-latency is WASAPI exclusive + `IAudioClient3`**, targeted for
+  `v0.4.0`. ⚠ There is **no MIT/Apache route to ASIO** — every wrapper is
+  permissively licensed but compiles against Steinberg's headers, and a
+  wrapper's licence cannot grant rights to Steinberg's.
+- **The supported floor is Windows 10 1607+**, which `IAudioClient3` and
+  WebView2 already require. ⛔ **Windows 11 is not required and must not
+  become required.**
 
 ## [0.0.1] — 2026-08-24
 

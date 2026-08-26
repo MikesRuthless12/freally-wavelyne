@@ -19,8 +19,12 @@
     "title": "Perjanjian lisensi"
   },
   "hints": {
+    "addTrack": "Tambahkan trek ke mixer.",
+    "mute": "Bisukan kanal ini. Membisukan grup akan membisukan semua isinya.",
     "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
+    "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
+    "solo": "Dengarkan kanal ini saja. Ctrl-klik untuk solo lebih dari satu.",
     "splitter": "Seret untuk mengubah ukuran {{region}}. Tombol panah menggeser, Home menciutkan, End memulihkan.",
     "titlebar": "Seret di mana saja pada bilah ini untuk memindahkan jendela. Klik dua kali untuk memaksimalkannya.",
     "windowClose": "Tutup jendela dan keluar.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Bahasa"
+  },
+  "mixer": {
+    "addTrack": "Tambah trek",
+    "gain": "Fader {{channel}}",
+    "mute": "Bisukan {{channel}}",
+    "newTrack": "Trek {{number}}",
+    "noEngine": "Tidak ada perangkat audio yang terbuka, jadi belum ada yang bisa dicampur.",
+    "pan": "Pan {{channel}}",
+    "solo": "Solo {{channel}}"
   },
   "panels": {
     "editor": "Penyunting",
@@ -124,8 +137,13 @@
     "resize": "Ubah ukuran {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} berhenti.",
     "idle": "Siap. Arahkan ke apa saja untuk melihat fungsinya.",
-    "label": "Bilah status"
+    "label": "Bilah status",
+    "resume": "Lanjutkan",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Perangkat audio",
+    "xruns": "{{count}} putus"
   },
   "theme": {
     "dark": "Gelap",

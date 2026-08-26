@@ -1,0 +1,1466 @@
+//! The mixer: channels, faders, pan, mute, solo, sends, groups, master.
+//!
+//! ⛔ **This module decides; it does not render.** It answers "what gain does
+//! this channel end up at" and "which channels can be heard", and then
+//! [`Mixer::to_graph`] turns those answers into a [`crate::graph::RenderPlan`]
+//! off the audio thread. Nothing here runs in the callback, which is why it is
+//! allowed to use `Vec`, `String` and floating-point transcendentals.
+//!
+//! ## Pan law, said once
+//!
+//! ⛔ **Constant power, −3 dB at centre**, and it is one function
+//! ([`pan_gains`]) that everything in the product calls. The roadmap's
+//! requirement is that the law is *documented and constant across the app*, and
+//! a second implementation anywhere — in a channel strip's drawing code, in the
+//! export renderer — is how a mix stops sounding the same when it is bounced.
+//!
+//! ⚠ **Why constant power rather than the alternatives.** A linear law
+//! (`left = 1 − p`) drops 6 dB in the middle, so a mono source panned centre is
+//! audibly quieter than the same source hard left. A "0 dB centre" law keeps the
+//! centre loud and makes every pan sweep swell at the edges. Constant power
+//! keeps the *perceived* loudness even as the source moves, which is what a
+//! producer is listening for when they reach for the knob, and it is what
+//! Ableton, Logic and Pro Tools all default to.
+//!
+//! ## Solo, and why it is not "mute everything else"
+//!
+//! ⛔ **Soloing a track inside a group must not silence the group.** The naive
+//! implementation mutes every channel that is not soloed, which mutes the
+//! soloed track's own parent and produces silence — the single most common solo
+//! bug, and it only appears once somebody uses busses. [`Mixer::audible`]
+//! resolves it by walking the tree in both directions: a channel is heard if it
+//! is soloed, if an **ancestor** is soloed (solo the drum bus, hear the kick),
+//! or if a **descendant** is soloed (solo the kick, the drum bus must pass it).
+//!
+//! ## Double-summing
+//!
+//! ⛔ **Every channel has exactly one destination.** A track routes to its
+//! group, the group routes to the master, and the track does **not** also route
+//! to the master — which is what "handle nested groups without double-summing"
+//! means. Sends are the only way a signal reaches a second place, and they are
+//! explicit. [`Mixer::to_graph`] builds from `parent`, so the tree shape is what
+//! makes this true rather than a rule the graph-builder follows.
+
+use std::f32::consts::FRAC_PI_4;
+
+use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, RenderPlan};
+
+/// A channel, stable across graph rebuilds.
+///
+/// ⚠ Unlike a [`NodeId`], this survives a rebuild — it is what a fader, an
+/// automation lane and a peer's cursor all refer to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ChannelId(pub u32);
+
+/// Unity. A fader at this position multiplies by exactly `1.0`.
+pub const UNITY_DB: f32 = 0.0;
+
+/// The top of the fader's travel.
+pub const MAX_FADER_DB: f32 = 6.0;
+
+/// The bottom of the fader's travel, and the point at which it is off.
+///
+/// ⚠ −96 dB is roughly the noise floor of 16-bit audio, so anything below it is
+/// inaudible under any playback. Treating it as **exactly zero** rather than as
+/// a very small number matters: a fader pulled all the way down must produce
+/// silence, not `1.6e-5` of the signal, or a hundred muted tracks sum back into
+/// something you can hear.
+pub const MIN_FADER_DB: f32 = -96.0;
+
+/// Decibels to a linear multiplier.
+///
+/// ⛔ At or below [`MIN_FADER_DB`] this is exactly `0.0`. See that constant.
+#[must_use]
+pub fn db_to_linear(db: f32) -> f32 {
+    if db <= MIN_FADER_DB || db.is_nan() {
+        return 0.0;
+    }
+    // ⚠ `10^(db/20)`, the amplitude form. `db/10` is the *power* form and using
+    // it here is the classic factor-of-two error: every fader would be twice the
+    // decibels it claims.
+    10.0_f32.powf(db / 20.0)
+}
+
+/// A linear multiplier back to decibels.
+///
+/// ⚠ Zero and below map to [`MIN_FADER_DB`] rather than to `-inf`, so a readout
+/// never has to render an infinity and a round trip through this pair is stable.
+#[must_use]
+pub fn linear_to_db(linear: f32) -> f32 {
+    if linear <= 0.0 || linear.is_nan() {
+        return MIN_FADER_DB;
+    }
+    (20.0 * linear.log10()).max(MIN_FADER_DB)
+}
+
+/// The left and right multipliers for a pan position.
+///
+/// `pan` runs `-1.0` (hard left) to `1.0` (hard right); `0.0` is centre.
+///
+/// ⛔ **The one pan law in the product.** See the module comment: constant
+/// power, −3.01 dB at centre.
+#[must_use]
+pub fn pan_gains(pan: f32) -> (f32, f32) {
+    let pan = if pan.is_nan() {
+        0.0
+    } else {
+        pan.clamp(-1.0, 1.0)
+    };
+    // Map −1..1 onto 0..π/2 and take cosine/sine. The sum of squares is 1 at
+    // every position, which is what "constant power" is.
+    let angle = (pan + 1.0) * FRAC_PI_4;
+    (angle.cos(), angle.sin())
+}
+
+/// What a channel is for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ChannelKind {
+    /// A track. Carries clips and an input.
+    #[default]
+    Track,
+    /// A bus other channels feed. ⚠ A real bus with its own chain and fader —
+    /// the roadmap is explicit that a group is not a drawing convenience.
+    Group,
+    /// The one channel everything reaches. Exactly one per mixer.
+    Master,
+}
+
+/// One mixer channel.
+#[derive(Clone, Debug)]
+pub struct Channel {
+    /// Stable identity.
+    pub id: ChannelId,
+    /// What it is for.
+    pub kind: ChannelKind,
+    /// What to show a human.
+    ///
+    /// ⛔ **This is the track's name, not a second one.** In Ronin's model a
+    /// `Track` *is* its mixer channel — `prd.md`'s `Track` entity carries
+    /// `chain`, `gain`, `pan`, `mute`, `solo` and `sends` directly, and there is
+    /// no separate mixer-insert entity the way FL Studio has. So renaming a
+    /// track renames its strip and there is nothing to keep in step.
+    ///
+    /// ⚠ The alternative was FL's: inserts named independently of the channels
+    /// feeding them. It is genuinely useful in FL because an insert is a fixed
+    /// slot that different channels can be routed into over time. Ronin has no
+    /// such slot, so a second name here would be a copy of the first — and two
+    /// copies drift.
+    pub name: String,
+    /// Where its output goes. `None` only for the master.
+    ///
+    /// ⛔ **Exactly one destination.** This is what prevents double-summing —
+    /// see the module comment.
+    pub parent: Option<ChannelId>,
+    /// Fader position, in decibels.
+    pub gain_db: f32,
+    /// −1.0 hard left … 1.0 hard right.
+    pub pan: f32,
+    /// Silenced by its own button.
+    pub mute: bool,
+    /// Lit by its own button. ⚠ Whether it is *heard* is [`Mixer::audible`].
+    pub solo: bool,
+    /// Which device-input channel this track captures, if any.
+    ///
+    /// ⚠ **Choosing an input is not the same as hearing it.** This is the
+    /// patch; [`Channel::monitor`] is the switch. A producer who has selected
+    /// input 3 and turned monitoring off wants the take recorded and their
+    /// headphones quiet, which is how anyone records a loud amp in the room.
+    pub input: Option<u16>,
+    /// Is the input audible through this channel?
+    ///
+    /// ⛔ **Off by default, and that is the safe default rather than the
+    /// obvious one.** A channel that monitored the moment an input was chosen
+    /// would put a microphone into the speakers it is pointed at, which is
+    /// feedback at whatever volume the monitors happen to be on.
+    pub monitor: bool,
+    /// Extra destinations.
+    pub sends: Vec<Send>,
+}
+
+impl Channel {
+    /// A track at unity, centred, with nothing routed.
+    #[must_use]
+    pub fn track(id: ChannelId, name: impl Into<String>) -> Self {
+        Self {
+            id,
+            kind: ChannelKind::Track,
+            name: name.into(),
+            parent: None,
+            gain_db: UNITY_DB,
+            pan: 0.0,
+            mute: false,
+            solo: false,
+            input: None,
+            monitor: false,
+            sends: Vec::new(),
+        }
+    }
+
+    /// The fader as a multiplier.
+    #[must_use]
+    pub fn gain(&self) -> f32 {
+        db_to_linear(self.gain_db.clamp(MIN_FADER_DB, MAX_FADER_DB))
+    }
+}
+
+/// A send: a second, explicit path out of a channel.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Send {
+    /// Where it goes.
+    pub to: ChannelId,
+    /// How much, in decibels.
+    pub gain_db: f32,
+    /// ⚠ Pre-fader sends ignore the channel's own fader, which is what a
+    /// headphone cue mix needs and what a reverb send usually does not.
+    pub pre_fader: bool,
+}
+
+/// How a solo press was modified.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SoloMode {
+    /// A plain click: this channel becomes the only soloed one.
+    Exclusive,
+    /// `Ctrl`/`Cmd`-click: add to or remove from the solo set.
+    Add,
+}
+
+/// The mixer.
+#[derive(Clone, Debug)]
+pub struct Mixer {
+    channels: Vec<Channel>,
+    master: ChannelId,
+    next_id: u32,
+}
+
+/// Why a routing change was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RouteError {
+    /// No channel with that id.
+    NoSuchChannel(ChannelId),
+    /// A channel cannot feed itself, directly or through its groups.
+    ///
+    /// ⛔ Refused **here**, not discovered by the graph builder. A user dragging
+    /// a group into its own child needs to be told at the drag, and by the time
+    /// `GraphBuilder::build` reports a cycle the whole plan has been thrown away.
+    WouldLoop,
+    /// The master has no destination, by definition.
+    MasterHasNoParent,
+    /// A channel cannot send to itself.
+    ///
+    /// ⚠ Including indirectly: a send into a group that already contains the
+    /// sender is a feedback loop, and it is the mistake FL Studio's fully
+    /// arbitrary mixer routing lets people make every day.
+    SendWouldLoop,
+}
+
+impl Mixer {
+    /// A mixer with one master channel and nothing else.
+    #[must_use]
+    pub fn new() -> Self {
+        let master = ChannelId(0);
+        Self {
+            channels: vec![Channel {
+                id: master,
+                kind: ChannelKind::Master,
+                name: "Master".to_owned(),
+                parent: None,
+                gain_db: UNITY_DB,
+                pan: 0.0,
+                mute: false,
+                solo: false,
+                input: None,
+                monitor: false,
+                sends: Vec::new(),
+            }],
+            master,
+            next_id: 1,
+        }
+    }
+
+    /// The master channel's id.
+    #[must_use]
+    pub fn master(&self) -> ChannelId {
+        self.master
+    }
+
+    /// Every channel, in creation order.
+    #[must_use]
+    pub fn channels(&self) -> &[Channel] {
+        &self.channels
+    }
+
+    /// One channel.
+    #[must_use]
+    pub fn get(&self, id: ChannelId) -> Option<&Channel> {
+        self.channels.iter().find(|channel| channel.id == id)
+    }
+
+    /// One channel, mutably.
+    pub fn get_mut(&mut self, id: ChannelId) -> Option<&mut Channel> {
+        self.channels.iter_mut().find(|channel| channel.id == id)
+    }
+
+    /// Adds a channel routed to the master.
+    ///
+    /// ⚠ **To the master, not to nothing.** A track that is created unrouted is
+    /// a track that makes no sound and gives no clue why, and every user's first
+    /// action would be to route it somewhere.
+    pub fn add(&mut self, kind: ChannelKind, name: impl Into<String>) -> ChannelId {
+        let id = ChannelId(self.next_id);
+        self.next_id += 1;
+        self.channels.push(Channel {
+            id,
+            kind,
+            name: name.into(),
+            parent: Some(self.master),
+            gain_db: UNITY_DB,
+            pan: 0.0,
+            mute: false,
+            solo: false,
+            input: None,
+            monitor: false,
+            sends: Vec::new(),
+        });
+        id
+    }
+
+    /// Routes a channel into a group (or into the master).
+    ///
+    /// # Errors
+    /// See [`RouteError`].
+    pub fn route(&mut self, child: ChannelId, parent: ChannelId) -> Result<(), RouteError> {
+        if self.get(child).is_none() {
+            return Err(RouteError::NoSuchChannel(child));
+        }
+        if self.get(parent).is_none() {
+            return Err(RouteError::NoSuchChannel(parent));
+        }
+        if child == self.master {
+            return Err(RouteError::MasterHasNoParent);
+        }
+        // ⛔ Walk **up** from the proposed parent: if we meet the child, this
+        // route would close a loop. Checking only `child == parent` catches the
+        // one-hop case and misses every real one.
+        //
+        // ⚠ Through `walk_ancestors`, which carries the corrupt-file bound. The
+        // open `while let` this replaced had none — so a project that already
+        // contained a parent loop would hang the mixer here rather than being
+        // refused by it.
+        if self.walk_ancestors(parent, |ancestor| ancestor == child) {
+            return Err(RouteError::WouldLoop);
+        }
+        if let Some(channel) = self.get_mut(child) {
+            channel.parent = Some(parent);
+        }
+        Ok(())
+    }
+
+    /// Adds a send from one channel to another.
+    ///
+    /// ⛔ **The loop check is here, at the gesture**, for the same reason
+    /// [`Mixer::route`]'s is: by the time `GraphBuilder::build` reports a cycle
+    /// the whole plan has been thrown away and there is nothing left to tell the
+    /// user about. A send into a group that already contains the sender is the
+    /// classic case — reverb bus into a drum bus that feeds the reverb.
+    ///
+    /// # Errors
+    /// See [`RouteError`].
+    pub fn add_send(&mut self, from: ChannelId, send: Send) -> Result<(), RouteError> {
+        if self.get(from).is_none() {
+            return Err(RouteError::NoSuchChannel(from));
+        }
+        if self.get(send.to).is_none() {
+            return Err(RouteError::NoSuchChannel(send.to));
+        }
+        if self.feeds(from, send.to) {
+            return Err(RouteError::SendWouldLoop);
+        }
+        if let Some(channel) = self.get_mut(from) {
+            // ⚠ One send per destination. A second send to the same place is
+            // two faders for one path, and the UI has nowhere to draw the pair.
+            channel.sends.retain(|existing| existing.to != send.to);
+            channel.sends.push(send);
+        }
+        Ok(())
+    }
+
+    /// Removes a send.
+    pub fn remove_send(&mut self, from: ChannelId, to: ChannelId) {
+        if let Some(channel) = self.get_mut(from) {
+            channel.sends.retain(|send| send.to != to);
+        }
+    }
+
+    /// Does `source` already reach `target`, by parent or by send?
+    ///
+    /// ⚠ Breadth-first over both relations at once, because a loop can run
+    /// through a mixture of the two — a send sideways and then up a group chain.
+    /// Checking only parents, or only sends, misses exactly those.
+    #[must_use]
+    pub fn feeds(&self, source: ChannelId, target: ChannelId) -> bool {
+        if source == target {
+            return true;
+        }
+        let mut seen = vec![target];
+        let mut frontier = vec![target];
+        // ⚠ Bounded by the channel count: a corrupt file can carry a loop that
+        // `add_send` never saw, and an unbounded walk over one hangs the mixer.
+        for _ in 0..=self.channels.len() {
+            let mut next = Vec::new();
+            for &id in &frontier {
+                let Some(channel) = self.get(id) else {
+                    continue;
+                };
+                let mut onward: Vec<ChannelId> = channel.sends.iter().map(|s| s.to).collect();
+                if let Some(parent) = channel.parent {
+                    onward.push(parent);
+                }
+                for destination in onward {
+                    if destination == source {
+                        return true;
+                    }
+                    if !seen.contains(&destination) {
+                        seen.push(destination);
+                        next.push(destination);
+                    }
+                }
+            }
+            if next.is_empty() {
+                break;
+            }
+            frontier = next;
+        }
+        false
+    }
+
+    /// Presses a channel's solo button.
+    ///
+    /// ⛔ **Exclusive by default, additive with the modifier** — the roadmap's
+    /// wording, and it is what every DAW does. A plain click on a second track
+    /// replaces the first; `Ctrl`/`Cmd`-click builds a set.
+    pub fn press_solo(&mut self, id: ChannelId, mode: SoloMode) {
+        let currently = self.get(id).is_some_and(|channel| channel.solo);
+        match mode {
+            SoloMode::Exclusive => {
+                // ⚠ Pressing the only lit solo clears it, which is how a user
+                // gets back to the full mix without hunting for the button they
+                // pressed first.
+                let only_this = currently && self.channels.iter().filter(|c| c.solo).count() == 1;
+                for channel in &mut self.channels {
+                    channel.solo = !only_this && channel.id == id;
+                }
+            }
+            SoloMode::Add => {
+                if let Some(channel) = self.get_mut(id) {
+                    channel.solo = !currently;
+                }
+            }
+        }
+    }
+
+    /// Clears every solo.
+    pub fn clear_solos(&mut self) {
+        for channel in &mut self.channels {
+            channel.solo = false;
+        }
+    }
+
+    /// Is anything soloed?
+    #[must_use]
+    pub fn any_solo(&self) -> bool {
+        self.channels.iter().any(|channel| channel.solo)
+    }
+
+    /// Walks from `id` up to the master, stopping when `f` says so.
+    ///
+    /// ⚠ **No `Vec`.** `audible` walks the chain twice per channel and
+    /// `mixer_state` calls it once per strip, so the old allocating `ancestry`
+    /// was two heap allocations per channel per frame of a rack. Bounded by the
+    /// channel count, because a corrupt file can carry a parent loop that
+    /// `route` never saw.
+    fn walk_ancestors(&self, id: ChannelId, mut f: impl FnMut(ChannelId) -> bool) -> bool {
+        let mut cursor = Some(id);
+        for _ in 0..=self.channels.len() {
+            let Some(current) = cursor else { return false };
+            if f(current) {
+                return true;
+            }
+            cursor = self.get(current).and_then(|channel| channel.parent);
+        }
+        false
+    }
+
+    /// Can this channel be heard?
+    ///
+    /// ⛔ **The whole solo rule, in one place.** See the module comment for why
+    /// "mute everything that is not soloed" is wrong.
+    ///
+    /// ⚠ Prefer [`Mixer::audible_with`] in a loop over every channel — this
+    /// rescans for a live solo on every call, which is O(N²) over a rack.
+    #[must_use]
+    pub fn audible(&self, id: ChannelId) -> bool {
+        self.audible_with(id, self.any_solo())
+    }
+
+    /// [`Mixer::audible`], with the "is anything soloed" answer supplied.
+    ///
+    /// ⚠ Hoisting that one question out of the loop is what takes a 1 000-strip
+    /// rack from a million comparisons to a thousand.
+    #[must_use]
+    pub fn audible_with(&self, id: ChannelId, any_solo: bool) -> bool {
+        if self.get(id).is_none() {
+            return false;
+        }
+
+        // A mute anywhere on the path to the master silences this channel, and
+        // ⛔ mute beats solo: a soloed channel inside a muted group stays quiet,
+        // because the group is what the user explicitly switched off.
+        if self.walk_ancestors(id, |ancestor| self.get(ancestor).is_some_and(|c| c.mute)) {
+            return false;
+        }
+
+        if !any_solo {
+            return true;
+        }
+        // Soloed itself, or an ancestor is soloed — solo the drum bus, hear the
+        // kick.
+        if self.walk_ancestors(id, |ancestor| self.get(ancestor).is_some_and(|c| c.solo)) {
+            return true;
+        }
+        // A descendant is soloed — solo the kick, and the drum bus and the master
+        // must both pass it, or the solo is silence.
+        self.channels
+            .iter()
+            .filter(|other| other.solo)
+            .any(|other| self.walk_ancestors(other.id, |ancestor| ancestor == id))
+    }
+
+    /// The gain a channel contributes at, accounting for mute and solo.
+    ///
+    /// ⚠ Its **own** fader only. The parents' faders are applied by the parents'
+    /// own nodes in the graph — applying them here as well is the double-gain
+    /// version of the double-summing bug.
+    #[must_use]
+    pub fn effective_gain(&self, id: ChannelId) -> f32 {
+        if !self.audible(id) {
+            return 0.0;
+        }
+        self.get(id).map_or(0.0, Channel::gain)
+    }
+
+    /// The position of a channel in [`Mixer::channels`], if it is there.
+    ///
+    /// ⚠ A linear scan, but called once per edge during the build rather than
+    /// once per edge per iteration. Ids are dense in practice (they come from
+    /// `next_id`), so a map would be a `HashMap` to save a scan over a `Vec` —
+    /// which at these sizes is slower, not faster.
+    #[must_use]
+    pub fn index_of(&self, id: ChannelId) -> Option<usize> {
+        self.channels.iter().position(|channel| channel.id == id)
+    }
+
+    /// The order channels must be built in so every contributor exists first.
+    ///
+    /// ⛔ **Kahn over both relations — parent AND send — not a sort by depth.**
+    /// Depth works for a pure tree and breaks the moment a send goes sideways: a
+    /// reverb bus at the same depth as the track feeding it would be built in
+    /// whichever order the sort happened to pick, and half the time its input
+    /// would not exist yet.
+    ///
+    /// ⚠ **Rewritten at Phase Gate 2 from O(N³) to O(N+E), and the numbers are
+    /// worth keeping.** The first version called `contributors()` — itself an
+    /// O(N) scan that allocates — once per remaining channel per iteration. A
+    /// review measured `to_graph` at **0.68 ms for 100 tracks and 426 ms for
+    /// 1 000**, clean cubic, with `republish` holding both the mixer and the
+    /// scheduler mutex for the whole of it. That stalls the device thread, which
+    /// takes the same mixer lock every time it reopens.
+    ///
+    /// ⛔ **A `a_thousand_tracks_build_and_render` test existed and passed the
+    /// whole time.** It built through `GraphBuilder` directly, where the sort was
+    /// already linear — so it was measuring a different shape, exactly like the
+    /// buffer-count claim this module had to correct earlier. The test below now
+    /// goes through `Mixer::to_graph`.
+    fn build_order(&self) -> Option<Vec<ChannelId>> {
+        let count = self.channels.len();
+
+        // One pass to build the reverse adjacency and the in-degrees, instead of
+        // rescanning every channel on every iteration.
+        let mut indegree = vec![0_usize; count];
+        let mut consumers: Vec<Vec<usize>> = vec![Vec::new(); count];
+
+        for (index, channel) in self.channels.iter().enumerate() {
+            // A channel's output feeds its parent and every send destination, so
+            // the channel must be built first and each destination gains one.
+            let mut feed = |target: ChannelId| {
+                if let Some(target) = self.index_of(target) {
+                    consumers[index].push(target);
+                    indegree[target] += 1;
+                }
+            };
+            if let Some(parent) = channel.parent {
+                feed(parent);
+            }
+            for send in &channel.sends {
+                feed(send.to);
+            }
+        }
+
+        let mut ready: std::collections::VecDeque<usize> =
+            (0..count).filter(|&index| indegree[index] == 0).collect();
+
+        let mut order = Vec::with_capacity(count);
+        while let Some(index) = ready.pop_front() {
+            order.push(self.channels[index].id);
+            // ⚠ Taken by `std::mem::take`, not indexed: `consumers[index]` is
+            // finished with once this node is emitted, and borrowing it while
+            // mutating `indegree` is what the index dance was working around.
+            for consumer in std::mem::take(&mut consumers[index]) {
+                indegree[consumer] -= 1;
+                if indegree[consumer] == 0 {
+                    ready.push_back(consumer);
+                }
+            }
+        }
+
+        if order.len() == count {
+            Some(order)
+        } else {
+            // ⛔ Anything left with a non-zero in-degree is in a cycle or
+            // downstream of one. `route` and `add_send` both refuse to create
+            // one, so this is a corrupt project file — and it must be an error
+            // rather than an infinite loop.
+            None
+        }
+    }
+
+    /// Builds a render plan from the current routing.
+    ///
+    /// ⛔ **Every channel reaches its parent exactly once**, so the tree shape
+    /// is what prevents double-summing rather than a rule this function has to
+    /// remember. A **send** is the only other way a signal reaches a second
+    /// place, and it is explicit, gain-controlled and cycle-checked.
+    ///
+    /// # Errors
+    /// Anything [`GraphBuilder::build`] can raise, plus [`BuildError::Cycle`]
+    /// when the routing itself is circular — which only a corrupt file can be,
+    /// because both gestures refuse it.
+    pub fn to_graph(&self, max_frames: usize) -> Result<RenderPlan, BuildError> {
+        let mut builder = GraphBuilder::new();
+
+        let Some(order) = self.build_order() else {
+            return Err(BuildError::Cycle(
+                self.channels.iter().map(|c| NodeId(c.id.0)).collect(),
+            ));
+        };
+
+        // Per channel: the pre-fader sum, then the fader.
+        // ⚠ Both are kept, because a pre-fader send taps the first and a
+        // post-fader send taps the second. Collapsing them into one node is the
+        // shortcut that makes every send post-fader without saying so.
+        // ⛔ **Indexed by channel position, not searched.** All three of these
+        // were `Vec<(ChannelId, NodeId)>` scanned linearly inside the per-channel
+        // loop, which is another O(N²) beside the cubic sort this function used
+        // to have — and the same review measured the pair together at 426 ms for
+        // 1 000 channels.
+        //
+        // ⚠ Both are kept per channel, because a pre-fader send taps the sum and
+        // a post-fader send taps the fader. Collapsing them into one node is the
+        // shortcut that makes every send post-fader without saying so.
+        let count = self.channels.len();
+        let mut pre: Vec<Option<NodeId>> = vec![None; count];
+        let mut post: Vec<Option<NodeId>> = vec![None; count];
+        let mut taps_for: Vec<Vec<NodeId>> = vec![Vec::new(); count];
+
+        // Children grouped by parent, in one pass rather than a scan per channel.
+        let mut children_of: Vec<Vec<usize>> = vec![Vec::new(); count];
+        for (index, channel) in self.channels.iter().enumerate() {
+            if let Some(parent) = channel.parent {
+                if let Some(parent) = self.index_of(parent) {
+                    children_of[parent].push(index);
+                }
+            }
+        }
+
+        // ⚠ Asked once, not once per channel. `audible` rescans every channel
+        // for a live solo, so calling it in a loop is a million comparisons over
+        // a 1 000-strip rack.
+        let any_solo = self.any_solo();
+
+        for id in order {
+            let Some(index) = self.index_of(id) else {
+                continue;
+            };
+            let Some(channel) = self.get(id) else {
+                continue;
+            };
+
+            let mut inputs: Vec<NodeId> = Vec::new();
+            // ⛔ **Both conditions.** An input that is patched but not monitored
+            // renders silence into the mix — the take still gets it, because
+            // recording taps the device buffer directly (see `engine::RecordTap`)
+            // rather than the graph. That separation is what lets a producer
+            // record a loud source in the room with their monitors quiet.
+            inputs.push(match (channel.input, channel.monitor) {
+                (Some(lane), true) => builder.add(NodeKind::Capture { channel: lane }, &[]),
+                _ => builder.add(NodeKind::Silence, &[]),
+            });
+            for &child in &children_of[index] {
+                if let Some(node) = post[child] {
+                    inputs.push(node);
+                }
+            }
+            inputs.extend_from_slice(&taps_for[index]);
+
+            let pre_node = builder.add(NodeKind::Sum, &inputs);
+            // ⛔ **The fader is where this channel is metered.** The meter slot is
+            // the channel's own index, so every strip has one — not just the
+            // master. Metering the device buffer instead was the Phase Gate 2
+            // defect: with two output lanes only the master could ever be given a
+            // slot, so every track strip rendered a meter that could not move.
+            let post_node = builder.add_metered(
+                NodeKind::Gain {
+                    gain: if self.audible_with(id, any_solo) {
+                        channel.gain()
+                    } else {
+                        0.0
+                    },
+                },
+                &[pre_node],
+                u32::try_from(index).ok(),
+            );
+            pre[index] = Some(pre_node);
+            post[index] = Some(post_node);
+
+            // The taps this channel sends out. ⚠ Built now, so they exist by the
+            // time the destination is reached — which `build_order` guarantees.
+            for send in &channel.sends {
+                // ⛔ A send from a silenced channel is silent. Without this a
+                // muted track still feeds the reverb bus, which is the bug where
+                // muting a track leaves its reverb tail playing.
+                let level = if self.audible_with(id, any_solo) {
+                    db_to_linear(send.gain_db.clamp(MIN_FADER_DB, MAX_FADER_DB))
+                } else {
+                    0.0
+                };
+                let source = if send.pre_fader { pre_node } else { post_node };
+                let tap = builder.add(NodeKind::Gain { gain: level }, &[source]);
+                if let Some(target) = self.index_of(send.to) {
+                    taps_for[target].push(tap);
+                }
+            }
+        }
+
+        let Some(master_node) = self.index_of(self.master).and_then(|index| post[index]) else {
+            return Err(BuildError::NoOutput);
+        };
+
+        // ⚠ Stereo out, and the pan law is applied per side at the master for
+        // now. Per-channel panning arrives with the stereo graph in Phase 4;
+        // what matters here is that there is exactly **one** `pan_gains`.
+        let (left, right) = pan_gains(self.get(self.master).map_or(0.0, |c| c.pan));
+        let left_node = builder.add(NodeKind::Gain { gain: left }, &[master_node]);
+        let right_node = builder.add(NodeKind::Gain { gain: right }, &[master_node]);
+        builder.add(NodeKind::Emit { channel: 0 }, &[left_node]);
+        builder.add(NodeKind::Emit { channel: 1 }, &[right_node]);
+
+        builder.build(max_frames)
+    }
+}
+
+impl Default for Mixer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Master ← drums ← {kick, snare}, plus a bass straight to master.
+    fn session() -> (Mixer, ChannelId, ChannelId, ChannelId, ChannelId) {
+        let mut mixer = Mixer::new();
+        let drums = mixer.add(ChannelKind::Group, "Drums");
+        let kick = mixer.add(ChannelKind::Track, "Kick");
+        let snare = mixer.add(ChannelKind::Track, "Snare");
+        let bass = mixer.add(ChannelKind::Track, "Bass");
+        mixer.route(kick, drums).expect("routes");
+        mixer.route(snare, drums).expect("routes");
+        (mixer, drums, kick, snare, bass)
+    }
+
+    #[test]
+    fn unity_is_exactly_one() {
+        // ⛔ Not "close to one". A mixer whose unity is 0.9999 loses a fraction
+        // of a decibel per stage, and a track through three groups has lost
+        // something measurable.
+        assert!((db_to_linear(UNITY_DB) - 1.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn six_db_is_a_doubling_and_minus_six_is_a_halving() {
+        assert!((db_to_linear(6.0206) - 2.0).abs() < 1e-4);
+        assert!((db_to_linear(-6.0206) - 0.5).abs() < 1e-4);
+    }
+
+    #[test]
+    fn the_amplitude_form_is_used_and_not_the_power_form() {
+        // ⛔ `10^(db/10)` is the power form and is the classic factor-of-two
+        // error: every fader would be twice the decibels it claims. −20 dB is a
+        // tenth in amplitude; the power form would give a hundredth.
+        assert!((db_to_linear(-20.0) - 0.1).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_bottom_of_the_fader_is_exactly_silent() {
+        // ⚠ Not 1.6e-5. A hundred muted tracks at 1.6e-5 sum back to something
+        // audible, which is the version of this bug that reaches a mix.
+        assert_eq!(db_to_linear(MIN_FADER_DB), 0.0);
+        assert_eq!(db_to_linear(-200.0), 0.0);
+    }
+
+    #[test]
+    fn decibels_round_trip() {
+        for db in [-60.0_f32, -12.0, -3.0, 0.0, 3.0, 6.0] {
+            let back = linear_to_db(db_to_linear(db));
+            assert!((back - db).abs() < 1e-3, "{db} came back as {back}");
+        }
+    }
+
+    #[test]
+    fn a_nan_gain_is_silence_rather_than_a_nan_in_the_buffer() {
+        // ⛔ One NaN in a summing bus poisons every sample downstream of it for
+        // the rest of the session, and it arrives from a corrupt project file
+        // or a plugin behaving badly.
+        assert_eq!(db_to_linear(f32::NAN), 0.0);
+        assert_eq!(linear_to_db(f32::NAN), MIN_FADER_DB);
+    }
+
+    #[test]
+    fn the_pan_law_is_constant_power() {
+        // ⛔ The defining property: the sum of squares is 1 at every position,
+        // so the perceived loudness does not change as a source moves.
+        for step in 0..=20 {
+            #[allow(clippy::cast_precision_loss)]
+            let pan = (step as f32 / 10.0) - 1.0;
+            let (left, right) = pan_gains(pan);
+            let power = left * left + right * right;
+            assert!((power - 1.0).abs() < 1e-5, "pan {pan} had power {power}");
+        }
+    }
+
+    #[test]
+    fn centre_is_minus_three_decibels_on_each_side() {
+        // ⚠ Not 0 dB and not −6 dB. See the module comment for why each of those
+        // is a law somebody ships and regrets.
+        let (left, right) = pan_gains(0.0);
+        assert!((linear_to_db(left) + 3.0103).abs() < 1e-3, "{left}");
+        assert!((linear_to_db(right) + 3.0103).abs() < 1e-3, "{right}");
+    }
+
+    #[test]
+    fn hard_left_is_silent_on_the_right() {
+        let (left, right) = pan_gains(-1.0);
+        assert!((left - 1.0).abs() < 1e-6);
+        assert!(right.abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_pan_outside_the_range_is_clamped_rather_than_wrapping() {
+        assert_eq!(pan_gains(-5.0), pan_gains(-1.0));
+        assert_eq!(pan_gains(5.0), pan_gains(1.0));
+    }
+
+    #[test]
+    fn everything_is_audible_when_nothing_is_soloed() {
+        let (mixer, drums, kick, _snare, bass) = session();
+        for id in [mixer.master(), drums, kick, bass] {
+            assert!(mixer.audible(id), "{id:?} was not audible");
+        }
+    }
+
+    #[test]
+    fn soloing_a_track_inside_a_group_does_not_silence_the_group() {
+        // ⛔ **THE solo bug.** "Mute everything that is not soloed" mutes the
+        // soloed track's own parent, so the result is silence. It only appears
+        // once somebody uses busses, which is after the feature ships.
+        let (mut mixer, drums, kick, snare, bass) = session();
+        mixer.press_solo(kick, SoloMode::Exclusive);
+
+        assert!(mixer.audible(kick), "the soloed track itself");
+        assert!(mixer.audible(drums), "its group must pass it");
+        assert!(mixer.audible(mixer.master()), "so must the master");
+        assert!(!mixer.audible(snare), "a sibling must not be heard");
+        assert!(!mixer.audible(bass), "nor an unrelated track");
+    }
+
+    #[test]
+    fn soloing_a_group_lets_all_of_its_children_through() {
+        let (mut mixer, drums, kick, snare, bass) = session();
+        mixer.press_solo(drums, SoloMode::Exclusive);
+        assert!(mixer.audible(kick));
+        assert!(mixer.audible(snare));
+        assert!(!mixer.audible(bass));
+    }
+
+    #[test]
+    fn a_plain_click_is_exclusive_and_the_modifier_adds() {
+        let (mut mixer, _drums, kick, snare, _bass) = session();
+        mixer.press_solo(kick, SoloMode::Exclusive);
+        mixer.press_solo(snare, SoloMode::Exclusive);
+        assert!(
+            !mixer.audible(kick),
+            "the second plain click did not replace"
+        );
+
+        mixer.press_solo(kick, SoloMode::Add);
+        assert!(mixer.audible(kick));
+        assert!(mixer.audible(snare));
+    }
+
+    #[test]
+    fn pressing_the_only_solo_again_clears_it() {
+        // ⚠ How a user gets back to the full mix without hunting for whichever
+        // button they pressed first.
+        let (mut mixer, _drums, kick, _snare, bass) = session();
+        mixer.press_solo(kick, SoloMode::Exclusive);
+        assert!(!mixer.audible(bass));
+        mixer.press_solo(kick, SoloMode::Exclusive);
+        assert!(mixer.audible(bass), "the mix did not come back");
+        assert!(!mixer.any_solo());
+    }
+
+    #[test]
+    fn mute_beats_solo() {
+        // ⛔ A soloed track inside a muted group stays quiet: the group is the
+        // thing the user explicitly switched off, and having solo override it
+        // means the mute button sometimes does nothing.
+        let (mut mixer, drums, kick, _snare, _bass) = session();
+        mixer.get_mut(drums).expect("exists").mute = true;
+        mixer.press_solo(kick, SoloMode::Exclusive);
+        assert!(!mixer.audible(kick));
+    }
+
+    #[test]
+    fn muting_a_group_silences_its_children() {
+        let (mut mixer, drums, kick, snare, bass) = session();
+        mixer.get_mut(drums).expect("exists").mute = true;
+        assert!(!mixer.audible(kick));
+        assert!(!mixer.audible(snare));
+        assert!(mixer.audible(bass), "an unrelated track was silenced too");
+    }
+
+    #[test]
+    fn a_muted_channel_contributes_exactly_nothing() {
+        let (mut mixer, _drums, kick, _snare, _bass) = session();
+        mixer.get_mut(kick).expect("exists").mute = true;
+        assert_eq!(mixer.effective_gain(kick), 0.0);
+    }
+
+    #[test]
+    fn routing_a_group_into_its_own_child_is_refused() {
+        // ⛔ Refused at the drag, not discovered by the graph builder. By the
+        // time `build` reports a cycle the whole plan has been thrown away and
+        // there is nothing to tell the user about.
+        let (mut mixer, drums, kick, _snare, _bass) = session();
+        assert_eq!(mixer.route(drums, kick), Err(RouteError::WouldLoop));
+    }
+
+    #[test]
+    fn a_deep_loop_is_refused_and_not_only_the_one_hop_case() {
+        // ⚠ `child == parent` catches one hop and misses every real one. Here
+        // the loop is three deep.
+        let mut mixer = Mixer::new();
+        let a = mixer.add(ChannelKind::Group, "A");
+        let b = mixer.add(ChannelKind::Group, "B");
+        let c = mixer.add(ChannelKind::Group, "C");
+        mixer.route(b, a).expect("routes");
+        mixer.route(c, b).expect("routes");
+        assert_eq!(mixer.route(a, c), Err(RouteError::WouldLoop));
+    }
+
+    #[test]
+    fn the_master_cannot_be_routed_anywhere() {
+        let mut mixer = Mixer::new();
+        let group = mixer.add(ChannelKind::Group, "Bus");
+        assert_eq!(
+            mixer.route(mixer.master(), group),
+            Err(RouteError::MasterHasNoParent)
+        );
+    }
+
+    #[test]
+    fn a_new_channel_is_routed_to_the_master_rather_than_to_nothing() {
+        // ⚠ A track created unrouted makes no sound and gives no clue why.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "New");
+        assert_eq!(
+            mixer.get(track).and_then(|c| c.parent),
+            Some(mixer.master())
+        );
+    }
+
+    #[test]
+    fn a_channel_reaches_the_master_exactly_once() {
+        // ⛔ **The double-summing gate.** A track in a group must reach the
+        // master through the group and not also directly. Counting the paths in
+        // the built plan is what proves the tree shape held.
+        let (mixer, _drums, kick, _snare, _bass) = session();
+        let plan = mixer.to_graph(64).expect("builds");
+
+        // Every fader node has exactly one consumer, so the total number of
+        // edges is one less than the node count for the tree part.
+        let kick_gain = mixer.effective_gain(kick);
+        assert!(kick_gain > 0.0);
+
+        // Render a known input and check the arithmetic rather than the shape:
+        // if the kick were summed twice it would arrive at double amplitude.
+        let mut mixer2 = Mixer::new();
+        let group = mixer2.add(ChannelKind::Group, "Bus");
+        let track = mixer2.add(ChannelKind::Track, "Track");
+        mixer2.route(track, group).expect("routes");
+        mixer2.get_mut(track).expect("exists").input = Some(0);
+        mixer2.get_mut(track).expect("exists").monitor = true;
+
+        let mut plan2 = mixer2.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 4];
+        plan2.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+
+        // Unity all the way, then the master's centre pan: −3.01 dB per side.
+        let (expected, _) = pan_gains(0.0);
+        assert!(
+            (output[0] - expected).abs() < 1e-5,
+            "expected {expected}, got {} — a doubled path reads as 2x",
+            output[0]
+        );
+        let _ = plan;
+    }
+
+    #[test]
+    fn the_graph_a_mixer_builds_actually_renders() {
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Track");
+        mixer.get_mut(track).expect("exists").input = Some(0);
+        mixer.get_mut(track).expect("exists").monitor = true;
+        mixer.get_mut(track).expect("exists").gain_db = -6.0206;
+
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 4];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+
+        let (pan, _) = pan_gains(0.0);
+        let expected = 0.5 * pan;
+        assert!(
+            (output[0] - expected).abs() < 1e-4,
+            "expected {expected}, got {}",
+            output[0]
+        );
+    }
+
+    #[test]
+    fn a_muted_track_produces_silence_in_the_rendered_block() {
+        // ⚠ The end-to-end version: mute must reach the samples, not only
+        // `audible()`.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Track");
+        mixer.get_mut(track).expect("exists").input = Some(0);
+        mixer.get_mut(track).expect("exists").monitor = true;
+        mixer.get_mut(track).expect("exists").mute = true;
+
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [9.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        assert!(output[..8].iter().all(|s| s.abs() < 1e-9), "{output:?}");
+    }
+
+    /// A track at unity into the master, plus a reverb bus, plus a send.
+    fn with_a_send(gain_db: f32, pre_fader: bool) -> (Mixer, ChannelId, ChannelId) {
+        let mut mixer = Mixer::new();
+        let reverb = mixer.add(ChannelKind::Group, "Reverb");
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        mixer.get_mut(track).expect("exists").input = Some(0);
+        mixer.get_mut(track).expect("exists").monitor = true;
+        mixer
+            .add_send(
+                track,
+                Send {
+                    to: reverb,
+                    gain_db,
+                    pre_fader,
+                },
+            )
+            .expect("the send is legal");
+        (mixer, track, reverb)
+    }
+
+    /// What comes out of the left channel for a block of ones.
+    fn render_left(mixer: &Mixer) -> f32 {
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        output[0]
+    }
+
+    #[test]
+    fn a_send_actually_reaches_the_bus() {
+        // ⛔ `Send` was a struct nobody read until TASK-030 built it. HANDOFF
+        // trap 8: *"a parameter nobody reads is decorative and nobody can tell
+        // by looking"*. This is the test that tells.
+        let (with, track, reverb) = with_a_send(UNITY_DB, false);
+        let mut without = with.clone();
+        without.remove_send(track, reverb);
+
+        let louder = render_left(&with);
+        let quieter = render_left(&without);
+        assert!(
+            louder > quieter + 0.1,
+            "the send carried nothing: {louder} vs {quieter}"
+        );
+    }
+
+    #[test]
+    fn a_send_is_scaled_by_its_own_level() {
+        let (unity, _, _) = with_a_send(UNITY_DB, false);
+        let (quiet, _, _) = with_a_send(-20.0, false);
+        assert!(
+            render_left(&unity) > render_left(&quiet),
+            "the send level did nothing"
+        );
+    }
+
+    #[test]
+    fn a_post_fader_send_follows_the_fader_and_a_pre_fader_send_does_not() {
+        // ⛔ The distinction the two nodes exist for. Collapsing the pre-fader
+        // sum and the fader into one node is the shortcut that silently makes
+        // every send post-fader — and a headphone cue mix is the thing that
+        // breaks, which nobody notices until somebody is tracking.
+        let (mut post, post_track, _) = with_a_send(UNITY_DB, false);
+        let (mut pre, pre_track, _) = with_a_send(UNITY_DB, true);
+
+        let post_before = render_left(&post);
+        let pre_before = render_left(&pre);
+        assert!(
+            post_before > 0.1 && pre_before > 0.1,
+            "the fixtures are silent"
+        );
+
+        post.get_mut(post_track).expect("exists").gain_db = MIN_FADER_DB;
+        pre.get_mut(pre_track).expect("exists").gain_db = MIN_FADER_DB;
+
+        let post_after = render_left(&post);
+        let pre_after = render_left(&pre);
+
+        assert!(
+            post_after.abs() < 1e-6,
+            "pulling the fader did not silence the post-fader send: {post_after}"
+        );
+        assert!(
+            pre_after > 0.1,
+            "the pre-fader send was silenced with the fader: {pre_after}"
+        );
+    }
+
+    #[test]
+    fn muting_a_track_silences_its_send_too() {
+        // ⛔ **The reverb-tail bug.** Without this a muted track still feeds the
+        // reverb bus, so muting a vocal leaves its reverb playing — audible,
+        // baffling, and a real complaint about real DAWs.
+        let (mut mixer, track, _reverb) = with_a_send(UNITY_DB, false);
+        let before = render_left(&mixer);
+        mixer.get_mut(track).expect("exists").mute = true;
+        let after = render_left(&mixer);
+        assert!(before > 0.1, "the fixture made no sound to begin with");
+        assert!(after.abs() < 1e-6, "the mute left {after} going to the bus");
+    }
+
+    #[test]
+    fn a_send_that_would_feed_back_is_refused() {
+        // ⚠ Bus A sends to bus B, and somebody sends B back to A. This is the
+        // mistake FL Studio's fully arbitrary mixer routing lets people make
+        // daily, and it is why Ronin's routing is a tree plus explicit sends.
+        //
+        // ⚠ **The first version of this test was wrong, and it is worth saying
+        // why.** It set up master <- drums <- kick, master <- reverb, kick
+        // sending to reverb, and expected `reverb -> drums` to be refused. It is
+        // not a loop: nothing downstream of drums reaches back to reverb, so the
+        // signal still terminates at the master. The check was right and the
+        // test's premise was not — which is the failure that looks like a bug in
+        // the code and is a bug in the reasoning.
+        let mut mixer = Mixer::new();
+        let drums = mixer.add(ChannelKind::Group, "Drums");
+        let reverb = mixer.add(ChannelKind::Group, "Reverb");
+
+        mixer
+            .add_send(
+                drums,
+                Send {
+                    to: reverb,
+                    gain_db: UNITY_DB,
+                    pre_fader: false,
+                },
+            )
+            .expect("drums to reverb is fine");
+
+        assert_eq!(
+            mixer.add_send(
+                reverb,
+                Send {
+                    to: drums,
+                    gain_db: UNITY_DB,
+                    pre_fader: false,
+                },
+            ),
+            Err(RouteError::SendWouldLoop)
+        );
+    }
+
+    #[test]
+    fn a_send_sideways_that_does_not_feed_back_is_allowed() {
+        // ⛔ The other half, and the one a too-eager check breaks. A refusal
+        // that fires on any sideways send makes parallel busses impossible, and
+        // parallel compression is a routing every producer uses.
+        let mut mixer = Mixer::new();
+        let drums = mixer.add(ChannelKind::Group, "Drums");
+        let kick = mixer.add(ChannelKind::Track, "Kick");
+        let reverb = mixer.add(ChannelKind::Group, "Reverb");
+        mixer.route(kick, drums).expect("routes");
+        mixer
+            .add_send(
+                kick,
+                Send {
+                    to: reverb,
+                    gain_db: UNITY_DB,
+                    pre_fader: false,
+                },
+            )
+            .expect("kick to reverb is fine");
+        // Reverb into the drum bus terminates at the master like everything
+        // else. It is unusual, it is not a loop, and it must be allowed.
+        assert_eq!(
+            mixer.add_send(
+                reverb,
+                Send {
+                    to: drums,
+                    gain_db: UNITY_DB,
+                    pre_fader: false,
+                },
+            ),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn a_channel_cannot_send_to_itself() {
+        let (mut mixer, track, _) = with_a_send(UNITY_DB, false);
+        assert_eq!(
+            mixer.add_send(
+                track,
+                Send {
+                    to: track,
+                    gain_db: UNITY_DB,
+                    pre_fader: false,
+                },
+            ),
+            Err(RouteError::SendWouldLoop)
+        );
+    }
+
+    #[test]
+    fn a_second_send_to_the_same_place_replaces_the_first() {
+        // ⚠ Two sends to one destination is two faders for one path, and the
+        // strip has nowhere to draw the pair.
+        let (mut mixer, track, reverb) = with_a_send(UNITY_DB, false);
+        mixer
+            .add_send(
+                track,
+                Send {
+                    to: reverb,
+                    gain_db: -12.0,
+                    pre_fader: false,
+                },
+            )
+            .expect("legal");
+        let sends = &mixer.get(track).expect("exists").sends;
+        assert_eq!(sends.len(), 1);
+        assert!((sends[0].gain_db - (-12.0)).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_sideways_send_is_built_in_the_right_order() {
+        // ⛔ A depth-based sort works for a pure tree and breaks here: the
+        // reverb bus and the track feeding it are at the same depth, so half the
+        // time the bus would be built before its own input existed. Kahn over
+        // both relations is what fixes it, and this is the shape that proves it.
+        let (mixer, track, reverb) = with_a_send(UNITY_DB, false);
+        assert_eq!(
+            mixer.get(reverb).and_then(|c| c.parent),
+            Some(mixer.master())
+        );
+        assert_eq!(
+            mixer.get(track).and_then(|c| c.parent),
+            Some(mixer.master())
+        );
+        assert!(render_left(&mixer) > 0.1, "the send produced nothing");
+    }
+
+    #[test]
+    fn a_corrupt_send_loop_is_an_error_rather_than_an_infinite_loop() {
+        // ⛔ `add_send` refuses to build one, but a project file is not obliged
+        // to have gone through `add_send`.
+        let mut mixer = Mixer::new();
+        let a = mixer.add(ChannelKind::Group, "A");
+        let b = mixer.add(ChannelKind::Group, "B");
+        mixer.get_mut(a).expect("exists").sends.push(Send {
+            to: b,
+            gain_db: UNITY_DB,
+            pre_fader: false,
+        });
+        mixer.get_mut(b).expect("exists").sends.push(Send {
+            to: a,
+            gain_db: UNITY_DB,
+            pre_fader: false,
+        });
+        assert!(
+            matches!(mixer.to_graph(64), Err(BuildError::Cycle(_))),
+            "a forged send loop must be an error, not a hang"
+        );
+    }
+
+    #[test]
+    fn a_thousand_channel_rack_builds_quickly_enough_to_hold_a_lock() {
+        // ⛔ **The test that should have existed at TASK-030.** A
+        // `a_thousand_tracks_build_and_render` test in `graph.rs` passed the
+        // whole time — through `GraphBuilder` directly, where the sort was
+        // already linear. `Mixer::to_graph` had its own cubic sort beside it, and
+        // a review measured **426 ms for 1 000 tracks** with both the mixer and
+        // the scheduler mutex held. That stalls the device thread, which takes
+        // the same mixer lock every time it reopens.
+        //
+        // ⚠ A wall-clock assertion, deliberately generous. This is a
+        // **complexity** gate, not a performance target: cubic blows through
+        // 200 ms long before a slow CI runner makes linear approach it. The
+        // number to watch is the one it prints.
+        let mut mixer = Mixer::new();
+        let bus = mixer.add(ChannelKind::Group, "Bus");
+        for index in 0..1_000 {
+            let track = mixer.add(ChannelKind::Track, format!("Track {index}"));
+            mixer.route(track, bus).expect("routes");
+        }
+
+        let started = std::time::Instant::now();
+        let plan = mixer.to_graph(512).expect("builds");
+        let elapsed = started.elapsed();
+
+        println!(
+            "  to_graph for 1 000 channels: {:.1} ms",
+            elapsed.as_secs_f64() * 1e3
+        );
+        assert!(
+            elapsed.as_millis() < 200,
+            "to_graph took {} ms for 1 000 channels — the sort has gone superlinear",
+            elapsed.as_millis()
+        );
+        // Each channel is a source, a sum and a fader; the master adds two pan
+        // gains and two emits.
+        assert_eq!(plan.steps().len(), 1_002 * 3 + 4);
+    }
+
+    #[test]
+    fn a_thousand_strips_can_be_asked_whether_they_are_audible() {
+        // ⚠ `mixer_state` calls `audible` once per strip, every time the rack
+        // is read. With `any_solo()` rescanning inside it that was a million
+        // comparisons and two allocations per channel.
+        let mut mixer = Mixer::new();
+        for index in 0..1_000 {
+            mixer.add(ChannelKind::Track, format!("Track {index}"));
+        }
+        let started = std::time::Instant::now();
+        let any_solo = mixer.any_solo();
+        let audible = mixer
+            .channels()
+            .iter()
+            .filter(|channel| mixer.audible_with(channel.id, any_solo))
+            .count();
+        let elapsed = started.elapsed();
+
+        assert_eq!(
+            audible, 1_001,
+            "nothing is soloed, so everything is audible"
+        );
+        assert!(
+            elapsed.as_millis() < 100,
+            "reading a 1 000-strip rack took {} ms",
+            elapsed.as_millis()
+        );
+    }
+
+    #[test]
+    fn an_input_that_is_not_monitored_is_silent_in_the_mix() {
+        // ⛔ **Choosing an input is not the same as hearing it.** A producer
+        // tracking a loud amp in the same room wants the take recorded and their
+        // monitors quiet — and the take still gets it, because recording taps
+        // the device buffer rather than the graph.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Amp");
+        mixer.get_mut(track).expect("exists").input = Some(0);
+        assert!(
+            !mixer.get(track).expect("exists").monitor,
+            "monitoring was on by default"
+        );
+
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        assert!(
+            output.iter().all(|sample| sample.abs() < 1e-9),
+            "an unmonitored input reached the mix: {output:?}"
+        );
+    }
+
+    #[test]
+    fn turning_monitoring_on_lets_the_input_through() {
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        mixer.get_mut(track).expect("exists").input = Some(0);
+        mixer.get_mut(track).expect("exists").monitor = true;
+
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        assert!(
+            output[0].abs() > 0.1,
+            "monitoring did nothing: {}",
+            output[0]
+        );
+    }
+
+    #[test]
+    fn monitoring_is_off_by_default_because_the_alternative_is_feedback() {
+        // ⚠ A channel that monitored the moment an input was chosen would put
+        // a microphone into the speakers it is pointed at.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Mic");
+        assert!(!mixer.get(track).expect("exists").monitor);
+    }
+
+    #[test]
+    fn a_corrupt_parent_loop_does_not_hang_the_mixer() {
+        // ⛔ `route` refuses to build a loop, but a project file is not obliged
+        // to have gone through `route`. An unbounded ancestry walk over one
+        // hangs the mixer, which on the settings thread is a frozen window.
+        let mut mixer = Mixer::new();
+        let a = mixer.add(ChannelKind::Group, "A");
+        let b = mixer.add(ChannelKind::Group, "B");
+        // Forge the loop directly, as a bad file would.
+        mixer.get_mut(a).expect("exists").parent = Some(b);
+        mixer.get_mut(b).expect("exists").parent = Some(a);
+        // Reaching this assertion at all is the test.
+        let _ = mixer.audible(a);
+    }
+}

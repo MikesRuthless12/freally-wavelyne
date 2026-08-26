@@ -19,8 +19,12 @@
     "title": "许可协议"
   },
   "hints": {
+    "addTrack": "在混音台中添加一条音轨。",
+    "mute": "静音此通道。静音编组会同时静音其中的一切。",
     "panel": "显示或隐藏{{region}}。{{chord}}",
+    "resume": "重新打开音频设备。你的工程不受影响。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
+    "solo": "只听此通道。按住 Ctrl 单击可同时独奏多个。",
     "splitter": "拖动以调整{{region}}的大小。方向键微调，Home 折叠，End 还原。",
     "titlebar": "拖动此栏的任意位置可移动窗口。双击可最大化。",
     "windowClose": "关闭窗口并退出。",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "语言"
+  },
+  "mixer": {
+    "addTrack": "添加音轨",
+    "gain": "{{channel}} 推子",
+    "mute": "静音 {{channel}}",
+    "newTrack": "音轨 {{number}}",
+    "noEngine": "没有打开任何音频设备，因此暂时无可混音。",
+    "pan": "{{channel}} 声像",
+    "solo": "独奏 {{channel}}"
   },
   "panels": {
     "editor": "编辑器",
@@ -124,8 +137,13 @@
     "resize": "调整 {{region}} 大小"
   },
   "status": {
+    "deviceStopped": "{{device}} 已停止。",
     "idle": "就绪。把指针移到任意位置，即可看到它的用途。",
-    "label": "状态栏"
+    "label": "状态栏",
+    "resume": "恢复",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "音频设备",
+    "xruns": "{{count}} 次断音"
   },
   "theme": {
     "dark": "深色",

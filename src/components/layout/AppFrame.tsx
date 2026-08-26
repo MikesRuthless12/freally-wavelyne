@@ -37,6 +37,8 @@ import { useTranslation } from 'react-i18next';
 import { observeScale } from '../../lib/uiScale';
 import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
 
+import { MixerRack } from '../mixer/MixerRack';
+
 import { Region } from './Region';
 import { Splitter } from './Splitter';
 
@@ -183,6 +185,8 @@ export function AppFrame() {
       {shown.mixer && (
         <Splitter id="mixer" orientation="horizontal" grows="end" label={names.mixer ?? ''} />
       )}
+      {/* ⚠ The first region with something in it. Every other one still
+          renders its honest empty state until the phase that fills it. */}
       <Region
         glyph="mixer"
         title={names.mixer ?? ''}
@@ -190,7 +194,9 @@ export function AppFrame() {
         testId="region-mixer"
         size="mixer"
         show={shown.mixer}
-      />
+      >
+        <MixerRack />
+      </Region>
     </main>
   );
 }

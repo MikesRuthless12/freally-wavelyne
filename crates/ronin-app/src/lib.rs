@@ -109,3 +109,115 @@ mod tests {
         );
     }
 }
+
+/// What the audio engine is actually doing.
+///
+/// ⛔ **Every field is what happened, not what was asked for.** Build Philosophy
+/// §5, and it is why `ronin_audio::engine::Controls` publishes rather than
+/// echoes: a UI drawing the position it requested would be a playhead that
+/// predicts, which § 5 forbids by name.
+///
+/// ⚠ `running: false` with a `failure` is a real, renderable state — a laptop
+/// mid-driver-update, a container with no ALSA, a Mac that has not been given
+/// permission. None of them is a reason for the application not to start.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct AudioStatus {
+    /// Is a device open and rendering?
+    pub running: bool,
+    /// Why not, if not. ⚠ Text, because there is nothing actionable to match on.
+    pub failure: Option<String>,
+    /// What the output device is called.
+    ///
+    /// ⛔ **The banner names it.** TASK-035: "the audio device stopped" tells a
+    /// producer with three interfaces nothing at all.
+    pub device: Option<String>,
+    /// The rate it opened at. ⚠ `0` when nothing is open.
+    pub sample_rate: u32,
+    /// The playhead, in subticks, as the audio thread last published it.
+    pub position: u64,
+    /// ⛔ Device gaps. Never smoothed, never reset except by the user.
+    pub xruns: u32,
+    /// Has the stream stopped on its own? ⚠ An interface unplugged mid-session.
+    pub stopped: bool,
+}
+
+/// One mixer strip, as the UI draws it.
+///
+/// ⚠ **A projection of `ronin_audio::mixer::Channel`, not a second copy of
+/// it.** The engine owns the mixer; this is what the seam hands across for
+/// drawing, rebuilt from the engine on every read. There is no path that lets
+/// the UI's copy drift, because the UI has no copy — it has this frame's answer.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelStrip {
+    /// Stable across graph rebuilds.
+    pub id: u32,
+    /// The track's name. ⛔ One name — a track *is* its mixer channel.
+    pub name: String,
+    /// `track`, `group` or `master`.
+    pub kind: String,
+    /// Fader position, in decibels.
+    pub gain_db: f32,
+    /// −1.0 hard left … 1.0 hard right.
+    pub pan: f32,
+    /// Silenced by its own button.
+    pub mute: bool,
+    /// Lit by its own button.
+    pub solo: bool,
+    /// ⛔ Whether it can actually be **heard**, which is not the same as
+    /// `!mute`: solo, a muted group and a soloed descendant all change it. The
+    /// engine works it out so the UI cannot get the rule wrong a second time.
+    pub audible: bool,
+    /// Which meter slot draws this strip, if any.
+    pub meter: Option<u32>,
+}
+
+/// The whole rack.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct MixerState {
+    /// Every strip, master last.
+    pub strips: Vec<ChannelStrip>,
+}
+
+/// The folder takes are written into.
+///
+/// ⚠ **Beside the application's data, not inside a project** — there is no
+/// project model until Phase 3. TASK-041A moves them into the `.ronin` container
+/// when there is one to move them into; until then a take is a file a producer
+/// can find, which is better than a take that only exists in memory.
+#[must_use]
+pub fn takes_dir() -> Option<std::path::PathBuf> {
+    let dir = store::data_dir()?.join("Takes");
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
+/// What the UI is told about recording.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct RecordStatus {
+    /// Is a channel armed?
+    pub armed: bool,
+    /// Is a take being written right now?
+    pub writing: bool,
+    /// Where the last take went, if there was one.
+    pub last_take: Option<String>,
+    /// How many frames it holds.
+    pub last_frames: u64,
+    /// ⛔ Why the last take is shorter than the performance was, if it is.
+    ///
+    /// ⚠ A disk that filled. The take is still valid and still playable — this
+    /// is what the UI says *about* it, never a reason to hide it.
+    pub truncated_by: Option<String>,
+    /// ⛔ Samples the audio thread had nowhere to put — a gap in the take.
+    ///
+    /// Never smoothed and never hidden at zero: a producer needs to know this is
+    /// zero as much as they need to know it is four hundred.
+    pub dropped: u64,
+}

@@ -19,8 +19,12 @@
     "title": "Contrat de licence"
   },
   "hints": {
+    "addTrack": "Ajoute une piste à la console.",
+    "mute": "Coupe ce canal. Couper un groupe coupe tout ce qu’il contient.",
     "panel": "Afficher ou masquer {{region}}. {{chord}}",
+    "resume": "Rouvre le périphérique audio. Votre projet est intact.",
     "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
+    "solo": "N’écouter que ce canal. Ctrl+clic pour en isoler plusieurs.",
     "splitter": "Faites glisser pour redimensionner {{region}}. Les flèches le déplacent, Origine le replie, Fin le restaure.",
     "titlebar": "Faites glisser n'importe où sur cette barre pour déplacer la fenêtre. Double-cliquez pour l'agrandir.",
     "windowClose": "Fermer la fenêtre et quitter.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Langue"
+  },
+  "mixer": {
+    "addTrack": "Ajouter une piste",
+    "gain": "Curseur de {{channel}}",
+    "mute": "Couper {{channel}}",
+    "newTrack": "Piste {{number}}",
+    "noEngine": "Aucun périphérique audio n'est ouvert, il n'y a donc rien à mixer pour l'instant.",
+    "pan": "Panoramique de {{channel}}",
+    "solo": "Isoler {{channel}}"
   },
   "panels": {
     "editor": "Éditeur",
@@ -124,8 +137,13 @@
     "resize": "Redimensionner {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} s’est arrêté.",
     "idle": "Prêt. Pointez n'importe quel élément pour savoir ce qu'il fait.",
-    "label": "Barre d'état"
+    "label": "Barre d'état",
+    "resume": "Reprendre",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Le périphérique audio",
+    "xruns": "{{count}} coupures"
   },
   "theme": {
     "dark": "Sombre",

@@ -19,8 +19,12 @@
     "title": "Umowa licencyjna"
   },
   "hints": {
+    "addTrack": "Dodaje ścieżkę do miksera.",
+    "mute": "Wycisza ten kanał. Wyciszenie grupy wycisza wszystko w niej.",
     "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
+    "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
+    "solo": "Słuchaj tylko tego kanału. Ctrl+kliknięcie, aby wybrać więcej niż jeden.",
     "splitter": "Przeciągnij, aby zmienić rozmiar: {{region}}. Strzałki przesuwają, Home zwija, End przywraca.",
     "titlebar": "Przeciągnij w dowolnym miejscu tego paska, aby przesunąć okno. Kliknij dwukrotnie, aby je zmaksymalizować.",
     "windowClose": "Zamknij okno i zakończ.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Język"
+  },
+  "mixer": {
+    "addTrack": "Dodaj ścieżkę",
+    "gain": "Suwak {{channel}}",
+    "mute": "Wycisz {{channel}}",
+    "newTrack": "Ścieżka {{number}}",
+    "noEngine": "Żadne urządzenie audio nie jest otwarte, więc nie ma jeszcze czego miksować.",
+    "pan": "Panorama {{channel}}",
+    "solo": "Solo na {{channel}}"
   },
   "panels": {
     "editor": "Edytor",
@@ -124,8 +137,13 @@
     "resize": "Zmień rozmiar: {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} zatrzymało się.",
     "idle": "Gotowe. Wskaż dowolny element, aby zobaczyć, co robi.",
-    "label": "Pasek stanu"
+    "label": "Pasek stanu",
+    "resume": "Wznów",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Urządzenie audio",
+    "xruns": "{{count}} przerw"
   },
   "theme": {
     "dark": "Ciemny",

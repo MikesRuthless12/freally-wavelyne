@@ -24,11 +24,740 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
 use ronin_app::crash::{self, CrashKind, CrashReport};
 use ronin_app::store;
 use ronin_app::window::{DisplayBounds, WindowGeometry};
 use ronin_app::BuildInfo;
+use ronin_audio::engine::{Controls, Engine};
+use ronin_audio::meter::Meters;
+use ronin_audio::mixer::Mixer;
+use ronin_audio::record::{Arm, SampleRing, TakeSession};
+use ronin_audio::schedule;
+use ronin_audio::transport::Transport;
 use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+
+/// How many channels the meter bank holds.
+///
+/// ⛔ **The maximum, allocated once.** It was `2` — sized for a stereo device
+/// buffer — which is what made every track's meter dead: `Mixer::to_graph`
+/// meters each channel at its own index, so a bank of two had no slot for
+/// anything past the first track and latched `overflowed` for ever.
+///
+/// ⚠ A slot is about 24 bytes, so the whole bank is a few tens of kilobytes.
+/// Sizing it to the session instead would mean reallocating while the audio
+/// thread reads it, which is the one thing it must never do.
+const METER_CHANNELS: usize = ronin_audio::meter::MAX_METER_CHANNELS;
+
+/// What the seam holds on behalf of the audio engine.
+///
+/// ⛔ **The `Engine` is NOT here, and that is forced rather than chosen.**
+/// `cpal::Stream` is not `Send`, so it cannot live in Tauri state — which
+/// requires `Send + Sync + 'static`. It is owned by a thread of its own, which
+/// is where it has to be anyway: TASK-035's hot-plug means stopping and
+/// reopening the device without touching anything else, and that needs a thread
+/// that owns the stream and can be told to restart.
+///
+/// ⚠ What crosses the seam is only what is genuinely shareable: two atomics
+/// bundles and a status the audio thread never touches.
+struct Audio {
+    controls: Arc<Controls>,
+    meters: Arc<Meters>,
+    /// ⛔ **TASK-035.** Set by *Resume*; the device thread takes it and reopens.
+    reopen: Arc<AtomicBool>,
+    /// Which channel is armed, and where it punches. ⚠ One, at Phase 2 — see
+    /// `record_arm`.
+    arm: Arc<Arm>,
+    /// The ring the audio callback pushes captured samples into.
+    ///
+    /// ⚠ Allocated once and shared with every `Engine` the device thread opens,
+    /// so a reopen does not lose a take in progress.
+    take_ring: Arc<SampleRing>,
+    /// The take being written, if one is.
+    take: Mutex<Option<TakeSession>>,
+    /// What the last finished take was. ⚠ So the UI can name the file.
+    ///
+    /// ⚠ `Arc`, because the thread that closes the file writes into it — see
+    /// `record_stop`, which must not join on the UI thread.
+    last_take: Arc<Mutex<ronin_app::RecordStatus>>,
+    /// Is a take still being closed? ⚠ The window between *Stop* and the file
+    /// being on disk, which on a stalled disk is not instant.
+    finishing: Arc<AtomicBool>,
+    /// ⛔ Which take this is, within this run. **Monotonic — unlike a clock.**
+    ///
+    /// ⚠ The take name needs something that cannot repeat and cannot go
+    /// backwards. A wall clock does both. See `record_start`.
+    take_seq: AtomicU64,
+    /// ⚠ So *Resume* wakes the thread rather than waiting for its next poll.
+    device_thread: Mutex<Option<std::thread::Thread>>,
+    /// ⛔ **The mixer, and the seam owns it.** A `Mutex` is correct here and
+    /// only here: the UI thread reads and edits it, and the audio thread never
+    /// touches it — what reaches the callback is a `RenderPlan` built from it
+    /// and handed over by `schedule`, which is the whole point of that module.
+    ///
+    /// ⚠ `Arc`, because the device thread reads it too: every reopen rebuilds
+    /// the plan from whatever the mixer currently says, which is what makes
+    /// *Resume* pick up where the session left off rather than at unity.
+    mixer: Arc<Mutex<Mixer>>,
+    /// Publishes rebuilt plans. ⚠ On the UI thread, never the audio one.
+    ///
+    /// ⛔ **`Option`, and replaced on every reopen.** A `schedule` channel is
+    /// bound to one `AudioSide`, and reopening the device makes a new one — so
+    /// the scheduler the seam publishes into has to be swapped with it, or every
+    /// fader move after a reconnect would post plans into a channel nothing
+    /// reads. `None` is the window while the device is closed.
+    scheduler: Arc<Mutex<Option<schedule::Scheduler>>>,
+    /// ⚠ A `Mutex`, and it is fine here: only the UI thread and the engine
+    /// thread's setup touch it. ⛔ The audio callback never does — that is the
+    /// whole reason `Controls` is atomics instead.
+    health: Arc<Mutex<Health>>,
+}
+
+/// Whether the device opened, and why not if it did not.
+#[derive(Clone, Debug, Default)]
+struct Health {
+    running: bool,
+    failure: Option<String>,
+    /// What the device is called, for the banner.
+    device: Option<String>,
+    /// The rate it opened at.
+    sample_rate: u32,
+}
+
+/// Opens the device on a thread of its own and leaves it running.
+///
+/// ⛔ **A failure here is not fatal and must never be.** A laptop with its
+/// audio driver mid-update, a container with no ALSA, a Mac that has not been
+/// given permission — all of them still get an application window, with a
+/// banner, rather than a process that refuses to start.
+fn start_audio() -> Audio {
+    let meters = Arc::new(Meters::new(METER_CHANNELS));
+    let controls = Arc::new(Controls::default());
+    let health = Arc::new(Mutex::new(Health::default()));
+    let mixer = Arc::new(Mutex::new(Mixer::new()));
+    let scheduler: Arc<Mutex<Option<schedule::Scheduler>>> = Arc::new(Mutex::new(None));
+    let reopen = Arc::new(AtomicBool::new(false));
+    let arm = Arc::new(Arm::default());
+    // ⚠ Half a second of eight channels at 48 kHz. Big enough that a disk
+    // stalling for a few hundred milliseconds costs nothing; small enough that
+    // the latency it can hide is bounded.
+    let take_ring = Arc::new(SampleRing::new(1 << 18));
+
+    let meters_for_thread = Arc::clone(&meters);
+    let controls_for_thread = Arc::clone(&controls);
+    let health_for_thread = Arc::clone(&health);
+    let mixer_for_thread = Arc::clone(&mixer);
+    let scheduler_for_thread = Arc::clone(&scheduler);
+    let reopen_for_thread = Arc::clone(&reopen);
+    let arm_for_thread = Arc::clone(&arm);
+    let ring_for_thread = Arc::clone(&take_ring);
+
+    let handle = std::thread::Builder::new()
+        .name("ronin-audio-device".to_owned())
+        .spawn(move || {
+            // ⛔ **A loop, not a park.** TASK-035: an interface that is
+            // unplugged must be reopenable without restarting the application,
+            // and cpal's `Stream` is not `Send` — so the thread that owns it is
+            // the only thing that can close and reopen it.
+            loop {
+                // A fresh channel per attempt: an `AudioSide` belongs to one
+                // stream, so reopening makes a new pair.
+                let (fresh, audio_side) = schedule::channel();
+                if let Ok(mixer) = mixer_for_thread.lock() {
+                    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+                        fresh.publish(Box::new(plan));
+                    }
+                }
+
+                // ⛔ **Cleared BEFORE the stream opens, not after.** Clearing it
+                // afterwards discards an error the device raised during the open
+                // — and the park loop below then never exits, so `running` stays
+                // true, `AudioStatus.stopped` stays false, and the status bar
+                // draws a healthy device while the application is silent, with
+                // no *Resume* button offered. There is no recovery from that
+                // short of a restart.
+                controls_for_thread.clear_stopped();
+
+                let engine = Engine::start(
+                    audio_side,
+                    Transport::new(48_000),
+                    Arc::clone(&meters_for_thread),
+                    Arc::clone(&controls_for_thread),
+                    Arc::clone(&arm_for_thread),
+                    Arc::clone(&ring_for_thread),
+                );
+
+                match engine {
+                    Ok(engine) => {
+                        if let Ok(mut guard) = health_for_thread.lock() {
+                            guard.running = true;
+                            guard.failure = None;
+                            guard.device = Some(engine.device_name().to_owned());
+                            guard.sample_rate = engine.sample_rate();
+                        }
+                        // ⚠ The seam can publish again only now that a live
+                        // channel exists.
+                        if let Ok(mut slot) = scheduler_for_thread.lock() {
+                            *slot = Some(fresh);
+                        }
+
+                        // ⛔ **Rebuilt from the mixer AFTER the device is open.**
+                        // `Engine::start` blocks for as long as the driver takes
+                        // — half a second to two seconds is normal — and
+                        // `republish` no-ops while the scheduler slot is `None`.
+                        // So a fader dragged during that window was kept by the
+                        // mixer and never reached the plan: the device came back
+                        // playing at the old gain while the strip showed the new
+                        // one, until some other control happened to republish.
+                        if let Ok(mixer) = mixer_for_thread.lock() {
+                            if let Ok(slot) = scheduler_for_thread.lock() {
+                                if let Some(scheduler) = slot.as_ref() {
+                                    if let Ok(plan) =
+                                        mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES)
+                                    {
+                                        scheduler.publish(Box::new(plan));
+                                    }
+                                }
+                            }
+                        }
+
+                        // ⛔ Hold the stream until it fails or *Resume* asks for
+                        // a reopen. `park_timeout` rather than `park`, so a
+                        // stream that dies without anyone unparking us is still
+                        // noticed — a missed unpark would otherwise leave the
+                        // application silent with no banner.
+                        // ⛔ **Whether the exit was ASKED FOR is remembered.**
+                        // Both this loop and the wait below used to consume
+                        // `reopen`, and this one tests before it ever parks — so
+                        // a *Resume* pressed at any point during `Engine::start`
+                        // (half a second to two, and the status bar shows the
+                        // banner for all of it) was eaten here. The device that
+                        // had just opened was torn straight back down, and the
+                        // wait below then found `reopen` already false and parked
+                        // for ever. One press guaranteed a second was needed, and
+                        // impatient clicking never converged.
+                        let mut asked_to_reopen = false;
+                        while !controls_for_thread.stopped() {
+                            if reopen_for_thread.swap(false, Ordering::AcqRel) {
+                                asked_to_reopen = true;
+                                break;
+                            }
+                            std::thread::park_timeout(std::time::Duration::from_millis(250));
+                        }
+
+                        // ⚠ The scheduler goes first: publishing into a channel
+                        // whose `AudioSide` is about to be dropped would leak the
+                        // plan.
+                        if let Ok(mut slot) = scheduler_for_thread.lock() {
+                            *slot = None;
+                        }
+                        drop(engine);
+                        if let Ok(mut guard) = health_for_thread.lock() {
+                            guard.running = false;
+                        }
+
+                        // ⛔ **Wait to be asked, exactly like the failed-open
+                        // branch.** Falling straight back to the top reopens a
+                        // device that just failed, with no pause and no cap — a
+                        // Bluetooth headset that idles out, or an interface
+                        // another application holds exclusively, would be opened
+                        // and closed about three times a second for the life of
+                        // the session, climbing the xrun count and flickering the
+                        // status bar between the device name and the banner.
+                        //
+                        // ⚠ It is also what TASK-035 asks for: an unplugged
+                        // interface offers *Resume*, it does not silently
+                        // reconnect on its own.
+                        // ⚠ Skipped when the user has already asked — see
+                        // `asked_to_reopen` above. Waiting here after an explicit
+                        // *Resume* is what made one press cost two.
+                        while !asked_to_reopen && !reopen_for_thread.swap(false, Ordering::AcqRel) {
+                            std::thread::park_timeout(std::time::Duration::from_millis(500));
+                        }
+                    }
+                    Err(error) => {
+                        if let Ok(mut guard) = health_for_thread.lock() {
+                            guard.running = false;
+                            guard.failure = Some(error.to_string());
+                            guard.device = None;
+                            guard.sample_rate = 0;
+                        }
+                        drop(fresh);
+                        // ⚠ Wait to be asked again rather than spinning on a
+                        // device that is not there. A retry loop with no pause
+                        // is a core at 100 % on a laptop with no sound card.
+                        while !reopen_for_thread.swap(false, Ordering::AcqRel) {
+                            std::thread::park_timeout(std::time::Duration::from_millis(500));
+                        }
+                    }
+                }
+            }
+        })
+        .ok();
+
+    Audio {
+        controls,
+        meters,
+        mixer,
+        scheduler,
+        health,
+        reopen,
+        arm,
+        take_ring,
+        take: Mutex::new(None),
+        last_take: Arc::new(Mutex::new(ronin_app::RecordStatus::default())),
+        finishing: Arc::new(AtomicBool::new(false)),
+        take_seq: AtomicU64::new(0),
+        device_thread: Mutex::new(handle.map(|handle| handle.thread().clone())),
+    }
+}
+
+/// Arms or disarms a channel for recording.
+///
+/// ⚠ **One armed channel at Phase 2**, and that is a scope statement rather
+/// than a design. `Arm` is per-track state and the engine takes one tap; many
+/// armed tracks needs the taps carried in the render plan so the callback can
+/// walk a variable number without allocating. That is TASK-059's territory
+/// (take lanes) and it is recorded on TASK-033.
+#[tauri::command]
+fn record_arm(audio: tauri::State<'_, Audio>, channel: u32, armed: bool) {
+    audio.arm.set_armed(armed);
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        // ⚠ The arm captures whatever input the channel is patched to, so the
+        // two stay in step rather than being two separate settings.
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            audio.arm.set_input(strip.input.unwrap_or(0) as usize);
+        }
+    }
+}
+
+/// Turns monitoring on or off for a channel.
+#[tauri::command]
+fn mixer_set_monitor(audio: tauri::State<'_, Audio>, channel: u32, monitor: bool) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            strip.monitor = monitor;
+        }
+    }
+    republish(&audio);
+}
+
+/// Chooses which device input a channel captures.
+#[tauri::command]
+fn mixer_set_input(audio: tauri::State<'_, Audio>, channel: u32, input: Option<u16>) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            strip.input = input;
+        }
+    }
+    republish(&audio);
+}
+
+/// Opens a take and starts draining the ring into it.
+///
+/// ⛔ **It fails HERE if the folder is unwritable**, before a note is played —
+/// which is the difference between "choose another folder" and "that take is
+/// gone".
+#[tauri::command]
+fn record_start(audio: tauri::State<'_, Audio>) -> Result<String, String> {
+    if !audio.arm.armed() {
+        return Err("nothing is armed".to_owned());
+    }
+    let Ok(mut slot) = audio.take.lock() else {
+        return Err("the recorder is busy".to_owned());
+    };
+    if slot.is_some() {
+        return Err("a take is already being written".to_owned());
+    }
+
+    // ⛔ **A take still being closed blocks a new one, and that is deliberate.**
+    // `record_stop` hands the session to a writer thread that is still draining
+    // the ring and patching the header. Starting here would `clear()` that ring
+    // out from under it — losing the tail of the previous performance — and
+    // could hand the new take a name the old one is still writing.
+    //
+    // ⚠ The window is milliseconds on a healthy disk. Refusing with a reason a
+    // producer can act on is better than a take that is quietly short.
+    if audio.finishing.load(Ordering::Acquire) {
+        return Err("the previous take is still being written".to_owned());
+    }
+
+    let dir = ronin_app::takes_dir().ok_or_else(|| "no writable takes folder".to_owned())?;
+
+    // ⛔ **The ring is emptied first.** Whatever was still in it when the last
+    // take stopped would otherwise be the first thing written to this one — a
+    // fragment of the previous performance at the top of every take.
+    audio.take_ring.clear();
+
+    // ⛔ **A clock for the human, a COUNTER for uniqueness.** The comment here
+    // used to claim a monotonic counter and the code used a millisecond clock,
+    // which is not the same thing: a wall clock can go backwards over an NTP
+    // step or a DST change, and two takes inside one millisecond collide.
+    //
+    // ⚠ That mattered more than it looks. `TakeWriter::create` used
+    // `File::create`, which TRUNCATES — so a collision destroyed the take being
+    // written rather than failing. Both halves are fixed: the name carries a
+    // per-session sequence, and the writer now uses `create_new` so a collision
+    // is an error rather than a silent loss. ⚠ Found by the Phase Gate 2
+    // security review, which noticed the comment did not describe the code.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|since| since.as_secs())
+        .unwrap_or(0);
+
+    let mut opened = None;
+    for _ in 0..64 {
+        let seq = audio.take_seq.fetch_add(1, Ordering::Relaxed);
+        let candidate = dir.join(format!("take-{stamp}-{seq:04}.wav"));
+        match TakeSession::start(&candidate, 1, 48_000, Arc::clone(&audio.take_ring)) {
+            Ok(session) => {
+                opened = Some((candidate, session));
+                break;
+            }
+            // ⚠ The name was taken — by an earlier session, or by a take still
+            // closing. Step the sequence and try the next one.
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    let Some((path, session)) = opened else {
+        return Err("could not find an unused take name".to_owned());
+    };
+    *slot = Some(session);
+    Ok(path.to_string_lossy().into_owned())
+}
+
+/// Stops the take. ⛔ **Returns immediately; the file is closed off-thread.**
+///
+/// ⛔ **A Tauri sync command runs inline on the IPC thread, which is the UI
+/// thread.** `TakeSession::finish` sets the stop flag and then **joins** the
+/// writer, which may be inside a blocking `write` on a network share or a
+/// nearly-full disk. Joining here froze the whole window for as long as that
+/// took — and Ronin draws its own titlebar, so there is no OS chrome to fall
+/// back on: no repaint, no drag, and the ✕ does nothing.
+///
+/// ⚠ `TakeSession::drop` documents this exact hazard and refuses to join for
+/// it. This command used to do it anyway.
+#[tauri::command]
+fn record_stop(audio: tauri::State<'_, Audio>) -> Result<(), String> {
+    let session = {
+        let Ok(mut slot) = audio.take.lock() else {
+            return Err("the recorder is busy".to_owned());
+        };
+        slot.take()
+    };
+    let Some(session) = session else {
+        return Ok(());
+    };
+
+    // ⚠ Latched before the thread starts, so `record_status` reports "still
+    // finishing" rather than a take that has not been written yet.
+    audio.finishing.store(true, Ordering::Release);
+    let armed = audio.arm.armed();
+    let last = Arc::clone(&audio.last_take);
+    let finishing = Arc::clone(&audio.finishing);
+    let ring_for_report = Arc::clone(&audio.take_ring);
+
+    std::thread::Builder::new()
+        .name("ronin-take-finish".to_owned())
+        .spawn(move || {
+            let outcome = session.finish();
+            // ⚠ **Sampled after the drain, not before.** Anything the audio
+            // thread had nowhere to put while the writer was catching up belongs
+            // in this take's report — and reading it first missed exactly the
+            // drops a slow disk causes, which is when it matters most.
+            let dropped = ring_for_report.dropped();
+            if let Ok(mut guard) = last.lock() {
+                *guard = match outcome {
+                    Ok(take) => ronin_app::RecordStatus {
+                        armed,
+                        writing: false,
+                        last_take: Some(take.path.to_string_lossy().into_owned()),
+                        last_frames: take.frames,
+                        truncated_by: take.truncated_by,
+                        dropped,
+                    },
+                    // ⛔ A failure to patch the header is reported, not
+                    // swallowed — and the samples are still on disk, so
+                    // `wav::repair` can recover them.
+                    Err(error) => ronin_app::RecordStatus {
+                        armed,
+                        writing: false,
+                        last_take: None,
+                        last_frames: 0,
+                        truncated_by: Some(error.to_string()),
+                        dropped,
+                    },
+                };
+            }
+            finishing.store(false, Ordering::Release);
+        })
+        .map_err(|error| {
+            audio.finishing.store(false, Ordering::Release);
+            error.to_string()
+        })?;
+
+    Ok(())
+}
+
+/// What the recorder is doing.
+#[tauri::command]
+fn record_status(audio: tauri::State<'_, Audio>) -> ronin_app::RecordStatus {
+    let writing = audio
+        .take
+        .lock()
+        .map(|slot| slot.is_some())
+        .unwrap_or(false);
+    let mut status = audio
+        .last_take
+        .lock()
+        .map(|last| last.clone())
+        .unwrap_or_default();
+    status.armed = audio.arm.armed();
+    status.writing = writing;
+    if writing {
+        // ⚠ Live, so a gap is visible while it is happening rather than only in
+        // the report afterwards.
+        status.dropped = audio.take_ring.dropped();
+    }
+    status
+}
+
+/// Rebuilds the render graph and hands it to the audio thread.
+///
+/// ⛔ **Every mixer change goes through here**, so there is exactly one place
+/// that turns the model into a plan. A fader that wrote a gain into the running
+/// plan directly would be mutating something the audio thread is reading.
+///
+/// ⚠ It collects first. The audio thread refuses to swap while the retirement
+/// slot is full, so a scheduler that never collected would make every change
+/// land one block late — see `schedule::Scheduler::collect`.
+fn republish(audio: &Audio) {
+    let Ok(mixer) = audio.mixer.lock() else {
+        return;
+    };
+    let Ok(slot) = audio.scheduler.lock() else {
+        return;
+    };
+    // ⚠ `None` while the device is closed. A fader moved with no device open
+    // is not an error — the mixer keeps the change and the next reopen builds a
+    // plan from it, which is what makes *Resume* pick up where you left off.
+    let Some(scheduler) = slot.as_ref() else {
+        return;
+    };
+    scheduler.collect();
+    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+        scheduler.publish(Box::new(plan));
+    }
+}
+
+/// The rack, as it is right now.
+#[tauri::command]
+fn mixer_state(audio: tauri::State<'_, Audio>) -> ronin_app::MixerState {
+    let Ok(mixer) = audio.mixer.lock() else {
+        return ronin_app::MixerState::default();
+    };
+    let strips = mixer
+        .channels()
+        .iter()
+        .map(|channel| ronin_app::ChannelStrip {
+            id: channel.id.0,
+            name: channel.name.clone(),
+            kind: match channel.kind {
+                ronin_audio::mixer::ChannelKind::Track => "track",
+                ronin_audio::mixer::ChannelKind::Group => "group",
+                ronin_audio::mixer::ChannelKind::Master => "master",
+            }
+            .to_owned(),
+            gain_db: channel.gain_db,
+            pan: channel.pan,
+            mute: channel.mute,
+            solo: channel.solo,
+            // ⛔ Worked out by the engine, never by the UI. The solo rule is
+            // subtle enough that a second implementation would get it wrong.
+            audible: mixer.audible(channel.id),
+            // ⛔ **The channel's own index, which is what the plan meters.**
+            // This was `if channel.id == master { Some(0) } else { None }`, so
+            // every track strip was handed `null` and rendered a meter that
+            // could not move — throwing away the engine-side fix that gave each
+            // channel a tap. Found at Phase Gate 2, after the engine half was
+            // already corrected.
+            //
+            // ⚠ **`None` past the end of the bank, not a slot that cannot move.**
+            // The bank is `MAX_METER_CHANNELS` and the mixer is deliberately
+            // unbounded (FR-013), so a session with more channels than that has
+            // strips with nowhere to write. A strip that renders no meter is
+            // honest; one that renders a meter frozen at −∞ is the defect this
+            // field was fixed to remove, reappearing at a higher number.
+            meter: mixer
+                .index_of(channel.id)
+                .filter(|index| *index < ronin_audio::meter::MAX_METER_CHANNELS)
+                .and_then(|index| u32::try_from(index).ok()),
+        })
+        .collect();
+    ronin_app::MixerState { strips }
+}
+
+/// Adds a track and returns its id.
+#[tauri::command]
+fn mixer_add_track(audio: tauri::State<'_, Audio>, name: String) -> u32 {
+    let id = {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return 0;
+        };
+        mixer.add(ronin_audio::mixer::ChannelKind::Track, name).0
+    };
+    republish(&audio);
+    id
+}
+
+/// Moves a fader.
+#[tauri::command]
+fn mixer_set_gain(audio: tauri::State<'_, Audio>, channel: u32, gain_db: f32) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            strip.gain_db = gain_db;
+        }
+    }
+    republish(&audio);
+}
+
+/// Moves a pan control.
+#[tauri::command]
+fn mixer_set_pan(audio: tauri::State<'_, Audio>, channel: u32, pan: f32) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            strip.pan = pan;
+        }
+    }
+    republish(&audio);
+}
+
+/// Presses mute.
+#[tauri::command]
+fn mixer_set_mute(audio: tauri::State<'_, Audio>, channel: u32, mute: bool) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        if let Some(strip) = mixer.get_mut(ronin_audio::mixer::ChannelId(channel)) {
+            strip.mute = mute;
+        }
+    }
+    republish(&audio);
+}
+
+/// Presses solo. `additive` is the `Ctrl`/`Cmd` modifier.
+#[tauri::command]
+fn mixer_press_solo(audio: tauri::State<'_, Audio>, channel: u32, additive: bool) {
+    {
+        let Ok(mut mixer) = audio.mixer.lock() else {
+            return;
+        };
+        let mode = if additive {
+            ronin_audio::mixer::SoloMode::Add
+        } else {
+            ronin_audio::mixer::SoloMode::Exclusive
+        };
+        mixer.press_solo(ronin_audio::mixer::ChannelId(channel), mode);
+    }
+    republish(&audio);
+}
+
+/// Clears a latched clip indicator. ⚠ The only thing that does.
+#[tauri::command]
+fn meter_clear_clip(audio: tauri::State<'_, Audio>, channel: u32) {
+    audio.meters.clear_clip(channel as usize);
+}
+
+/// Starts playback.
+#[tauri::command]
+fn transport_play(audio: tauri::State<'_, Audio>) {
+    audio.controls.play();
+}
+
+/// Stops the transport, leaving the playhead where it is.
+#[tauri::command]
+fn transport_stop(audio: tauri::State<'_, Audio>) {
+    audio.controls.stop();
+}
+
+/// Starts recording, through any count-in.
+#[tauri::command]
+fn transport_record(audio: tauri::State<'_, Audio>) {
+    audio.controls.record();
+}
+
+/// Moves the playhead, in subticks.
+#[tauri::command]
+fn transport_locate(audio: tauri::State<'_, Audio>, subticks: u64) {
+    audio.controls.locate(subticks);
+}
+
+/// What the engine is actually doing.
+///
+/// ⛔ Everything here is what happened, not what was asked for — § 5.
+#[tauri::command]
+fn audio_status(audio: tauri::State<'_, Audio>) -> ronin_app::AudioStatus {
+    let health = audio
+        .health
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_default();
+    ronin_app::AudioStatus {
+        running: health.running,
+        failure: health.failure,
+        device: health.device,
+        sample_rate: health.sample_rate,
+        position: audio.controls.position(),
+        xruns: audio.controls.xruns(),
+        stopped: audio.controls.stopped(),
+    }
+}
+
+/// Clears the xrun counter. ⚠ The only thing that does.
+#[tauri::command]
+fn audio_clear_xruns(audio: tauri::State<'_, Audio>) {
+    audio.controls.clear_xruns();
+}
+
+/// ⛔ **TASK-035’s *Resume*.** Closes whatever is open and opens the default
+/// device again.
+///
+/// ⚠ It does not report success: opening a device takes as long as the driver
+/// takes, and a command that blocked on it would block the UI thread. The
+/// outcome arrives through `audio_status`, which is where every other fact about
+/// the engine already comes from.
+#[tauri::command]
+fn audio_reopen(audio: tauri::State<'_, Audio>) {
+    audio
+        .reopen
+        .store(true, std::sync::atomic::Ordering::Release);
+    // ⚠ Unparked so *Resume* is immediate rather than waiting out the poll.
+    if let Ok(thread) = audio.device_thread.lock() {
+        if let Some(thread) = thread.as_ref() {
+            thread.unpark();
+        }
+    }
+}
 
 /// The label of the one window Ronin opens. ⚠ It matches `tauri.conf.json`'s
 /// default; a second window arrives with FR-008 in a later phase.
@@ -410,14 +1139,106 @@ fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Which origin may read the meter snapshot.
+///
+/// ⛔ **An allowlist, echoed back — not `*`.** `Access-Control-Allow-Origin`
+/// carries exactly one origin, and the app's is not the same string on every
+/// platform: `http://tauri.localhost` on Windows, `tauri://localhost`
+/// elsewhere. So the request's own `Origin` is matched against the list and
+/// echoed back when it belongs.
+///
+/// ⚠ **The dev server is on the list in debug builds only.** `tauri dev` serves
+/// the page from `http://127.0.0.1:1420`, so a release-only origin would leave
+/// every meter dead in development — the exact bug this header was added to
+/// fix, moved rather than removed. `debug_assertions` keeps it out of a shipped
+/// binary.
+///
+/// ⚠ An unrecognised or absent `Origin` is given the production origin, which
+/// the browser then refuses to match. That is the safe direction to fail.
+fn allowed_origin(headers: &tauri::http::HeaderMap) -> &'static str {
+    #[cfg(windows)]
+    const APP: &str = "http://tauri.localhost";
+    #[cfg(not(windows))]
+    const APP: &str = "tauri://localhost";
+
+    const ALLOWED: &[&str] = &[
+        APP,
+        #[cfg(debug_assertions)]
+        "http://127.0.0.1:1420",
+        #[cfg(debug_assertions)]
+        "http://localhost:1420",
+    ];
+
+    headers
+        .get("Origin")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|origin| ALLOWED.iter().find(|allowed| **allowed == origin).copied())
+        .unwrap_or(APP)
+}
+
 fn main() {
     install_panic_hook();
 
     // ⚠ `expect` rather than a graceful path: if the webview cannot be created
     // there is no window to show an error in, and a process with no UI and no
     // exit is worse than a crash somebody can report.
+    let audio = start_audio();
+    let meters_for_protocol = Arc::clone(&audio.meters);
+
+    // ⚠ The `#[allow]` belongs to the builder chain below, whose final
+    // `.expect()` is deliberate — see the comment above it. Anything inserted
+    // between an attribute and its statement silently moves the exemption onto
+    // the wrong thing, which is exactly what happened here once.
     #[allow(clippy::expect_used)]
     tauri::Builder::default()
+        .manage(audio)
+        // ⛔ **The meters do NOT go through `invoke`.** The roadmap is explicit
+        // — *"a meter through a JSON channel is a meter that lies under load"* —
+        // because `invoke` is a queue: under load the replies arrive late and in
+        // a batch, so the meter draws the past while claiming to draw now. This
+        // hands back the raw bytes of the atomics the audio thread wrote, with
+        // no serialiser anywhere in the path.
+        //
+        // ⚠ The layout is mirrored by hand in `src/lib/meterBridge.ts`, and both
+        // sides assert the same literal buffer. See `meter.rs`.
+        .register_uri_scheme_protocol("meter", move |_app, request| {
+            let mut body = vec![0_u8; meters_for_protocol.snapshot_len()];
+            let written = meters_for_protocol.snapshot_into(&mut body).unwrap_or(0);
+            body.truncate(written);
+            tauri::http::Response::builder()
+                // ⛔ **`Access-Control-Allow-Origin`, or the meters never
+                // arrive.** The snapshot is served from a *different origin*
+                // than the page — `meter://localhost` against `tauri://localhost`,
+                // and `http://meter.localhost` against `http://tauri.localhost`
+                // on Windows. Tauri does not add CORS headers to a
+                // user-registered scheme; its own built-in `asset:` and `tauri:`
+                // protocols set this by hand for exactly this reason.
+                //
+                // ⚠ **The app's own origin, not `*`.** The wildcard worked and
+                // was not exploitable — the scheme is a webview interception,
+                // not a socket, so there is nothing off-machine to reach it —
+                // but a header copied to a future protocol that *does* serve
+                // something worth reading would be. See `allowed_origin`.
+                //
+                // ⚠ The CSP already allows the scheme — **CSP is not CORS.**
+                // Without this the browser issues the GET (so the bank is still
+                // drained sixty times a second), then discards the response,
+                // `fetch` rejects, and every meter in the mixer sits at −∞ for
+                // the whole session. Found at Phase Gate 2; no test could see it,
+                // because the layout gate decodes a literal buffer and Playwright
+                // short-circuits on `hasBackend()`.
+                .header(
+                    "Access-Control-Allow-Origin",
+                    allowed_origin(request.headers()),
+                )
+                .header("Content-Type", "application/octet-stream")
+                // ⚠ A meter must never be cached. A cached meter is a meter
+                // showing the past, which is the failure this path exists to
+                // avoid.
+                .header("Cache-Control", "no-store")
+                .body(body)
+                .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+        })
         .invoke_handler(tauri::generate_handler![
             build_info,
             window_minimize,
@@ -432,6 +1253,26 @@ fn main() {
             crash_open_folder,
             splash_finished,
             open_external,
+            transport_play,
+            transport_stop,
+            transport_record,
+            transport_locate,
+            audio_status,
+            audio_clear_xruns,
+            audio_reopen,
+            mixer_state,
+            mixer_add_track,
+            mixer_set_gain,
+            mixer_set_pan,
+            mixer_set_mute,
+            mixer_press_solo,
+            mixer_set_monitor,
+            mixer_set_input,
+            record_arm,
+            record_start,
+            record_stop,
+            record_status,
+            meter_clear_clip,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
@@ -563,5 +1404,52 @@ mod tests {
         // not a floating panel, and a transparent window on Windows loses the
         // drop shadow and the snap preview.
         assert_eq!(value["app"]["windows"][0]["transparent"], false);
+    }
+
+    #[test]
+    fn the_meter_origin_is_never_a_wildcard() {
+        // ⛔ It was `*`. That was not exploitable — the scheme is a webview
+        // interception rather than a socket, so nothing off-machine can reach it
+        // — but a header copied to a future protocol serving something worth
+        // reading would be. This asserts the shape, so the wildcard cannot come
+        // back by being pasted somewhere new.
+        let empty = tauri::http::HeaderMap::new();
+        let fallback = allowed_origin(&empty);
+        assert_ne!(fallback, "*", "the meter scheme is answering every origin");
+        assert!(
+            fallback.contains("localhost"),
+            "an absent Origin should fall back to the app's own: {fallback}"
+        );
+    }
+
+    #[test]
+    fn an_unknown_origin_is_not_echoed_back() {
+        // ⚠ The failure to avoid is echoing whatever asked, which is a wildcard
+        // wearing a disguise.
+        let mut headers = tauri::http::HeaderMap::new();
+        headers.insert(
+            "Origin",
+            tauri::http::HeaderValue::from_static("https://example.invalid"),
+        );
+        let answer = allowed_origin(&headers);
+        assert_ne!(answer, "https://example.invalid", "it echoed a stranger");
+    }
+
+    #[test]
+    fn the_apps_own_origin_is_allowed() {
+        // ⚠ The other half: an allowlist that allows nothing would make every
+        // meter dead, which is the bug the header was added to fix.
+        let origin = if cfg!(windows) {
+            "http://tauri.localhost"
+        } else {
+            "tauri://localhost"
+        };
+        let mut headers = tauri::http::HeaderMap::new();
+        let value = match tauri::http::HeaderValue::from_str(origin) {
+            Ok(value) => value,
+            Err(error) => panic!("the app origin is not a header value: {error}"),
+        };
+        headers.insert("Origin", value);
+        assert_eq!(allowed_origin(&headers), origin);
     }
 }
