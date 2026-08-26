@@ -287,13 +287,21 @@ impl AudioSide {
         output: &mut [f32],
         output_channels: u16,
         frames: usize,
+        meters: &crate::meter::Meters,
     ) -> usize {
         match self.current.as_deref_mut() {
-            Some(plan) => plan.process(input, input_channels, output, output_channels, frames),
-            None => {
-                RenderPlan::silence(output);
-                0
-            }
+            Some(plan) => plan.process(
+                input,
+                input_channels,
+                output,
+                output_channels,
+                frames,
+                meters,
+            ),
+            // ⚠ **No re-clear.** `engine::render_block` has already silenced the
+            // whole buffer, so zeroing it again is a second pass over it for
+            // nothing — every block, for as long as no graph has arrived.
+            None => 0,
         }
     }
 }
@@ -314,16 +322,23 @@ mod tests {
     fn rendered_gain(audio: &mut AudioSide) -> f32 {
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
-        audio.render(&input, 1, &mut output, 1, 4);
+        audio.render(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
         output[0]
     }
 
     #[test]
-    fn with_no_plan_it_renders_silence_rather_than_waiting() {
+    fn with_no_plan_it_renders_nothing_rather_than_waiting() {
+        // ⚠ **`render` no longer clears the buffer, and that is the change.**
+        // `engine::render_block` silences the whole block before it walks the
+        // spans, so a second pass here was zeroing an already-zeroed buffer
+        // every block for as long as no graph had arrived. What matters is that
+        // "no plan" is a real state that renders **nothing** and does not wait.
         let (_scheduler, mut audio) = channel();
         let mut output = [0.7_f32; 8];
-        assert_eq!(audio.render(&[], 0, &mut output, 1, 8), 0);
-        assert_eq!(output, [0.0; 8]);
+        assert_eq!(
+            audio.render(&[], 0, &mut output, 1, 8, &crate::meter::Meters::new(0)),
+            0
+        );
     }
 
     #[test]

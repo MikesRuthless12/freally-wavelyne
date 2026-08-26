@@ -19,8 +19,12 @@
     "title": "Lizenzvereinbarung"
   },
   "hints": {
+    "addTrack": "Dem Mischpult eine Spur hinzufügen.",
+    "mute": "Diesen Kanal stummschalten. Eine stumme Gruppe schaltet alles darin stumm.",
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
+    "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
+    "solo": "Nur diesen Kanal hören. Mit Strg-Klick mehrere solo schalten.",
     "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
     "titlebar": "An einer beliebigen Stelle dieser Leiste ziehen, um das Fenster zu verschieben. Doppelklick maximiert es.",
     "windowClose": "Fenster schließen und beenden.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Sprache"
+  },
+  "mixer": {
+    "addTrack": "Spur hinzufügen",
+    "gain": "Regler für {{channel}}",
+    "mute": "{{channel}} stummschalten",
+    "newTrack": "Spur {{number}}",
+    "noEngine": "Es ist kein Audiogerät geöffnet, also gibt es noch nichts zu mischen.",
+    "pan": "Panorama für {{channel}}",
+    "solo": "{{channel}} solo schalten"
   },
   "panels": {
     "editor": "Editor",
@@ -124,8 +137,13 @@
     "resize": "{{region}} in der Größe ändern"
   },
   "status": {
+    "deviceStopped": "{{device}} hat gestoppt.",
     "idle": "Bereit. Zeigen Sie auf etwas, um zu sehen, was es tut.",
-    "label": "Statusleiste"
+    "label": "Statusleiste",
+    "resume": "Fortsetzen",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Das Audiogerät",
+    "xruns": "{{count}} Aussetzer"
   },
   "theme": {
     "dark": "Dunkel",

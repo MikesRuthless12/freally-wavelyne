@@ -7,8 +7,10 @@ import type { Direction } from "./Direction";
  * ⚠ **`id` is not `name`.** Two interfaces of the same model on one machine
  * have the same name, and a user who chose "the second one" must get the second
  * one back after a relaunch. The id carries the host as well, because the same
- * hardware appears under WASAPI and under ASIO with the same name and very
- * different behaviour.
+ * hardware appears under more than one host — and, on Windows, under more than
+ * one *mode* of the same host — with the same name and very different
+ * behaviour. ⚠ WASAPI shared, WASAPI exclusive and `IAudioClient3` are the
+ * three that matter here; see TASK-097B.
  */
 export type DeviceInfo = { 
 /**

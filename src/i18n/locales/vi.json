@@ -19,8 +19,12 @@
     "title": "Thoả thuận cấp phép"
   },
   "hints": {
+    "addTrack": "Thêm một track vào bàn trộn.",
+    "mute": "Tắt tiếng kênh này. Tắt tiếng một nhóm sẽ tắt tiếng mọi thứ bên trong.",
     "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
+    "resume": "Mở lại thiết bị âm thanh. Dự án của bạn không bị ảnh hưởng.",
     "settings": "Mở Cài đặt — giao diện, ngôn ngữ, phím tắt và thiết bị. {{chord}}",
+    "solo": "Chỉ nghe kênh này. Ctrl-nhấp để solo nhiều kênh.",
     "splitter": "Kéo để đổi kích thước {{region}}. Phím mũi tên dịch chuyển, Home thu gọn, End khôi phục.",
     "titlebar": "Kéo bất kỳ chỗ nào trên thanh này để di chuyển cửa sổ. Nhấp đúp để phóng to.",
     "windowClose": "Đóng cửa sổ và thoát.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Ngôn ngữ"
+  },
+  "mixer": {
+    "addTrack": "Thêm track",
+    "gain": "Fader của {{channel}}",
+    "mute": "Tắt tiếng {{channel}}",
+    "newTrack": "Track {{number}}",
+    "noEngine": "Chưa có thiết bị âm thanh nào được mở, nên chưa có gì để phối.",
+    "pan": "Pan của {{channel}}",
+    "solo": "Solo {{channel}}"
   },
   "panels": {
     "editor": "Trình chỉnh sửa",
@@ -124,8 +137,13 @@
     "resize": "Đổi kích thước {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} đã dừng.",
     "idle": "Sẵn sàng. Trỏ vào bất cứ thứ gì để biết nó làm gì.",
-    "label": "Thanh trạng thái"
+    "label": "Thanh trạng thái",
+    "resume": "Tiếp tục",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Thiết bị âm thanh",
+    "xruns": "{{count}} lần rớt"
   },
   "theme": {
     "dark": "Tối",

@@ -176,3 +176,139 @@
 .ronin-splitter:focus-visible {
   outline-offset: calc(-1 * var(--space-1));
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * THE MIXER RACK — TASK-032.
+ *
+ * ⛔ **Strips scroll horizontally; the panel never does.** A DAW window is a
+ * fixed frame, and a mixer with forty channels has to be reachable without the
+ * page moving. `min-width: 0` on the scroller is what lets it shrink below its
+ * content instead of pushing the frame wider — the single most common way a
+ * "fixed" layout starts scrolling.
+ * ────────────────────────────────────────────────────────────────────────── */
+.ronin-mixer {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.ronin-mixer-strips {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  align-items: stretch;
+  gap: var(--space-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-2);
+}
+
+/*
+ * One strip.
+ *
+ * ⚠ **A fixed width, and it is the one place in this stylesheet that has one.**
+ * § F-35 says nothing that can be the last item in a row takes a fixed pixel
+ * width — and a channel strip is never the last item, because
+ * `.ronin-region-fill` is. A strip that stretched would make a two-channel
+ * session draw two enormous faders.
+ */
+.ronin-strip {
+  display: flex;
+  flex: none;
+  width: 72px;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+/* ⛔ **Dimmed, not hidden, and not by `mute`.** The engine works out whether a
+ * channel can actually be heard — solo, a muted group, a soloed descendant —
+ * and this draws that answer. A strip nobody can hear must still be visible and
+ * operable, because that is how a producer un-solos it. */
+.ronin-strip[data-audible='false'] {
+  opacity: 0.45;
+}
+
+/* ⚠ The master reads as chrome rather than as another track. Not colour alone:
+ * it also carries a heavier border. */
+.ronin-strip[data-kind='master'] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.ronin-strip-name {
+  overflow: hidden;
+  width: 100%;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-strip-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.ronin-strip-buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ⛔ § F-35's floor: a hit target never goes below 24 px, whatever the scale. */
+.ronin-strip-button {
+  min-width: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* ⛔ Never colour alone. Pressed differs in background AND ring AND text tone,
+ * so the row still reads for anybody who cannot separate the hues. */
+.ronin-strip-button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-2);
+  color: var(--color-primary);
+}
+
+/* ⚠ Solo lit is the warning tone rather than the brand one: a session left
+ * soloed is the single most common "why is everything silent" question, and the
+ * button that caused it should not look like every other lit control. */
+.ronin-strip-button[data-role='solo'][aria-pressed='true'] {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.ronin-mixer-add {
+  flex: none;
+  margin: var(--space-2);
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+.ronin-mixer-add:hover {
+  background: var(--color-surface);
+}

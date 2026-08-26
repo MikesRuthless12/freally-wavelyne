@@ -24,19 +24,27 @@
  * for the echo — and a live region would say it a third time on every pointer
  * move. Nothing is lost: the text has one source and the control is the source.
  *
- * ⚠ The trailing end is deliberately empty until Phase 2. Sample rate, buffer
- * size and the xrun counter belong there, and each of them arrives with the
- * engine that can answer honestly — a readout showing `48 000 Hz` from a device
- * nothing has opened is the decorative control § F-34 is written against.
+ * ⛔ **The trailing end carries the engine, and every number in it is real.**
+ * Phase 1 left it empty on purpose — *"a readout showing 48 000 Hz from a device
+ * nothing has opened is the decorative control § F-34 is written against"* — and
+ * Phase 2 filled it with a device that can answer. When nothing is open it says
+ * so and offers *Resume*, which is TASK-035's banner: an interface that has been
+ * unplugged is **named**, because "the audio device stopped" tells a producer
+ * with three interfaces nothing at all.
  */
 
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
 import { useStatusHint } from '../../state/status';
 
 export function StatusBar() {
   const { t } = useTranslation();
   const hint = useStatusHint();
+  const status = useAudioStatus((state) => state.status);
+
+  useEffect(() => watchAudio(), []);
   // ⚠ Idle is a **sentence in the catalogue**, not an empty string. A blank
   // strip across the bottom of a window reads as a panel that failed to draw,
   // and it is the state the bar is in most of the time.
@@ -57,8 +65,59 @@ export function StatusBar() {
       </p>
       {/* ⛔ § F-35: the stretch that takes the leftover width, so the strip meets
           the window's trailing edge at every size instead of leaving a gutter
-          there. It is also where Phase 2's readouts land. */}
+          there. */}
       <span className="ronin-region-fill" aria-hidden="true" />
+
+      {/* ⚠ Nothing at all outside Tauri, rather than a placeholder. `vite dev`
+          and Playwright have no engine, and a greyed-out "—" would be a readout
+          about a device that does not exist. */}
+      {status !== null && (
+        <span className="ronin-status-engine" data-testid="status-engine">
+          {status.running ? (
+            <>
+              <span data-testid="status-device">{status.device ?? ''}</span>
+              {/* ⚠ Monospace, because these digits change and a proportional
+                  face makes the whole line shuffle sideways when they do. */}
+              <span className="ronin-status-number">
+                {t('status.sampleRate', {
+                  rate: (status.sampleRate / 1000).toFixed(1),
+                })}
+              </span>
+              {/* ⛔ Reported, never smoothed and never hidden at zero. A
+                  producer needs to know an xrun count is 0 as much as they need
+                  to know it is 40 — a readout that only appears when something
+                  is wrong is one nobody trusts when it is absent. */}
+              <span
+                className="ronin-status-number"
+                data-hot={status.xruns > 0}
+                data-testid="status-xruns"
+              >
+                {t('status.xruns', { count: status.xruns })}
+              </span>
+            </>
+          ) : (
+            <>
+              {/* ⛔ TASK-035: the device is NAMED. */}
+              <span data-testid="status-failure">
+                {t('status.deviceStopped', {
+                  device: status.device ?? t('status.unknownDevice'),
+                })}
+              </span>
+              <button
+                type="button"
+                className="ronin-status-resume"
+                data-testid="status-resume"
+                data-hint={t('hints.resume')}
+                onClick={() => {
+                  void reopenDevice();
+                }}
+              >
+                {t('status.resume')}
+              </button>
+            </>
+          )}
+        </span>
+      )}
     </footer>
   );
 }

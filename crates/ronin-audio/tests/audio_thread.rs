@@ -57,8 +57,12 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::time::Instant;
 
+use ronin_audio::engine::{render_block, Block, Controls, RecordTap};
 use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
+use ronin_audio::meter::Meters;
+use ronin_audio::record::{Arm, SampleRing};
 use ronin_audio::schedule::{self, AudioSide};
+use ronin_audio::transport::{LoopRegion, Transport};
 
 // ⚠ An integration test binary links the whole crate's dependency list, so
 // `unused_crate_dependencies` fires on every dependency this particular test
@@ -67,6 +71,7 @@ use ronin_audio::schedule::{self, AudioSide};
 // not an `#[allow]`: keeping the lint on means a dependency that becomes
 // genuinely unused *by the library* is still a build failure.
 use cpal as _;
+use midir as _;
 use serde as _;
 use ts_rs as _;
 
@@ -286,9 +291,9 @@ fn rendering_a_block_allocates_nothing() {
     // one-off allocation that only shows on the first block of a session — and
     // measuring the second block would hide it. So the *warm* call is measured
     // AND the cold one is measured separately, below.
-    plan.process(&input, 2, &mut output, 2, 512);
+    plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0));
 
-    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512));
+    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
     assert_eq!(frames, 512);
     assert!(
         counted.is_clean(),
@@ -307,7 +312,7 @@ fn the_very_first_block_allocates_nothing_either() {
     let input = vec![0.25_f32; 512 * 2];
     let mut output = vec![0.0_f32; 512 * 2];
 
-    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512));
+    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
     assert_eq!(frames, 512);
     assert!(
         counted.is_clean(),
@@ -325,11 +330,11 @@ fn a_hundred_blocks_allocate_nothing() {
     let mut plan = session(32, 256);
     let input = vec![0.1_f32; 256 * 2];
     let mut output = vec![0.0_f32; 256 * 2];
-    plan.process(&input, 2, &mut output, 2, 256);
+    plan.process(&input, 2, &mut output, 2, 256, &Meters::new(0));
 
     let (_, counted) = armed(|| {
         for _ in 0..100 {
-            plan.process(&input, 2, &mut output, 2, 256);
+            plan.process(&input, 2, &mut output, 2, 256, &Meters::new(0));
         }
     });
     assert!(
@@ -354,14 +359,14 @@ fn swapping_to_a_new_plan_allocates_nothing_and_frees_nothing() {
 
     let input = vec![0.2_f32; 128 * 2];
     let mut output = vec![0.0_f32; 128 * 2];
-    audio.render(&input, 2, &mut output, 2, 128);
+    audio.render(&input, 2, &mut output, 2, 128, &Meters::new(0));
 
     // The scheduler builds the replacement — on this thread, before the window.
     scheduler.publish(session(9, 128));
 
     let (swapped, counted) = armed(|| {
         let swapped = audio.take_pending();
-        audio.render(&input, 2, &mut output, 2, 128);
+        audio.render(&input, 2, &mut output, 2, 128, &Meters::new(0));
         swapped
     });
 
@@ -399,7 +404,7 @@ fn rendering_silence_with_no_plan_allocates_nothing() {
     let (_scheduler, mut audio) = schedule::channel();
     let mut output = vec![0.0_f32; 512 * 2];
 
-    let (frames, counted) = armed(|| audio.render(&[], 0, &mut output, 2, 512));
+    let (frames, counted) = armed(|| audio.render(&[], 0, &mut output, 2, 512, &Meters::new(0)));
     assert_eq!(frames, 0);
     assert!(counted.is_clean(), "silence allocated {counted:?}");
 }
@@ -413,11 +418,353 @@ fn a_clamped_block_allocates_nothing() {
     let mut plan = session(4, 64);
     let input = vec![0.1_f32; 1024 * 2];
     let mut output = vec![0.0_f32; 1024 * 2];
-    plan.process(&input, 2, &mut output, 2, 64);
+    plan.process(&input, 2, &mut output, 2, 64, &Meters::new(0));
 
-    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 1024));
+    let (frames, counted) =
+        armed(|| plan.process(&input, 2, &mut output, 2, 1024, &Meters::new(0)));
     assert_eq!(frames, 64, "it did not clamp");
     assert!(counted.is_clean(), "a clamped block allocated {counted:?}");
+}
+
+#[test]
+fn the_whole_callback_body_allocates_nothing() {
+    // ⛔ **The gate that matters most in this file.** Every test above proves
+    // one component clean; this is the thing cpal actually calls, with the
+    // transport, the plan swap, the span walk and the meters all in it. A
+    // component that allocates only when composed with another — a `Vec` in a
+    // span loop, a temporary buffer to de-interleave for the meters — passes
+    // every test above and fails here.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(8, 512));
+
+    let mut transport = Transport::new(48_000);
+    transport.play();
+    transport.set_metronome(true);
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+
+    let input = vec![0.25_f32; 512];
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    // Warm-up outside the window, and the plan swap taken, so the measured
+    // block is the steady state.
+    render_block(
+        &mut audio,
+        &mut transport,
+        &controls,
+        &meters,
+        Block {
+            input: &input,
+            input_channels: 1,
+            output: &mut output,
+            output_channels: 2,
+        },
+        None,
+    );
+
+    let (_, counted) = armed(|| {
+        for _ in 0..64 {
+            render_block(
+                &mut audio,
+                &mut transport,
+                &controls,
+                &meters,
+                Block {
+                    input: &input,
+                    input_channels: 1,
+                    output: &mut output,
+                    output_channels: 2,
+                },
+                None,
+            );
+        }
+    });
+
+    assert!(
+        counted.is_clean(),
+        "the callback allocated {} and freed {} over 64 blocks",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
+    // ⚠ The moment a user adds a track while listening. The swap and the block
+    // that follows it are both inside the window.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(4, 256));
+
+    let mut transport = Transport::new(48_000);
+    transport.play();
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+    let input = vec![0.25_f32; 256];
+    let mut output = vec![0.0_f32; 256 * 2];
+
+    render_block(
+        &mut audio,
+        &mut transport,
+        &controls,
+        &meters,
+        Block {
+            input: &input,
+            input_channels: 1,
+            output: &mut output,
+            output_channels: 2,
+        },
+        None,
+    );
+    scheduler.publish(session(5, 256));
+
+    let (_, counted) = armed(|| {
+        render_block(
+            &mut audio,
+            &mut transport,
+            &controls,
+            &meters,
+            Block {
+                input: &input,
+                input_channels: 1,
+                output: &mut output,
+                output_channels: 2,
+            },
+            None,
+        );
+    });
+    assert!(counted.is_clean(), "the swap allocated {counted:?}");
+}
+
+#[test]
+fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
+    // ⛔ A loop short enough to wrap several times inside one block is the path
+    // most likely to reach for a `Vec` — the span list is a fixed array
+    // precisely so that it cannot.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(4, 512));
+
+    let mut transport = Transport::new(48_000);
+    transport.play();
+    transport.set_metronome(true);
+    transport.set_loop(Some(LoopRegion {
+        start: 0,
+        end: 2,
+        enabled: true,
+    }));
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+    let input = vec![0.25_f32; 512];
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    render_block(
+        &mut audio,
+        &mut transport,
+        &controls,
+        &meters,
+        Block {
+            input: &input,
+            input_channels: 1,
+            output: &mut output,
+            output_channels: 2,
+        },
+        None,
+    );
+
+    let (_, counted) = armed(|| {
+        for _ in 0..32 {
+            render_block(
+                &mut audio,
+                &mut transport,
+                &controls,
+                &meters,
+                Block {
+                    input: &input,
+                    input_channels: 1,
+                    output: &mut output,
+                    output_channels: 2,
+                },
+                None,
+            );
+        }
+    });
+    assert!(counted.is_clean(), "a wrapping block allocated {counted:?}");
+}
+
+#[test]
+fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
+    // ⛔ **The Phase Gate 2 defect, made structurally impossible.**
+    //
+    // Every piece of the recording path was built and tested at TASK-033 — the
+    // ring, the writer thread, arm, punch, the crash-recoverable WAV — and the
+    // production cpal callback passed `None`, so **none of it ever ran outside
+    // the tests**. No test noticed, because every test called `render_block`
+    // directly and supplied its own tap.
+    //
+    // ⚠ The fix is a type, not a test: `Engine::start` now **requires** an
+    // `Arc<Arm>` and an `Arc<SampleRing>`, so a caller cannot forget to wire
+    // recording — there is no argument they can pass that means "no tap". This
+    // test exists to say so, and to fail loudly if a future change makes them
+    // optional again.
+    //
+    // ⛔ It cannot call `Engine::start`: CI has no sound card. What it can do
+    // is prove the shape, which is where the defect actually lived.
+    /// The exact shape `Engine::start` must keep. ⛔ A tap is not optional.
+    type StartsAnEngine = fn(
+        AudioSide,
+        Transport,
+        std::sync::Arc<Meters>,
+        std::sync::Arc<Controls>,
+        std::sync::Arc<Arm>,
+        std::sync::Arc<SampleRing>,
+    )
+        -> Result<ronin_audio::engine::Engine, ronin_audio::device::OpenError>;
+
+    // ⚠ The coercion is the assertion: this only compiles while `start` takes
+    // an `Arm` and a ring by value.
+    let _: StartsAnEngine = ronin_audio::engine::Engine::start;
+}
+
+#[test]
+fn a_take_written_through_the_ring_is_playable_afterwards() {
+    // ⛔ The end-to-end shape the production path now takes: the callback
+    // pushes into a ring, a writer thread drains it to disk, and the file opens.
+    // `engine.rs`'s own tests prove the callback fills the ring; this proves the
+    // other half joins up.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(1, 128));
+
+    let mut transport = Transport::new(48_000);
+    transport.record();
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+    let arm = std::sync::Arc::new(Arm::default());
+    arm.set_armed(true);
+
+    let ring = std::sync::Arc::new(SampleRing::new(1 << 14));
+    let mut path = std::env::temp_dir();
+    path.push("ronin-gate2-endtoend.wav");
+    let _ = std::fs::remove_file(&path);
+
+    let take =
+        ronin_audio::record::TakeSession::start(&path, 1, 48_000, std::sync::Arc::clone(&ring))
+            .expect("opens the take");
+
+    let input = vec![0.5_f32; 128];
+    let mut output = vec![0.0_f32; 128 * 2];
+    for _ in 0..8 {
+        render_block(
+            &mut audio,
+            &mut transport,
+            &controls,
+            &meters,
+            Block {
+                input: &input,
+                input_channels: 1,
+                output: &mut output,
+                output_channels: 2,
+            },
+            Some(RecordTap {
+                arm: &arm,
+                ring: &ring,
+            }),
+        );
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+
+    let finished = take.finish().expect("finishes");
+    assert_eq!(
+        finished.frames,
+        8 * 128,
+        "samples were lost on the way to disk"
+    );
+    assert_eq!(ronin_audio::wav::repair(&path), Ok(8 * 128));
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn recording_a_block_allocates_nothing() {
+    // ⛔ The take path, armed and rolling. It pushes one sample at a time into
+    // the ring precisely so that de-interleaving the device buffer does not
+    // need a temporary — and this is what proves the temporary is not there.
+    let (scheduler, mut audio) = schedule::channel();
+    scheduler.publish(session(4, 512));
+
+    let mut transport = Transport::new(48_000);
+    transport.record();
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+    let arm = Arm::default();
+    arm.set_armed(true);
+    let ring = SampleRing::new(1 << 16);
+
+    let input = vec![0.25_f32; 512 * 2];
+    let mut output = vec![0.0_f32; 512 * 2];
+
+    // Warm-up outside the window.
+    render_block(
+        &mut audio,
+        &mut transport,
+        &controls,
+        &meters,
+        Block {
+            input: &input,
+            input_channels: 2,
+            output: &mut output,
+            output_channels: 2,
+        },
+        Some(RecordTap {
+            arm: &arm,
+            ring: &ring,
+        }),
+    );
+    let mut sink = vec![0.0_f32; 1 << 16];
+    ring.drain(&mut sink);
+
+    let (_, counted) = armed(|| {
+        render_block(
+            &mut audio,
+            &mut transport,
+            &controls,
+            &meters,
+            Block {
+                input: &input,
+                input_channels: 2,
+                output: &mut output,
+                output_channels: 2,
+            },
+            Some(RecordTap {
+                arm: &arm,
+                ring: &ring,
+            }),
+        );
+    });
+
+    assert!(
+        !ring.is_empty(),
+        "nothing was recorded — the gate measured nothing"
+    );
+    assert!(
+        counted.is_clean(),
+        "recording allocated {} and freed {}",
+        counted.allocations,
+        counted.deallocations
+    );
+}
+
+#[test]
+fn taking_a_meter_snapshot_allocates_nothing() {
+    // ⚠ The UI’s side, not the audio thread’s — but it runs 60 times a second
+    // for the life of the session, and a per-frame allocation there is a
+    // per-frame garbage collection.
+    let meters = Meters::new(64);
+    for channel in 0..64 {
+        meters.write(channel, &[0.5; 128]);
+    }
+    let mut buffer = vec![0_u8; meters.snapshot_len()];
+
+    let (written, counted) = armed(|| meters.snapshot_into(&mut buffer));
+    assert!(written.is_some());
+    assert!(counted.is_clean(), "a snapshot allocated {counted:?}");
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -443,15 +790,19 @@ fn cost_per_block(tracks: usize, frames: usize, blocks: usize) -> f64 {
     let mut plan = session(tracks, frames);
     let input = vec![0.15_f32; frames * 2];
     let mut output = vec![0.0_f32; frames * 2];
+    // ⚠ A real bank, so the budget includes the metering taps the plan now
+    // carries. Measuring with an empty one would time a graph the engine does
+    // not run.
+    let meters = Meters::new(tracks + 4);
     // ⚠ Warm-up outside the timing, so the first-touch page faults on the
     // scratch are not charged to the measurement.
     for _ in 0..16 {
-        plan.process(&input, 2, &mut output, 2, frames);
+        plan.process(&input, 2, &mut output, 2, frames, &meters);
     }
 
     let started = Instant::now();
     for _ in 0..blocks {
-        plan.process(&input, 2, &mut output, 2, frames);
+        plan.process(&input, 2, &mut output, 2, frames, &meters);
     }
     let elapsed = started.elapsed();
 

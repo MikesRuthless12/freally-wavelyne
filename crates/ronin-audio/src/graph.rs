@@ -162,6 +162,14 @@ pub struct NodeSpec {
     pub kind: NodeKind,
     /// The nodes whose output it reads, in order.
     pub inputs: Vec<NodeId>,
+    /// Which meter slot this node's output feeds, if any.
+    ///
+    /// ⛔ **Metering belongs in the plan, and Phase Gate 2 is where that was
+    /// learned.** The engine used to meter the *device output buffer* instead —
+    /// which has two lanes, so only the master could ever be given a slot and
+    /// every mixer strip rendered a meter that could not move. A tap here can
+    /// meter anything the graph computes, which is what a channel strip needs.
+    pub meter: Option<u32>,
 }
 
 /// Why a graph could not be turned into a plan.
@@ -210,10 +218,19 @@ impl GraphBuilder {
     /// cycle — a caller can rewrite an earlier node's inputs — but it makes the
     /// ordinary construction order the acyclic one.
     pub fn add(&mut self, kind: NodeKind, inputs: &[NodeId]) -> NodeId {
+        self.add_metered(kind, inputs, None)
+    }
+
+    /// Adds a node whose output is also written to a meter slot.
+    ///
+    /// ⚠ The slot is the caller's numbering — `Mixer::to_graph` uses the
+    /// channel's own index, so a strip and its meter cannot get out of step.
+    pub fn add_metered(&mut self, kind: NodeKind, inputs: &[NodeId], meter: Option<u32>) -> NodeId {
         let id = NodeId(u32::try_from(self.nodes.len()).unwrap_or(u32::MAX));
         self.nodes.push(NodeSpec {
             kind,
             inputs: inputs.to_vec(),
+            meter,
         });
         id
     }
@@ -324,6 +341,7 @@ impl GraphBuilder {
                 kind: spec.kind,
                 inputs: inputs.into_boxed_slice(),
                 output,
+                meter: spec.meter,
             });
         }
 
@@ -405,6 +423,8 @@ pub struct Step {
     pub inputs: Box<[BufferId]>,
     /// The buffer it writes.
     pub output: BufferId,
+    /// Which meter slot its output feeds, if any.
+    pub meter: Option<u32>,
 }
 
 /// An immutable plan, plus the scratch it needs. ⛔ Owned by one thread at a time.
@@ -459,6 +479,7 @@ impl RenderPlan {
         output: &mut [f32],
         output_channels: u16,
         frames: usize,
+        meters: &crate::meter::Meters,
     ) -> usize {
         let frames = frames.min(self.max_frames).min(if output_channels == 0 {
             0
@@ -479,6 +500,11 @@ impl RenderPlan {
             // no `unsafe` and no `RefCell`.
             let kind = self.steps[index].kind;
             let out_base = self.steps[index].output.0 as usize * stride;
+
+            // ⛔ **Metered from the buffer this step just produced**, which is the
+            // only place a per-channel level exists. §5: the number drawn is the
+            // number produced.
+            let meter_slot = self.steps[index].meter;
 
             match kind {
                 NodeKind::Silence => {
@@ -543,6 +569,14 @@ impl RenderPlan {
                     }
                 }
             }
+
+            if let Some(slot) = meter_slot {
+                // ⚠ A contiguous run of this step's scratch, so no stride and no
+                // temporary — the buffer is already de-interleaved here, which is
+                // the other reason metering belongs in the plan rather than in
+                // the device callback.
+                meters.write(slot as usize, &self.scratch[out_base..out_base + frames]);
+            }
         }
 
         frames
@@ -555,9 +589,7 @@ impl RenderPlan {
     /// given a graph" and "the graph renders nothing" are different states, and
     /// only one of them is worth a banner.
     pub fn silence(output: &mut [f32]) {
-        for sample in output.iter_mut() {
-            *sample = 0.0;
-        }
+        output.fill(0.0);
     }
 }
 
@@ -588,7 +620,7 @@ mod tests {
         let mut plan = passthrough(0.5).build(4).expect("builds");
         let input = [1.0_f32, 1.0, 1.0, 1.0];
         let mut output = [0.0_f32; 4];
-        let rendered = plan.process(&input, 1, &mut output, 1, 4);
+        let rendered = plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
         assert_eq!(rendered, 4);
         for sample in output {
             assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
@@ -603,7 +635,7 @@ mod tests {
         let mut plan = passthrough(1.0).build(4).expect("builds");
         let input = [0.25_f32, -0.5, 0.75, -1.0];
         let mut output = [0.0_f32; 4];
-        plan.process(&input, 1, &mut output, 1, 4);
+        plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
         assert_eq!(output, input);
     }
 
@@ -619,7 +651,7 @@ mod tests {
         // Interleaved stereo: [L0, R0, L1, R1].
         let input = [0.25_f32, 0.5, 0.25, 0.5];
         let mut output = [0.0_f32; 2];
-        plan.process(&input, 2, &mut output, 1, 2);
+        plan.process(&input, 2, &mut output, 1, 2, &crate::meter::Meters::new(0));
         assert!((output[0] - 0.75).abs() < 1e-6);
         assert!((output[1] - 0.75).abs() < 1e-6);
     }
@@ -719,7 +751,17 @@ mod tests {
         let mut plan = passthrough(1.0).build(64).expect("builds");
         let input = [1.0_f32; 256];
         let mut output = [0.0_f32; 256];
-        assert_eq!(plan.process(&input, 1, &mut output, 1, 256), 64);
+        assert_eq!(
+            plan.process(
+                &input,
+                1,
+                &mut output,
+                1,
+                256,
+                &crate::meter::Meters::new(0)
+            ),
+            64
+        );
     }
 
     #[test]
@@ -732,7 +774,7 @@ mod tests {
         let mut plan = builder.build(4).expect("builds");
         let input = [0.5_f32; 8]; // 4 frames of stereo
         let mut output = [9.0_f32; 4];
-        plan.process(&input, 2, &mut output, 1, 4);
+        plan.process(&input, 2, &mut output, 1, 4, &crate::meter::Meters::new(0));
         assert_eq!(output, [0.0; 4]);
     }
 
@@ -744,7 +786,7 @@ mod tests {
 
         let mut plan = builder.build(4).expect("builds");
         let mut output = [7.0_f32; 4];
-        plan.process(&[], 0, &mut output, 1, 4);
+        plan.process(&[], 0, &mut output, 1, 4, &crate::meter::Meters::new(0));
         // ⚠ Untouched, not zeroed. Writing outside the channels the device has
         // would be writing over somebody else's lane.
         assert_eq!(output, [7.0; 4]);
@@ -802,7 +844,7 @@ mod tests {
 
         let input = [1.0_f32; 64];
         let mut output = [0.0_f32; 64];
-        plan.process(&input, 1, &mut output, 1, 64);
+        plan.process(&input, 1, &mut output, 1, 64, &crate::meter::Meters::new(0));
         // 1 000 sources at 0.001 gain summed into one bus.
         assert!((output[0] - 1.0).abs() < 1e-3, "got {}", output[0]);
     }
@@ -820,7 +862,7 @@ mod tests {
         let mut plan = builder.build(4).expect("builds");
         let input = [0.25_f32; 4];
         let mut output = [0.0_f32; 4];
-        plan.process(&input, 1, &mut output, 1, 4);
+        plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
         for sample in output {
             assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
         }

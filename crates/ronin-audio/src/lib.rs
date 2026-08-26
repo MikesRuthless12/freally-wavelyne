@@ -12,10 +12,16 @@
 //! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
 
 pub mod device;
+pub mod engine;
 pub mod graph;
 pub mod latency;
+pub mod meter;
+pub mod midi;
+pub mod mixer;
+pub mod record;
 pub mod schedule;
 pub mod transport;
+pub mod wav;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

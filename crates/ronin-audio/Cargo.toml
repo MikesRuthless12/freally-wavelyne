@@ -21,11 +21,8 @@ description = "The audio graph, the transport, the mixer, recording and comping.
 # it looked like an oversight.
 cpal = "0.15"
 
-# ⚠ `midir` arrives with TASK-034, not before. `unused_crate_dependencies` is a
-# workspace warning and CI runs with `-D warnings`, so a dependency declared
-# ahead of the code that uses it is a build failure — which is the lint working:
-# a crate nobody imports is a crate in the licence graph, the audit surface and
-# the credits file for nothing.
+# MIDI input — TASK-034. MIT.
+midir = "0.10"
 
 serde.workspace = true
 ts-rs.workspace = true

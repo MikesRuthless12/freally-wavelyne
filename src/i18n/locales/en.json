@@ -19,8 +19,12 @@
     "title": "Licence agreement"
   },
   "hints": {
+    "addTrack": "Add a track to the mixer.",
+    "mute": "Silence this channel. Muting a group silences everything in it.",
     "panel": "Show or hide {{region}}. {{chord}}",
+    "resume": "Open the audio device again. Your project is untouched.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
+    "solo": "Hear this channel alone. Ctrl-click to solo more than one.",
     "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
     "titlebar": "Drag anywhere on this bar to move the window. Double-click to maximise it.",
     "windowClose": "Close the window and quit.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Language"
+  },
+  "mixer": {
+    "addTrack": "Add track",
+    "gain": "{{channel}} fader",
+    "mute": "Mute {{channel}}",
+    "newTrack": "Track {{number}}",
+    "noEngine": "No audio device is open, so there is nothing to mix yet.",
+    "pan": "{{channel}} pan",
+    "solo": "Solo {{channel}}"
   },
   "panels": {
     "editor": "Editor",
@@ -124,8 +137,13 @@
     "resize": "Resize {{region}}"
   },
   "status": {
+    "deviceStopped": "{{device}} stopped.",
     "idle": "Ready. Point at anything to find out what it does.",
-    "label": "Status bar"
+    "label": "Status bar",
+    "resume": "Resume",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "The audio device",
+    "xruns": "{{count}} dropouts"
   },
   "theme": {
     "dark": "Dark",

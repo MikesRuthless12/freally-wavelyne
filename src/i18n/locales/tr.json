@@ -19,8 +19,12 @@
     "title": "Lisans sözleşmesi"
   },
   "hints": {
+    "addTrack": "Miksere bir parça ekler.",
+    "mute": "Bu kanalı susturur. Bir grubu susturmak içindeki her şeyi susturur.",
     "panel": "{{region}} bölmesini göster veya gizle. {{chord}}",
+    "resume": "Ses aygıtını yeniden açar. Projeniz olduğu gibi kalır.",
     "settings": "Ayarları aç — tema, dil, kısayollar ve aygıtlar. {{chord}}",
+    "solo": "Yalnızca bu kanalı dinleyin. Birden fazlası için Ctrl ile tıklayın.",
     "splitter": "{{region}} bölmesini yeniden boyutlandırmak için sürükleyin. Ok tuşları taşır, Home daraltır, End geri yükler.",
     "titlebar": "Pencereyi taşımak için bu çubuğun herhangi bir yerinden sürükleyin. Büyütmek için çift tıklayın.",
     "windowClose": "Pencereyi kapat ve çık.",
@@ -30,6 +34,15 @@
   },
   "language": {
     "label": "Dil"
+  },
+  "mixer": {
+    "addTrack": "Parça ekle",
+    "gain": "{{channel}} sürgüsü",
+    "mute": "{{channel}} sesini kes",
+    "newTrack": "Parça {{number}}",
+    "noEngine": "Açık bir ses aygıtı yok, bu yüzden henüz miksleyecek bir şey yok.",
+    "pan": "{{channel}} dengesi",
+    "solo": "{{channel}} solo"
   },
   "panels": {
     "editor": "Düzenleyici",
@@ -124,8 +137,13 @@
     "resize": "{{region}} boyutunu değiştir"
   },
   "status": {
+    "deviceStopped": "{{device}} durdu.",
     "idle": "Hazır. Ne işe yaradığını görmek için herhangi bir şeyin üzerine gelin.",
-    "label": "Durum çubuğu"
+    "label": "Durum çubuğu",
+    "resume": "Sürdür",
+    "sampleRate": "{{rate}} kHz",
+    "unknownDevice": "Ses aygıtı",
+    "xruns": "{{count}} kesinti"
   },
   "theme": {
     "dark": "Koyu",

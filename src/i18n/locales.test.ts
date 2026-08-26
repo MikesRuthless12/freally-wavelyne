@@ -71,6 +71,34 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'settings.version': ['de', 'fr'],
   // "General" is the Spanish word too, spelled identically.
   'settings.general': ['es'],
+  // ⚠ "Track" is the ordinary word in Dutch and is the borrowed one every
+  // Vietnamese producer uses — Vietnamese music software says "track", not
+  // "bản nhạc", which means a piece of music rather than a channel.
+  'mixer.newTrack': ['nl', 'vi'],
+  // "Solo" is Indonesian's word for it too, borrowed with the rest of the
+  // studio vocabulary.
+  // ⚠ Vietnamese borrows it too, for the same reason.
+  'mixer.solo': ['id', 'vi'],
+  // ⛔ `kHz` is an SI unit symbol, and it is written identically in every
+  // Latin-script language and in Japanese, Korean and Chinese technical text.
+  // ⚠ It is **not** in `PRESERVED`, because four of the eighteen genuinely do
+  // translate it — Arabic, Hindi, Russian and Ukrainian all render it in their
+  // own script — and marking it preserved would stop those four being checked.
+  'status.sampleRate': [
+    'de',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
 };
 
 /**

@@ -748,9 +748,24 @@ impl Transport {
                     // ⚠ The overshoot is carried into the new position, so the
                     // loop is seamless rather than re-quantised to the loop
                     // start every time round.
-                    let overshoot = self.position.saturating_sub(region.end);
-                    let length = region.end.saturating_sub(region.start).max(1);
-                    self.position = region.start + overshoot % length;
+                    // ⛔ **Both ends converted to subticks FIRST.** `position`
+                    // is in subticks and `LoopRegion` is in ticks — 65 536 of
+                    // one to the other — and this arithmetic used to mix them.
+                    // `loop_boundary` converts when it decides *where* to cut
+                    // the block; this converts when it decides where to land.
+                    //
+                    // ⚠ **Every loop that did not start at tick 0 jumped to the
+                    // project start.** A four-bar loop at bars 5–9 played to the
+                    // end of the region, landed near tick 0, played forward from
+                    // bar 1 for several seconds, re-entered the region and
+                    // dropped to zero again. Every test missed it because they
+                    // all looped from tick 0, where `end·65535 % end == 0`
+                    // happens to be the right answer for the wrong reason.
+                    let start = region.start.saturating_mul(SUBTICKS_PER_TICK);
+                    let end = region.end.saturating_mul(SUBTICKS_PER_TICK);
+                    let overshoot = self.position.saturating_sub(end);
+                    let length = end.saturating_sub(start).max(1);
+                    self.position = start.saturating_add(overshoot % length);
                     timeline.wrapped = true;
                 }
             }
@@ -834,8 +849,16 @@ impl Transport {
                 continue;
             }
             #[allow(clippy::cast_precision_loss)]
-            let span_end = span.start_subtick + (rate * span.frames as f64) as u64;
-            let first = span.start_subtick.div_ceil(beat) * beat;
+            // ⚠ Saturating, like everything else in this file. `transport_locate`
+            // takes an arbitrary `u64` from the frontend and `Controls::locate`
+            // clamps only against the sentinel, so a position near `u64::MAX`
+            // reaches here — where a debug build panicked *inside the audio
+            // callback*, unwinding across an FFI boundary, and a release build
+            // wrapped and scattered clicks at unrelated frames.
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let moved = (rate * span.frames as f64) as u64;
+            let span_end = span.start_subtick.saturating_add(moved);
+            let first = span.start_subtick.div_ceil(beat).saturating_mul(beat);
             let mut at = first;
             while at < span_end {
                 #[allow(
@@ -1228,5 +1251,88 @@ mod tests {
         transport.stop();
         assert_eq!(transport.position(), where_it_was);
         assert!(!transport.state().is_rolling());
+    }
+
+    #[test]
+    fn a_loop_that_does_not_start_at_tick_zero_wraps_back_into_itself() {
+        // ⛔ **The regression test for the worst bug Phase Gate 2 found.** The
+        // wrap subtracted a tick value from a subtick position — 65 536 of one
+        // to the other — so a loop at bars 5–9 landed near tick 0, played
+        // forward from the top of the project for several seconds, re-entered
+        // the region and dropped to zero again.
+        //
+        // ⚠ **Every loop test in this file used `start: 0`**, where the broken
+        // arithmetic gives `end·65535 % end == 0` — the right answer for the
+        // wrong reason. That is why the defect survived the phase it was written
+        // in. A loop starting anywhere else is the case that shows it.
+        let mut transport = rolling();
+        transport.set_loop(Some(LoopRegion {
+            start: 100,
+            end: 200,
+            enabled: true,
+        }));
+        transport.locate_tick(100);
+
+        let mut wrapped_at_least_once = false;
+        for block in 0..64 {
+            let timeline = transport.advance(512);
+            if timeline.wrapped {
+                wrapped_at_least_once = true;
+            }
+            let tick = transport.tick();
+            assert!(
+                (100..200).contains(&tick),
+                "block {block}: the playhead left the loop at tick {tick} — \
+                 it must stay inside 100..200"
+            );
+        }
+        assert!(
+            wrapped_at_least_once,
+            "the loop never wrapped, so this proved nothing"
+        );
+    }
+
+    #[test]
+    fn the_overshoot_is_carried_across_a_wrap_rather_than_re_quantised() {
+        // ⚠ The other half of the same fix: landing back *inside* the region is
+        // necessary but not sufficient — landing exactly on `start` every time
+        // would be a loop that stutters to the grid instead of running on.
+        let mut transport = rolling();
+        transport.set_loop(Some(LoopRegion {
+            start: 100,
+            end: 104,
+            enabled: true,
+        }));
+        transport.locate_tick(100);
+
+        let mut landings = Vec::new();
+        for _ in 0..32 {
+            let timeline = transport.advance(512);
+            if timeline.wrapped {
+                landings.push(transport.position());
+            }
+        }
+        assert!(landings.len() > 1, "not enough wraps to judge");
+        assert!(
+            landings.iter().any(|at| *at != landings[0]),
+            "every wrap landed on the same subtick — the overshoot is being \
+             discarded: {landings:?}"
+        );
+    }
+
+    #[test]
+    fn a_locate_near_the_end_of_the_range_does_not_overflow_the_metronome() {
+        // ⛔ `transport_locate` takes an arbitrary `u64` from the frontend, and
+        // this panicked *inside the audio callback* in a debug build — unwinding
+        // across an FFI boundary — and in release wrapped, scattering clicks at
+        // unrelated frames.
+        let mut transport = rolling();
+        transport.set_metronome(true);
+        transport.locate(u64::MAX - 2047);
+        let timeline = transport.advance(512);
+        // ⚠ The assertion is that it returned at all. What it clicks this far
+        // out is meaningless; not taking the process down is the requirement.
+        let covered: usize = timeline.spans().iter().map(|span| span.frames).sum();
+        assert_eq!(covered, 512);
     }
 }

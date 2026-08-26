@@ -1,0 +1,90 @@
+/**
+ * The meters, polled at frame rate.
+ *
+ * ⛔ **One poller for the whole application, not one per strip.** A mixer with
+ * forty channels would otherwise open forty reads a frame — and each read
+ * *drains* the engine's accumulators, so the forty strips would each get a
+ * fraction of the peaks and every meter would under-read. The bank is drained
+ * once and the strips select out of the result.
+ *
+ * ⚠ **It runs only while something is watching.** `subscribe` starts the loop on
+ * the first listener and stops it on the last, so a session with the mixer panel
+ * hidden is not doing 60 fetches a second for nobody.
+ */
+
+import { create } from 'zustand';
+
+import { readMeters, type ChannelReading, type MeterSnapshot } from '../lib/meterBridge';
+
+interface MeterState {
+  /** The most recent snapshot, or `null` before the first read succeeds. */
+  readonly snapshot: MeterSnapshot | null;
+}
+
+export const useMeterState = create<MeterState>(() => ({ snapshot: null }));
+
+/** How many components currently want meters. */
+let watchers = 0;
+/** The `requestAnimationFrame` handle, when the loop is running. */
+let frame: number | undefined;
+/** ⚠ Guards against two reads overlapping on a slow frame — see `tick`. */
+let reading = false;
+
+function tick(): void {
+  frame = requestAnimationFrame(tick);
+  // ⛔ **One read in flight at a time.** `readMeters` is async; on a frame
+  // slower than the fetch, a second read would start before the first returned
+  // and both would drain the bank — halving every peak, intermittently, only
+  // under load. Skipping a frame is the correct answer: the accumulator means
+  // the next read still reports the loudest thing that happened.
+  if (reading) return;
+  reading = true;
+  void readMeters()
+    .then((snapshot) => {
+      if (snapshot !== null) useMeterState.setState({ snapshot });
+    })
+    .finally(() => {
+      reading = false;
+    });
+}
+
+/**
+ * Starts the poller for as long as the returned function is not called.
+ *
+ * ⚠ Reference-counted rather than a boolean: two panels showing meters must not
+ * have the first one to unmount stop the loop for the other.
+ */
+export function watchMeters(): () => void {
+  watchers += 1;
+  if (frame === undefined) frame = requestAnimationFrame(tick);
+  return () => {
+    watchers -= 1;
+    if (watchers <= 0 && frame !== undefined) {
+      cancelAnimationFrame(frame);
+      frame = undefined;
+      watchers = 0;
+    }
+  };
+}
+
+/**
+ * One channel's reading, or `null` if the engine is not reporting it.
+ *
+ * ⚠ `null` and "silence" are different answers and both are rendered. A strip
+ * whose meter slot does not exist yet must not draw a confident −∞.
+ */
+export function useMeter(slot: number | null): ChannelReading | null {
+  return useMeterState((state) => {
+    if (slot === null) return null;
+    return state.snapshot?.channels[slot] ?? null;
+  });
+}
+
+/** ⚠ Tests only — lets a case start from "nothing has been read". */
+export function resetMetersForTest(): void {
+  useMeterState.setState({ snapshot: null });
+  watchers = 0;
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  frame = undefined;
+  reading = false;
+}

@@ -63,8 +63,10 @@ pub enum Direction {
 /// ⚠ **`id` is not `name`.** Two interfaces of the same model on one machine
 /// have the same name, and a user who chose "the second one" must get the second
 /// one back after a relaunch. The id carries the host as well, because the same
-/// hardware appears under WASAPI and under ASIO with the same name and very
-/// different behaviour.
+/// hardware appears under more than one host — and, on Windows, under more than
+/// one *mode* of the same host — with the same name and very different
+/// behaviour. ⚠ WASAPI shared, WASAPI exclusive and `IAudioClient3` are the
+/// three that matter here; see TASK-097B.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
@@ -523,7 +525,7 @@ mod tests {
     fn the_same_hardware_on_two_hosts_gets_different_ids() {
         assert_ne!(
             device_id("WASAPI", Direction::Output, "Scarlett 2i2", 0),
-            device_id("ASIO", Direction::Output, "Scarlett 2i2", 0)
+            device_id("WASAPI-Exclusive", Direction::Output, "Scarlett 2i2", 0)
         );
     }
 

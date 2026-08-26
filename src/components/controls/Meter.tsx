@@ -42,11 +42,28 @@ export function Meter({
   label,
   level,
   testId,
+  clipped,
+  onClearClip,
 }: {
   label: string;
   /** The true level this instant, in dBFS. */
   level: number;
   testId?: string;
+  /**
+   * The **engine's** clip latch, where there is one.
+   *
+   * ⛔ When this is given it overrides the latch `ballistics` derives, and
+   * that is the point: from Phase 2 the engine latches on the sample, having
+   * seen every one of them, while this component sees sixty snapshots a second.
+   * Two latches that can disagree is the "two copies drift" problem with a red
+   * light on it — so where the engine has an answer, it is the answer.
+   *
+   * ⚠ Left undefined by callers with no engine behind them, which is every
+   * control gallery and every test of the ballistics themselves.
+   */
+  clipped?: boolean;
+  /** Clears the engine's latch. ⚠ Required whenever `clipped` is given. */
+  onClearClip?: () => void;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
@@ -84,6 +101,9 @@ export function Meter({
   }, [reduced]);
 
   const readout = state.level <= FLOOR_DB ? '−∞' : state.level.toFixed(1);
+  // ⚠ `??`, not `||`: `false` from the engine is an answer, and `||` would
+  // discard it in favour of whatever the ballistics happened to derive.
+  const latched = clipped ?? state.clipped;
 
   return (
     <div className="ronin-meter-wrap">
@@ -119,11 +139,16 @@ export function Meter({
       <button
         type="button"
         className="ronin-meter-clip"
-        data-clipped={state.clipped}
-        aria-pressed={state.clipped}
+        data-clipped={latched}
+        aria-pressed={latched}
         aria-label={t('controls.clearClip', { channel: label })}
         title={t('controls.clearClip', { channel: label })}
         onClick={() => {
+          // ⚠ Both, always. Clearing only the engine's latch would leave the
+          // ballistics' own copy lit until the next quiet interval, and
+          // clearing only the local one would let the engine re-assert it on
+          // the very next frame.
+          onClearClip?.();
           setState(clearClip);
         }}
       />
