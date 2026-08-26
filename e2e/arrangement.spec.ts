@@ -56,7 +56,12 @@ test.describe('the arrangement', () => {
     // ⚠ The regression this guards: the transport used to live inside the mixer
     // region, so `Mod+4` took the only Play button in the product with it.
     await openApp(page);
-    await page.keyboard.press('Control+4');
+    // ⚠ `ControlOrMeta`, like every other spec in this folder: `Mod+4` is
+    // **Cmd** on macOS, and a hard-coded `Control` passes on two runners and
+    // fails on the third — which is exactly the kind of platform bug the
+    // three-OS matrix exists to catch, arriving in the test rather than in the
+    // product.
+    await page.keyboard.press('ControlOrMeta+4');
     await expect(page.getByTestId('region-mixer')).toHaveCount(0);
     await expect(page.getByTestId('transport')).toBeVisible();
   });
