@@ -549,10 +549,58 @@
   visibility: hidden;
 }
 
-/* ⚠ The metronome reads as ON at a glance, like Mute and Solo do. */
-.ronin-transport-button[data-role='metronome'][aria-pressed='true'] {
+/* ⛔ **The metronome: an `M` with a dot each side that swap on the beat.**
+
+   Owner's drawing, 2026-08-26. The pair reads like a conductor's hand rather
+   than a light blinking, which is why it is two dots and not one.
+
+   ⚠ The dots are one text node written by the frame loop — see `Beat` — so
+   the swap costs no React render. */
+.ronin-transport-beat {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-transport-beat:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ It reads as ON at a glance, like Mute and Solo do. */
+.ronin-transport-beat[aria-pressed='true'] {
   color: var(--color-primary);
   background: var(--color-surface-2);
+  border-color: var(--color-primary);
+}
+
+.ronin-beat-letter {
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ⚠ **The width is reserved whether or not the dots are showing.** They rest
+   when the transport is stopped, and a control that changed size as playback
+   started would move Record out from under a producer's finger. */
+.ronin-beat-dots {
+  min-width: 3ch;
+  font-size: 0.9em;
+  line-height: 1;
+  text-align: center;
+}
+
+.ronin-transport-beat[aria-pressed='true'] .ronin-beat-dots {
+  color: var(--color-primary);
 }
 
 .ronin-transport-take {

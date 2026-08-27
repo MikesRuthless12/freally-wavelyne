@@ -233,6 +233,66 @@ describe('the transport', () => {
     expect(screen.getByTestId('transport-metronome')).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('⛔ the beat dots swap on every beat, and rest when nothing is playing', async () => {
+    // **Owner's drawing, 2026-08-26:** an `M` with a dot each side, the fill
+    // swapping from one to the other on every beat, so the pair reads like a
+    // conductor's hand rather than a light blinking.
+    //
+    // ⛔ **From the beat the audio thread actually reached.** A `setInterval` at
+    // the tempo drifts against the engine within seconds, and a metronome that
+    // disagrees with what a producer hears is worse than none.
+    const { publishSnapshot } = await import('../../state/meters');
+    const { useArrangement } = await import('../../state/seam');
+    const { SUBTICKS_PER_TICK } = await import('../../state/arrangement');
+    const PPQ = 960;
+
+    act(() => {
+      useArrangement.setState({
+        view: {
+          tracks: [],
+          ppq: PPQ,
+          timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
+          settings: { metronome: true, snapTicks: 0 },
+        } as never,
+      });
+    });
+
+    const atBeat = (beat: number, state: string): void => {
+      act(() => {
+        publishSnapshot({
+          overflowed: false,
+          channels: [],
+          transport: {
+            position: beat * PPQ * SUBTICKS_PER_TICK,
+            state: state as never,
+            xruns: 0,
+            seconds: 0,
+            countIn: 0,
+          },
+        });
+      });
+    };
+
+    render(<TransportBar />);
+    const dots = screen.getByTestId('transport-beat');
+
+    // ⚠ Stopped: the dots rest. A pair swapping with nothing playing is a
+    // metronome claiming to be running.
+    atBeat(0, 'stopped');
+    expect(dots).toHaveTextContent('');
+
+    atBeat(0, 'playing');
+    const downbeat = dots.textContent ?? '';
+    atBeat(1, 'playing');
+    const second = dots.textContent ?? '';
+    atBeat(2, 'playing');
+
+    expect(downbeat).not.toBe('');
+    expect(second).not.toBe(downbeat);
+    // ⚠ And back: two dots, two states, alternating — not a counter.
+    expect(dots.textContent).toBe(downbeat);
+  });
+
   it('⛔ counts the seconds down before the vocal starts', async () => {
     // Owner's requirement, 2026-08-26: *"it should have the seconds before you
     // start the vocal somewhere so you know exactly when you have to start

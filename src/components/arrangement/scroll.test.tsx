@@ -33,8 +33,14 @@ import {
 import { Scrollbar } from './Scrollbar';
 import { Timeline } from './Timeline';
 
+const { callBackend } = vi.hoisted(() => ({
+  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve(undefined),
+  ),
+}));
+
 vi.mock('../../lib/backend', () => ({
-  callBackend: vi.fn(() => Promise.resolve(undefined)),
+  callBackend,
   callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
   hasBackend: vi.fn(() => false),
 }));
@@ -285,5 +291,70 @@ describe('the horizontal scrollbar', () => {
       scrollToEnd();
     });
     expect(bar).toHaveAttribute('aria-valuenow', '100');
+  });
+});
+
+describe('clicking the timeline', () => {
+  /**
+   * ⛔ **Click anywhere in the arrangement to put the playhead there.**
+   *
+   * Owner's request, 2026-08-26: *"click anywhere in the arrangement — the clip
+   * area, not only the ruler"*. Only the ruler located, which meant reaching for
+   * a 24 px strip to do the most common thing there is.
+   *
+   * ⚠ The gesture it has to not fight is the MARQUEE, which begins on the same
+   * press. They are told apart by whether the pointer travelled.
+   */
+  function press(surface: HTMLElement, from: number, to: number): void {
+    act(() => {
+      fireEvent.pointerDown(surface, { clientX: from, clientY: 40, pointerId: 1 });
+      fireEvent.pointerUp(surface, { clientX: to, clientY: 40, pointerId: 1 });
+    });
+  }
+
+  it('⛔ a press and release that did not move locates the playhead', () => {
+    seed();
+    callBackend.mockClear();
+    render(<Timeline />);
+    const surface = screen.getByTestId('arrangement-canvas');
+
+    press(surface, 200, 200);
+
+    const located = callBackend.mock.calls.filter(([command]) => command === 'transport_locate');
+    expect(located).toHaveLength(1);
+    // ⚠ Somewhere along the timeline, not at zero — a locate that always went
+    // home would pass a weaker assertion than this.
+    const { subticks } = (located[0]?.[1] ?? {}) as { subticks?: number };
+    expect(subticks).toBeGreaterThan(0);
+  });
+
+  it('⚠ a drag is a marquee and does NOT locate', () => {
+    seed();
+    callBackend.mockClear();
+    render(<Timeline />);
+    const surface = screen.getByTestId('arrangement-canvas');
+
+    press(surface, 100, 400);
+
+    expect(
+      callBackend.mock.calls.filter(([command]) => command === 'transport_locate'),
+    ).toHaveLength(0);
+  });
+
+  it('⚠ a shift-click extends the selection rather than locating', () => {
+    // A producer adding to a selection has not asked for the playhead to move.
+    seed();
+    callBackend.mockClear();
+    render(<Timeline />);
+    const surface = screen.getByTestId('arrangement-canvas');
+
+    act(() => {
+      fireEvent.pointerDown(surface, { clientX: 200, clientY: 40, pointerId: 1 });
+      fireEvent.pointerUp(surface, { clientX: 200, clientY: 40, pointerId: 1, shiftKey: true });
+    });
+
+    expect(
+      callBackend.mock.calls.filter(([command]) => command === 'transport_locate'),
+    ).toHaveLength(0);
   });
 });

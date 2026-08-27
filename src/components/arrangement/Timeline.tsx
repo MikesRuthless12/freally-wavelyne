@@ -27,6 +27,7 @@ import {
   SUBTICKS_PER_TICK,
   gridAt,
   edit,
+  locateTick,
   reloadClips,
   scrollTicksBy,
   scrollTracksBy,
@@ -41,6 +42,8 @@ import { takeEnvelope } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
 import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
+
+import { THRESHOLD_PX } from '../../lib/pointerDrag';
 
 import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
 import {
@@ -394,6 +397,25 @@ export function Timeline() {
     const { x, y } = local(event);
 
     if (g.kind === 'marquee') {
+      // ⛔ **A press and release that did not move is a LOCATE.**
+      //
+      // Owner's request, 2026-08-26: *"click anywhere in the arrangement — the
+      // clip area, not only the ruler — to put the playhead there"*. ⚠ It has
+      // to not fight the gestures already here, and the marquee is what it would
+      // fight: the marquee begins on the same press. So the two are told apart
+      // by whether the pointer travelled — the same threshold `pointerDrag` uses
+      // for the header reorder, for the same reason.
+      //
+      // ⚠ `shiftKey` still means "add to the selection", so a shift-click on
+      // empty ground is not a locate — a producer extending a selection has not
+      // asked for the playhead to move.
+      const travelled = Math.hypot(x - g.x0, y - g.y0);
+      if (travelled < THRESHOLD_PX && !event.shiftKey) {
+        void locateTick(snapTick(xToTick(x, scrollTicks, pixelsPerTick)));
+        redraw((n) => n + 1);
+        return;
+      }
+
       const ids = clipsInMarquee(
         clips,
         rows,

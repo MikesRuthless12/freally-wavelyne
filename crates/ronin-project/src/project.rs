@@ -96,7 +96,7 @@ pub struct TimeSigMark {
 }
 
 /// The loop brace.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct LoopSpan {
@@ -108,6 +108,27 @@ pub struct LoopSpan {
     pub end: u64,
     /// Whether it is on.
     pub enabled: bool,
+}
+
+impl Default for LoopSpan {
+    /// ⛔ **Bar 1 to bar 5, and OFF.**
+    ///
+    /// **Owner's requirement, 2026-08-26:** *"a loop is already there when a
+    /// project opens — bar 0 to bar 4, so a producer never has to discover how
+    /// to make one. It starts off."* A brace of zero length is one nothing can
+    /// draw and nothing can be grabbed by, so the feature was reachable only by
+    /// a gesture you had to already know about.
+    ///
+    /// ⚠ Four bars of 4/4 at the default [`PPQ`], because that is what a new
+    /// project opens in. A project that opens in another metre keeps whatever
+    /// its own file says — this is only the value a *new* one starts with.
+    fn default() -> Self {
+        Self {
+            start: 0,
+            end: 16 * PPQ as u64,
+            enabled: false,
+        }
+    }
 }
 
 /// A named position on the timeline.
@@ -636,7 +657,14 @@ impl Project {
             .copied()
             .into_iter()
             .chain(self.markers.iter().map(|marker| marker.tick))
-            .chain(std::iter::once(self.loop_span.end))
+            // ⛔ **The loop brace counts only when it is ON.**
+            //
+            // A new project now opens with a four-bar brace so a producer never
+            // has to discover how to make one — see `LoopSpan::default` — and it
+            // opens **off**. Counting a brace nobody has switched on would make
+            // every empty project claim four bars of content it does not have,
+            // and the ruler would run to bar 5 over nothing at all.
+            .chain(self.loop_span.enabled.then_some(self.loop_span.end))
             .max()
             .unwrap_or(0)
     }
