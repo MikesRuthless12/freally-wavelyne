@@ -185,10 +185,49 @@ describe('what the editor keys ask for', () => {
     // FR-021 says *nudge by snap*, so the surface multiplies by its own grid.
     // Up is negative because every one of these surfaces draws lane zero at the
     // top — track 1, and the piano roll's highest note.
-    expect(commandFor('editor.nudgeLeft')).toEqual({ kind: 'nudge', steps: -1, lanes: 0 });
-    expect(commandFor('editor.nudgeRight')).toEqual({ kind: 'nudge', steps: 1, lanes: 0 });
-    expect(commandFor('editor.moveUp')).toEqual({ kind: 'nudge', steps: 0, lanes: -1 });
-    expect(commandFor('editor.moveDown')).toEqual({ kind: 'nudge', steps: 0, lanes: 1 });
+    expect(commandFor('editor.nudgeLeft')).toEqual({
+      kind: 'nudge',
+      steps: -1,
+      lanes: 0,
+      leap: false,
+    });
+    expect(commandFor('editor.nudgeRight')).toEqual({
+      kind: 'nudge',
+      steps: 1,
+      lanes: 0,
+      leap: false,
+    });
+    expect(commandFor('editor.moveUp')).toEqual({
+      kind: 'nudge',
+      steps: 0,
+      lanes: -1,
+      leap: false,
+    });
+    expect(commandFor('editor.moveDown')).toEqual({
+      kind: 'nudge',
+      steps: 0,
+      lanes: 1,
+      leap: false,
+    });
+  });
+
+  it('⛔ a LEAP is the same direction and a bigger distance', () => {
+    // FR-021 gives `Shift+↑↓` *octave*. How far an octave is cannot be decided
+    // here: in a roll folded to a scale it is however many rows that scale has,
+    // and in the arrangement it is not an octave at all. So the command says
+    // *leap* and the consumer says how far.
+    expect(commandFor('editor.octaveUp')).toEqual({
+      kind: 'nudge',
+      steps: 0,
+      lanes: -1,
+      leap: true,
+    });
+    expect(commandFor('editor.octaveDown')).toEqual({
+      kind: 'nudge',
+      steps: 0,
+      lanes: 1,
+      leap: true,
+    });
   });
 
   it('⚠ an action that is not the editors’ is left alone', () => {

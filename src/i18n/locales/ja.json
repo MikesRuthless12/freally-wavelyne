@@ -303,6 +303,8 @@
       "moveUp": "一つ上のトラックへ",
       "nudgeLeft": "左へずらす",
       "nudgeRight": "右へずらす",
+      "octaveDown": "1オクターブ下へ",
+      "octaveUp": "1オクターブ上へ",
       "selectAll": "すべてを選択"
     },
     "panel": {

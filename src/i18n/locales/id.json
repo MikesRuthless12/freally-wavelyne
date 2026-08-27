@@ -303,6 +303,8 @@
       "moveUp": "Naik satu trek",
       "nudgeLeft": "Geser ke kiri",
       "nudgeRight": "Geser ke kanan",
+      "octaveDown": "Turun satu oktaf",
+      "octaveUp": "Naik satu oktaf",
       "selectAll": "Pilih semua"
     },
     "panel": {

@@ -303,6 +303,8 @@
       "moveUp": "Bir kanal yukarı",
       "nudgeLeft": "Sola kaydır",
       "nudgeRight": "Sağa kaydır",
+      "octaveDown": "Bir oktav aşağı",
+      "octaveUp": "Bir oktav yukarı",
       "selectAll": "Tümünü seç"
     },
     "panel": {

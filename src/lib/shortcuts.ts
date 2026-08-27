@@ -51,7 +51,9 @@ export type ShortcutId =
   | 'editor.nudgeLeft'
   | 'editor.nudgeRight'
   | 'editor.moveUp'
-  | 'editor.moveDown';
+  | 'editor.moveDown'
+  | 'editor.octaveUp'
+  | 'editor.octaveDown';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -147,9 +149,11 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // the arrows to its own step and calls `preventDefault`, and this listener is
   // on the window so it runs afterwards.
   //
-  // ⚠ **`Shift+Arrow` is NOT here yet.** FR-021 gives it *octave*, which only
-  // means something once there are notes — TASK-055. An entry with no handler
-  // behind it is a shortcut the Settings list promises and nothing delivers.
+  // ⚠ **`Shift+Arrow` joined at TASK-055**, when the piano roll gave it
+  // something to mean. It was deliberately absent before that: an entry with no
+  // handler behind it is a shortcut the Settings list promises and nothing
+  // delivers. ⚠ The arrangement leaves it alone — a track is not an octave —
+  // so it does nothing there, which is honest rather than surprising.
   { id: 'editor.selectAll', chord: 'Mod+A', group: 'editor' },
   { id: 'editor.clearSelection', chord: 'Escape', group: 'editor' },
   { id: 'editor.delete', chord: 'Delete', group: 'editor', also: 'Backspace' },
@@ -162,6 +166,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'editor.nudgeRight', chord: 'ArrowRight', group: 'editor' },
   { id: 'editor.moveUp', chord: 'ArrowUp', group: 'editor' },
   { id: 'editor.moveDown', chord: 'ArrowDown', group: 'editor' },
+  { id: 'editor.octaveUp', chord: 'Shift+ArrowUp', group: 'editor' },
+  { id: 'editor.octaveDown', chord: 'Shift+ArrowDown', group: 'editor' },
 ];
 
 /** The chord this action ships with, before any remapping. */

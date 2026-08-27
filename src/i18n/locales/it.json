@@ -303,6 +303,8 @@
       "moveUp": "Su di una traccia",
       "nudgeLeft": "Sposta a sinistra",
       "nudgeRight": "Sposta a destra",
+      "octaveDown": "Giù di un’ottava",
+      "octaveUp": "Su di un’ottava",
       "selectAll": "Seleziona tutto"
     },
     "panel": {

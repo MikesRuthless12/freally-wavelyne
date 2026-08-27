@@ -303,6 +303,8 @@
       "moveUp": "Subir una pista",
       "nudgeLeft": "Desplazar a la izquierda",
       "nudgeRight": "Desplazar a la derecha",
+      "octaveDown": "Bajar una octava",
+      "octaveUp": "Subir una octava",
       "selectAll": "Seleccionar todo"
     },
     "panel": {

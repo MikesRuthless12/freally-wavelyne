@@ -303,6 +303,8 @@
       "moveUp": "O ścieżkę w górę",
       "nudgeLeft": "Przesuń w lewo",
       "nudgeRight": "Przesuń w prawo",
+      "octaveDown": "O oktawę w dół",
+      "octaveUp": "O oktawę w górę",
       "selectAll": "Zaznacz wszystko"
     },
     "panel": {

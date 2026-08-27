@@ -33,6 +33,7 @@ import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor, isTyping } from './lib/shortcuts';
 import { commandFor, isEditorAction } from './components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart } from './state/arrangement';
+import { runRollCommand } from './state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from './state/project';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
@@ -132,6 +133,17 @@ export default function App() {
         const command = commandFor(action);
         if (command === undefined) return;
         event.preventDefault();
+        // ⛔ **WHICH surface the keys act on is decided by focus.** Two
+        // editors answer the same chords — the arrangement moves clips, the
+        // piano roll moves notes — and a rule like *"the editor wins if it is
+        // open"* would take `Delete` away from the arrangement for the rest of
+        // the session the first time a clip was opened.
+        //
+        // ⚠ `runRollCommand` answers `false` when nothing is open, so the
+        // arrangement still gets the key even with the region showing and
+        // empty.
+        const inRoll = document.activeElement?.closest('[data-testid="region-editor"]') != null;
+        if (inRoll && runRollCommand(command)) return;
         runEditorCommand(command);
         return;
       }

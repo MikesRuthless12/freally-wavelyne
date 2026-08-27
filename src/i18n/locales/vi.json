@@ -303,6 +303,8 @@
       "moveUp": "Lên một track",
       "nudgeLeft": "Đẩy sang trái",
       "nudgeRight": "Đẩy sang phải",
+      "octaveDown": "Xuống một quãng tám",
+      "octaveUp": "Lên một quãng tám",
       "selectAll": "Chọn tất cả"
     },
     "panel": {

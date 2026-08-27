@@ -303,6 +303,8 @@
       "moveUp": "एक ट्रैक ऊपर ले जाएँ",
       "nudgeLeft": "बाएँ खिसकाएँ",
       "nudgeRight": "दाएँ खिसकाएँ",
+      "octaveDown": "एक सप्तक नीचे",
+      "octaveUp": "एक सप्तक ऊपर",
       "selectAll": "सब चुनें"
     },
     "panel": {

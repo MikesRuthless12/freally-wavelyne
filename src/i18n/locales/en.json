@@ -303,6 +303,8 @@
       "moveUp": "Move up a track",
       "nudgeLeft": "Nudge left",
       "nudgeRight": "Nudge right",
+      "octaveDown": "Down an octave",
+      "octaveUp": "Up an octave",
       "selectAll": "Select everything"
     },
     "panel": {

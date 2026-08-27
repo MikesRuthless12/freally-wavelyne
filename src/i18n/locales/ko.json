@@ -303,6 +303,8 @@
       "moveUp": "위 트랙으로 이동",
       "nudgeLeft": "왼쪽으로 밀기",
       "nudgeRight": "오른쪽으로 밀기",
+      "octaveDown": "한 옥타브 아래로",
+      "octaveUp": "한 옥타브 위로",
       "selectAll": "전체 선택"
     },
     "panel": {

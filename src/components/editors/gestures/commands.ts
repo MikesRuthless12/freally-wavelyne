@@ -34,7 +34,22 @@ export type EditorCommand =
    * — a track in the arrangement, a semitone in the piano roll, a drum voice in
    * the grid. One command, three meanings, decided by whoever consumes it.
    */
-  | { readonly kind: 'nudge'; readonly steps: number; readonly lanes: number };
+  | {
+      readonly kind: 'nudge';
+      readonly steps: number;
+      readonly lanes: number;
+      /**
+       * ⛔ **A bigger jump of the same kind**, and each surface decides what
+       * bigger means.
+       *
+       * FR-021 gives `Shift+↑↓` *octave* in the piano roll. An octave is not a
+       * number this layer can know: in a roll folded to a scale it is however
+       * many rows that scale has, and in the arrangement it is not an octave at
+       * all. So the command says *leap* and the consumer says how far — the
+       * same division that lets `steps` mean a bar here and a sixteenth there.
+       */
+      readonly leap: boolean;
+    };
 
 /** Every editor id, and what it asks for. ⚠ Exhaustive by construction. */
 const COMMANDS: Readonly<Record<string, EditorCommand>> = {
@@ -43,14 +58,17 @@ const COMMANDS: Readonly<Record<string, EditorCommand>> = {
   'editor.delete': { kind: 'delete' },
   'editor.duplicateAfter': { kind: 'duplicateAfter' },
   'editor.duplicateInPlace': { kind: 'duplicateInPlace' },
-  'editor.nudgeLeft': { kind: 'nudge', steps: -1, lanes: 0 },
-  'editor.nudgeRight': { kind: 'nudge', steps: 1, lanes: 0 },
+  'editor.nudgeLeft': { kind: 'nudge', steps: -1, lanes: 0, leap: false },
+  'editor.nudgeRight': { kind: 'nudge', steps: 1, lanes: 0, leap: false },
   // ⚠ Up is NEGATIVE, because every surface here draws lane zero at the top:
   // track 1 in the arrangement, and the piano roll's highest note. A command
   // that meant "up the screen" in one and "up in pitch" in the other would be
   // the second implementation this module exists to prevent.
-  'editor.moveUp': { kind: 'nudge', steps: 0, lanes: -1 },
-  'editor.moveDown': { kind: 'nudge', steps: 0, lanes: 1 },
+  'editor.moveUp': { kind: 'nudge', steps: 0, lanes: -1, leap: false },
+  'editor.moveDown': { kind: 'nudge', steps: 0, lanes: 1, leap: false },
+  // ⚠ FR-021's *octave*. The direction is the same; only the distance moves.
+  'editor.octaveUp': { kind: 'nudge', steps: 0, lanes: -1, leap: true },
+  'editor.octaveDown': { kind: 'nudge', steps: 0, lanes: 1, leap: true },
 };
 
 /**

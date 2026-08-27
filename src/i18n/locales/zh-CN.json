@@ -303,6 +303,8 @@
       "moveUp": "上移一个轨道",
       "nudgeLeft": "左移",
       "nudgeRight": "右移",
+      "octaveDown": "降低一个八度",
+      "octaveUp": "升高一个八度",
       "selectAll": "全选"
     },
     "panel": {

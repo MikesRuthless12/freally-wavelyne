@@ -303,6 +303,8 @@
       "moveUp": "Een spoor omhoog",
       "nudgeLeft": "Naar links schuiven",
       "nudgeRight": "Naar rechts schuiven",
+      "octaveDown": "Een octaaf omlaag",
+      "octaveUp": "Een octaaf omhoog",
       "selectAll": "Alles selecteren"
     },
     "panel": {

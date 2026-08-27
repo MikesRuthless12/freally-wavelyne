@@ -19,8 +19,11 @@ import { callBackend, callBackendResult } from '../lib/backend';
 import { snapTo } from '../lib/bars';
 import { absorb } from './seam';
 
+import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import {
+  MAX_PITCH,
   MAX_ROW_HEIGHT,
+  MIN_PITCH,
   MIN_ROW_HEIGHT,
   ROW_HEIGHT,
   rowsOf,
@@ -162,6 +165,128 @@ export async function edit(change: EditorEdit): Promise<boolean> {
   absorb(value);
   await refreshEditor();
   return true;
+}
+
+/**
+ * ⛔ **What an editor key does to the piano roll** — TASK-055, FR-021.
+ *
+ * ⛔ **The same commands the arrangement answers**, decided by the same
+ * `lib/shortcuts` table and the same `gestures/commands` mapping. The roll is
+ * the second consumer of TASK-054's layer, which is what makes it a layer
+ * rather than a file the arrangement happens to import.
+ *
+ * ⚠ **This is the phase's demoable outcome** — *write a part in the piano roll
+ * using only the keyboard.* Every branch is one operation and one undo press.
+ */
+export function runRollCommand(command: EditorCommand): boolean {
+  const state = useEditor.getState();
+  const view = state.view;
+  if (view === undefined) return false;
+
+  const chosen = view.notes.filter((note) => state.selection.includes(note.id));
+
+  switch (command.kind) {
+    case 'selectAll':
+      selectNotes(view.notes.map((note) => note.id));
+      return true;
+
+    case 'clearSelection':
+      selectNotes([]);
+      return true;
+
+    case 'delete': {
+      if (chosen.length === 0) return true;
+      const notes = chosen.map((note) => note.id);
+      selectNotes([]);
+      void editNotes((source) => ({ do: 'removeNotes', source, notes }));
+      return true;
+    }
+
+    case 'duplicateAfter':
+    case 'duplicateInPlace': {
+      if (chosen.length === 0) return true;
+      const offset = duplicateOffset(
+        command.kind,
+        chosen.map((note) => ({ start: note.startTick, length: note.lengthTicks })),
+      );
+      // ⚠ **A copy is a NEW note**, not a moved one — `addNotes`, so the
+      // originals stay exactly where they are.
+      void editNotes((source) => ({
+        do: 'addNotes',
+        source,
+        notes: chosen.map((note) => ({
+          startTick: note.startTick + offset,
+          lengthTicks: note.lengthTicks,
+          pitch: note.pitch,
+          velocity: note.velocity,
+        })),
+      }));
+      return true;
+    }
+
+    case 'nudge': {
+      if (chosen.length === 0) return true;
+
+      if (command.steps !== 0) {
+        // ⚠ **By the SNAP**, FR-021's *nudge by snap* — and never before the
+        // start of the source, which the model refuses.
+        const step = command.steps * Math.max(1, snapTicks() || 1);
+        void editNotes((source) => ({
+          do: 'moveNotes',
+          source,
+          moves: chosen.map((note) => ({
+            note: note.id,
+            startTick: Math.max(0, note.startTick + step),
+          })),
+        }));
+      }
+
+      if (command.lanes !== 0) {
+        const rows = rowsOf(view.scale, state.folded);
+        void editNotes((source) => ({
+          do: 'transposeNotes',
+          source,
+          pitches: chosen.map((note) => ({
+            note: note.id,
+            pitch: transposed(note.pitch, command.lanes, command.leap, rows),
+          })),
+        }));
+      }
+      return true;
+    }
+
+    default:
+      return false;
+  }
+}
+
+/**
+ * ⛔ **Where a pitch lands after an arrow press.**
+ *
+ * ⛔ **A row, not a semitone.** In a roll folded to a scale, one press of the
+ * arrow moves to the next pitch that BELONGS — moving a semitone there would
+ * land on a row the roll is not drawing, and the note would vanish.
+ *
+ * ⚠ An octave is *however many rows an octave is worth in this scale* — twelve
+ * unfolded, seven in a major scale, five in a pentatonic. FR-021 says *octave*,
+ * and an octave in a folded roll is still an octave.
+ */
+function transposed(pitch: number, lanes: number, leap: boolean, rows: readonly number[]): number {
+  const at = rows.indexOf(pitch);
+  // ⚠ A note the roll is not drawing is left exactly where it is: it is out
+  // of key in a folded roll, and moving something invisible is worse than
+  // moving nothing.
+  if (at === -1) return pitch;
+
+  // ⚠ How many rows an octave spans HERE. The scale repeats every twelve
+  // semitones, so it is the row count divided by the octaves those rows cover.
+  const perOctave = leap
+    ? Math.max(1, Math.round(rows.length / ((MAX_PITCH - MIN_PITCH + 1) / 12)))
+    : 1;
+  const landed = at + lanes * perOctave;
+  // ⚠ Clamped at both ends rather than wrapping: a note nudged off the top
+  // of the keyboard reappearing at the bottom is a transpose nobody asked for.
+  return rows[Math.min(Math.max(0, landed), rows.length - 1)] ?? pitch;
 }
 
 /** Replaces the selection. */
