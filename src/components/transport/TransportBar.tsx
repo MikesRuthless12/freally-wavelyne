@@ -46,7 +46,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAudioStatus } from '../../state/audio';
-import { usePlayhead } from '../../state/meters';
+import { useTransportPhase } from '../../state/meters';
 import {
   abandonPending,
   openTakesFolder,
@@ -79,7 +79,10 @@ export function TransportBar() {
   const take = useTransport((store) => store.record);
   const error = useTransport((store) => store.error);
   const pending = useTransport((store) => store.pending);
-  const playhead = usePlayhead();
+  // ⚠ **The phase, not the whole reading.** This only ever settles the
+  // pending flag, and subscribing to the reading re-rendered the transport bar
+  // sixty times a second for a value that changes on a press.
+  const phase = useTransportPhase();
 
   // ⚠ Polled only while a take is open. A stopped recorder has nothing that
   // changes, and this goes through `invoke` — see `state/audio.ts` on why the
@@ -99,9 +102,9 @@ export function TransportBar() {
   // transport state, so a press is acknowledged and then confirmed within one
   // audio block rather than within one second.
   useEffect(() => {
-    if (pending === null || playhead === null) return;
-    settlePending(playhead.state);
-  }, [pending, playhead]);
+    if (pending === null || phase === null) return;
+    settlePending(phase);
+  }, [pending, phase]);
 
   // ⚠ And it gives up rather than staying lit — see `PENDING_MS`.
   useEffect(() => {

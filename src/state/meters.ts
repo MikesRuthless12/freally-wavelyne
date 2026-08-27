@@ -89,6 +89,46 @@ export function usePlayhead(): TransportReading | null {
 }
 
 /**
+ * Where the playhead is **right now**, read without subscribing to it.
+ *
+ * ⛔ **For code that needs the position inside a handler, not on every frame.**
+ * `decodeSnapshot` builds a fresh `transport` object on each read, so
+ * `Object.is` never matches and every `usePlayhead` subscriber re-renders sixty
+ * times a second — with the transport stopped and every field byte-identical.
+ *
+ * ⚠ In `Arrangement` that was the whole subtree: `rowsOf` rebuilding two
+ * hundred `Row` objects twelve thousand times a second, a two-hundred-element
+ * `find`, twenty `t()` calls, every visible `TrackHeader` re-rendered with fresh
+ * closures, and both canvases re-registering their `requestAnimationFrame`
+ * loops — all to hand two click handlers a number they only read when clicked.
+ * ⛔ That is the FR-013 budget spent on a value nothing was drawing.
+ */
+export function usePlayheadPosition(): number | null {
+  // ⚠ **A number, not the reading.** zustand compares with `Object.is`, and
+  // `decodeSnapshot` builds a fresh `transport` object on every read — so
+  // selecting the object re-renders the subscriber sixty times a second even
+  // with the transport stopped and every field identical. A primitive compares
+  // equal, so a stopped transport costs nothing and a rolling one costs exactly
+  // what a moving readout is worth.
+  return useMeterState((state) => state.snapshot?.transport.position ?? null);
+}
+
+/**
+ * What the transport is doing, as one value.
+ *
+ * ⚠ Same reason as [`usePlayheadPosition`] — and this one changes only when the
+ * transport genuinely changes state, so a subscriber re-renders on a press and
+ * never in between.
+ */
+export function useTransportPhase(): TransportReading['state'] | null {
+  return useMeterState((state) => state.snapshot?.transport.state ?? null);
+}
+
+export function playheadNow(): TransportReading | null {
+  return useMeterState.getState().snapshot?.transport ?? null;
+}
+
+/**
  * One channel's reading, or `null` if the engine is not reporting it.
  *
  * ⚠ `null` and "silence" are different answers and both are rendered. A strip

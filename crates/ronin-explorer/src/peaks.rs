@@ -66,6 +66,15 @@ pub const MAX_PEAKS: usize = 4_000_000;
 /// ⚠ Fixed, and allocated once. Nothing here sizes an allocation from the file.
 const SCAN_FRAMES: usize = 4_096;
 
+/// ⛔ The widest frame the scan buffer will be sized for, in bytes.
+///
+/// ⚠ `channels` is a `u16` out of the file's `fmt ` chunk, so an untrusted file
+/// can ask for a frame of a quarter of a megabyte and multiply the buffer by
+/// it. This bounds the **allocation**, not what the file may contain: a wider
+/// frame is still read, in more passes. 32 channels of 32-bit audio is 128
+/// bytes, so nothing real comes near this.
+const MAX_FRAME_BYTES: usize = 4_096;
+
 /// ⛔ **The drawn shape of one set of samples.**
 ///
 /// Two bytes per bucket: the quietest and the loudest sample in it, mapped from
@@ -140,6 +149,10 @@ pub enum PeakError {
     /// ⚠ Its own variant rather than an `Io` error, because it is the shape a
     /// **hostile** file takes and it is worth being able to see that in a log.
     Truncated,
+    /// ⛔ The path does not name a file on this machine.
+    ///
+    /// ⚠ A network path, a device path, or a relative one. See [`local_file`].
+    NotLocal,
 }
 
 impl std::fmt::Display for PeakError {
@@ -151,6 +164,10 @@ impl std::fmt::Display for PeakError {
                 write!(f, "that WAVE file is {what}, which Ronin does not read yet")
             }
             Self::Truncated => write!(f, "that file ends before its own header says it should"),
+            Self::NotLocal => write!(
+                f,
+                "that recording is not on this machine — open it from the file picker"
+            ),
         }
     }
 }
@@ -189,6 +206,63 @@ struct Spec {
     data_bytes: u64,
 }
 
+/// ⛔ **Refuses a path that is not a plain file on this machine.**
+///
+/// ⛔ **`AudioSource.path` is a bare string out of an untrusted `.ronin`.** The
+/// manifest is hand-editable JSON with no signature, `Staged::check` validates
+/// the source's id and name and never looks at its path, and SECURITY.md says a
+/// `.ronin` "arrives by download, by message, from a collaborator". Opening one
+/// draws its clips, and drawing an audio clip asks for its peaks — so until
+/// this guard, **a hostile project file could name `\\attacker.example.com\share\a.wav`
+/// and have Ronin open it the moment the file was opened, with no further
+/// interaction.** On Windows the SMB redirector authenticates on its own, which
+/// hands the attacker the producer's NetNTLMv2 challenge/response to crack
+/// offline or relay. `\\host@SSL@443\DavWWWRoot\` does the same over WebDAV
+/// where port 445 is closed.
+///
+/// ⚠ That is a **credential leak from opening a document**, and it also breaks
+/// the product's plain promise that Ronin makes no network request.
+///
+/// ⛔ So: an absolute path, on a real drive, and nothing else. UNC
+/// (`\\server\share`), the device namespace (`\\.\`, `\\?\`) and verbatim UNC
+/// are all refused. ⚠ A relative path is refused too — it would resolve against
+/// whatever the process's working directory happens to be, which is not a place
+/// anybody chose.
+///
+/// ⚠ **This deliberately does not confine the path to the project's folder.** A
+/// producer's sample library lives wherever they keep it, and a rule that broke
+/// that would be worked around rather than obeyed. The property being defended
+/// is "the bytes come from this machine", which is what makes the difference
+/// between reading a file and making a request.
+///
+/// # Errors
+/// [`PeakError::NotLocal`] for anything that is not a local absolute path.
+fn local_file(path: &Path) -> Result<(), PeakError> {
+    use std::path::{Component, Prefix};
+
+    if !path.is_absolute() {
+        return Err(PeakError::NotLocal);
+    }
+    // ⚠ `Component::Prefix` is only ever produced on Windows, so on every other
+    // platform this loop finds nothing and the `is_absolute` check above is the
+    // whole rule — which is correct there.
+    for component in path.components() {
+        if let Component::Prefix(prefix) = component {
+            return match prefix.kind() {
+                // A lettered drive, with or without the verbatim `\?\` form.
+                Prefix::Disk(_) | Prefix::VerbatimDisk(_) => Ok(()),
+                // ⛔ Everything else names something that is not a local file:
+                // a share on another host, or a device.
+                Prefix::UNC(_, _)
+                | Prefix::VerbatimUNC(_, _)
+                | Prefix::DeviceNS(_)
+                | Prefix::Verbatim(_) => Err(PeakError::NotLocal),
+            };
+        }
+    }
+    Ok(())
+}
+
 /// ⛔ **Reads a `.wav` and computes its drawn shape.**
 ///
 /// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
@@ -198,6 +272,10 @@ struct Spec {
 /// See [`PeakError`]. Every shape a corrupt or hostile file can take is one of
 /// them, and none of them is a panic.
 pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
+    let path = path.as_ref();
+    // ⛔ **The gate is here, not in the caller.** Both callers reach this
+    // function and one of them is handed a path out of a `.ronin` file.
+    local_file(path)?;
     let file = File::open(path)?;
     let length = file.metadata()?.len();
     let mut reader = BufReader::new(file);
@@ -215,8 +293,18 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
 
     let mut low: Vec<u8> = Vec::new();
     let mut high: Vec<u8> = Vec::new();
-    // ⚠ Allocated once, from a constant. Nothing here is sized from the file.
-    let mut buffer = vec![0_u8; SCAN_FRAMES * bytes_per_frame as usize];
+    // ⚠ Allocated once, and **bounded** rather than merely "from a constant" —
+    // which the comment here used to claim while `bytes_per_frame` came
+    // straight out of the file's `fmt ` chunk. A `channels` of 65 535 and a
+    // 32-bit format made this `4096 × 65535 × 4` ≈ **1.07 GB from a header
+    // field**, in a file the producer only opened. ⛔ SECURITY.md's promise is
+    // that no length in an untrusted file reaches an allocator, and this was
+    // the one place it did. Found by the Phase Gate 4 security review.
+    //
+    // ⚠ The clamp costs nothing real: a frame wider than this is not audio
+    // anybody records, and the loop simply reads more, smaller chunks.
+    let frame_bytes = (bytes_per_frame as usize).clamp(1, MAX_FRAME_BYTES);
+    let mut buffer = vec![0_u8; SCAN_FRAMES * frame_bytes];
 
     let mut remaining = spec.data_bytes;
     let mut hasher = Sha256::new();
@@ -659,5 +747,51 @@ mod tests {
 
         let peaks = scan(&path).unwrap();
         assert!((decode_peak(peaks.high[0]) - 0.5).abs() < 0.01);
+    }
+    /// ⛔ **A `.ronin` must not be able to make Ronin talk to another machine.**
+    ///
+    /// ⚠ `AudioSource.path` is a bare string in a hand-editable manifest, and
+    /// opening a project draws its clips, which asks for their peaks. A UNC path
+    /// there turned "open this file somebody sent me" into "authenticate to
+    /// somebody else's server" — on Windows the SMB redirector does it without
+    /// asking, and the NetNTLMv2 exchange it leaks is crackable offline.
+    #[test]
+    fn a_network_path_is_refused_before_it_is_opened() {
+        for hostile in [
+            r"\\attacker.example.com\share\take.wav",
+            r"\\?\UNC\attacker.example.com\share\take.wav",
+            r"\\host@SSL@443\DavWWWRoot\take.wav",
+        ] {
+            let error = scan(hostile).expect_err("a network path must not be opened");
+            assert!(
+                matches!(error, PeakError::NotLocal),
+                "{hostile} was refused as {error:?}, which is not the refusal that matters"
+            );
+        }
+    }
+
+    /// ⚠ The device namespace is not a file either, and `\\.\PhysicalDrive0`
+    /// is a thing a hostile file can ask for by name.
+    #[test]
+    fn a_device_path_is_refused() {
+        let error = scan(r"\\.\PhysicalDrive0").expect_err("a device path must not be opened");
+        assert!(matches!(error, PeakError::NotLocal), "refused as {error:?}");
+    }
+
+    /// ⚠ A relative path resolves against whatever the process's working
+    /// directory happens to be, which is not a place anybody chose.
+    #[test]
+    fn a_relative_path_is_refused() {
+        let error = scan("take.wav").expect_err("a relative path must not be opened");
+        assert!(matches!(error, PeakError::NotLocal), "refused as {error:?}");
+    }
+
+    /// ⛔ And an ordinary local file still reads — the guard must not be a wall.
+    #[test]
+    fn a_local_absolute_path_is_still_read() {
+        let path = temp("local-guard.wav");
+        write_wav(&path, 1, 48_000, &[0.5_f32; 64]);
+        let peaks = scan(&path).expect("a local file is exactly what this is for");
+        assert!(!peaks.high.is_empty());
     }
 }

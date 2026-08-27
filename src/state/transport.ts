@@ -26,11 +26,13 @@
 import { create } from 'zustand';
 
 import type { RecordStatus } from '../bindings/RecordStatus';
+import type { SeamState } from '../bindings/SeamState';
 import type { TransportState } from '../bindings/TransportState';
 import { callBackend, callBackendResult } from '../lib/backend';
 import type { TransportCode } from '../lib/meterBridge';
 
 import { useAudioStatus } from './audio';
+import { absorb as absorbSeam } from './seam';
 
 /** ⛔ What a producer just asked the transport to do. */
 export type Pending = 'playing' | 'stopped' | 'recording';
@@ -180,11 +182,18 @@ export async function setCountIn(mode: string, amount: number): Promise<void> {
 export async function setArmed(track: string, armed: boolean): Promise<void> {
   // ⚠ Arming is the answer to "nothing is armed", so the refusal goes with it.
   useTransport.setState({ error: null });
-  const { error } = await callBackendResult('record_arm', { track, armed });
+  const { value, error } = await callBackendResult<SeamState>('record_arm', { track, armed });
   if (error !== undefined) {
     useTransport.setState({ error });
     return;
   }
+  // ⛔ **The strip flips on the first hop.** `record_arm` answers with the whole
+  // seam and this used to throw that answer away and ask again — the two-hop
+  // shape `SeamState` exists to delete, on the one button whose latency the
+  // owner called out by name. ⚠ The second read stays: the take's name and
+  // whether it is writing are the recorder's state, not the project's, and the
+  // seam does not carry them.
+  absorbSeam(value);
   await refreshRecord();
 }
 

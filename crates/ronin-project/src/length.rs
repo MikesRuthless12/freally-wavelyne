@@ -58,6 +58,24 @@ pub const MIN_LENGTH_TICKS: u64 = 3840;
 /// for a marker — asks this rather than carrying a copy of the number.
 #[must_use]
 pub fn max_ticks(ppq: u32, tempo_map: &[TempoMark]) -> u64 {
+    // ⛔ **A `ppq` of zero would switch the ceiling off entirely.**
+    //
+    // ⚠ `quarters_per_tick(0)` is `0.0`, the division inside `tick_at`
+    // yields `+inf`, and `inf as u64` saturates to `u64::MAX` — so a
+    // hand-edited `"ppq": 0` in a `.ronin` made `max_ticks` answer
+    // `u64::MAX` and every `check_inside_timeline` in the project inert for
+    // the whole session. The two-hour bound is one of the few numbers this
+    // product states out loud, and it was one field away from meaning
+    // nothing. ⚠ `length.rs`'s own hostile-input test passed, because
+    // `u64::MAX >= MIN_LENGTH_TICKS`. Found by the Phase Gate 4 security
+    // review.
+    //
+    // ⛔ Refusing here rather than repairing the file: a project whose ppq is
+    // zero has no tick at all, so there is no honest length to compute. The
+    // floor is the smallest timeline the ruler can draw.
+    if ppq == 0 {
+        return MIN_LENGTH_TICKS;
+    }
     timeline::tick_at(MAX_LENGTH_SECONDS, ppq, tempo_map).max(MIN_LENGTH_TICKS)
 }
 
@@ -169,5 +187,44 @@ mod tests {
         let ceiling = max_ticks(PPQ, &map);
         assert!(fits(ceiling, PPQ, &map));
         assert!(!fits(ceiling + 1, PPQ, &map));
+    }
+}
+
+#[cfg(test)]
+mod hostile_ppq {
+    use super::*;
+
+    /// ⛔ **A `ppq` of zero must not switch the two-hour ceiling off.**
+    ///
+    /// ⚠ `quarters_per_tick(0)` is `0.0`; the division inside `tick_at` yields
+    /// `+inf`; and `inf as u64` saturates to `u64::MAX`. A hand-edited
+    /// `"ppq": 0` therefore made `max_ticks` answer `u64::MAX`, which made every
+    /// `check_inside_timeline` in the project accept anything for the whole
+    /// session — the bound the product states out loud, defeated by one field.
+    ///
+    /// ⚠ The pre-existing hostile-input test passed through all of it, because
+    /// `u64::MAX >= MIN_LENGTH_TICKS` is true. Found by the Phase Gate 4
+    /// security review.
+    #[test]
+    fn a_zero_ppq_does_not_make_the_ceiling_infinite() {
+        let ceiling = max_ticks(0, &[]);
+        assert_ne!(
+            ceiling,
+            u64::MAX,
+            "⛔ a ppq of 0 answered u64::MAX, which is the timeline bound switched off"
+        );
+        assert_eq!(ceiling, MIN_LENGTH_TICKS);
+        assert!(
+            !fits(ceiling + 1, 0, &[]),
+            "and it still refuses what is past it"
+        );
+    }
+
+    /// ⚠ And a real ppq is untouched — the guard must not be a wall.
+    #[test]
+    fn an_ordinary_ppq_still_gets_two_hours() {
+        let ceiling = max_ticks(960, &[]);
+        assert!(ceiling > MIN_LENGTH_TICKS);
+        assert!(ceiling < u64::MAX);
     }
 }

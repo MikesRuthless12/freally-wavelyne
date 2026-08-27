@@ -283,3 +283,92 @@ describe('Meter', () => {
     expect(screen.getByRole('button', { name: /Master/ })).toBeInTheDocument();
   });
 });
+
+/**
+ * ⛔ **The fader's unity mark, which no fader in the mixer ever drew.**
+ *
+ * ⚠ The scale used to carry `strong: true` on the literal `0.94`, and the
+ * caller's `unity` was then matched against it with `===`. `ChannelStrip`
+ * computes unity from the travel — `(0 − −96) / (6 − −96) = 0.9411764705882353`
+ * — deliberately, so the mark follows a change to either end. That is not
+ * `0.94`, so the comparison was false for every mark and passing `unity`
+ * **cleared the emphasis instead of placing it**: eight identical ticks and no
+ * unity line, which is the opposite of what the caller asked for.
+ *
+ * ⛔ Two files each locally correct, one wrong product — and the owner's
+ * requirement that a fader "look a heck of a lot more realistic" is exactly the
+ * mark that went missing.
+ */
+describe('the fader scale', () => {
+  const MIXER_UNITY = (0 - -96) / (6 - -96);
+
+  function ticks(unity?: number) {
+    // ⚠ Spread rather than `unity={unity}`: with `exactOptionalPropertyTypes`,
+    // "no unity at all" and "unity set to undefined" are different types, and
+    // the first is the case this has to cover.
+    const optional = unity === undefined ? {} : { unity };
+    render(
+      <Fader
+        label="Volume"
+        value={0}
+        min={-96}
+        max={6}
+        defaultValue={0}
+        step={0.1}
+        format={(value) => `${value.toFixed(1)} dB`}
+        onChange={() => undefined}
+        testId="scale"
+        {...optional}
+      />,
+    );
+    return [...screen.getByTestId('scale').querySelectorAll('.ronin-fader-tick')];
+  }
+
+  it("⛔ emphasises exactly one mark at the mixer's real unity", () => {
+    const strong = ticks(MIXER_UNITY).filter((tick) => tick.getAttribute('data-strong') === 'true');
+    expect(strong).toHaveLength(1);
+  });
+
+  it('⚠ still emphasises one mark when the caller names no unity', () => {
+    const strong = ticks().filter((tick) => tick.getAttribute('data-strong') === 'true');
+    expect(strong).toHaveLength(1);
+  });
+
+  it('⚠ moves the emphasis when unity is genuinely elsewhere', () => {
+    // A control whose unity sits at the bottom of its travel — a clip gain of
+    // 0 dB on a 0…+12 dB range — must mark the bottom, not the top.
+    const strong = ticks(0).filter((tick) => tick.getAttribute('data-strong') === 'true');
+    expect(strong).toHaveLength(1);
+    expect(strong[0]?.getAttribute('style')).toContain('0%');
+  });
+
+  /**
+   * ⛔ **Unity that matches no scale position at all.**
+   *
+   * ⚠ A −12…+12 dB control has unity at exactly the middle of its travel, and
+   * `SCALE` has no entry there. A fix that emphasises the *nearest* fixed mark
+   * draws nothing here — the original bug, arrived at a second way.
+   */
+  it('⛔ still marks unity when no scale position is near it', () => {
+    const strong = ticks(0.5).filter((tick) => tick.getAttribute('data-strong') === 'true');
+    expect(strong).toHaveLength(1);
+    expect(strong[0]?.getAttribute('style')).toContain('50%');
+  });
+
+  /**
+   * ⛔ **And it marks where unity IS, not where a tick happens to be.**
+   *
+   * ⚠ A −60…+12 dB fader has unity at 0.8333. The nearest scale position is
+   * 0.85 — close enough for a tolerance test to pass, and about 1.2 dB wrong.
+   * A scale that says "0 dB is here" and is out by 1.2 dB is worse than one
+   * with no mark at all.
+   */
+  it('⛔ draws the mark at unity rather than at the nearest tick', () => {
+    const unity = (0 - -60) / (12 - -60);
+    const strong = ticks(unity).filter((tick) => tick.getAttribute('data-strong') === 'true');
+    expect(strong).toHaveLength(1);
+    const bottom = strong[0]?.getAttribute('style') ?? '';
+    const drawn = Number(/calc\((?<at>[\d.]+)%/u.exec(bottom)?.groups?.at ?? '0');
+    expect(drawn).toBeCloseTo(unity * 100, 4);
+  });
+});

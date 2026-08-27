@@ -3,6 +3,15 @@
 # § "The private-documents rule" for why each line is here.
 *[Rr]oadmap*
 *[Bb]uild-[Pp]rompts*
+# ⛔ A WILDCARD IN THE MIDDLE, added 2026-08-26 — the line above only matches
+# `build-prompts-guide.md`. The build-spec set grew three siblings the same day
+# (`build-instruments-prompts.md`, `build-audio-midi-prompts.md`,
+# `build-stock-plugins-prompts.md`) and NONE of them matched: `build-` and
+# `-prompts` are no longer adjacent. They sat untracked but NOT ignored, one
+# `git add -A` from being public — and this repo has been public since v0.0.1,
+# so it would not have been recoverable. Same class of miss as Freally MIDI
+# Master's style-research glob.
+*[Bb]uild-*[Pp]rompts*
 *[Uu]nique-[Ff]eatures*
 *[Pp]roduct-[Vv]ision*
 /docs/prd.md

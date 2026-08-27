@@ -370,7 +370,7 @@ fn record_arm(
     project: tauri::State<'_, Project>,
     track: String,
     armed: bool,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     let gesture = with_session(&project, |session| {
         ronin_app::mixer::arm_gesture(session.project(), id, armed)
@@ -426,7 +426,7 @@ fn mixer_set_monitor(
     project: tauri::State<'_, Project>,
     track: String,
     monitor: bool,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     commit_and_reproject(
         &audio,
@@ -445,7 +445,7 @@ fn mixer_set_input(
     project: tauri::State<'_, Project>,
     track: String,
     input: Option<u16>,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     let gesture = with_session(&project, |session| {
         session.project().track(id).map(|found| {
@@ -728,17 +728,39 @@ fn reproject(
 }
 
 /// ⛔ **The one path from a gesture to the model and on to the engine.**
+///
+/// ⛔ **It answers with the whole seam, and that is not tidiness.** Until Phase
+/// Gate 4 it answered with the rack alone, and `MixerState` carries no
+/// `summary` — so adding a track through the mixer left `File ▸ Undo` greyed
+/// out, left the unsaved-changes dot dark, and left the arrangement's headers
+/// showing the tracks from before the edit. ⚠ A producer who spent a session in
+/// the mixer and quit was never told they had unsaved work. Found by driving
+/// the shipped binary at the gate; no test could see it, because every test
+/// asserted on the rack the command returned.
 fn commit_and_reproject(
     audio: &tauri::State<'_, Audio>,
     project: &tauri::State<'_, Project>,
     gesture: (ronin_project::OpKind, Vec<ronin_project::Edit>),
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
+    commit(project, gesture)?;
+    seam_state(audio, project)
+}
+
+/// Stamps a gesture into the log and applies it. ⚠ Nothing is read back.
+///
+/// Split out because the arrangement's two commands need the commit without a
+/// second `reproject` — `seam_state` already does one, and doing it twice
+/// rebuilds the render plan and hands the audio thread a plan it already has.
+fn commit(
+    project: &tauri::State<'_, Project>,
+    gesture: (ronin_project::OpKind, Vec<ronin_project::Edit>),
+) -> Result<(), String> {
     with_session(project, |session| {
         session
             .commit(gesture, now_ms())
             .map_err(|error| error.to_string())
     })??;
-    reproject(audio, project)
+    Ok(())
 }
 
 /// The rack, as it is right now.
@@ -746,11 +768,11 @@ fn commit_and_reproject(
 fn mixer_state(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     // ⚠ A read that also reprojects, so a rack opened after a project was
     // recovered or opened from `argv` is right on its first frame rather than
     // after the next edit.
-    reproject(&audio, &project)
+    seam_state(&audio, &project)
 }
 
 /// Adds a track.
@@ -760,7 +782,7 @@ fn mixer_add_track(
     project: tauri::State<'_, Project>,
     kind: String,
     name: String,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let kind = match kind.as_str() {
         "midi" => ronin_project::TrackKind::Midi,
         "group" => ronin_project::TrackKind::Group,
@@ -788,7 +810,7 @@ fn mixer_remove_track(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     track: String,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     let gesture = with_session(&project, |session| {
         ronin_project::ops::remove_track(session.project(), id)
@@ -811,7 +833,7 @@ fn mixer_reorder_tracks(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     order: Vec<String>,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let ids: Result<Vec<ronin_project::TrackId>, String> =
         order.iter().map(|text| parse_track(text)).collect();
     commit_and_reproject(&audio, &project, ronin_project::ops::reorder_tracks(ids?))
@@ -824,7 +846,7 @@ fn mixer_rename_track(
     project: tauri::State<'_, Project>,
     track: String,
     name: String,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     commit_and_reproject(&audio, &project, ronin_project::ops::rename_track(id, name))
 }
@@ -840,7 +862,7 @@ fn mixer_set_gain(
     project: tauri::State<'_, Project>,
     track: Option<String>,
     gain_db: f32,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let gesture = match track {
         Some(text) => ronin_project::ops::set_track_gain(parse_track(&text)?, gain_db),
         None => ronin_project::ops::set_master_gain(gain_db),
@@ -855,7 +877,7 @@ fn mixer_set_pan(
     project: tauri::State<'_, Project>,
     track: Option<String>,
     pan: f32,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let gesture = match track {
         Some(text) => ronin_project::ops::set_track_pan(parse_track(&text)?, pan),
         None => ronin_project::ops::set_master_pan(pan),
@@ -870,7 +892,7 @@ fn mixer_set_mute(
     project: tauri::State<'_, Project>,
     track: String,
     mute: bool,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     commit_and_reproject(
         &audio,
@@ -889,7 +911,7 @@ fn mixer_press_solo(
     project: tauri::State<'_, Project>,
     track: String,
     additive: bool,
-) -> Result<ronin_app::MixerState, String> {
+) -> Result<ronin_app::SeamState, String> {
     let id = parse_track(&track)?;
     let gesture = with_session(&project, |session| {
         ronin_app::mixer::solo_gesture(session.project(), id, additive)
@@ -980,11 +1002,7 @@ fn arrangement_edit(
     let gesture = with_session(&project, |session| {
         ronin_app::arrangement::gesture(session.project(), &edit)
     })??;
-    with_session(&project, |session| {
-        session
-            .commit(gesture, now_ms())
-            .map_err(|error| error.to_string())
-    })??;
+    commit(&project, gesture)?;
     seam_state(&audio, &project)
 }
 
@@ -1004,10 +1022,16 @@ fn arrangement_outline(
 ///
 /// ⚠ **Computed once per source and held**, because the scan reads a whole file
 /// and a file read must never happen on the audio thread (Build Philosophy § 3)
-/// or per frame. ⛔ The read happens on whatever thread Tauri runs this command
-/// on, which is a worker from its pool — never the UI thread and never the
-/// audio one.
-#[tauri::command]
+/// or per frame.
+///
+/// ⛔ **`(async)` is load-bearing, and the comment here used to be wrong.** It
+/// claimed the read happened "on a worker from Tauri's pool"; `#[tauri::command]`
+/// on a synchronous function defaults to running **on the thread that received
+/// the message**, so a whole-file read plus a SHA-256 over every byte blocked
+/// the event loop on the first draw of every audio clip. ⚠ A producer dropping
+/// a long take in saw the window stop responding for the length of the scan.
+/// `(async)` moves it to the pool the comment always described.
+#[tauri::command(async)]
 fn arrangement_peaks(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
@@ -1050,27 +1074,33 @@ fn arrangement_peaks(
 /// with a sentence rather than silently creating a track — that rule is
 /// TASK-049's and it is enforced here, where the track's kind is known.
 #[tauri::command]
+/// ⛔ **It takes no path, for the reason `project_save_as` takes none.**
+///
+/// It used to accept `path: Option<String>` from the webview and use it with no
+/// check — no `Session::knows`, no containment, no refusal of a network path —
+/// and then **persist it into the project as `AudioSource.path`**, where every
+/// later draw of that clip opens it again. ⚠ Ronin's own front end never passed
+/// one: `state/arrangement.ts` sends `path: null`, because the File Explorer
+/// drag source that would supply one does not exist yet. The parameter was pure
+/// attack surface, exactly as that command's note says its own was.
+///
+/// ⛔ **A path is trustworthy because the producer picked it in a native
+/// dialog.** A page can hand a command any string; it cannot pick a file for
+/// somebody. When TASK-049's drag source lands, its path comes from Tauri's
+/// native drop event — not from a webview argument.
 fn arrangement_import(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
-    path: Option<String>,
     track: String,
     start_tick: u64,
 ) -> Result<Option<ronin_app::SeamState>, String> {
     let track_id = parse_track(&track)?;
-    // ⛔ **A path from the webview, or the producer picking one.** The drag
-    // source Ronin's own File Explorer will be is TASK-049's other half and the
-    // panel does not exist yet; until it does, the picker is what makes the
-    // feature reachable rather than built-and-unusable. ⚠ Cancelling is not an
-    // error — `None` says the producer changed their mind.
-    let path = match path {
-        Some(text) => text,
-        None => match pick_audio(&app) {
-            Some(chosen) => chosen.to_string_lossy().into_owned(),
-            None => return Ok(None),
-        },
+    // ⚠ Cancelling is not an error — `None` says the producer changed their mind.
+    let Some(chosen) = pick_audio(&app) else {
+        return Ok(None);
     };
+    let path = chosen.to_string_lossy().into_owned();
     let kind = with_session(&project, |session| {
         session.project().track(track_id).map(|found| found.kind)
     })?
@@ -1086,6 +1116,30 @@ fn arrangement_import(
     // ⛔ The scan is the validation: a file this build cannot read errors with a
     // sentence naming what it is, and nothing is committed.
     let peaks = ronin_explorer::peaks::scan(&file).map_err(|error| error.to_string())?;
+
+    // ⛔ **A file that ends early is refused rather than imported wrong.**
+    //
+    // ⚠ `scan` sets `truncated` when a chunk claims more bytes than the file
+    // holds, and then answers with **no `sha256` at all** — hashing a fragment
+    // and calling it the content of the recording would be worse. This used to
+    // copy that empty slice into a `[0u8; 32]`, so every truncated import shared
+    // one all-zero content address: the value a Phase 9 room uses to answer
+    // *"do you already have this take?"*, and the thing that makes an embedded
+    // source de-duplicable. Two different half-written files would have read as
+    // the same audio.
+    //
+    // ⚠ And `frames` comes from the header, not from what was read, so the clip
+    // would have covered bars of audio the file does not contain.
+    //
+    // ⛔ Found by the Phase Gate 4 code review. A take a crash cut short is
+    // exactly the file this product's recovery path exists for, so the refusal
+    // names what happened rather than blaming the producer.
+    if peaks.truncated {
+        return Err(
+            "that recording ends before its own header says it should — it was probably              cut short by a crash. Repair it before importing, so its length and its              content are what Ronin records."
+                .to_owned(),
+        );
+    }
 
     let name = file.file_stem().map_or_else(
         || "Recording".to_owned(),
@@ -1134,11 +1188,7 @@ fn arrangement_import(
 
     let gesture =
         ronin_project::ops::import_audio(source, track_id, start_tick, length_ticks, name);
-    with_session(&project, |session| {
-        session
-            .commit(gesture, now_ms())
-            .map_err(|error| error.to_string())
-    })??;
+    commit(&project, gesture)?;
 
     if let Ok(mut cache) = audio.peaks.lock() {
         // ⚠ Held straight away, so the clip draws its waveform on the frame it
@@ -1436,15 +1486,18 @@ fn project_summary(project: tauri::State<'_, Project>) -> Result<ProjectSummary,
 /// ⚠ The caller has already dealt with unsaved changes — this does not prompt,
 /// because a prompt belongs where the producer can see the project it is about.
 #[tauri::command]
-fn project_new(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+fn project_new(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_app::SeamState, String> {
     let template = session::read_template();
     with_session(&project, |session| {
         let author = session.author();
         let recent = session.recent().clone();
         *session = Session::new(author, &template, now_ms(), session::journal_dir());
         session.set_recent(recent);
-        session.summary()
-    })
+    })?;
+    seam_state(&audio, &project)
 }
 
 /// Opens a project, asking for a path when none is given.
@@ -1454,9 +1507,10 @@ fn project_new(project: tauri::State<'_, Project>) -> Result<ProjectSummary, Str
 #[tauri::command]
 fn project_open(
     app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     path: Option<String>,
-) -> Result<Option<ProjectSummary>, String> {
+) -> Result<Option<ronin_app::SeamState>, String> {
     let chosen = match path {
         // ⛔ **A path from the webview is only accepted if Ronin already has a
         // record of it** — the open project, the one just chosen, or a recent
@@ -1485,7 +1539,7 @@ fn project_open(
     match opened {
         Ok(()) => {
             persist_recent(&project);
-            with_session(&project, |session| session.summary()).map(Some)
+            seam_state(&audio, &project).map(Some)
         }
         Err(error) => Err(error.to_string()),
     }
@@ -1497,9 +1551,10 @@ fn project_open(
 /// why — which is why this is a separate command rather than a flag.
 #[tauri::command]
 fn project_open_read_only(
+    audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     path: String,
-) -> Result<ProjectSummary, String> {
+) -> Result<ronin_app::SeamState, String> {
     let chosen = std::path::PathBuf::from(path);
     // ⛔ Same rule as `project_open`. ⚠ `Session::open` records the path
     // **before** it reads, so a file refused for being from a newer Ronin is
@@ -1512,22 +1567,23 @@ fn project_open_read_only(
     })?
     .map_err(|error| error.to_string())?;
     persist_recent(&project);
-    with_session(&project, |session| session.summary())
+    seam_state(&audio, &project)
 }
 
 /// Writes the project back where it came from, asking for a path if it has none.
 #[tauri::command]
 fn project_save(
     app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
-) -> Result<Option<ProjectSummary>, String> {
+) -> Result<Option<ronin_app::SeamState>, String> {
     let saved = with_session(&project, |session| session.save(now_ms()))?
         .map_err(|error| error.to_string())?;
     if saved {
         persist_recent(&project);
-        return with_session(&project, |session| session.summary()).map(Some);
+        return seam_state(&audio, &project).map(Some);
     }
-    project_save_as(app, project)
+    project_save_as(app, audio, project)
 }
 
 /// Writes the project somewhere the producer chooses.
@@ -1549,8 +1605,9 @@ fn project_save(
 #[tauri::command]
 fn project_save_as(
     app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
-) -> Result<Option<ProjectSummary>, String> {
+) -> Result<Option<ronin_app::SeamState>, String> {
     let suggested = with_session(&project, |session| session.project().name().to_owned())?;
     let Some(chosen) = pick_save(&app, &suggested) else {
         // ⚠ Cancelling a dialog is not an error.
@@ -1564,33 +1621,35 @@ fn project_save_as(
     })?
     .map_err(|error| error.to_string())?;
     persist_recent(&project);
-    with_session(&project, |session| session.summary()).map(Some)
+    seam_state(&audio, &project).map(Some)
 }
 
 /// Undoes this author's last operation. ⛔ Never anybody else's.
 #[tauri::command]
-fn project_undo(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+fn project_undo(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_app::SeamState, String> {
     // ⛔ **The refusal is reported, not swallowed.** `let _ =` handed back an
     // unchanged summary, so a producer pressing Undo on a project a newer Ronin
     // wrote got silence — the one failure mode the front end's error path exists
     // to prevent.
     with_session(&project, |session| {
-        session
-            .undo(now_ms())
-            .map(|_| session.summary())
-            .map_err(|error| error.to_string())
-    })?
+        session.undo(now_ms()).map_err(|error| error.to_string())
+    })??;
+    seam_state(&audio, &project)
 }
 
 /// Redoes this author's last undo.
 #[tauri::command]
-fn project_redo(project: tauri::State<'_, Project>) -> Result<ProjectSummary, String> {
+fn project_redo(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_app::SeamState, String> {
     with_session(&project, |session| {
-        session
-            .redo(now_ms())
-            .map(|_| session.summary())
-            .map_err(|error| error.to_string())
-    })?
+        session.redo(now_ms()).map_err(|error| error.to_string())
+    })??;
+    seam_state(&audio, &project)
 }
 
 /// Changes the recent list and writes it back.

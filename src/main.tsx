@@ -16,8 +16,10 @@ import i18n, { initialLocale } from './i18n';
 import App from './App';
 import { ErrorBoundary } from './components/report/ErrorBoundary';
 import { loadBuildInfo } from './state/build';
+import { countInFor } from './state/countIn';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { applyTheme } from './state/theme';
+import { setCountIn } from './state/transport';
 
 const container = document.getElementById('root');
 if (container === null) {
@@ -55,6 +57,18 @@ void loadPreferences().then(() => {
   // falling back to English.
   const chosen = initialLocale(locale);
   if (chosen !== i18n.language) void i18n.changeLanguage(chosen);
+
+  // ⛔ **The count-in preference reaches the engine at startup, not when
+  // Settings happens to be opened.** It was pushed by a `useEffect` inside the
+  // Recording panel, which mounts only when a producer navigates to it — so on
+  // every launch the engine counted in by nothing while the stored preference
+  // said four bars, until the one screen that could tell it was visited. ⚠ The
+  // effect there is still right for a *change*; this is the missing half, and
+  // it belongs beside the theme and the language, which are applied here for
+  // exactly the same reason.
+  const { countIn } = usePreferences.getState();
+  const count = countInFor(countIn);
+  void setCountIn(count.mode, count.amount);
 
   root.render(
     <StrictMode>

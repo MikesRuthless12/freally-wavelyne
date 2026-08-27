@@ -46,16 +46,23 @@ import { useValueControl } from './gesture';
  * fader shares is *where the eye expects marks*: dense near the top, sparse at
  * the bottom, one of them emphasised.
  */
-const SCALE = [
-  { at: 1, strong: false },
-  { at: 0.94, strong: true },
-  { at: 0.85, strong: false },
-  { at: 0.72, strong: false },
-  { at: 0.56, strong: false },
-  { at: 0.38, strong: false },
-  { at: 0.18, strong: false },
-  { at: 0, strong: false },
-] as const;
+const SCALE = [1, 0.94, 0.85, 0.72, 0.56, 0.38, 0.18, 0] as const;
+
+/**
+ * Where unity sits when the caller does not say.
+ *
+ * ⚠ The mixer's travel puts it at `0.9412`; a clip gain's would put it
+ * elsewhere. This is only the fallback for a fader with no unity at all.
+ */
+const DEFAULT_UNITY = 0.94;
+
+/**
+ * How close two marks may sit before they draw as one thick line.
+ *
+ * ⚠ The unity mark is drawn **at** unity, so when unity lands on or beside a
+ * scale position the fixed one is dropped rather than overprinted.
+ */
+const MARK_MERGE = 0.015;
 
 /** How tall the cap is, in CSS pixels. ⚠ Mirrored in `controls.css`. */
 const CAP_HEIGHT = 22;
@@ -101,7 +108,28 @@ export function Fader({
     onChange,
   });
 
-  const marks = unity === undefined ? SCALE : SCALE.map((m) => ({ ...m, strong: m.at === unity }));
+  // ⛔ **The unity mark is drawn AT unity, not snapped to the nearest tick.**
+  //
+  // ⚠ Two wrong versions came before this one. The first put `strong: true` on
+  // the literal `0.94` in the scale and matched the caller's unity against it
+  // with `===` — and the mixer computes `(0 − −96) / (6 − −96) =
+  // 0.9411764705882353` from its own travel, so nothing ever matched and every
+  // fader in the rack drew eight identical ticks and no unity line. The second
+  // compared within a tolerance, which fixed the mixer and left the general
+  // control wrong: a −60…+12 dB fader has unity at 0.8333 and would draw the
+  // line at 0.85, about 1.2 dB above where 0 dB actually is — a scale that lies
+  // — and a −12…+12 dB fader has unity at 0.5, which matches no scale position
+  // at all and drew no mark, which is the original bug again.
+  //
+  // ⛔ A mark that claims to say where unity is has to be where unity is.
+  const emphasised = unity ?? DEFAULT_UNITY;
+  const marks = [
+    ...SCALE.filter((at) => Math.abs(at - emphasised) >= MARK_MERGE).map((at) => ({
+      at,
+      strong: false,
+    })),
+    { at: emphasised, strong: true },
+  ].sort((a, b) => b.at - a.at);
 
   return (
     <div className="ronin-fader-wrap">

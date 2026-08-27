@@ -409,3 +409,54 @@ describe('the registries', () => {
     }
   });
 });
+
+/**
+ * ⛔ **A menu item must never read as a sentence with its subject removed.**
+ *
+ * ⚠ `project.undo` names a gesture — `"Undo {{gesture}}"`, `"Отменить: {{gesture}}"`,
+ * `"{{gesture}} を元に戻す"`. With an empty log there is no gesture to name, and
+ * the File menu draws `project.undoPlain` instead.
+ *
+ * ⛔ **This exists because two wrong versions shipped past the parity gate.**
+ * The first rendered `project.undo` with no interpolation at all, so a producer
+ * read a literal `Undo {{gesture}}`. The second interpolated an empty string and
+ * collapsed the whitespace, which reads correctly in English and leaves
+ * `"Отменить:"` in Russian, `"Скасувати:"` in Ukrainian and `"を元に戻す"` in
+ * Japanese. ⚠ Key parity was green through both: the keys were all present, and
+ * what they *rendered* was nobody's assertion.
+ */
+describe('the standalone undo and redo labels', () => {
+  const PLAIN_KEYS = ['project.undoPlain', 'project.redoPlain'] as const;
+
+  it('exists in every catalogue', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
+      }
+    }
+  });
+
+  it('⛔ names no placeholder — it is the label with nothing to name', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        expect(catalogs.get(code)?.get(key) ?? '', `${code} · ${key}`).not.toContain('{{');
+      }
+    }
+  });
+
+  it('⛔ is a whole label, not the leftovers of one', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        const value = catalogs.get(code)?.get(key) ?? '';
+        expect(value.length, `${code} · ${key} is empty`).toBeGreaterThan(0);
+        expect(value, `${code} · ${key} is not trimmed`).toBe(value.trim());
+        // ⚠ A trailing colon, comma or Japanese particle is what is left when a
+        // templated sentence has its placeholder cut out of it — the exact
+        // shape of the bug this file's block comment describes.
+        expect(value, `${code} · ${key} ends in dangling punctuation`).not.toMatch(
+          /[:：,、，\-–—]$/u,
+        );
+      }
+    }
+  });
+});

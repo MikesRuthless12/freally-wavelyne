@@ -42,12 +42,24 @@ export const MIN_TRACK_HEIGHT = 28;
 /** The tallest a track may draw. ⚠ Mirrors `--track-height-max`. */
 export const MAX_TRACK_HEIGHT = 320;
 
+/**
+ * A track's drawn height, inside the bounds.
+ *
+ * ⛔ **One clamp, because two surfaces draw the same row.** `rowsOf` sizes the
+ * canvas row and `TrackHeader` sizes the DOM element beside it; if those two
+ * ever disagree the header and the waveform it labels are at different heights,
+ * and every row below them is out by the difference.
+ */
+export function clampTrackHeight(height: number): number {
+  return Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, height));
+}
+
 /** Every track's row, top to bottom. */
 export function rowsOf(tracks: readonly ArrangementTrack[]): Row[] {
   const rows: Row[] = [];
   let top = 0;
   for (const track of tracks) {
-    const height = Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, track.height));
+    const height = clampTrackHeight(track.height);
     rows.push({ track, top, height });
     top += height;
   }

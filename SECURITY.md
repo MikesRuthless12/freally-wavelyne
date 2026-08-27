@@ -11,16 +11,19 @@ acknowledgement within 72 hours and an assessment within seven days.
 
 ## What is in scope
 
-Freally Ronin parses untrusted input in five places, and all five are in scope:
+Freally Ronin parses untrusted input in seven places, and all seven are in
+scope:
 
 | Surface | Why it matters |
 |---|---|
 | **`.ronin` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
 | **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
+| **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
 | **Plugin state blobs** | Written by third-party plugins, restored by us |
 | **Recipe strings** | Pasted from Discord by design |
 | **Room codes** | Pasted from anywhere |
 | **Peer messages** | Sent by another person over the internet, in real time |
+| **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.ronin` hands Ronin a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Ronin with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
 boundary, the auto-updater's signature verification, and anything that causes

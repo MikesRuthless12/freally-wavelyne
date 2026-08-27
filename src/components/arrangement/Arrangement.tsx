@@ -41,7 +41,7 @@ import {
   setTrackParent,
   zoomAt,
 } from '../../state/arrangement';
-import { usePlayhead, watchMeters } from '../../state/meters';
+import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
 import { rowsIn, rowsOf, totalHeight } from './layout';
@@ -60,7 +60,6 @@ export function Arrangement() {
   // ⚠ The same selection the mixer's strips use. Two selections would be two
   // answers to "which track am I working on".
   const selected = useMixer((state) => state.selected);
-  const playhead = usePlayhead();
   /**
    * ⚠ A ref, not state: a grouping drag fires `dragover` many times a second
    * over the same id, and nothing draws the value.
@@ -86,8 +85,23 @@ export function Arrangement() {
 
   const rows = rowsOf(view.tracks);
   const visible = rowsIn(rows, scrollY, 4096);
-  /** Where the playhead is, in ticks — where an import or a marker lands. */
-  const atTick = playhead === null ? 0 : playhead.position / SUBTICKS_PER_TICK;
+  /**
+   * Where the playhead is, in ticks — where an import or a marker lands.
+   *
+   * ⛔ **Read, not subscribed.** This is used by two `onClick` handlers and
+   * nothing else, and `usePlayhead()` here re-rendered the whole arrangement
+   * subtree at frame rate: `rowsOf` rebuilding two hundred `Row` objects twelve
+   * thousand times a second, every visible `TrackHeader` re-rendered with fresh
+   * closures, and both canvases re-registering their `requestAnimationFrame`
+   * loops — for a number nothing was drawing. See `playheadNow`.
+   *
+   * ⚠ A function rather than a value: it is called when a button is pressed,
+   * which is the only moment it is needed and the only moment it is right.
+   */
+  const atTick = (): number => {
+    const now = playheadNow();
+    return now === null ? 0 : now.position / SUBTICKS_PER_TICK;
+  };
   const selectedIsAudio = view.tracks.find((track) => track.id === selected)?.kind === 'audio';
 
   return (
@@ -195,7 +209,7 @@ export function Arrangement() {
           data-testid="arrangement-add-marker"
           onClick={() => {
             void addMarker(
-              atTick,
+              atTick(),
               t('arrangement.markerName', { number: view.markers.length + 1 }),
             );
           }}
@@ -217,7 +231,7 @@ export function Arrangement() {
           disabled={!selectedIsAudio}
           data-testid="arrangement-import"
           onClick={() => {
-            if (selected !== null) void importAudio(selected, atTick);
+            if (selected !== null) void importAudio(selected, atTick());
           }}
         >
           ⇱

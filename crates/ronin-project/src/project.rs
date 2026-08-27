@@ -185,6 +185,16 @@ pub enum ApplyError {
         /// Which clip.
         clip: ClipId,
     },
+    /// ⛔ A track would be removed with clips still on it.
+    ///
+    /// ⚠ Not a tidiness rule — an **undo** rule. [`Project::apply`] records one
+    /// `before` per edit, and a track edit's `before` is the track. The clips
+    /// that go with it are recorded nowhere, so undoing such an edit brings the
+    /// track back **empty and the clips are gone with no inverse in the log**.
+    /// [`crate::ops::remove_track`] emits a removal per clip first, which is
+    /// what makes the gesture reversible; this refuses the shape that is not.
+    #[error("track {0} still has clips on it, so removing it would not be undoable")]
+    TrackNotEmpty(TrackId),
 }
 
 /// ⛔ **The project.** One file, one operation log, one way in.
@@ -910,10 +920,31 @@ impl Project {
                     // put orphans in the map that nothing draws and nothing can
                     // reach — and the undo would then restore a track with no
                     // clips on it.
-                    self.clips.retain(|_, clip| clip.track_id != *id);
-                    // ⚠ And so does its whole entry in the index, which is one
-                    // removal rather than one per clip.
-                    self.index.by_track.remove(id);
+                    //
+                    // ⛔ **And each one leaves through `ClipIndex::remove`.**
+                    // This used to drop `by_track` wholesale — one removal
+                    // rather than one per clip, which is cheaper and wrong:
+                    // `by_source` and `ends` are keyed by pattern and by end
+                    // tick, not by track, so they kept counting clips that no
+                    // longer existed. A pattern would have read as still placed
+                    // after the only track holding it was deleted, and the ruler
+                    // would have run to the end of a clip nobody could see. ⚠ It
+                    // is masked today because `ops::remove_track` emits a
+                    // per-clip removal first — but the arm has to be right on
+                    // its own, or the masking is the only thing holding it up.
+                    //
+                    // ⚠ The index is taken out and put back because `retain`
+                    // holds `self.clips` for the length of the walk.
+                    let mut index = core::mem::take(&mut self.index);
+                    self.clips.retain(|_, clip| {
+                        if clip.track_id == *id {
+                            index.remove(clip);
+                            false
+                        } else {
+                            true
+                        }
+                    });
+                    self.index = index;
                     displaced
                 }
                 Value::Track(track) => {
@@ -1257,6 +1288,29 @@ impl<'a> Staged<'a> {
         }
     }
 
+    /// Whether this track would still hold a clip once this operation lands.
+    ///
+    /// ⚠ Read through the staged view, not the project: the clips
+    /// `ops::remove_track` takes off first are already recorded as gone by the
+    /// time the track's own edit is checked.
+    fn track_still_has_clips(&self, track: TrackId) -> bool {
+        // A clip this same operation puts on the track.
+        if self
+            .clips
+            .values()
+            .flatten()
+            .any(|clip| clip.track_id == track)
+        {
+            return true;
+        }
+        // ⚠ `Some(None)` is "staged as removed"; anything else means the clip
+        // that is in the project is still there when this edit lands.
+        self.project
+            .clips_on(track)
+            .iter()
+            .any(|clip| !matches!(self.clips.get(&clip.id), Some(None)))
+    }
+
     /// Records what an edit that has already passed [`Self::check`] will do.
     fn absorb(&mut self, edit: &Edit) {
         match (&edit.target, &edit.after) {
@@ -1378,7 +1432,28 @@ impl<'a> Staged<'a> {
     /// Whether this edit may be applied. ⛔ Never writes to the project.
     fn check(&self, edit: &Edit) -> Result<(), ApplyError> {
         match (&edit.target, &edit.after) {
-            // A removal is always allowed; the target simply may not be there.
+            // ⛔ **A track's clips have to leave in the same gesture it does.**
+            //
+            // ⚠ `apply` records exactly one `before` per edit, and this edit's
+            // is the track. The clips `write` drops out of `self.clips` are
+            // captured nowhere — so undoing a bare track removal restores the
+            // track and **loses every clip that was on it, permanently, with no
+            // inverse anywhere in the log**.
+            //
+            // ⚠ `ops::remove_track` already emits a removal per clip before the
+            // track's own edit, and `Staged` carries the earlier edits of the
+            // same operation — so the gesture a producer makes passes here, and
+            // only a hand-built edit, a hostile file or a future peer message
+            // that skipped the ops layer is refused. Found by the Phase Gate 4
+            // code review.
+            (Target::Track { id }, Value::Absent) => {
+                if self.track_still_has_clips(*id) {
+                    return Err(ApplyError::TrackNotEmpty(*id));
+                }
+                Ok(())
+            }
+
+            // Any other removal is allowed; the target simply may not be there.
             (_, Value::Absent) => Ok(()),
 
             // ⚠ The track order is the one project field whose value has to be

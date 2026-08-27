@@ -1,0 +1,189 @@
+//! ⛔ **No Tauri command may open a filesystem path the webview handed it.**
+//!
+//! # Why this is a source-level gate
+//!
+//! `SECURITY.md`: *a file path that arrives from the interface is only ever
+//! accepted if Ronin already has a record of it* — the open project, the one
+//! just chosen in a native dialog, or a recent row. A page can hand a command
+//! any string; it cannot pick a file for somebody. `Session::knows` is what
+//! enforces that, and it is enforced by being **called**, which no type can
+//! require.
+//!
+//! ⚠ **This rule has now been broken twice, the same way both times.**
+//!
+//! 1. `project_save_as` took a path, wrote it with no check, and recorded it as
+//!    *offered* — which is the list `knows` consults. One call with any string
+//!    both clobbered that file and unlocked `project_open`, `project_reveal`
+//!    and `project_open_read_only` for it. The gate was enforced on three
+//!    commands of four and defeated by the fourth. The parameter was removed.
+//! 2. `arrangement_import` (TASK-049, Phase 4) took `path: Option<String>` and
+//!    used it with no check at all — and then **persisted it into the project**
+//!    as `AudioSource.path`, where every later draw of that clip opens it
+//!    again. Found by the Phase Gate 4 security review. The parameter was
+//!    removed.
+//!
+//! ⛔ Both parameters were **unused by Ronin's own front end**. `state/*.ts`
+//! passed `null` or nothing in every case, because the drag source that would
+//! have supplied one does not exist yet. They were pure attack surface, and
+//! each survived a full phase because nothing looked.
+//!
+//! # The rule, stated so a machine can check it
+//!
+//! A command that takes a parameter named `path` **and reaches the disk or the
+//! shell with it** must call `Session::knows` in its own body. ⚠ Everything else
+//! must take no path at all and reach a native picker instead.
+//!
+//! ⚠ The rule is about reaching the disk, not about the parameter existing:
+//! `project_recent_remove` takes a path and only drops a row out of an
+//! in-memory list by name, which opens nothing and which a page could do by
+//! other means anyway. Widening the rule to "no command may take a path" would
+//! have flagged it, and a gate that cries about something harmless is a gate
+//! people start editing to make quiet.
+//!
+//! ⚠ **A gate that selects nothing must never look like a pass** (HANDOFF trap
+//! 15) — so this first asserts it found commands to check.
+
+use std::fs;
+
+// ⚠ Linked, deliberately not used here — the same declaration
+// `record_opens_before_it_rolls.rs` carries, and for the same reason. ⛔ Not an
+// `#[allow]`: keeping the lint on means a dependency that becomes genuinely
+// unused by the binary is still a build failure.
+use ronin_app as _;
+use ronin_audio as _;
+use ronin_explorer as _;
+use ronin_project as _;
+use serde_json as _;
+use tauri as _;
+use tauri_plugin_dialog as _;
+use tauri_plugin_single_instance as _;
+
+/// The commands allowed to take a `path` **and act on it**, and why.
+///
+/// ⛔ Adding a name here is a security decision. Each of these calls
+/// `Session::knows` on the string before it acts, and the test proves the call
+/// is there rather than trusting this list.
+const GATED: &[&str] = &[
+    // Refuses a path Ronin has no record of, then opens it.
+    "project_open",
+    // The follow-up to `project_open`'s refusal, on a file it already recorded.
+    "project_open_read_only",
+    // Hands the path to the OS shell to show the containing folder.
+    "project_reveal",
+];
+
+/// What "acting on a path" looks like in this file.
+///
+/// ⚠ A command may take a path and never touch the filesystem with it —
+/// `project_recent_remove` drops a row out of an in-memory list by name, which
+/// a page can already do and which opens nothing. The rule is about **reaching
+/// the disk or the shell**, not about the parameter existing.
+const REACHES_THE_DISK: &[&str] = &[
+    "File::open",
+    "scan(",
+    "open_path(",
+    "reveal_path(",
+    "session.open",
+    "fs::read",
+    "fs::write",
+    "fs::remove",
+];
+
+/// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.
+fn commands(source: &str) -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    for chunk in source.split("#[tauri::command").skip(1) {
+        let Some(start) = chunk.find("\nfn ") else {
+            continue;
+        };
+        let after = &chunk[start + 4..];
+        let Some(paren) = after.find('(') else {
+            continue;
+        };
+        let name = after[..paren].trim().to_owned();
+        // ⚠ The body runs to the next command, which is enough: a path used
+        // after that belongs to a different function.
+        found.push((name, after.to_owned()));
+    }
+    found
+}
+
+#[test]
+fn no_command_opens_a_path_the_page_supplied() {
+    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
+    let all = commands(&source);
+    assert!(
+        all.len() > 20,
+        "the parser found {} commands, which means it stopped parsing rather than passing",
+        all.len()
+    );
+
+    let mut takes_path = Vec::new();
+    for (name, body) in &all {
+        let Some(close) = body.find(')') else {
+            continue;
+        };
+        // ⚠ `path:` in the parameter list, not anywhere in the body — a local
+        // called `path` is fine and is what most of these commands build.
+        if body[..close].contains("path:") {
+            takes_path.push((name.clone(), body.clone()));
+        }
+    }
+    assert!(
+        !takes_path.is_empty(),
+        "no command takes a path at all, so this gate is checking nothing"
+    );
+
+    let mut acted = 0_usize;
+    for (name, body) in &takes_path {
+        if !REACHES_THE_DISK.iter().any(|call| body.contains(call)) {
+            continue;
+        }
+        acted += 1;
+        assert!(
+            GATED.contains(&name.as_str()),
+            "⛔ `{name}` takes a `path` from the webview and reaches the disk with it, and it \
+             is not gated. A page can hand a command any string; it cannot pick a file for \
+             somebody. Either drop the parameter and use a native picker — which is what \
+             `project_save_as` and `arrangement_import` both had to do — or call \
+             `Session::knows` first and add it to `GATED` here, deliberately."
+        );
+        assert!(
+            body.contains("knows("),
+            "⛔ `{name}` is listed as gated but never calls `Session::knows`. \
+             The list is not the gate; the call is."
+        );
+    }
+    assert!(
+        acted >= 3,
+        "only {acted} path-taking commands were found to reach the disk, and there are three \
+         — the classifier has stopped matching and this gate is passing by selecting nothing"
+    );
+}
+
+/// ⛔ The specific command the Phase Gate 4 security review found.
+///
+/// ⚠ Named on its own so a regression says what came back, rather than only
+/// that the general rule broke.
+#[test]
+fn arrangement_import_takes_no_path() {
+    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
+    let found = commands(&source);
+    let (_, body) = found
+        .iter()
+        .find(|(name, _)| name == "arrangement_import")
+        .expect("⚠ `arrangement_import` is gone — this gate now checks nothing");
+
+    let signature = &body[..body.find(')').unwrap_or(body.len())];
+    assert!(
+        !signature.contains("path:"),
+        "⛔ `arrangement_import` takes a path again. It persists what it is given \
+         into `AudioSource.path`, which every later draw of that clip re-opens — so a \
+         string from the page becomes a file Ronin opens for the life of the project."
+    );
+    assert!(
+        body.contains("pick_audio("),
+        "⛔ `arrangement_import` no longer reaches the native picker, which is the only \
+         thing that makes its path trustworthy"
+    );
+}

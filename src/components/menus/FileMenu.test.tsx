@@ -88,6 +88,35 @@ describe('the File menu', () => {
     expect(screen.queryByTestId('project-dirty')).not.toBeInTheDocument();
   });
 
+  /**
+   * ⛔ **The menu must never show its own template.**
+   *
+   * ⚠ `project.undo` is `"Undo {{gesture}}"`, and with nothing to undo the
+   * label used to be rendered with **no interpolation at all** — so a producer
+   * who had just opened Ronin read a literal `Undo {{gesture}}` in the File
+   * menu. Found by driving the shipped binary at Phase Gate 4.
+   *
+   * ⛔ `locales.test.ts` cannot catch this: it proves all eighteen catalogues
+   * carry the same keys, which they did. An unfilled placeholder is a *use*
+   * error, and this is the only test that looks at what is actually drawn.
+   */
+  it('⛔ never shows a raw {{placeholder}} when there is nothing to undo', () => {
+    useProject.setState({
+      summary: summary({ canUndo: false, undoLabelKey: null, canRedo: false, redoLabelKey: null }),
+    });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    for (const id of ['menu-undo', 'menu-redo']) {
+      const item = screen.getByTestId(id);
+      expect(item.textContent ?? '').not.toContain('{{');
+      // ⚠ And not left with the gap the gesture used to fill: "Undo ", with a
+      // trailing space, is the half-fix that reads as a rendering fault.
+      expect(item.textContent).toBe((item.textContent ?? '').trim());
+    }
+    expect(screen.getByTestId('menu-undo')).toHaveTextContent(/^Undo$/u);
+  });
+
   it('greys out undo until there is something to undo, and names the gesture', () => {
     useProject.setState({ summary: summary({ canUndo: true, undoLabelKey: 'op.addTrack' }) });
     render(<FileMenu />);
@@ -97,6 +126,8 @@ describe('the File menu', () => {
     expect(undo).toBeEnabled();
     // ⚠ "Undo Add track", not "Undo" — the key came from Rust and this side
     // translated it.
+    // ⛔ And no placeholder survives into what a producer reads — see the empty
+    // case below, which is where that went wrong.
     expect(undo).toHaveTextContent('Add track');
     expect(screen.getByTestId('menu-redo')).toBeDisabled();
   });

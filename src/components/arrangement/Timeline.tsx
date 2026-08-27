@@ -36,7 +36,7 @@ import {
   toggleClip,
   zoomAt,
 } from '../../state/arrangement';
-import { usePlayhead } from '../../state/meters';
+import { playheadNow } from '../../state/meters';
 import { selectStrip } from '../../state/mixer';
 import { useArrangement } from '../../state/seam';
 
@@ -45,6 +45,7 @@ import {
   clipsInMarquee,
   hitTest,
   landedTick,
+  rowAt,
   rowsIn,
   rowsOf,
   totalHeight,
@@ -93,7 +94,15 @@ export function Timeline() {
   const scrollY = useArrangement((state) => state.scrollY);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
   const tool = useArrangement((state) => state.tool);
-  const playhead = usePlayhead();
+  // ⛔ **Read inside the frame, not subscribed to.** `decodeSnapshot` builds a
+  // fresh `transport` object on every read, so `Object.is` never matches and a
+  // `usePlayhead()` subscriber re-renders sixty times a second — with the
+  // transport stopped and every field byte-identical. ⚠ Worse here than
+  // elsewhere: `playhead` was a dependency of the `frame` callback, and the
+  // effect that owns the `requestAnimationFrame` loop depends on `frame` — so
+  // every snapshot tore the loop down and registered a new one, sixty times a
+  // second, on top of a full React reconciliation. The canvas needs the value
+  // every frame; the component does not need to re-render for it.
 
   // ⚠ **Memoised, and not for tidiness.** `rowsOf` allocates a row per track —
   // two hundred of them at FR-013's size — and it is a dependency of the frame
@@ -214,7 +223,10 @@ export function Timeline() {
       height,
       palette: palette.current,
       // ⛔ Never interpolated — see `draw.paintPlayhead`.
-      playheadTick: playhead === null ? null : playhead.position / SUBTICKS_PER_TICK,
+      playheadTick: (() => {
+        const now = playheadNow();
+        return now === null ? null : now.position / SUBTICKS_PER_TICK;
+      })(),
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
       dropAt,
@@ -229,7 +241,6 @@ export function Timeline() {
     scrollTicks,
     scrollY,
     pixelsPerTick,
-    playhead,
     dropAt,
     rows,
     preview,
@@ -339,10 +350,7 @@ export function Timeline() {
     // ⛔ **One function, shared with the commit** — see `layout.landedTick`.
     const anchor = g.hit.clip.startTick;
     const landed = landedTick(anchor, g.fromTick, nowTick, currentGrid());
-    const row = rows.find((r) => {
-      const top = r.top - scrollY;
-      return y >= top && y < top + r.height;
-    });
+    const row = rowAt(rows, y, scrollY);
     gesture.current = {
       ...g,
       deltaTicks: landed - anchor,
@@ -471,11 +479,8 @@ export function Timeline() {
     const y = event.clientY - rect.top;
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
     if (hit !== null) return;
-    const row = rows.find((r) => {
-      const top = r.top - scrollY;
-      return y >= top && y < top + r.height;
-    });
-    if (row === undefined || row.track.kind !== 'midi') return;
+    const row = rowAt(rows, y, scrollY);
+    if (row === null || row.track.kind !== 'midi') return;
     // ⚠ One bar, snapped, which is what an empty pattern is for: somewhere to
     // start drawing notes.
     const grid = currentGrid();
@@ -501,14 +506,11 @@ export function Timeline() {
   const onDragOver = (event: React.DragEvent<HTMLDivElement>): void => {
     event.preventDefault();
     const { x, y } = local(event);
-    const row = rows.find((r) => {
-      const top = r.top - scrollY;
-      return y >= top && y < top + r.height;
-    });
+    const row = rowAt(rows, y, scrollY);
     // ⛔ **Audio onto audio tracks, and a refusal cursor otherwise.** The rule
     // is the model's too — `arrangement_import` refuses it — but a cursor that
     // says no before the drop is what stops the producer making the mistake.
-    if (row === undefined || row.track.kind !== 'audio') {
+    if (row === null || row.track.kind !== 'audio') {
       event.dataTransfer.dropEffect = 'none';
       setDropAt(null);
       return;

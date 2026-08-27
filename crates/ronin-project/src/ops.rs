@@ -270,6 +270,33 @@ pub fn remove_track(project: &Project, id: TrackId) -> Gesture {
         .iter()
         .map(|clip| edit(Target::Clip { id: clip.id }, Value::Absent))
         .collect();
+
+    // ⛔ **Its children come out of the group with it.**
+    //
+    // ⚠ Deleting a group used to leave every track inside it carrying a
+    // `parent_id` pointing at a track that no longer existed. Nothing crashed —
+    // `Projection::apply` falls back to the master when a route fails, so the
+    // audio stayed right — and **both views drew a hierarchy that was not in
+    // the model**: `arrangement::depth_of` walks one step, finds nothing, and
+    // reports depth 1, so the headers stayed indented under a group that had
+    // been deleted, and the mixer reported the same phantom parent.
+    //
+    // ⚠ They are lifted to the removed track's own parent rather than to the
+    // top, so deleting a middle group leaves the nesting a producer built
+    // otherwise intact. Found by the Phase Gate 4 code review.
+    let grandparent = project.track(id).and_then(|track| track.parent_id);
+    for child in project.tracks() {
+        if child.parent_id == Some(id) {
+            edits.push(edit(
+                Target::Track { id: child.id },
+                Value::Track(Box::new(Track {
+                    parent_id: grandparent,
+                    ..child.clone()
+                })),
+            ));
+        }
+    }
+
     edits.push(edit(Target::Track { id }, Value::Absent));
     (OpKind::RemoveTrack, edits)
 }

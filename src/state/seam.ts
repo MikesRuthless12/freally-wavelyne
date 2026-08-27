@@ -150,13 +150,28 @@ export const useArrangement = create<ArrangementStore>(() => ({
 /**
  * ⛔ **Takes a whole-seam answer apart into the three stores that read it.**
  *
- * ⚠ It clears the two `problem` slots, because this only ever runs on an answer
- * that succeeded — leaving the previous refusal on screen through the next
- * successful action makes it look like a permanent fault.
+ * ⚠ It clears the mixer's and the arrangement's `problem` slots, because this
+ * only ever runs on an answer that succeeded — leaving the previous refusal on
+ * screen through the next successful action makes it look like a permanent
+ * fault. Those two are transient: a sentence about the gesture just refused.
+ *
+ * ⛔ **`useProject.problem` is deliberately NOT cleared here, and that is the
+ * whole point of the exception.** It is not a transient refusal — it is a
+ * sentence **with an action attached**. *"That project was saved by a newer
+ * Ronin"* is rendered with the `problem-read-only` button beside it, and that
+ * button is the **only** route to `openReadOnly`. Clearing it from here meant
+ * any unrelated success took the offer away: opening the Mixer panel calls
+ * `refreshMixer`, which lands here, which wiped the banner and the only way to
+ * open the file. ⚠ Found by the Phase Gate 4 code review, and reachable the
+ * moment every mixer command started answering with a `SeamState`.
+ *
+ * ⚠ The project's own refusal is cleared by the thing that raised it — a
+ * successful `post` in `state/project.ts` — which is the only code that knows
+ * the producer has moved on from it.
  */
 export function absorb(state: SeamState | undefined): void {
   if (state === undefined) return;
-  useProject.setState({ summary: state.summary, problem: undefined });
+  useProject.setState({ summary: state.summary });
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });
 }

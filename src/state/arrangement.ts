@@ -154,6 +154,22 @@ export async function reloadClips(force = false): Promise<void> {
  */
 const asked = new Set<string>();
 
+/**
+ * ⛔ **Forgets what has been fetched.** Called whenever the open project
+ * changes underneath the arrangement.
+ *
+ * ⚠ `asked` is keyed by source id and lives for the process. Nothing cleared it
+ * on `New`, `Open`, or a crash recovery, so a source id that had been fetched
+ * once was never fetched again — and an entry is added **before** the fetch, so
+ * a source whose one fetch answered `undefined` (no backend for a frame, a
+ * transient refusal) was marked as asked for ever and its clip drew blank with
+ * no way back. Found by the Phase Gate 4 code review.
+ */
+export function forgetLoadedContent(): void {
+  asked.clear();
+  useArrangement.setState({ outlines: {}, peaks: {} });
+}
+
 async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> {
   const midi = new Set<string>();
   const audio = new Set<string>();
@@ -162,22 +178,46 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
     if (clip.content === 'midi') midi.add(clip.sourceId);
     else audio.add(clip.sourceId);
   }
-  for (const source of midi) {
-    asked.add(source);
-    const outline = await callBackend<PatternOutline>('arrangement_outline', { source });
-    if (outline !== undefined) {
-      useArrangement.setState((state) => ({
-        outlines: { ...state.outlines, [source]: outline },
-      }));
-    }
+  // ⚠ **Together, not one at a time.** These were two sequential `await`
+  // loops, so a screen holding thirty distinct sources was thirty IPC round
+  // trips end to end — and each `arrangement_peaks` reads a whole file and
+  // hashes it. The wall-clock cost was the sum of every scan instead of the
+  // longest one. ⛔ And one `setState` per set rather than one per source: the
+  // old shape spread the whole map per answer, which is O(n²) copying and a
+  // React render for every file.
+  for (const source of [...midi, ...audio]) asked.add(source);
+
+  const [outlines, peaks] = await Promise.all([
+    Promise.all(
+      [...midi].map(async (source) => {
+        const outline = await callBackend<PatternOutline>('arrangement_outline', { source });
+        return [source, outline] as const;
+      }),
+    ),
+    Promise.all(
+      [...audio].map(async (source) => {
+        const found = await callBackend<Peaks>('arrangement_peaks', { source });
+        return [source, found] as const;
+      }),
+    ),
+  ]);
+
+  // ⚠ Built explicitly rather than with `Object.fromEntries(filter(...))`: the
+  // filter does not narrow away the `undefined` a refused fetch answers with,
+  // and the store's maps promise there is a value behind every key they hold.
+  const gotOutlines: Record<string, PatternOutline> = {};
+  for (const [source, outline] of outlines) {
+    if (outline !== undefined) gotOutlines[source] = outline;
   }
-  for (const source of audio) {
-    asked.add(source);
-    const peaks = await callBackend<Peaks>('arrangement_peaks', { source });
-    if (peaks !== undefined) {
-      useArrangement.setState((state) => ({ peaks: { ...state.peaks, [source]: peaks } }));
-    }
+  const gotPeaks: Record<string, Peaks> = {};
+  for (const [source, found] of peaks) {
+    if (found !== undefined) gotPeaks[source] = found;
   }
+
+  useArrangement.setState((state) => ({
+    outlines: { ...state.outlines, ...gotOutlines },
+    peaks: { ...state.peaks, ...gotPeaks },
+  }));
 }
 
 /**
@@ -299,13 +339,11 @@ export function resetArrangementForTest(): void {
  * because one of them is what stops the mistake and the other is what makes the
  * refusal true.
  */
-export async function importAudio(
-  track: string,
-  startTick: number,
-  path?: string,
-): Promise<boolean> {
+export async function importAudio(track: string, startTick: number): Promise<boolean> {
+  // ⛔ **No path argument, deliberately.** `arrangement_import` takes none — see
+  // its note. The producer picks the file in a native dialog, which is the only
+  // thing that makes a path trustworthy.
   const { value, error } = await callBackendResult<SeamState | null>('arrangement_import', {
-    path: path ?? null,
     track,
     startTick: Math.max(0, Math.round(startTick)),
   });

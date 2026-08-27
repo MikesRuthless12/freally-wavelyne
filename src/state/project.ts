@@ -20,6 +20,7 @@ import type { RecoveryOffer } from '../bindings/RecoveryOffer';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 
+import { forgetLoadedContent } from './arrangement';
 import { absorb, useProject } from './seam';
 
 export { useProject } from './seam';
@@ -90,18 +91,37 @@ async function post(
   // strip out of the rack and the header out of the arrangement, not only flip
   // the dirty marker — see `state/seam.ts`.
   absorb(value);
+  // ⚠ **Cleared here rather than in `absorb`.** A project command succeeding is
+  // the producer moving on from the last project refusal; a fader move is not.
+  // See the note on `absorb` — the read-only offer is a sentence with a button.
+  useProject.setState({ problem: undefined });
   if (touchesRecent) await refreshRecent();
   return value;
 }
 
+/**
+ * ⛔ **Everything the arrangement had cached belongs to the project that is
+ * going away.**
+ *
+ * ⚠ The outline and peak caches are keyed by source id and live for the
+ * process. Nothing cleared them when the open project changed, so a source id
+ * fetched once was never fetched again — and because an id is recorded as
+ * *asked* before the answer arrives, one refused fetch marked it for ever and
+ * the clip drew blank with no way back. Found by the Phase Gate 4 code review.
+ */
+async function replacing(command: string, args?: Record<string, unknown>): Promise<void> {
+  const answered = await post(command, args, true);
+  if (answered !== undefined) forgetLoadedContent();
+}
+
 /** Opens a new session from the default template. */
 export async function newProject(): Promise<void> {
-  await post('project_new', {}, true);
+  await replacing('project_new', {});
 }
 
 /** Opens a project — from a path, or from a picker when none is given. */
 export async function openProject(path?: string): Promise<void> {
-  await post('project_open', path === undefined ? {} : { path }, true);
+  await replacing('project_open', path === undefined ? {} : { path });
 }
 
 /**
@@ -111,7 +131,7 @@ export async function openProject(path?: string): Promise<void> {
  * newer project being opened, edited and saved back with half its fields gone.
  */
 export async function openReadOnly(path: string): Promise<void> {
-  await post('project_open_read_only', { path }, true);
+  await replacing('project_open_read_only', { path });
 }
 
 /** Writes the project back where it came from. */
@@ -159,7 +179,8 @@ export async function revealProject(path: string): Promise<void> {
 
 /** Takes the crash recovery. ⚠ The `.ronin` on disk is untouched until a save. */
 export async function acceptRecovery(): Promise<void> {
-  await post('project_recovery_accept');
+  // ⚠ A recovery replaces the model wholesale, so the caches go with it.
+  if ((await post('project_recovery_accept')) !== undefined) forgetLoadedContent();
   useProject.setState({ recovery: undefined });
 }
 

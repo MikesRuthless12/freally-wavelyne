@@ -33,7 +33,7 @@ import { useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
-import { hexOf, MAX_TRACK_HEIGHT, MIN_TRACK_HEIGHT } from './layout';
+import { clampTrackHeight, hexOf } from './layout';
 
 /**
  * The colours a track may be recoloured to.
@@ -63,7 +63,7 @@ export function TrackHeader({
   const [renaming, setRenaming] = useState(false);
   const [picking, setPicking] = useState(false);
 
-  const height = Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, track.height));
+  const height = clampTrackHeight(track.height);
   const short = height < 56;
 
   return (
@@ -281,18 +281,12 @@ export function TrackHeader({
           target.setPointerCapture(event.pointerId);
           const move = (moved: PointerEvent): void => {
             const wanted = Math.round(was + (moved.clientY - start));
-            target.parentElement?.style.setProperty(
-              'height',
-              `${Math.min(MAX_TRACK_HEIGHT, Math.max(MIN_TRACK_HEIGHT, wanted))}px`,
-            );
+            target.parentElement?.style.setProperty('height', `${clampTrackHeight(wanted)}px`);
           };
           const up = (ended: PointerEvent): void => {
             target.removeEventListener('pointermove', move);
             target.removeEventListener('pointerup', up);
-            const wanted = Math.min(
-              MAX_TRACK_HEIGHT,
-              Math.max(MIN_TRACK_HEIGHT, Math.round(was + (ended.clientY - start))),
-            );
+            const wanted = clampTrackHeight(Math.round(was + (ended.clientY - start)));
             if (wanted !== was) {
               void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
             }

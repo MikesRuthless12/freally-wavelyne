@@ -93,6 +93,61 @@ together — the whole `v0.2.0` rung.
   session — blank for exactly the people who most need the status bar. The
   gesture that moved *last* now answers.
 
+### Fixed — what the phase gate found by driving the built application
+
+⚠ Every one of these passed the full test suite and failed in a producer's
+hands. They were found by driving the **release binary** rather than a preview
+build, which is what the gate's hands-on pass is for.
+
+- ⛔ **A mixer edit was invisible to Undo, and to the unsaved-changes marker.**
+  Adding a track put a strip in the rack and reached nothing else — `File ▸
+  Undo` stayed greyed out, the dirty dot never lit, and the arrangement's track
+  headers still showed the tracks from before. **A producer who spent a session
+  in the mixer and quit was never told they had unsaved work.** Every command
+  that changes the project now answers with the whole seam.
+- ⛔ **Undo threw, and did nothing.** `project_undo`, `project_open`,
+  `project_new` and `project_save` answered with a bare summary while the front
+  end expected the whole seam, so undo failed silently inside the code that
+  landed it. Opening a project also never re-read the mixer from the new
+  project's tracks.
+- ⛔ **`File ▸ Undo` read `Undo {{gesture}}`.** With nothing to undo, the menu
+  drew its own template. There is now a separate label in all eighteen
+  languages — an empty interpolation is not enough, and leaves a dangling colon
+  in Russian and a stranded particle in Japanese.
+- ⛔ **Every fader in the mixer drew its scale with no unity mark.** Unity was
+  matched against a fixed scale position with floating-point equality, and the
+  mixer computes its own from the travel, so nothing ever matched. The mark is
+  now drawn **at** unity rather than at the nearest tick, which also fixes
+  faders whose unity sits nowhere near one.
+- **The count-in only reached the engine if you opened Settings.** It was pushed
+  by the panel that draws the picker, so on every launch the engine counted in
+  by nothing until that screen was visited.
+- **The arrangement re-rendered sixty times a second while stopped**, rebuilding
+  every track row, for a playhead position that only two buttons read.
+
+### Fixed — the model, and what a hostile file could do
+
+- ⛔ **A `.wav` path inside a project file was opened without being checked.**
+  A `.ronin` arrives by download or from a collaborator, and a hand-edited one
+  could name a path on **another machine** — which Windows would authenticate to
+  automatically, leaking the producer's credentials, on nothing more than
+  opening the file. Ronin now refuses any path that is not a plain local file
+  before it opens it.
+- ⛔ **An import command accepted a file path from the interface.** It is now
+  taken only from a native picker, like every other path in the product — and a
+  test reads the source to keep it that way.
+- ⛔ **Removing a track could lose its clips for good.** A removal built outside
+  the normal gesture recorded no way back for the clips it deleted, so undo
+  restored the track empty. It is refused now.
+- **Deleting a group left the tracks inside it pointing at it.** The mixer and
+  the arrangement both drew a group that no longer existed. Its children are
+  lifted into the group above instead.
+- **A recording cut short by a crash imported with no content identity** and a
+  length taken from its header rather than from what was actually there. It is
+  refused, with a sentence saying what happened.
+- **A project could switch its own two-hour limit off** with one edited field.
+- **The peak reader sized a buffer from a number in the file.**
+
 ### Added — the project (Phase 3)
 
 - **One instance of Ronin, not several.** Launching Ronin while it is already

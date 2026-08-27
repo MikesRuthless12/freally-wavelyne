@@ -23,11 +23,11 @@ import { useTranslation } from 'react-i18next';
 
 import { barsBetween, formatSeconds } from '../../lib/bars';
 import { SUBTICKS_PER_TICK, edit, locateTick, snapTick } from '../../state/arrangement';
-import { usePlayhead } from '../../state/meters';
+import { playheadNow, usePlayheadPosition } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
 
 import { readPalette, type Palette } from './draw';
-import { tickToX, xToTick } from './layout';
+import { hexOf, tickToX, xToTick } from './layout';
 
 /** How wide the end-marker handle is, in pixels. */
 const END_GRAB = 10;
@@ -46,7 +46,16 @@ export function Ruler() {
   const view = useArrangement((state) => state.view);
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
-  const playhead = usePlayhead();
+  const position = usePlayheadPosition();
+  // ⛔ **Read inside the frame, not subscribed to.** `decodeSnapshot` builds a
+  // fresh `transport` object on every read, so `Object.is` never matches and a
+  // `usePlayhead()` subscriber re-renders sixty times a second — with the
+  // transport stopped and every field byte-identical. ⚠ Worse here than
+  // elsewhere: `playhead` was a dependency of the `frame` callback, and the
+  // effect that owns the `requestAnimationFrame` loop depends on `frame` — so
+  // every snapshot tore the loop down and registered a new one, sixty times a
+  // second, on top of a full React reconciliation. The canvas needs the value
+  // every frame; the component does not need to re-render for it.
 
   const frame = useCallback((): void => {
     const element = canvas.current;
@@ -79,7 +88,15 @@ export function Ruler() {
 
     // ⚠ Every bar line, but a number only where one will fit — a ruler of
     // overlapping numbers is less readable than a ruler of none.
-    ctx.font = '10px var(--font-mono), monospace';
+    // ⛔ **A literal stack, because a canvas cannot resolve `var()`.** This
+    // read `'10px var(--font-mono), monospace'`, which the 2D context parses as
+    // a CSS font shorthand with no element to resolve custom properties
+    // against — so the whole assignment failed to parse and was **silently
+    // ignored**, leaving the context default. Every bar number and marker name
+    // drew in the browser's sans-serif instead of the project's mono, in both
+    // themes, which is why the ruler's numbers never matched the canvas's.
+    // ⚠ `draw.ts` gets this right; the ruler was the copy that did not.
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textBaseline = 'top';
     let lastLabel = -Infinity;
     for (const line of bars) {
@@ -107,7 +124,7 @@ export function Ruler() {
     for (const marker of view.markers) {
       const x = Math.round(tickToX(marker.tick, scrollTicks, pixelsPerTick));
       if (x < -40 || x > width) continue;
-      ctx.fillStyle = `#${(marker.color & 0xff_ff_ff).toString(16).padStart(6, '0')}`;
+      ctx.fillStyle = hexOf(marker.color);
       ctx.fillRect(x, 0, 2, height);
       ctx.fillText(marker.name, x + 4, height * 0.5);
     }
@@ -127,6 +144,7 @@ export function Ruler() {
     }
 
     // ⛔ The playhead's head. `--color-signal`, reserved for exactly this.
+    const playhead = playheadNow();
     if (playhead !== null) {
       const x = Math.round(
         tickToX(playhead.position / SUBTICKS_PER_TICK, scrollTicks, pixelsPerTick),
@@ -145,7 +163,7 @@ export function Ruler() {
 
     ctx.fillStyle = colours.border;
     ctx.fillRect(0, height - 1, width, 1);
-  }, [view, scrollTicks, pixelsPerTick, playhead]);
+  }, [view, scrollTicks, pixelsPerTick]);
 
   useEffect(() => {
     let handle = 0;
@@ -238,7 +256,7 @@ export function Ruler() {
       tabIndex={0}
       aria-label={t('arrangement.ruler')}
       aria-valuemin={0}
-      aria-valuenow={playhead === null ? 0 : Math.round(playhead.position / SUBTICKS_PER_TICK)}
+      aria-valuenow={position === null ? 0 : Math.round(position / SUBTICKS_PER_TICK)}
       aria-valuemax={view === undefined ? 0 : Math.max(view.lengthTicks, view.contentEndTicks)}
       aria-valuetext={formatSeconds(seconds)}
       data-hint={t('hints.ruler')}

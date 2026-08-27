@@ -22,10 +22,10 @@
  * broken".
  */
 
-import type { MixerState } from '../bindings/MixerState';
+import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 
-import { useMixer } from './seam';
+import { absorb, useMixer } from './seam';
 
 export { useMixer } from './seam';
 
@@ -51,29 +51,36 @@ export const MIN_FADER_DB = -96;
 
 /** Reads the rack back from the engine. */
 export async function refreshMixer(): Promise<void> {
-  const state = await callBackend<MixerState>('mixer_state');
-  if (state === undefined) return;
-  useMixer.setState({ strips: state.strips, loaded: true });
+  absorb(await callBackend<SeamState>('mixer_state'));
 }
 
 /**
- * Posts a change and takes the rack out of the answer.
+ * Posts a change and lands the whole answer.
  *
- * ⛔ **One round trip, not two.** Every mixer command returns the whole rack,
+ * ⛔ **One round trip, not two.** Every mixer command returns the whole seam,
  * because a change to one strip changes others: a solo press changes `audible`
  * on every strip in the session, and a mute on a group changes it for all of
  * its children. It used to post and then read back separately, which meant two
  * sequential IPC hops before a button visibly moved — owner's requirement,
  * 2026-08-26: pressing a button has to feel instantaneous.
+ *
+ * ⛔ **And it lands through `absorb`, which is why it says `SeamState`.** These
+ * commands answered with `MixerState` until Phase Gate 4. `MixerState` carries
+ * no `summary`, so a mixer edit reached `useMixer` and nothing else: the strip
+ * moved, `File ▸ Undo` stayed greyed out, the unsaved dot stayed dark and the
+ * arrangement's headers still showed the tracks from before the edit. ⚠ A
+ * producer who worked only in the mixer and quit was never warned they had
+ * unsaved work. Found by driving the shipped binary, not by a test — every test
+ * asserted on the rack that came back, which was correct the whole time.
  */
 async function change(command: string, args: Record<string, unknown>): Promise<boolean> {
-  const { value, error } = await callBackendResult<MixerState>(command, args);
+  const { value, error } = await callBackendResult<SeamState>(command, args);
   if (error !== undefined) {
     useMixer.setState({ problem: error });
     return false;
   }
   if (value === undefined) return false;
-  useMixer.setState({ strips: value.strips, loaded: true, problem: undefined });
+  absorb(value);
   return true;
 }
 

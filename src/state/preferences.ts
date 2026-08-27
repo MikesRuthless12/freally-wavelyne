@@ -302,10 +302,6 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"countIn": "bars-97"` would otherwise reach the engine as a
     // ninety-seven-bar count-in, which the transport would bound but which
     // nothing in the interface could explain.
-    // ⚠ Checked against the shipped list rather than merely being a string: a
-    // hand-edited `"countIn": "bars-97"` would otherwise reach the engine as a
-    // ninety-seven-bar count-in, which the transport would bound but which
-    // nothing in the interface could explain.
     countIn: isCountInId(source.countIn) ? source.countIn : DEFAULTS.countIn,
   };
 }

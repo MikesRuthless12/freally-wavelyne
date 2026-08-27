@@ -26,7 +26,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { watchMeters } from '../../state/meters';
-import { addTrack, refreshMixer, removeTrack, reorderTracks } from '../../state/mixer';
+import {
+  addTrack,
+  dismissMixerProblem,
+  refreshMixer,
+  removeTrack,
+  reorderTracks,
+} from '../../state/mixer';
+import { isTyping } from '../../lib/shortcuts';
 import { useMixer } from '../../state/seam';
 
 import { ChannelStripView } from './ChannelStrip';
@@ -108,8 +115,12 @@ export function MixerRack() {
         // ⚠ Never while somebody is typing in the rename field, which stops
         // the event itself — this is the second guard, for a text input added
         // later that forgets to.
-        const target = event.target as HTMLElement | null;
-        if (target?.tagName === 'INPUT' || target?.tagName === 'SELECT') return;
+        //
+        // ⛔ **The shared one**, not a local `tagName` test. That version missed
+        // `<textarea>` and anything `contenteditable`, so a `Delete` inside a
+        // future notes field would have removed the selected track instead of a
+        // character.
+        if (isTyping(event.target)) return;
         event.preventDefault();
         void removeTrack(selected);
       }}
@@ -189,6 +200,21 @@ export function MixerRack() {
       {problem !== undefined && (
         <p className="ronin-mixer-problem" role="status" data-testid="mixer-problem">
           {problem}
+          {/* ⛔ **A refusal a producer cannot clear stays on screen for ever.**
+              `dismissMixerProblem` was written and never wired, so the rack was
+              the one surface of three where "the master cannot be removed"
+              lingered under every later action until something else happened to
+              succeed. ⚠ The arrangement's copy of this, twenty lines away, has
+              always had the button. */}
+          <button
+            type="button"
+            className="ronin-strip-button"
+            aria-label={t('project.dismiss')}
+            data-testid="mixer-problem-dismiss"
+            onClick={dismissMixerProblem}
+          >
+            ✕
+          </button>
         </p>
       )}
     </div>
