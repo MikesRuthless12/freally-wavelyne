@@ -297,6 +297,37 @@ pub fn remove_track(project: &Project, id: TrackId) -> Gesture {
         }
     }
 
+    // ⛔ **The order goes with it, so undo puts the track BACK where it was.**
+    //
+    // ⛔ Removing a track drops it out of `track_order` and records no
+    // position; the restore arm can only `push`, so it landed at the bottom.
+    // A, B, C — delete B — Ctrl+Z gave A, C, B, in the arrangement *and* the
+    // rack. Undo is the one thing a producer has to be able to trust
+    // absolutely, and it was quietly rearranging their session. Found by the
+    // Phase Gate review.
+    //
+    // ⛔ **FIRST, so the order it displaces is the one that still names the
+    // track.** Written after the removal instead, the previous value it records
+    // is the order the `Track` arm's own `retain` has *already* pruned — so the
+    // inverse restores a list without the track in it and the restore then
+    // appends. That is the same bottom-of-the-list answer, arrived at through
+    // two more steps, and it is what the first version of this fix did.
+    edits.insert(
+        0,
+        edit(
+            Target::ProjectField {
+                field: ProjectField::TrackOrder,
+            },
+            Value::TrackOrder(
+                project
+                    .tracks()
+                    .iter()
+                    .map(|track| track.id)
+                    .filter(|other| *other != id)
+                    .collect(),
+            ),
+        ),
+    );
     edits.push(edit(Target::Track { id }, Value::Absent));
     (OpKind::RemoveTrack, edits)
 }
@@ -652,6 +683,101 @@ pub fn move_clips_to(project: &Project, moves: &[(ClipId, TrackId, u64)]) -> Ges
     )
 }
 
+/// ⛔ **A take lands, and what it covers gets out of the way** — one gesture.
+///
+/// Owner's requirement, 2026-08-27: *"when you start a new recording it should
+/// overwrite the old recording in real-time"*. Before this, a second take over
+/// the same bars committed a clip **on top of** the first and both played: a
+/// producer who punched in heard their old vocal underneath the new one, which
+/// is the one thing a punch-in must never do.
+///
+/// ⛔ **Nothing is destroyed.** The displaced clips are trimmed and split, not
+/// erased — every sample stays in its source file and in the project, and one
+/// press of Undo puts the old clip back exactly as it was, because the whole
+/// thing is a single [`Operation`](crate::op::Operation). ⚠ A clip the take
+/// covers **completely** has no edge left to keep and is removed; its source and
+/// its file are untouched, so a take lane can bring it back — that is TASK-059,
+/// and this is the half of it that stops the doubling today.
+///
+/// ⚠ **Whole-clip replaces, so the order of the edits cannot matter.** A
+/// field-by-field version would have to worry about what `Staged::check` sees
+/// half-way through — see `trim_clip`, which does.
+#[must_use]
+pub fn record_over(
+    project: &Project,
+    source: AudioSource,
+    track_id: TrackId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Gesture {
+    let end_tick = start_tick.saturating_add(length_ticks);
+    let mut edits = Vec::new();
+
+    for clip in project.clips_between(track_id, start_tick, end_tick) {
+        let clip_end = clip.end_tick();
+        // ⚠ Touching at an edge is not overlapping. A take that starts exactly
+        // where the last one ended must leave it alone.
+        if clip_end <= start_tick || clip.start_tick >= end_tick {
+            continue;
+        }
+
+        let keeps_left = clip.start_tick < start_tick;
+        let keeps_right = clip_end > end_tick;
+
+        if !keeps_left && !keeps_right {
+            edits.push(edit(Target::Clip { id: clip.id }, Value::Absent));
+            continue;
+        }
+
+        if keeps_right {
+            // The part after the take. ⛔ Its content offset moves by exactly
+            // as much as its start did, for the reason `split_clip` gives: a
+            // piece that kept its old offset replays the material from the
+            // beginning.
+            let moved = end_tick - clip.start_tick;
+            let right = Clip {
+                id: if keeps_left { ClipId::new() } else { clip.id },
+                start_tick: end_tick,
+                length_ticks: clip_end - end_tick,
+                content_offset_ticks: clip.content_offset_ticks.saturating_add(moved),
+                // ⚠ The fade in belonged to the edge the take just covered.
+                fade_in: Fade::default(),
+                ..clip.clone()
+            };
+            edits.push(edit(
+                Target::Clip { id: right.id },
+                Value::Clip(Box::new(right)),
+            ));
+        }
+
+        if keeps_left {
+            let left = Clip {
+                length_ticks: start_tick - clip.start_tick,
+                // ⚠ And the fade out belonged to the other edge.
+                fade_out: Fade::default(),
+                ..clip.clone()
+            };
+            edits.push(edit(
+                Target::Clip { id: clip.id },
+                Value::Clip(Box::new(left)),
+            ));
+        }
+    }
+
+    let source_id = source.id;
+    let clip = audio_clip(track_id, source_id, start_tick, length_ticks, name);
+    edits.push(edit(
+        Target::AudioSource { id: source_id },
+        Value::AudioSource(Box::new(source)),
+    ));
+    edits.push(edit(
+        Target::Clip { id: clip.id },
+        Value::Clip(Box::new(clip)),
+    ));
+    (OpKind::AddClip, edits)
+}
+
 /// ⛔ **Cuts a clip in two at a tick** — the blade, TASK-048.
 ///
 /// One operation: the left half is the original clip trimmed, the right half is
@@ -848,35 +974,58 @@ pub fn move_clips(moves: &[(ClipId, u64)]) -> Gesture {
 ///
 /// ⚠ **A trim from the left moves the content offset as well as the start**, or
 /// the material slides along with the edge — which is a move, not a trim. Both
-/// halves are one operation, so one undo press puts the edge back.
+/// ⛔ **Moves a clip's edges, in one gesture.**
+///
+/// ⛔ **The edit that SHRINKS the clip goes first, and that is not tidiness.**
+/// `check` validates every edit against the clip the ones before it built, so an
+/// operation whose intermediate state is illegal is refused even when the state
+/// it lands on is fine. Trimming the left edge of a clip that ends on the
+/// two-hour ceiling moves the start with the old length still staged — a
+/// prospective end past the ceiling — and a producer could not shorten the one
+/// clip that most needed it. Emitting the shorter length first makes every
+/// intermediate no longer than the longer of the two ends.
+///
+/// ⚠ It takes the clip's current start so it can make that choice. A builder
+/// that cannot see what it is editing cannot order its own edits.
 #[must_use]
-pub fn trim_clip(id: ClipId, start_tick: u64, length_ticks: u64, content_offset: u64) -> Gesture {
-    (
-        OpKind::TrimClip,
-        vec![
-            edit(
-                Target::ClipField {
-                    id,
-                    field: ClipField::StartTick,
-                },
-                Value::Ticks(start_tick),
-            ),
-            edit(
-                Target::ClipField {
-                    id,
-                    field: ClipField::LengthTicks,
-                },
-                Value::Ticks(length_ticks),
-            ),
-            edit(
-                Target::ClipField {
-                    id,
-                    field: ClipField::ContentOffsetTicks,
-                },
-                Value::Ticks(content_offset),
-            ),
-        ],
-    )
+pub fn trim_clip(
+    from_start_tick: u64,
+    id: ClipId,
+    start_tick: u64,
+    length_ticks: u64,
+    content_offset: u64,
+) -> Gesture {
+    let start = edit(
+        Target::ClipField {
+            id,
+            field: ClipField::StartTick,
+        },
+        Value::Ticks(start_tick),
+    );
+    let length = edit(
+        Target::ClipField {
+            id,
+            field: ClipField::LengthTicks,
+        },
+        Value::Ticks(length_ticks),
+    );
+    let offset = edit(
+        Target::ClipField {
+            id,
+            field: ClipField::ContentOffsetTicks,
+        },
+        Value::Ticks(content_offset),
+    );
+
+    // ⚠ Moving the start to the RIGHT shortens the clip from the left, so the
+    // new length is the smaller of the two and belongs first. Moving it left
+    // lengthens, and the start belongs first.
+    let edits = if start_tick > from_start_tick {
+        vec![length, start, offset]
+    } else {
+        vec![start, length, offset]
+    };
+    (OpKind::TrimClip, edits)
 }
 
 /// Renames a clip.

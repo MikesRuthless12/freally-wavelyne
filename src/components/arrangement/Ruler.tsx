@@ -66,7 +66,15 @@ export function Ruler() {
     if (width === 0 || height === 0) return;
 
     const ratio = Math.min(3, window.devicePixelRatio || 1);
-    if (element.width !== Math.round(width * ratio)) {
+    // ⚠ **Both dimensions.** Testing the width alone leaves a backing store
+    // the wrong HEIGHT whenever the ruler's own row changes — a splitter drag, a
+    // window moved to a display at another scale factor — and the ruler then
+    // draws its bar numbers stretched or clipped until the width happens to
+    // change too.
+    if (
+      element.width !== Math.round(width * ratio) ||
+      element.height !== Math.round(height * ratio)
+    ) {
       element.width = Math.round(width * ratio);
       element.height = Math.round(height * ratio);
       element.style.width = `${width}px`;

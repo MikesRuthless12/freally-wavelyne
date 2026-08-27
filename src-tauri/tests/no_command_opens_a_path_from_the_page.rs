@@ -87,6 +87,16 @@ const REACHES_THE_DISK: &[&str] = &[
     "fs::read",
     "fs::write",
     "fs::remove",
+    // ⛔ **Added because a refactor quietly removed this gate's coverage.**
+    // The disk-reaching call for an import used to be `peaks::scan` inside
+    // `arrangement_import`, which `scan(` matched. TASK-053A moved it into the
+    // private `place_recording`, so the command's body no longer contained any
+    // marker — and a future command that took a `path` from the page and handed
+    // it to `place_recording` would have passed this gate in silence. Found by
+    // the Phase Gate security review. ⚠ A gate that matches call names has to
+    // be told when a call gets a new name.
+    "place_recording(",
+    "Source::open(",
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.

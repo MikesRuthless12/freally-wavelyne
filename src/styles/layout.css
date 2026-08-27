@@ -524,6 +524,37 @@
   color: var(--color-error);
 }
 
+/* ⛔ **The count-in, big enough to catch out of the corner of an eye.**
+
+   Owner's requirement, 2026-08-26: a producer has to know when to start
+   singing, and they are looking at their own hands or at nothing at all. It is
+   the only number in the transport strip that is not micro type.
+
+   ⚠ `data-counting` rather than a mounted/unmounted element: an element that
+   appears reflows the strip, and the transport moving under a producer at the
+   exact moment they are about to perform is worse than a blank space. */
+.ronin-transport-countin {
+  min-width: 1.6ch;
+  font-size: var(--text-h3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  /*  NOT --color-signal: that token is reserved for the playhead and
+     generation FX, and a count-in is neither. */
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.ronin-transport-countin[data-counting='false'] {
+  /* ⚠ Space kept, ink gone. */
+  visibility: hidden;
+}
+
+/* ⚠ The metronome reads as ON at a glance, like Mute and Solo do. */
+.ronin-transport-button[data-role='metronome'][aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-surface-2);
+}
+
 .ronin-transport-take {
   font-size: var(--text-micro);
   color: var(--color-text-3);

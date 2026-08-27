@@ -131,6 +131,22 @@ impl Playback {
         }
     }
 
+    /// ⛔ **Puts the worker on the rate the device opened at.**
+    ///
+    /// ⚠ A change re-seeks, because every cursor it holds is a frame index and
+    /// a frame means something different at a different rate. A device that
+    /// comes back after an unplug at 44.1 rather than 48 is exactly that case.
+    pub fn set_sample_rate(&mut self, rate: u32) {
+        let rate = rate.max(1);
+        if rate == self.sample_rate {
+            return;
+        }
+        self.sample_rate = rate;
+        for stream in &mut self.streams {
+            stream.next_frame = self.cursor;
+        }
+    }
+
     /// How many tracks it is feeding.
     #[must_use]
     pub fn len(&self) -> usize {
@@ -189,6 +205,19 @@ impl Playback {
             .map(|stream| stream.slot as usize + 1)
             .max()
             .unwrap_or(0)
+    }
+
+    /// ⛔ **Puts every stream back where the playhead is**, abandoning what it
+    /// had read ahead.
+    ///
+    /// ⛔ **For a bank that has just been replaced.** Growing the bank hands the
+    /// engine brand-new, empty rings, and the streams' own cursors would still
+    /// be wherever the old read-ahead had reached — so adding a track while
+    /// rolling skipped up to a ring's worth of audio on **every** track at once.
+    /// Found by the Phase Gate review.
+    pub fn rewind(&mut self, bank: &PlayerBank) {
+        let at = self.cursor;
+        self.seek(bank, at);
     }
 
     /// ⛔ **Moves every stream to a new position**, abandoning the read-ahead.

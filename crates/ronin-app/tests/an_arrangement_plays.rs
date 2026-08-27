@@ -141,6 +141,8 @@ fn render(project: &Project, track: TrackId, frames: usize) -> Vec<f32> {
         panic!("the render plan does not build");
     };
     plan.set_players(std::sync::Arc::new(bank));
+    // ⚠ The transport is rolling: a stopped one plays no clips, deliberately.
+    plan.set_rolling(true);
 
     let input = vec![0.0_f32; frames];
     let mut output = vec![0.0_f32; frames * 2];

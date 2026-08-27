@@ -11,6 +11,7 @@
 //!
 //! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
 
+pub mod click;
 pub mod device;
 pub mod engine;
 pub mod graph;

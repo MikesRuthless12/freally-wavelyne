@@ -22,6 +22,15 @@ export interface Row {
   readonly top: number;
   /** How tall it is. */
   readonly height: number;
+  /**
+   * ⛔ **Where it is in the WHOLE track list, not in the visible slice.**
+   *
+   * The canvas is virtualised — `rowsIn` hands `draw` only the rows on screen —
+   * so anything that alternates on the array index alternates on what is
+   * scrolled to. The banding inverted every time the first visible row changed
+   * parity, which is exactly the row-following the bands exist for.
+   */
+  readonly index: number;
 }
 
 /**
@@ -58,9 +67,9 @@ export function clampTrackHeight(height: number): number {
 export function rowsOf(tracks: readonly ArrangementTrack[]): Row[] {
   const rows: Row[] = [];
   let top = 0;
-  for (const track of tracks) {
+  for (const [index, track] of tracks.entries()) {
     const height = clampTrackHeight(track.height);
-    rows.push({ track, top, height });
+    rows.push({ track, top, height, index });
     top += height;
   }
   return rows;
@@ -205,9 +214,17 @@ export function landedTick(
   fromTick: number,
   nowTick: number,
   grid: number,
+  /**
+   * ⚠ The tick the grid is counted FROM — the start of the time-signature
+   * section the landing falls in. Zero for a project that never changes metre,
+   * which is why this went three phases unnoticed. See `state/arrangement`'s
+   * `gridAt`.
+   */
+  gridFrom = 0,
 ): number {
   const raw = anchor + (nowTick - fromTick);
-  const landed = grid > 0 ? Math.round(raw / grid) * grid : Math.round(raw);
+  const within = raw - gridFrom;
+  const landed = grid > 0 ? gridFrom + Math.round(within / grid) * grid : Math.round(raw);
   // ⚠ Never before the start of the timeline. A clip at a negative tick is one
   // the model refuses, and a drag that silently did nothing would be worse than
   // one that stops at the edge.

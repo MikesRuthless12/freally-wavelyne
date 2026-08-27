@@ -24,7 +24,7 @@ import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
-import { snapTicks, snapTo, type SnapMode } from '../lib/bars';
+import { signatureAt, snapTicks, snapTo, type SnapMode } from '../lib/bars';
 
 import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
 
@@ -131,6 +131,19 @@ export function setCanvasWidth(width: number): void {
  * ⚠ `force` is for after an edit, where the clips changed without the window
  * moving.
  */
+/**
+ * ⛔ **Which clip request is the newest.**
+ *
+ * ⛔ **Two reloads in flight can land in the wrong order.** Scrolling fast
+ * issues one per window, and `arrangement_clips` for a screenful of a big
+ * project does not take a fixed time — so an earlier, narrower request can
+ * answer after a later one and overwrite the clips with the span the producer
+ * has already scrolled away from. The window would then say it covers ticks it
+ * does not, and `reloadClips` returns early for exactly that reason: the clips
+ * stay wrong until something forces a reload.
+ */
+let newestRequest = 0;
+
 export async function reloadClips(force = false): Promise<void> {
   const state = useArrangement.getState();
   const view = state.view;
@@ -145,15 +158,21 @@ export async function reloadClips(force = false): Promise<void> {
 
   const tracks = view.tracks.map((track) => track.id);
   if (tracks.length === 0) {
+    newestRequest += 1;
     useArrangement.setState({ clips: [], window: { from, to } });
     return;
   }
+  newestRequest += 1;
+  const mine = newestRequest;
   const clips = await callBackend<ArrangementClip[]>('arrangement_clips', {
     tracks,
     fromTick: from,
     toTick: to,
   });
   if (clips === undefined) return;
+  // ⚠ A reply that is no longer the newest is DROPPED, not merged. See
+  // `newestRequest`.
+  if (mine !== newestRequest) return;
   useArrangement.setState({ clips, window: { from, to } });
   void loadContentFor(clips);
 }
@@ -345,17 +364,41 @@ export function setTool(tool: Tool): void {
 }
 
 /** How many ticks the current grid division is. */
-export function currentGrid(): number {
-  const state = useArrangement.getState();
-  const view = state.view;
-  if (view === undefined) return 0;
-  const signature = view.timeSigMap[0] ?? { tick: 0, numerator: 4, denominator: 4 };
-  return snapTicks(state.snap, signature, view.ppq, state.pixelsPerTick);
+export function currentGrid(atTick = 0): number {
+  return gridAt(atTick).grid;
 }
 
-/** A tick, snapped to the current grid. */
+/**
+ * The grid at a tick, **and the tick it is measured from**.
+ *
+ * ⛔ **A bar line in a 6/8 section is counted from where the 6/8 STARTS.**
+ * Snapping to a multiple of the grid from tick 0 only agrees with the ruler
+ * while every signature divides the distance to the change — and 4/4 to 6/8 at
+ * bar 33 does not, so a producer saw bar lines drawn in one place and clips land
+ * between them. The ruler gets its bars from Rust, which counts them properly;
+ * this is the half that did not.
+ */
+export function gridAt(atTick = 0): { grid: number; from: number } {
+  const state = useArrangement.getState();
+  const view = state.view;
+  if (view === undefined) return { grid: 0, from: 0 };
+  // ⛔ **The signature IN FORCE at that tick, not the first one in the map.**
+  // A session that starts in 4/4 and changes to 6/8 at bar 33 snapped the whole
+  // arrangement to 4/4 for ever: every clip a producer dragged in the 6/8
+  // section landed between its beats. `timeSigMap` is ordered by tick, so the
+  // last mark at or before the tick is the one that governs.
+  const signature = signatureAt(atTick, view.timeSigMap);
+  return {
+    grid: snapTicks(state.snap, signature, view.ppq, state.pixelsPerTick),
+    from: signature.tick,
+  };
+}
+
+/** A tick, snapped to the grid in force **where it lands**. */
 export function snapTick(tick: number): number {
-  return snapTo(tick, currentGrid());
+  const { grid, from } = gridAt(tick);
+  // ⚠ Snapped within the section, then put back on the timeline.
+  return Math.max(0, from + snapTo(Math.max(0, tick - from), grid));
 }
 
 /** Replaces the selection. */

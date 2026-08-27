@@ -65,8 +65,6 @@ export interface Frame {
   readonly endTick: number;
   /** A marquee being dragged, in canvas pixels. */
   readonly marquee: { x0: number; y0: number; x1: number; y1: number } | null;
-  /** Where a drop would land, for the file-drop preview. */
-  readonly dropAt: { x: number; row: Row } | null;
   /**
    * ⛔ **The take being recorded right now**, drawn as a clip that grows.
    *
@@ -161,7 +159,6 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
   // recorded over an existing one is visibly on top of it.
   paintRecording(ctx, frame);
   paintPastEnd(ctx, frame);
-  paintDropTarget(ctx, frame);
   paintMarquee(ctx, frame);
   paintPlayhead(ctx, frame);
   ctx.restore();
@@ -170,12 +167,14 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
 /** The alternating track bands, so a long clip's row is followable. */
 function paintRowBands(ctx: CanvasRenderingContext2D, frame: Frame): void {
   const { rows, scrollY, palette, width } = frame;
-  rows.forEach((row, index) => {
+  rows.forEach((row) => {
     const y = row.top - scrollY;
     if (y + row.height < 0 || y > frame.height) return;
     // ⚠ Every other row, and quietly: the bands are for following a row across
     // two hours of timeline, not for decoration.
-    if (index % 2 === 1) {
+    // ⛔ **`row.index`, never the array index.** These rows are the visible
+    // slice — see `Row.index`.
+    if (row.index % 2 === 1) {
       ctx.fillStyle = palette.surface;
       ctx.globalAlpha = 0.4;
       ctx.fillRect(0, y, width, row.height);
@@ -533,23 +532,6 @@ function paintMarquee(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.strokeStyle = frame.palette.primary;
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w, h);
-  ctx.restore();
-}
-
-/** Where a dropped file would land. */
-function paintDropTarget(ctx: CanvasRenderingContext2D, frame: Frame): void {
-  const target = frame.dropAt;
-  if (target === null) return;
-  ctx.save();
-  ctx.strokeStyle = frame.palette.primary;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 4]);
-  ctx.strokeRect(
-    target.x,
-    target.row.top - frame.scrollY + 1,
-    Math.max(8, frame.width - target.x),
-    target.row.height - 3,
-  );
   ctx.restore();
 }
 

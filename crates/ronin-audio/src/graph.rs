@@ -378,6 +378,9 @@ impl GraphBuilder {
             // its players as silence, which is what a session whose worker has
             // not started actually sounds like.
             players: None,
+            // ⚠ Stopped until the callback says otherwise, which is the safe
+            // direction — see `RenderPlan::set_rolling`.
+            rolling: false,
             // ⛔ **The one allocation, here, on the thread that is allowed to
             // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
             // of vectors is `buffer_count` separate allocations, `buffer_count`
@@ -464,6 +467,18 @@ pub struct RenderPlan {
     buffer_count: usize,
     max_frames: usize,
     scratch: Box<[f32]>,
+    /// ⛔ **Is the transport rolling?** A player renders silence when it is not.
+    ///
+    /// ⛔ **Without this the clips played with the transport STOPPED.** The node
+    /// drained its ring every block whatever the transport was doing, so a
+    /// session sat there playing itself at full speed while the playhead did not
+    /// move — and the read-ahead ran on, so pressing Play then started from an
+    /// arbitrary point. Found by the Phase Gate review.
+    ///
+    /// ⚠ **Silence, not a skipped pop.** Draining the ring while stopped would
+    /// throw away the read-ahead the worker built at this position, and Play
+    /// would begin with a dropout.
+    rolling: bool,
     /// The clip streams [`NodeKind::Player`] drains.
     ///
     /// ⛔ **Held by `Arc` because it OUTLIVES the plan.** A fader move rebuilds
@@ -500,6 +515,17 @@ impl RenderPlan {
     /// session whose worker has not started.
     pub fn set_players(&mut self, players: std::sync::Arc<crate::player::PlayerBank>) {
         self.players = Some(players);
+    }
+
+    /// Tells the plan whether the transport is rolling.
+    ///
+    /// ⛔ **Set every block, from the transport the callback is holding** — see
+    /// `engine::render_block`. A plan that was never told renders its players as
+    /// silence, which is the safe direction: a session that will not play is a
+    /// bug somebody reports, and one that plays when it should be stopped is a
+    /// producer wondering what they are hearing.
+    pub fn set_rolling(&mut self, rolling: bool) {
+        self.rolling = rolling;
     }
 
     /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
@@ -578,9 +604,14 @@ impl RenderPlan {
                     for sample in out.iter_mut() {
                         *sample = 0.0;
                     }
-                    if let Some(bank) = self.players.as_deref() {
-                        if let Some(ring) = bank.ring(slot as usize) {
-                            ring.pop(out);
+                    // ⛔ **Only while the transport is rolling.** See
+                    // `RenderPlan::rolling`: without this the arrangement played
+                    // itself with the playhead standing still.
+                    if self.rolling {
+                        if let Some(bank) = self.players.as_deref() {
+                            if let Some(ring) = bank.ring(slot as usize) {
+                                ring.pop(out);
+                            }
                         }
                     }
                 }

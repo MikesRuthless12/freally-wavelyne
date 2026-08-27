@@ -145,6 +145,17 @@ pub enum JournalError {
     /// It does not start with [`MAGIC`].
     #[error("this is not a Ronin journal")]
     NotAJournal,
+    /// ⛔ A record too big for the reader to ever accept.
+    ///
+    /// ⛔ **Refused at the WRITE, because the reader stops at the first record
+    /// it cannot believe.** See `Journal::write_record`.
+    #[error("a journal record of {bytes} bytes is over the {limit}-byte limit")]
+    TooBig {
+        /// How big the payload was.
+        bytes: usize,
+        /// The most a record may claim.
+        limit: u32,
+    },
     /// It is from a newer Ronin.
     #[error("this journal is version {found}, and this Ronin reads {ours}")]
     TooNew {
@@ -153,6 +164,22 @@ pub enum JournalError {
         /// What this build understands.
         ours: u32,
     },
+}
+
+/// The length header for a payload, or why it cannot have one.
+///
+/// ⚠ Separate from `write_record` so the bound can be tested without
+/// allocating a quarter of a gigabyte to prove a comparison.
+fn record_length(bytes: usize) -> Result<u32, JournalError> {
+    let too_big = || JournalError::TooBig {
+        bytes,
+        limit: MAX_RECORD_BYTES,
+    };
+    let length = u32::try_from(bytes).map_err(|_| too_big())?;
+    if length > MAX_RECORD_BYTES {
+        return Err(too_big());
+    }
+    Ok(length)
 }
 
 fn disk(path: &Path) -> impl FnOnce(std::io::Error) -> JournalError + '_ {
@@ -261,8 +288,23 @@ impl Journal {
         self.unsynced
     }
 
+    /// ⛔ **Refuses a record the reader would refuse.**
+    ///
+    /// ⛔ **The two bounds have to be the same bound.** `read` stops at the
+    /// first length over [`MAX_RECORD_BYTES`] and reports the rest of the file
+    /// as `ended_mid_record` — the ordinary crash case, which the recovery offer
+    /// presents as normal. So a writer that let an oversized record through
+    /// would throw away **every operation after it** and tell the producer
+    /// nothing: the journal would look healthy and be truncated at the point the
+    /// session got interesting. ⚠ And a payload past `u32::MAX` wrote a
+    /// *wrong* length, which desynchronises the stream and loses the file from
+    /// that byte on.
+    ///
+    /// ⚠ Nothing is written when this refuses, so the journal stays readable
+    /// up to the last record that fit, and `append` reports the failure to the
+    /// caller that asked for it.
     fn write_record(&mut self, kind: u8, payload: &[u8]) -> Result<(), JournalError> {
-        let length = u32::try_from(payload.len()).unwrap_or(u32::MAX);
+        let length = record_length(payload.len())?;
         self.writer.write_all(&[kind]).map_err(disk(&self.path))?;
         self.writer
             .write_all(&length.to_le_bytes())
@@ -521,6 +563,39 @@ pub fn journal_path_in(dir: &Path, project: &Project) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
+
+    /// ⛔ **The writer's bound is the reader's bound.**
+    ///
+    /// `read` stops at the first record over [`MAX_RECORD_BYTES`] and reports
+    /// everything after it as `ended_mid_record` — the ordinary crash case, which
+    /// the recovery offer presents as normal. A writer that let one through would
+    /// silently discard every operation after it. ⚠ Checked as a number rather
+    /// than by writing 256 MB, which is the point of `record_length`.
+    #[test]
+    fn a_record_the_reader_would_refuse_is_never_written() {
+        assert!(record_length(0).is_ok(), "an empty record is legal");
+        assert!(
+            record_length(MAX_RECORD_BYTES as usize).is_ok(),
+            "a record exactly at the limit is legal, because `read` accepts it"
+        );
+
+        match record_length(MAX_RECORD_BYTES as usize + 1) {
+            Err(JournalError::TooBig { bytes, limit }) => {
+                assert_eq!(bytes, MAX_RECORD_BYTES as usize + 1);
+                assert_eq!(limit, MAX_RECORD_BYTES);
+            }
+            other => panic!("a record past the reader's limit was accepted: {other:?}"),
+        }
+
+        // ⚠ And the one that used to write a WRONG length rather than a
+        // refusal: `u32::try_from(..).unwrap_or(u32::MAX)` desynchronises the
+        // whole stream. Only reachable on a 64-bit target.
+        #[cfg(target_pointer_width = "64")]
+        assert!(
+            record_length(u32::MAX as usize + 1).is_err(),
+            "a payload that does not fit a u32 length was given one anyway"
+        );
+    }
     use super::*;
     use crate::id::AuthorId;
     use crate::ops;

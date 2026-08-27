@@ -25,7 +25,7 @@ import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import { barsBetween, signatureAt, snapDown, ticksPerBeat } from '../../lib/bars';
 import {
   SUBTICKS_PER_TICK,
-  currentGrid,
+  gridAt,
   edit,
   reloadClips,
   scrollTicksBy,
@@ -94,7 +94,6 @@ export function Timeline() {
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
   const [, redraw] = useState(0);
-  const [dropAt, setDropAt] = useState<{ x: number; row: Row } | null>(null);
 
   const view = useArrangement((state) => state.view);
   const clips = useArrangement((state) => state.clips);
@@ -252,7 +251,6 @@ export function Timeline() {
       })(),
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
-      dropAt,
       // ⛔ **Only while a take is actually being written**, and only on the
       // track the engine says is armed. A rectangle drawn from a stale flag is
       // a clip a producer would try to grab.
@@ -287,7 +285,6 @@ export function Timeline() {
     scrollTicks,
     scrollY,
     pixelsPerTick,
-    dropAt,
     rows,
     preview,
     take,
@@ -397,7 +394,8 @@ export function Timeline() {
     const nowTick = xToTick(x, scrollTicks, pixelsPerTick);
     // ⛔ **One function, shared with the commit** — see `layout.landedTick`.
     const anchor = g.hit.clip.startTick;
-    const landed = landedTick(anchor, g.fromTick, nowTick, currentGrid());
+    const { grid, from: gridFrom } = gridAt(nowTick);
+    const landed = landedTick(anchor, g.fromTick, nowTick, grid, gridFrom);
     const row = rowAt(rows, y, scrollY);
     gesture.current = {
       ...g,
@@ -554,8 +552,9 @@ export function Timeline() {
     if (row === null || row.track.kind !== 'midi') return;
     // ⚠ One bar, snapped, which is what an empty pattern is for: somewhere to
     // start drawing notes.
-    const grid = currentGrid();
     const start = snapTick(xToTick(x, scrollTicks, pixelsPerTick));
+    // ⚠ The grid where the pattern LANDS, not where the session begins.
+    const grid = gridAt(start).grid;
     void edit({
       do: 'placePattern',
       track: row.track.id,
@@ -573,26 +572,28 @@ export function Timeline() {
     }
   };
 
-  // ── The file drop, TASK-049 ────────────────────────────────────────────
-  const onDragOver = (event: React.DragEvent<HTMLDivElement>): void => {
-    event.preventDefault();
-    const { x, y } = local(event);
-    const row = rowAt(rows, y, scrollY);
-    // ⛔ **Audio onto audio tracks, and a refusal cursor otherwise.** The rule
-    // is the model's too — `arrangement_import` refuses it — but a cursor that
-    // says no before the drop is what stops the producer making the mistake.
-    if (row === null || row.track.kind !== 'audio') {
-      event.dataTransfer.dropEffect = 'none';
-      setDropAt(null);
-      return;
-    }
-    event.dataTransfer.dropEffect = 'copy';
-    setDropAt({ x: Math.max(0, x), row });
-  };
-
-  const onDragLeave = (): void => {
-    setDropAt(null);
-  };
+  // ⛔ ── TASK-049'S DROP TARGET IS GONE, AND IT NEVER WORKED ───────────
+  //
+  // ⛔ **It was 40 lines of drag handling that could not fire and a dashed
+  // rectangle nothing could draw.** Two independent reasons, either one fatal:
+  //
+  // 1. **The webview never sees the drag.** Tauri owns the drop — `dragDropEnabled`
+  //    defaults on — and delivers the paths to Rust as a window event. This is
+  //    trap 27 on the other side of the same door: `draggable` was wired, tested
+  //    and dead for reordering too. See `lib/pointerDrag.ts`.
+  // 2. **Even reachable, it could not import.** Phase Gate 4 removed
+  //    `arrangement_import`'s path parameter, because a path the page supplies is
+  //    persisted into `AudioSource.path` and reopened on every draw. A drop can
+  //    only ever be ACCEPTED IN RUST. `src-tauri` has a source-level gate that
+  //    refuses a third path parameter arriving quietly.
+  //
+  // ⚠ The only test that ever touched it passed `dropAt: null`, so the
+  // rectangle had never been drawn once in three phases. Kept as a comment and
+  // not as code, because the real implementation shares nothing with it: Rust
+  // takes `WindowEvent::DragDrop`, runs the paths through `local_file`, and needs
+  // the arrangement's scroll and zoom to turn a pointer position into a track and
+  // a tick — a seam that does not exist. **Which of the two designs Ronin gets is
+  // the owner's decision**; both are written up in HANDOFF.md.
 
   return (
     <div
@@ -615,12 +616,6 @@ export function Timeline() {
       onWheel={onWheel}
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDropAt(null);
-      }}
     >
       <canvas ref={canvas} className="ronin-arr-surface" />
     </div>

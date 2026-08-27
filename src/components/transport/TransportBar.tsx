@@ -45,9 +45,12 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { edit } from '../../state/arrangement';
 import { useAudioStatus } from '../../state/audio';
 import { useTransportPhase } from '../../state/meters';
-import { useMixer } from '../../state/seam';
+import { useArrangement, useMixer } from '../../state/seam';
+
+import { CountIn } from './CountIn';
 import {
   abandonPending,
   openTakesFolder,
@@ -111,6 +114,10 @@ export function TransportBar() {
    * about to be recorded.
    */
   const armed = useMixer((store) => store.strips.find((strip) => strip.armed)?.name ?? null);
+  // ⛔ **From the PROJECT, not from a local flag.** The metronome is a project
+  // setting that undo can move, so a button holding its own copy would disagree
+  // with the session the moment Ctrl+Z was pressed.
+  const metronome = useArrangement((store) => store.view?.settings.metronome ?? false);
 
   // ⚠ Polled only while a take is open. A stopped recorder has nothing that
   // changes, and this goes through `invoke` — see `state/audio.ts` on why the
@@ -244,7 +251,35 @@ export function TransportBar() {
         >
           …
         </button>
+
+        {/* ⛔ **The metronome switch, which had no control anywhere.** The
+            project has carried `settings.metronome` since Phase 3 and
+            `ArrangementEdit::SetMetronome` has committed it — with nothing in the
+            interface able to send one and nothing in the seam pushing it to the
+            engine. It sits beside Record because that is when a producer reaches
+            for it. */}
+        <button
+          type="button"
+          className="ronin-transport-button"
+          data-role="metronome"
+          aria-pressed={metronome}
+          aria-label={t('transport.metronome')}
+          title={t('transport.metronome')}
+          data-hint={t('hints.metronome')}
+          data-testid="transport-metronome"
+          onClick={() => {
+            void edit({ do: 'setMetronome', on: !metronome });
+          }}
+        >
+          {/* ⚠ A pendulum, not the word: the strip is 24 px and every other
+              control here is a glyph. */}
+          <span aria-hidden="true">&#9834;</span>
+        </button>
       </div>
+
+      {/* ⛔ **How long before the vocal starts.** Owner's requirement — see
+          `CountIn`. */}
+      <CountIn />
 
       <output className="ronin-transport-state" data-testid="transport-state">
         {t(`transport.state.${state}`)}

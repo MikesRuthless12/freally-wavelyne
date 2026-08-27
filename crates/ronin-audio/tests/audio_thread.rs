@@ -220,6 +220,58 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
     }
 }
 
+/// A plan shaped like a session that is **playing**: `tracks` clip players, each
+/// through a fader, summed into a master fader, out to a stereo pair.
+///
+/// ⛔ **TASK-053A's own requirement.** The roadmap is explicit: *"the counting
+/// allocator over the new path, or the audio thread's one rule has been quietly
+/// dropped."* `session` above builds captures, so every test in this file could
+/// pass while clip playback allocated on every block — which is the shape of
+/// gate that proves nothing about the code that was actually added.
+fn playing_session(
+    tracks: usize,
+    frames: usize,
+) -> (
+    Box<RenderPlan>,
+    std::sync::Arc<ronin_audio::player::PlayerBank>,
+) {
+    let bank = std::sync::Arc::new(ronin_audio::player::PlayerBank::new(tracks.max(1)));
+    for slot in 0..tracks {
+        if let Some(ring) = bank.ring(slot) {
+            // ⚠ Filled here, off the measured window. A ring the callback
+            // finds empty would take the underrun path and never exercise the
+            // copy this test exists to measure.
+            ring.push(&vec![0.25_f32; ronin_audio::player::RING_SAMPLES / 2]);
+        }
+    }
+
+    let mut builder = GraphBuilder::new();
+    let mut faders = Vec::with_capacity(tracks);
+    for index in 0..tracks {
+        let player = builder.add(
+            NodeKind::Player {
+                slot: u32::try_from(index).unwrap_or(0),
+            },
+            &[],
+        );
+        faders.push(builder.add(NodeKind::Gain { gain: 0.7 }, &[player]));
+    }
+    let bus = builder.add(NodeKind::Sum, &faders);
+    let master = builder.add(NodeKind::Gain { gain: 0.9 }, &[bus]);
+    builder.add(NodeKind::Emit { channel: 0 }, &[master]);
+    builder.add(NodeKind::Emit { channel: 1 }, &[master]);
+
+    match builder.build(frames) {
+        Ok(mut plan) => {
+            plan.set_players(std::sync::Arc::clone(&bank));
+            // ⚠ Rolling: a stopped transport plays no clips, deliberately.
+            plan.set_rolling(true);
+            (Box::new(plan), bank)
+        }
+        Err(error) => panic!("the playing graph does not build: {error:?}"),
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // ⛔ THE CANARY — without this, every test below is a test of nothing
 // ─────────────────────────────────────────────────────────────────────────────
@@ -397,6 +449,85 @@ fn a_deferred_swap_allocates_nothing_either() {
 }
 
 #[test]
+fn playing_clips_allocates_nothing() {
+    // ⛔ **TASK-053A under the one rule.** A clip's samples come off a disk,
+    // which is an open, a seek and a wait — all three of the things the callback
+    // may not do. It does none of them: a worker reads ahead into a ring and
+    // this node copies out of it. That claim is only worth anything if it is
+    // measured, and it is measured here.
+    let (mut plan, _bank) = playing_session(8, 256);
+    let input = vec![0.0_f32; 256];
+    let mut output = vec![0.0_f32; 512];
+    let meters = Meters::new(8);
+
+    // ⚠ Warm first, outside the window — the same rule the capture tests
+    // follow, and then the *warm* call is what is measured.
+    plan.process(&input, 1, &mut output, 2, 256, &meters);
+
+    let ((), counted) = armed(|| {
+        plan.process(&input, 1, &mut output, 2, 256, &meters);
+    });
+    assert!(counted.is_clean(), "playing clips allocated: {counted:?}");
+    assert!(
+        output[0].abs() > 0.0,
+        "the measured block rendered silence, so it measured nothing"
+    );
+}
+
+#[test]
+fn a_starved_player_allocates_nothing_either() {
+    // ⛔ **The underrun path is the one that runs when a disk is slow**, which
+    // is exactly when an allocation in the callback would be least forgivable.
+    // A ring with nothing in it must still be a copy of zero samples.
+    let (mut plan, bank) = playing_session(4, 256);
+    let input = vec![0.0_f32; 256];
+    let mut output = vec![0.0_f32; 512];
+    let meters = Meters::new(4);
+    plan.process(&input, 1, &mut output, 2, 256, &meters);
+
+    let mut sink = vec![0.0_f32; ronin_audio::player::RING_SAMPLES];
+    for slot in 0..4 {
+        if let Some(ring) = bank.ring(slot) {
+            while !ring.is_empty() {
+                ring.pop(&mut sink);
+            }
+        }
+    }
+
+    let ((), counted) = armed(|| {
+        plan.process(&input, 1, &mut output, 2, 256, &meters);
+    });
+    assert!(
+        counted.is_clean(),
+        "a starved player allocated: {counted:?}"
+    );
+}
+
+#[test]
+fn a_player_seek_allocates_nothing_on_the_callback_side() {
+    // ⚠ A producer dragging the playhead makes the worker abandon its
+    // read-ahead, and the callback's half of that is one store. Measured,
+    // because "one store" is a claim about code that could stop being true.
+    let (mut plan, bank) = playing_session(4, 256);
+    let input = vec![0.0_f32; 256];
+    let mut output = vec![0.0_f32; 512];
+    let meters = Meters::new(4);
+    plan.process(&input, 1, &mut output, 2, 256, &meters);
+
+    bank.seek_all();
+    for slot in 0..4 {
+        if let Some(ring) = bank.ring(slot) {
+            ring.push(&vec![0.5_f32; 4_096]);
+        }
+    }
+
+    let ((), counted) = armed(|| {
+        plan.process(&input, 1, &mut output, 2, 256, &meters);
+    });
+    assert!(counted.is_clean(), "taking a seek allocated: {counted:?}");
+}
+
+#[test]
 fn rendering_silence_with_no_plan_allocates_nothing() {
     // ⚠ The state between the device opening and the project loading, which is
     // every cold start. It renders silence, and it must do so without touching
@@ -428,6 +559,10 @@ fn a_clamped_block_allocates_nothing() {
 
 #[test]
 fn the_whole_callback_body_allocates_nothing() {
+    // ⛔ Built here, OUTSIDE the armed region: the metronome's voice is
+    // allocated when the stream opens, exactly like everything else the
+    // callback touches. See `click.rs`.
+    let mut click = ronin_audio::click::Metronome::new();
     // ⛔ **The gate that matters most in this file.** Every test above proves
     // one component clean; this is the thing cpal actually calls, with the
     // transport, the plan swap, the span walk and the meters all in it. A
@@ -464,6 +599,7 @@ fn the_whole_callback_body_allocates_nothing() {
             output_channels: 2,
         },
         None,
+        &mut click,
     );
 
     let (_, counted) = armed(|| {
@@ -481,6 +617,7 @@ fn the_whole_callback_body_allocates_nothing() {
                     output_channels: 2,
                 },
                 None,
+                &mut click,
             );
         }
     });
@@ -495,6 +632,10 @@ fn the_whole_callback_body_allocates_nothing() {
 
 #[test]
 fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
+    // ⛔ Built here, OUTSIDE the armed region: the metronome's voice is
+    // allocated when the stream opens, exactly like everything else the
+    // callback touches. See `click.rs`.
+    let mut click = ronin_audio::click::Metronome::new();
     // ⚠ The moment a user adds a track while listening. The swap and the block
     // that follows it are both inside the window.
     let (scheduler, mut audio) = schedule::channel();
@@ -523,6 +664,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
             output_channels: 2,
         },
         None,
+        &mut click,
     );
     scheduler.publish(session(5, 256));
 
@@ -540,6 +682,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
                 output_channels: 2,
             },
             None,
+            &mut click,
         );
     });
     assert!(counted.is_clean(), "the swap allocated {counted:?}");
@@ -547,6 +690,10 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
 
 #[test]
 fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
+    // ⛔ Built here, OUTSIDE the armed region: the metronome's voice is
+    // allocated when the stream opens, exactly like everything else the
+    // callback touches. See `click.rs`.
+    let mut click = ronin_audio::click::Metronome::new();
     // ⛔ A loop short enough to wrap several times inside one block is the path
     // most likely to reach for a `Vec` — the span list is a fixed array
     // precisely so that it cannot.
@@ -582,6 +729,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
             output_channels: 2,
         },
         None,
+        &mut click,
     );
 
     let (_, counted) = armed(|| {
@@ -599,6 +747,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
                     output_channels: 2,
                 },
                 None,
+                &mut click,
             );
         }
     });
@@ -642,6 +791,10 @@ fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
 
 #[test]
 fn a_take_written_through_the_ring_is_playable_afterwards() {
+    // ⛔ Built here, OUTSIDE the armed region: the metronome's voice is
+    // allocated when the stream opens, exactly like everything else the
+    // callback touches. See `click.rs`.
+    let mut click = ronin_audio::click::Metronome::new();
     // ⛔ The end-to-end shape the production path now takes: the callback
     // pushes into a ring, a writer thread drains it to disk, and the file opens.
     // `engine.rs`'s own tests prove the callback fills the ring; this proves the
@@ -687,6 +840,7 @@ fn a_take_written_through_the_ring_is_playable_afterwards() {
                 arm: &arm,
                 ring: &ring,
             }),
+            &mut click,
         );
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
@@ -703,6 +857,10 @@ fn a_take_written_through_the_ring_is_playable_afterwards() {
 
 #[test]
 fn recording_a_block_allocates_nothing() {
+    // ⛔ Built here, OUTSIDE the armed region: the metronome's voice is
+    // allocated when the stream opens, exactly like everything else the
+    // callback touches. See `click.rs`.
+    let mut click = ronin_audio::click::Metronome::new();
     // ⛔ The take path, armed and rolling. It pushes one sample at a time into
     // the ring precisely so that de-interleaving the device buffer does not
     // need a temporary — and this is what proves the temporary is not there.
@@ -740,6 +898,7 @@ fn recording_a_block_allocates_nothing() {
             arm: &arm,
             ring: &ring,
         }),
+        &mut click,
     );
     let mut sink = vec![0.0_f32; 1 << 16];
     ring.drain(&mut sink);
@@ -761,6 +920,7 @@ fn recording_a_block_allocates_nothing() {
                 arm: &arm,
                 ring: &ring,
             }),
+            &mut click,
         );
     });
 

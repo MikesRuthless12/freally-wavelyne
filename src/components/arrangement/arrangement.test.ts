@@ -455,7 +455,6 @@ function frame(overrides: Partial<Frame> = {}): Frame {
     playheadTick: null,
     endTick: BAR * 64,
     marquee: null,
-    dropAt: null,
     recording: null,
     ...overrides,
   };

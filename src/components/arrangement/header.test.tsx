@@ -24,6 +24,13 @@ import type { PointerDrag } from '../../lib/pointerDrag';
 
 import { TrackHeader } from './TrackHeader';
 
+const edits = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+
+vi.mock('../../state/arrangement', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  edit: edits,
+}));
+
 vi.mock('../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
@@ -131,5 +138,33 @@ describe('a track header', () => {
 
     expect(screen.getByText('Kick')).toBeInTheDocument();
     expect(screen.queryByTestId(`track-mute-${TRACK_A}`)).toBeNull();
+  });
+
+  it('⛔ a cancelled height drag commits nothing and puts the header back', () => {
+    // ⛔ The browser cancels a pointer when the OS takes it — a touch that
+    // becomes a scroll, a window that loses capture, the shell drawing over the
+    // top. Without a handler the listeners LEAK and the inline height stays where
+    // the drag left it while the project keeps the old one: a header the wrong
+    // size for the rest of the session, and a next press that resumes a gesture
+    // the producer already abandoned.
+    edits.mockClear();
+    render(<TrackHeader track={track()} />);
+    const grip = screen.getByTestId(`track-resize-${TRACK_A}`);
+    const row = grip.parentElement;
+    expect(row).not.toBeNull();
+
+    fireEvent.pointerDown(grip, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(grip, { clientY: 160, pointerId: 1 });
+    expect(row?.style.height).not.toBe('');
+
+    fireEvent.pointerCancel(grip, { clientY: 160, pointerId: 1 });
+    expect(row?.style.height).toBe('');
+    expect(edits).not.toHaveBeenCalled();
+
+    // ⚠ And the listeners are gone: a stray move after the cancel must not
+    // resize anything.
+    fireEvent.pointerMove(grip, { clientY: 400, pointerId: 1 });
+    expect(row?.style.height).toBe('');
+    expect(edits).not.toHaveBeenCalled();
   });
 });

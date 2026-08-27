@@ -171,6 +171,15 @@ export const useArrangement = create<ArrangementStore>(() => ({
  */
 export function absorb(state: SeamState | undefined): void {
   if (state === undefined) return;
+  // ⛔ **A reply of the wrong shape must not take the window down.**
+  // Fourteen commands answer with a `SeamState` and this reads three fields out
+  // of it. A command that answered with something else — the exact bug Phase
+  // Gate 4 found four times, where `project_undo` sent a bare `ProjectSummary`
+  // — threw a `TypeError` HERE, in an un-awaited promise, so the press did
+  // nothing, the next state update never ran, and nothing said why. ⚠ Bailing
+  // leaves the previous state standing, which is the honest reading of a reply
+  // that cannot be understood.
+  if (state.mixer === undefined || state.arrangement === undefined) return;
   useProject.setState({ summary: state.summary });
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });

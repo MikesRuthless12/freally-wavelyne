@@ -1513,6 +1513,8 @@ mod tests {
 
         let mut plan = mixer.to_graph(64).expect("builds");
         plan.set_players(Arc::clone(&bank));
+        // ⚠ Rolling: a stopped transport plays no clips, deliberately.
+        plan.set_rolling(true);
 
         let input = [0.0_f32; 64];
         let mut output = [0.0_f32; 128];
@@ -1521,6 +1523,44 @@ mod tests {
         assert!(
             output[0].abs() > 0.1,
             "a clip's samples did not reach the output: {}",
+            output[0]
+        );
+    }
+
+    #[test]
+    fn a_stopped_transport_plays_no_clips() {
+        // ⛔ **Found by the Phase Gate review.** The player drained its ring
+        // every block whatever the transport was doing, so a session played
+        // itself at full speed with the playhead standing still — and the
+        // read-ahead ran on, so pressing Play then began somewhere arbitrary.
+        use crate::player::PlayerBank;
+        use std::sync::Arc;
+
+        let bank = Arc::new(PlayerBank::new(1));
+        bank.ring(0).expect("has a stream").push(&[0.9_f32; 64]);
+
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        mixer.get_mut(track).expect("exists").player = Some(0);
+
+        let mut plan = mixer.to_graph(64).expect("builds");
+        plan.set_players(Arc::clone(&bank));
+        // ⚠ Never told, which is the default and the safe direction.
+        let input = [0.0_f32; 64];
+        let mut output = [0.0_f32; 128];
+        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+        assert!(
+            output.iter().all(|sample| sample.abs() < 1e-9),
+            "a stopped transport played its clips"
+        );
+
+        // ⛔ **And the read-ahead is still there**, so Play starts on the
+        // first sample rather than on a dropout.
+        plan.set_rolling(true);
+        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+        assert!(
+            output[0].abs() > 0.1,
+            "stopping drained the read-ahead: {}",
             output[0]
         );
     }
@@ -1561,6 +1601,7 @@ mod tests {
 
         let mut plan = mixer.to_graph(32).expect("builds");
         plan.set_players(bank);
+        plan.set_rolling(true);
         let input = [0.0_f32; 32];
         let mut output = [0.0_f32; 64];
         plan.process(&input, 1, &mut output, 2, 32, &crate::meter::Meters::new(4));

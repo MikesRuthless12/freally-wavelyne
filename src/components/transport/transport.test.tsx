@@ -41,7 +41,14 @@ const { calls, callBackend, callBackendResult, hasBackend } = vi.hoisted(() => {
     }),
     callBackendResult: vi.fn((command: string, _args?: Record<string, unknown>) => {
       calls.push(command);
-      return Promise.resolve({ value: 'C:/Takes/take-1-0000.wav' } as {
+      // ⚠ `arrangement_edit` answers with a `SeamState`, not a take path.
+      // One mock for both doors would otherwise hand `absorb` a string, which is
+      // a `TypeError` in an un-awaited promise rather than a failing assertion.
+      const value =
+        command === 'arrangement_edit'
+          ? { summary: undefined, mixer: { strips: [] }, arrangement: undefined }
+          : 'C:/Takes/take-1-0000.wav';
+      return Promise.resolve({ value } as {
         value?: unknown;
         error?: string;
       });
@@ -51,6 +58,35 @@ const { calls, callBackend, callBackendResult, hasBackend } = vi.hoisted(() => {
 });
 
 vi.mock('../../lib/backend', () => ({ callBackend, callBackendResult, hasBackend }));
+
+/**
+ * ⚠ **A hand-driven animation frame.**
+ *
+ * The components that follow the playhead run their own `requestAnimationFrame`
+ * loop on purpose — a readout that re-rendered React sixty times a second is the
+ * bug Phase Gate 4 found in four places at once. Fake timers cannot drive that:
+ * the loop re-registers itself, so an advancing clock either runs it forever or
+ * leaves a timer behind that `cancelAnimationFrame` is then blamed for clearing.
+ * This holds the one pending callback and runs it when the test says so.
+ */
+function frames() {
+  let queued: FrameRequestCallback | null = null;
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
+    queued = fn;
+    return 1;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    queued = null;
+  });
+  return async function frame(): Promise<void> {
+    await act(async () => {
+      const run = queued;
+      queued = null;
+      run?.(0);
+      await Promise.resolve();
+    });
+  };
+}
 
 function status(overrides: Partial<AudioStatus> = {}): AudioStatus {
   return {
@@ -188,5 +224,76 @@ describe('the transport', () => {
     seed({ running: false, device: null });
     expect(screen.getByTestId('transport-play')).toBeDisabled();
     expect(screen.getByTestId('transport-record')).toBeDisabled();
+  });
+
+  it('⛔ the metronome switch reaches the project, and reads back from it', async () => {
+    // ⛔ **Three pieces, no seam.** `settings.metronome` has been in the
+    // project since Phase 3, `ArrangementEdit::SetMetronome` has committed it,
+    // and `Transport::set_metronome` has read it — with nothing in the interface
+    // able to send one. Trap 8 exactly, and the reason this asserts on the
+    // COMMAND rather than on the button rendering.
+    const { useArrangement } = await import('../../state/seam');
+    act(() => {
+      useArrangement.setState({
+        view: { tracks: [], settings: { metronome: false, snapTicks: 0 } } as never,
+      });
+    });
+
+    render(<TransportBar />);
+    seed();
+    const button = screen.getByTestId('transport-metronome');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(posted()).toContain('arrangement_edit');
+    });
+    const sent = callBackendResult.mock.calls.find(
+      ([command]) => command === 'arrangement_edit',
+    )?.[1] as { edit?: { do?: string; on?: boolean } } | undefined;
+    expect(sent?.edit).toEqual({ do: 'setMetronome', on: true });
+
+    // ⚠ And it draws what the PROJECT says, so undo moves the button too.
+    act(() => {
+      useArrangement.setState({
+        view: { tracks: [], settings: { metronome: true, snapTicks: 0 } } as never,
+      });
+    });
+    expect(screen.getByTestId('transport-metronome')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('⛔ counts the seconds down before the vocal starts', async () => {
+    // Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    // start the vocal somewhere so you know exactly when you have to start
+    // rapping/singing"*. ⚠ The number comes from the engine, over the meter
+    // snapshot — a timer of the page's own would drift against the audio thread
+    // by exactly the amount that matters.
+    const { useMeterState } = await import('../../state/meters');
+    const frame = frames();
+
+    try {
+      render(<TransportBar />);
+      const readout = screen.getByTestId('transport-countin');
+      // ⚠ Nothing to count: blank, and the space kept so the strip does not
+      // jump under a producer about to perform.
+      await frame();
+      expect(readout).toHaveAttribute('data-counting', 'false');
+
+      act(() => {
+        useMeterState.setState({
+          snapshot: {
+            overflowed: false,
+            channels: [],
+            transport: { position: 0, state: 'countingIn', xruns: 0, seconds: 0, countIn: 3.2 },
+          },
+        });
+      });
+      await frame();
+      expect(readout).toHaveAttribute('data-counting', 'true');
+      // ⚠ Rounded UP: at 3.2 s left a producer has not missed anything.
+      expect(readout).toHaveTextContent('4');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -760,6 +760,26 @@ impl Transport {
         &self.tempo
     }
 
+    /// The rate the transport counts against.
+    #[must_use]
+    pub fn sample_rate(&self) -> u32 {
+        self.sample_rate
+    }
+
+    /// ⛔ **Puts the transport on the rate the device actually opened at.**
+    ///
+    /// ⛔ **It was constructed at a hard-coded 48 kHz and nothing ever changed
+    /// it.** `Engine::start` reads `config.sample_rate()` for its own field and
+    /// the transport kept counting against 48 000 — so on 44.1 kHz hardware the
+    /// playhead ran about 8.8 % fast, every bar line was in the wrong place, and
+    /// a take recorded against it lined up with nothing. Found by the Phase Gate
+    /// review, which caught the take writer's copy of the same constant.
+    ///
+    /// ⚠ Called once, when the stream opens, before the callback owns it.
+    pub fn set_sample_rate(&mut self, sample_rate: u32) {
+        self.sample_rate = sample_rate.max(1);
+    }
+
     /// Replaces the tempo map. ⛔ Off the audio thread.
     pub fn set_tempo(&mut self, tempo: TempoMap) {
         self.tempo = tempo;
@@ -785,6 +805,37 @@ impl Transport {
     pub fn swap_timing(&mut self, timing: &mut Timing) {
         std::mem::swap(&mut self.tempo, &mut timing.tempo);
         std::mem::swap(&mut self.signatures, &mut timing.signatures);
+    }
+
+    /// ⛔ **How many seconds are left before recording starts.**
+    ///
+    /// Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    /// start the vocal somewhere so you know exactly when you have to start
+    /// rapping/singing"*. A count-in a producer can hear but not see is one
+    /// they guess at on the last beat.
+    ///
+    /// ⚠ **Two parts, and they are counted differently.** The parked
+    /// pre-roll is before the timeline exists, so it is measured at the opening
+    /// tempo; the rest is real timeline and goes through the tempo map, which is
+    /// the only thing that gets a count-in over a tempo change right.
+    ///
+    /// ⚠ Zero unless the transport is actually counting in.
+    #[must_use]
+    pub fn count_in_seconds_left(&self) -> f64 {
+        if self.state != State::CountingIn {
+            return 0.0;
+        }
+        let rate = self.tempo.subticks_per_sample(0, self.sample_rate);
+        let pre = if rate > 0.0 {
+            #[allow(clippy::cast_precision_loss)]
+            let frames = self.pre_roll as f64 / rate;
+            frames / f64::from(self.sample_rate.max(1))
+        } else {
+            0.0
+        };
+        let from = self.tempo.seconds_at(self.position / SUBTICKS_PER_TICK);
+        let to = self.tempo.seconds_at(self.record_from / SUBTICKS_PER_TICK);
+        pre + (to - from).max(0.0)
     }
 
     /// Turns the metronome on or off.

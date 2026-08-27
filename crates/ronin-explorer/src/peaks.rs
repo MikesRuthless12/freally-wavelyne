@@ -498,12 +498,19 @@ pub(crate) fn read_header(reader: &mut BufReader<File>, length: u64) -> Result<S
             });
         }
 
-        // ⚠ RIFF chunks are word-aligned, and a file whose chunk claims zero
-        // bytes would otherwise never advance.
+        // ⚠ RIFF chunks are word-aligned, so an odd-sized body carries a pad
+        // byte the next header does not start until after.
+        //
+        // ⛔ **The loop cannot fail to advance, and the guard that used to say
+        // so was skipping two bytes.** `body` is already `at + 8` — every
+        // iteration moves the cursor past a whole chunk header whatever `size`
+        // is — so a zero-size chunk advances by eight, not by nothing. The old
+        // `at.max(body + 2)` therefore landed **two bytes inside** the following
+        // header, and any legal `.wav` carrying an empty `LIST`, `fact` or
+        // `PAD ` chunk before `fmt ` was rejected as truncated: no waveform
+        // drawn, and `stream::Source` refusing the same file so the clip played
+        // silence. Found by the Phase Gate review.
         at = body + size + (size % 2);
-        if size == 0 && &id != b"data" {
-            at = at.max(body + 2);
-        }
     }
     Err(PeakError::NotWave)
 }
@@ -684,6 +691,49 @@ mod tests {
         let peaks = scan(&path).unwrap();
         assert_eq!(peaks.high[0], 128);
         assert_eq!(peaks.low[0], 128);
+    }
+
+    #[test]
+    fn an_empty_chunk_before_the_format_does_not_stop_the_read() {
+        // ⛔ **A legal file, rejected.** The zero-size guard advanced the cursor
+        // two bytes past the next chunk's header, so any `.wav` carrying an
+        // empty `LIST`, `fact` or `PAD ` chunk — which plenty of encoders write
+        // — failed as truncated. Found by the Phase Gate review.
+        let path = std::env::temp_dir().join("ronin-empty-chunk.wav");
+        let _ = std::fs::remove_file(&path);
+
+        let frames = 8_u32;
+        let data = frames * 4;
+        let mut body: Vec<u8> = Vec::new();
+        body.extend_from_slice(b"WAVE");
+        // ⚠ An empty `LIST`, before the format chunk.
+        body.extend_from_slice(b"LIST");
+        body.extend_from_slice(&0_u32.to_le_bytes());
+        body.extend_from_slice(b"fmt ");
+        body.extend_from_slice(&16_u32.to_le_bytes());
+        body.extend_from_slice(&3_u16.to_le_bytes());
+        body.extend_from_slice(&1_u16.to_le_bytes());
+        body.extend_from_slice(&48_000_u32.to_le_bytes());
+        body.extend_from_slice(&(48_000_u32 * 4).to_le_bytes());
+        body.extend_from_slice(&4_u16.to_le_bytes());
+        body.extend_from_slice(&32_u16.to_le_bytes());
+        body.extend_from_slice(b"data");
+        body.extend_from_slice(&data.to_le_bytes());
+        for _ in 0..frames {
+            body.extend_from_slice(&0.5_f32.to_le_bytes());
+        }
+
+        let mut file: Vec<u8> = Vec::new();
+        file.extend_from_slice(b"RIFF");
+        #[allow(clippy::cast_possible_truncation)]
+        file.extend_from_slice(&(body.len() as u32).to_le_bytes());
+        file.extend_from_slice(&body);
+        std::fs::write(&path, &file).expect("writes");
+
+        let peaks = scan(&path).expect("a file with an empty chunk still reads");
+        assert_eq!(peaks.channels, 1);
+        assert_eq!(peaks.frames, u64::from(frames));
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

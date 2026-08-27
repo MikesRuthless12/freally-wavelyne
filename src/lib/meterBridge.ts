@@ -39,10 +39,12 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 2;
+export const METER_LAYOUT_VERSION = 3;
 
 /** Bytes before the first channel. */
-export const METER_HEADER_BYTES = 32;
+// ⚠ 48 since layout 3, which added the playhead's position in seconds and
+// the count-in's.
+export const METER_HEADER_BYTES = 48;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -83,6 +85,26 @@ export interface TransportReading {
   readonly state: TransportCode;
   /** ⛔ Device gaps. Never smoothed. */
   readonly xruns: number;
+  /**
+   * ⛔ **Where the playhead is, in seconds.**
+   *
+   * Computed in Rust over the project's tempo map — a tick is only a time once
+   * a tempo map says so, and a second walk of that map in TypeScript is two
+   * answers that have to agree for ever. See `meter.rs`'s `Playhead::seconds`
+   * and `lib/bars.ts`, which formats seconds and deliberately does not derive
+   * them.
+   */
+  readonly seconds: number;
+  /**
+   * ⛔ **Seconds left of the count-in**, or zero when there is none.
+   *
+   * Owner's requirement, 2026-08-26: *"it should have the seconds before you
+   * start the vocal somewhere so you know exactly when you have to start
+   * rapping/singing"*. ⚠ It rides here rather than on `audio_status` because
+   * a countdown polled through `invoke` arrives late and in batches — and this
+   * is the one moment in a session where being a beat late is the whole problem.
+   */
+  readonly countIn: number;
 }
 
 /**
@@ -147,6 +169,8 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     // than one that is conservative.
     state: TRANSPORT_CODES[code] ?? 'stopped',
     xruns: view.getUint32(28, true),
+    seconds: view.getFloat64(32, true),
+    countIn: view.getFloat64(40, true),
   };
 
   const channels: ChannelReading[] = [];

@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x02,
+  0x03,
   0x00,
   0x00,
   0x00, // version
@@ -59,6 +59,22 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // xruns
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x29,
+  0x40, // playhead in seconds: 12.5, over the project's tempo map
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x40, // count-in seconds left: 2.0
   0x00,
   0x00,
   0x00,
@@ -104,6 +120,15 @@ describe('the meter snapshot layout', () => {
     expect(snapshot?.transport.position).toBe(0x0102_0304);
     expect(snapshot?.transport.state).toBe('recording');
     expect(snapshot?.transport.xruns).toBe(7);
+    // ⛔ **The playhead in SECONDS, layout 3.** Owner's requirement: the
+    // arrangement's readout says where the playhead actually is, not only how
+    // long the project is. It is computed in Rust over the tempo map, because a
+    // second walk of that map on the page is two answers that must agree for
+    // ever — see `meter.rs`'s `Playhead::seconds`.
+    expect(snapshot?.transport.seconds).toBeCloseTo(12.5, 9);
+    // ⛔ And how long is left of the count-in, which is what makes it
+    // something a producer can watch rather than guess at.
+    expect(snapshot?.transport.countIn).toBeCloseTo(2, 9);
   });
 
   it('reads a transport code it does not know as stopped rather than as nothing', () => {

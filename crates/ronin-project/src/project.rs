@@ -1335,9 +1335,32 @@ impl<'a> Staged<'a> {
             (Target::Note { source, id }, Value::Absent) => {
                 self.notes.insert((*source, *id), None);
             }
-            // ⚠ A field edit changes no identity, so it stages nothing. Two
-            // field edits to one target inside one operation are checked
-            // independently and the last one wins, which is what `write` does.
+            // ⛔ **A clip's field edits stage the clip they leave behind.**
+            //
+            // ⛔ They used to stage nothing, on the grounds that a field edit
+            // changes no *identity* — true, and not the whole story. `check`
+            // reads the **whole clip** to work out where it would end, and
+            // `ops::trim_clip` emits three field edits in one operation. Each
+            // was measured against the clip as it stood *before* the operation,
+            // so a trim could push a clip past the two-hour ceiling through the
+            // ordinary front-end path, and the mirror case refused a legal trim
+            // of a clip that already ended on it. Found by the Phase Gate
+            // review. ⚠ Exactly the shape of trap 18, one target along: an
+            // operation is ONE gesture, so an edit inside it may depend on the
+            // one before it.
+            (Target::ClipField { id, field }, after) => {
+                let staged: Option<Box<Clip>> = match self.clips.get(id) {
+                    Some(Some(clip)) => Some(clip.clone()),
+                    Some(None) => None,
+                    None => self.project.clips.get(id).cloned().map(Box::new),
+                };
+                if let Some(mut clip) = staged {
+                    let _ = write_clip_field(&mut clip, *field, after);
+                    self.clips.insert(*id, Some(clip));
+                }
+            }
+            // ⚠ Everything else changes no identity and is read whole from the
+            // project, so there is nothing to carry between edits.
             _ => {}
         }
     }
@@ -1538,6 +1561,18 @@ impl<'a> Staged<'a> {
                 // `check_inside_timeline`.
                 self.check_inside_timeline(clip.end_tick())?;
                 self.require_clip_source(clip)?;
+                // ⛔ **And the track it says it is on has to exist.** The arm
+                // validated identity, name, span, gain, the ceiling and the
+                // source, and never this — so a clip could be written onto a
+                // track that is not in the project. It is counted, indexed and
+                // **saved**, and nothing draws it or plays it: a permanent hole
+                // in somebody's arrangement that no error ever mentioned, which
+                // is the same failure `require_clip_source` exists to prevent
+                // one field along. ⚠ Reachable through the seam —
+                // `arrangement::edit` parses a track id from the front end
+                // without an existence check, so a stale drop target made
+                // dragged clips vanish. Found by the Phase Gate review.
+                self.require_track(clip.track_id)?;
                 Ok(())
             }
             (Target::ClipField { id, field }, value) => {

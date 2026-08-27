@@ -233,6 +233,12 @@ fn start_playback(app: tauri::AppHandle) {
             // Subticks through the project's own tempo map, so a session at 174
             // BPM reads its clips from where they really are.
             let position = audio.controls.position();
+            // ⚠ The device's rate, re-read each pass: a reopen after an
+            // unplug can come back at a different one.
+            let rate = session_rate(&audio);
+            if let Ok(mut playback) = audio.playback.lock() {
+                playback.set_sample_rate(rate);
+            }
             let Ok(frame) = with_session(&project, |session| {
                 let tick = position / ronin_audio::transport::SUBTICKS_PER_TICK;
                 let seconds = ronin_project::timeline::seconds_at(
@@ -245,7 +251,7 @@ fn start_playback(app: tauri::AppHandle) {
                     clippy::cast_possible_truncation,
                     clippy::cast_sign_loss
                 )]
-                let frame = (seconds * 48_000.0) as u64;
+                let frame = (seconds * f64::from(rate)) as u64;
                 frame
             }) else {
                 continue;
@@ -253,20 +259,25 @@ fn start_playback(app: tauri::AppHandle) {
 
             // ⛔ **The lock is held for the planning and given back before a
             // single byte is read.** See the note on this function.
+            //
+            // ⛔ **THE PROJECT FIRST, THEN PLAYBACK — and that order is the whole
+            // of it.** `reproject` takes the project's lock and then `playback`;
+            // this took them the other way round, which is an ABBA deadlock. Any
+            // mixer or arrangement command overlapping one of these twenty-
+            // millisecond ticks would have wedged the IPC thread for ever — and
+            // Ronin draws its own titlebar, so there is no OS chrome left to
+            // close the window with. Found by the Phase Gate review.
+            //
             // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
             // a `let-else` extends the block's temporaries — the `MutexGuard`
             // among them — to the end of the enclosing statement, which holds
             // the project's lock across the read this whole shape exists to
             // avoid.
-            let planned = {
-                match audio.playback.lock() {
-                    Ok(mut playback) => with_session(&project, |session| {
-                        playback.plan(session.project(), &bank, frame)
-                    }),
-                    Err(_) => continue,
-                }
-            };
-            let Ok(wanted) = planned else {
+            let planned = with_session(&project, |session| match audio.playback.lock() {
+                Ok(mut playback) => Some(playback.plan(session.project(), &bank, frame)),
+                Err(_) => None,
+            });
+            let Ok(Some(wanted)) = planned else {
                 continue;
             };
 
@@ -278,6 +289,22 @@ fn start_playback(app: tauri::AppHandle) {
                 Err(_) => continue,
             };
         });
+}
+
+/// ⛔ **The rate this session is running at.**
+///
+/// ⚠ **The device's answer, asked once and passed down.** Three places used
+/// to carry their own `48_000`: the take writer's WAV header, the playback
+/// worker's frame arithmetic, and the transport itself. On 44.1 kHz hardware all
+/// three were wrong in the same direction and none of them said so.
+fn session_rate(audio: &Audio) -> u32 {
+    audio
+        .health
+        .lock()
+        .ok()
+        .map(|health| health.sample_rate)
+        .filter(|rate| *rate > 0)
+        .unwrap_or(48_000)
 }
 
 /// Whether the device opened, and why not if it did not.
@@ -702,11 +729,20 @@ fn start_take(audio: &Audio) -> Result<String, String> {
         .map(|since| since.as_secs())
         .unwrap_or(0);
 
+    // ⛔ **The rate the device actually opened at, not a constant.** This was
+    // `48_000` while the input stream opens at `default_input_config()` — so on
+    // 44.1 kHz hardware every take was written with a header claiming a rate it
+    // was not recorded at: it plays about 8.8 % sharp for ever, and the clip
+    // `place_recording` derives from it is the wrong length. Found by the Phase
+    // Gate review. ⚠ 48 000 remains the fallback for the window before a
+    // device has reported, which is also when there is nothing to record.
+    let rate = session_rate(audio);
+
     let mut opened = None;
     for _ in 0..64 {
         let seq = audio.take_seq.fetch_add(1, Ordering::Relaxed);
         let candidate = dir.join(format!("take-{stamp}-{seq:04}.wav"));
-        match TakeSession::start(&candidate, 1, 48_000, Arc::clone(&audio.take_ring)) {
+        match TakeSession::start(&candidate, 1, rate, Arc::clone(&audio.take_ring)) {
             Ok(session) => {
                 opened = Some((candidate, session));
                 break;
@@ -973,6 +1009,19 @@ fn republish(audio: &Audio) {
 /// comes back in the project's tempo rather than in the engine's default.
 fn retime(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
     let Ok(timing) = with_session(project, |session| {
+        // ⛔ **The metronome switch crosses here too, and it had NO crossing
+        // at all.** The project has carried `settings.metronome` since Phase 3,
+        // `ArrangementEdit::SetMetronome` commits it, `Transport::set_metronome`
+        // reads it — and nothing joined the two, so the transport's clicks were
+        // collected every block and the switch that gates them was never
+        // touched. Same shape as the tempo map above it, found the same way.
+        //
+        // ⚠ Set before the early return below: the timing may be unchanged
+        // while the metronome has just been toggled, and they are two different
+        // questions.
+        audio
+            .controls
+            .set_metronome(session.project().settings().metronome);
         ronin_app::timing::timing_of(session.project())
     }) else {
         return;
@@ -1061,6 +1110,12 @@ fn reproject(
                     *bank = Arc::new(ronin_audio::player::PlayerBank::new(
                         playback.slots_needed(),
                     ));
+                    // ⛔ **The streams go back to the playhead with it.** A new
+                    // bank is empty, and cursors left where the old read-ahead
+                    // had reached would skip that much audio on every track at
+                    // once — so adding a track mid-playback dropped most of a
+                    // second everywhere. Found by the Phase Gate review.
+                    playback.rewind(&bank);
                 }
             }
         }
@@ -1074,6 +1129,15 @@ fn reproject(
     // of them — putting it anywhere narrower would mean finding every command
     // that can move a tempo mark, which is the kind of list that goes stale.
     retime(audio, project);
+    // ⛔ **And so does the record tap, for exactly that reason.** `sync_arm`
+    // had three call sites, and `project_undo`, `project_redo`, `project_new`,
+    // `project_open`, `project_recovery_accept` and `open_from_argv` all move
+    // `track.armed` without being one of them. Arm a track and press Ctrl+Z: the
+    // project said nothing was armed and `Arm` still was, so Record wrote a
+    // `.wav` and `stop_take` then found no armed track to put it on — the take
+    // reached the disk and never became a clip. Found by the Phase Gate review.
+    // ⚠ Here, because this is the one path from the model to the engine.
+    sync_arm(audio, project);
     Ok(state)
 }
 
@@ -1517,9 +1581,22 @@ fn place_recording(
         .max(1)
     })?;
 
-    let gesture =
-        ronin_project::ops::import_audio(source, track_id, start_tick, length_ticks, name);
+    // ⛔ **The take REPLACES what it covers, in the same gesture.** Owner's
+    // requirement, 2026-08-27: *"when you start a new recording it should
+    // overwrite the old recording"*. `import_audio` put the clip on top and both
+    // played — a punch-in with the old vocal still underneath it. Nothing is
+    // destroyed: the displaced clips are trimmed and split, their sources and
+    // their files are untouched, and one Undo puts them back. See
+    // `ops::record_over`.
     with_session(project, |session| {
+        let gesture = ronin_project::ops::record_over(
+            session.project(),
+            source,
+            track_id,
+            start_tick,
+            length_ticks,
+            name,
+        );
         session
             .commit(gesture, now_ms())
             .map_err(|error| error.to_string())
@@ -2696,6 +2773,10 @@ fn main() {
     // ⚠ Cloned for the protocol handler, which is a `move` closure that outlives
     // this scope. The audio thread writes into these atomics; nothing here does.
     let controls_for_protocol = Arc::clone(&audio.controls);
+    // ⛔ **The tempo map the readout's seconds are counted over.** The same
+    // one the engine is running, so the number beside the playhead and the
+    // playhead itself cannot disagree — see `meter::Playhead::seconds`.
+    let timing_for_protocol = Arc::clone(&audio.last_timing);
 
     // ⛔ **The session is built before the window**, so the recovery offer is
     // ready the moment the front end asks for it. A producer whose machine died
@@ -2777,10 +2858,24 @@ fn main() {
             // second without going through `invoke`, and the playhead has the
             // same requirement the meters do: drawn from the position the audio
             // thread actually reached, never interpolated ahead of it.
+            let position = controls_for_protocol.position();
+            // ⚠ **`try_lock`, and zero rather than a wait.** This runs sixty
+            // times a second on the protocol thread; blocking it behind a tempo
+            // edit would stall the meters and the playhead together, and the
+            // next frame is 16 ms away. The map changes only when a producer
+            // edits the tempo, so a missed frame is unobservable.
+            let seconds = timing_for_protocol.try_lock().map_or(0.0, |timing| {
+                timing
+                    .tempo
+                    .seconds_at(position / ronin_audio::transport::SUBTICKS_PER_TICK)
+            });
             let transport = ronin_audio::meter::Playhead {
-                position: controls_for_protocol.position(),
+                position,
                 state: controls_for_protocol.state().code(),
                 xruns: controls_for_protocol.xruns(),
+                seconds,
+                // ⚠ Published by the callback, over the transport's own maps.
+                count_in: controls_for_protocol.count_in_left(),
             };
             let written = meters_for_protocol
                 .snapshot_into(&mut body, transport)

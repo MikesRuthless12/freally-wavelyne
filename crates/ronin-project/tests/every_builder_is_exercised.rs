@@ -347,7 +347,7 @@ fn every_source_and_clip_builder_reaches_the_project() {
     // ⚠ A trim moves the content offset with the edge, or the material slides.
     let trimmed = commit(
         &mut f.project,
-        ops::trim_clip(f.clip, BAR * 4 + 240, BAR - 240, 240),
+        ops::trim_clip(0, f.clip, BAR * 4 + 240, BAR - 240, 240),
         44,
     );
     assert_eq!(trimmed.target_count(), 3);

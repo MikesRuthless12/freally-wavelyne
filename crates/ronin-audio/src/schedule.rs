@@ -121,8 +121,18 @@ pub struct AudioSide<T> {
 }
 
 /// Creates the pair. There is no other way to make either half.
+/// ⛔ `T: Send`, and the bound is not decoration.
+///
+/// `Slots<T>`'s only fields are `AtomicPtr<T>` and `AtomicU64`, and
+/// `AtomicPtr<T>` is `Send + Sync` for **every** `T` — so `Scheduler<T>` and
+/// `AudioSide<T>` are auto-`Send` even when `T` is not, and a `channel::<Rc<_>>()`
+/// would carry a non-atomically-refcounted value across threads. That could not
+/// arise while the payload was fixed to `RenderPlan`; making the protocol
+/// generic opened it. ⚠ Found by the Phase Gate security review, which was
+/// right that no input can reach it today and right that it costs nothing to
+/// close permanently.
 #[must_use]
-pub fn channel<T>() -> (Scheduler<T>, AudioSide<T>) {
+pub fn channel<T: Send>() -> (Scheduler<T>, AudioSide<T>) {
     let slots = Arc::new(Slots {
         incoming: AtomicPtr::new(std::ptr::null_mut()),
         outgoing: AtomicPtr::new(std::ptr::null_mut()),

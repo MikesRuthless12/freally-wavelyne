@@ -301,16 +301,32 @@ export function TrackHeader({
             const wanted = Math.round(was + (moved.clientY - start));
             target.parentElement?.style.setProperty('height', `${clampTrackHeight(wanted)}px`);
           };
-          const up = (ended: PointerEvent): void => {
+          const done = (): void => {
             target.removeEventListener('pointermove', move);
             target.removeEventListener('pointerup', up);
+            target.removeEventListener('pointercancel', cancel);
+          };
+          const up = (ended: PointerEvent): void => {
+            done();
             const wanted = clampTrackHeight(Math.round(was + (ended.clientY - start)));
             if (wanted !== was) {
               void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
             }
           };
+          // ⛔ **A cancelled drag puts the header back.** The browser cancels a
+          // pointer when the OS takes it — a touch turning into a scroll, a
+          // window losing capture, the shell showing something over the top. With
+          // no handler the listeners LEAK and the inline height stays where the
+          // drag left it while the project keeps the old one, so the header is the
+          // wrong size for the rest of the session and the next press resumes a
+          // gesture the producer already abandoned.
+          const cancel = (): void => {
+            done();
+            target.parentElement?.style.removeProperty('height');
+          };
           target.addEventListener('pointermove', move);
           target.addEventListener('pointerup', up);
+          target.addEventListener('pointercancel', cancel);
         }}
       />
     </div>

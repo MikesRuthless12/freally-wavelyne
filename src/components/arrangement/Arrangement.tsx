@@ -25,7 +25,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SNAP_MODES, formatSeconds, type SnapMode } from '../../lib/bars';
+import { SNAP_MODES, type SnapMode } from '../../lib/bars';
 import type { PointerDrag } from '../../lib/pointerDrag';
 import {
   MAX_PIXELS_PER_TICK,
@@ -44,6 +44,7 @@ import {
 import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
+import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
@@ -210,21 +211,37 @@ export function Arrangement() {
             number that decides what a bar is worth. */}
         <label className="ronin-arr-field">
           <span className="ronin-strip-input-label">{t('arrangement.tempo')}</span>
+          {/* ⛔ **It commits when the producer has FINISHED typing**, not on
+              every keystroke. Retyping 120 as 128 committed three operations —
+              three undo presses to take back — and passed through 12 BPM on the
+              way. Clearing the field to retype was impossible: `Number('')` is
+              0, the model refused it, the refusal re-rendered, and the
+              controlled value snapped back mid-keystroke. Found by the Phase
+              Gate review. ⚠ `defaultValue` with a key, so the field is the
+              producer's while they are in it and re-seeds when the project's
+              tempo changes underneath them. */}
           <input
+            key={view.tempoMap[0]?.bpm ?? 120}
             type="number"
             className="ronin-arr-number"
             min={5}
             max={999}
             step={0.1}
-            value={Math.round((view.tempoMap[0]?.bpm ?? 120) * 10) / 10}
+            defaultValue={Math.round((view.tempoMap[0]?.bpm ?? 120) * 10) / 10}
             aria-label={t('arrangement.tempo')}
             data-hint={t('hints.tempo')}
             data-testid="arrangement-tempo"
-            onChange={(event) => {
+            onBlur={(event) => {
               const bpm = Number(event.target.value);
               // ⚠ Refused rather than clamped: the model owns the range, and a
               // clamp here would move a producer's number without saying so.
-              if (Number.isFinite(bpm)) void setTempo(bpm);
+              // ⚠ An empty field is somebody mid-edit, not a request for 0 BPM.
+              if (event.target.value.trim() !== '' && Number.isFinite(bpm)) void setTempo(bpm);
+            }}
+            onKeyDown={(event) => {
+              // ⚠ `Enter` commits without leaving the field, which is what a
+              // producer expects from a number they just typed.
+              if (event.key === 'Enter') event.currentTarget.blur();
             }}
           />
         </label>
@@ -266,15 +283,11 @@ export function Arrangement() {
           ⇱
         </button>
 
-        {/* ⛔ **How long the project is, and what the ceiling is.** TASK-045A
-            wants the limit said out loud rather than discovered at a refused
-            drop. */}
-        <span className="ronin-arr-length" data-testid="arrangement-length">
-          {t('arrangement.length', {
-            length: formatSeconds(view.lengthSeconds),
-            limit: view.maxLengthMinutes,
-          })}
-        </span>
+        {/* ⛔ **Where the playhead is, where the track ends, and the ceiling.**
+            TASK-045A wants the limit said out loud rather than discovered at a
+            refused drop; the owner wanted the other two beside it. It runs its
+            own frame loop — see `Readout`. */}
+        <Readout view={view} />
 
         <span className="ronin-region-fill" aria-hidden="true" />
       </div>

@@ -129,6 +129,132 @@ fn a_track_cannot_be_removed_with_its_clips_still_on_it() {
     assert_eq!(project.clip_count_on(track_id), 3, "and so are its clips");
 }
 
+/// ⛔ **A multi-edit trim is measured against the clip it is BUILDING.**
+#[test]
+fn a_trim_cannot_push_a_clip_past_the_two_hour_ceiling() {
+    // ⛔ `Staged::absorb` staged nothing for a `ClipField` edit, so each of
+    // `trim_clip`'s three was checked against the clip as it stood *before* the
+    // operation. Each edit on its own looked legal and the clip they built
+    // together did not: the start was checked against the OLD length and the
+    // length against the OLD start, so a trim could land a clip at nearly twice
+    // the two-hour ceiling through the ordinary front-end path. Found by the
+    // Phase Gate review, and it is trap 18 one target along — an operation is
+    // ONE gesture, so an edit inside it may depend on the one before it.
+    let (mut project, _history, _author, track_id, _) = three_placements();
+    let id = project.clips_between(track_id, 0, u64::MAX)[0].id;
+    let ceiling = project.max_length_ticks();
+
+    // Start near the ceiling — legal against the old 4-bar length — and a
+    // length that fills the timeline — legal against the old start of zero.
+    let refused = project.commit(ops::trim_clip(0, id, ceiling - 4 * BAR, ceiling, 0), 30);
+    assert!(
+        refused.is_err(),
+        "a trim built a clip ending at {} against a ceiling of {ceiling}: {refused:?}",
+        (ceiling - 4 * BAR) + ceiling
+    );
+}
+
+/// ⚠ And the mirror case: a legal trim is no longer refused.
+#[test]
+fn a_clip_that_ends_on_the_ceiling_can_still_be_trimmed_from_the_left() {
+    // ⚠ The same missing staging refused this. The start was measured against
+    // the old length, so moving the left edge of a clip that already ended on
+    // the ceiling read as pushing it past — and a producer could not shorten
+    // the one clip that most needed it.
+    let (mut project, _history, _author, track_id, _) = three_placements();
+    let id = project.clips_between(track_id, 0, u64::MAX)[0].id;
+    let ceiling = project.max_length_ticks();
+
+    match project.commit(ops::trim_clip(0, id, 0, ceiling, 0), 30) {
+        Ok(Some(_)) => {}
+        other => panic!("could not build a clip that ends on the ceiling: {other:?}"),
+    }
+
+    let legal = project.commit(ops::trim_clip(0, id, BAR, ceiling - BAR, 0), 31);
+    assert!(
+        legal.is_ok(),
+        "a legal left-trim of a clip ending on the ceiling was refused: {legal:?}"
+    );
+}
+
+/// ⛔ **A clip cannot be written onto a track that is not there.**
+#[test]
+fn a_clip_on_a_track_that_does_not_exist_is_refused() {
+    // ⛔ It was counted, indexed and **saved**, and nothing drew it or played
+    // it — a permanent hole in an arrangement that no error ever mentioned,
+    // which is exactly what `require_clip_source` exists to prevent one field
+    // along. ⚠ Reachable through the seam: the arrangement parses a track id
+    // from the front end without an existence check, so a stale drop target
+    // made dragged clips vanish. Found by the Phase Gate review.
+    // ⚠ A real project with a real pattern, so the ONLY thing wrong with the
+    // clip is the track it names.
+    let (mut project, _history, _author, track_id, pattern_id) = three_placements();
+    let gesture = ops::remove_track(&project, track_id);
+    committed(&mut project, gesture, 20);
+    let before = project.clip_count();
+
+    let nowhere = ronin_project::TrackId::new();
+    let gesture = ops::place_pattern(nowhere, pattern_id, 0, 4 * BAR, "Ghost");
+    let refused = project.commit(gesture, 21);
+    assert!(
+        refused.is_err(),
+        "a clip on a track that does not exist was accepted: {refused:?}"
+    );
+    assert_eq!(project.clip_count(), before, "and nothing was written");
+}
+
+/// ⛔ **Undo puts a removed track back WHERE IT WAS**, not at the bottom.
+#[test]
+fn undoing_a_removal_restores_the_track_order() {
+    // ⛔ Removing a track dropped it out of `track_order` and recorded no
+    // position, and the restore arm can only `push` — so A, B, C, delete B,
+    // Ctrl+Z gave **A, C, B**, in the arrangement and in the rack. Undo is the
+    // one thing a producer has to be able to trust absolutely, and it was
+    // quietly rearranging their session. Found by the Phase Gate review.
+    let author = AuthorId::new();
+    let mut project = Project::new(author, "Order", 0);
+    let mut history = History::new();
+
+    let mut ids = Vec::new();
+    for (at, name) in ["A", "B", "C"].iter().enumerate() {
+        let track = ronin_project::track::Track::new(
+            ronin_project::track::TrackKind::Audio,
+            (*name).to_owned(),
+        );
+        ids.push(track.id);
+        let operation = committed(
+            &mut project,
+            ops::add_track(track),
+            i64::try_from(at).unwrap_or(0),
+        );
+        history.observe(&operation);
+    }
+
+    let names = |project: &Project| -> Vec<String> {
+        project
+            .tracks()
+            .iter()
+            .map(|track| track.name.clone())
+            .collect()
+    };
+    assert_eq!(names(&project), ["A", "B", "C"]);
+
+    let gesture = ops::remove_track(&project, ids[1]);
+    let operation = committed(&mut project, gesture, 10);
+    history.observe(&operation);
+    assert_eq!(names(&project), ["A", "C"]);
+
+    match history.undo(&mut project, author, 11) {
+        Ok(_) => {}
+        Err(error) => panic!("the undo was refused: {error}"),
+    }
+    assert_eq!(
+        names(&project),
+        ["A", "B", "C"],
+        "undo put the track back in the wrong place"
+    );
+}
+
 /// ⛔ The real gesture works, and leaves every index clean behind it.
 #[test]
 fn removing_a_track_properly_takes_its_clips_out_of_every_index() {

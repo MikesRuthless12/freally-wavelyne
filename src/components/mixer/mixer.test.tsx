@@ -362,7 +362,7 @@ describe('the mixer rack', () => {
           overflowed: false,
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
           // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
-          transport: { position: 0, state: 'stopped', xruns: 0 },
+          transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
         },
       });
     });
