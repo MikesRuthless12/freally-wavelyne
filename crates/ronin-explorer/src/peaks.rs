@@ -73,7 +73,7 @@ const SCAN_FRAMES: usize = 4_096;
 /// it. This bounds the **allocation**, not what the file may contain: a wider
 /// frame is still read, in more passes. 32 channels of 32-bit audio is 128
 /// bytes, so nothing real comes near this.
-const MAX_FRAME_BYTES: usize = 4_096;
+pub(crate) const MAX_FRAME_BYTES: usize = 4_096;
 
 /// ⛔ **The drawn shape of one set of samples.**
 ///
@@ -197,13 +197,13 @@ pub enum Format {
 
 /// What the `fmt ` chunk said.
 #[derive(Clone, Copy, Debug)]
-struct Spec {
-    format: Format,
-    channels: u16,
-    sample_rate: u32,
+pub(crate) struct Spec {
+    pub(crate) format: Format,
+    pub(crate) channels: u16,
+    pub(crate) sample_rate: u32,
     /// Where the sample data begins, and how many bytes of it there are.
-    data_at: u64,
-    data_bytes: u64,
+    pub(crate) data_at: u64,
+    pub(crate) data_bytes: u64,
 }
 
 /// ⛔ **Refuses a path that is not a plain file on this machine.**
@@ -237,7 +237,7 @@ struct Spec {
 ///
 /// # Errors
 /// [`PeakError::NotLocal`] for anything that is not a local absolute path.
-fn local_file(path: &Path) -> Result<(), PeakError> {
+pub(crate) fn local_file(path: &Path) -> Result<(), PeakError> {
     use std::path::{Component, Prefix};
 
     if !path.is_absolute() {
@@ -417,7 +417,7 @@ pub fn decode_peak(byte: u8) -> f32 {
 }
 
 /// One sample, whatever shape it was stored in.
-fn decode(format: Format, bytes: &[u8]) -> f32 {
+pub(crate) fn decode(format: Format, bytes: &[u8]) -> f32 {
     match format {
         Format::Pcm16 => {
             let raw = i16::from_le_bytes([bytes[0], bytes[1]]);
@@ -436,7 +436,7 @@ fn decode(format: Format, bytes: &[u8]) -> f32 {
 /// Walks the RIFF chunks and finds the format and the data.
 ///
 /// ⛔ Every length is checked against the file's real size before it is used.
-fn read_header(reader: &mut BufReader<File>, length: u64) -> Result<Spec, PeakError> {
+pub(crate) fn read_header(reader: &mut BufReader<File>, length: u64) -> Result<Spec, PeakError> {
     let mut riff = [0_u8; 12];
     reader
         .read_exact(&mut riff)

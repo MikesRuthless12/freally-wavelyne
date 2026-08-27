@@ -86,6 +86,19 @@ struct Audio {
     /// Is a take still being closed? ⚠ The window between *Stop* and the file
     /// being on disk, which on a stalled disk is not instant.
     finishing: Arc<AtomicBool>,
+    /// ⛔ **The file is still being closed and the writer joined.**
+    ///
+    /// ⛔ **Narrower than `finishing`, and the difference is a defect this
+    /// caused.** `finishing` covers the whole worker: close the file, scan it,
+    /// place the clip, reproject. Scanning reads every byte and hashes it, so on
+    /// a long take that is *seconds* — and `start_take` refused a new take for
+    /// all of it, so pressing Record again straight after Stop recorded
+    /// **nothing**. Owner's report, 2026-08-27.
+    ///
+    /// ⚠ Only the close genuinely conflicts: it is still draining the ring
+    /// that a new take would `clear()`. Once the writer is joined, placing the
+    /// old clip and recording a new take share nothing at all.
+    closing: Arc<AtomicBool>,
     /// ⛔ Which strip is armed, if any.
     ///
     /// ⚠ **Held here rather than on the channel** because the engine's `Arm` is
@@ -115,7 +128,40 @@ struct Audio {
     /// the scheduler the seam publishes into has to be swapped with it, or every
     /// fader move after a reconnect would post plans into a channel nothing
     /// reads. `None` is the window while the device is closed.
-    scheduler: Arc<Mutex<Option<schedule::Scheduler>>>,
+    scheduler: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::graph::RenderPlan>>>>,
+    /// ⛔ **The project's tempo map and metre map, on their way to the
+    /// transport.**
+    ///
+    /// ⛔ **Nothing carried these across until Phase 5, and the gap was
+    /// invisible.** The transport has `set_tempo` and `set_signatures`, both
+    /// marked *off the audio thread*, and not one caller anywhere ever called
+    /// either — so the engine ran at its default 120 BPM in 4/4 whatever the
+    /// project said. The arrangement's tempo field changed a number that
+    /// reached nothing. See `ronin_app::timing`.
+    ///
+    /// ⚠ Its own channel rather than a field on the render plan: the plan is
+    /// the graph, and a transport that could only learn the tempo when the
+    /// *mixer* changed would be a coupling nobody could predict.
+    timing: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::transport::Timing>>>>,
+    /// ⛔ **The clip streams the graph's player nodes drain** — TASK-053A.
+    ///
+    /// ⛔ **Shared, and it outlives the render plan.** A fader move rebuilds
+    /// the plan; throwing the read-ahead away with it would make every gesture
+    /// in the mixer a dropout. ⚠ Rebuilt only when the number of audio tracks
+    /// changes, for the same reason.
+    players: Arc<Mutex<Arc<ronin_audio::player::PlayerBank>>>,
+    /// ⛔ **The worker that fills them**, off the audio thread.
+    ///
+    /// ⚠ It plans under the project's lock and reads files without it — see
+    /// `ronin_app::playback`. A worker holding `with_session` across a disk read
+    /// would stall every command a producer pressed for as long as the disk took.
+    playback: Arc<Mutex<ronin_app::playback::Playback>>,
+    /// The last timing published, so a device that reopens gets it too.
+    ///
+    /// ⚠ Held beside the mixer and for the same reason: the device thread
+    /// rebuilds everything the engine needs on every reopen, and it has no
+    /// access to the project.
+    last_timing: Arc<Mutex<ronin_audio::transport::Timing>>,
     /// ⚠ A `Mutex`, and it is fine here: only the UI thread and the engine
     /// thread's setup touch it. ⛔ The audio callback never does — that is the
     /// whole reason `Controls` is atomics instead.
@@ -146,6 +192,94 @@ struct Audio {
     >,
 }
 
+/// How often the playback worker tops the streams up.
+///
+/// ⚠ Twenty milliseconds against a ring that holds about seven hundred — so
+/// the worker has to miss more than thirty passes in a row before a producer
+/// hears anything, and it costs one wake-up per fiftieth of a second when a
+/// session is idle.
+const PLAYBACK_TICK_MS: u64 = 20;
+
+/// ⛔ **Keeps every track's playback stream full** — TASK-053A.
+///
+/// ⛔ **The stage that made an arrangement audible.** Before it, the render
+/// plan was built from mixer channels alone: nothing read a clip into the audio
+/// graph, so a clip a producer had recorded, placed, drawn, saved and undone was
+/// **silent by construction**.
+///
+/// ⛔ **It plans under the project's lock and reads files without it.** Every
+/// command a producer presses goes through `with_session`; a worker holding that
+/// across a disk read would freeze the window for as long as the disk took, and
+/// Ronin draws its own titlebar — there is no OS chrome to fall back on. See
+/// `ronin_app::playback::Playback::plan`.
+fn start_playback(app: tauri::AppHandle) {
+    use tauri::Manager;
+    let _ = std::thread::Builder::new()
+        .name("ronin-playback".to_owned())
+        .spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(PLAYBACK_TICK_MS));
+
+            let audio = app.state::<Audio>();
+            let project = app.state::<Project>();
+
+            let Ok(bank) = audio.players.lock().map(|bank| Arc::clone(&bank)) else {
+                continue;
+            };
+            if bank.is_empty() {
+                continue;
+            }
+
+            // ⚠ Where the engine says the playhead ACTUALLY is, in frames.
+            // Subticks through the project's own tempo map, so a session at 174
+            // BPM reads its clips from where they really are.
+            let position = audio.controls.position();
+            let Ok(frame) = with_session(&project, |session| {
+                let tick = position / ronin_audio::transport::SUBTICKS_PER_TICK;
+                let seconds = ronin_project::timeline::seconds_at(
+                    tick,
+                    session.project().ppq(),
+                    session.project().tempo_map(),
+                );
+                #[allow(
+                    clippy::cast_precision_loss,
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss
+                )]
+                let frame = (seconds * 48_000.0) as u64;
+                frame
+            }) else {
+                continue;
+            };
+
+            // ⛔ **The lock is held for the planning and given back before a
+            // single byte is read.** See the note on this function.
+            // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
+            // a `let-else` extends the block's temporaries — the `MutexGuard`
+            // among them — to the end of the enclosing statement, which holds
+            // the project's lock across the read this whole shape exists to
+            // avoid.
+            let planned = {
+                match audio.playback.lock() {
+                    Ok(mut playback) => with_session(&project, |session| {
+                        playback.plan(session.project(), &bank, frame)
+                    }),
+                    Err(_) => continue,
+                }
+            };
+            let Ok(wanted) = planned else {
+                continue;
+            };
+
+            // ⚠ The semicolon is load-bearing: as the block's tail expression
+            // this match's temporaries would outlive the locals above it, and
+            // the guard borrows `audio`.
+            match audio.playback.lock() {
+                Ok(mut playback) => playback.render(&wanted, &bank),
+                Err(_) => continue,
+            };
+        });
+}
+
 /// Whether the device opened, and why not if it did not.
 #[derive(Clone, Debug, Default)]
 struct Health {
@@ -172,7 +306,17 @@ fn start_audio() -> Audio {
     let mixer = Arc::new(Mutex::new(Mixer::new()));
     let projection = Arc::new(Mutex::new(ronin_app::mixer::Projection::new()));
     let peaks = Arc::new(Mutex::new(std::collections::BTreeMap::new()));
-    let scheduler: Arc<Mutex<Option<schedule::Scheduler>>> = Arc::new(Mutex::new(None));
+    let scheduler: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::graph::RenderPlan>>>> =
+        Arc::new(Mutex::new(None));
+    let timing: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::transport::Timing>>>> =
+        Arc::new(Mutex::new(None));
+    let last_timing: Arc<Mutex<ronin_audio::transport::Timing>> =
+        Arc::new(Mutex::new(ronin_audio::transport::Timing::default()));
+    let players: Arc<Mutex<Arc<ronin_audio::player::PlayerBank>>> = Arc::new(Mutex::new(Arc::new(
+        ronin_audio::player::PlayerBank::new(0),
+    )));
+    let playback: Arc<Mutex<ronin_app::playback::Playback>> =
+        Arc::new(Mutex::new(ronin_app::playback::Playback::new(48_000)));
     let reopen = Arc::new(AtomicBool::new(false));
     let arm = Arc::new(Arm::default());
     // ⚠ Half a second of eight channels at 48 kHz. Big enough that a disk
@@ -185,6 +329,8 @@ fn start_audio() -> Audio {
     let health_for_thread = Arc::clone(&health);
     let mixer_for_thread = Arc::clone(&mixer);
     let scheduler_for_thread = Arc::clone(&scheduler);
+    let timing_for_thread = Arc::clone(&timing);
+    let last_timing_for_thread = Arc::clone(&last_timing);
     let reopen_for_thread = Arc::clone(&reopen);
     let arm_for_thread = Arc::clone(&arm);
     let ring_for_thread = Arc::clone(&take_ring);
@@ -206,6 +352,18 @@ fn start_audio() -> Audio {
                     }
                 }
 
+                // ⛔ **The project's timing, republished on every reopen.**
+                // The transport is new with every stream and starts at its own
+                // 120 BPM default, so a device that comes back after being
+                // unplugged would otherwise be in the wrong tempo for the rest
+                // of the session — with the arrangement still drawing the right
+                // one. ⚠ The thread has no access to the project, so the seam
+                // keeps the last one it published, exactly as it keeps the mixer.
+                let (fresh_timing, timing_side) = schedule::channel();
+                if let Ok(current) = last_timing_for_thread.lock() {
+                    fresh_timing.publish(Box::new(current.clone()));
+                }
+
                 // ⛔ **Cleared BEFORE the stream opens, not after.** Clearing it
                 // afterwards discards an error the device raised during the open
                 // — and the park loop below then never exits, so `running` stays
@@ -217,6 +375,7 @@ fn start_audio() -> Audio {
 
                 let engine = Engine::start(
                     audio_side,
+                    timing_side,
                     Transport::new(48_000),
                     Arc::clone(&meters_for_thread),
                     Arc::clone(&controls_for_thread),
@@ -237,6 +396,9 @@ fn start_audio() -> Audio {
                         // channel exists.
                         if let Ok(mut slot) = scheduler_for_thread.lock() {
                             *slot = Some(fresh);
+                        }
+                        if let Ok(mut slot) = timing_for_thread.lock() {
+                            *slot = Some(fresh_timing);
                         }
 
                         // ⛔ **Rebuilt from the mixer AFTER the device is open.**
@@ -289,6 +451,9 @@ fn start_audio() -> Audio {
                         if let Ok(mut slot) = scheduler_for_thread.lock() {
                             *slot = None;
                         }
+                        if let Ok(mut slot) = timing_for_thread.lock() {
+                            *slot = None;
+                        }
                         drop(engine);
                         if let Ok(mut guard) = health_for_thread.lock() {
                             guard.running = false;
@@ -338,6 +503,10 @@ fn start_audio() -> Audio {
         meters,
         mixer,
         scheduler,
+        timing,
+        players,
+        playback,
+        last_timing,
         health,
         projection,
         peaks,
@@ -347,6 +516,7 @@ fn start_audio() -> Audio {
         take: Mutex::new(None),
         last_take: Arc::new(Mutex::new(ronin_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
+        closing: Arc::new(AtomicBool::new(false)),
         take_seq: AtomicU64::new(0),
         armed_channel: Mutex::new(None),
         device_thread: Mutex::new(handle.map(|handle| handle.thread().clone())),
@@ -498,7 +668,14 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     //
     // ⚠ The window is milliseconds on a healthy disk. Refusing with a reason a
     // producer can act on is better than a take that is quietly short.
-    if audio.finishing.load(Ordering::Acquire) {
+    //
+    // ⛔ **`closing`, not `finishing`.** `finishing` also covers scanning the
+    // finished file and placing its clip — every byte read and hashed — which is
+    // seconds on a long take. Gating here on that made *"press Record again
+    // straight after Stop"* refuse, so the second take recorded nothing at all.
+    // Owner's report, 2026-08-27. Once the writer is joined the two share
+    // nothing, and only the join is a conflict.
+    if audio.closing.load(Ordering::Acquire) {
         return Err("the previous take is still being written".to_owned());
     }
 
@@ -560,12 +737,17 @@ fn start_take(audio: &Audio) -> Result<String, String> {
 /// ⚠ `TakeSession::drop` documents this exact hazard and refuses to join for
 /// it. This command used to do it anyway.
 #[tauri::command]
-fn record_stop(audio: tauri::State<'_, Audio>) -> Result<(), String> {
-    stop_take(&audio)
+fn record_stop(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> Result<(), String> {
+    stop_take(&app, &audio)
 }
 
 /// The body of `record_stop`, over a plain `&Audio`. ⚠ See [`start_take`].
-fn stop_take(audio: &Audio) -> Result<(), String> {
+///
+/// ⛔ **This is also where a take becomes a clip.** Until Phase 5 it wrote the
+/// file, reported its path so the UI could name it, and stopped there — so a
+/// producer pressed Record, performed, pressed Stop, and the arrangement stayed
+/// empty. Owner's report, 2026-08-26. See [`place_recording`].
+fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     let session = {
         let Ok(mut slot) = audio.take.lock() else {
             return Err("the recorder is busy".to_owned());
@@ -579,29 +761,102 @@ fn stop_take(audio: &Audio) -> Result<(), String> {
     // ⚠ Latched before the thread starts, so `record_status` reports "still
     // finishing" rather than a take that has not been written yet.
     audio.finishing.store(true, Ordering::Release);
+    // ⚠ Both, and they are cleared at different moments — see `Audio::closing`.
+    audio.closing.store(true, Ordering::Release);
     let armed = audio.arm.armed();
+
+    // ⛔ **Read HERE, on the press, and not on the worker thread.** The clip
+    // starts where Record was pressed — not where the playhead is, which a
+    // count-in rolled backwards, and not where it stopped. ⚠ And read before
+    // the worker runs, because a producer who presses Record again straight away
+    // moves it: owner's requirement, each take is its own clip.
+    let start_tick = audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK;
+    let track = with_session(&app.state::<Project>(), |session| {
+        ronin_app::mixer::armed_track(session.project())
+    })
+    .ok()
+    .flatten();
+
     let last = Arc::clone(&audio.last_take);
     let finishing = Arc::clone(&audio.finishing);
+    let closing = Arc::clone(&audio.closing);
     let ring_for_report = Arc::clone(&audio.take_ring);
+    let handle = app.clone();
 
     std::thread::Builder::new()
         .name("ronin-take-finish".to_owned())
         .spawn(move || {
             let outcome = session.finish();
+            // ⛔ **Released the moment the writer is joined**, and before the
+            // scan. Everything after this point touches the *finished* file and
+            // the project, and a new take conflicts with neither — so a producer
+            // who presses Record again straight away gets a take rather than a
+            // refusal. See `Audio::closing`.
+            closing.store(false, Ordering::Release);
             // ⚠ **Sampled after the drain, not before.** Anything the audio
             // thread had nowhere to put while the writer was catching up belongs
             // in this take's report — and reading it first missed exactly the
             // drops a slow disk causes, which is when it matters most.
             let dropped = ring_for_report.dropped();
+
+            // ⛔ **The take becomes a clip, on the armed track, where recording
+            // began.** ⚠ Whatever happens here is reported: a take that reached
+            // the disk and not the arrangement is the failure this whole path
+            // exists to make impossible to ship again.
+            let mut placed_on = None;
+            let mut placement_problem = None;
+            if let Ok(take) = &outcome {
+                let audio_state = handle.state::<Audio>();
+                let project_state = handle.state::<Project>();
+                match track {
+                    Some(track_id) => {
+                        match place_recording(
+                            &audio_state,
+                            &project_state,
+                            &take.path,
+                            track_id,
+                            start_tick,
+                        ) {
+                            Ok(()) => {
+                                // ⚠ The engine re-reads the project, so the new
+                                // clip is in the plan and in the rack's answer.
+                                let _ = reproject(&audio_state, &project_state);
+                                placed_on = with_session(&project_state, |session| {
+                                    session
+                                        .project()
+                                        .track(track_id)
+                                        .map(|found| found.name.clone())
+                                })
+                                .ok()
+                                .flatten();
+                            }
+                            Err(problem) => placement_problem = Some(problem),
+                        }
+                    }
+                    // ⛔ A take with nothing armed has nowhere to go, and saying
+                    // so is the whole point: the file is still on disk.
+                    None => {
+                        placement_problem = Some(
+                            "no track was armed, so the take is on disk and not in the arrangement"
+                                .to_owned(),
+                        );
+                    }
+                }
+            }
+
             if let Ok(mut guard) = last.lock() {
                 *guard = match outcome {
                     Ok(take) => ronin_app::RecordStatus {
                         armed,
                         writing: false,
+                        finishing: false,
+                        record_from_tick: start_tick,
                         last_take: Some(take.path.to_string_lossy().into_owned()),
                         last_frames: take.frames,
                         truncated_by: take.truncated_by,
                         dropped,
+                        placed_on,
+                        placement_problem,
                     },
                     // ⛔ A failure to patch the header is reported, not
                     // swallowed — and the samples are still on disk, so
@@ -609,10 +864,14 @@ fn stop_take(audio: &Audio) -> Result<(), String> {
                     Err(error) => ronin_app::RecordStatus {
                         armed,
                         writing: false,
+                        finishing: false,
+                        record_from_tick: start_tick,
                         last_take: None,
                         last_frames: 0,
                         truncated_by: Some(error.to_string()),
                         dropped,
+                        placed_on: None,
+                        placement_problem: None,
                     },
                 };
             }
@@ -620,6 +879,7 @@ fn stop_take(audio: &Audio) -> Result<(), String> {
         })
         .map_err(|error| {
             audio.finishing.store(false, Ordering::Release);
+            audio.closing.store(false, Ordering::Release);
             error.to_string()
         })?;
 
@@ -646,6 +906,15 @@ fn record_status_of(audio: &Audio) -> ronin_app::RecordStatus {
         .unwrap_or_default();
     status.armed = audio.arm.armed();
     status.writing = writing;
+    // ⚠ Live, because the take being written is the one the arrangement is
+    // drawing — a stale value here draws the growing clip in the wrong bar.
+    status.record_from_tick =
+        audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK;
+    // ⛔ **The clip does not exist until the worker has placed it.** `writing`
+    // goes false the instant Stop is pressed, because the take is handed to a
+    // thread — a front end that refreshed on `writing` alone would ask for the
+    // arrangement before the clip was in it.
+    status.finishing = audio.finishing.load(Ordering::Acquire);
     if writing {
         // ⚠ Live, so a gap is visible while it is happening rather than only in
         // the report afterwards.
@@ -677,9 +946,56 @@ fn republish(audio: &Audio) {
         return;
     };
     scheduler.collect();
-    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+    if let Ok(mut plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+        // ⛔ **Every plan is handed the streams before it is published.** A
+        // plan without them renders its player nodes as silence, which is what a
+        // rebuild would sound like if this were forgotten — the arrangement
+        // going quiet on every fader move.
+        if let Ok(players) = audio.players.lock() {
+            plan.set_players(Arc::clone(&players));
+        }
         scheduler.publish(Box::new(plan));
     }
+}
+
+/// ⛔ **Hands the project's tempo map and metre map to the audio thread.**
+///
+/// ⛔ **Nothing did this before Phase 5.** `Transport` has owned a tempo map
+/// and a metre map since Phase 2, with `set_tempo` and `set_signatures` marked
+/// *off the audio thread* — and no caller anywhere in the workspace ever called
+/// either one. The engine ran at 120 BPM in 4/4 whatever the project said: the
+/// playhead moved at the wrong speed, the bar-and-beat readout was wrong, the
+/// metronome clicked in a metre nobody had chosen, and the arrangement's tempo
+/// field changed a number that reached nothing. ⚠ Every gate was green,
+/// because every test on either side set the maps it needed directly.
+///
+/// ⚠ **The last one is kept**, so a device that reopens after being unplugged
+/// comes back in the project's tempo rather than in the engine's default.
+fn retime(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+    let Ok(timing) = with_session(project, |session| {
+        ronin_app::timing::timing_of(session.project())
+    }) else {
+        return;
+    };
+    if let Ok(mut last) = audio.last_timing.lock() {
+        // ⚠ Nothing to do when it has not moved. A tempo map is republished on
+        // every commit, and handing the audio thread an identical pair every
+        // time a fader moves is a swap and a free for no change at all.
+        if *last == timing {
+            return;
+        }
+        *last = timing.clone();
+    }
+    let Ok(slot) = audio.timing.lock() else {
+        return;
+    };
+    // ⚠ `None` while the device is closed, exactly like the plan channel. The
+    // next reopen republishes from `last_timing`.
+    let Some(scheduler) = slot.as_ref() else {
+        return;
+    };
+    scheduler.collect();
+    scheduler.publish(Box::new(timing));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -720,10 +1036,44 @@ fn reproject(
             return None;
         };
         projection.apply(session.project(), &mut mixer);
+
+        // ⛔ **Every audio track gets a playback stream, and the channel that
+        // draws it is told which.** Without this the graph has no player node
+        // and a placed clip is silent — which is exactly what shipped through
+        // Phase 4. See `ronin_app::playback`.
+        if let Ok(mut playback) = audio.playback.lock() {
+            playback.reproject(session.project());
+            for track in session.project().tracks() {
+                let slot = playback.slot_of(track.id);
+                if let Some(channel) = projection
+                    .channel_of(track.id)
+                    .and_then(|channel| mixer.get_mut(channel))
+                {
+                    channel.player = slot;
+                }
+            }
+            // ⚠ **Grown, never shrunk while a session is open.** The bank is
+            // shared with a plan the audio thread may still be rendering, so a
+            // smaller one would pull streams out from under it; and a track
+            // removed and re-added keeps its slot.
+            if let Ok(mut bank) = audio.players.lock() {
+                if playback.slots_needed() > bank.len() {
+                    *bank = Arc::new(ronin_audio::player::PlayerBank::new(
+                        playback.slots_needed(),
+                    ));
+                }
+            }
+        }
+
         Some(projection.state(session.project(), &mixer, METER_CHANNELS))
     })?
     .ok_or_else(|| "the mixer is in an unknown state after an earlier failure".to_owned())?;
     republish(audio);
+    // ⛔ **The timing crosses on the same path as the tracks.** Anything that
+    // reprojects has committed an operation, and a tempo or metre change is one
+    // of them — putting it anywhere narrower would mean finding every command
+    // that can move a tempo mark, which is the kind of list that goes stale.
+    retime(audio, project);
     Ok(state)
 }
 
@@ -1063,59 +1413,40 @@ fn arrangement_peaks(
     Ok(peaks)
 }
 
-/// ⛔ **A file dropped onto a track** — TASK-049.
+/// ⛔ **Puts a finished recording on a track.** The one path, and both the
+/// import command and the recorder go through it.
 ///
-/// ⚠ **The path comes from a drop, which is the producer choosing a file** —
-/// the same property that makes a picker's result trustworthy. It is still
-/// checked: it has to be a file that exists and a `.wav` this build can read,
-/// and the read is what produces the source's frame count and content hash.
+/// ⛔ **The recorder did not, and that was the defect.** A take was written to
+/// disk and its path was reported so the UI could name the file, and **nothing
+/// ever put it on a track**: a producer pressed Record, performed, pressed Stop,
+/// and the arrangement stayed empty. Owner's report, 2026-08-26. Everything this
+/// needed already existed — the scan, the source, `ops::import_audio` — and no
+/// code joined them up, which is HANDOFF trap 8 in its purest form.
 ///
-/// ⛔ **MIDI onto MIDI, audio onto audio.** A drop of the wrong kind is refused
-/// with a sentence rather than silently creating a track — that rule is
-/// TASK-049's and it is enforced here, where the track's kind is known.
-#[tauri::command]
-/// ⛔ **It takes no path, for the reason `project_save_as` takes none.**
-///
-/// It used to accept `path: Option<String>` from the webview and use it with no
-/// check — no `Session::knows`, no containment, no refusal of a network path —
-/// and then **persist it into the project as `AudioSource.path`**, where every
-/// later draw of that clip opens it again. ⚠ Ronin's own front end never passed
-/// one: `state/arrangement.ts` sends `path: null`, because the File Explorer
-/// drag source that would supply one does not exist yet. The parameter was pure
-/// attack surface, exactly as that command's note says its own was.
-///
-/// ⛔ **A path is trustworthy because the producer picked it in a native
-/// dialog.** A page can hand a command any string; it cannot pick a file for
-/// somebody. When TASK-049's drag source lands, its path comes from Tauri's
-/// native drop event — not from a webview argument.
-fn arrangement_import(
-    app: tauri::AppHandle,
-    audio: tauri::State<'_, Audio>,
-    project: tauri::State<'_, Project>,
-    track: String,
+/// ⚠ It runs off the audio thread and off the UI thread. `peaks::scan` reads
+/// the whole file, which is also what gives the clip its waveform on the frame
+/// it appears.
+fn place_recording(
+    audio: &Audio,
+    project: &Project,
+    file: &std::path::Path,
+    track_id: ronin_project::TrackId,
     start_tick: u64,
-) -> Result<Option<ronin_app::SeamState>, String> {
-    let track_id = parse_track(&track)?;
-    // ⚠ Cancelling is not an error — `None` says the producer changed their mind.
-    let Some(chosen) = pick_audio(&app) else {
-        return Ok(None);
-    };
-    let path = chosen.to_string_lossy().into_owned();
-    let kind = with_session(&project, |session| {
+) -> Result<(), String> {
+    let path = file.to_string_lossy().into_owned();
+    let kind = with_session(project, |session| {
         session.project().track(track_id).map(|found| found.kind)
     })?
     .ok_or_else(|| "there is no such track".to_owned())?;
     if kind != ronin_project::TrackKind::Audio {
         return Err("a recording can only go on an audio track".to_owned());
     }
-
-    let file = std::path::PathBuf::from(&path);
     if !file.is_file() {
         return Err("that file is not there any more".to_owned());
     }
     // ⛔ The scan is the validation: a file this build cannot read errors with a
     // sentence naming what it is, and nothing is committed.
-    let peaks = ronin_explorer::peaks::scan(&file).map_err(|error| error.to_string())?;
+    let peaks = ronin_explorer::peaks::scan(file).map_err(|error| error.to_string())?;
 
     // ⛔ **A file that ends early is refused rather than imported wrong.**
     //
@@ -1168,7 +1499,7 @@ fn arrangement_import(
     // the tempo map — `ronin_project::timeline` — and then turned back into
     // ticks, so a file dropped into a 174 BPM project covers the bars it
     // actually covers.
-    let length_ticks = with_session(&project, |session| {
+    let length_ticks = with_session(project, |session| {
         let seconds = if peaks.sample_rate == 0 {
             0.0
         } else {
@@ -1188,13 +1519,58 @@ fn arrangement_import(
 
     let gesture =
         ronin_project::ops::import_audio(source, track_id, start_tick, length_ticks, name);
-    commit(&project, gesture)?;
+    with_session(project, |session| {
+        session
+            .commit(gesture, now_ms())
+            .map_err(|error| error.to_string())
+    })??;
 
     if let Ok(mut cache) = audio.peaks.lock() {
         // ⚠ Held straight away, so the clip draws its waveform on the frame it
         // appears rather than after a second read of the same file.
         cache.insert(source_id, peaks);
     }
+    Ok(())
+}
+
+/// ⛔ **A file dropped onto a track** — TASK-049.
+///
+/// ⚠ **The path comes from a drop, which is the producer choosing a file** —
+/// the same property that makes a picker's result trustworthy. It is still
+/// checked: it has to be a file that exists and a `.wav` this build can read,
+/// and the read is what produces the source's frame count and content hash.
+///
+/// ⛔ **MIDI onto MIDI, audio onto audio.** A drop of the wrong kind is refused
+/// with a sentence rather than silently creating a track — that rule is
+/// TASK-049's and it is enforced here, where the track's kind is known.
+#[tauri::command]
+/// ⛔ **It takes no path, for the reason `project_save_as` takes none.**
+///
+/// It used to accept `path: Option<String>` from the webview and use it with no
+/// check — no `Session::knows`, no containment, no refusal of a network path —
+/// and then **persist it into the project as `AudioSource.path`**, where every
+/// later draw of that clip opens it again. ⚠ Ronin's own front end never passed
+/// one: `state/arrangement.ts` sends `path: null`, because the File Explorer
+/// drag source that would supply one does not exist yet. The parameter was pure
+/// attack surface, exactly as that command's note says its own was.
+///
+/// ⛔ **A path is trustworthy because the producer picked it in a native
+/// dialog.** A page can hand a command any string; it cannot pick a file for
+/// somebody. When TASK-049's drag source lands, its path comes from Tauri's
+/// native drop event — not from a webview argument.
+fn arrangement_import(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    start_tick: u64,
+) -> Result<Option<ronin_app::SeamState>, String> {
+    let track_id = parse_track(&track)?;
+    // ⚠ Cancelling is not an error — `None` says the producer changed their mind.
+    let Some(chosen) = pick_audio(&app) else {
+        return Ok(None);
+    };
+    place_recording(&audio, &project, &chosen, track_id, start_tick)?;
     seam_state(&audio, &project).map(Some)
 }
 
@@ -1227,12 +1603,15 @@ fn transport_play(audio: tauri::State<'_, Audio>) -> ronin_app::TransportState {
 /// chasing a producer who has not stopped producing — the take's own tail is
 /// what it would lose.
 #[tauri::command]
-fn transport_stop(audio: tauri::State<'_, Audio>) -> ronin_app::TransportState {
+fn transport_stop(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+) -> ronin_app::TransportState {
     audio.controls.stop();
     // ⚠ In the same command rather than as a second call from the front end.
     // Owner's requirement: recording stops on the press, and a round trip
     // between the two is a round trip of audio nobody asked to keep.
-    let _ = stop_take(&audio);
+    let _ = stop_take(&app, &audio);
     transport_state(&audio)
 }
 
@@ -1256,6 +1635,7 @@ fn transport_record(audio: tauri::State<'_, Audio>) -> Result<ronin_app::Transpo
 /// so a failure here rolls nothing and says why.
 #[tauri::command]
 fn transport_toggle_record(
+    app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
 ) -> Result<ronin_app::TransportState, String> {
     let writing = audio
@@ -1265,7 +1645,7 @@ fn transport_toggle_record(
         .unwrap_or(false);
     if writing {
         audio.controls.stop();
-        stop_take(&audio)?;
+        stop_take(&app, &audio)?;
     } else {
         start_take(&audio)?;
         audio.controls.record();
@@ -1273,59 +1653,33 @@ fn transport_toggle_record(
     Ok(transport_state(&audio))
 }
 
-/// ⛔ **How long the count-in is** — owner's requirement, TASK-045H.
+/// ⛔ **What count-in the producer chose** — owner's requirement, TASK-045H.
 ///
-/// `mode` is `off`, `seconds` or `bars`. ⚠ **Both reduce to one distance in
-/// subticks**, computed here where the project's tempo map and metre map are,
-/// so there is not a seconds mechanism and a bars mechanism that can disagree
-/// about which is in force. The engine holds one number — see
-/// `ronin_audio::transport::Transport::set_count_in_subticks`.
+/// `mode` is `off`, `seconds` or `bars`.
+///
+/// ⛔ **It hands the engine the CHOICE, and resolves nothing.** This command
+/// used to turn *3 seconds* or *4 bars* into one `u64` of subticks **here**,
+/// using the open project's tempo map and the playhead as they stood at the
+/// moment the Settings panel was touched — and nothing re-pushed it when a
+/// project was opened, because there was nothing sensible to re-push. So:
+/// launch, open a 60 BPM project, choose *3 seconds*, and the distance had been
+/// computed at the template's 120 BPM — the count-in was a second and a half.
+/// Locate into a 7/8 section and a *1 bar* count-in was still a 4/4 bar.
+///
+/// ⚠ `ronin_audio::transport::Transport::record` resolves it, which is the
+/// only moment both the tempo and the position are known. See
+/// `ronin_audio::transport::CountIn`.
 #[tauri::command]
-fn transport_set_count_in(
-    audio: tauri::State<'_, Audio>,
-    project: tauri::State<'_, Project>,
-    mode: String,
-    amount: u32,
-) -> Result<(), String> {
-    let subticks = match mode.as_str() {
-        "seconds" => with_session(&project, |session| {
-            let from = audio.controls.position() / ronin_audio::transport::SUBTICKS_PER_TICK;
-            let at = session.project().seconds_at(from);
-            let back = ronin_project::timeline::tick_at(
-                at + f64::from(amount),
-                session.project().ppq(),
-                session.project().tempo_map(),
-            )
-            .saturating_sub(from);
-            back.saturating_mul(ronin_audio::transport::SUBTICKS_PER_TICK)
-        })?,
-        "bars" => with_session(&project, |session| {
-            // ⚠ The metre in force where the playhead is, not the metre at bar
-            // one: a producer counting into a 7/8 section wants seven eighths.
-            let tick = audio.controls.position() / ronin_audio::transport::SUBTICKS_PER_TICK;
-            let metre = session
-                .project()
-                .time_sig_map()
-                .iter()
-                .rev()
-                .find(|mark| mark.tick <= tick)
-                .copied()
-                .unwrap_or(ronin_project::project::TimeSigMark {
-                    tick: 0,
-                    numerator: 4,
-                    denominator: 4,
-                });
-            let per_bar =
-                u64::from(session.project().ppq()) * 4 * u64::from(metre.numerator.max(1))
-                    / u64::from(metre.denominator.max(1));
-            per_bar.saturating_mul(u64::from(amount)) * ronin_audio::transport::SUBTICKS_PER_TICK
-        })?,
+fn transport_set_count_in(audio: tauri::State<'_, Audio>, mode: String, amount: u32) {
+    use ronin_audio::transport::CountIn;
+    let choice = match mode.as_str() {
+        "seconds" => CountIn::seconds(amount),
+        "bars" => CountIn::bars(amount),
         // ⛔ Anything else is off, which is the default and what the button
         // says it does.
-        _ => 0,
+        _ => CountIn::Off,
     };
-    audio.controls.set_count_in(subticks);
-    Ok(())
+    audio.controls.set_count_in(choice);
 }
 
 /// The transport and the recorder, together. ⚠ One read, one answer.
@@ -1464,10 +1818,10 @@ fn now_ms() -> i64 {
 /// ⚠ A poisoned mutex means a previous command panicked while holding it. The
 /// project is then of unknown consistency, so the honest answer is an error the
 /// producer can see rather than a silently wrong project.
-fn with_session<T>(
-    state: &tauri::State<'_, Project>,
-    body: impl FnOnce(&mut Session) -> T,
-) -> Result<T, String> {
+fn with_session<T>(state: &Project, body: impl FnOnce(&mut Session) -> T) -> Result<T, String> {
+    // ⚠ `&Project` rather than `&State<Project>`: the thread that closes a
+    // take reaches the state through an `AppHandle`, and deref coercion leaves
+    // every existing call site unchanged.
     let mut guard = state
         .0
         .lock()
@@ -2399,6 +2753,14 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(audio)
         .manage(project)
+        .setup(|app| {
+            // ⛔ **After `manage`, because the worker reaches its state through
+            // the handle.** Started here rather than in `start_audio` for the
+            // reason the device thread is not: this one needs the *project*, and
+            // the project is not built until the window is.
+            start_playback(app.handle().clone());
+            Ok(())
+        })
         // ⛔ **The meters do NOT go through `invoke`.** The roadmap is explicit
         // — *"a meter through a JSON channel is a meter that lies under load"* —
         // because `invoke` is a queue: under load the replies arrive late and in

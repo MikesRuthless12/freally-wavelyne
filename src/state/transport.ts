@@ -31,6 +31,10 @@ import type { TransportState } from '../bindings/TransportState';
 import { callBackend, callBackendResult } from '../lib/backend';
 import type { TransportCode } from '../lib/meterBridge';
 
+import { refreshArrangement } from './arrangement';
+import { collectTakeEnvelope } from './meters';
+import { useMixer } from './seam';
+import { clearTakeEnvelope } from './takeScope';
 import { useAudioStatus } from './audio';
 import { absorb as absorbSeam } from './seam';
 
@@ -54,11 +58,69 @@ interface Store {
 
 export const useTransport = create<Store>(() => ({ error: null, record: null, pending: null }));
 
-/** Reads the recorder back. ⚠ Cheap; the status bar polls it. */
+/**
+ * Reads the recorder back. ⚠ Cheap; the status bar polls it.
+ *
+ * ⛔ **And it is what makes a finished take appear on the track.** The clip is
+ * committed by the thread that closes the file, which is after Stop has already
+ * answered — so nothing the press itself returns can carry it. When the recorder
+ * reports a take that has landed somewhere new, the arrangement is re-read once.
+ *
+ * ⚠ On the transition, not on every poll: `placedOn` stays set for the whole
+ * of the next take, and refreshing the arrangement once a second for the life of
+ * a session would be a round trip nobody asked for.
+ */
 export async function refreshRecord(): Promise<void> {
   const status = await callBackend<RecordStatus>('record_status');
   if (status === undefined) return;
+  const before = useTransport.getState().record;
   useTransport.setState({ record: status });
+  syncTakeEnvelope(before, status);
+
+  const landed =
+    status.placedOn !== null &&
+    (before?.placedOn !== status.placedOn || before?.lastTake !== status.lastTake);
+  if (landed) {
+    // ⚠ **Cleared only once the real clip exists.** The finished clip redraws
+    // from `peaks::scan` at full resolution; holding the envelope past that
+    // would draw the same take twice, and dropping it any earlier would leave a
+    // gap where the take was while the worker is still placing it.
+    clearTakeEnvelope();
+    await refreshArrangement();
+  }
+}
+
+/**
+ * ⛔ **Starts and stops the take's live envelope, on the EDGE.**
+ *
+ * While a take is open the meter poller appends the armed channel's peak every
+ * frame, and that is what the arrangement draws inside the growing clip —
+ * owner's requirement: *"I want to see what my vocal levels are as I am
+ * recording."*
+ *
+ * ⛔ **It keys on the take STARTING, not on a take having finished before.**
+ * The first version asked `record_status` for `lastTake`, which the recorder
+ * only fills in once a take has been *closed* — so on the first take of a
+ * session there was no path yet, collection never began, and the waveform
+ * appeared only when Stop was pressed. The second take drew live, because by
+ * then a path existed. Owner's report, 2026-08-27.
+ *
+ * ⚠ **Called from every path a transport answer arrives on**, because a press
+ * answers through `absorb` and a poll answers through `refreshRecord`, and the
+ * edge can fall on either.
+ */
+function syncTakeEnvelope(before: RecordStatus | null, now: RecordStatus): void {
+  const was = before?.writing === true;
+  if (now.writing === was) return;
+  if (now.writing) {
+    clearTakeEnvelope();
+    const slot = useMixer.getState().strips.find((strip) => strip.armed)?.meter ?? null;
+    collectTakeEnvelope(slot === null ? null : { slot });
+    return;
+  }
+  // ⚠ Stop appending, but keep what was collected: the clip is still on
+  // screen while the worker closes the file and places it.
+  collectTakeEnvelope(null);
 }
 
 /**
@@ -76,6 +138,11 @@ function absorb(state: TransportState | undefined): void {
   // `| null` is a promise this function is the only thing that can break.
   if (state === undefined || state.audio === undefined || state.record === undefined) return;
   useAudioStatus.setState({ status: state.audio });
+  // ⛔ **A press answers here, not through the poll.** `record()` gets the
+  // whole transport state back and writes it straight into the store, so the
+  // moment a take opens is *this* call — a poll a second later would already
+  // see `writing` true and miss the edge entirely.
+  syncTakeEnvelope(useTransport.getState().record, state.record);
   useTransport.setState({ record: state.record });
 }
 
@@ -161,9 +228,10 @@ export async function record(): Promise<void> {
 /**
  * ⛔ **How long the count-in is** — owner's requirement, TASK-045H.
  *
- * `mode` is `off`, `seconds` or `bars`. ⚠ **Both reduce to one distance in
- * Rust**, where the tempo map and the metre map are, so there is not a seconds
- * mechanism and a bars mechanism that can disagree about which is in force.
+ * `mode` is `off`, `seconds` or `bars`. ⚠ **The choice crosses, not a
+ * distance**: the engine holds the mode and the amount and resolves them when
+ * Record is pressed, which is the only moment the tempo and the position are
+ * both known. See `ronin_audio::transport::CountIn`.
  *
  * ⛔ **Off is the default**, because Record means record on the press. A
  * count-in happens only when a producer has asked for one in Settings.

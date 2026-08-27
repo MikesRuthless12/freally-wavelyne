@@ -62,7 +62,7 @@ use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
 use ronin_audio::meter::Meters;
 use ronin_audio::record::{Arm, SampleRing};
 use ronin_audio::schedule::{self, AudioSide};
-use ronin_audio::transport::{LoopRegion, Transport};
+use ronin_audio::transport::{LoopRegion, Timing, Transport};
 
 // ⚠ An integration test binary links the whole crate's dependency list, so
 // `unused_crate_dependencies` fires on every dependency this particular test
@@ -353,7 +353,7 @@ fn swapping_to_a_new_plan_allocates_nothing_and_frees_nothing() {
     // a `free()` and the audio thread is sometimes the one holding the last
     // reference. Watched failing: replacing `Box::into_raw(old)` in
     // `take_pending` with `drop(old)` turns this red and nothing else.
-    let (scheduler, mut audio): (_, AudioSide) = schedule::channel();
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
     scheduler.publish(session(8, 128));
     audio.take_pending();
 
@@ -435,6 +435,9 @@ fn the_whole_callback_body_allocates_nothing() {
     // span loop, a temporary buffer to de-interleave for the meters — passes
     // every test above and fails here.
     let (scheduler, mut audio) = schedule::channel();
+    // ⚠ The timing channel, alongside the plan channel. `render_block` takes
+    // both because the transport cannot run against a tempo map nobody gave it.
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
     scheduler.publish(session(8, 512));
 
     let mut transport = Transport::new(48_000);
@@ -450,6 +453,7 @@ fn the_whole_callback_body_allocates_nothing() {
     // block is the steady state.
     render_block(
         &mut audio,
+        &mut timing,
         &mut transport,
         &controls,
         &meters,
@@ -466,6 +470,7 @@ fn the_whole_callback_body_allocates_nothing() {
         for _ in 0..64 {
             render_block(
                 &mut audio,
+                &mut timing,
                 &mut transport,
                 &controls,
                 &meters,
@@ -493,6 +498,9 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
     // ⚠ The moment a user adds a track while listening. The swap and the block
     // that follows it are both inside the window.
     let (scheduler, mut audio) = schedule::channel();
+    // ⚠ The timing channel, alongside the plan channel. `render_block` takes
+    // both because the transport cannot run against a tempo map nobody gave it.
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
     scheduler.publish(session(4, 256));
 
     let mut transport = Transport::new(48_000);
@@ -504,6 +512,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
 
     render_block(
         &mut audio,
+        &mut timing,
         &mut transport,
         &controls,
         &meters,
@@ -520,6 +529,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
     let (_, counted) = armed(|| {
         render_block(
             &mut audio,
+            &mut timing,
             &mut transport,
             &controls,
             &meters,
@@ -541,6 +551,9 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
     // most likely to reach for a `Vec` — the span list is a fixed array
     // precisely so that it cannot.
     let (scheduler, mut audio) = schedule::channel();
+    // ⚠ The timing channel, alongside the plan channel. `render_block` takes
+    // both because the transport cannot run against a tempo map nobody gave it.
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
     scheduler.publish(session(4, 512));
 
     let mut transport = Transport::new(48_000);
@@ -558,6 +571,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
 
     render_block(
         &mut audio,
+        &mut timing,
         &mut transport,
         &controls,
         &meters,
@@ -574,6 +588,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
         for _ in 0..32 {
             render_block(
                 &mut audio,
+                &mut timing,
                 &mut transport,
                 &controls,
                 &meters,
@@ -610,7 +625,8 @@ fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
     // is prove the shape, which is where the defect actually lived.
     /// The exact shape `Engine::start` must keep. ⛔ A tap is not optional.
     type StartsAnEngine = fn(
-        AudioSide,
+        AudioSide<RenderPlan>,
+        AudioSide<Timing>,
         Transport,
         std::sync::Arc<Meters>,
         std::sync::Arc<Controls>,
@@ -631,6 +647,9 @@ fn a_take_written_through_the_ring_is_playable_afterwards() {
     // `engine.rs`'s own tests prove the callback fills the ring; this proves the
     // other half joins up.
     let (scheduler, mut audio) = schedule::channel();
+    // ⚠ The timing channel, alongside the plan channel. `render_block` takes
+    // both because the transport cannot run against a tempo map nobody gave it.
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
     scheduler.publish(session(1, 128));
 
     let mut transport = Transport::new(48_000);
@@ -654,6 +673,7 @@ fn a_take_written_through_the_ring_is_playable_afterwards() {
     for _ in 0..8 {
         render_block(
             &mut audio,
+            &mut timing,
             &mut transport,
             &controls,
             &meters,
@@ -687,6 +707,9 @@ fn recording_a_block_allocates_nothing() {
     // the ring precisely so that de-interleaving the device buffer does not
     // need a temporary — and this is what proves the temporary is not there.
     let (scheduler, mut audio) = schedule::channel();
+    // ⚠ The timing channel, alongside the plan channel. `render_block` takes
+    // both because the transport cannot run against a tempo map nobody gave it.
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
     scheduler.publish(session(4, 512));
 
     let mut transport = Transport::new(48_000);
@@ -703,6 +726,7 @@ fn recording_a_block_allocates_nothing() {
     // Warm-up outside the window.
     render_block(
         &mut audio,
+        &mut timing,
         &mut transport,
         &controls,
         &meters,
@@ -723,6 +747,7 @@ fn recording_a_block_allocates_nothing() {
     let (_, counted) = armed(|| {
         render_block(
             &mut audio,
+            &mut timing,
             &mut transport,
             &controls,
             &meters,

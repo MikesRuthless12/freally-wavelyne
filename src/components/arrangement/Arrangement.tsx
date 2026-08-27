@@ -22,10 +22,11 @@
  * so rather than drawing an arrangement of nothing.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SNAP_MODES, formatSeconds, type SnapMode } from '../../lib/bars';
+import type { PointerDrag } from '../../lib/pointerDrag';
 import {
   MAX_PIXELS_PER_TICK,
   MIN_PIXELS_PER_TICK,
@@ -34,7 +35,6 @@ import {
   dismissArrangementProblem,
   importAudio,
   refreshArrangement,
-  reloadClips,
   setSnap,
   setTempo,
   setTool,
@@ -46,6 +46,7 @@ import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
+import { Scrollbar } from './Scrollbar';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
 
@@ -61,13 +62,20 @@ export function Arrangement() {
   // answers to "which track am I working on".
   const selected = useMixer((state) => state.selected);
   /**
-   * ⚠ A ref, not state: a grouping drag fires `dragover` many times a second
-   * over the same id, and nothing draws the value.
+   * Which header is being dragged, and which one it would fold into.
+   *
+   * ⚠ **State, and it is affordable.** This was a ref while the gesture was an
+   * HTML5 drag, because `dragover` fires many times a second over the same id
+   * and nothing drew the value. `startPointerDrag` reports a target only when
+   * it *changes*, and folding a track into a group is a gesture a producer has
+   * to be able to aim.
    */
-  const draggingHeader = useRef<string | null>(null);
+  const [draggingHeader, setDraggingHeader] = useState<string | null>(null);
+  const [overHeader, setOverHeader] = useState<string | null>(null);
 
   useEffect(() => {
-    void refreshArrangement().then(() => reloadClips(true));
+    // ⚠ `refreshArrangement` reads the clips too — see its note.
+    void refreshArrangement();
   }, []);
 
   // ⛔ **The playhead comes from the meter snapshot**, so the poller has to be
@@ -103,6 +111,27 @@ export function Arrangement() {
     return now === null ? 0 : now.position / SUBTICKS_PER_TICK;
   };
   const selectedIsAudio = view.tracks.find((track) => track.id === selected)?.kind === 'audio';
+
+  /**
+   * ⛔ **Folding a track into a group, on pointer events** — see
+   * `lib/pointerDrag.ts`. The HTML5 version this replaces never fired inside
+   * WebView2, which gives every in-page drag to Tauri's file-drop handler.
+   */
+  const regroup: PointerDrag = {
+    group: 'track-header',
+    onStart: setDraggingHeader,
+    onOver: setOverHeader,
+    onEnd: (dragged, onto) => {
+      setDraggingHeader(null);
+      setOverHeader(null);
+      if (onto === null || dragged === onto) return;
+      const target = view.tracks.find((entry) => entry.id === onto);
+      // ⛔ Onto a group folds it in; onto anything else takes it out. ⚠ A fold
+      // that would make a track its own ancestor is refused by the model with a
+      // sentence, not by a silent no-op here.
+      void setTrackParent(dragged, target?.kind === 'group' ? onto : null);
+    },
+  };
 
   return (
     <div className="ronin-arrangement" data-testid="arrangement">
@@ -283,20 +312,9 @@ export function Arrangement() {
               >
                 <TrackHeader
                   track={row.track}
-                  onDragStart={(id) => {
-                    draggingHeader.current = id;
-                  }}
-                  onDropOn={(id) => {
-                    const dragged = draggingHeader.current;
-                    draggingHeader.current = null;
-                    if (dragged === null || dragged === id) return;
-                    const target = view.tracks.find((entry) => entry.id === id);
-                    // ⛔ Onto a group folds it in; onto anything else takes it
-                    // out. ⚠ A fold that would make a track its own ancestor is
-                    // refused by the model with a sentence, not by a silent
-                    // no-op here.
-                    void setTrackParent(dragged, target?.kind === 'group' ? id : null);
-                  }}
+                  regroup={regroup}
+                  dragging={row.track.id === draggingHeader}
+                  dropTarget={row.track.id === overHeader}
                 />
               </div>
             ))}
@@ -304,6 +322,14 @@ export function Arrangement() {
         </div>
 
         <Timeline />
+
+        {/* ⛔ **A real horizontal scrollbar** — owner's requirement:
+            *"i need to be able to see the entire workspace if i want to, not
+            just with zoom."* ⚠ In the timeline's own grid column, so its
+            width is the timeline's width and the thumb cannot be measured
+            against anything else. */}
+        <div className="ronin-arr-corner" aria-hidden="true" />
+        <Scrollbar />
       </div>
     </div>
   );

@@ -18,6 +18,7 @@
     "recolour": "Recolorer {{track}}",
     "resizeTrack": "Redimensionner {{track}}",
     "ruler": "Règle",
+    "scrollbar": "Faire défiler l'arrangement",
     "snap": "Aimantation",
     "tempo": "Tempo",
     "tool": "Outil",
@@ -68,6 +69,7 @@
     "removeTrack": "Supprime la piste sélectionnée et tout ce qu’elle contient. Une annulation ramène le tout.",
     "resume": "Rouvre le périphérique audio. Votre projet est intact.",
     "ruler": "Cliquez pour déplacer la tête de lecture, faites glisser pour balayer. Alt+glisser trace une boucle. La poignée de fin définit la durée du projet.",
+    "scrollbar": "Faites glisser pour parcourir l'arrangement. La poignée indique la part du projet visible. Origine va à la mesure 1, Fin à la fin.",
     "settings": "Ouvrir les Réglages — thème, langue, raccourcis et périphériques. {{chord}}",
     "showTakes": "Ouvrir le dossier où les enregistrements sont écrits.",
     "snap": "Sur quelle grille un glissement se pose. Adaptative suit le zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Ouvrir les réglages"
     },
+    "arrangement": {
+      "end": "Aller à la fin de l'arrangement",
+      "home": "Revenir à la mesure 1"
+    },
     "panel": {
       "editor": "Afficher ou masquer l'Éditeur",
       "explorer": "Afficher ou masquer l'Explorateur de fichiers",
@@ -297,8 +303,11 @@
     "pointer": "Sélectionner"
   },
   "transport": {
+    "armedTrack": "Enregistre sur {{track}}",
     "label": "Commandes de transport",
     "lastTake": "Prise enregistrée : {{path}}",
+    "notPlaced": "Cette prise est sur le disque mais pas dans l'arrangement : {{reason}}",
+    "nothingArmed": "Aucune piste armée",
     "play": "Lecture",
     "record": "Enregistrer",
     "showTakes": "Afficher les prises",

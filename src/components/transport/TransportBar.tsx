@@ -47,6 +47,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAudioStatus } from '../../state/audio';
 import { useTransportPhase } from '../../state/meters';
+import { useMixer } from '../../state/seam';
 import {
   abandonPending,
   openTakesFolder,
@@ -60,6 +61,15 @@ import {
 
 /** ⚠ How often the take's size and drop count are re-read while it writes. */
 const POLL_MS = 1_000;
+
+/**
+ * How often the recorder is asked while a take is being closed.
+ *
+ * ⚠ Faster than {@link POLL_MS}, and it is a short window: closing a file and
+ * scanning it takes a moment, and at the end of it a clip appears in the
+ * arrangement. A producer is watching for exactly that.
+ */
+const FINISH_POLL_MS = 200;
 
 /**
  * How long a press's acknowledgement waits for the engine before it gives up.
@@ -84,19 +94,49 @@ export function TransportBar() {
   // sixty times a second for a value that changes on a press.
   const phase = useTransportPhase();
 
+  /**
+   * ⛔ **Which track a take would land on** — owner's requirement,
+   * 2026-08-26: *"if you go to record you don't record into a track you didn't
+   * expect to record into."*
+   *
+   * ⛔ **The ARMED track, not the selected one, and the difference is the
+   * whole point.** Selecting a strip says *this is what I am working on*;
+   * arming it says *record this*. They are deliberately separate — collapsing
+   * them is how a producer tracking a loud source in a small room gets feedback
+   * the instant they click a strip — so the one that decides where the audio
+   * goes has to be said out loud, next to the button that starts it.
+   *
+   * ⚠ Read from the rack rather than kept beside it: `armed` is the engine's
+   * answer, and a second copy here would be a second opinion about what is
+   * about to be recorded.
+   */
+  const armed = useMixer((store) => store.strips.find((strip) => strip.armed)?.name ?? null);
+
   // ⚠ Polled only while a take is open. A stopped recorder has nothing that
   // changes, and this goes through `invoke` — see `state/audio.ts` on why the
   // meters deliberately do not.
+  //
+  // ⛔ **Through the finish, not only through the writing.** `writing` goes
+  // false the instant Stop is pressed, because the file is closed on a worker
+  // thread — and it is that worker that puts the take on the track. Polling
+  // that stopped at `writing` would stop one poll before the clip existed, so
+  // the arrangement would not learn about it until something else happened to
+  // ask. ⚠ Faster while finishing: this is a producer waiting to see their
+  // take appear, not a background number.
   const writing = take?.writing ?? false;
+  const finishing = take?.finishing ?? false;
   useEffect(() => {
-    if (!writing) return undefined;
-    const timer = setInterval(() => {
-      void refreshRecord();
-    }, POLL_MS);
+    if (!writing && !finishing) return undefined;
+    const timer = setInterval(
+      () => {
+        void refreshRecord();
+      },
+      finishing ? FINISH_POLL_MS : POLL_MS,
+    );
     return () => {
       clearInterval(timer);
     };
-  }, [writing]);
+  }, [writing, finishing]);
 
   // ⛔ **The engine's answer, at frame rate.** The meter snapshot carries the
   // transport state, so a press is acknowledged and then confirmed within one
@@ -210,6 +250,18 @@ export function TransportBar() {
         {t(`transport.state.${state}`)}
       </output>
 
+      {/* ⛔ **What Record will capture, said before it is pressed.** ⚠ It
+          reads *no track is armed* rather than disappearing: a readout that is
+          only there when something is armed is one a producer does not think to
+          look for when nothing is. */}
+      <output
+        className="ronin-transport-armed"
+        data-armed={armed !== null}
+        data-testid="transport-armed"
+      >
+        {armed === null ? t('transport.nothingArmed') : t('transport.armedTrack', { track: armed })}
+      </output>
+
       {/* ⛔ **Never hidden at zero.** A producer needs to know the drop count is
           zero as much as they need to know it is four hundred — a number that
           only appears when something is wrong is one nobody trusts when it is
@@ -224,6 +276,15 @@ export function TransportBar() {
       {take != null && !take.writing && take.lastTake !== null && (
         <output className="ronin-transport-take" data-testid="transport-last-take">
           {t('transport.lastTake', { path: take.lastTake })}
+        </output>
+      )}
+
+      {/* ⛔ **A take that reached the disk and not the arrangement says so.**
+          The recorder used to write a file and stop there, and a producer had
+          no way at all to tell that their performance had not been placed. */}
+      {take?.placementProblem != null && (
+        <output className="ronin-transport-warning" role="alert" data-testid="transport-unplaced">
+          {t('transport.notPlaced', { reason: take.placementProblem })}
         </output>
       )}
 

@@ -37,12 +37,16 @@ import {
   zoomAt,
 } from '../../state/arrangement';
 import { playheadNow } from '../../state/meters';
+import { takeEnvelope } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
-import { useArrangement } from '../../state/seam';
+import { useArrangement, useMixer } from '../../state/seam';
+import { useTransport } from '../../state/transport';
 
 import { paint, readPalette, type Frame, type Palette } from './draw';
 import {
   clipsInMarquee,
+  fadeInAfter,
+  fadeOutAfter,
   hitTest,
   landedTick,
   rowAt,
@@ -70,8 +74,15 @@ type Gesture =
       row: Row;
     };
 
-/** How many beats a wheel notch scrolls. */
-const WHEEL_BEATS = 1;
+/**
+ * How many CSS pixels one line of wheel travel is worth.
+ *
+ * ⛔ **`deltaMode` is not always pixels.** Chromium and WebView2 report
+ * `DOM_DELTA_PIXEL`; Firefox reports `DOM_DELTA_LINE` for a notched wheel, where
+ * a `deltaY` of `3` means three lines and not three pixels. Treating that as
+ * pixels makes the whole surface scroll by almost nothing.
+ */
+const PIXELS_PER_LINE = 16;
 
 /** How much one zoom notch multiplies by. ⚠ Proportional, so it is logarithmic. */
 const ZOOM_STEP = 1.18;
@@ -94,6 +105,24 @@ export function Timeline() {
   const scrollY = useArrangement((state) => state.scrollY);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
   const tool = useArrangement((state) => state.tool);
+
+  /**
+   * ⛔ **The take being recorded, so the canvas can draw it growing.**
+   *
+   * Owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+   * recording even if nobody is saying anything."*
+   *
+   * ⚠ **Two slow values and one fast one.** Whether a take is open and where
+   * it began change on a press; the *end* of the drawn clip is the playhead,
+   * which is read inside the frame at frame rate and never subscribed to — see
+   * the note on `playheadTick` below. Subscribing to the playhead here would
+   * re-render the whole canvas sixty times a second for a rectangle the frame
+   * loop is already redrawing.
+   */
+  const take = useTransport((store) => store.record);
+  const armedTrack = useMixer(
+    (store) => store.strips.find((strip) => strip.armed)?.trackId ?? null,
+  );
   // ⛔ **Read inside the frame, not subscribed to.** `decodeSnapshot` builds a
   // fresh `transport` object on every read, so `Object.is` never matches and a
   // `usePlayhead()` subscriber re-renders sixty times a second — with the
@@ -152,15 +181,9 @@ export function Timeline() {
         case 'trim-end':
           return { ...clip, lengthTicks: Math.max(1, clip.lengthTicks + g.deltaTicks) };
         case 'fade-in':
-          return {
-            ...clip,
-            fadeInTicks: Math.max(0, Math.min(clip.lengthTicks, clip.fadeInTicks + g.deltaTicks)),
-          };
+          return { ...clip, fadeInTicks: fadeInAfter(clip, g.deltaTicks) };
         case 'fade-out':
-          return {
-            ...clip,
-            fadeOutTicks: Math.max(0, Math.min(clip.lengthTicks, clip.fadeOutTicks - g.deltaTicks)),
-          };
+          return { ...clip, fadeOutTicks: fadeOutAfter(clip, g.deltaTicks) };
         default:
           return clip;
       }
@@ -230,6 +253,29 @@ export function Timeline() {
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
       dropAt,
+      // ⛔ **Only while a take is actually being written**, and only on the
+      // track the engine says is armed. A rectangle drawn from a stale flag is
+      // a clip a producer would try to grab.
+      recording:
+        // ⚠ **Through the finish, not only through the writing.** `writing`
+        // goes false the instant Stop is pressed and the committed clip does not
+        // exist until the worker has placed it — dropping the drawn take at the
+        // press would leave a hole where the performance was.
+        (take?.writing === true || take?.finishing === true) && armedTrack !== null
+          ? {
+              trackId: armedTrack,
+              startTick: take.recordFromTick,
+              // ⚠ The playhead the engine actually reached, read here in the
+              // frame rather than subscribed to.
+              endTick: (() => {
+                const now = playheadNow();
+                return now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK;
+              })(),
+              // ⚠ Read in the frame, like the playhead. It grows sixty times a
+              // second and only the canvas draws it.
+              envelope: takeEnvelope(),
+            }
+          : null,
     };
     paint(ctx, painted);
   }, [
@@ -244,6 +290,8 @@ export function Timeline() {
     dropAt,
     rows,
     preview,
+    take,
+    armedTrack,
   ]);
 
   // ⛔ **One loop for the surface.** The playhead moves every frame whether or
@@ -429,14 +477,12 @@ export function Timeline() {
       case 'fade-in':
       case 'fade-out': {
         const clip = g.hit.clip;
-        const fadeIn =
-          g.kind === 'fade-in'
-            ? Math.max(0, Math.min(clip.lengthTicks, clip.fadeInTicks + g.deltaTicks))
-            : clip.fadeInTicks;
+        // ⛔ **The same two functions the preview used.** A fade clamped one
+        // way while it was dragged and another way when it landed is a clip that
+        // ends up somewhere it was never drawn.
+        const fadeIn = g.kind === 'fade-in' ? fadeInAfter(clip, g.deltaTicks) : clip.fadeInTicks;
         const fadeOut =
-          g.kind === 'fade-out'
-            ? Math.max(0, Math.min(clip.lengthTicks, clip.fadeOutTicks - g.deltaTicks))
-            : clip.fadeOutTicks;
+          g.kind === 'fade-out' ? fadeOutAfter(clip, g.deltaTicks) : clip.fadeOutTicks;
         void edit({
           do: 'setClipFades',
           clip: clip.id,
@@ -453,9 +499,26 @@ export function Timeline() {
   };
 
   /**
-   * ⚠ **`Ctrl`/`Cmd` zooms, `Shift` scrolls sideways, plain scrolls the
-   * tracks.** The same three everywhere, so a producer coming from another DAW
-   * does not have to learn a fourth.
+   * ⛔ **`Ctrl`/`Cmd` zooms, sideways travel scrolls sideways, plain travel
+   * scrolls the tracks.** The same three everywhere, so a producer coming from
+   * another DAW does not have to learn a fourth.
+   *
+   * ⛔ **This read `event.deltaY` under `shiftKey` and scrolled by exactly
+   * nothing.** WebView2 — like Chromium — reports `Shift`+wheel as **`deltaX`**,
+   * so `deltaY` was `0`, `Math.sign(0)` was `0`, and a producer who zoomed in on
+   * bar 40 could not get back to bar 1. Found by driving the shipped binary at
+   * Phase Gate 4; the suite was green through all of it, because a Playwright
+   * `mouse.wheel` sends what it is told to send.
+   *
+   * ⚠ **A trackpad sends `deltaX` with no modifier at all**, which is why
+   * sideways travel is read first and `Shift`+`deltaY` is the fallback rather
+   * than the rule.
+   *
+   * ⚠ **In pixels, not in beats.** A notch used to be worth one beat, which
+   * cannot work for a trackpad: its deltas arrive continuously and a beat per
+   * event is a surface that bolts across the screen. Pixels also mean the wheel
+   * and the scrollbar's thumb move the view by the same amount, which is the
+   * only way the two can agree.
    */
   const onWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
     if (view === undefined) return;
@@ -464,12 +527,20 @@ export function Timeline() {
       zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, x);
       return;
     }
-    const beat = ticksPerBeat(signatureAt(scrollTicks, view.timeSigMap), view.ppq);
-    if (event.shiftKey) {
-      scrollTicksBy(Math.sign(event.deltaY) * beat * WHEEL_BEATS);
+
+    const height = box.current?.clientHeight ?? 0;
+    const scale =
+      event.deltaMode === 1 ? PIXELS_PER_LINE : event.deltaMode === 2 ? Math.max(1, height) : 1;
+    const sideways = event.deltaX !== 0 ? event.deltaX : event.shiftKey ? event.deltaY : 0;
+
+    if (sideways !== 0) {
+      scrollTicksBy((sideways * scale) / pixelsPerTick);
       return;
     }
-    scrollTracksBy(event.deltaY, Math.max(0, totalHeight(rows) - (box.current?.clientHeight ?? 0)));
+    // ⚠ `Shift` held with no travel at all is not a scroll of the tracks: the
+    // producer asked for sideways and there was nothing to give them.
+    if (event.shiftKey) return;
+    scrollTracksBy(event.deltaY * scale, Math.max(0, totalHeight(rows) - height));
   };
 
   const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
@@ -526,6 +597,10 @@ export function Timeline() {
   return (
     <div
       ref={box}
+      // ⚠ An id, because the scrollbar's `aria-controls` needs one to name
+      // the surface it moves. A screen reader that cannot connect the two reads
+      // a slider that scrolls nothing in particular.
+      id="ronin-arrangement-canvas"
       className="ronin-arr-canvas"
       data-testid="arrangement-canvas"
       data-tool={tool}

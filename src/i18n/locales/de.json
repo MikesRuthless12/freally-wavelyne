@@ -18,6 +18,7 @@
     "recolour": "{{track}} umfärben",
     "resizeTrack": "{{track}} in der Höhe ändern",
     "ruler": "Lineal",
+    "scrollbar": "Arrangement scrollen",
     "snap": "Raster",
     "tempo": "Tempo",
     "tool": "Werkzeug",
@@ -68,6 +69,7 @@
     "removeTrack": "Löscht die gewählte Spur und alles darauf. Ein Rückgängig holt alles zurück.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
     "ruler": "Klicken bewegt den Abspielkopf, Ziehen scrubbt. Alt+Ziehen zeichnet eine Schleife. Der Griff am Ende legt die Projektlänge fest.",
+    "scrollbar": "Ziehen bewegt Sie durch das Arrangement. Der Griff zeigt, wie viel des Projekts zu sehen ist. Pos1 springt zu Takt 1, Ende ans Ende.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
     "showTakes": "Den Ordner öffnen, in den die Aufnahmen geschrieben werden.",
     "snap": "Auf welchem Raster ein Zug landet. Adaptiv folgt dem Zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Einstellungen öffnen"
     },
+    "arrangement": {
+      "end": "Zum Ende des Arrangements springen",
+      "home": "Zurück zu Takt 1"
+    },
     "panel": {
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",
@@ -297,8 +303,11 @@
     "pointer": "Auswählen"
   },
   "transport": {
+    "armedTrack": "Nimmt auf {{track}} auf",
     "label": "Transportsteuerung",
     "lastTake": "Aufnahme gespeichert: {{path}}",
+    "notPlaced": "Diese Aufnahme liegt auf der Festplatte, aber nicht im Arrangement: {{reason}}",
+    "nothingArmed": "Keine Spur aufnahmebereit",
     "play": "Wiedergabe",
     "record": "Aufnahme",
     "showTakes": "Aufnahmen anzeigen",

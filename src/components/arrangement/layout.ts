@@ -218,3 +218,28 @@ export function landedTick(
 export function hexOf(color: number): string {
   return `#${(color & 0xff_ff_ff).toString(16).padStart(6, '0')}`;
 }
+
+/**
+ * Where a fade-in handle lands after a drag.
+ *
+ * ⛔ **Clamped against the room the fade-OUT leaves, not against the whole
+ * clip** — owner's requirement, 2026-08-26: *"ensure that both ends never go
+ * past one another when you are trying to fade in and out at the same time."*
+ * Each handle used to clamp to `[0, lengthTicks]` on its own, so a clip with a
+ * long fade-out would happily let the fade-in be dragged straight through it:
+ * two curves crossing, over a stretch of audio that is being faded in and out
+ * at once.
+ *
+ * ⚠ Exported so the commit and the preview cannot disagree — see
+ * `onPointerUp`.
+ */
+export function fadeInAfter(clip: ArrangementClip, delta: number): number {
+  const room = Math.max(0, clip.lengthTicks - clip.fadeOutTicks);
+  return Math.max(0, Math.min(room, clip.fadeInTicks + delta));
+}
+
+/** Where a fade-out handle lands after a drag. ⚠ The mirror of {@link fadeInAfter}. */
+export function fadeOutAfter(clip: ArrangementClip, delta: number): number {
+  const room = Math.max(0, clip.lengthTicks - clip.fadeInTicks);
+  return Math.max(0, Math.min(room, clip.fadeOutTicks - delta));
+}

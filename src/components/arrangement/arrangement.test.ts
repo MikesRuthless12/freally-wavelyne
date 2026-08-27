@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { TimeSigMark } from '../../bindings/TimeSigMark';
+import { fadeInAfter, fadeOutAfter } from './layout';
 import {
   ADAPTIVE_MIN_PIXELS,
   barBeatAt,
@@ -433,6 +434,7 @@ const PALETTE: Palette = {
   trackAudio: '#22d3ee',
   trackMidi: '#a855f7',
   trackGroup: '#999999',
+  error: '#f00',
 };
 
 function frame(overrides: Partial<Frame> = {}): Frame {
@@ -454,6 +456,7 @@ function frame(overrides: Partial<Frame> = {}): Frame {
     endTick: BAR * 64,
     marquee: null,
     dropAt: null,
+    recording: null,
     ...overrides,
   };
 }
@@ -659,5 +662,39 @@ describe('the frame budget', () => {
     paint(huge.ctx, frame({ rows, clips: onScreen, endTick: BAR * 1_000_000 }));
 
     expect(huge.recorded.calls.length).toBe(small.recorded.calls.length);
+  });
+});
+
+describe('the fades', () => {
+  /** A clip with room for fades at both ends. */
+  const clip = (fadeIn: number, fadeOut: number) =>
+    ({ lengthTicks: 1000, fadeInTicks: fadeIn, fadeOutTicks: fadeOut }) as ArrangementClip;
+
+  it('⛔ never lets the two ends cross each other', () => {
+    // ⛔ Owner's requirement, 2026-08-26: *"ensure that both ends never go past
+    // one another when you are trying to fade in and out at the same time."*
+    // Each handle used to clamp to the whole clip on its own, so a long fade-out
+    // did nothing to stop the fade-in being dragged straight through it.
+    const withLongFadeOut = clip(0, 800);
+    expect(fadeInAfter(withLongFadeOut, 5000)).toBe(200);
+
+    const withLongFadeIn = clip(800, 0);
+    expect(fadeOutAfter(withLongFadeIn, -5000)).toBe(200);
+  });
+
+  it('⚠ still lets a fade cover the whole clip when the other end is clear', () => {
+    expect(fadeInAfter(clip(0, 0), 5000)).toBe(1000);
+    expect(fadeOutAfter(clip(0, 0), -5000)).toBe(1000);
+  });
+
+  it('⚠ never goes negative, however far back it is dragged', () => {
+    expect(fadeInAfter(clip(100, 0), -5000)).toBe(0);
+    expect(fadeOutAfter(clip(0, 100), 5000)).toBe(0);
+  });
+
+  it('⚠ leaves a fade alone when the other one already fills the clip', () => {
+    // ⚠ Zero room is a legitimate state — a clip that is entirely a fade-out —
+    // and the answer is to refuse to grow, not to shrink the other one.
+    expect(fadeInAfter(clip(0, 1000), 400)).toBe(0);
   });
 });

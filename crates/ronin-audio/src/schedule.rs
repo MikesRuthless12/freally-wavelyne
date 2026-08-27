@@ -61,6 +61,17 @@
 //! audio threads taking would be fine but there is only ever one. The types
 //! enforce it: [`Scheduler`] and [`AudioSide`] are separate, neither is `Clone`,
 //! and [`channel`] is the only way to make either.
+//!
+//! ## Why it is generic
+//!
+//! ⛔ **Because the render plan is not the only thing the audio thread has to
+//! be handed.** The transport needs the project's tempo map and metre map, and
+//! both are `Vec`-backed — so swapping one on the audio thread would allocate
+//! and free there, which is the single rule this crate has. The alternative was
+//! a second module with a second copy of the `unsafe`, and the workspace names
+//! this file as the one place it is allowed. ⚠ Generic over the payload,
+//! rather than over the protocol: the protocol is the part that was expensive
+//! to get right, and there is still exactly one of it.
 
 // ⛔ See the module comment. Confined to raw-pointer ownership transfer, which
 // is the whole reason this module exists as its own file rather than as a
@@ -74,11 +85,11 @@ use crate::graph::RenderPlan;
 
 /// The two slots, shared between the two halves.
 #[derive(Debug)]
-struct Slots {
+struct Slots<T> {
     /// Scheduler → audio thread. `null` when there is nothing new.
-    incoming: AtomicPtr<RenderPlan>,
+    incoming: AtomicPtr<T>,
     /// Audio thread → scheduler. `null` when there is nothing to free.
-    outgoing: AtomicPtr<RenderPlan>,
+    outgoing: AtomicPtr<T>,
     /// How many plans the audio thread has actually started rendering.
     ///
     /// ⚠ **A counter rather than a flag**, so a caller can tell "the swap has
@@ -95,8 +106,8 @@ struct Slots {
 
 /// The scheduler's half. ⛔ Never touched from the audio thread.
 #[derive(Debug)]
-pub struct Scheduler {
-    slots: Arc<Slots>,
+pub struct Scheduler<T> {
+    slots: Arc<Slots<T>>,
 }
 
 /// The audio thread's half. ⛔ Never touched from anywhere else.
@@ -104,14 +115,14 @@ pub struct Scheduler {
 /// ⚠ Not `Clone`, and it holds the current plan by value. Two of these would be
 /// two threads believing they owned one plan.
 #[derive(Debug)]
-pub struct AudioSide {
-    slots: Arc<Slots>,
-    current: Option<Box<RenderPlan>>,
+pub struct AudioSide<T> {
+    slots: Arc<Slots<T>>,
+    current: Option<Box<T>>,
 }
 
 /// Creates the pair. There is no other way to make either half.
 #[must_use]
-pub fn channel() -> (Scheduler, AudioSide) {
+pub fn channel<T>() -> (Scheduler<T>, AudioSide<T>) {
     let slots = Arc::new(Slots {
         incoming: AtomicPtr::new(std::ptr::null_mut()),
         outgoing: AtomicPtr::new(std::ptr::null_mut()),
@@ -129,7 +140,7 @@ pub fn channel() -> (Scheduler, AudioSide) {
     )
 }
 
-impl Scheduler {
+impl<T> Scheduler<T> {
     /// Posts a plan for the audio thread to pick up at its next block.
     ///
     /// ⚠ **It replaces anything the audio thread has not taken yet**, and frees
@@ -137,7 +148,7 @@ impl Scheduler {
     /// dragging a fader that rebuilds the graph — and queueing them would mean
     /// the audio thread walking through a backlog of plans nobody wants any more.
     /// The newest plan is the only correct one.
-    pub fn publish(&self, plan: Box<RenderPlan>) {
+    pub fn publish(&self, plan: Box<T>) {
         let raw = Box::into_raw(plan);
         // `Release`: everything written into the plan must be visible to the
         // thread that acquires this pointer.
@@ -196,7 +207,7 @@ impl Scheduler {
     }
 }
 
-impl Drop for Scheduler {
+impl<T> Drop for Scheduler<T> {
     /// ⚠ Frees whatever is still in either slot.
     ///
     /// ⛔ Without this, shutting down with a plan in flight leaks it — which a
@@ -214,7 +225,7 @@ impl Drop for Scheduler {
     }
 }
 
-impl AudioSide {
+impl<T> AudioSide<T> {
     /// Picks up a new plan if one is waiting. ⛔ **Allocates nothing.**
     ///
     /// Call this once at the top of every block, before rendering. Returns
@@ -271,10 +282,15 @@ impl AudioSide {
 
     /// The plan currently being rendered, if one has arrived.
     #[must_use]
-    pub fn current(&mut self) -> Option<&mut RenderPlan> {
+    pub fn current(&mut self) -> Option<&mut T> {
         self.current.as_deref_mut()
     }
+}
 
+// ⛔ **Rendering is the render plan's, not the protocol's.** The handover is
+// generic because the transport's tempo map travels the same way; nothing else
+// that crosses this channel has a `process`.
+impl AudioSide<RenderPlan> {
     /// Renders one block from the current plan, or silence if there is none.
     ///
     /// ⛔ **Allocates nothing, on either path.** "No plan yet" is a real state —
@@ -319,7 +335,7 @@ mod tests {
         Box::new(builder.build(64).expect("builds"))
     }
 
-    fn rendered_gain(audio: &mut AudioSide) -> f32 {
+    fn rendered_gain(audio: &mut AudioSide<RenderPlan>) -> f32 {
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
         audio.render(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));

@@ -18,6 +18,7 @@ pub mod latency;
 pub mod meter;
 pub mod midi;
 pub mod mixer;
+pub mod player;
 pub mod record;
 pub mod schedule;
 pub mod transport;

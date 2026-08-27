@@ -23,9 +23,11 @@
 pub mod arrangement;
 pub mod crash;
 pub mod mixer;
+pub mod playback;
 pub mod prefs;
 pub mod session;
 pub mod store;
+pub mod timing;
 pub mod window;
 
 use serde::Serialize;
@@ -317,4 +319,39 @@ pub struct RecordStatus {
     /// zero as much as they need to know it is four hundred.
     #[ts(type = "number")]
     pub dropped: u64,
+    /// ⛔ **Where the take being written begins, in ticks.**
+    ///
+    /// ⛔ **So the arrangement can draw the take while it is being recorded** —
+    /// owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+    /// recording even if nobody is saying anything."* A producer watching a take
+    /// go by needs to see it going by, and a clip that only appears when Stop is
+    /// pressed is the difference between watching a take and waiting for one.
+    ///
+    /// ⚠ It does not change for the life of a take, so the once-a-second poll
+    /// that carries it is plenty — this is not a frame-rate value. The *end* of
+    /// the drawn clip is the playhead, which already arrives at frame rate in
+    /// the meter snapshot.
+    #[ts(type = "number")]
+    pub record_from_tick: u64,
+    /// ⛔ **The file is closed and the clip is being placed.**
+    ///
+    /// ⚠ `writing` goes false the instant Stop is pressed, because the take is
+    /// handed to a worker thread; the clip does not exist until that worker has
+    /// finished. A front end that refreshed on `writing` alone would ask for the
+    /// arrangement before the clip was in it and draw a track with nothing on it.
+    pub finishing: bool,
+    /// ⛔ **Which track the last take landed on**, by name.
+    ///
+    /// ⛔ **This is the seam that did nothing.** The recorder wrote a `.wav`,
+    /// the status named the file, and **nothing put it on a track** — a producer
+    /// recorded a take and the arrangement stayed empty. Every piece worked and
+    /// the seam between them was missing, which is the same shape as the
+    /// recording tap that was never passed and the meter slot only the master
+    /// ever got.
+    pub placed_on: Option<String>,
+    /// ⛔ Why the last take did **not** become a clip, if it did not.
+    ///
+    /// ⚠ Never silent. A take that reached the disk and not the arrangement is
+    /// the exact failure this field exists to make impossible to ship again.
+    pub placement_problem: Option<String>,
 }

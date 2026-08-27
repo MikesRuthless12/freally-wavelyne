@@ -58,9 +58,26 @@ export const MAX_PIXELS_PER_TICK = 0.8;
  */
 const WINDOW_MARGIN = 0.5;
 
-/** Reads the arrangement, the rack and the project summary back. */
+/**
+ * Reads the arrangement, the rack and the project summary back — **and the
+ * clips**.
+ *
+ * ⛔ **Both, because they are two reads and a caller that does one is drawing
+ * a stale window.** `arrangement_state` answers with the tracks, the length, the
+ * markers and the metre; the clips are a separate window fetched by
+ * [[reloadClips]], because FR-013's four hundred thousand of them cannot cross
+ * `invoke` at once. A take that landed on a track updated every header and drew
+ * **no clip at all** — the canvas was painting a window fetched before the clip
+ * existed. Owner's report, 2026-08-26, with a screenshot of an empty timeline
+ * over a project that held three takes.
+ *
+ * ⚠ `edit` has always done both; nothing else did, and there is no caller that
+ * wants the view without the clips on it. So this is the pair, and the trap is
+ * gone rather than documented.
+ */
 export async function refreshArrangement(): Promise<void> {
   absorb(await callBackend<SeamState>('arrangement_state'));
+  await reloadClips(true);
 }
 
 /**
@@ -205,13 +222,28 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
   // ⚠ Built explicitly rather than with `Object.fromEntries(filter(...))`: the
   // filter does not narrow away the `undefined` a refused fetch answers with,
   // and the store's maps promise there is a value behind every key they hold.
+  //
+  // ⛔ **A fetch that failed is UNASKED, so the next reload asks again.** The
+  // note on `forgetLoadedContent` describes exactly this defect and only half
+  // of it was fixed: `asked` is still marked before the round trip, so one
+  // transient refusal — no backend for a frame, a scan that lost a race with
+  // the writer that had just closed the take — left that source marked for the
+  // life of the process and its clip drew **as an empty box with no waveform,
+  // for ever**. There is no gesture that recovers from it. Owner's report,
+  // 2026-08-26: *"there is [a waveform] in the file, but not in the DAW's
+  // arrangement view."*
+  //
+  // ⚠ Marking before the fetch is still right — it is what stops thirty
+  // frames all asking for the same file. What was missing is giving it back.
   const gotOutlines: Record<string, PatternOutline> = {};
   for (const [source, outline] of outlines) {
-    if (outline !== undefined) gotOutlines[source] = outline;
+    if (outline === undefined) asked.delete(source);
+    else gotOutlines[source] = outline;
   }
   const gotPeaks: Record<string, Peaks> = {};
   for (const [source, found] of peaks) {
-    if (found !== undefined) gotPeaks[source] = found;
+    if (found === undefined) asked.delete(source);
+    else gotPeaks[source] = found;
   }
 
   useArrangement.setState((state) => ({
@@ -252,6 +284,47 @@ export function scrollTicksBy(delta: number): void {
 export function scrollToTick(tick: number): void {
   useArrangement.setState({ scrollTicks: Math.max(0, tick) });
   void reloadClips();
+}
+
+/**
+ * How many ticks fit across the canvas at this zoom.
+ *
+ * ⚠ Reads the width the component published, which is why this is a function
+ * and not a value: the answer changes with the window and with the zoom, and a
+ * stale one puts the scrollbar's thumb at the wrong size.
+ */
+export function visibleTickSpan(): number {
+  return visibleTicks(canvasWidth);
+}
+
+/**
+ * How long the arrangement is, in ticks.
+ *
+ * ⛔ **The same number the canvas draws to** — `Timeline`'s frame uses
+ * `max(lengthTicks, contentEndTicks)` for the end marker, and a scrollbar that
+ * measured anything else would draw a thumb against a length nothing else
+ * agrees with.
+ */
+export function contentEndTick(): number {
+  const view = useArrangement.getState().view;
+  if (view === undefined) return 0;
+  return Math.max(view.lengthTicks, view.contentEndTicks);
+}
+
+/**
+ * ⛔ **Home: back to bar 1** — owner's requirement.
+ *
+ * ⚠ It scrolls the view and does **not** move the playhead. A producer who
+ * zoomed in on bar 40 wants to see bar 1, and losing their position while doing
+ * it is a second, unasked-for change.
+ */
+export function scrollToStart(): void {
+  scrollToTick(0);
+}
+
+/** ⛔ **End: the end of the content, at the right-hand edge.** */
+export function scrollToEnd(): void {
+  scrollToTick(Math.max(0, contentEndTick() - visibleTickSpan()));
 }
 
 /** Scrolls the track list. */

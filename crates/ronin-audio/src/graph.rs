@@ -153,6 +153,25 @@ pub enum NodeKind {
         /// Which channel of the outgoing interleaved block.
         channel: u16,
     },
+    /// ⛔ **Plays one track's clips**, from the ring a worker fills.
+    ///
+    /// ⛔ **The whole reason an arrangement can be heard.** Until this node
+    /// existed `Mixer::to_graph` built the render plan from channels alone —
+    /// nothing read a clip into the audio graph at all, so a clip a producer had
+    /// recorded, placed, drawn, saved and undone was **silent by construction**.
+    /// The transport rolled, the playhead moved, the meters worked, and the
+    /// arrangement was a picture of a session nobody could hear.
+    ///
+    /// ⚠ It reads a ring and does nothing else: no file, no seek, no decode,
+    /// no gain. See [`crate::player`] — a file read in the callback is the single
+    /// worst thing that could be added to this codebase.
+    ///
+    /// ⚠ A slot the bank does not have renders silence rather than panicking:
+    /// a project can shrink between a publish and the block that plays it.
+    Player {
+        /// Which of [`crate::player::PlayerBank`]'s streams to drain.
+        slot: u32,
+    },
 }
 
 /// A node as it is described to the builder.
@@ -354,6 +373,11 @@ impl GraphBuilder {
             steps: steps.into_boxed_slice(),
             buffer_count,
             max_frames: frames,
+            // ⚠ Given to the plan after it is built, by whoever owns the
+            // streams — see `RenderPlan::set_players`. A plan with none renders
+            // its players as silence, which is what a session whose worker has
+            // not started actually sounds like.
+            players: None,
             // ⛔ **The one allocation, here, on the thread that is allowed to
             // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
             // of vectors is `buffer_count` separate allocations, `buffer_count`
@@ -440,6 +464,14 @@ pub struct RenderPlan {
     buffer_count: usize,
     max_frames: usize,
     scratch: Box<[f32]>,
+    /// The clip streams [`NodeKind::Player`] drains.
+    ///
+    /// ⛔ **Held by `Arc` because it OUTLIVES the plan.** A fader move rebuilds
+    /// the plan, and throwing the read-ahead away with it would make every
+    /// gesture in the mixer a dropout. ⚠ The audio thread never drops a plan —
+    /// `schedule` hands the old one back to the scheduler — so the `Arc`'s
+    /// release never happens in the callback.
+    players: Option<std::sync::Arc<crate::player::PlayerBank>>,
 }
 
 impl RenderPlan {
@@ -459,6 +491,15 @@ impl RenderPlan {
     #[must_use]
     pub fn max_frames(&self) -> usize {
         self.max_frames
+    }
+
+    /// Gives the plan the streams its [`NodeKind::Player`] nodes drain.
+    ///
+    /// ⛔ Off the audio thread, before the plan is published. A plan with no
+    /// bank renders its players as silence, which is the honest answer for a
+    /// session whose worker has not started.
+    pub fn set_players(&mut self, players: std::sync::Arc<crate::player::PlayerBank>) {
+        self.players = Some(players);
     }
 
     /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
@@ -526,6 +567,21 @@ impl RenderPlan {
                         } else {
                             0.0
                         };
+                    }
+                }
+                NodeKind::Player { slot } => {
+                    // ⛔ **Zeroed first, then filled with whatever the ring
+                    // had.** `pop` leaves the tail alone, so an underrun renders
+                    // silence rather than the previous block again — which is
+                    // the difference between a gap and a stutter.
+                    let out = &mut self.scratch[out_base..out_base + frames];
+                    for sample in out.iter_mut() {
+                        *sample = 0.0;
+                    }
+                    if let Some(bank) = self.players.as_deref() {
+                        if let Some(ring) = bank.ring(slot as usize) {
+                            ring.pop(out);
+                        }
                     }
                 }
                 NodeKind::Sum | NodeKind::Gain { .. } => {

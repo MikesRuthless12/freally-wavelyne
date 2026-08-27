@@ -18,6 +18,7 @@
     "recolour": "Cambiar el color de {{track}}",
     "resizeTrack": "Cambiar el alto de {{track}}",
     "ruler": "Regla",
+    "scrollbar": "Desplazar el arreglo",
     "snap": "Ajuste",
     "tempo": "Tempo",
     "tool": "Herramienta",
@@ -68,6 +69,7 @@
     "removeTrack": "Elimina la pista seleccionada y todo lo que hay en ella. Un deshacer lo devuelve todo.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
     "ruler": "Haz clic para mover el cabezal, arrastra para desplazarte. Alt+arrastrar dibuja un bucle. El tirador del final fija la duración del proyecto.",
+    "scrollbar": "Arrastra para recorrer el arreglo. El tirador indica cuánto del proyecto está en pantalla. Inicio va al compás 1 y Fin al final.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
     "showTakes": "Abre la carpeta donde se guardan las grabaciones.",
     "snap": "En qué rejilla cae un arrastre. Adaptativa sigue al zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Abrir ajustes"
     },
+    "arrangement": {
+      "end": "Ir al final del arreglo",
+      "home": "Volver al compás 1"
+    },
     "panel": {
       "editor": "Mostrar u ocultar el Editor",
       "explorer": "Mostrar u ocultar el Explorador de archivos",
@@ -297,8 +303,11 @@
     "pointer": "Seleccionar"
   },
   "transport": {
+    "armedTrack": "Graba en {{track}}",
     "label": "Transporte",
     "lastTake": "Toma guardada: {{path}}",
+    "notPlaced": "Esa toma está en el disco pero no en el arreglo: {{reason}}",
+    "nothingArmed": "Ninguna pista está armada",
     "play": "Reproducir",
     "record": "Grabar",
     "showTakes": "Mostrar tomas",

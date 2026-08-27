@@ -40,6 +40,8 @@ export interface Palette {
   readonly trackAudio: string;
   readonly trackMidi: string;
   readonly trackGroup: string;
+  /** ⚠ What a take being recorded is drawn in. Record is red everywhere. */
+  readonly error: string;
 }
 
 /** Everything one frame draws. */
@@ -65,6 +67,31 @@ export interface Frame {
   readonly marquee: { x0: number; y0: number; x1: number; y1: number } | null;
   /** Where a drop would land, for the file-drop preview. */
   readonly dropAt: { x: number; row: Row } | null;
+  /**
+   * ⛔ **The take being recorded right now**, drawn as a clip that grows.
+   *
+   * Owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+   * recording even if nobody is saying anything."* A producer watching a take go
+   * by needs to see it going by; a clip that appears only when Stop is pressed
+   * is the difference between watching a take and waiting for one.
+   *
+   * ⛔ **It is NOT a clip in the project, and it must not become one until the
+   * take closes.** A project that committed an edit per audio block would put
+   * thousands of operations in the log for one take, and undo would step through
+   * them a buffer at a time.
+   */
+  readonly recording: {
+    readonly trackId: string;
+    readonly startTick: number;
+    readonly endTick: number;
+    /**
+     * ⛔ **The level, as it arrives.** One column per meter frame — the
+     * engine's own accumulator-drained peak, so the waveform a producer watches
+     * while they sing and the level on their strip cannot disagree. See
+     * `state/takeScope.ts`.
+     */
+    readonly envelope: readonly { readonly peak: number }[];
+  } | null;
 }
 
 /** How tall a clip's name bar is. */
@@ -111,6 +138,10 @@ export function readPalette(element: Element): Palette {
     trackAudio: read('var(--track-audio)'),
     trackMidi: read('var(--track-midi)'),
     trackGroup: read('var(--track-group)'),
+    // ⛔ Written as `var(--x)` and stripped, like every other one here: a canvas
+    // cannot use `var()`, and `tokens.defined.test.ts` can only see the ones
+    // written this way. See the note on `readPalette`.
+    error: read('var(--color-error)'),
   };
 }
 
@@ -126,6 +157,9 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
   paintRowBands(ctx, frame);
   paintGrid(ctx, frame);
   paintClips(ctx, frame);
+  // ⚠ After the committed clips and before the spent ground, so a take being
+  // recorded over an existing one is visibly on top of it.
+  paintRecording(ctx, frame);
   paintPastEnd(ctx, frame);
   paintDropTarget(ctx, frame);
   paintMarquee(ctx, frame);
@@ -254,6 +288,84 @@ function paintClips(ctx: CanvasRenderingContext2D, frame: Frame): void {
       ctx.restore();
     }
   }
+}
+
+/**
+ * ⛔ **The take being recorded, as a clip that grows under the playhead.**
+ *
+ * ⚠ **Drawn whether or not anything is audible.** Silence is a take: a
+ * producer who left four bars for a line they did not sing still recorded those
+ * four bars, and an arrangement that showed nothing until the first loud moment
+ * would be lying about what is on the disk.
+ *
+ * ⚠ **Dashed, and in the record colour**, so it never reads as a committed
+ * clip. It has no name bar and no handles because there is nothing to grab yet —
+ * it is not in the project until Stop.
+ */
+function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
+  const take = frame.recording;
+  if (take === null) return;
+  const row = frame.rows.find((entry) => entry.track.id === take.trackId);
+  if (row === undefined) return;
+
+  const y = row.top - frame.scrollY;
+  if (y + row.height < 0 || y > frame.height) return;
+
+  const x0 = tickToX(take.startTick, frame.scrollTicks, frame.pixelsPerTick);
+  const x1 = tickToX(
+    Math.max(take.endTick, take.startTick),
+    frame.scrollTicks,
+    frame.pixelsPerTick,
+  );
+  if (x1 < 0 || x0 > frame.width) return;
+
+  const left = Math.max(-1, x0);
+  // ⚠ At least a sliver wide from the very first frame, so pressing Record
+  // shows something immediately rather than after the first bar.
+  const right = Math.min(frame.width + 1, Math.max(x1, x0 + 2));
+  const width = Math.max(2, right - left);
+  const top = y + 1;
+  const height = Math.max(2, row.height - 3);
+
+  ctx.save();
+  ctx.fillStyle = frame.palette.error;
+  ctx.globalAlpha = 0.18;
+  ctx.fillRect(left, top, width, height);
+  ctx.globalAlpha = 1;
+
+  // ⛔ **The waveform, as it is being sung.** Drawn from the oldest column at
+  // the clip's start to the newest under the playhead, so it grows the way the
+  // performance does rather than sliding.
+  //
+  // ⚠ **One column per pixel, taking the loudest that falls in it.** The
+  // envelope arrives at frame rate and the clip is drawn at whatever zoom the
+  // producer is at; averaging would flatten exactly the transients that tell
+  // them the take is good.
+  const envelope = take.envelope;
+  if (envelope.length > 0 && height > 6) {
+    const middle = top + height / 2;
+    const half = height / 2 - 1;
+    const columns = Math.max(1, Math.ceil(width));
+    const perColumn = envelope.length / columns;
+    ctx.fillStyle = frame.palette.error;
+    for (let column = 0; column < columns; column += 1) {
+      const from = Math.floor(column * perColumn);
+      const to = Math.max(from + 1, Math.floor((column + 1) * perColumn));
+      let peak = 0;
+      for (let at = from; at < to && at < envelope.length; at += 1) {
+        const value = envelope[at]?.peak ?? 0;
+        if (value > peak) peak = value;
+      }
+      const tall = Math.max(1, peak * half);
+      ctx.fillRect(left + column, middle - tall, 1, tall * 2);
+    }
+  }
+
+  ctx.strokeStyle = frame.palette.error;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(left + 0.5, top + 0.5, width - 1, height - 1);
+  ctx.restore();
 }
 
 /**

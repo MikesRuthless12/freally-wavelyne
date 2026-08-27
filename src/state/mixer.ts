@@ -49,6 +49,23 @@ export const MAX_FADER_DB = 6;
  */
 export const MIN_FADER_DB = -96;
 
+/**
+ * The longest a track may be named, in characters — **owner's requirement**.
+ *
+ * ⚠ **This is a product limit, not a safety one, and they are different
+ * numbers on purpose.** `ronin_project::op::MAX_NAME_LEN` is 512 *bytes* and
+ * exists because a project file is untrusted input; it says nothing about what
+ * is usable. A track header is 196 px wide, so a name past this is an ellipsis
+ * and nothing else — and a name nobody can read is a name nobody can pick out
+ * of a session.
+ *
+ * ⛔ **Safe by construction rather than by discipline.** `maxLength` counts
+ * UTF-16 code units, and the worst case is 4 bytes each — so 64 of them is at
+ * most 256 bytes, which cannot reach the model's cap in any script. A drift
+ * here changes what a producer may type and cannot produce a name Rust refuses.
+ */
+export const MAX_TRACK_NAME_LEN = 64;
+
 /** Reads the rack back from the engine. */
 export async function refreshMixer(): Promise<void> {
   absorb(await callBackend<SeamState>('mixer_state'));
@@ -150,7 +167,10 @@ export async function addTrack(kind: string, name: string): Promise<void> {
 
 /** Renames a track. ⛔ One name — a track *is* its mixer strip. */
 export async function renameTrack(track: string, name: string): Promise<void> {
-  await change('mixer_rename_track', { track, name });
+  // ⛔ **Cut here as well as at the field.** `maxLength` is what stops somebody
+  // typing past the cap; this is what stops a future field that forgets it —
+  // one door, so there is one answer to how long a track name may be.
+  await change('mixer_rename_track', { track, name: name.slice(0, MAX_TRACK_NAME_LEN) });
 }
 
 /**

@@ -18,6 +18,7 @@
     "recolour": "Zmień kolor {{track}}",
     "resizeTrack": "Zmień wysokość {{track}}",
     "ruler": "Linijka",
+    "scrollbar": "Przewijanie aranżacji",
     "snap": "Przyciąganie",
     "tempo": "Tempo",
     "tool": "Narzędzie",
@@ -68,6 +69,7 @@
     "removeTrack": "Usuwa wybraną ścieżkę wraz z zawartością. Jedno cofnięcie przywraca wszystko.",
     "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
     "ruler": "Kliknij, aby przesunąć głowicę, przeciągnij, aby przewijać. Alt+przeciągnięcie rysuje pętlę. Uchwyt na końcu ustawia długość projektu.",
+    "scrollbar": "Przeciągnij, aby przesuwać się po aranżacji. Uchwyt pokazuje, jaka część projektu jest widoczna. Home przenosi do taktu 1, End na koniec.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
     "showTakes": "Otwiera folder, do którego zapisywane są nagrania.",
     "snap": "Na jakiej siatce ląduje przeciągnięcie. Adaptacyjna podąża za powiększeniem.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Otwórz ustawienia"
     },
+    "arrangement": {
+      "end": "Przejdź na koniec aranżacji",
+      "home": "Powrót do taktu 1"
+    },
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",
@@ -297,8 +303,11 @@
     "pointer": "Zaznacz"
   },
   "transport": {
+    "armedTrack": "Nagra na ścieżkę {{track}}",
     "label": "Sterowanie odtwarzaniem",
     "lastTake": "Zapisano nagranie: {{path}}",
+    "notPlaced": "To ujęcie jest na dysku, ale nie w aranżacji: {{reason}}",
+    "nothingArmed": "Żadna ścieżka nie jest uzbrojona",
     "play": "Odtwórz",
     "record": "Nagrywaj",
     "showTakes": "Pokaż nagrania",

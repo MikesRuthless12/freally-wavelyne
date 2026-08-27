@@ -18,6 +18,7 @@
     "recolour": "为 {{track}} 重新着色",
     "resizeTrack": "调整 {{track}} 的高度",
     "ruler": "标尺",
+    "scrollbar": "滚动编曲",
     "snap": "吸附",
     "tempo": "速度",
     "tool": "工具",
@@ -68,6 +69,7 @@
     "removeTrack": "删除选中的轨道及其上的所有内容。撤销一次即可全部恢复。",
     "resume": "重新打开音频设备。你的工程不受影响。",
     "ruler": "点击移动播放头，拖动以擦洗。Alt+拖动可绘制循环。末端的手柄设置工程长度。",
+    "scrollbar": "拖动即可在编曲中移动。滑块宽度表示屏幕上显示了工程的多少。Home 回到第 1 小节，End 到末尾。",
     "settings": "打开设置 — 主题、语言、快捷键和设备。{{chord}}",
     "showTakes": "打开录音写入的文件夹。",
     "snap": "拖动吸附到哪个网格。自适应跟随缩放。",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "打开设置"
     },
+    "arrangement": {
+      "end": "跳到编曲末尾",
+      "home": "回到第 1 小节"
+    },
     "panel": {
       "editor": "显示或隐藏编辑器",
       "explorer": "显示或隐藏文件浏览器",
@@ -297,8 +303,11 @@
     "pointer": "选择"
   },
   "transport": {
+    "armedTrack": "将录制到 {{track}}",
     "label": "走带控制",
     "lastTake": "录音已保存：{{path}}",
+    "notPlaced": "那条录音已在磁盘上，但不在编曲里：{{reason}}",
+    "nothingArmed": "没有已备录的音轨",
     "play": "播放",
     "record": "录音",
     "showTakes": "显示录音",

@@ -7,10 +7,17 @@
  * producer asks for, not a thing that happens to them.
  *
  * ⚠ **Seconds and bars are the same mechanism.** The choice here is a mode and
- * an amount; Rust turns both into one distance in subticks, using the project's
- * tempo map for seconds and its metre map for bars. Two mechanisms would be two
- * answers to "how long is the count-in", and the engine holds one number —
- * `Transport::set_count_in_subticks`.
+ * an amount, and it reaches the engine as exactly that — see
+ * `ronin_audio::transport::CountIn`. Two mechanisms would be two answers to
+ * "how long is the count-in".
+ *
+ * ⛔ **And it is not resolved here, or anywhere on this side.** Until Phase 5
+ * the seam turned the choice into one number of subticks the moment this panel
+ * was touched, against whatever project was open and wherever the playhead was
+ * — so choosing *3 seconds* and then opening a 60 BPM project gave a count-in
+ * of a second and a half, and a *1 bar* count-in in a 7/8 section was still a
+ * 4/4 bar. `Transport::record` resolves it, which is the only moment both the
+ * tempo and the position are known.
  *
  * ⚠ **Per machine, like every other preference.** A count-in belongs to how
  * somebody works, not to the project — a session opened on somebody else's

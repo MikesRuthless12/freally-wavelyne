@@ -19,11 +19,16 @@
  * offering a value the parser silently threw away. Preferences is also read at
  * startup, so it must not pull React in behind it.
  *
- * ⚠ **Seconds and bars are one mechanism.** Rust turns both into a single
- * distance in subticks, using the project's tempo map for seconds and its metre
- * map for bars — see `transport_set_count_in` and
- * `ronin_audio::transport::Transport::set_count_in_subticks`. Two mechanisms
- * would be two answers to "how long is the count-in".
+ * ⚠ **Seconds and bars are one mechanism.** The mode and the amount travel to
+ * the engine as one choice — `ronin_audio::transport::CountIn` — and
+ * `Transport::record` turns it into a distance at the moment Record is pressed,
+ * which is the only moment the tempo and the position are both known. Two
+ * mechanisms would be two answers to "how long is the count-in".
+ *
+ * ⛔ **Nothing on this side resolves it, and that is the fix.** The seam used
+ * to compute a distance in subticks when this picker changed, against whatever
+ * project happened to be open — so the count-in was wrong for every project but
+ * the one that was open when it was chosen.
  */
 
 /** One choice in the picker. */

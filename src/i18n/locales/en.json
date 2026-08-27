@@ -18,6 +18,7 @@
     "recolour": "Recolour {{track}}",
     "resizeTrack": "Resize {{track}}",
     "ruler": "Ruler",
+    "scrollbar": "Scroll the arrangement",
     "snap": "Snap",
     "tempo": "Tempo",
     "tool": "Tool",
@@ -68,6 +69,7 @@
     "removeTrack": "Delete the selected track and everything on it. One undo brings it all back.",
     "resume": "Open the audio device again. Your project is untouched.",
     "ruler": "Click to move the playhead, drag to scrub. Alt-drag draws a loop. The handle at the end sets the project length.",
+    "scrollbar": "Drag to move along the arrangement. The thumb is how much of the project is on screen. Home goes to bar 1, End to the finish.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
     "showTakes": "Open the folder your recordings are written into.",
     "snap": "Which grid a drag lands on. Adaptive follows the zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Open settings"
     },
+    "arrangement": {
+      "end": "Go to the end of the arrangement",
+      "home": "Back to bar 1"
+    },
     "panel": {
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
@@ -297,8 +303,11 @@
     "pointer": "Select"
   },
   "transport": {
+    "armedTrack": "Records into {{track}}",
     "label": "Transport",
     "lastTake": "Take saved: {{path}}",
+    "notPlaced": "That take is on disk but not in the arrangement: {{reason}}",
+    "nothingArmed": "No track is armed",
     "play": "Play",
     "record": "Record",
     "showTakes": "Show takes",

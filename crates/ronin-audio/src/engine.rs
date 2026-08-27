@@ -34,11 +34,12 @@ use std::sync::Arc;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 use crate::device::OpenError;
+use crate::graph::RenderPlan;
 use crate::graph::MAX_BLOCK_FRAMES;
 use crate::meter::Meters;
 use crate::record::{should_write, Arm, SampleRing};
 use crate::schedule::AudioSide;
-use crate::transport::{State, Transport};
+use crate::transport::{CountIn, State, Timing, Transport};
 
 /// Nothing has been asked for.
 const REQUEST_NONE: u8 = 0;
@@ -67,6 +68,14 @@ pub struct Controls {
     position: AtomicU64,
     /// What the transport is actually doing, as a [`State`] discriminant.
     state: AtomicU8,
+    /// ⛔ **Where the take being written began**, in subticks, published by
+    /// the callback.
+    ///
+    /// ⚠ The seam needs it *after* the transport has stopped: a take is closed
+    /// on a worker thread, and the clip it becomes starts where Record was
+    /// pressed rather than where the playhead ended up. See
+    /// [`Transport::record_from`].
+    record_from: AtomicU64,
     /// ⛔ How many times the device reported a gap. Never smoothed, never reset
     /// by anything but the user (Build Philosophy §5).
     xruns: AtomicU32,
@@ -87,13 +96,17 @@ pub struct Controls {
     /// because if the hardware has gone, stopping is right whatever was asked
     /// for.
     device_stop: AtomicBool,
-    /// ⛔ **How long the count-in is, in subticks.** Zero is none.
+    /// ⛔ **What count-in the producer chose**, as [`CountIn::to_bits`].
     ///
     /// ⚠ Read by the callback at the moment a record request is taken, rather
     /// than being pushed into the transport from the UI thread — the transport
-    /// belongs to the audio thread and nothing else may write to it. One atomic,
-    /// because a count-in is one distance: see
-    /// `ronin_audio::transport::Transport::count_in_subticks`.
+    /// belongs to the audio thread and nothing else may write to it.
+    ///
+    /// ⛔ **The choice, not a distance.** A resolved distance had to be
+    /// computed somewhere that knew the tempo, and the only place that did was
+    /// the Settings panel's own command — which ran against whatever project was
+    /// open at the time and wherever the playhead happened to be. One word so
+    /// the mode and the amount cannot tear apart; see [`CountIn`].
     count_in: AtomicU64,
 }
 
@@ -113,19 +126,19 @@ impl Controls {
         self.request.store(REQUEST_RECORD, Ordering::Release);
     }
 
-    /// ⛔ **Sets the count-in, in subticks.** Zero — the default — is none.
+    /// ⛔ **Sets the count-in.** [`CountIn::Off`] — the default — is none.
     ///
     /// ⚠ Written by the UI thread and read by the callback when it takes a
     /// record request, so a producer who changes the setting mid-session gets
     /// the new value on their next take rather than on their next launch.
-    pub fn set_count_in(&self, subticks: u64) {
-        self.count_in.store(subticks, Ordering::Release);
+    pub fn set_count_in(&self, count_in: CountIn) {
+        self.count_in.store(count_in.to_bits(), Ordering::Release);
     }
 
-    /// How long the count-in is, in subticks.
+    /// What count-in was chosen.
     #[must_use]
-    pub fn count_in(&self) -> u64 {
-        self.count_in.load(Ordering::Acquire)
+    pub fn count_in(&self) -> CountIn {
+        CountIn::from_bits(self.count_in.load(Ordering::Acquire))
     }
 
     /// Asks the playhead to move, in subticks.
@@ -135,6 +148,15 @@ impl Controls {
         // does, and an error return here would be an error nobody handles.
         self.locate
             .store(subticks.min(NO_LOCATE - 1), Ordering::Release);
+    }
+
+    /// Where the take being written began, in subticks.
+    ///
+    /// ⚠ Zero until something has been recorded, which is also a legitimate
+    /// answer: a take begun at bar 1 begins at subtick zero.
+    #[must_use]
+    pub fn record_from(&self) -> u64 {
+        self.record_from.load(Ordering::Acquire)
     }
 
     /// Where the playhead actually is, in subticks.
@@ -215,11 +237,14 @@ impl Controls {
         }
         match self.request.swap(REQUEST_NONE, Ordering::AcqRel) {
             REQUEST_PLAY => transport.play(),
-            REQUEST_STOP => transport.stop(),
+            // ⛔ A *press*, so a second one goes home — see `Transport::press_stop`.
+            REQUEST_STOP => transport.press_stop(),
             REQUEST_RECORD => {
                 // ⛔ Read here, on the audio thread, at the moment the request
-                // is taken — so the take counts in by what Settings says now.
-                transport.set_count_in_subticks(self.count_in());
+                // is taken — so the take counts in by what Settings says now,
+                // and `record` resolves it against the tempo and the position
+                // it finds, which is the only moment both are known.
+                transport.set_count_in(self.count_in());
                 transport.record();
             }
             _ => {}
@@ -236,6 +261,8 @@ impl Controls {
     /// Publishes what actually happened. ⛔ The audio thread.
     fn publish(&self, transport: &Transport) {
         self.position.store(transport.position(), Ordering::Release);
+        self.record_from
+            .store(transport.record_from(), Ordering::Release);
         let state = match transport.state() {
             State::Stopped => 0,
             State::Playing => 1,
@@ -283,7 +310,8 @@ pub struct RecordTap<'a> {
 /// handed to cpal is a body no test can call: it needs a real device to run at
 /// all, and CI has none.
 pub fn render_block(
-    audio: &mut AudioSide,
+    audio: &mut AudioSide<RenderPlan>,
+    timing: &mut AudioSide<Timing>,
     transport: &mut Transport,
     controls: &Controls,
     meters: &Meters,
@@ -299,6 +327,25 @@ pub fn render_block(
 
     controls.apply(transport);
     audio.take_pending();
+
+    // ⛔ **The project's tempo and metre, taken the same way the plan is.**
+    // Nothing pushed these into the engine before Phase 5, so the transport ran
+    // at its default 120 BPM in 4/4 whatever the project said: the playhead
+    // moved at the wrong speed, the bar-and-beat readout was wrong, the
+    // metronome clicked in a metre nobody had chosen, and a count-in of *one
+    // bar* was a 4/4 bar in a 7/8 section.
+    //
+    // ⚠ **Only when a new one has actually arrived.** Swapping every block
+    // would hand the maps back and forth for ever, so the transport would be
+    // running against last block's copy half the time.
+    if timing.take_pending() {
+        if let Some(arrived) = timing.current() {
+            // ⛔ A swap, not an assignment: what comes out goes back in the box
+            // the new maps arrived in, and `schedule` retires that box to the
+            // scheduler. Assigning would drop two `Vec`s inside the callback.
+            transport.swap_timing(arrived);
+        }
+    }
 
     let frames = if output_channels == 0 {
         0
@@ -489,7 +536,8 @@ impl Engine {
     /// always present and `Arm::armed` is what gates it, which costs one relaxed
     /// atomic load per block when nothing is armed.
     pub fn start(
-        mut audio: AudioSide,
+        mut audio: AudioSide<RenderPlan>,
+        mut timing: AudioSide<Timing>,
         mut transport: Transport,
         meters: Arc<Meters>,
         controls: Arc<Controls>,
@@ -561,6 +609,7 @@ impl Engine {
 
                     render_block(
                         &mut audio,
+                        &mut timing,
                         &mut transport,
                         &for_callback,
                         &meters_for_callback,
@@ -689,7 +738,9 @@ mod tests {
     }
 
     struct Harness {
-        audio: AudioSide,
+        audio: AudioSide<RenderPlan>,
+        /// ⚠ The project's timing, handed over exactly as the plan is.
+        timing: AudioSide<Timing>,
         transport: Transport,
         controls: Arc<Controls>,
         meters: Arc<Meters>,
@@ -698,18 +749,23 @@ mod tests {
         /// of scope at the end of `harness()` would free the plan the `AudioSide`
         /// is about to render. Clippy is right that nothing reads it; the
         /// underscore is the answer, not deleting it.
-        _scheduler: schedule::Scheduler,
+        _scheduler: schedule::Scheduler<RenderPlan>,
+        /// ⚠ Held for the same reason, for the timing channel.
+        _timing: schedule::Scheduler<Timing>,
     }
 
     fn harness() -> Harness {
         let (scheduler, audio) = schedule::channel();
         scheduler.publish(tone(0.5));
+        let (timing_scheduler, timing) = schedule::channel();
         Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::new(Meters::new(2)),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
         }
     }
 
@@ -718,6 +774,7 @@ mod tests {
         let mut output = vec![0.0_f32; frames * 2];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -753,18 +810,22 @@ mod tests {
         let plan = builder.build(64).expect("builds");
         scheduler.publish(Box::new(plan));
 
+        let (timing_scheduler, timing) = schedule::channel();
         let mut harness = Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::new(Meters::new(2)),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
         };
         // Dirty the buffer the way a driver would.
         let input = vec![1.0_f32; 8];
         let mut output = vec![7.0_f32; 16];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -856,6 +917,7 @@ mod tests {
         let mut output = vec![0.0_f32; 128];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -892,6 +954,7 @@ mod tests {
         let mut output = vec![0.0_f32; 128];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -932,6 +995,7 @@ mod tests {
         let mut output = vec![0.0_f32; 64];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -1050,12 +1114,15 @@ mod tests {
         scheduler.publish(Box::new(mixer.to_graph(64).expect("builds")));
 
         let meters = Arc::new(Meters::new(8));
+        let (timing_scheduler, timing) = schedule::channel();
         let mut harness = Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::clone(&meters),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
         };
         let _ = block(&mut harness, 64);
 
@@ -1107,8 +1174,12 @@ mod tests {
         #[allow(clippy::cast_precision_loss)]
         let input: Vec<f32> = (0..512).map(|frame| frame as f32).collect();
         let mut output = vec![0.0_f32; 512];
+        // ⚠ A timing channel with nothing in it: this test is about the
+        // input path, and a transport left at its own default is the point.
+        let (_timing_scheduler, mut timing) = schedule::channel();
         render_block(
             &mut audio,
+            &mut timing,
             &mut transport,
             &controls,
             &meters,
@@ -1144,9 +1215,10 @@ mod tests {
         // ⚠ Through `Controls`, which is where the count-in now lives: the
         // transport belongs to the audio thread, and the callback reads the
         // setting at the moment it takes the record request.
-        harness
-            .controls
-            .set_count_in(harness.transport.signatures().at(0).subticks_per_bar());
+        // ⚠ **One bar, as a CHOICE rather than a distance.** What a bar is
+        // worth depends on the metre where recording begins, and `record` is
+        // where that is known — see `CountIn`.
+        harness.controls.set_count_in(CountIn::bars(1));
 
         harness.controls.locate(8 * SUBTICKS_PER_QUARTER);
         harness.controls.record();

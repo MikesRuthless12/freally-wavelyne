@@ -38,7 +38,9 @@ export type ShortcutId =
   | 'project.save'
   | 'project.saveAs'
   | 'project.undo'
-  | 'project.redo';
+  | 'project.redo'
+  | 'arrangement.home'
+  | 'arrangement.end';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -48,7 +50,7 @@ export type ShortcutId =
  * is a shortcut the Settings list promises and nothing delivers, which is the
  * same defect as a control nobody reads.
  */
-export type ShortcutGroup = 'panels' | 'application' | 'project';
+export type ShortcutGroup = 'panels' | 'application' | 'project' | 'arrangement';
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -93,6 +95,20 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'project.saveAs', chord: 'Mod+Shift+S', group: 'project' },
   { id: 'project.undo', chord: 'Mod+Z', group: 'project' },
   { id: 'project.redo', chord: 'Mod+Shift+Z', group: 'project' },
+
+  // ⛔ **Home and End, and they are in THIS table** — owner's requirement at
+  // Phase Gate 4. A local listener on the arrangement would be a second place
+  // that knows a chord, which is the exact thing this file exists to prevent:
+  // Settings ▸ Shortcuts would then list two of the twelve bindings it does
+  // not actually control.
+  //
+  // ⚠ **Bare keys, with no modifier, and that is deliberate.** Every DAW
+  // binds them this way, and the two places they would otherwise clash — a text
+  // field, and a control that uses them for its own minimum and maximum — are
+  // both already handled: `isTyping` guards the first and `defaultPrevented`
+  // guards the second. See `App`.
+  { id: 'arrangement.home', chord: 'Home', group: 'arrangement' },
+  { id: 'arrangement.end', chord: 'End', group: 'arrangement' },
 ];
 
 /** The chord this action ships with, before any remapping. */

@@ -33,9 +33,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
+import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 import { useAudioStatus } from '../../state/audio';
 import {
   MAX_FADER_DB,
+  MAX_TRACK_NAME_LEN,
   MIN_FADER_DB,
   pressSolo,
   renameTrack,
@@ -81,15 +83,20 @@ const UNITY_AT = (0 - MIN_FADER_DB) / (MAX_FADER_DB - MIN_FADER_DB);
 
 export function ChannelStripView({
   strip,
-  onDragStart,
-  onDragOver,
-  onDrop,
+  reorder,
+  dragging = false,
+  dropTarget = false,
 }: {
   strip: Strip;
-  /** ⚠ Reordering is the rack's gesture, not the strip's — see `MixerRack`. */
-  onDragStart?: (track: string) => void;
-  onDragOver?: (track: string) => void;
-  onDrop?: () => void;
+  /**
+   * ⚠ Reordering is the rack's gesture, not the strip's — see `MixerRack`. The
+   * strip supplies the pointer and the identity; the rack owns what an order is.
+   */
+  reorder?: PointerDrag;
+  /** Is this the strip being dragged? */
+  dragging?: boolean;
+  /** Is this the strip it would land on? */
+  dropTarget?: boolean;
 }) {
   const { t } = useTranslation();
   const isMaster = strip.kind === 'master';
@@ -120,26 +127,26 @@ export function ChannelStripView({
       data-selected={selected}
       aria-label={strip.name}
       data-testid={`strip-${strip.id}`}
+      // ⛔ **Reordering is a POINTER drag, not an HTML5 one** — TASK-045D,
+      // reopened at Phase Gate 4. `draggable` + `onDragStart` was wired, tested
+      // and completely dead in the shipped app, because WebView2 hands the
+      // gesture to Tauri's file-drop handler first. See `lib/pointerDrag.ts`.
+      //
+      // ⚠ **The master carries no drag attributes at all**, so it is neither a
+      // source nor a target: it is fixed at the end, and there is no argument
+      // the reorder could be given for it.
+      {...(track !== null && reorder !== undefined ? dragMember(reorder.group, track) : {})}
+      data-dragging={dragging ? 'true' : undefined}
+      data-drop-target={dropTarget ? 'true' : undefined}
       // ⚠ Master included: clicking it clears the selection, so there is always
       // a way to make Delete do nothing without reaching for the keyboard.
-      onPointerDown={() => {
+      //
+      // ⚠ **Selecting and dragging share the press.** `startPointerDrag` does
+      // nothing at all until the pointer has actually travelled, so a click
+      // still selects and a double-click still renames.
+      onPointerDown={(event) => {
         selectStrip(track);
-      }}
-      // ⛔ Reordering is a drag on the strip and a drop on the rack — the rack
-      // owns the order, because it is the only thing that knows what the
-      // neighbours are. The master is fixed at the end and never draggable.
-      draggable={track !== null && onDragStart !== undefined}
-      onDragStart={() => {
-        if (track !== null) onDragStart?.(track);
-      }}
-      onDragOver={(event) => {
-        if (track === null) return;
-        event.preventDefault();
-        onDragOver?.(track);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        onDrop?.();
+        if (track !== null && reorder !== undefined) startPointerDrag(event, track, reorder);
       }}
     >
       {/* ⚠ Double-click to rename, which is where every DAW puts it. The field
@@ -150,6 +157,10 @@ export function ChannelStripView({
           ref={nameField}
           className="ronin-strip-rename"
           defaultValue={strip.name}
+          // ⛔ **A track name has a length** — owner's requirement. See
+          // `MAX_TRACK_NAME_LEN`: past it a name is an ellipsis in every header
+          // that draws it, which is a name nobody can pick out of a session.
+          maxLength={MAX_TRACK_NAME_LEN}
           aria-label={t('mixer.renameTrack', { channel: strip.name })}
           data-testid={`strip-rename-${strip.id}`}
           onBlur={(event) => {

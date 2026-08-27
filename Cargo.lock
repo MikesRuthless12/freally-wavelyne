@@ -3169,6 +3169,7 @@ name = "ronin-app"
 version = "0.1.0"
 dependencies = [
  "ronin-audio",
+ "ronin-explorer",
  "ronin-project",
  "serde",
  "serde_json",

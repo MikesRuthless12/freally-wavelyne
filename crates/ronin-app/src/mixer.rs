@@ -247,6 +247,10 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     strip.solo = track.soloed;
     strip.input = track.input.device_input;
     strip.monitor = track.monitor;
+    // ⛔ **So the engine can meter what an armed track is capturing.** See
+    // `ronin_audio::mixer::Channel::armed`: it changes the meter and nothing
+    // else, and it is projected here because arming is the project's answer.
+    strip.armed = track.armed;
 }
 
 /// What a project track becomes in the engine's rack.

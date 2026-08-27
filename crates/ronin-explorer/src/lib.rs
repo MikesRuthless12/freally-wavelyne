@@ -14,6 +14,7 @@
 //! one thing the audio thread may never do.
 
 pub mod peaks;
+pub mod stream;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

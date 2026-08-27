@@ -18,6 +18,7 @@
     "recolour": "Mudar a cor de {{track}}",
     "resizeTrack": "Redimensionar {{track}}",
     "ruler": "Régua",
+    "scrollbar": "Rolar o arranjo",
     "snap": "Encaixe",
     "tempo": "Andamento",
     "tool": "Ferramenta",
@@ -68,6 +69,7 @@
     "removeTrack": "Exclui a faixa selecionada e tudo nela. Um desfazer traz tudo de volta.",
     "resume": "Abre o dispositivo de áudio novamente. Seu projeto fica intacto.",
     "ruler": "Clique para mover o cursor de reprodução, arraste para varrer. Alt+arrastar desenha um loop. A alça no fim define a duração do projeto.",
+    "scrollbar": "Arraste para percorrer o arranjo. A alça mostra quanto do projeto está na tela. Home vai ao compasso 1 e End ao fim.",
     "settings": "Abrir as Configurações — tema, idioma, atalhos e dispositivos. {{chord}}",
     "showTakes": "Abre a pasta onde as gravações são escritas.",
     "snap": "Em qual grade um arraste pousa. Adaptativa segue o zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Abrir configurações"
     },
+    "arrangement": {
+      "end": "Ir para o fim do arranjo",
+      "home": "Voltar ao compasso 1"
+    },
     "panel": {
       "editor": "Mostrar ou ocultar o Editor",
       "explorer": "Mostrar ou ocultar o Explorador de arquivos",
@@ -297,8 +303,11 @@
     "pointer": "Selecionar"
   },
   "transport": {
+    "armedTrack": "Grava em {{track}}",
     "label": "Transporte",
     "lastTake": "Tomada salva: {{path}}",
+    "notPlaced": "Essa tomada está no disco mas não no arranjo: {{reason}}",
+    "nothingArmed": "Nenhuma faixa está armada",
     "play": "Reproduzir",
     "record": "Gravar",
     "showTakes": "Mostrar tomadas",

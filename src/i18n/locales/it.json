@@ -18,6 +18,7 @@
     "recolour": "Ricolora {{track}}",
     "resizeTrack": "Ridimensiona {{track}}",
     "ruler": "Righello",
+    "scrollbar": "Scorri l'arrangiamento",
     "snap": "Aggancio",
     "tempo": "Tempo",
     "tool": "Strumento",
@@ -68,6 +69,7 @@
     "removeTrack": "Elimina la traccia selezionata e tutto ciò che contiene. Un annulla riporta tutto.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
     "ruler": "Fai clic per spostare la testina, trascina per scorrere. Alt+trascina disegna un loop. La maniglia finale imposta la durata del progetto.",
+    "scrollbar": "Trascina per percorrere l'arrangiamento. La maniglia mostra quanta parte del progetto è a schermo. Home va alla battuta 1, Fine alla fine.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
     "showTakes": "Apre la cartella in cui vengono scritte le registrazioni.",
     "snap": "Su quale griglia si posa un trascinamento. Adattiva segue lo zoom.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Apri le impostazioni"
     },
+    "arrangement": {
+      "end": "Vai alla fine dell'arrangiamento",
+      "home": "Torna alla battuta 1"
+    },
     "panel": {
       "editor": "Mostra o nascondi l'Editor",
       "explorer": "Mostra o nascondi Esplora file",
@@ -297,8 +303,11 @@
     "pointer": "Seleziona"
   },
   "transport": {
+    "armedTrack": "Registra su {{track}}",
     "label": "Trasporto",
     "lastTake": "Ripresa salvata: {{path}}",
+    "notPlaced": "Quella take è su disco ma non nell'arrangiamento: {{reason}}",
+    "nothingArmed": "Nessuna traccia è armata",
     "play": "Riproduci",
     "record": "Registra",
     "showTakes": "Mostra le riprese",

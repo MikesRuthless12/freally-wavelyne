@@ -173,6 +173,27 @@ pub struct Channel {
     /// would put a microphone into the speakers it is pointed at, which is
     /// feedback at whatever volume the monitors happen to be on.
     pub monitor: bool,
+    /// ⛔ **Which playback stream feeds this channel**, if any.
+    ///
+    /// ⛔ **This is what makes an arrangement audible.** Before it, the render
+    /// plan was built from channels alone: nothing read a clip into the graph,
+    /// so a clip a producer had recorded, placed, drawn and saved was **silent
+    /// by construction**. The transport rolled and the playhead moved over a
+    /// picture of a session nobody could hear.
+    ///
+    /// ⚠ A slot into [`crate::player::PlayerBank`], not a clip and not a file.
+    /// The mixer knows nothing about either: a worker off the audio thread walks
+    /// the project's clips and fills the stream, and the graph node drains it.
+    pub player: Option<u32>,
+    /// Is this channel armed to record?
+    ///
+    /// ⛔ **It changes what the METER reads, and nothing else.** An armed
+    /// channel shows the level of what it is capturing, the way every DAW does —
+    /// owner's requirement, 2026-08-26: *"I want to see what my vocal levels are
+    /// as I am recording."* ⚠ It does **not** make the input audible: that is
+    /// [`Channel::monitor`], and collapsing the two is how a producer tracking a
+    /// loud source in a small room gets feedback the instant they arm.
+    pub armed: bool,
     /// Extra destinations.
     pub sends: Vec<Send>,
 }
@@ -192,6 +213,8 @@ impl Channel {
             solo: false,
             input: None,
             monitor: false,
+            armed: false,
+            player: None,
             sends: Vec::new(),
         }
     }
@@ -270,6 +293,8 @@ impl Mixer {
                 solo: false,
                 input: None,
                 monitor: false,
+                armed: false,
+                player: None,
                 sends: Vec::new(),
             }],
             master,
@@ -319,6 +344,8 @@ impl Mixer {
             solo: false,
             input: None,
             monitor: false,
+            armed: false,
+            player: None,
             sends: Vec::new(),
         });
         id
@@ -737,6 +764,38 @@ impl Mixer {
                 (Some(lane), true) => builder.add(NodeKind::Capture { channel: lane }, &[]),
                 _ => builder.add(NodeKind::Silence, &[]),
             });
+
+            // ⛔ **An armed channel meters what it is CAPTURING, monitored or
+            // not.** With monitoring off the audible path above is `Silence`, so
+            // the fader's meter reads zero — and a producer recording a vocal
+            // with their monitors down saw a strip at −∞ and a flat waveform
+            // while they were singing into it. Owner's report, 2026-08-26.
+            //
+            // ⛔ **A separate node, so metering does not make it audible.**
+            // This one is computed and metered and summed into nothing; the
+            // monitor switch is still the only thing that puts an input in the
+            // speakers. Collapsing the two would be feedback at whatever volume
+            // the monitors happen to be on.
+            //
+            // ⚠ When it exists it takes the channel's meter slot and the fader
+            // gives it up — one strip has one meter, and an armed track showing
+            // its input is what that meter is *for* while a take is open.
+            let input_meter = match (channel.armed, channel.monitor, channel.input) {
+                (true, false, Some(lane)) => Some(builder.add_metered(
+                    NodeKind::Capture { channel: lane },
+                    &[],
+                    u32::try_from(index).ok(),
+                )),
+                _ => None,
+            };
+            // ⛔ **The clips this track plays.** One node per track, never one
+            // per clip: FR-013 allows four hundred thousand clips and
+            // `MAX_NODES` is a guard against a hostile file rather than a
+            // product limit. The worker walks that track's clips through the
+            // per-track index and hands over finished audio.
+            if let Some(slot) = channel.player {
+                inputs.push(builder.add(NodeKind::Player { slot }, &[]));
+            }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {
                     inputs.push(node);
@@ -759,7 +818,11 @@ impl Mixer {
                     },
                 },
                 &[pre_node],
-                u32::try_from(index).ok(),
+                if input_meter.is_some() {
+                    None
+                } else {
+                    u32::try_from(index).ok()
+                },
             );
             pre[index] = Some(pre_node);
             post[index] = Some(post_node);
@@ -1432,6 +1495,97 @@ mod tests {
     }
 
     #[test]
+    fn a_clip_reaches_the_output() {
+        // ⛔ **The claim TASK-053A exists for, and it is an END-TO-END one.**
+        // Not "the player node was added" — that is the version that passes
+        // while the arrangement is silent. This renders a real block through a
+        // real plan with real samples in the stream and asserts **what comes
+        // out of the device buffer**.
+        use crate::player::PlayerBank;
+        use std::sync::Arc;
+
+        let bank = Arc::new(PlayerBank::new(2));
+        bank.ring(0).expect("has a stream").push(&[0.5_f32; 64]);
+
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        mixer.get_mut(track).expect("exists").player = Some(0);
+
+        let mut plan = mixer.to_graph(64).expect("builds");
+        plan.set_players(Arc::clone(&bank));
+
+        let input = [0.0_f32; 64];
+        let mut output = [0.0_f32; 128];
+        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+
+        assert!(
+            output[0].abs() > 0.1,
+            "a clip's samples did not reach the output: {}",
+            output[0]
+        );
+    }
+
+    #[test]
+    fn a_track_with_no_stream_is_silent_rather_than_broken() {
+        // ⚠ Most tracks have no clips. A missing player must render silence,
+        // not a panic and not the previous block.
+        let mut mixer = Mixer::new();
+        let _ = mixer.add(ChannelKind::Track, "Empty");
+        let mut plan = mixer.to_graph(16).expect("builds");
+
+        let input = [1.0_f32; 16];
+        let mut output = [7.0_f32; 32];
+        plan.process(&input, 1, &mut output, 2, 16, &crate::meter::Meters::new(4));
+        assert!(output.iter().all(|sample| sample.abs() < 1e-9));
+    }
+
+    #[test]
+    fn a_muted_track_does_not_play_its_clips() {
+        // ⛔ The fader is where a channel is silenced, and a player feeds the
+        // pre-fader sum — so muting must silence the clips too. A player wired
+        // past the fader would keep playing a muted track, which is the bug
+        // where mute appears to do nothing.
+        use crate::player::PlayerBank;
+        use std::sync::Arc;
+
+        let bank = Arc::new(PlayerBank::new(1));
+        bank.ring(0).expect("has a stream").push(&[0.9_f32; 32]);
+
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        {
+            let channel = mixer.get_mut(track).expect("exists");
+            channel.player = Some(0);
+            channel.mute = true;
+        }
+
+        let mut plan = mixer.to_graph(32).expect("builds");
+        plan.set_players(bank);
+        let input = [0.0_f32; 32];
+        let mut output = [0.0_f32; 64];
+        plan.process(&input, 1, &mut output, 2, 32, &crate::meter::Meters::new(4));
+        assert!(
+            output.iter().all(|sample| sample.abs() < 1e-9),
+            "a muted track played its clips"
+        );
+    }
+
+    #[test]
+    fn a_plan_with_no_bank_renders_its_players_as_silence() {
+        // ⚠ The device opens before the project's worker starts. Silence is
+        // the honest answer for that window.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        mixer.get_mut(track).expect("exists").player = Some(0);
+
+        let mut plan = mixer.to_graph(16).expect("builds");
+        let input = [1.0_f32; 16];
+        let mut output = [3.0_f32; 32];
+        plan.process(&input, 1, &mut output, 2, 16, &crate::meter::Meters::new(4));
+        assert!(output.iter().all(|sample| sample.abs() < 1e-9));
+    }
+
+    #[test]
     fn an_input_that_is_not_monitored_is_silent_in_the_mix() {
         // ⛔ **Choosing an input is not the same as hearing it.** A producer
         // tracking a loud amp in the same room wants the take recorded and their
@@ -1470,6 +1624,91 @@ mod tests {
             output[0].abs() > 0.1,
             "monitoring did nothing: {}",
             output[0]
+        );
+    }
+
+    #[test]
+    fn an_armed_channel_meters_its_input_even_with_monitoring_off() {
+        // ⛔ **Owner's report, 2026-08-26.** With monitoring off — the safe
+        // default — the audible path is `Silence`, so the fader's meter read
+        // zero and a producer singing into an armed track saw a strip at −∞ and
+        // a flat waveform while they were recording. Every DAW shows an armed
+        // track's input level; this is that.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        {
+            let channel = mixer.get_mut(track).expect("exists");
+            channel.input = Some(0);
+            channel.monitor = false;
+            channel.armed = true;
+        }
+
+        let meters = crate::meter::Meters::new(4);
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [0.75_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &meters);
+
+        let slot = mixer.index_of(track).expect("has an index");
+        let reading = meters.peek(slot);
+        assert!(
+            reading.peak > 0.5,
+            "an armed channel read {} while capturing a loud input",
+            reading.peak
+        );
+    }
+
+    #[test]
+    fn metering_an_armed_input_does_not_make_it_audible() {
+        // ⛔ **The whole hazard.** Metering the capture must not put it in the
+        // speakers: that is what `monitor` is for, and collapsing the two is
+        // feedback at whatever volume the monitors happen to be on.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Mic");
+        {
+            let channel = mixer.get_mut(track).expect("exists");
+            channel.input = Some(0);
+            channel.monitor = false;
+            channel.armed = true;
+        }
+
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(4));
+        assert!(
+            output.iter().all(|sample| sample.abs() < 1e-9),
+            "an armed, unmonitored input reached the mix: {output:?}"
+        );
+    }
+
+    #[test]
+    fn a_monitored_channel_still_meters_what_it_is_playing() {
+        // ⚠ The input meter only takes the slot when the fader's own reading
+        // would be silence. A monitored channel meters the fader, so a producer
+        // hears and sees the same signal — including their own fader move.
+        let mut mixer = Mixer::new();
+        let track = mixer.add(ChannelKind::Track, "Vocal");
+        {
+            let channel = mixer.get_mut(track).expect("exists");
+            channel.input = Some(0);
+            channel.monitor = true;
+            channel.armed = true;
+            channel.gain_db = MIN_FADER_DB;
+        }
+
+        let meters = crate::meter::Meters::new(4);
+        let mut plan = mixer.to_graph(4).expect("builds");
+        let input = [1.0_f32; 4];
+        let mut output = [0.0_f32; 8];
+        plan.process(&input, 1, &mut output, 2, 4, &meters);
+
+        let slot = mixer.index_of(track).expect("has an index");
+        let reading = meters.peek(slot);
+        assert!(
+            reading.peak < 1e-6,
+            "a monitored channel with the fader down read {}",
+            reading.peak
         );
     }
 

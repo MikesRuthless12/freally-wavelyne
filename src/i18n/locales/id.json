@@ -18,6 +18,7 @@
     "recolour": "Ubah warna {{track}}",
     "resizeTrack": "Ubah tinggi {{track}}",
     "ruler": "Penggaris",
+    "scrollbar": "Gulir aransemen",
     "snap": "Jepret",
     "tempo": "Tempo",
     "tool": "Alat",
@@ -68,6 +69,7 @@
     "removeTrack": "Menghapus trek terpilih beserta isinya. Satu kali urungkan mengembalikan semuanya.",
     "resume": "Buka kembali perangkat audio. Proyek Anda tidak tersentuh.",
     "ruler": "Klik untuk memindahkan playhead, seret untuk scrub. Alt+seret menggambar loop. Pegangan di ujung mengatur panjang proyek.",
+    "scrollbar": "Seret untuk menyusuri aransemen. Pegangan menunjukkan seberapa banyak proyek yang tampil. Home ke birama 1, End ke ujung.",
     "settings": "Buka Pengaturan — tema, bahasa, pintasan, dan perangkat. {{chord}}",
     "showTakes": "Membuka folder tempat rekaman ditulis.",
     "snap": "Kisi tempat seretan mendarat. Adaptif mengikuti perbesaran.",
@@ -243,6 +245,10 @@
     "app": {
       "settings": "Buka pengaturan"
     },
+    "arrangement": {
+      "end": "Ke ujung aransemen",
+      "home": "Kembali ke birama 1"
+    },
     "panel": {
       "editor": "Tampilkan atau sembunyikan Penyunting",
       "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",
@@ -297,8 +303,11 @@
     "pointer": "Pilih"
   },
   "transport": {
+    "armedTrack": "Merekam ke {{track}}",
     "label": "Kontrol pemutaran",
     "lastTake": "Rekaman disimpan: {{path}}",
+    "notPlaced": "Take itu ada di disk tetapi tidak di aransemen: {{reason}}",
+    "nothingArmed": "Tidak ada trek yang siap rekam",
     "play": "Putar",
     "record": "Rekam",
     "showTakes": "Tampilkan rekaman",

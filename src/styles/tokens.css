@@ -234,6 +234,13 @@
    * layout metrics; this is the one the arrangement added. */
   --track-header-width: 196px;
 
+  /* ⛔ **The arrangement's horizontal scrollbar** — owner's requirement at
+   * Phase Gate 4. ⚠ 12 px is the bar, not the hit target: the thumb is what
+   * a pointer grabs and it runs the bar's full height, while the bar itself is
+   * also a page-here target along its whole width, so § F-35's 24 px floor is
+   * met by the gesture rather than by the strip's thickness. */
+  --scrollbar-size: 12px;
+
   /* ⚠ What a splitter *looks* like. It is not what a splitter *is*: the
    * element is `--hit-target-min` on its thin axis and gives the difference back
    * with a negative margin, so the pointer meets 24 px and the eye sees a

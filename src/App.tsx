@@ -31,6 +31,7 @@ import { StatusBar } from './components/status/StatusBar';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor, isTyping } from './lib/shortcuts';
+import { scrollToEnd, scrollToStart } from './state/arrangement';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from './state/project';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
@@ -99,6 +100,20 @@ export default function App() {
         if (isTyping(event.target)) return;
         event.preventDefault();
         void run();
+        return;
+      }
+
+      // ⛔ **Home and End move the arrangement's view** — owner's
+      // requirement. ⚠ `defaultPrevented` is the whole guard: a fader, a
+      // knob and a splitter all bind `Home`/`End` to their own minimum and
+      // maximum and all of them call `preventDefault`, and this listener is on
+      // the window so it runs after they have. Without the check, pulling a
+      // fader to minimum would also throw the timeline back to bar 1.
+      if (action === 'arrangement.home' || action === 'arrangement.end') {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        event.preventDefault();
+        if (action === 'arrangement.home') scrollToStart();
+        else scrollToEnd();
         return;
       }
 

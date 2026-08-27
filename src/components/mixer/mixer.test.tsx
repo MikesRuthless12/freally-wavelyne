@@ -17,7 +17,7 @@ import '../../i18n';
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
 import { resetMetersForTest, useMeterState } from '../../state/meters';
 import { useAudioStatus } from '../../state/audio';
-import { resetMixerForTest, useMixer } from '../../state/mixer';
+import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '../../state/mixer';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
@@ -47,6 +47,22 @@ vi.mock('../../lib/backend', () => ({
  */
 const TRACK_A = '11111111-1111-4111-8111-111111111111';
 const TRACK_B = '22222222-2222-4222-8222-222222222222';
+
+/**
+ * Drags one strip onto another, the way a mouse does.
+ *
+ * ⛔ **`pointerdown` → `pointermove` → `pointerup`, and the move is dispatched
+ * on the strip it lands on** — the gesture listens on the window, so what makes
+ * a drop resolve is the event's own target, exactly as in the browser. ⚠ The
+ * move must clear `THRESHOLD_PX`, or nothing has been dragged at all.
+ */
+function drag(from: HTMLElement, onto: HTMLElement): void {
+  act(() => {
+    fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(onto, { clientX: 100, clientY: 0 });
+    fireEvent.pointerUp(onto, { clientX: 100, clientY: 0 });
+  });
+}
 
 function strip(overrides: Partial<Strip> = {}): Strip {
   return {
@@ -247,11 +263,58 @@ describe('the mixer rack', () => {
       strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
     ]);
 
-    fireEvent.dragStart(screen.getByTestId('strip-1'));
-    fireEvent.dragOver(screen.getByTestId('strip-2'));
-    fireEvent.drop(screen.getByTestId('strip-2'));
+    // ⛔ **Pointer events, not `dragstart`.** The HTML5 version of this
+    // gesture was wired, tested by this very assertion, green — and dead in the
+    // shipped application, because WebView2 gives every in-page drag to Tauri's
+    // file-drop handler before the page sees it. A test that fires `dragstart`
+    // asserts about a code path no producer can reach. See `lib/pointerDrag.ts`.
+    drag(screen.getByTestId('strip-1'), screen.getByTestId('strip-2'));
+
     expect(callBackend).toHaveBeenCalledWith('mixer_reorder_tracks', {
       order: [TRACK_B, TRACK_A],
+    });
+  });
+
+  it('⚠ selects on a click and reorders only once the pointer has travelled', () => {
+    // ⚠ The strip is a click target and a double-click target as well as a
+    // drag source. A gesture that began on the first pixel would eat both.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    const from = screen.getByTestId('strip-1');
+    act(() => {
+      fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+      fireEvent.pointerUp(from, { clientX: 0, clientY: 0 });
+    });
+
+    expect(callBackend).not.toHaveBeenCalledWith('mixer_reorder_tracks', expect.anything());
+    expect(useMixer.getState().selected).toBe(TRACK_A);
+  });
+
+  it('⛔ draws which strip is being dragged and which one it would land on', () => {
+    // ⛔ A drag with no visible target is a drag a producer cannot aim — and
+    // is indistinguishable from one that does nothing, which is how the dead
+    // HTML5 version survived a whole phase.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    const from = screen.getByTestId('strip-1');
+    const onto = screen.getByTestId('strip-2');
+    act(() => {
+      fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(onto, { clientX: 100, clientY: 0 });
+    });
+
+    expect(from).toHaveAttribute('data-dragging', 'true');
+    expect(onto).toHaveAttribute('data-drop-target', 'true');
+    act(() => {
+      fireEvent.pointerUp(onto, { clientX: 100, clientY: 0 });
     });
   });
 
@@ -261,7 +324,33 @@ describe('the mixer rack', () => {
       strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
       strip({ id: 0, trackId: null, name: 'Master', kind: 'master' }),
     ]);
-    expect(screen.getByTestId('strip-0')).not.toHaveAttribute('draggable', 'true');
+    // ⛔ **Neither a source nor a target.** The master carries no drag
+    // attributes at all, so there is no argument a reorder could be given for
+    // it — the same structural refusal that stops it being deleted.
+    expect(screen.getByTestId('strip-0')).not.toHaveAttribute('data-drag-id');
+    expect(screen.getByTestId('strip-1')).toHaveAttribute('data-drag-id', TRACK_A);
+  });
+
+  it('⛔ caps how long a track may be named', () => {
+    // ⛔ Owner's requirement. Past the cap a name is an ellipsis in every
+    // header that draws it. ⚠ `ronin_project::op::MAX_NAME_LEN` is 512 *bytes*
+    // and is a different limit for a different reason — see `state/mixer.ts`.
+    render(<MixerRack />);
+    seed([strip({ id: 1, trackId: TRACK_A, name: 'Kick' })]);
+
+    fireEvent.doubleClick(screen.getByText('Kick'));
+    expect(screen.getByTestId('strip-rename-1')).toHaveAttribute(
+      'maxlength',
+      String(MAX_TRACK_NAME_LEN),
+    );
+
+    // ⛔ And the door cuts too, so a field that forgot `maxLength` cannot get
+    // a longer name past it.
+    void renameTrack(TRACK_A, 'x'.repeat(MAX_TRACK_NAME_LEN + 40));
+    expect(callBackend).toHaveBeenCalledWith('mixer_rename_track', {
+      track: TRACK_A,
+      name: 'x'.repeat(MAX_TRACK_NAME_LEN),
+    });
   });
 
   it('draws the meter the engine reported, not one of its own', () => {

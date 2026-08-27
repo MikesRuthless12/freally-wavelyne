@@ -22,9 +22,10 @@
  * a master that is not connected to anything.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { PointerDrag } from '../../lib/pointerDrag';
 import { watchMeters } from '../../state/meters';
 import {
   addTrack,
@@ -50,12 +51,17 @@ export function MixerRack() {
   const [kind, setKind] = useState<(typeof KINDS)[number]>('audio');
 
   /**
-   * ⚠ **Refs, not state.** A reorder drag updates on every `dragover`, which is
-   * many times a second over the same two ids; putting them in state would
-   * re-render the whole rack on each one for a value nothing draws.
+   * Which strip is being dragged, and which one it would land on.
+   *
+   * ⚠ **State, and it is affordable.** These were refs while the drag was an
+   * HTML5 one, because `dragover` fires many times a second over the same two
+   * ids and nothing drew the value. `startPointerDrag` reports a target only
+   * when it *changes* — so this re-renders when the pointer crosses a strip
+   * boundary and not otherwise — and now something does draw it: a drag with no
+   * visible target is a drag a producer cannot aim.
    */
-  const dragging = useRef<string | null>(null);
-  const over = useRef<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
 
   useEffect(() => {
     void refreshMixer();
@@ -76,12 +82,10 @@ export function MixerRack() {
     .filter((strip) => strip.trackId !== null)
     .map((strip) => strip.trackId as string);
 
-  const commitReorder = (): void => {
-    const from = dragging.current;
-    const to = over.current;
-    dragging.current = null;
-    over.current = null;
-    if (from === null || to === null || from === to) return;
+  const commitReorder = (from: string, to: string | null): void => {
+    setDragging(null);
+    setOver(null);
+    if (to === null || from === to) return;
     const fromAt = order.indexOf(from);
     const toAt = order.indexOf(to);
     if (fromAt < 0 || toAt < 0) return;
@@ -95,6 +99,19 @@ export function MixerRack() {
     // to do nothing. That is the bug every hand-rolled reorder ships with once.
     without.splice(fromAt < toAt ? at + 1 : at, 0, from);
     void reorderTracks(without);
+  };
+
+  /**
+   * ⛔ **The reorder gesture, on pointer events** — see `lib/pointerDrag.ts`.
+   * The HTML5 version this replaces was wired, tested, green and dead in the
+   * shipped application, because WebView2 gives every in-page drag to Tauri's
+   * file-drop handler before the page sees it.
+   */
+  const reorder: PointerDrag = {
+    group: 'mixer-strip',
+    onStart: setDragging,
+    onOver: setOver,
+    onEnd: commitReorder,
   };
 
   return (
@@ -132,13 +149,9 @@ export function MixerRack() {
           <ChannelStripView
             key={strip.id}
             strip={strip}
-            onDragStart={(track) => {
-              dragging.current = track;
-            }}
-            onDragOver={(track) => {
-              over.current = track;
-            }}
-            onDrop={commitReorder}
+            reorder={reorder}
+            dragging={strip.trackId !== null && strip.trackId === dragging}
+            dropTarget={strip.trackId !== null && strip.trackId === over}
           />
         ))}
         <span className="ronin-region-fill" aria-hidden="true" />

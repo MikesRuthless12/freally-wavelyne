@@ -164,6 +164,11 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // Settings → Recording's count-in picker. ⛔ The list IS the owner's
   // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
   countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
+  // ⚠ **Every id, and six of them were missing.** The comment above has
+  // always said "every id is listed"; the six `project.*` bindings never were,
+  // so the one gate that proves a shortcut's label resolves in eighteen
+  // languages was not looking at half the table. Found while adding the
+  // arrangement's two.
   shortcuts: [
     'panel.explorer',
     'panel.generators',
@@ -171,6 +176,14 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'panel.mixer',
     'panel.room',
     'app.settings',
+    'project.new',
+    'project.open',
+    'project.save',
+    'project.saveAs',
+    'project.undo',
+    'project.redo',
+    'arrangement.home',
+    'arrangement.end',
   ],
 };
 

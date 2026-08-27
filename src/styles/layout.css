@@ -247,6 +247,30 @@
   box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
+/* ⛔ **A reorder a producer can aim.** The strip being dragged dims and the one
+ * it would land on is ringed. The HTML5 drag this replaces had neither, and it
+ * shipped doing nothing at all for a whole phase — see `lib/pointerDrag.ts`. */
+.ronin-strip[data-dragging='true'] {
+  opacity: 0.5;
+}
+
+.ronin-strip[data-drop-target='true'] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+/* ⛔ A pointer drag, so the strip must not be treated as a pannable surface. */
+.ronin-strip[data-drag-group] {
+  touch-action: none;
+}
+
+/* ⛔ **Nothing selects text while a drag is in flight.** Without this, dragging
+ * a strip across the rack sweeps a text selection through every track name it
+ * passes, which reads as the application having lost its mind. */
+:root[data-dragging='true'] {
+  user-select: none;
+}
+
 /* ⚠ Replaces the header rather than opening beside it, so the strip does not
  * change width mid-gesture. */
 .ronin-strip-rename {
@@ -483,6 +507,21 @@
 .ronin-transport-state {
   font-size: var(--text-micro);
   color: var(--color-text-2);
+}
+
+/* ⛔ **What Record will capture into** — owner's requirement. ⚠ Drawn even
+ * when nothing is armed, and dimmed rather than hidden: a readout that appears
+ * only when something is armed is one nobody looks for when nothing is. */
+.ronin-transport-armed {
+  overflow: hidden;
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-transport-armed[data-armed='true'] {
+  color: var(--color-error);
 }
 
 .ronin-transport-take {

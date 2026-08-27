@@ -33,6 +33,7 @@ use ronin_project::Project;
 
 // ⚠ Linked, deliberately unnamed here — the same idiom as `ronin-audio`'s gate.
 use ronin_audio as _;
+use ronin_explorer as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

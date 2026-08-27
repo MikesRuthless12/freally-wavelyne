@@ -20,8 +20,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
+import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 import { edit } from '../../state/arrangement';
 import {
+  MAX_TRACK_NAME_LEN,
   pressSolo,
   removeTrack,
   renameTrack,
@@ -50,13 +52,20 @@ const COLOURS = [
 
 export function TrackHeader({
   track,
-  onDragStart,
-  onDropOn,
+  regroup,
+  dragging = false,
+  dropTarget = false,
 }: {
   track: ArrangementTrack;
-  /** ⚠ Grouping is a drag between headers — see `Arrangement`. */
-  onDragStart?: (id: string) => void;
-  onDropOn?: (id: string) => void;
+  /**
+   * ⚠ Grouping is a drag between headers — see `Arrangement`, which owns what a
+   * parent is. The header supplies the pointer and the identity.
+   */
+  regroup?: PointerDrag;
+  /** Is this the header being dragged? */
+  dragging?: boolean;
+  /** Is this the header it would land on? */
+  dropTarget?: boolean;
 }) {
   const { t } = useTranslation();
   const selected = useMixer((state) => state.selected) === track.id;
@@ -79,24 +88,20 @@ export function TrackHeader({
       data-selected={selected}
       data-short={short}
       data-testid={`track-header-${track.id}`}
-      onPointerDown={() => {
-        selectStrip(track.id);
-      }}
       // ⛔ **TASK-050: dragging a header onto a GROUP folds the track into it,
       // and onto anything else takes it out.** ⚠ A group is a real bus with its
       // own chain and fader — the relationship is on the track, and the mixer
       // re-reads it, so muting the group silences everything in it.
-      draggable={onDragStart !== undefined}
-      onDragStart={(event) => {
-        event.stopPropagation();
-        onDragStart?.(track.id);
-      }}
-      onDragOver={(event) => {
-        event.preventDefault();
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        onDropOn?.(track.id);
+      //
+      // ⛔ **On POINTER events**, for the reason the mixer's reorder is: an
+      // HTML5 drag never reaches the page inside WebView2, so this was wired,
+      // tested and dead in the shipped app. See `lib/pointerDrag.ts`.
+      {...(regroup !== undefined ? dragMember(regroup.group, track.id) : {})}
+      data-dragging={dragging ? 'true' : undefined}
+      data-drop-target={dropTarget ? 'true' : undefined}
+      onPointerDown={(event) => {
+        selectStrip(track.id);
+        if (regroup !== undefined) startPointerDrag(event, track.id, regroup);
       }}
     >
       {/* ⛔ The kind badge: a different SHAPE per kind, not only a colour. */}
@@ -109,143 +114,156 @@ export function TrackHeader({
         <Glyph name={track.kind === 'midi' ? 'pianoRoll' : 'arrangement'} size={12} />
       </span>
 
-      {renaming ? (
-        <input
-          className="ronin-track-name-field"
-          autoFocus
-          defaultValue={track.name}
-          aria-label={t('mixer.renameTrack', { channel: track.name })}
-          data-testid={`track-rename-${track.id}`}
-          onBlur={(event) => {
-            setRenaming(false);
-            const wanted = event.target.value.trim();
-            if (wanted !== '' && wanted !== track.name) void renameTrack(track.id, wanted);
-          }}
-          onKeyDown={(event) => {
-            event.stopPropagation();
-            if (event.key === 'Enter') event.currentTarget.blur();
-            if (event.key === 'Escape') {
-              event.currentTarget.value = track.name;
-              event.currentTarget.blur();
-            }
-          }}
-        />
-      ) : (
-        <span
-          className="ronin-track-name"
-          title={track.name}
-          onDoubleClick={() => {
-            setRenaming(true);
-          }}
-        >
-          {track.name}
-        </span>
-      )}
+      {/* ⛔ **The name gets its own line, above the buttons.** Six 24 px hit
+          targets in a 196 px header leave about ten pixels for a track name,
+          so the arrangement shipped at Phase 4 with headers whose names were an
+          ellipsis and nothing else — a track a producer cannot read is a track
+          they cannot find. ⚠ A short row hides the buttons rather than the
+          name, which is the same trade in the other direction. */}
+      <div className="ronin-track-body">
+        <div className="ronin-track-line">
+          {renaming ? (
+            <input
+              className="ronin-track-name-field"
+              autoFocus
+              defaultValue={track.name}
+              // ⛔ Owner's requirement — the same cap the mixer's field carries,
+              // from the same constant. Two numbers would be two answers.
+              maxLength={MAX_TRACK_NAME_LEN}
+              aria-label={t('mixer.renameTrack', { channel: track.name })}
+              data-testid={`track-rename-${track.id}`}
+              onBlur={(event) => {
+                setRenaming(false);
+                const wanted = event.target.value.trim();
+                if (wanted !== '' && wanted !== track.name) void renameTrack(track.id, wanted);
+              }}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.key === 'Enter') event.currentTarget.blur();
+                if (event.key === 'Escape') {
+                  event.currentTarget.value = track.name;
+                  event.currentTarget.blur();
+                }
+              }}
+            />
+          ) : (
+            <span
+              className="ronin-track-name"
+              title={track.name}
+              onDoubleClick={() => {
+                setRenaming(true);
+              }}
+            >
+              {track.name}
+            </span>
+          )}
 
-      {/* ⚠ The generator badge. A MIDI track with no instrument makes no sound,
+          {/* ⚠ The generator badge. A MIDI track with no instrument makes no sound,
           and this is the difference a producer needs to see before they wonder
           why. */}
-      {track.hasGenerator && (
-        // ⚠ **A glyph, not an abbreviation.** "INS" is English wearing a badge:
-        // no other language abbreviates it that way, and every attempt to do so
-        // would have needed a per-locale exemption from the translation gate.
-        // Ronin ships twelve glyphs for exactly this, and a picture needs no
-        // translation. The sentence is on the title, where a screen reader and
-        // a hovering pointer both find it.
-        <span className="ronin-track-badge" title={t('arrangement.hasGenerator')}>
-          <Glyph name="generators" size={10} />
-        </span>
-      )}
+          {track.hasGenerator && (
+            // ⚠ **A glyph, not an abbreviation.** "INS" is English wearing a badge:
+            // no other language abbreviates it that way, and every attempt to do so
+            // would have needed a per-locale exemption from the translation gate.
+            // Ronin ships twelve glyphs for exactly this, and a picture needs no
+            // translation. The sentence is on the title, where a screen reader and
+            // a hovering pointer both find it.
+            <span className="ronin-track-badge" title={t('arrangement.hasGenerator')}>
+              <Glyph name="generators" size={10} />
+            </span>
+          )}
 
-      <span className="ronin-region-fill" aria-hidden="true" />
-
-      {!short && (
-        <div className="ronin-track-buttons">
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="mute"
-            aria-pressed={track.muted}
-            aria-label={t('mixer.mute', { channel: track.name })}
-            data-hint={t('hints.mute')}
-            data-testid={`track-mute-${track.id}`}
-            onClick={() => {
-              void setMute(track.id, !track.muted);
-            }}
-          >
-            M
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="solo"
-            aria-pressed={track.soloed}
-            aria-label={t('mixer.solo', { channel: track.name })}
-            data-hint={t('hints.solo')}
-            data-testid={`track-solo-${track.id}`}
-            onClick={(event) => {
-              void pressSolo(track.id, event.ctrlKey || event.metaKey);
-            }}
-          >
-            S
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="arm"
-            aria-pressed={track.armed}
-            aria-label={t('mixer.arm', { channel: track.name })}
-            data-hint={t('hints.arm')}
-            data-testid={`track-arm-${track.id}`}
-            onClick={() => {
-              void setArmed(track.id, !track.armed);
-            }}
-          >
-            R
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="monitor"
-            aria-pressed={track.monitor}
-            aria-label={t('mixer.monitor', { channel: track.name })}
-            data-hint={t('hints.monitor')}
-            data-testid={`track-monitor-${track.id}`}
-            onClick={() => {
-              void setMonitor(track.id, !track.monitor);
-            }}
-          >
-            I
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="colour"
-            aria-expanded={picking}
-            aria-label={t('arrangement.recolour', { track: track.name })}
-            data-hint={t('hints.trackColour')}
-            data-testid={`track-colour-${track.id}`}
-            onClick={() => {
-              setPicking((open) => !open);
-            }}
-          >
-            ●
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            data-role="remove"
-            aria-label={t('mixer.removeTrackNamed', { track: track.name })}
-            data-hint={t('hints.removeTrack')}
-            data-testid={`track-remove-${track.id}`}
-            onClick={() => {
-              void removeTrack(track.id);
-            }}
-          >
-            ✕
-          </button>
+          <span className="ronin-region-fill" aria-hidden="true" />
         </div>
-      )}
+
+        {!short && (
+          <div className="ronin-track-buttons">
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="mute"
+              aria-pressed={track.muted}
+              aria-label={t('mixer.mute', { channel: track.name })}
+              data-hint={t('hints.mute')}
+              data-testid={`track-mute-${track.id}`}
+              onClick={() => {
+                void setMute(track.id, !track.muted);
+              }}
+            >
+              M
+            </button>
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="solo"
+              aria-pressed={track.soloed}
+              aria-label={t('mixer.solo', { channel: track.name })}
+              data-hint={t('hints.solo')}
+              data-testid={`track-solo-${track.id}`}
+              onClick={(event) => {
+                void pressSolo(track.id, event.ctrlKey || event.metaKey);
+              }}
+            >
+              S
+            </button>
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="arm"
+              aria-pressed={track.armed}
+              aria-label={t('mixer.arm', { channel: track.name })}
+              data-hint={t('hints.arm')}
+              data-testid={`track-arm-${track.id}`}
+              onClick={() => {
+                void setArmed(track.id, !track.armed);
+              }}
+            >
+              R
+            </button>
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="monitor"
+              aria-pressed={track.monitor}
+              aria-label={t('mixer.monitor', { channel: track.name })}
+              data-hint={t('hints.monitor')}
+              data-testid={`track-monitor-${track.id}`}
+              onClick={() => {
+                void setMonitor(track.id, !track.monitor);
+              }}
+            >
+              I
+            </button>
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="colour"
+              aria-expanded={picking}
+              aria-label={t('arrangement.recolour', { track: track.name })}
+              data-hint={t('hints.trackColour')}
+              data-testid={`track-colour-${track.id}`}
+              onClick={() => {
+                setPicking((open) => !open);
+              }}
+            >
+              ●
+            </button>
+            <button
+              type="button"
+              className="ronin-strip-button"
+              data-role="remove"
+              aria-label={t('mixer.removeTrackNamed', { track: track.name })}
+              data-hint={t('hints.removeTrack')}
+              data-testid={`track-remove-${track.id}`}
+              onClick={() => {
+                void removeTrack(track.id);
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+      </div>
 
       {picking && (
         <div className="ronin-track-colours" role="group" aria-label={t('arrangement.colours')}>

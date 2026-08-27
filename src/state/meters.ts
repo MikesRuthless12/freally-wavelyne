@@ -20,6 +20,7 @@ import {
   type MeterSnapshot,
   type TransportReading,
 } from '../lib/meterBridge';
+import { pushTakePeak } from './takeScope';
 
 interface MeterState {
   /** The most recent snapshot, or `null` before the first read succeeds. */
@@ -27,6 +28,33 @@ interface MeterState {
 }
 
 export const useMeterState = create<MeterState>(() => ({ snapshot: null }));
+
+/**
+ * Which channel's peak the take's envelope is being fed from.
+ *
+ * ⚠ **Set by the recorder, not worked out here.** Whether a take is open and
+ * which channel is armed are the transport's answers; this module only knows how
+ * to read a snapshot. A meters module that sniffed the mixer for an armed strip
+ * would be a second opinion about what is being recorded.
+ */
+let recordingSlot: { slot: number } | null = null;
+
+/**
+ * Tells the poller to collect an envelope for a take. ⚠ `null` stops it.
+ *
+ * ⛔ Called when a take opens and when it closes — see `state/transport.ts`.
+ */
+export function collectTakeEnvelope(into: { slot: number } | null): void {
+  recordingSlot = into;
+}
+
+/** Appends this snapshot's reading to the open take's envelope, if there is one. */
+function feedTakeEnvelope(snapshot: MeterSnapshot): void {
+  if (recordingSlot === null) return;
+  const reading = snapshot.channels[recordingSlot.slot];
+  if (reading === undefined) return;
+  pushTakePeak(reading.peak);
+}
 
 /** How many components currently want meters. */
 let watchers = 0;
@@ -46,7 +74,15 @@ function tick(): void {
   reading = true;
   void readMeters()
     .then((snapshot) => {
-      if (snapshot !== null) useMeterState.setState({ snapshot });
+      if (snapshot !== null) {
+        useMeterState.setState({ snapshot });
+        // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine
+        // just published, and nowhere else. It is the same accumulator-drained
+        // peak the meters draw, so the waveform a producer watches while they
+        // sing and the level they see on the strip cannot disagree. See
+        // `state/takeScope.ts`.
+        feedTakeEnvelope(snapshot);
+      }
     })
     .finally(() => {
       reading = false;
