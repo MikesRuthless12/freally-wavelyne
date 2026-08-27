@@ -61,6 +61,24 @@
   text-align: end;
 }
 
+/* ⛔ **The metre picker, beside the tempo.** `setTimeSignature` has existed
+   since TASK-051 and nothing in the interface could reach it.
+
+   ⚠ Sized like the number field it sits next to, so the pair reads as one
+   control group rather than as a field and a dropdown that happen to be
+   adjacent. */
+.ronin-arr-select {
+  min-width: calc(var(--space-8) * var(--ui-scale));
+  min-height: var(--hit-target-min);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
 .ronin-arr-tools,
 .ronin-arr-zoom {
   display: flex;

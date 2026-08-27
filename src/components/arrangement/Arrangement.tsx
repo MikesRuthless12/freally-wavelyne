@@ -37,6 +37,7 @@ import {
   refreshArrangement,
   setSnap,
   setTempo,
+  setTimeSignature,
   setTool,
   setTrackParent,
   zoomAt,
@@ -51,9 +52,41 @@ import { Scrollbar } from './Scrollbar';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
 
+/**
+ * ⛔ **The metres a producer can choose from.**
+ *
+ * ⚠ A short list rather than two free number fields. `check` refuses a
+ * denominator that is not a power of two, so a field that let a producer type
+ * 4/5 would be a field whose job was to tell them no — and the metres a DAW
+ * actually gets asked for fit on one screen. ⚠ A project file may carry
+ * anything, so a metre that is not on this list is added to it below rather than
+ * silently redrawn as one that is.
+ */
+const STOCK_METRES = [
+  '4/4',
+  '3/4',
+  '2/4',
+  '6/8',
+  '9/8',
+  '12/8',
+  '5/4',
+  '7/8',
+  '5/8',
+  '2/2',
+  '3/8',
+  '7/4',
+];
+
 export function Arrangement() {
   const { t } = useTranslation();
   const view = useArrangement((state) => state.view);
+  // ⚠ The project's opening metre. `setTimeSignature` writes mark zero, which
+  // is what this field edits — a metre change part-way through is a ruler
+  // gesture and is not built (see HANDOFF).
+  const signature = view?.timeSigMap[0] ?? { tick: 0, numerator: 4, denominator: 4 };
+  const METRES = STOCK_METRES.includes(`${signature.numerator}/${signature.denominator}`)
+    ? STOCK_METRES
+    : [`${signature.numerator}/${signature.denominator}`, ...STOCK_METRES];
   const scrollY = useArrangement((state) => state.scrollY);
   const snap = useArrangement((state) => state.snap);
   const tool = useArrangement((state) => state.tool);
@@ -244,6 +277,40 @@ export function Arrangement() {
               if (event.key === 'Enter') event.currentTarget.blur();
             }}
           />
+        </label>
+
+        {/* ⛔ **The metre, beside the tempo, because they answer the same
+            question.** `setTimeSignature` has existed since TASK-051, the model
+            has carried the map since Phase 3, `bars.ts` reads it and the ruler
+            draws it — and **nothing in the interface could change it**. TASK-051
+            was ticked for both. */}
+        <label className="ronin-arr-field">
+          <span className="ronin-strip-input-label">{t('arrangement.metre')}</span>
+          {/* ⚠ A picker, not two number fields. The denominators a DAW
+              supports are a short list, and free-typing invites 4/5 — which the
+              model refuses, so the producer would be told no by a field that let
+              them type it. */}
+          <select
+            className="ronin-arr-select"
+            value={`${signature.numerator}/${signature.denominator}`}
+            aria-label={t('arrangement.metre')}
+            data-hint={t('hints.metre')}
+            data-testid="arrangement-metre"
+            onChange={(event) => {
+              const [top, bottom] = event.target.value.split('/');
+              const numerator = Number(top);
+              const denominator = Number(bottom);
+              if (Number.isFinite(numerator) && Number.isFinite(denominator)) {
+                void setTimeSignature(numerator, denominator);
+              }
+            }}
+          >
+            {METRES.map((metre) => (
+              <option key={metre} value={metre}>
+                {metre}
+              </option>
+            ))}
+          </select>
         </label>
 
         <button

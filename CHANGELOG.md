@@ -125,6 +125,26 @@ together — the whole `v0.2.0` rung.
 - **Track names are capped and legible.** The arrangement's headers give the name
   its own line — six 24 px buttons in a 196 px header had left it about ten.
 
+### Added — the transport controls a producer reaches for (2026-08-27)
+
+- **A metronome you can watch.** An `M` with a dot each side, the fill swapping
+  from one to the other on every beat, so the pair reads like a conductor's hand
+  rather than a light blinking. ⚠ Drawn from the beat the audio thread
+  actually reached — a timer at the tempo drifts against the engine within
+  seconds, and a metronome that disagrees with what you hear is worse than none.
+- **A loop brace you can work.** One is already there when a project opens — bar
+  1 to bar 5, switched off — so you never have to discover how to make one. Drag
+  the connector and the whole loop slides, keeping its length; drag either handle
+  and only that end moves. ⛔ **They can never cross**: each clamps at one bar
+  *of the metre in force where it is*. `Ctrl`/`Cmd`-click turns the loop on and
+  off, and every one of those is a single press of undo.
+- **Click anywhere in the arrangement to put the playhead there**, not only on
+  the 24-pixel ruler. ⚠ A drag is still a marquee — they are told apart by
+  whether the pointer moved.
+- **The metre is editable**, beside the tempo where it belongs. It has been in
+  the model since Phase 3, `bars.ts` has read it and the ruler has drawn it, and
+  nothing in the interface could change it.
+
 ### Fixed — the seams three reviews found (2026-08-27)
 
 - **A gesture's later edits were validated against the project as it was before
