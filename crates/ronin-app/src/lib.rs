@@ -22,6 +22,7 @@
 
 pub mod arrangement;
 pub mod crash;
+pub mod editor;
 pub mod mixer;
 pub mod playback;
 pub mod prefs;

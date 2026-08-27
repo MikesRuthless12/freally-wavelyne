@@ -1423,6 +1423,41 @@ fn arrangement_edit(
     seam_state(&audio, &project)
 }
 
+/// ⛔ **What is INSIDE one clip** — TASK-055, the piano roll's view.
+///
+/// ⚠ The arrangement's `clips` answers where a clip sits; this answers what it
+/// contains. A MIDI clip only: an audio clip has its own editor (TASK-055A) and
+/// the refusal says so rather than drawing an empty roll.
+#[tauri::command]
+fn editor_view(
+    project: tauri::State<'_, Project>,
+    clip: String,
+) -> Result<ronin_app::editor::EditorView, String> {
+    with_session(&project, |session| {
+        ronin_app::editor::view(session.project(), &clip)
+    })?
+}
+
+/// ⛔ **Every edit the piano roll can make.** One door, one operation.
+///
+/// ⚠ It answers with a `SeamState` like every other editing command, so a note
+/// drawn lights Undo, marks the project unsaved and refreshes the arrangement's
+/// outline in one round trip — the defect Phase Gate 4 found fourteen times.
+#[tauri::command]
+fn editor_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    edit: ronin_app::editor::EditorEdit,
+) -> Result<ronin_app::SeamState, String> {
+    let gesture = with_session(&project, |session| {
+        // ⚠ The author is the session's, so the ledger reads who wrote which
+        // note after the log has been compacted — see `Note::author`.
+        ronin_app::editor::gesture(session.project(), session.author(), &edit)
+    })??;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
 /// What a MIDI clip draws. ⚠ One outline per pattern, however many clips share
 /// it — which is what makes a pattern a pattern.
 #[tauri::command]
@@ -2947,6 +2982,8 @@ fn main() {
             arrangement_clips,
             arrangement_edit,
             arrangement_outline,
+            editor_view,
+            editor_edit,
             arrangement_peaks,
             arrangement_import,
             record_arm,
