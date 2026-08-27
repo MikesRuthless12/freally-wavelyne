@@ -65,7 +65,7 @@ function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
     timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
     loopSpan: { start: 0, end: BAR * 4, enabled: false },
     markers: [],
-    settings: { snapTicks: 0, metronome: false },
+    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' } },
     lengthSeconds: 80,
     ...overrides,
   };

@@ -25,7 +25,7 @@ use crate::id::{AuthorId, TrackId};
 use crate::op::{Edit, OpKind};
 use crate::ops;
 use crate::project::{
-    ApplyError, LoopSpan, Project, ProjectSettings, TempoCurve, TempoMark, TimeSigMark,
+    ApplyError, LoopSpan, Project, ProjectSettings, Scale, TempoCurve, TempoMark, TimeSigMark,
 };
 use crate::track::{DeviceChain, Track, TrackKind};
 
@@ -128,6 +128,9 @@ impl Template {
             settings: ProjectSettings {
                 snap_ticks: 240,
                 metronome: false,
+                //  C major, which is what a producer who has not chosen has
+                // asked for: nothing greyed out. See `Scale`.
+                scale: Scale::default(),
             },
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
@@ -449,6 +452,10 @@ mod tests {
         template.settings = ProjectSettings {
             snap_ticks: 480,
             metronome: true,
+            scale: Scale {
+                root: 9,
+                kind: crate::project::ScaleKind::Minor,
+            },
         };
         template.master_chain = DeviceChain {
             devices: vec![crate::track::Device {

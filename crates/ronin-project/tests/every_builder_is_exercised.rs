@@ -198,6 +198,12 @@ fn every_project_builder_reaches_the_project() {
     let settings = ProjectSettings {
         snap_ticks: 480,
         metronome: true,
+        //  The scale rides in the settings — one whole-entity write, so the
+        // picker cannot turn snapping off on its way past.
+        scale: ronin_project::project::Scale {
+            root: 2,
+            kind: ronin_project::project::ScaleKind::Dorian,
+        },
     };
     commit(&mut f.project, ops::set_settings(settings.clone()), 16);
     assert_eq!(f.project.settings(), &settings);

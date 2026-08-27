@@ -174,6 +174,11 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "TempoMark",
     "TimeSigMark",
     "LoopSpan",
+    //  The session's scale — a two-field record that rides INSIDE
+    // `ProjectSettings`, which is itself on this list. It is reachable only
+    // behind a shared reference, so changing one still means a whole-settings
+    // write through `apply`. See `Scale`.
+    "Scale",
     "Marker",
     "Scene",
     "ProjectSettings",

@@ -160,6 +160,119 @@ pub struct Scene {
     pub slots: Vec<(TrackId, Option<ClipId>)>,
 }
 
+/// ⛔ **Which notes belong**, for the piano roll to highlight and fold — FR-021.
+///
+/// ⛔ **It lives on the PROJECT, not in the editor.** *"The scale picker writes
+/// through to the project rather than holding a second opinion"* — Build
+/// Philosophy § 5. A scale held in a panel's own state is a scale that
+/// disagrees with the session the moment a second editor opens, is not saved,
+/// is not undoable, and cannot reach a generator or a peer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Scale {
+    /// The tonic, as a pitch class 0-11 where 0 is C.
+    pub root: u8,
+    /// Which set of intervals.
+    pub kind: ScaleKind,
+}
+
+impl Default for Scale {
+    /// ⚠ C major, because a producer who has not chosen has not asked for
+    /// anything to be greyed out — and every project written before this field
+    /// existed gets it through `serde(default)`.
+    fn default() -> Self {
+        Self {
+            root: 0,
+            kind: ScaleKind::Major,
+        }
+    }
+}
+
+/// The interval sets a scale can have.
+///
+/// ⚠ **Chromatic is one of them, and it is how a producer turns the feature
+/// off.** A separate "scale highlighting: on/off" switch would be a second
+/// place that decides, and the two would disagree.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum ScaleKind {
+    /// Ionian.
+    #[default]
+    Major,
+    /// Aeolian — the natural minor.
+    Minor,
+    /// Natural minor with a raised seventh. ⚠ The one with the augmented second.
+    HarmonicMinor,
+    /// Natural minor with a raised sixth and seventh, ascending.
+    MelodicMinor,
+    /// Minor with a raised sixth.
+    Dorian,
+    /// Minor with a flattened second.
+    Phrygian,
+    /// Major with a raised fourth.
+    Lydian,
+    /// Major with a flattened seventh.
+    Mixolydian,
+    /// Minor with a flattened second and fifth.
+    Locrian,
+    /// Five notes: major without the fourth or seventh.
+    PentatonicMajor,
+    /// Five notes: minor without the second or sixth.
+    PentatonicMinor,
+    /// Minor pentatonic with the flattened fifth between them.
+    Blues,
+    /// ⚠ Everything belongs, so nothing is dimmed.
+    Chromatic,
+}
+
+impl ScaleKind {
+    /// The semitones above the root that belong, in order.
+    #[must_use]
+    pub const fn intervals(self) -> &'static [u8] {
+        match self {
+            Self::Major => &[0, 2, 4, 5, 7, 9, 11],
+            Self::Minor => &[0, 2, 3, 5, 7, 8, 10],
+            Self::HarmonicMinor => &[0, 2, 3, 5, 7, 8, 11],
+            Self::MelodicMinor => &[0, 2, 3, 5, 7, 9, 11],
+            Self::Dorian => &[0, 2, 3, 5, 7, 9, 10],
+            Self::Phrygian => &[0, 1, 3, 5, 7, 8, 10],
+            Self::Lydian => &[0, 2, 4, 6, 7, 9, 11],
+            Self::Mixolydian => &[0, 2, 4, 5, 7, 9, 10],
+            Self::Locrian => &[0, 1, 3, 5, 6, 8, 10],
+            Self::PentatonicMajor => &[0, 2, 4, 7, 9],
+            Self::PentatonicMinor => &[0, 3, 5, 7, 10],
+            Self::Blues => &[0, 3, 5, 6, 7, 10],
+            Self::Chromatic => &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        }
+    }
+}
+
+impl Scale {
+    /// Whether a MIDI pitch belongs to this scale.
+    ///
+    /// ⚠ By pitch CLASS, so it is true in every octave — which is what makes
+    /// the piano roll's highlighting readable rather than a stripe in one place.
+    #[must_use]
+    pub fn contains(self, pitch: u8) -> bool {
+        let degree = (i16::from(pitch % 12) - i16::from(self.root % 12)).rem_euclid(12);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let degree = degree as u8;
+        self.kind.intervals().contains(&degree)
+    }
+
+    /// ⛔ **The pitches that belong, in order** — what note FOLDING hides down to.
+    ///
+    /// ⚠ Ascending and inside 0-127, so a caller can index it directly. A
+    /// folded piano roll draws one row per entry here rather than one per
+    /// semitone, which is the whole point of folding.
+    #[must_use]
+    pub fn pitches(self) -> Vec<u8> {
+        (0..=127_u8).filter(|pitch| self.contains(*pitch)).collect()
+    }
+}
+
 /// Settings that belong to the project rather than to the machine.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
 #[serde(rename_all = "camelCase")]
@@ -170,6 +283,14 @@ pub struct ProjectSettings {
     pub snap_ticks: u64,
     /// Whether the metronome is on.
     pub metronome: bool,
+    /// ⛔ **The session's scale** — FR-021. See [`Scale`].
+    ///
+    /// ⚠ `serde(default)` is what lets a `.ronin` written before this field
+    /// existed open in this build. A project file is a document a producer may
+    /// have made months ago, and a missing field must be a default rather than
+    /// a refusal.
+    #[serde(default)]
+    pub scale: Scale,
 }
 
 /// Why an operation could not be applied.

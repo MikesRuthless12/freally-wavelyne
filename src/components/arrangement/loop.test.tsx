@@ -58,7 +58,7 @@ function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
     // `LoopSpan::default`.
     loopSpan: { start: 0, end: BAR * 4, enabled: false },
     markers: [],
-    settings: { snapTicks: BAR, metronome: false },
+    settings: { snapTicks: BAR, metronome: false, scale: { root: 0, kind: 'major' } },
     lengthSeconds: 80,
     ...overrides,
   };
