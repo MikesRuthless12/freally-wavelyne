@@ -127,9 +127,11 @@ together — the whole `v0.2.0` rung.
 
 ### Added — the transport controls a producer reaches for (2026-08-27)
 
-- **A metronome you can watch.** An `M` with a dot each side, the fill swapping
+- **A metronome you can watch.** An `M` **between** two dots, the fill swapping
   from one to the other on every beat, so the pair reads like a conductor's hand
-  rather than a light blinking. ⚠ Drawn from the beat the audio thread
+  rather than a light blinking. ⚠ The dots are the size of the Record button's
+  and they snap rather than fade — a beat is an instant, and a metronome that
+  eases into one reads as late even when the click is exactly on time. ⚠ Drawn from the beat the audio thread
   actually reached — a timer at the tempo drifts against the engine within
   seconds, and a metronome that disagrees with what you hear is worse than none.
 - **A loop brace you can work.** One is already there when a project opens — bar
