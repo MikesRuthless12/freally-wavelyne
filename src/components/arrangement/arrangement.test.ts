@@ -211,24 +211,24 @@ describe('where a drag lands', () => {
     // one bar, must land ON the grid — not at 100 + one bar, which is still 100
     // ticks off it. Snapping the delta is the version that looks right in code
     // and is what "snap does nothing" means when a producer reports it.
-    const landed = landedTick(100, 0, BAR + 30, BAR);
+    const landed = landedTick(100, 0, BAR + 30, { grid: BAR, from: 0 });
     expect(landed % BAR).toBe(0);
     expect(landed).toBe(BAR);
   });
 
   it('rounds to the nearest line rather than always down', () => {
-    expect(landedTick(0, 0, BAR * 0.6, BAR)).toBe(BAR);
-    expect(landedTick(0, 0, BAR * 0.4, BAR)).toBe(0);
+    expect(landedTick(0, 0, BAR * 0.6, { grid: BAR, from: 0 })).toBe(BAR);
+    expect(landedTick(0, 0, BAR * 0.4, { grid: BAR, from: 0 })).toBe(0);
   });
 
   it('⛔ never lands before the start of the timeline', () => {
     // ⚠ A negative tick is one the model refuses, and a drag that silently did
     // nothing would be worse than one that stops at the edge.
-    expect(landedTick(0, BAR * 4, 0, BAR)).toBe(0);
+    expect(landedTick(0, BAR * 4, 0, { grid: BAR, from: 0 })).toBe(0);
   });
 
   it('moves by exactly what the pointer moved when the grid is off', () => {
-    expect(landedTick(1000, 500, 800, 0)).toBe(1300);
+    expect(landedTick(1000, 500, 800, { grid: 0, from: 0 })).toBe(1300);
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * ⛔ **The snap grid follows the time signature the tick actually falls under.**
  *
- * `currentGrid` read `timeSigMap[0]` — the signature the session STARTS in — and
+ * `gridAt` read `timeSigMap[0]` — the signature the session STARTS in — and
  * used it for the whole two hours. A track that opens in 4/4 and changes to 6/8
  * at bar 33 snapped every gesture in the 6/8 section to 4/4 beats, so a clip a
  * producer dragged there landed between the bar lines they could see. Found by
@@ -16,7 +16,7 @@ vi.mock('../lib/backend', () => ({
   hasBackend: vi.fn(() => true),
 }));
 
-const { currentGrid, snapTick } = await import('./arrangement');
+const { gridAt, snapTick } = await import('./arrangement');
 const { useArrangement } = await import('./seam');
 
 const PPQ = 960;
@@ -41,8 +41,8 @@ describe('the snap grid', () => {
   it('⛔ snaps to the signature in force where the gesture lands', () => {
     // A bar of 4/4 is four quarter notes; a bar of 6/8 is six eighths — three
     // quarters. ⚠ Different numbers, which is the whole point.
-    const early = currentGrid(0);
-    const late = currentGrid(32 * 4 * PPQ + 1);
+    const early = gridAt(0).grid;
+    const late = gridAt(32 * 4 * PPQ + 1).grid;
 
     expect(early).toBe(4 * PPQ);
     expect(late).toBe(3 * PPQ);

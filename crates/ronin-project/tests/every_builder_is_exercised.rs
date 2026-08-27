@@ -345,11 +345,10 @@ fn every_source_and_clip_builder_reaches_the_project() {
     assert_eq!(f.project.clip(audio_id).unwrap().start_tick, BAR * 8);
 
     // ⚠ A trim moves the content offset with the edge, or the material slides.
-    let trimmed = commit(
-        &mut f.project,
-        ops::trim_clip(0, f.clip, BAR * 4 + 240, BAR - 240, 240),
-        44,
-    );
+    // ⚠ Built before the commit borrows the project mutably: `trim_clip`
+    // reads the clip's current start itself now.
+    let trim = ops::trim_clip(&f.project, f.clip, BAR * 4 + 240, BAR - 240, 240);
+    let trimmed = commit(&mut f.project, trim, 44);
     assert_eq!(trimmed.target_count(), 3);
     let clip = f.project.clip(f.clip).unwrap();
     assert_eq!(clip.start_tick, BAR * 4 + 240);

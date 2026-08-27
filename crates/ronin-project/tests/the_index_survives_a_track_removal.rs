@@ -146,7 +146,10 @@ fn a_trim_cannot_push_a_clip_past_the_two_hour_ceiling() {
 
     // Start near the ceiling — legal against the old 4-bar length — and a
     // length that fills the timeline — legal against the old start of zero.
-    let refused = project.commit(ops::trim_clip(0, id, ceiling - 4 * BAR, ceiling, 0), 30);
+    let refused = {
+        let trim = ops::trim_clip(&project, id, ceiling - 4 * BAR, ceiling, 0);
+        project.commit(trim, 30)
+    };
     assert!(
         refused.is_err(),
         "a trim built a clip ending at {} against a ceiling of {ceiling}: {refused:?}",
@@ -165,12 +168,16 @@ fn a_clip_that_ends_on_the_ceiling_can_still_be_trimmed_from_the_left() {
     let id = project.clips_between(track_id, 0, u64::MAX)[0].id;
     let ceiling = project.max_length_ticks();
 
-    match project.commit(ops::trim_clip(0, id, 0, ceiling, 0), 30) {
+    let grow = ops::trim_clip(&project, id, 0, ceiling, 0);
+    match project.commit(grow, 30) {
         Ok(Some(_)) => {}
         other => panic!("could not build a clip that ends on the ceiling: {other:?}"),
     }
 
-    let legal = project.commit(ops::trim_clip(0, id, BAR, ceiling - BAR, 0), 31);
+    let legal = {
+        let trim = ops::trim_clip(&project, id, BAR, ceiling - BAR, 0);
+        project.commit(trim, 31)
+    };
     assert!(
         legal.is_ok(),
         "a legal left-trim of a clip ending on the ceiling was refused: {legal:?}"

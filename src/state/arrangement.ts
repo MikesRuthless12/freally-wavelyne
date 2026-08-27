@@ -24,7 +24,7 @@ import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
-import { signatureAt, snapTicks, snapTo, type SnapMode } from '../lib/bars';
+import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
 
 import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
 
@@ -162,8 +162,7 @@ export async function reloadClips(force = false): Promise<void> {
     useArrangement.setState({ clips: [], window: { from, to } });
     return;
   }
-  newestRequest += 1;
-  const mine = newestRequest;
+  const mine = ++newestRequest;
   const clips = await callBackend<ArrangementClip[]>('arrangement_clips', {
     tracks,
     fromTick: from,
@@ -364,8 +363,18 @@ export function setTool(tool: Tool): void {
 }
 
 /** How many ticks the current grid division is. */
-export function currentGrid(atTick = 0): number {
-  return gridAt(atTick).grid;
+/**
+ * A snap grid, and the tick it is counted from.
+ *
+ * ⚠ One value rather than two numbers, because half of it is useless: a
+ * caller given only the spacing snaps from tick zero, which is the bug `gridAt`
+ * exists to fix.
+ */
+export interface Grid {
+  /** How far apart the lines are, in ticks. */
+  readonly grid: number;
+  /** The tick they are counted from — where this metre section starts. */
+  readonly from: number;
 }
 
 /**
@@ -378,7 +387,7 @@ export function currentGrid(atTick = 0): number {
  * between them. The ruler gets its bars from Rust, which counts them properly;
  * this is the half that did not.
  */
-export function gridAt(atTick = 0): { grid: number; from: number } {
+export function gridAt(atTick: number): Grid {
   const state = useArrangement.getState();
   const view = state.view;
   if (view === undefined) return { grid: 0, from: 0 };
@@ -397,8 +406,7 @@ export function gridAt(atTick = 0): { grid: number; from: number } {
 /** A tick, snapped to the grid in force **where it lands**. */
 export function snapTick(tick: number): number {
   const { grid, from } = gridAt(tick);
-  // ⚠ Snapped within the section, then put back on the timeline.
-  return Math.max(0, from + snapTo(Math.max(0, tick - from), grid));
+  return snapWithin(tick, grid, from);
 }
 
 /** Replaces the selection. */

@@ -234,6 +234,24 @@ export function snapTo(tick: number, grid: number): number {
   return Math.max(0, Math.round(tick / grid) * grid);
 }
 
+/**
+ * ⛔ **A tick snapped to a grid counted from `from`, not from zero.**
+ *
+ * ⛔ **A bar line in a 6/8 section is counted from where the 6/8 STARTS.**
+ * Snapping to a multiple of the grid from tick 0 only agrees with the ruler while
+ * every signature divides the distance to the change — and 4/4 to 6/8 at bar 33
+ * does not, so a producer saw bar lines drawn in one place and clips land between
+ * them. The ruler gets its bars from Rust, which counts them properly.
+ *
+ * ⚠ Here rather than written out twice: the store snaps the committed tick and
+ * the canvas snaps the preview, and the two agreeing by construction is the
+ * point — two matching formulas is one edit away from not matching.
+ */
+export function snapWithin(tick: number, grid: number, from: number): number {
+  if (tick <= from) return from;
+  return from + snapTo(tick - from, grid);
+}
+
 /** A tick, moved to the grid line at or before it. */
 export function snapDown(tick: number, grid: number): number {
   if (grid <= 0) return Math.max(0, Math.round(tick));

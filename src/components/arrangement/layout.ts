@@ -12,6 +12,9 @@
  * asserted through it would be asserting about the stub.
  */
 
+import { snapWithin } from '../../lib/bars';
+import type { Grid } from '../../state/arrangement';
+
 import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 
@@ -213,22 +216,21 @@ export function landedTick(
   anchor: number,
   fromTick: number,
   nowTick: number,
-  grid: number,
   /**
-   * ⚠ The tick the grid is counted FROM — the start of the time-signature
-   * section the landing falls in. Zero for a project that never changes metre,
-   * which is why this went three phases unnoticed. See `state/arrangement`'s
-   * `gridAt`.
+   * ⛔ **The grid AND the tick it is counted from**, as one value.
+   *
+   * ⚠ Required, and taken whole. An optional `gridFrom = 0` would default to
+   * counting bar lines from tick zero — which is the bug `gridAt` exists to fix
+   * — so a caller that forgot it would get 4/4-from-the-top snapping and no
+   * warning at all. Whole, it cannot be half-passed either.
    */
-  gridFrom = 0,
+  grid: Grid,
 ): number {
   const raw = anchor + (nowTick - fromTick);
-  const within = raw - gridFrom;
-  const landed = grid > 0 ? gridFrom + Math.round(within / grid) * grid : Math.round(raw);
-  // ⚠ Never before the start of the timeline. A clip at a negative tick is one
-  // the model refuses, and a drag that silently did nothing would be worse than
-  // one that stops at the edge.
-  return Math.max(0, landed);
+  // ⚠ Never before the start of the timeline. A clip at a negative tick is
+  // one the model refuses, and a drag that silently did nothing would be worse
+  // than one that stops at the edge.
+  return Math.max(0, snapWithin(raw, grid.grid, grid.from));
 }
 
 /** A colour as `#rrggbb`, from the `0x00RRGGBB` the project stores. */

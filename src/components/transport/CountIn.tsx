@@ -12,54 +12,41 @@
  * tempo map and ride in the meter snapshot; see `meter.rs`'s
  * `Playhead::count_in`.
  *
- * ⛔ **Its own frame loop, like the arrangement's readout.** A component that
- * re-rendered every frame would re-render the whole transport bar with it, which
- * is the bug Phase Gate 4 found in four places at once.
+ * ⚠ **Through `useSnapshotText`, which takes the poller's subscription for it.**
+ * Its own frame loop would not have been enough: with the arrangement and the
+ * mixer both closed nothing was watching meters, the poller was not running, and
+ * the count-in would have counted down to nothing at all.
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { playheadNow } from '../../state/meters';
+import type { MeterSnapshot } from '../../lib/meterBridge';
+import { useSnapshotText } from '../../state/meters';
 
 export function CountIn() {
   const { t } = useTranslation();
   const box = useRef<HTMLOutputElement>(null);
-  const shown = useRef<string | null>(null);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      const node = box.current;
-      if (node !== null) {
-        const now = playheadNow();
-        // ⚠ `countIn` is zero unless the transport is actually counting in, so
-        // this is one test rather than a state comparison that could disagree
-        // with the number beside it.
-        const left = now === null ? 0 : now.countIn;
-        // ⚠ Rounded UP: at 0.4 s left a producer has not missed the downbeat,
-        // and a countdown that shows 0 before the take starts is one that has
-        // already lied once.
-        const next = left > 0 ? String(Math.max(1, Math.ceil(left))) : '';
-        if (next !== shown.current) {
-          shown.current = next;
-          node.textContent = next;
-          node.dataset.counting = next === '' ? 'false' : 'true';
-        }
-      }
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, []);
+  useSnapshotText(
+    box,
+    useCallback((snapshot: MeterSnapshot) => {
+      // ⚠ `countIn` is zero unless the transport is actually counting in, so
+      // this is one test rather than a state comparison that could disagree
+      // with the number beside it.
+      const left = snapshot.transport.countIn;
+      // ⚠ Rounded UP: at 0.4 s left a producer has not missed the downbeat,
+      // and a countdown that shows 0 before the take starts is one that has
+      // already lied once.
+      return left > 0 ? String(Math.max(1, Math.ceil(left))) : '';
+    }, []),
+  );
 
   return (
     <output
       className="ronin-transport-countin"
       data-testid="transport-countin"
-      data-counting="false"
+      data-showing="false"
       // ⚠ Announced once when it appears rather than on every tick: a screen
       // reader reading "four, three, two" over a producer counting themselves in
       // is worse than silence.

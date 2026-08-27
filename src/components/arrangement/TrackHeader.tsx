@@ -297,36 +297,49 @@ export function TrackHeader({
           const was = height;
           const target = event.currentTarget;
           target.setPointerCapture(event.pointerId);
-          const move = (moved: PointerEvent): void => {
-            const wanted = Math.round(was + (moved.clientY - start));
-            target.parentElement?.style.setProperty('height', `${clampTrackHeight(wanted)}px`);
-          };
-          const done = (): void => {
-            target.removeEventListener('pointermove', move);
-            target.removeEventListener('pointerup', up);
-            target.removeEventListener('pointercancel', cancel);
-          };
-          const up = (ended: PointerEvent): void => {
-            done();
-            const wanted = clampTrackHeight(Math.round(was + (ended.clientY - start)));
-            if (wanted !== was) {
-              void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
-            }
-          };
+
+          // ⛔ **One controller for all three listeners.** They have to be
+          // detached together, and a `done()` naming handlers declared below it
+          // is a trio that reads in the wrong order — see the git history of
+          // this block. `abort()` takes all three at once.
+          const control = new AbortController();
+          const { signal } = control;
+          const heightAt = (at: PointerEvent): number =>
+            clampTrackHeight(Math.round(was + (at.clientY - start)));
+
+          target.addEventListener(
+            'pointermove',
+            (moved: PointerEvent) => {
+              target.parentElement?.style.setProperty('height', `${heightAt(moved)}px`);
+            },
+            { signal },
+          );
+          target.addEventListener(
+            'pointerup',
+            (ended: PointerEvent) => {
+              control.abort();
+              const wanted = heightAt(ended);
+              if (wanted !== was) {
+                void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
+              }
+            },
+            { signal },
+          );
           // ⛔ **A cancelled drag puts the header back.** The browser cancels a
           // pointer when the OS takes it — a touch turning into a scroll, a
-          // window losing capture, the shell showing something over the top. With
-          // no handler the listeners LEAK and the inline height stays where the
-          // drag left it while the project keeps the old one, so the header is the
-          // wrong size for the rest of the session and the next press resumes a
-          // gesture the producer already abandoned.
-          const cancel = (): void => {
-            done();
-            target.parentElement?.style.removeProperty('height');
-          };
-          target.addEventListener('pointermove', move);
-          target.addEventListener('pointerup', up);
-          target.addEventListener('pointercancel', cancel);
+          // window losing capture, the shell showing something over the top.
+          // With no handler the listeners LEAK and the inline height stays where
+          // the drag left it while the project keeps the old one, so the header
+          // is the wrong size for the rest of the session and the next press
+          // resumes a gesture the producer already abandoned.
+          target.addEventListener(
+            'pointercancel',
+            () => {
+              control.abort();
+              target.parentElement?.style.removeProperty('height');
+            },
+            { signal },
+          );
         }}
       />
     </div>

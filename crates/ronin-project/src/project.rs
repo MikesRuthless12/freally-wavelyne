@@ -22,6 +22,7 @@
 //! 400,000 of them. FR-012 wants ten thousand operations undone in under 16 ms,
 //! which a linear scan per edit cannot do.
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -1348,15 +1349,43 @@ impl<'a> Staged<'a> {
             // review. ⚠ Exactly the shape of trap 18, one target along: an
             // operation is ONE gesture, so an edit inside it may depend on the
             // one before it.
-            (Target::ClipField { id, field }, after) => {
-                let staged: Option<Box<Clip>> = match self.clips.get(id) {
-                    Some(Some(clip)) => Some(clip.clone()),
-                    Some(None) => None,
-                    None => self.project.clips.get(id).cloned().map(Box::new),
-                };
-                if let Some(mut clip) = staged {
-                    let _ = write_clip_field(&mut clip, *field, after);
-                    self.clips.insert(*id, Some(clip));
+            //
+            // ⚠ **Only the two fields `check` actually reads, and it matters on
+            // the path a producer waits on.** Journal replay runs `absorb` over
+            // every edit in a session's whole history at open and at crash
+            // recovery, and staging a clip means heap-allocating a `Box` and deep
+            // cloning its name and content. `check_clip_field` consults a staged
+            // clip for `StartTick` and `LengthTicks` and nothing else — mutes,
+            // gains, names, colours and transposes are the bulk of a real journal
+            // and gain nothing from being carried.
+            (
+                Target::ClipField {
+                    id,
+                    field: field @ (ClipField::StartTick | ClipField::LengthTicks),
+                },
+                after,
+            ) => {
+                // ⚠ **Mutated in place once it is staged.** `ops::trim_clip`
+                // emits three edits for one clip, so cloning per edit is three
+                // deep copies where one is needed; a marquee move of forty clips
+                // is forty.
+                match self.clips.entry(*id) {
+                    // Already staged: written straight into, no second clone.
+                    Entry::Occupied(mut held) => {
+                        if let Some(clip) = held.get_mut() {
+                            let _ = write_clip_field(clip, *field, after);
+                        }
+                    }
+                    // ⚠ Never staged: cloned from the project, once. A clip
+                    // staged as `None` has been REMOVED by an earlier edit in this
+                    // gesture, and `Entry::Occupied` with a `None` inside is that
+                    // case — it must stay removed.
+                    Entry::Vacant(slot) => {
+                        if let Some(mut clip) = self.project.clips.get(id).cloned().map(Box::new) {
+                            let _ = write_clip_field(&mut clip, *field, after);
+                            slot.insert(Some(clip));
+                        }
+                    }
                 }
             }
             // ⚠ Everything else changes no identity and is read whole from the

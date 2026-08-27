@@ -683,6 +683,85 @@ pub fn move_clips_to(project: &Project, moves: &[(ClipId, TrackId, u64)]) -> Ges
     )
 }
 
+/// ⛔ **The part of a clip BEFORE a tick.**
+///
+/// ⛔ **The fade out belonged to the edge that is being cut away.** Carrying it
+/// onto the half that no longer ends there puts a fade in the middle of a
+/// continuous take — which is what a split sounds like when this is wrong.
+fn head_of(clip: &Clip, at_tick: u64) -> Clip {
+    Clip {
+        length_ticks: at_tick.saturating_sub(clip.start_tick),
+        fade_out: Fade::default(),
+        ..clip.clone()
+    }
+}
+
+/// ⛔ **The part of a clip AFTER a tick**, under a given id.
+///
+/// ⛔ **The material moves with the edge.** `content_offset_ticks` advances by
+/// exactly as much as the start did, or the tail replays the clip's opening —
+/// the single thing that makes a split a split rather than two truncations.
+///
+/// ⚠ `id` is the caller's: `split_clip` mints a new one for the right half,
+/// and `clear_span` reuses the original when the head is being thrown away.
+fn tail_of(clip: &Clip, at_tick: u64, id: ClipId) -> Clip {
+    let moved = at_tick.saturating_sub(clip.start_tick);
+    Clip {
+        id,
+        start_tick: at_tick,
+        length_ticks: clip.end_tick().saturating_sub(at_tick),
+        content_offset_ticks: clip.content_offset_ticks.saturating_add(moved),
+        // ⚠ And the fade in belonged to the other edge.
+        fade_in: Fade::default(),
+        ..clip.clone()
+    }
+}
+
+/// ⛔ **Empties a span on one track**, as edits.
+///
+/// Whatever occupies `[from, to)` is trimmed, split, or removed if the span
+/// swallows it whole. ⛔ **Nothing is destroyed**: every sample stays in its
+/// source file, the surviving pieces keep their content offsets, and the caller
+/// commits this as part of ONE operation so a single Undo puts it all back.
+///
+/// ⚠ Written as its own builder because more than one feature wants it:
+/// recording over a take is the first, and comping (TASK-059), loop-record and
+/// dropping a file onto occupied bars all clear a span the same way.
+///
+/// ⚠ **Whole-clip replaces, so the order of the edits cannot matter** — see
+/// `trim_clip`, which has to think about it.
+#[must_use]
+pub fn clear_span(project: &Project, track_id: TrackId, from: u64, to: u64) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    // ⚠ `clips_between` is half-open and already excludes a clip that merely
+    // TOUCHES `from` — see its own note. Back-to-back takes are the ordinary
+    // case, so that matters more than it looks.
+    for clip in project.clips_between(track_id, from, to) {
+        let keeps_head = clip.start_tick < from;
+        let keeps_tail = clip.end_tick() > to;
+
+        if !keeps_head && !keeps_tail {
+            edits.push(edit(Target::Clip { id: clip.id }, Value::Absent));
+            continue;
+        }
+        if keeps_tail {
+            // ⚠ A new id only when the head survives too, because then this is
+            // a split and there are two clips where there was one.
+            let id = if keeps_head { ClipId::new() } else { clip.id };
+            let tail = tail_of(clip, to, id);
+            edits.push(edit(Target::Clip { id }, Value::Clip(Box::new(tail))));
+        }
+        if keeps_head {
+            let head = head_of(clip, from);
+            edits.push(edit(
+                Target::Clip { id: clip.id },
+                Value::Clip(Box::new(head)),
+            ));
+        }
+    }
+    edits
+}
+
 /// ⛔ **A take lands, and what it covers gets out of the way** — one gesture.
 ///
 /// Owner's requirement, 2026-08-27: *"when you start a new recording it should
@@ -711,70 +790,17 @@ pub fn record_over(
     length_ticks: u64,
     name: impl Into<String>,
 ) -> Gesture {
-    let end_tick = start_tick.saturating_add(length_ticks);
-    let mut edits = Vec::new();
-
-    for clip in project.clips_between(track_id, start_tick, end_tick) {
-        let clip_end = clip.end_tick();
-        // ⚠ Touching at an edge is not overlapping. A take that starts exactly
-        // where the last one ended must leave it alone.
-        if clip_end <= start_tick || clip.start_tick >= end_tick {
-            continue;
-        }
-
-        let keeps_left = clip.start_tick < start_tick;
-        let keeps_right = clip_end > end_tick;
-
-        if !keeps_left && !keeps_right {
-            edits.push(edit(Target::Clip { id: clip.id }, Value::Absent));
-            continue;
-        }
-
-        if keeps_right {
-            // The part after the take. ⛔ Its content offset moves by exactly
-            // as much as its start did, for the reason `split_clip` gives: a
-            // piece that kept its old offset replays the material from the
-            // beginning.
-            let moved = end_tick - clip.start_tick;
-            let right = Clip {
-                id: if keeps_left { ClipId::new() } else { clip.id },
-                start_tick: end_tick,
-                length_ticks: clip_end - end_tick,
-                content_offset_ticks: clip.content_offset_ticks.saturating_add(moved),
-                // ⚠ The fade in belonged to the edge the take just covered.
-                fade_in: Fade::default(),
-                ..clip.clone()
-            };
-            edits.push(edit(
-                Target::Clip { id: right.id },
-                Value::Clip(Box::new(right)),
-            ));
-        }
-
-        if keeps_left {
-            let left = Clip {
-                length_ticks: start_tick - clip.start_tick,
-                // ⚠ And the fade out belonged to the other edge.
-                fade_out: Fade::default(),
-                ..clip.clone()
-            };
-            edits.push(edit(
-                Target::Clip { id: clip.id },
-                Value::Clip(Box::new(left)),
-            ));
-        }
-    }
-
-    let source_id = source.id;
-    let clip = audio_clip(track_id, source_id, start_tick, length_ticks, name);
-    edits.push(edit(
-        Target::AudioSource { id: source_id },
-        Value::AudioSource(Box::new(source)),
-    ));
-    edits.push(edit(
-        Target::Clip { id: clip.id },
-        Value::Clip(Box::new(clip)),
-    ));
+    let mut edits = clear_span(
+        project,
+        track_id,
+        start_tick,
+        start_tick.saturating_add(length_ticks),
+    );
+    // ⚠ **`import_audio`, not a copy of it.** Its two edits go source before
+    // clip and that order is load-bearing — a rule that belongs in one place,
+    // stated once, in the builder that owns it.
+    let (_, mut landing) = import_audio(source, track_id, start_tick, length_ticks, name);
+    edits.append(&mut landing);
     (OpKind::AddClip, edits)
 }
 
@@ -794,24 +820,11 @@ pub fn split_clip(project: &Project, id: ClipId, at_tick: u64) -> Option<Gesture
     if at_tick <= clip.start_tick || at_tick >= clip.end_tick() {
         return None;
     }
-    let left_length = at_tick - clip.start_tick;
-    let right = Clip {
-        id: ClipId::new(),
-        start_tick: at_tick,
-        length_ticks: clip.length_ticks - left_length,
-        // ⛔ The material moves with the edge. See above.
-        content_offset_ticks: clip.content_offset_ticks.saturating_add(left_length),
-        // ⚠ The fade in stays on the left half and the fade out on the right.
-        // A split that copied both onto both halves would put a fade in the
-        // middle of a continuous take.
-        fade_in: Fade::default(),
-        ..clip.clone()
-    };
-    let left = Clip {
-        length_ticks: left_length,
-        fade_out: Fade::default(),
-        ..clip.clone()
-    };
+    // ⚠ **The two halves come from `head_of`/`tail_of`**, which `clear_span`
+    // also uses. The content-offset rule and the fade ownership are the pair
+    // most easily got wrong, so they live in exactly one place.
+    let left = head_of(clip, at_tick);
+    let right = tail_of(clip, at_tick, ClipId::new());
     Some((
         OpKind::TrimClip,
         vec![
@@ -985,16 +998,29 @@ pub fn move_clips(moves: &[(ClipId, u64)]) -> Gesture {
 /// clip that most needed it. Emitting the shorter length first makes every
 /// intermediate no longer than the longer of the two ends.
 ///
-/// ⚠ It takes the clip's current start so it can make that choice. A builder
-/// that cannot see what it is editing cannot order its own edits.
+/// ⚠ **It reads the clip's current start itself**, like `split_clip`,
+/// `move_clips_to`, `duplicate_clips` and `record_over` do — a builder that
+/// cannot see what it is editing cannot order its own edits, and making the
+/// caller fetch it leaks that reasoning out of the one place it belongs. ⚠ A
+/// clip that is not in the project keeps the old order; the edit will be refused
+/// by `check` anyway, which is where a missing clip should be reported.
+///
+/// ⚠ **The deeper fix is in `apply`, and is deliberately not taken here.**
+/// `Project::apply` runs `check` then `absorb` per edit, so it demands every
+/// INTERMEDIATE state be legal when the invariant the model needs is that the
+/// state after the whole gesture is. Two builders now carry hand-reasoned edit
+/// order — this one and `remove_track`. Recorded in HANDOFF.
 #[must_use]
 pub fn trim_clip(
-    from_start_tick: u64,
+    project: &Project,
     id: ClipId,
     start_tick: u64,
     length_ticks: u64,
     content_offset: u64,
 ) -> Gesture {
+    let from_start_tick = project
+        .clip(id)
+        .map_or(start_tick, |found| found.start_tick);
     let start = edit(
         Target::ClipField {
             id,

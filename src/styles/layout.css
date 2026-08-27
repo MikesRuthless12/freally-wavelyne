@@ -544,7 +544,7 @@
   text-align: center;
 }
 
-.ronin-transport-countin[data-counting='false'] {
+.ronin-transport-countin[data-showing='false'] {
   /* ⚠ Space kept, ink gone. */
   visibility: hidden;
 }

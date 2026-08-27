@@ -42,7 +42,7 @@ import { selectStrip } from '../../state/mixer';
 import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
 
-import { paint, readPalette, type Frame, type Palette } from './draw';
+import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
 import {
   clipsInMarquee,
   fadeInAfter,
@@ -196,25 +196,9 @@ export function Timeline() {
     const holder = box.current;
     if (element === null || holder === null || view === undefined) return;
 
-    const width = holder.clientWidth;
-    const height = holder.clientHeight;
-    if (width === 0 || height === 0) return;
-
-    // ⚠ The backing store follows the device pixel ratio, or every line is
-    // blurred on a scaled display — which is most of them.
-    const ratio = Math.min(3, window.devicePixelRatio || 1);
-    if (
-      element.width !== Math.round(width * ratio) ||
-      element.height !== Math.round(height * ratio)
-    ) {
-      element.width = Math.round(width * ratio);
-      element.height = Math.round(height * ratio);
-      element.style.width = `${width}px`;
-      element.style.height = `${height}px`;
-    }
-    const ctx = element.getContext('2d');
-    if (ctx === null) return;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const prepared = prepareCanvas(element, holder);
+    if (prepared === null) return;
+    const { ctx, width, height } = prepared;
 
     if (palette.current === null) palette.current = readPalette(holder);
 
@@ -394,8 +378,7 @@ export function Timeline() {
     const nowTick = xToTick(x, scrollTicks, pixelsPerTick);
     // ⛔ **One function, shared with the commit** — see `layout.landedTick`.
     const anchor = g.hit.clip.startTick;
-    const { grid, from: gridFrom } = gridAt(nowTick);
-    const landed = landedTick(anchor, g.fromTick, nowTick, grid, gridFrom);
+    const landed = landedTick(anchor, g.fromTick, nowTick, gridAt(nowTick));
     const row = rowAt(rows, y, scrollY);
     gesture.current = {
       ...g,

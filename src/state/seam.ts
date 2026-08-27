@@ -169,17 +169,41 @@ export const useArrangement = create<ArrangementStore>(() => ({
  * successful `post` in `state/project.ts` — which is the only code that knows
  * the producer has moved on from it.
  */
+/**
+ * ⚠ **Whether a reply really is a `SeamState`.**
+ *
+ * A predicate rather than a check of the two fields whose absence happened to
+ * throw: `summary` is propagated unchecked otherwise, and the next field
+ * `absorb` learns to read would be unguarded again.
+ */
+export function isSeamState(value: unknown): value is SeamState {
+  if (typeof value !== 'object' || value === null) return false;
+  const shape = value as Partial<SeamState>;
+  return (
+    shape.summary !== undefined &&
+    shape.mixer !== undefined &&
+    Array.isArray(shape.mixer.strips) &&
+    shape.arrangement !== undefined
+  );
+}
+
 export function absorb(state: SeamState | undefined): void {
   if (state === undefined) return;
-  // ⛔ **A reply of the wrong shape must not take the window down.**
-  // Fourteen commands answer with a `SeamState` and this reads three fields out
-  // of it. A command that answered with something else — the exact bug Phase
-  // Gate 4 found four times, where `project_undo` sent a bare `ProjectSummary`
-  // — threw a `TypeError` HERE, in an un-awaited promise, so the press did
-  // nothing, the next state update never ran, and nothing said why. ⚠ Bailing
-  // leaves the previous state standing, which is the honest reading of a reply
-  // that cannot be understood.
-  if (state.mixer === undefined || state.arrangement === undefined) return;
+  // ⛔ **A reply of the wrong shape must not take the window down — and must
+  // not be silent either.** Fourteen commands answer with a `SeamState` and this
+  // reads three fields out of it. A command that answered with something else —
+  // the exact bug Phase Gate 4 found four times, where `project_undo` sent a
+  // bare `ProjectSummary` — threw a `TypeError` HERE, in an un-awaited promise,
+  // so the press did nothing, the next state update never ran, and **nothing
+  // said why**. ⚠ Bailing alone would fix only half of that: the press would
+  // still do nothing and still say nothing. So the stores that would have been
+  // updated are told, through the `problem` each of them already carries.
+  if (!isSeamState(state)) {
+    const problem = 'Ronin could not read the answer to that. Nothing has changed.';
+    useMixer.setState({ problem });
+    useArrangement.setState({ problem });
+    return;
+  }
   useProject.setState({ summary: state.summary });
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });

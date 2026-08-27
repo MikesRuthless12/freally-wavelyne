@@ -26,7 +26,7 @@ import { SUBTICKS_PER_TICK, edit, locateTick, snapTick } from '../../state/arran
 import { playheadNow, usePlayheadPosition } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
 
-import { readPalette, type Palette } from './draw';
+import { prepareCanvas, readPalette, type Palette } from './draw';
 import { hexOf, tickToX, xToTick } from './layout';
 
 /** How wide the end-marker handle is, in pixels. */
@@ -61,28 +61,11 @@ export function Ruler() {
     const element = canvas.current;
     const holder = box.current;
     if (element === null || holder === null || view === undefined) return;
-    const width = holder.clientWidth;
-    const height = holder.clientHeight;
-    if (width === 0 || height === 0) return;
-
-    const ratio = Math.min(3, window.devicePixelRatio || 1);
-    // ⚠ **Both dimensions.** Testing the width alone leaves a backing store
-    // the wrong HEIGHT whenever the ruler's own row changes — a splitter drag, a
-    // window moved to a display at another scale factor — and the ruler then
-    // draws its bar numbers stretched or clipped until the width happens to
-    // change too.
-    if (
-      element.width !== Math.round(width * ratio) ||
-      element.height !== Math.round(height * ratio)
-    ) {
-      element.width = Math.round(width * ratio);
-      element.height = Math.round(height * ratio);
-      element.style.width = `${width}px`;
-      element.style.height = `${height}px`;
-    }
-    const ctx = element.getContext('2d');
-    if (ctx === null) return;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    // ⚠ Shared with the timeline's canvas — see `prepareCanvas`, which is
+    // where the both-dimensions rule and the DPR clamp live.
+    const prepared = prepareCanvas(element, holder);
+    if (prepared === null) return;
+    const { ctx, width, height } = prepared;
     if (palette.current === null) palette.current = readPalette(holder);
     const colours = palette.current;
 

@@ -433,21 +433,13 @@ pub fn gesture(
             start_tick,
             length_ticks,
             content_offset_ticks,
-        } => {
-            let id = clip_id(clip)?;
-            // ⚠ Where it starts *now*, so the builder can put the edit that
-            // shortens the clip first — see `ops::trim_clip`.
-            let from = project
-                .clip(id)
-                .map_or(*start_tick, |found| found.start_tick);
-            Ok(ops::trim_clip(
-                from,
-                id,
-                *start_tick,
-                *length_ticks,
-                *content_offset_ticks,
-            ))
-        }
+        } => Ok(ops::trim_clip(
+            project,
+            clip_id(clip)?,
+            *start_tick,
+            *length_ticks,
+            *content_offset_ticks,
+        )),
         ArrangementEdit::SplitClips { clips, at_tick } => {
             // ⛔ **One operation for the whole stroke.** A blade drawn across
             // four clips is one gesture, so undoing it is one press — see

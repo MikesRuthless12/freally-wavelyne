@@ -59,35 +59,6 @@ const { calls, callBackend, callBackendResult, hasBackend } = vi.hoisted(() => {
 
 vi.mock('../../lib/backend', () => ({ callBackend, callBackendResult, hasBackend }));
 
-/**
- * ⚠ **A hand-driven animation frame.**
- *
- * The components that follow the playhead run their own `requestAnimationFrame`
- * loop on purpose — a readout that re-rendered React sixty times a second is the
- * bug Phase Gate 4 found in four places at once. Fake timers cannot drive that:
- * the loop re-registers itself, so an advancing clock either runs it forever or
- * leaves a timer behind that `cancelAnimationFrame` is then blamed for clearing.
- * This holds the one pending callback and runs it when the test says so.
- */
-function frames() {
-  let queued: FrameRequestCallback | null = null;
-  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
-    queued = fn;
-    return 1;
-  });
-  vi.stubGlobal('cancelAnimationFrame', () => {
-    queued = null;
-  });
-  return async function frame(): Promise<void> {
-    await act(async () => {
-      const run = queued;
-      queued = null;
-      run?.(0);
-      await Promise.resolve();
-    });
-  };
-}
-
 function status(overrides: Partial<AudioStatus> = {}): AudioStatus {
   return {
     running: true,
@@ -268,32 +239,37 @@ describe('the transport', () => {
     // rapping/singing"*. ⚠ The number comes from the engine, over the meter
     // snapshot — a timer of the page's own would drift against the audio thread
     // by exactly the amount that matters.
-    const { useMeterState } = await import('../../state/meters');
-    const frame = frames();
-
-    try {
-      render(<TransportBar />);
-      const readout = screen.getByTestId('transport-countin');
-      // ⚠ Nothing to count: blank, and the space kept so the strip does not
-      // jump under a producer about to perform.
-      await frame();
-      expect(readout).toHaveAttribute('data-counting', 'false');
-
+    const { publishSnapshot } = await import('../../state/meters');
+    const publish = (countIn: number): void => {
       act(() => {
-        useMeterState.setState({
-          snapshot: {
-            overflowed: false,
-            channels: [],
-            transport: { position: 0, state: 'countingIn', xruns: 0, seconds: 0, countIn: 3.2 },
+        publishSnapshot({
+          overflowed: false,
+          channels: [],
+          transport: {
+            position: 0,
+            state: countIn > 0 ? 'countingIn' : 'stopped',
+            xruns: 0,
+            seconds: 0,
+            countIn,
           },
         });
       });
-      await frame();
-      expect(readout).toHaveAttribute('data-counting', 'true');
-      // ⚠ Rounded UP: at 3.2 s left a producer has not missed anything.
-      expect(readout).toHaveTextContent('4');
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    };
+
+    render(<TransportBar />);
+    const readout = screen.getByTestId('transport-countin');
+    // ⚠ Nothing to count: blank, and the space kept so the strip does not
+    // jump under a producer about to perform.
+    publish(0);
+    expect(readout).toHaveAttribute('data-showing', 'false');
+
+    publish(3.2);
+    expect(readout).toHaveAttribute('data-showing', 'true');
+    // ⚠ Rounded UP: at 3.2 s left a producer has not missed anything.
+    expect(readout).toHaveTextContent('4');
+
+    // ⛔ And it counts DOWN rather than sitting on one number.
+    publish(1.1);
+    expect(readout).toHaveTextContent('2');
   });
 });

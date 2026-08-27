@@ -12,6 +12,7 @@
  * hidden is not doing 60 fetches a second for nobody.
  */
 
+import { useEffect, useRef, type RefObject } from 'react';
 import { create } from 'zustand';
 
 import {
@@ -58,6 +59,19 @@ function feedTakeEnvelope(snapshot: MeterSnapshot): void {
 
 /** How many components currently want meters. */
 let watchers = 0;
+/**
+ * ⛔ **Everything that follows the playhead, on ONE loop.**
+ *
+ * This module's own header says *"one poller for the whole application, not one
+ * per strip"*, and the readout and the count-in each opened a
+ * `requestAnimationFrame` loop beside it. Three loops is the smaller problem.
+ * The real ones: `tick` **skips a frame** when a read is still in flight, so a
+ * private loop runs its body on frames where the data has not changed; and
+ * neither of them took a `watchMeters` subscription, so with the arrangement and
+ * the mixer both closed the poller was **not running at all** and a count-in
+ * would have counted down to nothing.
+ */
+const listeners = new Set<(snapshot: MeterSnapshot) => void>();
 /** The `requestAnimationFrame` handle, when the loop is running. */
 let frame: number | undefined;
 /** ⚠ Guards against two reads overlapping on a slow frame — see `tick`. */
@@ -74,19 +88,32 @@ function tick(): void {
   reading = true;
   void readMeters()
     .then((snapshot) => {
-      if (snapshot !== null) {
-        useMeterState.setState({ snapshot });
-        // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine
-        // just published, and nowhere else. It is the same accumulator-drained
-        // peak the meters draw, so the waveform a producer watches while they
-        // sing and the level they see on the strip cannot disagree. See
-        // `state/takeScope.ts`.
-        feedTakeEnvelope(snapshot);
-      }
+      if (snapshot !== null) publishSnapshot(snapshot);
     })
     .finally(() => {
       reading = false;
     });
+}
+
+/**
+ * ⛔ **Everything one snapshot causes, in the order it causes it.**
+ *
+ * ⚠ Its own function rather than the body of `tick`'s `then`, so a test can
+ * drive the exact path the poller drives. A test that wrote `useMeterState`
+ * directly would assert on a component that never heard anything, and would go
+ * green the day its subscription broke — which is the whole class of bug this
+ * project keeps finding.
+ */
+export function publishSnapshot(snapshot: MeterSnapshot): void {
+  useMeterState.setState({ snapshot });
+  // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine just
+  // published, and nowhere else. It is the same accumulator-drained peak the
+  // meters draw, so the waveform a producer watches while they sing and the
+  // level they see on the strip cannot disagree. See `state/takeScope.ts`.
+  feedTakeEnvelope(snapshot);
+  // ⚠ After the state, so a listener that reads the store sees this snapshot
+  // rather than the one before it.
+  for (const listener of listeners) listener(snapshot);
 }
 
 /**
@@ -105,6 +132,63 @@ export function watchMeters(): () => void {
       frame = undefined;
       watchers = 0;
     }
+  };
+}
+
+/**
+ * ⛔ **Writes a text node from every snapshot the engine publishes.**
+ *
+ * ⛔ **For the readouts that must not re-render React.** Phase Gate 4 found the
+ * arrangement, the ruler, the timeline and the transport bar all re-rendering
+ * sixty times a second for a value nothing drew, tearing down and re-registering
+ * their frame loops as they went. A number that changes every frame is exactly
+ * that shape, so it is written straight into the DOM and React never hears.
+ *
+ * ⚠ **It rides the meter poller rather than opening a loop.** One loop for the
+ * application — see `listeners` — which also means the caller gets a
+ * `watchMeters` subscription without having to remember one, and the callback
+ * fires once per **actual** snapshot rather than once per frame.
+ *
+ * ⚠ **The DOM is touched only when the text changes.** Most snapshots produce
+ * the same string, and a text-node write invalidates layout. `data-showing` says
+ * whether there is anything to read, so a caller can keep the space and drop the
+ * ink rather than unmounting and reflowing whatever is beside it.
+ */
+export function useSnapshotText(
+  node: RefObject<HTMLElement | null>,
+  render: (snapshot: MeterSnapshot) => string,
+): void {
+  // ⚠ Held in a ref so a `render` that closes over changing props does not
+  // re-subscribe — the subscription is to the poller, not to the callback.
+  const latest = useRef(render);
+  latest.current = render;
+
+  useEffect(() => {
+    let shown: string | null = null;
+    return onSnapshot((snapshot) => {
+      const element = node.current;
+      if (element === null) return;
+      const next = latest.current(snapshot);
+      if (next === shown) return;
+      shown = next;
+      element.textContent = next;
+      element.dataset.showing = next === '' ? 'false' : 'true';
+    });
+  }, [node]);
+}
+
+/**
+ * Calls `listener` with every snapshot, and keeps the poller running meanwhile.
+ *
+ * ⚠ Returns the unsubscribe, which also releases the poller — see
+ * `watchMeters`, which is reference-counted for exactly this.
+ */
+export function onSnapshot(listener: (snapshot: MeterSnapshot) => void): () => void {
+  listeners.add(listener);
+  const release = watchMeters();
+  return () => {
+    listeners.delete(listener);
+    release();
   };
 }
 

@@ -92,6 +92,45 @@ export interface Frame {
   } | null;
 }
 
+/**
+ * ⛔ **Sizes a canvas to its holder and hands back a context ready to draw in.**
+ *
+ * ⚠ **Both dimensions, every time.** Checking the width alone leaves a backing
+ * store the wrong HEIGHT whenever the element's own row changes — a splitter
+ * drag, a window moved to a display at another scale factor — and the canvas
+ * then draws stretched or clipped until the width happens to change too. The
+ * ruler shipped three phases like that.
+ *
+ * ⚠ **The ratio is clamped at 3.** A backing store follows the device pixel
+ * ratio or every line is blurred on a scaled display, which is most of them; past
+ * 3 it is memory for nothing.
+ *
+ * Answers `null` when there is nothing to draw on yet — a zero-sized holder, or a
+ * context this browser will not give.
+ */
+export function prepareCanvas(
+  element: HTMLCanvasElement,
+  holder: HTMLElement,
+): { ctx: CanvasRenderingContext2D; width: number; height: number } | null {
+  const width = holder.clientWidth;
+  const height = holder.clientHeight;
+  if (width === 0 || height === 0) return null;
+
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  const wanted = { width: Math.round(width * ratio), height: Math.round(height * ratio) };
+  if (element.width !== wanted.width || element.height !== wanted.height) {
+    element.width = wanted.width;
+    element.height = wanted.height;
+    element.style.width = `${width}px`;
+    element.style.height = `${height}px`;
+  }
+
+  const ctx = element.getContext('2d');
+  if (ctx === null) return null;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { ctx, width, height };
+}
+
 /** How tall a clip's name bar is. */
 const CLIP_HEADER = 14;
 

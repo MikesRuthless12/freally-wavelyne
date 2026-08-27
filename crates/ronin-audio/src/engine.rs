@@ -123,6 +123,17 @@ pub struct Controls {
     /// ⚠ An `f64` in an `AtomicU64` rather than a float atomic, which Rust
     /// does not have. The alternative is a lock on the audio thread.
     count_in_left: AtomicU64,
+    /// ⛔ **Where the playhead is in SECONDS**, as `f64` bits, published by the
+    /// callback.
+    ///
+    /// ⛔ **Computed HERE, over the transport's own tempo map.** It was worked
+    /// out on the protocol thread from `Audio::last_timing` — a second copy of
+    /// the same map behind a `Mutex` — which is the *"a second copy is a second
+    /// answer that can disagree"* this whole struct's note argues against. And
+    /// it answered **0.0** whenever the `try_lock` lost, so the readout snapped
+    /// to the start of the session for a frame: a readout that lies, which is
+    /// the one thing this path exists to prevent.
+    seconds: AtomicU64,
 }
 
 impl Controls {
@@ -159,6 +170,12 @@ impl Controls {
     #[must_use]
     pub fn metronome(&self) -> bool {
         self.metronome.load(Ordering::Acquire)
+    }
+
+    /// ⛔ **Where the playhead is, in seconds**, over the project's tempo map.
+    #[must_use]
+    pub fn seconds(&self) -> f64 {
+        f64::from_bits(self.seconds.load(Ordering::Acquire))
     }
 
     /// ⛔ **How many seconds until recording starts**, or zero.
@@ -311,6 +328,12 @@ impl Controls {
             transport.count_in_seconds_left().to_bits(),
             Ordering::Release,
         );
+        // ⚠ And the playhead in seconds, from the SAME map on the SAME thread,
+        // so the two numbers beside each other cannot disagree.
+        let seconds = transport
+            .tempo()
+            .seconds_at(transport.position() / crate::transport::SUBTICKS_PER_TICK);
+        self.seconds.store(seconds.to_bits(), Ordering::Release);
     }
 }
 

@@ -6,14 +6,19 @@
  * just 5:00 of 120 min"* — and *"for the end of the track and the 120 min.
  * total"*. It read `5:00 of 120 min` and nothing else, so a producer watching a
  * take go by had no number for where it was.
+ *
+ * ⚠ **These drive `publishSnapshot`, the path the poller drives.** Writing the
+ * store directly would assert on a component that never heard anything, and
+ * would go green the day the subscription broke.
  */
 
 import { act, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
+import type { MeterSnapshot } from '../../lib/meterBridge';
 
 vi.mock('../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -22,7 +27,7 @@ vi.mock('../../lib/backend', () => ({
 }));
 
 const { Readout } = await import('./Readout');
-const { useMeterState } = await import('../../state/meters');
+const { publishSnapshot } = await import('../../state/meters');
 const { SUBTICKS_PER_TICK } = await import('../../state/arrangement');
 
 const PPQ = 960;
@@ -38,60 +43,33 @@ function view(): ArrangementView {
   } as unknown as ArrangementView;
 }
 
-/** Publishes a playhead the way the meter snapshot does. */
-function playheadAt(tick: number, seconds: number): void {
-  useMeterState.setState({
-    snapshot: {
-      overflowed: false,
-      channels: [],
-      transport: {
-        position: tick * SUBTICKS_PER_TICK,
-        state: 'playing',
-        xruns: 0,
-        seconds,
-        countIn: 0,
-      },
+/** A snapshot carrying the playhead at `tick`. */
+function at(tick: number, seconds: number): MeterSnapshot {
+  return {
+    overflowed: false,
+    channels: [],
+    transport: {
+      position: tick * SUBTICKS_PER_TICK,
+      state: 'playing',
+      xruns: 0,
+      seconds,
+      countIn: 0,
     },
-  });
+  };
 }
 
-/**
- * ⚠ **A hand-driven animation frame.**
- *
- * The readout runs its own `requestAnimationFrame` loop on purpose — see
- * `Readout`. Fake timers cannot drive that: the loop re-registers itself, so an
- * advancing clock either runs it forever or leaves a timer behind that
- * `cancelAnimationFrame` is then blamed for clearing. This holds the one pending
- * callback and runs it when the test says so.
- */
-let queued: FrameRequestCallback | null = null;
-
-async function frame(): Promise<void> {
-  await act(async () => {
-    const run = queued;
-    queued = null;
-    run?.(0);
-    await Promise.resolve();
+/** Publishes a snapshot the way the poller does. */
+function publish(snapshot: MeterSnapshot): void {
+  act(() => {
+    publishSnapshot(snapshot);
   });
 }
 
 describe('the arrangement readout', () => {
-  beforeEach(() => {
-    queued = null;
-    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
-      queued = fn;
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {
-      queued = null;
-    });
-  });
-
-  it('⛔ shows the playhead, the end of the track and the ceiling', async () => {
-    // Two bars and one beat in, at 4/4 — bar 3, beat 2 — and 4.25 seconds.
-    playheadAt(2 * 4 * PPQ + PPQ, 4.25);
+  it('⛔ shows the playhead, the end of the track and the ceiling', () => {
     render(<Readout view={view()} />);
-    await frame();
+    // Two bars and one beat in, at 4/4 — bar 3, beat 2 — and 4.25 seconds.
+    publish(at(2 * 4 * PPQ + PPQ, 4.25));
 
     const shown = screen.getByTestId('arrangement-length').textContent ?? '';
     expect(shown).toContain('3.2');
@@ -103,14 +81,12 @@ describe('the arrangement readout', () => {
     expect(shown).toContain('120');
   });
 
-  it('⛔ follows the playhead without React re-rendering', async () => {
-    playheadAt(0, 0);
+  it('⛔ follows the playhead without React re-rendering', () => {
     render(<Readout view={view()} />);
-    await frame();
+    publish(at(0, 0));
     const before = screen.getByTestId('arrangement-length').textContent ?? '';
 
-    playheadAt(8 * 4 * PPQ, 64.5);
-    await frame();
+    publish(at(8 * 4 * PPQ, 64.5));
     const after = screen.getByTestId('arrangement-length').textContent ?? '';
 
     expect(after).not.toBe(before);

@@ -93,6 +93,69 @@ together — the whole `v0.2.0` rung.
   session — blank for exactly the people who most need the status bar. The
   gesture that moved *last* now answers.
 
+### Added — recording, as a producer actually works (2026-08-26 and 27)
+
+- **A finished take becomes a clip on the armed track.** It used to write a
+  `.wav`, report where it was, and leave the timeline empty.
+- **Each take is its own clip**, and two takes back to back both land — so the
+  material for comping is there rather than one take quietly replacing another
+  on the disk.
+- **A new take replaces what it covers.** Punch in over an existing take and the
+  old audio stops dead where the new one starts. ⛔ **Nothing is destroyed**:
+  the displaced clips are trimmed and split, every sample stays in its source
+  file, and one press of Undo puts it all back.
+- **The waveform draws while you sing**, growing under the playhead — from the
+  engine's own metered peak, so what you watch and the level on your strip
+  cannot disagree. A silent take still draws its clip, at its real length.
+- **The metronome makes a sound.** It had a project setting, an operation and an
+  engine flag, and no path joining any of them — the clicks were computed every
+  block and read by nothing. There is now a voice, a switch in the transport
+  strip, and a count-in you can hear.
+- **A count-in you can see.** The seconds left before recording starts are shown
+  where you can catch them out of the corner of an eye, counted by the audio
+  thread rather than by a timer on the page.
+- **The arrangement says where the playhead is** — bar and beat, the time, where
+  the track ends, and the two-hour ceiling. It used to say only how long the
+  project was.
+- **One track selection across the mixer and the arrangement**, so Record cannot
+  capture into a track you were not looking at.
+- **Stop twice returns the playhead to the beginning.**
+- **Fades cannot cross.** Pulling a fade-in past the fade-out clamps against the
+  room the other leaves.
+- **Track names are capped and legible.** The arrangement's headers give the name
+  its own line — six 24 px buttons in a 196 px header had left it about ten.
+
+### Fixed — the seams three reviews found (2026-08-27)
+
+- **A gesture's later edits were validated against the project as it was before
+  its earlier ones.** And once that was fixed, trimming the left edge of a clip
+  that ended on the two-hour ceiling was refused: the intermediate state ran past
+  the end even though the final state did not.
+- **The snap grid ignored every time-signature change after the first.** A
+  session that moves to 6/8 at bar 33 snapped the rest of the arrangement to 4/4
+  bars — and even the right grid was counted from tick zero rather than from
+  where the metre changed, so clips landed between the bar lines you could see.
+- **Scrolling fast could leave the timeline showing bars you had already scrolled
+  away from**, and claiming to have loaded ones it never did.
+- **The row bands inverted as you scrolled**, which is the row-following they
+  exist for.
+- **A cancelled track-height drag left the header the wrong size** for the rest
+  of the session.
+- **The recovery journal could silently discard everything after an oversized
+  record** and report the file as an ordinary crash truncation.
+- **A `.wav` carrying an empty `LIST`, `fact` or `PAD ` chunk before `fmt ` was
+  rejected as truncated** — no waveform, and the clip played silence.
+- **A reply of the wrong shape took the window down** rather than being refused.
+
+### Removed
+
+- **The arrangement's file-drop target**, which could never have worked. The
+  webview never sees a file drag — Tauri owns the drop — and even if it did, a
+  path supplied by the page is exactly the thing this product refuses to accept.
+  ⚠ Importing audio is unaffected: it is reachable through the file picker.
+  A real drop has to be handled in Rust, and that is a design decision rather
+  than a bug fix.
+
 ### Fixed — what the phase gate found by driving the built application
 
 ⚠ Every one of these passed the full test suite and failed in a producer's

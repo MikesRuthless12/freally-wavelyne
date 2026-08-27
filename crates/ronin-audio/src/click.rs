@@ -43,7 +43,7 @@ const PEAK: f32 = 0.22;
 /// ⚠ Retriggering rather than mixing two voices is deliberate: two clicks close
 /// enough to overlap are a tempo nobody counts against, and the newer one is the
 /// one the producer is listening for.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct Metronome {
     /// Where the sine is, in radians.
     phase: f32,
@@ -51,19 +51,33 @@ pub struct Metronome {
     step: f32,
     /// Samples left in this click.
     left: u32,
-    /// How long this click started out, so the envelope knows where it is.
-    length: u32,
+    /// ⚠ **One over the click's length**, not the length.
+    ///
+    /// The envelope needs `left / length` per sample, and a float divide is
+    /// twenty cycles that will not pipeline. Reciprocating once per click makes
+    /// it a multiply — on the audio thread, per sample, for the life of the
+    /// product.
+    inv_length: f32,
+}
+
+impl Default for Metronome {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Metronome {
     /// A silent voice.
+    ///
+    /// ⚠ Written out rather than derived: `Default::default` is not `const`,
+    /// and this has to be constructible before the stream opens.
     #[must_use]
     pub const fn new() -> Self {
         Self {
             phase: 0.0,
             step: 0.0,
             left: 0,
-            length: 0,
+            inv_length: 0.0,
         }
     }
 
@@ -82,8 +96,11 @@ impl Metronome {
             self.step = std::f32::consts::TAU * hz / rate as f32;
         }
         self.phase = 0.0;
-        self.length = length.max(1);
-        self.left = self.length;
+        self.left = length.max(1);
+        #[allow(clippy::cast_precision_loss)]
+        {
+            self.inv_length = 1.0 / self.left as f32;
+        }
     }
 
     /// Whether a click is still sounding.
@@ -109,6 +126,14 @@ impl Metronome {
         if channels == 0 {
             return;
         }
+        // ⛔ **Nothing to do is nothing done.** The metronome is off for most of
+        // most sessions, and without this the frame walk below runs in full every
+        // block anyway — forty-eight thousand dead iterations a second, on the
+        // audio thread, for ever. A silent voice with no incoming clicks cannot
+        // become audible part-way through a block.
+        if clicks.is_empty() && self.left == 0 {
+            return;
+        }
         let mut next = 0;
         for frame in 0..frames {
             // ⚠ A `while`, not an `if`: two clicks on one frame would otherwise
@@ -121,13 +146,12 @@ impl Metronome {
                 continue;
             }
 
-            #[allow(clippy::cast_precision_loss)]
-            let progress = 1.0 - (self.left as f32 / self.length as f32);
             // ⚠ Squared, so it decays like something struck rather than fading
             // out linearly — a linear tail is what makes a click sound like a
-            // beep.
-            let fall = (1.0 - progress) * (1.0 - progress);
-            let value = self.phase.sin() * fall * PEAK;
+            // beep. ⚠ A multiply, not a divide: see `inv_length`.
+            #[allow(clippy::cast_precision_loss)]
+            let fall = self.left as f32 * self.inv_length;
+            let value = self.phase.sin() * fall * fall * PEAK;
             self.phase += self.step;
             if self.phase > std::f32::consts::TAU {
                 self.phase -= std::f32::consts::TAU;
@@ -136,9 +160,13 @@ impl Metronome {
 
             // ⚠ Every device lane, at the same level: a metronome that is
             // panned is one a producer hears in one ear.
+            //
+            // ⚠ **One bounds check for the frame, not one per lane.** The
+            // `Option` on a per-sample `get_mut` is a branch the optimiser cannot
+            // see through, so the broadcast never vectorises.
             let base = frame * channels;
-            for lane in 0..channels {
-                if let Some(sample) = out.get_mut(base + lane) {
+            if let Some(lanes) = out.get_mut(base..base + channels) {
+                for sample in lanes {
                     *sample += value;
                 }
             }

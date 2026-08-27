@@ -235,27 +235,6 @@ fn start_playback(app: tauri::AppHandle) {
             let position = audio.controls.position();
             // ⚠ The device's rate, re-read each pass: a reopen after an
             // unplug can come back at a different one.
-            let rate = session_rate(&audio);
-            if let Ok(mut playback) = audio.playback.lock() {
-                playback.set_sample_rate(rate);
-            }
-            let Ok(frame) = with_session(&project, |session| {
-                let tick = position / ronin_audio::transport::SUBTICKS_PER_TICK;
-                let seconds = ronin_project::timeline::seconds_at(
-                    tick,
-                    session.project().ppq(),
-                    session.project().tempo_map(),
-                );
-                #[allow(
-                    clippy::cast_precision_loss,
-                    clippy::cast_possible_truncation,
-                    clippy::cast_sign_loss
-                )]
-                let frame = (seconds * f64::from(rate)) as u64;
-                frame
-            }) else {
-                continue;
-            };
 
             // ⛔ **The lock is held for the planning and given back before a
             // single byte is read.** See the note on this function.
@@ -273,8 +252,32 @@ fn start_playback(app: tauri::AppHandle) {
             // among them — to the end of the enclosing statement, which holds
             // the project's lock across the read this whole shape exists to
             // avoid.
+            // ⚠ **Where the playhead is AND what to play, under one acquisition
+            // of each lock.** This used to take the project's lock to convert the
+            // position and again to plan, and `playback` three separate times —
+            // fifty times a second, on a worker whose whole design note is about
+            // not contending with the IPC thread. The conversion needs the same
+            // `session` the planning does.
+            let rate = session_rate(&audio);
             let planned = with_session(&project, |session| match audio.playback.lock() {
-                Ok(mut playback) => Some(playback.plan(session.project(), &bank, frame)),
+                Ok(mut playback) => {
+                    // ⚠ The device's rate, re-read each pass: a reopen after an
+                    // unplug can come back at a different one.
+                    playback.set_sample_rate(rate);
+                    let tick = position / ronin_audio::transport::SUBTICKS_PER_TICK;
+                    let seconds = ronin_project::timeline::seconds_at(
+                        tick,
+                        session.project().ppq(),
+                        session.project().tempo_map(),
+                    );
+                    #[allow(
+                        clippy::cast_precision_loss,
+                        clippy::cast_possible_truncation,
+                        clippy::cast_sign_loss
+                    )]
+                    let frame = (seconds * f64::from(rate)) as u64;
+                    Some(playback.plan(session.project(), &bank, frame))
+                }
                 Err(_) => None,
             });
             let Ok(Some(wanted)) = planned else {
@@ -2773,10 +2776,6 @@ fn main() {
     // ⚠ Cloned for the protocol handler, which is a `move` closure that outlives
     // this scope. The audio thread writes into these atomics; nothing here does.
     let controls_for_protocol = Arc::clone(&audio.controls);
-    // ⛔ **The tempo map the readout's seconds are counted over.** The same
-    // one the engine is running, so the number beside the playhead and the
-    // playhead itself cannot disagree — see `meter::Playhead::seconds`.
-    let timing_for_protocol = Arc::clone(&audio.last_timing);
 
     // ⛔ **The session is built before the window**, so the recovery offer is
     // ready the moment the front end asks for it. A producer whose machine died
@@ -2858,22 +2857,16 @@ fn main() {
             // second without going through `invoke`, and the playhead has the
             // same requirement the meters do: drawn from the position the audio
             // thread actually reached, never interpolated ahead of it.
-            let position = controls_for_protocol.position();
-            // ⚠ **`try_lock`, and zero rather than a wait.** This runs sixty
-            // times a second on the protocol thread; blocking it behind a tempo
-            // edit would stall the meters and the playhead together, and the
-            // next frame is 16 ms away. The map changes only when a producer
-            // edits the tempo, so a missed frame is unobservable.
-            let seconds = timing_for_protocol.try_lock().map_or(0.0, |timing| {
-                timing
-                    .tempo
-                    .seconds_at(position / ronin_audio::transport::SUBTICKS_PER_TICK)
-            });
             let transport = ronin_audio::meter::Playhead {
-                position,
+                position: controls_for_protocol.position(),
                 state: controls_for_protocol.state().code(),
                 xruns: controls_for_protocol.xruns(),
-                seconds,
+                // ⚠ **Read, not computed.** Both of these are worked out on the
+                // audio thread over the transport's own tempo map — this handler
+                // used to walk a `Mutex`-guarded copy of that map and publish
+                // 0.0 whenever the `try_lock` lost, which made the readout jump
+                // to the start of the session for a frame.
+                seconds: controls_for_protocol.seconds(),
                 // ⚠ Published by the callback, over the transport's own maps.
                 count_in: controls_for_protocol.count_in_left(),
             };
