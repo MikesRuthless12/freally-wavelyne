@@ -37,6 +37,8 @@ import {
   toggleClip,
   zoomAt,
 } from '../../state/arrangement';
+import { openClip } from '../../state/editor';
+import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
 import { takeEnvelope } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
@@ -552,7 +554,17 @@ export function Timeline() {
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
-    if (hit !== null) return;
+
+    // ⛔ **Double-clicking a clip opens ITS kind of editor** — FR-021,
+    // TASK-055. Which editor is the Editor region's decision, not this
+    // surface's: the arrangement says *which clip*, and `editor_view` refuses an
+    // audio clip with a sentence naming the one that will open it (TASK-055A).
+    if (hit !== null) {
+      showPanel('editor');
+      void openClip(hit.clip.id);
+      return;
+    }
+
     const row = rowAt(rows, y, scrollY);
     if (row === null || row.track.kind !== 'midi') return;
     // ⚠ One bar, snapped, which is what an empty pattern is for: somewhere to

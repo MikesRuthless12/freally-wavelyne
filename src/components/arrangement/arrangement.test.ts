@@ -424,6 +424,7 @@ function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
 const PALETTE: Palette = {
   bg: '#000000',
   surface: '#111111',
+  surface2: '#181818',
   border: '#222222',
   gridBar: '#333333',
   gridBeat: '#444444',

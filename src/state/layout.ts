@@ -110,6 +110,20 @@ export function togglePanel(id: PanelId): void {
 }
 
 /**
+ * ⛔ **Shows a region that may already be showing.**
+ *
+ * ⚠ Not `togglePanel`. Double-clicking a clip must OPEN the editor — using
+ * the toggle would close it for anyone who already had it open, which is the
+ * opposite of what the gesture asks for and is a bug a producer meets on their
+ * second double-click rather than their first.
+ */
+export function showPanel(id: PanelId): void {
+  const { panels, update } = usePreferences.getState();
+  if (panels[id]) return;
+  update({ panels: { ...panels, [id]: true } });
+}
+
+/**
  * ⛔ **The documented collapse order: peers → explorer → mixer → editor.**
  *
  * `product-vision.md` § Layout system fixes this order, and it is fixed for a

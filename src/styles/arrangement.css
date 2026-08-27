@@ -375,3 +375,130 @@
 .ronin-track-header[data-short='true'] .ronin-track-badge {
   display: none;
 }
+
+/* ⛔ **The piano roll** — TASK-055, FR-021.
+
+   ⚠ It lives in this file rather than one of its own because it shares the
+   arrangement's canvas idiom and its tokens: one surface, one ruler, one grid.
+   A second stylesheet would be a second set of answers about what a grid line
+   is worth. */
+.ronin-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ronin-roll-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ronin-roll-name {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-roll-group {
+  display: flex;
+  gap: 2px;
+}
+
+.ronin-roll-field {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.ronin-roll-button {
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-roll-button:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ Pressed reads the same as Mute, Solo and the metronome do. */
+.ronin-roll-button[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+}
+
+.ronin-roll-select {
+  min-height: var(--hit-target-min);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ **The roll takes the height that is left, and the lane does not.** A
+   velocity lane that grew with the window would push the notes off the top of
+   a short editor — and the editor is the region a producer shrinks first. */
+.ronin-roll-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ronin-roll-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.ronin-roll-canvas[data-tool='draw'] {
+  cursor: crosshair;
+}
+
+.ronin-roll-canvas[data-tool='erase'] {
+  cursor: not-allowed;
+}
+
+.ronin-roll-velocity {
+  position: relative;
+  flex: 0 0 72px;
+  overflow: hidden;
+  cursor: ns-resize;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-roll-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ⚠ Same shape as the arrangement's refusal, including the dismiss button —
+   a refusal a producer cannot clear is one that stays on the screen. */
+.ronin-editor-problem {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}

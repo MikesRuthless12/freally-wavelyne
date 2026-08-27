@@ -30,6 +30,12 @@ import { hexOf, tickToX, type Row } from './layout';
 export interface Palette {
   readonly bg: string;
   readonly surface: string;
+  /**
+   * ⚠ The raised surface — inputs, clip bodies, and the piano roll's white
+   * keys against its black ones. Added at TASK-055, when a second canvas
+   * needed two grounds rather than one.
+   */
+  readonly surface2: string;
   readonly border: string;
   readonly gridBar: string;
   readonly gridBeat: string;
@@ -165,6 +171,7 @@ export function readPalette(element: Element): Palette {
   return {
     bg: read('var(--color-bg)'),
     surface: read('var(--color-surface)'),
+    surface2: read('var(--color-surface-2)'),
     border: read('var(--color-border)'),
     gridBar: read('var(--grid-bar)'),
     gridBeat: read('var(--grid-beat)'),

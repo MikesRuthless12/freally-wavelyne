@@ -42,6 +42,7 @@ import { MixerRack } from '../mixer/MixerRack';
 import { TransportBar } from '../transport/TransportBar';
 
 import { Region } from './Region';
+import { Editor } from '../editors/Editor';
 import { Splitter } from './Splitter';
 
 /** The translated name of a region, from the one descriptor table. */
@@ -178,7 +179,11 @@ export function AppFrame() {
             testId="region-editor"
             size="editor"
             show={shown.editor}
-          />
+          >
+            {/* ⛔ **The piano roll** — TASK-055. The region was an empty shell
+                through four phases; this is what fills it. */}
+            <Editor />
+          </Region>
         </div>
 
         {shown.room && (

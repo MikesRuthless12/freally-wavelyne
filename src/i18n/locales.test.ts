@@ -81,6 +81,21 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Vietnamese producer uses — Vietnamese music software says "track", not
   // "bản nhạc", which means a piece of music rather than a channel.
   'mixer.newTrack': ['nl', 'vi'],
+  // ⛔ **The church modes are Greek proper nouns**, and music theory borrows
+  // them unchanged almost everywhere. Vietnamese theory writes all five exactly
+  // as English does; Indonesian adapts four of them and leaves Dorian alone.
+  // ⚠ Translating a mode name into something a musician does not use would be
+  // worse than leaving it — this is the case the list exists for.
+  'editor.kinds.dorian': ['id', 'vi'],
+  'editor.kinds.phrygian': ['vi'],
+  'editor.kinds.lydian': ['vi'],
+  'editor.kinds.mixolydian': ['vi'],
+  'editor.kinds.locrian': ['vi'],
+  // ⚠ "Minor" is Indonesian's word for it, spelled identically.
+  'editor.kinds.minor': ['id'],
+  // ⚠ And "bar" is the borrowed one every Indonesian producer uses for a
+  // musical bar — the same story as "Solo" below.
+  'editor.snaps.bar': ['id'],
   // "Solo" is Indonesian's word for it too, borrowed with the rest of the
   // studio vocabulary.
   // ⚠ Vietnamese borrows it too, for the same reason.
@@ -157,6 +172,27 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // kinds a producer can create. ⛔ All three listed: a missing one renders as
   // its own key inside the picker that decides what a new track IS.
   'mixer.kind': ['audio', 'midi', 'group'],
+  // ⛔ The piano roll's three pickers — TASK-055. All members listed, for the
+  // reason the others are: a prefix cannot prove each member resolves, and a
+  // missing one renders as its own key inside a control a producer is reading
+  // to decide what a gesture will do.
+  'editor.tools': ['select', 'draw', 'erase'],
+  'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  'editor.kinds': [
+    'major',
+    'minor',
+    'harmonicMinor',
+    'melodicMinor',
+    'dorian',
+    'phrygian',
+    'lydian',
+    'mixolydian',
+    'locrian',
+    'pentatonicMajor',
+    'pentatonicMinor',
+    'blues',
+    'chromatic',
+  ],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.
   snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   // The arrangement's tool row.
