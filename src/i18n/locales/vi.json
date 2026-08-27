@@ -252,6 +252,17 @@
       "end": "Đến cuối bản phối",
       "home": "Quay lại ô nhịp 1"
     },
+    "editor": {
+      "selectAll": "Chọn tất cả",
+      "clearSelection": "Bỏ chọn",
+      "delete": "Xoá phần đã chọn",
+      "duplicateAfter": "Nhân bản phía sau",
+      "duplicateInPlace": "Nhân bản tại chỗ",
+      "nudgeLeft": "Đẩy sang trái",
+      "nudgeRight": "Đẩy sang phải",
+      "moveUp": "Lên một track",
+      "moveDown": "Xuống một track"
+    },
     "panel": {
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
       "explorer": "Hiện hoặc ẩn Trình duyệt tệp",

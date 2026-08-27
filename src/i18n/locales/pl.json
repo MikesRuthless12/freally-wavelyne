@@ -252,6 +252,17 @@
       "end": "Przejdź na koniec aranżacji",
       "home": "Powrót do taktu 1"
     },
+    "editor": {
+      "selectAll": "Zaznacz wszystko",
+      "clearSelection": "Usuń zaznaczenie",
+      "delete": "Usuń zaznaczone",
+      "duplicateAfter": "Powiel za",
+      "duplicateInPlace": "Powiel w miejscu",
+      "nudgeLeft": "Przesuń w lewo",
+      "nudgeRight": "Przesuń w prawo",
+      "moveUp": "O ścieżkę w górę",
+      "moveDown": "O ścieżkę w dół"
+    },
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",

@@ -252,6 +252,17 @@
       "end": "Aller à la fin de l'arrangement",
       "home": "Revenir à la mesure 1"
     },
+    "editor": {
+      "selectAll": "Tout sélectionner",
+      "clearSelection": "Annuler la sélection",
+      "delete": "Supprimer la sélection",
+      "duplicateAfter": "Dupliquer après",
+      "duplicateInPlace": "Dupliquer sur place",
+      "nudgeLeft": "Décaler vers la gauche",
+      "nudgeRight": "Décaler vers la droite",
+      "moveUp": "Monter d’une piste",
+      "moveDown": "Descendre d’une piste"
+    },
     "panel": {
       "editor": "Afficher ou masquer l'Éditeur",
       "explorer": "Afficher ou masquer l'Explorateur de fichiers",

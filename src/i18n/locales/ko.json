@@ -252,6 +252,17 @@
       "end": "어레인지먼트 끝으로 이동",
       "home": "1마디로 돌아가기"
     },
+    "editor": {
+      "selectAll": "전체 선택",
+      "clearSelection": "선택 해제",
+      "delete": "선택 항목 삭제",
+      "duplicateAfter": "뒤에 복제",
+      "duplicateInPlace": "제자리에 복제",
+      "nudgeLeft": "왼쪽으로 밀기",
+      "nudgeRight": "오른쪽으로 밀기",
+      "moveUp": "위 트랙으로 이동",
+      "moveDown": "아래 트랙으로 이동"
+    },
     "panel": {
       "editor": "편집기 표시 전환",
       "explorer": "파일 탐색기 표시 전환",

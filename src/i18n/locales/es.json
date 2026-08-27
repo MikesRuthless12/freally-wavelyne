@@ -252,6 +252,17 @@
       "end": "Ir al final del arreglo",
       "home": "Volver al compás 1"
     },
+    "editor": {
+      "selectAll": "Seleccionar todo",
+      "clearSelection": "Quitar la selección",
+      "delete": "Eliminar lo seleccionado",
+      "duplicateAfter": "Duplicar después",
+      "duplicateInPlace": "Duplicar en el sitio",
+      "nudgeLeft": "Desplazar a la izquierda",
+      "nudgeRight": "Desplazar a la derecha",
+      "moveUp": "Subir una pista",
+      "moveDown": "Bajar una pista"
+    },
     "panel": {
       "editor": "Mostrar u ocultar el Editor",
       "explorer": "Mostrar u ocultar el Explorador de archivos",

@@ -252,6 +252,17 @@
       "end": "Ke ujung aransemen",
       "home": "Kembali ke birama 1"
     },
+    "editor": {
+      "selectAll": "Pilih semua",
+      "clearSelection": "Hapus pilihan",
+      "delete": "Hapus yang dipilih",
+      "duplicateAfter": "Gandakan setelahnya",
+      "duplicateInPlace": "Gandakan di tempat",
+      "nudgeLeft": "Geser ke kiri",
+      "nudgeRight": "Geser ke kanan",
+      "moveUp": "Naik satu trek",
+      "moveDown": "Turun satu trek"
+    },
     "panel": {
       "editor": "Tampilkan atau sembunyikan Penyunting",
       "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",

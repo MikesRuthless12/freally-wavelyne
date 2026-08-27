@@ -31,7 +31,8 @@ import { StatusBar } from './components/status/StatusBar';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor, isTyping } from './lib/shortcuts';
-import { scrollToEnd, scrollToStart } from './state/arrangement';
+import { commandFor, isEditorAction } from './components/editors/gestures';
+import { runEditorCommand, scrollToEnd, scrollToStart } from './state/arrangement';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from './state/project';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
@@ -114,6 +115,24 @@ export default function App() {
         event.preventDefault();
         if (action === 'arrangement.home') scrollToStart();
         else scrollToEnd();
+        return;
+      }
+
+      // ⛔ **The editor gesture set — TASK-054, FR-021.** One set across the
+      // arrangement, the piano roll, the drum grid and the automation lane, so
+      // it is dispatched from the one window listener like everything else.
+      //
+      // ⚠ **Guarded exactly as Home and End are**, and for the same reasons:
+      // `isTyping` keeps `Mod+A` from stealing select-all inside a track-name
+      // field, and `defaultPrevented` keeps the arrows off a fader — a slider
+      // binds them to its own step and calls `preventDefault`, and this
+      // listener is on the window so it runs afterwards.
+      if (isEditorAction(action)) {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        const command = commandFor(action);
+        if (command === undefined) return;
+        event.preventDefault();
+        runEditorCommand(command);
         return;
       }
 

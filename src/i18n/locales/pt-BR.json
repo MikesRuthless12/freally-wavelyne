@@ -252,6 +252,17 @@
       "end": "Ir para o fim do arranjo",
       "home": "Voltar ao compasso 1"
     },
+    "editor": {
+      "selectAll": "Selecionar tudo",
+      "clearSelection": "Limpar a seleção",
+      "delete": "Excluir o que está selecionado",
+      "duplicateAfter": "Duplicar depois",
+      "duplicateInPlace": "Duplicar no lugar",
+      "nudgeLeft": "Deslocar para a esquerda",
+      "nudgeRight": "Deslocar para a direita",
+      "moveUp": "Subir uma faixa",
+      "moveDown": "Descer uma faixa"
+    },
     "panel": {
       "editor": "Mostrar ou ocultar o Editor",
       "explorer": "Mostrar ou ocultar o Explorador de arquivos",

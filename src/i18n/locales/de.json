@@ -252,6 +252,17 @@
       "end": "Zum Ende des Arrangements springen",
       "home": "Zurück zu Takt 1"
     },
+    "editor": {
+      "selectAll": "Alles auswählen",
+      "clearSelection": "Auswahl aufheben",
+      "delete": "Auswahl löschen",
+      "duplicateAfter": "Dahinter duplizieren",
+      "duplicateInPlace": "An Ort und Stelle duplizieren",
+      "nudgeLeft": "Nach links schieben",
+      "nudgeRight": "Nach rechts schieben",
+      "moveUp": "Eine Spur nach oben",
+      "moveDown": "Eine Spur nach unten"
+    },
     "panel": {
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",

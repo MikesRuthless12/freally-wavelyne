@@ -252,6 +252,17 @@
       "end": "跳到编曲末尾",
       "home": "回到第 1 小节"
     },
+    "editor": {
+      "selectAll": "全选",
+      "clearSelection": "取消选择",
+      "delete": "删除所选",
+      "duplicateAfter": "在其后复制",
+      "duplicateInPlace": "原位复制",
+      "nudgeLeft": "左移",
+      "nudgeRight": "右移",
+      "moveUp": "上移一个轨道",
+      "moveDown": "下移一个轨道"
+    },
     "panel": {
       "editor": "显示或隐藏编辑器",
       "explorer": "显示或隐藏文件浏览器",

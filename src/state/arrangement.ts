@@ -24,6 +24,7 @@ import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
+import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
 
 import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
@@ -407,6 +408,112 @@ export function gridAt(atTick: number): Grid {
 export function snapTick(tick: number): number {
   const { grid, from } = gridAt(tick);
   return snapWithin(tick, grid, from);
+}
+
+/**
+ * ⛔ **What an editor key does to the arrangement** — TASK-054.
+ *
+ * ⛔ **The arrangement is the gesture layer's FIRST consumer, and that is the
+ * point of the task.** *"Written once and consumed by the piano roll, the drum
+ * grid, the automation lane and the arrangement — a second implementation of
+ * any of these is a defect."* A layer nothing drives is trap 8 with extra
+ * steps, so this is what makes it real before the piano roll exists.
+ *
+ * ⚠ **The chord is not decided here.** `lib/shortcuts` resolved it, honouring
+ * whatever the producer rebound; `gestures/commands` said what it means. This
+ * only knows what a clip is.
+ *
+ * ⚠ Every branch is **one operation and one undo press**, as FR-021 requires
+ * of every item in its list.
+ */
+export function runEditorCommand(command: EditorCommand): void {
+  const state = useArrangement.getState();
+  const view = state.view;
+  if (view === undefined) return;
+
+  switch (command.kind) {
+    case 'selectAll':
+      // ⚠ Everything LOADED, which is the window plus its margin rather than
+      // the whole project. Selecting four hundred thousand clips a producer
+      // cannot see, to delete them with one more press, is not what they asked
+      // for — and the window is what "all" means on a virtualised surface.
+      selectClips(state.clips.map((clip) => clip.id));
+      return;
+
+    case 'clearSelection':
+      selectClips([]);
+      return;
+
+    case 'delete': {
+      if (state.selection.length === 0) return;
+      const clips = [...state.selection];
+      selectClips([]);
+      void edit({ do: 'removeClips', clips });
+      return;
+    }
+
+    case 'duplicateAfter':
+    case 'duplicateInPlace': {
+      const chosen = state.clips.filter((clip) => state.selection.includes(clip.id));
+      if (chosen.length === 0) return;
+      const offset = duplicateOffset(
+        command.kind,
+        chosen.map((clip) => ({ start: clip.startTick, length: clip.lengthTicks })),
+      );
+      void edit({
+        do: 'copyClips',
+        moves: chosen.map((clip) => ({
+          clip: clip.id,
+          track: clip.trackId,
+          startTick: clip.startTick + offset,
+        })),
+      });
+      return;
+    }
+
+    case 'nudge': {
+      const chosen = state.clips.filter((clip) => state.selection.includes(clip.id));
+      if (chosen.length === 0) return;
+      const order = view.tracks.map((track) => track.id);
+
+      void edit({
+        do: 'moveClips',
+        moves: chosen.map((clip) => {
+          // ⚠ **By the SNAP, not by a tick.** FR-021 says *nudge by snap*, so
+          // it follows whatever grid the producer set — and the grid is read
+          // where the clip actually is, so a nudge inside a 6/8 section moves
+          // by a 6/8 bar.
+          const { grid } = gridAt(clip.startTick);
+          const step = command.steps * Math.max(1, grid);
+          const lane = order.indexOf(clip.trackId);
+          // ⚠ Clamped at both ends rather than wrapping: a clip nudged off
+          // the top of the track list reappearing at the bottom is a move
+          // nobody asked for.
+          const landed =
+            lane === -1
+              ? clip.trackId
+              : (order[clampLane(lane + command.lanes, order.length)] ?? clip.trackId);
+          return {
+            clip: clip.id,
+            track: landed,
+            // ⚠ Never before the start of the timeline — the model refuses a
+            // negative tick, and a nudge that silently did nothing at bar 1
+            // would be worse than one that stops there.
+            startTick: Math.max(0, clip.startTick + step),
+          };
+        }),
+      });
+      return;
+    }
+
+    default:
+      return;
+  }
+}
+
+/** A lane index, kept inside the track list. */
+function clampLane(at: number, count: number): number {
+  return Math.min(Math.max(at, 0), Math.max(0, count - 1));
 }
 
 /** Replaces the selection. */

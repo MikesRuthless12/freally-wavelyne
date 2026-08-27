@@ -252,6 +252,17 @@
       "end": "Vai alla fine dell'arrangiamento",
       "home": "Torna alla battuta 1"
     },
+    "editor": {
+      "selectAll": "Seleziona tutto",
+      "clearSelection": "Annulla la selezione",
+      "delete": "Elimina la selezione",
+      "duplicateAfter": "Duplica dopo",
+      "duplicateInPlace": "Duplica sul posto",
+      "nudgeLeft": "Sposta a sinistra",
+      "nudgeRight": "Sposta a destra",
+      "moveUp": "Su di una traccia",
+      "moveDown": "Giù di una traccia"
+    },
     "panel": {
       "editor": "Mostra o nascondi l'Editor",
       "explorer": "Mostra o nascondi Esplora file",

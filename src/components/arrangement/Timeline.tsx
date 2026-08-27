@@ -568,14 +568,16 @@ export function Timeline() {
     });
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (selection.length === 0) return;
-    if (event.key === 'Delete' || event.key === 'Backspace') {
-      event.preventDefault();
-      void edit({ do: 'removeClips', clips: [...selection] });
-      selectClips([]);
-    }
-  };
+  // ⛔ ── DELETE MOVED TO THE SHORTCUT TABLE — TASK-054 ──────────────────
+  //
+  // This surface used to test `event.key === 'Delete' || 'Backspace'` itself,
+  // which made it **a second place that knows a chord** — the exact thing
+  // `lib/shortcuts` exists to prevent, and the reason Settings ▸ Shortcuts
+  // could not list it or rebind it.
+  //
+  // ⚠ It is `editor.delete` now, dispatched from the one window listener in
+  // `App` and handled by `runEditorCommand`. The `Backspace` half survives as
+  // `Shortcut.also`, because a MacBook has no `Delete` key at all.
 
   // ⛔ ── TASK-049'S DROP TARGET IS GONE, AND IT NEVER WORKED ───────────
   //
@@ -620,7 +622,6 @@ export function Timeline() {
       onPointerCancel={onPointerUp}
       onWheel={onWheel}
       onDoubleClick={onDoubleClick}
-      onKeyDown={onKeyDown}
     >
       <canvas ref={canvas} className="ronin-arr-surface" />
     </div>

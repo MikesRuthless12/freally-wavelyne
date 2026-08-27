@@ -252,6 +252,17 @@
       "end": "Düzenlemenin sonuna git",
       "home": "1. ölçüye dön"
     },
+    "editor": {
+      "selectAll": "Tümünü seç",
+      "clearSelection": "Seçimi kaldır",
+      "delete": "Seçileni sil",
+      "duplicateAfter": "Ardına çoğalt",
+      "duplicateInPlace": "Yerinde çoğalt",
+      "nudgeLeft": "Sola kaydır",
+      "nudgeRight": "Sağa kaydır",
+      "moveUp": "Bir kanal yukarı",
+      "moveDown": "Bir kanal aşağı"
+    },
     "panel": {
       "editor": "Düzenleyiciyi göster ya da gizle",
       "explorer": "Dosya Gezgini'ni göster ya da gizle",

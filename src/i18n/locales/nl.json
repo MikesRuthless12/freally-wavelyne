@@ -252,6 +252,17 @@
       "end": "Naar het einde van het arrangement",
       "home": "Terug naar maat 1"
     },
+    "editor": {
+      "selectAll": "Alles selecteren",
+      "clearSelection": "Selectie opheffen",
+      "delete": "Selectie verwijderen",
+      "duplicateAfter": "Erachter dupliceren",
+      "duplicateInPlace": "Ter plekke dupliceren",
+      "nudgeLeft": "Naar links schuiven",
+      "nudgeRight": "Naar rechts schuiven",
+      "moveUp": "Een spoor omhoog",
+      "moveDown": "Een spoor omlaag"
+    },
     "panel": {
       "editor": "Editor tonen of verbergen",
       "explorer": "Bestandsverkenner tonen of verbergen",

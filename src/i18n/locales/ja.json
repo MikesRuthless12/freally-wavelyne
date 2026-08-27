@@ -252,6 +252,17 @@
       "end": "アレンジメントの末尾へ移動",
       "home": "1 小節目に戻る"
     },
+    "editor": {
+      "selectAll": "すべてを選択",
+      "clearSelection": "選択を解除",
+      "delete": "選択したものを削除",
+      "duplicateAfter": "後ろに複製",
+      "duplicateInPlace": "その場に複製",
+      "nudgeLeft": "左へずらす",
+      "nudgeRight": "右へずらす",
+      "moveUp": "一つ上のトラックへ",
+      "moveDown": "一つ下のトラックへ"
+    },
     "panel": {
       "editor": "エディターの表示を切り替え",
       "explorer": "ファイルブラウザの表示を切り替え",

@@ -252,6 +252,17 @@
       "end": "Go to the end of the arrangement",
       "home": "Back to bar 1"
     },
+    "editor": {
+      "selectAll": "Select everything",
+      "clearSelection": "Clear the selection",
+      "delete": "Delete what is selected",
+      "duplicateAfter": "Duplicate after",
+      "duplicateInPlace": "Duplicate in place",
+      "nudgeLeft": "Nudge left",
+      "nudgeRight": "Nudge right",
+      "moveUp": "Move up a track",
+      "moveDown": "Move down a track"
+    },
     "panel": {
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
