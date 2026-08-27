@@ -275,22 +275,31 @@ describe('the transport', () => {
 
     render(<TransportBar />);
     const dots = screen.getByTestId('transport-beat');
+    const lit = (): string => dots.getAttribute('data-beat') ?? '';
 
     // ⚠ Stopped: the dots rest. A pair swapping with nothing playing is a
     // metronome claiming to be running.
     atBeat(0, 'stopped');
-    expect(dots).toHaveTextContent('');
+    expect(lit()).toBe('');
+
+    // ⛔ **The `M` is between them and never goes away.** It was written into
+    // the same text node as the dots, so it vanished the moment the transport
+    // stopped — found by driving the built app, 2026-08-27.
+    expect(dots).toHaveTextContent('M');
+    expect(dots.querySelectorAll('.ronin-beat-dot')).toHaveLength(2);
 
     atBeat(0, 'playing');
-    const downbeat = dots.textContent ?? '';
+    const downbeat = lit();
     atBeat(1, 'playing');
-    const second = dots.textContent ?? '';
+    const second = lit();
     atBeat(2, 'playing');
 
-    expect(downbeat).not.toBe('');
-    expect(second).not.toBe(downbeat);
+    expect(downbeat).toBe('left');
+    expect(second).toBe('right');
     // ⚠ And back: two dots, two states, alternating — not a counter.
-    expect(dots.textContent).toBe(downbeat);
+    expect(lit()).toBe(downbeat);
+    // ⚠ The `M` survived all of it.
+    expect(dots).toHaveTextContent('M');
   });
 
   it('⛔ counts the seconds down before the vocal starts', async () => {

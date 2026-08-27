@@ -549,27 +549,31 @@
   visibility: hidden;
 }
 
-/* ⛔ **The metronome: an `M` with a dot each side that swap on the beat.**
+/* ⛔ **The metronome: an `M` between two dots that swap on the beat.**
 
-   Owner's drawing, 2026-08-26. The pair reads like a conductor's hand rather
-   than a light blinking, which is why it is two dots and not one.
+   Owner's drawing, 2026-08-26, corrected from the built app on 2026-08-27 — the
+   `M` is in the MIDDLE, and the dots are the size of the Record button's and
+   the same purple as every other active state. The pair reads like a
+   conductor's hand rather than a light blinking.
 
-   ⚠ The dots are one text node written by the frame loop — see `Beat` — so
-   the swap costs no React render. */
+   ⚠ `data-beat` is written by the frame loop and read here, so the swap costs
+   no React render. See `Beat`. */
 .ronin-transport-beat {
   display: inline-flex;
-  gap: 3px;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  height: 24px;
-  padding: 0 4px;
-  font-size: var(--text-micro);
-  color: var(--color-text-3);
+  min-width: calc(var(--hit-target-min) * 2);
+  min-height: var(--hit-target-min);
+  padding: 0 6px;
+  color: var(--color-text-2);
   cursor: pointer;
-  background: none;
+  background: transparent;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .ronin-transport-beat:hover {
@@ -584,23 +588,44 @@
   border-color: var(--color-primary);
 }
 
+.ronin-beat {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
 .ronin-beat-letter {
+  font-size: var(--text-small);
   font-weight: 600;
   line-height: 1;
 }
 
-/* ⚠ **The width is reserved whether or not the dots are showing.** They rest
-   when the transport is stopped, and a control that changed size as playback
-   started would move Record out from under a producer's finger. */
-.ronin-beat-dots {
-  min-width: 3ch;
-  font-size: 0.9em;
-  line-height: 1;
-  text-align: center;
+/* ⛔ **Both dots are ALWAYS the same size**, and the one on the beat is filled
+   completely rather than growing a smaller disc inside itself. `box-sizing`
+   keeps the ring and the fill exactly the same diameter — without it the border
+   would add two pixels and the pair would jitter on every beat.
+
+   ⚠ 10 px, which is the Record button's dot. They are controls of the same
+   family and reading as different sizes made this one look like a decoration. */
+/* ⛔ **No transition on the fill, and that is not an omission.** A crossfade
+   leaves BOTH dots part-painted for the length of the fade — caught by driving
+   the built app, where a poll mid-swap found `rgba(..., 0.898)` beside
+   `rgba(..., 0.1)`. A beat is an instant, and a metronome that eases into one
+   reads as late even when the click is exactly on time. ⚠ `--duration-fast`
+   is right for a hover and wrong for this. */
+.ronin-beat-dot {
+  box-sizing: border-box;
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
 }
 
-.ronin-transport-beat[aria-pressed='true'] .ronin-beat-dots {
-  color: var(--color-primary);
+.ronin-beat[data-beat='left'] .ronin-beat-dot[data-side='left'],
+.ronin-beat[data-beat='right'] .ronin-beat-dot[data-side='right'] {
+  background: var(--color-primary);
 }
 
 .ronin-transport-take {

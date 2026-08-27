@@ -158,10 +158,43 @@ export function useSnapshotText(
   node: RefObject<HTMLElement | null>,
   render: (snapshot: MeterSnapshot) => string,
 ): void {
-  // ⚠ Held in a ref so a `render` that closes over changing props does not
+  useSnapshotWrite(node, render, (element, next) => {
+    element.textContent = next;
+    element.dataset.showing = next === '' ? 'false' : 'true';
+  });
+}
+
+/**
+ * ⛔ **Writes a `data-` attribute from every snapshot**, on the same terms.
+ *
+ * ⚠ **For the ones that are drawn by CSS rather than read as text.** The
+ * metronome's beat dots are two circles either side of an `M`; which one is
+ * filled is a *state*, not a string, and writing the glyphs into a text node
+ * would put the `M` inside the thing that changes — so it would vanish the
+ * moment the transport stopped.
+ */
+export function useSnapshotData(
+  node: RefObject<HTMLElement | null>,
+  key: string,
+  render: (snapshot: MeterSnapshot) => string,
+): void {
+  useSnapshotWrite(node, render, (element, next) => {
+    element.dataset[key] = next;
+  });
+}
+
+/** What both of the above are. */
+function useSnapshotWrite(
+  node: RefObject<HTMLElement | null>,
+  render: (snapshot: MeterSnapshot) => string,
+  apply: (element: HTMLElement, next: string) => void,
+): void {
+  // ⚠ Held in refs so a `render` that closes over changing props does not
   // re-subscribe — the subscription is to the poller, not to the callback.
   const latest = useRef(render);
   latest.current = render;
+  const write = useRef(apply);
+  write.current = apply;
 
   useEffect(() => {
     let shown: string | null = null;
@@ -171,8 +204,7 @@ export function useSnapshotText(
       const next = latest.current(snapshot);
       if (next === shown) return;
       shown = next;
-      element.textContent = next;
-      element.dataset.showing = next === '' ? 'false' : 'true';
+      write.current(element, next);
     });
   }, [node]);
 }
