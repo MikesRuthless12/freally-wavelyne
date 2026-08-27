@@ -77,6 +77,33 @@ test.describe('the arrangement', () => {
     await expect(record.locator('.ronin-transport-dot')).toHaveCount(1);
   });
 
+  test('⛔ carries the metronome, its beat dots and the count-in', async ({ page }) => {
+    // ⛔ **Three controls that existed in the model and nowhere a producer
+    // could reach**, built 2026-08-27. This runs on all three operating systems,
+    // which is where a strip that fits on one and not the others shows up.
+    await openApp(page);
+
+    const metronome = page.getByTestId('transport-metronome');
+    await expect(metronome).toBeVisible();
+    await expect(metronome).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('transport-beat')).toHaveCount(1);
+    await expect(page.getByTestId('transport-countin')).toHaveCount(1);
+  });
+
+  test('⚠ the count-in keeps its space when there is nothing to count', async ({ page }) => {
+    // ⛔ **The strip must not reflow when a count-in starts.** A control that
+    // appears moves Record out from under a producer's finger at the exact
+    // moment they are reaching for it — so the space is reserved and only the
+    // ink comes and goes.
+    await openApp(page);
+    const readout = page.getByTestId('transport-countin');
+    await expect(readout).toHaveAttribute('data-showing', 'false');
+
+    const box = await readout.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.width ?? 0).toBeGreaterThan(0);
+  });
+
   test('⛔ never scrolls the window, whatever the arrangement is doing', async ({ page }) => {
     // ⛔ A DAW window is a fixed frame with resizable regions, not a scrolling
     // document. The arrangement is the biggest thing in it and the likeliest to

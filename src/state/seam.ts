@@ -179,11 +179,15 @@ export const useArrangement = create<ArrangementStore>(() => ({
 export function isSeamState(value: unknown): value is SeamState {
   if (typeof value !== 'object' || value === null) return false;
   const shape = value as Partial<SeamState>;
+  //  `!= null`, not `!== undefined`: a `mixer: null` would pass the looser
+  // test and then throw on `.strips` — the exact TypeError this predicate
+  // exists to prevent. Rust cannot serialise null for that field today, which
+  // is precisely why it would go unnoticed if it ever could.
   return (
-    shape.summary !== undefined &&
-    shape.mixer !== undefined &&
+    shape.summary != null &&
+    shape.mixer != null &&
     Array.isArray(shape.mixer.strips) &&
-    shape.arrangement !== undefined
+    shape.arrangement != null
   );
 }
 
