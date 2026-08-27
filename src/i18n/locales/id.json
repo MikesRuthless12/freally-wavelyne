@@ -41,6 +41,14 @@
     "seconds-5": "5 detik"
   },
   "editor": {
+    "addCcLane": "Tambah jalur",
+    "cc": {
+      "expression": "Ekspresi",
+      "modWheel": "Roda modulasi"
+    },
+    "ccLane": "Jalur pengendali {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Hapus jalur ini",
     "fold": "Lipat ke tangga nada",
     "kinds": {
       "blues": "Tangga nada blues",
@@ -94,6 +102,7 @@
     "addTrack": "Tambahkan trek ke mixer.",
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
     "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
+    "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",

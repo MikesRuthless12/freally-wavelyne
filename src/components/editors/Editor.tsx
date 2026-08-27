@@ -11,6 +11,7 @@
  * sentence that names it, and the sentence is shown rather than swallowed.
  */
 
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -18,13 +19,16 @@ import {
   setFolded,
   setSnap,
   setTool,
+  openCcLane,
   setVelocityLane,
+  shownCcLanes,
   useEditor,
   type RollSnap,
   type RollTool,
 } from '../../state/editor';
 import { edit as editNote } from '../../state/editor';
 
+import { CcLane } from './pianoroll/CcLane';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { VelocityLane } from './pianoroll/VelocityLane';
 
@@ -41,6 +45,15 @@ const SNAPS: readonly RollSnap[] = [
   'triplet',
   'off',
 ];
+
+/**
+ * The controllers the picker offers.
+ *
+ * ⚠ The ones a producer reaches for, not all 128: modwheel, breath, foot,
+ * portamento, volume, pan, expression, and the four general-purpose ones. Any
+ * other lane a project already carries is still drawn — see `shownCcLanes`.
+ */
+const COMMON_CC = [1, 2, 4, 5, 7, 10, 11, 71, 74, 91, 93] as const;
 
 /** The roots a scale can have, as pitch classes. */
 const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -70,6 +83,11 @@ export function Editor() {
   const snap = useEditor((state) => state.snap);
   const folded = useEditor((state) => state.folded);
   const velocityLane = useEditor((state) => state.velocityLane);
+  // ⚠ Subscribed to both, so a lane a note edit created appears without a
+  // second gesture.
+  const held = useEditor((state) => state.view?.ccLanes);
+  const opened = useEditor((state) => state.openCcLanes);
+  const lanes = useMemo(() => shownCcLanes(held, opened), [held, opened]);
 
   if (view === undefined) {
     return (
@@ -205,6 +223,33 @@ export function Editor() {
           {t('editor.velocity')}
         </button>
 
+        {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
+            pattern already has is always showing, because a curve a producer
+            cannot see is a curve they cannot find out is there. */}
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.addCcLane')}</span>
+          <select
+            className="ronin-roll-select"
+            value=""
+            data-testid="roll-cc-picker"
+            onChange={(event) => {
+              const controller = Number(event.target.value);
+              if (Number.isFinite(controller)) openCcLane(controller);
+            }}
+          >
+            <option value="">…</option>
+            {COMMON_CC.map((controller) => (
+              <option key={controller} value={String(controller)}>
+                {controller === 1
+                  ? t('editor.cc.modWheel')
+                  : controller === 11
+                    ? t('editor.cc.expression')
+                    : t('editor.ccNumbered', { controller })}
+              </option>
+            ))}
+          </select>
+        </label>
+
         <span className="ronin-region-fill" aria-hidden="true" />
       </div>
 
@@ -226,6 +271,9 @@ export function Editor() {
       <div className="ronin-roll-body">
         <PianoRoll />
         {velocityLane && <VelocityLane />}
+        {lanes.map((controller) => (
+          <CcLane key={controller} controller={controller} />
+        ))}
       </div>
     </div>
   );

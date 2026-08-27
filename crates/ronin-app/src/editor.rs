@@ -51,6 +51,29 @@ pub struct EditorNote {
     pub velocity: u8,
 }
 
+/// One controller lane, as the roll draws it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorCcLane {
+    /// Which controller, 0-127. ⚠ 1 is the modwheel, 11 is expression.
+    pub controller: u8,
+    /// Its points, in tick order.
+    pub points: Vec<EditorCcPoint>,
+}
+
+/// One point on a controller lane.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorCcPoint {
+    /// Where it sits, in ticks from the start of the source.
+    #[ts(type = "number")]
+    pub tick: u64,
+    /// The value, 0-127.
+    pub value: u8,
+}
+
 /// ⛔ **Everything the piano roll needs to draw one clip's contents.**
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -81,6 +104,8 @@ pub struct EditorView {
     pub scale: Scale,
     /// The notes, in time order.
     pub notes: Vec<EditorNote>,
+    /// ⛔ **The controller lanes**, in controller order — FR-021's *CC lanes*.
+    pub cc_lanes: Vec<EditorCcLane>,
     /// ⛔ Were there more notes than [`MAX_NOTES`]? ⚠ Said, never hidden.
     pub truncated: bool,
 }
@@ -128,6 +153,19 @@ pub enum EditorEdit {
         source: String,
         /// What each one's velocity is now.
         velocities: Vec<NoteVelocity>,
+    },
+    /// ⛔ **Writes one controller lane, whole** — FR-021's *CC lanes*.
+    ///
+    /// ⚠ The whole lane rather than a point, because the conflict grain is
+    /// the controller — see `Target::CcLane`. An empty list removes it, which is
+    /// what erasing a curve means.
+    SetCcLane {
+        /// Which pattern.
+        source: String,
+        /// Which controller, 0-127.
+        controller: u8,
+        /// Its points. ⚠ Empty removes the lane.
+        points: Vec<EditorCcPoint>,
     },
     /// ⛔ **Sets the session's scale.** See `Scale` — it lives on the project.
     SetScale {
@@ -238,6 +276,21 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
         ppq: project.ppq(),
         scale: project.settings().scale,
         notes,
+        cc_lanes: pattern
+            .cc_lanes
+            .iter()
+            .map(|lane| EditorCcLane {
+                controller: lane.controller,
+                points: lane
+                    .points
+                    .iter()
+                    .map(|point| EditorCcPoint {
+                        tick: point.tick,
+                        value: point.value,
+                    })
+                    .collect(),
+            })
+            .collect(),
         truncated,
     })
 }
@@ -302,6 +355,33 @@ pub fn gesture(
                 .map(|struck| Ok((note_id(&struck.note)?, struck.velocity.clamp(1, 127))))
                 .collect::<Result<Vec<_>, EditError>>()?;
             Ok(ops::set_velocities(id, &wanted))
+        }
+
+        EditorEdit::SetCcLane {
+            source,
+            controller,
+            points,
+        } => {
+            let id = pattern_id(source)?;
+            if points.is_empty() {
+                // ⚠ Erasing a curve is removing the lane, not leaving an empty
+                // one — an empty lane is a lane a producer can see and cannot
+                // use.
+                return Ok(ops::remove_cc_lane(id, (*controller).min(127)));
+            }
+            Ok(ops::set_cc_lane(
+                id,
+                (*controller).min(127),
+                points
+                    .iter()
+                    .map(|point| ronin_project::source::CcPoint {
+                        tick: point.tick,
+                        // ⚠ Clamped, like a note's velocity: a lane drawn past
+                        // the top of its own gutter asked for the top.
+                        value: point.value.min(127),
+                    })
+                    .collect(),
+            ))
         }
 
         EditorEdit::SetScale { root, kind } => {

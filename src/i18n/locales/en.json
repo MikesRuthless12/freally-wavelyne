@@ -41,6 +41,14 @@
     "seconds-5": "5 seconds"
   },
   "editor": {
+    "addCcLane": "Add a lane",
+    "cc": {
+      "expression": "Expression",
+      "modWheel": "Mod wheel"
+    },
+    "ccLane": "Controller lane {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Erase this lane",
     "fold": "Fold to scale",
     "kinds": {
       "blues": "Blues",
@@ -94,6 +102,7 @@
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
     "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
+    "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",

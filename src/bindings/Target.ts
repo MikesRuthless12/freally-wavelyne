@@ -67,7 +67,15 @@ field: MidiSourceField, } | { "at": "audioSource",
 /**
  * Which one.
  */
-id: AudioSourceId, } | { "at": "note", 
+id: AudioSourceId, } | { "at": "ccLane", 
+/**
+ * Which pattern.
+ */
+source: MidiSourceId, 
+/**
+ * Which controller, 0-127.
+ */
+controller: number, } | { "at": "note", 
 /**
  * Which pattern it lives in.
  */

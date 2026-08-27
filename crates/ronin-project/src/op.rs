@@ -351,6 +351,22 @@ pub enum Target {
         id: AudioSourceId,
     },
     /// A whole note, inside a pattern.
+    /// ⛔ **One controller lane of a pattern** — TASK-055, FR-021.
+    ///
+    /// ⛔ **The grain is the CONTROLLER, not the pattern and not the point.**
+    /// Conflicts resolve last-writer-wins per target, so two producers shaping
+    /// the modwheel and the expression of the same phrase must not contend —
+    /// and a target per POINT would make a swept curve hundreds of targets, one
+    /// of which a peer could win in the middle of somebody else's line.
+    ///
+    /// ⚠ A [`Value::Absent`] removes the lane, as everywhere else.
+    CcLane {
+        /// Which pattern.
+        source: MidiSourceId,
+        /// Which controller, 0-127.
+        controller: u8,
+    },
+    /// A whole note, inside a pattern.
     Note {
         /// Which pattern it lives in.
         source: MidiSourceId,
@@ -397,6 +413,8 @@ pub enum Value {
     Clip(Box<Clip>),
     /// A whole note.
     Note(Box<Note>),
+    /// A whole controller lane. ⚠ See [`Target::CcLane`] for why it is whole.
+    CcLane(Box<crate::source::CcLane>),
     /// A whole pattern.
     MidiSource(Box<MidiSource>),
     /// A whole set of samples.

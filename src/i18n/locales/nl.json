@@ -41,6 +41,14 @@
     "seconds-5": "5 seconden"
   },
   "editor": {
+    "addCcLane": "Baan toevoegen",
+    "cc": {
+      "expression": "Expressie",
+      "modWheel": "Modulatiewiel"
+    },
+    "ccLane": "Controllerbaan {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Deze baan wissen",
     "fold": "Vouwen naar toonladder",
     "kinds": {
       "blues": "Bluestoonladder",
@@ -94,6 +102,7 @@
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
     "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
+    "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",

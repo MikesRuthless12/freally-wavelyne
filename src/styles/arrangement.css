@@ -502,3 +502,36 @@
   background: var(--color-surface-2);
   border-bottom: 1px solid var(--color-border);
 }
+
+/* ⛔ **A controller lane** — TASK-055, FR-021. Same fixed height as the
+   velocity lane and for the same reason: lanes that grew with the window would
+   push the notes off the top of a short editor. */
+.ronin-roll-cc {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-roll-cc-head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+.ronin-roll-cc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-roll-cc-surface {
+  position: relative;
+  height: 56px;
+  overflow: hidden;
+  cursor: crosshair;
+}

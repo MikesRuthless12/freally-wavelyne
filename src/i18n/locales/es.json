@@ -41,6 +41,14 @@
     "seconds-5": "5 segundos"
   },
   "editor": {
+    "addCcLane": "Añadir carril",
+    "cc": {
+      "expression": "Expresión",
+      "modWheel": "Rueda de modulación"
+    },
+    "ccLane": "Carril de controlador {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Borrar este carril",
     "fold": "Plegar a la escala",
     "kinds": {
       "blues": "Escala de blues",
@@ -94,6 +102,7 @@
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
     "arrangementCanvas": "Arrastra clips para moverlos, sus bordes para recortar y sus esquinas superiores para fundir. Supr elimina la selección.",
+    "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",

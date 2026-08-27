@@ -1225,6 +1225,43 @@ impl Project {
                 .map_or(Value::Absent, |note| {
                     write_note_field(note, *field, &edit.after)
                 }),
+
+            // ⛔ **A whole lane, written or removed.** The inverse is the lane
+            // that was there — or `Absent` if there was none, which is what
+            // makes undo of a first curve take it away again.
+            Target::CcLane { source, controller } => {
+                let Some(pattern) = self.midi_sources.get_mut(source) else {
+                    return Value::Absent;
+                };
+                let at = pattern
+                    .cc_lanes
+                    .iter()
+                    .position(|lane| lane.controller == *controller);
+                let previous = at.map(|index| pattern.cc_lanes[index].clone());
+
+                match &edit.after {
+                    Value::CcLane(lane) => {
+                        let fresh = (**lane).clone();
+                        match at {
+                            Some(index) => pattern.cc_lanes[index] = fresh,
+                            None => {
+                                pattern.cc_lanes.push(fresh);
+                                // ⚠ Kept in controller order, so two peers who
+                                // add two lanes in either order end up with the
+                                // same file.
+                                pattern.cc_lanes.sort_by_key(|lane| lane.controller);
+                            }
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            pattern.cc_lanes.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |lane| Value::CcLane(Box::new(lane)))
+            }
         }
     }
 
@@ -1802,12 +1839,72 @@ impl<'a> Staged<'a> {
                 check_note_field(note, *field, value)
             }
 
+            (Target::CcLane { source, controller }, Value::CcLane(lane)) => {
+                self.require_midi_source(*source)?;
+                check_cc_lane(*controller, lane)
+            }
+            // ⚠ **Removal needs no arm of its own**, and adding one was an
+            // unreachable pattern: `(_, Value::Absent)` above already accepts
+            // every removal, which is the rule that lets two peers delete the
+            // same thing without one of them failing.
             (target, value) => Err(ApplyError::WrongValue {
                 target: format!("{target:?}"),
                 value: value_name(value).to_owned(),
             }),
         }
     }
+}
+
+/// ⛔ **The most points one controller lane may carry.**
+///
+/// ⚠ A `.ronin` is untrusted input. A lane of ten million points is a file
+/// that makes the editor unusable and the scheduler slow, and the bound has to
+/// be a number rather than a hope. ⚠ Sixteen thousand is about one point per
+/// tick over four bars at 960 PPQ — far past any curve a hand can draw.
+pub const MAX_CC_POINTS: usize = 16_384;
+
+/// ⛔ **Is this controller lane one the model will accept?**
+fn check_cc_lane(controller: u8, lane: &crate::source::CcLane) -> Result<(), ApplyError> {
+    check_identity(
+        u64::from(controller),
+        u64::from(lane.controller),
+        "controller lane",
+    )?;
+    if controller > 127 {
+        return Err(ApplyError::OutOfRange {
+            what: "the controller number".to_owned(),
+            detail: format!("{controller}, and MIDI controllers run 0 to 127"),
+        });
+    }
+    if lane.points.len() > MAX_CC_POINTS {
+        return Err(ApplyError::OutOfRange {
+            what: "the controller lane".to_owned(),
+            detail: format!(
+                "{} points, and a lane holds at most {MAX_CC_POINTS}",
+                lane.points.len()
+            ),
+        });
+    }
+    // ⛔ **In tick order, and that is not tidiness.** The scheduler walks a
+    // lane forwards and stops at the first point past the playhead; an
+    // unsorted lane would make it emit the wrong value and then stop early.
+    if lane
+        .points
+        .windows(2)
+        .any(|pair| pair[0].tick > pair[1].tick)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "the controller lane".to_owned(),
+            detail: "its points are not in tick order".to_owned(),
+        });
+    }
+    if let Some(bad) = lane.points.iter().find(|point| point.value > 127) {
+        return Err(ApplyError::OutOfRange {
+            what: "a controller value".to_owned(),
+            detail: format!("{}, and a controller runs 0 to 127", bad.value),
+        });
+    }
+    Ok(())
 }
 
 // ── Field-level validation and writing ──────────────────────────────────────
@@ -1823,6 +1920,7 @@ fn value_name(value: &Value) -> &'static str {
         Value::Track(_) => "a track",
         Value::Clip(_) => "a clip",
         Value::Note(_) => "a note",
+        Value::CcLane(_) => "a controller lane",
         Value::MidiSource(_) => "a pattern",
         Value::AudioSource(_) => "a set of samples",
         Value::TrackOrder(_) => "a track order",

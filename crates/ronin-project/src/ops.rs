@@ -21,7 +21,7 @@ use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
 };
 use crate::project::{Marker, Project, ProjectSettings, TempoMark, TimeSigMark};
-use crate::source::{AudioSource, MidiSource, Note};
+use crate::source::{AudioSource, CcLane, CcPoint, MidiSource, Note};
 use crate::track::{DeviceChain, Track, TrackKind};
 
 /// One edit, with the `before` left for [`crate::Project::apply`] to fill in.
@@ -1148,6 +1148,42 @@ pub fn add_notes(source: MidiSourceId, notes: Vec<Note>) -> Gesture {
                 )
             })
             .collect(),
+    )
+}
+
+/// ⛔ **Writes one controller lane of a pattern** — TASK-055, FR-021.
+///
+/// ⛔ **A whole lane, one target.** The conflict grain is the CONTROLLER: two
+/// producers shaping the modwheel and the expression of the same phrase must
+/// not contend, and a target per point would make a swept curve hundreds of
+/// targets — one of which a peer could win in the middle of somebody else's
+/// line. See `Target::CcLane`.
+///
+/// ⚠ The points are sorted here rather than by a caller remembering to. The
+/// model refuses an unsorted lane, and a drawing gesture produces them in
+/// whatever order the pointer moved.
+#[must_use]
+pub fn set_cc_lane(source: MidiSourceId, controller: u8, points: Vec<CcPoint>) -> Gesture {
+    let mut points = points;
+    points.sort_by_key(|point| point.tick);
+    (
+        OpKind::EditNotes,
+        vec![edit(
+            Target::CcLane { source, controller },
+            Value::CcLane(Box::new(CcLane { controller, points })),
+        )],
+    )
+}
+
+/// ⛔ **Takes a controller lane out of a pattern.**
+///
+/// ⚠ Removing one that is not there changes nothing rather than failing —
+/// two peers deleting the same curve must not make one of them fail.
+#[must_use]
+pub fn remove_cc_lane(source: MidiSourceId, controller: u8) -> Gesture {
+    (
+        OpKind::EditNotes,
+        vec![edit(Target::CcLane { source, controller }, Value::Absent)],
     )
 }
 

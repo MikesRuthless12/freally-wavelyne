@@ -41,6 +41,14 @@
     "seconds-5": "5 sekundy"
   },
   "editor": {
+    "addCcLane": "Dodaj pas",
+    "cc": {
+      "expression": "Ekspresja",
+      "modWheel": "Koło modulacji"
+    },
+    "ccLane": "Pas kontrolera {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Wymaż ten pas",
     "fold": "Zwiń do skali",
     "kinds": {
       "blues": "Bluesowa",
@@ -94,6 +102,7 @@
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
     "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
+    "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",

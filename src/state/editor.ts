@@ -58,6 +58,13 @@ interface EditorState {
   readonly snap: RollSnap;
   /** ⛔ Is the velocity lane showing? FR-021. */
   readonly velocityLane: boolean;
+  /**
+   * ⛔ Which controller lanes a producer has opened by hand.
+   *
+   * ⚠ A lane the pattern already HAS is shown whether or not it is here —
+   * see `shownCcLanes`. This is only the ones opened to draw something new.
+   */
+  readonly openCcLanes: readonly number[];
 }
 
 /** ⚠ Middle C in view, at a zoom where a bar is about 200 px. */
@@ -69,6 +76,7 @@ const OPENING = {
   tool: 'select' as RollTool,
   snap: 'sixteenth' as RollSnap,
   velocityLane: true,
+  openCcLanes: [] as readonly number[],
 };
 
 export const useEditor = create<EditorState>(() => ({
@@ -287,6 +295,48 @@ function transposed(pitch: number, lanes: number, leap: boolean, rows: readonly 
   // ⚠ Clamped at both ends rather than wrapping: a note nudged off the top
   // of the keyboard reappearing at the bottom is a transpose nobody asked for.
   return rows[Math.min(Math.max(0, landed), rows.length - 1)] ?? pitch;
+}
+
+/**
+ * ⛔ **Erases a controller lane** — FR-021.
+ *
+ * ⚠ Removing the lane, not leaving an empty one: an empty lane is a lane a
+ * producer can see and cannot use, and the seam reads an empty point list as a
+ * removal for exactly that reason.
+ */
+export async function removeCcLane(controller: number): Promise<boolean> {
+  return editNotes((source) => ({ do: 'setCcLane', source, controller, points: [] }));
+}
+
+/**
+ * ⛔ **Which controller lanes are showing.**
+ *
+ * ⚠ A lane the pattern already has is always shown — a curve a producer
+ * cannot see is a curve they cannot find out is there. The rest are opened by
+ * hand from the picker.
+ *
+ * ⚠ **Pure, taking both lists rather than reading the store.** A hook that
+ * memoised a store read would list dependencies it does not actually use, which
+ * is a lie the linter is right to refuse — and this way it is testable.
+ */
+export function shownCcLanes(
+  held: readonly { readonly controller: number }[] | undefined,
+  opened: readonly number[],
+): number[] {
+  const merged = (held ?? []).map((lane) => lane.controller);
+  for (const controller of opened) {
+    if (!merged.includes(controller)) merged.push(controller);
+  }
+  return merged.sort((a, b) => a - b);
+}
+
+/** Opens a controller lane in the editor, whether or not it has points yet. */
+export function openCcLane(controller: number): void {
+  useEditor.setState((state) =>
+    state.openCcLanes.includes(controller)
+      ? state
+      : { openCcLanes: [...state.openCcLanes, controller] },
+  );
 }
 
 /** Replaces the selection. */

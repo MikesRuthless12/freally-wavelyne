@@ -48,6 +48,7 @@ function view(notes: EditorNote[]): EditorView {
     ppq: PPQ,
     scale: { root: 0, kind: 'major' },
     notes,
+    ccLanes: [],
     truncated: false,
   };
 }
@@ -213,5 +214,30 @@ describe('an editor chord reaching the piano roll', () => {
       press(action);
     }
     expect(callBackendResult.mock.calls.filter(([name]) => name === 'editor_edit')).toHaveLength(0);
+  });
+});
+
+describe('controller lanes', () => {
+  it('⛔ a lane the pattern HAS is shown whether or not it was opened', async () => {
+    // A curve a producer cannot see is a curve they cannot find out is there.
+    const { shownCcLanes } = await import('./editor');
+    expect(shownCcLanes([{ controller: 11 }], [])).toEqual([11]);
+  });
+
+  it('⚠ opened lanes join the ones that are there, in controller order', async () => {
+    const { shownCcLanes } = await import('./editor');
+    expect(shownCcLanes([{ controller: 11 }], [1, 74])).toEqual([1, 11, 74]);
+  });
+
+  it('⚠ opening a lane that is already there does not double it', async () => {
+    const { shownCcLanes } = await import('./editor');
+    expect(shownCcLanes([{ controller: 1 }], [1])).toEqual([1]);
+  });
+
+  it('⛔ erasing a lane sends an EMPTY point list, which the seam reads as a removal', async () => {
+    // An empty lane is a lane a producer can see and cannot use.
+    const { removeCcLane } = await import('./editor');
+    await removeCcLane(11);
+    expect(sent()).toMatchObject({ do: 'setCcLane', controller: 11, points: [] });
   });
 });

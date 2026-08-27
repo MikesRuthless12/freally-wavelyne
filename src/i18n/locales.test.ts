@@ -40,6 +40,10 @@ const PRESERVED = new Set<string>([
   'settings.midi',
   // ⚠ The same word, as the kind of track a producer picks in the mixer.
   'mixer.kind.midi',
+  // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
+  // language — "CC" is the MIDI standard's own abbreviation and the number is a
+  // number. Translating it would invent a name no producer could look up.
+  'editor.ccNumbered',
 ]);
 
 /**
@@ -81,6 +85,9 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Vietnamese producer uses — Vietnamese music software says "track", not
   // "bản nhạc", which means a piece of music rather than a channel.
   'mixer.newTrack': ['nl', 'vi'],
+  // ⚠ "Expression" is the German and the French word, spelled as English
+  // spells it — and it is what the MIDI standard calls controller 11.
+  'editor.cc.expression': ['de', 'fr'],
   // ⛔ **The church modes are Greek proper nouns**, and music theory borrows
   // them unchanged almost everywhere. Vietnamese theory writes all five exactly
   // as English does; Indonesian adapts four of them and leaves Dorian alone.

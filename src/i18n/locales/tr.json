@@ -41,6 +41,14 @@
     "seconds-5": "5 saniye"
   },
   "editor": {
+    "addCcLane": "Şerit ekle",
+    "cc": {
+      "expression": "İfade",
+      "modWheel": "Modülasyon çarkı"
+    },
+    "ccLane": "Kontrolcü şeridi {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Bu şeridi sil",
     "fold": "Gama katla",
     "kinds": {
       "blues": "Blues gamı",
@@ -94,6 +102,7 @@
     "addTrack": "Miksere bir parça ekler.",
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
     "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
+    "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",

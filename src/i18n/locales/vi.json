@@ -41,6 +41,14 @@
     "seconds-5": "5 giây"
   },
   "editor": {
+    "addCcLane": "Thêm làn",
+    "cc": {
+      "expression": "Biểu cảm",
+      "modWheel": "Bánh xe điều biến"
+    },
+    "ccLane": "Làn bộ điều khiển {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Xoá làn này",
     "fold": "Gập theo âm giai",
     "kinds": {
       "blues": "Âm giai blues",
@@ -94,6 +102,7 @@
     "addTrack": "Thêm một track vào bàn trộn.",
     "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",
     "arrangementCanvas": "Kéo clip để di chuyển, kéo cạnh để cắt, kéo góc trên để fade. Delete xoá phần đang chọn.",
+    "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",

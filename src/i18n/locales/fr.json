@@ -41,6 +41,14 @@
     "seconds-5": "5 secondes"
   },
   "editor": {
+    "addCcLane": "Ajouter une piste",
+    "cc": {
+      "expression": "Expression",
+      "modWheel": "Molette de modulation"
+    },
+    "ccLane": "Piste de contrôleur {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Effacer cette piste",
     "fold": "Replier sur la gamme",
     "kinds": {
       "blues": "Gamme blues",
@@ -94,6 +102,7 @@
     "addTrack": "Ajoute une piste à la console.",
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
     "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
+    "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",

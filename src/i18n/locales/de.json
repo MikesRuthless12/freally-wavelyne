@@ -41,6 +41,14 @@
     "seconds-5": "5 Sekunden"
   },
   "editor": {
+    "addCcLane": "Spur hinzufügen",
+    "cc": {
+      "expression": "Expression",
+      "modWheel": "Modulationsrad"
+    },
+    "ccLane": "Controller-Spur {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Diese Spur löschen",
     "fold": "Auf Tonleiter falten",
     "kinds": {
       "blues": "Blues-Tonleiter",
@@ -94,6 +102,7 @@
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
     "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
+    "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",

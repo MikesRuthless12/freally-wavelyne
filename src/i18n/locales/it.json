@@ -41,6 +41,14 @@
     "seconds-5": "5 secondi"
   },
   "editor": {
+    "addCcLane": "Aggiungi corsia",
+    "cc": {
+      "expression": "Espressione",
+      "modWheel": "Rotella di modulazione"
+    },
+    "ccLane": "Corsia controller {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "Cancella questa corsia",
     "fold": "Riduci alla scala",
     "kinds": {
       "blues": "Scala blues",
@@ -94,6 +102,7 @@
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
     "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
+    "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",

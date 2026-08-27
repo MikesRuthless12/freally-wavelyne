@@ -41,6 +41,14 @@
     "seconds-5": "5 秒"
   },
   "editor": {
+    "addCcLane": "添加通道",
+    "cc": {
+      "expression": "表情",
+      "modWheel": "调制轮"
+    },
+    "ccLane": "控制器通道 {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearLane": "擦除该通道",
     "fold": "折叠到音阶",
     "kinds": {
       "blues": "布鲁斯",
@@ -94,6 +102,7 @@
     "addTrack": "在混音台中添加一条音轨。",
     "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
     "arrangementCanvas": "拖动片段以移动，拖动边缘以修剪，拖动上角以淡入淡出。Delete 删除所选内容。",
+    "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
