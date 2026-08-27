@@ -58,6 +58,7 @@ export function paintRoll(ctx: CanvasRenderingContext2D, frame: RollFrame): void
   paintRows(ctx, frame);
   paintGrid(ctx, frame);
   paintPastEnd(ctx, frame);
+  paintWindow(ctx, frame);
   paintNotes(ctx, frame);
   paintGutter(ctx, frame);
   paintMarquee(ctx, frame);
@@ -139,6 +140,44 @@ function paintPastEnd(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
   ctx.fillStyle = palette.surface;
   ctx.fillRect(Math.max(GUTTER_WIDTH, x), 0, width - Math.max(GUTTER_WIDTH, x), height);
   ctx.restore();
+}
+
+/**
+ * ⛔ **Which part of the source THIS CLIP plays** — FR-021's *clip markers*.
+ *
+ * ⛔ **A trimmed clip shows part of its source, and the roll draws the whole
+ * source with that part marked.** Hiding the rest would make a trim
+ * irreversible from the one surface that should be able to undo it — and a
+ * producer editing a note outside the window has written something that will
+ * not sound, which is worth saying before they wonder why.
+ *
+ * ⚠ Two thin marks and a dimming, not a box: the notes have to stay readable
+ * through it.
+ */
+function paintWindow(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
+  const { layout, palette, width, height, windowStartTick, windowLengthTicks } = frame;
+  if (windowLengthTicks === 0) return;
+
+  const from = GUTTER_WIDTH + (windowStartTick - layout.scrollTicks) * layout.pixelsPerTick;
+  const to =
+    GUTTER_WIDTH +
+    (windowStartTick + windowLengthTicks - layout.scrollTicks) * layout.pixelsPerTick;
+
+  // ⚠ Everything outside the window is dimmed — including before it, which
+  // `paintPastEnd` does not cover.
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = palette.surface;
+  if (from > GUTTER_WIDTH) {
+    ctx.fillRect(GUTTER_WIDTH, 0, Math.min(from, width) - GUTTER_WIDTH, height);
+  }
+  if (to < width) ctx.fillRect(Math.max(GUTTER_WIDTH, to), 0, width - Math.max(GUTTER_WIDTH, to), height);
+  ctx.restore();
+
+  ctx.fillStyle = palette.signal;
+  for (const x of [from, to]) {
+    if (x >= GUTTER_WIDTH && x <= width) ctx.fillRect(Math.round(x), 0, 1, height);
+  }
 }
 
 /** The notes. ⚠ Velocity is the fill's opacity, so a quiet note looks quiet. */
