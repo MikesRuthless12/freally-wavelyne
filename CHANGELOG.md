@@ -11,7 +11,39 @@ verified but not published.
 ## [Unreleased]
 
 **The arrangement view, and the project underneath it.** Phases 3 and 4
-together — the whole `v0.2.0` rung.
+together — the whole `v0.2.0` rung. **The editors** (Phase 5) are in progress
+below.
+
+### Added — the editors (Phase 5, in progress)
+
+- **The arrangement plays.** The render plan reads the project's clips: an audio
+  clip streams from its file at its place on the timeline, honouring its content
+  offset, both fades and its gain, summed into its track. ⛔ The samples come off
+  a disk through a ring a worker fills — never a file read on the audio thread.
+- **The piano roll.** Notes drawn, moved, resized, transposed and deleted with
+  the same gestures the arrangement uses; a velocity lane; controller lanes you
+  draw a curve across, where **one sweep is one press of undo**; and a project
+  scale that folds the rows out of key.
+- **The audio clip editor.** Double-click an audio clip and it opens, at last —
+  its own waveform at its own zoom, **down to the sample**: below the resolution
+  of the arrangement's peak cache the samples are read from the file for the
+  window on screen.
+  - A **clip gain envelope** drawn over the waveform. ⛔ A third control, kept
+    apart from the clip's fixed gain and from the track's automation — three
+    things most DAWs conflate at least two of — so you can duck one word of a
+    vocal without touching anything else.
+  - **Fade handles and both edges**, which are the arrangement's own operations
+    rather than a second set that could disagree with them.
+  - **Reverse, normalise, silence a selection, and DC offset removal.** ⛔ Every
+    one is **non-destructive**: they are fields on the clip, in the undo log,
+    never a rewrite of the file. Your sample library is not ours to edit.
+  - The playhead over the waveform while it plays, and a range you drag out to
+    silence.
+- **One rule decides which editor opens**, in one place: a MIDI clip opens the
+  piano roll, an audio clip opens the waveform editor.
+- ⚠ **A file recorded at a different sample rate than the session now says so.**
+  Conversion is still owed; until it lands the editor tells you both numbers
+  rather than letting the file play sharp without explanation.
 
 ### Added — the arrangement (Phase 4)
 
