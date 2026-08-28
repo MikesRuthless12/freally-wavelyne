@@ -15,7 +15,7 @@
 //! [`move_notes`] with forty ids, which becomes one operation with forty edits
 //! and one undo press — not forty calls to a single-note mover.
 
-use crate::clip::{Clip, ClipContent, Fade, StretchMode};
+use crate::clip::{Clip, ClipContent, Fade, GainPoint, StretchMode};
 use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
@@ -570,6 +570,7 @@ pub fn place_pattern(
         color: None,
         name: name.into(),
         muted: false,
+        gain_points: Vec::new(),
         content: ClipContent::Midi {
             source_id: source,
             transpose_semis: 0,
@@ -602,12 +603,15 @@ pub fn audio_clip(
         color: None,
         name: name.into(),
         muted: false,
+        gain_points: Vec::new(),
         content: ClipContent::Audio {
             source_id: source,
             source_start_frame: 0,
             stretch: StretchMode::Off,
             transpose_semis: 0,
             warp_markers: Vec::new(),
+            reversed: false,
+            normalized: false,
         },
     }
 }
@@ -760,6 +764,79 @@ pub fn clear_span(project: &Project, track_id: TrackId, from: u64, to: u64) -> V
         }
     }
     edits
+}
+
+/// ⛔ **Every non-destructive audio edit, as one whole-clip replace** — TASK-055A.
+///
+/// ⛔ **NON-DESTRUCTIVE, and that is the rule the whole audio editor is built
+/// on.** Reverse, normalise and the gain envelope are all fields on the
+/// PLACEMENT — never a rewrite of the file on disk. A producer's sample library
+/// is not ours to edit, and every one of these has to be one press of undo
+/// rather than a lost original.
+///
+/// ⚠ A whole-clip replace, so the order of the edits cannot matter — see
+/// `trim_clip`, which has to think about it.
+#[must_use]
+pub fn edit_audio_clip(project: &Project, id: ClipId, change: AudioClipEdit) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    let mut fresh = clip.clone();
+
+    match change {
+        AudioClipEdit::Reversed(on) => {
+            let ClipContent::Audio {
+                ref mut reversed, ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            *reversed = on;
+        }
+        AudioClipEdit::Normalized(on) => {
+            let ClipContent::Audio {
+                ref mut normalized, ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            *normalized = on;
+        }
+        AudioClipEdit::SourceStartFrame(frame) => {
+            let ClipContent::Audio {
+                ref mut source_start_frame,
+                ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            *source_start_frame = frame;
+        }
+        AudioClipEdit::GainPoints(points) => {
+            // ⚠ Sorted here rather than by a caller remembering to: a drawing
+            // gesture produces them in whatever order the pointer moved, and an
+            // unsorted envelope is one the renderer walks wrongly.
+            let mut points = points;
+            points.sort_by_key(|point| point.tick);
+            fresh.gain_points = points;
+        }
+    }
+
+    Some((
+        OpKind::EditClip,
+        vec![edit(Target::Clip { id }, Value::Clip(Box::new(fresh)))],
+    ))
+}
+
+/// What [`edit_audio_clip`] can change.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AudioClipEdit {
+    /// Play it backwards.
+    Reversed(bool),
+    /// Bring it to a peak of 0 dBFS on playback.
+    Normalized(bool),
+    /// Move where in the source the clip begins, in frames.
+    SourceStartFrame(u64),
+    /// Replace the gain envelope. ⚠ Empty is unity everywhere.
+    GainPoints(Vec<GainPoint>),
 }
 
 /// ⛔ **A take lands, and what it covers gets out of the way** — one gesture.

@@ -89,6 +89,13 @@ struct Piece {
     gain: f32,
     fade_in_frames: u64,
     fade_out_frames: u64,
+    /// ⛔ **Plays backwards** — TASK-055A, non-destructively.
+    reversed: bool,
+    /// ⛔ **The clip's gain envelope**, as (frame into the clip, gain).
+    ///
+    /// ⚠ Converted to FRAMES when the chunk is planned, so the renderer never
+    /// touches a tempo map — it is on the far side of the project's lock.
+    envelope: Vec<(u64, f32)>,
 }
 
 /// One track's playback stream, as the worker sees it.
@@ -332,6 +339,22 @@ impl Playback {
                 into_clip,
                 clip_frames: end_frame.saturating_sub(clip_start_frame),
                 gain: ronin_audio::mixer::db_to_linear(clip.gain_db),
+                reversed: matches!(clip.content, ClipContent::Audio { reversed: true, .. }),
+                // ⚠ Ticks to frames HERE, under the project's lock, because
+                // that is where the tempo map is. A renderer that converted
+                // would need the map on the far side of the lock this whole
+                // shape exists to give back.
+                envelope: clip
+                    .gain_points
+                    .iter()
+                    .map(|point| {
+                        (
+                            self.frame_at(project, clip.start_tick.saturating_add(point.tick))
+                                .saturating_sub(clip_start_frame),
+                            point.gain,
+                        )
+                    })
+                    .collect(),
                 fade_in_frames: self.fade_frames(
                     project,
                     clip.start_tick,
@@ -446,9 +469,38 @@ impl Playback {
         let channels = open.channels() as usize;
         let capacity = self.interleaved.len();
         let wanted_samples = (frames * channels).min(capacity);
+        // ⛔ **Reversed reads from the OTHER END, and flips what it read.**
+        // Non-destructive: the file is untouched and the clip carries a flag —
+        // see `ClipContent::Audio::reversed`. ⚠ The chunk that is `into_clip`
+        // frames from the START of a reversed clip is the one that is
+        // `into_clip` frames from its END.
+        let read_from = if piece.reversed {
+            let from_end = piece
+                .clip_frames
+                .saturating_sub(piece.into_clip)
+                .saturating_sub(frames as u64);
+            piece
+                .read_from
+                .saturating_sub(piece.into_clip)
+                .saturating_add(from_end)
+        } else {
+            piece.read_from
+        };
         let read = open
-            .read_at(piece.read_from, &mut self.interleaved[..wanted_samples])
+            .read_at(read_from, &mut self.interleaved[..wanted_samples])
             .unwrap_or(0);
+        if piece.reversed {
+            // ⚠ By FRAME, not by sample: reversing an interleaved buffer
+            // sample-by-sample swaps the channels as well as the time.
+            let taken = read.min(frames);
+            let channels = open.channels() as usize;
+            for frame in 0..taken / 2 {
+                let (low, high) = (frame * channels, (taken - 1 - frame) * channels);
+                for channel in 0..channels {
+                    self.interleaved.swap(low + channel, high + channel);
+                }
+            }
+        }
 
         // ⛔ **Downmix, clip gain and both fades, here.** Every one is a
         // multiply the callback would otherwise do per sample, and all three are
@@ -465,6 +517,10 @@ impl Playback {
             let at = piece.into_clip + frame as u64;
             self.mono[frame] = value
                 * piece.gain
+                // ⛔ **The envelope multiplies, it does not replace.** The clip's
+                // fixed gain, its envelope and the track's automation are three
+                // different controls — see `Clip::gain_points`.
+                * envelope_at(&piece.envelope, at)
                 * fade_at(
                     at,
                     piece.clip_frames,
@@ -473,6 +529,39 @@ impl Playback {
                 );
         }
     }
+}
+
+/// ⛔ **The envelope's gain at a frame into the clip.**
+///
+/// ⚠ **Linear between points, flat outside them.** A curve that fell to
+/// silence before its first point would make every envelope start with a fade
+/// nobody drew; holding the first value is what a producer means by *"from
+/// here"*.
+///
+/// ⚠ An empty envelope is unity, so a clip nobody has drawn on is untouched.
+fn envelope_at(points: &[(u64, f32)], at: u64) -> f32 {
+    let Some(first) = points.first() else {
+        return 1.0;
+    };
+    if at <= first.0 {
+        return first.1;
+    }
+    // ⚠ A linear scan, and that is the right shape here: the bound is
+    // `MAX_GAIN_POINTS` and a chunk walks forwards through a handful of them.
+    let mut previous = *first;
+    for point in points.iter().skip(1) {
+        if at <= point.0 {
+            let span = point.0.saturating_sub(previous.0);
+            if span == 0 {
+                return point.1;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let progress = (at - previous.0) as f32 / span as f32;
+            return previous.1 + (point.1 - previous.1) * progress;
+        }
+        previous = *point;
+    }
+    previous.1
 }
 
 /// The fade multiplier at a frame into a clip.

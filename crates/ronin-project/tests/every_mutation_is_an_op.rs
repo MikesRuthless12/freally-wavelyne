@@ -164,6 +164,11 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "Clip",
     "WarpMarker",
     "Fade",
+    //  A point on a clip's gain envelope — a two-field record that rides
+    // INSIDE `Clip`, which is on this list. Reachable only behind a shared
+    // reference, so changing one still means a whole-clip write through
+    // `apply`. See `GainPoint`.
+    "GainPoint",
     "Track",
     "Device",
     "DeviceChain",

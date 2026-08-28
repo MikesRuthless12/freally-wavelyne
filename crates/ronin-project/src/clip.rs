@@ -98,6 +98,25 @@ pub enum ClipContent {
         transpose_semis: i8,
         /// Grid ties, for `Stretch` and `Repitch`.
         warp_markers: Vec<WarpMarker>,
+        /// ⛔ **Plays backwards** — TASK-055A.
+        ///
+        /// ⛔ **Non-destructive, like everything in the audio editor.** It is a
+        /// flag on the placement, never a rewrite of the file on disk: a
+        /// producer's sample library is not ours to edit, and reversing a clip
+        /// must be one press of undo rather than a lost original.
+        ///
+        /// ⚠ `serde(default)` so a `.ronin` written before this field opens.
+        #[serde(default)]
+        reversed: bool,
+        /// ⛔ **Brought to a peak of 0 dBFS on playback** — TASK-055A.
+        ///
+        /// ⚠ A flag rather than a baked-in gain, for the same reason: the file
+        /// is untouched and the number is recomputed from the source. ⚠ It
+        /// stacks with [`Clip::gain_db`] and the envelope rather than replacing
+        /// them — three different controls that every DAW conflates at least
+        /// two of.
+        #[serde(default)]
+        normalized: bool,
     },
     /// A pattern.
     ///
@@ -146,6 +165,23 @@ impl ClipContent {
     }
 }
 
+/// ⛔ **One point on a clip's gain envelope** — TASK-055A.
+///
+/// ⚠ **Gain as a fraction, not decibels.** Silence is what *"silence a
+/// selection"* writes, and silence in decibels is negative infinity — a value
+/// no file format round-trips and no interpolation can pass through. Zero to one
+/// is exact at both ends.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct GainPoint {
+    /// Where it sits, in ticks from the start of the clip.
+    #[ts(type = "number")]
+    pub tick: u64,
+    /// The gain there, 0.0 to 1.0. ⚠ Zero is silence.
+    pub gain: f32,
+}
+
 /// One placement of a source on a track.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -186,6 +222,21 @@ pub struct Clip {
     pub name: String,
     /// Whether it is muted.
     pub muted: bool,
+    /// ⛔ **The clip's own gain envelope** — TASK-055A, FR-021's audio editor.
+    ///
+    /// ⛔ **A THIRD thing, distinct from the clip's fixed [`Self::gain_db`] and
+    /// from the track's automation.** Every DAW conflates at least two of them;
+    /// keeping them apart is what lets a producer duck one word of a vocal
+    /// without touching the clip's level or writing automation the mix will
+    /// fight later.
+    ///
+    /// ⚠ **In ticks from the start of the CLIP**, not the source and not the
+    /// timeline — so it moves with the clip and survives a trim from the left.
+    ///
+    /// ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+    /// opens.
+    #[serde(default)]
+    pub gain_points: Vec<GainPoint>,
     /// What it points at.
     pub content: ClipContent,
 }
@@ -224,6 +275,7 @@ mod tests {
             color: None,
             name: "Verse drums".to_owned(),
             muted: false,
+            gain_points: Vec::new(),
             content: ClipContent::Midi {
                 source_id: source,
                 transpose_semis: 0,
@@ -280,6 +332,8 @@ mod tests {
             stretch: StretchMode::Off,
             transpose_semis: 0,
             warp_markers: Vec::new(),
+            reversed: false,
+            normalized: false,
         };
         assert!(midi.audio_source().is_none());
         assert!(midi.midi_source().is_some());

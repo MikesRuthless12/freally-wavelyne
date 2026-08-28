@@ -2,6 +2,7 @@
 import type { ClipContent } from "./ClipContent";
 import type { ClipId } from "./ClipId";
 import type { Fade } from "./Fade";
+import type { GainPoint } from "./GainPoint";
 import type { TrackId } from "./TrackId";
 
 /**
@@ -64,6 +65,22 @@ name: string,
  * Whether it is muted.
  */
 muted: boolean, 
+/**
+ * ⛔ **The clip's own gain envelope** — TASK-055A, FR-021's audio editor.
+ *
+ * ⛔ **A THIRD thing, distinct from the clip's fixed [`Self::gain_db`] and
+ * from the track's automation.** Every DAW conflates at least two of them;
+ * keeping them apart is what lets a producer duck one word of a vocal
+ * without touching the clip's level or writing automation the mix will
+ * fight later.
+ *
+ * ⚠ **In ticks from the start of the CLIP**, not the source and not the
+ * timeline — so it moves with the clip and survives a trim from the left.
+ *
+ * ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+ * opens.
+ */
+gainPoints: Array<GainPoint>, 
 /**
  * What it points at.
  */

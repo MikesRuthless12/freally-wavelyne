@@ -325,12 +325,15 @@ fn every_source_and_clip_builder_reaches_the_project() {
         color: None,
         name: "Take 1".to_owned(),
         muted: false,
+        gain_points: Vec::new(),
         content: ClipContent::Audio {
             source_id: f.samples,
             source_start_frame: 0,
             stretch: ronin_project::clip::StretchMode::Off,
             transpose_semis: 0,
             warp_markers: Vec::new(),
+            reversed: false,
+            normalized: false,
         },
     };
     let audio_id = audio_clip.id;

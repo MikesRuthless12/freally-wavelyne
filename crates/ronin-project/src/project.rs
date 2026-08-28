@@ -1788,6 +1788,11 @@ impl<'a> Staged<'a> {
                 // without an existence check, so a stale drop target made
                 // dragged clips vanish. Found by the Phase Gate review.
                 self.require_track(clip.track_id)?;
+                // ⛔ **And the gain envelope, for the reason the gain itself is
+                // checked** — TASK-055A. A whole-clip value from a hostile file
+                // can carry a non-finite gain, a million points, or an envelope
+                // out of tick order that the renderer walks wrongly.
+                check_gain_points(&clip.gain_points)?;
                 Ok(())
             }
             (Target::ClipField { id, field }, value) => {
@@ -1853,6 +1858,43 @@ impl<'a> Staged<'a> {
             }),
         }
     }
+}
+
+/// ⛔ **The most points one clip's gain envelope may carry.**
+///
+/// ⚠ The same reasoning as `MAX_CC_POINTS`, and the same number: a `.ronin`
+/// is untrusted input, and a bound has to be a number rather than a hope.
+pub const MAX_GAIN_POINTS: usize = 16_384;
+
+/// ⛔ **Is this gain envelope one the model will accept?**
+fn check_gain_points(points: &[crate::clip::GainPoint]) -> Result<(), ApplyError> {
+    if points.len() > MAX_GAIN_POINTS {
+        return Err(ApplyError::OutOfRange {
+            what: "the gain envelope".to_owned(),
+            detail: format!(
+                "{} points, and an envelope holds at most {MAX_GAIN_POINTS}",
+                points.len()
+            ),
+        });
+    }
+    // ⛔ **In tick order**, for the reason a controller lane is: the renderer
+    // walks it forwards and would otherwise read the wrong value and stop early.
+    if points.windows(2).any(|pair| pair[0].tick > pair[1].tick) {
+        return Err(ApplyError::OutOfRange {
+            what: "the gain envelope".to_owned(),
+            detail: "its points are not in tick order".to_owned(),
+        });
+    }
+    if let Some(bad) = points
+        .iter()
+        .find(|point| !point.gain.is_finite() || point.gain < 0.0 || point.gain > 1.0)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a gain point".to_owned(),
+            detail: format!("{}, and an envelope runs 0.0 to 1.0", bad.gain),
+        });
+    }
+    Ok(())
 }
 
 /// ⛔ **The most points one controller lane may carry.**
@@ -2383,6 +2425,7 @@ mod identity_tests {
             color: None,
             name: "Nasty".to_owned(),
             muted: false,
+            gain_points: Vec::new(),
             content: ClipContent::Midi {
                 source_id,
                 transpose_semis: 0,
