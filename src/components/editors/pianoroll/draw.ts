@@ -171,7 +171,8 @@ function paintWindow(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
   if (from > GUTTER_WIDTH) {
     ctx.fillRect(GUTTER_WIDTH, 0, Math.min(from, width) - GUTTER_WIDTH, height);
   }
-  if (to < width) ctx.fillRect(Math.max(GUTTER_WIDTH, to), 0, width - Math.max(GUTTER_WIDTH, to), height);
+  if (to < width)
+    ctx.fillRect(Math.max(GUTTER_WIDTH, to), 0, width - Math.max(GUTTER_WIDTH, to), height);
   ctx.restore();
 
   ctx.fillStyle = palette.signal;
