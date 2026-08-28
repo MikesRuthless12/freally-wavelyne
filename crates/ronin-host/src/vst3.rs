@@ -86,6 +86,41 @@ use crate::device::{
     ParamFlags, ParamId, ParamInfo, PluginFormat, ProcessBlock, MAX_BUS_CHANNELS, MAX_STATE_BYTES,
 };
 
+/// ⛔ **A VST 3 enum constant, as the `int32` the VST 3 API takes.**
+///
+/// ⛔ **This exists because the constants are a DIFFERENT TYPE on different
+/// platforms and the parameters are not.** `vst3`'s own CHANGELOG says why: an
+/// enum with no explicit base type has a different underlying integer type per
+/// compiler, and the crate resolves that with `#[cfg]` — so
+/// `support::DefaultEnumType` is `c_int` on Windows and `c_uint` on macOS and
+/// Linux, while `MediaType`, `BusType` and `BusDirection` are `int32`
+/// everywhere.
+///
+/// ⚠ **A plain `as int32` at each site does not work**, and that is the trap:
+/// it is a *necessary* cast on macOS and Linux and an **unnecessary** one on
+/// Windows, where `clippy::unnecessary_cast` rejects it — and CI runs clippy
+/// with `-D warnings` on all three. So the platform difference is resolved once,
+/// here, by the same mechanism the crate itself uses.
+///
+/// ⚠ Every one of those aliases is the *same* type, so one function serves all
+/// of them.
+#[cfg(target_os = "windows")]
+const fn as_int32(value: vst3::Steinberg::Vst::MediaTypes) -> vst3::Steinberg::int32 {
+    value
+}
+
+/// A VST 3 enum constant, as the `int32` the VST 3 API takes. See the Windows
+/// half above for why this is `#[cfg]`-gated.
+#[cfg(not(target_os = "windows"))]
+#[allow(
+    clippy::cast_possible_wrap,
+    reason = "every VST 3 enum constant is a small non-negative number, and the \
+              API's own parameter type for them is int32"
+)]
+const fn as_int32(value: vst3::Steinberg::Vst::MediaTypes) -> vst3::Steinberg::int32 {
+    value as vst3::Steinberg::int32
+}
+
 /// ⛔ **The most parameters this host will read from one plugin.**
 ///
 /// ⚠ Serum has about 1 400 and Surge XT about 2 000, so this is well clear of
@@ -318,11 +353,27 @@ impl IBStreamTrait for MemoryStream {
     unsafe fn seek(&self, pos: int64, mode: int32, result: *mut int64) -> tresult {
         let length = self.bytes.borrow().len() as i64;
         let mut cursor = self.cursor.borrow_mut();
-        let base = match mode {
-            IBStream_::IStreamSeekMode_::kIBSeekSet => 0,
-            IBStream_::IStreamSeekMode_::kIBSeekCur => *cursor as i64,
-            IBStream_::IStreamSeekMode_::kIBSeekEnd => length,
-            _ => return kInvalidArgument,
+        // ⛔ **Compared as `i64`, and that is a portability fix rather than a
+        // style.** The `vst3` crate's own CHANGELOG says it: an enum with no
+        // explicit base type has a different underlying integer type on
+        // different platforms, and it resolves that with `#[cfg]`. So these
+        // three constants are `i32` on Windows and `u32` on macOS and Linux —
+        // a `match` on the `i32` parameter compiles on one and fails on the
+        // other two, and an `as i32` to fix it is an unnecessary cast clippy
+        // rejects on Windows.
+        //
+        // ⚠ `i64::from` is the portable form because `i64: From<i32>` **and**
+        // `i64: From<u32>` both hold, so the same expression compiles wherever
+        // the constant landed and costs no cast on either.
+        let mode = i64::from(mode);
+        let base = if mode == i64::from(IBStream_::IStreamSeekMode_::kIBSeekSet) {
+            0
+        } else if mode == i64::from(IBStream_::IStreamSeekMode_::kIBSeekCur) {
+            *cursor as i64
+        } else if mode == i64::from(IBStream_::IStreamSeekMode_::kIBSeekEnd) {
+            length
+        } else {
+            return kInvalidArgument;
         };
         let target = base.saturating_add(pos).clamp(0, length);
         *cursor = target as usize;
@@ -1142,16 +1193,17 @@ fn domain_from_subcategories(subcategories: &str) -> ronin_project::track::Domai
 fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
     let mut layout = BusLayout::default();
     for (direction, is_input) in [
-        (BusDirections_::kInput, true),
-        (BusDirections_::kOutput, false),
+        (as_int32(BusDirections_::kInput), true),
+        (as_int32(BusDirections_::kOutput), false),
     ] {
         // SAFETY: a live component.
-        let count = unsafe { component.getBusCount(MediaTypes_::kAudio, direction) };
+        let count = unsafe { component.getBusCount(as_int32(MediaTypes_::kAudio), direction) };
         for index in 0..count {
             let mut info = new_bus_info();
             // SAFETY: a live component and a real local out-parameter.
-            let read =
-                unsafe { component.getBusInfo(MediaTypes_::kAudio, direction, index, &mut info) };
+            let read = unsafe {
+                component.getBusInfo(as_int32(MediaTypes_::kAudio), direction, index, &mut info)
+            };
             if read != kResultOk {
                 continue;
             }
@@ -1168,10 +1220,15 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
             // bus, which is a graph change rather than a host one. The
             // auxiliary buses are still *described* — the rack can show them —
             // and `active` says truthfully that they are off.
-            let is_main = info.busType == vst3::Steinberg::Vst::BusTypes_::kMain;
+            let is_main = info.busType == as_int32(vst3::Steinberg::Vst::BusTypes_::kMain);
             // SAFETY: a live component.
             unsafe {
-                component.activateBus(MediaTypes_::kAudio, direction, index, u8::from(is_main));
+                component.activateBus(
+                    as_int32(MediaTypes_::kAudio),
+                    direction,
+                    index,
+                    u8::from(is_main),
+                );
             }
             let bus = BusInfo {
                 name: string128_to_string(&info.name),
@@ -1191,11 +1248,11 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
         }
 
         // SAFETY: a live component.
-        let notes = unsafe { component.getBusCount(MediaTypes_::kEvent, direction) };
+        let notes = unsafe { component.getBusCount(as_int32(MediaTypes_::kEvent), direction) };
         for index in 0..notes {
             // SAFETY: a live component.
             unsafe {
-                component.activateBus(MediaTypes_::kEvent, direction, index, 1);
+                component.activateBus(as_int32(MediaTypes_::kEvent), direction, index, 1);
             }
         }
         let notes = u16::try_from(notes).unwrap_or(0);
@@ -1362,8 +1419,8 @@ impl Device for Vst3Device {
             })?;
 
         let mut setup = ProcessSetup {
-            processMode: ProcessModes_::kRealtime,
-            symbolicSampleSize: SymbolicSampleSizes_::kSample32,
+            processMode: as_int32(ProcessModes_::kRealtime),
+            symbolicSampleSize: as_int32(SymbolicSampleSizes_::kSample32),
             maxSamplesPerBlock: i32::try_from(activation.max_block_frames).unwrap_or(i32::MAX),
             sampleRate: activation.sample_rate,
         };
@@ -1684,8 +1741,8 @@ impl Device for Vst3Device {
         let changes_out = self.changes_out.to_com_ptr::<IParameterChanges>();
 
         let mut data = ProcessData {
-            processMode: ProcessModes_::kRealtime,
-            symbolicSampleSize: SymbolicSampleSizes_::kSample32,
+            processMode: as_int32(ProcessModes_::kRealtime),
+            symbolicSampleSize: as_int32(SymbolicSampleSizes_::kSample32),
             numSamples: i32::try_from(frames).unwrap_or(0),
             numInputs: i32::from(!self.input_channels.is_empty()),
             numOutputs: i32::from(!self.output_channels.is_empty()),
@@ -1734,7 +1791,7 @@ impl Device for Vst3Device {
 
         for event in self.events_out.events.borrow().iter() {
             let offset = u32::try_from(event.sampleOffset).unwrap_or(0);
-            if event.r#type == vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent as u16 {
+            if event.r#type == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent) {
                 // SAFETY: the union's discriminant is `type`, which was just
                 // checked.
                 let note = unsafe { event.__field0.noteOn };
@@ -1745,7 +1802,7 @@ impl Device for Vst3Device {
                     velocity: f64::from(note.velocity),
                 });
             } else if event.r#type
-                == vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent as u16
+                == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent)
             {
                 // SAFETY: as above.
                 let note = unsafe { event.__field0.noteOff };
@@ -1813,9 +1870,9 @@ fn push_note(
         ppqPosition: 0.0,
         flags: 0,
         r#type: if on {
-            vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent as u16
+            as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent)
         } else {
-            vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent as u16
+            as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent)
         },
         __field0: vst3::Steinberg::Vst::Event__type0 {
             noteOn: vst3::Steinberg::Vst::NoteOnEvent {
@@ -1847,20 +1904,60 @@ fn push_note(
 
 /// The `ProcessContext` state flags for a transport.
 fn process_context_state(transport: &crate::device::TransportInfo) -> uint32 {
-    let mut state = (ProcessContext_::StatesAndFlags_::kProjectTimeMusicValid
-        | ProcessContext_::StatesAndFlags_::kTempoValid
-        | ProcessContext_::StatesAndFlags_::kTimeSigValid
-        | ProcessContext_::StatesAndFlags_::kCycleValid) as u32;
+    // ⚠ **`as_uint32`, not `as u32`** — the same platform split [`as_int32`]
+    // documents, in the other direction: these constants are already `u32` off
+    // Windows, where a cast to `u32` is the one clippy calls unnecessary.
+    let mut state = as_uint32(
+        ProcessContext_::StatesAndFlags_::kProjectTimeMusicValid
+            | ProcessContext_::StatesAndFlags_::kTempoValid
+            | ProcessContext_::StatesAndFlags_::kTimeSigValid
+            | ProcessContext_::StatesAndFlags_::kCycleValid,
+    );
     if transport.playing {
-        state |= ProcessContext_::StatesAndFlags_::kPlaying as u32;
+        state |= as_uint32(ProcessContext_::StatesAndFlags_::kPlaying);
     }
     if transport.recording {
-        state |= ProcessContext_::StatesAndFlags_::kRecording as u32;
+        state |= as_uint32(ProcessContext_::StatesAndFlags_::kRecording);
     }
     if transport.looping {
-        state |= ProcessContext_::StatesAndFlags_::kCycleActive as u32;
+        state |= as_uint32(ProcessContext_::StatesAndFlags_::kCycleActive);
     }
     state
+}
+
+/// A VST 3 enum constant, as the `uint32` a `ProcessContext`'s flags are.
+///
+/// ⚠ The other half of [`as_int32`], and it exists for the same reason: the
+/// cast is necessary on Windows and unnecessary — therefore a clippy failure —
+/// everywhere else.
+#[cfg(target_os = "windows")]
+#[allow(
+    clippy::cast_sign_loss,
+    reason = "the flags are a bit set, and the API's own field for them is uint32"
+)]
+const fn as_uint32(value: vst3::Steinberg::Vst::MediaTypes) -> uint32 {
+    value as uint32
+}
+
+/// A VST 3 enum constant, as the `uint32` a `ProcessContext`'s flags are.
+#[cfg(not(target_os = "windows"))]
+const fn as_uint32(value: vst3::Steinberg::Vst::MediaTypes) -> uint32 {
+    value
+}
+
+/// A VST 3 event type, as the `uint16` an `Event`'s tag is.
+///
+/// ⚠ The narrowing is real on every platform — the constants are 32-bit and
+/// the field is 16 — so unlike [`as_int32`] this needs no `#[cfg]`. It is a
+/// function rather than an `as` at four sites so that the three conversions
+/// this file needs read the same way.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "every event type is a small non-negative number and the API's own field is uint16"
+)]
+const fn as_uint16(value: vst3::Steinberg::Vst::MediaTypes) -> u16 {
+    value as u16
 }
 
 /// The speaker arrangement a channel count means.
@@ -1991,15 +2088,15 @@ mod tests {
             ..crate::device::TransportInfo::default()
         });
         assert_ne!(
-            rolling & ProcessContext_::StatesAndFlags_::kPlaying as u32,
+            rolling & as_uint32(ProcessContext_::StatesAndFlags_::kPlaying),
             0
         );
         assert_ne!(
-            rolling & ProcessContext_::StatesAndFlags_::kCycleActive as u32,
+            rolling & as_uint32(ProcessContext_::StatesAndFlags_::kCycleActive),
             0
         );
         assert_eq!(
-            rolling & ProcessContext_::StatesAndFlags_::kRecording as u32,
+            rolling & as_uint32(ProcessContext_::StatesAndFlags_::kRecording),
             0
         );
     }
@@ -2023,7 +2120,11 @@ mod tests {
         let mut seeked = 0_i64;
         // SAFETY: as above.
         unsafe {
-            stream.seek(0, IBStream_::IStreamSeekMode_::kIBSeekSet, &mut seeked);
+            stream.seek(
+                0,
+                as_int32(IBStream_::IStreamSeekMode_::kIBSeekSet),
+                &mut seeked,
+            );
         }
         let mut back = vec![0_u8; payload.len()];
         let mut read = 0_i32;
@@ -2046,7 +2147,11 @@ mod tests {
         // SAFETY: a real local buffer and a real out-parameter.
         unsafe {
             let mut at = 0_i64;
-            stream.seek(0, IBStream_::IStreamSeekMode_::kIBSeekEnd, &mut at);
+            stream.seek(
+                0,
+                as_int32(IBStream_::IStreamSeekMode_::kIBSeekEnd),
+                &mut at,
+            );
         }
         let payload = [0_u8; 16];
         let mut written = 0_i32;
