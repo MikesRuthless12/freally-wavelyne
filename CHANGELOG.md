@@ -39,6 +39,16 @@ below.
     never a rewrite of the file. Your sample library is not ours to edit.
   - The playhead over the waveform while it plays, and a range you drag out to
     silence.
+- **Seven note transforms**, each one press and one press of undo: invert,
+  reverse, stretch, legato, quantize, humanize and move-to-the-scale.
+  - ⛔ **Quantize has a strength, not a switch.** At half strength a note moves
+    halfway to the grid — how you tighten a take without flattening the
+    performance that made it worth keeping. Swing pushes the off-beats only.
+  - ⛔ **Humanize is reproducible.** The randomness is seeded and the seed is
+    part of the operation, so the same session opened on another machine — or
+    replayed from its own log — gives back the same music.
+  - ⚠ Five have a keyboard shortcut. Invert and stretch do not: they need a
+    number, and a key that guessed it would do the wrong thing quickly.
 - **One rule decides which editor opens**, in one place: a MIDI clip opens the
   piano roll, an audio clip opens the waveform editor.
 - ⚠ **A file recorded at a different sample rate than the session now says so.**
