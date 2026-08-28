@@ -16,6 +16,7 @@
  */
 
 import { Editor } from '../editors/Editor';
+import { PluginsTab } from '../explorer/PluginsTab';
 import { MixerRack } from '../mixer/MixerRack';
 
 import type { PanelId } from '../../state/preferences';
@@ -31,9 +32,14 @@ export function contentFor(id: PanelId): React.ReactNode {
       return <Editor />;
     case 'mixer':
       return <MixerRack />;
-    // ⚠ The explorer, the generators and the room are still empty shells; the
-    // region's own empty state is what they show, and it is honest.
+    // ⛔ **The File Explorer's Plugins tab** — TASK-070. The explorer will grow
+    // more tabs (files, samples, presets) as the phases that own them land;
+    // until then the one that exists is the whole panel rather than a lone tab
+    // beside four empty ones.
     case 'explorer':
+      return <PluginsTab />;
+    // ⚠ The generators and the room are still empty shells; the region's own
+    // empty state is what they show, and it is honest.
     case 'generators':
     case 'room':
       return null;

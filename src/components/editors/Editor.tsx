@@ -10,7 +10,7 @@
  * was wrong would be the one a producer was looking at.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -31,6 +31,8 @@ import {
   dismissEditorProblem as dismissAudioProblem,
   useAudioEditor,
 } from '../../state/audioEditor';
+
+import { DeviceRack } from '../devices/DeviceRack';
 
 import { AudioClipEditor } from './audio/AudioClipEditor';
 import { AutomationPanel } from './automation/AutomationPanel';
@@ -95,8 +97,22 @@ const KINDS = [
   'chromatic',
 ] as const;
 
+/**
+ * ⛔ **The Editor region's two tabs** — TASK-071A.
+ *
+ * ⚠ A tab rather than a region of its own. `prd.md` § 8.4 names a "device rack"
+ * tab *in the editor pane*, and a fifth detachable region would be a fifth
+ * window to arrange for something a producer looks at while they are editing
+ * the clip beside it.
+ */
+const EDITOR_TABS = ['clip', 'rack'] as const;
+
+type EditorTab = (typeof EDITOR_TABS)[number];
+
 export function Editor() {
   const { t } = useTranslation();
+  const [tab, setTab] = useState<EditorTab>('clip');
+
   const view = useEditor((state) => state.view);
   const problem = useEditor((state) => state.problem);
   const tool = useEditor((state) => state.tool);
@@ -111,10 +127,54 @@ export function Editor() {
   const audio = useAudioEditor((state) => state.view);
   const audioProblem = useAudioEditor((state) => state.problem);
 
+  const tabs = (
+    // ⛔ **No `data-fluid-row`.** That attribute enrols a row in § F-35's
+    // no-gutter sweep, which asks that the last child reach the trailing edge
+    // — right for a toolbar whose last control is a fill, wrong for a tab
+    // strip, whose two tabs are as wide as their labels and whose remaining
+    // width is the space a tab strip is *supposed* to have. Carrying it made
+    // the sweep report a 3 192 px gutter at 3 840 px, which is the attribute
+    // being wrong rather than the layout.
+    <div className="ronin-editor-tabs" role="tablist">
+      {EDITOR_TABS.map((each) => (
+        <button
+          key={each}
+          type="button"
+          role="tab"
+          className="ronin-roll-button"
+          aria-selected={tab === each}
+          data-testid={`editor-tab-${each}`}
+          onClick={() => setTab(each)}
+        >
+          {t(`editor.tabs.${each}`)}
+        </button>
+      ))}
+    </div>
+  );
+
+  // ⛔ **The device rack, for whichever track is selected.** It is not about the
+  // clip that is open, so it draws whether or not one is — a producer adding a
+  // plugin to an empty track must not have to open a clip first.
+  if (tab === 'rack') {
+    return (
+      <div className="ronin-editor" data-testid="editor-rack">
+        {tabs}
+        <DeviceRack />
+      </div>
+    );
+  }
+
   // ⛔ An audio clip is open — the waveform editor draws, and says its own
   // refusals. ⚠ Checked FIRST: `openEditorFor` closes the roll when it opens
   // this, so both being set is a bug rather than a state to render.
-  if (audio !== undefined) return <AudioClipEditor />;
+  if (audio !== undefined) {
+    return (
+      <div className="ronin-editor" data-testid="editor-audio">
+        {tabs}
+        <AudioClipEditor />
+      </div>
+    );
+  }
 
   // ⛔ **A clip on a drum-kit track draws the GRID** — TASK-057. Same clip,
   // same store, same notes: only the shape on screen is different, which is why
@@ -122,17 +182,19 @@ export function Editor() {
   // the other.
   if (view?.drumKit === true) {
     return (
-      <>
+      <div className="ronin-editor" data-testid="editor-drums">
+        {tabs}
         <DrumGrid />
         <AutomationPanel />
         <CompLanes />
-      </>
+      </div>
     );
   }
 
   if (view === undefined) {
     return (
       <div className="ronin-editor">
+        {tabs}
         {/* ⚠ EITHER editor's refusal. A clip the waveform editor would not
             open leaves nothing showing, so its sentence has to appear on the
             empty panel or it appears nowhere. */}
@@ -159,6 +221,7 @@ export function Editor() {
 
   return (
     <div className="ronin-editor" data-testid="editor">
+      {tabs}
       {/* ⛔ `data-fluid-row` — the no-gutter gate sweeps every row carrying it
           at eight widths, so this toolbar joins by existing. */}
       <div data-fluid-row className="ronin-roll-tools">

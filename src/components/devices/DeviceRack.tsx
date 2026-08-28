@@ -1,0 +1,170 @@
+/**
+ * ⛔ **The device rack — the list the cards live in** — TASK-071A.
+ *
+ * ⚠ **What already existed and why it was not enough.** `Track.chain` has been
+ * an ordered `[Device]` since Phase 0, `prd.md` § 8.4 names a "device rack" tab
+ * and § 8.5 names "device chain slots" — but those are **prose, not tasks**.
+ * Nothing built the list the devices live in, and *"a hosted plugin you can load
+ * but cannot see, move or remove is worse than one you cannot load."*
+ *
+ * ⛔ **Collapsed past a few devices.** A rack of twelve at full height is a
+ * scroll, and the thing a producer looks at the rack *for* is the order.
+ *
+ * ⛔ **Reordering is on POINTER events.** WebView2 hands every in-page HTML5
+ * drag to Tauri's file-drop handler before the page sees it, so `draggable` is
+ * wired, green in Chromium, and dead in the shipped app — the trap that killed
+ * the mixer's reorder at Phase 4. See `lib/pointerDrag.ts`.
+ */
+
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
+import {
+  gapRefusal,
+  locateDevice,
+  moveDevice,
+  openDeviceEditor,
+  refreshRack,
+  reloadDevice,
+  removeDevice,
+  setDeviceEnabled,
+  setRackCollapsed,
+  useRack,
+} from '../../state/plugins';
+import { useMixer } from '../../state/seam';
+
+import { ChainDropTarget } from './ChainDropTarget';
+import { DeviceCardView } from './DeviceCard';
+
+export function DeviceRack() {
+  const { t } = useTranslation();
+  // ⛔ **The rack follows the mixer's selection.** One selection in the
+  // product: two would be two answers to "which track am I working on", which
+  // is the owner's own reason the mixer and the arrangement share theirs.
+  const track = useMixer((state) => state.selected);
+  const view = useRack((state) => state.view);
+  const collapsed = useRack((state) => state.collapsed);
+  const refusal = useRack((state) => state.refusal);
+  const picked = useRack((state) => state.picked);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+
+  useEffect(() => {
+    void refreshRack(track);
+  }, [track]);
+
+  if (track === null) {
+    return (
+      <p className="ronin-region-empty" data-testid="rack-no-track">
+        {t('devices.noTrack')}
+      </p>
+    );
+  }
+
+  const order = view.cards.map((card) => card.id);
+
+  const commitReorder = (from: string, to: string | null): void => {
+    setDragging(null);
+    setOver(null);
+    if (to === null || from === to) return;
+    const fromAt = order.indexOf(from);
+    const toAt = order.indexOf(to);
+    if (fromAt < 0 || toAt < 0) return;
+    // ⛔ **Dragging forward lands AFTER the target; dragging back lands
+    // before.** ⚠ Using the target's own index either way is the obvious
+    // version and it is wrong in one direction — dragging the first card onto
+    // the second takes it out and puts it back, so the drag appears to do
+    // nothing. The mixer's reorder carries the same note for the same reason.
+    void moveDevice(track, from, fromAt < toAt ? toAt + 1 : toAt);
+  };
+
+  const reorder: PointerDrag = {
+    group: 'device-card',
+    onStart: setDragging,
+    onOver: setOver,
+    onEnd: commitReorder,
+  };
+
+  return (
+    <section
+      className="ronin-device-rack"
+      data-testid="device-rack"
+      data-collapsed={collapsed ? 'true' : 'false'}
+      aria-label={t('devices.rack')}
+    >
+      <header className="ronin-device-rack-head">
+        <h2>{t('devices.rack')}</h2>
+        {/* ⛔ **The chain's whole delay, in one place.** It is what the mixer
+            compensates every other track by, and a producer who cannot see it
+            cannot tell a latent chain from a slow machine. */}
+        <span className="ronin-device-rack-latency" data-testid="rack-latency">
+          {t('devices.chainLatency', {
+            samples: view.totalLatencySamples,
+            ms: view.totalLatencyMs.toFixed(1),
+          })}
+        </span>
+        {view.cards.length > 0 ? (
+          <button
+            type="button"
+            data-testid="rack-collapse"
+            aria-pressed={collapsed}
+            onClick={() => setRackCollapsed(!collapsed)}
+          >
+            {collapsed ? t('devices.expand') : t('devices.collapse')}
+          </button>
+        ) : null}
+      </header>
+
+      {refusal !== undefined && refusal !== '' ? (
+        <p className="ronin-device-refusal" role="status" data-testid="rack-refusal">
+          {refusal}
+        </p>
+      ) : null}
+
+      {view.cards.length === 0 ? (
+        <p className="ronin-region-empty" data-testid="rack-empty">
+          {t('devices.empty')}
+        </p>
+      ) : null}
+
+      {/* ⛔ **A gap before every card and one after the last**, so a plugin
+          dragged out of the Plugins tab can land anywhere § 2.4a allows — and
+          the ones it does not allow say why, before the drop rather than after
+          it (§ F-34). */}
+      <ol className="ronin-device-list">
+        <li className="ronin-chain-gap-row">
+          <ChainDropTarget
+            index={0}
+            group={PLUGIN_DRAG_GROUP}
+            active={picked !== undefined}
+            refusal={picked === undefined ? undefined : gapRefusal(view, picked.domain, 0)}
+          />
+        </li>
+        {view.cards.map((card, index) => (
+          <li className="ronin-chain-slot" key={card.id}>
+            <DeviceCardView
+              card={card}
+              index={index}
+              reorder={reorder}
+              dragging={dragging === card.id || over === card.id}
+              onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
+              onRemove={(id) => void removeDevice(track, id)}
+              onOpenEditor={(id) => void openDeviceEditor(track, id)}
+              onReload={(id) => void reloadDevice(track, id)}
+              onLocate={(id) => void locateDevice(track, id)}
+            />
+            <ChainDropTarget
+              index={index + 1}
+              group={PLUGIN_DRAG_GROUP}
+              active={picked !== undefined}
+              refusal={
+                picked === undefined ? undefined : gapRefusal(view, picked.domain, index + 1)
+              }
+            />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

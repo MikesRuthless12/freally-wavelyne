@@ -56,6 +56,18 @@ const PRESERVED = new Set<string>([
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ French spells "moments" exactly as English does.
   'history.moments': ['fr'],
+  // ⛔ **"Clip" is the studio word for a piece of audio or MIDI on a timeline**,
+  // and German, Spanish, French, Italian and Dutch audio software all write it
+  // exactly as English does — it is what Ableton, Logic and Cubase say in each
+  // of them. ⚠ Not a shortcut: the other twelve translate or transliterate it —
+  // Polish "Klip", Vietnamese "Đoạn", Chinese "片段" — and they are still
+  // checked.
+  'editor.tabs.clip': ['de', 'es', 'fr', 'it', 'nl'],
+  // ⛔ **"samples" and "ms" are both the Dutch words**, so the whole readout is
+  // spelled identically. ⚠ Every other language renders at least one of the two
+  // differently — "muestras", "campioni", "сэмплов", "サンプル" — and all
+  // seventeen are still checked.
+  'devices.latency': ['nl'],
   // ⛔ **"Kata" is a JAPANESE word this product borrowed**, and it stays the
   // word in every language that took it from Japanese unchanged — which is
   // every one that writes in Latin script. ⚠ The others transliterate it, and
@@ -216,6 +228,11 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // reason the others are: a prefix cannot prove each member resolves, and a
   // missing one renders as its own key inside a control a producer is reading
   // to decide what a gesture will do.
+  // ⛔ **The Editor region's two tabs** — TASK-071A. Both members, for the
+  // reason every other group lists all of its: a prefix cannot prove each one
+  // resolves, and a missing one renders as its own key on the tab a producer is
+  // pressing.
+  'editor.tabs': ['clip', 'rack'],
   'editor.tools': ['select', 'draw', 'erase'],
   'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   'editor.kinds': [

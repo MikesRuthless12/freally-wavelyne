@@ -40,6 +40,27 @@
     "seconds-4": "4 秒",
     "seconds-5": "5 秒"
   },
+  "devices": {
+    "bypass": "バイパス",
+    "bypassWhy": "デバイスをアンロードせずにオフにします。遅延は補正されたままなので、ほかは動きません。",
+    "chainLatency": "このチェーンはトラックを {{samples}} サンプル（{{ms}} ミリ秒）遅らせます。",
+    "collapse": "折りたたむ",
+    "dropHere": "ここにデバイスをドロップ",
+    "empty": "このトラックにはまだ何もありません。ファイルエクスプローラーからプラグインを追加してください。",
+    "expand": "展開",
+    "foundByName": "ID ではなく名前とメーカーで照合しました。",
+    "latency": "{{samples}} サンプル · {{ms}} ミリ秒",
+    "locate": "場所を指定…",
+    "missing": "{{name}} はこのマシンにありません。設定はすべて残っています。",
+    "noEditor": "このデバイスには独自のウィンドウがありません。",
+    "noTrack": "デバイスを見るにはトラックを選択してください。",
+    "open": "開く",
+    "rack": "デバイスラック",
+    "reload": "再読み込み",
+    "reloadWhy": "設定を保ったままプラグインを起動し直します。",
+    "remove": "削除",
+    "removeWhy": "デバイスをトラックから外します。取り消し一回で設定ごと戻ります。"
+  },
   "editor": {
     "addCcLane": "レーンを追加",
     "asPianoRoll": "ピアノロールで表示",
@@ -125,6 +146,10 @@
       "triplet": "3連符"
     },
     "step": "{{voice}}、ステップ {{step}}",
+    "tabs": {
+      "clip": "クリップ",
+      "rack": "デバイスラック"
+    },
     "takeLane": "テイク {{lane}}",
     "tool": "ツール",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "最大 3 人の他のプロデューサーと共有しているセッションです。",
     "settings": "設定",
     "tooNarrow": "ウィンドウの幅が {{region}} には足りません"
+  },
+  "plugins": {
+    "add": "追加",
+    "addFolder": "フォルダーを追加…",
+    "addFolderWhy": "探す先のフォルダーをもう一つ選びます。",
+    "alreadyScanning": "すでにスキャンが実行中です。",
+    "blocked": "除外中",
+    "blockedWhy": "スキャンを {{failures}} 回止めました: {{reason}}",
+    "filter": "名前またはメーカーで絞り込む",
+    "folderLimit": "自分のフォルダーは五つまでです。スキャンは見つけたプラグインごとにプロセスを起動します。",
+    "folderMissing": "現在は見つかりません",
+    "foldersRemaining": "自分のフォルダーはあと {{left}} 個追加できます。",
+    "noEngine": "Ronin はオーディオエンジンを動かしていないため、スキャンするものがありません。",
+    "noTrack": "先にトラックを選択してください。",
+    "none": "まだプラグインは見つかっていません。設定でフォルダーを確認してから再スキャンしてください。",
+    "paths": "Ronin がプラグインを探す場所",
+    "pathsHelp": "標準フォルダーはオフにできますが変更はできません。自分のフォルダーを五つまで追加できます。",
+    "progress": "{{name}} を確認中 — {{total}} 件中 {{done}} 件",
+    "removeFolder": "削除",
+    "rescan": "再スキャン",
+    "rescanWhy": "すべてのフォルダーをもう一度調べます。",
+    "standardFolder": "標準フォルダー",
+    "title": "プラグイン",
+    "tryAgain": "もう一度試す",
+    "walkThis": "{{path}} を調べる"
   },
   "project": {
     "clearRecent": "リストを消去",

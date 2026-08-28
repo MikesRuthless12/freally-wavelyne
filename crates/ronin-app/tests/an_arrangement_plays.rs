@@ -31,6 +31,7 @@ use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use. See `two_hundred_tracks`.
 use ronin_explorer as _;
+use ronin_host as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

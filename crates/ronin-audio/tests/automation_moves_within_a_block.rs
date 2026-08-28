@@ -13,6 +13,7 @@ use ronin_audio::meter::Meters;
 use cpal as _;
 use midir as _;
 use serde as _;
+use thiserror as _;
 use ts_rs as _;
 
 /// A plan that takes one input channel through an automated fader.

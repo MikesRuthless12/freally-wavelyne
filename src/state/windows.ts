@@ -29,6 +29,7 @@ import { closeEditor } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
 import { refreshMixer } from './mixer';
+import { refreshRack } from './plugins';
 import { detachPanel, takePanelMask, usePanels, watchPanelVisibility } from './panels';
 import type { PanelId } from './preferences';
 import { refreshArrangement } from './arrangement';
@@ -73,6 +74,14 @@ export function connectWindows(region: PanelId | undefined): () => void {
     if (seam > seamSerial()) {
       void refreshArrangement();
       void refreshMixer();
+      // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a
+      // rack is one track's chain and pushing it into every answer would put a
+      // device list on every fader move. ⚠ But an edit it does not hear about
+      // is a card for a device that is no longer there — press Ctrl+Z after
+      // adding a plugin and Bypass would then send a `DeviceId` the project
+      // does not have, which the seam refuses and `callBackend` swallows, so
+      // the button silently does nothing.
+      void refreshRack(useMixer.getState().selected);
     }
 
     // ⛔ **Which regions are out.** The frame must not draw a second copy of a

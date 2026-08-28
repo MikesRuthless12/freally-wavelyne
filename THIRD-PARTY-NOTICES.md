@@ -13,9 +13,9 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**909 components** — 0BSD: 1 · Apache-2.0: 98 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 9 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 691 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
+**915 components** — 0BSD: 1 · Apache-2.0: 98 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 9 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 697 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
 
-## Rust crates (533)
+## Rust crates (539)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -72,7 +72,12 @@ Ronin's licence restricts any right you have under theirs.
 | cfg-expr | 0.15.8 | MIT OR Apache-2.0 |
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 |
 | chrono | 0.4.45 | MIT OR Apache-2.0 |
+| clack-common | 0.1.1 | MIT OR Apache-2.0 |
+| clack-extensions | 0.1.1 | MIT OR Apache-2.0 |
+| clack-host | 0.1.1 | MIT OR Apache-2.0 |
 | clang-sys | 1.9.1 | Apache-2.0 |
+| clap-sys | 0.5.0 | MIT/Apache-2.0 |
+| com-scrape-types | 0.1.1 | MIT OR Apache-2.0 |
 | combine | 4.6.7 | MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT |
 | cookie | 0.18.2 | MIT OR Apache-2.0 |
@@ -444,6 +449,7 @@ Ronin's licence restricts any right you have under theirs.
 | uuid | 1.25.0 | Apache-2.0 OR MIT |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
 | version-compare | 0.2.1 | MIT |
+| vst3 | 0.3.0 | MIT OR Apache-2.0 |
 | vswhom | 0.1.0 | MIT |
 | vswhom-sys | 0.1.3 | MIT |
 | walkdir | 2.5.0 | Unlicense/MIT |

@@ -74,11 +74,22 @@ arm and a rename all go into the operation log, into the file and into the crash
 journal — because a track is a project entity and the mixer is a projection of
 it, in one direction.
 
-⛔ **What is not there yet, stated plainly.** **Clips do not play.** The transport
-rolls, the playhead moves, the mixer renders and recording works, but nothing
-reads a clip into the audio graph yet — so an arrangement is a session you can
-build, save and reopen, and not one you can hear. There is also no piano roll and
-no plugin hosting. Those are the next three phases, and the ladder is in the
+**Done — the editors.** The piano roll, the drum grid, the automation lane and
+the waveform editor, all sharing one set of gestures. Clips play: the arrangement
+you build is one you can hear.
+
+**Done — plugin hosting.** Ronin loads the **VST 3 and CLAP** plugins you already
+own, each in a **process of its own**, and it scans for them without ever making
+you wait. A device rack shows what is on a track, what format each device is, how
+much delay it costs you in samples *and* milliseconds, and lets you bypass,
+reorder, remove and open it. Plugin-delay compensation is graph-wide and is
+proved by a null test — the same signal through a latency-reporting device and
+around it, cancelling to silence.
+
+⛔ **What is not there yet, stated plainly.** Ronin has **no instruments or
+effects of its own** — hosting somebody else's is done, writing our own is the
+next phase — so a MIDI clip still needs a plugin to make a sound. And nothing
+collaborative exists yet: no room, no split sheet, no peers. The ladder is in the
 changelog.
 
 ## What it is
@@ -153,6 +164,13 @@ to run Ronin, so it is expected to work on a clean machine.
   `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libasound2-dev`, `librsvg2-dev` and
   `patchelf` on Debian and Ubuntu.
 
+⛔ **There is no C++ in this repository, and hosting VST 3 did not add any.**
+Steinberg relicensed the VST 3 SDK to MIT with 3.8, and the Rust bindings Ronin
+uses ship pre-generated — so there is no SDK to vendor, no bridge to build and
+no extra toolchain on any of the three runners. What the licence says, read from
+the file inside the pinned revision rather than from a news article, is recorded
+in [`docs/legal/vst3-sdk.md`](docs/legal/vst3-sdk.md).
+
 ```bash
 npm ci                   # `ci`, not `install` — build from the lockfile
 npm run tauri dev        # run it
@@ -173,6 +191,7 @@ Every claim on this page is a property of the build, not a setting:
 | Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Ronin component** except the collaboration sidecar |
 | Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
 | Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
+| A plugin cannot take the DAW down with it | Every hosted plugin runs in a `ronin-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
 
 The component list in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is
 generated from the actual dependency graph on every build, so it cannot drift

@@ -26,6 +26,7 @@ use ronin_project::{ops, AuthorId, TrackId};
 
 // ⚠ Workspace dependencies this test does not use.
 use ronin_explorer as _;
+use ronin_host as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

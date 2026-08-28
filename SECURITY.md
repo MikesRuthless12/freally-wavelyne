@@ -19,7 +19,8 @@ scope:
 | **`.ronin` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
 | **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
 | **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
-| **Plugin state blobs** | Written by third-party plugins, restored by us |
+| **Plugin state blobs** | Written by third-party plugins, restored by us. ⚠ **In scope from Phase 6.** A state blob is bounded at 64 MiB **before** anything is allocated for it, on the way out of the file and again on the way back from a plugin — and it is handed to the plugin inside a process of its own, so a plugin whose own parser can be exploited by one takes only that process down |
+| **Everything a plugin sandbox says** | ⚠ **In scope from Phase 6.** `ronin-hostproc` is a process Ronin started, running somebody else's code, and its output is exactly as untrusted as a project file. Every frame length, channel count, frame count and event count is checked against a constant **before** a buffer is reserved, and a malformed block is refused on the control channel rather than taking either process down |
 | **Recipe strings** | Pasted from Discord by design |
 | **Room codes** | Pasted from anywhere |
 | **Peer messages** | Sent by another person over the internet, in real time |
@@ -28,6 +29,22 @@ scope:
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
 boundary, the auto-updater's signature verification, and anything that causes
 Ronin to make a network request the user did not initiate.
+
+⛔ **The plugin sandbox, said exactly.** From Phase 6 every hosted plugin runs in
+a `ronin-hostproc` process of its own, with a working directory of its own and
+no elevation requested. ⛔ **The application binary cannot load a plugin at all**
+— the loaders sit behind a Cargo feature that only the sandbox binary turns on,
+so the process you run does not link `dlopen` for a `.vst3` or a `.clap` and
+could not open one if it were asked to.
+
+⚠ **What that is and is not.** It is a separate address space, so a plugin that
+corrupts its heap corrupts its own, and a plugin that crashes greys out one
+device while the transport keeps rolling. It is **not** a privilege boundary: the
+child inherits your token, exactly as every plugin host on every desktop platform
+does — your plugins run as you. Saying so plainly is better than implying a
+sandbox that is not there. An escape from a *real* one is what we would have to
+build first for the phrase to mean anything more, and this section will say so
+when it does.
 
 ⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can
@@ -82,7 +99,15 @@ somebody else can write to.
 - **No GPL or LGPL dependency** — `cargo deny` fails the build rather than
   warning.
 - **Every length prefix is bounds-checked before it reaches an allocator.** A
-  hostile file must error; it must never abort the process.
+  hostile file must error; it must never abort the process. ⚠ From Phase 6 that
+  applies to the plugin sandbox's own output too — the thing on the other end of
+  a pipe is not always the thing we shipped.
+- **A path that came from the interface never becomes a plugin we load.** Every
+  plugin Ronin opens comes out of the scan — whose folders you chose through the
+  operating system's own picker — or out of a *Locate…* you performed yourself.
+  ⛔ A source-level gate proves it: a command that takes a `path` and reaches the
+  disk or the shell with it fails the build unless it is on a list, and that list
+  is three commands long.
 - **Every downloaded executable in CI is pinned to a release *and* checked
   against a SHA256.** A tag can be moved and a release asset can be replaced in
   place; a checksum cannot.

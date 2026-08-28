@@ -40,6 +40,27 @@
     "seconds-4": "4 seconden",
     "seconds-5": "5 seconden"
   },
+  "devices": {
+    "bypass": "Overslaan",
+    "bypassWhy": "Zet het apparaat uit zonder het te ontladen. De vertraging blijft gecompenseerd, dus verschuift er niets anders.",
+    "chainLatency": "Deze keten vertraagt het spoor met {{samples}} samples ({{ms}} ms).",
+    "collapse": "Inklappen",
+    "dropHere": "Laat hier een apparaat los",
+    "empty": "Nog niets op dit spoor. Voeg een plug-in toe vanuit de bestandsverkenner.",
+    "expand": "Uitklappen",
+    "foundByName": "Gekoppeld op naam en maker in plaats van op id.",
+    "latency": "{{samples}} samples · {{ms}} ms",
+    "locate": "Zoeken…",
+    "missing": "{{name}} staat niet op deze machine. Al je instellingen zijn er nog.",
+    "noEditor": "Dit apparaat heeft geen eigen venster.",
+    "noTrack": "Selecteer een spoor om de apparaten te zien.",
+    "open": "Openen",
+    "rack": "Apparatenrek",
+    "reload": "Opnieuw laden",
+    "reloadWhy": "Start de plug-in opnieuw en behoudt al je instellingen.",
+    "remove": "Verwijderen",
+    "removeWhy": "Haalt het apparaat van het spoor. Eén keer ongedaan maken brengt het terug met al je instellingen."
+  },
   "editor": {
     "addCcLane": "Baan toevoegen",
     "asPianoRoll": "Als pianorol",
@@ -125,6 +146,10 @@
       "triplet": "Triool"
     },
     "step": "{{voice}}, stap {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Apparatenrek"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Gereedschap",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "De sessie die je deelt met maximaal drie andere producers.",
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
+  },
+  "plugins": {
+    "add": "Toevoegen",
+    "addFolder": "Map toevoegen…",
+    "addFolderWhy": "Kies nog een map om in te zoeken.",
+    "alreadyScanning": "Er loopt al een zoekopdracht.",
+    "blocked": "Apart gezet",
+    "blockedWhy": "Stopte de zoekopdracht {{failures}} keer: {{reason}}",
+    "filter": "Filteren op naam of maker",
+    "folderLimit": "Vijf eigen mappen is het maximum — een zoekopdracht start een proces voor elke gevonden plug-in.",
+    "folderMissing": "Op dit moment niet aanwezig",
+    "foldersRemaining": "Nog {{left}} eigen mappen over.",
+    "noEngine": "Ronin draait zijn audiomotor niet, dus er valt niets te doorzoeken.",
+    "noTrack": "Selecteer eerst een spoor.",
+    "none": "Nog geen plug-ins gevonden. Controleer de mappen in Instellingen en doorzoek opnieuw.",
+    "paths": "Waar Ronin naar plug-ins zoekt",
+    "pathsHelp": "De standaardmappen kun je uitzetten maar niet wijzigen. Voeg maximaal vijf eigen mappen toe.",
+    "progress": "Bekijkt {{name}} — {{done}} van {{total}}",
+    "removeFolder": "Verwijderen",
+    "rescan": "Opnieuw doorzoeken",
+    "rescanWhy": "Doorzoekt elke map opnieuw.",
+    "standardFolder": "Standaardmap",
+    "title": "Plug-ins",
+    "tryAgain": "Opnieuw proberen",
+    "walkThis": "Zoeken in {{path}}"
   },
   "project": {
     "clearRecent": "Lijst wissen",

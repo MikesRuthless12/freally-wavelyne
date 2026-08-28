@@ -1,0 +1,684 @@
+//! ⛔ **The device chain, as operations** — TASK-071A.
+//!
+//! The *model* has been right since Phase 0: [`crate::track::Track::chain`] is
+//! an ordered `[Device]`, each carrying `enabled`, `state`, `params`,
+//! `presetName` and `latencySamples`. What did not exist was a way for a
+//! producer to **change** it. This module is that, and
+//! `src/components/devices/` is what draws it.
+//!
+//! ## ⛔ Every gesture here is one operation, so every gesture is one undo
+//!
+//! ⚠ **A device chain is not a `TrackField`.** That list is deliberately only
+//! the scalars a producer drags — a fader move is not rare and a whole-track
+//! value costs more bytes. Anything compound replaces the whole [`Track`]
+//! through `Target::Track`, and `op.rs` says so. So each function here builds
+//! the track it wants and hands it to [`crate::ops::replace_track`].
+//!
+//! ⛔ **Which is exactly what makes Remove one undo step that restores the
+//! device WITH ITS STATE.** The `before` of a whole-track edit is the whole
+//! previous track, `Device::state` and all. Losing an hour of tweaking to a
+//! mis-click is not acceptable, and the model was arranged to make it
+//! impossible rather than to make it recoverable.
+//!
+//! ## ⛔ § 2.4a: `Note* Instrument? Audio*`, and the drop target says why
+//!
+//! [`DeviceChain::is_valid`] is the rule and `Project::apply` refuses anything
+//! that breaks it — so an invalid chain cannot reach the scheduler or the file.
+//! ⚠ That is a *guard*, not an interface: a drop that is silently refused is § F-34's
+//! complaint exactly. [`refusal_at`] is what the drop target asks so it can say
+//! **"an arpeggiator cannot go after the instrument"** instead of shrugging.
+//!
+//! ## ⚠ Bypass is not remove, and the difference is the latency
+//!
+//! [`set_enabled`] writes `Device.enabled` and nothing else. ⛔ The device stays
+//! **loaded** and its latency stays in the compensation graph, because a bypass
+//! that changed the track's delay would move every other track relative to it.
+//! That is the difference a producer notices, and it is why
+//! `DeviceChain::latency_samples` deliberately counts only enabled devices while
+//! `ronin_audio::mixer::Channel::device_latency` is fed from the *chain*, not
+//! from the enabled subset — see `a_bypassed_device_keeps_its_place_in_the_delay`.
+
+use crate::id::DeviceId;
+use crate::ops::{replace_track, Gesture};
+use crate::track::{Device, DeviceChain, Domain, Track, MAX_CHAIN_LENGTH};
+
+/// Why a device may not go where it was dropped.
+///
+/// ⛔ **Every variant is a sentence a drop target can show.** § F-34: a control
+/// that will not accept something explains why.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum Refusal {
+    /// A note device after the instrument.
+    #[error("a note device has to come before the instrument")]
+    NoteAfterInstrument,
+    /// A note device after an audio effect.
+    #[error("a note device has to come before the audio effects")]
+    NoteAfterAudio,
+    /// A second instrument.
+    #[error("a track has one instrument, and this one already has it")]
+    SecondInstrument,
+    /// An instrument after an audio effect.
+    #[error("the instrument has to come before the audio effects")]
+    InstrumentAfterAudio,
+    /// ⛔ An instrument before a note device.
+    ///
+    /// ⚠ **The gap `refusal_at` used to approve.** `DeviceChain::is_valid`
+    /// rejects `[Instrument, Note]`, so the rack lit the gap, `add_device`
+    /// built the chain and `Project::apply` refused it — which is the silently
+    /// refused drop this whole type exists to prevent.
+    #[error("a note device has to come before the instrument")]
+    InstrumentBeforeNote,
+    /// An audio effect before the notes or the instrument.
+    ///
+    /// ⚠ Separate from [`Self::InstrumentAfterAudio`], which describes the
+    /// *opposite* situation. Showing that sentence here was a drop target
+    /// explaining the wrong rule.
+    #[error("an audio effect has to come after the instrument")]
+    AudioBeforeInstrument,
+    /// An index past the end of the chain.
+    #[error("there is no position {index} in a chain of {length}")]
+    NoSuchPosition {
+        /// Where the drop was.
+        index: usize,
+        /// How long the chain is.
+        length: usize,
+    },
+    /// The device is not in this chain.
+    #[error("that device is not on this track")]
+    NoSuchDevice,
+    /// The chain is already at [`crate::track::MAX_CHAIN_LENGTH`].
+    #[error("{limit} devices is as long as a chain gets")]
+    ChainTooLong {
+        /// How many are allowed.
+        limit: usize,
+    },
+}
+
+/// ⛔ **Why a device of this domain may not be dropped at `index`** — or `None`
+/// if it may.
+///
+/// ⚠ `index` is a *gap*, not a device: `0` is before everything and
+/// `chain.devices.len()` is after everything, which is what a drop between two
+/// cards means.
+#[must_use]
+pub fn refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<Refusal> {
+    let length = chain.devices.len();
+    if index > length {
+        return Some(Refusal::NoSuchPosition { index, length });
+    }
+    let before = &chain.devices[..index];
+    let after = &chain.devices[index..];
+    match domain {
+        Domain::Note => {
+            if before
+                .iter()
+                .any(|device| device.domain == Domain::Instrument)
+            {
+                Some(Refusal::NoteAfterInstrument)
+            } else if before.iter().any(|device| device.domain == Domain::Audio) {
+                Some(Refusal::NoteAfterAudio)
+            } else {
+                None
+            }
+        }
+        Domain::Instrument => {
+            if chain
+                .devices
+                .iter()
+                .any(|device| device.domain == Domain::Instrument)
+            {
+                Some(Refusal::SecondInstrument)
+            } else if before.iter().any(|device| device.domain == Domain::Audio) {
+                Some(Refusal::InstrumentAfterAudio)
+            } else if after.iter().any(|device| device.domain == Domain::Note) {
+                // ⛔ **The arm that was missing.** Every other branch looks at
+                // what is behind the gap; an instrument also has to look at
+                // what is *ahead* of it, because a note device after it is the
+                // one ordering `is_valid` rejects — and the rack was lighting
+                // that gap.
+                Some(Refusal::InstrumentBeforeNote)
+            } else {
+                None
+            }
+        }
+        Domain::Audio => {
+            // ⚠ An audio effect may go anywhere *after* the notes and the
+            // instrument, and nowhere before them.
+            if after.iter().any(|device| device.domain != Domain::Audio) {
+                Some(Refusal::AudioBeforeInstrument)
+            } else {
+                None
+            }
+        }
+    }
+}
+
+/// Every gap a device of this domain may be dropped into.
+///
+/// ⚠ What the rack highlights while a drag is in flight. A drop target that
+/// lights up and then refuses is worse than one that never lit.
+#[must_use]
+pub fn droppable_positions(chain: &DeviceChain, domain: Domain) -> Vec<usize> {
+    (0..=chain.devices.len())
+        .filter(|index| refusal_at(chain, domain, *index).is_none())
+        .collect()
+}
+
+/// A chain with `device` inserted at `index`.
+///
+/// # Errors
+/// [`Refusal`], naming which rule was broken.
+pub fn inserted(chain: &DeviceChain, device: Device, index: usize) -> Result<DeviceChain, Refusal> {
+    if chain.devices.len() >= MAX_CHAIN_LENGTH {
+        return Err(Refusal::ChainTooLong {
+            limit: MAX_CHAIN_LENGTH,
+        });
+    }
+    if let Some(refusal) = refusal_at(chain, device.domain, index) {
+        return Err(refusal);
+    }
+    let mut next = chain.clone();
+    next.devices.insert(index, device);
+    Ok(next)
+}
+
+/// A chain with the device at `id` taken out, and the device itself.
+///
+/// ⛔ **The device comes back with it.** That is what makes Remove one undo step
+/// that restores an hour of tweaking.
+#[must_use]
+pub fn removed(chain: &DeviceChain, id: DeviceId) -> Option<(DeviceChain, Device)> {
+    let index = chain.devices.iter().position(|device| device.id == id)?;
+    let mut next = chain.clone();
+    let device = next.devices.remove(index);
+    Some((next, device))
+}
+
+/// A chain with the device at `id` moved to the gap at `to`.
+///
+/// # Errors
+/// [`Refusal::NoSuchDevice`], or whichever § 2.4a rule the move would break.
+pub fn moved(chain: &DeviceChain, id: DeviceId, to: usize) -> Result<DeviceChain, Refusal> {
+    let from = chain
+        .devices
+        .iter()
+        .position(|device| device.id == id)
+        .ok_or(Refusal::NoSuchDevice)?;
+    let mut without = chain.clone();
+    let device = without.devices.remove(from);
+    // ⚠ The target gap shifts when the device is taken out from before it.
+    let target = if to > from { to - 1 } else { to };
+    if let Some(refusal) = refusal_at(&without, device.domain, target) {
+        return Err(refusal);
+    }
+    let mut next = without;
+    next.devices.insert(target, device);
+    Ok(next)
+}
+
+/// A chain with one device switched on or off.
+///
+/// ⛔ **The device stays loaded and its latency stays in the graph.** See the
+/// module header.
+#[must_use]
+pub fn with_enabled(chain: &DeviceChain, id: DeviceId, enabled: bool) -> Option<DeviceChain> {
+    let index = chain.devices.iter().position(|device| device.id == id)?;
+    let mut next = chain.clone();
+    next.devices[index].enabled = enabled;
+    Some(next)
+}
+
+/// A chain with one device's opaque state replaced.
+#[must_use]
+pub fn with_state(chain: &DeviceChain, id: DeviceId, state: Vec<u8>) -> Option<DeviceChain> {
+    let index = chain.devices.iter().position(|device| device.id == id)?;
+    let mut next = chain.clone();
+    next.devices[index].state = state;
+    Some(next)
+}
+
+/// A chain with one device's reported latency replaced.
+///
+/// ⚠ Written back into the project because a plugin's latency can change while
+/// it is loaded — a preset that switches to linear phase — and the *file* has to
+/// carry it so a machine without the plugin still compensates for the delay it
+/// had. That is what makes a missing-plugin placeholder keep the mix aligned.
+#[must_use]
+pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<DeviceChain> {
+    let index = chain.devices.iter().position(|device| device.id == id)?;
+    let mut next = chain.clone();
+    next.devices[index].latency_samples = samples;
+    Some(next)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Gestures
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Put a device into a track's chain.
+///
+/// # Errors
+/// [`Refusal`], so the drop target can say why.
+pub fn add_device(track: &Track, device: Device, index: usize) -> Result<Gesture, Refusal> {
+    let chain = inserted(&track.chain, device, index)?;
+    Ok(with_chain(track, chain))
+}
+
+/// ⛔ **Take a device out — one undo step, and it comes back with its state.**
+#[must_use]
+pub fn remove_device(track: &Track, id: DeviceId) -> Option<Gesture> {
+    let (chain, _device) = removed(&track.chain, id)?;
+    Some(with_chain(track, chain))
+}
+
+/// Move a device to another position in the chain.
+///
+/// # Errors
+/// [`Refusal`], so the drop target can say why.
+pub fn move_device(track: &Track, id: DeviceId, to: usize) -> Result<Gesture, Refusal> {
+    let chain = moved(&track.chain, id, to)?;
+    Ok(with_chain(track, chain))
+}
+
+/// Bypass a device, or take it out of bypass.
+#[must_use]
+pub fn set_enabled(track: &Track, id: DeviceId, enabled: bool) -> Option<Gesture> {
+    Some(with_chain(track, with_enabled(&track.chain, id, enabled)?))
+}
+
+/// Store a plugin's opaque state back into the project.
+#[must_use]
+pub fn set_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<Gesture> {
+    Some(with_chain(track, with_state(&track.chain, id, state)?))
+}
+
+/// Store a plugin's reported latency back into the project.
+#[must_use]
+pub fn set_latency(track: &Track, id: DeviceId, samples: u32) -> Option<Gesture> {
+    Some(with_chain(track, with_latency(&track.chain, id, samples)?))
+}
+
+/// The gesture that replaces a track's chain.
+fn with_chain(track: &Track, chain: DeviceChain) -> Gesture {
+    let mut next = track.clone();
+    next.chain = chain;
+    replace_track(next)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::track::{DeviceKind, PluginIdentity, TrackKind};
+
+    fn device(domain: Domain, name: &str) -> Device {
+        Device {
+            id: DeviceId::new(),
+            kind: DeviceKind::Clap {
+                identity: PluginIdentity {
+                    uid: format!("com.example.{name}"),
+                    name: name.to_owned(),
+                    vendor: "Example".to_owned(),
+                    version: "1".to_owned(),
+                },
+            },
+            domain,
+            enabled: true,
+            state: Vec::new(),
+            preset_name: None,
+            latency_samples: 0,
+        }
+    }
+
+    fn chain_of(domains: &[Domain]) -> DeviceChain {
+        DeviceChain {
+            devices: domains
+                .iter()
+                .enumerate()
+                .map(|(index, domain)| device(*domain, &format!("d{index}")))
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn an_arpeggiator_cannot_be_dropped_after_the_instrument_and_it_says_why() {
+        // ⛔ § F-34: a control that will not accept something explains why.
+        let chain = chain_of(&[Domain::Instrument, Domain::Audio]);
+        let refusal = refusal_at(&chain, Domain::Note, 1).expect("refused");
+        assert_eq!(refusal, Refusal::NoteAfterInstrument);
+        assert!(
+            refusal.to_string().contains("before the instrument"),
+            "{refusal}"
+        );
+    }
+
+    #[test]
+    fn an_arpeggiator_can_be_dropped_before_the_instrument() {
+        let chain = chain_of(&[Domain::Instrument, Domain::Audio]);
+        assert!(refusal_at(&chain, Domain::Note, 0).is_none());
+    }
+
+    #[test]
+    fn an_instrument_cannot_be_dropped_after_a_note_device() {
+        // ⛔ **The gap `is_valid` rejects and `refusal_at` approved.** A MIDI
+        // track with an arpeggiator on it and no instrument yet: dropping the
+        // instrument at 0 makes `[Instrument, Note]`, which § 2.4a forbids — so
+        // the rack lit the gap, `add_device` built the chain, and
+        // `Project::apply` refused it. A silently-refused drop is exactly what
+        // this function exists to prevent.
+        let chain = chain_of(&[Domain::Note]);
+        assert_eq!(
+            refusal_at(&chain, Domain::Instrument, 0),
+            Some(Refusal::InstrumentBeforeNote)
+        );
+        assert!(
+            refusal_at(&chain, Domain::Instrument, 1).is_none(),
+            "and after the arpeggiator is where it belongs"
+        );
+    }
+
+    #[test]
+    fn an_audio_effect_dropped_before_the_notes_says_the_right_thing() {
+        // ⚠ It used to answer `InstrumentAfterAudio` — a sentence about the
+        // opposite situation. A drop target that explains the wrong rule is one
+        // a producer reads twice and still cannot act on.
+        let chain = chain_of(&[Domain::Note, Domain::Instrument]);
+        assert_eq!(
+            refusal_at(&chain, Domain::Audio, 0),
+            Some(Refusal::AudioBeforeInstrument)
+        );
+        assert!(refusal_at(&chain, Domain::Audio, 2).is_none());
+    }
+
+    #[test]
+    fn a_track_gets_one_instrument() {
+        let chain = chain_of(&[Domain::Instrument]);
+        assert_eq!(
+            refusal_at(&chain, Domain::Instrument, 0),
+            Some(Refusal::SecondInstrument)
+        );
+        assert_eq!(
+            refusal_at(&chain, Domain::Instrument, 1),
+            Some(Refusal::SecondInstrument)
+        );
+    }
+
+    #[test]
+    fn an_audio_effect_may_not_be_dropped_before_the_instrument() {
+        let chain = chain_of(&[Domain::Note, Domain::Instrument]);
+        assert!(refusal_at(&chain, Domain::Audio, 0).is_some());
+        assert!(refusal_at(&chain, Domain::Audio, 1).is_some());
+        assert!(refusal_at(&chain, Domain::Audio, 2).is_none());
+    }
+
+    #[test]
+    fn a_position_past_the_end_is_refused_with_both_numbers_in_it() {
+        let chain = chain_of(&[Domain::Audio]);
+        let refusal = refusal_at(&chain, Domain::Audio, 9).expect("refused");
+        assert!(refusal.to_string().contains('9'), "{refusal}");
+        assert!(refusal.to_string().contains('1'), "{refusal}");
+    }
+
+    #[test]
+    fn the_droppable_gaps_are_the_ones_the_rack_lights_up() {
+        // ⚠ A drop target that lights up and then refuses is worse than one
+        // that never lit.
+        let chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
+        assert_eq!(droppable_positions(&chain, Domain::Note), vec![0, 1]);
+        assert_eq!(droppable_positions(&chain, Domain::Audio), vec![2, 3]);
+        assert!(droppable_positions(&chain, Domain::Instrument).is_empty());
+    }
+
+    #[test]
+    fn an_insert_that_would_break_the_rule_is_refused_and_the_chain_is_untouched() {
+        let chain = chain_of(&[Domain::Instrument]);
+        let refused = inserted(&chain, device(Domain::Note, "arp"), 1).expect_err("refused");
+        assert_eq!(refused, Refusal::NoteAfterInstrument);
+        assert_eq!(chain.devices.len(), 1);
+    }
+
+    #[test]
+    fn every_chain_this_module_produces_is_valid() {
+        // ⛔ The invariant `Project::apply` enforces, checked here so a refusal
+        // is what a producer sees rather than a rejected operation.
+        let chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
+        for domain in [Domain::Note, Domain::Instrument, Domain::Audio] {
+            for index in droppable_positions(&chain, domain) {
+                let next = inserted(&chain, device(domain, "x"), index).expect("droppable");
+                assert!(next.is_valid(), "{domain:?} at {index}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_chain_stops_at_its_limit_and_says_the_number() {
+        let mut chain = chain_of(&[]);
+        for _ in 0..MAX_CHAIN_LENGTH {
+            chain.devices.push(device(Domain::Audio, "fx"));
+        }
+        let refusal = inserted(&chain, device(Domain::Audio, "one more"), MAX_CHAIN_LENGTH)
+            .expect_err("refused");
+        assert_eq!(
+            refusal,
+            Refusal::ChainTooLong {
+                limit: MAX_CHAIN_LENGTH
+            }
+        );
+        assert!(refusal.to_string().contains("64"), "{refusal}");
+    }
+
+    #[test]
+    fn refusal_at_and_is_valid_agree_about_every_chain_and_every_gap() {
+        // ⛔⛔ **THE GATE, and it is the real fix rather than the one arm.**
+        //
+        // `refusal_at` decides what the rack *offers*; `DeviceChain::is_valid`
+        // decides what `Project::apply` *accepts*. They are two readings of
+        // § 2.4a's one rule, and the moment they disagree a producer either
+        // gets a drop that is refused with no explanation (approved here,
+        // rejected there) or a legal chain they are not allowed to build
+        // (rejected here, accepted there). One arm of `refusal_at` was missing
+        // and exactly the first of those happened.
+        //
+        // ⚠ Exhaustive rather than sampled: every chain of up to three devices
+        // over three domains, every gap in it, every domain dropped. That is
+        // 3⁰+3¹+3²+3³ = 40 chains and a few hundred gaps — small enough to
+        // enumerate and large enough that no ordering is missing.
+        let domains = [Domain::Note, Domain::Instrument, Domain::Audio];
+        let mut shapes: Vec<Vec<Domain>> = vec![Vec::new()];
+        for _ in 0..3 {
+            let mut longer = Vec::new();
+            for shape in &shapes {
+                for domain in domains {
+                    let mut next = shape.clone();
+                    next.push(domain);
+                    longer.push(next);
+                }
+            }
+            shapes.extend(longer);
+        }
+
+        let mut checked = 0_usize;
+        for shape in &shapes {
+            let chain = chain_of(shape);
+            // ⚠ Only chains that are legal to begin with: what `refusal_at`
+            // says about a gap in an already-invalid chain is not a question
+            // the product asks, because such a chain cannot be in a project.
+            if !chain.is_valid() {
+                continue;
+            }
+            for domain in domains {
+                for index in 0..=chain.devices.len() {
+                    let offered = refusal_at(&chain, domain, index).is_none();
+                    let accepted = {
+                        let mut next = chain.clone();
+                        next.devices.insert(index, device(domain, "probe"));
+                        next.is_valid()
+                    };
+                    assert_eq!(
+                        offered, accepted,
+                        "⛔ they disagree: dropping {domain:?} at {index} into {shape:?} is                          {} by the rack and {} by the project",
+                        if offered { "offered" } else { "refused" },
+                        if accepted { "accepted" } else { "rejected" },
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert!(
+            checked > 200,
+            "only {checked} gaps were checked, which means the enumeration stopped rather than              passing"
+        );
+    }
+
+    #[test]
+    fn removing_gives_the_device_back_with_its_state() {
+        // ⛔ Losing an hour of tweaking to a mis-click is not acceptable.
+        let mut chain = chain_of(&[Domain::Audio, Domain::Audio]);
+        chain.devices[0].state = b"an hour of tweaking".to_vec();
+        chain.devices[0].preset_name = Some("Cathedral".to_owned());
+        let id = chain.devices[0].id;
+
+        let (without, taken) = removed(&chain, id).expect("it is there");
+        assert_eq!(without.devices.len(), 1);
+        assert_eq!(taken.state, b"an hour of tweaking");
+        assert_eq!(taken.preset_name.as_deref(), Some("Cathedral"));
+    }
+
+    #[test]
+    fn removing_something_that_is_not_there_is_none_rather_than_a_panic() {
+        let chain = chain_of(&[Domain::Audio]);
+        assert!(removed(&chain, DeviceId::new()).is_none());
+    }
+
+    #[test]
+    fn a_move_forward_lands_where_the_producer_pointed() {
+        // ⚠ The gap shifts when the device is taken out from before it, and
+        // this is the off-by-one every reorder gets wrong.
+        let chain = chain_of(&[Domain::Audio, Domain::Audio, Domain::Audio]);
+        let first = chain.devices[0].id;
+        let moved_chain = moved(&chain, first, 3).expect("valid");
+        assert_eq!(moved_chain.devices[2].id, first);
+        assert_eq!(moved_chain.devices.len(), 3);
+    }
+
+    #[test]
+    fn a_move_backward_lands_where_the_producer_pointed() {
+        let chain = chain_of(&[Domain::Audio, Domain::Audio, Domain::Audio]);
+        let last = chain.devices[2].id;
+        let moved_chain = moved(&chain, last, 0).expect("valid");
+        assert_eq!(moved_chain.devices[0].id, last);
+    }
+
+    #[test]
+    fn a_move_that_would_break_the_rule_is_refused() {
+        let chain = chain_of(&[Domain::Note, Domain::Instrument]);
+        let arp = chain.devices[0].id;
+        assert_eq!(moved(&chain, arp, 2), Err(Refusal::NoteAfterInstrument));
+    }
+
+    #[test]
+    fn moving_something_that_is_not_there_says_so() {
+        let chain = chain_of(&[Domain::Audio]);
+        assert_eq!(
+            moved(&chain, DeviceId::new(), 0),
+            Err(Refusal::NoSuchDevice)
+        );
+    }
+
+    #[test]
+    fn a_bypassed_device_keeps_its_place_in_the_delay() {
+        // ⛔ **The difference between bypass and remove, and the one users
+        // notice.** Bypass keeps the device loaded and its latency in the
+        // compensation graph, because a bypass that changed the track's delay
+        // would move every other track relative to it.
+        let mut chain = chain_of(&[Domain::Audio]);
+        chain.devices[0].latency_samples = 512;
+        let id = chain.devices[0].id;
+
+        let bypassed = with_enabled(&chain, id, false).expect("it is there");
+        assert!(!bypassed.devices[0].enabled, "it is bypassed");
+        assert_eq!(
+            bypassed.devices[0].latency_samples, 512,
+            "and it still declares its delay"
+        );
+        assert_eq!(bypassed.devices.len(), 1, "and it is still loaded");
+
+        let (removed_chain, _) = removed(&chain, id).expect("it is there");
+        assert!(
+            removed_chain.devices.is_empty(),
+            "remove is the other thing"
+        );
+    }
+
+    #[test]
+    fn a_state_write_touches_nothing_else() {
+        let mut chain = chain_of(&[Domain::Audio, Domain::Audio]);
+        chain.devices[1].preset_name = Some("Plate".to_owned());
+        let id = chain.devices[1].id;
+        let next = with_state(&chain, id, b"new state".to_vec()).expect("it is there");
+        assert_eq!(next.devices[1].state, b"new state");
+        assert_eq!(next.devices[1].preset_name.as_deref(), Some("Plate"));
+        assert_eq!(next.devices[0], chain.devices[0]);
+    }
+
+    #[test]
+    fn a_latency_write_survives_into_the_file() {
+        // ⚠ So a machine without the plugin still compensates for the delay it
+        // had — which is what keeps a missing-plugin placeholder aligned.
+        let chain = chain_of(&[Domain::Audio]);
+        let id = chain.devices[0].id;
+        let next = with_latency(&chain, id, 1_024).expect("it is there");
+        assert_eq!(next.devices[0].latency_samples, 1_024);
+        assert_eq!(next.latency_samples(), 1_024);
+    }
+
+    #[test]
+    fn every_gesture_replaces_the_whole_track_so_undo_restores_the_state() {
+        // ⛔ The `before` of a whole-track edit is the whole previous track,
+        // `Device::state` and all. That is what makes Remove recoverable.
+        let mut track = Track::new(TrackKind::Midi, "Lead");
+        let mut synth = device(Domain::Instrument, "synth");
+        synth.state = b"an hour of tweaking".to_vec();
+        track.chain.devices.push(synth.clone());
+
+        let (_kind, edits) = remove_device(&track, synth.id).expect("it is there");
+        assert_eq!(edits.len(), 1, "one edit, so one undo step");
+
+        // The gesture carries the *new* track; the log's `before` is filled in
+        // by `Project::apply`, which is where the old one with its state lives.
+        match &edits[0].after {
+            crate::op::Value::Track(after) => {
+                assert!(after.chain.devices.is_empty(), "the device is gone");
+                assert_eq!(after.id, track.id, "and it is the same track");
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn adding_a_device_produces_one_edit_on_the_track() {
+        let track = Track::new(TrackKind::Midi, "Lead");
+        let (_kind, edits) =
+            add_device(&track, device(Domain::Instrument, "synth"), 0).expect("valid");
+        assert_eq!(edits.len(), 1);
+        match &edits[0].after {
+            crate::op::Value::Track(after) => {
+                assert_eq!(after.chain.devices.len(), 1);
+                assert!(after.chain.is_valid());
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn adding_a_device_where_it_may_not_go_produces_no_gesture_at_all() {
+        let mut track = Track::new(TrackKind::Midi, "Lead");
+        track
+            .chain
+            .devices
+            .push(device(Domain::Instrument, "synth"));
+        assert_eq!(
+            add_device(&track, device(Domain::Note, "arp"), 1),
+            Err(Refusal::NoteAfterInstrument)
+        );
+    }
+}

@@ -41,6 +41,13 @@ ronin-project.workspace = true
 # concern rather than an audio one.
 ronin-explorer.workspace = true
 
+# ⛔ **The plugin scan, the sandbox supervisor and the parameter model** —
+# Phase 6. ⚠ **WITHOUT `hosting`**: this binary gets the supervisor and the
+# scan's results and does NOT link `clack-host` or `vst3`, so the application a
+# producer runs cannot open somebody else's shared library at all. Only
+# `ronin-hostproc` turns that feature on.
+ronin-host.workspace = true
+
 # ⛔ **One instance of Ronin, not several** — TASK-036A. The first
 # `tauri-plugin-*` in the tree, so it went through `cargo deny` and
 # `ATTRIBUTION.md` like any other dependency; it is Apache-2.0 / MIT, which is
@@ -68,13 +75,12 @@ tauri-plugin-single-instance = "2"
 # anybody wants to argue.
 tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
 
-# ⚠ Test-only. The preferences document crosses this crate, but the rule for
-# merging into it lives in `ronin_app::window` where it can be tested without a
-# window — so nothing here parses JSON any more except the tests that read
-# `tauri.conf.json`. `unused_crate_dependencies` is denied in CI, so a crate used
-# only by `#[cfg(test)]` code has to sit here or it fails the build.
-[dev-dependencies]
+# ⚠ **No longer test-only.** The plugin scan's folders and its cache are two
+# JSON documents beside the preferences — Phase 6 — and `Plugins::restored`
+# reads them at launch. The tests that read `tauri.conf.json` still use it too.
 serde_json.workspace = true
+
+[dev-dependencies]
 
 [lints]
 workspace = true

@@ -12,6 +12,15 @@
  *      does it. Writing "Freally Ableton", claiming a ™ on somebody else's mark,
  *      or putting one in a product name, window title or package name is not.
  *
+ * ⛔ **Reproducing somebody else's copyright notice is the opposite of claiming
+ * it, and from Phase 6 this product has to.** The MIT licence the VST 3 SDK
+ * carries has exactly one condition — that its notice is reproduced — so
+ * `Copyright (c) 2025, Steinberg Media Technologies GmbH` appears verbatim in
+ * `docs/legal/vst3-sdk.md` and is quoted where that record is referred to.
+ * ⚠ The rule that distinguishes the two is **the holder position**: a mark
+ * standing where the copyright holder goes is an attribution, and a mark
+ * anywhere else in a copyright line is a claim. See [[HOLDER_OF]].
+ *
  * ⛔ **It checks what would become public.** Files that `.gitignore` excludes
  * are skipped, because the private planning documents discuss competitors
  * candidly by design and by name — that is what makes them private.
@@ -131,6 +140,8 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
     asserted: new RegExp(`${escaped}\\s*[\u2122\u00ae]`, flags),
     // A copyright line over somebody else's mark.
     copyrighted: new RegExp(`(?:\u00a9|\\(c\\)|Copyright)[^\\n]{0,40}${escaped}`, flags),
+    // ⛔ …unless the mark IS the holder, which makes it a reproduced notice.
+    holder: holderOf(escaped, flags),
     // "our Ableton", "Ronin's FL Studio" — ownership language.
     owned: new RegExp(`\\b(?:our|Ronin's|Havoc Software's)\\s+${escaped}\\b`, flags),
     // In an identity field, where the string *is* the product's name.
@@ -140,6 +151,31 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
     })),
   };
 });
+
+/**
+ * ⛔ **Somebody else's mark standing where the copyright HOLDER goes.**
+ *
+ * `Copyright (c) 2025, Steinberg Media Technologies GmbH` is an attribution —
+ * the thing a permissive licence requires in exchange for the code, and the
+ * thing `docs/legal/vst3-sdk.md` exists to record. `© 2026 Havoc Software,
+ * Steinberg` would be a claim, and still fails.
+ *
+ * ⚠ **Deliberately narrow.** The mark must follow the year immediately, with at
+ * most a comma between: that is the shape of a reproduced notice and nothing
+ * else. A mark further along the line — after our own name, after a dash, in a
+ * sentence — is not in the holder position and is not exempt.
+ *
+ * ⚠ It does not care *whose* notice it is. A reproduced notice for any mark on
+ * the list is an attribution, and reproducing one we had no right to reproduce
+ * is not a trademark problem this gate could see anyway.
+ */
+function holderOf(mark, flags) {
+  // `Copyright (c) 2025, MARK` · `© 2019-2026 MARK` · `Copyright 2025 MARK`
+  return new RegExp(
+    `(?:\u00a9|\\(c\\)|Copyright)\\s*(?:\\(c\\)\\s*)?\\d{4}(?:\\s*[-\u2013]\\s*\\d{4})?\\s*,?\\s*${mark}`,
+    flags,
+  );
+}
 
 /** The family-word matcher, compiled once for the same reason. */
 const FAMILY_PATTERN = new RegExp(`\\b${FAMILY}\\b`, 'gi');
@@ -171,6 +207,57 @@ function distance(a, b, limit) {
 const problems = [];
 function fail(file, line, detail) {
   problems.push({ file: repoPath(file), line, detail });
+}
+
+/**
+ * ⛔ **The holder exemption proves itself before it is trusted.**
+ *
+ * ⚠ An exemption is a hole in a gate, and a hole nobody measures widens. These
+ * four lines are the ones that decide whether it is the right size: two shapes
+ * that must be allowed, two that must still fail. ⛔ They run on every
+ * invocation rather than in a test file, because this script is the gate and a
+ * gate whose own rule is checked somewhere else is a gate that can be right in
+ * one place and wrong where it runs.
+ */
+{
+  const steinberg = MARK_PATTERNS.find((entry) => /Steinberg/i.test(entry.mark));
+  if (steinberg === undefined) {
+    fail(
+      'scripts/check-product-names.mjs',
+      0,
+      'the mark list no longer contains Steinberg, so the holder exemption is checking nothing',
+    );
+  } else {
+    const allowed = [
+      'Copyright (c) 2025, Steinberg Media Technologies GmbH',
+      '\u00a9 2019-2026 Steinberg Media Technologies GmbH',
+    ];
+    const refused = [
+      // ⛔ Ours, with their mark tacked on: a claim.
+      'Copyright (c) 2026 Havoc Software and Steinberg',
+      // ⛔ Their mark in a sentence under a copyright line, not in the holder
+      // position.
+      'Copyright: this file describes the Steinberg interfaces',
+    ];
+    for (const line of allowed) {
+      if (!steinberg.holder.test(line)) {
+        fail(
+          'scripts/check-product-names.mjs',
+          0,
+          `the holder exemption does not recognise a reproduced notice: ${line}`,
+        );
+      }
+    }
+    for (const line of refused) {
+      if (steinberg.holder.test(line)) {
+        fail(
+          'scripts/check-product-names.mjs',
+          0,
+          `\u26d4 the holder exemption is too wide — it would allow: ${line}`,
+        );
+      }
+    }
+  }
 }
 
 // ⚠ This script is skipped, for the same reason `fonts.test.ts` skips itself:
@@ -268,7 +355,7 @@ for (const file of files) {
     }
 
     // ── 3. Somebody else's mark, claimed ─────────────────────────────────
-    for (const { mark, asserted, copyrighted, owned, fields } of MARK_PATTERNS) {
+    for (const { mark, asserted, copyrighted, holder, owned, fields } of MARK_PATTERNS) {
       if (asserted.test(line)) {
         fail(
           file,
@@ -276,7 +363,9 @@ for (const file of files) {
           `\u26d4 "${mark}" carries a \u2122/\u00ae here — we do not own that mark`,
         );
       }
-      if (copyrighted.test(line)) {
+      // ⛔ A copyright line naming somebody else's mark — **unless the mark is
+      // the holder**, which is a reproduced notice rather than a claim.
+      if (copyrighted.test(line) && !holder.test(line)) {
         fail(file, lineNumber, `\u26d4 a copyright notice names "${mark}"`);
       }
       if (owned.test(line)) {

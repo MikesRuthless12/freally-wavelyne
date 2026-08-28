@@ -127,14 +127,35 @@ pub struct DeviceChain {
     pub devices: Vec<Device>,
 }
 
+/// ⛔ **The most devices one chain may hold.**
+///
+/// ⛔ **A bound against untrusted input, NOT a product limit** — the same
+/// distinction `ronin_audio::graph::MAX_NODES` draws at length. A `.ronin` file
+/// is untrusted (§ 2.7), and every device in a chain is a node in the render
+/// plan and, for a hosted one, a process. A file claiming ten thousand devices
+/// on a track is a scan of ten thousand plugin loads.
+///
+/// ⚠ Sixty-four is more than any real strip: Ableton's own racks are nested
+/// rather than long, and a producer with more than a handful on one track is
+/// looking at a rack they cannot read.
+pub const MAX_CHAIN_LENGTH: usize = 64;
+
 impl DeviceChain {
-    /// Whether the chain reads `Note* Instrument? Audio*`.
+    /// Whether the chain reads `Note* Instrument? Audio*` **and is a length
+    /// this host will build**.
     ///
     /// ⛔ The one rule in § 2.4a, checked in exactly one place. `apply` refuses
     /// any operation that would leave a chain failing this, so an invalid chain
     /// cannot reach the scheduler — or the file.
+    ///
+    /// ⛔ **The length is checked HERE rather than only where a device is
+    /// added**, because a chain also arrives by being *read*: `chain::inserted`
+    /// guarded the gesture and nothing guarded the file.
     #[must_use]
     pub fn is_valid(&self) -> bool {
+        if self.devices.len() > MAX_CHAIN_LENGTH {
+            return false;
+        }
         let mut seen_instrument = false;
         let mut seen_audio = false;
         for device in &self.devices {
@@ -457,6 +478,37 @@ mod tests {
         DeviceChain {
             devices: domains.iter().copied().map(device).collect(),
         }
+    }
+
+    #[test]
+    fn a_chain_longer_than_this_host_will_build_is_not_valid() {
+        // ⛔ **§ 2.7: a `.ronin` file is untrusted, and a chain arrives by
+        // being READ as well as by being edited.** `chain::inserted` guarded
+        // the gesture; nothing guarded the file, so a project claiming ten
+        // thousand devices on a track was ten thousand nodes in the render plan
+        // and — for hosted ones — ten thousand processes.
+        let device = |domain| Device {
+            id: crate::id::DeviceId::new(),
+            kind: DeviceKind::Stock {
+                type_id: "ronin.gain".to_owned(),
+            },
+            domain,
+            enabled: true,
+            state: Vec::new(),
+            preset_name: None,
+            latency_samples: 0,
+        };
+        let mut chain = DeviceChain::default();
+        for _ in 0..MAX_CHAIN_LENGTH {
+            chain.devices.push(device(Domain::Audio));
+        }
+        assert!(chain.is_valid(), "the limit itself is allowed");
+
+        chain.devices.push(device(Domain::Audio));
+        assert!(
+            !chain.is_valid(),
+            "one past it is refused — and `Project::apply` is what acts on that"
+        );
     }
 
     #[test]

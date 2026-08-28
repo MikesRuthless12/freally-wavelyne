@@ -10,8 +10,81 @@ verified but not published.
 
 ## [Unreleased]
 
-**The arrangement view, and the project underneath it.** Phases 3 and 4
-together — the whole `v0.2.0` rung. **The editors** (Phase 5) are below.
+**Plugin hosting** (Phase 6) is at the top; **the editors** (Phase 5) and **the
+arrangement view and the project underneath it** (Phases 3 and 4, the whole
+`v0.2.0` rung) are below.
+
+### Added — plugin hosting (Phase 6)
+
+- **Ronin loads the VST 3 and CLAP plugins you already own**, each one in a
+  **process of its own**. ⛔ A plugin that crashes greys out one device with its
+  name still on it and a *Reload* button beside it; the transport keeps rolling
+  and the project is untouched.
+  - ⛔ **The application binary cannot load a plugin at all.** The loaders live
+    behind a Cargo feature that only the sandbox binary turns on — so the
+    process you run does not link `dlopen` for a `.vst3` or a `.clap` and could
+    not open one if it were asked to. That is a property of the build, not a
+    rule somebody follows.
+  - ⚠ A hosted plugin runs **one block behind**, which is how every
+    out-of-process host works — and that block is **added to the latency the
+    device reports**, so the compensation is for the delay that really exists
+    rather than the one the plugin claimed.
+- **A plugin scan that never makes you wait.** Each plugin is opened in a
+  throwaway process with a timeout, the panel says which file it is looking at
+  **by name**, and you keep working through it. Anything that killed the scanner
+  twice is set aside — **visibly**, with what happened and a *Try again* — rather
+  than silently disappearing from your collection.
+- **Where Ronin looks is yours to decide.** The formats' own standard folders are
+  listed as the folders they are and can be switched off but not edited, and you
+  add up to **five of your own** through the operating system's own picker. ⛔ The
+  limit is said out loud with the reason attached — a scan starts a process for
+  every plugin it finds. A folder on a drive you have unplugged is shown as
+  missing and **kept**.
+- **The device rack.** One card per device, in chain order, showing what it is
+  (`STOCK`, `CLAP` or `VST3`), its preset, and **how much delay it costs you — in
+  samples and in milliseconds**. No host shows that well, and a producer tracking
+  vocals needs to know which device is costing them 40 ms.
+  - **Bypass keeps the device loaded and keeps its delay compensated**, so
+    switching one off does not move every other track relative to it. That is the
+    difference between bypass and remove, and it is the one people notice.
+  - **Remove is one press of undo, and it comes back with everything you had
+    set.** Losing an hour of tweaking to a mis-click is not acceptable.
+  - **Reorder by dragging**, and a chain a device may not go into says *why* —
+    "a note device has to come before the instrument" — rather than refusing in
+    silence.
+- **Plugin-delay compensation, graph-wide.** Every summing point levels what
+  arrives at it, so a track with a linear-phase EQ on it and a track with nothing
+  land together. ⛔ Proved by a **null test**: the same signal through a
+  latency-reporting device and around it, cancelling to **exactly** silence — and
+  the same test with the compensation removed, proving it is measuring something.
+- **A plugin that is not on this machine becomes a named placeholder** that keeps
+  its state and its automation and offers *Locate…* — and *Locate…* **verifies**
+  the file you point at before it binds, rather than silently attaching your
+  settings to a different plugin.
+- **Freeze and bounce in place**, which are deliberately two different gestures:
+  freezing releases the track's plugin processes and is exactly reversible;
+  bouncing replaces the clips and removes the devices. ⛔ A freeze that no longer
+  matches what is on the track is **thawed**, never played — hearing yesterday's
+  audio is worse than hearing none.
+- **A conformance harness.** The shipped sandbox binary is driven over a real
+  pipe on every CI run — it has to answer, refuse a hostile block without dying,
+  and name a plugin that is not there — and free plugins pinned by SHA256 are
+  loaded and described where they are present.
+
+### Legal — the VST 3 licence, read rather than assumed (Phase 6)
+
+- ⛔ **Steinberg's VST 3 SDK is MIT**, from 3.8 onwards, and
+  [`docs/legal/vst3-sdk.md`](docs/legal/vst3-sdk.md) records the licence text
+  from inside the pinned revision — not from a news article. Free of charge,
+  usable in a proprietary product, no registration, and the only condition is
+  the notice.
+- ⛔ **The trademark is recorded separately and is declined.** The VST logo is
+  optional under MIT; Ronin does not ship it, and "VST" appears in no product
+  name.
+- ⛔ **So there is no C++ in this repository.** The bridge the roadmap allowed
+  for is not built: the Rust bindings ship pre-generated, so no SDK is vendored,
+  no C++ toolchain is added to the build, and none is added to any of the three
+  CI runners.
 
 ### Added — the editors (Phase 5)
 

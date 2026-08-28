@@ -61,3 +61,9 @@ Thumbs.db
 
 # Build output extracted from the Linux container. ⚠ Never committed.
 /out/
+
+# ⛔ **A producer's own plugin collection.** `scripts/host-conformance.mjs`
+# reads pinned free plugins out of here and the harness writes its own scratch
+# files here too. None of it is Ronin's to commit — and somebody else's `.vst3`
+# in a public repository is a redistribution nobody agreed to.
+/plugins/

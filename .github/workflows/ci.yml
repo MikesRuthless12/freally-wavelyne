@@ -105,6 +105,22 @@ jobs:
       - name: The quality gates
         run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
 
+      # ⛔ **The plugin-host conformance harness** — TASK-075, Phase 6.
+      #
+      # ⚠ It drives the SHIPPED `ronin-hostproc` binary over a real pipe, so
+      # the binary has to exist — `cargo test` above builds the workspace's
+      # tests and not its binaries. One `cargo build` for the one thing in this
+      # product that is a separate executable.
+      #
+      # ⚠ **Without `--require`**: no CI runner has a producer's plugins, and
+      # this is the half of TASK-075 that needs none. The absent ones are
+      # *listed* rather than skipped silently, and `Live-To-Do.md`'s plugin-host
+      # matrix carries the part only a real collection can prove.
+      - name: Build the plugin sandbox
+        run: cargo build -p ronin-hostproc
+      - name: Plugin-host conformance
+        run: node scripts/ci-local.mjs --only=conformance
+
   # ── e2e ────────────────────────────────────────────────────────────────────
   # ⚠ The screenshots are the deliverable here, not the green tick. THE
   # DEFINITION OF DONE step 5 says they are downloaded and eyeballed — a green

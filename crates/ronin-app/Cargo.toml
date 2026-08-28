@@ -41,6 +41,14 @@ ronin-explorer.workspace = true
 # `window` does: it can be tested without a window.
 ronin-project.workspace = true
 
+# ⛔ **The plugin scan, the parameter model and the sandbox supervisor.**
+#
+# ⚠ **WITHOUT the `hosting` feature**, and that is the point: this crate gets
+# the scan's results, the device abstraction and the supervisor, and it does
+# NOT get `clack-host` or `vst3`. Only `ronin-hostproc` turns those on, so the
+# application binary cannot open somebody else's shared library at all.
+ronin-host.workspace = true
+
 # ⚠ `SessionError` — a read-only project refusing an edit is a different thing
 # from a gesture that changed nothing, and the seam has to say which.
 thiserror.workspace = true

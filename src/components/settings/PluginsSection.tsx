@@ -1,0 +1,130 @@
+/**
+ * ⛔ **Where a scan looks** — TASK-070A, the owner's requirement of 2026-08-25.
+ *
+ * ## The three rules this panel exists to keep
+ *
+ * 1. ⛔ **The standard folders are shown as the FOLDERS THEY ARE**, not as the
+ *    word "default", and they can be **switched off but not edited**. A user who
+ *    has moved their plugins *adds* the new folder rather than rewriting the
+ *    standard one, so the list always shows what the specification says as well
+ *    as what this machine does.
+ * 2. ⛔ **Five folders of the user's own, said out loud and enforced.** At five,
+ *    *Add folder* disables and its tooltip says why (§ F-34: a disabled control
+ *    explains itself). Scanning spawns a process per plugin with a timeout, and
+ *    an unbounded list of network drives is how a scan takes an hour.
+ * 3. ⚠ **A folder that is not there is shown as missing and KEPT.** An external
+ *    drive unplugged today is plugged in tomorrow, and silently dropping the row
+ *    loses the setting without saying so.
+ *
+ * ⛔ **Browse opens the operating system's own folder picker** — and it costs no
+ * capability. The roadmap expected this to be *"the first permission this
+ * application grants"*; it is not, because Ronin calls `DialogExt` from inside a
+ * Rust command rather than using the plugin's JavaScript bridge. Same native
+ * picker, nothing new exposed to the webview. See `plugins_add_folder`.
+ */
+
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  addFolder,
+  refreshPlugins,
+  removeFolder,
+  setFolderEnabled,
+  usePlugins,
+} from '../../state/plugins';
+
+export function PluginsSection() {
+  const { t } = useTranslation();
+  const state = usePlugins((store) => store.state);
+  const loaded = usePlugins((store) => store.loaded);
+  const problem = usePlugins((store) => store.problem);
+
+  useEffect(() => {
+    void refreshPlugins();
+  }, []);
+
+  if (!loaded) {
+    return (
+      <p className="ronin-region-empty" data-testid="plugin-paths-empty">
+        {t('plugins.noEngine')}
+      </p>
+    );
+  }
+
+  const folders = state?.folders ?? [];
+  const remaining = state?.foldersRemaining ?? 0;
+  const full = remaining === 0;
+
+  return (
+    <section
+      className="ronin-settings-section"
+      data-testid="plugin-paths"
+      aria-label={t('plugins.paths')}
+    >
+      <h3>{t('plugins.paths')}</h3>
+      <p className="ronin-settings-help">{t('plugins.pathsHelp')}</p>
+
+      {problem !== undefined ? (
+        <p className="ronin-settings-problem" role="alert" data-testid="plugin-paths-problem">
+          {problem}
+        </p>
+      ) : null}
+
+      <ul className="ronin-plugin-paths">
+        {folders.map((folder) => (
+          <li
+            key={folder.path}
+            data-testid={`plugin-path-${folder.path}`}
+            data-source={folder.source}
+            data-missing={folder.missing ? 'true' : 'false'}
+          >
+            <label>
+              <input
+                type="checkbox"
+                checked={folder.enabled}
+                // ⛔ A user folder is *removed* rather than disabled: it is
+                // already the user's own list, and two ways to say "do not walk
+                // this" is one too many.
+                disabled={folder.source === 'user'}
+                onChange={(event) => void setFolderEnabled(folder.path, event.target.checked)}
+                aria-label={t('plugins.walkThis', { path: folder.path })}
+              />
+              {/* ⛔ The full path IS the label. A nickname is a second name for a
+                  path and the two drift the first time a folder moves. */}
+              <span className="ronin-plugin-path">{folder.path}</span>
+            </label>
+            {folder.missing ? (
+              <span className="ronin-plugin-path-missing">{t('plugins.folderMissing')}</span>
+            ) : null}
+            {folder.source === 'user' ? (
+              <button
+                type="button"
+                data-testid={`plugin-path-remove-${folder.path}`}
+                onClick={() => void removeFolder(folder.path)}
+              >
+                {t('plugins.removeFolder')}
+              </button>
+            ) : (
+              <span className="ronin-plugin-path-standard">{t('plugins.standardFolder')}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        data-testid="plugin-path-add"
+        disabled={full}
+        onClick={() => void addFolder()}
+        // ⛔ § F-34: the disabled state says why, with the number in it.
+        title={full ? t('plugins.folderLimit') : t('plugins.addFolderWhy')}
+      >
+        {t('plugins.addFolder')}
+      </button>
+      <p className="ronin-settings-help" data-testid="plugin-path-remaining">
+        {t('plugins.foldersRemaining', { left: remaining })}
+      </p>
+    </section>
+  );
+}

@@ -124,6 +124,42 @@
   gap: var(--space-2);
 }
 
+/*
+ * One block inside a settings panel — Phase 6's plugin folders are the first.
+ *
+ * ⚠ No fixed width: § F-35 forbids a pixel width on anything that can be the
+ * last item in a row, and a settings section always is.
+ */
+.ronin-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * The sentence under a control that says what it does.
+ *
+ * ⚠ `--color-text-2` rather than the body colour: it is help, and help that
+ * shouts as loudly as the setting it explains makes the panel harder to read
+ * rather than easier.
+ */
+.ronin-settings-help {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+/*
+ * ⛔ A refusal, in the producer's own words. `--color-error`, because a folder
+ * that would not be added is a thing that did not happen.
+ */
+.ronin-settings-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
 .ronin-readout {
   color: var(--color-text-2);
   font-family: var(--font-mono);
