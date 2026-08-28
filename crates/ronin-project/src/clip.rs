@@ -237,6 +237,24 @@ pub struct Clip {
     /// opens.
     #[serde(default)]
     pub gain_points: Vec<GainPoint>,
+    /// ⛔ **The DC offset to subtract on playback** — TASK-055A.
+    ///
+    /// ⛔ **A MEASURED number, not a flag.** Removing DC means subtracting the
+    /// file's mean sample value, and that mean can only come from reading the
+    /// file. Storing the measurement rather than a `bool` keeps the audio
+    /// thread from computing one, and makes the removal *reproducible*: the
+    /// same clip subtracts the same constant on every machine that opens the
+    /// project, whether or not the samples are still on that disk.
+    ///
+    /// ⚠ It lives here beside [`Self::gain_db`] and [`Self::gain_points`]
+    /// rather than on the content, because it is the fourth thing done to this
+    /// placement's level — and because [`ClipContent`] is `Eq`, which a float
+    /// would take away from it.
+    ///
+    /// ⚠ Zero is "no removal", which is what an older `.ronin` defaults to —
+    /// so a file written before this field opens and sounds as it did.
+    #[serde(default)]
+    pub dc_offset: f32,
     /// What it points at.
     pub content: ClipContent,
 }
@@ -276,6 +294,7 @@ mod tests {
             name: "Verse drums".to_owned(),
             muted: false,
             gain_points: Vec::new(),
+            dc_offset: 0.0,
             content: ClipContent::Midi {
                 source_id: source,
                 transpose_semis: 0,

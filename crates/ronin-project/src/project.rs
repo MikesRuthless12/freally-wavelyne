@@ -1793,6 +1793,16 @@ impl<'a> Staged<'a> {
                 // can carry a non-finite gain, a million points, or an envelope
                 // out of tick order that the renderer walks wrongly.
                 check_gain_points(&clip.gain_points)?;
+                // ⛔ A `.ronin` is untrusted input, and this number is
+                // SUBTRACTED from every sample on the audio thread. A `NaN`
+                // there silences the track for the rest of the session, and one
+                // past full scale is a clip nobody can hear.
+                if !clip.dc_offset.is_finite() || clip.dc_offset.abs() > 1.0 {
+                    return Err(ApplyError::OutOfRange {
+                        what: "the DC offset".to_owned(),
+                        detail: format!("{}, and a sample runs -1.0 to 1.0", clip.dc_offset),
+                    });
+                }
                 Ok(())
             }
             (Target::ClipField { id, field }, value) => {
@@ -2426,6 +2436,7 @@ mod identity_tests {
             name: "Nasty".to_owned(),
             muted: false,
             gain_points: Vec::new(),
+            dc_offset: 0.0,
             content: ClipContent::Midi {
                 source_id,
                 transpose_semis: 0,

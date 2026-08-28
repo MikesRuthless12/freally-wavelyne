@@ -3,17 +3,23 @@
  *
  * **Owner's requirement, 2026-08-25:** *"you should be able to edit each
  * audio/MIDI file in your arrangement view individually with a piano roll editor
- * or a waveform type of editor like Ableton's or FL Studio's."*
+ * or a waveform type of editor like Ableton's or FL Studio's, and it should be
+ * detailed for each."*
  *
- * ⛔ **Everything it does is NON-DESTRUCTIVE.** Reverse, normalise and the gain
- * envelope are fields on the placement — never a rewrite of the file on disk. A
- * producer's sample library is not ours to edit, and every one of these is one
- * press of undo rather than a lost original.
+ * ⛔ **Everything it does is NON-DESTRUCTIVE.** Reverse, normalise, the gain
+ * envelope, the silences and the DC removal are all fields on the placement —
+ * never a rewrite of the file on disk. A producer's sample library is not ours
+ * to edit, and every one of these is one press of undo rather than a lost
+ * original.
  *
  * ⛔ **The gain envelope is a THIRD control**, distinct from the clip's fixed
  * gain and from the track's automation. Every DAW conflates at least two of
  * them; keeping them apart is what lets a producer duck one word of a vocal
  * without touching the clip's level.
+ *
+ * ⛔ **The fades and the trim are the ARRANGEMENT's operations**, sent through
+ * its own store. The roadmap is explicit — *"the same handles the arrangement
+ * uses"* — and a second fade edit would be a second answer to what a fade is.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,11 +28,29 @@ import { useTranslation } from 'react-i18next';
 import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
-import { audioEdit, dismissEditorProblem, useAudioEditor } from '../../../state/audioEditor';
-import { peaksFor } from '../../../state/arrangement';
+import { SUBTICKS_PER_TICK, edit as arrangementEdit, peaksFor } from '../../../state/arrangement';
+import {
+  audioEdit,
+  dismissEditorProblem,
+  scrollTicksBy,
+  select,
+  setCanvasWidth,
+  silenceSelection,
+  useAudioEditor,
+  waveLayout,
+  zoomAt,
+} from '../../../state/audioEditor';
+
+import { playheadNow } from '../../../state/meters';
+
+import { paintWave } from './draw';
+import { clampFade, gripAt, spanBetween, xToTick, type WaveGrip } from './layout';
 
 /** How far apart two drawn envelope points may be, in ticks. */
 const RESOLUTION = 30;
+
+/** How far a wheel notch zooms. ⚠ The arrangement's own factor. */
+const ZOOM_STEP = 1.15;
 
 export function AudioClipEditor() {
   const { t } = useTranslation();
@@ -35,17 +59,22 @@ export function AudioClipEditor() {
   const palette = useRef<Palette | null>(null);
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
   const pending = useRef(new Map<number, number>());
-  const dragging = useRef(false);
+  /** What the current press has hold of, and where it began. */
+  const grip = useRef<{ readonly kind: WaveGrip['kind']; readonly fromTick: number } | null>(null);
   const [, redraw] = useState(0);
 
   const view = useAudioEditor((state) => state.view);
   const problem = useAudioEditor((state) => state.problem);
+  const selection = useAudioEditor((state) => state.selection);
+  const read = useAudioEditor((state) => state.window);
+  const scrollTicks = useAudioEditor((state) => state.scrollTicks);
+  const shownTicks = useAudioEditor((state) => state.shownTicks);
+  const width = useAudioEditor((state) => state.width);
   const [peaks, setPeaks] = useState<Peaks | null>(null);
 
   // ⚠ The same cache the arrangement draws from, keyed by source — one read per
   // file rather than one per surface. ⚠ It depends on the SOURCE, not the view:
-  // an effect that re-ran on every view would re-fetch the peaks after every
-  // envelope point a producer drew.
+  // an effect that re-ran on every view would re-fetch after every point drawn.
   const sourceId = view?.sourceId;
   useEffect(() => {
     let alive = true;
@@ -58,7 +87,12 @@ export function AudioClipEditor() {
     };
   }, [sourceId]);
 
-  const envelope = useMemo(() => view?.gainPoints ?? [], [view?.gainPoints]);
+  // ⛔ Memoised, or the frame loop below re-registers on every render — the
+  // exact defect Phase Gate 4 found in the arrangement.
+  const layout = useMemo(
+    () => waveLayout({ view, problem, scrollTicks, shownTicks, width, selection, window: read }),
+    [view, problem, scrollTicks, shownTicks, width, selection, read],
+  );
 
   const frame = useCallback((): void => {
     const element = canvas.current;
@@ -66,57 +100,30 @@ export function AudioClipEditor() {
     if (element === null || holder === null || view === undefined) return;
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
-    const { ctx, width, height } = prepared;
+    const { ctx, width: drawn, height } = prepared;
     if (palette.current === null) palette.current = readPalette(holder);
-    const colours = palette.current;
+    setCanvasWidth(drawn);
 
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = colours.surface;
-    ctx.fillRect(0, 0, width, height);
+    // ⚠ The playhead is read HERE, in the frame, rather than subscribed to —
+    // React must never re-render sixty times a second for a moving line. ⚠ And
+    // never interpolated: this is where the engine actually reached (TASK-045A).
+    const now = playheadNow();
+    const playheadTick = now === null ? null : now.position / SUBTICKS_PER_TICK - view.startTick;
 
-    // ⛔ **The clip's own waveform at its own zoom** — the whole clip across the
-    // whole width, which is what "individually" means. The arrangement draws it
-    // at the timeline's zoom; this draws it at the clip's.
-    if (peaks !== null && peaks.low.length > 0) {
-      const middle = height / 2;
-      ctx.fillStyle = colours.textMuted;
-      const first = view.sourceStartFrame / Math.max(1, peaks.framesPerPeak);
-      const span = Math.max(
-        1,
-        (view.sourceFrames - view.sourceStartFrame) / Math.max(1, peaks.framesPerPeak),
-      );
-      for (let x = 0; x < width; x += 1) {
-        // ⚠ Reversed reads the buckets backwards, so what is drawn is what
-        // plays — a waveform that disagreed with the sound would be worse than
-        // none.
-        const at = view.reversed ? width - 1 - x : x;
-        const bucket = Math.floor(first + (at / width) * span);
-        const low = peaks.low[bucket] ?? 128;
-        const high = peaks.high[bucket] ?? 128;
-        const top = middle - ((high - 128) / 127) * (middle - 2);
-        const bottom = middle - ((low - 128) / 127) * (middle - 2);
-        ctx.fillRect(x, Math.min(top, bottom), 1, Math.max(1, Math.abs(bottom - top)));
-      }
-    }
-
-    // ⛔ The gain envelope, over the waveform.
-    const merged = new Map<number, number>();
-    for (const point of envelope) merged.set(point.tick, point.gain);
-    for (const [tick, gain] of pending.current) merged.set(tick, gain);
-    const drawn = [...merged.entries()].sort((a, b) => a[0] - b[0]);
-    if (drawn.length > 0) {
-      ctx.strokeStyle = colours.signal;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      drawn.forEach(([tick, gain], at) => {
-        const x = (tick / Math.max(1, view.lengthTicks)) * width;
-        const y = height - Math.min(1, Math.max(0, gain)) * (height - 4) - 2;
-        if (at === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-  }, [view, peaks, envelope]);
+    paintWave({
+      ctx,
+      width: drawn,
+      height,
+      colours: palette.current,
+      view,
+      layout: { ...layout, width: drawn },
+      peaks: peaks ?? undefined,
+      window: read,
+      selection,
+      playheadTick,
+      pending: pending.current,
+    });
+  }, [view, layout, peaks, read, selection]);
 
   useEffect(() => {
     let handle = 0;
@@ -145,29 +152,30 @@ export function AudioClipEditor() {
 
   if (view === undefined) return null;
 
-  const paint = (event: React.PointerEvent<HTMLDivElement>): void => {
+  /** Where a pointer is, in ticks from the start of the clip. */
+  const tickUnder = (event: React.PointerEvent<HTMLDivElement>): number => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const across = (event.clientX - rect.left) / Math.max(1, rect.width);
-    const tick = Math.max(0, Math.round((across * view.lengthTicks) / RESOLUTION) * RESOLUTION);
+    return xToTick(event.clientX - rect.left, { ...layout, width: rect.width });
+  };
+
+  const paintPoint = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const tick = Math.max(0, Math.round(tickUnder(event) / RESOLUTION) * RESOLUTION);
     const gain = Math.min(1, Math.max(0, (rect.height - (event.clientY - rect.top)) / rect.height));
     pending.current.set(tick, gain);
     redraw((n) => n + 1);
   };
 
-  const commit = (): void => {
-    if (!dragging.current) return;
-    dragging.current = false;
+  const commitEnvelope = (): void => {
     const drawn = pending.current;
     pending.current = new Map();
     if (drawn.size === 0) return;
-
     const merged = new Map<number, number>();
-    for (const point of envelope) merged.set(point.tick, point.gain);
+    for (const point of view.gainPoints) merged.set(point.tick, point.gain);
     for (const [tick, gain] of drawn) merged.set(tick, gain);
     const points: EditorGainPoint[] = [...merged.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([tick, gain]) => ({ tick, gain }));
-
     void audioEdit({ do: 'drawEnvelope', clip: view.clip, points });
   };
 
@@ -204,10 +212,38 @@ export function AudioClipEditor() {
           {t('editor.normalize')}
         </button>
 
-        {/* ⛔ **Silence a selection is the envelope at zero**, not a special
-            case — see `GainPoint`. This flattens the whole clip, which is the
-            one-press version; a range needs the selection TASK-054 gives a
-            waveform, and that is carried. */}
+        {/* ⛔ **A MEASURED number, not a flag.** Pressing this reads the file
+            once and stores the mean it found, so the audio thread subtracts a
+            constant it was handed — see `Clip::dc_offset`. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={view.dcOffset !== 0}
+          data-testid="audio-remove-dc"
+          title={t('editor.removeDc')}
+          onClick={() => {
+            void audioEdit({ do: 'removeDc', clip: view.clip, on: view.dcOffset === 0 });
+          }}
+        >
+          {t('editor.removeDc')}
+        </button>
+
+        {/* ⛔ **Silence is the envelope at zero over a SPAN** — see
+            `silence_gesture`. Disabled with nothing selected, because a silence
+            of nothing is a press that changes no sound. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          disabled={selection === undefined}
+          data-testid="audio-silence"
+          title={t('editor.silence')}
+          onClick={() => {
+            void silenceSelection();
+          }}
+        >
+          {t('editor.silence')}
+        </button>
+
         <button
           type="button"
           className="ronin-roll-button"
@@ -252,18 +288,97 @@ export function AudioClipEditor() {
         role="application"
         aria-label={t('editor.waveform', { name: view.name })}
         data-hint={t('hints.audioEditor')}
+        onWheel={(event) => {
+          // ⛔ The arrangement's rule: `Ctrl` zooms, a plain wheel scrolls. A
+          // surface where the wheel did something else would be a second
+          // convention in one product.
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.ctrlKey || event.metaKey) {
+            zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, event.clientX - rect.left);
+            return;
+          }
+          const across = event.deltaX !== 0 ? event.deltaX : event.deltaY;
+          scrollTicksBy((across / Math.max(1, rect.width)) * layout.shownTicks);
+        }}
         onPointerDown={(event) => {
+          if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          dragging.current = true;
-          paint(event);
+          const rect = event.currentTarget.getBoundingClientRect();
+          const held = gripAt(event.clientX - rect.left, view, { ...layout, width: rect.width });
+          grip.current = { kind: held.kind, fromTick: tickUnder(event) };
+
+          if (held.kind !== 'surface') return;
+          // ⛔ **Alt draws the envelope; a plain drag selects a range.** One
+          // gesture cannot mean both, and the range is the one a producer
+          // reaches for far more often.
+          if (event.altKey) paintPoint(event);
+          else select(undefined);
         }}
         onPointerMove={(event) => {
-          if (dragging.current) paint(event);
+          const held = grip.current;
+          if (held === null) return;
+          if (held.kind === 'surface') {
+            if (event.altKey || pending.current.size > 0) paintPoint(event);
+            else select(spanBetween(held.fromTick, tickUnder(event), view.lengthTicks));
+            return;
+          }
+          redraw((n) => n + 1);
         }}
-        onPointerUp={commit}
+        onPointerUp={(event) => {
+          const held = grip.current;
+          grip.current = null;
+          if (held === null) return;
+
+          if (held.kind === 'surface') {
+            commitEnvelope();
+            return;
+          }
+
+          const at = Math.round(tickUnder(event));
+          if (held.kind === 'fadeIn') {
+            void arrangementEdit({
+              do: 'setClipFades',
+              clip: view.clip,
+              fadeInTicks: clampFade(at, view.fadeOutTicks, view.lengthTicks),
+              fadeOutTicks: view.fadeOutTicks,
+              curve: 'linear',
+            });
+            return;
+          }
+          if (held.kind === 'fadeOut') {
+            void arrangementEdit({
+              do: 'setClipFades',
+              clip: view.clip,
+              fadeInTicks: view.fadeInTicks,
+              fadeOutTicks: clampFade(view.lengthTicks - at, view.fadeInTicks, view.lengthTicks),
+              curve: 'linear',
+            });
+            return;
+          }
+          if (held.kind === 'start') {
+            // ⚠ The sample start: how far into the source the clip begins. The
+            // clip keeps its place on the timeline and loses its front.
+            const moved = Math.max(0, Math.min(at, view.lengthTicks - 1));
+            void arrangementEdit({
+              do: 'trimClip',
+              clip: view.clip,
+              startTick: view.startTick + moved,
+              lengthTicks: view.lengthTicks - moved,
+              contentOffsetTicks: moved,
+            });
+            return;
+          }
+          void arrangementEdit({
+            do: 'trimClip',
+            clip: view.clip,
+            startTick: view.startTick,
+            lengthTicks: Math.max(1, at),
+            contentOffsetTicks: 0,
+          });
+        }}
         onPointerCancel={() => {
-          // ⛔ A cancelled sweep changes nothing.
-          dragging.current = false;
+          // ⛔ A cancelled gesture changes nothing.
+          grip.current = null;
           pending.current = new Map();
         }}
       >

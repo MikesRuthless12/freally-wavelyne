@@ -40,4 +40,24 @@ clip: string,
 /**
  * Its points.
  */
-points: Array<EditorGainPoint>, };
+points: Array<EditorGainPoint>, } | { "do": "silence", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * Where the silence begins.
+ */
+fromTick: number, 
+/**
+ * Where it ends. ⚠ Exclusive.
+ */
+toTick: number, } | { "do": "removeDc", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * Whether the offset is removed.
+ */
+on: boolean, };

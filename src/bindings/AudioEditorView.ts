@@ -26,6 +26,21 @@ name: string,
  */
 lengthTicks: number, 
 /**
+ * Where it sits on the timeline, so the playhead can be drawn over it.
+ */
+startTick: number, 
+/**
+ * ⛔ **How many source frames the clip's length covers.**
+ *
+ * ⛔ **Computed HERE, over the project's tempo map, by the same
+ * conversion playback uses.** A panel that worked it out from the tempo
+ * would be a second answer to "where in the file is this tick", and § 5 is
+ * written against exactly that. ⚠ A clip spanning a tempo change is
+ * linearised across its own length, which is what the arrangement's
+ * waveform already does.
+ */
+clipFrames: number, 
+/**
  * Where in the source it begins, in FRAMES.
  */
 sourceStartFrame: number, 
@@ -68,4 +83,8 @@ normalized: boolean,
 /**
  * The gain envelope, in ticks from the start of the clip.
  */
-gainPoints: Array<EditorGainPoint>, };
+gainPoints: Array<EditorGainPoint>, 
+/**
+ * ⛔ The DC offset being subtracted. ⚠ Zero is no removal.
+ */
+dcOffset: number, };

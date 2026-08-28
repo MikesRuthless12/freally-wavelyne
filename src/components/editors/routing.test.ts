@@ -39,6 +39,8 @@ vi.mock('../../lib/backend', () => ({
           sourceId: 'take',
           name: 'Vocal',
           lengthTicks: 3840,
+          startTick: 0,
+          clipFrames: 96_000,
           sourceStartFrame: 0,
           sourceFrames: 96_000,
           sourceRate: 48_000,
@@ -50,6 +52,7 @@ vi.mock('../../lib/backend', () => ({
           reversed: false,
           normalized: false,
           gainPoints: [],
+          dcOffset: 0,
         },
         error: undefined,
       });

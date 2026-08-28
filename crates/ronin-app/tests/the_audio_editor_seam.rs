@@ -257,3 +257,173 @@ fn an_audio_gesture_on_a_midi_clip_is_refused_by_the_seam() {
     );
     assert!(refused.is_err(), "a MIDI clip has no waveform to reverse");
 }
+
+#[test]
+fn silencing_a_span_writes_four_points_rather_than_two() {
+    // ⛔ Two points would ramp the whole clip down into the silence and back
+    // out — a fade, not a silence. The two extra points hold unity at the edges.
+    let (mut project, id) = session(SESSION_RATE);
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 960,
+            to_tick: 1920,
+        },
+        3,
+    );
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    let drawn: Vec<(u64, f32)> = view
+        .gain_points
+        .iter()
+        .map(|point| (point.tick, point.gain))
+        .collect();
+    assert_eq!(
+        drawn,
+        vec![(959, 1.0), (960, 0.0), (1920, 0.0), (1921, 1.0)],
+        "a silence needs an edge on each side"
+    );
+}
+
+#[test]
+fn a_second_silence_keeps_the_first_rather_than_replacing_it() {
+    // ⚠ Silencing two words of a vocal is two gestures, and the second must
+    // not undo the first.
+    let (mut project, id) = session(SESSION_RATE);
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 480,
+            to_tick: 960,
+        },
+        3,
+    );
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 2880,
+            to_tick: 3360,
+        },
+        4,
+    );
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    assert_eq!(
+        view.gain_points.len(),
+        8,
+        "both silences should still be there"
+    );
+    assert!(view
+        .gain_points
+        .iter()
+        .any(|point| point.tick == 480 && point.gain == 0.0));
+    assert!(view
+        .gain_points
+        .iter()
+        .any(|point| point.tick == 2880 && point.gain == 0.0));
+}
+
+#[test]
+fn silencing_the_same_span_twice_does_not_stack_up_points() {
+    // ⛔ An envelope has a bound, and a producer pressing the same button
+    // twice must not walk towards it. The points inside the span are replaced,
+    // not added to.
+    //
+    // ⚠ And the SECOND press writes no operation at all — `Ok(None)` — so it
+    // leaves no undo step for a gesture that changed nothing. That is the
+    // project's rule for every edit, and this is where it shows up for silence.
+    let (mut project, id) = session(SESSION_RATE);
+    let silence = AudioEditorEdit::Silence {
+        clip: id.to_string(),
+        from_tick: 960,
+        to_tick: 1920,
+    };
+    apply(&mut project, &silence, 3);
+
+    let again = match audio_gesture(&project, &silence) {
+        Ok(gesture) => gesture,
+        Err(error) => panic!("the seam refused it: {error}"),
+    };
+    match project.commit(again, 4) {
+        Ok(None) => {}
+        other => panic!("a second identical silence should change nothing: {other:?}"),
+    }
+
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    assert_eq!(view.gain_points.len(), 4);
+}
+
+#[test]
+fn a_silence_that_overlaps_an_older_one_replaces_its_edges() {
+    // ⚠ Two overlapping silences must not leave the first one's unity point
+    // stranded INSIDE the second — a pinhole of full level in the middle of what
+    // a producer asked to be quiet.
+    let (mut project, id) = session(SESSION_RATE);
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 960,
+            to_tick: 1920,
+        },
+        3,
+    );
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 1440,
+            to_tick: 2880,
+        },
+        4,
+    );
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    let loud: Vec<u64> = view
+        .gain_points
+        .iter()
+        .filter(|point| point.gain > 0.5 && point.tick > 1440 && point.tick < 2880)
+        .map(|point| point.tick)
+        .collect();
+    assert!(
+        loud.is_empty(),
+        "a full-level point survived inside the second silence: {loud:?}"
+    );
+}
+
+#[test]
+fn a_silence_with_no_span_in_it_is_refused() {
+    // ⚠ A click rather than a drag selects nothing, and a silence of nothing
+    // is a gesture that would write four points and change no sound.
+    let (project, id) = session(SESSION_RATE);
+    assert!(audio_gesture(
+        &project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 960,
+            to_tick: 960,
+        },
+    )
+    .is_err());
+    assert!(audio_gesture(
+        &project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 1920,
+            to_tick: 960,
+        },
+    )
+    .is_err());
+}

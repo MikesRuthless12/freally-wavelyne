@@ -571,6 +571,7 @@ pub fn place_pattern(
         name: name.into(),
         muted: false,
         gain_points: Vec::new(),
+        dc_offset: 0.0,
         content: ClipContent::Midi {
             source_id: source,
             transpose_semis: 0,
@@ -604,6 +605,7 @@ pub fn audio_clip(
         name: name.into(),
         muted: false,
         gain_points: Vec::new(),
+        dc_offset: 0.0,
         content: ClipContent::Audio {
             source_id: source,
             source_start_frame: 0,
@@ -810,6 +812,14 @@ pub fn edit_audio_clip(project: &Project, id: ClipId, change: AudioClipEdit) -> 
             };
             *source_start_frame = frame;
         }
+        AudioClipEdit::DcOffset(offset) => {
+            // ⚠ Only an audio clip has samples with a mean. Refused rather
+            // than ignored, so the seam can say which editor the producer wanted.
+            if !matches!(fresh.content, ClipContent::Audio { .. }) {
+                return None;
+            }
+            fresh.dc_offset = offset;
+        }
         AudioClipEdit::GainPoints(points) => {
             // ⚠ Sorted here rather than by a caller remembering to: a drawing
             // gesture produces them in whatever order the pointer moved, and an
@@ -837,6 +847,8 @@ pub enum AudioClipEdit {
     SourceStartFrame(u64),
     /// Replace the gain envelope. ⚠ Empty is unity everywhere.
     GainPoints(Vec<GainPoint>),
+    /// ⛔ Subtract this constant on playback. ⚠ Zero is no removal.
+    DcOffset(f32),
 }
 
 /// ⛔ **A take lands, and what it covers gets out of the way** — one gesture.

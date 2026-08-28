@@ -6,7 +6,7 @@
  * three buttons and the one sentence.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ⚠ The real catalogue: the rate warning is asserted by its NUMBERS, and a
@@ -15,7 +15,11 @@ import '../../../i18n';
 
 import type { AudioEditorView } from '../../../bindings/AudioEditorView';
 import { AudioClipEditor } from './AudioClipEditor';
-import { resetAudioEditorForTest, useAudioEditor } from '../../../state/audioEditor';
+import {
+  resetAudioEditorForTest,
+  setCanvasWidth,
+  useAudioEditor,
+} from '../../../state/audioEditor';
 
 const sent: unknown[] = [];
 
@@ -34,6 +38,14 @@ vi.mock('../../../lib/backend', () => ({
 
 vi.mock('../../../state/arrangement', () => ({
   peaksFor: vi.fn(() => Promise.resolve(undefined)),
+  // ⚠ The FADES and the TRIM are the arrangement's own operations — the
+  // roadmap says *"the same handles the arrangement uses"* — so what is asserted
+  // is that this panel sends them there rather than inventing a second edit.
+  edit: vi.fn((change: unknown) => {
+    sent.push(change);
+    return Promise.resolve(true);
+  }),
+  SUBTICKS_PER_TICK: 16,
 }));
 
 /** One open clip, at the session's own rate. */
@@ -44,6 +56,8 @@ function open(over: Partial<AudioEditorView> = {}): void {
       sourceId: 'take-1',
       name: 'Vocal 3',
       lengthTicks: 3840,
+      startTick: 0,
+      clipFrames: 96_000,
       sourceStartFrame: 0,
       sourceFrames: 96_000,
       sourceRate: 48_000,
@@ -55,6 +69,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
       reversed: false,
       normalized: false,
       gainPoints: [],
+      dcOffset: 0,
       ...over,
     },
     problem: undefined,
@@ -120,5 +135,119 @@ describe('the audio clip editor', () => {
     open();
     render(<AudioClipEditor />);
     expect(screen.queryByTestId('audio-rate-warning')).toBeNull();
+  });
+
+  it('⛔ sends a range drag to the selection, and silences what it selected', () => {
+    // ⛔ *"Silence a selection"* — FR-021. The span is what the drag covered,
+    // and the button is dead until there is one.
+    open();
+    render(<AudioClipEditor />);
+    const surface = screen.getByTestId('audio-editor-canvas');
+    // ⚠ jsdom lays nothing out, so the canvas measures 0 x 0. The rect is
+    // stubbed to the width the store was told about — otherwise every pointer
+    // lands at tick zero and the assertion is about nothing.
+    surface.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 1_000,
+        height: 200,
+        right: 1_000,
+        bottom: 200,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
+    act(() => {
+      setCanvasWidth(1_000);
+    });
+
+    expect(screen.getByTestId('audio-silence')).toBeDisabled();
+    fireEvent.pointerDown(surface, { button: 0, clientX: 250, clientY: 100 });
+    fireEvent.pointerMove(surface, { clientX: 500, clientY: 100 });
+    fireEvent.pointerUp(surface, { clientX: 500, clientY: 100 });
+
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 1920 });
+    expect(screen.getByTestId('audio-silence')).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId('audio-silence'));
+    expect(sent).toEqual([{ do: 'silence', clip: 'clip-1', fromTick: 960, toTick: 1920 }]);
+  });
+
+  it('⛔ a click rather than a drag selects nothing', () => {
+    // ⚠ Otherwise every press on the waveform arms a *Silence* over a span
+    // of zero — a button that looks ready for a gesture nobody made.
+    open();
+    render(<AudioClipEditor />);
+    const surface = screen.getByTestId('audio-editor-canvas');
+    surface.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 1_000,
+        height: 200,
+        right: 1_000,
+        bottom: 200,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
+    act(() => {
+      setCanvasWidth(1_000);
+    });
+
+    fireEvent.pointerDown(surface, { button: 0, clientX: 400, clientY: 100 });
+    fireEvent.pointerUp(surface, { clientX: 400, clientY: 100 });
+    expect(useAudioEditor.getState().selection).toBeUndefined();
+    expect(screen.getByTestId('audio-silence')).toBeDisabled();
+  });
+
+  it('measures the DC offset on the press, and puts it back on the next', () => {
+    open();
+    render(<AudioClipEditor />);
+    fireEvent.click(screen.getByTestId('audio-remove-dc'));
+    expect(sent).toEqual([{ do: 'removeDc', clip: 'clip-1', on: true }]);
+  });
+
+  it('turns DC removal off when it is already on', () => {
+    // ⚠ The button reads the MEASURED number, not a flag of its own: a
+    // non-zero offset is what "on" means.
+    open({ dcOffset: 0.25 });
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-remove-dc').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByTestId('audio-remove-dc'));
+    expect(sent).toEqual([{ do: 'removeDc', clip: 'clip-1', on: false }]);
+  });
+
+  it("⛔ drags the fade handle through the ARRANGEMENT's own edit", () => {
+    // ⛔ *"the same handles the arrangement uses"* — a second fade operation
+    // would be a second answer to what a fade is.
+    open({ fadeInTicks: 960 });
+    render(<AudioClipEditor />);
+    const surface = screen.getByTestId('audio-editor-canvas');
+    surface.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 1_000,
+        height: 200,
+        right: 1_000,
+        bottom: 200,
+        x: 0,
+        y: 0,
+      }) as DOMRect;
+    act(() => {
+      setCanvasWidth(1_000);
+    });
+
+    fireEvent.pointerDown(surface, { button: 0, clientX: 250, clientY: 100 });
+    fireEvent.pointerUp(surface, { clientX: 500, clientY: 100 });
+    expect(sent).toEqual([
+      {
+        do: 'setClipFades',
+        clip: 'clip-1',
+        fadeInTicks: 1920,
+        fadeOutTicks: 0,
+        curve: 'linear',
+      },
+    ]);
   });
 });

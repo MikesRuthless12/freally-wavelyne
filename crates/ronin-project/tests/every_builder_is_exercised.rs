@@ -326,6 +326,7 @@ fn every_source_and_clip_builder_reaches_the_project() {
         name: "Take 1".to_owned(),
         muted: false,
         gain_points: Vec::new(),
+        dc_offset: 0.0,
         content: ClipContent::Audio {
             source_id: f.samples,
             source_start_frame: 0,

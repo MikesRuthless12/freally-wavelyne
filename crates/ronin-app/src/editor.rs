@@ -13,6 +13,9 @@
 //! happened to open, and editing it through another would move a different note.
 //! See `MidiSource` and § 2.4b.
 
+use std::path::PathBuf;
+
+use ronin_explorer::stream::Source;
 use ronin_project::id::{ClipId, MidiSourceId, NoteId};
 use ronin_project::op::{Edit, OpKind};
 use ronin_project::project::{Project, Scale, ScaleKind};
@@ -245,6 +248,19 @@ pub struct AudioEditorView {
     /// How long the clip is, in ticks.
     #[ts(type = "number")]
     pub length_ticks: u64,
+    /// Where it sits on the timeline, so the playhead can be drawn over it.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// ⛔ **How many source frames the clip's length covers.**
+    ///
+    /// ⛔ **Computed HERE, over the project's tempo map, by the same
+    /// conversion playback uses.** A panel that worked it out from the tempo
+    /// would be a second answer to "where in the file is this tick", and § 5 is
+    /// written against exactly that. ⚠ A clip spanning a tempo change is
+    /// linearised across its own length, which is what the arrangement's
+    /// waveform already does.
+    #[ts(type = "number")]
+    pub clip_frames: u64,
     /// Where in the source it begins, in FRAMES.
     #[ts(type = "number")]
     pub source_start_frame: u64,
@@ -271,6 +287,8 @@ pub struct AudioEditorView {
     pub normalized: bool,
     /// The gain envelope, in ticks from the start of the clip.
     pub gain_points: Vec<EditorGainPoint>,
+    /// ⛔ The DC offset being subtracted. ⚠ Zero is no removal.
+    pub dc_offset: f32,
 }
 
 /// One point on a clip's gain envelope, as the editor draws it.
@@ -291,7 +309,7 @@ pub struct EditorGainPoint {
 /// tag is `do` — `do: "setGainPoints"` says "set" twice and the tag is already
 /// the verb.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(tag = "do", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "do")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub enum AudioEditorEdit {
     /// Play it backwards, or stop.
@@ -322,6 +340,24 @@ pub enum AudioEditorEdit {
         clip: String,
         /// Its points.
         points: Vec<EditorGainPoint>,
+    },
+    /// ⛔ **Silence one span of the clip**, in ticks from its start.
+    Silence {
+        /// Which clip.
+        clip: String,
+        /// Where the silence begins.
+        #[ts(type = "number")]
+        from_tick: u64,
+        /// Where it ends. ⚠ Exclusive.
+        #[ts(type = "number")]
+        to_tick: u64,
+    },
+    /// ⛔ **Subtract the file's mean from every sample**, or stop.
+    RemoveDc {
+        /// Which clip.
+        clip: String,
+        /// Whether the offset is removed.
+        on: bool,
     },
 }
 
@@ -362,6 +398,13 @@ pub fn audio_view(
         source_id: source_id.to_string(),
         name: found.name.clone(),
         length_ticks: found.length_ticks,
+        start_tick: found.start_tick,
+        clip_frames: frames_between(
+            project,
+            found.start_tick,
+            found.start_tick.saturating_add(found.length_ticks),
+            session_rate,
+        ),
         source_start_frame,
         source_frames: source.frames,
         source_rate: source.sample_rate,
@@ -380,7 +423,26 @@ pub fn audio_view(
                 gain: point.gain,
             })
             .collect(),
+        dc_offset: found.dc_offset,
     })
+}
+
+/// How many frames sit between two ticks, at `rate`.
+///
+/// ⚠ `timeline::seconds_at` is the ONE place a tick becomes a time in this
+/// product — the same function the playback worker calls. See `Piece`.
+fn frames_between(project: &Project, from_tick: u64, to_tick: u64, rate: u32) -> u64 {
+    let map = project.tempo_map();
+    let ppq = project.ppq();
+    let span = ronin_project::timeline::seconds_at(to_tick, ppq, map)
+        - ronin_project::timeline::seconds_at(from_tick, ppq, map);
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    let frames = (span.max(0.0) * f64::from(rate)) as u64;
+    frames
 }
 
 /// ⛔ **Turns one audio-editor edit into one gesture.**
@@ -391,7 +453,17 @@ pub fn audio_gesture(
     project: &Project,
     edit: &AudioEditorEdit,
 ) -> Result<(OpKind, Vec<Edit>), EditError> {
+    // ⚠ **Silence and DC leave through their own doors**, because one reads
+    // the clip's own envelope and the other reads the FILE. They are arms of
+    // this match rather than a pre-pass, so a variant added later cannot be
+    // forgotten — the compiler asks about it here.
     let (clip, change) = match edit {
+        AudioEditorEdit::Silence {
+            clip,
+            from_tick,
+            to_tick,
+        } => return silence_gesture(project, clip, *from_tick, *to_tick),
+        AudioEditorEdit::RemoveDc { clip, on } => return dc_gesture(project, clip, *on),
         AudioEditorEdit::Reverse { clip, on } => (clip, ops::AudioClipEdit::Reversed(*on)),
         AudioEditorEdit::Normalize { clip, on } => (clip, ops::AudioClipEdit::Normalized(*on)),
         AudioEditorEdit::MoveStart { clip, frame } => {
@@ -416,6 +488,254 @@ pub fn audio_gesture(
     let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
     ops::edit_audio_clip(project, id, change)
         .ok_or_else(|| "that clip holds notes, not audio".to_owned())
+}
+
+/// ⛔ **Silence is the ENVELOPE at zero**, not a fifth kind of edit.
+///
+/// ⛔ **Four points, not two.** A span written as two points would ramp the
+/// whole clip down into it and back out — a fade, not a silence. The two extra
+/// points hold unity at the edges of the span, so what is silenced is exactly
+/// what was asked for.
+///
+/// ⚠ And silence is a gain of **zero**, never a level in decibels: silence in
+/// decibels is negative infinity, which no file format round-trips and no
+/// interpolation passes through. See `GainPoint`.
+///
+/// # Errors
+/// Names what was not there, in the producer's words.
+fn silence_gesture(
+    project: &Project,
+    clip: &str,
+    from_tick: u64,
+    to_tick: u64,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let found = project
+        .clip(id)
+        .ok_or_else(|| "there is no such clip".to_owned())?;
+    if from_tick >= to_tick {
+        return Err("a silence needs a span with something in it".to_owned());
+    }
+
+    // ⚠ A point ONE tick outside the span each side, so the silence has an
+    // edge rather than a slope across the rest of the clip.
+    let edges = [
+        (from_tick.saturating_sub(1), 1.0_f32),
+        (from_tick, 0.0),
+        (to_tick, 0.0),
+        (to_tick.saturating_add(1), 1.0),
+    ];
+
+    let mut points: Vec<ronin_project::clip::GainPoint> = found
+        .gain_points
+        .iter()
+        .filter(|point| point.tick + 1 < from_tick || point.tick > to_tick + 1)
+        .copied()
+        .collect();
+    for (tick, gain) in edges {
+        points.push(ronin_project::clip::GainPoint { tick, gain });
+    }
+
+    ops::edit_audio_clip(project, id, ops::AudioClipEdit::GainPoints(points))
+        .ok_or_else(|| "that clip holds notes, not audio".to_owned())
+}
+
+/// ⛔ **Measures the file's mean and stores it**, or puts it back to zero.
+///
+/// ⛔ **The measurement happens HERE, once, when the producer presses the
+/// button** — never on the audio thread, and never again at playback. What is
+/// stored is the number, so the same clip subtracts the same constant on every
+/// machine that opens the project, whether or not the samples are still on that
+/// disk. See `Clip::dc_offset`.
+///
+/// # Errors
+/// Names what was not there — a clip with no samples on this machine included,
+/// because a removal that silently did nothing would be worse than a refusal.
+fn dc_gesture(project: &Project, clip: &str, on: bool) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+
+    let offset = if on {
+        let found = project
+            .clip(id)
+            .ok_or_else(|| "there is no such clip".to_owned())?;
+        let source_id = found
+            .content
+            .audio_source()
+            .ok_or_else(|| "that clip holds notes, not audio".to_owned())?;
+        let path = project
+            .audio_source(source_id)
+            .and_then(|source| source.path.clone())
+            .ok_or_else(|| "the samples this clip plays are not on this machine".to_owned())?;
+        measure_dc(&path)
+            .ok_or_else(|| "the samples this clip plays could not be read".to_owned())?
+    } else {
+        0.0
+    };
+
+    ops::edit_audio_clip(project, id, ops::AudioClipEdit::DcOffset(offset))
+        .ok_or_else(|| "that clip holds notes, not audio".to_owned())
+}
+
+/// ⛔ **One window of a waveform, read from the FILE** — TASK-055A.
+///
+/// ⛔ **What the peak cache cannot answer.** The cache holds one bucket per
+/// `frames_per_peak` frames, which is the arrangement's zoom. *"The clip's own
+/// waveform at its own zoom — down to the sample"* means a window narrower than
+/// one of those buckets draws as a flat line unless something reads the samples,
+/// and this is that something.
+///
+/// ⚠ Bucketed here rather than sent whole: a second of stereo audio is
+/// 384 000 numbers and a canvas has hundreds of columns. What crosses the seam
+/// is what is drawn.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct WaveWindow {
+    /// The first frame this window covers.
+    #[ts(type = "number")]
+    pub from_frame: u64,
+    /// How many frames it covers.
+    #[ts(type = "number")]
+    pub frames: u64,
+    /// The lowest sample in each bucket, -1.0 to 1.0.
+    pub low: Vec<f32>,
+    /// The highest sample in each bucket.
+    pub high: Vec<f32>,
+}
+
+/// The most buckets one window may be asked for.
+///
+/// ⚠ A canvas column is one bucket, and no window in this product is wider
+/// than a screen. The bound is what stops a malformed request asking for an
+/// allocation the size of the file.
+pub const MAX_BUCKETS: usize = 4_096;
+
+/// The most frames one window may cover.
+///
+/// ⛔ **This read blocks the caller**, so it is bounded by what a producer can
+/// wait for rather than by what a file can hold. ⚠ Sixty seconds at 48 kHz —
+/// past that the peak cache is the right answer, because past that a bucket is
+/// wider than a peak.
+pub const MAX_WINDOW_FRAMES: u64 = 2_880_000;
+
+/// ⛔ **Reads one window of a file and buckets it for drawing.**
+///
+/// # Errors
+/// Names what was not there, or what was asked for that cannot be drawn.
+pub fn wave_window(
+    project: &Project,
+    source: &str,
+    from_frame: u64,
+    frames: u64,
+    buckets: usize,
+) -> Result<WaveWindow, EditError> {
+    if buckets == 0 || buckets > MAX_BUCKETS {
+        return Err(format!("a window is drawn in 1 to {MAX_BUCKETS} columns"));
+    }
+    if frames == 0 || frames > MAX_WINDOW_FRAMES {
+        return Err(format!(
+            "a window covers 1 to {MAX_WINDOW_FRAMES} frames; past that the peak cache is the answer"
+        ));
+    }
+
+    let id = ronin_project::AudioSourceId::parse(source)
+        .ok_or_else(|| "that is not a source id".to_owned())?;
+    let path = project
+        .audio_source(id)
+        .and_then(|found| found.path.clone())
+        .ok_or_else(|| "that recording is not where it was".to_owned())?;
+
+    let mut open = Source::open(PathBuf::from(&path))
+        .map_err(|_| "that recording could not be read".to_owned())?;
+    let channels = open.channels() as usize;
+    if channels == 0 {
+        return Err("that recording has no channels".to_owned());
+    }
+    let frames = frames.min(open.frames().saturating_sub(from_frame));
+    let Ok(wanted) = usize::try_from(frames) else {
+        return Err("that window is longer than this machine can hold".to_owned());
+    };
+    if wanted == 0 {
+        // ⚠ Past the end is not an error — it is a window a producer scrolled
+        // to, and it draws as silence.
+        return Ok(WaveWindow {
+            from_frame,
+            frames: 0,
+            low: vec![0.0; buckets],
+            high: vec![0.0; buckets],
+        });
+    }
+
+    let mut samples = vec![0.0_f32; wanted * channels];
+    let read = open
+        .read_at(from_frame, &mut samples)
+        .map_err(|_| "that recording could not be read".to_owned())?;
+    let taken = read.min(wanted);
+
+    let mut low = vec![0.0_f32; buckets];
+    let mut high = vec![0.0_f32; buckets];
+    for bucket in 0..buckets {
+        let first = taken * bucket / buckets;
+        // ⚠ At least one frame per bucket, or a window narrower than the
+        // canvas leaves empty columns between the ones it filled.
+        let last = (taken * (bucket + 1) / buckets).max(first + 1).min(taken);
+        let (mut least, mut most) = (f32::MAX, f32::MIN);
+        for frame in first..last {
+            for channel in 0..channels {
+                let value = samples[frame * channels + channel];
+                least = least.min(value);
+                most = most.max(value);
+            }
+        }
+        if least <= most {
+            low[bucket] = least;
+            high[bucket] = most;
+        }
+    }
+
+    Ok(WaveWindow {
+        from_frame,
+        frames,
+        low,
+        high,
+    })
+}
+
+/// How many frames [`measure_dc`] reads before it answers.
+///
+/// ⛔ **A bound, because this runs on the press of a button.** A producer
+/// waiting on a twenty-minute stem for a number that has converged after a
+/// second is a frozen window. ⚠ Ten seconds at 48 kHz — long enough that a
+/// bass note cannot masquerade as an offset, short enough to be instant.
+const DC_FRAMES: u64 = 480_000;
+
+/// The mean sample value of a file, over its first [`DC_FRAMES`] frames.
+///
+/// ⚠ Averaged across channels as well as time, because the offset is
+/// subtracted from the downmix the renderer builds — see `Piece::dc_offset`.
+fn measure_dc(path: &str) -> Option<f32> {
+    let mut source = Source::open(PathBuf::from(path)).ok()?;
+    let channels = source.channels() as usize;
+    if channels == 0 {
+        return None;
+    }
+    let wanted = usize::try_from(DC_FRAMES.min(source.frames())).ok()?;
+    if wanted == 0 {
+        return None;
+    }
+
+    let mut samples = vec![0.0_f32; wanted.checked_mul(channels)?];
+    let read = source.read_at(0, &mut samples).ok()?;
+    if read == 0 {
+        return None;
+    }
+    let taken = read.checked_mul(channels)?.min(samples.len());
+    // ⚠ Summed as `f64`. Half a million `f32` additions lose the last bits of
+    // the very number this is measuring.
+    let total: f64 = samples[..taken].iter().map(|value| f64::from(*value)).sum();
+    #[allow(clippy::cast_possible_truncation)]
+    let mean = (total / taken as f64) as f32;
+    mean.is_finite().then_some(mean)
 }
 
 /// ⛔ **What one clip's contents look like.**

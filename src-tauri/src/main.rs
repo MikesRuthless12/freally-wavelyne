@@ -1489,6 +1489,24 @@ fn audio_editor_edit(
     seam_state(&audio, &project)
 }
 
+/// ⛔ **One window of a clip's waveform, read from the file** — TASK-055A.
+///
+/// ⛔ **`(async)` for the reason `arrangement_peaks` is**: this reads a file,
+/// and a synchronous command runs on the thread that received the message. A
+/// producer zooming into a waveform would be zooming a frozen window.
+#[tauri::command(async)]
+fn audio_editor_window(
+    project: tauri::State<'_, Project>,
+    source: String,
+    from_frame: u64,
+    frames: u64,
+    buckets: usize,
+) -> Result<ronin_app::editor::WaveWindow, String> {
+    with_session(&project, |session| {
+        ronin_app::editor::wave_window(session.project(), &source, from_frame, frames, buckets)
+    })?
+}
+
 /// What a MIDI clip draws. ⚠ One outline per pattern, however many clips share
 /// it — which is what makes a pattern a pattern.
 #[tauri::command]
@@ -3017,6 +3035,7 @@ fn main() {
             editor_edit,
             audio_editor_view,
             audio_editor_edit,
+            audio_editor_window,
             arrangement_peaks,
             arrangement_import,
             record_arm,

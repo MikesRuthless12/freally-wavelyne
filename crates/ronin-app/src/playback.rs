@@ -91,6 +91,13 @@ struct Piece {
     fade_out_frames: u64,
     /// ⛔ **Plays backwards** — TASK-055A, non-destructively.
     reversed: bool,
+    /// ⛔ **The DC offset to subtract** — TASK-055A. ⚠ Zero is no removal.
+    ///
+    /// ⛔ **Subtracted BEFORE the gains, not after.** DC is an error in the
+    /// samples themselves; scaling it first and removing it after would leave a
+    /// residue that changes size as the envelope moves — an offset that
+    /// *breathes* is worse than one that sits still.
+    dc_offset: f32,
     /// ⛔ **The clip's gain envelope**, as (frame into the clip, gain).
     ///
     /// ⚠ Converted to FRAMES when the chunk is planned, so the renderer never
@@ -340,6 +347,7 @@ impl Playback {
                 clip_frames: end_frame.saturating_sub(clip_start_frame),
                 gain: ronin_audio::mixer::db_to_linear(clip.gain_db),
                 reversed: matches!(clip.content, ClipContent::Audio { reversed: true, .. }),
+                dc_offset: clip.dc_offset,
                 // ⚠ Ticks to frames HERE, under the project's lock, because
                 // that is where the tempo map is. A renderer that converted
                 // would need the map on the far side of the lock this whole
@@ -515,7 +523,9 @@ impl Playback {
                 value /= channels as f32;
             }
             let at = piece.into_clip + frame as u64;
-            self.mono[frame] = value
+            // ⛔ **DC comes off the SAMPLE, before every gain.** See
+            // `Piece::dc_offset`.
+            self.mono[frame] = (value - piece.dc_offset)
                 * piece.gain
                 // ⛔ **The envelope multiplies, it does not replace.** The clip's
                 // fixed gain, its envelope and the track's automation are three
