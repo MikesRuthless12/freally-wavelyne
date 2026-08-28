@@ -83,6 +83,20 @@ pub struct ArrangementTrack {
     pub has_generator: bool,
     /// How many clips are on it, so a collapsed group can say what it holds.
     pub clip_count: u32,
+    /// ⛔ **Its notes are a drum kit** — TASK-057. What the routing rule reads
+    /// to decide that a clip here opens the drum grid rather than the roll.
+    pub drum_kit: bool,
+    /// ⛔ **Its comp** — which take lane plays where — TASK-059.
+    ///
+    /// ⚠ The list the take lanes draw from and the swipe writes back. It is
+    /// the SAME list the planner reads — § 5.
+    pub comp: Vec<ronin_project::takes::CompRegion>,
+    // ⚠ **No `take_lanes` here, and that was measured.** A count of the lanes
+    // in use means walking every clip on the track, and `two_hundred_tracks`
+    // caught it at once: 119 ms to build a view that has 16 ms. The front end
+    // already receives every drawn clip's `take_lane`, so it derives the rows
+    // from what it is holding — no walk, and no second answer that could
+    // disagree with the clips.
 }
 
 /// One clip, as the arrangement draws it.
@@ -134,6 +148,8 @@ pub struct ArrangementClip {
     /// ⛔ How many clips point at this source. What *Make unique* is for, and
     /// what tells a producer an edit is about to change thirty-two placements.
     pub placements: u32,
+    /// ⛔ Which take lane it sits on — TASK-059.
+    pub take_lane: u32,
 }
 
 /// What the arrangement needs to draw a frame that is not clips.
@@ -307,6 +323,63 @@ pub enum ArrangementEdit {
         fade_out_ticks: u64,
         /// Which shape both take.
         curve: FadeCurve,
+    },
+    /// ⛔ **One swipe across the take lanes** — TASK-059, FR-021.
+    ///
+    /// ⛔ **Choosing, not editing.** No audio moves and nothing is trimmed:
+    /// this writes *"these bars play lane N"*, in one operation and one press of
+    /// undo. See `takes::swipe`.
+    CompSwipe {
+        /// Which track.
+        track: String,
+        /// Where the swipe began.
+        #[ts(type = "number")]
+        from_tick: u64,
+        /// Where it ended.
+        #[ts(type = "number")]
+        to_tick: u64,
+        /// Which lane it chose.
+        lane: u32,
+    },
+    /// ⛔ **Takes one span back out of the comp**, leaving it unchosen.
+    ///
+    /// ⚠ Different from choosing lane 0 — see `takes::comp_at`.
+    CompClear {
+        /// Which track.
+        track: String,
+        /// Where to start.
+        #[ts(type = "number")]
+        from_tick: u64,
+        /// Where to stop.
+        #[ts(type = "number")]
+        to_tick: u64,
+    },
+    /// ⛔ How long a crossfade sits at each comp seam — TASK-059.
+    SetCompCrossfade {
+        /// Which track.
+        track: String,
+        /// How long, in ticks.
+        #[ts(type = "number")]
+        ticks: u64,
+    },
+    /// ⛔ **Deletes ONE take, and its audio with it** — TASK-060, FR-019.
+    ///
+    /// ⛔ **The only way a take is ever lost.** Nothing else prunes: not
+    /// comping, not re-recording, not saving, not flattening. The surface that
+    /// sends this confirms first.
+    DeleteTake {
+        /// Which take.
+        clip: String,
+    },
+    /// ⛔ **THE CUT** — one blade stroke, one operation — TASK-061, FR-020.
+    ///
+    /// ⛔ **The whole stroke is ONE undo step**, however many clips it crossed.
+    /// The front end works out the intersections — it is the only thing that
+    /// knows the arrangement's zoom, scroll and row layout — and sends them all
+    /// at once. See `ops::cut`.
+    Cut {
+        /// Every clip the stroke crossed, and where.
+        cuts: Vec<ronin_project::cut::CutAt>,
     },
     /// ⛔ Forks a clip off the pattern it shares — *Make unique*.
     MakeClipUnique {
@@ -494,6 +567,30 @@ pub fn gesture(
             },
         )
         .ok_or_else(|| "there is no such clip".to_owned()),
+        ArrangementEdit::Cut { cuts } => Ok(ops::cut(project, cuts)),
+
+        ArrangementEdit::DeleteTake { clip } => ops::delete_take(project, clip_id(clip)?)
+            .ok_or_else(|| "there is no such take".to_owned()),
+
+        ArrangementEdit::CompSwipe {
+            track,
+            from_tick,
+            to_tick,
+            lane,
+        } => ops::comp_swipe(project, track_id(track)?, *from_tick, *to_tick, *lane)
+            .ok_or_else(|| "there is no such track".to_owned()),
+
+        ArrangementEdit::CompClear {
+            track,
+            from_tick,
+            to_tick,
+        } => ops::comp_clear(project, track_id(track)?, *from_tick, *to_tick)
+            .ok_or_else(|| "there is no such track".to_owned()),
+
+        ArrangementEdit::SetCompCrossfade { track, ticks } => {
+            Ok(ops::set_comp_crossfade(track_id(track)?, *ticks))
+        }
+
         ArrangementEdit::MakeClipUnique { clip } => ops::make_clip_unique(project, clip_id(clip)?)
             .ok_or_else(|| "only a MIDI clip can be made unique".to_owned()),
         ArrangementEdit::PlacePattern {
@@ -628,6 +725,8 @@ pub fn view(project: &Project) -> ArrangementView {
             // ⚠ From the index, not by building the list — see
             // `Project::clip_count_on`.
             clip_count: project.clip_count_on(track.id) as u32,
+            drum_kit: track.drum_kit,
+            comp: track.comp.clone(),
         })
         .collect();
 
@@ -707,10 +806,105 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
                     .content
                     .midi_source()
                     .map_or(1, |id| project.placements_of(id) as u32),
+                take_lane: clip.take_lane,
             });
         }
     }
     found
+}
+
+/// ⛔ **The takes nobody chose, and what they cost** — TASK-060, FR-019.
+///
+/// ⛔ **Ronin never throws one away.** F-13: *"Never prune automatically, by
+/// age, by count or by size. Never hide the storage cost."* The honest way to
+/// bound this is to tell the producer the number, which is what this carries.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ShadowTakes {
+    /// Which track's.
+    pub track: String,
+    /// The takes the comp does not choose anywhere.
+    pub takes: Vec<ShadowTake>,
+    /// ⛔ What they cost, in bytes. ⚠ Said, never used to prune.
+    #[ts(type = "number")]
+    pub bytes: u64,
+}
+
+/// One take nobody chose.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ShadowTake {
+    /// Which clip it is.
+    pub clip: String,
+    /// What the producer called it.
+    pub name: String,
+    /// Which lane it sits on.
+    pub lane: u32,
+    /// Where it starts, in ticks.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How long it is.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// What it costs, in bytes.
+    #[ts(type = "number")]
+    pub bytes: u64,
+}
+
+/// ⛔ **Which takes on a track nobody is hearing** — TASK-060.
+///
+/// ⚠ **"Not chosen" is decided at the take's OWN start**, by the same
+/// `comp_at` the planner reads. A take the comp points at somewhere else is
+/// still a shadow where it sits, and § 5 says both must ask one function.
+///
+/// # Errors
+/// Names the track that is not there.
+pub fn shadow_takes(project: &Project, track: &str) -> Result<ShadowTakes, EditError> {
+    let id = track_id(track)?;
+    let held = project
+        .track(id)
+        .ok_or_else(|| "there is no such track".to_owned())?;
+
+    let mut takes = Vec::new();
+    let mut bytes = 0_u64;
+    for clip in project.clips_on(id) {
+        // ⚠ Only takes on a lane above the first: lane 0 with no comp is what
+        // plays, so calling it a shadow would report every ordinary clip in an
+        // uncomped session as one.
+        // ⚠ Asked once. The comp is the one answer to *which take plays here*
+        // — see `takes::comp_at` — and asking it twice in one loop body is two
+        // walks of the region list per clip.
+        let chosen = ronin_project::takes::comp_at(&held.comp, clip.start_tick);
+        if clip.take_lane == 0 && chosen.is_none() {
+            continue;
+        }
+        if chosen == Some(clip.take_lane) {
+            continue;
+        }
+        let cost = clip
+            .content
+            .audio_source()
+            .and_then(|source| project.audio_source(source))
+            .map_or(0, ronin_project::takes::take_bytes);
+        bytes = bytes.saturating_add(cost);
+        takes.push(ShadowTake {
+            clip: clip.id.to_string(),
+            name: clip.name.clone(),
+            lane: clip.take_lane,
+            start_tick: clip.start_tick,
+            length_ticks: clip.length_ticks,
+            bytes: cost,
+        });
+    }
+    takes.sort_by_key(|take| (take.start_tick, take.lane));
+
+    Ok(ShadowTakes {
+        track: id.to_string(),
+        takes,
+        bytes,
+    })
 }
 
 /// ⛔ **What a MIDI clip draws** — one outline per pattern, however many clips

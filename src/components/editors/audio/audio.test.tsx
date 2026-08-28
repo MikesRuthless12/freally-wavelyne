@@ -6,7 +6,7 @@
  * three buttons and the one sentence.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ⚠ The real catalogue: the rate warning is asserted by its NUMBERS, and a
@@ -22,10 +22,18 @@ import {
 } from '../../../state/audioEditor';
 
 const sent: unknown[] = [];
+/** Every command the panel asked for, in order. */
+const asked: { name: string; args: Record<string, unknown> }[] = [];
 
 vi.mock('../../../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown>) => {
+    asked.push({ name, args });
+    if (name === 'audio_editor_transients') {
+      return Promise.resolve({ value: [], error: undefined });
+    }
     if (name === 'audio_editor_edit') {
       sent.push(args.edit);
       // ⚠ Refused, so the store does not re-open the clip and overwrite the
@@ -57,6 +65,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
       name: 'Vocal 3',
       lengthTicks: 3840,
       startTick: 0,
+      looping: false,
       clipFrames: 96_000,
       sourceStartFrame: 0,
       sourceFrames: 96_000,
@@ -79,6 +88,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
 describe('the audio clip editor', () => {
   beforeEach(() => {
     sent.length = 0;
+    asked.length = 0;
     resetAudioEditorForTest();
   });
 
@@ -102,6 +112,51 @@ describe('the audio clip editor', () => {
     render(<AudioClipEditor />);
     fireEvent.click(screen.getByTestId('audio-reverse'));
     expect(sent).toEqual([{ do: 'reverse', clip: 'clip-1', on: false }]);
+  });
+
+  it('⛔ turns the clip repeat on — the field nothing could set', () => {
+    // ⛔ **Trap 10, closed.** `Clip::loop_enabled` has existed since Phase 3,
+    // the arrangement has drawn the repeat marks since Phase 4, and until this
+    // button no gesture in the product could turn it on.
+    open();
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByTestId('audio-loop'));
+    expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: true }]);
+  });
+
+  it('⚠ and off again, rather than only ever on', () => {
+    open({ looping: true });
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByTestId('audio-loop'));
+    expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: false }]);
+  });
+
+  it('⛔ finds the hits only when it is asked to', async () => {
+    // ⛔ **A gesture, never automatic.** The scan reads the whole take, and a
+    // producer who opened a clip to move its fade has not asked for that.
+    open();
+    render(<AudioClipEditor />);
+    expect(asked.every((call) => call.name !== 'audio_editor_transients')).toBe(true);
+
+    fireEvent.click(screen.getByTestId('audio-transients'));
+    await waitFor(() => {
+      expect(asked.some((call) => call.name === 'audio_editor_transients')).toBe(true);
+    });
+    const call = asked.find((entry) => entry.name === 'audio_editor_transients');
+    expect(call?.args.clip).toBe('clip-1');
+  });
+
+  it('⚠ takes the markers off again, rather than only ever on', () => {
+    open();
+    act(() => {
+      useAudioEditor.setState({ transients: [100, 200] });
+    });
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-transients').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByTestId('audio-transients'));
+    expect(useAudioEditor.getState().transients).toBeUndefined();
   });
 
   it('normalises, and says so while it is on', () => {

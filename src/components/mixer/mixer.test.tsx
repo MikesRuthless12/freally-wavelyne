@@ -32,6 +32,8 @@ const { callBackend, hasBackend } = vi.hoisted(() => ({
 // ⚠ `callBackendResult` too: the strip's arm button reaches `state/transport`,
 // which uses the result door for commands whose failure text is shown.
 vi.mock('../../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend,
   callBackendResult: (command: string, args?: Record<string, unknown>) =>
     callBackend(command, args).then((value) => ({ value })),
@@ -360,6 +362,7 @@ describe('the mixer rack', () => {
       useMeterState.setState({
         snapshot: {
           overflowed: false,
+          signals: { seam: 0, attention: 0, panels: 0 },
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
           // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
           transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },

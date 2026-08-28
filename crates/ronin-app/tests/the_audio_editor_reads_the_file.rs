@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 
-use ronin_app::editor::{audio_gesture, audio_view, wave_window, AudioEditorEdit};
+use ronin_app::editor::{audio_gesture, audio_view, transients, wave_window, AudioEditorEdit};
 use ronin_audio::wav::TakeWriter;
 use ronin_project::project::Project;
 use ronin_project::track::{Track, TrackKind};
@@ -64,14 +64,50 @@ fn write_wav(path: &PathBuf, offset: f32) {
     }
 }
 
+/// ⛔ **Writes a file with hits in it**, so the onset detector has something
+/// to find: `count` short bursts of full scale, evenly spaced, in silence.
+fn write_hits(path: &PathBuf, count: usize, frames: usize) {
+    let mut writer = match TakeWriter::create(path, 1, RATE) {
+        Ok(writer) => writer,
+        Err(error) => panic!("the take file could not be created: {error}"),
+    };
+    let gap = frames / count.max(1);
+    let samples: Vec<f32> = (0..frames)
+        .map(|frame| {
+            // ⚠ A short burst, not a step: an onset is a rise, and a level
+            // that never came down again would be one hit however long it ran.
+            if frame % gap < 512 {
+                0.9
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    if let Err(error) = writer.write(&samples) {
+        panic!("the take file could not be written: {error}");
+    }
+    if let Err(error) = writer.finish() {
+        panic!("the take file could not be finished: {error}");
+    }
+}
+
 /// A project with one audio clip pointing at a real file.
 ///
 /// ⚠ Named per test, like `an_arrangement_plays`: these run in parallel and
 /// two of them writing one path is a flake nobody would find twice.
 fn session(name: &str, offset: f32) -> (Project, ClipId) {
+    session_with(name, &|path| write_wav(path, offset))
+}
+
+/// The same, with whatever file the caller writes.
+///
+/// ⚠ One fixture, two shapes: the DC tests want a signal with a mean and the
+/// transient tests want hits. A second copy of the project-building half would
+/// be a second place for the import to drift.
+fn session_with(name: &str, write: &dyn Fn(&PathBuf)) -> (Project, ClipId) {
     let path = std::env::temp_dir().join(format!("ronin-audio-editor-{name}.wav"));
     let _ = std::fs::remove_file(&path);
-    write_wav(&path, offset);
+    write(&path);
 
     let mut project = Project::new(AuthorId::nil(), "Waveform", 0);
     let track = Track::new(TrackKind::Audio, "Vocal");
@@ -273,4 +309,119 @@ fn a_window_of_a_source_that_is_not_there_is_refused() {
     let (project, _) = session(NAME, 0.0);
     assert!(wave_window(&project, "not-a-source", 0, 480, 64).is_err());
     assert!(wave_window(&project, &AudioSourceId::new().to_string(), 0, 480, 64).is_err());
+}
+
+// ── ⛔ Transient markers — carried from TASK-055A ─────────────────────────
+
+#[test]
+fn the_hits_in_a_take_are_found() {
+    // ⛔ **The claim.** The audio editor drew a waveform and left a producer to
+    // find every hit by eye. TASK-055A carried this rather than write a second
+    // onset detector; `ronin_explorer::onsets` is the one, and this is the seam
+    // that asks it about a CLIP.
+    // ⚠ A second of audio, not a tenth: four hits in 100 ms are 25 ms apart,
+    // which is inside `MIN_GAP_HOPS` — that is a flam, and the detector is right
+    // to call it one hit. A fixture has to be a thing a producer would play.
+    let (project, clip) = session_with("hits", &|path| write_hits(path, 4, RATE as usize));
+    let found = match transients(&project, &clip.to_string()) {
+        Ok(found) => found,
+        Err(error) => panic!("the scan refused: {error}"),
+    };
+    assert!(
+        (3..=5).contains(&found.len()),
+        "four hits came back as {}: {found:?}",
+        found.len()
+    );
+    // ⚠ In frames from the start of the CLIP, so the panel draws them against
+    // the same axis as its waveform.
+    assert!(found.iter().all(|frame| *frame < u64::from(RATE)));
+    // ⚠ And in order, because they are drawn left to right.
+    assert!(found.windows(2).all(|pair| pair[0] < pair[1]));
+}
+
+#[test]
+fn a_trimmed_clip_finds_the_hits_it_plays_and_measures_them_from_its_own_start() {
+    // ⛔ **Two ways to get this wrong, and both look plausible.** A scan that
+    // began at the FILE's start would find hits the producer trimmed away; one
+    // that answered in the SOURCE's frames would draw every marker offset by the
+    // trim. ⚠ The fixture puts a hit early and another late, then trims past
+    // the first.
+    let (mut project, clip) = session_with("trimmed", &|path| write_hits(path, 4, RATE as usize));
+    // ⚠ Half a second in, which is past the first two hits.
+    let gesture = match audio_gesture(
+        &project,
+        &AudioEditorEdit::MoveStart {
+            clip: clip.to_string(),
+            frame: u64::from(RATE) / 2,
+        },
+    ) {
+        Ok(gesture) => gesture,
+        Err(error) => panic!("the trim refused: {error}"),
+    };
+    let _ = commit(&mut project, gesture, 3);
+
+    let found = match transients(&project, &clip.to_string()) {
+        Ok(found) => found,
+        Err(error) => panic!("the scan refused: {error}"),
+    };
+    assert!(!found.is_empty(), "a trimmed clip found no hits at all");
+    // ⛔ **From the CLIP's start.** The remaining material is half a second
+    // long, so every marker is inside that — an answer in source frames would
+    // put them all past it.
+    assert!(
+        found.iter().all(|frame| *frame < u64::from(RATE) / 2),
+        "the markers are in the source's frames, not the clip's: {found:?}"
+    );
+    // ⚠ And there are fewer than the whole file has: the trimmed-away hits
+    // are gone rather than shifted.
+    assert!(found.len() < 4, "the trimmed-away hits were still found");
+}
+
+#[test]
+fn a_take_with_no_hits_in_it_answers_with_none() {
+    // ⚠ The other half: a detector that found hits in silence would put
+    // markers all over a pad and a producer would stop trusting them.
+    let (project, clip) = session_with("smooth", &|path| write_wav(path, 0.0));
+    let found = match transients(&project, &clip.to_string()) {
+        Ok(found) => found,
+        Err(error) => panic!("the scan refused: {error}"),
+    };
+    assert!(
+        found.len() <= 1,
+        "a steady sine gave {} markers: {found:?}",
+        found.len()
+    );
+}
+
+#[test]
+fn a_clip_of_notes_is_refused_with_a_sentence_that_says_which_editor() {
+    // ⚠ The mirror of every other refusal in this seam.
+    let mut project = Project::new(AuthorId::nil(), "Notes", 0);
+    let track = Track::new(TrackKind::Midi, "Keys");
+    let track_id = track.id;
+    commit(&mut project, ops::add_track(track), 1);
+    let source = ronin_project::source::MidiSource::empty("Verse", BAR);
+    let source_id = source.id;
+    commit(&mut project, ops::add_midi_source(source), 2);
+    commit(
+        &mut project,
+        ops::place_pattern(track_id, source_id, 0, BAR, "Verse"),
+        3,
+    );
+    let clip = project.clips_between(track_id, 0, u64::MAX)[0].id;
+
+    match transients(&project, &clip.to_string()) {
+        Err(error) => assert!(error.contains("notes"), "the sentence was {error}"),
+        Ok(found) => panic!("a MIDI clip answered with {found:?}"),
+    }
+}
+
+#[test]
+fn a_source_whose_file_has_moved_says_so_rather_than_panicking() {
+    let (project, clip) = session_with("moved-hits", &|path| write_hits(path, 2, FRAMES));
+    // ⚠ The file is deleted out from under the project, which is exactly what
+    // happens when somebody tidies their samples folder.
+    let path = std::env::temp_dir().join("ronin-audio-editor-moved-hits.wav");
+    let _ = std::fs::remove_file(&path);
+    assert!(transients(&project, &clip.to_string()).is_err());
 }

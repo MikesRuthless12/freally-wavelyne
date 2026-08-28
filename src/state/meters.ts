@@ -21,6 +21,7 @@ import {
   type MeterSnapshot,
   type TransportReading,
 } from '../lib/meterBridge';
+import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
 
 interface MeterState {
@@ -79,6 +80,18 @@ let reading = false;
 
 function tick(): void {
   frame = requestAnimationFrame(tick);
+  // ⛔ **A HIDDEN WINDOW DOES NO FRAME-RATE WORK** — TASK-063A, FR-008.
+  //
+  // ⛔ **A hidden webview is not an idle one, and this is the trap.** A
+  // detached mixer that a producer closed goes on running: without this it would
+  // drain the meter bank sixty times a second for a window nobody can see, on
+  // the machine whose audio thread must not be starved. ⚠ The failure is
+  // INVISIBLE — everything still looks right — and shows up only as xruns
+  // somebody blames on their interface.
+  //
+  // ⚠ The loop is left running rather than cancelled, so showing the window
+  // again is instant. One comparison per frame is what that costs.
+  if (!isPanelAwake()) return;
   // ⛔ **One read in flight at a time.** `readMeters` is async; on a frame
   // slower than the fetch, a second read would start before the first returned
   // and both would drain the bank — halving every peak, intermittently, only

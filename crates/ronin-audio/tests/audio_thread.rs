@@ -204,10 +204,22 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
             },
             &[],
         );
-        faders.push(builder.add(NodeKind::Gain { gain: 0.7 }, &[capture]));
+        faders.push(builder.add(
+            NodeKind::Gain {
+                gain: 0.7,
+                automation: None,
+            },
+            &[capture],
+        ));
     }
     let bus = builder.add(NodeKind::Sum, &faders);
-    let master = builder.add(NodeKind::Gain { gain: 0.9 }, &[bus]);
+    let master = builder.add(
+        NodeKind::Gain {
+            gain: 0.9,
+            automation: None,
+        },
+        &[bus],
+    );
     builder.add(NodeKind::Emit { channel: 0 }, &[master]);
     builder.add(NodeKind::Emit { channel: 1 }, &[master]);
     // ⚠ `match` rather than `expect`: `allow-expect-in-tests` in `clippy.toml`
@@ -254,10 +266,22 @@ fn playing_session(
             },
             &[],
         );
-        faders.push(builder.add(NodeKind::Gain { gain: 0.7 }, &[player]));
+        faders.push(builder.add(
+            NodeKind::Gain {
+                gain: 0.7,
+                automation: None,
+            },
+            &[player],
+        ));
     }
     let bus = builder.add(NodeKind::Sum, &faders);
-    let master = builder.add(NodeKind::Gain { gain: 0.9 }, &[bus]);
+    let master = builder.add(
+        NodeKind::Gain {
+            gain: 0.9,
+            automation: None,
+        },
+        &[bus],
+    );
     builder.add(NodeKind::Emit { channel: 0 }, &[master]);
     builder.add(NodeKind::Emit { channel: 1 }, &[master]);
 
@@ -446,6 +470,55 @@ fn a_deferred_swap_allocates_nothing_either() {
     let (swapped, counted) = armed(|| audio.take_pending());
     assert!(!swapped, "it swapped with nowhere to retire to");
     assert!(counted.is_clean(), "a deferral allocated {counted:?}");
+}
+
+#[test]
+fn reading_automation_allocates_nothing() {
+    // ⛔ **TASK-058 under the one rule.** A curve is a fixed-size `Copy` value
+    // for exactly this reason: it crosses the seam inside the plan and the
+    // callback reads it per sample. A `Vec` there would be an allocation in the
+    // callback every time a producer drew a fader move — the single worst
+    // thing that could be added to this codebase, once per automation lane.
+    let mut curve = ronin_audio::automation::Curve::flat(0.0);
+    for at in 1..40 {
+        curve.push(at * 20, 0.5);
+    }
+
+    let mut builder = ronin_audio::graph::GraphBuilder::new();
+    let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+    let at = builder.add_curve(curve);
+    let fader = builder.add(
+        NodeKind::Gain {
+            gain: 1.0,
+            automation: Some(at),
+        },
+        &[capture],
+    );
+    builder.add(NodeKind::Emit { channel: 0 }, &[fader]);
+    let mut plan = match builder.build(256) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+
+    let input = vec![1.0_f32; 256];
+    let mut output = vec![0.0_f32; 256];
+    let meters = Meters::new(0);
+    // ⚠ Warm first, outside the window — the same rule every test here follows.
+    plan.set_span(0, 800);
+    plan.process(&input, 1, &mut output, 1, 256, &meters);
+
+    let ((), counted) = armed(|| {
+        plan.set_span(800, 1_600);
+        plan.process(&input, 1, &mut output, 1, 256, &meters);
+    });
+    assert!(
+        counted.is_clean(),
+        "reading automation allocated: {counted:?}"
+    );
+    assert!(
+        output[0].abs() > 0.0,
+        "the measured block rendered silence, so it measured nothing"
+    );
 }
 
 #[test]
@@ -947,10 +1020,94 @@ fn taking_a_meter_snapshot_allocates_nothing() {
     }
     let mut buffer = vec![0_u8; meters.snapshot_len()];
 
-    let (written, counted) =
-        armed(|| meters.snapshot_into(&mut buffer, ronin_audio::meter::Playhead::default()));
+    let (written, counted) = armed(|| {
+        meters.snapshot_into(
+            &mut buffer,
+            ronin_audio::meter::Playhead::default(),
+            ronin_audio::meter::Signals::default(),
+        )
+    });
     assert!(written.is_some());
     assert!(counted.is_clean(), "a snapshot allocated {counted:?}");
+}
+
+#[test]
+fn delivering_notes_allocates_nothing() {
+    // ⛔ **The note stream's end** — TASK-053A's other half. It drains a ring
+    // into a scratch every block for the life of the session, and Phase 7's
+    // instruments render from that scratch. A `Vec` per block here would be a
+    // heap allocation between a producer and every note they play.
+    let mut mixer = ronin_audio::mixer::Mixer::new();
+    let channel = mixer.add(ronin_audio::mixer::ChannelKind::Track, "Keys");
+    if let Some(strip) = mixer.get_mut(channel) {
+        strip.notes = Some(0);
+    }
+    let Ok(mut plan) = mixer.to_graph(512) else {
+        panic!("the render plan does not build");
+    };
+
+    let bank = std::sync::Arc::new(ronin_audio::notes::NoteBank::new(1));
+    if let Some(ring) = bank.ring(0) {
+        let events: Vec<ronin_audio::notes::NoteEvent> = (0..64)
+            .map(|at| ronin_audio::notes::NoteEvent::on(at, 60, 100))
+            .collect();
+        ring.push(&events);
+    }
+    plan.set_notes(std::sync::Arc::clone(&bank));
+    plan.set_rolling(true);
+    plan.set_span(0, 1_000);
+
+    let input = vec![0.0_f32; 512 * 2];
+    let mut output = vec![0.0_f32; 512 * 2];
+    // ⚠ A cold block first, for the reason `rendering_a_block_allocates_nothing`
+    // gives: a first-call initialisation only shows on the first block.
+    plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0));
+
+    let (_, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
+    assert!(counted.is_clean(), "delivering notes allocated {counted:?}");
+}
+
+#[test]
+fn fanning_a_snapshot_out_to_two_windows_allocates_nothing() {
+    // ⛔ **The path that actually runs now** — TASK-063A, FR-008. Every
+    // window's meters go through the fanout, sixty times a second each, for the
+    // life of the session. ⚠ The first read of a window registers it and
+    // sizes its accumulator, which is where the allocations belong; the gate is
+    // about every frame after that.
+    let meters = ronin_audio::meter::Meters::new(64);
+    for channel in 0..64 {
+        meters.write(channel, &[0.5; 128]);
+    }
+    let fanout = ronin_audio::meter::Fanout::new();
+    let mut buffer = vec![0_u8; meters.snapshot_len()];
+
+    // ⚠ Warm both windows up, and let both accumulators reach full width.
+    for _ in 0..3 {
+        for label in ["main", "panel-mixer"] {
+            let _ = fanout.snapshot_into(
+                &meters,
+                label,
+                &mut buffer,
+                ronin_audio::meter::Playhead::default(),
+                ronin_audio::meter::Signals::default(),
+            );
+        }
+    }
+
+    let (written, counted) = armed(|| {
+        fanout.snapshot_into(
+            &meters,
+            "panel-mixer",
+            &mut buffer,
+            ronin_audio::meter::Playhead::default(),
+            ronin_audio::meter::Signals::default(),
+        )
+    });
+    assert!(written.is_some());
+    assert!(
+        counted.is_clean(),
+        "a fanned snapshot allocated {counted:?}"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

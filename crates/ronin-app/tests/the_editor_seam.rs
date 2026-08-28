@@ -553,3 +553,140 @@ fn a_transform_over_an_empty_pattern_is_refused_rather_than_committing_nothing()
     )
     .is_err());
 }
+
+/// The track a clip sits on. ⚠ Read from the view, which is the seam's answer.
+fn track_of(project: &Project, clip: &str) -> String {
+    match editor::view(project, clip) {
+        Ok(view) => view.track,
+        Err(error) => panic!("the clip did not open: {error}"),
+    }
+}
+
+#[test]
+fn a_track_becomes_a_drum_kit_through_the_editor_and_the_view_says_so() {
+    // ⛔ Trap 8: the flag, the operation and the routing rule are all built,
+    // and this is the only assertion that a producer can turn it on.
+    let (mut project, _, clip) = session();
+    let track = track_of(&project, &clip);
+    assert!(!editor::view(&project, &clip)
+        .map(|view| view.drum_kit)
+        .unwrap_or(true));
+
+    apply(
+        &mut project,
+        &EditorEdit::SetDrumKit {
+            track: track.clone(),
+            on: true,
+        },
+        4,
+    );
+    match editor::view(&project, &clip) {
+        Ok(view) => assert!(view.drum_kit),
+        Err(error) => panic!("{error}"),
+    }
+}
+
+#[test]
+fn a_lane_written_through_the_editor_comes_back_in_the_view() {
+    let (mut project, _, clip) = session();
+    let track = track_of(&project, &clip);
+    apply(
+        &mut project,
+        &EditorEdit::SetDrumLane {
+            track,
+            pitch: 42,
+            name: "Hat".to_owned(),
+            muted: true,
+            choke_group: Some(1),
+        },
+        4,
+    );
+    let view = match editor::view(&project, &clip) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    assert_eq!(view.drum_lanes.len(), 1);
+    assert_eq!(view.drum_lanes[0].pitch, 42);
+    assert_eq!(view.drum_lanes[0].name, "Hat");
+    assert!(view.drum_lanes[0].muted);
+    assert_eq!(view.drum_lanes[0].choke_group, Some(1));
+}
+
+#[test]
+fn removing_a_lane_takes_it_back_out_of_the_view() {
+    let (mut project, _, clip) = session();
+    let track = track_of(&project, &clip);
+    apply(
+        &mut project,
+        &EditorEdit::SetDrumLane {
+            track: track.clone(),
+            pitch: 42,
+            name: "Hat".to_owned(),
+            muted: true,
+            choke_group: None,
+        },
+        4,
+    );
+    apply(
+        &mut project,
+        &EditorEdit::RemoveDrumLane { track, pitch: 42 },
+        5,
+    );
+    match editor::view(&project, &clip) {
+        Ok(view) => assert!(view.drum_lanes.is_empty()),
+        Err(error) => panic!("{error}"),
+    }
+}
+
+#[test]
+fn a_kit_edit_for_a_track_that_is_not_there_is_refused() {
+    // ⚠ Rather than committing an operation against nothing and reporting
+    // success — which is what a parse-and-trust would do.
+    let (project, _, _) = session();
+    let gone = ronin_project::TrackId::new().to_string();
+    for edit in [
+        EditorEdit::SetDrumKit {
+            track: gone.clone(),
+            on: true,
+        },
+        EditorEdit::SetDrumLane {
+            track: gone.clone(),
+            pitch: 42,
+            name: String::new(),
+            muted: true,
+            choke_group: None,
+        },
+        EditorEdit::RemoveDrumLane {
+            track: gone.clone(),
+            pitch: 42,
+        },
+    ] {
+        assert!(
+            editor::gesture(&project, AuthorId::nil(), &edit).is_err(),
+            "{edit:?} should have been refused"
+        );
+    }
+    assert!(editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::SetDrumKit {
+            track: "not-an-identifier".to_owned(),
+            on: true,
+        },
+    )
+    .is_err());
+}
+
+#[test]
+fn the_view_names_the_track_so_a_kit_edit_can_address_it() {
+    // ⛔ The kit lives on the TRACK and the editor opens a CLIP. Without the
+    // track on the view, every kit control would have to look it up itself —
+    // which is a second answer to "which track is this".
+    let (project, _, clip) = session();
+    let view = match editor::view(&project, &clip) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    assert!(!view.track.is_empty());
+    assert!(ronin_project::TrackId::parse(&view.track).is_some());
+}

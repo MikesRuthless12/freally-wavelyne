@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "レーンを追加",
+    "asPianoRoll": "ピアノロールで表示",
+    "autoTools": {
+      "curve": "カーブ",
+      "draw": "描画",
+      "line": "直線",
+      "pencil": "ステップ"
+    },
+    "automation": "オートメーション",
+    "automationFor": "{{parameter}} のオートメーション",
+    "automationMode": "オートメーションモード",
+    "automationModes": {
+      "latch": "ラッチ",
+      "off": "オフ",
+      "read": "読み取り",
+      "touch": "タッチ",
+      "write": "書き込み"
+    },
     "cc": {
       "expression": "エクスプレッション",
       "modWheel": "モジュレーションホイール"
     },
     "ccLane": "コントローラーレーン {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "チョークグループ",
+    "chooseTake": "このテイクを使う",
+    "clearAutomation": "カーブを消去",
     "clearEnvelope": "エンベロープを消去",
     "clearLane": "このレーンを消去",
+    "compNoTrack": "トラックを選ぶとテイクが表示されます。",
+    "deleteTake": "テイクを削除",
+    "deleteTakeConfirm": "テイクが失われるのはこの操作だけです。削除しますか？",
+    "deleteTakeYes": "削除する",
+    "detachKata": "切り離す",
+    "drumKit": "ドラムキット",
     "fold": "スケールに折りたたむ",
+    "foldVoices": "使用中の音色のみ",
+    "kata": "型",
     "kinds": {
       "blues": "ブルース",
       "chromatic": "クロマチック",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "マイナーペンタトニック",
       "phrygian": "フリジアン"
     },
+    "muteVoice": "この音色をミュート",
     "normalize": "ノーマライズ",
     "nothingOpen": "アレンジメントのクリップをダブルクリックすると中身を編集できます。",
-    "rateMismatch": "このファイルは {{source}} Hz、セッションは {{session}} Hz です。変換されるまで誤った速度で再生されます。",
+    "parameter": "パラメーター",
+    "parameters": {
+      "mute": "ミュート",
+      "pan": "パン",
+      "volume": "音量"
+    },
+    "rateMismatch": "このファイルは {{source}} Hz、セッションは {{session}} Hz なので、再生時に変換されます。",
     "removeDc": "DC を除去",
+    "repeat": "繰り返し",
     "reverse": "逆再生",
     "roll": "{{name}} のピアノロール",
+    "saveKata": "型として保存",
     "scale": "スケール",
     "scaleKind": "スケールの種類",
+    "shadowSize": "{{megabytes}} MB 保持",
+    "shadowTakes": "シャドウテイク {{count}} 件",
     "silence": "無音にする",
     "snap": "スナップ",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "16分音符",
       "triplet": "3連符"
     },
+    "step": "{{voice}}、ステップ {{step}}",
+    "takeLane": "テイク {{lane}}",
     "tool": "ツール",
     "tools": {
       "draw": "描画",
@@ -101,6 +142,7 @@
       "stretch": "伸縮",
       "toScale": "スケールに合わせる"
     },
+    "transients": "アタックを探す",
     "truncated": "このパターンにはエディターが描く数を超えるノートがあります。すべて残っており再生されます。",
     "velocity": "ベロシティ",
     "waveform": "{{name}} の波形"
@@ -120,7 +162,10 @@
     "arm": "このトラックを録音待機にして、次のテイクで録音します。一度に一トラックだけです。",
     "arrangementCanvas": "クリップをドラッグで移動、端でトリム、上の角でフェード。Delete で選択を削除します。",
     "audioEditor": "ドラッグで範囲を選択、Alt ドラッグでゲインエンベロープを描きます。端はトリム、フェードハンドルは形を作ります。ファイルには一切触れません。",
+    "automation": "クリップ全体にカーブを描きます。ひと筆で取り消し一回、描いた形がそのまま聞こえます。",
     "ccLane": "フレーズ全体にコントローラーカーブを描きます。ひと筆で取り消し一回です。",
+    "comp": "テイクの上をドラッグすると、その小節でそのテイクが選ばれます。何も切り詰められず、取り消し一回で戻せます。",
+    "drumGrid": "ステップをクリックしてヒットを置き、横にドラッグして一列を埋めます。ひと筆で取り消し一回です。",
     "fileMenu": "新規、開く、保存、元に戻す、そして作業中のプロジェクト。",
     "import": "選択中のオーディオトラックの、再生位置に録音を置きます。",
     "input": "このトラックが録音するデバイス入力を選びます。",
@@ -158,6 +203,15 @@
     "windowMinimize": "ウィンドウをタスクバーにしまいます。",
     "windowRestore": "ウィンドウを元の大きさに戻します。",
     "zoom": "タイムラインをズームします。Ctrl+ホイールでポインタの位置を中心に拡大します。"
+  },
+  "history": {
+    "branchFromHere": "ここから分岐",
+    "branchName": "{{lamport}} での分岐",
+    "moments": "{{count}} 件の変更",
+    "returnToNow": "現在に戻る",
+    "scrub": "セッションをスクラブ",
+    "sessionRewind": "セッション巻き戻し",
+    "undoToHere": "ここまで取り消す"
   },
   "language": {
     "label": "言語"
@@ -206,6 +260,9 @@
     "trimClip": "クリップのトリム"
   },
   "panels": {
+    "attach": "メインウィンドウに戻す",
+    "attachHint": "ドラッグでこのウィンドウを移動します。ボタンでパネルを戻します。",
+    "detach": "独立したウィンドウで開く",
     "editor": "エディター",
     "editorHint": "選択したクリップ内のノート、ベロシティ、オートメーションを編集します。",
     "explorer": "ファイルブラウザ",
@@ -318,8 +375,10 @@
       "settings": "設定を開く"
     },
     "arrangement": {
+      "blade": "ブレード",
       "end": "アレンジメントの末尾へ移動",
-      "home": "1 小節目に戻る"
+      "home": "1 小節目に戻る",
+      "pointer": "ポインター"
     },
     "editor": {
       "clearSelection": "選択を解除",

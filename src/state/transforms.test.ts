@@ -21,6 +21,8 @@ import {
 const sent: unknown[] = [];
 
 vi.mock('../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown>) => {
     if (name === 'editor_edit') sent.push(args.edit);
@@ -57,8 +59,16 @@ function open(): EditorView {
     ccLanes: [],
     scale: { root: 0, kind: 'chromatic' },
     truncated: false,
+    track: 'track-1',
+    drumKit: false,
+    drumLanes: [],
+    automation: [],
+    automationMode: 'read',
+    katas: [],
     windowStartTick: 0,
     windowLengthTicks: 3840,
+    looping: false,
+    resolved: [],
   };
   useEditor.setState({ view, selection: [], problem: undefined });
   return view;

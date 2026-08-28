@@ -125,13 +125,29 @@ export interface RollLayout {
   readonly pixelsPerTick: number;
 }
 
+/**
+ * ⛔ **The editor's timeline, and everything drawn on it shares this.**
+ *
+ * ⛔ **One axis, because a lane under the roll must line up with it.** The
+ * automation lane had its own — a whole clip stretched across its width — so it
+ * agreed with the notes above it only while nobody scrolled. Build Philosophy
+ * §5: one function answers *where is tick T*, and everything that draws on this
+ * timeline takes this.
+ */
+export interface TimeAxis {
+  /** The leftmost tick drawn. */
+  readonly scrollTicks: number;
+  /** How wide one tick is, in pixels. */
+  readonly pixelsPerTick: number;
+}
+
 /** Where a tick falls, in surface pixels from the gutter's right edge. */
-export function tickToX(tick: number, layout: RollLayout): number {
+export function tickToX(tick: number, layout: TimeAxis): number {
   return (tick - layout.scrollTicks) * layout.pixelsPerTick;
 }
 
 /** Which tick a surface x is over. */
-export function xToTick(x: number, layout: RollLayout): number {
+export function xToTick(x: number, layout: TimeAxis): number {
   return layout.scrollTicks + x / Math.max(layout.pixelsPerTick, 1e-9);
 }
 

@@ -535,3 +535,290 @@
   overflow: hidden;
   cursor: crosshair;
 }
+
+/* ⛔ The drum grid — TASK-057, FR-021. */
+.ronin-drums {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ronin-drums-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ronin-drums-row {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+  align-items: center;
+  padding-right: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ⚠ A muted voice is dimmed rather than hidden: a row that vanished would take
+   the control that unmutes it with it. */
+.ronin-drums-row[data-muted='true'] .ronin-drums-steps {
+  opacity: 0.35;
+}
+
+.ronin-drums-head {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+  align-items: center;
+  width: 148px;
+  padding-left: var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+.ronin-drums-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-drums-mute {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-drums-mute[aria-pressed='true'] {
+  color: var(--color-bg);
+  background: var(--color-primary);
+}
+
+.ronin-drums-choke {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 18px;
+  padding: 0 2px;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-drums-steps {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.ronin-drums-cell {
+  flex: 1 0 18px;
+  height: 20px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⚠ Every fourth step carries the beat mark, so the eye finds the downbeat
+   without the component having to know a metre. */
+.ronin-drums-cell[data-beat='true'] {
+  border-color: var(--grid-bar);
+}
+
+.ronin-drums-cell[data-on='true'] {
+  background: var(--color-signal);
+  border-color: var(--color-signal);
+}
+
+/* ⛔ The automation lane — TASK-058, FR-021. */
+.ronin-auto {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-auto-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-1);
+}
+
+.ronin-auto-surface {
+  position: relative;
+  flex: 0 0 auto;
+  height: 96px;
+}
+
+/* ⛔ Take lanes and comping — TASK-059, FR-021. */
+.ronin-comp {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-comp-hint {
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+.ronin-comp-lane {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ronin-comp-name {
+  position: absolute;
+  top: 2px;
+  left: var(--space-1);
+  z-index: 1;
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  pointer-events: none;
+}
+
+.ronin-comp-clip {
+  position: absolute;
+  top: 14px;
+  bottom: 2px;
+  overflow: hidden;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ The take that is HEARD over these bars — the same comp the planner reads. */
+.ronin-comp-clip[data-chosen='true'] {
+  color: var(--color-bg);
+  background: var(--track-audio);
+  border-color: var(--track-audio);
+}
+
+.ronin-comp-swipe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-primary);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* ⛔ Shadow Takes — TASK-060, FR-019. */
+.ronin-shadows {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-shadows-head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.ronin-shadows-size {
+  color: var(--color-text-2);
+}
+
+.ronin-shadows-list {
+  padding: 0 0 var(--space-1);
+  margin: 0;
+  list-style: none;
+}
+
+.ronin-shadows-take {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 2px var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+.ronin-shadows-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-shadows-lane,
+.ronin-shadows-warn {
+  flex: 0 0 auto;
+  color: var(--color-text-2);
+}
+
+/* ⛔ Session Rewind — TASK-063, FR-024. */
+.ronin-rewind {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-rewind-head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.ronin-rewind-count {
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+.ronin-rewind-slider {
+  width: 100%;
+}
+
+.ronin-rewind-strip {
+  display: flex;
+  gap: 1px;
+  height: 10px;
+  overflow-x: auto;
+}
+
+/* ⚠ Coloured by author, from a hue the component derives from the id — no
+   table to keep in step and no round trip to ask. */
+.ronin-rewind-moment {
+  flex: 0 0 4px;
+  background: hsl(var(--rewind-hue) 55% 45%);
+  border-radius: 1px;
+}
+
+.ronin-rewind-moment[data-here='true'] {
+  background: var(--color-signal);
+}

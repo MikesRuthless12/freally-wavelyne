@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Dodaj pas",
+    "asPianoRoll": "Jako pianola",
+    "autoTools": {
+      "curve": "Krzywa",
+      "draw": "Rysuj",
+      "line": "Linia",
+      "pencil": "Stopnie"
+    },
+    "automation": "Automatyka",
+    "automationFor": "Automatyka dla {{parameter}}",
+    "automationMode": "Tryb automatyki",
+    "automationModes": {
+      "latch": "Zatrzask",
+      "off": "Wyłączona",
+      "read": "Odczyt",
+      "touch": "Dotyk",
+      "write": "Zapis"
+    },
     "cc": {
       "expression": "Ekspresja",
       "modWheel": "Koło modulacji"
     },
     "ccLane": "Pas kontrolera {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Grupa wyciszania",
+    "chooseTake": "Użyj tego ujęcia",
+    "clearAutomation": "Wymaż krzywą",
     "clearEnvelope": "Wymaż obwiednię",
     "clearLane": "Wymaż ten pas",
+    "compNoTrack": "Wybierz ścieżkę, aby zobaczyć jej ujęcia.",
+    "deleteTake": "Usuń ujęcie",
+    "deleteTakeConfirm": "To jedyny sposób, w jaki ujęcie ginie. Usunąć je?",
+    "deleteTakeYes": "Usuń",
+    "detachKata": "Odłącz",
+    "drumKit": "Zestaw perkusyjny",
     "fold": "Zwiń do skali",
+    "foldVoices": "Tylko używane głosy",
+    "kata": "Kata",
     "kinds": {
       "blues": "Bluesowa",
       "chromatic": "Chromatyczna",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Pentatonika molowa",
       "phrygian": "Frygijska"
     },
+    "muteVoice": "Wycisz ten głos",
     "normalize": "Normalizuj",
     "nothingOpen": "Kliknij dwukrotnie klip w aranżacji, aby edytować jego zawartość.",
-    "rateMismatch": "Ten plik ma {{source}} Hz, a sesja działa w {{session}} Hz, więc odtwarza się w złym tempie, dopóki nie zostanie przekonwertowany.",
+    "parameter": "Parametr",
+    "parameters": {
+      "mute": "Wyciszenie",
+      "pan": "Panorama",
+      "volume": "Głośność"
+    },
+    "rateMismatch": "Ten plik ma {{source}} Hz, a sesja działa w {{session}} Hz, więc jest przeliczany podczas odtwarzania.",
     "removeDc": "Usuń DC",
+    "repeat": "Powtarzaj",
     "reverse": "Odwróć",
     "roll": "Pianola dla {{name}}",
+    "saveKata": "Zapisz jako Kata",
     "scale": "Skala",
     "scaleKind": "Rodzaj skali",
+    "shadowSize": "Zachowano {{megabytes}} MB",
+    "shadowTakes": "{{count}} ujęć w cieniu",
     "silence": "Wycisz",
     "snap": "Przyciąganie",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Szesnastka",
       "triplet": "Triola"
     },
+    "step": "{{voice}}, krok {{step}}",
+    "takeLane": "Ujęcie {{lane}}",
     "tool": "Narzędzie",
     "tools": {
       "draw": "Rysuj",
@@ -101,6 +142,7 @@
       "stretch": "Rozciągnij",
       "toScale": "Do skali"
     },
+    "transients": "Znajdź uderzenia",
     "truncated": "Ten wzorzec ma więcej nut, niż rysuje edytor. Wszystkie tam są i nadal grają.",
     "velocity": "Dynamika",
     "waveform": "Przebieg {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
     "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
     "audioEditor": "Przeciągnij, aby zaznaczyć zakres; Alt-przeciągnij, aby narysować obwiednię wzmocnienia. Krawędzie przycinają, uchwyty przenikania kształtują. Nic tu nie rusza pliku.",
+    "automation": "Narysuj krzywą na klipie. Jedno przeciągnięcie to jedno cofnięcie, a narysowany kształt jest tym, co słychać.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
+    "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
+    "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Zwiń okno do paska zadań.",
     "windowRestore": "Przywróć oknu poprzedni rozmiar.",
     "zoom": "Powiększa oś czasu. Ctrl i kółko powiększają pod wskaźnikiem."
+  },
+  "history": {
+    "branchFromHere": "Rozgałęź stąd",
+    "branchName": "Gałąź przy {{lamport}}",
+    "moments": "{{count}} chwil",
+    "returnToNow": "Wróć do teraz",
+    "scrub": "Przewiń sesję",
+    "sessionRewind": "Przewijanie sesji",
+    "undoToHere": "Cofnij do tego miejsca"
   },
   "language": {
     "label": "Język"
@@ -206,6 +260,9 @@
     "trimClip": "Przytnij klip"
   },
   "panels": {
+    "attach": "Wróć do okna głównego",
+    "attachHint": "Przeciągnij, aby przesunąć to okno. Przycisk przywraca panel.",
+    "detach": "Otwórz we własnym oknie",
     "editor": "Edytor",
     "editorHint": "Edytuj nuty, dynamikę i automatykę w wybranym klipie.",
     "explorer": "Eksplorator plików",
@@ -318,8 +375,10 @@
       "settings": "Otwórz ustawienia"
     },
     "arrangement": {
+      "blade": "Ostrze",
       "end": "Przejdź na koniec aranżacji",
-      "home": "Powrót do taktu 1"
+      "home": "Powrót do taktu 1",
+      "pointer": "Wskaźnik"
     },
     "editor": {
       "clearSelection": "Usuń zaznaczenie",

@@ -235,6 +235,18 @@ pub enum TrackField {
     Monitor,
     /// Frozen to audio.
     Frozen,
+    /// ⛔ Its notes are a drum kit — TASK-057.
+    DrumKit,
+    /// ⛔ **Its comp** — which take lane plays where — TASK-059.
+    ///
+    /// ⛔ **The whole comp is ONE field.** A swipe is one gesture and one press
+    /// of undo, and a target per region would make a drag across four bars four
+    /// targets a peer could win half of.
+    Comp,
+    /// ⛔ How long a crossfade sits at each comp seam — TASK-059.
+    CompCrossfade,
+    /// ⛔ How it follows its automation — TASK-058.
+    AutomationMode,
 }
 
 /// One scalar field of a clip. See [`TrackField`] for why the list is short.
@@ -258,6 +270,8 @@ pub enum ClipField {
     LoopEnabled,
     /// Per-placement transposition.
     TransposeSemis,
+    /// ⛔ Which take lane it sits on — TASK-059.
+    TakeLane,
 }
 
 /// One scalar field of a note.
@@ -366,6 +380,58 @@ pub enum Target {
         /// Which controller, 0-127.
         controller: u8,
     },
+    /// ⛔ **One lane of a drum kit** — TASK-057, FR-021.
+    ///
+    /// ⛔ **The grain is the PITCH.** Two producers muting the kick and naming
+    /// the snare of the same kit must not contend, and a target per KIT would
+    /// make every lane edit a fight over one object. Same reasoning as
+    /// [`Self::CcLane`], and the same shape.
+    ///
+    /// ⚠ A [`Value::Absent`] takes the lane out, which is how a lane goes back
+    /// to being an ordinary unnamed, unmuted, unchoked voice.
+    DrumLane {
+        /// Which track's kit.
+        track: TrackId,
+        /// Which pitch, 0-127.
+        pitch: u8,
+    },
+    /// ⛔ **One automation lane** — TASK-058, FR-021.
+    ///
+    /// ⛔ **The grain is the PARAMETER.** Two producers drawing the volume and
+    /// the pan of one track must not contend, and a target per POINT would make
+    /// a drawn curve thousands of targets. Same reasoning as [`Self::CcLane`].
+    ///
+    /// ⚠ A [`Value::Absent`] removes the lane, which is how a parameter stops
+    /// being automated at all — different from being automated to zero.
+    Automation {
+        /// Which track.
+        track: TrackId,
+        /// Which parameter.
+        target: crate::automation::AutomationTarget,
+    },
+    /// ⛔ **One branch of the session** — TASK-063, FR-024.
+    ///
+    /// ⛔ **A branch DISCARDS NOTHING.** § F-10: *"Never silently discard the
+    /// future when a branch is made — both survive, and the branch records
+    /// where it forked."* Writing one is an ordinary operation, so it lands in
+    /// the log like everything else and one press of undo unmakes it.
+    Branch {
+        /// Which branch.
+        id: crate::id::BranchId,
+    },
+    /// ⛔ **One saved automation shape** — TASK-062, FR-023.
+    ///
+    /// ⛔ **The grain is the KATA.** Editing one shape must not contend with
+    /// editing another, and a stamp refers to this by id — so a target per
+    /// shape is what lets *"editing a Kata updates every stamp"* be one
+    /// operation on one object.
+    ///
+    /// ⚠ A [`Value::Absent`] deletes it. The surface must offer *Detach all*
+    /// first when stamps still refer to it — see `Project::stamps_of`.
+    Kata {
+        /// Which shape.
+        id: crate::id::KataId,
+    },
     /// A whole note, inside a pattern.
     Note {
         /// Which pattern it lives in.
@@ -415,6 +481,16 @@ pub enum Value {
     Note(Box<Note>),
     /// A whole controller lane. ⚠ See [`Target::CcLane`] for why it is whole.
     CcLane(Box<crate::source::CcLane>),
+    /// One lane of a drum kit. ⚠ See [`Target::DrumLane`].
+    DrumLane(Box<crate::track::DrumLane>),
+    /// A whole comp. ⚠ See [`TrackField::Comp`] for why it is whole.
+    Comp(Vec<crate::takes::CompRegion>),
+    /// One saved automation shape. ⚠ See [`Target::Kata`].
+    Kata(Box<crate::kata::Kata>),
+    /// One branch of the session. ⚠ See [`Target::Branch`].
+    Branch(Box<crate::rewind::Branch>),
+    /// A whole automation lane. ⚠ See [`Target::Automation`] for why it is whole.
+    Automation(Box<crate::automation::AutomationLane>),
     /// A whole pattern.
     MidiSource(Box<MidiSource>),
     /// A whole set of samples.

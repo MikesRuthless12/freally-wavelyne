@@ -14,12 +14,15 @@ import { createRoot } from 'react-dom/client';
 import './styles/index.css';
 import i18n, { initialLocale } from './i18n';
 import App from './App';
+import { PanelWindow } from './components/layout/PanelWindow';
 import { ErrorBoundary } from './components/report/ErrorBoundary';
 import { loadBuildInfo } from './state/build';
 import { countInFor } from './state/countIn';
+import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { applyTheme } from './state/theme';
 import { setCountIn } from './state/transport';
+import { connectWindows } from './state/windows';
 
 const container = document.getElementById('root');
 if (container === null) {
@@ -39,7 +42,7 @@ const root = createRoot(container);
 // instead of queueing behind the first render.
 void loadBuildInfo();
 
-void loadPreferences().then(() => {
+void loadPreferences().then(async () => {
   // ⚠ **After the read, before the render.** Applying the default first and
   // correcting once the file arrives is a visible flash of the wrong theme on
   // every launch — and on a light machine whose user chose dark, it is a white
@@ -70,14 +73,28 @@ void loadPreferences().then(() => {
   const count = countInFor(countIn);
   void setCountIn(count.mode, count.amount);
 
+  // ⛔ **WHICH WINDOW IS THIS?** — TASK-063A, FR-008. A detached panel is the
+  // same bundle showing one region, with none of the application's chrome.
+  // ⚠ It asks the backend rather than reading its own URL: the label is
+  // Tauri's and a query string does not survive `WebviewUrl::App`. See
+  // `state/panels.ts`.
+  const region = await panelRegion();
+
+  // ⛔ **Everything this window has to do to agree with the others** — the
+  // seam broadcast, which regions are out, where the producer is looking, and
+  // the frame-rate guard for a window that is hidden. One function, because the
+  // application window and a detached panel connect exactly the same way.
+  connectWindows(region);
+
   root.render(
     <StrictMode>
       {/* ⛔ Outside `App`, not inside it. The window is borderless, so
           everything a user can press — including the close button — is drawn by
           `App`; a boundary within it would leave a window that cannot be closed
-          or moved. */}
+          or moved. ⚠ A detached panel is borderless for the same reason and
+          gets the same treatment. */}
       <ErrorBoundary>
-        <App />
+        {region === undefined ? <App /> : <PanelWindow region={region} />}
       </ErrorBoundary>
     </StrictMode>,
   );

@@ -37,6 +37,7 @@ import {
   toggleClip,
   zoomAt,
 } from '../../state/arrangement';
+import { angleOf, crossfadeMs, planCut } from '../editors/blade/stroke';
 import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
@@ -68,6 +69,9 @@ type Gesture =
   | { kind: 'none' }
   | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number }
   | { kind: 'scrub' }
+  // ⛔ **THE CUT** — TASK-061, FR-020. A stroke at any angle, splitting every
+  // clip it crosses, with the angle setting the crossfade. One undo step.
+  | { kind: 'blade'; x0: number; y0: number; x1: number; y1: number }
   | {
       kind: 'move' | 'copy' | 'trim-start' | 'trim-end' | 'fade-in' | 'fade-out';
       hit: Hit;
@@ -157,7 +161,8 @@ export function Timeline() {
   const preview = useCallback(
     (clip: ArrangementClip): ArrangementClip => {
       const g = gesture.current;
-      if (g.kind === 'none' || g.kind === 'marquee' || g.kind === 'scrub') return clip;
+      if (g.kind === 'none' || g.kind === 'marquee' || g.kind === 'scrub' || g.kind === 'blade')
+        return clip;
       const moving = selection.includes(clip.id) || clip.id === g.hit.clip.id;
       if (!moving) return clip;
 
@@ -240,6 +245,19 @@ export function Timeline() {
       })(),
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
+      // ⛔ **The blade stroke, with the fade its angle is asking for** —
+      // TASK-061. § F-09 asks for the readout to be LIVE: a producer choosing a
+      // slope by eye needs the number while they are choosing it.
+      blade:
+        g.kind === 'blade'
+          ? {
+              x0: g.x0,
+              y0: g.y0,
+              x1: g.x1,
+              y1: g.y1,
+              ms: crossfadeMs(angleOf(g.x1 - g.x0, g.y1 - g.y0)),
+            }
+          : null,
       // ⛔ **Only while a take is actually being written**, and only on the
       // track the engine says is armed. A rectangle drawn from a stale flag is
       // a clip a producer would try to grab.
@@ -337,22 +355,20 @@ export function Timeline() {
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
     event.currentTarget.setPointerCapture(event.pointerId);
 
+    // ⚠ **The blade starts anywhere**, including on empty ground: a stroke
+    // that had to begin on a clip could not be drawn from above the first one.
+    if (tool === 'blade') {
+      gesture.current = { kind: 'blade', x0: x, y0: y, x1: x, y1: y };
+      redraw((n) => n + 1);
+      return;
+    }
+
     if (hit === null) {
       // ⚠ Empty ground: a marquee, and the selection is cleared unless the
       // producer is adding to it.
       if (!event.shiftKey) selectClips([]);
       gesture.current = { kind: 'marquee', x0: x, y0: y, x1: x, y1: y };
       redraw((n) => n + 1);
-      return;
-    }
-
-    // ⛔ **The blade cuts where you click, across the whole selection.** One
-    // stroke, one operation — see `arrangement::ArrangementEdit::SplitClips`.
-    if (tool === 'blade') {
-      const at = snapTick(xToTick(x, scrollTicks, pixelsPerTick));
-      const targets = selection.includes(hit.clip.id) ? selection : [hit.clip.id];
-      void edit({ do: 'splitClips', clips: [...targets], atTick: at });
-      gesture.current = { kind: 'none' };
       return;
     }
 
@@ -378,6 +394,12 @@ export function Timeline() {
       gesture.current = { ...g, x1: x, y1: y };
       return;
     }
+    if (g.kind === 'blade') {
+      // ⚠ `Shift` constrains to vertical — a pure split, zero fade. § F-09.
+      gesture.current = { ...g, x1: event.shiftKey ? g.x0 : x, y1: y };
+      redraw((n) => n + 1);
+      return;
+    }
     if (g.kind === 'scrub') return;
 
     const nowTick = xToTick(x, scrollTicks, pixelsPerTick);
@@ -397,6 +419,28 @@ export function Timeline() {
     gesture.current = { kind: 'none' };
     if (g.kind === 'none') return;
     const { x, y } = local(event);
+
+    if (g.kind === 'blade') {
+      // ⛔ **THE CUT** — TASK-061, FR-020. One stroke, every clip it crossed,
+      // ONE press of undo. The intersections are worked out here because this
+      // is the only place that knows the zoom, the scroll and the row layout —
+      // see `blade/stroke.ts`.
+      const stroke = { x0: g.x0, y0: g.y0, x1: event.shiftKey ? g.x0 : x, y1: y };
+      const plan = planCut(
+        stroke,
+        rows.map((row) => ({
+          trackId: row.track.id,
+          top: row.top - scrollY,
+          height: row.height,
+        })),
+        clips,
+        (at) => xToTick(at, scrollTicks, pixelsPerTick),
+        event.shiftKey,
+      );
+      if (plan.cuts.length > 0) void edit({ do: 'cut', cuts: plan.cuts });
+      redraw((n) => n + 1);
+      return;
+    }
 
     if (g.kind === 'marquee') {
       // ⛔ **A press and release that did not move is a LOCATE.**
@@ -561,7 +605,10 @@ export function Timeline() {
     // that rule lives.
     if (hit !== null) {
       showPanel('editor');
-      void openEditorFor(hit.clip);
+      // ⚠ The clip says WHAT it holds; the track says whether that is a kit.
+      // Both go to the one rule — see `routing.ts`.
+      const on = rows.find((each) => each.track.id === hit.clip.trackId);
+      void openEditorFor({ ...hit.clip, drumKit: on?.track.drumKit ?? false });
       return;
     }
 

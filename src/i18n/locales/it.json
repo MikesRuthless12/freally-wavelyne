@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Aggiungi corsia",
+    "asPianoRoll": "Come piano roll",
+    "autoTools": {
+      "curve": "Curva",
+      "draw": "Disegna",
+      "line": "Linea",
+      "pencil": "Gradini"
+    },
+    "automation": "Automazione",
+    "automationFor": "Automazione di {{parameter}}",
+    "automationMode": "Modalità automazione",
+    "automationModes": {
+      "latch": "Aggancio",
+      "off": "Spenta",
+      "read": "Lettura",
+      "touch": "Tocco",
+      "write": "Scrittura"
+    },
     "cc": {
       "expression": "Espressione",
       "modWheel": "Rotella di modulazione"
     },
     "ccLane": "Corsia controller {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Gruppo di taglio",
+    "chooseTake": "Usa questo take",
+    "clearAutomation": "Cancella la curva",
     "clearEnvelope": "Cancella l'inviluppo",
     "clearLane": "Cancella questa corsia",
+    "compNoTrack": "Seleziona una traccia per vedere i suoi take.",
+    "deleteTake": "Elimina il take",
+    "deleteTakeConfirm": "È l'unico modo in cui un take va perso. Eliminarlo?",
+    "deleteTakeYes": "Elimina",
+    "detachKata": "Scollega",
+    "drumKit": "Batteria",
     "fold": "Riduci alla scala",
+    "foldVoices": "Solo le voci usate",
+    "kata": "Kata",
     "kinds": {
       "blues": "Scala blues",
       "chromatic": "Cromatica",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Pentatonica minore",
       "phrygian": "Frigio"
     },
+    "muteVoice": "Silenzia questa voce",
     "normalize": "Normalizza",
     "nothingOpen": "Fai doppio clic su un clip nell’arrangiamento per modificarne il contenuto.",
-    "rateMismatch": "Questo file è a {{source}} Hz e la sessione gira a {{session}} Hz, quindi suona alla velocità sbagliata finché non viene convertito.",
+    "parameter": "Parametro",
+    "parameters": {
+      "mute": "Muto",
+      "pan": "Panoramica",
+      "volume": "Volume"
+    },
+    "rateMismatch": "Questo file è a {{source}} Hz e la sessione va a {{session}} Hz, quindi viene convertito durante la riproduzione.",
     "removeDc": "Rimuovi DC",
+    "repeat": "Ripeti",
     "reverse": "Inverti",
     "roll": "Piano roll di {{name}}",
+    "saveKata": "Salva come Kata",
     "scale": "Scala",
     "scaleKind": "Tipo di scala",
+    "shadowSize": "{{megabytes}} MB conservati",
+    "shadowTakes": "{{count}} take ombra",
     "silence": "Silenzia",
     "snap": "Griglia",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Semicroma",
       "triplet": "Terzina"
     },
+    "step": "{{voice}}, passo {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Strumento",
     "tools": {
       "draw": "Disegna",
@@ -101,6 +142,7 @@
       "stretch": "Allunga",
       "toScale": "Alla scala"
     },
+    "transients": "Trova i colpi",
     "truncated": "Questo pattern ha più note di quante ne disegni l’editor. Ci sono tutte e suonano ancora.",
     "velocity": "Dinamica",
     "waveform": "Forma d'onda di {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
     "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
     "audioEditor": "Trascina per selezionare un intervallo; Alt-trascina per disegnare un inviluppo di guadagno. I bordi tagliano, le maniglie di dissolvenza modellano. Niente qui tocca il file.",
+    "automation": "Disegna una curva sulla clip. Una passata è un annulla, e la forma che disegni è quella che senti.",
     "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
+    "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
+    "drumGrid": "Clicca un passo per un colpo; trascina per riempire una riga. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Riduci la finestra nella barra delle applicazioni.",
     "windowRestore": "Riporta la finestra alle dimensioni precedenti.",
     "zoom": "Ingrandisce la timeline. Ctrl e la rotellina ingrandiscono sotto il puntatore."
+  },
+  "history": {
+    "branchFromHere": "Dirama da qui",
+    "branchName": "Ramo a {{lamport}}",
+    "moments": "{{count}} momenti",
+    "returnToNow": "Torna a ora",
+    "scrub": "Scorri la sessione",
+    "sessionRewind": "Riavvolgi sessione",
+    "undoToHere": "Annulla fin qui"
   },
   "language": {
     "label": "Lingua"
@@ -206,6 +260,9 @@
     "trimClip": "Accorcia clip"
   },
   "panels": {
+    "attach": "Riporta nella finestra principale",
+    "attachHint": "Trascina per spostare questa finestra. Il pulsante riporta il pannello.",
+    "detach": "Apri in una finestra dedicata",
     "editor": "Editor",
     "editorHint": "Modifica note, velocity e automazioni all'interno del clip selezionato.",
     "explorer": "Esplora file",
@@ -318,8 +375,10 @@
       "settings": "Apri le impostazioni"
     },
     "arrangement": {
+      "blade": "La lama",
       "end": "Vai alla fine dell'arrangiamento",
-      "home": "Torna alla battuta 1"
+      "home": "Torna alla battuta 1",
+      "pointer": "Il puntatore"
     },
     "editor": {
       "clearSelection": "Annulla la selezione",

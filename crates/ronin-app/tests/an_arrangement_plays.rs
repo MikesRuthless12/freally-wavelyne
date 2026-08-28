@@ -48,22 +48,53 @@ const RATE: u32 = 48_000;
 /// fixture that cannot be written should say so, not panic inside a helper
 /// whose caller has no idea what failed.
 fn tone(path: &std::path::Path, frames: u32, value: f32) -> std::io::Result<()> {
-    let data = frames * 4;
+    wav(path, RATE, frames, |_| value)
+}
+
+/// A `.wav` at a rate and a shape the caller chooses.
+///
+/// ⚠ **One writer**, because a fixture for a rate change and a fixture for a
+/// loop are the same file with different numbers in it — and two writers is two
+/// headers to get wrong.
+fn wav(
+    path: &std::path::Path,
+    rate: u32,
+    frames: u32,
+    sample: impl Fn(u32) -> f32,
+) -> std::io::Result<()> {
+    wav_channels(path, rate, frames, 1, sample)
+}
+
+/// The same, with a channel count the caller chooses.
+///
+/// ⚠ **Every channel carries the same sample**, so the downmix answers the
+/// value the caller asked for however many there are — a fixture whose channels
+/// differed would be testing the mean rather than the path.
+fn wav_channels(
+    path: &std::path::Path,
+    rate: u32,
+    frames: u32,
+    channels: u16,
+    sample: impl Fn(u32) -> f32,
+) -> std::io::Result<()> {
+    let data = frames * 4 * u32::from(channels);
     let mut file = std::fs::File::create(path)?;
     file.write_all(b"RIFF")?;
     file.write_all(&(36 + data).to_le_bytes())?;
     file.write_all(b"WAVEfmt ")?;
     file.write_all(&16_u32.to_le_bytes())?;
     file.write_all(&3_u16.to_le_bytes())?;
-    file.write_all(&1_u16.to_le_bytes())?;
-    file.write_all(&RATE.to_le_bytes())?;
-    file.write_all(&(RATE * 4).to_le_bytes())?;
-    file.write_all(&4_u16.to_le_bytes())?;
+    file.write_all(&channels.to_le_bytes())?;
+    file.write_all(&rate.to_le_bytes())?;
+    file.write_all(&(rate * 4 * u32::from(channels)).to_le_bytes())?;
+    file.write_all(&(4 * channels).to_le_bytes())?;
     file.write_all(&32_u16.to_le_bytes())?;
     file.write_all(b"data")?;
     file.write_all(&data.to_le_bytes())?;
-    for _ in 0..frames {
-        file.write_all(&value.to_le_bytes())?;
+    for frame in 0..frames {
+        for _ in 0..channels {
+            file.write_all(&sample(frame).to_le_bytes())?;
+        }
     }
     Ok(())
 }
@@ -119,6 +150,15 @@ fn commit(
 
 /// Everything the seam does, in the order it does it.
 fn render(project: &Project, track: TrackId, frames: usize) -> Vec<f32> {
+    render_from(project, track, frames, 0)
+}
+
+/// The same, from a frame other than the start.
+///
+/// ⚠ **One function, two callers.** A test about where in a clip something
+/// lands has to seek there, and a second copy of the eight-pass warm-up is a
+/// second place for the worker's own bounded chunk to be misunderstood.
+fn render_from(project: &Project, track: TrackId, frames: usize, at: u64) -> Vec<f32> {
     let mut worker = Playback::new(RATE);
     worker.reproject(project);
     let bank = PlayerBank::new(worker.slots_needed().max(1));
@@ -131,9 +171,9 @@ fn render(project: &Project, track: TrackId, frames: usize) -> Vec<f32> {
 
     // ⚠ Several passes, because the worker writes one bounded chunk per track
     // per pass — exactly as the thread in `main.rs` does.
-    worker.seek(&bank, 0);
+    worker.seek(&bank, at);
     for _ in 0..8 {
-        let wanted = worker.plan(project, &bank, 0);
+        let wanted = worker.plan(project, &bank, at);
         worker.render(&wanted, &bank);
     }
 
@@ -233,4 +273,257 @@ fn a_source_whose_file_has_moved_plays_silence_without_stopping_anything() {
 
     let output = render(&project, track, 256);
     assert!(output.iter().all(|sample| sample.abs() < 1e-6));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔ A file that is not at the session's rate, and a clip that loops
+//
+// ⛔ **Both were named by TASK-053A and neither was built.** A 44.1 kHz sample
+// played about 1.5 semitones sharp; `Clip::loop_enabled` was a field nothing
+// read, so a clip with looping on played once. Both are asserted here, in the
+// device buffer, for the reason the whole file exists.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A project with one clip whose source is at `rate` and `frames` long.
+///
+/// `length_ticks` is the clip's own length on the timeline, so a caller can make
+/// a clip longer than its material — which is what looping is for.
+fn session_at(
+    name: &str,
+    rate: u32,
+    frames: u32,
+    length_ticks: u64,
+    loop_enabled: bool,
+    sample: impl Fn(u32) -> f32,
+) -> std::io::Result<(Project, TrackId, std::path::PathBuf)> {
+    let path = std::env::temp_dir().join(format!("ronin-plays-{name}.wav"));
+    let _ = std::fs::remove_file(&path);
+    wav(&path, rate, frames, sample)?;
+
+    let mut project = Project::new(AuthorId::nil(), "Plays", 0);
+    let track = Track::new(TrackKind::Audio, "Vocal");
+    let id = track.id;
+    commit(&mut project, ops::add_track(track), 1);
+
+    let source = AudioSource {
+        id: AudioSourceId::new(),
+        name: "tone".to_owned(),
+        path: Some(path.to_string_lossy().into_owned()),
+        embedded: false,
+        channels: 1,
+        sample_rate: rate,
+        frames: u64::from(frames),
+        peaks_chunk: None,
+        sha256: [0; 32],
+    };
+    commit(
+        &mut project,
+        ops::import_audio(source, id, 0, length_ticks, "tone"),
+        2,
+    );
+
+    // ⚠ An imported clip does NOT loop — `ops::audio_clip` says so. Turning
+    // it on is a gesture like any other, which is also what a producer does.
+    if loop_enabled {
+        let clip = project.clips_between(id, 0, u64::MAX)[0].id;
+        commit(&mut project, ops::set_clip_loop(clip, true), 3);
+    }
+    Ok((project, id, path))
+}
+
+#[test]
+fn a_file_at_another_rate_plays_at_the_right_speed() {
+    // ⛔ **The bug, in the device buffer.** A 44.1 kHz file read as if its
+    // frames were the session's plays 8.8 % fast — about 1.5 semitones sharp —
+    // and nothing says so. Here the file is a step: silence for the first half
+    // second of its OWN time, then full scale. At 48 kHz that step must still
+    // land half a second in, which is frame 24 000 — not frame 22 050.
+    let (project, track, path) = session_at("rate", 44_100, 44_100, 1_920, false, |frame| {
+        if frame < 22_050 {
+            0.0
+        } else {
+            0.8
+        }
+    })
+    .expect("writes the fixture");
+
+    // ⚠ Rendered around the step: 23 800 is before it at either reading, and
+    // 24 200 is after it only if the conversion happened.
+    let before = render_from(&project, track, 256, 23_600);
+    let after = render_from(&project, track, 256, 24_200);
+    assert!(
+        before.iter().all(|sample| sample.abs() < 0.05),
+        "the step arrived early — the file played fast: {}",
+        before[0]
+    );
+    assert!(
+        after.iter().any(|sample| sample.abs() > 0.1),
+        "the step never arrived: {}",
+        after[0]
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_clip_that_loops_plays_its_material_again() {
+    // ⛔ **`Clip::loop_enabled` has existed since Phase 3 and nothing read
+    // it** — trap 10. A clip four times longer than its material played once
+    // and then silence, which looks exactly like a clip that ends early.
+    //
+    // ⚠ The material is a quarter of a second of full scale; the clip is two
+    // seconds long. Every quarter second after the first is the loop.
+    let (project, track, path) =
+        session_at("loop", RATE, RATE / 4, 3_840, true, |_| 0.7).expect("writes the fixture");
+
+    let first = render_from(&project, track, 256, 1_000);
+    let second = render_from(&project, track, 256, RATE as u64 / 2 + 1_000);
+    assert!(
+        first.iter().any(|sample| sample.abs() > 0.1),
+        "the material did not play at all"
+    );
+    assert!(
+        second.iter().any(|sample| sample.abs() > 0.1),
+        "the clip stopped after one pass: {}",
+        second[0]
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_clip_that_does_not_loop_stops_when_its_material_does() {
+    // ⛔ **The other half.** A player that always repeated would pass the test
+    // above and would fill every gap in a session with the last thing it read.
+    let (project, track, path) =
+        session_at("once", RATE, RATE / 4, 3_840, false, |_| 0.7).expect("writes the fixture");
+
+    let after = render_from(&project, track, 256, RATE as u64 / 2 + 1_000);
+    assert!(
+        after.iter().all(|sample| sample.abs() < 0.05),
+        "a clip that does not loop played twice: {}",
+        after[0]
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_loop_over_a_source_too_short_to_loop_is_refused() {
+    // ⛔ **A bound, because a `.ronin` is untrusted.** TASK-053A names the case:
+    // *"a one-tick source under a two-hour clip is ten million repetitions, and
+    // a file can ask for exactly that."* Below the floor the clip plays once,
+    // which is what it did before looping existed.
+    let (project, track, path) =
+        session_at("tiny-loop", RATE, 16, 3_840, true, |_| 0.7).expect("writes the fixture");
+
+    let after = render_from(&project, track, 256, 24_000);
+    assert!(
+        after.iter().all(|sample| sample.abs() < 0.05),
+        "a source of sixteen frames was looped: {}",
+        after[0]
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_looping_clip_has_no_gap_where_it_wraps() {
+    // ⛔ **A chunk can straddle the wrap**, and reading only the piece before it
+    // would leave a hole at every repeat — which is what a loop sounds like when
+    // it is wrong. ⚠ The material is a quarter second; this renders across the
+    // frame where it repeats.
+    let material = RATE / 4;
+    let (project, track, path) =
+        session_at("wrap", RATE, material, 3_840, true, |_| 0.7).expect("writes the fixture");
+
+    let across = render_from(&project, track, 512, u64::from(material) - 128);
+    assert!(
+        across.iter().all(|sample| sample.abs() > 0.1),
+        "there is a gap where the loop wraps"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+// ⛔ A file with more channels than the scratch is two frames wide ──────────
+
+/// A project whose clip plays a `channels`-wide file of a constant value.
+fn session_wide(
+    name: &str,
+    channels: u16,
+    frames: u32,
+    loop_enabled: bool,
+) -> std::io::Result<(Project, TrackId, std::path::PathBuf)> {
+    let path = std::env::temp_dir().join(format!("ronin-plays-{name}.wav"));
+    let _ = std::fs::remove_file(&path);
+    wav_channels(&path, RATE, frames, channels, |_| 0.6)?;
+
+    let mut project = Project::new(AuthorId::nil(), "Wide", 0);
+    let track = Track::new(TrackKind::Audio, "Stem");
+    let id = track.id;
+    commit(&mut project, ops::add_track(track), 1);
+
+    let source = AudioSource {
+        id: AudioSourceId::new(),
+        name: "stem".to_owned(),
+        path: Some(path.to_string_lossy().into_owned()),
+        embedded: false,
+        channels,
+        sample_rate: RATE,
+        frames: u64::from(frames),
+        peaks_chunk: None,
+        sha256: [0; 32],
+    };
+    commit(
+        &mut project,
+        ops::import_audio(source, id, 0, 3_840, "stem"),
+        2,
+    );
+    if loop_enabled {
+        let clip = project.clips_between(id, 0, u64::MAX)[0].id;
+        commit(&mut project, ops::set_clip_loop(clip, true), 3);
+    }
+    Ok((project, id, path))
+}
+
+#[test]
+fn a_six_channel_stem_plays_all_the_way_through() {
+    // ⛔ **The scratch is two channels wide and a file is not.** This used to
+    // clamp the read to what fitted — 1 365 frames of every 4 096 — and leave
+    // the rest of every chunk as silence: 28 ms of audio, 57 ms of nothing,
+    // repeating, with nothing reporting it.
+    let (project, track, path) = session_wide("six", 6, RATE, false).expect("writes the fixture");
+
+    // ⚠ Well past the first pass's old ceiling, where the silence began.
+    let output = render_from(&project, track, 256, 3_000);
+    assert!(
+        output.iter().any(|sample| sample.abs() > 0.1),
+        "a six-channel stem went silent after the first pass: {}",
+        output[0]
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_six_channel_stem_that_loops_does_not_take_the_worker_down() {
+    // ⛔ **The panic.** The looping read sliced `interleaved[..frames * 6]`
+    // on a buffer of 8 192 — and the unwind killed the playback worker AND
+    // poisoned its mutex, so every track stopped for the rest of the session
+    // with nothing on screen to say so. Found by the Phase Gate 5 review.
+    let (project, track, path) =
+        session_wide("six-loop", 6, RATE / 4, true).expect("writes the fixture");
+
+    let output = render_from(&project, track, 256, RATE as u64 / 2);
+    assert!(
+        output.iter().any(|sample| sample.abs() > 0.1),
+        "the looping six-channel stem produced nothing"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_stereo_file_is_still_read_in_one_pass() {
+    // ⚠ The other half: the pass loop must not cost a seek per chunk on the
+    // shape every session actually has. A stereo chunk fits exactly.
+    let (project, track, path) =
+        session_wide("stereo", 2, RATE, false).expect("writes the fixture");
+    let output = render_from(&project, track, 256, 3_000);
+    assert!(output.iter().any(|sample| sample.abs() > 0.1));
+    let _ = std::fs::remove_file(&path);
 }

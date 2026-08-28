@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Şerit ekle",
+    "asPianoRoll": "Piyano rulosu olarak",
+    "autoTools": {
+      "curve": "Eğri",
+      "draw": "Çiz",
+      "line": "Çizgi",
+      "pencil": "Basamak"
+    },
+    "automation": "Otomasyon",
+    "automationFor": "{{parameter}} otomasyonu",
+    "automationMode": "Otomasyon modu",
+    "automationModes": {
+      "latch": "Mandal",
+      "off": "Kapalı",
+      "read": "Oku",
+      "touch": "Dokunuş",
+      "write": "Yaz"
+    },
     "cc": {
       "expression": "İfade",
       "modWheel": "Modülasyon çarkı"
     },
     "ccLane": "Kontrolcü şeridi {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Kesme grubu",
+    "chooseTake": "Bu çekimi kullan",
+    "clearAutomation": "Eğriyi sil",
     "clearEnvelope": "Zarfı sil",
     "clearLane": "Bu şeridi sil",
+    "compNoTrack": "Çekimlerini görmek için bir parça seç.",
+    "deleteTake": "Çekimi sil",
+    "deleteTakeConfirm": "Bir çekimin kaybolmasının tek yolu budur. Silinsin mi?",
+    "deleteTakeYes": "Sil",
+    "detachKata": "Ayır",
+    "drumKit": "Davul seti",
     "fold": "Gama katla",
+    "foldVoices": "Yalnızca kullanılan sesler",
+    "kata": "Kata",
     "kinds": {
       "blues": "Blues gamı",
       "chromatic": "Kromatik",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Minör pentatonik",
       "phrygian": "Frijyen"
     },
+    "muteVoice": "Bu sesi sustur",
     "normalize": "Normalleştir",
     "nothingOpen": "İçeriğini düzenlemek için düzenlemedeki bir klibe çift tıklayın.",
-    "rateMismatch": "Bu dosya {{source}} Hz, oturum ise {{session}} Hz çalışıyor; dönüştürülene kadar yanlış hızda çalar.",
+    "parameter": "Parametre",
+    "parameters": {
+      "mute": "Sessiz",
+      "pan": "Denge",
+      "volume": "Ses düzeyi"
+    },
+    "rateMismatch": "Bu dosya {{source}} Hz, oturum ise {{session}} Hz çalışıyor; çalarken dönüştürülüyor.",
     "removeDc": "DC kaldır",
+    "repeat": "Yinele",
     "reverse": "Ters çevir",
     "roll": "{{name}} için piano roll",
+    "saveKata": "Kata olarak kaydet",
     "scale": "Gam",
     "scaleKind": "Gam türü",
+    "shadowSize": "{{megabytes}} MB saklanıyor",
+    "shadowTakes": "{{count}} gölge çekim",
     "silence": "Sustur",
     "snap": "Yapış",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Onaltılık",
       "triplet": "Triole"
     },
+    "step": "{{voice}}, adım {{step}}",
+    "takeLane": "Çekim {{lane}}",
     "tool": "Araç",
     "tools": {
       "draw": "Çiz",
@@ -101,6 +142,7 @@
       "stretch": "Esnet",
       "toScale": "Gama getir"
     },
+    "transients": "Vuruşları bul",
     "truncated": "Bu kalıpta düzenleyicinin çizdiğinden fazla nota var. Hepsi yerinde ve çalmaya devam ediyor.",
     "velocity": "Vuruş gücü",
     "waveform": "{{name}} dalga biçimi"
@@ -120,7 +162,10 @@
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
     "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
     "audioEditor": "Bir aralık seçmek için sürükle; kazanç zarfı çizmek için Alt ile sürükle. Kenarlar kırpar, geçiş tutamakları biçim verir. Burada hiçbir şey dosyaya dokunmaz.",
+    "automation": "Klibin üzerine bir eğri çiz. Bir geçiş bir geri almadır ve çizdiğin şekil duyduğun şekildir.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
+    "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
+    "drumGrid": "Bir vuruş koymak için adıma tıkla; bir satırı doldurmak için sürükle. Bir geçiş bir geri almadır.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Pencereyi görev çubuğuna indir.",
     "windowRestore": "Pencereyi önceki boyutuna geri döndür.",
     "zoom": "Zaman çizelgesini yakınlaştırır. Ctrl ve tekerlek işaretçinin altını yakınlaştırır."
+  },
+  "history": {
+    "branchFromHere": "Buradan dallan",
+    "branchName": "{{lamport}} noktasında dal",
+    "moments": "{{count}} an",
+    "returnToNow": "Şimdiye dön",
+    "scrub": "Oturumu tara",
+    "sessionRewind": "Oturumu geri sar",
+    "undoToHere": "Buraya kadar geri al"
   },
   "language": {
     "label": "Dil"
@@ -206,6 +260,9 @@
     "trimClip": "Klibi kırp"
   },
   "panels": {
+    "attach": "Ana pencereye geri koy",
+    "attachHint": "Bu pencereyi taşımak için sürükleyin. Düğme paneli geri koyar.",
+    "detach": "Kendi penceresinde aç",
     "editor": "Düzenleyici",
     "editorHint": "Seçili klibin içindeki notaları, hızları ve otomasyonu düzenleyin.",
     "explorer": "Dosya Gezgini",
@@ -318,8 +375,10 @@
       "settings": "Ayarları aç"
     },
     "arrangement": {
+      "blade": "Bıçak",
       "end": "Düzenlemenin sonuna git",
-      "home": "1. ölçüye dön"
+      "home": "1. ölçüye dön",
+      "pointer": "İşaretçi"
     },
     "editor": {
       "clearSelection": "Seçimi kaldır",

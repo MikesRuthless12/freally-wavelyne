@@ -119,11 +119,18 @@ id_type!(
     "a pattern — the notes that MIDI clips point at"
 );
 id_type!(DeviceId, "one device in a chain");
+id_type!(KataId, "a saved automation shape — TASK-062, FR-023");
+id_type!(BranchId, "one fork of the session — TASK-063, FR-024");
 
-// ⚠ `LaneId` and `TakeLaneId` are deliberately NOT here. An id type with no
-// field pointing at it is a `.ts` binding nothing imports and a name that has
-// to be kept in step for nobody — they arrive with the automation lane
-// (TASK-060) and the take lane (TASK-059) that need them.
+// ⚠ **`LaneId` and `TakeLaneId` are still deliberately NOT here**, and both
+// tasks have now been built without them. An automation lane is addressed by its
+// PARAMETER (`AutomationTarget`) and a take lane by its NUMBER — both of which
+// are what a producer names them by, and neither of which a rename can detach.
+// An id would have been a second name for the same thing.
+//
+// ⚠ `KataId` IS here, because a Kata is a named object a stamp REFERS to. It
+// is the one place in this model where a reference rather than a value is the
+// whole point — see `kata::Stamp`.
 
 #[cfg(test)]
 mod tests {

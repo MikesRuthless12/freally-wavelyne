@@ -23,6 +23,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend } from '../../lib/backend';
+import { isInteractive } from '../../lib/dragRegion';
 import { useBuild } from '../../state/build';
 
 import { FileMenu } from '../menus/FileMenu';
@@ -97,22 +98,6 @@ function Mark() {
         strokeLinecap="round"
       />
     </svg>
-  );
-}
-
-/**
- * Did this press land on something that handles its own clicks?
- *
- * ⛔ The list is by role, not by tag name: a `<div role="slider">` in the
- * transport is as interactive as a `<button>`, and the drag region swallowing
- * it would be the same bug wearing different markup.
- */
-function isInteractive(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  return (
-    target.closest(
-      'button, a, input, select, textarea, [role="button"], [role="slider"], [role="menuitem"], [contenteditable="true"]',
-    ) !== null
   );
 }
 

@@ -43,6 +43,8 @@ export type ShortcutId =
   | 'arrangement.end'
   // ⛔ The editor gesture set — TASK-054, FR-021. One set across the
   // arrangement, the piano roll, the drum grid and the automation lane.
+  | 'arrangement.blade'
+  | 'arrangement.pointer'
   | 'editor.quantize'
   | 'editor.humanize'
   | 'editor.legato'
@@ -140,6 +142,12 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // field, and a control that uses them for its own minimum and maximum — are
   // both already handled: `isTyping` guards the first and `defaultPrevented`
   // guards the second. See `App`.
+  // ⛔ **The blade, and the way back** — TASK-061, FR-020. § F-09 gives it
+  // `B`; `V` is what every DAW gives the pointer, and ⚠ § F-09 also says the
+  // tool must never be left selected after a momentary use, so there has to be
+  // a key that takes it off.
+  { id: 'arrangement.blade', chord: 'B', group: 'arrangement' },
+  { id: 'arrangement.pointer', chord: 'V', group: 'arrangement' },
   { id: 'arrangement.home', chord: 'Home', group: 'arrangement' },
   { id: 'arrangement.end', chord: 'End', group: 'arrangement' },
 

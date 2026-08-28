@@ -57,6 +57,18 @@ interface AudioEditorState {
   readonly selection: Span | undefined;
   /** ⛔ Samples read from the file, when the zoom is finer than the peaks. */
   readonly window: WaveWindow | undefined;
+  /**
+   * ⛔ **Where the hits are, in frames from the start of the clip** — transient
+   * markers, carried from TASK-055A.
+   *
+   * ⚠ **Asked for, never automatic.** Scanning a take reads the whole file, and
+   * a producer who opened a clip to move its fade has not asked for that. The
+   * button is the ask; `undefined` is "never asked", an empty list is "asked,
+   * and there are none".
+   */
+  readonly transients: readonly number[] | undefined;
+  /** ⚠ Is the scan running? The button says so rather than appearing dead. */
+  readonly scanning: boolean;
 }
 
 /** ⚠ The whole clip, unselected, at whatever width the panel turns out to be. */
@@ -65,6 +77,10 @@ const OPENING = {
   shownTicks: 0,
   selection: undefined,
   window: undefined,
+  // ⚠ The markers belong to the clip that was open; a new one has not been
+  // scanned, and showing the old one's hits over it would be a lie.
+  transients: undefined,
+  scanning: false,
 };
 
 export const useAudioEditor = create<AudioEditorState>(() => ({
@@ -220,6 +236,39 @@ export async function silenceSelection(): Promise<boolean> {
     fromTick: span.fromTick,
     toTick: span.toTick,
   });
+}
+
+/**
+ * ⛔ **Finds the hits in the open clip** — transient markers.
+ *
+ * ⛔ **The detector is `ronin_explorer::onsets`, and there is one of it.**
+ * TASK-055A pointed its transients at TASK-094's onset code rather than write a
+ * second one; this asks that one.
+ *
+ * ⚠ It reads the whole take, so it is a gesture rather than something that
+ * happens when a clip opens.
+ */
+export async function findTransients(): Promise<void> {
+  const open = useAudioEditor.getState().view;
+  if (open === undefined) return;
+  useAudioEditor.setState({ scanning: true });
+  const { value, error } = await callBackendResult<number[]>('audio_editor_transients', {
+    clip: open.clip,
+  });
+  if (error !== undefined) {
+    useAudioEditor.setState({ problem: error, scanning: false });
+    return;
+  }
+  useAudioEditor.setState({
+    transients: value ?? [],
+    problem: undefined,
+    scanning: false,
+  });
+}
+
+/** ⛔ Takes the markers off the waveform. ⚠ The same button, pressed again. */
+export function clearTransients(): void {
+  useAudioEditor.setState({ transients: undefined });
 }
 
 /**

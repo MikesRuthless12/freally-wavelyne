@@ -39,12 +39,12 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 3;
+export const METER_LAYOUT_VERSION = 4;
 
 /** Bytes before the first channel. */
-// ⚠ 48 since layout 3, which added the playhead's position in seconds and
-// the count-in's.
-export const METER_HEADER_BYTES = 48;
+// ⚠ 60 since layout 4, which added the three cross-window counters — see
+// [[Signals]].
+export const METER_HEADER_BYTES = 60;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -78,6 +78,28 @@ export interface ChannelReading {
  * `invoke`, which is a queue: under load the replies arrive late and in a
  * batch, which is exactly the lie the meters take this path to avoid.
  */
+/**
+ * ⛔ **What every window watches for a change** — TASK-063A, FR-008.
+ *
+ * ⛔ **Three counters, on the channel every window already reads.** A Tauri
+ * event would need `core:event:allow-listen` — this product's first capability
+ * grant — and `src-tauri/src/main.rs`'s header says why there are none. ⚠ The
+ * events were written, wired, tested and green, and did nothing at all in the
+ * BUILT application; found by driving the shipped binary at Phase Gate 5.
+ *
+ * ⚠ What crosses is the COUNTER, not the data: a window whose copy of one
+ * differs asks the seam for the detail. Four bytes each, however large the thing
+ * that changed.
+ */
+export interface Signals {
+  /** ⛔ Bumped by every answer the seam builds. */
+  readonly seam: number;
+  /** ⛔ Bumped when the producer's attention moves — the track, the open clip. */
+  readonly attention: number;
+  /** ⛔ Which regions are out in a window of their own, a bit per region. */
+  readonly panels: number;
+}
+
 export interface TransportReading {
   /** Where the playhead actually reached, in subticks. */
   readonly position: number;
@@ -126,6 +148,8 @@ export interface MeterSnapshot {
   readonly overflowed: boolean;
   /** ⛔ Where the playhead actually reached. See [[TransportReading]]. */
   readonly transport: TransportReading;
+  /** ⛔ What every window watches for a change. See [[Signals]]. */
+  readonly signals: Signals;
 }
 
 /**
@@ -173,6 +197,13 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     countIn: view.getFloat64(40, true),
   };
 
+  // ⛔ **The cross-window counters** — see [[Signals]].
+  const signals: Signals = {
+    seam: view.getUint32(48, true),
+    attention: view.getUint32(52, true),
+    panels: view.getUint32(56, true),
+  };
+
   const channels: ChannelReading[] = [];
   for (let index = 0; index < count; index += 1) {
     const at = METER_HEADER_BYTES + index * METER_CHANNEL_BYTES;
@@ -184,7 +215,7 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     });
   }
 
-  return { channels, overflowed, transport };
+  return { channels, overflowed, transport, signals };
 }
 
 /**

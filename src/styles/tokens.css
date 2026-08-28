@@ -134,6 +134,14 @@
   --fader-grip: #14161c;
   --fader-groove: #05060a;
 
+  /* ⛔ **Session Rewind's per-author hue** — TASK-063, FR-024.
+     ⚠ A DEFAULT, not a palette entry: the strip sets it per moment from the
+     author's own id, so two peers get two colours with no table to keep in
+     step. It is declared here so the token gate can see it, and so a moment
+     whose hue never arrives still draws rather than falling back to
+     transparent. */
+  --rewind-hue: 210;
+
   /* The arrangement grid. */
   --grid-bar: #262b36;
   --grid-beat: #1b1e26;

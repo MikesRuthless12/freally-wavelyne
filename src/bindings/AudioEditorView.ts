@@ -30,6 +30,10 @@ lengthTicks: number,
  */
 startTick: number, 
 /**
+ * ⛔ **Whether the material repeats to fill the clip** — `loop_enabled`.
+ */
+looping: boolean, 
+/**
  * ⛔ **How many source frames the clip's length covers.**
  *
  * ⛔ **Computed HERE, over the project's tempo map, by the same

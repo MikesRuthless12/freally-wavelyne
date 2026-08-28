@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Spur hinzufügen",
+    "asPianoRoll": "Als Piano Roll",
+    "autoTools": {
+      "curve": "Kurve",
+      "draw": "Zeichnen",
+      "line": "Linie",
+      "pencil": "Stufen"
+    },
+    "automation": "Automation",
+    "automationFor": "Automation für {{parameter}}",
+    "automationMode": "Automationsmodus",
+    "automationModes": {
+      "latch": "Latch",
+      "off": "Aus",
+      "read": "Lesen",
+      "touch": "Touch",
+      "write": "Schreiben"
+    },
     "cc": {
       "expression": "Expression",
       "modWheel": "Modulationsrad"
     },
     "ccLane": "Controller-Spur {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Choke-Gruppe",
+    "chooseTake": "Diesen Take nehmen",
+    "clearAutomation": "Kurve löschen",
     "clearEnvelope": "Hüllkurve löschen",
     "clearLane": "Diese Spur löschen",
+    "compNoTrack": "Wähle eine Spur, um ihre Takes zu sehen.",
+    "deleteTake": "Take löschen",
+    "deleteTakeConfirm": "Nur so geht ein Take je verloren. Wirklich löschen?",
+    "deleteTakeYes": "Löschen",
+    "detachKata": "Ablösen",
+    "drumKit": "Drumkit",
     "fold": "Auf Tonleiter falten",
+    "foldVoices": "Nur genutzte Stimmen",
+    "kata": "Kata",
     "kinds": {
       "blues": "Blues-Tonleiter",
       "chromatic": "Chromatisch",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Moll-Pentatonik",
       "phrygian": "Phrygisch"
     },
+    "muteVoice": "Diese Stimme stummschalten",
     "normalize": "Normalisieren",
     "nothingOpen": "Doppelklicke im Arrangement auf einen Clip, um seinen Inhalt zu bearbeiten.",
-    "rateMismatch": "Diese Datei hat {{source}} Hz, die Session läuft mit {{session}} Hz — sie spielt mit falscher Geschwindigkeit, bis sie umgerechnet ist.",
+    "parameter": "Parameter",
+    "parameters": {
+      "mute": "Stumm",
+      "pan": "Panorama",
+      "volume": "Lautstärke"
+    },
+    "rateMismatch": "Diese Datei hat {{source}} Hz, die Session läuft mit {{session}} Hz — sie wird beim Abspielen umgerechnet.",
     "removeDc": "DC entfernen",
+    "repeat": "Wiederholen",
     "reverse": "Umkehren",
     "roll": "Piano-Roll für {{name}}",
+    "saveKata": "Als Kata sichern",
     "scale": "Tonleiter",
     "scaleKind": "Art der Tonleiter",
+    "shadowSize": "{{megabytes}} MB behalten",
+    "shadowTakes": "{{count}} Schatten-Takes",
     "silence": "Stummschalten",
     "snap": "Raster",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Sechzehntel",
       "triplet": "Triole"
     },
+    "step": "{{voice}}, Schritt {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Werkzeug",
     "tools": {
       "draw": "Zeichnen",
@@ -101,6 +142,7 @@
       "stretch": "Dehnen",
       "toScale": "Auf die Tonleiter"
     },
+    "transients": "Schläge finden",
     "truncated": "Dieses Pattern hat mehr Noten, als der Editor zeichnet. Es ist alles da und klingt weiterhin.",
     "velocity": "Anschlagstärke",
     "waveform": "Wellenform von {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
     "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
     "audioEditor": "Ziehen wählt einen Bereich, Alt-Ziehen zeichnet eine Pegel-Hüllkurve. Die Ränder trimmen, die Fade-Griffe formen. Nichts hier fasst die Datei an.",
+    "automation": "Zeichne eine Kurve über den Clip. Ein Zug ist ein Undo, und was du zeichnest, ist was du hörst.",
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
+    "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
+    "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Fenster in die Taskleiste legen.",
     "windowRestore": "Fenster auf die vorherige Größe zurücksetzen.",
     "zoom": "Zoomt die Zeitleiste. Strg und Mausrad zoomt unter dem Zeiger."
+  },
+  "history": {
+    "branchFromHere": "Von hier verzweigen",
+    "branchName": "Verzweigung bei {{lamport}}",
+    "moments": "{{count}} Momente",
+    "returnToNow": "Zurück zur Gegenwart",
+    "scrub": "Durch die Session scrubben",
+    "sessionRewind": "Session-Rücklauf",
+    "undoToHere": "Bis hierher rückgängig"
   },
   "language": {
     "label": "Sprache"
@@ -206,6 +260,9 @@
     "trimClip": "Clip kürzen"
   },
   "panels": {
+    "attach": "Zurück ins Hauptfenster",
+    "attachHint": "Ziehen, um dieses Fenster zu bewegen. Die Schaltfläche holt das Bedienfeld zurück.",
+    "detach": "In eigenem Fenster öffnen",
     "editor": "Editor",
     "editorHint": "Noten, Anschlagstärken und Automation im ausgewählten Clip bearbeiten.",
     "explorer": "Dateibrowser",
@@ -318,8 +375,10 @@
       "settings": "Einstellungen öffnen"
     },
     "arrangement": {
+      "blade": "Die Klinge",
       "end": "Zum Ende des Arrangements springen",
-      "home": "Zurück zu Takt 1"
+      "home": "Zurück zu Takt 1",
+      "pointer": "Der Zeiger"
     },
     "editor": {
       "clearSelection": "Auswahl aufheben",

@@ -74,4 +74,8 @@ transposeSemis: number,
  * ⛔ How many clips point at this source. What *Make unique* is for, and
  * what tells a producer an edit is about to change thirty-two placements.
  */
-placements: number, };
+placements: number, 
+/**
+ * ⛔ Which take lane it sits on — TASK-059.
+ */
+takeLane: number, };

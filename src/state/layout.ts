@@ -19,6 +19,8 @@ import { create } from 'zustand';
 import type { GlyphName } from '../components/glyphs/geometry';
 import type { ShortcutId } from '../lib/shortcuts';
 
+import { detachPanel, usePanels } from './panels';
+
 import {
   PANEL_IDS,
   SPLIT_MAX,
@@ -118,6 +120,14 @@ export function togglePanel(id: PanelId): void {
  * second double-click rather than their first.
  */
 export function showPanel(id: PanelId): void {
+  // ⛔ **A region that is out in a window of its own is RAISED, not redrawn**
+  // — TASK-063A, FR-008. Setting the preference would put a second copy of the
+  // same panel inside the application window and leave a producer looking at
+  // two of them, one of which is not the one their gesture reached.
+  if (usePanels.getState().away[id]) {
+    void detachPanel(id);
+    return;
+  }
   const { panels, update } = usePreferences.getState();
   if (panels[id]) return;
   update({ panels: { ...panels, [id]: true } });
@@ -202,9 +212,13 @@ export const useViewport = create<ViewportState>((set) => ({
 export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   const panels = usePreferences((state) => state.panels);
   const width = useViewport((state) => state.width);
+  // ⛔ **A region that is out is not drawn here** — TASK-063A, FR-008.
+  // Otherwise detaching the mixer would leave two of them: the one on the
+  // second display, and the one the frame went on drawing in its place.
+  const away = usePanels((state) => state.away);
   const collapsed = collapsedAt(width);
   return Object.fromEntries(
-    PANEL_IDS.map((id) => [id, panels[id] && !collapsed.includes(id)]),
+    PANEL_IDS.map((id) => [id, panels[id] && !collapsed.includes(id) && !away[id]]),
   ) as Record<PanelId, boolean>;
 }
 

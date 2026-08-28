@@ -13,7 +13,9 @@
 //! **file** concern: it reads somebody else's `.wav` off a disk, which is the
 //! one thing the audio thread may never do.
 
+pub mod onsets;
 pub mod peaks;
+pub mod resample;
 pub mod stream;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

@@ -170,6 +170,40 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // `apply`. See `GainPoint`.
     "GainPoint",
     "Track",
+    // ⚠ One voice of a drum kit — a four-field record that rides INSIDE
+    // `Track`, which is on this list. Reachable only behind a shared reference,
+    // so muting a lane still means a write through `apply` against
+    // `Target::DrumLane`. See `DrumLane`.
+    "DrumLane",
+    // ⚠ One parameter's curve, and one point on it — both ride INSIDE
+    // `Track`, which is on this list. Reachable only behind a shared reference,
+    // so drawing a curve still means a write through `apply` against
+    // `Target::Automation`. See `automation::AutomationLane`.
+    "AutomationLane",
+    "AutomationPoint",
+    // ⚠ One choice in a comp — a three-field record that rides INSIDE `Track`,
+    // which is on this list. Reachable only behind a shared reference, so a
+    // swipe still means a write through `apply`. See `takes::CompRegion`.
+    "CompRegion",
+    // ⚠ One clip the blade crossed — a request that crosses the seam, not
+    // project state at all. It never lives inside a `Project`; it is what a
+    // stroke is turned into on the way to `ops::cut`. See `cut::CutAt`.
+    "CutAt",
+    // ⚠ A saved automation shape and one point of it. `Kata` is reachable only
+    // behind a shared reference — `Project::kata` answers `&Kata` — so editing
+    // one still means a write through `apply` against `Target::Kata`.
+    "Kata",
+    "KataPoint",
+    // ⚠ One placement of a Kata on a lane. It rides INSIDE `AutomationLane`,
+    // which rides inside `Track`. ⛔ It carries a Kata's ID and never its
+    // points, which is the whole feature — see `kata::Stamp`.
+    "Stamp",
+    // ⚠ One fork of the session, and one point a scrub can stop at. `Branch`
+    // rides in the project's own list and is written through `apply` against
+    // `Target::Branch`; `Moment` is a VIEW built for the strip and never lives
+    // in a `Project` at all. See `rewind`.
+    "Branch",
+    "Moment",
     "Device",
     "DeviceChain",
     "PluginIdentity",

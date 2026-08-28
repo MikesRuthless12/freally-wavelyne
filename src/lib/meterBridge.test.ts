@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x03,
+  0x04,
   0x00,
   0x00,
   0x00, // version
@@ -75,6 +75,18 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x40, // count-in seconds left: 2.0
+  0x09,
+  0x00,
+  0x00,
+  0x00, // seam serial — layout 4, the cross-window counters
+  0x05,
+  0x00,
+  0x00,
+  0x00, // attention serial
+  0x06,
+  0x00,
+  0x00,
+  0x00, // panels mask: generators and editor are out
   0x00,
   0x00,
   0x00,
@@ -105,6 +117,15 @@ function build(count: number, flags = 0): ArrayBuffer {
 }
 
 describe('the meter snapshot layout', () => {
+  it('⛔ decodes the cross-window counters', () => {
+    // ⛔ **Layout 4.** They are how one window learns another edited the
+    // project, moved the selection, or put a panel on the second display — a
+    // Tauri event would need a capability this product does not grant. See
+    // `Signals`, and `state/windows.ts` for what is done with them.
+    const snapshot = decodeSnapshot(GOLDEN.buffer);
+    expect(snapshot?.signals).toEqual({ seam: 9, attention: 5, panels: 0b0000_0110 });
+  });
+
   it('⛔ decodes the exact bytes Rust produces', () => {
     const snapshot = decodeSnapshot(GOLDEN.buffer);
     expect(snapshot).not.toBeNull();

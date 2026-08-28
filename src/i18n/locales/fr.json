@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Ajouter une piste",
+    "asPianoRoll": "En piano roll",
+    "autoTools": {
+      "curve": "Courbe",
+      "draw": "Dessiner",
+      "line": "Ligne",
+      "pencil": "Paliers"
+    },
+    "automation": "Automation",
+    "automationFor": "Automation de {{parameter}}",
+    "automationMode": "Mode d'automation",
+    "automationModes": {
+      "latch": "Verrouillage",
+      "off": "Désactivée",
+      "read": "Lecture",
+      "touch": "Toucher",
+      "write": "Écriture"
+    },
     "cc": {
       "expression": "Expression",
       "modWheel": "Molette de modulation"
     },
     "ccLane": "Piste de contrôleur {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Groupe d'étouffement",
+    "chooseTake": "Utiliser cette prise",
+    "clearAutomation": "Effacer la courbe",
     "clearEnvelope": "Effacer l'enveloppe",
     "clearLane": "Effacer cette piste",
+    "compNoTrack": "Sélectionnez une piste pour voir ses prises.",
+    "deleteTake": "Supprimer la prise",
+    "deleteTakeConfirm": "C’est la seule façon de perdre une prise. La supprimer ?",
+    "deleteTakeYes": "Supprimer",
+    "detachKata": "Détacher",
+    "drumKit": "Kit de batterie",
     "fold": "Replier sur la gamme",
+    "foldVoices": "Voix utilisées seulement",
+    "kata": "Kata",
     "kinds": {
       "blues": "Gamme blues",
       "chromatic": "Chromatique",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Pentatonique mineure",
       "phrygian": "Phrygien"
     },
+    "muteVoice": "Couper cette voix",
     "normalize": "Normaliser",
     "nothingOpen": "Double-cliquez sur un clip de l’arrangement pour modifier son contenu.",
-    "rateMismatch": "Ce fichier est à {{source}} Hz et la session tourne à {{session}} Hz : il joue à la mauvaise vitesse tant qu’il n’est pas converti.",
+    "parameter": "Paramètre",
+    "parameters": {
+      "mute": "Muet",
+      "pan": "Panoramique",
+      "volume": "Volume"
+    },
+    "rateMismatch": "Ce fichier est à {{source}} Hz et la session tourne à {{session}} Hz : il est converti à la lecture.",
     "removeDc": "Retirer le DC",
+    "repeat": "Répéter",
     "reverse": "Inverser",
     "roll": "Rouleau de piano de {{name}}",
+    "saveKata": "Enregistrer comme Kata",
     "scale": "Gamme",
     "scaleKind": "Type de gamme",
+    "shadowSize": "{{megabytes}} Mo conservés",
+    "shadowTakes": "{{count}} prises fantômes",
     "silence": "Rendre silencieux",
     "snap": "Aimantation",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Double croche",
       "triplet": "Triolet"
     },
+    "step": "{{voice}}, pas {{step}}",
+    "takeLane": "Prise {{lane}}",
     "tool": "Outil",
     "tools": {
       "draw": "Dessiner",
@@ -101,6 +142,7 @@
       "stretch": "Étirer",
       "toScale": "Vers la gamme"
     },
+    "transients": "Trouver les frappes",
     "truncated": "Ce motif contient plus de notes que l’éditeur n’en dessine. Tout est là et tout se joue.",
     "velocity": "Vélocité",
     "waveform": "Forme d’onde de {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
     "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
     "audioEditor": "Glissez pour sélectionner une plage ; Alt-glissez pour dessiner une enveloppe de gain. Les bords rognent, les poignées de fondu façonnent. Rien ici ne touche au fichier.",
+    "automation": "Dessinez une courbe sur le clip. Un balayage, une annulation, et la forme dessinée est celle qu’on entend.",
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
+    "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
+    "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Réduire la fenêtre dans la barre des tâches.",
     "windowRestore": "Rendre à la fenêtre sa taille précédente.",
     "zoom": "Zoome la timeline. Ctrl et la molette zooment sous le pointeur."
+  },
+  "history": {
+    "branchFromHere": "Bifurquer ici",
+    "branchName": "Branche à {{lamport}}",
+    "moments": "{{count}} moments",
+    "returnToNow": "Revenir au présent",
+    "scrub": "Parcourir la session",
+    "sessionRewind": "Retour de session",
+    "undoToHere": "Annuler jusqu'ici"
   },
   "language": {
     "label": "Langue"
@@ -206,6 +260,9 @@
     "trimClip": "Rogner le clip"
   },
   "panels": {
+    "attach": "Remettre dans la fenêtre principale",
+    "attachHint": "Faites glisser pour déplacer cette fenêtre. Le bouton remet le panneau en place.",
+    "detach": "Ouvrir dans sa propre fenêtre",
     "editor": "Éditeur",
     "editorHint": "Modifiez les notes, les vélocités et l'automation du clip sélectionné.",
     "explorer": "Explorateur de fichiers",
@@ -318,8 +375,10 @@
       "settings": "Ouvrir les réglages"
     },
     "arrangement": {
+      "blade": "La lame",
       "end": "Aller à la fin de l'arrangement",
-      "home": "Revenir à la mesure 1"
+      "home": "Revenir à la mesure 1",
+      "pointer": "Le pointeur"
     },
     "editor": {
       "clearSelection": "Annuler la sélection",

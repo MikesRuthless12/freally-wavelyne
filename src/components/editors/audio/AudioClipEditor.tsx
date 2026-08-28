@@ -31,7 +31,9 @@ import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw
 import { SUBTICKS_PER_TICK, edit as arrangementEdit, peaksFor } from '../../../state/arrangement';
 import {
   audioEdit,
+  clearTransients,
   dismissEditorProblem,
+  findTransients,
   scrollTicksBy,
   select,
   setCanvasWidth,
@@ -70,6 +72,8 @@ export function AudioClipEditor() {
   const scrollTicks = useAudioEditor((state) => state.scrollTicks);
   const shownTicks = useAudioEditor((state) => state.shownTicks);
   const width = useAudioEditor((state) => state.width);
+  const transients = useAudioEditor((state) => state.transients);
+  const scanning = useAudioEditor((state) => state.scanning);
   const [peaks, setPeaks] = useState<Peaks | null>(null);
 
   // ⚠ The same cache the arrangement draws from, keyed by source — one read per
@@ -90,8 +94,19 @@ export function AudioClipEditor() {
   // ⛔ Memoised, or the frame loop below re-registers on every render — the
   // exact defect Phase Gate 4 found in the arrangement.
   const layout = useMemo(
-    () => waveLayout({ view, problem, scrollTicks, shownTicks, width, selection, window: read }),
-    [view, problem, scrollTicks, shownTicks, width, selection, read],
+    () =>
+      waveLayout({
+        view,
+        problem,
+        scrollTicks,
+        shownTicks,
+        width,
+        selection,
+        window: read,
+        transients,
+        scanning,
+      }),
+    [view, problem, scrollTicks, shownTicks, width, selection, read, transients, scanning],
   );
 
   const frame = useCallback((): void => {
@@ -117,13 +132,17 @@ export function AudioClipEditor() {
       colours: palette.current,
       view,
       layout: { ...layout, width: drawn },
+      transients,
       peaks: peaks ?? undefined,
       window: read,
       selection,
       playheadTick,
       pending: pending.current,
     });
-  }, [view, layout, peaks, read, selection]);
+    // ⚠ `transients` is in the list because the canvas draws them: without it
+    // the markers arrive in the store and the waveform does not repaint until
+    // something else moves. ESLint's exhaustive-deps caught it.
+  }, [view, layout, peaks, read, selection, transients]);
 
   useEffect(() => {
     let handle = 0;
@@ -212,6 +231,43 @@ export function AudioClipEditor() {
           {t('editor.normalize')}
         </button>
 
+        {/* ⛔ **Where the hits are** — transient markers, carried from
+            TASK-055A. ⚠ A gesture rather than something that happens when a
+            clip opens: the scan reads the whole take, and a producer who opened
+            a clip to move its fade has not asked for that. ⚠ The same button
+            takes them off again. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={transients !== undefined}
+          disabled={scanning}
+          data-testid="audio-transients"
+          title={t('editor.transients')}
+          onClick={() => {
+            if (transients === undefined) void findTransients();
+            else clearTransients();
+          }}
+        >
+          {t('editor.transients')}
+        </button>
+
+        {/* ⛔ **The repeat a producer could never ask for.** `loop_enabled` has
+            existed since Phase 3, the arrangement has drawn the repeat marks
+            since Phase 4, and nothing in the interface could turn it on —
+            TASK-063A's neighbourhood, carried from TASK-055A. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={view.looping}
+          data-testid="audio-loop"
+          title={t('editor.repeat')}
+          onClick={() => {
+            void audioEdit({ do: 'repeat', clip: view.clip, on: !view.looping });
+          }}
+        >
+          {t('editor.repeat')}
+        </button>
+
         {/* ⛔ **A MEASURED number, not a flag.** Pressing this reads the file
             once and stores the mean it found, so the audio thread subtracts a
             constant it was handed — see `Clip::dc_offset`. */}
@@ -259,10 +315,13 @@ export function AudioClipEditor() {
         <span className="ronin-region-fill" aria-hidden="true" />
       </div>
 
-      {/* ⛔ **A rate mismatch is SAID, not discovered.** Sample-rate conversion
-          is carried from TASK-053A: a 44.1 kHz file in a 48 kHz session plays
-          at the wrong speed, and a producer wondering why their vocal is sharp
-          deserves the sentence rather than the mystery. */}
+      {/* ⛔ **A rate change is SAID, not hidden.** It used to be a warning,
+          because a 44.1 kHz file in a 48 kHz session played sharp; the
+          conversion is built now — see `ronin_explorer::resample` — so this is
+          a statement of fact rather than a problem. ⚠ It stays because a
+          resampled file is not a native one, and a producer chasing the last
+          half-decibel of a master is entitled to know which of their sources
+          are being converted. */}
       {view.sourceRate !== view.sessionRate && view.sessionRate > 0 && (
         <p className="ronin-editor-problem" role="status" data-testid="audio-rate-warning">
           {t('editor.rateMismatch', {

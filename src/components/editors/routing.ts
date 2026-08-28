@@ -15,11 +15,12 @@
  * it, so an edit made afterwards would land on a clip nobody could see.
  */
 
+import { readAttention, shareAttention } from '../../state/across';
 import { closeEditor, openClip } from '../../state/editor';
 import { closeAudioEditor, openAudioClip } from '../../state/audioEditor';
 
 /** Which editor a clip opens. */
-export type EditorKind = 'roll' | 'audio';
+export type EditorKind = 'roll' | 'drums' | 'audio';
 
 /** What the routing rule needs to know about a clip. ⚠ A subset of `ArrangementClip`. */
 export interface Routable {
@@ -27,17 +28,22 @@ export interface Routable {
   readonly id: string;
   /** `audio` or `midi`. */
   readonly content: string;
+  /** ⛔ Whether the track it sits on is a drum kit — TASK-057. */
+  readonly drumKit?: boolean;
 }
 
 /**
  * ⛔ **Which editor this clip opens.**
  *
- * ⚠ The drum grid (TASK-057) is a third answer for a MIDI clip on a drum-kit
- * track, and it belongs HERE — one more branch in this function — rather than
- * anywhere a clip is double-clicked.
+ * ⚠ Three answers, and this is the only place any of them is decided. The
+ * drum grid is the third: a MIDI clip on a track whose notes are a KIT. The kit
+ * is a property of the track rather than of the clip — see `Track::drum_kit` —
+ * so every clip on a drum track opens the grid, which is what a producer means
+ * by "my drum track".
  */
 export function editorFor(clip: Routable): EditorKind {
-  return clip.content === 'audio' ? 'audio' : 'roll';
+  if (clip.content === 'audio') return 'audio';
+  return clip.drumKit === true ? 'drums' : 'roll';
 }
 
 /**
@@ -46,11 +52,33 @@ export function editorFor(clip: Routable): EditorKind {
  * Answers whether it opened; a refusal is left in the store of the editor that
  * refused it, where the panel shows it.
  */
-export async function openEditorFor(clip: Routable): Promise<boolean> {
+export async function openEditorFor(clip: Routable, share = true): Promise<boolean> {
+  // ⛔ **And every other window opens it too** — TASK-063A, FR-008. If the
+  // editor is out on a second display, that is the window a double-click has to
+  // reach; without this, detaching the editor detaches it from the one gesture
+  // that fills it.
+  //
+  // ⚠ `share` is `false` when this call IS the answer to another window's
+  // event. The emitter hears its own event, so a listener that emitted again
+  // would put two windows in a loop — see `state/across.ts`.
+  if (share) {
+    // ⚠ The selection is left as it was: opening a clip has not changed which
+    // track a producer is working on.
+    void readAttention().then((held) => {
+      void shareAttention({
+        selected: held?.selected ?? null,
+        clip: { id: clip.id, content: clip.content, drumKit: clip.drumKit === true },
+      });
+    });
+  }
   if (editorFor(clip) === 'audio') {
     closeEditor();
     return openAudioClip(clip.id);
   }
+  // ⚠ The roll and the grid are two views of ONE open clip and ONE store —
+  // which is what makes their gestures, shortcuts and undo granularity the same
+  // by construction rather than by discipline. The `Editor` region picks the
+  // panel from the kit flag the view carries.
   closeAudioEditor();
   return openClip(clip.id);
 }

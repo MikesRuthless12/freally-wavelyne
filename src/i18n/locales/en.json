@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Add a lane",
+    "asPianoRoll": "As a piano roll",
+    "autoTools": {
+      "curve": "Curve",
+      "draw": "Draw",
+      "line": "Line",
+      "pencil": "Steps"
+    },
+    "automation": "Automation",
+    "automationFor": "Automation for {{parameter}}",
+    "automationMode": "Automation mode",
+    "automationModes": {
+      "latch": "Latch",
+      "off": "Off",
+      "read": "Read",
+      "touch": "Touch",
+      "write": "Write"
+    },
     "cc": {
       "expression": "Expression",
       "modWheel": "Mod wheel"
     },
     "ccLane": "Controller lane {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Choke group",
+    "chooseTake": "Use this take",
+    "clearAutomation": "Erase the curve",
     "clearEnvelope": "Erase the envelope",
     "clearLane": "Erase this lane",
+    "compNoTrack": "Select a track to see its takes.",
+    "deleteTake": "Delete take",
+    "deleteTakeConfirm": "This is the only way a take is ever lost. Delete it?",
+    "deleteTakeYes": "Delete it",
+    "detachKata": "Detach",
+    "drumKit": "Drum kit",
     "fold": "Fold to scale",
+    "foldVoices": "Used voices only",
+    "kata": "Kata",
     "kinds": {
       "blues": "Blues",
       "chromatic": "Chromatic",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Minor pentatonic",
       "phrygian": "Phrygian"
     },
+    "muteVoice": "Mute this voice",
     "normalize": "Normalise",
     "nothingOpen": "Double-click a clip in the arrangement to edit what is inside it.",
-    "rateMismatch": "This file is {{source}} Hz and the session runs at {{session}} Hz, so it plays at the wrong speed until it is converted.",
+    "parameter": "Parameter",
+    "parameters": {
+      "mute": "Mute",
+      "pan": "Pan",
+      "volume": "Volume"
+    },
+    "rateMismatch": "This file is {{source}} Hz and the session runs at {{session}} Hz, so it is converted as it plays.",
     "removeDc": "Remove DC",
+    "repeat": "Repeat",
     "reverse": "Reverse",
     "roll": "Piano roll for {{name}}",
+    "saveKata": "Save as Kata",
     "scale": "Scale",
     "scaleKind": "Kind of scale",
+    "shadowSize": "{{megabytes}} MB kept",
+    "shadowTakes": "{{count}} shadow takes",
     "silence": "Silence",
     "snap": "Snap",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Sixteenth note",
       "triplet": "Triplet"
     },
+    "step": "{{voice}}, step {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Tool",
     "tools": {
       "draw": "Draw",
@@ -101,6 +142,7 @@
       "stretch": "Stretch",
       "toScale": "To the scale"
     },
+    "transients": "Find hits",
     "truncated": "This pattern has more notes than the editor draws. Everything is still there and still plays.",
     "velocity": "Velocity",
     "waveform": "Waveform of {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Arm this track so the next take records it. One track at a time.",
     "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
     "audioEditor": "Drag to select a span; Alt-drag to draw a gain envelope. The edges trim, the fade handles shape. Nothing here touches the file.",
+    "automation": "Draw a curve across the clip. One sweep is one press of undo, and the shape you draw is the shape you hear.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
+    "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
+    "drumGrid": "Click a step to place a hit; drag across to fill a row. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Send the window down to the taskbar.",
     "windowRestore": "Put the window back to the size it was.",
     "zoom": "Zoom the timeline. Ctrl and the wheel zooms under the pointer."
+  },
+  "history": {
+    "branchFromHere": "Branch from here",
+    "branchName": "Branch at {{lamport}}",
+    "moments": "{{count}} moments",
+    "returnToNow": "Return to now",
+    "scrub": "Scrub the session",
+    "sessionRewind": "Session Rewind",
+    "undoToHere": "Undo to here"
   },
   "language": {
     "label": "Language"
@@ -206,6 +260,9 @@
     "trimClip": "Trim clip"
   },
   "panels": {
+    "attach": "Put back in the main window",
+    "attachHint": "Drag to move this window. The button puts the panel back.",
+    "detach": "Open in its own window",
     "editor": "Editor",
     "editorHint": "Edit the notes, velocities and automation inside the selected clip.",
     "explorer": "File Explorer",
@@ -318,8 +375,10 @@
       "settings": "Open settings"
     },
     "arrangement": {
+      "blade": "The blade",
       "end": "Go to the end of the arrangement",
-      "home": "Back to bar 1"
+      "home": "Back to bar 1",
+      "pointer": "The pointer"
     },
     "editor": {
       "clearSelection": "Clear the selection",

@@ -52,7 +52,15 @@ fromTick: number,
 /**
  * Where it ends. ⚠ Exclusive.
  */
-toTick: number, } | { "do": "removeDc", 
+toTick: number, } | { "do": "repeat", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * Whether the material repeats.
+ */
+on: boolean, } | { "do": "removeDc", 
 /**
  * Which clip.
  */

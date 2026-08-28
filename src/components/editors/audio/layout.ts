@@ -53,6 +53,20 @@ export function tickToFrame(tick: number, view: AudioEditorView): number {
   return view.sourceStartFrame + into;
 }
 
+/**
+ * ⛔ **Which tick of the clip a frame of it is** — the inverse of
+ * [[tickToFrame]].
+ *
+ * ⛔ **A transient is measured in FRAMES and drawn against TICKS**, and the
+ * conversion has to be the exact inverse of the one that reads a frame, or a
+ * marker sits a fraction of a beat away from the hit it is marking. ⚠ `frame`
+ * is from the start of the CLIP, which is what `transients` answers in.
+ */
+export function frameToTick(frame: number, view: AudioEditorView): number {
+  if (view.clipFrames <= 0) return 0;
+  return (frame / view.clipFrames) * view.lengthTicks;
+}
+
 /** What a press on the waveform is asking for. */
 export type WaveGrip =
   | { readonly kind: 'fadeIn' }

@@ -30,6 +30,8 @@ const { callBackendResult } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult,
   hasBackend: vi.fn(() => true),

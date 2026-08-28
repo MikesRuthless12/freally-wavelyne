@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Tambah jalur",
+    "asPianoRoll": "Sebagai piano roll",
+    "autoTools": {
+      "curve": "Kurva",
+      "draw": "Gambar",
+      "line": "Garis",
+      "pencil": "Langkah"
+    },
+    "automation": "Otomasi",
+    "automationFor": "Otomasi untuk {{parameter}}",
+    "automationMode": "Mode otomasi",
+    "automationModes": {
+      "latch": "Kunci",
+      "off": "Mati",
+      "read": "Baca",
+      "touch": "Sentuh",
+      "write": "Tulis"
+    },
     "cc": {
       "expression": "Ekspresi",
       "modWheel": "Roda modulasi"
     },
     "ccLane": "Jalur pengendali {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Grup choke",
+    "chooseTake": "Pakai take ini",
+    "clearAutomation": "Hapus kurva",
     "clearEnvelope": "Hapus selubung",
     "clearLane": "Hapus jalur ini",
+    "compNoTrack": "Pilih trek untuk melihat take-nya.",
+    "deleteTake": "Hapus take",
+    "deleteTakeConfirm": "Hanya ini cara sebuah take bisa hilang. Hapus?",
+    "deleteTakeYes": "Hapus",
+    "detachKata": "Lepaskan",
+    "drumKit": "Set drum",
     "fold": "Lipat ke tangga nada",
+    "foldVoices": "Hanya suara terpakai",
+    "kata": "Kata",
     "kinds": {
       "blues": "Tangga nada blues",
       "chromatic": "Kromatis",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Pentatonik minor",
       "phrygian": "Frigia"
     },
+    "muteVoice": "Bisukan suara ini",
     "normalize": "Normalkan",
     "nothingOpen": "Klik dua kali sebuah klip di aransemen untuk menyunting isinya.",
-    "rateMismatch": "Berkas ini {{source}} Hz sedangkan sesi berjalan di {{session}} Hz, jadi diputar pada kecepatan yang salah sampai dikonversi.",
+    "parameter": "Parameter",
+    "parameters": {
+      "mute": "Bisu",
+      "pan": "Pan",
+      "volume": "Volume"
+    },
+    "rateMismatch": "Berkas ini {{source}} Hz dan sesi berjalan di {{session}} Hz, jadi dikonversi saat diputar.",
     "removeDc": "Hapus DC",
+    "repeat": "Ulangi",
     "reverse": "Balik",
     "roll": "Piano roll untuk {{name}}",
+    "saveKata": "Simpan sebagai Kata",
     "scale": "Tangga nada",
     "scaleKind": "Jenis tangga nada",
+    "shadowSize": "{{megabytes}} MB disimpan",
+    "shadowTakes": "{{count}} take bayangan",
     "silence": "Senyapkan",
     "snap": "Kancing",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Seperenambelas",
       "triplet": "Triol"
     },
+    "step": "{{voice}}, langkah {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Alat",
     "tools": {
       "draw": "Gambar",
@@ -101,6 +142,7 @@
       "stretch": "Regangkan",
       "toScale": "Ke tangga nada"
     },
+    "transients": "Cari pukulan",
     "truncated": "Pola ini punya lebih banyak not daripada yang digambar editor. Semuanya masih ada dan tetap berbunyi.",
     "velocity": "Kekuatan tekan",
     "waveform": "Bentuk gelombang {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
     "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
     "audioEditor": "Seret untuk memilih rentang; Alt-seret untuk menggambar selubung gain. Tepinya memangkas, pegangan fade membentuk. Tak ada yang menyentuh berkasnya.",
+    "automation": "Gambar kurva di sepanjang klip. Satu sapuan satu undo, dan bentuk yang digambar itulah yang terdengar.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
+    "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
+    "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Kirim jendela ke bilah tugas.",
     "windowRestore": "Kembalikan jendela ke ukuran sebelumnya.",
     "zoom": "Perbesar linimasa. Ctrl dan roda memperbesar di bawah penunjuk."
+  },
+  "history": {
+    "branchFromHere": "Cabangkan dari sini",
+    "branchName": "Cabang di {{lamport}}",
+    "moments": "{{count}} momen",
+    "returnToNow": "Kembali ke sekarang",
+    "scrub": "Telusuri sesi",
+    "sessionRewind": "Putar balik sesi",
+    "undoToHere": "Urungkan sampai sini"
   },
   "language": {
     "label": "Bahasa"
@@ -206,6 +260,9 @@
     "trimClip": "Pangkas klip"
   },
   "panels": {
+    "attach": "Kembalikan ke jendela utama",
+    "attachHint": "Seret untuk memindahkan jendela ini. Tombolnya mengembalikan panel.",
+    "detach": "Buka di jendela sendiri",
     "editor": "Penyunting",
     "editorHint": "Sunting not, velositas, dan otomasi di dalam klip terpilih.",
     "explorer": "Penjelajah Berkas",
@@ -318,8 +375,10 @@
       "settings": "Buka pengaturan"
     },
     "arrangement": {
+      "blade": "Bilah",
       "end": "Ke ujung aransemen",
-      "home": "Kembali ke birama 1"
+      "home": "Kembali ke birama 1",
+      "pointer": "Penunjuk"
     },
     "editor": {
       "clearSelection": "Hapus pilihan",

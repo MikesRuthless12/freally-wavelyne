@@ -336,6 +336,68 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
     }
 }
 
+/// ⛔ **The five regions that may be detached into a window of their own** —
+/// TASK-063A, FR-008.
+///
+/// ⛔ **A LIST, not "any string the page sends".** A window label is a Tauri
+/// identity and its URL is what the front end routes on; accepting an arbitrary
+/// one would let a page open a window at a URL nobody wrote. This is the same
+/// rule `no_command_opens_a_path_from_the_page` enforces for the filesystem,
+/// applied to windows.
+///
+/// ⚠ **The arrangement is deliberately absent.** It is what the application
+/// window is *for*, and detaching it would leave a DAW with nowhere to put a
+/// clip. It also has no panel button, for the same reason.
+pub const DETACHABLE: [&str; 5] = ["explorer", "generators", "editor", "mixer", "room"];
+
+/// ⛔ **The window label prefix every detached panel carries.**
+///
+/// ⚠ It is what tells a `CloseRequested` handler that this window is a panel
+/// rather than the application — the difference between hiding it and quitting.
+pub const PANEL_PREFIX: &str = "panel-";
+
+/// Whether the page may ask for this region in a window of its own.
+#[must_use]
+pub fn is_detachable(region: &str) -> bool {
+    DETACHABLE.contains(&region)
+}
+
+/// The window label for one detached region.
+///
+/// ⚠ One function, because the label is built when the window is created and
+/// parsed when it is closed — and two spellings of it would be a window that can
+/// be opened and never put back.
+#[must_use]
+pub fn panel_label(region: &str) -> String {
+    format!("{PANEL_PREFIX}{region}")
+}
+
+/// ⛔ **Which region a window label names**, or `None` for the application's.
+///
+/// ⛔ **The LABEL is what says which panel a window is, not its URL.** A query
+/// string was tried first and does not survive `WebviewUrl::App`, which resolves
+/// against the bundle as a PATH — so the panel window loaded `about:blank` in
+/// the built application while working perfectly under `vite dev`. ⚠ Found by
+/// driving the shipped binary at Phase Gate 5; nothing else could have seen it.
+///
+/// ⚠ **And the label is Tauri's, not the page's**, which makes it the more
+/// trustworthy of the two: a window cannot claim to be a region it is not.
+#[must_use]
+pub fn region_of_label(label: &str) -> Option<&str> {
+    let region = label.strip_prefix(PANEL_PREFIX)?;
+    is_detachable(region).then_some(region)
+}
+
+/// ⛔ **Whether a window label belongs to a detached panel.**
+///
+/// ⚠ `main` is excluded explicitly rather than by relying on the prefix: a
+/// `prevent_close` that could not tell *"the producer closed a panel"* from
+/// *"the application is exiting"* would be an application that cannot be quit.
+#[must_use]
+pub fn is_panel_window(label: &str, main: &str) -> bool {
+    label != main && label.starts_with(PANEL_PREFIX)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -735,5 +797,85 @@ mod tests {
         // mid-startup and will show its own window; forcing one here is the
         // early half-drawn window this whole rule exists to prevent.
         assert_eq!(focus_target(false, false), FocusTarget::Neither);
+    }
+
+    // ── ⛔ Detachable panels — TASK-063A, FR-008 ─────────────────────────────
+
+    #[test]
+    fn only_the_five_regions_may_be_detached() {
+        for region in DETACHABLE {
+            assert!(is_detachable(region), "{region} should be detachable");
+        }
+        // ⛔ **The arrangement is not one of them**, and that is the point of
+        // having a list: it is what the window is FOR.
+        assert!(!is_detachable("arrangement"));
+    }
+
+    #[test]
+    fn a_region_the_page_invented_is_refused() {
+        // ⛔ A window label is a Tauri identity and its URL is what the front
+        // end routes on. Accepting an arbitrary one would let a page open a
+        // window at a URL nobody wrote.
+        assert!(!is_detachable("../../etc/passwd"));
+        assert!(!is_detachable("index.html?panel=mixer&x=1"));
+        assert!(!is_detachable(""));
+        assert!(
+            !is_detachable("Mixer"),
+            "the check is exact, not case-folded"
+        );
+    }
+
+    #[test]
+    fn a_panel_label_names_its_region_and_nothing_else() {
+        assert_eq!(panel_label("mixer"), "panel-mixer");
+        for region in DETACHABLE {
+            assert!(panel_label(region).starts_with(PANEL_PREFIX));
+            assert_eq!(&panel_label(region)[PANEL_PREFIX.len()..], region);
+        }
+    }
+
+    #[test]
+    fn the_main_window_is_never_mistaken_for_a_panel() {
+        // ⛔ **The application must still be quittable.** A `prevent_close` that
+        // could not tell a panel from the application would be a window that
+        // cannot be closed — and Ronin draws its own titlebar, so there is no OS
+        // chrome to fall back on.
+        assert!(!is_panel_window("main", "main"));
+        assert!(!is_panel_window("splash", "main"));
+        assert!(is_panel_window("panel-mixer", "main"));
+    }
+
+    #[test]
+    fn every_detachable_region_makes_a_panel_window() {
+        for region in DETACHABLE {
+            assert!(
+                is_panel_window(&panel_label(region), "main"),
+                "{region} would not be hidden on close"
+            );
+        }
+    }
+
+    #[test]
+    fn a_window_label_says_which_region_it_is() {
+        // ⛔ The label is what carries it — a query string does not survive
+        // `WebviewUrl::App`, which resolves against the bundle as a path.
+        for region in DETACHABLE {
+            assert_eq!(region_of_label(&panel_label(region)), Some(region));
+        }
+    }
+
+    #[test]
+    fn the_application_window_is_no_region_at_all() {
+        assert_eq!(region_of_label("main"), None);
+        assert_eq!(region_of_label("splash"), None);
+    }
+
+    #[test]
+    fn a_label_naming_something_that_is_not_a_region_is_refused() {
+        // ⚠ The same allowlist `panel_detach` checks, so a label that got past
+        // one cannot get past the other.
+        assert_eq!(region_of_label("panel-arrangement"), None);
+        assert_eq!(region_of_label("panel-"), None);
+        assert_eq!(region_of_label("panel-../../etc"), None);
     }
 }

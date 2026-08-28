@@ -21,6 +21,8 @@ const { callBackendResult } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult,
   hasBackend: vi.fn(() => true),
@@ -45,11 +47,19 @@ function view(notes: EditorNote[]): EditorView {
     lengthTicks: PPQ * 16,
     windowStartTick: 0,
     windowLengthTicks: PPQ * 16,
+    looping: false,
+    resolved: [],
     ppq: PPQ,
     scale: { root: 0, kind: 'major' },
     notes,
     ccLanes: [],
     truncated: false,
+    track: 'track-1',
+    drumKit: false,
+    drumLanes: [],
+    automation: [],
+    automationMode: 'read',
+    katas: [],
   };
 }
 

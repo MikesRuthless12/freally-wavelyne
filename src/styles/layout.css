@@ -116,6 +116,70 @@
   flex: 1;
 }
 
+/**
+ * ⛔ **Detach this region into its own window** — TASK-063A, FR-008.
+ *
+ * ⚠ **`--hit-target-min` is a FLOOR, not a size that scales.** Written first as
+ * `calc(24px * var(--ui-scale))`, which is 21.3 px at 1280 — and `resize.spec.ts`
+ * sweeps every control at eight widths and caught it. The narrow end of the
+ * range is exactly where a control must not get smaller.
+ */
+.ronin-region-detach {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: max(var(--hit-target-min), calc(24px * var(--ui-scale)));
+  height: max(var(--hit-target-min), calc(24px * var(--ui-scale)));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-2);
+  font-size: calc(12px * var(--ui-scale));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ronin-region-detach:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ronin-region-detach:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/**
+ * ⛔ **A detached panel's own titlebar** — TASK-063A, FR-008.
+ *
+ * ⚠ The window is borderless like every Ronin window, so this is the only
+ * thing a producer can grab to move it and the only way to put it back. It is
+ * the region header's height, so the two bars line up when the panel is docked
+ * beside the application.
+ */
+.ronin-panel-titlebar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--ruler-height) * var(--ui-scale));
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+}
+
+.ronin-panel-title {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ronin-region-body {
   flex: 1;
   min-height: 0;

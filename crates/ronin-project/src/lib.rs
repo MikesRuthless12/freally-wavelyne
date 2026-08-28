@@ -28,18 +28,23 @@
 //! disk, [`io`] puts it on the file system and [`template`] decides what a new
 //! session opens with. [`journal`] is what makes a crash cost nothing.
 
+pub mod automation;
 pub mod clip;
+pub mod cut;
 pub mod file;
 pub mod history;
 pub mod id;
 pub mod io;
 pub mod journal;
+pub mod kata;
 pub mod length;
 pub mod log;
 pub mod op;
 pub mod ops;
 pub mod project;
+pub mod rewind;
 pub mod source;
+pub mod takes;
 pub mod template;
 pub mod timeline;
 pub mod track;
@@ -47,7 +52,9 @@ pub mod transform;
 
 pub use clip::{Clip, ClipContent};
 pub use history::History;
-pub use id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, OpId, TrackId};
+pub use id::{
+    AudioSourceId, AuthorId, BranchId, ClipId, KataId, MidiSourceId, NoteId, OpId, TrackId,
+};
 pub use length::MAX_LENGTH_MINUTES;
 pub use log::OperationLog;
 pub use op::{Edit, OpKind, Operation, Target, Value};

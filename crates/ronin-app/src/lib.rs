@@ -247,6 +247,19 @@ pub struct ChannelStrip {
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
 pub struct SeamState {
+    /// ⛔ **Which answer this is** — TASK-063A, FR-008.
+    ///
+    /// ⛔ **Because there are now two ways this state reaches a window**: the
+    /// reply to the gesture that caused it, and the broadcast every OTHER
+    /// window hears. Those travel on different paths and there is no ordering
+    /// guarantee between them, so a window that absorbed both blindly could
+    /// take a stale one last and draw a fader back where it used to be.
+    ///
+    /// ⚠ Monotonic per process, and it counts ANSWERS rather than edits — a
+    /// plain read bumps it too. That is all it has to do: `absorb` drops
+    /// anything older than the newest it has seen.
+    #[ts(type = "number")]
+    pub serial: u64,
     /// What the File menu and the title draw from.
     pub summary: session::ProjectSummary,
     /// What the arrangement's ruler and track headers draw from.

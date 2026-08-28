@@ -87,3 +87,22 @@ export async function callBackendResult<T>(
     return { error: typeof reason === 'string' ? reason : String(reason) };
   }
 }
+
+/*
+ * ⛔ **THERE IS NO THIRD DOOR, AND THAT WAS TESTED THE HARD WAY.**
+ *
+ * A `listenBackend`/`emitBackend` pair over `@tauri-apps/api/event` lived here
+ * for one day. It is the obvious way to tell one window about another, it was
+ * wired, unit-tested and green — and it did **nothing at all** in the built
+ * application, because Tauri's core event API needs `core:event:allow-listen`
+ * and this product grants no capabilities. Both helpers swallowed the rejection,
+ * so there was no error anywhere; found only by driving the shipped binary at
+ * Phase Gate 5.
+ *
+ * ⚠ What replaced it: three counters on the meter snapshot, which is a
+ * custom URI scheme and needs no permission. See `lib/meterBridge.ts`'s
+ * `Signals` and `state/windows.ts`. ⚠ If a future task needs a genuine push
+ * channel, granting the capability is an OWNER's decision — this file's
+ * neighbour `src-tauri/src/main.rs` argues at length for keeping the permission
+ * surface at nothing.
+ */

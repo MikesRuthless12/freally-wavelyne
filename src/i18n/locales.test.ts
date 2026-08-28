@@ -54,6 +54,31 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ⚠ French spells "moments" exactly as English does.
+  'history.moments': ['fr'],
+  // ⛔ **"Kata" is a JAPANESE word this product borrowed**, and it stays the
+  // word in every language that took it from Japanese unchanged — which is
+  // every one that writes in Latin script. ⚠ The others transliterate it, and
+  // Japanese and Chinese write the character it came from.
+  'editor.kata': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ⛔ **"Take" is the studio word, borrowed unchanged.** German, Indonesian,
+  // Italian, Dutch and Brazilian Portuguese all say *take* in a studio — it is
+  // what is written on the track sheet and what an engineer says out loud.
+  // ⚠ The other thirteen translate it, and they are still checked.
+  'editor.takeLane': ['de', 'id', 'it', 'nl', 'pt-BR'],
+  // ⛔ **The automation vocabulary, where the word is genuinely the same.**
+  // ⚠ Every one of these was checked against what the language actually
+  // writes, not waved through: German and French both spell "Automation"; Dutch
+  // uses the English "Curve" in audio software; "Parameter" is the Indonesian
+  // word; and Italian and Brazilian Portuguese both write "Volume". The other
+  // twelve languages translate all of them and are still checked.
+  'editor.automation': ['de', 'fr'],
+  'editor.parameter': ['de', 'id', 'nl'],
+  'editor.parameters.volume': ['fr', 'id', 'it', 'nl', 'pt-BR'],
+  'editor.parameters.pan': ['id'],
+  'editor.autoTools.curve': ['nl'],
+  'editor.automationModes.latch': ['de'],
+  'editor.automationModes.touch': ['de'],
   // ⛔ **"Legato" is ITALIAN, and every one of these took it unchanged.** It is
   // the word printed on the score in all of them — a "translation" like German
   // *Bindebogen* names the slur mark rather than the articulation, and would be
@@ -219,6 +244,11 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'invert',
     'stretch',
   ],
+  // ⛔ **The automation lane's three pickers** — TASK-058. Every member, for
+  // the reason the others are: a prefix cannot prove each one resolves.
+  'editor.parameters': ['volume', 'pan', 'mute'],
+  'editor.autoTools': ['draw', 'pencil', 'line', 'curve'],
+  'editor.automationModes': ['read', 'write', 'latch', 'touch', 'off'],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.
   snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   // The arrangement's tool row.
@@ -232,6 +262,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // languages was not looking at half the table. Found while adding the
   // arrangement's two.
   shortcuts: [
+    'arrangement.blade',
+    'arrangement.pointer',
     'editor.quantize',
     'editor.humanize',
     'editor.legato',

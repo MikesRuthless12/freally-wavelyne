@@ -22,6 +22,7 @@
  * broken".
  */
 
+import { readAttention, shareAttention } from './across';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 
@@ -201,9 +202,25 @@ export async function reorderTracks(order: readonly string[]): Promise<void> {
   await change('mixer_reorder_tracks', { order: [...order] });
 }
 
-/** Selects a strip, or clears the selection. */
+/**
+ * Selects a strip, or clears the selection.
+ *
+ * ⛔ **And tells every other window** — TASK-063A, FR-008. The owner's rule of
+ * 2026-08-26 is that the track selected in the mixer is the track selected in
+ * the arrangement *"so if you go to record you don't record into a track you
+ * didn't expect"*. A detached mixer is one of those surfaces, so the rule has to
+ * cross the window boundary or it holds everywhere except where it matters most.
+ *
+ * ⚠ A window that hears this applies it WITHOUT emitting — see
+ * `state/across.ts`.
+ */
 export function selectStrip(track: string | null): void {
   useMixer.setState({ selected: track });
+  // ⚠ The other half of the attention is left as it was: a producer picking a
+  // track has not closed the editor.
+  void readAttention().then((held) => {
+    void shareAttention({ selected: track, clip: held?.clip ?? null });
+  });
 }
 
 /** Clears a latched clip indicator. */
