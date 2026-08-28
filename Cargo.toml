@@ -40,6 +40,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 
+# ⛔ **Content addressing for audio sources** — `AudioSource::sha256`, which is
+# what lets a room tell "the same take" from "a different take with the same
+# name" without sending the audio, and what makes an embedded source
+# de-duplicable (`prd.md` § 2.4). RustCrypto, MIT OR Apache-2.0.
+#
+# ⚠ **Not used for security.** It is a content hash; nothing in Ronin
+# authenticates with it. It is a real SHA-256 rather than a cheaper hash because
+# the value goes in the file format and on the wire in Phase 9, and changing what
+# it means later is a version break across peers.
+sha2 = "0.10"
+
 # The Rust->TypeScript type export behind the `bindings` gate. MIT.
 # Every type that crosses the Tauri seam derives `TS`, so the front end's
 # interface is generated from the struct rather than typed a second time beside

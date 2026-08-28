@@ -103,6 +103,18 @@ const GATES = [
     // and a gate that skips itself when its own output directory is missing
     // cannot fail on the one change that deletes it.
   },
+  {
+    id: 'licence',
+    title: 'installer licence shape',
+    command: 'node',
+    args: ['scripts/check-licence.mjs'],
+    // ⛔ **The installers show `LICENSE`, and the bundler decides how.** Tauri
+    // rewrites it into RTF for WiX, one source line per paragraph, inside a
+    // template that declares code page 1252 over UTF-8 bytes. So a hard-wrapped
+    // paragraph reads as a line, a gap, a line, a gap, and an em-dash is
+    // mojibake — both of which shipped. This keeps the file in the shape that
+    // renders, without making a second copy of a legal document.
+  },
   { id: 'build', title: 'Front-end build', command: 'npm', args: ['run', '--silent', 'build'] },
   {
     id: 'e2e',

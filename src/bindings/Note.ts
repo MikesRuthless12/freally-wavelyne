@@ -29,11 +29,11 @@ id: NoteId,
  * in seconds drifts the moment the tempo map changes, and then needs a test
  * to catch what the type could have prevented.
  */
-startTick: bigint, 
+startTick: number, 
 /**
  * How long it lasts, in ticks. ⚠ Zero-length notes are refused on apply.
  */
-lengthTicks: bigint, 
+lengthTicks: number, 
 /**
  * MIDI pitch, 0–127.
  */

@@ -63,7 +63,9 @@ export function Region({
           `resize.spec.ts` sweeps every element carrying it at eight widths, so
           a new toolbar joins the no-gutter gate by existing rather than by
           somebody remembering to add it to a list. */}
-      <header data-fluid-row data-hint={hint} className="ronin-region-header">
+      {/* ⛔ **No `data-hint` here.** It is on the `<section>` below, so the
+          whole region answers with it — see the note there. */}
+      <header data-fluid-row className="ronin-region-header">
         <Glyph name={glyph} size={14} />
         <h2 className="ronin-region-title" title={title}>
           {title}
@@ -100,6 +102,15 @@ export function Region({
         // titlebar, so a producer inside the mixer had no idea what they were
         // inside of. `closest` finds this from anywhere in the body.
         data-region={title}
+        // ⛔ **And its hint, for the same reason and it was the same bug.**
+        // Owner's report, 2026-08-26, with two screenshots: over the title the
+        // bar read "The timeline — every track, clip and automation lane in the
+        // project", and one pixel below it read "Ready. Point at anything to
+        // find out what it does." ⚠ `hintFrom` uses `closest`, so a control
+        // inside the region with a hint of its own still wins — this is the
+        // fallback for the region's whole body, not a new answer over the top
+        // of one.
+        data-hint={hint}
         className="ronin-region ronin-fade"
       >
         {contents}
@@ -113,9 +124,10 @@ export function Region({
       data-testid={testId}
       data-size={size}
       data-cut={cut.direction}
-      // ⛔ See the other branch: the region names itself so the status bar can
-      // say what you are inside of, from anywhere within it.
+      // ⛔ See the other branch: the region names itself, and says what it is
+      // for, so the status bar can answer both from anywhere within it.
       data-region={title}
+      data-hint={hint}
       className="ronin-region ronin-cut"
     >
       {contents}

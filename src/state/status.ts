@@ -1,13 +1,29 @@
 /**
  * What the status bar is currently saying.
  *
- * ⛔ **Two slots, not one, and the pointer wins.** Hovering and focusing are
- * two independent gestures that can both be live at the same moment — a
- * keyboard user tabs to the mixer button while the pointer happens to rest over
- * a splitter — and a single slot means whichever event fired last decides,
- * which produces a line that flickers between two controls and settles on the
- * wrong one. Keeping them apart means the rule is a *rule* ("the pointer is the
- * more deliberate gesture, so it wins") rather than a race.
+ * ⛔ **Two slots, not one, and the gesture that MOVED LAST wins.** Hovering and
+ * focusing are two independent gestures that can both be live at the same
+ * moment — a keyboard user tabs to the close button while the pointer happens
+ * to rest in the mixer — so a single slot would let whichever event fired last
+ * overwrite the other and the line would flicker between two controls. Keeping
+ * them apart makes the precedence a *rule* rather than a race.
+ *
+ * ⛔ **The rule used to be "the pointer always wins", and Phase 4 made that
+ * premise false.** It was defensible while a resting pointer usually resolved
+ * to *nothing*: regions carried `data-hint` on their header alone, so a mouse
+ * lying in a panel answered `null` and the keyboard came through. TASK-045I put
+ * the hint on the whole region — correctly, because the bar has to say what a
+ * region is for from anywhere inside it — and from that moment a **stationary**
+ * pointer almost always resolves to something. "The pointer wins" then meant a
+ * mouse abandoned mid-screen silenced the keyboard for the rest of the session,
+ * which is blank for exactly the people Ronin's full-keyboard commitment is for.
+ *
+ * ⚠ **Recency is the honest rule and it is right in both directions.** Mouse
+ * resting in the mixer, then tab to Close → the keyboard moved last, so it
+ * answers. Keyboard on Close, then move the mouse onto Play → the pointer moved
+ * last, so it answers. ⛔ It is **not** flicker-prone: the two slots still
+ * exist, so an event on one never overwrites the other's content — recency only
+ * decides which is *read*.
  *
  * ⚠ **`null` is a real state and it renders as one.** Nothing hovered, nothing
  * focused, and the bar says so in the user's language rather than going blank —
@@ -37,7 +53,26 @@ interface Where {
   readonly hint: string | null;
   /** Which region it is inside, translated. */
   readonly region: string | null;
+  /**
+   * ⛔ **When this gesture last moved**, as a monotonic count.
+   *
+   * ⚠ A counter rather than `Date.now()`. Two writes inside one millisecond are
+   * ordinary — a `focusout` and a `focusin` land in the same tick — and a clock
+   * that cannot separate them makes the precedence a coin toss. It is also the
+   * same reason the operation log is ordered by a Lamport stamp and never by a
+   * timestamp: a wall clock is not monotonic.
+   */
+  readonly at: number;
 }
+
+/**
+ * The monotonic counter behind [[Where.at]].
+ *
+ * ⚠ Module scope: there is exactly one status bar, and a counter per store
+ * instance would restart at zero in a test and make the first comparison after
+ * a reset meaningless.
+ */
+let moved = 0;
 
 interface StatusState {
   /** Where the pointer is, or `null` when it is nowhere. */
@@ -63,29 +98,47 @@ export function setStatusHint(
   // ⚠ Both null is "nowhere", which must clear the slot rather than store an
   // empty answer — otherwise the pointer would keep out-ranking the keyboard
   // long after it had left everything.
-  const where: Where | null = hint === null && region === null ? null : { hint, region };
+  moved += 1;
+  const where: Where | null = hint === null && region === null ? null : { hint, region, at: moved };
   if (source === 'pointer') useStatusState.setState({ pointer: where });
   else useStatusState.setState({ focus: where });
 }
 
 /**
+ * The two slots, most recently moved first.
+ *
+ * ⚠ A plain tuple rather than a sort: there are exactly two, and a sort over
+ * two elements is a comparator to get wrong.
+ */
+function byRecency(state: StatusState): readonly (Where | null)[] {
+  const pointerAt = state.pointer?.at ?? -1;
+  const focusAt = state.focus?.at ?? -1;
+  return pointerAt >= focusAt ? [state.pointer, state.focus] : [state.focus, state.pointer];
+}
+
+/**
  * The line to draw, or `null` for the idle text.
  *
- * ⛔ **Precedence is per FIELD, not per slot, and the difference is a bug I
- * shipped for one gate.** Resolving the whole slot first — `pointer ?? focus`,
+ * ⛔ **Precedence is per FIELD, not per slot, and the difference is a bug that
+ * shipped for one gate.** Resolving the whole slot first — take the recent one,
  * then read its hint — looks equivalent and is not: a pointer resting inside a
- * region **with no hint under it** now stores `{ hint: null, region: 'Mixer' }`,
+ * region **with no hint under it** stores `{ hint: null, region: 'Mixer' }`,
  * which is a non-null slot. It would win, its hint would be `null`, and the
- * keyboard's hint would be **silenced** — so tabbing to a control said nothing
- * whenever the mouse happened to be lying in a panel. Before the region existed
- * that slot was simply `null` and the keyboard came through.
+ * other gesture's hint would be **silenced** — so tabbing to a control said
+ * nothing whenever the mouse happened to be lying in a panel.
+ *
+ * ⚠ So: **most recent first, then the first non-null hint.** Both halves are
+ * load-bearing and each was a real defect on its own.
  *
  * ⚠ **Selectors return primitives, never a fresh object.** One building
  * `{ hint, region }` returns a new reference every render, which zustand reads
  * as a change and re-renders for ever.
  */
 export function useStatusHint(): string | null {
-  return useStatusState((state) => state.pointer?.hint ?? state.focus?.hint ?? null);
+  return useStatusState((state) => {
+    const [first, second] = byRecency(state);
+    return first?.hint ?? second?.hint ?? null;
+  });
 }
 
 /**
@@ -95,14 +148,26 @@ export function useStatusHint(): string | null {
  * this one could not answer it: `data-hint` lived on a region's header alone,
  * so standing anywhere in the mixer produced an empty line.
  *
- * ⚠ Same per-field rule as the hint: the pointer answers when it is inside
- * something, and the keyboard answers when it is not.
+ * ⚠ Same rule as the hint: most recently moved first, then the first non-null
+ * answer. A pointer that is over a control with a hint but *outside* every
+ * region must not blank the region the keyboard is in.
  */
 export function useStatusRegion(): string | null {
-  return useStatusState((state) => state.pointer?.region ?? state.focus?.region ?? null);
+  return useStatusState((state) => {
+    const [first, second] = byRecency(state);
+    return first?.region ?? second?.region ?? null;
+  });
 }
 
 /** ⚠ Tests only — lets a case start from "nothing is hovered or focused". */
 export function resetStatusForTest(): void {
   useStatusState.setState({ pointer: null, focus: null });
+}
+
+/**
+ * ⚠ Tests only — the counter, so a case can assert about recency without
+ * depending on how many writes ran before it.
+ */
+export function movesForTest(): number {
+  return moved;
 }

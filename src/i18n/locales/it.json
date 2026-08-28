@@ -5,8 +5,105 @@
     "subtitle": "Una DAW con collaborazione peer-to-peer integrata.",
     "tagline": "Quattro producer. Una sessione. Senza padrone."
   },
+  "arrangement": {
+    "addMarker": "Aggiungi un marcatore alla testina",
+    "canvas": "Linea temporale",
+    "colourNumber": "Colore {{number}}",
+    "colours": "Colori traccia",
+    "hasGenerator": "Questa traccia ha uno strumento.",
+    "importAudio": "Importa una registrazione nella traccia selezionata",
+    "markerName": "Marcatore {{number}}",
+    "metre": "Il metro del progetto: quanti movimenti ha una battuta e quanto vale ognuno.",
+    "noProject": "Nessun progetto aperto, quindi non c’è ancora nulla da arrangiare.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} su {{limit}} min",
+    "recolour": "Ricolora {{track}}",
+    "resizeTrack": "Ridimensiona {{track}}",
+    "ruler": "Righello",
+    "scrollbar": "Scorri l'arrangiamento",
+    "snap": "Aggancio",
+    "tempo": "Tempo",
+    "tool": "Strumento",
+    "zoom": "Zoom",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci"
+  },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 battuta",
+    "bars-2": "2 battute",
+    "bars-3": "3 battute",
+    "bars-4": "4 battute",
+    "off": "Nessuno",
+    "seconds-3": "3 secondi",
+    "seconds-4": "4 secondi",
+    "seconds-5": "5 secondi"
+  },
+  "editor": {
+    "addCcLane": "Aggiungi corsia",
+    "cc": {
+      "expression": "Espressione",
+      "modWheel": "Rotella di modulazione"
+    },
+    "ccLane": "Corsia controller {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Cancella l'inviluppo",
+    "clearLane": "Cancella questa corsia",
+    "fold": "Riduci alla scala",
+    "kinds": {
+      "blues": "Scala blues",
+      "chromatic": "Cromatica",
+      "dorian": "Dorico",
+      "harmonicMinor": "Minore armonica",
+      "locrian": "Locrio",
+      "lydian": "Lidio",
+      "major": "Maggiore",
+      "melodicMinor": "Minore melodica",
+      "minor": "Minore",
+      "mixolydian": "Misolidio",
+      "pentatonicMajor": "Pentatonica maggiore",
+      "pentatonicMinor": "Pentatonica minore",
+      "phrygian": "Frigio"
+    },
+    "normalize": "Normalizza",
+    "nothingOpen": "Fai doppio clic su un clip nell’arrangiamento per modificarne il contenuto.",
+    "rateMismatch": "Questo file è a {{source}} Hz e la sessione gira a {{session}} Hz, quindi suona alla velocità sbagliata finché non viene convertito.",
+    "removeDc": "Rimuovi DC",
+    "reverse": "Inverti",
+    "roll": "Piano roll di {{name}}",
+    "scale": "Scala",
+    "scaleKind": "Tipo di scala",
+    "silence": "Silenzia",
+    "snap": "Griglia",
+    "snaps": {
+      "bar": "Battuta",
+      "eighth": "Croma",
+      "half": "Minima",
+      "off": "Disattivato",
+      "quarter": "Semiminima",
+      "sixteenth": "Semicroma",
+      "triplet": "Terzina"
+    },
+    "tool": "Strumento",
+    "tools": {
+      "draw": "Disegna",
+      "erase": "Cancella",
+      "select": "Seleziona"
+    },
+    "transform": "Trasforma",
+    "transforms": {
+      "humanize": "Umanizza",
+      "invert": "Rivolta",
+      "legato": "Legato",
+      "quantize": "Quantizza",
+      "reverse": "Inverti",
+      "stretch": "Allunga",
+      "toScale": "Alla scala"
+    },
+    "truncated": "Questo pattern ha più note di quante ne disegni l’editor. Ci sono tutte e suonano ancora.",
+    "velocity": "Dinamica",
+    "waveform": "Forma d'onda di {{name}}"
   },
   "eula": {
     "agree": "Accetto",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
+    "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
+    "audioEditor": "Trascina per selezionare un intervallo; Alt-trascina per disegnare un inviluppo di guadagno. I bordi tagliano, le maniglie di dissolvenza modellano. Niente qui tocca il file.",
+    "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
+    "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
+    "marker": "Colloca un marcatore con un nome dove si trova la testina.",
+    "metre": "Metro",
+    "metronome": "Attiva i clic del metronomo e il conteggio iniziale.",
     "monitor": "Ascolta l’ingresso di questa traccia dalle uscite. Disattivato per impostazione predefinita, così un microfono non innesca il feedback.",
     "mute": "Silenzia questo canale. Silenziare un gruppo silenzia tutto ciò che contiene.",
     "panel": "Mostra o nascondi {{region}}. {{chord}}",
+    "pianoRoll": "Disegna e modifica le note di questo clip. Fai doppio clic su un altro clip per aprirlo.",
     "play": "Avvia la riproduzione.",
     "recentClear": "Svuota questo elenco. È il registro di ciò su cui hai lavorato.",
     "recentForget": "Togli questo progetto dall'elenco. Il file resta intatto.",
     "recentOpen": "Apri questo progetto.",
     "recentReveal": "Mostra questo progetto nel gestore file.",
     "record": "Apri una ripresa e registra la traccia abilitata.",
+    "removeTrack": "Elimina la traccia selezionata e tutto ciò che contiene. Un annulla riporta tutto.",
     "resume": "Riapre il dispositivo audio. Il progetto resta intatto.",
+    "ruler": "Fai clic per spostare la testina, trascina per scorrere. Alt+trascina disegna un loop. La maniglia finale imposta la durata del progetto.",
+    "scrollbar": "Trascina per percorrere l'arrangiamento. La maniglia mostra quanta parte del progetto è a schermo. Home va alla battuta 1, Fine alla fine.",
     "settings": "Apri le Impostazioni: tema, lingua, scorciatoie e dispositivi. {{chord}}",
     "showTakes": "Apre la cartella in cui vengono scritte le registrazioni.",
+    "snap": "Su quale griglia si posa un trascinamento. Adattiva segue lo zoom.",
     "solo": "Ascolta solo questo canale. Ctrl+clic per isolarne più di uno.",
     "splitter": "Trascina per ridimensionare {{region}}. Le frecce lo spostano, Home lo comprime, Fine lo ripristina.",
     "stop": "Arresta e chiudi la ripresa in scrittura.",
+    "tempo": "Battiti al minuto all’inizio del progetto. Tutto è in tick; i secondi ne derivano.",
     "titlebar": "Trascina un punto qualsiasi di questa barra per spostare la finestra. Doppio clic per ingrandirla.",
+    "tool": "Cosa fa il puntatore: selezionare, tagliare o disegnare.",
+    "trackColour": "Ricolora questa traccia. I clip senza un colore proprio la seguono.",
+    "trackKind": "Scegli che tipo di traccia creerà Aggiungi traccia.",
+    "velocityLane": "Con quanta forza è stata suonata ogni nota. Trascina sulle barre per modellare una frase.",
     "windowClose": "Chiudi la finestra ed esci.",
     "windowMaximize": "Ingrandisci la finestra a tutto schermo.",
     "windowMinimize": "Riduci la finestra nella barra delle applicazioni.",
-    "windowRestore": "Riporta la finestra alle dimensioni precedenti."
+    "windowRestore": "Riporta la finestra alle dimensioni precedenti.",
+    "zoom": "Ingrandisce la timeline. Ctrl e la rotellina ingrandiscono sotto il puntatore."
   },
   "language": {
     "label": "Lingua"
@@ -55,12 +170,21 @@
     "inputChannel": "Ingresso {{number}}",
     "inputFor": "Ingresso di {{channel}}",
     "inputNone": "Nessuno",
+    "kind": {
+      "audio": "Audio",
+      "group": "Gruppo",
+      "midi": "MIDI"
+    },
     "monitor": "Ascolta {{channel}}",
     "mute": "Silenzia {{channel}}",
     "newTrack": "Traccia {{number}}",
     "noEngine": "Nessun dispositivo audio è aperto, quindi non c’è ancora nulla da mixare.",
     "pan": "Panorama di {{channel}}",
-    "solo": "Assolo su {{channel}}"
+    "removeTrack": "Rimuovi traccia",
+    "removeTrackNamed": "Rimuovi {{track}}",
+    "renameTrack": "Rinomina {{channel}}",
+    "solo": "Assolo su {{channel}}",
+    "trackKind": "Tipo"
   },
   "op": {
     "addClip": "Aggiungi clip",
@@ -115,14 +239,20 @@
     "recoveryTitle": "C'è del lavoro non salvato dalla volta scorsa",
     "recoveryUntouched": "Il progetto salvato non è stato toccato. Non viene scritto nulla finché non salvi.",
     "redo": "Ripeti {{gesture}}",
+    "redoPlain": "Ripeti",
     "resetDefault": "Ripristina la sessione predefinita",
     "reveal": "Mostra nella cartella",
     "save": "Salva",
     "saveAs": "Salva con nome…",
     "saveAsDefault": "Salva come sessione predefinita",
     "undo": "Annulla {{gesture}}",
+    "undoPlain": "Annulla",
     "unsaved": "modifiche non salvate",
     "untitled": "Senza titolo"
+  },
+  "recording": {
+    "countIn": "Preconteggio",
+    "countInDescription": "Disattivato di default: la registrazione parte nel momento in cui premi."
   },
   "regions": {
     "arrangement": "Arrangiamento",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Apri le impostazioni"
     },
+    "arrangement": {
+      "end": "Vai alla fine dell'arrangiamento",
+      "home": "Torna alla battuta 1"
+    },
+    "editor": {
+      "clearSelection": "Annulla la selezione",
+      "delete": "Elimina la selezione",
+      "duplicateAfter": "Duplica dopo",
+      "duplicateInPlace": "Duplica sul posto",
+      "humanize": "Umanizza le note",
+      "legato": "Legato",
+      "moveDown": "Giù di una traccia",
+      "moveUp": "Su di una traccia",
+      "nudgeLeft": "Sposta a sinistra",
+      "nudgeRight": "Sposta a destra",
+      "octaveDown": "Giù di un’ottava",
+      "octaveUp": "Su di un’ottava",
+      "quantize": "Quantizza le note",
+      "reverseNotes": "Inverti le note",
+      "selectAll": "Seleziona tutto",
+      "toScale": "Porta le note sulla scala"
+    },
     "panel": {
       "editor": "Mostra o nascondi l'Editor",
       "explorer": "Mostra o nascondi Esplora file",
@@ -202,6 +354,16 @@
       "saveAs": "Salva con nome",
       "undo": "Annulla"
     }
+  },
+  "snap": {
+    "adaptive": "Adattiva",
+    "bar": "Battuta",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Disattivato",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Terzine"
   },
   "splash": {
     "loading": "Freally Ronin si sta avviando"
@@ -225,9 +387,19 @@
     "system": "Sistema",
     "toggle": "Cambia tema"
   },
+  "tool": {
+    "blade": "Taglia",
+    "draw": "Disegna",
+    "pointer": "Seleziona"
+  },
   "transport": {
+    "armedTrack": "Registra su {{track}}",
+    "countIn": "Secondi all’inizio della registrazione",
     "label": "Trasporto",
     "lastTake": "Ripresa salvata: {{path}}",
+    "metronome": "Metronomo",
+    "notPlaced": "Quella take è su disco ma non nell'arrangiamento: {{reason}}",
+    "nothingArmed": "Nessuna traccia è armata",
     "play": "Riproduci",
     "record": "Registra",
     "showTakes": "Mostra le riprese",
@@ -238,6 +410,7 @@
       "stopped": "Fermo"
     },
     "stop": "Arresta",
+    "stopRecording": "Ferma la registrazione",
     "truncated": "La ripresa è stata interrotta: {{reason}}",
     "writing": "Registrazione — {{dropped}} campioni persi"
   },

@@ -21,7 +21,7 @@ sourceId: AudioSourceId,
 /**
  * Where in those samples the clip starts.
  */
-sourceStartFrame: bigint, 
+sourceStartFrame: number, 
 /**
  * How it is fitted to the tempo map.
  */
@@ -33,7 +33,28 @@ transposeSemis: number,
 /**
  * Grid ties, for `Stretch` and `Repitch`.
  */
-warpMarkers: Array<WarpMarker>, } | { "kind": "midi", 
+warpMarkers: Array<WarpMarker>, 
+/**
+ * ⛔ **Plays backwards** — TASK-055A.
+ *
+ * ⛔ **Non-destructive, like everything in the audio editor.** It is a
+ * flag on the placement, never a rewrite of the file on disk: a
+ * producer's sample library is not ours to edit, and reversing a clip
+ * must be one press of undo rather than a lost original.
+ *
+ * ⚠ `serde(default)` so a `.ronin` written before this field opens.
+ */
+reversed: boolean, 
+/**
+ * ⛔ **Brought to a peak of 0 dBFS on playback** — TASK-055A.
+ *
+ * ⚠ A flag rather than a baked-in gain, for the same reason: the file
+ * is untouched and the number is recomputed from the source. ⚠ It
+ * stacks with [`Clip::gain_db`] and the envelope rather than replacing
+ * them — three different controls that every DAW conflates at least
+ * two of.
+ */
+normalized: boolean, } | { "kind": "midi", 
 /**
  * The pattern this placement plays.
  */

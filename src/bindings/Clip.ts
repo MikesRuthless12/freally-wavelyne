@@ -2,6 +2,7 @@
 import type { ClipContent } from "./ClipContent";
 import type { ClipId } from "./ClipId";
 import type { Fade } from "./Fade";
+import type { GainPoint } from "./GainPoint";
 import type { TrackId } from "./TrackId";
 
 /**
@@ -23,11 +24,11 @@ trackId: TrackId,
 /**
  * Where it starts on the timeline, in ticks.
  */
-startTick: bigint, 
+startTick: number, 
 /**
  * How long it plays for, in ticks.
  */
-lengthTicks: bigint, 
+lengthTicks: number, 
 /**
  * How far into the source the clip begins, in ticks.
  *
@@ -35,7 +36,7 @@ lengthTicks: bigint,
  * moving this drags the material along with the clip, which is a move
  * rather than a trim.
  */
-contentOffsetTicks: bigint, 
+contentOffsetTicks: number, 
 /**
  * Whether the content repeats to fill `length_ticks`.
  */
@@ -64,6 +65,41 @@ name: string,
  * Whether it is muted.
  */
 muted: boolean, 
+/**
+ * ⛔ **The clip's own gain envelope** — TASK-055A, FR-021's audio editor.
+ *
+ * ⛔ **A THIRD thing, distinct from the clip's fixed [`Self::gain_db`] and
+ * from the track's automation.** Every DAW conflates at least two of them;
+ * keeping them apart is what lets a producer duck one word of a vocal
+ * without touching the clip's level or writing automation the mix will
+ * fight later.
+ *
+ * ⚠ **In ticks from the start of the CLIP**, not the source and not the
+ * timeline — so it moves with the clip and survives a trim from the left.
+ *
+ * ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+ * opens.
+ */
+gainPoints: Array<GainPoint>, 
+/**
+ * ⛔ **The DC offset to subtract on playback** — TASK-055A.
+ *
+ * ⛔ **A MEASURED number, not a flag.** Removing DC means subtracting the
+ * file's mean sample value, and that mean can only come from reading the
+ * file. Storing the measurement rather than a `bool` keeps the audio
+ * thread from computing one, and makes the removal *reproducible*: the
+ * same clip subtracts the same constant on every machine that opens the
+ * project, whether or not the samples are still on that disk.
+ *
+ * ⚠ It lives here beside [`Self::gain_db`] and [`Self::gain_points`]
+ * rather than on the content, because it is the fourth thing done to this
+ * placement's level — and because [`ClipContent`] is `Eq`, which a float
+ * would take away from it.
+ *
+ * ⚠ Zero is "no removal", which is what an older `.ronin` defaults to —
+ * so a file written before this field opens and sounds as it did.
+ */
+dcOffset: number, 
 /**
  * What it points at.
  */

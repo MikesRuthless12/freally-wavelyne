@@ -1,0 +1,416 @@
+/**
+ * The arrangement view — the surface a producer lives in.
+ *
+ * ```
+ * ┌────────────┬──────────────────────────────────────────────┐
+ * │  toolbar   │  snap · zoom · tool · length                 │
+ * ├────────────┼──────────────────────────────────────────────┤
+ * │  (corner)  │  Ruler — bars, markers, loop, end, playhead   │
+ * ├────────────┼──────────────────────────────────────────────┤
+ * │  Track     │                                              │
+ * │  headers   │  Timeline canvas — grid, clips, playhead      │
+ * │  (DOM)     │                                              │
+ * └────────────┴──────────────────────────────────────────────┘
+ * ```
+ *
+ * ⛔ **The headers scroll with the canvas and the canvas scrolls with the
+ * ruler.** One scroll position, held in the store, rather than three elements
+ * kept in step by three listeners — which is how a ruler ends up a few pixels
+ * out from the clips it is measuring.
+ *
+ * ⚠ **The empty state is honest.** Outside Tauri there is no project, so it says
+ * so rather than drawing an arrangement of nothing.
+ */
+
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { SNAP_MODES, type SnapMode } from '../../lib/bars';
+import type { PointerDrag } from '../../lib/pointerDrag';
+import {
+  MAX_PIXELS_PER_TICK,
+  MIN_PIXELS_PER_TICK,
+  SUBTICKS_PER_TICK,
+  addMarker,
+  dismissArrangementProblem,
+  importAudio,
+  refreshArrangement,
+  setSnap,
+  setTempo,
+  setTimeSignature,
+  setTool,
+  setTrackParent,
+  zoomAt,
+} from '../../state/arrangement';
+import { playheadNow, watchMeters } from '../../state/meters';
+import { TOOLS, useArrangement, useMixer } from '../../state/seam';
+
+import { Readout } from './Readout';
+import { rowsIn, rowsOf, totalHeight } from './layout';
+import { Ruler } from './Ruler';
+import { Scrollbar } from './Scrollbar';
+import { Timeline } from './Timeline';
+import { TrackHeader } from './TrackHeader';
+
+/**
+ * ⛔ **The metres a producer can choose from.**
+ *
+ * ⚠ A short list rather than two free number fields. `check` refuses a
+ * denominator that is not a power of two, so a field that let a producer type
+ * 4/5 would be a field whose job was to tell them no — and the metres a DAW
+ * actually gets asked for fit on one screen. ⚠ A project file may carry
+ * anything, so a metre that is not on this list is added to it below rather than
+ * silently redrawn as one that is.
+ */
+const STOCK_METRES = [
+  '4/4',
+  '3/4',
+  '2/4',
+  '6/8',
+  '9/8',
+  '12/8',
+  '5/4',
+  '7/8',
+  '5/8',
+  '2/2',
+  '3/8',
+  '7/4',
+];
+
+export function Arrangement() {
+  const { t } = useTranslation();
+  const view = useArrangement((state) => state.view);
+  // ⚠ The project's opening metre. `setTimeSignature` writes mark zero, which
+  // is what this field edits — a metre change part-way through is a ruler
+  // gesture and is not built (see HANDOFF).
+  const signature = view?.timeSigMap[0] ?? { tick: 0, numerator: 4, denominator: 4 };
+  const METRES = STOCK_METRES.includes(`${signature.numerator}/${signature.denominator}`)
+    ? STOCK_METRES
+    : [`${signature.numerator}/${signature.denominator}`, ...STOCK_METRES];
+  const scrollY = useArrangement((state) => state.scrollY);
+  const snap = useArrangement((state) => state.snap);
+  const tool = useArrangement((state) => state.tool);
+  const zoom = useArrangement((state) => state.pixelsPerTick);
+  const problem = useArrangement((state) => state.problem);
+  // ⚠ The same selection the mixer's strips use. Two selections would be two
+  // answers to "which track am I working on".
+  const selected = useMixer((state) => state.selected);
+  /**
+   * Which header is being dragged, and which one it would fold into.
+   *
+   * ⚠ **State, and it is affordable.** This was a ref while the gesture was an
+   * HTML5 drag, because `dragover` fires many times a second over the same id
+   * and nothing drew the value. `startPointerDrag` reports a target only when
+   * it *changes*, and folding a track into a group is a gesture a producer has
+   * to be able to aim.
+   */
+  const [draggingHeader, setDraggingHeader] = useState<string | null>(null);
+  const [overHeader, setOverHeader] = useState<string | null>(null);
+
+  useEffect(() => {
+    // ⚠ `refreshArrangement` reads the clips too — see its note.
+    void refreshArrangement();
+  }, []);
+
+  // ⛔ **The playhead comes from the meter snapshot**, so the poller has to be
+  // running for the arrangement even when the mixer panel is hidden. It is
+  // reference-counted, so both surfaces asking for it is one loop.
+  useEffect(() => watchMeters(), []);
+
+  if (view === undefined) {
+    return (
+      <p className="ronin-region-empty" data-testid="arrangement-empty">
+        {t('arrangement.noProject')}
+      </p>
+    );
+  }
+
+  const rows = rowsOf(view.tracks);
+  const visible = rowsIn(rows, scrollY, 4096);
+  /**
+   * Where the playhead is, in ticks — where an import or a marker lands.
+   *
+   * ⛔ **Read, not subscribed.** This is used by two `onClick` handlers and
+   * nothing else, and `usePlayhead()` here re-rendered the whole arrangement
+   * subtree at frame rate: `rowsOf` rebuilding two hundred `Row` objects twelve
+   * thousand times a second, every visible `TrackHeader` re-rendered with fresh
+   * closures, and both canvases re-registering their `requestAnimationFrame`
+   * loops — for a number nothing was drawing. See `playheadNow`.
+   *
+   * ⚠ A function rather than a value: it is called when a button is pressed,
+   * which is the only moment it is needed and the only moment it is right.
+   */
+  const atTick = (): number => {
+    const now = playheadNow();
+    return now === null ? 0 : now.position / SUBTICKS_PER_TICK;
+  };
+  const selectedIsAudio = view.tracks.find((track) => track.id === selected)?.kind === 'audio';
+
+  /**
+   * ⛔ **Folding a track into a group, on pointer events** — see
+   * `lib/pointerDrag.ts`. The HTML5 version this replaces never fired inside
+   * WebView2, which gives every in-page drag to Tauri's file-drop handler.
+   */
+  const regroup: PointerDrag = {
+    group: 'track-header',
+    onStart: setDraggingHeader,
+    onOver: setOverHeader,
+    onEnd: (dragged, onto) => {
+      setDraggingHeader(null);
+      setOverHeader(null);
+      if (onto === null || dragged === onto) return;
+      const target = view.tracks.find((entry) => entry.id === onto);
+      // ⛔ Onto a group folds it in; onto anything else takes it out. ⚠ A fold
+      // that would make a track its own ancestor is refused by the model with a
+      // sentence, not by a silent no-op here.
+      void setTrackParent(dragged, target?.kind === 'group' ? onto : null);
+    },
+  };
+
+  return (
+    <div className="ronin-arrangement" data-testid="arrangement">
+      <div data-fluid-row className="ronin-arr-toolbar">
+        <label className="ronin-arr-field">
+          <span className="ronin-strip-input-label">{t('arrangement.snap')}</span>
+          <select
+            value={snap}
+            aria-label={t('arrangement.snap')}
+            data-hint={t('hints.snap')}
+            data-testid="arrangement-snap"
+            onChange={(event) => {
+              setSnap(event.target.value as SnapMode);
+            }}
+          >
+            {SNAP_MODES.map((mode) => (
+              <option key={mode} value={mode}>
+                {t(`snap.${mode}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="ronin-arr-tools" role="group" aria-label={t('arrangement.tool')}>
+          {TOOLS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className="ronin-strip-button"
+              data-role="tool"
+              aria-pressed={tool === option}
+              aria-label={t(`tool.${option}`)}
+              title={t(`tool.${option}`)}
+              data-hint={t('hints.tool')}
+              data-testid={`arrangement-tool-${option}`}
+              onClick={() => {
+                setTool(option);
+              }}
+            >
+              {option === 'pointer' ? '⌖' : option === 'blade' ? '⁄' : '✎'}
+            </button>
+          ))}
+        </div>
+
+        <div className="ronin-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            aria-label={t('arrangement.zoomOut')}
+            data-hint={t('hints.zoom')}
+            data-testid="arrangement-zoom-out"
+            disabled={zoom <= MIN_PIXELS_PER_TICK}
+            onClick={() => {
+              zoomAt(1 / 1.4, 0);
+            }}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className="ronin-strip-button"
+            aria-label={t('arrangement.zoomIn')}
+            data-hint={t('hints.zoom')}
+            data-testid="arrangement-zoom-in"
+            disabled={zoom >= MAX_PIXELS_PER_TICK}
+            onClick={() => {
+              zoomAt(1.4, 0);
+            }}
+          >
+            +
+          </button>
+        </div>
+
+        {/* ⛔ **Tempo and metre live on the timeline, not in a dialog.** § 6:
+            everything is in ticks and seconds are derived, so this is the one
+            number that decides what a bar is worth. */}
+        <label className="ronin-arr-field">
+          <span className="ronin-strip-input-label">{t('arrangement.tempo')}</span>
+          {/* ⛔ **It commits when the producer has FINISHED typing**, not on
+              every keystroke. Retyping 120 as 128 committed three operations —
+              three undo presses to take back — and passed through 12 BPM on the
+              way. Clearing the field to retype was impossible: `Number('')` is
+              0, the model refused it, the refusal re-rendered, and the
+              controlled value snapped back mid-keystroke. Found by the Phase
+              Gate review. ⚠ `defaultValue` with a key, so the field is the
+              producer's while they are in it and re-seeds when the project's
+              tempo changes underneath them. */}
+          <input
+            key={view.tempoMap[0]?.bpm ?? 120}
+            type="number"
+            className="ronin-arr-number"
+            min={5}
+            max={999}
+            step={0.1}
+            defaultValue={Math.round((view.tempoMap[0]?.bpm ?? 120) * 10) / 10}
+            aria-label={t('arrangement.tempo')}
+            data-hint={t('hints.tempo')}
+            data-testid="arrangement-tempo"
+            onBlur={(event) => {
+              const bpm = Number(event.target.value);
+              // ⚠ Refused rather than clamped: the model owns the range, and a
+              // clamp here would move a producer's number without saying so.
+              // ⚠ An empty field is somebody mid-edit, not a request for 0 BPM.
+              if (event.target.value.trim() !== '' && Number.isFinite(bpm)) void setTempo(bpm);
+            }}
+            onKeyDown={(event) => {
+              // ⚠ `Enter` commits without leaving the field, which is what a
+              // producer expects from a number they just typed.
+              if (event.key === 'Enter') event.currentTarget.blur();
+            }}
+          />
+        </label>
+
+        {/* ⛔ **The metre, beside the tempo, because they answer the same
+            question.** `setTimeSignature` has existed since TASK-051, the model
+            has carried the map since Phase 3, `bars.ts` reads it and the ruler
+            draws it — and **nothing in the interface could change it**. TASK-051
+            was ticked for both. */}
+        <label className="ronin-arr-field">
+          <span className="ronin-strip-input-label">{t('arrangement.metre')}</span>
+          {/* ⚠ A picker, not two number fields. The denominators a DAW
+              supports are a short list, and free-typing invites 4/5 — which the
+              model refuses, so the producer would be told no by a field that let
+              them type it. */}
+          <select
+            className="ronin-arr-select"
+            value={`${signature.numerator}/${signature.denominator}`}
+            aria-label={t('arrangement.metre')}
+            data-hint={t('hints.metre')}
+            data-testid="arrangement-metre"
+            onChange={(event) => {
+              const [top, bottom] = event.target.value.split('/');
+              const numerator = Number(top);
+              const denominator = Number(bottom);
+              if (Number.isFinite(numerator) && Number.isFinite(denominator)) {
+                void setTimeSignature(numerator, denominator);
+              }
+            }}
+          >
+            {METRES.map((metre) => (
+              <option key={metre} value={metre}>
+                {metre}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          className="ronin-strip-button"
+          aria-label={t('arrangement.addMarker')}
+          title={t('arrangement.addMarker')}
+          data-hint={t('hints.marker')}
+          data-testid="arrangement-add-marker"
+          onClick={() => {
+            void addMarker(
+              atTick(),
+              t('arrangement.markerName', { number: view.markers.length + 1 }),
+            );
+          }}
+        >
+          ⚑
+        </button>
+
+        {/* ⛔ **TASK-049's other half is the File Explorer panel**, which does
+            not exist yet. Until it does, this is what makes importing reachable
+            rather than built-and-unusable — and a picker's result is
+            trustworthy for exactly the reason a drop's is: a page can hand a
+            command any string, but it cannot pick a file for somebody. */}
+        <button
+          type="button"
+          className="ronin-strip-button"
+          aria-label={t('arrangement.importAudio')}
+          title={t('arrangement.importAudio')}
+          data-hint={t('hints.import')}
+          disabled={!selectedIsAudio}
+          data-testid="arrangement-import"
+          onClick={() => {
+            if (selected !== null) void importAudio(selected, atTick());
+          }}
+        >
+          ⇱
+        </button>
+
+        {/* ⛔ **Where the playhead is, where the track ends, and the ceiling.**
+            TASK-045A wants the limit said out loud rather than discovered at a
+            refused drop; the owner wanted the other two beside it. It runs its
+            own frame loop — see `Readout`. */}
+        <Readout view={view} />
+
+        <span className="ronin-region-fill" aria-hidden="true" />
+      </div>
+
+      {problem !== undefined && (
+        <p className="ronin-arr-problem" role="status" data-testid="arrangement-problem">
+          {problem}
+          <button
+            type="button"
+            className="ronin-strip-button"
+            aria-label={t('project.dismiss')}
+            onClick={dismissArrangementProblem}
+          >
+            ✕
+          </button>
+        </p>
+      )}
+
+      <div className="ronin-arr-grid">
+        <div className="ronin-arr-corner" aria-hidden="true" />
+        <Ruler />
+
+        <div className="ronin-arr-headers" data-testid="arrangement-headers">
+          {/* ⚠ Virtualised: only the rows on screen exist as elements, and they
+              are offset by the scroll rather than scrolled natively — one
+              scroll position for the whole surface. */}
+          <div
+            className="ronin-arr-headers-inner"
+            style={{ height: `${totalHeight(rows)}px`, transform: `translateY(${-scrollY}px)` }}
+          >
+            {visible.map((row) => (
+              <div
+                key={row.track.id}
+                style={{ position: 'absolute', top: `${row.top}px`, insetInline: 0 }}
+              >
+                <TrackHeader
+                  track={row.track}
+                  regroup={regroup}
+                  dragging={row.track.id === draggingHeader}
+                  dropTarget={row.track.id === overHeader}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Timeline />
+
+        {/* ⛔ **A real horizontal scrollbar** — owner's requirement:
+            *"i need to be able to see the entire workspace if i want to, not
+            just with zoom."* ⚠ In the timeline's own grid column, so its
+            width is the timeline's width and the thumb cannot be measured
+            against anything else. */}
+        <div className="ronin-arr-corner" aria-hidden="true" />
+        <Scrollbar />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,537 @@
+/*
+ * The arrangement view — Phase 4.
+ *
+ * ⛔ **A fixed frame with one scroll position.** The ruler, the headers and the
+ * canvas are three elements showing one timeline, and they are kept in step by
+ * *sharing* the scroll rather than by three listeners agreeing about it — which
+ * is how a ruler ends up a few pixels out from the clips it is measuring.
+ *
+ * ⚠ **Almost nothing here is a colour.** The clips, the grid and the playhead
+ * are painted on a canvas, which cannot read a `var(--token)` — the palette is
+ * resolved once per frame in `draw.ts` and passed in. What is left in this file
+ * is the frame around it.
+ */
+
+.ronin-arrangement {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* ── The toolbar ───────────────────────────────────────────────────────────*/
+.ronin-arr-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.ronin-arr-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-arr-field select {
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ The tempo. `font-variant-numeric: tabular-nums` so the field does not
+ * change width as the digits change — a control that jitters while you type in
+ * it is one nobody trusts. */
+.ronin-arr-number {
+  width: calc(var(--space-8) * var(--ui-scale));
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* ⛔ **The metre picker, beside the tempo.** `setTimeSignature` has existed
+   since TASK-051 and nothing in the interface could reach it.
+
+   ⚠ Sized like the number field it sits next to, so the pair reads as one
+   control group rather than as a field and a dropdown that happen to be
+   adjacent. */
+.ronin-arr-select {
+  min-width: calc(var(--space-8) * var(--ui-scale));
+  min-height: var(--hit-target-min);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-arr-tools,
+.ronin-arr-zoom {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* ⛔ How long the project is, and what the ceiling is — TASK-045A wants the
+ * limit said out loud rather than discovered at a refused drop. */
+.ronin-arr-length {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A refusal, in the producer's words — "118.4 minutes in, and a Ronin project
+ * runs to 120 minutes" is a sentence somebody can act on. */
+.ronin-arr-problem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+/* ── The grid ──────────────────────────────────────────────────────────────*/
+.ronin-arr-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  /* ⚠ The header column is fixed and the timeline takes everything left over —
+   * § F-35 applied to the arrangement: the space a resize adds goes to the
+   * thing a producer wants more of. */
+  grid-template-columns: var(--track-header-width) minmax(0, 1fr);
+  /* ⛔ A third row for the horizontal scrollbar — owner's requirement. It
+   * sits under the timeline and shares its column, so the thumb's travel is
+   * measured against exactly the width the clips are drawn in. */
+  grid-template-rows: var(--ruler-height) minmax(0, 1fr) var(--scrollbar-size);
+}
+
+/* ⛔ **The horizontal scrollbar.** A wheel modifier is not a way to see how
+ * long your song is; a proportional thumb is. ⚠ Drawn even when there is
+ * nothing to scroll, so the layout does not jump when a project opens. */
+.ronin-arr-scrollbar {
+  position: relative;
+  overflow: hidden;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+  /* ⛔ A pointer gesture, so the bar must not be a pannable surface itself. */
+  touch-action: none;
+}
+
+.ronin-arr-scrollbar[aria-disabled='true'] .ronin-arr-thumb {
+  opacity: 0.4;
+}
+
+.ronin-arr-scrollbar:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.ronin-arr-thumb {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-text-3);
+  cursor: grab;
+}
+
+.ronin-arr-thumb:hover {
+  background: var(--color-primary);
+}
+
+.ronin-arr-corner {
+  border-inline-end: 1px solid var(--color-border);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ronin-arr-ruler {
+  position: relative;
+  min-width: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ronin-arr-headers {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ronin-arr-headers-inner {
+  position: relative;
+  inset-inline: 0;
+}
+
+.ronin-arr-canvas {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* ⛔ The blade's cursor. A tool whose cursor does not change is a tool nobody
+ * knows is armed — and the blade deletes nothing but it does cut, which is a
+ * change a producer should see coming. */
+.ronin-arr-canvas[data-tool='blade'] {
+  cursor: crosshair;
+}
+
+.ronin-arr-canvas[data-tool='draw'] {
+  cursor: cell;
+}
+
+.ronin-arr-canvas:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.ronin-arr-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── One track's header ────────────────────────────────────────────────────*/
+.ronin-track-header {
+  position: relative;
+  display: flex;
+  /* ⚠ `stretch`, so the kind badge runs the full height of the row beside a
+   * body that is now two lines rather than one. */
+  align-items: stretch;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow: hidden;
+  /* ⛔ **A pointer drag, not an HTML5 one** — see `lib/pointerDrag.ts`. Without
+   * this, a touch or pen drag on a header scrolls the surface instead of
+   * folding the track. */
+  touch-action: none;
+}
+
+/* ⛔ **The name gets its own line.** Six 24 px hit targets and a 196 px header
+ * leave about ten pixels for a track name — the arrangement shipped at Phase 4
+ * with headers whose names were an ellipsis and nothing else. Stacking is what
+ * every DAW does, and it costs nothing: a row short enough not to fit two lines
+ * already hides its buttons. */
+.ronin-track-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.ronin-track-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ⛔ **Audio and MIDI differ by SHAPE as well as by colour.** Colour alone is
+ * not a signal — the badge is a different silhouette per kind, so the
+ * distinction survives a monochrome display and every kind of colour blindness.
+ * The bar is the kind's colour and the shape is the glyph inside it. */
+.ronin-track-kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-4) * var(--ui-scale));
+  align-self: stretch;
+  border-inline-start: 3px solid currentcolor;
+}
+
+.ronin-track-kind[data-kind='group'] {
+  border-inline-start-style: double;
+  border-inline-start-width: 5px;
+}
+
+.ronin-track-kind[data-kind='midi'] {
+  border-inline-start-style: dashed;
+}
+
+.ronin-track-header[data-selected='true'] {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+/* ⛔ **A drag a producer can aim.** The dragged header dims and the one it would
+ * land on carries a line along the edge it would arrive at. Without either, a
+ * pointer drag is indistinguishable from a stuck click — which is how the HTML5
+ * version went a whole phase without anybody noticing it did nothing. */
+.ronin-track-header[data-dragging='true'] {
+  opacity: 0.5;
+}
+
+.ronin-track-header[data-drop-target='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.ronin-track-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-track-name-field {
+  min-width: 0;
+  flex: 1;
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ A MIDI track with no instrument makes no sound, and this is the difference
+ * a producer needs to see before they wonder why. */
+.ronin-track-badge {
+  flex: none;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+}
+
+.ronin-track-buttons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.ronin-track-colours {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  inset-block-start: 100%;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-float);
+}
+
+.ronin-track-swatch {
+  width: var(--hit-target-min);
+  height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ The height grab. Along the bottom edge, where every DAW puts it — and it
+ * commits one operation on release rather than one per pixel. */
+.ronin-track-resize {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 5px;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.ronin-track-resize:hover {
+  background: var(--color-primary);
+}
+
+/* ⚠ A short track hides its buttons rather than overflowing them — the mixer
+ * strip is where those live at any height, and a row 28 px tall has room for a
+ * name or for six buttons but not for both. */
+.ronin-track-header[data-short='true'] .ronin-track-badge {
+  display: none;
+}
+
+/* ⛔ **The piano roll** — TASK-055, FR-021.
+
+   ⚠ It lives in this file rather than one of its own because it shares the
+   arrangement's canvas idiom and its tokens: one surface, one ruler, one grid.
+   A second stylesheet would be a second set of answers about what a grid line
+   is worth. */
+.ronin-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ronin-roll-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ronin-roll-name {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-roll-group {
+  display: flex;
+  gap: 2px;
+}
+
+.ronin-roll-field {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.ronin-roll-button {
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-roll-button:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ Pressed reads the same as Mute, Solo and the metronome do. */
+.ronin-roll-button[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+}
+
+.ronin-roll-select {
+  min-height: var(--hit-target-min);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ **The roll takes the height that is left, and the lane does not.** A
+   velocity lane that grew with the window would push the notes off the top of
+   a short editor — and the editor is the region a producer shrinks first. */
+.ronin-roll-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ronin-roll-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.ronin-roll-canvas[data-tool='draw'] {
+  cursor: crosshair;
+}
+
+.ronin-roll-canvas[data-tool='erase'] {
+  cursor: not-allowed;
+}
+
+.ronin-roll-velocity {
+  position: relative;
+  flex: 0 0 72px;
+  overflow: hidden;
+  cursor: ns-resize;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-roll-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ⚠ Same shape as the arrangement's refusal, including the dismiss button —
+   a refusal a producer cannot clear is one that stays on the screen. */
+.ronin-editor-problem {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ⛔ **A controller lane** — TASK-055, FR-021. Same fixed height as the
+   velocity lane and for the same reason: lanes that grew with the window would
+   push the notes off the top of a short editor. */
+.ronin-roll-cc {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+.ronin-roll-cc-head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1);
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+.ronin-roll-cc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-roll-cc-surface {
+  position: relative;
+  height: 56px;
+  overflow: hidden;
+  cursor: crosshair;
+}

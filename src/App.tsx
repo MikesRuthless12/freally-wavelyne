@@ -31,6 +31,9 @@ import { StatusBar } from './components/status/StatusBar';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { actionFor, isTyping } from './lib/shortcuts';
+import { commandFor, isEditorAction } from './components/editors/gestures';
+import { runEditorCommand, scrollToEnd, scrollToStart } from './state/arrangement';
+import { runRollCommand } from './state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from './state/project';
 import { PANELS, togglePanel, useSettingsOpen } from './state/layout';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
@@ -99,6 +102,49 @@ export default function App() {
         if (isTyping(event.target)) return;
         event.preventDefault();
         void run();
+        return;
+      }
+
+      // ⛔ **Home and End move the arrangement's view** — owner's
+      // requirement. ⚠ `defaultPrevented` is the whole guard: a fader, a
+      // knob and a splitter all bind `Home`/`End` to their own minimum and
+      // maximum and all of them call `preventDefault`, and this listener is on
+      // the window so it runs after they have. Without the check, pulling a
+      // fader to minimum would also throw the timeline back to bar 1.
+      if (action === 'arrangement.home' || action === 'arrangement.end') {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        event.preventDefault();
+        if (action === 'arrangement.home') scrollToStart();
+        else scrollToEnd();
+        return;
+      }
+
+      // ⛔ **The editor gesture set — TASK-054, FR-021.** One set across the
+      // arrangement, the piano roll, the drum grid and the automation lane, so
+      // it is dispatched from the one window listener like everything else.
+      //
+      // ⚠ **Guarded exactly as Home and End are**, and for the same reasons:
+      // `isTyping` keeps `Mod+A` from stealing select-all inside a track-name
+      // field, and `defaultPrevented` keeps the arrows off a fader — a slider
+      // binds them to its own step and calls `preventDefault`, and this
+      // listener is on the window so it runs afterwards.
+      if (isEditorAction(action)) {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        const command = commandFor(action);
+        if (command === undefined) return;
+        event.preventDefault();
+        // ⛔ **WHICH surface the keys act on is decided by focus.** Two
+        // editors answer the same chords — the arrangement moves clips, the
+        // piano roll moves notes — and a rule like *"the editor wins if it is
+        // open"* would take `Delete` away from the arrangement for the rest of
+        // the session the first time a clip was opened.
+        //
+        // ⚠ `runRollCommand` answers `false` when nothing is open, so the
+        // arrangement still gets the key even with the region showing and
+        // empty.
+        const inRoll = document.activeElement?.closest('[data-testid="region-editor"]') != null;
+        if (inRoll && runRollCommand(command)) return;
+        runEditorCommand(command);
         return;
       }
 

@@ -5,8 +5,105 @@
     "subtitle": "DAW z wbudowaną współpracą peer-to-peer.",
     "tagline": "Czterech producentów. Jedna sesja. Bez pana."
   },
+  "arrangement": {
+    "addMarker": "Dodaj znacznik przy głowicy",
+    "canvas": "Oś czasu",
+    "colourNumber": "Kolor {{number}}",
+    "colours": "Kolory ścieżki",
+    "hasGenerator": "Na tej ścieżce jest instrument.",
+    "importAudio": "Zaimportuj nagranie na wybraną ścieżkę",
+    "markerName": "Znacznik {{number}}",
+    "metre": "Metrum projektu - ile miar ma takt i ile warta jest jedna miara.",
+    "noProject": "Żaden projekt nie jest otwarty, więc nie ma jeszcze czego aranżować.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} z {{limit}} min",
+    "recolour": "Zmień kolor {{track}}",
+    "resizeTrack": "Zmień wysokość {{track}}",
+    "ruler": "Linijka",
+    "scrollbar": "Przewijanie aranżacji",
+    "snap": "Przyciąganie",
+    "tempo": "Tempo",
+    "tool": "Narzędzie",
+    "zoom": "Powiększenie",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz"
+  },
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 takt",
+    "bars-2": "2 takty",
+    "bars-3": "3 takty",
+    "bars-4": "4 takty",
+    "off": "Brak",
+    "seconds-3": "3 sekundy",
+    "seconds-4": "4 sekundy",
+    "seconds-5": "5 sekundy"
+  },
+  "editor": {
+    "addCcLane": "Dodaj pas",
+    "cc": {
+      "expression": "Ekspresja",
+      "modWheel": "Koło modulacji"
+    },
+    "ccLane": "Pas kontrolera {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Wymaż obwiednię",
+    "clearLane": "Wymaż ten pas",
+    "fold": "Zwiń do skali",
+    "kinds": {
+      "blues": "Bluesowa",
+      "chromatic": "Chromatyczna",
+      "dorian": "Dorycka",
+      "harmonicMinor": "Molowa harmoniczna",
+      "locrian": "Lokrycka",
+      "lydian": "Lidyjska",
+      "major": "Durowa",
+      "melodicMinor": "Molowa melodyczna",
+      "minor": "Molowa",
+      "mixolydian": "Miksolidyjska",
+      "pentatonicMajor": "Pentatonika durowa",
+      "pentatonicMinor": "Pentatonika molowa",
+      "phrygian": "Frygijska"
+    },
+    "normalize": "Normalizuj",
+    "nothingOpen": "Kliknij dwukrotnie klip w aranżacji, aby edytować jego zawartość.",
+    "rateMismatch": "Ten plik ma {{source}} Hz, a sesja działa w {{session}} Hz, więc odtwarza się w złym tempie, dopóki nie zostanie przekonwertowany.",
+    "removeDc": "Usuń DC",
+    "reverse": "Odwróć",
+    "roll": "Pianola dla {{name}}",
+    "scale": "Skala",
+    "scaleKind": "Rodzaj skali",
+    "silence": "Wycisz",
+    "snap": "Przyciąganie",
+    "snaps": {
+      "bar": "Takt",
+      "eighth": "Ósemka",
+      "half": "Półnuta",
+      "off": "Wyłączone",
+      "quarter": "Ćwierćnuta",
+      "sixteenth": "Szesnastka",
+      "triplet": "Triola"
+    },
+    "tool": "Narzędzie",
+    "tools": {
+      "draw": "Rysuj",
+      "erase": "Wymaż",
+      "select": "Zaznacz"
+    },
+    "transform": "Przekształć",
+    "transforms": {
+      "humanize": "Humanizuj",
+      "invert": "Odwróć w pionie",
+      "legato": "Legato",
+      "quantize": "Kwantyzuj",
+      "reverse": "Odwróć",
+      "stretch": "Rozciągnij",
+      "toScale": "Do skali"
+    },
+    "truncated": "Ten wzorzec ma więcej nut, niż rysuje edytor. Wszystkie tam są i nadal grają.",
+    "velocity": "Dynamika",
+    "waveform": "Przebieg {{name}}"
   },
   "eula": {
     "agree": "Zgadzam się",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
+    "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
+    "audioEditor": "Przeciągnij, aby zaznaczyć zakres; Alt-przeciągnij, aby narysować obwiednię wzmocnienia. Krawędzie przycinają, uchwyty przenikania kształtują. Nic tu nie rusza pliku.",
+    "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
+    "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
+    "marker": "Umieszcza nazwany znacznik w miejscu głowicy.",
+    "metre": "Metrum",
+    "metronome": "Włącza kliknięcia metronomu i odliczanie.",
     "monitor": "Słuchaj wejścia tej ścieżki przez wyjścia. Domyślnie wyłączone, aby mikrofon nie sprzęgał.",
     "mute": "Wycisza ten kanał. Wyciszenie grupy wycisza wszystko w niej.",
     "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
+    "pianoRoll": "Rysuj i edytuj nuty w tym klipie. Kliknij dwukrotnie inny klip, aby go otworzyć.",
     "play": "Rozpocznij odtwarzanie.",
     "recentClear": "Opróżnij tę listę. To zapis tego, nad czym pracowałeś.",
     "recentForget": "Usuń ten projekt z listy. Sam plik pozostaje nietknięty.",
     "recentOpen": "Otwórz ten projekt.",
     "recentReveal": "Pokaż ten projekt w menedżerze plików.",
     "record": "Otwórz nagranie i zarejestruj uzbrojoną ścieżkę.",
+    "removeTrack": "Usuwa wybraną ścieżkę wraz z zawartością. Jedno cofnięcie przywraca wszystko.",
     "resume": "Otwiera ponownie urządzenie audio. Projekt pozostaje nietknięty.",
+    "ruler": "Kliknij, aby przesunąć głowicę, przeciągnij, aby przewijać. Alt+przeciągnięcie rysuje pętlę. Uchwyt na końcu ustawia długość projektu.",
+    "scrollbar": "Przeciągnij, aby przesuwać się po aranżacji. Uchwyt pokazuje, jaka część projektu jest widoczna. Home przenosi do taktu 1, End na koniec.",
     "settings": "Otwórz Ustawienia — motyw, język, skróty i urządzenia. {{chord}}",
     "showTakes": "Otwiera folder, do którego zapisywane są nagrania.",
+    "snap": "Na jakiej siatce ląduje przeciągnięcie. Adaptacyjna podąża za powiększeniem.",
     "solo": "Słuchaj tylko tego kanału. Ctrl+kliknięcie, aby wybrać więcej niż jeden.",
     "splitter": "Przeciągnij, aby zmienić rozmiar: {{region}}. Strzałki przesuwają, Home zwija, End przywraca.",
     "stop": "Zatrzymaj i zamknij zapisywane nagranie.",
+    "tempo": "Uderzenia na minutę na początku projektu. Wszystko jest w tickach; sekundy wynikają z tego.",
     "titlebar": "Przeciągnij w dowolnym miejscu tego paska, aby przesunąć okno. Kliknij dwukrotnie, aby je zmaksymalizować.",
+    "tool": "Co robi wskaźnik: zaznacza, tnie lub rysuje.",
+    "trackColour": "Zmienia kolor tej ścieżki. Klipy bez własnego koloru podążają za nią.",
+    "trackKind": "Wybierz, jaki rodzaj ścieżki utworzy przycisk Dodaj ścieżkę.",
+    "velocityLane": "Jak mocno zagrano każdą nutę. Przeciągnij po słupkach, aby ukształtować frazę.",
     "windowClose": "Zamknij okno i zakończ.",
     "windowMaximize": "Rozciągnij okno na cały ekran.",
     "windowMinimize": "Zwiń okno do paska zadań.",
-    "windowRestore": "Przywróć oknu poprzedni rozmiar."
+    "windowRestore": "Przywróć oknu poprzedni rozmiar.",
+    "zoom": "Powiększa oś czasu. Ctrl i kółko powiększają pod wskaźnikiem."
   },
   "language": {
     "label": "Język"
@@ -55,12 +170,21 @@
     "inputChannel": "Wejście {{number}}",
     "inputFor": "Wejście ścieżki {{channel}}",
     "inputNone": "Brak",
+    "kind": {
+      "audio": "Dźwięk",
+      "group": "Grupa",
+      "midi": "MIDI"
+    },
     "monitor": "Odsłuch {{channel}}",
     "mute": "Wycisz {{channel}}",
     "newTrack": "Ścieżka {{number}}",
     "noEngine": "Żadne urządzenie audio nie jest otwarte, więc nie ma jeszcze czego miksować.",
     "pan": "Panorama {{channel}}",
-    "solo": "Solo na {{channel}}"
+    "removeTrack": "Usuń ścieżkę",
+    "removeTrackNamed": "Usuń {{track}}",
+    "renameTrack": "Zmień nazwę {{channel}}",
+    "solo": "Solo na {{channel}}",
+    "trackKind": "Rodzaj"
   },
   "op": {
     "addClip": "Dodaj klip",
@@ -115,14 +239,20 @@
     "recoveryTitle": "Została niezapisana praca z poprzedniego razu",
     "recoveryUntouched": "Twój zapisany projekt nie został zmieniony. Nic nie zostanie zapisane, dopóki nie zapiszesz.",
     "redo": "Ponów {{gesture}}",
+    "redoPlain": "Ponów",
     "resetDefault": "Przywróć domyślną sesję",
     "reveal": "Pokaż w folderze",
     "save": "Zapisz",
     "saveAs": "Zapisz jako…",
     "saveAsDefault": "Zapisz jako domyślną sesję",
     "undo": "Cofnij {{gesture}}",
+    "undoPlain": "Cofnij",
     "unsaved": "niezapisane zmiany",
     "untitled": "Bez tytułu"
+  },
+  "recording": {
+    "countIn": "Odliczanie",
+    "countInDescription": "Domyślnie wyłączone: nagrywanie zaczyna się w chwili naciśnięcia."
   },
   "regions": {
     "arrangement": "Aranżacja",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Otwórz ustawienia"
     },
+    "arrangement": {
+      "end": "Przejdź na koniec aranżacji",
+      "home": "Powrót do taktu 1"
+    },
+    "editor": {
+      "clearSelection": "Usuń zaznaczenie",
+      "delete": "Usuń zaznaczone",
+      "duplicateAfter": "Powiel za",
+      "duplicateInPlace": "Powiel w miejscu",
+      "humanize": "Humanizuj nuty",
+      "legato": "Legato",
+      "moveDown": "O ścieżkę w dół",
+      "moveUp": "O ścieżkę w górę",
+      "nudgeLeft": "Przesuń w lewo",
+      "nudgeRight": "Przesuń w prawo",
+      "octaveDown": "O oktawę w dół",
+      "octaveUp": "O oktawę w górę",
+      "quantize": "Kwantyzuj nuty",
+      "reverseNotes": "Odwróć nuty",
+      "selectAll": "Zaznacz wszystko",
+      "toScale": "Przenieś nuty do skali"
+    },
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",
@@ -202,6 +354,16 @@
       "saveAs": "Zapisz jako",
       "undo": "Cofnij"
     }
+  },
+  "snap": {
+    "adaptive": "Adaptacyjne",
+    "bar": "Takt",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Wyłączone",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triole"
   },
   "splash": {
     "loading": "Freally Ronin się uruchamia"
@@ -225,9 +387,19 @@
     "system": "Systemowy",
     "toggle": "Zmień motyw"
   },
+  "tool": {
+    "blade": "Tnij",
+    "draw": "Rysuj",
+    "pointer": "Zaznacz"
+  },
   "transport": {
+    "armedTrack": "Nagra na ścieżkę {{track}}",
+    "countIn": "Sekundy do rozpoczęcia nagrywania",
     "label": "Sterowanie odtwarzaniem",
     "lastTake": "Zapisano nagranie: {{path}}",
+    "metronome": "Metronom",
+    "notPlaced": "To ujęcie jest na dysku, ale nie w aranżacji: {{reason}}",
+    "nothingArmed": "Żadna ścieżka nie jest uzbrojona",
     "play": "Odtwórz",
     "record": "Nagrywaj",
     "showTakes": "Pokaż nagrania",
@@ -238,6 +410,7 @@
       "stopped": "Zatrzymano"
     },
     "stop": "Zatrzymaj",
+    "stopRecording": "Zatrzymaj nagrywanie",
     "truncated": "Nagranie zostało przerwane: {{reason}}",
     "writing": "Nagrywanie — utracono {{dropped}} próbek"
   },

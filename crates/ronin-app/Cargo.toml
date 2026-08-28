@@ -21,6 +21,20 @@ serde.workspace = true
 serde_json.workspace = true
 ts-rs.workspace = true
 
+# ⛔ **The engine's mixer, because a track is a project entity and the mixer is
+# a PROJECTION of it** — TASK-045B, and `mixer.rs` is where the two are joined.
+# ⚠ It is here rather than in `src-tauri` for the same reason `session` is: the
+# seam between the project and the engine is exactly the layer Phase Gate 2
+# found three broken features in, and this crate can be tested without a window.
+ronin-audio.workspace = true
+
+# ⛔ **Reading a clip's samples off a disk** — TASK-053A. The playback worker
+# lives here because it is the seam: it walks `ronin-project`'s clips, decodes
+# through `ronin-explorer`, and pushes finished audio into `ronin-audio`'s ring.
+# ⚠ `ronin-audio` deliberately does NOT depend on this: the crate whose one
+# rule is that the audio thread touches no file must not be able to.
+ronin-explorer.workspace = true
+
 # ⚠ The project model, the operation log, undo and the `.ronin` container.
 # `session` is what a producer's *Save*, *Undo* and *Open recent* actually
 # reach, and it lives here rather than in `src-tauri` for the same reason

@@ -110,6 +110,27 @@ describe('dispatching', () => {
     expect(actionFor(event)).toBe('panel.mixer');
   });
 
+  it('⛔ answers to a bare Home and a bare End, for the arrangement', () => {
+    // ⛔ Owner's requirement at Phase Gate 4: a producer who zoomed in on
+    // bar 40 needs a way back to bar 1. ⚠ And it is in THIS table — a local
+    // listener on the arrangement would be a second place that knows a chord,
+    // and Settings ▸ Shortcuts would then list ten of the twelve bindings it
+    // actually controls.
+    expect(actionFor(keydown({ key: 'Home', code: 'Home' }))).toBe('arrangement.home');
+    expect(actionFor(keydown({ key: 'End', code: 'End' }))).toBe('arrangement.end');
+  });
+
+  it('⚠ leaves Home and End alone inside a text field', () => {
+    // ⚠ `Home` in a track-name field moves the caret. A binding that stole it
+    // would make renaming a track impossible to correct from the front.
+    const field = document.createElement('input');
+    document.body.append(field);
+    const event = keydown({ key: 'Home', code: 'Home' });
+    field.dispatchEvent(event);
+    expect(actionFor(event)).toBeUndefined();
+    field.remove();
+  });
+
   it('claims nothing for an unbound chord', () => {
     expect(actionFor(keydown({ key: '9', code: 'Digit9', ...primary(true) }))).toBeUndefined();
   });

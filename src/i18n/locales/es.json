@@ -5,8 +5,105 @@
     "subtitle": "Una DAW con colaboración entre pares integrada.",
     "tagline": "Cuatro productores. Una sesión. Sin amo."
   },
+  "arrangement": {
+    "addMarker": "Añadir un marcador en el cabezal",
+    "canvas": "Línea de tiempo",
+    "colourNumber": "Color {{number}}",
+    "colours": "Colores de pista",
+    "hasGenerator": "Esta pista tiene un instrumento.",
+    "importAudio": "Importar una grabación en la pista seleccionada",
+    "markerName": "Marcador {{number}}",
+    "metre": "El compás del proyecto: cuántos pulsos tiene un compás y cuánto vale cada uno.",
+    "noProject": "No hay ningún proyecto abierto, así que todavía no hay nada que arreglar.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} de {{limit}} min",
+    "recolour": "Cambiar el color de {{track}}",
+    "resizeTrack": "Cambiar el alto de {{track}}",
+    "ruler": "Regla",
+    "scrollbar": "Desplazar el arreglo",
+    "snap": "Ajuste",
+    "tempo": "Tempo",
+    "tool": "Herramienta",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar"
+  },
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 compás",
+    "bars-2": "2 compases",
+    "bars-3": "3 compases",
+    "bars-4": "4 compases",
+    "off": "Ninguna",
+    "seconds-3": "3 segundos",
+    "seconds-4": "4 segundos",
+    "seconds-5": "5 segundos"
+  },
+  "editor": {
+    "addCcLane": "Añadir carril",
+    "cc": {
+      "expression": "Expresión",
+      "modWheel": "Rueda de modulación"
+    },
+    "ccLane": "Carril de controlador {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Borrar la envolvente",
+    "clearLane": "Borrar este carril",
+    "fold": "Plegar a la escala",
+    "kinds": {
+      "blues": "Escala de blues",
+      "chromatic": "Cromática",
+      "dorian": "Dórica",
+      "harmonicMinor": "Menor armónica",
+      "locrian": "Locria",
+      "lydian": "Lidia",
+      "major": "Mayor",
+      "melodicMinor": "Menor melódica",
+      "minor": "Menor",
+      "mixolydian": "Mixolidia",
+      "pentatonicMajor": "Pentatónica mayor",
+      "pentatonicMinor": "Pentatónica menor",
+      "phrygian": "Frigia"
+    },
+    "normalize": "Normalizar",
+    "nothingOpen": "Haz doble clic en un clip del arreglo para editar su contenido.",
+    "rateMismatch": "Este archivo es de {{source}} Hz y la sesión funciona a {{session}} Hz, así que suena a la velocidad equivocada hasta que se convierta.",
+    "removeDc": "Quitar DC",
+    "reverse": "Invertir",
+    "roll": "Rollo de pianola de {{name}}",
+    "scale": "Escala",
+    "scaleKind": "Tipo de escala",
+    "silence": "Silenciar",
+    "snap": "Ajuste",
+    "snaps": {
+      "bar": "Compás",
+      "eighth": "Corchea",
+      "half": "Blanca",
+      "off": "Desactivado",
+      "quarter": "Negra",
+      "sixteenth": "Semicorchea",
+      "triplet": "Tresillo"
+    },
+    "tool": "Herramienta",
+    "tools": {
+      "draw": "Dibujar",
+      "erase": "Borrar",
+      "select": "Seleccionar"
+    },
+    "transform": "Transformar",
+    "transforms": {
+      "humanize": "Humanizar",
+      "invert": "Invertir",
+      "legato": "Legato",
+      "quantize": "Cuantizar",
+      "reverse": "Invertir el orden",
+      "stretch": "Estirar",
+      "toScale": "A la escala"
+    },
+    "truncated": "Este patrón tiene más notas de las que dibuja el editor. Todo sigue ahí y suena igual.",
+    "velocity": "Velocidad",
+    "waveform": "Forma de onda de {{name}}"
   },
   "eula": {
     "agree": "Aceptar",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
+    "arrangementCanvas": "Arrastra clips para moverlos, sus bordes para recortar y sus esquinas superiores para fundir. Supr elimina la selección.",
+    "audioEditor": "Arrastra para seleccionar un tramo; Alt-arrastra para dibujar una envolvente de ganancia. Los bordes recortan y los tiradores de fundido moldean. Nada de esto toca el archivo.",
+    "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
+    "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
+    "marker": "Coloca un marcador con nombre donde está el cabezal.",
+    "metre": "Compás",
+    "metronome": "Activa los clics del metrónomo y la cuenta atrás.",
     "monitor": "Escucha la entrada de esta pista por las salidas. Desactivado por defecto, para que un micrófono no acople.",
     "mute": "Silencia este canal. Silenciar un grupo silencia todo lo que contiene.",
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
+    "pianoRoll": "Dibuja y edita las notas de este clip. Haz doble clic en otro clip del arreglo para abrirlo.",
     "play": "Iniciar la reproducción.",
     "recentClear": "Vaciar esta lista. Es un registro de lo que has estado haciendo.",
     "recentForget": "Quitar este proyecto de la lista. El archivo no se toca.",
     "recentOpen": "Abrir este proyecto.",
     "recentReveal": "Mostrar este proyecto en tu gestor de archivos.",
     "record": "Abrir una toma y empezar a grabar la pista armada.",
+    "removeTrack": "Elimina la pista seleccionada y todo lo que hay en ella. Un deshacer lo devuelve todo.",
     "resume": "Vuelve a abrir el dispositivo de audio. Tu proyecto queda intacto.",
+    "ruler": "Haz clic para mover el cabezal, arrastra para desplazarte. Alt+arrastrar dibuja un bucle. El tirador del final fija la duración del proyecto.",
+    "scrollbar": "Arrastra para recorrer el arreglo. El tirador indica cuánto del proyecto está en pantalla. Inicio va al compás 1 y Fin al final.",
     "settings": "Abrir los Ajustes: tema, idioma, atajos y dispositivos. {{chord}}",
     "showTakes": "Abre la carpeta donde se guardan las grabaciones.",
+    "snap": "En qué rejilla cae un arrastre. Adaptativa sigue al zoom.",
     "solo": "Escucha solo este canal. Ctrl+clic para aislar más de uno.",
     "splitter": "Arrastra para cambiar el tamaño de {{region}}. Las flechas lo mueven, Inicio lo contrae y Fin lo restaura.",
     "stop": "Detener y cerrar la toma si se está escribiendo alguna.",
+    "tempo": "Pulsos por minuto al inicio del proyecto. Todo está en tics; los segundos se derivan de esto.",
     "titlebar": "Arrastra cualquier punto de esta barra para mover la ventana. Haz doble clic para maximizarla.",
+    "tool": "Qué hace el puntero: seleccionar, cortar o dibujar.",
+    "trackColour": "Cambia el color de esta pista. Los clips sin color propio la siguen.",
+    "trackKind": "Elige qué tipo de pista creará Añadir pista.",
+    "velocityLane": "Con qué fuerza se tocó cada nota. Arrastra por las barras para dar forma a la frase.",
     "windowClose": "Cerrar la ventana y salir.",
     "windowMaximize": "Hacer que la ventana ocupe toda la pantalla.",
     "windowMinimize": "Enviar la ventana a la barra de tareas.",
-    "windowRestore": "Devolver la ventana al tamaño que tenía."
+    "windowRestore": "Devolver la ventana al tamaño que tenía.",
+    "zoom": "Amplía la línea de tiempo. Ctrl y la rueda amplían bajo el puntero."
   },
   "language": {
     "label": "Idioma"
@@ -55,12 +170,21 @@
     "inputChannel": "Entrada {{number}}",
     "inputFor": "Entrada de {{channel}}",
     "inputNone": "Ninguna",
+    "kind": {
+      "audio": "Audio",
+      "group": "Grupo",
+      "midi": "MIDI"
+    },
     "monitor": "Monitorizar {{channel}}",
     "mute": "Silenciar {{channel}}",
     "newTrack": "Pista {{number}}",
     "noEngine": "No hay ningún dispositivo de audio abierto, así que todavía no hay nada que mezclar.",
     "pan": "Panorama de {{channel}}",
-    "solo": "Solo en {{channel}}"
+    "removeTrack": "Eliminar pista",
+    "removeTrackNamed": "Eliminar {{track}}",
+    "renameTrack": "Renombrar {{channel}}",
+    "solo": "Solo en {{channel}}",
+    "trackKind": "Tipo"
   },
   "op": {
     "addClip": "Añadir clip",
@@ -115,14 +239,20 @@
     "recoveryTitle": "Hay trabajo sin guardar de la última vez",
     "recoveryUntouched": "Tu proyecto guardado no ha cambiado. No se escribe nada hasta que guardes.",
     "redo": "Rehacer {{gesture}}",
+    "redoPlain": "Rehacer",
     "resetDefault": "Restablecer la sesión predeterminada",
     "reveal": "Mostrar en la carpeta",
     "save": "Guardar",
     "saveAs": "Guardar como…",
     "saveAsDefault": "Guardar como sesión predeterminada",
     "undo": "Deshacer {{gesture}}",
+    "undoPlain": "Deshacer",
     "unsaved": "cambios sin guardar",
     "untitled": "Sin título"
+  },
+  "recording": {
+    "countIn": "Cuenta atrás",
+    "countInDescription": "Desactivada por defecto: Grabar empieza a grabar en cuanto lo pulsas."
   },
   "regions": {
     "arrangement": "Arreglo",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Abrir ajustes"
     },
+    "arrangement": {
+      "end": "Ir al final del arreglo",
+      "home": "Volver al compás 1"
+    },
+    "editor": {
+      "clearSelection": "Quitar la selección",
+      "delete": "Eliminar lo seleccionado",
+      "duplicateAfter": "Duplicar después",
+      "duplicateInPlace": "Duplicar en el sitio",
+      "humanize": "Humanizar las notas",
+      "legato": "Legato",
+      "moveDown": "Bajar una pista",
+      "moveUp": "Subir una pista",
+      "nudgeLeft": "Desplazar a la izquierda",
+      "nudgeRight": "Desplazar a la derecha",
+      "octaveDown": "Bajar una octava",
+      "octaveUp": "Subir una octava",
+      "quantize": "Cuantizar las notas",
+      "reverseNotes": "Invertir el orden de las notas",
+      "selectAll": "Seleccionar todo",
+      "toScale": "Llevar las notas a la escala"
+    },
     "panel": {
       "editor": "Mostrar u ocultar el Editor",
       "explorer": "Mostrar u ocultar el Explorador de archivos",
@@ -202,6 +354,16 @@
       "saveAs": "Guardar como",
       "undo": "Deshacer"
     }
+  },
+  "snap": {
+    "adaptive": "Adaptativa",
+    "bar": "Compás",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Desactivado",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Tresillos"
   },
   "splash": {
     "loading": "Freally Ronin se está iniciando"
@@ -225,9 +387,19 @@
     "system": "Sistema",
     "toggle": "Cambiar tema"
   },
+  "tool": {
+    "blade": "Cortar",
+    "draw": "Dibujar",
+    "pointer": "Seleccionar"
+  },
   "transport": {
+    "armedTrack": "Graba en {{track}}",
+    "countIn": "Segundos hasta que empiece la grabación",
     "label": "Transporte",
     "lastTake": "Toma guardada: {{path}}",
+    "metronome": "Metrónomo",
+    "notPlaced": "Esa toma está en el disco pero no en el arreglo: {{reason}}",
+    "nothingArmed": "Ninguna pista está armada",
     "play": "Reproducir",
     "record": "Grabar",
     "showTakes": "Mostrar tomas",
@@ -238,6 +410,7 @@
       "stopped": "Detenido"
     },
     "stop": "Detener",
+    "stopRecording": "Detener la grabación",
     "truncated": "La toma se cortó antes de tiempo: {{reason}}",
     "writing": "Grabando: {{dropped}} muestras perdidas"
   },

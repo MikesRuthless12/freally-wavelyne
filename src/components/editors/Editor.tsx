@@ -1,0 +1,357 @@
+/**
+ * ⛔ **The Editor region's contents** — TASK-055.
+ *
+ * ⛔ **One place decides which editor opens, and it is `routing.ts`.** This
+ * region draws whichever panel that rule opened: MIDI → the piano roll, audio →
+ * the waveform editor (TASK-055A).
+ *
+ * ⚠ It reads which store holds a view rather than deciding again. Two places
+ * that both answered "which editor" could answer differently, and the one that
+ * was wrong would be the one a producer was looking at.
+ */
+
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  dismissEditorProblem,
+  setFolded,
+  setSnap,
+  setTool,
+  openCcLane,
+  setVelocityLane,
+  shownCcLanes,
+  useEditor,
+  type RollSnap,
+  type RollTool,
+} from '../../state/editor';
+import { edit as editNote, runTransform } from '../../state/editor';
+
+import {
+  dismissEditorProblem as dismissAudioProblem,
+  useAudioEditor,
+} from '../../state/audioEditor';
+
+import { AudioClipEditor } from './audio/AudioClipEditor';
+import { CcLane } from './pianoroll/CcLane';
+import { PianoRoll } from './pianoroll/PianoRoll';
+import { VelocityLane } from './pianoroll/VelocityLane';
+
+/** The tools a pointer can be, in the order they are shown. */
+const TOOLS: readonly RollTool[] = ['select', 'draw', 'erase'];
+
+/** What a gesture can snap to. */
+const SNAPS: readonly RollSnap[] = [
+  'bar',
+  'half',
+  'quarter',
+  'eighth',
+  'sixteenth',
+  'triplet',
+  'off',
+];
+
+/**
+ * The controllers the picker offers.
+ *
+ * ⚠ The ones a producer reaches for, not all 128: modwheel, breath, foot,
+ * portamento, volume, pan, expression, and the four general-purpose ones. Any
+ * other lane a project already carries is still drawn — see `shownCcLanes`.
+ */
+const COMMON_CC = [1, 2, 4, 5, 7, 10, 11, 71, 74, 91, 93] as const;
+
+/**
+ * The transforms with a button, in the order they are shown.
+ *
+ * ⚠ *Invert* is here without an axis: it folds about the lowest note of the
+ * selection, which is the axis a producer can see. A dialog asking for a pitch
+ * would make a one-press transform a three-press one.
+ */
+const TRANSFORMS = ['quantize', 'humanize', 'legato', 'reverse', 'toScale', 'invert'] as const;
+
+/** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
+const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
+
+/** The roots a scale can have, as pitch classes. */
+const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+/** The scale kinds the picker offers. ⚠ Mirrors `ScaleKind`. */
+const KINDS = [
+  'major',
+  'minor',
+  'harmonicMinor',
+  'melodicMinor',
+  'dorian',
+  'phrygian',
+  'lydian',
+  'mixolydian',
+  'locrian',
+  'pentatonicMajor',
+  'pentatonicMinor',
+  'blues',
+  'chromatic',
+] as const;
+
+export function Editor() {
+  const { t } = useTranslation();
+  const view = useEditor((state) => state.view);
+  const problem = useEditor((state) => state.problem);
+  const tool = useEditor((state) => state.tool);
+  const snap = useEditor((state) => state.snap);
+  const folded = useEditor((state) => state.folded);
+  const velocityLane = useEditor((state) => state.velocityLane);
+  // ⚠ Subscribed to both, so a lane a note edit created appears without a
+  // second gesture.
+  const held = useEditor((state) => state.view?.ccLanes);
+  const opened = useEditor((state) => state.openCcLanes);
+  const lanes = useMemo(() => shownCcLanes(held, opened), [held, opened]);
+  const audio = useAudioEditor((state) => state.view);
+  const audioProblem = useAudioEditor((state) => state.problem);
+
+  // ⛔ An audio clip is open — the waveform editor draws, and says its own
+  // refusals. ⚠ Checked FIRST: `openEditorFor` closes the roll when it opens
+  // this, so both being set is a bug rather than a state to render.
+  if (audio !== undefined) return <AudioClipEditor />;
+
+  if (view === undefined) {
+    return (
+      <div className="ronin-editor">
+        {/* ⚠ EITHER editor's refusal. A clip the waveform editor would not
+            open leaves nothing showing, so its sentence has to appear on the
+            empty panel or it appears nowhere. */}
+        {(problem ?? audioProblem) !== undefined && (
+          <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+            {problem ?? audioProblem}
+            <button
+              type="button"
+              onClick={() => {
+                dismissEditorProblem();
+                dismissAudioProblem();
+              }}
+            >
+              {t('project.dismiss')}
+            </button>
+          </p>
+        )}
+        <p className="ronin-region-empty" data-testid="editor-empty">
+          {t('editor.nothingOpen')}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ronin-editor" data-testid="editor">
+      {/* ⛔ `data-fluid-row` — the no-gutter gate sweeps every row carrying it
+          at eight widths, so this toolbar joins by existing. */}
+      <div data-fluid-row className="ronin-roll-tools">
+        <span className="ronin-roll-name" data-testid="editor-name">
+          {view.name}
+        </span>
+
+        <div className="ronin-roll-group" role="group" aria-label={t('editor.tool')}>
+          {TOOLS.map((each) => (
+            <button
+              key={each}
+              type="button"
+              className="ronin-roll-button"
+              aria-pressed={tool === each}
+              data-testid={`roll-tool-${each}`}
+              title={t(`editor.tools.${each}`)}
+              onClick={() => {
+                setTool(each);
+              }}
+            >
+              {t(`editor.tools.${each}`)}
+            </button>
+          ))}
+        </div>
+
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.snap')}</span>
+          <select
+            className="ronin-roll-select"
+            value={snap}
+            data-testid="roll-snap"
+            onChange={(event) => {
+              setSnap(event.target.value as RollSnap);
+            }}
+          >
+            {SNAPS.map((each) => (
+              <option key={each} value={each}>
+                {t(`editor.snaps.${each}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* ⛔ **The scale picker writes through to the PROJECT** — FR-021, and
+            Build Philosophy § 5. It is not the panel's opinion. */}
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.scale')}</span>
+          <select
+            className="ronin-roll-select"
+            value={String(view.scale.root)}
+            data-testid="roll-scale-root"
+            onChange={(event) => {
+              void editNote({
+                do: 'setScale',
+                root: Number(event.target.value),
+                kind: view.scale.kind,
+              });
+            }}
+          >
+            {ROOTS.map((name, at) => (
+              <option key={name} value={String(at)}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <select
+          className="ronin-roll-select"
+          value={view.scale.kind}
+          aria-label={t('editor.scaleKind')}
+          data-testid="roll-scale-kind"
+          onChange={(event) => {
+            void editNote({
+              do: 'setScale',
+              root: view.scale.root,
+              kind: event.target.value as (typeof KINDS)[number],
+            });
+          }}
+        >
+          {KINDS.map((kind) => (
+            <option key={kind} value={kind}>
+              {t(`editor.kinds.${kind}`)}
+            </option>
+          ))}
+        </select>
+
+        {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={folded}
+          data-testid="roll-fold"
+          title={t('editor.fold')}
+          onClick={() => {
+            setFolded(!folded);
+          }}
+        >
+          {t('editor.fold')}
+        </button>
+
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={velocityLane}
+          data-testid="roll-velocity"
+          title={t('editor.velocity')}
+          onClick={() => {
+            setVelocityLane(!velocityLane);
+          }}
+        >
+          {t('editor.velocity')}
+        </button>
+
+        {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
+            pattern already has is always showing, because a curve a producer
+            cannot see is a curve they cannot find out is there. */}
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.addCcLane')}</span>
+          <select
+            className="ronin-roll-select"
+            value=""
+            data-testid="roll-cc-picker"
+            onChange={(event) => {
+              const controller = Number(event.target.value);
+              if (Number.isFinite(controller)) openCcLane(controller);
+            }}
+          >
+            <option value="">…</option>
+            {COMMON_CC.map((controller) => (
+              <option key={controller} value={String(controller)}>
+                {controller === 1
+                  ? t('editor.cc.modWheel')
+                  : controller === 11
+                    ? t('editor.cc.expression')
+                    : t('editor.ccNumbered', { controller })}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
+            press and ONE press of undo. ⚠ An empty selection means the whole
+            pattern, decided at the seam so no surface can disagree. */}
+        <div className="ronin-roll-group" role="group" aria-label={t('editor.transform')}>
+          {TRANSFORMS.map((each) => (
+            <button
+              key={each}
+              type="button"
+              className="ronin-roll-button"
+              data-testid={`roll-transform-${each}`}
+              title={t(`editor.transforms.${each}`)}
+              onClick={() => {
+                void runTransform(each);
+              }}
+            >
+              {t(`editor.transforms.${each}`)}
+            </button>
+          ))}
+        </div>
+
+        {/* ⛔ **Stretch needs a number, so it gets a control rather than a
+            key.** A shortcut that guessed the factor would be one that did the
+            wrong thing quickly — which is why these two are here and not in
+            `shortcuts.ts`. */}
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.transforms.stretch')}</span>
+          <select
+            className="ronin-roll-select"
+            value=""
+            data-testid="roll-stretch"
+            onChange={(event) => {
+              const factor = Number(event.target.value);
+              if (Number.isFinite(factor) && factor > 0) void runTransform('stretch', factor);
+            }}
+          >
+            <option value="">…</option>
+            {STRETCHES.map((factor) => (
+              <option key={factor} value={String(factor)}>
+                {factor}×
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <span className="ronin-region-fill" aria-hidden="true" />
+      </div>
+
+      {problem !== undefined && (
+        <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+          {problem}
+          <button type="button" onClick={dismissEditorProblem}>
+            {t('project.dismiss')}
+          </button>
+        </p>
+      )}
+
+      {view.truncated && (
+        <p className="ronin-editor-problem" role="status" data-testid="editor-truncated">
+          {t('editor.truncated')}
+        </p>
+      )}
+
+      <div className="ronin-roll-body">
+        <PianoRoll />
+        {velocityLane && <VelocityLane />}
+        {lanes.map((controller) => (
+          <CcLane key={controller} controller={controller} />
+        ))}
+      </div>
+    </div>
+  );
+}

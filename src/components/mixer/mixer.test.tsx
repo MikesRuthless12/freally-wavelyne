@@ -9,7 +9,7 @@
  * mode is "solo makes everything silent", which is the classic mixer bug.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -17,7 +17,7 @@ import '../../i18n';
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
 import { resetMetersForTest, useMeterState } from '../../state/meters';
 import { useAudioStatus } from '../../state/audio';
-import { resetMixerForTest, useMixer } from '../../state/mixer';
+import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '../../state/mixer';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
@@ -38,11 +38,42 @@ vi.mock('../../lib/backend', () => ({
   hasBackend,
 }));
 
+/**
+ * Two track ids, spelled out.
+ *
+ * ⚠ Real UUIDs rather than `'a'` and `'b'`: Rust parses these and refuses
+ * anything that is not one, so a fixture with a fake id would pass here and
+ * fail against the real seam — which is the shape of test that proves nothing.
+ */
+const TRACK_A = '11111111-1111-4111-8111-111111111111';
+const TRACK_B = '22222222-2222-4222-8222-222222222222';
+
+/**
+ * Drags one strip onto another, the way a mouse does.
+ *
+ * ⛔ **`pointerdown` → `pointermove` → `pointerup`, and the move is dispatched
+ * on the strip it lands on** — the gesture listens on the window, so what makes
+ * a drop resolve is the event's own target, exactly as in the browser. ⚠ The
+ * move must clear `THRESHOLD_PX`, or nothing has been dragged at all.
+ */
+function drag(from: HTMLElement, onto: HTMLElement): void {
+  act(() => {
+    fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(onto, { clientX: 100, clientY: 0 });
+    fireEvent.pointerUp(onto, { clientX: 100, clientY: 0 });
+  });
+}
+
 function strip(overrides: Partial<Strip> = {}): Strip {
   return {
     id: 1,
+    // ⛔ **The strip's real identity is its project track** — TASK-045B. A
+    // strip with no `trackId` is the master, and the master is the one that
+    // cannot be deleted, dragged, muted or soloed.
+    trackId: TRACK_A,
+    parentId: null,
     name: 'Kick',
-    kind: 'track',
+    kind: 'audio',
     gainDb: 0,
     pan: 0,
     mute: false,
@@ -91,17 +122,23 @@ describe('the mixer rack', () => {
     expect(screen.getByTestId('strip-2')).toBeInTheDocument();
   });
 
-  it('⛔ puts the master last however the engine ordered it', () => {
-    // ⚠ The engine returns creation order and the master is created first, so
-    // an unsorted rack would draw it on the left — where no desk has ever put
-    // it.
+  it('⛔ draws the rack in the order the PROJECT says, master last', () => {
+    // ⛔ TASK-045D, owner's requirement. The order is the project's, so the
+    // rack, the arrangement's track headers and the `.ronin` file all read one
+    // answer. The seam already puts the master last — this proves the rack
+    // does not re-sort it into some order of its own, which would be a second
+    // answer to "what order are the tracks in".
     render(<MixerRack />);
-    seed([strip({ id: 0, name: 'Master', kind: 'master' }), strip({ id: 1, name: 'Kick' })]);
+    seed([
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 0, trackId: null, name: 'Master', kind: 'master' }),
+    ]);
     const rack = screen.getByTestId('mixer-rack');
-    const order = [...rack.querySelectorAll('[data-kind]')].map((node) =>
-      node.getAttribute('data-kind'),
-    );
-    expect(order).toEqual(['track', 'master']);
+    const order = [...rack.querySelectorAll('[aria-label]')]
+      .filter((node) => node.classList.contains('ronin-strip'))
+      .map((node) => node.getAttribute('aria-label'));
+    expect(order).toEqual(['Bass', 'Kick', 'Master']);
   });
 
   it('⛔ dims a strip the engine says is inaudible, even when it is not muted', () => {
@@ -122,11 +159,17 @@ describe('the mixer rack', () => {
     expect(screen.getByTestId('strip-solo-1')).toBeEnabled();
   });
 
-  it('posts a mute to the engine rather than changing anything locally', () => {
+  it('⛔ posts a mute as a PROJECT operation, naming the track', () => {
+    // ⛔ TASK-045B. It used to name a channel number and write straight into
+    // `ronin_audio::mixer::Mixer` — so nothing in the interface ever committed
+    // an operation, Undo stayed greyed out and the journal was always empty.
     render(<MixerRack />);
-    seed([strip({ id: 3, mute: false })]);
+    seed([strip({ id: 3, trackId: TRACK_A, mute: false })]);
     fireEvent.click(screen.getByTestId('strip-mute-3'));
-    expect(callBackend).toHaveBeenCalledWith('mixer_set_mute', { channel: 3, mute: true });
+    expect(callBackend).toHaveBeenCalledWith('mixer_set_mute', {
+      track: TRACK_A,
+      mute: true,
+    });
   });
 
   it('⛔ carries the modifier so solo can be additive', () => {
@@ -134,17 +177,17 @@ describe('the mixer rack', () => {
     // that watched the keyboard would be a second place that knows what
     // `Ctrl`/`Cmd` means.
     render(<MixerRack />);
-    seed([strip({ id: 4 })]);
+    seed([strip({ id: 4, trackId: TRACK_A })]);
 
     fireEvent.click(screen.getByTestId('strip-solo-4'));
     expect(callBackend).toHaveBeenCalledWith('mixer_press_solo', {
-      channel: 4,
+      track: TRACK_A,
       additive: false,
     });
 
     fireEvent.click(screen.getByTestId('strip-solo-4'), { ctrlKey: true });
     expect(callBackend).toHaveBeenCalledWith('mixer_press_solo', {
-      channel: 4,
+      track: TRACK_A,
       additive: true,
     });
   });
@@ -154,16 +197,160 @@ describe('the mixer rack', () => {
     // everything already passes through means nothing. A lit button that does
     // nothing is § F-34's decorative control.
     render(<MixerRack />);
-    seed([strip({ id: 0, name: 'Master', kind: 'master' })]);
+    seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master' })]);
     expect(screen.queryByTestId('strip-mute-0')).not.toBeInTheDocument();
     expect(screen.queryByTestId('strip-solo-0')).not.toBeInTheDocument();
   });
 
-  it('names a new track after how many there already are', () => {
+  it('names a new track after how many there already are, and says what kind', () => {
     render(<MixerRack />);
-    seed([strip({ id: 0, kind: 'master' })]);
+    seed([strip({ id: 0, trackId: null, kind: 'master' })]);
     fireEvent.click(screen.getByTestId('mixer-add-track'));
-    expect(callBackend).toHaveBeenCalledWith('mixer_add_track', { name: 'Track 1' });
+    // ⚠ The master is not a track, so the first one a producer adds is 1.
+    expect(callBackend).toHaveBeenCalledWith('mixer_add_track', {
+      kind: 'audio',
+      name: 'Track 1',
+    });
+  });
+
+  // ── Owner's requirements, 2026-08-26 ───────────────────────────────────
+
+  it('⛔ selects a strip when it is clicked, and Delete removes that track', async () => {
+    // ⛔ TASK-045C. The neighbour is asked for BEFORE the delete, because
+    // afterwards the deleted track is not in the order to have one.
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(command === 'mixer_next_selection' ? TRACK_B : undefined),
+    );
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    fireEvent.pointerDown(screen.getByTestId('strip-1'));
+    expect(screen.getByTestId('strip-1')).toHaveAttribute('data-selected', 'true');
+
+    fireEvent.keyDown(screen.getByTestId('mixer-rack'), { key: 'Delete' });
+    // ⚠ Awaited: the neighbour is asked for FIRST and the delete follows it, so
+    // the second command has not been issued in the same tick as the key press.
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_next_selection', { track: TRACK_A });
+    });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_remove_track', { track: TRACK_A });
+    });
+  });
+
+  it('⛔ never deletes the master, because the master has no track to name', () => {
+    // ⛔ Owner's requirement. It is not a check somebody remembers to write:
+    // the master strip carries `trackId: null`, so there is no argument the
+    // command could be given.
+    render(<MixerRack />);
+    seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master' })]);
+
+    fireEvent.pointerDown(screen.getByTestId('strip-0'));
+    fireEvent.keyDown(screen.getByTestId('mixer-rack'), { key: 'Delete' });
+    expect(callBackend).not.toHaveBeenCalledWith('mixer_remove_track', expect.anything());
+    // ⚠ And the button says so rather than vanishing — § F-34's disabled state.
+    expect(screen.getByTestId('mixer-remove-track')).toBeDisabled();
+  });
+
+  it('⛔ reorders the project when a strip is dragged onto another', () => {
+    // ⛔ TASK-045D, owner's requirement. One operation for the whole drag.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    // ⛔ **Pointer events, not `dragstart`.** The HTML5 version of this
+    // gesture was wired, tested by this very assertion, green — and dead in the
+    // shipped application, because WebView2 gives every in-page drag to Tauri's
+    // file-drop handler before the page sees it. A test that fires `dragstart`
+    // asserts about a code path no producer can reach. See `lib/pointerDrag.ts`.
+    drag(screen.getByTestId('strip-1'), screen.getByTestId('strip-2'));
+
+    expect(callBackend).toHaveBeenCalledWith('mixer_reorder_tracks', {
+      order: [TRACK_B, TRACK_A],
+    });
+  });
+
+  it('⚠ selects on a click and reorders only once the pointer has travelled', () => {
+    // ⚠ The strip is a click target and a double-click target as well as a
+    // drag source. A gesture that began on the first pixel would eat both.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    const from = screen.getByTestId('strip-1');
+    act(() => {
+      fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+      fireEvent.pointerUp(from, { clientX: 0, clientY: 0 });
+    });
+
+    expect(callBackend).not.toHaveBeenCalledWith('mixer_reorder_tracks', expect.anything());
+    expect(useMixer.getState().selected).toBe(TRACK_A);
+  });
+
+  it('⛔ draws which strip is being dragged and which one it would land on', () => {
+    // ⛔ A drag with no visible target is a drag a producer cannot aim — and
+    // is indistinguishable from one that does nothing, which is how the dead
+    // HTML5 version survived a whole phase.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Bass' }),
+    ]);
+
+    const from = screen.getByTestId('strip-1');
+    const onto = screen.getByTestId('strip-2');
+    act(() => {
+      fireEvent.pointerDown(from, { button: 0, clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(onto, { clientX: 100, clientY: 0 });
+    });
+
+    expect(from).toHaveAttribute('data-dragging', 'true');
+    expect(onto).toHaveAttribute('data-drop-target', 'true');
+    act(() => {
+      fireEvent.pointerUp(onto, { clientX: 100, clientY: 0 });
+    });
+  });
+
+  it('⛔ never lets the master be dragged out of last place', () => {
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Kick' }),
+      strip({ id: 0, trackId: null, name: 'Master', kind: 'master' }),
+    ]);
+    // ⛔ **Neither a source nor a target.** The master carries no drag
+    // attributes at all, so there is no argument a reorder could be given for
+    // it — the same structural refusal that stops it being deleted.
+    expect(screen.getByTestId('strip-0')).not.toHaveAttribute('data-drag-id');
+    expect(screen.getByTestId('strip-1')).toHaveAttribute('data-drag-id', TRACK_A);
+  });
+
+  it('⛔ caps how long a track may be named', () => {
+    // ⛔ Owner's requirement. Past the cap a name is an ellipsis in every
+    // header that draws it. ⚠ `ronin_project::op::MAX_NAME_LEN` is 512 *bytes*
+    // and is a different limit for a different reason — see `state/mixer.ts`.
+    render(<MixerRack />);
+    seed([strip({ id: 1, trackId: TRACK_A, name: 'Kick' })]);
+
+    fireEvent.doubleClick(screen.getByText('Kick'));
+    expect(screen.getByTestId('strip-rename-1')).toHaveAttribute(
+      'maxlength',
+      String(MAX_TRACK_NAME_LEN),
+    );
+
+    // ⛔ And the door cuts too, so a field that forgot `maxLength` cannot get
+    // a longer name past it.
+    void renameTrack(TRACK_A, 'x'.repeat(MAX_TRACK_NAME_LEN + 40));
+    expect(callBackend).toHaveBeenCalledWith('mixer_rename_track', {
+      track: TRACK_A,
+      name: 'x'.repeat(MAX_TRACK_NAME_LEN),
+    });
   });
 
   it('draws the meter the engine reported, not one of its own', () => {
@@ -174,6 +361,8 @@ describe('the mixer rack', () => {
         snapshot: {
           overflowed: false,
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
+          // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
+          transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
         },
       });
     });
@@ -213,11 +402,13 @@ describe('the recording controls on a strip', () => {
   // claim under test is not that the button renders — it is that pressing it
   // reaches the command it claims to.
 
-  it('arms a strip through the engine, naming the channel', () => {
+  it('arms a strip through the engine, naming the track', () => {
     render(<MixerRack />);
     seed([strip({ id: 4, name: 'Vocal' })]);
     fireEvent.click(screen.getByTestId('strip-arm-4'));
-    expect(callBackend).toHaveBeenCalledWith('record_arm', { channel: 4, armed: true });
+    // ⛔ A `trackId`, because arming is a project operation now — undoable,
+    // saved and journalled like every other change (TASK-045B).
+    expect(callBackend).toHaveBeenCalledWith('record_arm', { track: TRACK_A, armed: true });
   });
 
   it('disarms a strip that is already armed', () => {
@@ -227,7 +418,7 @@ describe('the recording controls on a strip', () => {
     seed([strip({ id: 4, name: 'Vocal', armed: true })]);
     expect(screen.getByTestId('strip-arm-4')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('strip-arm-4'));
-    expect(callBackend).toHaveBeenCalledWith('record_arm', { channel: 4, armed: false });
+    expect(callBackend).toHaveBeenCalledWith('record_arm', { track: TRACK_A, armed: false });
   });
 
   it('turns monitoring on separately from arming', () => {
@@ -236,7 +427,10 @@ describe('the recording controls on a strip', () => {
     render(<MixerRack />);
     seed([strip({ id: 4, name: 'Vocal' })]);
     fireEvent.click(screen.getByTestId('strip-monitor-4'));
-    expect(callBackend).toHaveBeenCalledWith('mixer_set_monitor', { channel: 4, monitor: true });
+    expect(callBackend).toHaveBeenCalledWith('mixer_set_monitor', {
+      track: TRACK_A,
+      monitor: true,
+    });
     expect(callBackend).not.toHaveBeenCalledWith('record_arm', expect.anything());
   });
 
@@ -250,7 +444,7 @@ describe('the recording controls on a strip', () => {
           failure: null,
           device: 'Scarlett 2i2',
           sampleRate: 48_000,
-          position: 0n,
+          position: 0,
           xruns: 0,
           stopped: false,
           inputChannels: 2,
@@ -270,7 +464,7 @@ describe('the recording controls on a strip', () => {
     seed([strip({ id: 4, name: 'Vocal', input: 0 })]);
     fireEvent.change(screen.getByTestId('strip-input-4'), { target: { value: '' } });
     // ⚠ `null`, not `0` — unpatched is a different fact from "input 1".
-    expect(callBackend).toHaveBeenCalledWith('mixer_set_input', { channel: 4, input: null });
+    expect(callBackend).toHaveBeenCalledWith('mixer_set_input', { track: TRACK_A, input: null });
   });
 
   it('gives the master no arm, no monitor and no input', () => {

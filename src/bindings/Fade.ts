@@ -8,7 +8,7 @@ export type Fade = {
 /**
  * How long it lasts, in ticks. Zero means no fade.
  */
-lengthTicks: bigint, 
+lengthTicks: number, 
 /**
  * Its shape.
  */

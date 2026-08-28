@@ -1,8 +1,14 @@
 /**
  * One mixer strip.
  *
+ * ⛔ **Every control here commits a project `Operation`** — TASK-045B. A track
+ * is a project entity and the rack is a projection of it, so a fader move is
+ * undoable, saved and journalled like every other change. Before this, nothing
+ * in the interface committed an operation at all and Phase 3's whole demoable
+ * outcome was unreachable from the application.
+ *
  * ⛔ **The buttons ARE the state**, the same rule the panel row follows: `mute`
- * and `solo` read the engine's answer and write it, and there is no copy kept
+ * and `solo` read the project's answer and write it, and there is no copy kept
  * beside them. `aria-pressed` carries the same fact a sighted user sees.
  *
  * ⛔ **`audible` is not `!mute`, and the strip does not try to work it out.**
@@ -23,20 +29,26 @@
  * why `Channel::monitor` defaults to false in the engine as well.
  */
 
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
+import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 import { useAudioStatus } from '../../state/audio';
 import {
   MAX_FADER_DB,
+  MAX_TRACK_NAME_LEN,
   MIN_FADER_DB,
   pressSolo,
+  renameTrack,
+  selectStrip,
   setGain,
   setInput,
   setMonitor,
   setMute,
   setPan,
 } from '../../state/mixer';
+import { useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
@@ -61,14 +73,47 @@ function formatPan(pan: number): string {
   return `${pan < 0 ? 'L' : 'R'}${amount}`;
 }
 
-export function ChannelStripView({ strip }: { strip: Strip }) {
+/**
+ * Where unity sits in the fader's travel.
+ *
+ * ⚠ Computed from the range rather than typed as `0.94`, so a change to either
+ * end of the travel moves the mark with it instead of leaving it a pixel out.
+ */
+const UNITY_AT = (0 - MIN_FADER_DB) / (MAX_FADER_DB - MIN_FADER_DB);
+
+export function ChannelStripView({
+  strip,
+  reorder,
+  dragging = false,
+  dropTarget = false,
+}: {
+  strip: Strip;
+  /**
+   * ⚠ Reordering is the rack's gesture, not the strip's — see `MixerRack`. The
+   * strip supplies the pointer and the identity; the rack owns what an order is.
+   */
+  reorder?: PointerDrag;
+  /** Is this the strip being dragged? */
+  dragging?: boolean;
+  /** Is this the strip it would land on? */
+  dropTarget?: boolean;
+}) {
   const { t } = useTranslation();
   const isMaster = strip.kind === 'master';
+  const track = strip.trackId;
+  const selected = useMixer((state) => state.selected) === track && track !== null;
+  const [renaming, setRenaming] = useState(false);
+  const nameField = useRef<HTMLInputElement>(null);
+
   // ⛔ **The device's real input count, not a guess.** An input picker that
   // offers channels the hardware does not have is a picker that patches a strip
   // to silence and gives no reason. `0` when nothing is open, which correctly
   // leaves the picker with nothing but "none".
   const inputChannels = useAudioStatus((state) => state.status?.inputChannels ?? 0);
+
+  useEffect(() => {
+    if (renaming) nameField.current?.select();
+  }, [renaming]);
 
   return (
     <section
@@ -76,12 +121,76 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
       data-kind={strip.kind}
       // ⛔ Dimmed by the engine's answer, not by `mute`. See the module comment.
       data-audible={strip.audible}
+      // ⛔ **Selected** — owner's requirement, TASK-045C. The same selection the
+      // arrangement's track headers use; two would be two answers to "which
+      // track am I working on".
+      data-selected={selected}
       aria-label={strip.name}
       data-testid={`strip-${strip.id}`}
+      // ⛔ **Reordering is a POINTER drag, not an HTML5 one** — TASK-045D,
+      // reopened at Phase Gate 4. `draggable` + `onDragStart` was wired, tested
+      // and completely dead in the shipped app, because WebView2 hands the
+      // gesture to Tauri's file-drop handler first. See `lib/pointerDrag.ts`.
+      //
+      // ⚠ **The master carries no drag attributes at all**, so it is neither a
+      // source nor a target: it is fixed at the end, and there is no argument
+      // the reorder could be given for it.
+      {...(track !== null && reorder !== undefined ? dragMember(reorder.group, track) : {})}
+      data-dragging={dragging ? 'true' : undefined}
+      data-drop-target={dropTarget ? 'true' : undefined}
+      // ⚠ Master included: clicking it clears the selection, so there is always
+      // a way to make Delete do nothing without reaching for the keyboard.
+      //
+      // ⚠ **Selecting and dragging share the press.** `startPointerDrag` does
+      // nothing at all until the pointer has actually travelled, so a click
+      // still selects and a double-click still renames.
+      onPointerDown={(event) => {
+        selectStrip(track);
+        if (track !== null && reorder !== undefined) startPointerDrag(event, track, reorder);
+      }}
     >
-      <header className="ronin-strip-name" title={strip.name}>
-        {strip.name}
-      </header>
+      {/* ⚠ Double-click to rename, which is where every DAW puts it. The field
+          replaces the header rather than opening beside it, so the strip does
+          not change width mid-gesture. */}
+      {renaming && track !== null ? (
+        <input
+          ref={nameField}
+          className="ronin-strip-rename"
+          defaultValue={strip.name}
+          // ⛔ **A track name has a length** — owner's requirement. See
+          // `MAX_TRACK_NAME_LEN`: past it a name is an ellipsis in every header
+          // that draws it, which is a name nobody can pick out of a session.
+          maxLength={MAX_TRACK_NAME_LEN}
+          aria-label={t('mixer.renameTrack', { channel: strip.name })}
+          data-testid={`strip-rename-${strip.id}`}
+          onBlur={(event) => {
+            setRenaming(false);
+            const wanted = event.target.value.trim();
+            if (wanted !== '' && wanted !== strip.name) void renameTrack(track, wanted);
+          }}
+          onKeyDown={(event) => {
+            // ⚠ Stopped here so the rack's Delete handler does not delete the
+            // track while somebody is editing its name — the same reason
+            // `isTyping` guards the project chords in `App`.
+            event.stopPropagation();
+            if (event.key === 'Enter') event.currentTarget.blur();
+            if (event.key === 'Escape') {
+              event.currentTarget.value = strip.name;
+              event.currentTarget.blur();
+            }
+          }}
+        />
+      ) : (
+        <header
+          className="ronin-strip-name"
+          title={strip.name}
+          onDoubleClick={() => {
+            if (track !== null) setRenaming(true);
+          }}
+        >
+          {strip.name}
+        </header>
+      )}
 
       <Knob
         label={t('mixer.pan', { channel: strip.name })}
@@ -92,7 +201,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
         step={0.01}
         format={formatPan}
         onChange={(value) => {
-          void setPan(strip.id, value);
+          void setPan(track, value);
         }}
         testId={`strip-pan-${strip.id}`}
       />
@@ -106,9 +215,10 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
           // ⚠ Unity, so double-click returns to 0 dB rather than to the bottom.
           defaultValue={0}
           step={0.1}
+          unity={UNITY_AT}
           format={formatGain}
           onChange={(value) => {
-            void setGain(strip.id, value);
+            void setGain(track, value);
           }}
           testId={`strip-fader-${strip.id}`}
         />
@@ -119,7 +229,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
           fader is for, and soloing the thing everything already passes through
           means nothing — a lit button that does nothing is § F-34's decorative
           control. */}
-      {!isMaster && (
+      {!isMaster && track !== null && (
         <div className="ronin-strip-buttons">
           <button
             type="button"
@@ -131,7 +241,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
             data-hint={t('hints.mute')}
             data-testid={`strip-mute-${strip.id}`}
             onClick={() => {
-              void setMute(strip.id, !strip.mute);
+              void setMute(track, !strip.mute);
             }}
           >
             M
@@ -149,7 +259,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
               // ⚠ The modifier is read here, off the event, rather than by the
               // store. A store that sniffed the keyboard would be a second
               // place that knows what `Ctrl`/`Cmd` means.
-              void pressSolo(strip.id, event.ctrlKey || event.metaKey);
+              void pressSolo(track, event.ctrlKey || event.metaKey);
             }}
           >
             S
@@ -168,7 +278,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
             data-hint={t('hints.arm')}
             data-testid={`strip-arm-${strip.id}`}
             onClick={() => {
-              void setArmed(strip.id, !strip.armed);
+              void setArmed(track, !strip.armed);
             }}
           >
             R
@@ -183,7 +293,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
             data-hint={t('hints.monitor')}
             data-testid={`strip-monitor-${strip.id}`}
             onClick={() => {
-              void setMonitor(strip.id, !strip.monitor);
+              void setMonitor(track, !strip.monitor);
             }}
           >
             I
@@ -194,7 +304,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
       {/* ⚠ **The master has no input.** Everything reaches it through the
           rack; patching a device input straight to it would bypass every strip
           and every fader above it. */}
-      {!isMaster && (
+      {!isMaster && track !== null && (
         <label className="ronin-strip-input">
           <span className="ronin-strip-input-label">{t('mixer.input')}</span>
           <select
@@ -204,7 +314,7 @@ export function ChannelStripView({ strip }: { strip: Strip }) {
             data-testid={`strip-input-${strip.id}`}
             onChange={(event) => {
               const raw = event.target.value;
-              void setInput(strip.id, raw === '' ? null : Number(raw));
+              void setInput(track, raw === '' ? null : Number(raw));
             }}
           >
             {/* ⚠ Always offered, so a strip can be unpatched again. A picker

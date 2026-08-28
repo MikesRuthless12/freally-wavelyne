@@ -25,7 +25,7 @@ use crate::id::{AuthorId, TrackId};
 use crate::op::{Edit, OpKind};
 use crate::ops;
 use crate::project::{
-    ApplyError, LoopSpan, Project, ProjectSettings, TempoCurve, TempoMark, TimeSigMark,
+    ApplyError, LoopSpan, Project, ProjectSettings, Scale, TempoCurve, TempoMark, TimeSigMark,
 };
 use crate::track::{DeviceChain, Track, TrackKind};
 
@@ -45,12 +45,27 @@ pub struct Template {
     pub time_sig_map: Vec<TimeSigMark>,
     /// Where the loop brace starts.
     pub loop_span: LoopSpan,
+    /// ⛔ **How far the timeline runs** — TASK-045A.
+    ///
+    /// ⚠ `serde(default)` and a zero means *"however long a new project opens
+    /// at"*. A `default-session.json` written before this field existed must
+    /// still open, and FR-010's rule is that a missing field is a missing field
+    /// rather than a refusal. See [`Self::open_reporting`].
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub length_ticks: u64,
     /// The project's own settings.
     pub settings: ProjectSettings,
     /// The tracks, in the order they are drawn.
     pub tracks: Vec<TemplateTrack>,
     /// The master chain.
     pub master_chain: DeviceChain,
+    /// The master fader, in decibels. ⚠ `serde(default)` — see `length_ticks`.
+    #[serde(default)]
+    pub master_gain_db: f32,
+    /// The master's pan.
+    #[serde(default)]
+    pub master_pan: f32,
 }
 
 /// One track in a [`Template`].
@@ -106,9 +121,16 @@ impl Template {
                 denominator: 4,
             }],
             loop_span: LoopSpan::default(),
+            // ⚠ Zero, which `open` reads as "whatever a new project opens at".
+            // Naming a tick count here would fix the factory default's length
+            // at one tempo's worth of five minutes.
+            length_ticks: 0,
             settings: ProjectSettings {
                 snap_ticks: 240,
                 metronome: false,
+                //  C major, which is what a producer who has not chosen has
+                // asked for: nothing greyed out. See `Scale`.
+                scale: Scale::default(),
             },
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
@@ -117,6 +139,8 @@ impl Template {
                 plain(TrackKind::Midi, "Keys", 0x008B_5AC8),
             ],
             master_chain: DeviceChain::default(),
+            master_gain_db: 0.0,
+            master_pan: 0.0,
         }
     }
 
@@ -150,9 +174,12 @@ impl Template {
             tempo_map: project.tempo_map().to_vec(),
             time_sig_map: project.time_sig_map().to_vec(),
             loop_span: project.loop_span(),
+            length_ticks: project.length_ticks(),
             settings: project.settings().clone(),
             tracks,
             master_chain: project.master_chain().clone(),
+            master_gain_db: project.master_gain_db(),
+            master_pan: project.master_pan(),
         }
     }
 
@@ -214,6 +241,18 @@ impl Template {
                 self.loop_span.enabled,
             ));
         }
+        // ⚠ Only when the template names one. A zero means "whatever a new
+        // project opens at", and committing a zero would be refused as shorter
+        // than a bar — which `open_reporting` would then report as a damaged
+        // template on every launch.
+        if self.length_ticks > 0 {
+            header.push(ops::set_length(self.length_ticks));
+        }
+        // ⚠ Committed unconditionally rather than "only when not unity", so a
+        // producer whose default session sits at −3 dB gets −3 dB. A gesture
+        // that changes nothing is not recorded anyway — `commit` says so.
+        header.push(ops::set_master_gain(self.master_gain_db));
+        header.push(ops::set_master_pan(self.master_pan));
 
         for gesture in header {
             if let Err(error) = project.commit_as(AuthorId::nil(), gesture, created_at) {
@@ -413,6 +452,10 @@ mod tests {
         template.settings = ProjectSettings {
             snap_ticks: 480,
             metronome: true,
+            scale: Scale {
+                root: 9,
+                kind: crate::project::ScaleKind::Minor,
+            },
         };
         template.master_chain = DeviceChain {
             devices: vec![crate::track::Device {

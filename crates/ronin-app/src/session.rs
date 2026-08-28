@@ -78,6 +78,7 @@ pub struct ProjectSummary {
     /// ⚠ How long a power cut could cost, in milliseconds. See
     /// [`journal::FLUSH_INTERVAL_MS`] — the promise's asterisk, stated rather
     /// than implied.
+    #[ts(type = "number")]
     pub flush_interval_ms: u64,
 }
 

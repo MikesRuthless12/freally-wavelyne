@@ -7,8 +7,8 @@ export type WarpMarker = {
 /**
  * Where it sits in the source, in frames.
  */
-sourceFrame: bigint, 
+sourceFrame: number, 
 /**
  * Where that lands on the grid, in ticks.
  */
-tick: bigint, };
+tick: number, };

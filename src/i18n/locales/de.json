@@ -5,8 +5,105 @@
     "subtitle": "Eine DAW mit integrierter Peer-to-Peer-Zusammenarbeit.",
     "tagline": "Vier Produzenten. Eine Session. Kein Meister."
   },
+  "arrangement": {
+    "addMarker": "Marker am Abspielkopf setzen",
+    "canvas": "Zeitleiste",
+    "colourNumber": "Farbe {{number}}",
+    "colours": "Spurfarben",
+    "hasGenerator": "Auf dieser Spur liegt ein Instrument.",
+    "importAudio": "Aufnahme auf die gewählte Spur importieren",
+    "markerName": "Marker {{number}}",
+    "metre": "Die Taktart des Projekts - wie viele Schläge ein Takt hat und was ein Schlag wert ist.",
+    "noProject": "Kein Projekt geöffnet, also gibt es noch nichts zu arrangieren.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} von {{limit}} Min.",
+    "recolour": "{{track}} umfärben",
+    "resizeTrack": "{{track}} in der Höhe ändern",
+    "ruler": "Lineal",
+    "scrollbar": "Arrangement scrollen",
+    "snap": "Raster",
+    "tempo": "Tempo",
+    "tool": "Werkzeug",
+    "zoom": "Zoom",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
+  },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
+  },
+  "countIn": {
+    "bars-1": "1 Takt",
+    "bars-2": "2 Takte",
+    "bars-3": "3 Takte",
+    "bars-4": "4 Takte",
+    "off": "Keiner",
+    "seconds-3": "3 Sekunden",
+    "seconds-4": "4 Sekunden",
+    "seconds-5": "5 Sekunden"
+  },
+  "editor": {
+    "addCcLane": "Spur hinzufügen",
+    "cc": {
+      "expression": "Expression",
+      "modWheel": "Modulationsrad"
+    },
+    "ccLane": "Controller-Spur {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Hüllkurve löschen",
+    "clearLane": "Diese Spur löschen",
+    "fold": "Auf Tonleiter falten",
+    "kinds": {
+      "blues": "Blues-Tonleiter",
+      "chromatic": "Chromatisch",
+      "dorian": "Dorisch",
+      "harmonicMinor": "Harmonisch Moll",
+      "locrian": "Lokrisch",
+      "lydian": "Lydisch",
+      "major": "Dur",
+      "melodicMinor": "Melodisch Moll",
+      "minor": "Moll",
+      "mixolydian": "Mixolydisch",
+      "pentatonicMajor": "Dur-Pentatonik",
+      "pentatonicMinor": "Moll-Pentatonik",
+      "phrygian": "Phrygisch"
+    },
+    "normalize": "Normalisieren",
+    "nothingOpen": "Doppelklicke im Arrangement auf einen Clip, um seinen Inhalt zu bearbeiten.",
+    "rateMismatch": "Diese Datei hat {{source}} Hz, die Session läuft mit {{session}} Hz — sie spielt mit falscher Geschwindigkeit, bis sie umgerechnet ist.",
+    "removeDc": "DC entfernen",
+    "reverse": "Umkehren",
+    "roll": "Piano-Roll für {{name}}",
+    "scale": "Tonleiter",
+    "scaleKind": "Art der Tonleiter",
+    "silence": "Stummschalten",
+    "snap": "Raster",
+    "snaps": {
+      "bar": "Takt",
+      "eighth": "Achtel",
+      "half": "Halbe",
+      "off": "Aus",
+      "quarter": "Viertel",
+      "sixteenth": "Sechzehntel",
+      "triplet": "Triole"
+    },
+    "tool": "Werkzeug",
+    "tools": {
+      "draw": "Zeichnen",
+      "erase": "Löschen",
+      "select": "Auswählen"
+    },
+    "transform": "Transformieren",
+    "transforms": {
+      "humanize": "Humanisieren",
+      "invert": "Spiegeln",
+      "legato": "Legato",
+      "quantize": "Quantisieren",
+      "reverse": "Umkehren",
+      "stretch": "Dehnen",
+      "toScale": "Auf die Tonleiter"
+    },
+    "truncated": "Dieses Pattern hat mehr Noten, als der Editor zeichnet. Es ist alles da und klingt weiterhin.",
+    "velocity": "Anschlagstärke",
+    "waveform": "Wellenform von {{name}}"
   },
   "eula": {
     "agree": "Zustimmen",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
+    "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
+    "audioEditor": "Ziehen wählt einen Bereich, Alt-Ziehen zeichnet eine Pegel-Hüllkurve. Die Ränder trimmen, die Fade-Griffe formen. Nichts hier fasst die Datei an.",
+    "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
+    "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
+    "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
+    "metre": "Taktart",
+    "metronome": "Schaltet die Metronomklicks und den Einzähler ein.",
     "monitor": "Den Eingang dieser Spur über die Ausgänge mithören. Standardmäßig aus, damit kein Mikrofon rückkoppelt.",
     "mute": "Diesen Kanal stummschalten. Eine stumme Gruppe schaltet alles darin stumm.",
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
+    "pianoRoll": "Zeichne und bearbeite die Noten in diesem Clip. Doppelklicke im Arrangement auf einen anderen Clip.",
     "play": "Wiedergabe starten.",
     "recentClear": "Diese Liste leeren. Sie hält fest, woran du gearbeitet hast.",
     "recentForget": "Dieses Projekt aus der Liste nehmen. Die Datei bleibt unberührt.",
     "recentOpen": "Dieses Projekt öffnen.",
     "recentReveal": "Dieses Projekt im Dateimanager zeigen.",
     "record": "Eine Aufnahme öffnen und die aufnahmebereite Spur aufzeichnen.",
+    "removeTrack": "Löscht die gewählte Spur und alles darauf. Ein Rückgängig holt alles zurück.",
     "resume": "Das Audiogerät erneut öffnen. Ihr Projekt bleibt unverändert.",
+    "ruler": "Klicken bewegt den Abspielkopf, Ziehen scrubbt. Alt+Ziehen zeichnet eine Schleife. Der Griff am Ende legt die Projektlänge fest.",
+    "scrollbar": "Ziehen bewegt Sie durch das Arrangement. Der Griff zeigt, wie viel des Projekts zu sehen ist. Pos1 springt zu Takt 1, Ende ans Ende.",
     "settings": "Einstellungen öffnen — Design, Sprache, Tastenkürzel und Geräte. {{chord}}",
     "showTakes": "Den Ordner öffnen, in den die Aufnahmen geschrieben werden.",
+    "snap": "Auf welchem Raster ein Zug landet. Adaptiv folgt dem Zoom.",
     "solo": "Nur diesen Kanal hören. Mit Strg-Klick mehrere solo schalten.",
     "splitter": "Ziehen, um {{region}} in der Größe zu ändern. Pfeiltasten verschieben, Pos1 klappt zu, Ende stellt wieder her.",
     "stop": "Anhalten und eine laufende Aufnahme abschließen.",
+    "tempo": "Schläge pro Minute am Projektanfang. Alles liegt in Ticks; Sekunden folgen daraus.",
     "titlebar": "An einer beliebigen Stelle dieser Leiste ziehen, um das Fenster zu verschieben. Doppelklick maximiert es.",
+    "tool": "Was der Zeiger tut: auswählen, schneiden oder zeichnen.",
+    "trackColour": "Färbt diese Spur um. Clips ohne eigene Farbe folgen ihr.",
+    "trackKind": "Wählen Sie, welche Art von Spur „Spur hinzufügen“ anlegt.",
+    "velocityLane": "Wie hart jede Note angeschlagen wurde. Ziehe über die Balken, um eine Phrase zu formen.",
     "windowClose": "Fenster schließen und beenden.",
     "windowMaximize": "Fenster auf Bildschirmgröße vergrößern.",
     "windowMinimize": "Fenster in die Taskleiste legen.",
-    "windowRestore": "Fenster auf die vorherige Größe zurücksetzen."
+    "windowRestore": "Fenster auf die vorherige Größe zurücksetzen.",
+    "zoom": "Zoomt die Zeitleiste. Strg und Mausrad zoomt unter dem Zeiger."
   },
   "language": {
     "label": "Sprache"
@@ -55,12 +170,21 @@
     "inputChannel": "Eingang {{number}}",
     "inputFor": "Eingang von {{channel}}",
     "inputNone": "Keiner",
+    "kind": {
+      "audio": "Audio",
+      "group": "Gruppe",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} mithören",
     "mute": "{{channel}} stummschalten",
     "newTrack": "Spur {{number}}",
     "noEngine": "Es ist kein Audiogerät geöffnet, also gibt es noch nichts zu mischen.",
     "pan": "Panorama für {{channel}}",
-    "solo": "{{channel}} solo schalten"
+    "removeTrack": "Spur entfernen",
+    "removeTrackNamed": "{{track}} entfernen",
+    "renameTrack": "{{channel}} umbenennen",
+    "solo": "{{channel}} solo schalten",
+    "trackKind": "Art"
   },
   "op": {
     "addClip": "Clip hinzufügen",
@@ -115,14 +239,20 @@
     "recoveryTitle": "Es gibt ungespeicherte Arbeit von letztem Mal",
     "recoveryUntouched": "Dein gespeichertes Projekt wurde nicht verändert. Es wird nichts geschrieben, bis du speicherst.",
     "redo": "{{gesture}} wiederholen",
+    "redoPlain": "Wiederholen",
     "resetDefault": "Standardsitzung zurücksetzen",
     "reveal": "Im Ordner zeigen",
     "save": "Speichern",
     "saveAs": "Speichern unter…",
     "saveAsDefault": "Als Standardsitzung speichern",
     "undo": "{{gesture}} rückgängig",
+    "undoPlain": "Rückgängig",
     "unsaved": "ungespeicherte Änderungen",
     "untitled": "Ohne Titel"
+  },
+  "recording": {
+    "countIn": "Einzähler",
+    "countInDescription": "Standardmäßig aus: Aufnahme beginnt in dem Moment, in dem Sie drücken."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Einstellungen öffnen"
     },
+    "arrangement": {
+      "end": "Zum Ende des Arrangements springen",
+      "home": "Zurück zu Takt 1"
+    },
+    "editor": {
+      "clearSelection": "Auswahl aufheben",
+      "delete": "Auswahl löschen",
+      "duplicateAfter": "Dahinter duplizieren",
+      "duplicateInPlace": "An Ort und Stelle duplizieren",
+      "humanize": "Noten humanisieren",
+      "legato": "Legato",
+      "moveDown": "Eine Spur nach unten",
+      "moveUp": "Eine Spur nach oben",
+      "nudgeLeft": "Nach links schieben",
+      "nudgeRight": "Nach rechts schieben",
+      "octaveDown": "Eine Oktave tiefer",
+      "octaveUp": "Eine Oktave höher",
+      "quantize": "Noten quantisieren",
+      "reverseNotes": "Noten umkehren",
+      "selectAll": "Alles auswählen",
+      "toScale": "Noten auf die Tonleiter legen"
+    },
     "panel": {
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",
@@ -202,6 +354,16 @@
       "saveAs": "Speichern unter",
       "undo": "Rückgängig"
     }
+  },
+  "snap": {
+    "adaptive": "Adaptiv",
+    "bar": "Takt",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Aus",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triolen"
   },
   "splash": {
     "loading": "Freally Ronin startet"
@@ -225,9 +387,19 @@
     "system": "System",
     "toggle": "Erscheinungsbild wechseln"
   },
+  "tool": {
+    "blade": "Schneiden",
+    "draw": "Zeichnen",
+    "pointer": "Auswählen"
+  },
   "transport": {
+    "armedTrack": "Nimmt auf {{track}} auf",
+    "countIn": "Sekunden bis zur Aufnahme",
     "label": "Transportsteuerung",
     "lastTake": "Aufnahme gespeichert: {{path}}",
+    "metronome": "Metronom",
+    "notPlaced": "Diese Aufnahme liegt auf der Festplatte, aber nicht im Arrangement: {{reason}}",
+    "nothingArmed": "Keine Spur aufnahmebereit",
     "play": "Wiedergabe",
     "record": "Aufnahme",
     "showTakes": "Aufnahmen anzeigen",
@@ -238,6 +410,7 @@
       "stopped": "Angehalten"
     },
     "stop": "Stopp",
+    "stopRecording": "Aufnahme stoppen",
     "truncated": "Die Aufnahme wurde vorzeitig beendet: {{reason}}",
     "writing": "Aufnahme läuft — {{dropped}} Samples verloren"
   },

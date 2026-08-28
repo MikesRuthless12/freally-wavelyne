@@ -49,9 +49,12 @@ function summary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
     undoLabelKey: null,
     redoLabelKey: null,
     operations: 0,
-    // ⚠ `bigint`, not `number`: Rust's `u64` and `i64` cross the seam as one,
-    // which is what stops a tick position past 2^53 arriving silently rounded.
-    flushIntervalMs: 3000n,
+    // ⚠ **A `number`, and that is what actually arrives.** Tauri's IPC is
+    // JSON: serde writes a Rust `u64` as a JSON number and `JSON.parse`
+    // produces a `number`. The binding used to say `bigint`, which was a type
+    // that was wrong at runtime and only failed at the first arithmetic — see
+    // the `bigint` gate in `scripts/check-bindings.mjs`.
+    flushIntervalMs: 3000,
     ...overrides,
   };
 }
@@ -85,6 +88,35 @@ describe('the File menu', () => {
     expect(screen.queryByTestId('project-dirty')).not.toBeInTheDocument();
   });
 
+  /**
+   * ⛔ **The menu must never show its own template.**
+   *
+   * ⚠ `project.undo` is `"Undo {{gesture}}"`, and with nothing to undo the
+   * label used to be rendered with **no interpolation at all** — so a producer
+   * who had just opened Ronin read a literal `Undo {{gesture}}` in the File
+   * menu. Found by driving the shipped binary at Phase Gate 4.
+   *
+   * ⛔ `locales.test.ts` cannot catch this: it proves all eighteen catalogues
+   * carry the same keys, which they did. An unfilled placeholder is a *use*
+   * error, and this is the only test that looks at what is actually drawn.
+   */
+  it('⛔ never shows a raw {{placeholder}} when there is nothing to undo', () => {
+    useProject.setState({
+      summary: summary({ canUndo: false, undoLabelKey: null, canRedo: false, redoLabelKey: null }),
+    });
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    for (const id of ['menu-undo', 'menu-redo']) {
+      const item = screen.getByTestId(id);
+      expect(item.textContent ?? '').not.toContain('{{');
+      // ⚠ And not left with the gap the gesture used to fill: "Undo ", with a
+      // trailing space, is the half-fix that reads as a rendering fault.
+      expect(item.textContent).toBe((item.textContent ?? '').trim());
+    }
+    expect(screen.getByTestId('menu-undo')).toHaveTextContent(/^Undo$/u);
+  });
+
   it('greys out undo until there is something to undo, and names the gesture', () => {
     useProject.setState({ summary: summary({ canUndo: true, undoLabelKey: 'op.addTrack' }) });
     render(<FileMenu />);
@@ -94,6 +126,8 @@ describe('the File menu', () => {
     expect(undo).toBeEnabled();
     // ⚠ "Undo Add track", not "Undo" — the key came from Rust and this side
     // translated it.
+    // ⛔ And no placeholder survives into what a producer reads — see the empty
+    // case below, which is where that went wrong.
     expect(undo).toHaveTextContent('Add track');
     expect(screen.getByTestId('menu-redo')).toBeDisabled();
   });
@@ -114,7 +148,7 @@ describe('the File menu', () => {
   it('states how much a power cut could cost', () => {
     // ⚠ "Your work is always saved" is a promise, and this is the size of the
     // asterisk on it. The number comes from Rust so the two cannot drift.
-    useProject.setState({ summary: summary({ flushIntervalMs: 3000n }) });
+    useProject.setState({ summary: summary({ flushIntervalMs: 3000 }) });
     render(<FileMenu />);
     fireEvent.click(screen.getByTestId('file-menu-button'));
     expect(screen.getByTestId('flush-window')).toHaveTextContent('3');
@@ -189,8 +223,8 @@ describe('the File menu', () => {
       summary: summary(),
       recent: {
         entries: [
-          { path: '/here/one.ronin', name: 'One', lastOpened: 1n, present: true },
-          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1n, present: false },
+          { path: '/here/one.ronin', name: 'One', lastOpened: 1, present: true },
+          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1, present: false },
         ],
       },
     });

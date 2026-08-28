@@ -20,10 +20,15 @@
 //! that can lie will, and a meter through a JSON IPC channel lies under load —
 //! meters read a shared-memory ring instead, from Phase 2.
 
+pub mod arrangement;
 pub mod crash;
+pub mod editor;
+pub mod mixer;
+pub mod playback;
 pub mod prefs;
 pub mod session;
 pub mod store;
+pub mod timing;
 pub mod window;
 
 use serde::Serialize;
@@ -137,6 +142,7 @@ pub struct AudioStatus {
     /// The rate it opened at. ⚠ `0` when nothing is open.
     pub sample_rate: u32,
     /// The playhead, in subticks, as the audio thread last published it.
+    #[ts(type = "number")]
     pub position: u64,
     /// ⛔ Device gaps. Never smoothed, never reset except by the user.
     pub xruns: u32,
@@ -168,9 +174,27 @@ pub struct AudioStatus {
 pub struct ChannelStrip {
     /// Stable across graph rebuilds.
     pub id: u32,
+    /// ⛔ **The project track this strip draws** — `None` for the master.
+    ///
+    /// ⚠ **This is the strip's real identity.** TASK-045B: a track is a project
+    /// entity and the mixer is a projection of it, so every gesture the rack
+    /// makes names a `TrackId` and becomes an `Operation`. The `id` above is the
+    /// engine's channel, which is what decides the meter slot and nothing else.
+    ///
+    /// ⛔ `None` is also how the front end knows which strip cannot be deleted
+    /// or dragged: the master has no `Track` behind it, everything sums into it,
+    /// and a rack without one has nowhere to put the audio.
+    pub track_id: Option<String>,
+    /// The group this strip is folded into, if any. ⚠ TASK-050.
+    pub parent_id: Option<String>,
     /// The track's name. ⛔ One name — a track *is* its mixer channel.
     pub name: String,
-    /// `track`, `group` or `master`.
+    /// `audio`, `midi`, `group` or `master`.
+    ///
+    /// ⚠ **Audio and MIDI are distinct here**, not both "track": the arrangement
+    /// draws them in different colours and in different shapes (TASK-046), and a
+    /// drop of the wrong kind onto one is refused (TASK-049). One name for both
+    /// would put that distinction in a second place.
     pub kind: String,
     /// Fader position, in decibels.
     pub gain_db: f32,
@@ -206,6 +230,31 @@ pub struct ChannelStrip {
     pub armed: bool,
 }
 
+/// ⛔ **Everything a single edit can change, in one answer.**
+///
+/// ⚠ **One round trip, and that is a feel decision rather than an optimisation.**
+/// Owner's requirement, 2026-08-26: pressing a button has to feel instantaneous.
+/// Every gesture in the arrangement or the mixer can change three separate
+/// things — the project's dirty state and undo label, the rack (a solo press
+/// changes `audible` on every strip), and the arrangement itself — and asking
+/// for them one at a time meant three sequential IPC hops before anything
+/// visibly moved.
+///
+/// ⛔ **It is still what happened, not what was asked for.** Every field here is
+/// read back out of the model *after* the operation applied, so a refused edit
+/// answers with the state that actually stands. Build Philosophy § 5.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct SeamState {
+    /// What the File menu and the title draw from.
+    pub summary: session::ProjectSummary,
+    /// What the arrangement's ruler and track headers draw from.
+    pub arrangement: arrangement::ArrangementView,
+    /// The rack.
+    pub mixer: MixerState,
+}
+
 /// The whole rack.
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
@@ -213,6 +262,26 @@ pub struct ChannelStrip {
 pub struct MixerState {
     /// Every strip, master last.
     pub strips: Vec<ChannelStrip>,
+}
+
+/// ⛔ **The transport and the recorder, in one answer.**
+///
+/// ⚠ Owner's requirement, 2026-08-26: Play, Stop and Record have to feel
+/// instantaneous. Every transport command answers with this, so a press is one
+/// round trip rather than a command followed by two separate reads — and,
+/// failing those, by the next one-second poll.
+///
+/// ⛔ **Still what the engine PUBLISHED**, never what was asked for. The button
+/// acknowledges the press itself; what it draws is the engine's answer, which
+/// arrives one audio block later. Build Philosophy § 5.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct TransportState {
+    /// What the engine is doing.
+    pub audio: AudioStatus,
+    /// What the recorder is doing.
+    pub record: RecordStatus,
 }
 
 /// The folder takes are written into.
@@ -238,6 +307,7 @@ pub struct RecordStatus {
     /// Where the last take went, if there was one.
     pub last_take: Option<String>,
     /// How many frames it holds.
+    #[ts(type = "number")]
     pub last_frames: u64,
     /// ⛔ Why the last take is shorter than the performance was, if it is.
     ///
@@ -248,5 +318,41 @@ pub struct RecordStatus {
     ///
     /// Never smoothed and never hidden at zero: a producer needs to know this is
     /// zero as much as they need to know it is four hundred.
+    #[ts(type = "number")]
     pub dropped: u64,
+    /// ⛔ **Where the take being written begins, in ticks.**
+    ///
+    /// ⛔ **So the arrangement can draw the take while it is being recorded** —
+    /// owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+    /// recording even if nobody is saying anything."* A producer watching a take
+    /// go by needs to see it going by, and a clip that only appears when Stop is
+    /// pressed is the difference between watching a take and waiting for one.
+    ///
+    /// ⚠ It does not change for the life of a take, so the once-a-second poll
+    /// that carries it is plenty — this is not a frame-rate value. The *end* of
+    /// the drawn clip is the playhead, which already arrives at frame rate in
+    /// the meter snapshot.
+    #[ts(type = "number")]
+    pub record_from_tick: u64,
+    /// ⛔ **The file is closed and the clip is being placed.**
+    ///
+    /// ⚠ `writing` goes false the instant Stop is pressed, because the take is
+    /// handed to a worker thread; the clip does not exist until that worker has
+    /// finished. A front end that refreshed on `writing` alone would ask for the
+    /// arrangement before the clip was in it and draw a track with nothing on it.
+    pub finishing: bool,
+    /// ⛔ **Which track the last take landed on**, by name.
+    ///
+    /// ⛔ **This is the seam that did nothing.** The recorder wrote a `.wav`,
+    /// the status named the file, and **nothing put it on a track** — a producer
+    /// recorded a take and the arrangement stayed empty. Every piece worked and
+    /// the seam between them was missing, which is the same shape as the
+    /// recording tap that was never passed and the meter slot only the master
+    /// ever got.
+    pub placed_on: Option<String>,
+    /// ⛔ Why the last take did **not** become a clip, if it did not.
+    ///
+    /// ⚠ Never silent. A take that reached the disk and not the arrangement is
+    /// the exact failure this field exists to make impossible to ship again.
+    pub placement_problem: Option<String>,
 }

@@ -174,8 +174,13 @@ fn parse(bytes: &[u8], openness: Openness) -> Result<Opened, ManifestError> {
     // ⚠ The unknown keys are read **before** the tree is consumed, so the
     // second clone goes too.
     let unknown_keys = unknown_keys_in(&value);
-    let project: Project = serde_json::from_value(value)
+    let mut project: Project = serde_json::from_value(value)
         .map_err(|error| ManifestError::Malformed(error.to_string()))?;
+    // ⛔ **One of the two doors a `Project` arrives through from disk**, and the
+    // derived per-track clip index is not in the file — it is rebuilt from the
+    // clips that are. ⚠ Forgetting this is caught loudly rather than quietly:
+    // the index takes part in `PartialEq`, so the round-trip test fails.
+    project.reindex();
 
     Ok(Opened {
         project,

@@ -5,8 +5,105 @@
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
     "tagline": "Vier producers. Eén sessie. Geen meester."
   },
+  "arrangement": {
+    "addMarker": "Marker bij de afspeelkop toevoegen",
+    "canvas": "Tijdlijn",
+    "colourNumber": "Kleur {{number}}",
+    "colours": "Trackkleuren",
+    "hasGenerator": "Deze track heeft een instrument.",
+    "importAudio": "Een opname importeren op de geselecteerde track",
+    "markerName": "Marker {{number}}",
+    "metre": "De maatsoort van het project - hoeveel tellen een maat heeft en wat een tel waard is.",
+    "noProject": "Er is geen project geopend, dus er valt nog niets te arrangeren.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} van {{limit}} min",
+    "recolour": "{{track}} verkleuren",
+    "resizeTrack": "{{track}} van hoogte veranderen",
+    "ruler": "Liniaal",
+    "scrollbar": "Door het arrangement scrollen",
+    "snap": "Uitlijnen",
+    "tempo": "Tempo",
+    "tool": "Gereedschap",
+    "zoom": "Zoom",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen"
+  },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen"
+  },
+  "countIn": {
+    "bars-1": "1 maat",
+    "bars-2": "2 maten",
+    "bars-3": "3 maten",
+    "bars-4": "4 maten",
+    "off": "Geen",
+    "seconds-3": "3 seconden",
+    "seconds-4": "4 seconden",
+    "seconds-5": "5 seconden"
+  },
+  "editor": {
+    "addCcLane": "Baan toevoegen",
+    "cc": {
+      "expression": "Expressie",
+      "modWheel": "Modulatiewiel"
+    },
+    "ccLane": "Controllerbaan {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Envelop wissen",
+    "clearLane": "Deze baan wissen",
+    "fold": "Vouwen naar toonladder",
+    "kinds": {
+      "blues": "Bluestoonladder",
+      "chromatic": "Chromatisch",
+      "dorian": "Dorisch",
+      "harmonicMinor": "Harmonisch mineur",
+      "locrian": "Locrisch",
+      "lydian": "Lydisch",
+      "major": "Majeur",
+      "melodicMinor": "Melodisch mineur",
+      "minor": "Mineur",
+      "mixolydian": "Mixolydisch",
+      "pentatonicMajor": "Majeur pentatoniek",
+      "pentatonicMinor": "Mineur pentatoniek",
+      "phrygian": "Frygisch"
+    },
+    "normalize": "Normaliseren",
+    "nothingOpen": "Dubbelklik op een clip in het arrangement om de inhoud te bewerken.",
+    "rateMismatch": "Dit bestand is {{source}} Hz en de sessie draait op {{session}} Hz, dus het speelt op de verkeerde snelheid tot het is omgezet.",
+    "removeDc": "DC verwijderen",
+    "reverse": "Omkeren",
+    "roll": "Pianorol voor {{name}}",
+    "scale": "Toonladder",
+    "scaleKind": "Soort toonladder",
+    "silence": "Stilte maken",
+    "snap": "Uitlijnen",
+    "snaps": {
+      "bar": "Maat",
+      "eighth": "Achtste",
+      "half": "Halve",
+      "off": "Uit",
+      "quarter": "Kwart",
+      "sixteenth": "Zestiende",
+      "triplet": "Triool"
+    },
+    "tool": "Gereedschap",
+    "tools": {
+      "draw": "Tekenen",
+      "erase": "Wissen",
+      "select": "Selecteren"
+    },
+    "transform": "Transformeren",
+    "transforms": {
+      "humanize": "Humaniseren",
+      "invert": "Spiegelen",
+      "legato": "Legato",
+      "quantize": "Kwantiseren",
+      "reverse": "Omkeren",
+      "stretch": "Uitrekken",
+      "toScale": "Naar de toonladder"
+    },
+    "truncated": "Dit patroon heeft meer noten dan de editor tekent. Alles is er nog en klinkt gewoon.",
+    "velocity": "Aanslagsterkte",
+    "waveform": "Golfvorm van {{name}}"
   },
   "eula": {
     "agree": "Akkoord",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
+    "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
+    "audioEditor": "Sleep om een bereik te kiezen; Alt-sleep om een gain-envelop te tekenen. De randen trimmen, de fadegrepen vormen. Niets hier raakt het bestand aan.",
+    "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
+    "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
+    "marker": "Plaatst een benoemde marker waar de afspeelkop staat.",
+    "metre": "Maatsoort",
+    "metronome": "Zet de metronoomklikken en het aftellen aan.",
     "monitor": "Luister de ingang van dit spoor mee via de uitgangen. Standaard uit, zodat een microfoon niet kan rondzingen.",
     "mute": "Dempt dit kanaal. Een groep dempen dempt alles erin.",
     "panel": "{{region}} tonen of verbergen. {{chord}}",
+    "pianoRoll": "Teken en bewerk de noten in deze clip. Dubbelklik op een andere clip om die te openen.",
     "play": "Afspelen starten.",
     "recentClear": "Deze lijst legen. Het is een overzicht van waar je aan hebt gewerkt.",
     "recentForget": "Dit project uit de lijst halen. Het bestand blijft ongemoeid.",
     "recentOpen": "Dit project openen.",
     "recentReveal": "Dit project in je bestandsbeheer tonen.",
     "record": "Een opname openen en het opnameklare spoor vastleggen.",
+    "removeTrack": "Verwijdert de geselecteerde track en alles erop. Eén keer ongedaan maken zet alles terug.",
     "resume": "Opent het audioapparaat opnieuw. Je project blijft ongewijzigd.",
+    "ruler": "Klik om de afspeelkop te verplaatsen, sleep om te scrubben. Alt+slepen tekent een lus. De greep aan het einde bepaalt de projectlengte.",
+    "scrollbar": "Sleep om door het arrangement te bewegen. De greep toont hoeveel van het project in beeld is. Home gaat naar maat 1, End naar het einde.",
     "settings": "Instellingen openen — thema, taal, sneltoetsen en apparaten. {{chord}}",
     "showTakes": "Opent de map waarin de opnamen worden geschreven.",
+    "snap": "Op welk raster een sleep landt. Adaptief volgt de zoom.",
     "solo": "Hoor alleen dit kanaal. Ctrl-klik om er meerdere solo te zetten.",
     "splitter": "Sleep om {{region}} groter of kleiner te maken. Pijltoetsen verplaatsen, Home klapt in, End herstelt.",
     "stop": "Stoppen en de lopende opname afsluiten.",
+    "tempo": "Slagen per minuut aan het begin van het project. Alles is in ticks; seconden volgen hieruit.",
     "titlebar": "Sleep ergens op deze balk om het venster te verplaatsen. Dubbelklik om te maximaliseren.",
+    "tool": "Wat de aanwijzer doet: selecteren, knippen of tekenen.",
+    "trackColour": "Verkleurt deze track. Clips zonder eigen kleur volgen hem.",
+    "trackKind": "Kies wat voor track Track toevoegen aanmaakt.",
+    "velocityLane": "Hoe hard elke noot is aangeslagen. Sleep over de balken om een frase te vormen.",
     "windowClose": "Venster sluiten en afsluiten.",
     "windowMaximize": "Het venster het hele scherm laten vullen.",
     "windowMinimize": "Het venster naar de taakbalk sturen.",
-    "windowRestore": "Het venster terugzetten op de vorige grootte."
+    "windowRestore": "Het venster terugzetten op de vorige grootte.",
+    "zoom": "Zoomt de tijdlijn. Ctrl en het wiel zoomen onder de aanwijzer."
   },
   "language": {
     "label": "Taal"
@@ -55,12 +170,21 @@
     "inputChannel": "Ingang {{number}}",
     "inputFor": "Ingang van {{channel}}",
     "inputNone": "Geen",
+    "kind": {
+      "audio": "Audio",
+      "group": "Groep",
+      "midi": "MIDI"
+    },
     "monitor": "{{channel}} meeluisteren",
     "mute": "{{channel}} dempen",
     "newTrack": "Track {{number}}",
     "noEngine": "Er is geen audioapparaat geopend, dus er valt nog niets te mixen.",
     "pan": "Panorama van {{channel}}",
-    "solo": "{{channel}} solo zetten"
+    "removeTrack": "Track verwijderen",
+    "removeTrackNamed": "{{track}} verwijderen",
+    "renameTrack": "{{channel}} hernoemen",
+    "solo": "{{channel}} solo zetten",
+    "trackKind": "Soort"
   },
   "op": {
     "addClip": "Clip toevoegen",
@@ -115,14 +239,20 @@
     "recoveryTitle": "Er is niet-opgeslagen werk van de vorige keer",
     "recoveryUntouched": "Je opgeslagen project is niet gewijzigd. Er wordt niets geschreven tot je opslaat.",
     "redo": "{{gesture}} opnieuw",
+    "redoPlain": "Opnieuw",
     "resetDefault": "Standaardsessie herstellen",
     "reveal": "In map tonen",
     "save": "Opslaan",
     "saveAs": "Opslaan als…",
     "saveAsDefault": "Als standaardsessie opslaan",
     "undo": "{{gesture}} ongedaan maken",
+    "undoPlain": "Ongedaan maken",
     "unsaved": "niet-opgeslagen wijzigingen",
     "untitled": "Naamloos"
+  },
+  "recording": {
+    "countIn": "Aftellen",
+    "countInDescription": "Standaard uit: Opnemen begint op het moment dat je erop drukt."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Instellingen openen"
     },
+    "arrangement": {
+      "end": "Naar het einde van het arrangement",
+      "home": "Terug naar maat 1"
+    },
+    "editor": {
+      "clearSelection": "Selectie opheffen",
+      "delete": "Selectie verwijderen",
+      "duplicateAfter": "Erachter dupliceren",
+      "duplicateInPlace": "Ter plekke dupliceren",
+      "humanize": "Noten humaniseren",
+      "legato": "Legato",
+      "moveDown": "Een spoor omlaag",
+      "moveUp": "Een spoor omhoog",
+      "nudgeLeft": "Naar links schuiven",
+      "nudgeRight": "Naar rechts schuiven",
+      "octaveDown": "Een octaaf omlaag",
+      "octaveUp": "Een octaaf omhoog",
+      "quantize": "Noten kwantiseren",
+      "reverseNotes": "Noten omkeren",
+      "selectAll": "Alles selecteren",
+      "toScale": "Noten naar de toonladder brengen"
+    },
     "panel": {
       "editor": "Editor tonen of verbergen",
       "explorer": "Bestandsverkenner tonen of verbergen",
@@ -202,6 +354,16 @@
       "saveAs": "Opslaan als",
       "undo": "Ongedaan maken"
     }
+  },
+  "snap": {
+    "adaptive": "Adaptief",
+    "bar": "Maat",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Uit",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triolen"
   },
   "splash": {
     "loading": "Freally Ronin wordt gestart"
@@ -225,9 +387,19 @@
     "system": "Systeem",
     "toggle": "Thema wisselen"
   },
+  "tool": {
+    "blade": "Knippen",
+    "draw": "Tekenen",
+    "pointer": "Selecteren"
+  },
   "transport": {
+    "armedTrack": "Neemt op naar {{track}}",
+    "countIn": "Seconden tot de opname begint",
     "label": "Transportbalk",
     "lastTake": "Opname bewaard: {{path}}",
+    "metronome": "Metronoom",
+    "notPlaced": "Die take staat op schijf maar niet in het arrangement: {{reason}}",
+    "nothingArmed": "Geen track staat scherp",
     "play": "Afspelen",
     "record": "Opnemen",
     "showTakes": "Opnamen tonen",
@@ -238,6 +410,7 @@
       "stopped": "Gestopt"
     },
     "stop": "Stoppen",
+    "stopRecording": "Opname stoppen",
     "truncated": "De opname is voortijdig gestopt: {{reason}}",
     "writing": "Opname — {{dropped}} samples verloren"
   },

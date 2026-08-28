@@ -61,9 +61,24 @@ the moment of the crash. A corrupt or hostile project file errors with a reason
 rather than taking the process down, and every length in it is bounds-checked
 before it reaches an allocator.
 
-⛔ **It is not yet a DAW.** There is no arrangement view and no plugin hosting,
-so the regions below the titlebar are honest empty states rather than editors —
-the model is there and the surface that draws it is next. The ladder is in the
+**Done — the arrangement.** A timeline you work in: a ruler with bars and beats,
+a grid that follows the zoom, track headers down the side, and clips drawn from
+what they actually are — a real waveform for audio, real notes for a pattern.
+Move, copy, trim, split, fade, loop, group, mark and recolour, and **every one of
+them is a single press of undo** however many clips it touched. The playhead is
+drawn from the position the audio thread actually reached and never predicts it.
+The arrangement and the project are the two halves of the `v0.2.0` rung.
+
+⚠ **And the mixer is part of the project now.** A fader move, a mute, a solo, an
+arm and a rename all go into the operation log, into the file and into the crash
+journal — because a track is a project entity and the mixer is a projection of
+it, in one direction.
+
+⛔ **What is not there yet, stated plainly.** **Clips do not play.** The transport
+rolls, the playhead moves, the mixer renders and recording works, but nothing
+reads a clip into the audio graph yet — so an arrangement is a session you can
+build, save and reopen, and not one you can hear. There is also no piano roll and
+no plugin hosting. Those are the next three phases, and the ladder is in the
 changelog.
 
 ## What it is

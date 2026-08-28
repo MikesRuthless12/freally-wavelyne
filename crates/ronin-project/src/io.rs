@@ -165,6 +165,7 @@ pub struct RecentProject {
     /// What it is called, so the row reads as a project rather than as a path.
     pub name: String,
     /// When it was last opened, in milliseconds since the Unix epoch.
+    #[ts(type = "number")]
     pub last_opened: i64,
     /// ⛔ **Whether the file is still there.**
     ///

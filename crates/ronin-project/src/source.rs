@@ -49,8 +49,10 @@ pub struct Note {
     /// ⛔ Ticks, never seconds — "make the invariant structural". A note stored
     /// in seconds drifts the moment the tempo map changes, and then needs a test
     /// to catch what the type could have prevented.
+    #[ts(type = "number")]
     pub start_tick: u64,
     /// How long it lasts, in ticks. ⚠ Zero-length notes are refused on apply.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// MIDI pitch, 0–127.
     pub pitch: u8,
@@ -94,6 +96,7 @@ pub struct CcLane {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct CcPoint {
     /// Where it sits, in ticks from the start of the source.
+    #[ts(type = "number")]
     pub tick: u64,
     /// The value, 0–127.
     pub value: u8,
@@ -116,6 +119,7 @@ pub struct MidiSource {
     /// ⚠ Independent of the notes in it: a one-bar pattern with a note only in
     /// the first beat is still one bar long, and that is what a looping clip
     /// repeats.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// The notes, addressed by id.
     ///
@@ -204,6 +208,7 @@ pub struct AudioSource {
     /// The rate the file is at, which need not be the session's.
     pub sample_rate: u32,
     /// How many frames long it is.
+    #[ts(type = "number")]
     pub frames: u64,
     /// The chunk holding the drawn waveform, if it has been computed.
     pub peaks_chunk: Option<u32>,

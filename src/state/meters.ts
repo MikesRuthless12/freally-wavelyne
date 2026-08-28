@@ -12,9 +12,16 @@
  * hidden is not doing 60 fetches a second for nobody.
  */
 
+import { useEffect, useRef, type RefObject } from 'react';
 import { create } from 'zustand';
 
-import { readMeters, type ChannelReading, type MeterSnapshot } from '../lib/meterBridge';
+import {
+  readMeters,
+  type ChannelReading,
+  type MeterSnapshot,
+  type TransportReading,
+} from '../lib/meterBridge';
+import { pushTakePeak } from './takeScope';
 
 interface MeterState {
   /** The most recent snapshot, or `null` before the first read succeeds. */
@@ -23,8 +30,48 @@ interface MeterState {
 
 export const useMeterState = create<MeterState>(() => ({ snapshot: null }));
 
+/**
+ * Which channel's peak the take's envelope is being fed from.
+ *
+ * ⚠ **Set by the recorder, not worked out here.** Whether a take is open and
+ * which channel is armed are the transport's answers; this module only knows how
+ * to read a snapshot. A meters module that sniffed the mixer for an armed strip
+ * would be a second opinion about what is being recorded.
+ */
+let recordingSlot: { slot: number } | null = null;
+
+/**
+ * Tells the poller to collect an envelope for a take. ⚠ `null` stops it.
+ *
+ * ⛔ Called when a take opens and when it closes — see `state/transport.ts`.
+ */
+export function collectTakeEnvelope(into: { slot: number } | null): void {
+  recordingSlot = into;
+}
+
+/** Appends this snapshot's reading to the open take's envelope, if there is one. */
+function feedTakeEnvelope(snapshot: MeterSnapshot): void {
+  if (recordingSlot === null) return;
+  const reading = snapshot.channels[recordingSlot.slot];
+  if (reading === undefined) return;
+  pushTakePeak(reading.peak);
+}
+
 /** How many components currently want meters. */
 let watchers = 0;
+/**
+ * ⛔ **Everything that follows the playhead, on ONE loop.**
+ *
+ * This module's own header says *"one poller for the whole application, not one
+ * per strip"*, and the readout and the count-in each opened a
+ * `requestAnimationFrame` loop beside it. Three loops is the smaller problem.
+ * The real ones: `tick` **skips a frame** when a read is still in flight, so a
+ * private loop runs its body on frames where the data has not changed; and
+ * neither of them took a `watchMeters` subscription, so with the arrangement and
+ * the mixer both closed the poller was **not running at all** and a count-in
+ * would have counted down to nothing.
+ */
+const listeners = new Set<(snapshot: MeterSnapshot) => void>();
 /** The `requestAnimationFrame` handle, when the loop is running. */
 let frame: number | undefined;
 /** ⚠ Guards against two reads overlapping on a slow frame — see `tick`. */
@@ -41,11 +88,32 @@ function tick(): void {
   reading = true;
   void readMeters()
     .then((snapshot) => {
-      if (snapshot !== null) useMeterState.setState({ snapshot });
+      if (snapshot !== null) publishSnapshot(snapshot);
     })
     .finally(() => {
       reading = false;
     });
+}
+
+/**
+ * ⛔ **Everything one snapshot causes, in the order it causes it.**
+ *
+ * ⚠ Its own function rather than the body of `tick`'s `then`, so a test can
+ * drive the exact path the poller drives. A test that wrote `useMeterState`
+ * directly would assert on a component that never heard anything, and would go
+ * green the day its subscription broke — which is the whole class of bug this
+ * project keeps finding.
+ */
+export function publishSnapshot(snapshot: MeterSnapshot): void {
+  useMeterState.setState({ snapshot });
+  // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine just
+  // published, and nowhere else. It is the same accumulator-drained peak the
+  // meters draw, so the waveform a producer watches while they sing and the
+  // level they see on the strip cannot disagree. See `state/takeScope.ts`.
+  feedTakeEnvelope(snapshot);
+  // ⚠ After the state, so a listener that reads the store sees this snapshot
+  // rather than the one before it.
+  for (const listener of listeners) listener(snapshot);
 }
 
 /**
@@ -65,6 +133,151 @@ export function watchMeters(): () => void {
       watchers = 0;
     }
   };
+}
+
+/**
+ * ⛔ **Writes a text node from every snapshot the engine publishes.**
+ *
+ * ⛔ **For the readouts that must not re-render React.** Phase Gate 4 found the
+ * arrangement, the ruler, the timeline and the transport bar all re-rendering
+ * sixty times a second for a value nothing drew, tearing down and re-registering
+ * their frame loops as they went. A number that changes every frame is exactly
+ * that shape, so it is written straight into the DOM and React never hears.
+ *
+ * ⚠ **It rides the meter poller rather than opening a loop.** One loop for the
+ * application — see `listeners` — which also means the caller gets a
+ * `watchMeters` subscription without having to remember one, and the callback
+ * fires once per **actual** snapshot rather than once per frame.
+ *
+ * ⚠ **The DOM is touched only when the text changes.** Most snapshots produce
+ * the same string, and a text-node write invalidates layout. `data-showing` says
+ * whether there is anything to read, so a caller can keep the space and drop the
+ * ink rather than unmounting and reflowing whatever is beside it.
+ */
+export function useSnapshotText(
+  node: RefObject<HTMLElement | null>,
+  render: (snapshot: MeterSnapshot) => string,
+): void {
+  useSnapshotWrite(node, render, (element, next) => {
+    element.textContent = next;
+    element.dataset.showing = next === '' ? 'false' : 'true';
+  });
+}
+
+/**
+ * ⛔ **Writes a `data-` attribute from every snapshot**, on the same terms.
+ *
+ * ⚠ **For the ones that are drawn by CSS rather than read as text.** The
+ * metronome's beat dots are two circles either side of an `M`; which one is
+ * filled is a *state*, not a string, and writing the glyphs into a text node
+ * would put the `M` inside the thing that changes — so it would vanish the
+ * moment the transport stopped.
+ */
+export function useSnapshotData(
+  node: RefObject<HTMLElement | null>,
+  key: string,
+  render: (snapshot: MeterSnapshot) => string,
+): void {
+  useSnapshotWrite(node, render, (element, next) => {
+    element.dataset[key] = next;
+  });
+}
+
+/** What both of the above are. */
+function useSnapshotWrite(
+  node: RefObject<HTMLElement | null>,
+  render: (snapshot: MeterSnapshot) => string,
+  apply: (element: HTMLElement, next: string) => void,
+): void {
+  // ⚠ Held in refs so a `render` that closes over changing props does not
+  // re-subscribe — the subscription is to the poller, not to the callback.
+  const latest = useRef(render);
+  latest.current = render;
+  const write = useRef(apply);
+  write.current = apply;
+
+  useEffect(() => {
+    let shown: string | null = null;
+    return onSnapshot((snapshot) => {
+      const element = node.current;
+      if (element === null) return;
+      const next = latest.current(snapshot);
+      if (next === shown) return;
+      shown = next;
+      write.current(element, next);
+    });
+  }, [node]);
+}
+
+/**
+ * Calls `listener` with every snapshot, and keeps the poller running meanwhile.
+ *
+ * ⚠ Returns the unsubscribe, which also releases the poller — see
+ * `watchMeters`, which is reference-counted for exactly this.
+ */
+export function onSnapshot(listener: (snapshot: MeterSnapshot) => void): () => void {
+  listeners.add(listener);
+  const release = watchMeters();
+  return () => {
+    listeners.delete(listener);
+    release();
+  };
+}
+
+/**
+ * ⛔ **Where the playhead actually reached**, at frame rate.
+ *
+ * ⚠ **Never interpolated.** TASK-045A is explicit: the playhead is drawn from
+ * the position the audio thread published, and a playhead that predicts is
+ * wrong every time a buffer is late — which looks like the audio is stuttering
+ * when it is not.
+ *
+ * ⚠ `null` before the first read answers, and outside Tauri for ever. The
+ * arrangement draws no playhead rather than one parked at bar 1, because a
+ * playhead at bar 1 is a claim and "no engine" is the truth.
+ */
+export function usePlayhead(): TransportReading | null {
+  return useMeterState((state) => state.snapshot?.transport ?? null);
+}
+
+/**
+ * Where the playhead is **right now**, read without subscribing to it.
+ *
+ * ⛔ **For code that needs the position inside a handler, not on every frame.**
+ * `decodeSnapshot` builds a fresh `transport` object on each read, so
+ * `Object.is` never matches and every `usePlayhead` subscriber re-renders sixty
+ * times a second — with the transport stopped and every field byte-identical.
+ *
+ * ⚠ In `Arrangement` that was the whole subtree: `rowsOf` rebuilding two
+ * hundred `Row` objects twelve thousand times a second, a two-hundred-element
+ * `find`, twenty `t()` calls, every visible `TrackHeader` re-rendered with fresh
+ * closures, and both canvases re-registering their `requestAnimationFrame`
+ * loops — all to hand two click handlers a number they only read when clicked.
+ * ⛔ That is the FR-013 budget spent on a value nothing was drawing.
+ */
+export function usePlayheadPosition(): number | null {
+  // ⚠ **A number, not the reading.** zustand compares with `Object.is`, and
+  // `decodeSnapshot` builds a fresh `transport` object on every read — so
+  // selecting the object re-renders the subscriber sixty times a second even
+  // with the transport stopped and every field identical. A primitive compares
+  // equal, so a stopped transport costs nothing and a rolling one costs exactly
+  // what a moving readout is worth.
+  return useMeterState((state) => state.snapshot?.transport.position ?? null);
+}
+
+/**
+ * What the transport is doing, as one value.
+ *
+ * ⚠ Same reason as [`usePlayheadPosition`] — and this one changes only when the
+ * transport genuinely changes state, so a subscriber re-renders on a press and
+ * never in between.
+ */
+export function useTransportPhase(): TransportReading['state'] | null {
+  return useMeterState((state) => state.snapshot?.transport.state ?? null);
+}
+
+export function playheadNow(): TransportReading | null {
+  return useMeterState.getState().snapshot?.transport ?? null;
 }
 
 /**

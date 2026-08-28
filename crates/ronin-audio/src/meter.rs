@@ -136,6 +136,48 @@ pub struct Meters {
     high_water: AtomicUsize,
 }
 
+/// ⛔ **The transport, as it rides in the meter snapshot.**
+///
+/// ⚠ **Copied out of `engine::Controls` by the caller**, not held here. The
+/// audio thread publishes the position into exactly one place and this is a
+/// courier — a second copy of "where the playhead is" is a second answer that
+/// can disagree with the first, and Build Philosophy § 5 is the rule that a
+/// readout which can lie will.
+//  No `Eq`: `seconds` is an `f64`, and a courier for a float is exactly the
+// place not to pretend total equality exists.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Playhead {
+    /// Where the playhead actually reached, in subticks.
+    pub position: u64,
+    /// What the transport is actually doing, as a `transport::State` code.
+    pub state: u32,
+    /// ⛔ Device gaps. Never smoothed, never reset except by the user.
+    pub xruns: u32,
+    /// ⛔ **Where the playhead is in SECONDS**, over the project's tempo map.
+    ///
+    /// ⛔ **Computed here because it cannot be computed on the page.** A tick
+    /// is only a time once a tempo map says so, and a second implementation of
+    /// that walk in TypeScript is two answers that must agree for ever — the
+    /// reason `lib/bars.ts` formats seconds and refuses to derive them. The
+    /// owner asked for the readout to say where the playhead actually is
+    /// (2026-08-26), and this is the only path that reads the transport sixty
+    /// times a second.
+    ///
+    /// ⚠ `f64`, not `f32`: two hours at tenth-of-a-second resolution is
+    /// inside `f32` but not by much, and a readout that jitters in its last
+    /// digit looks like the transport is unstable.
+    pub seconds: f64,
+    /// ⛔ **Seconds left of the count-in**, or zero when there is none.
+    ///
+    /// Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    /// start the vocal somewhere so you know exactly when you have to start
+    /// rapping/singing"*. ⚠ It rides here rather than on `audio_status`
+    /// because a countdown polled through `invoke` arrives late and in batches —
+    /// the same lie the meters take this path to avoid, and the one moment in a
+    /// session where being a beat late is the whole problem.
+    pub count_in: f64,
+}
+
 impl Meters {
     /// A bank with `channels` slots, allocated now.
     ///
@@ -308,12 +350,17 @@ impl Meters {
 
     /// Bytes in the snapshot header.
     ///
+    /// ⚠ Version 2 added the transport, which is the eight bytes at 16, the
+    /// state at 24 and the xrun count at 28.
+    ///
     /// ⛔ **This layout is mirrored by hand in `src/lib/meterBridge.ts`.**
     /// There is no code generator for it — `ts-rs` describes JSON shapes, and
     /// the whole point of this path is that it is not JSON. The two copies are
     /// held together by `snapshot_layout_is_exactly_this`, below, and by a
     /// matching decode test on the TypeScript side that reads the same bytes.
-    pub const HEADER_BYTES: usize = 16;
+    /// ⚠ 48 since layout 3, which added the playhead's seconds and the
+    /// count-in's.
+    pub const HEADER_BYTES: usize = 48;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -323,7 +370,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 1;
+    pub const LAYOUT_VERSION: u32 = 3;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -352,8 +399,25 @@ impl Meters {
     ///
     /// ⚠ **It drains.** The caller is the UI’s frame tick and there is
     /// exactly one of it; a second reader would take half the peaks each.
-    pub fn snapshot_into(&self, out: &mut [u8]) -> Option<usize> {
-        let needed = self.snapshot_len();
+    ///
+    /// ⛔ **`transport` rides along, and that is what makes a 60 fps playhead
+    /// possible without predicting one.** TASK-045A: the playhead is drawn from
+    /// the position the audio thread actually reached, **never interpolated
+    /// ahead of it** — a playhead that predicts is wrong every time a buffer is
+    /// late, and it looks like the audio is stuttering when it is not. The only
+    /// other way to read the position sixty times a second is `invoke`, which
+    /// is a queue: under load the replies arrive late and in a batch, which is
+    /// the same lie the meters take this path to avoid.
+    pub fn snapshot_into(&self, out: &mut [u8], transport: Playhead) -> Option<usize> {
+        // ⛔ **Read ONCE, and everything below sized from that one read.**
+        // `high_water` is bumped by the audio thread, so calling `live()` for the
+        // length and again for the loop is two different numbers whenever a
+        // channel starts carrying a sample between them — and the second is the
+        // larger one. The loop would then write past the length the caller's
+        // buffer was checked against: a panic on the meter thread, and the
+        // producer's meters stop for the rest of the session.
+        let live = self.live();
+        let needed = Self::HEADER_BYTES + live * Self::CHANNEL_BYTES;
         if out.len() < needed {
             return None;
         }
@@ -363,10 +427,14 @@ impl Meters {
         // ⚠ The count the reader trusts is what was actually written, not the
         // size of the bank. `decodeSnapshot` checks the byte length against this
         // number exactly, so the two must agree or every frame is rejected.
-        let live = self.live();
         out[8..12].copy_from_slice(&(live as u32).to_le_bytes());
         let flags = u32::from(self.overflowed());
         out[12..16].copy_from_slice(&flags.to_le_bytes());
+        out[16..24].copy_from_slice(&transport.position.to_le_bytes());
+        out[24..28].copy_from_slice(&transport.state.to_le_bytes());
+        out[28..32].copy_from_slice(&transport.xruns.to_le_bytes());
+        out[32..40].copy_from_slice(&transport.seconds.to_le_bytes());
+        out[40..48].copy_from_slice(&transport.count_in.to_le_bytes());
 
         for index in 0..live {
             let reading = self.drain(index);
@@ -651,29 +719,55 @@ mod tests {
         meters.write(0, &[0.5; 4]);
 
         let mut buffer = vec![0_u8; meters.snapshot_len()];
-        let written = meters.snapshot_into(&mut buffer).expect("fits");
-        assert_eq!(written, 32, "one channel is a 16-byte header plus 16 bytes");
+        let written = meters
+            .snapshot_into(
+                &mut buffer,
+                Playhead {
+                    position: 0x0102_0304,
+                    state: 2,
+                    xruns: 7,
+                    seconds: 12.5,
+                    count_in: 2.0,
+                },
+            )
+            .expect("fits");
+        assert_eq!(written, 64, "one channel is a 48-byte header plus 16 bytes");
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &1_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &3_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
+        // ⛔ The transport, which is what makes a 60 fps playhead possible
+        // without one being predicted. See `snapshot_into`.
+        assert_eq!(&buffer[16..24], &0x0102_0304_u64.to_le_bytes(), "position");
+        assert_eq!(&buffer[24..28], &2_u32.to_le_bytes(), "transport state");
+        assert_eq!(&buffer[28..32], &7_u32.to_le_bytes(), "xruns");
+        // ⛔ Layout 3: where the playhead is in SECONDS, over the project's
+        // tempo map. The arrangement's readout says where the playhead actually
+        // is, and a tick is only a time once a tempo map says so.
+        assert_eq!(&buffer[32..40], &12.5_f64.to_le_bytes(), "seconds");
+        assert_eq!(&buffer[40..48], &2.0_f64.to_le_bytes(), "count-in seconds");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[16..20], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[20..24], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[24..28], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[28..32], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[48..52], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[52..56], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[56..60], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[60..64], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x01, 0x00, 0x00, 0x00, // version
+                0x03, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
+                0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
+                0x02, 0x00, 0x00, 0x00, // transport state
+                0x07, 0x00, 0x00, 0x00, // xruns
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x40, // seconds 12.5
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, // count-in 2.0
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames
@@ -688,7 +782,7 @@ mod tests {
         // rest of the buffer as meter values.
         let meters = Meters::new(4);
         let mut buffer = [0_u8; 8];
-        assert_eq!(meters.snapshot_into(&mut buffer), None);
+        assert_eq!(meters.snapshot_into(&mut buffer, Playhead::default()), None);
     }
 
     #[test]
@@ -702,12 +796,26 @@ mod tests {
         meters.write(9, &[0.1; 8]); // no such channel
 
         let mut buffer = vec![0_u8; meters.snapshot_len()];
-        meters.snapshot_into(&mut buffer).expect("fits");
+        meters
+            .snapshot_into(&mut buffer, Playhead::default())
+            .expect("fits");
 
         assert_eq!(&buffer[8..12], &2_u32.to_le_bytes(), "two live channels");
         assert_eq!(&buffer[12..16], &1_u32.to_le_bytes(), "overflow flag");
-        assert_eq!(&buffer[28..32], &1_u32.to_le_bytes(), "channel 0 clipped");
-        assert_eq!(&buffer[44..48], &0_u32.to_le_bytes(), "channel 1 clean");
+        // ⚠ Offsets read from the constants rather than typed out, so the next
+        // header change moves them with it rather than leaving a test asserting
+        // about the wrong four bytes.
+        let clip_of = |channel: usize| Meters::HEADER_BYTES + channel * Meters::CHANNEL_BYTES + 12;
+        assert_eq!(
+            &buffer[clip_of(0)..clip_of(0) + 4],
+            &1_u32.to_le_bytes(),
+            "channel 0 clipped"
+        );
+        assert_eq!(
+            &buffer[clip_of(1)..clip_of(1) + 4],
+            &0_u32.to_le_bytes(),
+            "channel 1 clean"
+        );
     }
 
     #[test]
@@ -717,7 +825,9 @@ mod tests {
         let meters = Meters::new(1);
         meters.write(0, &[0.9; 16]);
         let mut buffer = vec![0_u8; meters.snapshot_len()];
-        meters.snapshot_into(&mut buffer).expect("fits");
+        meters
+            .snapshot_into(&mut buffer, Playhead::default())
+            .expect("fits");
         assert!(!meters.peek(0).is_present(), "the snapshot did not drain");
     }
 
@@ -778,7 +888,9 @@ mod tests {
             meters.write(channel, &[0.5; 8]);
         }
         let mut buffer = vec![0_u8; meters.snapshot_len()];
-        let written = meters.snapshot_into(&mut buffer).expect("fits");
+        let written = meters
+            .snapshot_into(&mut buffer, Playhead::default())
+            .expect("fits");
 
         let count = u32::from_le_bytes([buffer[8], buffer[9], buffer[10], buffer[11]]) as usize;
         assert_eq!(count, 64, "the highest live channel is 63, so 64 slots");

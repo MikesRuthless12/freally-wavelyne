@@ -41,7 +41,14 @@ const { calls, callBackend, callBackendResult, hasBackend } = vi.hoisted(() => {
     }),
     callBackendResult: vi.fn((command: string, _args?: Record<string, unknown>) => {
       calls.push(command);
-      return Promise.resolve({ value: 'C:/Takes/take-1-0000.wav' } as {
+      // ⚠ `arrangement_edit` answers with a `SeamState`, not a take path.
+      // One mock for both doors would otherwise hand `absorb` a string, which is
+      // a `TypeError` in an un-awaited promise rather than a failing assertion.
+      const value =
+        command === 'arrangement_edit'
+          ? { summary: undefined, mixer: { strips: [] }, arrangement: undefined }
+          : 'C:/Takes/take-1-0000.wav';
+      return Promise.resolve({ value } as {
         value?: unknown;
         error?: string;
       });
@@ -58,7 +65,7 @@ function status(overrides: Partial<AudioStatus> = {}): AudioStatus {
     failure: null,
     device: 'Scarlett 2i2',
     sampleRate: 48_000,
-    position: 0n,
+    position: 0,
     xruns: 0,
     stopped: false,
     inputChannels: 2,
@@ -107,55 +114,68 @@ describe('the transport', () => {
     expect(posted()).toContain('transport_play');
   });
 
-  it('opens the take BEFORE it rolls', async () => {
-    // ⛔ The order is the whole point. `record_start` can fail — an unwritable
-    // folder, a full disk — and a transport that had already rolled would mean
-    // a performance with nowhere to go.
+  it('⛔ opens the take and rolls in ONE command, with no round trip between', async () => {
+    // ⛔ **Owner's requirement, 2026-08-26:** recording has to start on the
+    // press. It used to be two commands with a JavaScript `await` between
+    // them — `record_start`, then `transport_record` — and that IPC round trip
+    // is the gap a producer was hearing at the front of every take.
+    //
+    // ⚠ **The ordering guarantee did not disappear with the second command; it
+    // moved into Rust**, where `src-tauri/tests/record_opens_before_it_rolls.rs`
+    // asserts it over the source. The file is still opened before the transport
+    // rolls, because an unwritable folder has to be "choose another folder"
+    // rather than "that performance is gone".
     render(<TransportBar />);
     seed();
     fireEvent.click(screen.getByTestId('transport-record'));
-    // ⚠ The second command is posted after the first RESOLVES, so this has to
-    // wait for it rather than assert on the same tick.
     await waitFor(() => {
-      expect(posted()).toContain('transport_record');
+      expect(posted()).toContain('transport_toggle_record');
     });
     const order = posted();
-    const opened = order.indexOf('record_start');
-    const rolled = order.indexOf('transport_record');
-    expect(opened, 'the take was never opened').toBeGreaterThanOrEqual(0);
-    expect(rolled, 'the transport never rolled').toBeGreaterThanOrEqual(0);
-    expect(opened, 'the transport rolled before the file was opened').toBeLessThan(rolled);
+    expect(order).not.toContain('record_start');
+    expect(order).not.toContain('transport_record');
+    // ⚠ One command for the press, not two. The count is the claim.
+    expect(order.filter((command) => command === 'transport_toggle_record')).toHaveLength(1);
   });
 
-  it('does not roll at all when the take cannot be opened, and says why', async () => {
-    // ⛔ A Record button that silently does nothing is how a producer discovers
-    // at the end of a session that the folder was read-only.
-    callBackendResult.mockImplementation((command: string) => {
-      calls.push(command);
-      return Promise.resolve({ error: 'no writable takes folder' });
-    });
+  it('⛔ stops the take when Record is pressed a second time', async () => {
+    // ⛔ Owner's requirement: "or after I press the Record button again to turn
+    // it off." Rust decides which of the two the press means, from whether a
+    // take is open — so there is one answer rather than a front end guessing
+    // from a state that may be a second old.
     render(<TransportBar />);
-    seed();
+    seed({ transport: 'recording' });
     fireEvent.click(screen.getByTestId('transport-record'));
     await waitFor(() => {
-      expect(screen.getByTestId('transport-error')).toHaveTextContent(/no writable takes folder/i);
+      expect(posted()).toContain('transport_toggle_record');
     });
-    // ⛔ Asserted AFTER the error has rendered, so this is not merely racing
-    // the command it is claiming never happened.
-    expect(posted()).not.toContain('transport_record');
   });
 
-  it('stops the transport before it closes the take', async () => {
-    // ⚠ Closing the file while the engine is still filling the ring means the
-    // writer is chasing a producer that has not stopped producing.
+  it('⛔ acknowledges the press at once without claiming the engine agreed', () => {
+    // ⛔ **The two claims are different and only one of them could be wrong.**
+    // `data-pending` says "I heard you"; `aria-pressed` says what the ENGINE
+    // published. A button that lit `aria-pressed` on click would be lying for
+    // one audio block — and that block is the one being listened to.
+    render(<TransportBar />);
+    seed();
+    fireEvent.click(screen.getByTestId('transport-play'));
+    const button = screen.getByTestId('transport-play');
+    expect(button).toHaveAttribute('data-pending', 'true');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('⛔ stops the transport and closes the take in ONE command', async () => {
+    // ⚠ It used to be `transport_stop` and then `record_stop`, with an `await`
+    // between them — a round trip of audio nobody asked to keep. The order
+    // still matters and is still guaranteed: `src-tauri`'s own gate asserts
+    // that `transport_stop` stops the transport before it closes the take.
     render(<TransportBar />);
     seed({ transport: 'recording' });
     fireEvent.click(screen.getByTestId('transport-stop'));
     await waitFor(() => {
-      expect(posted()).toContain('record_stop');
+      expect(posted()).toContain('transport_stop');
     });
-    const order = posted();
-    expect(order.indexOf('transport_stop')).toBeLessThan(order.indexOf('record_stop'));
+    expect(posted()).not.toContain('record_stop');
   });
 
   it('draws the state the ENGINE published, not the button that was pressed', () => {
@@ -175,5 +195,150 @@ describe('the transport', () => {
     seed({ running: false, device: null });
     expect(screen.getByTestId('transport-play')).toBeDisabled();
     expect(screen.getByTestId('transport-record')).toBeDisabled();
+  });
+
+  it('⛔ the metronome switch reaches the project, and reads back from it', async () => {
+    // ⛔ **Three pieces, no seam.** `settings.metronome` has been in the
+    // project since Phase 3, `ArrangementEdit::SetMetronome` has committed it,
+    // and `Transport::set_metronome` has read it — with nothing in the interface
+    // able to send one. Trap 8 exactly, and the reason this asserts on the
+    // COMMAND rather than on the button rendering.
+    const { useArrangement } = await import('../../state/seam');
+    act(() => {
+      useArrangement.setState({
+        view: { tracks: [], settings: { metronome: false, snapTicks: 0 } } as never,
+      });
+    });
+
+    render(<TransportBar />);
+    seed();
+    const button = screen.getByTestId('transport-metronome');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(posted()).toContain('arrangement_edit');
+    });
+    const sent = callBackendResult.mock.calls.find(
+      ([command]) => command === 'arrangement_edit',
+    )?.[1] as { edit?: { do?: string; on?: boolean } } | undefined;
+    expect(sent?.edit).toEqual({ do: 'setMetronome', on: true });
+
+    // ⚠ And it draws what the PROJECT says, so undo moves the button too.
+    act(() => {
+      useArrangement.setState({
+        view: { tracks: [], settings: { metronome: true, snapTicks: 0 } } as never,
+      });
+    });
+    expect(screen.getByTestId('transport-metronome')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('⛔ the beat dots swap on every beat, and rest when nothing is playing', async () => {
+    // **Owner's drawing, 2026-08-26:** an `M` with a dot each side, the fill
+    // swapping from one to the other on every beat, so the pair reads like a
+    // conductor's hand rather than a light blinking.
+    //
+    // ⛔ **From the beat the audio thread actually reached.** A `setInterval` at
+    // the tempo drifts against the engine within seconds, and a metronome that
+    // disagrees with what a producer hears is worse than none.
+    const { publishSnapshot } = await import('../../state/meters');
+    const { useArrangement } = await import('../../state/seam');
+    const { SUBTICKS_PER_TICK } = await import('../../state/arrangement');
+    const PPQ = 960;
+
+    act(() => {
+      useArrangement.setState({
+        view: {
+          tracks: [],
+          ppq: PPQ,
+          timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
+          settings: { metronome: true, snapTicks: 0 },
+        } as never,
+      });
+    });
+
+    const atBeat = (beat: number, state: string): void => {
+      act(() => {
+        publishSnapshot({
+          overflowed: false,
+          channels: [],
+          transport: {
+            position: beat * PPQ * SUBTICKS_PER_TICK,
+            state: state as never,
+            xruns: 0,
+            seconds: 0,
+            countIn: 0,
+          },
+        });
+      });
+    };
+
+    render(<TransportBar />);
+    const dots = screen.getByTestId('transport-beat');
+    const lit = (): string => dots.getAttribute('data-beat') ?? '';
+
+    // ⚠ Stopped: the dots rest. A pair swapping with nothing playing is a
+    // metronome claiming to be running.
+    atBeat(0, 'stopped');
+    expect(lit()).toBe('');
+
+    // ⛔ **The `M` is between them and never goes away.** It was written into
+    // the same text node as the dots, so it vanished the moment the transport
+    // stopped — found by driving the built app, 2026-08-27.
+    expect(dots).toHaveTextContent('M');
+    expect(dots.querySelectorAll('.ronin-beat-dot')).toHaveLength(2);
+
+    atBeat(0, 'playing');
+    const downbeat = lit();
+    atBeat(1, 'playing');
+    const second = lit();
+    atBeat(2, 'playing');
+
+    expect(downbeat).toBe('left');
+    expect(second).toBe('right');
+    // ⚠ And back: two dots, two states, alternating — not a counter.
+    expect(lit()).toBe(downbeat);
+    // ⚠ The `M` survived all of it.
+    expect(dots).toHaveTextContent('M');
+  });
+
+  it('⛔ counts the seconds down before the vocal starts', async () => {
+    // Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    // start the vocal somewhere so you know exactly when you have to start
+    // rapping/singing"*. ⚠ The number comes from the engine, over the meter
+    // snapshot — a timer of the page's own would drift against the audio thread
+    // by exactly the amount that matters.
+    const { publishSnapshot } = await import('../../state/meters');
+    const publish = (countIn: number): void => {
+      act(() => {
+        publishSnapshot({
+          overflowed: false,
+          channels: [],
+          transport: {
+            position: 0,
+            state: countIn > 0 ? 'countingIn' : 'stopped',
+            xruns: 0,
+            seconds: 0,
+            countIn,
+          },
+        });
+      });
+    };
+
+    render(<TransportBar />);
+    const readout = screen.getByTestId('transport-countin');
+    // ⚠ Nothing to count: blank, and the space kept so the strip does not
+    // jump under a producer about to perform.
+    publish(0);
+    expect(readout).toHaveAttribute('data-showing', 'false');
+
+    publish(3.2);
+    expect(readout).toHaveAttribute('data-showing', 'true');
+    // ⚠ Rounded UP: at 3.2 s left a producer has not missed anything.
+    expect(readout).toHaveTextContent('4');
+
+    // ⛔ And it counts DOWN rather than sitting on one number.
+    publish(1.1);
+    expect(readout).toHaveTextContent('2');
   });
 });

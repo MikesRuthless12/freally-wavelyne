@@ -30,8 +30,10 @@ pub enum StretchMode {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct WarpMarker {
     /// Where it sits in the source, in frames.
+    #[ts(type = "number")]
     pub source_frame: u64,
     /// Where that lands on the grid, in ticks.
+    #[ts(type = "number")]
     pub tick: u64,
 }
 
@@ -57,6 +59,7 @@ pub enum FadeCurve {
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct Fade {
     /// How long it lasts, in ticks. Zero means no fade.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// Its shape.
     pub curve: FadeCurve,
@@ -87,6 +90,7 @@ pub enum ClipContent {
         /// The set of samples this placement plays.
         source_id: AudioSourceId,
         /// Where in those samples the clip starts.
+        #[ts(type = "number")]
         source_start_frame: u64,
         /// How it is fitted to the tempo map.
         stretch: StretchMode,
@@ -94,6 +98,25 @@ pub enum ClipContent {
         transpose_semis: i8,
         /// Grid ties, for `Stretch` and `Repitch`.
         warp_markers: Vec<WarpMarker>,
+        /// ⛔ **Plays backwards** — TASK-055A.
+        ///
+        /// ⛔ **Non-destructive, like everything in the audio editor.** It is a
+        /// flag on the placement, never a rewrite of the file on disk: a
+        /// producer's sample library is not ours to edit, and reversing a clip
+        /// must be one press of undo rather than a lost original.
+        ///
+        /// ⚠ `serde(default)` so a `.ronin` written before this field opens.
+        #[serde(default)]
+        reversed: bool,
+        /// ⛔ **Brought to a peak of 0 dBFS on playback** — TASK-055A.
+        ///
+        /// ⚠ A flag rather than a baked-in gain, for the same reason: the file
+        /// is untouched and the number is recomputed from the source. ⚠ It
+        /// stacks with [`Clip::gain_db`] and the envelope rather than replacing
+        /// them — three different controls that every DAW conflates at least
+        /// two of.
+        #[serde(default)]
+        normalized: bool,
     },
     /// A pattern.
     ///
@@ -142,6 +165,23 @@ impl ClipContent {
     }
 }
 
+/// ⛔ **One point on a clip's gain envelope** — TASK-055A.
+///
+/// ⚠ **Gain as a fraction, not decibels.** Silence is what *"silence a
+/// selection"* writes, and silence in decibels is negative infinity — a value
+/// no file format round-trips and no interpolation can pass through. Zero to one
+/// is exact at both ends.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct GainPoint {
+    /// Where it sits, in ticks from the start of the clip.
+    #[ts(type = "number")]
+    pub tick: u64,
+    /// The gain there, 0.0 to 1.0. ⚠ Zero is silence.
+    pub gain: f32,
+}
+
 /// One placement of a source on a track.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -156,14 +196,17 @@ pub struct Clip {
     /// [`crate::Project::clips`] for why.
     pub track_id: TrackId,
     /// Where it starts on the timeline, in ticks.
+    #[ts(type = "number")]
     pub start_tick: u64,
     /// How long it plays for, in ticks.
+    #[ts(type = "number")]
     pub length_ticks: u64,
     /// How far into the source the clip begins, in ticks.
     ///
     /// ⚠ This is what a trim from the left changes. Moving `start_tick` without
     /// moving this drags the material along with the clip, which is a move
     /// rather than a trim.
+    #[ts(type = "number")]
     pub content_offset_ticks: u64,
     /// Whether the content repeats to fill `length_ticks`.
     pub loop_enabled: bool,
@@ -179,6 +222,39 @@ pub struct Clip {
     pub name: String,
     /// Whether it is muted.
     pub muted: bool,
+    /// ⛔ **The clip's own gain envelope** — TASK-055A, FR-021's audio editor.
+    ///
+    /// ⛔ **A THIRD thing, distinct from the clip's fixed [`Self::gain_db`] and
+    /// from the track's automation.** Every DAW conflates at least two of them;
+    /// keeping them apart is what lets a producer duck one word of a vocal
+    /// without touching the clip's level or writing automation the mix will
+    /// fight later.
+    ///
+    /// ⚠ **In ticks from the start of the CLIP**, not the source and not the
+    /// timeline — so it moves with the clip and survives a trim from the left.
+    ///
+    /// ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+    /// opens.
+    #[serde(default)]
+    pub gain_points: Vec<GainPoint>,
+    /// ⛔ **The DC offset to subtract on playback** — TASK-055A.
+    ///
+    /// ⛔ **A MEASURED number, not a flag.** Removing DC means subtracting the
+    /// file's mean sample value, and that mean can only come from reading the
+    /// file. Storing the measurement rather than a `bool` keeps the audio
+    /// thread from computing one, and makes the removal *reproducible*: the
+    /// same clip subtracts the same constant on every machine that opens the
+    /// project, whether or not the samples are still on that disk.
+    ///
+    /// ⚠ It lives here beside [`Self::gain_db`] and [`Self::gain_points`]
+    /// rather than on the content, because it is the fourth thing done to this
+    /// placement's level — and because [`ClipContent`] is `Eq`, which a float
+    /// would take away from it.
+    ///
+    /// ⚠ Zero is "no removal", which is what an older `.ronin` defaults to —
+    /// so a file written before this field opens and sounds as it did.
+    #[serde(default)]
+    pub dc_offset: f32,
     /// What it points at.
     pub content: ClipContent,
 }
@@ -217,6 +293,8 @@ mod tests {
             color: None,
             name: "Verse drums".to_owned(),
             muted: false,
+            gain_points: Vec::new(),
+            dc_offset: 0.0,
             content: ClipContent::Midi {
                 source_id: source,
                 transpose_semis: 0,
@@ -273,6 +351,8 @@ mod tests {
             stretch: StretchMode::Off,
             transpose_semis: 0,
             warp_markers: Vec::new(),
+            reversed: false,
+            normalized: false,
         };
         assert!(midi.audio_source().is_none());
         assert!(midi.midi_source().is_some());

@@ -1,0 +1,641 @@
+/**
+ * The arrangement canvas — the grid, the clips, the playhead, and every gesture
+ * that lands on them.
+ *
+ * ⛔ **One canvas and one `requestAnimationFrame` loop.** Two thousand clips as
+ * DOM nodes is a layout pass no browser does in a frame; and the playhead has to
+ * move at 60 fps while it happens. See `draw.ts`.
+ *
+ * ⛔ **Every gesture ends in ONE operation**, however many clips it moved.
+ * Dragging eight clips and undoing it must take one press — `op::Operation`'s
+ * note on granularity is a product decision, not an implementation detail. So a
+ * drag mutates *nothing* until the pointer comes up: what moves during the drag
+ * is a local preview, and the commit happens once.
+ *
+ * ⚠ **The preview is the same arithmetic the commit uses.** A preview computed
+ * one way and a commit computed another is how a clip lands a tick from where
+ * it was dropped, which is the bug producers describe as "it snaps somewhere
+ * else".
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { ArrangementClip } from '../../bindings/ArrangementClip';
+import { barsBetween, signatureAt, snapDown, ticksPerBeat } from '../../lib/bars';
+import {
+  SUBTICKS_PER_TICK,
+  gridAt,
+  edit,
+  locateTick,
+  reloadClips,
+  scrollTicksBy,
+  scrollTracksBy,
+  selectClips,
+  setCanvasWidth,
+  snapTick,
+  toggleClip,
+  zoomAt,
+} from '../../state/arrangement';
+import { openEditorFor } from '../editors/routing';
+import { showPanel } from '../../state/layout';
+import { playheadNow } from '../../state/meters';
+import { takeEnvelope } from '../../state/takeScope';
+import { selectStrip } from '../../state/mixer';
+import { useArrangement, useMixer } from '../../state/seam';
+import { useTransport } from '../../state/transport';
+
+import { THRESHOLD_PX } from '../../lib/pointerDrag';
+
+import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
+import {
+  clipsInMarquee,
+  fadeInAfter,
+  fadeOutAfter,
+  hitTest,
+  landedTick,
+  rowAt,
+  rowsIn,
+  rowsOf,
+  totalHeight,
+  xToTick,
+  type Hit,
+  type Row,
+} from './layout';
+
+/** What the pointer is in the middle of doing. */
+type Gesture =
+  | { kind: 'none' }
+  | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number }
+  | { kind: 'scrub' }
+  | {
+      kind: 'move' | 'copy' | 'trim-start' | 'trim-end' | 'fade-in' | 'fade-out';
+      hit: Hit;
+      /** Where the pointer went down, in ticks. */
+      fromTick: number;
+      /** How far it has moved since, in ticks, already snapped. */
+      deltaTicks: number;
+      /** Which row it is over now, for a cross-track move. */
+      row: Row;
+    };
+
+/**
+ * How many CSS pixels one line of wheel travel is worth.
+ *
+ * ⛔ **`deltaMode` is not always pixels.** Chromium and WebView2 report
+ * `DOM_DELTA_PIXEL`; Firefox reports `DOM_DELTA_LINE` for a notched wheel, where
+ * a `deltaY` of `3` means three lines and not three pixels. Treating that as
+ * pixels makes the whole surface scroll by almost nothing.
+ */
+const PIXELS_PER_LINE = 16;
+
+/** How much one zoom notch multiplies by. ⚠ Proportional, so it is logarithmic. */
+const ZOOM_STEP = 1.18;
+
+export function Timeline() {
+  const { t } = useTranslation();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const palette = useRef<Palette | null>(null);
+  const gesture = useRef<Gesture>({ kind: 'none' });
+  const [, redraw] = useState(0);
+
+  const view = useArrangement((state) => state.view);
+  const clips = useArrangement((state) => state.clips);
+  const outlines = useArrangement((state) => state.outlines);
+  const peaks = useArrangement((state) => state.peaks);
+  const selection = useArrangement((state) => state.selection);
+  const scrollTicks = useArrangement((state) => state.scrollTicks);
+  const scrollY = useArrangement((state) => state.scrollY);
+  const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
+  const tool = useArrangement((state) => state.tool);
+
+  /**
+   * ⛔ **The take being recorded, so the canvas can draw it growing.**
+   *
+   * Owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+   * recording even if nobody is saying anything."*
+   *
+   * ⚠ **Two slow values and one fast one.** Whether a take is open and where
+   * it began change on a press; the *end* of the drawn clip is the playhead,
+   * which is read inside the frame at frame rate and never subscribed to — see
+   * the note on `playheadTick` below. Subscribing to the playhead here would
+   * re-render the whole canvas sixty times a second for a rectangle the frame
+   * loop is already redrawing.
+   */
+  const take = useTransport((store) => store.record);
+  const armedTrack = useMixer(
+    (store) => store.strips.find((strip) => strip.armed)?.trackId ?? null,
+  );
+  // ⛔ **Read inside the frame, not subscribed to.** `decodeSnapshot` builds a
+  // fresh `transport` object on every read, so `Object.is` never matches and a
+  // `usePlayhead()` subscriber re-renders sixty times a second — with the
+  // transport stopped and every field byte-identical. ⚠ Worse here than
+  // elsewhere: `playhead` was a dependency of the `frame` callback, and the
+  // effect that owns the `requestAnimationFrame` loop depends on `frame` — so
+  // every snapshot tore the loop down and registered a new one, sixty times a
+  // second, on top of a full React reconciliation. The canvas needs the value
+  // every frame; the component does not need to re-render for it.
+
+  // ⚠ **Memoised, and not for tidiness.** `rowsOf` allocates a row per track —
+  // two hundred of them at FR-013's size — and it is a dependency of the frame
+  // loop. Rebuilt every render, it rebuilt the loop every render too.
+  const rows = useMemo(() => (view === undefined ? [] : rowsOf(view.tracks)), [view]);
+
+  /**
+   * ⛔ **The preview.** A drag shows what it would do and commits once.
+   *
+   * ⚠ Computed from the same snapped delta the commit will use, so the clip
+   * lands exactly where it was drawn — see `layout.landedTick`.
+   *
+   * ⚠ **A `useCallback`, so the frame loop's dependency list can be honest.**
+   * As a plain function it was rebuilt every render and `frame` closed over a
+   * stale one; listing it would have rebuilt the loop on every render instead.
+   * Neither is a lint problem to silence — a preview reading last render's
+   * selection is a clip drawn in the wrong place.
+   */
+  const preview = useCallback(
+    (clip: ArrangementClip): ArrangementClip => {
+      const g = gesture.current;
+      if (g.kind === 'none' || g.kind === 'marquee' || g.kind === 'scrub') return clip;
+      const moving = selection.includes(clip.id) || clip.id === g.hit.clip.id;
+      if (!moving) return clip;
+
+      switch (g.kind) {
+        case 'move':
+        case 'copy':
+          return {
+            ...clip,
+            startTick: Math.max(0, clip.startTick + g.deltaTicks),
+            // ⚠ Only the clip actually under the cursor changes track. Moving a
+            // whole selection between tracks needs a per-clip offset, which is
+            // TASK-054's shared gesture layer; until then the rest keep their row
+            // rather than all collapsing onto one.
+            trackId: clip.id === g.hit.clip.id ? g.row.track.id : clip.trackId,
+          };
+        case 'trim-start': {
+          const delta = Math.min(g.deltaTicks, clip.lengthTicks - 1);
+          return {
+            ...clip,
+            startTick: Math.max(0, clip.startTick + delta),
+            lengthTicks: Math.max(1, clip.lengthTicks - delta),
+            contentOffsetTicks: Math.max(0, clip.contentOffsetTicks + delta),
+          };
+        }
+        case 'trim-end':
+          return { ...clip, lengthTicks: Math.max(1, clip.lengthTicks + g.deltaTicks) };
+        case 'fade-in':
+          return { ...clip, fadeInTicks: fadeInAfter(clip, g.deltaTicks) };
+        case 'fade-out':
+          return { ...clip, fadeOutTicks: fadeOutAfter(clip, g.deltaTicks) };
+        default:
+          return clip;
+      }
+    },
+    [selection],
+  );
+
+  /** Paints one frame. ⚠ Everything it needs is read here, once. */
+  const frame = useCallback((): void => {
+    const element = canvas.current;
+    const holder = box.current;
+    if (element === null || holder === null || view === undefined) return;
+
+    const prepared = prepareCanvas(element, holder);
+    if (prepared === null) return;
+    const { ctx, width, height } = prepared;
+
+    if (palette.current === null) palette.current = readPalette(holder);
+
+    const from = scrollTicks;
+    const to = scrollTicks + width / pixelsPerTick;
+    const bars = barsBetween(from, to, view.ppq, view.timeSigMap);
+    // ⚠ Beats only when they are far enough apart to be a grid rather than a
+    // grey wash — the same rule the adaptive snap uses.
+    const beat = ticksPerBeat(signatureAt(from, view.timeSigMap), view.ppq);
+    const beats: number[] = [];
+    if (beat * pixelsPerTick >= 6) {
+      for (let tick = snapDown(from, beat); tick < to; tick += beat) beats.push(tick);
+    }
+
+    const g = gesture.current;
+    const painted: Frame = {
+      rows: rowsIn(rows, scrollY, height),
+      clips: clips.map(preview),
+      bars,
+      beats,
+      outlines,
+      peaks,
+      selection: new Set(selection),
+      scrollTicks,
+      scrollY,
+      pixelsPerTick,
+      width,
+      height,
+      palette: palette.current,
+      // ⛔ Never interpolated — see `draw.paintPlayhead`.
+      playheadTick: (() => {
+        const now = playheadNow();
+        return now === null ? null : now.position / SUBTICKS_PER_TICK;
+      })(),
+      endTick: Math.max(view.lengthTicks, view.contentEndTicks),
+      marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
+      // ⛔ **Only while a take is actually being written**, and only on the
+      // track the engine says is armed. A rectangle drawn from a stale flag is
+      // a clip a producer would try to grab.
+      recording:
+        // ⚠ **Through the finish, not only through the writing.** `writing`
+        // goes false the instant Stop is pressed and the committed clip does not
+        // exist until the worker has placed it — dropping the drawn take at the
+        // press would leave a hole where the performance was.
+        (take?.writing === true || take?.finishing === true) && armedTrack !== null
+          ? {
+              trackId: armedTrack,
+              startTick: take.recordFromTick,
+              // ⚠ The playhead the engine actually reached, read here in the
+              // frame rather than subscribed to.
+              endTick: (() => {
+                const now = playheadNow();
+                return now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK;
+              })(),
+              // ⚠ Read in the frame, like the playhead. It grows sixty times a
+              // second and only the canvas draws it.
+              envelope: takeEnvelope(),
+            }
+          : null,
+    };
+    paint(ctx, painted);
+  }, [
+    view,
+    clips,
+    outlines,
+    peaks,
+    selection,
+    scrollTicks,
+    scrollY,
+    pixelsPerTick,
+    rows,
+    preview,
+    take,
+    armedTrack,
+  ]);
+
+  // ⛔ **One loop for the surface.** The playhead moves every frame whether or
+  // not React re-renders, so the draw cannot be a render effect.
+  useEffect(() => {
+    let handle = 0;
+    const tick = (): void => {
+      frame();
+      handle = requestAnimationFrame(tick);
+    };
+    handle = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(handle);
+    };
+  }, [frame]);
+
+  // ⚠ The palette is resolved once and re-read when the theme changes, because
+  // resolving a custom property is a style recalculation — see `draw.ts`.
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      palette.current = null;
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const holder = box.current;
+    if (holder === null) return;
+    const observer = new ResizeObserver(() => {
+      setCanvasWidth(holder.clientWidth);
+      void reloadClips();
+    });
+    observer.observe(holder);
+    setCanvasWidth(holder.clientWidth);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  /** Where a pointer event is, in canvas pixels. */
+  const local = (
+    event: React.PointerEvent | React.DragEvent | React.WheelEvent,
+  ): { x: number; y: number } => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (view === undefined) return;
+    const { x, y } = local(event);
+    const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    if (hit === null) {
+      // ⚠ Empty ground: a marquee, and the selection is cleared unless the
+      // producer is adding to it.
+      if (!event.shiftKey) selectClips([]);
+      gesture.current = { kind: 'marquee', x0: x, y0: y, x1: x, y1: y };
+      redraw((n) => n + 1);
+      return;
+    }
+
+    // ⛔ **The blade cuts where you click, across the whole selection.** One
+    // stroke, one operation — see `arrangement::ArrangementEdit::SplitClips`.
+    if (tool === 'blade') {
+      const at = snapTick(xToTick(x, scrollTicks, pixelsPerTick));
+      const targets = selection.includes(hit.clip.id) ? selection : [hit.clip.id];
+      void edit({ do: 'splitClips', clips: [...targets], atTick: at });
+      gesture.current = { kind: 'none' };
+      return;
+    }
+
+    selectStrip(hit.row.track.id);
+    if (event.shiftKey || event.ctrlKey || event.metaKey) {
+      if (event.shiftKey) toggleClip(hit.clip.id);
+    } else if (!selection.includes(hit.clip.id)) {
+      selectClips([hit.clip.id]);
+    }
+
+    const fromTick = xToTick(x, scrollTicks, pixelsPerTick);
+    // ⚠ `Alt` copies rather than moves, which is where every DAW puts it.
+    const kind = hit.kind === 'body' ? (event.altKey ? 'copy' : 'move') : hit.kind;
+    gesture.current = { kind, hit, fromTick, deltaTicks: 0, row: hit.row };
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const g = gesture.current;
+    if (g.kind === 'none') return;
+    const { x, y } = local(event);
+
+    if (g.kind === 'marquee') {
+      gesture.current = { ...g, x1: x, y1: y };
+      return;
+    }
+    if (g.kind === 'scrub') return;
+
+    const nowTick = xToTick(x, scrollTicks, pixelsPerTick);
+    // ⛔ **One function, shared with the commit** — see `layout.landedTick`.
+    const anchor = g.hit.clip.startTick;
+    const landed = landedTick(anchor, g.fromTick, nowTick, gridAt(nowTick));
+    const row = rowAt(rows, y, scrollY);
+    gesture.current = {
+      ...g,
+      deltaTicks: landed - anchor,
+      row: row ?? g.row,
+    };
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const g = gesture.current;
+    gesture.current = { kind: 'none' };
+    if (g.kind === 'none') return;
+    const { x, y } = local(event);
+
+    if (g.kind === 'marquee') {
+      // ⛔ **A press and release that did not move is a LOCATE.**
+      //
+      // Owner's request, 2026-08-26: *"click anywhere in the arrangement — the
+      // clip area, not only the ruler — to put the playhead there"*. ⚠ It has
+      // to not fight the gestures already here, and the marquee is what it would
+      // fight: the marquee begins on the same press. So the two are told apart
+      // by whether the pointer travelled — the same threshold `pointerDrag` uses
+      // for the header reorder, for the same reason.
+      //
+      // ⚠ `shiftKey` still means "add to the selection", so a shift-click on
+      // empty ground is not a locate — a producer extending a selection has not
+      // asked for the playhead to move.
+      const travelled = Math.hypot(x - g.x0, y - g.y0);
+      if (travelled < THRESHOLD_PX && !event.shiftKey) {
+        void locateTick(snapTick(xToTick(x, scrollTicks, pixelsPerTick)));
+        redraw((n) => n + 1);
+        return;
+      }
+
+      const ids = clipsInMarquee(
+        clips,
+        rows,
+        { x0: g.x0, y0: g.y0, x1: x, y1: y },
+        scrollTicks,
+        scrollY,
+        pixelsPerTick,
+      );
+      selectClips(event.shiftKey ? [...new Set([...selection, ...ids])] : ids);
+      redraw((n) => n + 1);
+      return;
+    }
+    if (g.kind === 'scrub') return;
+    // ⚠ A gesture that ended where it started is not recorded — `commit` says
+    // so, but not sending it saves the round trip too.
+    if (g.deltaTicks === 0 && g.row.track.id === g.hit.clip.trackId) {
+      redraw((n) => n + 1);
+      return;
+    }
+
+    const moving = selection.includes(g.hit.clip.id) ? selection : [g.hit.clip.id];
+    const landings = moving.map((id) => {
+      const clip = clips.find((c) => c.id === id);
+      const start = Math.max(0, (clip?.startTick ?? 0) + g.deltaTicks);
+      return {
+        clip: id,
+        track: id === g.hit.clip.id ? g.row.track.id : (clip?.trackId ?? g.row.track.id),
+        startTick: start,
+      };
+    });
+
+    switch (g.kind) {
+      case 'move':
+        void edit({ do: 'moveClips', moves: landings });
+        break;
+      case 'copy':
+        void edit({ do: 'copyClips', moves: landings });
+        break;
+      case 'trim-start': {
+        const clip = g.hit.clip;
+        const delta = Math.min(g.deltaTicks, clip.lengthTicks - 1);
+        void edit({
+          do: 'trimClip',
+          clip: clip.id,
+          startTick: Math.max(0, clip.startTick + delta),
+          lengthTicks: Math.max(1, clip.lengthTicks - delta),
+          contentOffsetTicks: Math.max(0, clip.contentOffsetTicks + delta),
+        });
+        break;
+      }
+      case 'trim-end': {
+        const clip = g.hit.clip;
+        void edit({
+          do: 'trimClip',
+          clip: clip.id,
+          startTick: clip.startTick,
+          lengthTicks: Math.max(1, clip.lengthTicks + g.deltaTicks),
+          contentOffsetTicks: clip.contentOffsetTicks,
+        });
+        break;
+      }
+      case 'fade-in':
+      case 'fade-out': {
+        const clip = g.hit.clip;
+        // ⛔ **The same two functions the preview used.** A fade clamped one
+        // way while it was dragged and another way when it landed is a clip that
+        // ends up somewhere it was never drawn.
+        const fadeIn = g.kind === 'fade-in' ? fadeInAfter(clip, g.deltaTicks) : clip.fadeInTicks;
+        const fadeOut =
+          g.kind === 'fade-out' ? fadeOutAfter(clip, g.deltaTicks) : clip.fadeOutTicks;
+        void edit({
+          do: 'setClipFades',
+          clip: clip.id,
+          fadeInTicks: fadeIn,
+          fadeOutTicks: fadeOut,
+          curve: 'equalPower',
+        });
+        break;
+      }
+      default:
+        break;
+    }
+    redraw((n) => n + 1);
+  };
+
+  /**
+   * ⛔ **`Ctrl`/`Cmd` zooms, sideways travel scrolls sideways, plain travel
+   * scrolls the tracks.** The same three everywhere, so a producer coming from
+   * another DAW does not have to learn a fourth.
+   *
+   * ⛔ **This read `event.deltaY` under `shiftKey` and scrolled by exactly
+   * nothing.** WebView2 — like Chromium — reports `Shift`+wheel as **`deltaX`**,
+   * so `deltaY` was `0`, `Math.sign(0)` was `0`, and a producer who zoomed in on
+   * bar 40 could not get back to bar 1. Found by driving the shipped binary at
+   * Phase Gate 4; the suite was green through all of it, because a Playwright
+   * `mouse.wheel` sends what it is told to send.
+   *
+   * ⚠ **A trackpad sends `deltaX` with no modifier at all**, which is why
+   * sideways travel is read first and `Shift`+`deltaY` is the fallback rather
+   * than the rule.
+   *
+   * ⚠ **In pixels, not in beats.** A notch used to be worth one beat, which
+   * cannot work for a trackpad: its deltas arrive continuously and a beat per
+   * event is a surface that bolts across the screen. Pixels also mean the wheel
+   * and the scrollbar's thumb move the view by the same amount, which is the
+   * only way the two can agree.
+   */
+  const onWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
+    if (view === undefined) return;
+    const { x } = local(event);
+    if (event.ctrlKey || event.metaKey) {
+      zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, x);
+      return;
+    }
+
+    const height = box.current?.clientHeight ?? 0;
+    const scale =
+      event.deltaMode === 1 ? PIXELS_PER_LINE : event.deltaMode === 2 ? Math.max(1, height) : 1;
+    const sideways = event.deltaX !== 0 ? event.deltaX : event.shiftKey ? event.deltaY : 0;
+
+    if (sideways !== 0) {
+      scrollTicksBy((sideways * scale) / pixelsPerTick);
+      return;
+    }
+    // ⚠ `Shift` held with no travel at all is not a scroll of the tracks: the
+    // producer asked for sideways and there was nothing to give them.
+    if (event.shiftKey) return;
+    scrollTracksBy(event.deltaY * scale, Math.max(0, totalHeight(rows) - height));
+  };
+
+  const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (view === undefined) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
+
+    // ⛔ **Double-clicking a clip opens ITS kind of editor** — FR-021,
+    // TASK-055A. WHICH editor is not this surface's decision: the arrangement
+    // says *which clip* and `openEditorFor` says which panel, in the one place
+    // that rule lives.
+    if (hit !== null) {
+      showPanel('editor');
+      void openEditorFor(hit.clip);
+      return;
+    }
+
+    const row = rowAt(rows, y, scrollY);
+    if (row === null || row.track.kind !== 'midi') return;
+    // ⚠ One bar, snapped, which is what an empty pattern is for: somewhere to
+    // start drawing notes.
+    const start = snapTick(xToTick(x, scrollTicks, pixelsPerTick));
+    // ⚠ The grid where the pattern LANDS, not where the session begins.
+    const grid = gridAt(start).grid;
+    void edit({
+      do: 'placePattern',
+      track: row.track.id,
+      startTick: start,
+      lengthTicks: Math.max(grid, ticksPerBeat(signatureAt(start, view.timeSigMap), view.ppq) * 4),
+    });
+  };
+
+  // ⛔ ── DELETE MOVED TO THE SHORTCUT TABLE — TASK-054 ──────────────────
+  //
+  // This surface used to test `event.key === 'Delete' || 'Backspace'` itself,
+  // which made it **a second place that knows a chord** — the exact thing
+  // `lib/shortcuts` exists to prevent, and the reason Settings ▸ Shortcuts
+  // could not list it or rebind it.
+  //
+  // ⚠ It is `editor.delete` now, dispatched from the one window listener in
+  // `App` and handled by `runEditorCommand`. The `Backspace` half survives as
+  // `Shortcut.also`, because a MacBook has no `Delete` key at all.
+
+  // ⛔ ── TASK-049'S DROP TARGET IS GONE, AND IT NEVER WORKED ───────────
+  //
+  // ⛔ **It was 40 lines of drag handling that could not fire and a dashed
+  // rectangle nothing could draw.** Two independent reasons, either one fatal:
+  //
+  // 1. **The webview never sees the drag.** Tauri owns the drop — `dragDropEnabled`
+  //    defaults on — and delivers the paths to Rust as a window event. This is
+  //    trap 27 on the other side of the same door: `draggable` was wired, tested
+  //    and dead for reordering too. See `lib/pointerDrag.ts`.
+  // 2. **Even reachable, it could not import.** Phase Gate 4 removed
+  //    `arrangement_import`'s path parameter, because a path the page supplies is
+  //    persisted into `AudioSource.path` and reopened on every draw. A drop can
+  //    only ever be ACCEPTED IN RUST. `src-tauri` has a source-level gate that
+  //    refuses a third path parameter arriving quietly.
+  //
+  // ⚠ The only test that ever touched it passed `dropAt: null`, so the
+  // rectangle had never been drawn once in three phases. Kept as a comment and
+  // not as code, because the real implementation shares nothing with it: Rust
+  // takes `WindowEvent::DragDrop`, runs the paths through `local_file`, and needs
+  // the arrangement's scroll and zoom to turn a pointer position into a track and
+  // a tick — a seam that does not exist. **Which of the two designs Ronin gets is
+  // the owner's decision**; both are written up in HANDOFF.md.
+
+  return (
+    <div
+      ref={box}
+      // ⚠ An id, because the scrollbar's `aria-controls` needs one to name
+      // the surface it moves. A screen reader that cannot connect the two reads
+      // a slider that scrolls nothing in particular.
+      id="ronin-arrangement-canvas"
+      className="ronin-arr-canvas"
+      data-testid="arrangement-canvas"
+      data-tool={tool}
+      tabIndex={0}
+      role="application"
+      aria-label={t('arrangement.canvas')}
+      data-hint={t('hints.arrangementCanvas')}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onWheel={onWheel}
+      onDoubleClick={onDoubleClick}
+    >
+      <canvas ref={canvas} className="ronin-arr-surface" />
+    </div>
+  );
+}

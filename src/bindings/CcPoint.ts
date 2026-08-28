@@ -7,7 +7,7 @@ export type CcPoint = {
 /**
  * Where it sits, in ticks from the start of the source.
  */
-tick: bigint, 
+tick: number, 
 /**
  * The value, 0–127.
  */

@@ -31,6 +31,8 @@ import '../../i18n';
 
 import { resetStatusForTest, setStatusHint, useStatusState } from '../../state/status';
 
+import { Region } from '../layout/Region';
+
 import { StatusBar } from './StatusBar';
 import { hintFrom, useStatusHints } from './hints';
 
@@ -268,14 +270,95 @@ describe('the region context', () => {
     expect(line()).toBe('Close the window');
   });
 
-  it('lets the pointer win the hint when it has one', () => {
-    // ⚠ The original rule, unchanged: the pointer is the more deliberate
-    // gesture, so when both answer, it decides.
+  it('⛔ lets the gesture that MOVED LAST win, in both directions', () => {
+    // ⛔ **The rule changed in Phase 4, and the old one is why.** It used to be
+    // "the pointer always wins", which was defensible while a resting pointer
+    // usually resolved to nothing — regions carried `data-hint` on their header
+    // alone. TASK-045I put the hint on the whole region, correctly, and from
+    // that moment a **stationary** mouse almost always answers. "The pointer
+    // wins" then meant a mouse abandoned mid-screen silenced the keyboard for
+    // the rest of the session — blank for exactly the people Ronin's
+    // full-keyboard commitment is for.
     render(<Harness />);
+
+    // The mouse is lying in the mixer; the producer tabs to a control.
     act(() => {
       setStatusHint('pointer', 'from the pointer', 'Mixer');
       setStatusHint('focus', 'from the keyboard', 'Editor');
     });
-    expect(line()).toBe('from the pointer');
+    expect(line()).toBe('from the keyboard');
+
+    // And back the other way: focus is somewhere, the mouse moves onto a
+    // control. The pointer moved last, so the pointer answers.
+    act(() => {
+      setStatusHint('pointer', 'from the pointer again', 'Mixer');
+    });
+    expect(line()).toBe('from the pointer again');
+  });
+
+  it('⛔ still lets a slot with no hint fall through to the other one', () => {
+    // ⚠ **Both halves of the rule are load-bearing and each was a real defect
+    // on its own.** Recency decides which slot is READ first; the per-field
+    // fall-through is what stops a recent slot with a `null` hint silencing the
+    // other. A pointer that moved last into a region with nothing hinted under
+    // it must not blank the keyboard's answer.
+    render(<Harness />);
+    act(() => {
+      setStatusHint('focus', 'Close the window', null);
+      setStatusHint('pointer', null, 'Mixer');
+    });
+    expect(line()).toBe('Close the window');
+  });
+});
+
+describe('a region', () => {
+  /** The strip, the listener, and a real `Region` with something inside it. */
+  function RegionHarness() {
+    useStatusHints();
+    return (
+      <div>
+        <Region
+          glyph="arrangement"
+          title="Arrangement"
+          hint="The timeline — every track, clip and automation lane in the project."
+          testId="region-under-test"
+        >
+          <button type="button" data-testid="in-the-body">
+            a control with no hint of its own
+          </button>
+          <button type="button" data-hint="something more specific" data-testid="specific">
+            a control that knows better
+          </button>
+        </Region>
+        <StatusBar />
+      </div>
+    );
+  }
+
+  it('reads the same anywhere inside it as it does over its title', () => {
+    // ⛔ **Owner's report, 2026-08-26, with two screenshots.** Over the title
+    // the bar read the region's sentence; one pixel below it read the idle
+    // text. `data-hint` was on the `<header>` while `data-region` was on the
+    // whole `<section>`, so the bar could say WHAT you were inside of
+    // everywhere and what it was FOR only over the titlebar.
+    render(<RegionHarness />);
+    const expected = 'The timeline — every track, clip and automation lane in the project.';
+
+    fireEvent.pointerOver(screen.getByRole('heading', { name: 'Arrangement' }));
+    expect(line()).toBe(expected);
+
+    fireEvent.pointerOver(screen.getByTestId('in-the-body'));
+    expect(line()).toBe(expected);
+
+    fireEvent.pointerOver(screen.getByTestId('region-under-test'));
+    expect(line()).toBe(expected);
+  });
+
+  it('still lets a control inside it say something more specific', () => {
+    // ⚠ The fallback must not become a new answer over the top of every
+    // control's own. `hintFrom` uses `closest`, so the innermost still wins.
+    render(<RegionHarness />);
+    fireEvent.pointerOver(screen.getByTestId('specific'));
+    expect(line()).toBe('something more specific');
   });
 });

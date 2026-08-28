@@ -34,11 +34,12 @@ use std::sync::Arc;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 use crate::device::OpenError;
+use crate::graph::RenderPlan;
 use crate::graph::MAX_BLOCK_FRAMES;
 use crate::meter::Meters;
 use crate::record::{should_write, Arm, SampleRing};
 use crate::schedule::AudioSide;
-use crate::transport::{State, Transport};
+use crate::transport::{CountIn, State, Timing, Transport};
 
 /// Nothing has been asked for.
 const REQUEST_NONE: u8 = 0;
@@ -67,6 +68,14 @@ pub struct Controls {
     position: AtomicU64,
     /// What the transport is actually doing, as a [`State`] discriminant.
     state: AtomicU8,
+    /// ⛔ **Where the take being written began**, in subticks, published by
+    /// the callback.
+    ///
+    /// ⚠ The seam needs it *after* the transport has stopped: a take is closed
+    /// on a worker thread, and the clip it becomes starts where Record was
+    /// pressed rather than where the playhead ended up. See
+    /// [`Transport::record_from`].
+    record_from: AtomicU64,
     /// ⛔ How many times the device reported a gap. Never smoothed, never reset
     /// by anything but the user (Build Philosophy §5).
     xruns: AtomicU32,
@@ -87,6 +96,44 @@ pub struct Controls {
     /// because if the hardware has gone, stopping is right whatever was asked
     /// for.
     device_stop: AtomicBool,
+    /// ⛔ **What count-in the producer chose**, as [`CountIn::to_bits`].
+    ///
+    /// ⚠ Read by the callback at the moment a record request is taken, rather
+    /// than being pushed into the transport from the UI thread — the transport
+    /// belongs to the audio thread and nothing else may write to it.
+    ///
+    /// ⛔ **The choice, not a distance.** A resolved distance had to be
+    /// computed somewhere that knew the tempo, and the only place that did was
+    /// the Settings panel's own command — which ran against whatever project was
+    /// open at the time and wherever the playhead happened to be. One word so
+    /// the mode and the amount cannot tear apart; see [`CountIn`].
+    count_in: AtomicU64,
+    /// ⛔ **Whether the metronome clicks**, written by the UI thread.
+    ///
+    /// ⛔ **`Transport::set_metronome` had no callers anywhere.** The
+    /// transport has collected sample-accurate clicks since Phase 2 and nothing
+    /// ever asked for them, so the project's `settings.metronome` reached the
+    /// engine through no path at all. ⚠ Read by the callback each block and
+    /// pushed into the transport there, because the transport belongs to the
+    /// audio thread and nothing else may write to it.
+    metronome: AtomicBool,
+    /// ⛔ **Seconds left of the count-in**, as `f64` bits, published by the
+    /// callback.
+    ///
+    /// ⚠ An `f64` in an `AtomicU64` rather than a float atomic, which Rust
+    /// does not have. The alternative is a lock on the audio thread.
+    count_in_left: AtomicU64,
+    /// ⛔ **Where the playhead is in SECONDS**, as `f64` bits, published by the
+    /// callback.
+    ///
+    /// ⛔ **Computed HERE, over the transport's own tempo map.** It was worked
+    /// out on the protocol thread from `Audio::last_timing` — a second copy of
+    /// the same map behind a `Mutex` — which is the *"a second copy is a second
+    /// answer that can disagree"* this whole struct's note argues against. And
+    /// it answered **0.0** whenever the `try_lock` lost, so the readout snapped
+    /// to the start of the session for a frame: a readout that lies, which is
+    /// the one thing this path exists to prevent.
+    seconds: AtomicU64,
 }
 
 impl Controls {
@@ -105,6 +152,47 @@ impl Controls {
         self.request.store(REQUEST_RECORD, Ordering::Release);
     }
 
+    /// ⛔ **Sets the count-in.** [`CountIn::Off`] — the default — is none.
+    ///
+    /// ⚠ Written by the UI thread and read by the callback when it takes a
+    /// record request, so a producer who changes the setting mid-session gets
+    /// the new value on their next take rather than on their next launch.
+    pub fn set_count_in(&self, count_in: CountIn) {
+        self.count_in.store(count_in.to_bits(), Ordering::Release);
+    }
+
+    /// ⛔ **Turns the metronome on or off**, for the next block.
+    pub fn set_metronome(&self, on: bool) {
+        self.metronome.store(on, Ordering::Release);
+    }
+
+    /// Whether the metronome is on.
+    #[must_use]
+    pub fn metronome(&self) -> bool {
+        self.metronome.load(Ordering::Acquire)
+    }
+
+    /// ⛔ **Where the playhead is, in seconds**, over the project's tempo map.
+    #[must_use]
+    pub fn seconds(&self) -> f64 {
+        f64::from_bits(self.seconds.load(Ordering::Acquire))
+    }
+
+    /// ⛔ **How many seconds until recording starts**, or zero.
+    ///
+    /// ⚠ Published by the callback, like the position — see
+    /// `Transport::count_in_seconds_left`.
+    #[must_use]
+    pub fn count_in_left(&self) -> f64 {
+        f64::from_bits(self.count_in_left.load(Ordering::Acquire))
+    }
+
+    /// What count-in was chosen.
+    #[must_use]
+    pub fn count_in(&self) -> CountIn {
+        CountIn::from_bits(self.count_in.load(Ordering::Acquire))
+    }
+
     /// Asks the playhead to move, in subticks.
     pub fn locate(&self, subticks: u64) {
         // ⚠ Clamped away from the sentinel rather than rejected. Locating to the
@@ -112,6 +200,15 @@ impl Controls {
         // does, and an error return here would be an error nobody handles.
         self.locate
             .store(subticks.min(NO_LOCATE - 1), Ordering::Release);
+    }
+
+    /// Where the take being written began, in subticks.
+    ///
+    /// ⚠ Zero until something has been recorded, which is also a legitimate
+    /// answer: a take begun at bar 1 begins at subtick zero.
+    #[must_use]
+    pub fn record_from(&self) -> u64 {
+        self.record_from.load(Ordering::Acquire)
     }
 
     /// Where the playhead actually is, in subticks.
@@ -192,8 +289,16 @@ impl Controls {
         }
         match self.request.swap(REQUEST_NONE, Ordering::AcqRel) {
             REQUEST_PLAY => transport.play(),
-            REQUEST_STOP => transport.stop(),
-            REQUEST_RECORD => transport.record(),
+            // ⛔ A *press*, so a second one goes home — see `Transport::press_stop`.
+            REQUEST_STOP => transport.press_stop(),
+            REQUEST_RECORD => {
+                // ⛔ Read here, on the audio thread, at the moment the request
+                // is taken — so the take counts in by what Settings says now,
+                // and `record` resolves it against the tempo and the position
+                // it finds, which is the only moment both are known.
+                transport.set_count_in(self.count_in());
+                transport.record();
+            }
             _ => {}
         }
         // ⛔ **Applied LAST, and from its own word.** A device that has failed
@@ -208,6 +313,8 @@ impl Controls {
     /// Publishes what actually happened. ⛔ The audio thread.
     fn publish(&self, transport: &Transport) {
         self.position.store(transport.position(), Ordering::Release);
+        self.record_from
+            .store(transport.record_from(), Ordering::Release);
         let state = match transport.state() {
             State::Stopped => 0,
             State::Playing => 1,
@@ -215,6 +322,18 @@ impl Controls {
             State::CountingIn => 3,
         };
         self.state.store(state, Ordering::Release);
+        // ⚠ Zero unless the transport is counting in — see
+        // `Transport::count_in_seconds_left`.
+        self.count_in_left.store(
+            transport.count_in_seconds_left().to_bits(),
+            Ordering::Release,
+        );
+        // ⚠ And the playhead in seconds, from the SAME map on the SAME thread,
+        // so the two numbers beside each other cannot disagree.
+        let seconds = transport
+            .tempo()
+            .seconds_at(transport.position() / crate::transport::SUBTICKS_PER_TICK);
+        self.seconds.store(seconds.to_bits(), Ordering::Release);
     }
 }
 
@@ -255,12 +374,18 @@ pub struct RecordTap<'a> {
 /// handed to cpal is a body no test can call: it needs a real device to run at
 /// all, and CI has none.
 pub fn render_block(
-    audio: &mut AudioSide,
+    audio: &mut AudioSide<RenderPlan>,
+    timing: &mut AudioSide<Timing>,
     transport: &mut Transport,
     controls: &Controls,
     meters: &Meters,
     block: Block<'_>,
     record: Option<RecordTap<'_>>,
+    // ⛔ `click` is the metronome's voice, OWNED BY THE STREAM. Passed in
+    // rather than held here because a click has to keep ringing across block
+    // boundaries — a voice rebuilt per block is a click cut at 512 frames. See
+    // `click::Metronome::mix`.
+    click: &mut crate::click::Metronome,
 ) {
     let Block {
         input,
@@ -271,6 +396,25 @@ pub fn render_block(
 
     controls.apply(transport);
     audio.take_pending();
+
+    // ⛔ **The project's tempo and metre, taken the same way the plan is.**
+    // Nothing pushed these into the engine before Phase 5, so the transport ran
+    // at its default 120 BPM in 4/4 whatever the project said: the playhead
+    // moved at the wrong speed, the bar-and-beat readout was wrong, the
+    // metronome clicked in a metre nobody had chosen, and a count-in of *one
+    // bar* was a 4/4 bar in a 7/8 section.
+    //
+    // ⚠ **Only when a new one has actually arrived.** Swapping every block
+    // would hand the maps back and forth for ever, so the transport would be
+    // running against last block's copy half the time.
+    if timing.take_pending() {
+        if let Some(arrived) = timing.current() {
+            // ⛔ A swap, not an assignment: what comes out goes back in the box
+            // the new maps arrived in, and `schedule` retires that box to the
+            // scheduler. Assigning would drop two `Vec`s inside the callback.
+            transport.swap_timing(arrived);
+        }
+    }
 
     let frames = if output_channels == 0 {
         0
@@ -283,6 +427,18 @@ pub fn render_block(
     // uninitialised memory. A render that writes only some channels — a mono
     // graph into a stereo device — would leave the rest playing the past.
     output.fill(0.0);
+
+    // ⛔ **The players are told whether the transport is rolling**, every
+    // block, from the transport this callback is holding. Anything else would be
+    // a second opinion about whether a session is playing.
+    if let Some(plan) = audio.current() {
+        plan.set_rolling(transport.state().is_rolling());
+    }
+
+    // ⛔ **The metronome switch reaches the transport here and nowhere else.**
+    // The transport belongs to the audio thread; the UI writes an atomic and the
+    // callback is what pushes it in. See `Controls::metronome`.
+    transport.set_metronome(controls.metronome());
 
     let timeline = transport.advance(frames);
     // ⚠ The spans are walked even though Phase 2's graph does not yet read the
@@ -350,6 +506,18 @@ pub fn render_block(
     // master could ever be given a slot and every mixer strip rendered a meter
     // that could not move. `Mixer::to_graph` now taps each channel's fader, so a
     // strip and its meter share the channel's own index. Found at Phase Gate 2.
+
+    // ⛔ **The clicks, made audible, AFTER the graph.** They were computed
+    // every block since Phase 2 and read by nothing — see `click.rs`. A
+    // metronome belongs outside the mixer: through it, muting the master to
+    // listen to a headphone cue would take the count away with it.
+    click.mix(
+        output,
+        output_channels as usize,
+        frames,
+        timeline.clicks(),
+        transport.sample_rate(),
+    );
 
     controls.publish(transport);
 }
@@ -461,7 +629,8 @@ impl Engine {
     /// always present and `Arm::armed` is what gates it, which costs one relaxed
     /// atomic load per block when nothing is armed.
     pub fn start(
-        mut audio: AudioSide,
+        mut audio: AudioSide<RenderPlan>,
+        mut timing: AudioSide<Timing>,
         mut transport: Transport,
         meters: Arc<Meters>,
         controls: Arc<Controls>,
@@ -478,11 +647,17 @@ impl Engine {
 
         let channels = config.channels();
         let sample_rate = config.sample_rate().0;
+        // ⛔ **The transport counts against the rate the device opened at.** It
+        // is built before the stream exists — `cpal::Stream` is not `Send`, so
+        // the caller has to hand one in — and it was left at its constructor's
+        // 48 kHz for ever. See `Transport::set_sample_rate`.
+        transport.set_sample_rate(sample_rate);
         // ⚠ A device whose name cannot be read still opens — it just cannot be
         // named in a banner. Refusing to open it would be worse.
         let device_name = device
             .name()
             .unwrap_or_else(|_| "Unknown device".to_owned());
+        let mut click = crate::click::Metronome::new();
         let for_callback = Arc::clone(&controls);
         let meters_for_callback = Arc::clone(&meters);
         let for_errors = Arc::clone(&controls);
@@ -506,6 +681,10 @@ impl Engine {
         let take_for_callback = Arc::clone(&take_ring);
 
         let stream = device
+            // ⛔ **Allocated before the stream opens**, like everything else the
+            // callback touches. A `Metronome` is four scalars, so this is a move
+            // rather than an allocation — the rule is that the audio thread does
+            // not make one, and this is where the voice is made.
             .build_output_stream(
                 &config.config(),
                 move |output: &mut [f32], _: &cpal::OutputCallbackInfo| {
@@ -533,6 +712,7 @@ impl Engine {
 
                     render_block(
                         &mut audio,
+                        &mut timing,
                         &mut transport,
                         &for_callback,
                         &meters_for_callback,
@@ -549,6 +729,7 @@ impl Engine {
                             arm: &arm_for_callback,
                             ring: &take_for_callback,
                         }),
+                        &mut click,
                     );
                 },
                 move |error| {
@@ -661,7 +842,9 @@ mod tests {
     }
 
     struct Harness {
-        audio: AudioSide,
+        audio: AudioSide<RenderPlan>,
+        /// ⚠ The project's timing, handed over exactly as the plan is.
+        timing: AudioSide<Timing>,
         transport: Transport,
         controls: Arc<Controls>,
         meters: Arc<Meters>,
@@ -670,18 +853,28 @@ mod tests {
         /// of scope at the end of `harness()` would free the plan the `AudioSide`
         /// is about to render. Clippy is right that nothing reads it; the
         /// underscore is the answer, not deleting it.
-        _scheduler: schedule::Scheduler,
+        _scheduler: schedule::Scheduler<RenderPlan>,
+        /// ⚠ Held for the same reason, for the timing channel.
+        _timing: schedule::Scheduler<Timing>,
+        /// ⚠ **The metronome's voice, kept across blocks** — a click is 30 ms
+        /// and a block is 64 frames here, so a voice rebuilt per call would only
+        /// ever render its first sample.
+        click: crate::click::Metronome,
     }
 
     fn harness() -> Harness {
         let (scheduler, audio) = schedule::channel();
         scheduler.publish(tone(0.5));
+        let (timing_scheduler, timing) = schedule::channel();
         Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::new(Meters::new(2)),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
+            click: crate::click::Metronome::new(),
         }
     }
 
@@ -690,6 +883,7 @@ mod tests {
         let mut output = vec![0.0_f32; frames * 2];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -700,8 +894,105 @@ mod tests {
                 output_channels: 2,
             },
             None,
+            &mut harness.click,
         );
         output
+    }
+
+    /// ⛔ **The metronome is AUDIBLE.**
+    ///
+    /// The transport has collected sample-accurate clicks since Phase 2 and
+    /// **nothing outside `transport.rs` had ever read a `BlockTimeline`** — so
+    /// `set_metronome` had no callers, the count-in was silent, and a producer
+    /// who asked for four bars in got four bars of nothing to count against.
+    /// Trap 8: every piece built, every piece tested, the feature absent.
+    #[test]
+    fn the_metronome_is_audible_and_the_switch_reaches_it() {
+        // A silent graph, so anything in the output came from the click.
+        let (scheduler, audio) = schedule::channel();
+        let mut builder = GraphBuilder::new();
+        builder.add(NodeKind::Emit { channel: 0 }, &[]);
+        builder.add(NodeKind::Emit { channel: 1 }, &[]);
+        let plan = builder.build(512).expect("builds");
+        scheduler.publish(Box::new(plan));
+        let (timing_scheduler, timing) = schedule::channel();
+        let mut harness = Harness {
+            audio,
+            timing,
+            transport: Transport::new(48_000),
+            controls: Arc::new(Controls::default()),
+            meters: Arc::new(Meters::new(2)),
+            _scheduler: scheduler,
+            _timing: timing_scheduler,
+            click: crate::click::Metronome::new(),
+        };
+
+        // ⚠ Metronome OFF: a rolling transport must stay silent, or the
+        // assertion below would pass on a click nobody asked for.
+        harness.controls.play();
+        //  Long enough to cross a beat: 120 BPM is 500 ms, and 64 blocks of
+        // 512 frames at 48 kHz is 683 ms. A shorter run proves nothing either
+        // way, which is how a metronome test passes on a silent metronome.
+        let quiet = loudest(&mut harness, 64);
+        assert!(
+            quiet < 1e-6,
+            "the metronome clicked with the switch off: {quiet}"
+        );
+
+        // ⛔ And now the switch, which is the half that had no caller at all.
+        harness.controls.set_metronome(true);
+        let loud = loudest(&mut harness, 64);
+        assert!(
+            loud > 0.01,
+            "the metronome was on and the output was silent: {loud}"
+        );
+    }
+
+    /// The loudest sample across `blocks` blocks of 512 frames.
+    fn loudest(harness: &mut Harness, blocks: usize) -> f32 {
+        let mut peak = 0.0_f32;
+        for _ in 0..blocks {
+            for sample in block(harness, 512) {
+                peak = peak.max(sample.abs());
+            }
+        }
+        peak
+    }
+
+    /// ⛔ **A count-in says how long is left, in seconds.**
+    ///
+    /// Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    /// start the vocal somewhere so you know exactly when you have to start
+    /// rapping/singing"*.
+    #[test]
+    fn a_count_in_publishes_the_seconds_left() {
+        let mut harness = harness();
+        // Four bars of 4/4 at 120 BPM is eight seconds.
+        harness.controls.set_count_in(CountIn::Bars(4));
+        harness.controls.record();
+        let _ = block(&mut harness, 512);
+
+        assert_eq!(
+            harness.controls.state(),
+            State::CountingIn,
+            "the transport is not counting in, so there is nothing to count"
+        );
+        let left = harness.controls.count_in_left();
+        assert!(
+            (7.0..=8.1).contains(&left),
+            "four bars at 120 BPM should be about eight seconds, and it said {left}"
+        );
+
+        // ⚠ And it counts DOWN. A readout that does not is a readout that
+        // says the same number until the take starts.
+        for _ in 0..64 {
+            let _ = block(&mut harness, 512);
+        }
+        let later = harness.controls.count_in_left();
+        assert!(
+            later < left,
+            "the count-in did not move: {left} then {later}"
+        );
     }
 
     #[test]
@@ -725,18 +1016,23 @@ mod tests {
         let plan = builder.build(64).expect("builds");
         scheduler.publish(Box::new(plan));
 
+        let (timing_scheduler, timing) = schedule::channel();
         let mut harness = Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::new(Meters::new(2)),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
+            click: crate::click::Metronome::new(),
         };
         // Dirty the buffer the way a driver would.
         let input = vec![1.0_f32; 8];
         let mut output = vec![7.0_f32; 16];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -747,6 +1043,7 @@ mod tests {
                 output_channels: 2,
             },
             None,
+            &mut crate::click::Metronome::new(),
         );
         // Channel 1 is every odd index.
         for index in (1..16).step_by(2) {
@@ -828,6 +1125,7 @@ mod tests {
         let mut output = vec![0.0_f32; 128];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -841,6 +1139,7 @@ mod tests {
                 arm: &arm,
                 ring: &ring,
             }),
+            &mut crate::click::Metronome::new(),
         );
         // ⚠ Armed and rolling, but only playing. A track that recorded here
         // would overwrite the take the producer is listening back to.
@@ -864,6 +1163,7 @@ mod tests {
         let mut output = vec![0.0_f32; 128];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -877,6 +1177,7 @@ mod tests {
                 arm: &arm,
                 ring: &ring,
             }),
+            &mut crate::click::Metronome::new(),
         );
 
         assert_eq!(ring.len(), 64, "the take is the wrong length");
@@ -904,6 +1205,7 @@ mod tests {
         let mut output = vec![0.0_f32; 64];
         render_block(
             &mut harness.audio,
+            &mut harness.timing,
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
@@ -917,6 +1219,7 @@ mod tests {
                 arm: &arm,
                 ring: &ring,
             }),
+            &mut crate::click::Metronome::new(),
         );
 
         let mut captured = vec![0.0_f32; 32];
@@ -1022,12 +1325,16 @@ mod tests {
         scheduler.publish(Box::new(mixer.to_graph(64).expect("builds")));
 
         let meters = Arc::new(Meters::new(8));
+        let (timing_scheduler, timing) = schedule::channel();
         let mut harness = Harness {
             audio,
+            timing,
             transport: Transport::new(48_000),
             controls: Arc::new(Controls::default()),
             meters: Arc::clone(&meters),
             _scheduler: scheduler,
+            _timing: timing_scheduler,
+            click: crate::click::Metronome::new(),
         };
         let _ = block(&mut harness, 64);
 
@@ -1079,8 +1386,12 @@ mod tests {
         #[allow(clippy::cast_precision_loss)]
         let input: Vec<f32> = (0..512).map(|frame| frame as f32).collect();
         let mut output = vec![0.0_f32; 512];
+        // ⚠ A timing channel with nothing in it: this test is about the
+        // input path, and a transport left at its own default is the point.
+        let (_timing_scheduler, mut timing) = schedule::channel();
         render_block(
             &mut audio,
+            &mut timing,
             &mut transport,
             &controls,
             &meters,
@@ -1091,6 +1402,7 @@ mod tests {
                 output_channels: 1,
             },
             None,
+            &mut crate::click::Metronome::new(),
         );
 
         let wrong = output
@@ -1113,7 +1425,13 @@ mod tests {
         // the same block. One ordinary button — "record from the selection
         // start" — posts both inside one block gap.
         let mut harness = harness();
-        harness.transport.set_count_in(1);
+        // ⚠ Through `Controls`, which is where the count-in now lives: the
+        // transport belongs to the audio thread, and the callback reads the
+        // setting at the moment it takes the record request.
+        // ⚠ **One bar, as a CHOICE rather than a distance.** What a bar is
+        // worth depends on the metre where recording begins, and `record` is
+        // where that is known — see `CountIn`.
+        harness.controls.set_count_in(CountIn::bars(1));
 
         harness.controls.locate(8 * SUBTICKS_PER_QUARTER);
         harness.controls.record();

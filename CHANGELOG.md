@@ -10,11 +10,272 @@ verified but not published.
 
 ## [Unreleased]
 
-**The project — `.ronin`, the operation log, unlimited undo.** Phase 3, the
-first half of the `v0.2.0` rung. ⚠ Not tagged; the rung tags when the
-arrangement view lands beside it.
+**The arrangement view, and the project underneath it.** Phases 3 and 4
+together — the whole `v0.2.0` rung. **The editors** (Phase 5) are in progress
+below.
 
-### Added
+### Added — the editors (Phase 5, in progress)
+
+- **The arrangement plays.** The render plan reads the project's clips: an audio
+  clip streams from its file at its place on the timeline, honouring its content
+  offset, both fades and its gain, summed into its track. ⛔ The samples come off
+  a disk through a ring a worker fills — never a file read on the audio thread.
+- **The piano roll.** Notes drawn, moved, resized, transposed and deleted with
+  the same gestures the arrangement uses; a velocity lane; controller lanes you
+  draw a curve across, where **one sweep is one press of undo**; and a project
+  scale that folds the rows out of key.
+- **The audio clip editor.** Double-click an audio clip and it opens, at last —
+  its own waveform at its own zoom, **down to the sample**: below the resolution
+  of the arrangement's peak cache the samples are read from the file for the
+  window on screen.
+  - A **clip gain envelope** drawn over the waveform. ⛔ A third control, kept
+    apart from the clip's fixed gain and from the track's automation — three
+    things most DAWs conflate at least two of — so you can duck one word of a
+    vocal without touching anything else.
+  - **Fade handles and both edges**, which are the arrangement's own operations
+    rather than a second set that could disagree with them.
+  - **Reverse, normalise, silence a selection, and DC offset removal.** ⛔ Every
+    one is **non-destructive**: they are fields on the clip, in the undo log,
+    never a rewrite of the file. Your sample library is not ours to edit.
+  - The playhead over the waveform while it plays, and a range you drag out to
+    silence.
+- **Seven note transforms**, each one press and one press of undo: invert,
+  reverse, stretch, legato, quantize, humanize and move-to-the-scale.
+  - ⛔ **Quantize has a strength, not a switch.** At half strength a note moves
+    halfway to the grid — how you tighten a take without flattening the
+    performance that made it worth keeping. Swing pushes the off-beats only.
+  - ⛔ **Humanize is reproducible.** The randomness is seeded and the seed is
+    part of the operation, so the same session opened on another machine — or
+    replayed from its own log — gives back the same music.
+  - ⚠ Five have a keyboard shortcut. Invert and stretch do not: they need a
+    number, and a key that guessed it would do the wrong thing quickly.
+- **One rule decides which editor opens**, in one place: a MIDI clip opens the
+  piano roll, an audio clip opens the waveform editor.
+- ⚠ **A file recorded at a different sample rate than the session now says so.**
+  Conversion is still owed; until it lands the editor tells you both numbers
+  rather than letting the file play sharp without explanation.
+
+### Added — the arrangement (Phase 4)
+
+- **The arrangement view.** A timeline you can work in: a ruler with bars and
+  beats, a grid that follows the zoom, clips drawn from their own content, and
+  track headers down the side. Zoom is logarithmic and anchored under the
+  pointer, so the bar you are looking at stays where you are looking.
+- **Clips drawn from what they actually are.** An audio clip draws its real
+  waveform from a cached peak file; a MIDI clip draws its notes, at the pitches
+  that are in it. ⛔ A clip whose content has not arrived yet draws its body and
+  nothing else — a placeholder waveform is a lie about audio.
+- **Move, copy, trim, split, fade, mute, loop, rename and recolour**, and **every
+  one is a single press of undo** however many clips it touched. `Alt`-drag
+  copies. Trim from either edge; the material moves with the edge rather than
+  sliding under it. The blade cuts every selected clip in one stroke.
+- **The playhead.** A cyan line — the one colour reserved for *now* — drawn from
+  the position the audio thread **actually reached**, sixty times a second.
+  ⛔ Never interpolated ahead of the engine: a playhead that predicts is wrong
+  every time a buffer is late, and it looks like the audio is stuttering when it
+  is not. Click the ruler to locate, drag to scrub.
+- **A timeline that grows.** The ruler extends as you place content near its
+  end, and you can drag the end marker further out by hand. ⛔ The ceiling is
+  **two hours**, said out loud in the toolbar and reported when you reach it —
+  never a drop that silently does nothing.
+- **Track groups.** Drag a track header onto a group and it folds in. ⛔ A group
+  is a real bus with its own fader and chain, so muting it silences everything
+  in it — not a drawing convenience.
+- **Markers, the loop brace, tempo and time signature**, all on the timeline
+  rather than in a dialog. `Alt`-drag the ruler to draw a loop.
+- **Snap**, including *adaptive* — the grid follows the zoom, so it is always
+  the finest division you can actually see.
+- **200 tracks × 2 000 clips.** Measured, not claimed: a screenful of a
+  400 000-clip project is answered in **2.4 ms** against a 16 ms frame.
+
+### Added — the mixer becomes part of the project
+
+- **Every mixer control is now an undoable change.** A fader move, a mute, a
+  solo, an arm, an input choice and a rename all go into the operation log, into
+  the file and into the crash journal — because a track is a **project** entity
+  and the mixer is a projection of it. ⛔ Before this, nothing in the interface
+  committed an operation at all: Undo and Redo were permanently greyed out and
+  the recovery offer could never appear.
+- **Select a strip and press `Delete`** to remove that track and everything on
+  it, in one undo press. Selection moves to the next track. ⛔ The master cannot
+  be deleted.
+- **Drag strips to reorder them**, in one undo press. The order is the
+  project's, so the mixer, the arrangement and the saved file always agree.
+- **The master fader is saved.** It was the one control in the mixer that was
+  neither undoable nor written to the file — a session mixed to −3 dB opened at
+  unity the next morning.
+- **Double-click a strip's name to rename the track.**
+
+### Added — the transport
+
+- **Record starts on the press and stops on the press**, and pressing Record
+  again turns it off. ⛔ There is **no count-in unless you switch one on** in
+  Settings → Recording, where it offers 3–5 seconds or 1–4 bars.
+- **Play, Stop, Record, Arm, Input, Mute and Solo all answer immediately.** Each
+  press is one round trip instead of two, and the button acknowledges the press
+  while the engine's answer is in flight. ⛔ What it *draws* is still what the
+  engine published — the acknowledgement is of the press, never a claim about
+  the audio.
+- **The transport moved out of the mixer** to sit over the arrangement, so
+  hiding the mixer panel no longer hides Play.
+- **Double-clicking a `.ronin` file opens it**, whether or not Ronin is already
+  running.
+
+### Fixed
+
+- **The status bar said what a panel was *for* only over its titlebar.** One
+  pixel below the title it fell back to the idle sentence. It now reads the same
+  from anywhere inside a region.
+- **The mixer's fader looked like a square.** Its cap was the same colour as the
+  strip behind it, so the control had no edge across its lower half. It now has
+  a groove, a cap with a grip and a scale — and the contrast is **measured**
+  against every background in both themes rather than eyeballed.
+- **A resting mouse silenced the keyboard.** With hints on whole panels, a mouse
+  left anywhere in the window out-ranked the keyboard for the rest of the
+  session — blank for exactly the people who most need the status bar. The
+  gesture that moved *last* now answers.
+
+### Added — recording, as a producer actually works (2026-08-26 and 27)
+
+- **A finished take becomes a clip on the armed track.** It used to write a
+  `.wav`, report where it was, and leave the timeline empty.
+- **Each take is its own clip**, and two takes back to back both land — so the
+  material for comping is there rather than one take quietly replacing another
+  on the disk.
+- **A new take replaces what it covers.** Punch in over an existing take and the
+  old audio stops dead where the new one starts. ⛔ **Nothing is destroyed**:
+  the displaced clips are trimmed and split, every sample stays in its source
+  file, and one press of Undo puts it all back.
+- **The waveform draws while you sing**, growing under the playhead — from the
+  engine's own metered peak, so what you watch and the level on your strip
+  cannot disagree. A silent take still draws its clip, at its real length.
+- **The metronome makes a sound.** It had a project setting, an operation and an
+  engine flag, and no path joining any of them — the clicks were computed every
+  block and read by nothing. There is now a voice, a switch in the transport
+  strip, and a count-in you can hear.
+- **A count-in you can see.** The seconds left before recording starts are shown
+  where you can catch them out of the corner of an eye, counted by the audio
+  thread rather than by a timer on the page.
+- **The arrangement says where the playhead is** — bar and beat, the time, where
+  the track ends, and the two-hour ceiling. It used to say only how long the
+  project was.
+- **One track selection across the mixer and the arrangement**, so Record cannot
+  capture into a track you were not looking at.
+- **Stop twice returns the playhead to the beginning.**
+- **Fades cannot cross.** Pulling a fade-in past the fade-out clamps against the
+  room the other leaves.
+- **Track names are capped and legible.** The arrangement's headers give the name
+  its own line — six 24 px buttons in a 196 px header had left it about ten.
+
+### Added — the transport controls a producer reaches for (2026-08-27)
+
+- **A metronome you can watch.** An `M` **between** two dots, the fill swapping
+  from one to the other on every beat, so the pair reads like a conductor's hand
+  rather than a light blinking. ⚠ The dots are the size of the Record button's
+  and they snap rather than fade — a beat is an instant, and a metronome that
+  eases into one reads as late even when the click is exactly on time. ⚠ Drawn from the beat the audio thread
+  actually reached — a timer at the tempo drifts against the engine within
+  seconds, and a metronome that disagrees with what you hear is worse than none.
+- **A loop brace you can work.** One is already there when a project opens — bar
+  1 to bar 5, switched off — so you never have to discover how to make one. Drag
+  the connector and the whole loop slides, keeping its length; drag either handle
+  and only that end moves. ⛔ **They can never cross**: each clamps at one bar
+  *of the metre in force where it is*. `Ctrl`/`Cmd`-click turns the loop on and
+  off, and every one of those is a single press of undo.
+- **Click anywhere in the arrangement to put the playhead there**, not only on
+  the 24-pixel ruler. ⚠ A drag is still a marquee — they are told apart by
+  whether the pointer moved.
+- **The metre is editable**, beside the tempo where it belongs. It has been in
+  the model since Phase 3, `bars.ts` has read it and the ruler has drawn it, and
+  nothing in the interface could change it.
+
+### Fixed — the seams three reviews found (2026-08-27)
+
+- **A gesture's later edits were validated against the project as it was before
+  its earlier ones.** And once that was fixed, trimming the left edge of a clip
+  that ended on the two-hour ceiling was refused: the intermediate state ran past
+  the end even though the final state did not.
+- **The snap grid ignored every time-signature change after the first.** A
+  session that moves to 6/8 at bar 33 snapped the rest of the arrangement to 4/4
+  bars — and even the right grid was counted from tick zero rather than from
+  where the metre changed, so clips landed between the bar lines you could see.
+- **Scrolling fast could leave the timeline showing bars you had already scrolled
+  away from**, and claiming to have loaded ones it never did.
+- **The row bands inverted as you scrolled**, which is the row-following they
+  exist for.
+- **A cancelled track-height drag left the header the wrong size** for the rest
+  of the session.
+- **The recovery journal could silently discard everything after an oversized
+  record** and report the file as an ordinary crash truncation.
+- **A `.wav` carrying an empty `LIST`, `fact` or `PAD ` chunk before `fmt ` was
+  rejected as truncated** — no waveform, and the clip played silence.
+- **A reply of the wrong shape took the window down** rather than being refused.
+
+### Removed
+
+- **The arrangement's file-drop target**, which could never have worked. The
+  webview never sees a file drag — Tauri owns the drop — and even if it did, a
+  path supplied by the page is exactly the thing this product refuses to accept.
+  ⚠ Importing audio is unaffected: it is reachable through the file picker.
+  A real drop has to be handled in Rust, and that is a design decision rather
+  than a bug fix.
+
+### Fixed — what the phase gate found by driving the built application
+
+⚠ Every one of these passed the full test suite and failed in a producer's
+hands. They were found by driving the **release binary** rather than a preview
+build, which is what the gate's hands-on pass is for.
+
+- ⛔ **A mixer edit was invisible to Undo, and to the unsaved-changes marker.**
+  Adding a track put a strip in the rack and reached nothing else — `File ▸
+  Undo` stayed greyed out, the dirty dot never lit, and the arrangement's track
+  headers still showed the tracks from before. **A producer who spent a session
+  in the mixer and quit was never told they had unsaved work.** Every command
+  that changes the project now answers with the whole seam.
+- ⛔ **Undo threw, and did nothing.** `project_undo`, `project_open`,
+  `project_new` and `project_save` answered with a bare summary while the front
+  end expected the whole seam, so undo failed silently inside the code that
+  landed it. Opening a project also never re-read the mixer from the new
+  project's tracks.
+- ⛔ **`File ▸ Undo` read `Undo {{gesture}}`.** With nothing to undo, the menu
+  drew its own template. There is now a separate label in all eighteen
+  languages — an empty interpolation is not enough, and leaves a dangling colon
+  in Russian and a stranded particle in Japanese.
+- ⛔ **Every fader in the mixer drew its scale with no unity mark.** Unity was
+  matched against a fixed scale position with floating-point equality, and the
+  mixer computes its own from the travel, so nothing ever matched. The mark is
+  now drawn **at** unity rather than at the nearest tick, which also fixes
+  faders whose unity sits nowhere near one.
+- **The count-in only reached the engine if you opened Settings.** It was pushed
+  by the panel that draws the picker, so on every launch the engine counted in
+  by nothing until that screen was visited.
+- **The arrangement re-rendered sixty times a second while stopped**, rebuilding
+  every track row, for a playhead position that only two buttons read.
+
+### Fixed — the model, and what a hostile file could do
+
+- ⛔ **A `.wav` path inside a project file was opened without being checked.**
+  A `.ronin` arrives by download or from a collaborator, and a hand-edited one
+  could name a path on **another machine** — which Windows would authenticate to
+  automatically, leaking the producer's credentials, on nothing more than
+  opening the file. Ronin now refuses any path that is not a plain local file
+  before it opens it.
+- ⛔ **An import command accepted a file path from the interface.** It is now
+  taken only from a native picker, like every other path in the product — and a
+  test reads the source to keep it that way.
+- ⛔ **Removing a track could lose its clips for good.** A removal built outside
+  the normal gesture recorded no way back for the clips it deleted, so undo
+  restored the track empty. It is refused now.
+- **Deleting a group left the tracks inside it pointing at it.** The mixer and
+  the arrangement both drew a group that no longer existed. Its children are
+  lifted into the group above instead.
+- **A recording cut short by a crash imported with no content identity** and a
+  length taken from its header rather than from what was actually there. It is
+  refused, with a sentence saying what happened.
+- **A project could switch its own two-hour limit off** with one edited field.
+- **The peak reader sized a buffer from a number in the file.**
+
+### Added — the project (Phase 3)
 
 - **One instance of Ronin, not several.** Launching Ronin while it is already
   running brings the existing window to the front instead of starting a second

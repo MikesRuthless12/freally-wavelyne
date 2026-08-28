@@ -5,8 +5,105 @@
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
     "tagline": "Four producers. One session. No master."
   },
+  "arrangement": {
+    "addMarker": "Add a marker at the playhead",
+    "canvas": "Timeline",
+    "colourNumber": "Colour {{number}}",
+    "colours": "Track colours",
+    "hasGenerator": "This track has an instrument on it.",
+    "importAudio": "Import a recording onto the selected track",
+    "markerName": "Marker {{number}}",
+    "metre": "The project's time signature — how many beats a bar has, and what a beat is worth.",
+    "noProject": "No project is open, so there is nothing to arrange yet.",
+    "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} of {{limit}} min",
+    "recolour": "Recolour {{track}}",
+    "resizeTrack": "Resize {{track}}",
+    "ruler": "Ruler",
+    "scrollbar": "Scroll the arrangement",
+    "snap": "Snap",
+    "tempo": "Tempo",
+    "tool": "Tool",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}"
+  },
+  "countIn": {
+    "bars-1": "1 bar",
+    "bars-2": "2 bars",
+    "bars-3": "3 bars",
+    "bars-4": "4 bars",
+    "off": "None",
+    "seconds-3": "3 seconds",
+    "seconds-4": "4 seconds",
+    "seconds-5": "5 seconds"
+  },
+  "editor": {
+    "addCcLane": "Add a lane",
+    "cc": {
+      "expression": "Expression",
+      "modWheel": "Mod wheel"
+    },
+    "ccLane": "Controller lane {{controller}}",
+    "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Erase the envelope",
+    "clearLane": "Erase this lane",
+    "fold": "Fold to scale",
+    "kinds": {
+      "blues": "Blues",
+      "chromatic": "Chromatic",
+      "dorian": "Dorian",
+      "harmonicMinor": "Harmonic minor",
+      "locrian": "Locrian",
+      "lydian": "Lydian",
+      "major": "Major",
+      "melodicMinor": "Melodic minor",
+      "minor": "Minor",
+      "mixolydian": "Mixolydian",
+      "pentatonicMajor": "Major pentatonic",
+      "pentatonicMinor": "Minor pentatonic",
+      "phrygian": "Phrygian"
+    },
+    "normalize": "Normalise",
+    "nothingOpen": "Double-click a clip in the arrangement to edit what is inside it.",
+    "rateMismatch": "This file is {{source}} Hz and the session runs at {{session}} Hz, so it plays at the wrong speed until it is converted.",
+    "removeDc": "Remove DC",
+    "reverse": "Reverse",
+    "roll": "Piano roll for {{name}}",
+    "scale": "Scale",
+    "scaleKind": "Kind of scale",
+    "silence": "Silence",
+    "snap": "Snap",
+    "snaps": {
+      "bar": "Bar",
+      "eighth": "Eighth note",
+      "half": "Half note",
+      "off": "Off",
+      "quarter": "Quarter note",
+      "sixteenth": "Sixteenth note",
+      "triplet": "Triplet"
+    },
+    "tool": "Tool",
+    "tools": {
+      "draw": "Draw",
+      "erase": "Erase",
+      "select": "Select"
+    },
+    "transform": "Transform",
+    "transforms": {
+      "humanize": "Humanize",
+      "invert": "Invert",
+      "legato": "Legato",
+      "quantize": "Quantize",
+      "reverse": "Reverse",
+      "stretch": "Stretch",
+      "toScale": "To the scale"
+    },
+    "truncated": "This pattern has more notes than the editor draws. Everything is still there and still plays.",
+    "velocity": "Velocity",
+    "waveform": "Waveform of {{name}}"
   },
   "eula": {
     "agree": "Agree",
@@ -21,28 +118,46 @@
   "hints": {
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
+    "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
+    "audioEditor": "Drag to select a span; Alt-drag to draw a gain envelope. The edges trim, the fade handles shape. Nothing here touches the file.",
+    "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
+    "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
+    "marker": "Drop a named marker where the playhead is.",
+    "metre": "Metre",
+    "metronome": "Turn the metronome clicks and the count-in on.",
     "monitor": "Hear this track's input through the outputs. Off by default, so a microphone cannot feed back.",
     "mute": "Silence this channel. Muting a group silences everything in it.",
     "panel": "Show or hide {{region}}. {{chord}}",
+    "pianoRoll": "Draw and edit the notes inside this clip. Double-click a clip in the arrangement to open another.",
     "play": "Start playback.",
     "recentClear": "Empty this list. It is a record of what you have been working on.",
     "recentForget": "Take this project out of the list. The file itself is untouched.",
     "recentOpen": "Open this project.",
     "recentReveal": "Show this project in your file manager.",
     "record": "Open a take and start recording the armed track.",
+    "removeTrack": "Delete the selected track and everything on it. One undo brings it all back.",
     "resume": "Open the audio device again. Your project is untouched.",
+    "ruler": "Click to move the playhead, drag to scrub. Alt-drag draws a loop. The handle at the end sets the project length.",
+    "scrollbar": "Drag to move along the arrangement. The thumb is how much of the project is on screen. Home goes to bar 1, End to the finish.",
     "settings": "Open Settings — theme, language, shortcuts and devices. {{chord}}",
     "showTakes": "Open the folder your recordings are written into.",
+    "snap": "Which grid a drag lands on. Adaptive follows the zoom.",
     "solo": "Hear this channel alone. Ctrl-click to solo more than one.",
     "splitter": "Drag to resize {{region}}. Arrow keys nudge it, Home collapses it, End restores it.",
     "stop": "Stop, and close the take if one is being written.",
+    "tempo": "Beats per minute at the start of the project. Everything is in ticks; seconds follow from this.",
     "titlebar": "Drag anywhere on this bar to move the window. Double-click to maximise it.",
+    "tool": "What the pointer does: select, cut, or draw.",
+    "trackColour": "Recolour this track. Clips without a colour of their own follow it.",
+    "trackKind": "Choose what kind of track Add track will create.",
+    "velocityLane": "How hard each note was struck. Drag across the bars to shape a phrase.",
     "windowClose": "Close the window and quit.",
     "windowMaximize": "Make the window fill the screen.",
     "windowMinimize": "Send the window down to the taskbar.",
-    "windowRestore": "Put the window back to the size it was."
+    "windowRestore": "Put the window back to the size it was.",
+    "zoom": "Zoom the timeline. Ctrl and the wheel zooms under the pointer."
   },
   "language": {
     "label": "Language"
@@ -55,12 +170,21 @@
     "inputChannel": "Input {{number}}",
     "inputFor": "{{channel}} input",
     "inputNone": "None",
+    "kind": {
+      "audio": "Audio",
+      "group": "Group",
+      "midi": "MIDI"
+    },
     "monitor": "Monitor {{channel}}",
     "mute": "Mute {{channel}}",
     "newTrack": "Track {{number}}",
     "noEngine": "No audio device is open, so there is nothing to mix yet.",
     "pan": "{{channel}} pan",
-    "solo": "Solo {{channel}}"
+    "removeTrack": "Remove track",
+    "removeTrackNamed": "Remove {{track}}",
+    "renameTrack": "Rename {{channel}}",
+    "solo": "Solo {{channel}}",
+    "trackKind": "Kind"
   },
   "op": {
     "addClip": "Add clip",
@@ -115,14 +239,20 @@
     "recoveryTitle": "There is unsaved work from last time",
     "recoveryUntouched": "Your saved project has not been changed. Nothing is written until you save.",
     "redo": "Redo {{gesture}}",
+    "redoPlain": "Redo",
     "resetDefault": "Reset the default session",
     "reveal": "Show in folder",
     "save": "Save",
     "saveAs": "Save as…",
     "saveAsDefault": "Save this as the default session",
     "undo": "Undo {{gesture}}",
+    "undoPlain": "Undo",
     "unsaved": "unsaved changes",
     "untitled": "Untitled"
+  },
+  "recording": {
+    "countIn": "Count-in",
+    "countInDescription": "Off by default: Record starts recording the moment you press it."
   },
   "regions": {
     "arrangement": "Arrangement",
@@ -187,6 +317,28 @@
     "app": {
       "settings": "Open settings"
     },
+    "arrangement": {
+      "end": "Go to the end of the arrangement",
+      "home": "Back to bar 1"
+    },
+    "editor": {
+      "clearSelection": "Clear the selection",
+      "delete": "Delete what is selected",
+      "duplicateAfter": "Duplicate after",
+      "duplicateInPlace": "Duplicate in place",
+      "humanize": "Humanize the notes",
+      "legato": "Legato",
+      "moveDown": "Move down a track",
+      "moveUp": "Move up a track",
+      "nudgeLeft": "Nudge left",
+      "nudgeRight": "Nudge right",
+      "octaveDown": "Down an octave",
+      "octaveUp": "Up an octave",
+      "quantize": "Quantize the notes",
+      "reverseNotes": "Reverse the notes",
+      "selectAll": "Select everything",
+      "toScale": "Move the notes to the scale"
+    },
     "panel": {
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
@@ -202,6 +354,16 @@
       "saveAs": "Save as",
       "undo": "Undo"
     }
+  },
+  "snap": {
+    "adaptive": "Adaptive",
+    "bar": "Bar",
+    "eighth": "1/8",
+    "half": "1/2",
+    "off": "Off",
+    "quarter": "1/4",
+    "sixteenth": "1/16",
+    "triplet": "Triplets"
   },
   "splash": {
     "loading": "Freally Ronin is starting"
@@ -225,9 +387,19 @@
     "system": "System",
     "toggle": "Switch theme"
   },
+  "tool": {
+    "blade": "Cut",
+    "draw": "Draw",
+    "pointer": "Select"
+  },
   "transport": {
+    "armedTrack": "Records into {{track}}",
+    "countIn": "Seconds until recording starts",
     "label": "Transport",
     "lastTake": "Take saved: {{path}}",
+    "metronome": "Metronome",
+    "notPlaced": "That take is on disk but not in the arrangement: {{reason}}",
+    "nothingArmed": "No track is armed",
     "play": "Play",
     "record": "Record",
     "showTakes": "Show takes",
@@ -238,6 +410,7 @@
       "stopped": "Stopped"
     },
     "stop": "Stop",
+    "stopRecording": "Stop recording",
     "truncated": "The take was cut short: {{reason}}",
     "writing": "Recording — {{dropped}} samples dropped"
   },

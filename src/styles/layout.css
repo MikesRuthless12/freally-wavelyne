@@ -237,6 +237,54 @@
   opacity: 0.45;
 }
 
+/* ⛔ **The selected strip** — owner's requirement, TASK-045C: click to select,
+ * Delete to remove. ⚠ A border AND a ground, not a border alone: at 45 % opacity
+ * (an inaudible strip) a one-pixel outline is not something anybody can see,
+ * and "which strip am I about to delete" is the question this answers. */
+.ronin-strip[data-selected='true'] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+/* ⛔ **A reorder a producer can aim.** The strip being dragged dims and the one
+ * it would land on is ringed. The HTML5 drag this replaces had neither, and it
+ * shipped doing nothing at all for a whole phase — see `lib/pointerDrag.ts`. */
+.ronin-strip[data-dragging='true'] {
+  opacity: 0.5;
+}
+
+.ronin-strip[data-drop-target='true'] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+/* ⛔ A pointer drag, so the strip must not be treated as a pannable surface. */
+.ronin-strip[data-drag-group] {
+  touch-action: none;
+}
+
+/* ⛔ **Nothing selects text while a drag is in flight.** Without this, dragging
+ * a strip across the rack sweeps a text selection through every track name it
+ * passes, which reads as the application having lost its mind. */
+:root[data-dragging='true'] {
+  user-select: none;
+}
+
+/* ⚠ Replaces the header rather than opening beside it, so the strip does not
+ * change width mid-gesture. */
+.ronin-strip-rename {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
 /* ⚠ The master reads as chrome rather than as another track. Not colour alone:
  * it also carries a heavier border. */
 .ronin-strip[data-kind='master'] {
@@ -409,15 +457,175 @@
   color: var(--color-success);
 }
 
-/* ⚠ Record lit matches the armed strip, so the two read as one fact. */
-.ronin-transport-button[data-role='record'][aria-pressed='true'] {
+/* ── The Record button ─────────────────────────────────────────────────────
+ * ⛔ **Everything in it is red; while it is recording the DOT is the one
+ * element that is not** — owner's requirement, 2026-08-26.
+ *
+ * ⚠ That inversion is the whole point: "armed and ready" and "running" are two
+ * states a producer has to tell apart across a room, and two shades of the same
+ * red is not a difference anybody reads under pressure. Idle it is a red ring
+ * around a red dot; recording it is a filled red button with a pale dot in the
+ * middle, which is the shape every hardware transport uses. */
+.ronin-transport-button[data-role='record'] {
   border-color: var(--color-error);
   color: var(--color-error);
+}
+
+.ronin-transport-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  background: currentcolor;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-transport-button[data-role='record'][data-capturing='true'] {
+  background: var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* ⛔ The one element that is not red. */
+.ronin-transport-button[data-role='record'][data-capturing='true'] .ronin-transport-dot {
+  background: var(--color-bg);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 25%);
+}
+
+/* ⛔ **The press, acknowledged.** Owner's requirement: the transport has to feel
+ * instantaneous. This lights the moment a button is pressed and clears when the
+ * engine publishes a state that matches — it is an acknowledgement of the
+ * PRESS, never a claim about the engine, which is what `aria-pressed` and the
+ * state readout carry. See `TransportBar.tsx`. */
+.ronin-transport-button[data-pending='true'] {
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .ronin-transport-state {
   font-size: var(--text-micro);
   color: var(--color-text-2);
+}
+
+/* ⛔ **What Record will capture into** — owner's requirement. ⚠ Drawn even
+ * when nothing is armed, and dimmed rather than hidden: a readout that appears
+ * only when something is armed is one nobody looks for when nothing is. */
+.ronin-transport-armed {
+  overflow: hidden;
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-transport-armed[data-armed='true'] {
+  color: var(--color-error);
+}
+
+/* ⛔ **The count-in, big enough to catch out of the corner of an eye.**
+
+   Owner's requirement, 2026-08-26: a producer has to know when to start
+   singing, and they are looking at their own hands or at nothing at all. It is
+   the only number in the transport strip that is not micro type.
+
+   ⚠ `data-counting` rather than a mounted/unmounted element: an element that
+   appears reflows the strip, and the transport moving under a producer at the
+   exact moment they are about to perform is worse than a blank space. */
+.ronin-transport-countin {
+  min-width: 1.6ch;
+  font-size: var(--text-h3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  /*  NOT --color-signal: that token is reserved for the playhead and
+     generation FX, and a count-in is neither. */
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.ronin-transport-countin[data-showing='false'] {
+  /* ⚠ Space kept, ink gone. */
+  visibility: hidden;
+}
+
+/* ⛔ **The metronome: an `M` between two dots that swap on the beat.**
+
+   Owner's drawing, 2026-08-26, corrected from the built app on 2026-08-27 — the
+   `M` is in the MIDDLE, and the dots are the size of the Record button's and
+   the same purple as every other active state. The pair reads like a
+   conductor's hand rather than a light blinking.
+
+   ⚠ `data-beat` is written by the frame loop and read here, so the swap costs
+   no React render. See `Beat`. */
+.ronin-transport-beat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--hit-target-min) * 2);
+  min-height: var(--hit-target-min);
+  padding: 0 6px;
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.ronin-transport-beat:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ It reads as ON at a glance, like Mute and Solo do. */
+.ronin-transport-beat[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+}
+
+.ronin-beat {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.ronin-beat-letter {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ⛔ **Both dots are ALWAYS the same size**, and the one on the beat is filled
+   completely rather than growing a smaller disc inside itself. `box-sizing`
+   keeps the ring and the fill exactly the same diameter — without it the border
+   would add two pixels and the pair would jitter on every beat.
+
+   ⚠ 10 px, which is the Record button's dot. They are controls of the same
+   family and reading as different sizes made this one look like a decoration. */
+/* ⛔ **No transition on the fill, and that is not an omission.** A crossfade
+   leaves BOTH dots part-painted for the length of the fade — caught by driving
+   the built app, where a poll mid-swap found `rgba(..., 0.898)` beside
+   `rgba(..., 0.1)`. A beat is an instant, and a metronome that eases into one
+   reads as late even when the click is exactly on time. ⚠ `--duration-fast`
+   is right for a hover and wrong for this. */
+.ronin-beat-dot {
+  box-sizing: border-box;
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.ronin-beat[data-beat='left'] .ronin-beat-dot[data-side='left'],
+.ronin-beat[data-beat='right'] .ronin-beat-dot[data-side='right'] {
+  background: var(--color-primary);
 }
 
 .ronin-transport-take {
@@ -435,14 +643,59 @@
   overflow-wrap: anywhere;
 }
 
-.ronin-mixer-add {
+/* ⚠ The rack's own row of actions, so *Add* and *Remove* sit together rather
+ * than one being a button and the other only a keyboard shortcut. */
+.ronin-mixer-actions {
+  display: flex;
   flex: none;
-  margin: var(--space-2);
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+.ronin-mixer-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-mixer-kind select {
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   background: var(--color-surface-2);
   color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+.ronin-mixer-add {
+  flex: none;
+  margin-block: var(--space-2);
+  padding-inline: var(--space-2);
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⛔ **Disabled with a reason, not hidden.** § F-34: a control that vanishes
+ * when it cannot act teaches nobody what it is for. *Remove* is greyed until a
+ * strip is selected, which is what tells a producer selection is the thing that
+ * unlocks it. */
+.ronin-mixer-add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ⚠ A refusal from the rack, in the producer's words — "a track cannot be
+ * folded into one of its own children" is a sentence somebody can act on. */
+.ronin-mixer-problem {
+  flex: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-error);
   font-size: var(--text-small);
 }
 

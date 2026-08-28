@@ -38,6 +38,12 @@ const PRESERVED = new Set<string>([
   // ⚠ MIDI is an acronym and a standard's name. It is "MIDI" in all eighteen,
   // and `build-prompts-guide.md` names it as the example of what belongs here.
   'settings.midi',
+  // ⚠ The same word, as the kind of track a producer picks in the mixer.
+  'mixer.kind.midi',
+  // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
+  // language — "CC" is the MIDI standard's own abbreviation and the number is a
+  // number. Translating it would invent a name no producer could look up.
+  'editor.ccNumbered',
 ]);
 
 /**
@@ -48,6 +54,14 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **"Legato" is ITALIAN, and every one of these took it unchanged.** It is
+  // the word printed on the score in all of them — a "translation" like German
+  // *Bindebogen* names the slur mark rather than the articulation, and would be
+  // a worse word for the button than the one a musician already reads.
+  // ⚠ Not a shortcut: Arabic, Hindi, Japanese, Korean, Russian, Ukrainian and
+  // Chinese all transliterate or translate it, and they are still checked.
+  'editor.transforms.legato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'shortcuts.editor.legato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   // "Editor" is the ordinary word for one in all five, and it is what every
   // other DAW's localised UI uses. ⚠ Not a shortcut: Indonesian, Polish,
   // Turkish and the rest are translated, and they are still checked.
@@ -79,6 +93,24 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Vietnamese producer uses — Vietnamese music software says "track", not
   // "bản nhạc", which means a piece of music rather than a channel.
   'mixer.newTrack': ['nl', 'vi'],
+  // ⚠ "Expression" is the German and the French word, spelled as English
+  // spells it — and it is what the MIDI standard calls controller 11.
+  'editor.cc.expression': ['de', 'fr'],
+  // ⛔ **The church modes are Greek proper nouns**, and music theory borrows
+  // them unchanged almost everywhere. Vietnamese theory writes all five exactly
+  // as English does; Indonesian adapts four of them and leaves Dorian alone.
+  // ⚠ Translating a mode name into something a musician does not use would be
+  // worse than leaving it — this is the case the list exists for.
+  'editor.kinds.dorian': ['id', 'vi'],
+  'editor.kinds.phrygian': ['vi'],
+  'editor.kinds.lydian': ['vi'],
+  'editor.kinds.mixolydian': ['vi'],
+  'editor.kinds.locrian': ['vi'],
+  // ⚠ "Minor" is Indonesian's word for it, spelled identically.
+  'editor.kinds.minor': ['id'],
+  // ⚠ And "bar" is the borrowed one every Indonesian producer uses for a
+  // musical bar — the same story as "Solo" below.
+  'editor.snaps.bar': ['id'],
   // "Solo" is Indonesian's word for it too, borrowed with the rest of the
   // studio vocabulary.
   // ⚠ Vietnamese borrows it too, for the same reason.
@@ -88,6 +120,26 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ It is **not** in `PRESERVED`, because four of the eighteen genuinely do
   // translate it — Arabic, Hindi, Russian and Ukrainian all render it in their
   // own script — and marking it preserved would stop those four being checked.
+  // "Audio" is Latin and six of them took it unchanged — the same list
+  // `settings.audio` already carries, for the same word.
+  'mixer.kind.audio': ['de', 'es', 'fr', 'id', 'it', 'nl'],
+  // ⚠ "Zoom" is the ordinary word in all six. It is not in PRESERVED because
+  // the other twelve genuinely do translate it, and marking it preserved would
+  // stop those twelve being checked.
+  'arrangement.zoom': ['de', 'es', 'fr', 'it', 'nl', 'pt-BR'],
+  // ⚠ "Tempo" is Italian, and Italian is where the other five borrowed it from.
+  'arrangement.tempo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
+  // ⚠ "Marker" is the word in German and Dutch, and Polish took it too.
+  'arrangement.markerName': ['de', 'nl'],
+  // ⛔ The four fractional grid values are NUMERALS, and a numeral is not a
+  // translation. ⚠ Six of the eighteen do render them differently — Arabic and
+  // Hindi in their own digits, Japanese, Korean and Chinese as "2分" and the
+  // like — which is exactly why these are per-locale exemptions rather than
+  // PRESERVED entries.
+  'snap.half': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.quarter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.eighth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  'snap.sixteenth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'status.sampleRate': [
     'de',
     'es',
@@ -131,13 +183,74 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // ⛔ Every id is listed, not just the prefix: a prefix on its own cannot prove
   // each member resolves, and a missing one renders as its own key in a table
   // the user is reading to learn the bindings.
+  // The mixer's *Add track* picker builds `mixer.kind.<kind>` from the three
+  // kinds a producer can create. ⛔ All three listed: a missing one renders as
+  // its own key inside the picker that decides what a new track IS.
+  'mixer.kind': ['audio', 'midi', 'group'],
+  // ⛔ The piano roll's three pickers — TASK-055. All members listed, for the
+  // reason the others are: a prefix cannot prove each member resolves, and a
+  // missing one renders as its own key inside a control a producer is reading
+  // to decide what a gesture will do.
+  'editor.tools': ['select', 'draw', 'erase'],
+  'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  'editor.kinds': [
+    'major',
+    'minor',
+    'harmonicMinor',
+    'melodicMinor',
+    'dorian',
+    'phrygian',
+    'lydian',
+    'mixolydian',
+    'locrian',
+    'pentatonicMajor',
+    'pentatonicMinor',
+    'blues',
+    'chromatic',
+  ],
+  // ⛔ **The note transforms** — TASK-056. Every one of the seven, including
+  // the two the toolbar reaches and the keyboard cannot.
+  'editor.transforms': [
+    'quantize',
+    'humanize',
+    'legato',
+    'reverse',
+    'toScale',
+    'invert',
+    'stretch',
+  ],
+  // The arrangement's snap picker. ⚠ Every member, for the same reason.
+  snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  // The arrangement's tool row.
+  tool: ['pointer', 'blade', 'draw'],
+  // Settings → Recording's count-in picker. ⛔ The list IS the owner's
+  // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
+  countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
+  // ⚠ **Every id, and six of them were missing.** The comment above has
+  // always said "every id is listed"; the six `project.*` bindings never were,
+  // so the one gate that proves a shortcut's label resolves in eighteen
+  // languages was not looking at half the table. Found while adding the
+  // arrangement's two.
   shortcuts: [
+    'editor.quantize',
+    'editor.humanize',
+    'editor.legato',
+    'editor.reverseNotes',
+    'editor.toScale',
     'panel.explorer',
     'panel.generators',
     'panel.editor',
     'panel.mixer',
     'panel.room',
     'app.settings',
+    'project.new',
+    'project.open',
+    'project.save',
+    'project.saveAs',
+    'project.undo',
+    'project.redo',
+    'arrangement.home',
+    'arrangement.end',
   ],
 };
 
@@ -372,6 +485,57 @@ describe('the registries', () => {
         for (const code of LOCALE_CODES) {
           expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
         }
+      }
+    }
+  });
+});
+
+/**
+ * ⛔ **A menu item must never read as a sentence with its subject removed.**
+ *
+ * ⚠ `project.undo` names a gesture — `"Undo {{gesture}}"`, `"Отменить: {{gesture}}"`,
+ * `"{{gesture}} を元に戻す"`. With an empty log there is no gesture to name, and
+ * the File menu draws `project.undoPlain` instead.
+ *
+ * ⛔ **This exists because two wrong versions shipped past the parity gate.**
+ * The first rendered `project.undo` with no interpolation at all, so a producer
+ * read a literal `Undo {{gesture}}`. The second interpolated an empty string and
+ * collapsed the whitespace, which reads correctly in English and leaves
+ * `"Отменить:"` in Russian, `"Скасувати:"` in Ukrainian and `"を元に戻す"` in
+ * Japanese. ⚠ Key parity was green through both: the keys were all present, and
+ * what they *rendered* was nobody's assertion.
+ */
+describe('the standalone undo and redo labels', () => {
+  const PLAIN_KEYS = ['project.undoPlain', 'project.redoPlain'] as const;
+
+  it('exists in every catalogue', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
+      }
+    }
+  });
+
+  it('⛔ names no placeholder — it is the label with nothing to name', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        expect(catalogs.get(code)?.get(key) ?? '', `${code} · ${key}`).not.toContain('{{');
+      }
+    }
+  });
+
+  it('⛔ is a whole label, not the leftovers of one', () => {
+    for (const key of PLAIN_KEYS) {
+      for (const code of LOCALE_CODES) {
+        const value = catalogs.get(code)?.get(key) ?? '';
+        expect(value.length, `${code} · ${key} is empty`).toBeGreaterThan(0);
+        expect(value, `${code} · ${key} is not trimmed`).toBe(value.trim());
+        // ⚠ A trailing colon, comma or Japanese particle is what is left when a
+        // templated sentence has its placeholder cut out of it — the exact
+        // shape of the bug this file's block comment describes.
+        expect(value, `${code} · ${key} ends in dangling punctuation`).not.toMatch(
+          /[:：,、，\-–—]$/u,
+        );
       }
     }
   });

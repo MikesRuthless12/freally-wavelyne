@@ -7,7 +7,7 @@ export type TimeSigMark = {
 /**
  * Where it takes effect.
  */
-tick: bigint, 
+tick: number, 
 /**
  * Beats per bar.
  */

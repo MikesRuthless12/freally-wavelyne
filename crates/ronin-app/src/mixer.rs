@@ -1,0 +1,614 @@
+//! ⛔ **A track is a project entity. The audio mixer is a *projection* of it.**
+//!
+//! TASK-045B, and it is the relationship the arrangement view needs anyway.
+//!
+//! # The bug this module exists to fix
+//!
+//! ⛔ **Nothing in the interface committed a project operation.** The mixer's
+//! *Add track* built a [`ronin_audio::mixer::Channel`]; `ronin_project::Track`
+//! was a thing only the tests had ever created. So Undo and Redo were
+//! permanently greyed out, the unsaved marker never appeared, the crash-recovery
+//! offer never appeared — the journal was always empty — and **Phase 3's own
+//! demoable outcome was unreachable from the application**, with a full set of
+//! green tests proving the model could do all of it.
+//!
+//! Found by building the installer for the owner *after* Phase Gate 3 had been
+//! ticked. See [`ronin_project::project`] and the memory note it produced: drive
+//! the phase's demoable outcome through the shipped UI **before** ticking a
+//! gate.
+//!
+//! # ⛔ One direction, and only one
+//!
+//! Build Philosophy § 5, and `src/state/mixer.ts` already says the same thing
+//! about its own projection:
+//!
+//! ```text
+//!   a gesture  →  Session::commit  →  the project  →  Projection::apply
+//!                                                          ↓
+//!                                                     the Mixer
+//!                                                          ↓
+//!                                                     the RenderPlan
+//! ```
+//!
+//! ⚠ **Nothing writes back.** A fader move does not touch the mixer and then
+//! tell the project about it: it commits an operation, and the engine re-reads.
+//! That is what makes undo, the journal, Session Rewind and the Split Sheet all
+//! see the same fader move — and it is why there is no path by which the two can
+//! disagree about what the gain is.
+//!
+//! ⚠ **The master is the exception, and it is a project field rather than a
+//! `Track`.** See [`ronin_project::op::ProjectField::MasterGainDb`]: the master
+//! is the one channel nobody adds, removes, arms or folds into a group, so it
+//! has no id to address and lives in the project header.
+
+use std::collections::BTreeMap;
+
+use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer};
+use ronin_project::id::TrackId;
+use ronin_project::op::{OpKind, TrackField};
+use ronin_project::ops;
+use ronin_project::track::TrackKind;
+use ronin_project::Project;
+
+use crate::{ChannelStrip, MixerState};
+
+/// ⛔ **Which mixer channel draws which project track.**
+///
+/// ⚠ **Stable across rebuilds, and that is the whole reason this is a type
+/// rather than a function.** A fresh `Mixer` built from the project on every
+/// edit would mint new [`ChannelId`]s, and a channel's id is what decides its
+/// meter slot and which strip the engine's single record tap belongs to — so
+/// every fader move would make every meter jump and disarm the armed track.
+#[derive(Debug, Default, Clone)]
+pub struct Projection {
+    channels: BTreeMap<TrackId, ChannelId>,
+}
+
+impl Projection {
+    /// A projection that has not been applied to anything yet.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The channel drawing a track, if the track has one.
+    #[must_use]
+    pub fn channel_of(&self, track: TrackId) -> Option<ChannelId> {
+        self.channels.get(&track).copied()
+    }
+
+    /// The track a channel draws, if it draws one. ⚠ `None` for the master.
+    #[must_use]
+    pub fn track_of(&self, channel: ChannelId) -> Option<TrackId> {
+        self.channels
+            .iter()
+            .find(|(_, id)| **id == channel)
+            .map(|(track, _)| *track)
+    }
+
+    /// ⛔ **Makes the engine's mixer say what the project says.**
+    ///
+    /// Called after every committed operation, after an undo, and after a
+    /// project is opened or recovered. It adds channels for tracks that are new,
+    /// removes channels for tracks that are gone, and writes every strip's
+    /// values from the track behind it.
+    ///
+    /// ⚠ **It is idempotent**, so calling it after an operation that changed
+    /// nothing about the mixer costs a walk and no allocation of consequence.
+    pub fn apply(&mut self, project: &Project, mixer: &mut Mixer) {
+        // ── Tracks that went away ──────────────────────────────────────────
+        //
+        // ⚠ Collected first rather than removed inside the walk, because
+        // removing re-parents children and the map is being read.
+        let gone: Vec<TrackId> = self
+            .channels
+            .keys()
+            .copied()
+            .filter(|track| project.track(*track).is_none())
+            .collect();
+        for track in gone {
+            if let Some(channel) = self.channels.remove(&track) {
+                mixer.remove(channel);
+            }
+        }
+
+        // ── Every track has a channel ──────────────────────────────────────
+        for track in project.tracks() {
+            let kind = channel_kind(track.kind);
+            let id = match self.channels.get(&track.id) {
+                Some(id) if mixer.get(*id).is_some() => *id,
+                // ⚠ Also the repair path: a mapping whose channel is not in the
+                // mixer any more (a project opened over a running session) gets
+                // a fresh channel rather than being silently skipped.
+                _ => {
+                    let id = mixer.add(kind, track.name.clone());
+                    self.channels.insert(track.id, id);
+                    id
+                }
+            };
+            if let Some(strip) = mixer.get_mut(id) {
+                write_strip(strip, track, kind);
+            }
+        }
+
+        // ── Routing, once every channel exists ─────────────────────────────
+        //
+        // ⛔ A second pass, because a track can name a group that comes after it
+        // in the draw order — and a route to a channel that does not exist yet
+        // is refused, which would leave the track feeding the master and sound
+        // like the group's fader had stopped working.
+        for track in project.tracks() {
+            let Some(child) = self.channels.get(&track.id).copied() else {
+                continue;
+            };
+            let parent = track
+                .parent_id
+                .and_then(|parent| self.channels.get(&parent).copied())
+                .unwrap_or_else(|| mixer.master());
+            // ⚠ A refusal is a cycle in the file, and the honest answer is the
+            // master: audible, in the wrong group, and obvious. Silence would
+            // be neither.
+            if mixer.route(child, parent).is_err() {
+                let _ = mixer.route(child, mixer.master());
+            }
+        }
+
+        // ── The master ─────────────────────────────────────────────────────
+        let master = mixer.master();
+        if let Some(strip) = mixer.get_mut(master) {
+            strip.gain_db = project.master_gain_db();
+            strip.pan = project.master_pan();
+        }
+    }
+
+    /// ⛔ **The rack, as the front end draws it.**
+    ///
+    /// ⚠ **Values from the project, `audible` and the meter slot from the
+    /// engine.** The solo rule — a soloed track inside a group, a muted
+    /// ancestor beating a solo — is subtle enough that a second implementation
+    /// would get it wrong, and the failure is silence when you press solo. The
+    /// engine works it out; the project says what the buttons are.
+    ///
+    /// ⚠ **In the project's track order, master last.** One answer to "what
+    /// order are the tracks in", shared by the rack, the arrangement's track
+    /// headers and the file.
+    #[must_use]
+    pub fn state(&self, project: &Project, mixer: &Mixer, meter_channels: usize) -> MixerState {
+        let mut strips: Vec<ChannelStrip> = project
+            .tracks()
+            .iter()
+            .filter_map(|track| {
+                let id = self.channels.get(&track.id).copied()?;
+                Some(ChannelStrip {
+                    id: id.0,
+                    track_id: Some(track.id.to_string()),
+                    parent_id: track.parent_id.map(|parent| parent.to_string()),
+                    name: track.name.clone(),
+                    kind: kind_name(track.kind).to_owned(),
+                    gain_db: track.gain_db,
+                    pan: track.pan,
+                    mute: track.muted,
+                    solo: track.soloed,
+                    audible: mixer.audible(id),
+                    meter: meter_slot(mixer, id, meter_channels),
+                    input: track.input.device_input,
+                    monitor: track.monitor,
+                    armed: track.armed,
+                })
+            })
+            .collect();
+
+        let master = mixer.master();
+        strips.push(ChannelStrip {
+            id: master.0,
+            // ⛔ `None`: the master has no `Track` behind it. The front end reads
+            // this to know which strip cannot be deleted or dragged.
+            track_id: None,
+            parent_id: None,
+            name: mixer
+                .get(master)
+                .map_or_else(|| "Master".to_owned(), |channel| channel.name.clone()),
+            kind: "master".to_owned(),
+            gain_db: project.master_gain_db(),
+            pan: project.master_pan(),
+            mute: false,
+            solo: false,
+            audible: true,
+            meter: meter_slot(mixer, master, meter_channels),
+            input: None,
+            monitor: false,
+            armed: false,
+        });
+        MixerState { strips }
+    }
+}
+
+/// Which meter slot draws a channel, if the bank reaches that far.
+///
+/// ⚠ **`None` past the end of the bank, not a slot that cannot move.** The bank
+/// is fixed and the mixer is deliberately unbounded (FR-013), so a session with
+/// more channels than slots has strips with nowhere to write. A strip that
+/// renders no meter is honest; one frozen at −∞ is the Phase Gate 2 defect
+/// reappearing at a higher number.
+fn meter_slot(mixer: &Mixer, id: ChannelId, meter_channels: usize) -> Option<u32> {
+    mixer
+        .index_of(id)
+        .filter(|index| *index < meter_channels)
+        .and_then(|index| u32::try_from(index).ok())
+}
+
+/// Writes one project track onto the channel that draws it.
+fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelKind) {
+    strip.kind = kind;
+    strip.name.clone_from(&track.name);
+    strip.gain_db = track.gain_db;
+    strip.pan = track.pan;
+    strip.mute = track.muted;
+    strip.solo = track.soloed;
+    strip.input = track.input.device_input;
+    strip.monitor = track.monitor;
+    // ⛔ **So the engine can meter what an armed track is capturing.** See
+    // `ronin_audio::mixer::Channel::armed`: it changes the meter and nothing
+    // else, and it is projected here because arming is the project's answer.
+    strip.armed = track.armed;
+}
+
+/// What a project track becomes in the engine's rack.
+///
+/// ⚠ A project **can** carry a `Master`-kind track — nothing in the interface
+/// creates one, but a file is untrusted input and a template could name one.
+/// It is projected as a group rather than skipped: a track with no strip is
+/// invisible and inaudible for a reason nothing on screen can show, and the
+/// engine already has exactly one master of its own.
+const fn channel_kind(kind: TrackKind) -> ChannelKind {
+    match kind {
+        TrackKind::Audio | TrackKind::Midi => ChannelKind::Track,
+        TrackKind::Group | TrackKind::Master => ChannelKind::Group,
+    }
+}
+
+/// What the front end switches on. ⚠ Named rather than numbered — a UI
+/// switching on `2` is a UI whose meaning lives in two files.
+const fn kind_name(kind: TrackKind) -> &'static str {
+    match kind {
+        TrackKind::Audio => "audio",
+        TrackKind::Midi => "midi",
+        TrackKind::Group => "group",
+        TrackKind::Master => "master",
+    }
+}
+
+/// ⛔ **A solo press, as one operation.**
+///
+/// A plain click makes this the only soloed track; `Ctrl`/`Cmd`-click adds it to
+/// or removes it from the set. ⚠ **Both are one operation with as many edits as
+/// there are tracks whose flag moved**, because pressing solo is one gesture —
+/// and one undo press has to put the whole rack back, not un-solo the tracks one
+/// at a time in the order they happened to be in.
+#[must_use]
+pub fn solo_gesture(
+    project: &Project,
+    track: TrackId,
+    additive: bool,
+) -> (OpKind, Vec<ronin_project::Edit>) {
+    let wanted = !project.track(track).is_some_and(|found| found.soloed);
+    let mut edits = Vec::new();
+    for other in project.tracks() {
+        let should = if other.id == track {
+            wanted
+        } else if additive {
+            other.soloed
+        } else {
+            // ⛔ Exclusive: everything else goes out.
+            false
+        };
+        if should != other.soloed {
+            edits.extend(ops::set_track_flag(other.id, TrackField::Soloed, should).1);
+        }
+    }
+    (OpKind::Mix, edits)
+}
+
+/// ⛔ **Arming a track, as one operation.**
+///
+/// ⚠ **One armed track at Phase 2**, and that is a property of the engine: `Arm`
+/// is a single tap, so arming a second track has to disarm the first. Doing it
+/// in one operation is what makes one undo press restore the rack exactly as it
+/// was — including the track that got disarmed on the way.
+#[must_use]
+pub fn arm_gesture(
+    project: &Project,
+    track: TrackId,
+    armed: bool,
+) -> (OpKind, Vec<ronin_project::Edit>) {
+    let mut edits = Vec::new();
+    for other in project.tracks() {
+        let should = other.id == track && armed;
+        if should != other.armed {
+            edits.extend(ops::set_track_flag(other.id, TrackField::Armed, should).1);
+        }
+    }
+    (OpKind::Mix, edits)
+}
+
+/// The track that is armed, if one is.
+#[must_use]
+pub fn armed_track(project: &Project) -> Option<TrackId> {
+    project
+        .tracks()
+        .iter()
+        .find(|track| track.armed)
+        .map(|track| track.id)
+}
+
+/// ⛔ **The track selection moves to the NEXT one when a track is deleted** —
+/// owner's requirement, TASK-045C.
+///
+/// ⚠ The next one *in the order the rack draws*, which is the project's track
+/// order — so the strip that slides into the deleted one's place is the one that
+/// ends up selected, which is what the eye expects. Falling back to the previous
+/// track when the last one was deleted, and to nothing when the rack is empty.
+#[must_use]
+pub fn selection_after_removing(project: &Project, removed: TrackId) -> Option<TrackId> {
+    let order: Vec<TrackId> = project.tracks().iter().map(|track| track.id).collect();
+    let at = order.iter().position(|id| *id == removed)?;
+    order
+        .get(at + 1)
+        .or_else(|| at.checked_sub(1).and_then(|previous| order.get(previous)))
+        .copied()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ronin_project::id::AuthorId;
+    use ronin_project::track::Track;
+
+    fn project_with(kinds: &[(TrackKind, &str)]) -> (Project, Vec<TrackId>) {
+        let mut project = Project::new(AuthorId::new(), "Rack", 0);
+        let mut ids = Vec::new();
+        for (at, (kind, name)) in kinds.iter().enumerate() {
+            let track = Track::new(*kind, *name);
+            ids.push(track.id);
+            project
+                .commit(ops::add_track(track), at as i64)
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        (project, ids)
+    }
+
+    #[test]
+    fn every_project_track_gets_a_strip_and_the_master_is_last() {
+        let (project, ids) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Midi, "Keys")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        let state = projection.state(&project, &mixer, 64);
+        assert_eq!(state.strips.len(), 3);
+        assert_eq!(state.strips[0].name, "Vocal");
+        assert_eq!(state.strips[0].kind, "audio");
+        assert_eq!(state.strips[1].kind, "midi");
+        assert_eq!(state.strips[2].kind, "master");
+        // ⛔ The master has no track behind it, which is how the front end knows
+        // it cannot be deleted.
+        assert_eq!(state.strips[2].track_id, None);
+        assert_eq!(state.strips[0].track_id, Some(ids[0].to_string()));
+    }
+
+    #[test]
+    fn a_channels_identity_survives_every_later_edit() {
+        // ⛔ The reason this is a type rather than a function. A channel's id
+        // decides its meter slot; a projection that re-minted ids on every
+        // commit would make every meter in the rack jump on every fader move.
+        let (mut project, ids) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let first = projection.channel_of(ids[0]).expect("a channel");
+
+        for step in 0..8_i16 {
+            project
+                .commit(
+                    ops::set_track_gain(ids[0], -f32::from(step)),
+                    100 + i64::from(step),
+                )
+                .unwrap();
+            projection.apply(&project, &mut mixer);
+        }
+        assert_eq!(projection.channel_of(ids[0]), Some(first));
+        assert_eq!(mixer.channels().len(), 2, "and no channel was duplicated");
+    }
+
+    #[test]
+    fn removing_a_track_removes_its_strip_and_nothing_else() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Audio, "Guitar")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        let gesture = ops::remove_track(&project, ids[0]);
+        project.commit(gesture, 200).unwrap().unwrap();
+        projection.apply(&project, &mut mixer);
+
+        assert!(projection.channel_of(ids[0]).is_none());
+        assert!(projection.channel_of(ids[1]).is_some());
+        assert_eq!(mixer.channels().len(), 2, "the survivor and the master");
+    }
+
+    #[test]
+    fn the_rack_follows_the_projects_track_order() {
+        // ⛔ TASK-045D, owner's requirement. Reordering is a project operation,
+        // and the rack reads the project — so there is one answer to "what order
+        // are the tracks in", shared with the arrangement and with the file.
+        let (mut project, ids) = project_with(&[
+            (TrackKind::Audio, "One"),
+            (TrackKind::Audio, "Two"),
+            (TrackKind::Audio, "Three"),
+        ]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        project
+            .commit(ops::reorder_tracks(vec![ids[2], ids[0], ids[1]]), 300)
+            .unwrap()
+            .unwrap();
+        projection.apply(&project, &mut mixer);
+
+        let names: Vec<String> = projection
+            .state(&project, &mixer, 64)
+            .strips
+            .iter()
+            .map(|strip| strip.name.clone())
+            .collect();
+        assert_eq!(names, ["Three", "One", "Two", "Master"]);
+    }
+
+    #[test]
+    fn a_track_in_a_group_is_routed_to_the_groups_channel() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "Kick"), (TrackKind::Group, "Drums")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        let gesture = ops::set_track_parent(&project, ids[0], Some(ids[1])).expect("a group");
+        project.commit(gesture, 400).unwrap().unwrap();
+        projection.apply(&project, &mut mixer);
+
+        let child = projection.channel_of(ids[0]).expect("a channel");
+        let group = projection.channel_of(ids[1]).expect("a channel");
+        assert_eq!(mixer.get(child).and_then(|c| c.parent), Some(group));
+        // ⚠ And muting the group silences the child, which is the whole reason
+        // a group is a real bus rather than a drawing convenience.
+        project
+            .commit(ops::set_track_flag(ids[1], TrackField::Muted, true), 401)
+            .unwrap()
+            .unwrap();
+        projection.apply(&project, &mut mixer);
+        assert!(!mixer.audible(child));
+    }
+
+    #[test]
+    fn a_group_that_comes_before_its_child_in_the_draw_order_still_routes() {
+        // ⛔ The reason routing is a second pass. A track can name a group that
+        // is drawn after it; a route to a channel that does not exist yet is
+        // refused, and the child would feed the master while the interface drew
+        // it inside the group.
+        let mut project = Project::new(AuthorId::new(), "Order", 0);
+        let group = Track::new(TrackKind::Group, "Bus");
+        let group_id = group.id;
+        let mut child = Track::new(TrackKind::Audio, "Kick");
+        child.parent_id = Some(group_id);
+        let child_id = child.id;
+        // ⚠ The child is added FIRST, so the first pass meets it before the
+        // group exists.
+        project.commit(ops::add_track(child), 1).unwrap().unwrap();
+        project.commit(ops::add_track(group), 2).unwrap().unwrap();
+
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        let child_channel = projection.channel_of(child_id).expect("a channel");
+        let group_channel = projection.channel_of(group_id).expect("a channel");
+        assert_eq!(
+            mixer.get(child_channel).and_then(|c| c.parent),
+            Some(group_channel)
+        );
+    }
+
+    #[test]
+    fn a_plain_solo_press_is_one_operation_that_clears_the_others() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "One"), (TrackKind::Audio, "Two")]);
+        project
+            .commit(solo_gesture(&project.clone(), ids[0], false), 500)
+            .unwrap()
+            .unwrap();
+        assert!(project.track(ids[0]).unwrap().soloed);
+
+        let second = solo_gesture(&project.clone(), ids[1], false);
+        // ⛔ One operation: this one on, that one off. Two operations would take
+        // two undo presses to reverse one click.
+        assert_eq!(second.1.len(), 2);
+        project.commit(second, 501).unwrap().unwrap();
+        assert!(!project.track(ids[0]).unwrap().soloed);
+        assert!(project.track(ids[1]).unwrap().soloed);
+
+        // ⚠ Ctrl-click adds rather than replaces.
+        let additive = solo_gesture(&project.clone(), ids[0], true);
+        project.commit(additive, 502).unwrap().unwrap();
+        assert!(project.track(ids[0]).unwrap().soloed);
+        assert!(project.track(ids[1]).unwrap().soloed);
+    }
+
+    #[test]
+    fn arming_a_second_track_disarms_the_first_in_one_operation() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "One"), (TrackKind::Audio, "Two")]);
+        project
+            .commit(arm_gesture(&project.clone(), ids[0], true), 600)
+            .unwrap()
+            .unwrap();
+        assert_eq!(armed_track(&project), Some(ids[0]));
+
+        let second = arm_gesture(&project.clone(), ids[1], true);
+        assert_eq!(second.1.len(), 2, "one on, one off, one gesture");
+        project.commit(second, 601).unwrap().unwrap();
+        assert_eq!(armed_track(&project), Some(ids[1]));
+    }
+
+    #[test]
+    fn deleting_a_track_selects_the_next_one_and_the_last_falls_back() {
+        // ⛔ Owner's requirement, TASK-045C.
+        let (mut project, ids) = project_with(&[
+            (TrackKind::Audio, "One"),
+            (TrackKind::Audio, "Two"),
+            (TrackKind::Audio, "Three"),
+        ]);
+        assert_eq!(selection_after_removing(&project, ids[0]), Some(ids[1]));
+        // ⚠ The last track has no next, so the selection steps backwards rather
+        // than vanishing.
+        assert_eq!(selection_after_removing(&project, ids[2]), Some(ids[1]));
+
+        let gesture = ops::remove_track(&project, ids[1]);
+        project.commit(gesture, 700).unwrap().unwrap();
+        // ⚠ And a track that is no longer there selects nothing at all.
+        assert_eq!(selection_after_removing(&project, ids[1]), None);
+    }
+
+    #[test]
+    fn the_master_strip_reads_the_projects_master_fader() {
+        let (mut project, _) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        project.commit(ops::set_master_gain(-6.0), 800).unwrap();
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+
+        let state = projection.state(&project, &mixer, 64);
+        let master = state.strips.last().expect("a master strip");
+        assert!((master.gain_db + 6.0).abs() < f32::EPSILON);
+        // ⚠ And the engine heard it, which is the half that makes a sound.
+        assert!((mixer.get(mixer.master()).unwrap().gain_db + 6.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_strip_past_the_end_of_the_meter_bank_draws_no_meter_rather_than_a_dead_one() {
+        // ⚠ The Phase Gate 2 defect, guarded at a higher number.
+        let (project, _) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let state = projection.state(&project, &mixer, 1);
+        assert_eq!(
+            state.strips[0].meter, None,
+            "past the end of a one-slot bank"
+        );
+        assert_eq!(state.strips[1].meter, Some(0), "the master is still in it");
+    }
+}

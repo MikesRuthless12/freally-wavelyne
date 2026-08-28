@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x01,
+  0x03,
   0x00,
   0x00,
   0x00, // version
@@ -43,6 +43,38 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // flags
+  0x04,
+  0x03,
+  0x02,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x00, // playhead, in subticks
+  0x02,
+  0x00,
+  0x00,
+  0x00, // transport state: 2 is `recording`
+  0x07,
+  0x00,
+  0x00,
+  0x00, // xruns
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x29,
+  0x40, // playhead in seconds: 12.5, over the project's tempo map
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x40, // count-in seconds left: 2.0
   0x00,
   0x00,
   0x00,
@@ -82,6 +114,30 @@ describe('the meter snapshot layout', () => {
     expect(snapshot?.channels[0]?.frames).toBe(4);
     expect(snapshot?.channels[0]?.clipped).toBe(false);
     expect(snapshot?.overflowed).toBe(false);
+    // ⛔ **The playhead, which rides in the same snapshot** — TASK-045A. It is
+    // here rather than on `audio_status` because the arrangement draws it sixty
+    // times a second and must never predict it.
+    expect(snapshot?.transport.position).toBe(0x0102_0304);
+    expect(snapshot?.transport.state).toBe('recording');
+    expect(snapshot?.transport.xruns).toBe(7);
+    // ⛔ **The playhead in SECONDS, layout 3.** Owner's requirement: the
+    // arrangement's readout says where the playhead actually is, not only how
+    // long the project is. It is computed in Rust over the tempo map, because a
+    // second walk of that map on the page is two answers that must agree for
+    // ever — see `meter.rs`'s `Playhead::seconds`.
+    expect(snapshot?.transport.seconds).toBeCloseTo(12.5, 9);
+    // ⛔ And how long is left of the count-in, which is what makes it
+    // something a producer can watch rather than guess at.
+    expect(snapshot?.transport.countIn).toBeCloseTo(2, 9);
+  });
+
+  it('reads a transport code it does not know as stopped rather than as nothing', () => {
+    // ⚠ A conservative readout beats one that renders nothing at all. The
+    // version field is what refuses a layout change; this is for a state code
+    // added by a newer engine within the same layout.
+    const buffer = build(1);
+    new DataView(buffer).setUint32(24, 99, true);
+    expect(decodeSnapshot(buffer)?.transport.state).toBe('stopped');
   });
 
   it('reads the clip latch and the overflow flag', () => {

@@ -160,6 +160,24 @@ pub enum ProjectField {
     LoopEnd,
     /// Whether it is on.
     LoopEnabled,
+    /// ⛔ **The master fader**, in decibels.
+    ///
+    /// ⚠ **A project field rather than a `Track`.** The master is the one
+    /// channel with no `Track` behind it — it is not something a producer adds,
+    /// removes, arms or folds into a group — so it has no id to address, and
+    /// the project header is exactly the tier for a value that belongs to the
+    /// whole session. ⛔ Without this the master fader was the one control in
+    /// the mixer that was neither undoable nor **saved**: a session mixed to
+    /// −3 dB opened at unity the next morning.
+    MasterGainDb,
+    /// The master's pan. ⚠ See [`Self::MasterGainDb`].
+    MasterPan,
+    /// ⛔ **How far the timeline runs, in ticks** — TASK-045A.
+    ///
+    /// ⚠ A scalar, and it is dragged: the end marker at the right of the ruler.
+    /// The ceiling on it is two hours and lives in [`crate::length`], which is
+    /// the one place that decides — see `Project::apply`.
+    Length,
 
     // ── The compound fields ─────────────────────────────────────────────
     //
@@ -333,6 +351,22 @@ pub enum Target {
         id: AudioSourceId,
     },
     /// A whole note, inside a pattern.
+    /// ⛔ **One controller lane of a pattern** — TASK-055, FR-021.
+    ///
+    /// ⛔ **The grain is the CONTROLLER, not the pattern and not the point.**
+    /// Conflicts resolve last-writer-wins per target, so two producers shaping
+    /// the modwheel and the expression of the same phrase must not contend —
+    /// and a target per POINT would make a swept curve hundreds of targets, one
+    /// of which a peer could win in the middle of somebody else's line.
+    ///
+    /// ⚠ A [`Value::Absent`] removes the lane, as everywhere else.
+    CcLane {
+        /// Which pattern.
+        source: MidiSourceId,
+        /// Which controller, 0-127.
+        controller: u8,
+    },
+    /// A whole note, inside a pattern.
     Note {
         /// Which pattern it lives in.
         source: MidiSourceId,
@@ -366,19 +400,21 @@ pub enum Value {
     /// A flag.
     Bool(bool),
     /// A whole number — a colour, a height, a pitch, a semitone offset.
-    Int(i64),
+    Int(#[ts(type = "number")] i64),
     /// A real — a gain, a pan. ⚠ Non-finite values are refused on apply.
     Real(f64),
     /// Text — a name.
     Text(String),
     /// A position or a duration, in ticks.
-    Ticks(u64),
+    Ticks(#[ts(type = "number")] u64),
     /// A whole track.
     Track(Box<Track>),
     /// A whole clip.
     Clip(Box<Clip>),
     /// A whole note.
     Note(Box<Note>),
+    /// A whole controller lane. ⚠ See [`Target::CcLane`] for why it is whole.
+    CcLane(Box<crate::source::CcLane>),
     /// A whole pattern.
     MidiSource(Box<MidiSource>),
     /// A whole set of samples.
@@ -501,6 +537,7 @@ pub struct Operation {
     /// Who did it.
     pub author: AuthorId,
     /// ⛔ **The ordering key, and the only one.** Never the timestamp.
+    #[ts(type = "number")]
     pub lamport: u64,
     /// What gesture it came from. A label — see [`OpKind`].
     pub kind: OpKind,
@@ -511,6 +548,7 @@ pub struct Operation {
     ///
     /// ⛔ **Never used for ordering.** A wall clock is not monotonic, is not
     /// agreed between peers, and goes backwards twice a year.
+    #[ts(type = "number")]
     pub timestamp: i64,
     /// The operation this one reverses, when it is an undo.
     ///

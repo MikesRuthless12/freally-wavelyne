@@ -30,6 +30,15 @@ timeSigMap: Array<TimeSigMark>,
  */
 loopSpan: LoopSpan, 
 /**
+ * ⛔ **How far the timeline runs** — TASK-045A.
+ *
+ * ⚠ `serde(default)` and a zero means *"however long a new project opens
+ * at"*. A `default-session.json` written before this field existed must
+ * still open, and FR-010's rule is that a missing field is a missing field
+ * rather than a refusal. See [`Self::open_reporting`].
+ */
+lengthTicks: number, 
+/**
  * The project's own settings.
  */
 settings: ProjectSettings, 
@@ -40,4 +49,12 @@ tracks: Array<TemplateTrack>,
 /**
  * The master chain.
  */
-masterChain: DeviceChain, };
+masterChain: DeviceChain, 
+/**
+ * The master fader, in decibels. ⚠ `serde(default)` — see `length_ticks`.
+ */
+masterGainDb: number, 
+/**
+ * The master's pan.
+ */
+masterPan: number, };

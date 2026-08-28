@@ -74,6 +74,11 @@ const NON_TEXT = [
   '--track-audio',
   '--track-midi',
   '--track-group',
+  // ⛔ **The fader cap** — owner's report, 2026-08-26: the control blended into
+  // the strip behind it. It is here rather than exempt precisely because
+  // "blends in" is a contrast ratio, and a fix nobody measured is a fix that
+  // regresses the next time somebody adjusts a surface.
+  '--fader-cap',
   '--peer-1',
   '--peer-2',
   '--peer-3',
@@ -130,6 +135,16 @@ const EXEMPT_FROM_CONTRAST = new Set([
   '--color-border',
   '--grid-bar',
   '--grid-beat',
+  // ⛔ **The fader's groove.** A recess reads by its edges, not by its area —
+  // and on a near-black ground it could not read any other way: there is no
+  // colour 3:1 *darker* than `--color-bg`, the maths has no solution. The
+  // contrast that matters for this control is on `--fader-cap`, which IS
+  // checked.
+  '--fader-groove',
+  // ⚠ The grip line across the cap. It is drawn **only** on `--fader-cap`,
+  // never against a ground, so a ratio against one would be a number with no
+  // meaning.
+  '--fader-grip',
   // The two surfaces are grounds, not foregrounds; `--color-bg` covers the
   // ground role in GROUNDS.
 ]);

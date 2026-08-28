@@ -89,6 +89,23 @@ impl State {
     pub fn is_writing(self) -> bool {
         matches!(self, Self::Recording)
     }
+
+    /// ⛔ **The number this state travels as**, in the meter snapshot.
+    ///
+    /// ⚠ **Written out rather than `self as u32`.** An implicit discriminant is
+    /// the declaration order, so adding a variant in the middle would silently
+    /// change what the front end decodes — and the failure would be a record
+    /// light on a transport that is only playing. The mapping is mirrored in
+    /// `src/lib/meterBridge.ts` and both sides assert the same literal buffer.
+    #[must_use]
+    pub const fn code(self) -> u32 {
+        match self {
+            Self::Stopped => 0,
+            Self::Playing => 1,
+            Self::Recording => 2,
+            Self::CountingIn => 3,
+        }
+    }
 }
 
 /// How the tempo gets from one point to the next.
@@ -130,6 +147,15 @@ pub struct TempoMap {
 pub const MIN_BPM: f64 = 5.0;
 /// See [`MIN_BPM`].
 pub const MAX_BPM: f64 = 999.0;
+
+/// ⛔ The furthest [`TempoMap::tick_at_seconds`] will search.
+///
+/// ⚠ Two hours at 999 BPM is about 1.2 x 10^8 ticks, so this is more than a
+/// thousand times past anything the product allows — and small enough that
+/// multiplying it by [`SUBTICKS_PER_TICK`] still fits in a `u64` with room to
+/// spare, which is what stops a bisection answer overflowing on its way back
+/// into a position.
+pub const MAX_SEARCH_TICK: u64 = 1 << 40;
 
 impl Default for TempoMap {
     fn default() -> Self {
@@ -258,6 +284,44 @@ impl TempoMap {
             seconds += quarters * 60.0 / bpm;
         }
         seconds
+    }
+
+    /// The tick that a number of seconds from the project start lands on.
+    ///
+    /// ⛔ **The inverse of [`TempoMap::seconds_at`], and it is bisected over
+    /// that function rather than derived from it.** An independently-derived
+    /// inverse can disagree with the forward one — a linear ramp's mean rate is
+    /// a *logarithmic* mean, and the closed form is easy to get subtly wrong in
+    /// a way that only shows up in a project with a ramp in it. Asking the
+    /// forward function cannot disagree with the forward function.
+    ///
+    /// ⚠ **Allocation-free and bounded**, because the count-in resolves on
+    /// the audio thread: at most [`MAX_SEARCH_TICK`]'s width in halvings, over a
+    /// map that is already in cache.
+    ///
+    /// ⚠ **A negative or `NaN` request lands at tick 0**, and `is_nan` is
+    /// named rather than implied. `NaN` fails *every* comparison, so a bare
+    /// `seconds <= 0.0` falls straight through with it and bisects against a
+    /// value nothing can be less than — 40 halvings that all go the same way.
+    #[must_use]
+    pub fn tick_at_seconds(&self, seconds: f64) -> u64 {
+        if seconds.is_nan() || seconds <= 0.0 {
+            return 0;
+        }
+        let mut low = 0_u64;
+        let mut high = MAX_SEARCH_TICK;
+        if self.seconds_at(high) <= seconds {
+            return high;
+        }
+        while high - low > 1 {
+            let middle = low + (high - low) / 2;
+            if self.seconds_at(middle) <= seconds {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        low
     }
 }
 
@@ -489,6 +553,118 @@ pub struct LoopRegion {
     pub enabled: bool,
 }
 
+/// ⛔ **The longest count-in the transport will accept**, in subticks.
+///
+/// ⚠ Eight bars of four-four at 960 PPQ, which is the longest count-in any DAW
+/// offers and comfortably past the four bars the interface can ask for. It is a
+/// bound against a preferences file rather than a limit anybody reaches: part of
+/// a count-in moves the playhead **backwards**, and an unbounded one moves it
+/// somewhere the producer cannot see it went.
+pub const MAX_COUNT_IN_SUBTICKS: u64 = 8 * 4 * 960 * SUBTICKS_PER_TICK;
+
+/// The most bars a count-in may be asked for. ⚠ The picker offers four.
+pub const MAX_COUNT_IN_BARS: u32 = 8;
+
+/// The most seconds a count-in may be asked for. ⚠ The picker offers five.
+pub const MAX_COUNT_IN_SECONDS: u32 = 60;
+
+/// What the producer asked for in Settings, **before** it is a distance.
+///
+/// ⛔ **The mode and the amount, not a number of subticks — and that is the
+/// fix.** `transport_set_count_in` used to turn *3 seconds* or *4 bars* into one
+/// `u64` at the moment the Settings panel was touched, against whatever project
+/// happened to be open and wherever the playhead happened to be. Launch, open a
+/// 60 BPM project, choose *3 seconds*: the distance had been computed at the
+/// template's 120 BPM and the count-in was a second and a half. Locate into a
+/// 7/8 section and a *1 bar* count-in was still a 4/4 bar. Nothing re-pushed it
+/// when a project was opened, because there was nothing sensible to re-push.
+///
+/// ⚠ The engine holds the choice and [`Transport::record`] resolves it, which
+/// is the only moment both the tempo and the position are known.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CountIn {
+    /// None. ⛔ The default, and the owner's requirement: Record means record,
+    /// on the press, unless a count-in has been switched on in Settings.
+    #[default]
+    Off,
+    /// This many seconds of lead-in, in the tempo where recording begins.
+    Seconds(u32),
+    /// This many bars, in the metre where recording begins.
+    Bars(u32),
+}
+
+impl CountIn {
+    /// A count-in of seconds, bounded. ⚠ Zero is [`CountIn::Off`].
+    #[must_use]
+    pub fn seconds(amount: u32) -> Self {
+        match amount {
+            0 => Self::Off,
+            other => Self::Seconds(other.min(MAX_COUNT_IN_SECONDS)),
+        }
+    }
+
+    /// A count-in of bars, bounded. ⚠ Zero is [`CountIn::Off`].
+    #[must_use]
+    pub fn bars(amount: u32) -> Self {
+        match amount {
+            0 => Self::Off,
+            other => Self::Bars(other.min(MAX_COUNT_IN_BARS)),
+        }
+    }
+
+    /// ⛔ **The choice as one `u64`, so it can cross to the audio thread in a
+    /// single atomic.**
+    ///
+    /// ⚠ Two atomics — a mode and an amount — would be two writes, and a
+    /// block that fell between them would count in *four seconds* when the
+    /// producer had asked for *four bars*. One word cannot tear.
+    #[must_use]
+    pub fn to_bits(self) -> u64 {
+        match self {
+            Self::Off => 0,
+            Self::Seconds(amount) => (1 << 32) | u64::from(amount),
+            Self::Bars(amount) => (2 << 32) | u64::from(amount),
+        }
+    }
+
+    /// The choice a word names. ⚠ Anything unrecognised is off, which is the
+    /// safe direction: a producer gets no count-in rather than an arbitrary one.
+    #[must_use]
+    pub fn from_bits(bits: u64) -> Self {
+        #[allow(clippy::cast_possible_truncation)]
+        let amount = bits as u32;
+        match bits >> 32 {
+            1 => Self::seconds(amount),
+            2 => Self::bars(amount),
+            _ => Self::Off,
+        }
+    }
+}
+
+/// The project's tempo map and metre map, together.
+///
+/// ⛔ **They travel to the audio thread as one thing, through
+/// [`crate::schedule`].** Both are `Vec`-backed, so swapping either on the audio
+/// thread would allocate and free there — the one rule this crate has. The
+/// handover channel transfers ownership instead, and
+/// [`Transport::swap_timing`] takes the new maps by swapping the old ones back
+/// into the box they arrived in, for the scheduler to free.
+///
+/// ⛔ **Nothing pushed these into the engine until now, and that was a
+/// defect.** The transport ran at its default 120 BPM in 4/4 whatever the
+/// project said: the playhead moved at the wrong speed, the bar-and-beat
+/// readout was wrong, and the metronome clicked in a metre nobody had chosen.
+/// It was invisible because every test built a transport and set its maps
+/// directly, which is precisely trap 8 — the pieces were covered and the seam
+/// between them was not.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Timing {
+    /// The tempo across the project.
+    pub tempo: TempoMap,
+    /// The metre across the project.
+    pub signatures: TimeSignatureMap,
+}
+
 /// The transport.
 #[derive(Clone, Debug)]
 pub struct Transport {
@@ -502,10 +678,29 @@ pub struct Transport {
     tempo: TempoMap,
     signatures: TimeSignatureMap,
     metronome: bool,
-    /// Bars of count-in before recording starts.
-    count_in_bars: u8,
+    /// ⛔ **What the producer asked for, resolved when Record is pressed.**
+    /// See [`CountIn`] for the defect this shape exists to close.
+    count_in: CountIn,
     /// Where recording will begin once the count-in finishes.
     record_from: u64,
+    /// ⛔ **How much of the count-in happens BEFORE the timeline starts**, in
+    /// subticks, still to run.
+    ///
+    /// ⚠ **This is the whole of item 5.** The count-in used to be implemented
+    /// by moving the playhead backwards, and at position 0 there is nowhere to
+    /// move back to: `saturating_sub` gave 0, `record_from` was also 0, and the
+    /// handover check `position >= record_from` was `0 >= 0` — true on the very
+    /// next block. So with four bars chosen in Settings, pressing Record at the
+    /// start of a session gave **no count-in at all**, silently, which is the
+    /// most common case there is.
+    ///
+    /// ⚠ A real DAW's shape: playhead at 1.1.1, four bars of clicks, take
+    /// begins at 1.1.1. The playhead does not roll backwards into negative bars.
+    /// So: move back as far as there is room, and count the rest off here, with
+    /// the playhead parked, before the timeline starts. `record` only ever
+    /// leaves a pre-roll when the room ran out — which means the playhead is
+    /// parked at **zero** whenever this is non-zero.
+    pre_roll: u64,
 }
 
 impl Transport {
@@ -521,8 +716,11 @@ impl Transport {
             tempo: TempoMap::default(),
             signatures: TimeSignatureMap::default(),
             metronome: false,
-            count_in_bars: 0,
+            // ⛔ **No count-in unless the producer asks for one in Settings.**
+            // Owner's requirement: Record means record, on the press.
+            count_in: CountIn::Off,
             record_from: 0,
+            pre_roll: 0,
         }
     }
 
@@ -562,6 +760,26 @@ impl Transport {
         &self.tempo
     }
 
+    /// The rate the transport counts against.
+    #[must_use]
+    pub fn sample_rate(&self) -> u32 {
+        self.sample_rate
+    }
+
+    /// ⛔ **Puts the transport on the rate the device actually opened at.**
+    ///
+    /// ⛔ **It was constructed at a hard-coded 48 kHz and nothing ever changed
+    /// it.** `Engine::start` reads `config.sample_rate()` for its own field and
+    /// the transport kept counting against 48 000 — so on 44.1 kHz hardware the
+    /// playhead ran about 8.8 % fast, every bar line was in the wrong place, and
+    /// a take recorded against it lined up with nothing. Found by the Phase Gate
+    /// review, which caught the take writer's copy of the same constant.
+    ///
+    /// ⚠ Called once, when the stream opens, before the callback owns it.
+    pub fn set_sample_rate(&mut self, sample_rate: u32) {
+        self.sample_rate = sample_rate.max(1);
+    }
+
     /// Replaces the tempo map. ⛔ Off the audio thread.
     pub fn set_tempo(&mut self, tempo: TempoMap) {
         self.tempo = tempo;
@@ -578,6 +796,48 @@ impl Transport {
         self.signatures = signatures;
     }
 
+    /// ⛔ **Takes the project's timing, and hands the old maps back.**
+    ///
+    /// ⛔ **The audio thread. Allocates nothing and frees nothing.** The maps
+    /// that come out go back inside the box the new ones arrived in, and
+    /// [`crate::schedule`] retires that box to the scheduler, which frees it.
+    /// Assigning instead would drop two `Vec`s inside the callback.
+    pub fn swap_timing(&mut self, timing: &mut Timing) {
+        std::mem::swap(&mut self.tempo, &mut timing.tempo);
+        std::mem::swap(&mut self.signatures, &mut timing.signatures);
+    }
+
+    /// ⛔ **How many seconds are left before recording starts.**
+    ///
+    /// Owner's requirement, 2026-08-26: *"it should have the seconds before you
+    /// start the vocal somewhere so you know exactly when you have to start
+    /// rapping/singing"*. A count-in a producer can hear but not see is one
+    /// they guess at on the last beat.
+    ///
+    /// ⚠ **Two parts, and they are counted differently.** The parked
+    /// pre-roll is before the timeline exists, so it is measured at the opening
+    /// tempo; the rest is real timeline and goes through the tempo map, which is
+    /// the only thing that gets a count-in over a tempo change right.
+    ///
+    /// ⚠ Zero unless the transport is actually counting in.
+    #[must_use]
+    pub fn count_in_seconds_left(&self) -> f64 {
+        if self.state != State::CountingIn {
+            return 0.0;
+        }
+        let rate = self.tempo.subticks_per_sample(0, self.sample_rate);
+        let pre = if rate > 0.0 {
+            #[allow(clippy::cast_precision_loss)]
+            let frames = self.pre_roll as f64 / rate;
+            frames / f64::from(self.sample_rate.max(1))
+        } else {
+            0.0
+        };
+        let from = self.tempo.seconds_at(self.position / SUBTICKS_PER_TICK);
+        let to = self.tempo.seconds_at(self.record_from / SUBTICKS_PER_TICK);
+        pre + (to - from).max(0.0)
+    }
+
     /// Turns the metronome on or off.
     pub fn set_metronome(&mut self, on: bool) {
         self.metronome = on;
@@ -589,9 +849,108 @@ impl Transport {
         self.metronome
     }
 
-    /// Sets the count-in length, in bars.
-    pub fn set_count_in(&mut self, bars: u8) {
-        self.count_in_bars = bars.min(8);
+    /// ⛔ **Sets the count-in, as the choice a producer made.**
+    ///
+    /// ⚠ The *choice*, not a distance: what three seconds or four bars is
+    /// worth depends on the tempo map, the metre map and where the playhead is,
+    /// and only [`Transport::record`] knows all three at once. See [`CountIn`].
+    pub fn set_count_in(&mut self, count_in: CountIn) {
+        self.count_in = count_in;
+    }
+
+    /// What the count-in is set to.
+    #[must_use]
+    pub fn count_in(&self) -> CountIn {
+        self.count_in
+    }
+
+    /// Where the take being written began, in subticks.
+    ///
+    /// ⛔ **Not where the playhead is, and not where it stops.** A count-in
+    /// rolls the playhead back, so for the whole count the two differ; and Stop
+    /// leaves it wherever the performance ended. The clip a take becomes has to
+    /// start where Record was pressed, which is this and nothing else.
+    ///
+    /// ⚠ It survives the stop deliberately: the file is closed on a worker
+    /// thread after the transport has already stopped, and that worker is what
+    /// needs the number.
+    #[must_use]
+    pub fn record_from(&self) -> u64 {
+        self.record_from
+    }
+
+    /// How much of the count-in is still to run before the timeline starts.
+    ///
+    /// ⚠ Non-zero only while counting in from a position with no room behind
+    /// it. Exposed so a test can say *the playhead did not move* and mean it.
+    #[must_use]
+    pub fn pre_roll(&self) -> u64 {
+        self.pre_roll
+    }
+
+    /// ⛔ **How long the count-in would be right now**, in subticks.
+    ///
+    /// ⚠ Resolved against this transport's own tempo map, metre map and
+    /// playhead — the three things the seam could not know at the moment the
+    /// Settings panel was touched.
+    #[must_use]
+    pub fn count_in_distance(&self) -> u64 {
+        self.distance_before(self.position)
+    }
+
+    /// The count-in's distance, ending at `from`.
+    fn distance_before(&self, from: u64) -> u64 {
+        match self.count_in {
+            CountIn::Off => 0,
+            CountIn::Bars(bars) => self.bars_before(from, bars),
+            CountIn::Seconds(seconds) => self.seconds_before(from, seconds),
+        }
+        .min(MAX_COUNT_IN_SUBTICKS)
+    }
+
+    /// How many subticks the `bars` bars immediately before `from` occupy.
+    ///
+    /// ⚠ **Walked bar by bar, not multiplied.** A count-in into a 7/8 section
+    /// is seven eighths, and a count-in that straddles a metre change is one bar
+    /// of each. Multiplying one bar length by four is the version that is right
+    /// for exactly the projects that never change metre.
+    fn bars_before(&self, from: u64, bars: u32) -> u64 {
+        let mut cursor = from;
+        let mut total = 0_u64;
+        for _ in 0..bars {
+            // ⚠ The metre of the bar being stepped INTO — one subtick before
+            // the cursor — because at a metre change the bar before it belongs
+            // to the old signature. At zero there is nothing before, so the
+            // project's opening metre is what the pre-roll counts off in.
+            let signature = self
+                .signatures
+                .at(cursor.saturating_sub(1) / SUBTICKS_PER_TICK);
+            let bar = signature.subticks_per_bar().max(1);
+            total = total.saturating_add(bar);
+            cursor = cursor.saturating_sub(bar);
+        }
+        total
+    }
+
+    /// How many subticks the `seconds` seconds immediately before `from` occupy.
+    fn seconds_before(&self, from: u64, seconds: u32) -> u64 {
+        let want = self.tempo.seconds_at(from / SUBTICKS_PER_TICK) - f64::from(seconds);
+        if want > 0.0 {
+            let start = self.tempo.tick_at_seconds(want);
+            return from.saturating_sub(start.saturating_mul(SUBTICKS_PER_TICK));
+        }
+        // ⛔ **The count-in runs off the front of the timeline.** There is no
+        // map before tick 0 to say what the tempo is there, so the pre-roll
+        // counts off at the tempo the project opens with — which is also the
+        // tempo the producer is about to hear.
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let before_zero =
+            (-want * self.tempo.bpm_at(0).max(MIN_BPM) / 60.0 * SUBTICKS_PER_QUARTER as f64) as u64;
+        from.saturating_add(before_zero)
     }
 
     /// Sets or clears the loop region.
@@ -617,9 +976,14 @@ impl Transport {
     }
 
     /// Starts playing.
+    ///
+    /// ⚠ Abandons a count-in that was in flight. Pressing Play during one is
+    /// a producer saying *never mind the take*, and a pre-roll left running
+    /// would park the playhead for four bars of silent Play.
     pub fn play(&mut self) {
         self.state = State::Playing;
         self.remainder = 0.0;
+        self.pre_roll = 0;
     }
 
     /// Stops, leaving the playhead where it is.
@@ -630,27 +994,59 @@ impl Transport {
     pub fn stop(&mut self) {
         self.state = State::Stopped;
         self.remainder = 0.0;
+        self.pre_roll = 0;
+    }
+
+    /// ⛔ **Stop, as a producer presses it: once stops, twice goes home.**
+    ///
+    /// Owner's requirement, 2026-08-27. The first press leaves the playhead
+    /// where it stopped, which is what makes *"listen to that again"* work. A
+    /// second press — while already stopped — returns it to the beginning of
+    /// the arrangement.
+    ///
+    /// ⛔ **Separate from [`Transport::stop`], and that is the whole point.**
+    /// A device that fails mid-session stops the transport too, and it must
+    /// never move the playhead: a producer whose interface dropped out would
+    /// come back to find their position thrown away. Only a press toggles.
+    pub fn press_stop(&mut self) {
+        if self.state == State::Stopped {
+            self.locate(0);
+            return;
+        }
+        self.stop();
     }
 
     /// Starts recording, through the count-in if one is set.
     ///
-    /// The playhead moves back by the count-in so the take begins exactly where
-    /// it was. ⛔ Not forward: a count-in that pushed the start later would put
-    /// the first note after the bar line the producer was counting into.
+    /// ⛔ **The distance is resolved here**, from this transport's tempo map,
+    /// metre map and playhead — the only moment all three are known. See
+    /// [`CountIn`].
+    ///
+    /// ⛔ **Back as far as there is room, and count the rest off before the
+    /// timeline starts.** The playhead moves back so the take begins exactly
+    /// where it was asked for — not forward, which would put the first note
+    /// after the bar line the producer was counting into — and when there is no
+    /// room behind it, the remainder becomes a parked [`Transport::pre_roll`]
+    /// rather than being silently dropped. See that field for what dropping it
+    /// cost.
     pub fn record(&mut self) {
         self.record_from = self.position;
-        if self.count_in_bars == 0 {
+        self.remainder = 0.0;
+        self.pre_roll = 0;
+
+        let distance = self.count_in_distance();
+        if distance == 0 {
+            // ⛔ **Off means "now".** Owner's requirement: pressing Record
+            // starts recording on that press unless a count-in has been
+            // switched on in Settings.
             self.state = State::Recording;
-            self.remainder = 0.0;
             return;
         }
-        let signature = self.signatures.at(self.tick());
-        let back = signature
-            .subticks_per_bar()
-            .saturating_mul(u64::from(self.count_in_bars));
-        self.position = self.position.saturating_sub(back);
+
+        let room = distance.min(self.position);
+        self.position -= room;
+        self.pre_roll = distance - room;
         self.state = State::CountingIn;
-        self.remainder = 0.0;
     }
 
     /// Moves the playhead. ⚠ Legal while rolling; that is what a locator is for.
@@ -689,7 +1085,11 @@ impl Transport {
         }
 
         let click_before = self.position;
-        let mut cursor = 0_usize;
+        // ⛔ **The parked pre-roll leads the block**, and returns how many of
+        // its frames it took. Zero whenever there is none, which is every block
+        // that is not the front of a count-in with no room behind it.
+        let parked = self.advance_pre_roll(frames, &mut timeline);
+        let mut cursor = parked;
 
         while cursor < frames {
             let remaining = frames - cursor;
@@ -791,17 +1191,136 @@ impl Transport {
         }
 
         if self.metronome || self.state == State::CountingIn {
-            self.collect_clicks(click_before, frames, &mut timeline);
+            // ⛔ **The parked span is skipped**, because it did not move. Left
+            // in, `collect_clicks` computes how far it *would* have travelled
+            // and scatters the timeline's own beats across a block where the
+            // playhead never left tick zero — on top of the pre-roll's clicks,
+            // which are the ones that belong there.
+            self.collect_clicks(click_before, frames, parked.min(1), &mut timeline);
         }
 
-        if self.state == State::CountingIn && self.position >= self.record_from {
+        if self.state == State::CountingIn
+            && self.pre_roll == 0
+            && self.position >= self.record_from
+        {
             // ⚠ The count-in is over the instant the playhead reaches where
             // recording was asked for — checked after the block, so the take
             // starts on the right frame of the next one.
+            //
+            // ⛔ **And not while a pre-roll is still running.** At position 0
+            // `record_from` is 0 too, so `position >= record_from` is true on
+            // the very first block: without this guard the parked count would
+            // hand over immediately and the count-in would be silent again.
             self.state = State::Recording;
         }
 
         timeline
+    }
+
+    /// Burns the parked pre-roll, and reports how many frames of the block it took.
+    ///
+    /// ⛔ **The audio thread. Allocates nothing.**
+    ///
+    /// ⚠ The block is split rather than swallowed whole: when the pre-roll
+    /// runs out part-way through, the timeline starts on the frame it really
+    /// starts on. Rounding that up to the block would move where the take begins
+    /// by up to a block against the clicks the producer just counted to, which
+    /// at 2 048 frames is forty milliseconds — audible, and on the downbeat.
+    fn advance_pre_roll(&mut self, frames: usize, timeline: &mut BlockTimeline) -> usize {
+        if self.state != State::CountingIn || self.pre_roll == 0 {
+            return 0;
+        }
+        let rate = self
+            .tempo
+            .subticks_per_sample(self.tick(), self.sample_rate);
+        if rate <= 0.0 {
+            return 0;
+        }
+
+        let before = self.pre_roll;
+        #[allow(clippy::cast_precision_loss)]
+        let reach = rate * frames as f64 + self.remainder;
+        #[allow(clippy::cast_precision_loss)]
+        let before_exact = before as f64;
+
+        let used = if reach < before_exact {
+            frames
+        } else {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let needed = ((before_exact - self.remainder) / rate).ceil() as usize;
+            needed.clamp(1, frames)
+        };
+
+        timeline.push_span(Span {
+            start_frame: 0,
+            frames: used,
+            // ⚠ The playhead, unmoved. The graph still renders these frames —
+            // a producer counting in is listening to their own input.
+            start_subtick: self.position,
+        });
+
+        #[allow(clippy::cast_precision_loss)]
+        let moved_exact = rate * used as f64 + self.remainder;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let moved = moved_exact as u64;
+        self.remainder = moved_exact - moved as f64;
+        let after = before.saturating_sub(moved);
+        self.pre_roll = after;
+        self.collect_pre_roll_clicks(before, after, used, rate, timeline);
+        if after == 0 {
+            // ⚠ The fraction does not carry across the boundary: the timeline
+            // starts on a frame, not part-way through one.
+            self.remainder = 0.0;
+        }
+        used
+    }
+
+    /// The clicks of a parked pre-roll, counted **down** to the timeline's start.
+    ///
+    /// ⛔ **Measured backwards from the project's opening metre**, which is
+    /// exactly right because [`Transport::record`] only ever leaves a pre-roll
+    /// when the room behind the playhead ran out — so the playhead is parked at
+    /// tick zero, and the virtual position of a click is minus what is left.
+    ///
+    /// ⚠ **The last click is a beat before the timeline, not on it.** The
+    /// downbeat itself is the timeline's own click, and emitting both is two
+    /// clicks on one frame — which is what an aligned count-in sounds like when
+    /// this is off by one.
+    fn collect_pre_roll_clicks(
+        &self,
+        before: u64,
+        after: u64,
+        frames: usize,
+        rate: f64,
+        timeline: &mut BlockTimeline,
+    ) {
+        if rate <= 0.0 || frames == 0 {
+            return;
+        }
+        let signature = self.signatures.at(0);
+        let beat = signature.subticks_per_beat().max(1);
+        let bar = signature.subticks_per_bar().max(1);
+
+        let mut at = before / beat * beat;
+        while at > after {
+            #[allow(
+                clippy::cast_precision_loss,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss
+            )]
+            let offset = ((before - at) as f64 / rate) as usize;
+            timeline.push_click(Click {
+                frame: offset.min(frames.saturating_sub(1)),
+                // ⚠ A bar line is where nothing is left over: the virtual
+                // position is `-at`, and tick zero is a bar line by definition.
+                accent: at.is_multiple_of(bar),
+            });
+            // ⛔ Checked, like the forward loop's increment. See `collect_clicks`.
+            let Some(next) = at.checked_sub(beat) else {
+                break;
+            };
+            at = next;
+        }
     }
 
     /// The loop end, if the playhead is inside an enabled region.
@@ -822,7 +1341,11 @@ impl Transport {
     }
 
     /// Finds every beat crossed in this block and where it landed.
-    fn collect_clicks(&self, from: u64, frames: usize, timeline: &mut BlockTimeline) {
+    ///
+    /// ⚠ `skip` is how many leading spans were **parked** — a pre-roll block
+    /// pushes one span that does not move, and this arithmetic is about spans
+    /// that do.
+    fn collect_clicks(&self, from: u64, frames: usize, skip: usize, timeline: &mut BlockTimeline) {
         if frames == 0 {
             return;
         }
@@ -841,7 +1364,7 @@ impl Transport {
 
         // ⚠ Walked over the spans rather than over the block, so a click after
         // a loop wrap lands on the frame it really falls on.
-        for span in &spans[..count] {
+        for span in &spans[skip.min(count)..count] {
             let rate = self
                 .tempo
                 .subticks_per_sample(span.start_subtick / SUBTICKS_PER_TICK, self.sample_rate);
@@ -1118,12 +1641,50 @@ mod tests {
         assert!(transport.tick() < 100);
     }
 
+    /// How many subticks a number of bars is, at the metre this transport is in.
+    ///
+    /// ⚠ Written out here rather than asked of the transport, so a test that
+    /// says *two bars* is measuring against arithmetic it can see rather than
+    /// against the function it is testing.
+    fn bars(transport: &Transport, count: u64) -> u64 {
+        transport.signatures().at(0).subticks_per_bar() * count
+    }
+
+    #[test]
+    fn a_count_in_of_nothing_is_the_default_and_records_on_the_press() {
+        // ⛔ Owner's requirement: Record means record, on the press. A count-in
+        // happens only when one has been switched on in Settings.
+        let transport = Transport::new(RATE);
+        assert_eq!(transport.count_in(), CountIn::Off);
+        assert_eq!(transport.count_in_distance(), 0);
+    }
+
+    #[test]
+    fn a_count_in_from_a_preferences_file_is_bounded() {
+        // ⛔ Untrusted input. Part of a count-in moves the playhead BACKWARDS,
+        // and an unbounded one moves it somewhere the producer cannot see it
+        // went — and the rest of it parks the playhead for that long.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(u32::MAX));
+        assert_eq!(transport.count_in(), CountIn::Bars(MAX_COUNT_IN_BARS));
+        assert_eq!(transport.count_in_distance(), MAX_COUNT_IN_SUBTICKS);
+
+        transport.set_count_in(CountIn::seconds(u32::MAX));
+        assert_eq!(transport.count_in(), CountIn::Seconds(MAX_COUNT_IN_SECONDS));
+        assert_eq!(transport.count_in_distance(), MAX_COUNT_IN_SUBTICKS);
+
+        // ⚠ Zero is off, not a count-in of nothing: the picker's first entry
+        // and an amount of zero must mean the same thing.
+        assert_eq!(CountIn::bars(0), CountIn::Off);
+        assert_eq!(CountIn::seconds(0), CountIn::Off);
+    }
+
     #[test]
     fn recording_with_a_count_in_moves_the_playhead_back_not_forward() {
         // ⛔ A count-in that pushed the start later would put the first note
         // after the bar line the producer was counting into.
         let mut transport = Transport::new(RATE);
-        transport.set_count_in(2);
+        transport.set_count_in(CountIn::bars(2));
         transport.locate_tick(u64::from(PPQ) * 8); // bar 3 in 4/4
         transport.record();
 
@@ -1138,7 +1699,7 @@ mod tests {
     #[test]
     fn the_count_in_hands_over_to_recording_at_the_right_place() {
         let mut transport = Transport::new(RATE);
-        transport.set_count_in(1);
+        transport.set_count_in(CountIn::bars(1));
         transport.locate_tick(u64::from(PPQ) * 4);
         transport.record();
         assert_eq!(transport.state(), State::CountingIn);
@@ -1149,6 +1710,59 @@ mod tests {
         }
         assert_eq!(transport.state(), State::Recording);
         assert!(transport.state().is_writing());
+    }
+
+    #[test]
+    fn stop_leaves_the_playhead_and_stopping_again_goes_home() {
+        // ⛔ Owner's requirement, 2026-08-27. The first press leaves the
+        // playhead where it stopped — that is what makes *"listen to that
+        // again"* work. The second, while already stopped, returns to the start.
+        let mut transport = rolling();
+        transport.locate_tick(u64::from(PPQ) * 12);
+        transport.press_stop();
+
+        assert_eq!(transport.state(), State::Stopped);
+        assert_eq!(
+            transport.tick(),
+            u64::from(PPQ) * 12,
+            "the first Stop threw the position away"
+        );
+
+        transport.press_stop();
+        assert_eq!(transport.tick(), 0, "the second Stop did not go home");
+    }
+
+    #[test]
+    fn stop_pressed_during_a_count_in_stops_it_where_it_is() {
+        // ⚠ A count-in is rolling, so the first press is an ordinary stop —
+        // it must not also jump home, or abandoning a take would lose the
+        // position the producer was about to record at.
+        let mut transport = Transport::new(RATE);
+        transport.locate_tick(u64::from(PPQ) * 8);
+        transport.set_count_in(CountIn::bars(1));
+        transport.record();
+        assert_eq!(transport.state(), State::CountingIn);
+
+        transport.press_stop();
+        assert_eq!(transport.state(), State::Stopped);
+        assert_ne!(
+            transport.tick(),
+            0,
+            "abandoning a take threw the position away"
+        );
+    }
+
+    #[test]
+    fn a_device_failure_stops_without_ever_moving_the_playhead() {
+        // ⛔ **The reason `stop` and `press_stop` are two functions.** An
+        // interface that drops out stops the transport, and a producer coming
+        // back to find their position thrown away would have lost their place
+        // through no action of their own. Only a *press* toggles.
+        let mut transport = rolling();
+        transport.locate_tick(u64::from(PPQ) * 20);
+        transport.stop();
+        transport.stop();
+        assert_eq!(transport.tick(), u64::from(PPQ) * 20);
     }
 
     #[test]
@@ -1205,7 +1819,7 @@ mod tests {
         // case where the metronome plays whatever the setting says.
         let mut transport = Transport::new(RATE);
         transport.set_metronome(false);
-        transport.set_count_in(1);
+        transport.set_count_in(CountIn::bars(1));
         transport.locate_tick(u64::from(PPQ) * 4);
         transport.record();
 
@@ -1214,6 +1828,287 @@ mod tests {
             clicks += transport.advance(128).clicks().len();
         }
         assert!(clicks > 0, "the count-in was silent");
+    }
+
+    // ── The count-in at the start of a session ─────────────────────────────
+    //
+    // ⛔ **The defect these exist for was silent, and it defeated a ticked
+    // task.** The count-in was implemented by moving the playhead *backwards* so
+    // the take still began where the producer asked. At position 0 there is
+    // nowhere to move back to: `saturating_sub` gave 0, `record_from` was also
+    // 0, and the handover check `position >= record_from` was `0 >= 0` — true on
+    // the very next block. So with four bars chosen in Settings, pressing Record
+    // at the start of a session gave **no count-in at all**. That is the most
+    // common case there is, and the whole suite was green over it.
+
+    #[test]
+    fn a_count_in_at_the_start_of_a_session_counts_the_whole_thing_off() {
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(4));
+        transport.record();
+
+        assert_eq!(transport.state(), State::CountingIn);
+        assert_eq!(
+            transport.pre_roll(),
+            bars(&transport, 4),
+            "the count-in was dropped instead of parked"
+        );
+
+        // ⛔ **It does not hand over on the next block.** That was the bug.
+        let _ = transport.advance(128);
+        assert_eq!(
+            transport.state(),
+            State::CountingIn,
+            "recording began on the block after the press"
+        );
+        assert!(!transport.state().is_writing());
+        assert_eq!(transport.position(), 0, "the playhead left tick zero");
+    }
+
+    #[test]
+    fn the_parked_count_in_runs_for_as_long_as_it_was_asked_for() {
+        // Four bars of 4/4 at 120 BPM is eight seconds.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(4));
+        transport.record();
+
+        const BLOCK: usize = 128;
+        let mut blocks = 0_usize;
+        while transport.state() == State::CountingIn && blocks < RATE as usize * 20 / BLOCK {
+            let _ = transport.advance(BLOCK);
+            blocks += 1;
+        }
+
+        assert_eq!(transport.state(), State::Recording, "it never handed over");
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = (blocks * BLOCK) as f64 / f64::from(RATE);
+        assert!(
+            (seconds - 8.0).abs() < 0.05,
+            "four bars at 120 BPM is eight seconds, not {seconds:.3}"
+        );
+        // ⛔ **And the take begins where it was asked for**, which is the whole
+        // reason the count-in does not simply push the start later.
+        assert_eq!(transport.tick(), 0, "the take did not begin at bar 1");
+    }
+
+    #[test]
+    fn a_count_in_takes_the_room_it_has_and_parks_the_rest() {
+        // ⚠ Recording from bar 2 with a four-bar count used to get ONE bar:
+        // the roll-back saturated at zero and the other three were lost.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(4));
+        transport.locate_tick(u64::from(PPQ) * 4); // bar 2
+        transport.record();
+
+        assert_eq!(
+            transport.position(),
+            0,
+            "it did not roll back as far as it could"
+        );
+        assert_eq!(
+            transport.pre_roll(),
+            bars(&transport, 3),
+            "the three bars with no room behind them were dropped"
+        );
+    }
+
+    #[test]
+    fn a_count_in_with_room_behind_it_never_parks() {
+        // ⚠ The move-back is still right when there is somewhere to move: the
+        // producer hears the lead into their own song rather than four bars of
+        // clicks over silence.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(2));
+        transport.locate_tick(u64::from(PPQ) * 32); // bar 9
+        transport.record();
+
+        assert_eq!(transport.pre_roll(), 0, "it parked when it had room");
+        assert_eq!(transport.tick(), u64::from(PPQ) * 24, "bar 7");
+    }
+
+    #[test]
+    fn the_parked_count_in_clicks_every_beat_and_accents_every_bar() {
+        // ⛔ A count-in with no click is a count-in of nothing — and a parked
+        // one draws its clicks from nowhere else, because the playhead is not
+        // moving for `collect_clicks` to find beats under.
+        let mut transport = Transport::new(RATE);
+        transport.set_metronome(false);
+        transport.set_count_in(CountIn::bars(2));
+        transport.record();
+
+        let mut clicks = 0_usize;
+        let mut accents = 0_usize;
+        const BLOCK: usize = 128;
+        while transport.state() == State::CountingIn && clicks < 64 {
+            let timeline = transport.advance(BLOCK);
+            clicks += timeline.clicks().len();
+            accents += timeline
+                .clicks()
+                .iter()
+                .filter(|click| click.accent)
+                .count();
+        }
+
+        // ⚠ Eight beats in two bars of 4/4. The eighth is the downbeat the
+        // take starts on, and it belongs to the timeline rather than to the
+        // count — so the parked phase contributes seven and the first rolling
+        // block contributes the eighth.
+        assert_eq!(clicks, 8, "expected a click on every beat of two bars");
+        assert_eq!(accents, 2, "expected a downbeat at the top of each bar");
+    }
+
+    #[test]
+    fn a_bar_count_in_is_measured_in_the_metre_where_recording_begins() {
+        // ⛔ Owner's requirement, and item 6 of the gate: a producer counting
+        // into a 7/8 section wants seven eighths. Resolved at Record, because
+        // that is the only moment the position is known.
+        let mut transport = Transport::new(RATE);
+        let mut signatures = TimeSignatureMap::default();
+        signatures.set(u64::from(PPQ) * 8, TimeSignature::new(7, 8));
+        transport.set_signatures(signatures);
+        transport.set_count_in(CountIn::bars(1));
+
+        transport.locate_tick(0);
+        assert_eq!(
+            transport.count_in_distance(),
+            TimeSignature::new(4, 4).subticks_per_bar(),
+            "at bar 1 it is a 4/4 bar"
+        );
+
+        // A bar of 7/8 later in the same project.
+        transport.locate_tick(u64::from(PPQ) * 8 + u64::from(PPQ) * 7 / 2);
+        assert_eq!(
+            transport.count_in_distance(),
+            TimeSignature::new(7, 8).subticks_per_bar(),
+            "in the 7/8 section it is a 7/8 bar"
+        );
+    }
+
+    #[test]
+    fn a_seconds_count_in_is_measured_in_the_tempo_where_recording_begins() {
+        // ⛔ Item 6 of the gate, exactly. The distance used to be computed once,
+        // when the Settings panel was touched, against whatever project was open
+        // — so choosing *3 seconds* at the template's 120 BPM and then opening a
+        // 60 BPM project gave a count-in of a second and a half.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::seconds(3));
+        transport.locate_tick(u64::from(PPQ) * 64);
+
+        transport.set_tempo(TempoMap::new(120.0));
+        assert_eq!(
+            transport.count_in_distance(),
+            SUBTICKS_PER_QUARTER * 6,
+            "three seconds at 120 BPM is six quarters"
+        );
+
+        transport.set_tempo(TempoMap::new(60.0));
+        assert_eq!(
+            transport.count_in_distance(),
+            SUBTICKS_PER_QUARTER * 3,
+            "three seconds at 60 BPM is three quarters, and it is still three seconds"
+        );
+    }
+
+    #[test]
+    fn a_seconds_count_in_that_runs_off_the_front_is_still_that_many_seconds() {
+        // ⚠ Three seconds at 120 BPM is six quarters, and there is only one
+        // quarter of timeline behind the playhead. The other five are parked.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::seconds(3));
+        transport.locate(SUBTICKS_PER_QUARTER);
+        transport.record();
+
+        assert_eq!(transport.position(), 0);
+        assert_eq!(transport.pre_roll(), SUBTICKS_PER_QUARTER * 5);
+    }
+
+    #[test]
+    fn play_and_stop_abandon_a_parked_count_in() {
+        // ⚠ Pressing Play during a count-in is a producer saying *never mind
+        // the take*. A pre-roll left running would park the playhead for four
+        // bars of silent Play.
+        let mut transport = Transport::new(RATE);
+        transport.set_count_in(CountIn::bars(4));
+
+        transport.record();
+        transport.play();
+        assert_eq!(transport.pre_roll(), 0);
+
+        transport.record();
+        transport.stop();
+        assert_eq!(transport.pre_roll(), 0);
+    }
+
+    #[test]
+    fn the_count_in_choice_survives_the_word_it_crosses_on() {
+        // ⛔ Mode and amount travel to the audio thread in ONE atomic. Two
+        // would be two writes, and a block that fell between them would count in
+        // *four seconds* when the producer had asked for *four bars*.
+        for choice in [
+            CountIn::Off,
+            CountIn::Seconds(3),
+            CountIn::Seconds(MAX_COUNT_IN_SECONDS),
+            CountIn::Bars(1),
+            CountIn::Bars(MAX_COUNT_IN_BARS),
+        ] {
+            assert_eq!(CountIn::from_bits(choice.to_bits()), choice);
+        }
+        // ⚠ A word this build does not recognise is off, which is the safe
+        // direction: no count-in rather than an arbitrary one.
+        assert_eq!(CountIn::from_bits(u64::MAX), CountIn::Off);
+    }
+
+    #[test]
+    fn the_seconds_inverse_agrees_with_the_seconds_it_inverts() {
+        // ⛔ `tick_at_seconds` is bisected over `seconds_at` precisely so the
+        // two cannot disagree — including across a tempo change, where a naive
+        // `seconds * bpm * PPQ / 60` is wrong by the whole difference.
+        let mut tempo = TempoMap::new(120.0);
+        tempo.set(TempoPoint {
+            tick: u64::from(PPQ) * 8,
+            bpm: 60.0,
+            curve: TempoCurve::Instant,
+        });
+
+        for tick in [
+            0_u64,
+            100,
+            u64::from(PPQ) * 4,
+            u64::from(PPQ) * 8,
+            u64::from(PPQ) * 40,
+        ] {
+            let seconds = tempo.seconds_at(tick);
+            let back = tempo.tick_at_seconds(seconds);
+            assert!(
+                back.abs_diff(tick) <= 1,
+                "{tick} ticks is {seconds} s, which came back as {back}"
+            );
+        }
+
+        // ⚠ Nothing before the start, and `NaN` lands there too.
+        assert_eq!(tempo.tick_at_seconds(-1.0), 0);
+        assert_eq!(tempo.tick_at_seconds(f64::NAN), 0);
+    }
+
+    #[test]
+    fn the_project_timing_replaces_the_engine_default_without_freeing_anything() {
+        // ⛔ Nothing pushed the project's tempo map or metre map into the
+        // engine before this: the transport ran at its default 120 BPM in 4/4
+        // whatever the project said. ⚠ The swap is what keeps the old maps
+        // alive to be freed off the audio thread — see `schedule`.
+        let mut transport = Transport::new(RATE);
+        let mut arrived = Timing {
+            tempo: TempoMap::new(60.0),
+            signatures: TimeSignatureMap::new(TimeSignature::new(7, 8)),
+        };
+
+        transport.swap_timing(&mut arrived);
+
+        assert!((transport.tempo().bpm_at(0) - 60.0).abs() < f64::EPSILON);
+        assert_eq!(transport.signatures().at(0), TimeSignature::new(7, 8));
+        // ⚠ The old maps came back out, rather than being dropped in place.
+        assert!((arrived.tempo.bpm_at(0) - 120.0).abs() < f64::EPSILON);
+        assert_eq!(arrived.signatures.at(0), TimeSignature::new(4, 4));
     }
 
     #[test]

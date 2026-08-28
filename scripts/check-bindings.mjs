@@ -113,4 +113,44 @@ if (drift.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write(`bindings: ${after.size} generated type(s) match the Rust\n`);
+// -----------------------------------------------------------------------------
+// ⛔ **No binding may say `bigint`.**
+//
+// ts-rs maps a Rust `u64` to `bigint`, which is correct for a language with
+// 64-bit integers — and wrong for this seam. Tauri's IPC is **JSON**: serde
+// writes a `u64` as a JSON number and `JSON.parse` produces a `number`. So the
+// value that actually arrives is a `number` while the type says `bigint`, and
+// TypeScript then refuses `clip.startTick + delta` for a reason that is exactly
+// backwards from the truth.
+//
+// ⚠ **It was 56 fields when this gate was written**, and not one of them had
+// ever been arithmetic'd — Phase 4's arrangement view was the first code to
+// try, which is how a whole seam's worth of wrong types stayed invisible
+// through three phases. The fix is `#[ts(type = "number")]` at the field.
+//
+// ⚠ **What makes `number` safe here is a bound, not luck.** Ticks are capped by
+// the two-hour project ceiling (about 1.4e7 at 120 BPM), frame counts by the
+// same, and `Number.MAX_SAFE_INTEGER` is 9e15. A field that genuinely needs 64
+// bits must not cross this seam as a number at all — it needs a string, and this
+// gate is where that conversation starts.
+// -----------------------------------------------------------------------------
+const bigints = [];
+for (const [name, contents] of after) {
+  for (const [index, line] of contents.split('\n').entries()) {
+    if (/\bbigint\b/.test(line)) bigints.push(`${name}:${index + 1} ${line.trim()}`);
+  }
+}
+if (bigints.length > 0) {
+  process.stderr.write(
+    '\n⛔ A BINDING SAYS `bigint`, AND THE WIRE SAYS `number`\n' +
+      bigints.map((line) => `  · ${line}\n`).join('') +
+      '\nTauri IPC is JSON: a Rust `u64` arrives as a JavaScript `number`.\n' +
+      'Annotate the field `#[ts(type = "number")]`, or — if it genuinely needs\n' +
+      'more than 53 bits — send it as a string and say why.\n',
+  );
+  process.exit(1);
+}
+
+process.stdout.write(
+  `bindings: ${after.size} generated type(s) match the Rust, and none says bigint\n`,
+);

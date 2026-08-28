@@ -1,0 +1,202 @@
+/**
+ * ⛔ **The audio clip editor's drawing** — TASK-055A.
+ *
+ * ⚠ **One canvas.** The waveform, the envelope, both fades, the selection and
+ * the playhead are strokes on one surface, for the reason the arrangement gives:
+ * a DOM node per element is a layout pass no browser does in a frame.
+ *
+ * ⚠ **Every function takes what it draws.** No store, no refs — so a test can
+ * hand one a recording context and assert what was asked for.
+ */
+
+import type { AudioEditorView } from '../../../bindings/AudioEditorView';
+import type { Peaks } from '../../../bindings/Peaks';
+import type { WaveWindow } from '../../../bindings/WaveWindow';
+import type { Palette } from '../../arrangement/draw';
+
+import { tickToFrame, tickToX, type Span, type WaveLayout } from './layout';
+
+/** How tall the waveform is, as a fraction of the canvas. */
+const WAVE_SHARE = 0.72;
+
+/** What one frame of the editor draws. */
+export interface WavePaint {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly width: number;
+  readonly height: number;
+  readonly colours: Palette;
+  readonly view: AudioEditorView;
+  readonly layout: WaveLayout;
+  /** The arrangement's peak cache for this source, when it has one. */
+  readonly peaks: Peaks | undefined;
+  /** ⛔ Samples read from the file, when the zoom is finer than the peaks. */
+  readonly window: WaveWindow | undefined;
+  /** What is selected, in ticks from the start of the clip. */
+  readonly selection: Span | undefined;
+  /** Where the playhead is, in ticks from the start of the clip, or `null`. */
+  readonly playheadTick: number | null;
+  /** The envelope as it is being drawn, over the committed one. */
+  readonly pending: ReadonlyMap<number, number>;
+}
+
+/** Paints the whole editor. */
+export function paintWave(paint: WavePaint): void {
+  const { ctx, width, height, colours } = paint;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = colours.surface;
+  ctx.fillRect(0, 0, width, height);
+
+  paintSamples(paint);
+  paintFades(paint);
+  paintEnvelope(paint);
+  paintSelection(paint);
+  paintPlayhead(paint);
+  paintEdges(paint);
+}
+
+/**
+ * ⛔ **The waveform, from whichever source can actually answer.**
+ *
+ * ⛔ **The file wins when it is there.** The peak cache holds one bucket per
+ * `framesPerPeak` frames — the arrangement's zoom. *"The clip's own waveform at
+ * its own zoom, down to the sample"* means that below that resolution the cache
+ * draws a flat line, and the window read from the file is what is drawn instead.
+ */
+function paintSamples(paint: WavePaint): void {
+  const { ctx, width, height, colours, view, layout, window: read, peaks } = paint;
+  const middle = height * WAVE_SHARE * 0.5;
+  const reach = middle - 2;
+  ctx.fillStyle = colours.textMuted;
+
+  if (read !== undefined && read.low.length > 0) {
+    const columns = read.low.length;
+    for (let x = 0; x < width; x += 1) {
+      const at = Math.floor((x / width) * columns);
+      const low = read.low[at] ?? 0;
+      const high = read.high[at] ?? 0;
+      const top = middle - high * reach;
+      const bottom = middle - low * reach;
+      ctx.fillRect(x, Math.min(top, bottom), 1, Math.max(1, Math.abs(bottom - top)));
+    }
+    return;
+  }
+
+  if (peaks === undefined || peaks.low.length === 0) return;
+  const perPeak = Math.max(1, peaks.framesPerPeak);
+  for (let x = 0; x < width; x += 1) {
+    // ⚠ Reversed reads the buckets backwards, so what is drawn is what plays. A
+    // waveform that disagreed with the sound would be worse than none.
+    const tick = view.reversed
+      ? view.lengthTicks - (layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks)
+      : layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks;
+    const bucket = Math.floor(tickToFrame(tick, view) / perPeak);
+    const low = peaks.low[bucket] ?? 128;
+    const high = peaks.high[bucket] ?? 128;
+    const top = middle - ((high - 128) / 127) * reach;
+    const bottom = middle - ((low - 128) / 127) * reach;
+    ctx.fillRect(x, Math.min(top, bottom), 1, Math.max(1, Math.abs(bottom - top)));
+  }
+}
+
+/**
+ * ⛔ **Both fades, as the triangles the arrangement draws.**
+ *
+ * ⚠ The same shapes on both surfaces, because they are the same two numbers —
+ * a fade that looked different in the editor would be a second opinion about the
+ * clip.
+ */
+function paintFades(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout } = paint;
+  const wave = height * WAVE_SHARE;
+  ctx.strokeStyle = colours.border;
+  ctx.lineWidth = 1;
+
+  if (view.fadeInTicks > 0) {
+    ctx.beginPath();
+    ctx.moveTo(tickToX(0, layout), wave);
+    ctx.lineTo(tickToX(view.fadeInTicks, layout), 0);
+    ctx.stroke();
+  }
+  if (view.fadeOutTicks > 0) {
+    ctx.beginPath();
+    ctx.moveTo(tickToX(view.lengthTicks - view.fadeOutTicks, layout), 0);
+    ctx.lineTo(tickToX(view.lengthTicks, layout), wave);
+    ctx.stroke();
+  }
+}
+
+/**
+ * ⛔ **The gain envelope, over the waveform** — the third gain control.
+ *
+ * ⚠ What is drawn is the committed envelope with the drag painted over it, so a
+ * sweep shows while it happens rather than on release.
+ */
+function paintEnvelope(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout, pending } = paint;
+  const merged = new Map<number, number>();
+  for (const point of view.gainPoints) merged.set(point.tick, point.gain);
+  for (const [tick, gain] of pending) merged.set(tick, gain);
+  const drawn = [...merged.entries()].sort((a, b) => a[0] - b[0]);
+  if (drawn.length === 0) return;
+
+  ctx.strokeStyle = colours.signal;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  drawn.forEach(([tick, gain], at) => {
+    const x = tickToX(tick, layout);
+    const y = height - Math.min(1, Math.max(0, gain)) * (height - 4) - 2;
+    if (at === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+/**
+ * What is selected, as a wash. ⚠ What *Silence* and every range gesture act on.
+ *
+ * ⚠ The marquee's own colour and alpha, from `arrangement/draw.ts` — a
+ * selection that looked different on the two surfaces would read as a different
+ * kind of selection.
+ */
+function paintSelection(paint: WavePaint): void {
+  const { ctx, height, colours, layout, selection } = paint;
+  if (selection === undefined) return;
+  const from = tickToX(selection.fromTick, layout);
+  const to = tickToX(selection.toTick, layout);
+  ctx.save();
+  ctx.fillStyle = colours.primary;
+  ctx.globalAlpha = 0.18;
+  ctx.fillRect(Math.min(from, to), 0, Math.abs(to - from), height);
+  ctx.restore();
+}
+
+/**
+ * ⛔ **The playhead, where the engine actually reached** — TASK-045A.
+ *
+ * ⚠ Drawn only while it is inside this clip. A line pinned to an edge for the
+ * rest of the session is a readout that lies, which is what § 5 forbids.
+ */
+function paintPlayhead(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout, playheadTick } = paint;
+  if (playheadTick === null) return;
+  if (playheadTick < 0 || playheadTick > view.lengthTicks) return;
+  const x = Math.round(tickToX(playheadTick, layout));
+  // ⚠ A dark halo under the line, exactly as the arrangement draws it: a
+  // one-pixel line over a bright waveform is a line nobody can find.
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = colours.bg;
+  ctx.fillRect(x - 1, 0, 3, height);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colours.signal;
+  ctx.fillRect(x, 0, 1, height);
+  ctx.restore();
+}
+
+/** The clip's two edges, so the handles can be seen before they are grabbed. */
+function paintEdges(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout } = paint;
+  ctx.fillStyle = colours.border;
+  ctx.fillRect(Math.round(tickToX(0, layout)), 0, 1, height);
+  ctx.fillRect(Math.round(tickToX(view.lengthTicks, layout)) - 1, 0, 1, height);
+}

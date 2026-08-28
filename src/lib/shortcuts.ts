@@ -38,17 +38,38 @@ export type ShortcutId =
   | 'project.save'
   | 'project.saveAs'
   | 'project.undo'
-  | 'project.redo';
+  | 'project.redo'
+  | 'arrangement.home'
+  | 'arrangement.end'
+  // ⛔ The editor gesture set — TASK-054, FR-021. One set across the
+  // arrangement, the piano roll, the drum grid and the automation lane.
+  | 'editor.quantize'
+  | 'editor.humanize'
+  | 'editor.legato'
+  | 'editor.reverseNotes'
+  | 'editor.toScale'
+  | 'editor.selectAll'
+  | 'editor.clearSelection'
+  | 'editor.delete'
+  | 'editor.duplicateAfter'
+  | 'editor.duplicateInPlace'
+  | 'editor.nudgeLeft'
+  | 'editor.nudgeRight'
+  | 'editor.moveUp'
+  | 'editor.moveDown'
+  | 'editor.octaveUp'
+  | 'editor.octaveDown';
 
 /**
  * How Settings → Shortcuts groups the table.
  *
- * ⚠ Two groups so far. `transport` and the editors' own bindings arrive with
- * the surfaces they drive — ⛔ an entry in this table with no handler behind it
- * is a shortcut the Settings list promises and nothing delivers, which is the
- * same defect as a control nobody reads.
+ * ⚠ `transport`'s bindings arrive with the surface they drive — ⛔ an entry
+ * in this table with no handler behind it is a shortcut the Settings list
+ * promises and nothing delivers, which is the same defect as a control nobody
+ * reads. `editor` joined at TASK-054, when the gesture layer behind it started
+ * existing.
  */
-export type ShortcutGroup = 'panels' | 'application' | 'project';
+export type ShortcutGroup = 'panels' | 'application' | 'project' | 'arrangement' | 'editor';
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -56,6 +77,20 @@ export interface Shortcut {
   /** Written with `Mod` for the platform's primary modifier. */
   readonly chord: string;
   readonly group: ShortcutGroup;
+  /**
+   * ⛔ **A second key that means the same thing because a KEYBOARD says so.**
+   *
+   * A MacBook has no `Delete` key: the one labelled `delete` sends
+   * `Backspace`. Binding `Delete` alone would leave every Apple laptop unable
+   * to delete anything, which is not a preference and cannot be fixed by
+   * rebinding — the key does not exist to bind.
+   *
+   * ⚠ **Matched, but never shown and never rebindable.** Settings lists the
+   * primary chord; this is the physical fallback underneath it, and letting a
+   * producer rebind it would create the second place that knows a chord which
+   * this whole file exists to prevent.
+   */
+  readonly also?: string;
 }
 
 /**
@@ -93,6 +128,60 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'project.saveAs', chord: 'Mod+Shift+S', group: 'project' },
   { id: 'project.undo', chord: 'Mod+Z', group: 'project' },
   { id: 'project.redo', chord: 'Mod+Shift+Z', group: 'project' },
+
+  // ⛔ **Home and End, and they are in THIS table** — owner's requirement at
+  // Phase Gate 4. A local listener on the arrangement would be a second place
+  // that knows a chord, which is the exact thing this file exists to prevent:
+  // Settings ▸ Shortcuts would then list two of the twelve bindings it does
+  // not actually control.
+  //
+  // ⚠ **Bare keys, with no modifier, and that is deliberate.** Every DAW
+  // binds them this way, and the two places they would otherwise clash — a text
+  // field, and a control that uses them for its own minimum and maximum — are
+  // both already handled: `isTyping` guards the first and `defaultPrevented`
+  // guards the second. See `App`.
+  { id: 'arrangement.home', chord: 'Home', group: 'arrangement' },
+  { id: 'arrangement.end', chord: 'End', group: 'arrangement' },
+
+  // ⛔ **The editor gesture set — TASK-054, FR-021.** One set across the
+  // arrangement, the piano roll, the drum grid and the automation lane, and the
+  // roadmap is explicit that a second implementation of any of them is a defect.
+  // They are in THIS table for the reason Home and End are: a local listener on
+  // an editor would be a second place that knows a chord.
+  //
+  // ⚠ **Bare keys again, guarded the same way.** `isTyping` keeps them out of
+  // a text field and `defaultPrevented` keeps them off a fader — a slider binds
+  // the arrows to its own step and calls `preventDefault`, and this listener is
+  // on the window so it runs afterwards.
+  //
+  // ⚠ **`Shift+Arrow` joined at TASK-055**, when the piano roll gave it
+  // something to mean. It was deliberately absent before that: an entry with no
+  // handler behind it is a shortcut the Settings list promises and nothing
+  // delivers. ⚠ The arrangement leaves it alone — a track is not an octave —
+  // so it does nothing there, which is honest rather than surprising.
+  // ⛔ **The five transforms a producer reaches for by muscle memory** —
+  // TASK-056. ⚠ The other two (invert, stretch) take an argument nobody can
+  // supply from a key, so they live in the toolbar only. A shortcut that
+  // guessed the argument would be a shortcut that did the wrong thing quickly.
+  { id: 'editor.quantize', chord: 'Mod+U', group: 'editor' },
+  { id: 'editor.humanize', chord: 'Mod+Shift+U', group: 'editor' },
+  { id: 'editor.legato', chord: 'Mod+L', group: 'editor' },
+  { id: 'editor.reverseNotes', chord: 'Mod+R', group: 'editor' },
+  { id: 'editor.toScale', chord: 'Mod+K', group: 'editor' },
+  { id: 'editor.selectAll', chord: 'Mod+A', group: 'editor' },
+  { id: 'editor.clearSelection', chord: 'Escape', group: 'editor' },
+  { id: 'editor.delete', chord: 'Delete', group: 'editor', also: 'Backspace' },
+  // ⚠ `Shift+D` duplicates AFTER, `Mod+D` duplicates IN PLACE. FR-021 names
+  // both, and they are different gestures: one extends a phrase, the other
+  // stacks a layer on it.
+  { id: 'editor.duplicateAfter', chord: 'Shift+D', group: 'editor' },
+  { id: 'editor.duplicateInPlace', chord: 'Mod+D', group: 'editor' },
+  { id: 'editor.nudgeLeft', chord: 'ArrowLeft', group: 'editor' },
+  { id: 'editor.nudgeRight', chord: 'ArrowRight', group: 'editor' },
+  { id: 'editor.moveUp', chord: 'ArrowUp', group: 'editor' },
+  { id: 'editor.moveDown', chord: 'ArrowDown', group: 'editor' },
+  { id: 'editor.octaveUp', chord: 'Shift+ArrowUp', group: 'editor' },
+  { id: 'editor.octaveDown', chord: 'Shift+ArrowDown', group: 'editor' },
 ];
 
 /** The chord this action ships with, before any remapping. */
@@ -276,6 +365,15 @@ export function isTyping(target: EventTarget | null): boolean {
 export function actionFor(event: KeyboardEvent): ShortcutId | undefined {
   if (isTyping(event.target)) return undefined;
   const overrides = usePreferences.getState().shortcuts;
-  return SHORTCUTS.find((shortcut) => matchesChord(event, overrides[shortcut.id] ?? shortcut.chord))
-    ?.id;
+  return SHORTCUTS.find((shortcut) => {
+    const bound = overrides[shortcut.id] ?? shortcut.chord;
+    if (matchesChord(event, bound)) return true;
+    // ⚠ The physical fallback, and ONLY while the chord is the one it ships
+    // with. A producer who rebound Delete to something else has said what they
+    // want, and having `Backspace` keep working underneath would be a binding
+    // Settings does not list and they cannot get rid of. See `Shortcut.also`.
+    return shortcut.also !== undefined && bound === shortcut.chord
+      ? matchesChord(event, shortcut.also)
+      : false;
+  })?.id;
 }

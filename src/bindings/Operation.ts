@@ -19,7 +19,7 @@ author: AuthorId,
 /**
  * ⛔ **The ordering key, and the only one.** Never the timestamp.
  */
-lamport: bigint, 
+lamport: number, 
 /**
  * What gesture it came from. A label — see [`OpKind`].
  */
@@ -35,7 +35,7 @@ edits: Array<Edit>,
  * ⛔ **Never used for ordering.** A wall clock is not monotonic, is not
  * agreed between peers, and goes backwards twice a year.
  */
-timestamp: bigint, 
+timestamp: number, 
 /**
  * The operation this one reverses, when it is an undo.
  *

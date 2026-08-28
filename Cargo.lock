@@ -1228,6 +1228,7 @@ version = "0.1.0"
 dependencies = [
  "ronin-app",
  "ronin-audio",
+ "ronin-explorer",
  "ronin-project",
  "serde_json",
  "tauri",
@@ -3167,6 +3168,8 @@ dependencies = [
 name = "ronin-app"
 version = "0.1.0"
 dependencies = [
+ "ronin-audio",
+ "ronin-explorer",
  "ronin-project",
  "serde",
  "serde_json",
@@ -3195,6 +3198,11 @@ version = "0.1.0"
 [[package]]
 name = "ronin-explorer"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "sha2",
+ "ts-rs",
+]
 
 [[package]]
 name = "ronin-host"

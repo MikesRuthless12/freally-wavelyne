@@ -51,8 +51,22 @@ import { RecentProjectsList } from './RecentProjects';
 function useGesture(): (key: string | null | undefined, fallback: string) => string {
   const { t } = useTranslation();
   return useCallback(
-    (key, fallback) =>
-      key === null || key === undefined ? t(fallback) : t(fallback, { gesture: t(key) }),
+    (key, fallback) => {
+      // ⛔ **A separate key when there is no gesture, not an empty one.**
+      // `project.undo` is a *sentence about a gesture* — `"Undo {{gesture}}"` in
+      // English, `"Отменить: {{gesture}}"` in Russian, `"{{gesture}} を元に戻す"` in
+      // Japanese. Rendering it with nothing to name leaves a dangling colon, a
+      // stranded object particle, or a lowercase fragment, in fourteen of the
+      // eighteen catalogues.
+      //
+      // ⚠ Interpolating an empty string and collapsing whitespace was tried
+      // first and is not enough: it removes the space and never the
+      // punctuation, so Russian read `"Отменить:"` and Japanese `"を元に戻す"`.
+      // ⛔ The label a menu item carries when it names nothing is its own
+      // string in every language, and eighteen translations is the price.
+      if (key === null || key === undefined) return t(`${fallback}Plain`);
+      return t(fallback, { gesture: t(key) });
+    },
     [t],
   );
 }
