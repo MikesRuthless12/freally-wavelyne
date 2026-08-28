@@ -15,6 +15,7 @@ import { create } from 'zustand';
 
 import type { EditorEdit } from '../bindings/EditorEdit';
 import type { EditorView } from '../bindings/EditorView';
+import type { NoteTransform } from '../bindings/NoteTransform';
 import { callBackend, callBackendResult } from '../lib/backend';
 import { snapTo } from '../lib/bars';
 import { absorb } from './seam';
@@ -186,6 +187,90 @@ export async function edit(change: EditorEdit): Promise<boolean> {
  * ⚠ **This is the phase's demoable outcome** — *write a part in the piano roll
  * using only the keyboard.* Every branch is one operation and one undo press.
  */
+/**
+ * ⛔ **How hard a quantize pulls, and how far a humanize wanders.**
+ *
+ * ⚠ **Not a dialog.** Every value here is one a producer would have to type
+ * into a box that then has to be dismissed — and FR-021 asks for the transform
+ * to be one gesture. These are the defaults a producer would pick, and the two
+ * transforms that genuinely need an argument are in the toolbar with a control.
+ *
+ * ⚠ `strength: 1.0` because a keyboard quantize means *put it on the grid*;
+ * the partial pull is what the toolbar's own control is for.
+ */
+const FEEL = {
+  quantizeStrength: 1.0,
+  quantizeSwing: 0.0,
+  /** ⚠ A thirty-second of a beat at 960 PPQ — audible, never sloppy. */
+  humanizeTiming: 30,
+  humanizeVelocity: 12,
+};
+
+/**
+ * ⛔ **Runs one note transform** — TASK-056, FR-021.
+ *
+ * ⚠ An empty selection means the whole pattern, decided at the seam so the
+ * roll and any other caller cannot disagree about it.
+ */
+export async function runTransform(
+  kind: 'quantize' | 'humanize' | 'legato' | 'reverse' | 'toScale' | 'invert' | 'stretch',
+  argument?: number,
+): Promise<boolean> {
+  const state = useEditor.getState();
+  const view = state.view;
+  if (view === undefined) return false;
+  const notes = [...state.selection];
+
+  const transform: NoteTransform | undefined = (() => {
+    switch (kind) {
+      case 'quantize':
+        return {
+          do: 'quantize' as const,
+          grid: Math.max(1, snapTicks() || view.ppq),
+          strength: FEEL.quantizeStrength,
+          swing: FEEL.quantizeSwing,
+        };
+      case 'humanize':
+        return {
+          do: 'humanize' as const,
+          timing: FEEL.humanizeTiming,
+          velocity: FEEL.humanizeVelocity,
+          // ⛔ **The seed is drawn HERE and sent.** The transform itself is
+          // pure and reproducible; what makes two presses differ is two seeds,
+          // and sending it means the operation in the log says which one.
+          seed: Math.floor(Math.random() * 0xffff_ffff),
+        };
+      case 'legato':
+        return { do: 'legato' as const };
+      case 'reverse':
+        return { do: 'reverse' as const };
+      case 'toScale':
+        return { do: 'toScale' as const };
+      case 'invert':
+        // ⚠ About the LOWEST selected note when nothing says otherwise —
+        // a fold about the phrase's own floor, which is what a producer sees.
+        return {
+          do: 'invert' as const,
+          axis: argument ?? lowestPitch(view, state.selection),
+        };
+      case 'stretch':
+        return { do: 'stretch' as const, factor: argument ?? 2 };
+      default:
+        return undefined;
+    }
+  })();
+  if (transform === undefined) return false;
+
+  return edit({ do: 'transform', source: view.sourceId, notes, transform });
+}
+
+/** The lowest pitch in the selection, or in the whole pattern. */
+function lowestPitch(view: EditorView, selection: readonly string[]): number {
+  const looked =
+    selection.length === 0 ? view.notes : view.notes.filter((note) => selection.includes(note.id));
+  return looked.reduce((low, note) => Math.min(low, note.pitch), 127);
+}
+
 export function runRollCommand(command: EditorCommand): boolean {
   const state = useEditor.getState();
   const view = state.view;
@@ -231,6 +316,12 @@ export function runRollCommand(command: EditorCommand): boolean {
       }));
       return true;
     }
+
+    case 'transform':
+      // ⚠ `chosen` may be empty, and that is not a refusal: an empty
+      // selection means the whole pattern — see the seam.
+      void runTransform(command.transform);
+      return true;
 
     case 'nudge': {
       if (chosen.length === 0) return true;

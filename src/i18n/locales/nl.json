@@ -91,6 +91,16 @@
       "erase": "Wissen",
       "select": "Selecteren"
     },
+    "transform": "Transformeren",
+    "transforms": {
+      "humanize": "Humaniseren",
+      "invert": "Spiegelen",
+      "legato": "Legato",
+      "quantize": "Kwantiseren",
+      "reverse": "Omkeren",
+      "stretch": "Uitrekken",
+      "toScale": "Naar de toonladder"
+    },
     "truncated": "Dit patroon heeft meer noten dan de editor tekent. Alles is er nog en klinkt gewoon.",
     "velocity": "Aanslagsterkte",
     "waveform": "Golfvorm van {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Selectie verwijderen",
       "duplicateAfter": "Erachter dupliceren",
       "duplicateInPlace": "Ter plekke dupliceren",
+      "humanize": "Noten humaniseren",
+      "legato": "Legato",
       "moveDown": "Een spoor omlaag",
       "moveUp": "Een spoor omhoog",
       "nudgeLeft": "Naar links schuiven",
       "nudgeRight": "Naar rechts schuiven",
       "octaveDown": "Een octaaf omlaag",
       "octaveUp": "Een octaaf omhoog",
-      "selectAll": "Alles selecteren"
+      "quantize": "Noten kwantiseren",
+      "reverseNotes": "Noten omkeren",
+      "selectAll": "Alles selecteren",
+      "toScale": "Noten naar de toonladder brengen"
     },
     "panel": {
       "editor": "Editor tonen of verbergen",

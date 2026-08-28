@@ -91,6 +91,16 @@
       "erase": "지우기",
       "select": "선택"
     },
+    "transform": "변형",
+    "transforms": {
+      "humanize": "휴머나이즈",
+      "invert": "반전",
+      "legato": "레가토",
+      "quantize": "퀀타이즈",
+      "reverse": "역순",
+      "stretch": "늘이기",
+      "toScale": "스케일에 맞추기"
+    },
     "truncated": "이 패턴에는 편집기가 그리는 것보다 많은 노트가 있습니다. 모두 그대로 있고 재생됩니다.",
     "velocity": "세기",
     "waveform": "{{name}}의 파형"
@@ -316,13 +326,18 @@
       "delete": "선택 항목 삭제",
       "duplicateAfter": "뒤에 복제",
       "duplicateInPlace": "제자리에 복제",
+      "humanize": "노트 휴머나이즈",
+      "legato": "레가토",
       "moveDown": "아래 트랙으로 이동",
       "moveUp": "위 트랙으로 이동",
       "nudgeLeft": "왼쪽으로 밀기",
       "nudgeRight": "오른쪽으로 밀기",
       "octaveDown": "한 옥타브 아래로",
       "octaveUp": "한 옥타브 위로",
-      "selectAll": "전체 선택"
+      "quantize": "노트 퀀타이즈",
+      "reverseNotes": "노트 역순",
+      "selectAll": "전체 선택",
+      "toScale": "노트를 스케일에 맞추기"
     },
     "panel": {
       "editor": "편집기 표시 전환",

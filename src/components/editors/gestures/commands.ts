@@ -49,10 +49,30 @@ export type EditorCommand =
        * same division that lets `steps` mean a bar here and a sixteenth there.
        */
       readonly leap: boolean;
+    }
+  /**
+   * ⛔ **One note transform** — TASK-056, FR-021.
+   *
+   * ⚠ **Only the five that need no argument.** Invert takes an axis and
+   * stretch takes a factor, and a key that guessed either would be a key that
+   * did the wrong thing quickly. Those two live in the toolbar.
+   *
+   * ⚠ The arrangement ignores this: there are no notes in a clip's
+   * *placement*. It rides the same table so there is still one place a chord
+   * becomes an editor action.
+   */
+  | {
+      readonly kind: 'transform';
+      readonly transform: 'quantize' | 'humanize' | 'legato' | 'reverse' | 'toScale';
     };
 
 /** Every editor id, and what it asks for. ⚠ Exhaustive by construction. */
 const COMMANDS: Readonly<Record<string, EditorCommand>> = {
+  'editor.quantize': { kind: 'transform', transform: 'quantize' },
+  'editor.humanize': { kind: 'transform', transform: 'humanize' },
+  'editor.legato': { kind: 'transform', transform: 'legato' },
+  'editor.reverseNotes': { kind: 'transform', transform: 'reverse' },
+  'editor.toScale': { kind: 'transform', transform: 'toScale' },
   'editor.selectAll': { kind: 'selectAll' },
   'editor.clearSelection': { kind: 'clearSelection' },
   'editor.delete': { kind: 'delete' },

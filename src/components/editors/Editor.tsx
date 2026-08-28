@@ -25,7 +25,7 @@ import {
   type RollSnap,
   type RollTool,
 } from '../../state/editor';
-import { edit as editNote } from '../../state/editor';
+import { edit as editNote, runTransform } from '../../state/editor';
 
 import {
   dismissEditorProblem as dismissAudioProblem,
@@ -59,6 +59,18 @@ const SNAPS: readonly RollSnap[] = [
  * other lane a project already carries is still drawn — see `shownCcLanes`.
  */
 const COMMON_CC = [1, 2, 4, 5, 7, 10, 11, 71, 74, 91, 93] as const;
+
+/**
+ * The transforms with a button, in the order they are shown.
+ *
+ * ⚠ *Invert* is here without an axis: it folds about the lowest note of the
+ * selection, which is the axis a producer can see. A dialog asking for a pitch
+ * would make a one-press transform a three-press one.
+ */
+const TRANSFORMS = ['quantize', 'humanize', 'legato', 'reverse', 'toScale', 'invert'] as const;
+
+/** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
+const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
 
 /** The roots a scale can have, as pitch classes. */
 const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -266,6 +278,50 @@ export function Editor() {
                   : controller === 11
                     ? t('editor.cc.expression')
                     : t('editor.ccNumbered', { controller })}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
+            press and ONE press of undo. ⚠ An empty selection means the whole
+            pattern, decided at the seam so no surface can disagree. */}
+        <div className="ronin-roll-group" role="group" aria-label={t('editor.transform')}>
+          {TRANSFORMS.map((each) => (
+            <button
+              key={each}
+              type="button"
+              className="ronin-roll-button"
+              data-testid={`roll-transform-${each}`}
+              title={t(`editor.transforms.${each}`)}
+              onClick={() => {
+                void runTransform(each);
+              }}
+            >
+              {t(`editor.transforms.${each}`)}
+            </button>
+          ))}
+        </div>
+
+        {/* ⛔ **Stretch needs a number, so it gets a control rather than a
+            key.** A shortcut that guessed the factor would be one that did the
+            wrong thing quickly — which is why these two are here and not in
+            `shortcuts.ts`. */}
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.transforms.stretch')}</span>
+          <select
+            className="ronin-roll-select"
+            value=""
+            data-testid="roll-stretch"
+            onChange={(event) => {
+              const factor = Number(event.target.value);
+              if (Number.isFinite(factor) && factor > 0) void runTransform('stretch', factor);
+            }}
+          >
+            <option value="">…</option>
+            {STRETCHES.map((factor) => (
+              <option key={factor} value={String(factor)}>
+                {factor}×
               </option>
             ))}
           </select>

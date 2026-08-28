@@ -91,6 +91,16 @@
       "erase": "Sil",
       "select": "Seç"
     },
+    "transform": "Dönüştür",
+    "transforms": {
+      "humanize": "İnsanlaştır",
+      "invert": "Çevir",
+      "legato": "Legato",
+      "quantize": "Kuantize et",
+      "reverse": "Ters çevir",
+      "stretch": "Esnet",
+      "toScale": "Gama getir"
+    },
     "truncated": "Bu kalıpta düzenleyicinin çizdiğinden fazla nota var. Hepsi yerinde ve çalmaya devam ediyor.",
     "velocity": "Vuruş gücü",
     "waveform": "{{name}} dalga biçimi"
@@ -316,13 +326,18 @@
       "delete": "Seçileni sil",
       "duplicateAfter": "Ardına çoğalt",
       "duplicateInPlace": "Yerinde çoğalt",
+      "humanize": "Notaları insanlaştır",
+      "legato": "Legato",
       "moveDown": "Bir kanal aşağı",
       "moveUp": "Bir kanal yukarı",
       "nudgeLeft": "Sola kaydır",
       "nudgeRight": "Sağa kaydır",
       "octaveDown": "Bir oktav aşağı",
       "octaveUp": "Bir oktav yukarı",
-      "selectAll": "Tümünü seç"
+      "quantize": "Notaları kuantize et",
+      "reverseNotes": "Notaları ters çevir",
+      "selectAll": "Tümünü seç",
+      "toScale": "Notaları gama getir"
     },
     "panel": {
       "editor": "Düzenleyiciyi göster ya da gizle",

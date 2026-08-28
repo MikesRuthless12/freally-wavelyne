@@ -5,7 +5,9 @@
 //! model's note builders have been tested since Phase 3 and were reachable from
 //! nothing, which is the shape this whole phase keeps finding.
 
-use ronin_app::editor::{self, EditorEdit, NewNote, NoteMove, NotePitch, NoteVelocity};
+use ronin_app::editor::{
+    self, EditorEdit, NewNote, NoteMove, NotePitch, NoteTransform, NoteVelocity,
+};
 use ronin_project::project::{Project, ScaleKind};
 use ronin_project::source::MidiSource;
 use ronin_project::track::{Track, TrackKind};
@@ -345,4 +347,209 @@ fn an_identifier_that_is_not_one_is_refused_with_a_sentence() {
     )
     .expect_err("refused");
     assert!(bad.contains("pattern"), "{bad}");
+}
+
+/// The notes of a pattern, in time order.
+fn notes_of(project: &Project, source: MidiSourceId) -> Vec<ronin_project::source::Note> {
+    let mut held: Vec<ronin_project::source::Note> = match project.midi_source(source) {
+        Some(pattern) => pattern.notes.values().cloned().collect(),
+        None => panic!("the pattern went away"),
+    };
+    held.sort_by_key(|note| (note.start_tick, note.pitch));
+    held
+}
+
+#[test]
+fn a_transform_over_the_whole_pattern_is_one_operation() {
+    // ⛔ *"Each is one undo step"* — FR-021. Two notes, one operation, and the
+    // count is the assertion rather than a comment.
+    let (mut project, source, _) = session();
+    let gesture = match editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Invert { axis: 60 },
+        },
+    ) {
+        Ok(gesture) => gesture,
+        Err(error) => panic!("the editor refused it: {error}"),
+    };
+    let op = commit(&mut project, gesture, 4);
+    assert_eq!(op.edits.len(), 2, "one edit per note, in ONE operation");
+
+    let pitches: Vec<u8> = notes_of(&project, source)
+        .iter()
+        .map(|note| note.pitch)
+        .collect();
+    assert_eq!(pitches, vec![60, 56]);
+}
+
+#[test]
+fn an_empty_selection_means_the_whole_pattern() {
+    // ⛔ A producer who presses Quantize with nothing selected means *this
+    // phrase*. A refusal there is a refusal for the commonest case.
+    let (mut project, source, _) = session();
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Stretch { factor: 2.0 },
+        },
+        4,
+    );
+    let starts: Vec<u64> = notes_of(&project, source)
+        .iter()
+        .map(|note| note.start_tick)
+        .collect();
+    assert_eq!(starts, vec![0, 1920]);
+}
+
+#[test]
+fn a_transform_over_a_selection_leaves_the_rest_alone() {
+    // ⚠ The SECOND note, not the first: the first sits at pitch 60 and an
+    // inversion about 60 leaves it exactly where it was — so the gesture would
+    // commit nothing and this test would be asserting on an edit that never
+    // happened.
+    let (mut project, source, _) = session();
+    let second = notes_of(&project, source)[1].id;
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: vec![second.to_string()],
+            transform: NoteTransform::Invert { axis: 60 },
+        },
+        4,
+    );
+    let pitches: Vec<u8> = notes_of(&project, source)
+        .iter()
+        .map(|note| note.pitch)
+        .collect();
+    assert_eq!(
+        pitches,
+        vec![60, 56],
+        "the first note should be untouched and the second inverted"
+    );
+}
+
+#[test]
+fn to_scale_uses_the_projects_own_scale() {
+    // ⛔ The scale is a project setting — that is the whole reason it lives
+    // there rather than in a panel. A transform with its own copy would drift.
+    let (mut project, source, _) = session();
+    apply(
+        &mut project,
+        &EditorEdit::SetScale {
+            root: 2,
+            kind: ScaleKind::Major,
+        },
+        4,
+    );
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::ToScale,
+        },
+        5,
+    );
+    // ⚠ D major has no C natural (60); the nearest degree above is C#(61).
+    let pitches: Vec<u8> = notes_of(&project, source)
+        .iter()
+        .map(|note| note.pitch)
+        .collect();
+    assert_eq!(pitches, vec![61, 64]);
+}
+
+#[test]
+fn a_transform_naming_a_note_that_is_not_there_is_refused() {
+    // ⚠ Rather than quietly transforming the ones it could find: a producer
+    // whose selection went stale should be told, not given a partial edit.
+    let (project, source, _) = session();
+    let refused = editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: vec![ronin_project::NoteId::new().to_string()],
+            transform: NoteTransform::Reverse,
+        },
+    );
+    assert!(refused.is_err());
+}
+
+#[test]
+fn a_transform_with_arguments_that_mean_nothing_is_refused() {
+    // ⛔ These cross the seam, so they are untrusted input. A grid of zero, a
+    // stretch of zero and a `NaN` strength are each a gesture that cannot be
+    // carried out, and a refusal names it rather than silently doing nothing.
+    let (project, source, _) = session();
+    for transform in [
+        NoteTransform::Quantize {
+            grid: 0,
+            strength: 1.0,
+            swing: 0.0,
+        },
+        NoteTransform::Quantize {
+            grid: 480,
+            strength: f64::NAN,
+            swing: 0.0,
+        },
+        NoteTransform::Stretch { factor: 0.0 },
+        NoteTransform::Stretch {
+            factor: f64::INFINITY,
+        },
+    ] {
+        assert!(
+            editor::gesture(
+                &project,
+                AuthorId::nil(),
+                &EditorEdit::Transform {
+                    source: source.to_string(),
+                    notes: Vec::new(),
+                    transform: transform.clone(),
+                },
+            )
+            .is_err(),
+            "{transform:?} should have been refused"
+        );
+    }
+}
+
+#[test]
+fn a_transform_on_a_pattern_that_is_not_there_is_refused() {
+    let (project, _, _) = session();
+    assert!(editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::Transform {
+            source: MidiSourceId::new().to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Legato,
+        },
+    )
+    .is_err());
+}
+
+#[test]
+fn a_transform_over_an_empty_pattern_is_refused_rather_than_committing_nothing() {
+    let mut project = Project::new(AuthorId::nil(), "Roll", 0);
+    let pattern = MidiSource::empty("Empty", BAR);
+    let source = pattern.id;
+    commit(&mut project, ops::add_midi_source(pattern), 1);
+
+    assert!(editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Reverse,
+        },
+    )
+    .is_err());
 }

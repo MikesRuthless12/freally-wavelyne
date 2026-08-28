@@ -91,6 +91,16 @@
       "erase": "Wymaż",
       "select": "Zaznacz"
     },
+    "transform": "Przekształć",
+    "transforms": {
+      "humanize": "Humanizuj",
+      "invert": "Odwróć w pionie",
+      "legato": "Legato",
+      "quantize": "Kwantyzuj",
+      "reverse": "Odwróć",
+      "stretch": "Rozciągnij",
+      "toScale": "Do skali"
+    },
     "truncated": "Ten wzorzec ma więcej nut, niż rysuje edytor. Wszystkie tam są i nadal grają.",
     "velocity": "Dynamika",
     "waveform": "Przebieg {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Usuń zaznaczone",
       "duplicateAfter": "Powiel za",
       "duplicateInPlace": "Powiel w miejscu",
+      "humanize": "Humanizuj nuty",
+      "legato": "Legato",
       "moveDown": "O ścieżkę w dół",
       "moveUp": "O ścieżkę w górę",
       "nudgeLeft": "Przesuń w lewo",
       "nudgeRight": "Przesuń w prawo",
       "octaveDown": "O oktawę w dół",
       "octaveUp": "O oktawę w górę",
-      "selectAll": "Zaznacz wszystko"
+      "quantize": "Kwantyzuj nuty",
+      "reverseNotes": "Odwróć nuty",
+      "selectAll": "Zaznacz wszystko",
+      "toScale": "Przenieś nuty do skali"
     },
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",

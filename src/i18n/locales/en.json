@@ -91,6 +91,16 @@
       "erase": "Erase",
       "select": "Select"
     },
+    "transform": "Transform",
+    "transforms": {
+      "humanize": "Humanize",
+      "invert": "Invert",
+      "legato": "Legato",
+      "quantize": "Quantize",
+      "reverse": "Reverse",
+      "stretch": "Stretch",
+      "toScale": "To the scale"
+    },
     "truncated": "This pattern has more notes than the editor draws. Everything is still there and still plays.",
     "velocity": "Velocity",
     "waveform": "Waveform of {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Delete what is selected",
       "duplicateAfter": "Duplicate after",
       "duplicateInPlace": "Duplicate in place",
+      "humanize": "Humanize the notes",
+      "legato": "Legato",
       "moveDown": "Move down a track",
       "moveUp": "Move up a track",
       "nudgeLeft": "Nudge left",
       "nudgeRight": "Nudge right",
       "octaveDown": "Down an octave",
       "octaveUp": "Up an octave",
-      "selectAll": "Select everything"
+      "quantize": "Quantize the notes",
+      "reverseNotes": "Reverse the notes",
+      "selectAll": "Select everything",
+      "toScale": "Move the notes to the scale"
     },
     "panel": {
       "editor": "Show or hide the Editor",

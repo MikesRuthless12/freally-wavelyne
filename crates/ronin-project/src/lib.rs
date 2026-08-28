@@ -43,6 +43,7 @@ pub mod source;
 pub mod template;
 pub mod timeline;
 pub mod track;
+pub mod transform;
 
 pub use clip::{Clip, ClipContent};
 pub use history::History;

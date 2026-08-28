@@ -3,6 +3,7 @@ import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
 import type { NoteMove } from "./NoteMove";
 import type { NotePitch } from "./NotePitch";
+import type { NoteTransform } from "./NoteTransform";
 import type { NoteVelocity } from "./NoteVelocity";
 import type { ScaleKind } from "./ScaleKind";
 
@@ -21,7 +22,19 @@ source: string,
 /**
  * The notes to add.
  */
-notes: Array<NewNote>, } | { "do": "removeNotes", 
+notes: Array<NewNote>, } | { "do": "transform", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Which notes, or none for all of them.
+ */
+notes: Array<string>, 
+/**
+ * What to do to them.
+ */
+transform: NoteTransform, } | { "do": "removeNotes", 
 /**
  * Which pattern.
  */

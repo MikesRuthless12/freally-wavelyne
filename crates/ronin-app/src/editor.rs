@@ -20,6 +20,7 @@ use ronin_project::id::{ClipId, MidiSourceId, NoteId};
 use ronin_project::op::{Edit, OpKind};
 use ronin_project::project::{Project, Scale, ScaleKind};
 use ronin_project::source::Note;
+use ronin_project::transform;
 use ronin_project::{clip::ClipContent, ops, AuthorId};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -118,7 +119,9 @@ pub struct EditorView {
 /// ⚠ One enum, mirroring `ArrangementEdit`, so the front end has one door per
 /// surface rather than one command per verb — and every arm is **one operation
 /// and one undo press**, as FR-021 requires of every item in its list.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+// ⚠ `PartialEq` without `Eq`: `NoteTransform` carries a quantize strength and
+// a stretch factor, which are fractions. `Eq` bought this wire type nothing.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "do", rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub enum EditorEdit {
@@ -128,6 +131,20 @@ pub enum EditorEdit {
         source: String,
         /// The notes to add.
         notes: Vec<NewNote>,
+    },
+    /// ⛔ **Runs one transform over some notes** — TASK-056, FR-021.
+    ///
+    /// ⛔ **One transform, one operation, one press of undo**, however many
+    /// notes it touched. ⚠ An EMPTY `notes` means *the whole pattern* — which
+    /// is what a producer means by "quantize this" with nothing selected, and
+    /// avoids a refusal for the commonest case.
+    Transform {
+        /// Which pattern.
+        source: String,
+        /// Which notes, or none for all of them.
+        notes: Vec<String>,
+        /// What to do to them.
+        transform: NoteTransform,
     },
     /// Removes notes.
     RemoveNotes {
@@ -301,6 +318,54 @@ pub struct EditorGainPoint {
     pub tick: u64,
     /// The gain there, 0.0 to 1.0. ⚠ Zero is silence.
     pub gain: f32,
+}
+
+/// ⛔ **The seven note transforms** — TASK-056, FR-021.
+///
+/// ⚠ Each carries its own arguments rather than sharing one bag of optional
+/// numbers: a `strength` that means nothing to `Invert` is a field every reader
+/// has to know to ignore, and a caller can set by accident.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "do")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum NoteTransform {
+    /// ⛔ Upside down about a pitch. ⚠ A pitch, never "the middle".
+    Invert {
+        /// The pitch to fold about.
+        axis: u8,
+    },
+    /// ⛔ Backwards, across the notes' own span.
+    Reverse,
+    /// ⛔ Scaled in time about the first note.
+    Stretch {
+        /// How much. ⚠ Bounded — see `transform::MAX_STRETCH`.
+        factor: f64,
+    },
+    /// ⛔ Every note reaches the next one on its own pitch.
+    Legato,
+    /// ⛔ Pulled towards the grid, by `strength`, with `swing`.
+    Quantize {
+        /// The grid, in ticks.
+        #[ts(type = "number")]
+        grid: u64,
+        /// How far towards it, 0.0 to 1.0.
+        strength: f64,
+        /// How far the odd positions are pushed later, 0.0 to 1.0.
+        swing: f64,
+    },
+    /// ⛔ The feel put back. ⚠ Seeded, so it is reproducible.
+    Humanize {
+        /// The most a note may move, in ticks.
+        #[ts(type = "number")]
+        timing: u64,
+        /// The most a velocity may change.
+        velocity: u8,
+        /// ⛔ The seed. ⚠ The SAME seed gives the same notes everywhere.
+        #[ts(type = "number")]
+        seed: u32,
+    },
+    /// ⛔ Every note to the nearest pitch in the project's scale.
+    ToScale,
 }
 
 /// ⛔ **Every gesture the audio clip editor makes.**
@@ -834,6 +899,78 @@ pub fn gesture(
                 })
                 .collect::<Vec<Note>>();
             Ok(ops::add_notes(id, made))
+        }
+
+        EditorEdit::Transform {
+            source,
+            notes,
+            transform,
+        } => {
+            let id = pattern_id(source)?;
+            let pattern = project
+                .midi_source(id)
+                .ok_or_else(|| "there is no such pattern".to_owned())?;
+
+            // ⚠ An EMPTY selection means the whole pattern. A producer who
+            // presses Quantize with nothing selected means "this phrase", and a
+            // refusal there is a refusal for the commonest case.
+            let wanted: Vec<Note> = if notes.is_empty() {
+                pattern.notes.values().cloned().collect()
+            } else {
+                let ids = note_ids(notes)?;
+                ids.iter()
+                    .map(|each| {
+                        pattern
+                            .notes
+                            .get(each)
+                            .cloned()
+                            .ok_or_else(|| "one of those notes is not there".to_owned())
+                    })
+                    .collect::<Result<Vec<Note>, EditError>>()?
+            };
+            if wanted.is_empty() {
+                return Err("there are no notes to transform".to_owned());
+            }
+            // ⛔ Sorted, so a transform that reads its neighbours — legato —
+            // sees the phrase in the order it is played rather than in whatever
+            // order a map iterated.
+            let mut wanted = wanted;
+            wanted.sort_by_key(|note| (note.start_tick, note.pitch));
+
+            let made = match transform {
+                NoteTransform::Invert { axis } => transform::invert(&wanted, *axis),
+                NoteTransform::Reverse => transform::reverse(&wanted),
+                NoteTransform::Stretch { factor } => {
+                    if !factor.is_finite() || *factor <= 0.0 {
+                        return Err("a stretch needs a factor above zero".to_owned());
+                    }
+                    transform::stretch(&wanted, *factor)
+                }
+                NoteTransform::Legato => transform::legato(&wanted),
+                NoteTransform::Quantize {
+                    grid,
+                    strength,
+                    swing,
+                } => {
+                    if *grid == 0 {
+                        return Err("a quantize needs a grid".to_owned());
+                    }
+                    if !strength.is_finite() || !swing.is_finite() {
+                        return Err("a quantize needs real numbers".to_owned());
+                    }
+                    transform::quantize(&wanted, *grid, *strength, *swing)
+                }
+                NoteTransform::Humanize {
+                    timing,
+                    velocity,
+                    seed,
+                } => transform::humanize(&wanted, *timing, *velocity, u64::from(*seed)),
+                NoteTransform::ToScale => {
+                    transform::transpose_to_scale(&wanted, &project.settings().scale)
+                }
+            };
+
+            Ok(ops::write_notes(id, made))
         }
 
         EditorEdit::RemoveNotes { source, notes } => {

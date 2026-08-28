@@ -91,6 +91,16 @@
       "erase": "Cancella",
       "select": "Seleziona"
     },
+    "transform": "Trasforma",
+    "transforms": {
+      "humanize": "Umanizza",
+      "invert": "Rivolta",
+      "legato": "Legato",
+      "quantize": "Quantizza",
+      "reverse": "Inverti",
+      "stretch": "Allunga",
+      "toScale": "Alla scala"
+    },
     "truncated": "Questo pattern ha più note di quante ne disegni l’editor. Ci sono tutte e suonano ancora.",
     "velocity": "Dinamica",
     "waveform": "Forma d'onda di {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Elimina la selezione",
       "duplicateAfter": "Duplica dopo",
       "duplicateInPlace": "Duplica sul posto",
+      "humanize": "Umanizza le note",
+      "legato": "Legato",
       "moveDown": "Giù di una traccia",
       "moveUp": "Su di una traccia",
       "nudgeLeft": "Sposta a sinistra",
       "nudgeRight": "Sposta a destra",
       "octaveDown": "Giù di un’ottava",
       "octaveUp": "Su di un’ottava",
-      "selectAll": "Seleziona tutto"
+      "quantize": "Quantizza le note",
+      "reverseNotes": "Inverti le note",
+      "selectAll": "Seleziona tutto",
+      "toScale": "Porta le note sulla scala"
     },
     "panel": {
       "editor": "Mostra o nascondi l'Editor",

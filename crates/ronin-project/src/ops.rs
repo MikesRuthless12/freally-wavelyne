@@ -1276,6 +1276,36 @@ pub fn remove_cc_lane(source: MidiSourceId, controller: u8) -> Gesture {
     )
 }
 
+/// ⛔ **Writes a set of notes back into a pattern, whole** — TASK-056.
+///
+/// ⛔ **ONE operation, however many notes it touched.** A transform over forty
+/// notes is one press of undo. That is not a convention the caller has to
+/// remember: it is what "one gesture" means here, and the whole reason the
+/// transforms in [`crate::transform`] are pure functions that hand back notes.
+///
+/// ⚠ **The ids do not change**, so a note that was selected before a transform
+/// is still selected after it. A transform that rewrote identities would
+/// silently clear the selection and make the second of two transforms apply to
+/// nothing.
+#[must_use]
+pub fn write_notes(source: MidiSourceId, notes: Vec<Note>) -> Gesture {
+    (
+        OpKind::EditNotes,
+        notes
+            .into_iter()
+            .map(|note| {
+                edit(
+                    Target::Note {
+                        source,
+                        id: note.id,
+                    },
+                    Value::Note(Box::new(note)),
+                )
+            })
+            .collect(),
+    )
+}
+
 /// Takes notes out of a pattern.
 #[must_use]
 pub fn remove_notes(source: MidiSourceId, ids: &[NoteId]) -> Gesture {

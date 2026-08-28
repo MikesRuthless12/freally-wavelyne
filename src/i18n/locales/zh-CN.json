@@ -91,6 +91,16 @@
       "erase": "擦除",
       "select": "选择"
     },
+    "transform": "变换",
+    "transforms": {
+      "humanize": "人性化",
+      "invert": "倒影",
+      "legato": "连奏",
+      "quantize": "量化",
+      "reverse": "倒序",
+      "stretch": "伸缩",
+      "toScale": "对齐音阶"
+    },
     "truncated": "该乐句的音符多于编辑器所绘制的数量。它们都还在，也照常播放。",
     "velocity": "力度",
     "waveform": "{{name}} 的波形"
@@ -316,13 +326,18 @@
       "delete": "删除所选",
       "duplicateAfter": "在其后复制",
       "duplicateInPlace": "原位复制",
+      "humanize": "人性化音符",
+      "legato": "连奏",
       "moveDown": "下移一个轨道",
       "moveUp": "上移一个轨道",
       "nudgeLeft": "左移",
       "nudgeRight": "右移",
       "octaveDown": "降低一个八度",
       "octaveUp": "升高一个八度",
-      "selectAll": "全选"
+      "quantize": "量化音符",
+      "reverseNotes": "音符倒序",
+      "selectAll": "全选",
+      "toScale": "将音符对齐音阶"
     },
     "panel": {
       "editor": "显示或隐藏编辑器",

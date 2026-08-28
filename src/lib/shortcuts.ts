@@ -43,6 +43,11 @@ export type ShortcutId =
   | 'arrangement.end'
   // ⛔ The editor gesture set — TASK-054, FR-021. One set across the
   // arrangement, the piano roll, the drum grid and the automation lane.
+  | 'editor.quantize'
+  | 'editor.humanize'
+  | 'editor.legato'
+  | 'editor.reverseNotes'
+  | 'editor.toScale'
   | 'editor.selectAll'
   | 'editor.clearSelection'
   | 'editor.delete'
@@ -154,6 +159,15 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // handler behind it is a shortcut the Settings list promises and nothing
   // delivers. ⚠ The arrangement leaves it alone — a track is not an octave —
   // so it does nothing there, which is honest rather than surprising.
+  // ⛔ **The five transforms a producer reaches for by muscle memory** —
+  // TASK-056. ⚠ The other two (invert, stretch) take an argument nobody can
+  // supply from a key, so they live in the toolbar only. A shortcut that
+  // guessed the argument would be a shortcut that did the wrong thing quickly.
+  { id: 'editor.quantize', chord: 'Mod+U', group: 'editor' },
+  { id: 'editor.humanize', chord: 'Mod+Shift+U', group: 'editor' },
+  { id: 'editor.legato', chord: 'Mod+L', group: 'editor' },
+  { id: 'editor.reverseNotes', chord: 'Mod+R', group: 'editor' },
+  { id: 'editor.toScale', chord: 'Mod+K', group: 'editor' },
   { id: 'editor.selectAll', chord: 'Mod+A', group: 'editor' },
   { id: 'editor.clearSelection', chord: 'Escape', group: 'editor' },
   { id: 'editor.delete', chord: 'Delete', group: 'editor', also: 'Backspace' },

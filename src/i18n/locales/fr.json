@@ -91,6 +91,16 @@
       "erase": "Effacer",
       "select": "Sélectionner"
     },
+    "transform": "Transformer",
+    "transforms": {
+      "humanize": "Humaniser",
+      "invert": "Renverser",
+      "legato": "Legato",
+      "quantize": "Quantifier",
+      "reverse": "Inverser",
+      "stretch": "Étirer",
+      "toScale": "Vers la gamme"
+    },
     "truncated": "Ce motif contient plus de notes que l’éditeur n’en dessine. Tout est là et tout se joue.",
     "velocity": "Vélocité",
     "waveform": "Forme d’onde de {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Supprimer la sélection",
       "duplicateAfter": "Dupliquer après",
       "duplicateInPlace": "Dupliquer sur place",
+      "humanize": "Humaniser les notes",
+      "legato": "Legato",
       "moveDown": "Descendre d’une piste",
       "moveUp": "Monter d’une piste",
       "nudgeLeft": "Décaler vers la gauche",
       "nudgeRight": "Décaler vers la droite",
       "octaveDown": "Descendre d’une octave",
       "octaveUp": "Monter d’une octave",
-      "selectAll": "Tout sélectionner"
+      "quantize": "Quantifier les notes",
+      "reverseNotes": "Inverser les notes",
+      "selectAll": "Tout sélectionner",
+      "toScale": "Amener les notes sur la gamme"
     },
     "panel": {
       "editor": "Afficher ou masquer l'Éditeur",

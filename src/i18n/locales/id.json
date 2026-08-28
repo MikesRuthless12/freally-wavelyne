@@ -91,6 +91,16 @@
       "erase": "Hapus",
       "select": "Pilih"
     },
+    "transform": "Transformasi",
+    "transforms": {
+      "humanize": "Humanisasi",
+      "invert": "Inversi",
+      "legato": "Legato",
+      "quantize": "Kuantisasi",
+      "reverse": "Balik",
+      "stretch": "Regangkan",
+      "toScale": "Ke tangga nada"
+    },
     "truncated": "Pola ini punya lebih banyak not daripada yang digambar editor. Semuanya masih ada dan tetap berbunyi.",
     "velocity": "Kekuatan tekan",
     "waveform": "Bentuk gelombang {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Hapus yang dipilih",
       "duplicateAfter": "Gandakan setelahnya",
       "duplicateInPlace": "Gandakan di tempat",
+      "humanize": "Humanisasi not",
+      "legato": "Legato",
       "moveDown": "Turun satu trek",
       "moveUp": "Naik satu trek",
       "nudgeLeft": "Geser ke kiri",
       "nudgeRight": "Geser ke kanan",
       "octaveDown": "Turun satu oktaf",
       "octaveUp": "Naik satu oktaf",
-      "selectAll": "Pilih semua"
+      "quantize": "Kuantisasi not",
+      "reverseNotes": "Balik urutan not",
+      "selectAll": "Pilih semua",
+      "toScale": "Pindahkan not ke tangga nada"
     },
     "panel": {
       "editor": "Tampilkan atau sembunyikan Penyunting",

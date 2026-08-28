@@ -91,6 +91,16 @@
       "erase": "محو",
       "select": "تحديد"
     },
+    "transform": "تحويل",
+    "transforms": {
+      "humanize": "أنسِن",
+      "invert": "قلب",
+      "legato": "ليجاتو",
+      "quantize": "كَمّ",
+      "reverse": "عكس",
+      "stretch": "تمديد",
+      "toScale": "إلى السلّم"
+    },
     "truncated": "يحتوي هذا النمط على نغمات أكثر مما يرسمه المحرر. كل شيء موجود ويُشغَّل.",
     "velocity": "شدّة الضغط",
     "waveform": "الشكل الموجي لـ {{name}}"
@@ -316,13 +326,18 @@
       "delete": "حذف المحدد",
       "duplicateAfter": "تكرار بعده",
       "duplicateInPlace": "تكرار في مكانه",
+      "humanize": "أنسِن النغمات",
+      "legato": "ليجاتو",
       "moveDown": "نقل إلى المسار الأسفل",
       "moveUp": "نقل إلى المسار الأعلى",
       "nudgeLeft": "إزاحة لليسار",
       "nudgeRight": "إزاحة لليمين",
       "octaveDown": "أوكتاف للأسفل",
       "octaveUp": "أوكتاف للأعلى",
-      "selectAll": "تحديد الكل"
+      "quantize": "كَمّ النغمات",
+      "reverseNotes": "عكس النغمات",
+      "selectAll": "تحديد الكل",
+      "toScale": "نقل النغمات إلى السلّم"
     },
     "panel": {
       "editor": "إظهار أو إخفاء المحرّر",

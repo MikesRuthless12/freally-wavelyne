@@ -91,6 +91,16 @@
       "erase": "Apagar",
       "select": "Selecionar"
     },
+    "transform": "Transformar",
+    "transforms": {
+      "humanize": "Humanizar",
+      "invert": "Inverter verticalmente",
+      "legato": "Legato",
+      "quantize": "Quantizar",
+      "reverse": "Inverter",
+      "stretch": "Esticar",
+      "toScale": "Para a escala"
+    },
     "truncated": "Este padrão tem mais notas do que o editor desenha. Tudo continua lá e continua tocando.",
     "velocity": "Velocidade",
     "waveform": "Forma de onda de {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Excluir o que está selecionado",
       "duplicateAfter": "Duplicar depois",
       "duplicateInPlace": "Duplicar no lugar",
+      "humanize": "Humanizar as notas",
+      "legato": "Legato",
       "moveDown": "Descer uma faixa",
       "moveUp": "Subir uma faixa",
       "nudgeLeft": "Deslocar para a esquerda",
       "nudgeRight": "Deslocar para a direita",
       "octaveDown": "Descer uma oitava",
       "octaveUp": "Subir uma oitava",
-      "selectAll": "Selecionar tudo"
+      "quantize": "Quantizar as notas",
+      "reverseNotes": "Inverter as notas",
+      "selectAll": "Selecionar tudo",
+      "toScale": "Levar as notas para a escala"
     },
     "panel": {
       "editor": "Mostrar ou ocultar o Editor",

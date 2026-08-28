@@ -54,6 +54,14 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **"Legato" is ITALIAN, and every one of these took it unchanged.** It is
+  // the word printed on the score in all of them — a "translation" like German
+  // *Bindebogen* names the slur mark rather than the articulation, and would be
+  // a worse word for the button than the one a musician already reads.
+  // ⚠ Not a shortcut: Arabic, Hindi, Japanese, Korean, Russian, Ukrainian and
+  // Chinese all transliterate or translate it, and they are still checked.
+  'editor.transforms.legato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'shortcuts.editor.legato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   // "Editor" is the ordinary word for one in all five, and it is what every
   // other DAW's localised UI uses. ⚠ Not a shortcut: Indonesian, Polish,
   // Turkish and the rest are translated, and they are still checked.
@@ -200,6 +208,17 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'blues',
     'chromatic',
   ],
+  // ⛔ **The note transforms** — TASK-056. Every one of the seven, including
+  // the two the toolbar reaches and the keyboard cannot.
+  'editor.transforms': [
+    'quantize',
+    'humanize',
+    'legato',
+    'reverse',
+    'toScale',
+    'invert',
+    'stretch',
+  ],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.
   snap: ['adaptive', 'bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   // The arrangement's tool row.
@@ -213,6 +232,11 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // languages was not looking at half the table. Found while adding the
   // arrangement's two.
   shortcuts: [
+    'editor.quantize',
+    'editor.humanize',
+    'editor.legato',
+    'editor.reverseNotes',
+    'editor.toScale',
     'panel.explorer',
     'panel.generators',
     'panel.editor',

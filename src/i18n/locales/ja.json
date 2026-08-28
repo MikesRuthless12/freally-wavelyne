@@ -91,6 +91,16 @@
       "erase": "消去",
       "select": "選択"
     },
+    "transform": "変形",
+    "transforms": {
+      "humanize": "ヒューマナイズ",
+      "invert": "反転",
+      "legato": "レガート",
+      "quantize": "クオンタイズ",
+      "reverse": "逆順",
+      "stretch": "伸縮",
+      "toScale": "スケールに合わせる"
+    },
     "truncated": "このパターンにはエディターが描く数を超えるノートがあります。すべて残っており再生されます。",
     "velocity": "ベロシティ",
     "waveform": "{{name}} の波形"
@@ -316,13 +326,18 @@
       "delete": "選択したものを削除",
       "duplicateAfter": "後ろに複製",
       "duplicateInPlace": "その場に複製",
+      "humanize": "ノートをヒューマナイズ",
+      "legato": "レガート",
       "moveDown": "一つ下のトラックへ",
       "moveUp": "一つ上のトラックへ",
       "nudgeLeft": "左へずらす",
       "nudgeRight": "右へずらす",
       "octaveDown": "1オクターブ下へ",
       "octaveUp": "1オクターブ上へ",
-      "selectAll": "すべてを選択"
+      "quantize": "ノートをクオンタイズ",
+      "reverseNotes": "ノートを逆順に",
+      "selectAll": "すべてを選択",
+      "toScale": "ノートをスケールに合わせる"
     },
     "panel": {
       "editor": "エディターの表示を切り替え",

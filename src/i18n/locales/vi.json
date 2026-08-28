@@ -91,6 +91,16 @@
       "erase": "Xoá",
       "select": "Chọn"
     },
+    "transform": "Biến đổi",
+    "transforms": {
+      "humanize": "Nhân tính hoá",
+      "invert": "Nghịch đảo",
+      "legato": "Legato",
+      "quantize": "Lượng tử hoá",
+      "reverse": "Đảo ngược",
+      "stretch": "Kéo giãn",
+      "toScale": "Về thang âm"
+    },
     "truncated": "Mẫu này có nhiều nốt hơn số mà trình sửa vẽ ra. Tất cả vẫn còn và vẫn phát.",
     "velocity": "Lực nhấn",
     "waveform": "Dạng sóng của {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Xoá phần đã chọn",
       "duplicateAfter": "Nhân bản phía sau",
       "duplicateInPlace": "Nhân bản tại chỗ",
+      "humanize": "Nhân tính hoá các nốt",
+      "legato": "Legato",
       "moveDown": "Xuống một track",
       "moveUp": "Lên một track",
       "nudgeLeft": "Đẩy sang trái",
       "nudgeRight": "Đẩy sang phải",
       "octaveDown": "Xuống một quãng tám",
       "octaveUp": "Lên một quãng tám",
-      "selectAll": "Chọn tất cả"
+      "quantize": "Lượng tử hoá các nốt",
+      "reverseNotes": "Đảo ngược các nốt",
+      "selectAll": "Chọn tất cả",
+      "toScale": "Đưa các nốt về thang âm"
     },
     "panel": {
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",

@@ -91,6 +91,16 @@
       "erase": "Löschen",
       "select": "Auswählen"
     },
+    "transform": "Transformieren",
+    "transforms": {
+      "humanize": "Humanisieren",
+      "invert": "Spiegeln",
+      "legato": "Legato",
+      "quantize": "Quantisieren",
+      "reverse": "Umkehren",
+      "stretch": "Dehnen",
+      "toScale": "Auf die Tonleiter"
+    },
     "truncated": "Dieses Pattern hat mehr Noten, als der Editor zeichnet. Es ist alles da und klingt weiterhin.",
     "velocity": "Anschlagstärke",
     "waveform": "Wellenform von {{name}}"
@@ -316,13 +326,18 @@
       "delete": "Auswahl löschen",
       "duplicateAfter": "Dahinter duplizieren",
       "duplicateInPlace": "An Ort und Stelle duplizieren",
+      "humanize": "Noten humanisieren",
+      "legato": "Legato",
       "moveDown": "Eine Spur nach unten",
       "moveUp": "Eine Spur nach oben",
       "nudgeLeft": "Nach links schieben",
       "nudgeRight": "Nach rechts schieben",
       "octaveDown": "Eine Oktave tiefer",
       "octaveUp": "Eine Oktave höher",
-      "selectAll": "Alles auswählen"
+      "quantize": "Noten quantisieren",
+      "reverseNotes": "Noten umkehren",
+      "selectAll": "Alles auswählen",
+      "toScale": "Noten auf die Tonleiter legen"
     },
     "panel": {
       "editor": "Editor ein- oder ausblenden",
