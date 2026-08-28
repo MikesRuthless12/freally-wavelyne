@@ -48,6 +48,7 @@
     },
     "ccLane": "Corsia controller {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Cancella l'inviluppo",
     "clearLane": "Cancella questa corsia",
     "fold": "Riduci alla scala",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatonica minore",
       "phrygian": "Frigio"
     },
+    "normalize": "Normalizza",
     "nothingOpen": "Fai doppio clic su un clip nell’arrangiamento per modificarne il contenuto.",
+    "rateMismatch": "Questo file è a {{source}} Hz e la sessione gira a {{session}} Hz, quindi suona alla velocità sbagliata finché non viene convertito.",
+    "reverse": "Inverti",
     "roll": "Piano roll di {{name}}",
     "scale": "Scala",
     "scaleKind": "Tipo di scala",
@@ -86,7 +90,8 @@
       "select": "Seleziona"
     },
     "truncated": "Questo pattern ha più note di quante ne disegni l’editor. Ci sono tutte e suonano ancora.",
-    "velocity": "Dinamica"
+    "velocity": "Dinamica",
+    "waveform": "Forma d'onda di {{name}}"
   },
   "eula": {
     "agree": "Accetto",
@@ -102,6 +107,7 @@
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
     "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
+    "audioEditor": "Disegna un inviluppo di guadagno sulla forma d'onda. Una passata è un annulla, e niente qui tocca il file.",
     "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",

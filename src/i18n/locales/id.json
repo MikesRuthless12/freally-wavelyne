@@ -48,6 +48,7 @@
     },
     "ccLane": "Jalur pengendali {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Hapus selubung",
     "clearLane": "Hapus jalur ini",
     "fold": "Lipat ke tangga nada",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatonik minor",
       "phrygian": "Frigia"
     },
+    "normalize": "Normalkan",
     "nothingOpen": "Klik dua kali sebuah klip di aransemen untuk menyunting isinya.",
+    "rateMismatch": "Berkas ini {{source}} Hz sedangkan sesi berjalan di {{session}} Hz, jadi diputar pada kecepatan yang salah sampai dikonversi.",
+    "reverse": "Balik",
     "roll": "Piano roll untuk {{name}}",
     "scale": "Tangga nada",
     "scaleKind": "Jenis tangga nada",
@@ -86,7 +90,8 @@
       "select": "Pilih"
     },
     "truncated": "Pola ini punya lebih banyak not daripada yang digambar editor. Semuanya masih ada dan tetap berbunyi.",
-    "velocity": "Kekuatan tekan"
+    "velocity": "Kekuatan tekan",
+    "waveform": "Bentuk gelombang {{name}}"
   },
   "eula": {
     "agree": "Setuju",
@@ -102,6 +107,7 @@
     "addTrack": "Tambahkan trek ke mixer.",
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
     "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
+    "audioEditor": "Gambar selubung gain di atas bentuk gelombang. Satu sapuan satu undo, dan tak ada yang menyentuh berkasnya.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",

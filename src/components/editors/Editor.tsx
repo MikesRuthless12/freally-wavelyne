@@ -1,14 +1,13 @@
 /**
  * ⛔ **The Editor region's contents** — TASK-055.
  *
- * ⛔ **One place decides which editor opens.** Double-clicking a clip opens
- * *its* kind: MIDI → the piano roll, audio → the waveform editor (TASK-055A).
- * That rule is FR-021's and it lives here rather than in the arrangement,
- * because the arrangement's job is to say *which clip* — not to know what is
- * inside it.
+ * ⛔ **One place decides which editor opens, and it is `routing.ts`.** This
+ * region draws whichever panel that rule opened: MIDI → the piano roll, audio →
+ * the waveform editor (TASK-055A).
  *
- * ⚠ Until the audio editor exists, an audio clip is refused by the seam with a
- * sentence that names it, and the sentence is shown rather than swallowed.
+ * ⚠ It reads which store holds a view rather than deciding again. Two places
+ * that both answered "which editor" could answer differently, and the one that
+ * was wrong would be the one a producer was looking at.
  */
 
 import { useMemo } from 'react';
@@ -28,6 +27,12 @@ import {
 } from '../../state/editor';
 import { edit as editNote } from '../../state/editor';
 
+import {
+  dismissEditorProblem as dismissAudioProblem,
+  useAudioEditor,
+} from '../../state/audioEditor';
+
+import { AudioClipEditor } from './audio/AudioClipEditor';
 import { CcLane } from './pianoroll/CcLane';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { VelocityLane } from './pianoroll/VelocityLane';
@@ -88,14 +93,30 @@ export function Editor() {
   const held = useEditor((state) => state.view?.ccLanes);
   const opened = useEditor((state) => state.openCcLanes);
   const lanes = useMemo(() => shownCcLanes(held, opened), [held, opened]);
+  const audio = useAudioEditor((state) => state.view);
+  const audioProblem = useAudioEditor((state) => state.problem);
+
+  // ⛔ An audio clip is open — the waveform editor draws, and says its own
+  // refusals. ⚠ Checked FIRST: `openEditorFor` closes the roll when it opens
+  // this, so both being set is a bug rather than a state to render.
+  if (audio !== undefined) return <AudioClipEditor />;
 
   if (view === undefined) {
     return (
       <div className="ronin-editor">
-        {problem !== undefined && (
+        {/* ⚠ EITHER editor's refusal. A clip the waveform editor would not
+            open leaves nothing showing, so its sentence has to appear on the
+            empty panel or it appears nowhere. */}
+        {(problem ?? audioProblem) !== undefined && (
           <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
-            {problem}
-            <button type="button" onClick={dismissEditorProblem}>
+            {problem ?? audioProblem}
+            <button
+              type="button"
+              onClick={() => {
+                dismissEditorProblem();
+                dismissAudioProblem();
+              }}
+            >
               {t('project.dismiss')}
             </button>
           </p>

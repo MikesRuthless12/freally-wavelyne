@@ -37,7 +37,7 @@ import {
   toggleClip,
   zoomAt,
 } from '../../state/arrangement';
-import { openClip } from '../../state/editor';
+import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
 import { takeEnvelope } from '../../state/takeScope';
@@ -556,12 +556,12 @@ export function Timeline() {
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
 
     // ⛔ **Double-clicking a clip opens ITS kind of editor** — FR-021,
-    // TASK-055. Which editor is the Editor region's decision, not this
-    // surface's: the arrangement says *which clip*, and `editor_view` refuses an
-    // audio clip with a sentence naming the one that will open it (TASK-055A).
+    // TASK-055A. WHICH editor is not this surface's decision: the arrangement
+    // says *which clip* and `openEditorFor` says which panel, in the one place
+    // that rule lives.
     if (hit !== null) {
       showPanel('editor');
-      void openClip(hit.clip.id);
+      void openEditorFor(hit.clip);
       return;
     }
 

@@ -1,0 +1,95 @@
+/**
+ * ⛔ **The routing rule** — TASK-055A, FR-021.
+ *
+ * *"One routing rule, in one place."* These assert that it IS one place: which
+ * editor a clip opens, and that opening one closes the other.
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { editorFor, openEditorFor } from './routing';
+import { resetEditorForTest, useEditor } from '../../state/editor';
+import { resetAudioEditorForTest, useAudioEditor } from '../../state/audioEditor';
+
+vi.mock('../../lib/backend', () => ({
+  callBackend: vi.fn(() => Promise.resolve(undefined)),
+  callBackendResult: vi.fn((name: string) => {
+    if (name === 'editor_view') {
+      return Promise.resolve({
+        value: {
+          clip: 'clip-midi',
+          sourceId: 'pattern',
+          name: 'Verse',
+          lengthTicks: 3840,
+          startTick: 0,
+          ppq: 960,
+          notes: [],
+          ccLanes: [],
+          scale: { root: 0, kind: 'chromatic' },
+          truncated: false,
+          placements: 1,
+        },
+        error: undefined,
+      });
+    }
+    if (name === 'audio_editor_view') {
+      return Promise.resolve({
+        value: {
+          clip: 'clip-audio',
+          sourceId: 'take',
+          name: 'Vocal',
+          lengthTicks: 3840,
+          sourceStartFrame: 0,
+          sourceFrames: 96_000,
+          sourceRate: 48_000,
+          sessionRate: 48_000,
+          ppq: 960,
+          fadeInTicks: 0,
+          fadeOutTicks: 0,
+          gainDb: 0,
+          reversed: false,
+          normalized: false,
+          gainPoints: [],
+        },
+        error: undefined,
+      });
+    }
+    return Promise.resolve({ value: undefined, error: 'no such command' });
+  }),
+}));
+
+describe('which editor a clip opens', () => {
+  beforeEach(() => {
+    resetEditorForTest();
+    resetAudioEditorForTest();
+  });
+
+  it('sends an audio clip to the waveform editor and a MIDI clip to the roll', () => {
+    expect(editorFor({ id: 'a', content: 'audio' })).toBe('audio');
+    expect(editorFor({ id: 'b', content: 'midi' })).toBe('roll');
+  });
+
+  it('opens the waveform editor for an audio clip', async () => {
+    await openEditorFor({ id: 'clip-audio', content: 'audio' });
+    expect(useAudioEditor.getState().view?.clip).toBe('clip-audio');
+  });
+
+  it('opens the roll for a MIDI clip', async () => {
+    await openEditorFor({ id: 'clip-midi', content: 'midi' });
+    expect(useEditor.getState().view?.clip).toBe('clip-midi');
+  });
+
+  it('closes the roll when a waveform opens, and the other way round', async () => {
+    // ⛔ The Editor region draws ONE panel. Two stores both holding a view
+    // leaves the hidden editor's clip open behind it, so an edit made
+    // afterwards lands on a clip nobody can see.
+    await openEditorFor({ id: 'clip-midi', content: 'midi' });
+    await openEditorFor({ id: 'clip-audio', content: 'audio' });
+    expect(useEditor.getState().view).toBeUndefined();
+    expect(useAudioEditor.getState().view).toBeDefined();
+
+    await openEditorFor({ id: 'clip-midi', content: 'midi' });
+    expect(useAudioEditor.getState().view).toBeUndefined();
+    expect(useEditor.getState().view).toBeDefined();
+  });
+});

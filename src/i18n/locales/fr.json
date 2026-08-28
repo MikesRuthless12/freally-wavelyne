@@ -48,6 +48,7 @@
     },
     "ccLane": "Piste de contrôleur {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Effacer l'enveloppe",
     "clearLane": "Effacer cette piste",
     "fold": "Replier sur la gamme",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatonique mineure",
       "phrygian": "Phrygien"
     },
+    "normalize": "Normaliser",
     "nothingOpen": "Double-cliquez sur un clip de l’arrangement pour modifier son contenu.",
+    "rateMismatch": "Ce fichier est à {{source}} Hz et la session tourne à {{session}} Hz : il joue à la mauvaise vitesse tant qu’il n’est pas converti.",
+    "reverse": "Inverser",
     "roll": "Rouleau de piano de {{name}}",
     "scale": "Gamme",
     "scaleKind": "Type de gamme",
@@ -86,7 +90,8 @@
       "select": "Sélectionner"
     },
     "truncated": "Ce motif contient plus de notes que l’éditeur n’en dessine. Tout est là et tout se joue.",
-    "velocity": "Vélocité"
+    "velocity": "Vélocité",
+    "waveform": "Forme d’onde de {{name}}"
   },
   "eula": {
     "agree": "Accepter",
@@ -102,6 +107,7 @@
     "addTrack": "Ajoute une piste à la console.",
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
     "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
+    "audioEditor": "Dessinez une enveloppe de gain sur la forme d’onde. Un balayage, une annulation, et rien ici ne touche au fichier.",
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",

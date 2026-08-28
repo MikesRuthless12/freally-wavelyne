@@ -48,6 +48,7 @@
     },
     "ccLane": "Carril de controlador {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Borrar la envolvente",
     "clearLane": "Borrar este carril",
     "fold": "Plegar a la escala",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatónica menor",
       "phrygian": "Frigia"
     },
+    "normalize": "Normalizar",
     "nothingOpen": "Haz doble clic en un clip del arreglo para editar su contenido.",
+    "rateMismatch": "Este archivo es de {{source}} Hz y la sesión funciona a {{session}} Hz, así que suena a la velocidad equivocada hasta que se convierta.",
+    "reverse": "Invertir",
     "roll": "Rollo de pianola de {{name}}",
     "scale": "Escala",
     "scaleKind": "Tipo de escala",
@@ -86,7 +90,8 @@
       "select": "Seleccionar"
     },
     "truncated": "Este patrón tiene más notas de las que dibuja el editor. Todo sigue ahí y suena igual.",
-    "velocity": "Velocidad"
+    "velocity": "Velocidad",
+    "waveform": "Forma de onda de {{name}}"
   },
   "eula": {
     "agree": "Aceptar",
@@ -102,6 +107,7 @@
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
     "arrangementCanvas": "Arrastra clips para moverlos, sus bordes para recortar y sus esquinas superiores para fundir. Supr elimina la selección.",
+    "audioEditor": "Dibuja una envolvente de ganancia sobre la forma de onda. Un barrido es un deshacer, y nada de esto toca el archivo.",
     "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",

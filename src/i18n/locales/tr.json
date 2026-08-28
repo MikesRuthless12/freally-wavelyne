@@ -48,6 +48,7 @@
     },
     "ccLane": "Kontrolcü şeridi {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Zarfı sil",
     "clearLane": "Bu şeridi sil",
     "fold": "Gama katla",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Minör pentatonik",
       "phrygian": "Frijyen"
     },
+    "normalize": "Normalleştir",
     "nothingOpen": "İçeriğini düzenlemek için düzenlemedeki bir klibe çift tıklayın.",
+    "rateMismatch": "Bu dosya {{source}} Hz, oturum ise {{session}} Hz çalışıyor; dönüştürülene kadar yanlış hızda çalar.",
+    "reverse": "Ters çevir",
     "roll": "{{name}} için piano roll",
     "scale": "Gam",
     "scaleKind": "Gam türü",
@@ -86,7 +90,8 @@
       "select": "Seç"
     },
     "truncated": "Bu kalıpta düzenleyicinin çizdiğinden fazla nota var. Hepsi yerinde ve çalmaya devam ediyor.",
-    "velocity": "Vuruş gücü"
+    "velocity": "Vuruş gücü",
+    "waveform": "{{name}} dalga biçimi"
   },
   "eula": {
     "agree": "Kabul ediyorum",
@@ -102,6 +107,7 @@
     "addTrack": "Miksere bir parça ekler.",
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
     "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
+    "audioEditor": "Dalga biçiminin üzerine bir kazanç zarfı çiz. Bir geçiş bir geri almadır ve burada hiçbir şey dosyaya dokunmaz.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",

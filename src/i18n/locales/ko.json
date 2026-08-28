@@ -48,6 +48,7 @@
     },
     "ccLane": "컨트롤러 레인 {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "엔벨로프 지우기",
     "clearLane": "이 레인 지우기",
     "fold": "음계로 접기",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "단5음 음계",
       "phrygian": "프리지안"
     },
+    "normalize": "노멀라이즈",
     "nothingOpen": "편곡 화면의 클립을 두 번 클릭하면 그 안을 편집할 수 있습니다.",
+    "rateMismatch": "이 파일은 {{source}} Hz이고 세션은 {{session}} Hz로 동작합니다. 변환하기 전까지 잘못된 속도로 재생됩니다.",
+    "reverse": "거꾸로",
     "roll": "{{name}}의 피아노 롤",
     "scale": "음계",
     "scaleKind": "음계 종류",
@@ -86,7 +90,8 @@
       "select": "선택"
     },
     "truncated": "이 패턴에는 편집기가 그리는 것보다 많은 노트가 있습니다. 모두 그대로 있고 재생됩니다.",
-    "velocity": "세기"
+    "velocity": "세기",
+    "waveform": "{{name}}의 파형"
   },
   "eula": {
     "agree": "동의",
@@ -102,6 +107,7 @@
     "addTrack": "믹서에 트랙을 추가합니다.",
     "arm": "이 트랙을 녹음 대기로 두어 다음 테이크가 녹음하도록 합니다. 한 번에 한 트랙만 가능합니다.",
     "arrangementCanvas": "클립을 끌어 옮기고, 가장자리로 다듬고, 위 모서리로 페이드합니다. Delete는 선택을 삭제합니다.",
+    "audioEditor": "파형 위에 게인 엔벨로프를 그립니다. 한 번의 스윕이 한 번의 실행 취소이며, 파일은 전혀 건드리지 않습니다.",
     "ccLane": "프레이즈 전체에 컨트롤러 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
     "fileMenu": "새로 만들기, 열기, 저장, 실행 취소, 그리고 작업해 온 프로젝트.",
     "import": "선택한 오디오 트랙의 재생 헤드 위치에 녹음을 놓습니다.",

@@ -227,6 +227,197 @@ pub struct NoteVelocity {
     pub velocity: u8,
 }
 
+/// ⛔ **What one AUDIO clip looks like** — TASK-055A.
+///
+/// ⚠ The peaks are NOT here. They come from the same cache the arrangement
+/// draws from (`arrangement_peaks`), keyed by source — one read per file rather
+/// than one per surface.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct AudioEditorView {
+    /// Which clip is open.
+    pub clip: String,
+    /// The samples it plays, so the peaks can be fetched.
+    pub source_id: String,
+    /// What the producer calls it.
+    pub name: String,
+    /// How long the clip is, in ticks.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// Where in the source it begins, in FRAMES.
+    #[ts(type = "number")]
+    pub source_start_frame: u64,
+    /// How many frames the source has.
+    #[ts(type = "number")]
+    pub source_frames: u64,
+    /// The rate the file is at. ⛔ See the note on sample-rate conversion.
+    pub source_rate: u32,
+    /// The session's rate, so a mismatch can be SAID rather than discovered.
+    pub session_rate: u32,
+    /// Ticks per quarter note.
+    pub ppq: u32,
+    /// The fade in, in ticks, and its curve.
+    #[ts(type = "number")]
+    pub fade_in_ticks: u64,
+    /// The fade out.
+    #[ts(type = "number")]
+    pub fade_out_ticks: u64,
+    /// The clip's fixed gain, in decibels. ⚠ Distinct from the envelope.
+    pub gain_db: f32,
+    /// ⛔ Plays backwards.
+    pub reversed: bool,
+    /// ⛔ Brought to a peak of 0 dBFS on playback.
+    pub normalized: bool,
+    /// The gain envelope, in ticks from the start of the clip.
+    pub gain_points: Vec<EditorGainPoint>,
+}
+
+/// One point on a clip's gain envelope, as the editor draws it.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorGainPoint {
+    /// Where it sits, in ticks from the start of the clip.
+    #[ts(type = "number")]
+    pub tick: u64,
+    /// The gain there, 0.0 to 1.0. ⚠ Zero is silence.
+    pub gain: f32,
+}
+
+/// ⛔ **Every gesture the audio clip editor makes.**
+///
+/// ⚠ The variants are verbs without a shared `Set` prefix, because the serde
+/// tag is `do` — `do: "setGainPoints"` says "set" twice and the tag is already
+/// the verb.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "do", rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum AudioEditorEdit {
+    /// Play it backwards, or stop.
+    Reverse {
+        /// Which clip.
+        clip: String,
+        /// Whether it plays backwards.
+        on: bool,
+    },
+    /// Bring it to a peak of 0 dBFS on playback, or stop.
+    Normalize {
+        /// Which clip.
+        clip: String,
+        /// Whether it is normalised.
+        on: bool,
+    },
+    /// Move where in the source the clip begins.
+    MoveStart {
+        /// Which clip.
+        clip: String,
+        /// The frame it begins at.
+        #[ts(type = "number")]
+        frame: u64,
+    },
+    /// Replace the gain envelope. ⚠ Empty is unity everywhere.
+    DrawEnvelope {
+        /// Which clip.
+        clip: String,
+        /// Its points.
+        points: Vec<EditorGainPoint>,
+    },
+}
+
+/// ⛔ **What one audio clip looks like.**
+///
+/// # Errors
+/// Names what was not there — a clip this project does not have, or one that
+/// holds notes rather than audio.
+pub fn audio_view(
+    project: &Project,
+    clip: &str,
+    session_rate: u32,
+) -> Result<AudioEditorView, EditError> {
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let found = project
+        .clip(id)
+        .ok_or_else(|| "there is no such clip".to_owned())?;
+
+    let ClipContent::Audio {
+        source_id,
+        source_start_frame,
+        reversed,
+        normalized,
+        ..
+    } = found.content
+    else {
+        // ⚠ The mirror of the piano roll's refusal: a MIDI clip has an editor
+        // too, and the sentence says which.
+        return Err("that clip holds notes, not audio".to_owned());
+    };
+
+    let source = project
+        .audio_source(source_id)
+        .ok_or_else(|| "the samples this clip plays are missing".to_owned())?;
+
+    Ok(AudioEditorView {
+        clip: id.to_string(),
+        source_id: source_id.to_string(),
+        name: found.name.clone(),
+        length_ticks: found.length_ticks,
+        source_start_frame,
+        source_frames: source.frames,
+        source_rate: source.sample_rate,
+        session_rate,
+        ppq: project.ppq(),
+        fade_in_ticks: found.fade_in.length_ticks,
+        fade_out_ticks: found.fade_out.length_ticks,
+        gain_db: found.gain_db,
+        reversed,
+        normalized,
+        gain_points: found
+            .gain_points
+            .iter()
+            .map(|point| EditorGainPoint {
+                tick: point.tick,
+                gain: point.gain,
+            })
+            .collect(),
+    })
+}
+
+/// ⛔ **Turns one audio-editor edit into one gesture.**
+///
+/// # Errors
+/// Names what was not there, in the producer's words.
+pub fn audio_gesture(
+    project: &Project,
+    edit: &AudioEditorEdit,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let (clip, change) = match edit {
+        AudioEditorEdit::Reverse { clip, on } => (clip, ops::AudioClipEdit::Reversed(*on)),
+        AudioEditorEdit::Normalize { clip, on } => (clip, ops::AudioClipEdit::Normalized(*on)),
+        AudioEditorEdit::MoveStart { clip, frame } => {
+            (clip, ops::AudioClipEdit::SourceStartFrame(*frame))
+        }
+        AudioEditorEdit::DrawEnvelope { clip, points } => (
+            clip,
+            ops::AudioClipEdit::GainPoints(
+                points
+                    .iter()
+                    .map(|point| ronin_project::clip::GainPoint {
+                        tick: point.tick,
+                        // ⚠ Clamped, like a note's velocity: a curve dragged
+                        // past the top of its own lane asked for the top.
+                        gain: point.gain.clamp(0.0, 1.0),
+                    })
+                    .collect(),
+            ),
+        ),
+    };
+
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    ops::edit_audio_clip(project, id, change)
+        .ok_or_else(|| "that clip holds notes, not audio".to_owned())
+}
+
 /// ⛔ **What one clip's contents look like.**
 ///
 /// # Errors

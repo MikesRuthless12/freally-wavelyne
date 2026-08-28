@@ -48,6 +48,7 @@
     },
     "ccLane": "Controller lane {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Erase the envelope",
     "clearLane": "Erase this lane",
     "fold": "Fold to scale",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Minor pentatonic",
       "phrygian": "Phrygian"
     },
+    "normalize": "Normalise",
     "nothingOpen": "Double-click a clip in the arrangement to edit what is inside it.",
+    "rateMismatch": "This file is {{source}} Hz and the session runs at {{session}} Hz, so it plays at the wrong speed until it is converted.",
+    "reverse": "Reverse",
     "roll": "Piano roll for {{name}}",
     "scale": "Scale",
     "scaleKind": "Kind of scale",
@@ -86,7 +90,8 @@
       "select": "Select"
     },
     "truncated": "This pattern has more notes than the editor draws. Everything is still there and still plays.",
-    "velocity": "Velocity"
+    "velocity": "Velocity",
+    "waveform": "Waveform of {{name}}"
   },
   "eula": {
     "agree": "Agree",
@@ -102,6 +107,7 @@
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
     "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
+    "audioEditor": "Draw a gain envelope over the waveform. One sweep is one press of undo, and nothing here touches the file.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
     "import": "Put a recording on the selected audio track, at the playhead.",

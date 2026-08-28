@@ -48,6 +48,7 @@
     },
     "ccLane": "Faixa de controlador {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Apagar o envelope",
     "clearLane": "Apagar esta faixa",
     "fold": "Dobrar na escala",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatônica menor",
       "phrygian": "Frígia"
     },
+    "normalize": "Normalizar",
     "nothingOpen": "Clique duas vezes em um clipe do arranjo para editar o conteúdo dele.",
+    "rateMismatch": "Este arquivo é de {{source}} Hz e a sessão roda a {{session}} Hz, então toca na velocidade errada até ser convertido.",
+    "reverse": "Inverter",
     "roll": "Piano roll de {{name}}",
     "scale": "Escala",
     "scaleKind": "Tipo de escala",
@@ -86,7 +90,8 @@
       "select": "Selecionar"
     },
     "truncated": "Este padrão tem mais notas do que o editor desenha. Tudo continua lá e continua tocando.",
-    "velocity": "Velocidade"
+    "velocity": "Velocidade",
+    "waveform": "Forma de onda de {{name}}"
   },
   "eula": {
     "agree": "Concordo",
@@ -102,6 +107,7 @@
     "addTrack": "Adiciona uma faixa ao mixer.",
     "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",
     "arrangementCanvas": "Arraste clipes para movê-los, suas bordas para aparar, seus cantos superiores para fades. Delete remove a seleção.",
+    "audioEditor": "Desenhe um envelope de ganho sobre a forma de onda. Uma passada é um desfazer, e nada aqui toca no arquivo.",
     "ccLane": "Desenhe uma curva de controlador sobre a frase. Uma passada é um desfazer.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",

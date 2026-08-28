@@ -272,6 +272,27 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
 }
 
 /**
+ * ⛔ **The peaks for one source, from the cache the arrangement fills.**
+ *
+ * ⚠ The audio editor draws the same file at its own zoom, and a second peak
+ * path would read and hash the whole file a second time for a picture that is
+ * already in memory. If nothing has asked for this source yet — an editor opened
+ * from a clip scrolled off screen — it is fetched and cached here, so the
+ * arrangement does not ask again when it scrolls back.
+ */
+export async function peaksFor(source: string): Promise<Peaks | undefined> {
+  const held = useArrangement.getState().peaks[source];
+  if (held !== undefined) return held;
+
+  const found = await callBackend<Peaks>('arrangement_peaks', { source });
+  if (found === undefined) return undefined;
+  // ⚠ Marked asked, or the next `loadContentFor` fetches it all over again.
+  asked.add(source);
+  useArrangement.setState((state) => ({ peaks: { ...state.peaks, [source]: found } }));
+  return found;
+}
+
+/**
  * ⛔ **Zoom, anchored under the pointer.**
  *
  * ⚠ **Logarithmic**, so one wheel notch is the same *proportional* change at

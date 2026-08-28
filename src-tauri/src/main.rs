@@ -1458,6 +1458,37 @@ fn editor_edit(
     seam_state(&audio, &project)
 }
 
+/// ⛔ **What one AUDIO clip looks like** — TASK-055A.
+///
+/// ⚠ It carries the session's rate beside the source's, so a mismatch can be
+/// SAID rather than discovered by a producer wondering why their sample is
+/// slow. See `AudioEditorView::source_rate`.
+#[tauri::command]
+fn audio_editor_view(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+) -> Result<ronin_app::editor::AudioEditorView, String> {
+    let rate = session_rate(&audio);
+    with_session(&project, |session| {
+        ronin_app::editor::audio_view(session.project(), &clip, rate)
+    })?
+}
+
+/// ⛔ **Every edit the audio clip editor can make.** One door, one operation.
+#[tauri::command]
+fn audio_editor_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    edit: ronin_app::editor::AudioEditorEdit,
+) -> Result<ronin_app::SeamState, String> {
+    let gesture = with_session(&project, |session| {
+        ronin_app::editor::audio_gesture(session.project(), &edit)
+    })??;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
 /// What a MIDI clip draws. ⚠ One outline per pattern, however many clips share
 /// it — which is what makes a pattern a pattern.
 #[tauri::command]
@@ -2984,6 +3015,8 @@ fn main() {
             arrangement_outline,
             editor_view,
             editor_edit,
+            audio_editor_view,
+            audio_editor_edit,
             arrangement_peaks,
             arrangement_import,
             record_arm,

@@ -48,6 +48,7 @@
     },
     "ccLane": "Pas kontrolera {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "clearEnvelope": "Wymaż obwiednię",
     "clearLane": "Wymaż ten pas",
     "fold": "Zwiń do skali",
     "kinds": {
@@ -65,7 +66,10 @@
       "pentatonicMinor": "Pentatonika molowa",
       "phrygian": "Frygijska"
     },
+    "normalize": "Normalizuj",
     "nothingOpen": "Kliknij dwukrotnie klip w aranżacji, aby edytować jego zawartość.",
+    "rateMismatch": "Ten plik ma {{source}} Hz, a sesja działa w {{session}} Hz, więc odtwarza się w złym tempie, dopóki nie zostanie przekonwertowany.",
+    "reverse": "Odwróć",
     "roll": "Pianola dla {{name}}",
     "scale": "Skala",
     "scaleKind": "Rodzaj skali",
@@ -86,7 +90,8 @@
       "select": "Zaznacz"
     },
     "truncated": "Ten wzorzec ma więcej nut, niż rysuje edytor. Wszystkie tam są i nadal grają.",
-    "velocity": "Dynamika"
+    "velocity": "Dynamika",
+    "waveform": "Przebieg {{name}}"
   },
   "eula": {
     "agree": "Zgadzam się",
@@ -102,6 +107,7 @@
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
     "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
+    "audioEditor": "Narysuj obwiednię wzmocnienia na przebiegu. Jedno przeciągnięcie to jedno cofnięcie i nic tu nie rusza pliku.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
