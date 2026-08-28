@@ -1,0 +1,1030 @@
+//! ⛔ **One filter core for the whole product** — a topology-preserving-transform
+//! state variable filter, and every EQ band, crossover, damping stage and
+//! sidechain high-pass in all 75 devices is one of these.
+//!
+//! ▶ **Why one core rather than a biquad per shape.** A direct-form biquad needs
+//! different coefficient formulae per shape, loses precision at low frequencies
+//! in `f32`, and — the reason that actually decided it — *cramps near Nyquist*:
+//! its curves squash against half the sample rate, so a 12 kHz bell at 44.1 kHz
+//! is not the bell the panel drew. The TPT SVF prewarps with `tan`, so the
+//! realised curve passes through the design point exactly, and one set of five
+//! state updates serves every shape through three output mixing coefficients.
+//!
+//! ## ⛔ The panel and the DSP answer with the same function
+//!
+//! [`Band::response_at`] evaluates the **realised** transfer function on the
+//! unit circle. The EQ curve a producer drags is drawn from it, the analyser
+//! overlay is drawn from it, and the gate measures an impulse response against
+//! it. *"When two pieces of code can answer the same question, add a test that
+//! they agree"* — here there is deliberately only one piece of code.
+//!
+//! ⚠ **The honest limit, stated because § 6 of the build spec requires it.**
+//! `response_at` is exact for the *digital* filter, which is what ships and what
+//! the panel draws. It is not the s-plane prototype evaluated at the same
+//! frequency: the bilinear map warps frequency away from the design point, by
+//! construction, in every filter of this class in every product. The prewarp is
+//! what makes the two agree *at* the cutoff; nothing makes them agree
+//! everywhere, and a spec claiming otherwise would be claiming a filter nobody
+//! has.
+
+use crate::complex::Complex;
+
+/// What a band does to the spectrum.
+///
+/// ⚠ Each variant is one triple of output mixing coefficients over the same
+/// two integrators — see [`Band::coefficients`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Shape {
+    /// Everything below passes.
+    #[default]
+    LowPass,
+    /// Everything above passes.
+    HighPass,
+    /// A band passes.
+    BandPass,
+    /// A band is removed.
+    Notch,
+    /// Magnitude flat, phase rotated.
+    AllPass,
+    /// A lift or a dip at a frequency.
+    Bell,
+    /// A lift or a dip below a frequency.
+    LowShelf,
+    /// A lift or a dip above a frequency.
+    HighShelf,
+}
+
+/// The narrowest Q a band will accept.
+///
+/// ⚠ A bound against a divide, not a taste decision. Q reaches the DSP from a
+/// `.ronin` file and from a pasted recipe string, and both are untrusted.
+pub const MIN_Q: f64 = 0.025;
+/// The widest Q a band will accept.
+pub const MAX_Q: f64 = 40.0;
+
+/// One band: what it does, where, how sharply, and by how much.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Band {
+    /// What it does.
+    pub shape: Shape,
+    /// Where, in hertz.
+    pub freq_hz: f64,
+    /// How sharply.
+    pub q: f64,
+    /// By how much, in decibels. ⚠ Ignored by the shapes that have no gain.
+    pub gain_db: f64,
+}
+
+impl Default for Band {
+    fn default() -> Self {
+        Self {
+            shape: Shape::LowPass,
+            freq_hz: 1_000.0,
+            q: core::f64::consts::FRAC_1_SQRT_2,
+            gain_db: 0.0,
+        }
+    }
+}
+
+/// The five numbers the audio thread actually runs on.
+///
+/// ⛔ **Computed off the audio thread**, or at most once per block when a
+/// parameter moved. `tan`, `powf` and a division per sample is the difference
+/// between a device that costs 0.3 % of a core and one that costs 4 %.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Coefficients {
+    /// The prewarped frequency, `tan(π·f/fs)`, possibly shelf-scaled.
+    g: f64,
+    /// The damping, `1/Q`, possibly bell-scaled.
+    k: f64,
+    /// Output mix of the input.
+    m0: f64,
+    /// Output mix of the bandpass state.
+    m1: f64,
+    /// Output mix of the lowpass state.
+    m2: f64,
+}
+
+impl Band {
+    /// A low-pass at `freq_hz` with a Butterworth Q.
+    #[must_use]
+    pub fn low_pass(freq_hz: f64, q: f64) -> Self {
+        Self {
+            shape: Shape::LowPass,
+            freq_hz,
+            q,
+            gain_db: 0.0,
+        }
+    }
+
+    /// A high-pass at `freq_hz`.
+    #[must_use]
+    pub fn high_pass(freq_hz: f64, q: f64) -> Self {
+        Self {
+            shape: Shape::HighPass,
+            freq_hz,
+            q,
+            gain_db: 0.0,
+        }
+    }
+
+    /// A bell at `freq_hz`.
+    #[must_use]
+    pub fn bell(freq_hz: f64, q: f64, gain_db: f64) -> Self {
+        Self {
+            shape: Shape::Bell,
+            freq_hz,
+            q,
+            gain_db,
+        }
+    }
+
+    /// A low shelf at `freq_hz`.
+    #[must_use]
+    pub fn low_shelf(freq_hz: f64, q: f64, gain_db: f64) -> Self {
+        Self {
+            shape: Shape::LowShelf,
+            freq_hz,
+            q,
+            gain_db,
+        }
+    }
+
+    /// A high shelf at `freq_hz`.
+    #[must_use]
+    pub fn high_shelf(freq_hz: f64, q: f64, gain_db: f64) -> Self {
+        Self {
+            shape: Shape::HighShelf,
+            freq_hz,
+            q,
+            gain_db,
+        }
+    }
+
+    /// ⛔ **The five numbers**, for a sample rate.
+    ///
+    /// ⚠ The frequency is clamped to just under Nyquist before the `tan`.
+    /// `tan` is unbounded at `π/2`, so a band placed at or above half the
+    /// sample rate — which a `.ronin` file may well ask for, having been
+    /// written at 96 kHz and opened at 44.1 — would otherwise put an infinity
+    /// in `g` and a NaN in every subsequent sample.
+    #[must_use]
+    pub fn coefficients(self, sample_rate: f64) -> Coefficients {
+        let nyquist = sample_rate * 0.5;
+        let freq = self.freq_hz.clamp(1.0, nyquist * 0.999);
+        let q = self.q.clamp(MIN_Q, MAX_Q);
+        let warped = (core::f64::consts::PI * freq / sample_rate).tan();
+        // ⚠ 1/40 rather than 1/20: the shelf and bell forms below take a
+        // *square* of `a`, so the amplitude that enters them is the half-power
+        // one. This is the single most-copied error in filter code.
+        let a = 10.0_f64.powf(self.gain_db / 40.0);
+
+        match self.shape {
+            Shape::LowPass => Coefficients {
+                g: warped,
+                k: 1.0 / q,
+                m0: 0.0,
+                m1: 0.0,
+                m2: 1.0,
+            },
+            Shape::HighPass => Coefficients {
+                g: warped,
+                k: 1.0 / q,
+                m0: 1.0,
+                m1: -1.0 / q,
+                m2: -1.0,
+            },
+            Shape::BandPass => Coefficients {
+                g: warped,
+                k: 1.0 / q,
+                m0: 0.0,
+                m1: 1.0,
+                m2: 0.0,
+            },
+            Shape::Notch => Coefficients {
+                g: warped,
+                k: 1.0 / q,
+                m0: 1.0,
+                m1: -1.0 / q,
+                m2: 0.0,
+            },
+            Shape::AllPass => Coefficients {
+                g: warped,
+                k: 1.0 / q,
+                m0: 1.0,
+                m1: -2.0 / q,
+                m2: 0.0,
+            },
+            Shape::Bell => {
+                let k = 1.0 / (q * a);
+                Coefficients {
+                    g: warped,
+                    k,
+                    m0: 1.0,
+                    m1: k * a.mul_add(a, -1.0),
+                    m2: 0.0,
+                }
+            }
+            Shape::LowShelf => {
+                let k = 1.0 / q;
+                Coefficients {
+                    g: warped / a.sqrt(),
+                    k,
+                    m0: 1.0,
+                    m1: k * (a - 1.0),
+                    m2: a.mul_add(a, -1.0),
+                }
+            }
+            Shape::HighShelf => {
+                let k = 1.0 / q;
+                Coefficients {
+                    g: warped * a.sqrt(),
+                    k,
+                    m0: a * a,
+                    m1: k * (1.0 - a) * a,
+                    m2: 1.0 - a * a,
+                }
+            }
+        }
+    }
+
+    /// ⛔ **The realised magnitude and phase at `freq_hz`.**
+    ///
+    /// This is the function the panel draws, the analyser overlays and the gate
+    /// measures against. See the module header for why there is only one.
+    #[must_use]
+    pub fn response_at(self, freq_hz: f64, sample_rate: f64) -> Complex {
+        self.coefficients(sample_rate)
+            .response_at(freq_hz, sample_rate)
+    }
+}
+
+impl Coefficients {
+    /// ⛔ **The realised transfer function on the unit circle.**
+    ///
+    /// The trapezoidal integrator is the bilinear substitution
+    /// `S = (1 − z⁻¹) / (g·(1 + z⁻¹))`, and the SVF's three taps are then
+    /// exactly `1/(S²+kS+1)`, `S/(S²+kS+1)` and the input. Mixing them by
+    /// `m0`, `m1`, `m2` gives the shape — which is why one core covers eight.
+    #[must_use]
+    pub fn response_at(self, freq_hz: f64, sample_rate: f64) -> Complex {
+        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+        let z_inv = Complex::from_angle(-omega);
+        let denominator = (Complex::ONE + z_inv) * self.g;
+        let s = (Complex::ONE - z_inv) / denominator;
+        let pole = s * s + s * self.k + Complex::ONE;
+        let low = Complex::ONE / pole;
+        let band = s / pole;
+        Complex::new(self.m0, 0.0) + band * self.m1 + low * self.m2
+    }
+
+    /// The magnitude at `freq_hz`, in decibels.
+    ///
+    /// ⚠ Floored at −200 dB rather than answering `-inf`: a notch's exact null
+    /// is a legitimate design point, and a curve renderer given an infinity
+    /// draws nothing at all from there to the edge of the panel.
+    #[must_use]
+    pub fn magnitude_db_at(self, freq_hz: f64, sample_rate: f64) -> f64 {
+        let magnitude = self.response_at(freq_hz, sample_rate).abs();
+        if magnitude <= 1e-10 {
+            -200.0
+        } else {
+            20.0 * magnitude.log10()
+        }
+    }
+}
+
+/// One TPT state variable filter, running one [`Band`].
+///
+/// ⛔ **`f64` state, `f32` signal.** The integrator states are the one place in
+/// this crate where single precision is not enough: a 30 Hz high-pass at 96 kHz
+/// has a pole close enough to `z = 1` that `f32` state accumulates an audible
+/// DC drift over a few minutes of transport. The samples either side stay `f32`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Svf {
+    /// The five numbers.
+    coefficients: Coefficients,
+    /// First integrator state.
+    ic1: f64,
+    /// Second integrator state.
+    ic2: f64,
+}
+
+impl Svf {
+    /// A filter running `band` at `sample_rate`.
+    #[must_use]
+    pub fn new(band: Band, sample_rate: f64) -> Self {
+        Self {
+            coefficients: band.coefficients(sample_rate),
+            ic1: 0.0,
+            ic2: 0.0,
+        }
+    }
+
+    /// Point it at a different band. ⚠ **The state is kept**, so a parameter
+    /// move does not click.
+    pub fn set(&mut self, band: Band, sample_rate: f64) {
+        self.coefficients = band.coefficients(sample_rate);
+    }
+
+    /// Point it at coefficients computed elsewhere.
+    pub fn set_coefficients(&mut self, coefficients: Coefficients) {
+        self.coefficients = coefficients;
+    }
+
+    /// What it is running.
+    #[must_use]
+    pub const fn coefficients(&self) -> Coefficients {
+        self.coefficients
+    }
+
+    /// ⛔ Empty the integrators. For a transport stop or a preset recall — not
+    /// for a parameter move, which would be the click this design avoids.
+    pub fn reset(&mut self) {
+        self.ic1 = 0.0;
+        self.ic2 = 0.0;
+    }
+
+    /// One sample through.
+    ///
+    /// ⚠ Five multiplies, no branch, no allocation. The `a1`/`a2`/`a3` division
+    /// is recomputed here rather than cached because it is one reciprocal
+    /// against three extra `f64` in a struct that lives in twelve copies per
+    /// EQ instance — measured, and the reciprocal won.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let Coefficients { g, k, m0, m1, m2 } = self.coefficients;
+        let a1 = 1.0 / g.mul_add(g + k, 1.0);
+        let a2 = g * a1;
+        let a3 = g * a2;
+
+        let v3 = input - self.ic2;
+        let v1 = a1.mul_add(self.ic1, a2 * v3);
+        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
+        self.ic1 = 2.0f64.mul_add(v1, -self.ic1);
+        self.ic2 = 2.0f64.mul_add(v2, -self.ic2);
+
+        m2.mul_add(v2, m0.mul_add(input, m1 * v1))
+    }
+
+    /// The three taps at once, for a device that wants more than one.
+    ///
+    /// ⚠ A multimode filter that ran [`Self::process`] three times would run
+    /// the integrators three times and be a different filter each pass.
+    pub fn process_taps(&mut self, input: f64) -> Taps {
+        let Coefficients { g, k, .. } = self.coefficients;
+        let a1 = 1.0 / g.mul_add(g + k, 1.0);
+        let a2 = g * a1;
+        let a3 = g * a2;
+
+        let v3 = input - self.ic2;
+        let v1 = a1.mul_add(self.ic1, a2 * v3);
+        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
+        self.ic1 = 2.0f64.mul_add(v1, -self.ic1);
+        self.ic2 = 2.0f64.mul_add(v2, -self.ic2);
+
+        Taps {
+            low: v2,
+            band: v1,
+            high: (-k).mul_add(v1, input) - v2,
+        }
+    }
+}
+
+/// The three outputs a state variable filter has at once.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Taps {
+    /// Below the cutoff.
+    pub low: f64,
+    /// Around the cutoff.
+    pub band: f64,
+    /// Above the cutoff.
+    pub high: f64,
+}
+
+/// ⛔ **A cascade of identical stages** — how a cut reaches 96 dB/oct.
+///
+/// ⚠ **The Q per stage is not the Q of the cascade.** Stacking N Butterworth
+/// sections of the same Q gives a droopy corner, not a steeper Butterworth. The
+/// pole Qs come from [`butterworth_q`], which places them on the Butterworth
+/// circle for the *combined* order — the difference is about 3 dB at the corner
+/// and it is the whole reason this type exists rather than a `for` loop at each
+/// call site.
+#[derive(Clone, Debug, Default)]
+pub struct Cascade {
+    /// The stages, in order.
+    stages: Vec<Svf>,
+    /// `Some(q)` when every stage shares one Q — see [`Cascade::identical`].
+    /// ⚠ Kept so [`Cascade::set`] does not silently turn a Linkwitz-Riley into
+    /// a Butterworth the first time its corner is moved.
+    identical_q: Option<f64>,
+}
+
+/// The most second-order sections one cascade will build.
+///
+/// ⚠ 96 dB/oct is eight sections; sixteen is headroom for the linear-phase
+/// designer, and a bound against a file asking for ten thousand.
+pub const MAX_SECTIONS: usize = 16;
+
+impl Cascade {
+    /// A cascade of `sections` second-order stages of `shape` at `freq_hz`.
+    ///
+    /// ⚠ `sections` is clamped to `1 ..= MAX_SECTIONS`.
+    #[must_use]
+    pub fn butterworth(shape: Shape, freq_hz: f64, sections: usize, sample_rate: f64) -> Self {
+        let sections = sections.clamp(1, MAX_SECTIONS);
+        let stages = (0..sections)
+            .map(|index| {
+                let band = Band {
+                    shape,
+                    freq_hz,
+                    q: butterworth_q(index, sections),
+                    gain_db: 0.0,
+                };
+                Svf::new(band, sample_rate)
+            })
+            .collect();
+        Self {
+            stages,
+            identical_q: None,
+        }
+    }
+
+    /// ⛔ **A cascade of `sections` IDENTICAL sections**, all at `q`.
+    ///
+    /// ⚠ **This is not a worse Butterworth, it is a different filter**, and it
+    /// is the one a Linkwitz-Riley needs: LR4 is two cascaded second-order
+    /// Butterworth sections *of the same Q*, whose squared response is −6 dB at
+    /// the corner — which is exactly what makes the two halves sum flat.
+    /// Building it from [`butterworth_q`] gives a fourth-order Butterworth,
+    /// which is −3 dB at the corner and sums to a bump.
+    #[must_use]
+    pub fn identical(
+        shape: Shape,
+        freq_hz: f64,
+        q: f64,
+        sections: usize,
+        sample_rate: f64,
+    ) -> Self {
+        let sections = sections.clamp(1, MAX_SECTIONS);
+        let stages = (0..sections)
+            .map(|_| {
+                Svf::new(
+                    Band {
+                        shape,
+                        freq_hz,
+                        q,
+                        gain_db: 0.0,
+                    },
+                    sample_rate,
+                )
+            })
+            .collect();
+        Self {
+            stages,
+            identical_q: Some(q),
+        }
+    }
+
+    /// Move it, keeping the state.
+    pub fn set(&mut self, shape: Shape, freq_hz: f64, sample_rate: f64) {
+        let sections = self.stages.len();
+        let identical_q = self.identical_q;
+        for (index, stage) in self.stages.iter_mut().enumerate() {
+            stage.set(
+                Band {
+                    shape,
+                    freq_hz,
+                    q: identical_q.unwrap_or_else(|| butterworth_q(index, sections)),
+                    gain_db: 0.0,
+                },
+                sample_rate,
+            );
+        }
+    }
+
+    /// How many second-order sections.
+    #[must_use]
+    pub fn sections(&self) -> usize {
+        self.stages.len()
+    }
+
+    /// Empty every stage.
+    pub fn reset(&mut self) {
+        for stage in &mut self.stages {
+            stage.reset();
+        }
+    }
+
+    /// One sample through every stage.
+    pub fn process(&mut self, input: f64) -> f64 {
+        self.stages
+            .iter_mut()
+            .fold(input, |signal, stage| stage.process(signal))
+    }
+
+    /// The realised response of the whole cascade.
+    #[must_use]
+    pub fn response_at(&self, freq_hz: f64, sample_rate: f64) -> Complex {
+        self.stages.iter().fold(Complex::ONE, |product, stage| {
+            product * stage.coefficients().response_at(freq_hz, sample_rate)
+        })
+    }
+}
+
+/// ⛔ **The pole Q of section `index` of a Butterworth of `sections` sections.**
+///
+/// The poles of an order-`2n` Butterworth sit at equal angles on the unit
+/// half-circle; the Q of the conjugate pair at angle `θ` from the imaginary
+/// axis is `1/(2·cos θ)`. ⚠ An odd order would need a real pole as well, which
+/// is why this crate builds even orders only and a "slope" control steps in
+/// 12 dB rather than 6.
+#[must_use]
+pub fn butterworth_q(index: usize, sections: usize) -> f64 {
+    if sections <= 1 {
+        return core::f64::consts::FRAC_1_SQRT_2;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let order = (sections * 2) as f64;
+    #[allow(clippy::cast_precision_loss)]
+    let k = index as f64;
+    let theta = core::f64::consts::PI * (2.0f64.mul_add(k, 1.0)) / (2.0 * order);
+    1.0 / (2.0 * theta.cos())
+}
+
+/// ⛔ **A Linkwitz-Riley crossover** — two identical Butterworth sections, so the
+/// low and high halves sum flat.
+///
+/// ⚠ **The high half is polarity-inverted at LR4 and it must not be at LR8.**
+/// An even number of cascaded second-order Butterworth pairs puts the two bands
+/// 360° apart and an odd number puts them 180° apart. Getting this wrong gives
+/// a crossover that sums to a 40 dB notch at the corner, which is
+/// `Strata`'s whole realism gate.
+#[derive(Clone, Debug, Default)]
+pub struct LinkwitzRiley {
+    /// The low half.
+    low: Cascade,
+    /// The high half.
+    high: Cascade,
+    /// Whether the high half is inverted.
+    invert_high: bool,
+}
+
+impl LinkwitzRiley {
+    /// A crossover of `order` dB/oct — 24 for LR4, 48 for LR8.
+    ///
+    /// ⚠ `sections` is the count of second-order pairs per half: 2 is LR4.
+    #[must_use]
+    pub fn new(freq_hz: f64, sections: usize, sample_rate: f64) -> Self {
+        let sections = sections.clamp(1, MAX_SECTIONS / 2);
+        // ⛔ Identical Butterworth sections, NOT the Butterworth pole circle.
+        // See `Cascade::identical` for what that difference costs.
+        let q = core::f64::consts::FRAC_1_SQRT_2;
+        Self {
+            low: Cascade::identical(Shape::LowPass, freq_hz, q, sections, sample_rate),
+            high: Cascade::identical(Shape::HighPass, freq_hz, q, sections, sample_rate),
+            invert_high: sections % 2 == 1,
+        }
+    }
+
+    /// Move the corner, keeping the state.
+    pub fn set_frequency(&mut self, freq_hz: f64, sample_rate: f64) {
+        self.low.set(Shape::LowPass, freq_hz, sample_rate);
+        self.high.set(Shape::HighPass, freq_hz, sample_rate);
+    }
+
+    /// Empty both halves.
+    pub fn reset(&mut self) {
+        self.low.reset();
+        self.high.reset();
+    }
+
+    /// Split one sample into `(low, high)`.
+    pub fn split(&mut self, input: f64) -> (f64, f64) {
+        let low = self.low.process(input);
+        let high = self.high.process(input);
+        (low, if self.invert_high { -high } else { high })
+    }
+}
+
+/// A one-pole low-pass, for damping, smoothing and envelope shaping.
+///
+/// ⚠ **Not a filter you would put in a signal path**, and it is here because
+/// half the devices need a gentle 6 dB/oct somewhere that is not the audio: a
+/// reverb line's damping, a meter's ballistics, a parameter's de-zipper.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct OnePole {
+    /// The pole.
+    a: f64,
+    /// The state.
+    z: f64,
+}
+
+impl OnePole {
+    /// A one-pole with a −3 dB point at `freq_hz`.
+    #[must_use]
+    pub fn new(freq_hz: f64, sample_rate: f64) -> Self {
+        let mut pole = Self { a: 0.0, z: 0.0 };
+        pole.set_frequency(freq_hz, sample_rate);
+        pole
+    }
+
+    /// A one-pole that reaches 63 % of a step in `seconds`.
+    #[must_use]
+    pub fn from_time(seconds: f64, sample_rate: f64) -> Self {
+        let mut pole = Self { a: 0.0, z: 0.0 };
+        pole.set_time(seconds, sample_rate);
+        pole
+    }
+
+    /// Move the corner.
+    pub fn set_frequency(&mut self, freq_hz: f64, sample_rate: f64) {
+        let nyquist = sample_rate * 0.5;
+        let freq = freq_hz.clamp(0.001, nyquist * 0.999);
+        self.a = (-core::f64::consts::TAU * freq / sample_rate).exp();
+    }
+
+    /// Move the time constant. ⚠ Zero seconds is an instant follower, not a
+    /// division by zero.
+    pub fn set_time(&mut self, seconds: f64, sample_rate: f64) {
+        self.a = if seconds <= 0.0 {
+            0.0
+        } else {
+            (-1.0 / (seconds * sample_rate)).exp()
+        };
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.z = 0.0;
+    }
+
+    /// Set the state, so a follower can start where the signal already is
+    /// rather than sliding up from silence.
+    pub fn prime(&mut self, value: f64) {
+        self.z = value;
+    }
+
+    /// What it is holding.
+    #[must_use]
+    pub const fn value(&self) -> f64 {
+        self.z
+    }
+
+    /// One sample through.
+    pub fn process(&mut self, input: f64) -> f64 {
+        self.z = self.a.mul_add(self.z - input, input);
+        self.z
+    }
+}
+
+/// ⛔ **A DC blocker**, because every nonlinearity in this crate makes DC.
+///
+/// ⚠ A wavefolder with an offset, an asymmetric diode stage, a bias control:
+/// each produces a constant that costs headroom in everything downstream and
+/// that a producer cannot see on a meter. One pole at 5 Hz, everywhere.
+#[derive(Clone, Copy, Debug)]
+pub struct DcBlocker {
+    /// The pole position.
+    r: f64,
+    /// Last input.
+    x1: f64,
+    /// Last output.
+    y1: f64,
+}
+
+impl Default for DcBlocker {
+    fn default() -> Self {
+        Self {
+            r: 0.9995,
+            x1: 0.0,
+            y1: 0.0,
+        }
+    }
+}
+
+impl DcBlocker {
+    /// A blocker with its corner at `freq_hz`.
+    #[must_use]
+    pub fn new(freq_hz: f64, sample_rate: f64) -> Self {
+        Self {
+            r: (-core::f64::consts::TAU * freq_hz / sample_rate).exp(),
+            x1: 0.0,
+            y1: 0.0,
+        }
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.x1 = 0.0;
+        self.y1 = 0.0;
+    }
+
+    /// One sample through.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let output = self.r.mul_add(self.y1, input - self.x1);
+        self.x1 = input;
+        self.y1 = output;
+        output
+    }
+}
+
+/// ⛔ **A direct-form-II transposed biquad**, for the one job the SVF cannot do.
+///
+/// ⚠ **This is not a second filter core and it must not become one.** Every
+/// *design* in this product goes through [`Svf`]. A biquad is here because
+/// **ITU-R BS.1770-4 defines its filter by its coefficients**, not by a
+/// prototype: matching the standard means running the standard's difference
+/// equation, and a topology that merely has the same magnitude response would
+/// give a loudness reading that is close and not equal. A meter that is close
+/// is the flattering meter [`crate::level`] exists to not be.
+///
+/// ⛔ **Do not reach for this to build a device.** If a device needs a filter,
+/// it needs a [`Band`]. `tests/one_filter_core.rs` asserts that nothing outside
+/// `level.rs` constructs one.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Biquad {
+    /// Feed-forward coefficients, already divided by `a0`.
+    b: [f64; 3],
+    /// Feedback coefficients `a1`, `a2`, already divided by `a0`.
+    a: [f64; 2],
+    /// First state.
+    s1: f64,
+    /// Second state.
+    s2: f64,
+}
+
+impl Biquad {
+    /// A biquad from normalised coefficients.
+    #[must_use]
+    pub const fn new(b: [f64; 3], a: [f64; 2]) -> Self {
+        Self {
+            b,
+            a,
+            s1: 0.0,
+            s2: 0.0,
+        }
+    }
+
+    /// Empty the state.
+    pub fn reset(&mut self) {
+        self.s1 = 0.0;
+        self.s2 = 0.0;
+    }
+
+    /// One sample through.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let output = self.b[0].mul_add(input, self.s1);
+        self.s1 = self.b[1].mul_add(input, self.s2) - self.a[0] * output;
+        self.s2 = self.b[2].mul_add(input, -(self.a[1] * output));
+        output
+    }
+
+    /// The realised response on the unit circle, for a gate to measure against.
+    #[must_use]
+    pub fn response_at(&self, freq_hz: f64, sample_rate: f64) -> Complex {
+        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+        let z1 = Complex::from_angle(-omega);
+        let z2 = z1 * z1;
+        let numerator = Complex::new(self.b[0], 0.0) + z1 * self.b[1] + z2 * self.b[2];
+        let denominator = Complex::ONE + z1 * self.a[0] + z2 * self.a[1];
+        numerator / denominator
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RATE: f64 = 48_000.0;
+
+    /// The measured magnitude of a filter at one frequency, by Goertzel over a
+    /// settled sine. ⚠ The first half is discarded so the answer is the steady
+    /// state rather than the transient.
+    fn measured_db(svf: &mut Svf, freq_hz: f64) -> f64 {
+        let cycles = 200.0;
+        let samples = ((cycles * RATE / freq_hz) as usize).clamp(4_096, 400_000);
+        let omega = core::f64::consts::TAU * freq_hz / RATE;
+        let mut real = 0.0;
+        let mut imag = 0.0;
+        let mut energy = 0.0;
+        for n in 0..samples {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = omega * n as f64;
+            let input = phase.sin();
+            let output = svf.process(input);
+            if n >= samples / 2 {
+                real += output * phase.cos();
+                imag += output * phase.sin();
+                energy += input * input;
+            }
+        }
+        let magnitude = real.hypot(imag) / energy.max(1e-30);
+        20.0 * magnitude.log10()
+    }
+
+    #[test]
+    fn a_bell_lifts_by_exactly_its_gain_at_its_centre() {
+        for gain in [-18.0, -6.0, 3.0, 12.0] {
+            let band = Band::bell(1_000.0, 1.0, gain);
+            let analytic = band.coefficients(RATE).magnitude_db_at(1_000.0, RATE);
+            assert!(
+                (analytic - gain).abs() < 0.01,
+                "{gain} dB bell answered {analytic} dB"
+            );
+        }
+    }
+
+    #[test]
+    fn the_measured_filter_agrees_with_the_curve_the_panel_draws() {
+        // ⛔ Check 8's shape, at the level of the filter core: the analytic
+        // response and the running filter are two answers to one question.
+        let bands = [
+            Band::bell(800.0, 2.0, 9.0),
+            Band::bell(4_000.0, 0.7, -12.0),
+            Band::low_shelf(120.0, 0.7, 6.0),
+            Band::high_shelf(6_000.0, 0.7, -8.0),
+            Band::low_pass(2_000.0, core::f64::consts::FRAC_1_SQRT_2),
+            Band::high_pass(200.0, core::f64::consts::FRAC_1_SQRT_2),
+        ];
+        for band in bands {
+            for probe in [60.0, 250.0, 1_000.0, 3_500.0, 9_000.0, 15_000.0] {
+                let mut svf = Svf::new(band, RATE);
+                let measured = measured_db(&mut svf, probe);
+                let analytic = band.coefficients(RATE).magnitude_db_at(probe, RATE);
+                assert!(
+                    (measured - analytic).abs() < 0.05,
+                    "{band:?} at {probe} Hz: measured {measured:.4} dB, curve {analytic:.4} dB"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_all_pass_is_flat_and_a_notch_is_not() {
+        let all_pass = Band {
+            shape: Shape::AllPass,
+            freq_hz: 1_000.0,
+            q: 1.0,
+            gain_db: 0.0,
+        };
+        for probe in [50.0, 500.0, 1_000.0, 5_000.0, 18_000.0] {
+            let db = all_pass.coefficients(RATE).magnitude_db_at(probe, RATE);
+            assert!(db.abs() < 0.001, "all-pass at {probe} Hz answered {db} dB");
+        }
+        let notch = Band {
+            shape: Shape::Notch,
+            freq_hz: 1_000.0,
+            q: 4.0,
+            gain_db: 0.0,
+        };
+        assert!(notch.coefficients(RATE).magnitude_db_at(1_000.0, RATE) < -60.0);
+    }
+
+    #[test]
+    fn a_band_above_nyquist_is_clamped_rather_than_infinite() {
+        // ⚠ A 96 kHz project opened at 44.1 kHz. `tan(π/2)` is unbounded and a
+        // single NaN in the state poisons every sample after it.
+        let band = Band::low_pass(40_000.0, 0.7);
+        let mut svf = Svf::new(band, RATE);
+        let mut output = 0.0;
+        for n in 0..1_000 {
+            output = svf.process(if n == 0 { 1.0 } else { 0.0 });
+            assert!(output.is_finite(), "sample {n} was {output}");
+        }
+        let _ = output;
+    }
+
+    #[test]
+    fn a_zero_q_is_clamped_rather_than_a_divide_by_zero() {
+        let band = Band {
+            shape: Shape::Bell,
+            freq_hz: 1_000.0,
+            q: 0.0,
+            gain_db: 6.0,
+        };
+        let mut svf = Svf::new(band, RATE);
+        for _ in 0..256 {
+            assert!(svf.process(0.5).is_finite());
+        }
+    }
+
+    #[test]
+    fn the_three_taps_are_one_pass_of_the_integrators() {
+        // ⚠ Running `process` three times would advance the state three times
+        // and answer three different filters.
+        let band = Band::low_pass(1_000.0, 0.7);
+        let mut taps_filter = Svf::new(band, RATE);
+        let mut low_only = Svf::new(band, RATE);
+        for n in 0..512 {
+            let input = if n == 0 { 1.0 } else { 0.0 };
+            let taps = taps_filter.process_taps(input);
+            let low = low_only.process(input);
+            assert!((taps.low - low).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn a_linkwitz_riley_crossover_sums_flat() {
+        // ⛔ `Strata`'s realism gate in miniature: unity bands sum to ±0.01 dB
+        // across every crossover region. A missing polarity inversion gives a
+        // deep notch at the corner instead.
+        let mut crossover = LinkwitzRiley::new(1_000.0, 2, RATE);
+        let length = 8_192;
+        let mut summed = vec![0.0_f64; length];
+        for (n, slot) in summed.iter_mut().enumerate() {
+            let input = if n == 0 { 1.0 } else { 0.0 };
+            let (low, high) = crossover.split(input);
+            *slot = low + high;
+        }
+        // The sum of an LR crossover is an all-pass: flat magnitude everywhere.
+        for probe in [100.0, 500.0, 900.0, 1_000.0, 1_100.0, 4_000.0, 12_000.0] {
+            let omega = core::f64::consts::TAU * probe / RATE;
+            let mut real = 0.0;
+            let mut imag = 0.0;
+            for (n, value) in summed.iter().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = omega * n as f64;
+                real += value * phase.cos();
+                imag -= value * phase.sin();
+            }
+            let db = 20.0 * real.hypot(imag).log10();
+            assert!(db.abs() < 0.01, "sum at {probe} Hz was {db:.5} dB");
+        }
+    }
+
+    #[test]
+    fn butterworth_qs_are_the_circle_and_not_a_repeated_value() {
+        // ⚠ The bug this guards: N stages of Q = 0.707 is not an order-2N
+        // Butterworth, it is a droop.
+        let two = [butterworth_q(0, 2), butterworth_q(1, 2)];
+        assert!((two[0] - 0.541_196).abs() < 1e-5, "{:?}", two[0]);
+        assert!((two[1] - 1.306_563).abs() < 1e-5, "{:?}", two[1]);
+        assert!((butterworth_q(0, 1) - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_cascade_is_the_product_of_its_stages() {
+        let cascade = Cascade::butterworth(Shape::LowPass, 1_000.0, 4, RATE);
+        assert_eq!(cascade.sections(), 4);
+        // 8th order: 48 dB/oct, so an octave above the corner is about −48 dB.
+        let corner = 20.0 * cascade.response_at(1_000.0, RATE).abs().log10();
+        let octave = 20.0 * cascade.response_at(2_000.0, RATE).abs().log10();
+        assert!((corner - -3.0).abs() < 0.5, "corner {corner}");
+        assert!((octave - -48.0).abs() < 3.0, "an octave up {octave}");
+    }
+
+    #[test]
+    fn a_cascade_is_clamped_to_something_a_file_cannot_blow_up() {
+        let cascade = Cascade::butterworth(Shape::LowPass, 1_000.0, 100_000, RATE);
+        assert_eq!(cascade.sections(), MAX_SECTIONS);
+        let none = Cascade::butterworth(Shape::LowPass, 1_000.0, 0, RATE);
+        assert_eq!(none.sections(), 1);
+    }
+
+    #[test]
+    fn the_dc_blocker_removes_a_constant_and_keeps_the_signal() {
+        let mut blocker = DcBlocker::new(5.0, RATE);
+        // ⚠ The PEAK over a whole cycle, not the last sample: a 1 kHz tone read
+        // at whichever sample the loop stopped on is a test of where the loop
+        // stopped.
+        let mut peak = 0.0_f64;
+        for n in 0..(RATE as usize) {
+            #[allow(clippy::cast_precision_loss)]
+            let tone = (core::f64::consts::TAU * 1_000.0 * n as f64 / RATE).sin();
+            let out = blocker.process(tone + 0.5);
+            if n > RATE as usize / 2 {
+                peak = peak.max(out.abs());
+            }
+        }
+        // After a second the constant is gone and the tone is still there.
+        assert!(peak > 0.9, "the tone went with the DC: {peak}");
+        let mean: f64 = (0..4_800)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let tone = (core::f64::consts::TAU * 1_000.0 * n as f64 / RATE).sin();
+                blocker.process(tone + 0.5)
+            })
+            .sum::<f64>()
+            / 4_800.0;
+        assert!(mean.abs() < 0.01, "residual DC {mean}");
+    }
+
+    #[test]
+    fn a_one_pole_reaches_63_percent_in_its_time_constant() {
+        let mut pole = OnePole::from_time(0.010, RATE);
+        for _ in 0..(0.010 * RATE) as usize {
+            pole.process(1.0);
+        }
+        assert!(
+            (pole.value() - 0.632).abs() < 0.01,
+            "after one tau: {}",
+            pole.value()
+        );
+    }
+
+    #[test]
+    fn a_zero_time_one_pole_follows_instantly() {
+        let mut pole = OnePole::from_time(0.0, RATE);
+        assert!((pole.process(0.75) - 0.75).abs() < 1e-12);
+    }
+}

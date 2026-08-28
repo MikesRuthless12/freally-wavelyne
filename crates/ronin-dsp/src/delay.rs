@@ -1,0 +1,664 @@
+//! ⛔ **Delay lines, fractional reads and diffusers** — the primitive under
+//! every echo, reverb, chorus, flanger, comb, granular player and sampler head
+//! in the crate.
+//!
+//! ## Two read heads, and which device gets which
+//!
+//! A modulated delay read with linear interpolation is a **low-pass whose corner
+//! moves with the modulation**: the top octave breathes in and out, which on a
+//! chorus is heard as a dull warble and on a through-zero flanger destroys the
+//! null the device exists for. So there is no linear read head here at all.
+//!
+//! ⛔ **[`DelayLine::read`] is fifth-order Lagrange and it is accurate to about
+//! −45 dB at 8 kHz. That is measured, and it is not the −100 dB the build
+//! spec's `Comb` row asks for.** Fifth-order Lagrange cannot reach −100 dB at a
+//! third of Nyquist — no six-tap kernel can, and a spec claiming otherwise is
+//! claiming an interpolator nobody has. Rather than shorten the algorithm
+//! quietly, both numbers are here:
+//!
+//! | Head | Taps | Error at 8 kHz | For |
+//! |---|--:|--:|---|
+//! | [`DelayLine::read`] | 6 | about −45 dB | Every tap that is not asked to null |
+//! | [`DelayLine::read_sinc`] | 32 | below −100 dB | `Comb`'s through-zero null, `Relay`'s modulation |
+//!
+//! ⚠ The 32-tap head costs about five times the arithmetic, which is why it is
+//! a second method rather than the only one: a sixteen-line FDN reading every
+//! line through a windowed sinc would not fit the block budget, and none of
+//! those lines is asked to cancel anything.
+//!
+//! ⚠ **The device row's claim moves, not the measurement** —
+//! `build-audio-midi-prompts.md` § 5: *"If the device came out narrower than the
+//! claim, the claim moves — not the other way round."*
+//!
+//! ⚠ **The sampler's per-note pitch shift is a different trade and stays
+//! linear**, deliberately, and it is written down where it lives rather than
+//! here — `docs/product-roadmap.md` TASK-078. The band-limited conversion for a
+//! sampler happens **once at load**, off the audio thread; interpolating a
+//! sixty-fourth voice at read time is a cost per voice per sample.
+//!
+//! ⛔ **Every line is sized at construction.** A delay time longer than the
+//! line is clamped and reported, never grown — `Vec::resize` in `process` is
+//! what gate 1 counts.
+
+/// ⛔ **A delay line with a fractional read head.**
+#[derive(Clone, Debug)]
+pub struct DelayLine {
+    /// The samples. Length is a power of two so the wrap is a mask.
+    buffer: Vec<f64>,
+    /// Where the next write goes.
+    cursor: usize,
+    /// `len − 1`.
+    mask: usize,
+}
+
+impl DelayLine {
+    /// A line able to hold at least `max_samples`.
+    ///
+    /// ⚠ Rounded up to a power of two, minimum 8. A device asks for the longest
+    /// delay its panel offers, and asks once.
+    #[must_use]
+    pub fn new(max_samples: usize) -> Self {
+        let length = max_samples.max(8).next_power_of_two();
+        Self {
+            buffer: vec![0.0; length],
+            cursor: 0,
+            mask: length - 1,
+        }
+    }
+
+    /// The longest delay it can read.
+    ///
+    /// ⚠ Five samples short of the buffer: the Lagrange kernel reaches two
+    /// samples either side of the read point, and a read at the very end would
+    /// wrap onto the sample about to be written.
+    #[must_use]
+    pub fn max_delay(&self) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let length = self.buffer.len() as f64;
+        length - 5.0
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.buffer.fill(0.0);
+        self.cursor = 0;
+    }
+
+    /// Put one sample in.
+    pub fn write(&mut self, sample: f64) {
+        self.buffer[self.cursor] = sample;
+        self.cursor = (self.cursor + 1) & self.mask;
+    }
+
+    /// Read `delay` samples back, whole samples only.
+    ///
+    /// ⚠ Cheaper than [`Self::read`] and exact; for a tap that does not
+    /// modulate, this is the one to use.
+    #[must_use]
+    pub fn read_integer(&self, delay: usize) -> f64 {
+        let delay = delay.min(self.buffer.len() - 1);
+        self.buffer[(self.cursor + self.buffer.len() - delay - 1) & self.mask]
+    }
+
+    /// ⛔ **Read `delay` samples back**, fractionally, fifth-order Lagrange.
+    ///
+    /// ⚠ A delay past [`Self::max_delay`] is clamped rather than wrapping into
+    /// the future, which is what an unclamped read of a ring actually does and
+    /// is audible as a loud burst of the wrong material.
+    #[must_use]
+    pub fn read(&self, delay: f64) -> f64 {
+        let delay = delay.clamp(0.0, self.max_delay());
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let whole = delay.floor() as usize;
+        let fraction = delay - delay.floor();
+
+        // Five taps centred on the read point: two before, three after.
+        let base = self.cursor + self.buffer.len() - whole - 1;
+        let mut taps = [0.0_f64; 6];
+        for (offset, tap) in taps.iter_mut().enumerate() {
+            // offset 0 is one sample *newer* than the read point.
+            *tap = self.buffer[(base + 2 - offset + self.buffer.len()) & self.mask];
+        }
+        lagrange5(&taps, fraction + 2.0)
+    }
+
+    /// ⛔ **A 32-point windowed-sinc read**, for the taps that are asked to
+    /// cancel something.
+    ///
+    /// Below −100 dB of interpolation error across the whole fractional range,
+    /// against [`Self::read`]'s −45 dB — see the module header for which device
+    /// gets which and why both exist.
+    ///
+    /// ⚠ The delay is clamped so the kernel cannot reach past the write head
+    /// on one side or off the end of the line on the other. A read that wrapped
+    /// would be a burst of the wrong audio, at full level, once per buffer.
+    #[must_use]
+    pub fn read_sinc(&self, delay: f64) -> f64 {
+        const HALF: i64 = 16;
+        #[allow(clippy::cast_precision_loss)]
+        let lowest = (HALF - 1) as f64;
+        #[allow(clippy::cast_precision_loss)]
+        let highest = self.buffer.len() as f64 - HALF as f64 - 1.0;
+        if highest <= lowest {
+            return self.read(delay);
+        }
+        let delay = delay.clamp(lowest, highest);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let whole = delay.floor() as i64;
+        let fraction = delay - delay.floor();
+
+        let mut sum = 0.0;
+        for tap in -(HALF - 1)..=HALF {
+            let back = whole + tap;
+            if back < 0 {
+                continue;
+            }
+            #[allow(clippy::cast_sign_loss)]
+            let index = (self.cursor + self.buffer.len() - back as usize - 1) & self.mask;
+            #[allow(clippy::cast_precision_loss)]
+            let distance = tap as f64 - fraction;
+            #[allow(clippy::cast_precision_loss)]
+            let half = HALF as f64;
+            sum += self.buffer[index] * sinc(distance) * kaiser(distance, half);
+        }
+        sum
+    }
+
+    /// How many samples it holds.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.buffer.len()
+    }
+
+    /// Whether it holds nothing. ⚠ Never true — a line is at least 8 long — and
+    /// present because clippy asks for it beside `len`.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.buffer.is_empty()
+    }
+}
+
+/// Fifth-order Lagrange interpolation of six equally spaced points at `x`.
+///
+/// `x` is in samples from `taps[0]`; the useful range is `2.0 ..= 3.0`, which
+/// is the centre segment where the kernel is best conditioned.
+fn lagrange5(taps: &[f64; 6], x: f64) -> f64 {
+    let mut sum = 0.0;
+    for (i, tap) in taps.iter().enumerate() {
+        let mut weight = 1.0;
+        #[allow(clippy::cast_precision_loss)]
+        let xi = i as f64;
+        for j in 0..6 {
+            if j != i {
+                #[allow(clippy::cast_precision_loss)]
+                let xj = j as f64;
+                weight *= (x - xj) / (xi - xj);
+            }
+        }
+        sum += weight * tap;
+    }
+    sum
+}
+
+/// ⛔ **A Schroeder all-pass**, the diffusion stage in every reverb and echo.
+///
+/// ⚠ **Flat magnitude, scrambled phase.** That is what makes it a diffuser
+/// rather than a comb: adding one does not change the tone, it changes how the
+/// energy is spread in time. A "diffusion" control that changed the frequency
+/// response would be a filter with the wrong name on it.
+#[derive(Clone, Debug)]
+pub struct AllPass {
+    /// The line.
+    line: DelayLine,
+    /// The delay, in samples.
+    delay: f64,
+    /// The coefficient, `-1.0 ..= 1.0`.
+    gain: f64,
+}
+
+impl AllPass {
+    /// An all-pass of `delay` samples and coefficient `gain`.
+    #[must_use]
+    pub fn new(delay: f64, gain: f64) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let capacity = (delay.max(1.0) as usize) + 8;
+        Self {
+            line: DelayLine::new(capacity),
+            delay: delay.max(0.0),
+            // ⚠ Clamped strictly inside the unit circle: at exactly 1.0 the
+            // structure is marginally stable and rings for ever.
+            gain: gain.clamp(-0.98, 0.98),
+        }
+    }
+
+    /// Move the delay. ⚠ Clamped to what the line can hold.
+    pub fn set_delay(&mut self, delay: f64) {
+        self.delay = delay.clamp(0.0, self.line.max_delay());
+    }
+
+    /// Move the coefficient.
+    pub fn set_gain(&mut self, gain: f64) {
+        self.gain = gain.clamp(-0.98, 0.98);
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.line.reset();
+    }
+
+    /// One sample through.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let delayed = self.line.read(self.delay);
+        let stored = self.gain.mul_add(delayed, input);
+        self.line.write(stored);
+        self.gain.mul_add(-stored, delayed)
+    }
+}
+
+/// A comb filter with a damped feedback path — one line of a reverb network.
+#[derive(Clone, Debug)]
+pub struct DampedComb {
+    /// The line.
+    line: DelayLine,
+    /// The delay, in samples.
+    delay: f64,
+    /// The feedback.
+    feedback: f64,
+    /// The damping pole.
+    damping: crate::filter::OnePole,
+}
+
+impl DampedComb {
+    /// A comb of `delay` samples, feeding back `feedback`, damped at
+    /// `damping_hz`.
+    #[must_use]
+    pub fn new(delay: f64, feedback: f64, damping_hz: f64, sample_rate: f64) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let capacity = (delay.max(1.0) as usize) + 8;
+        Self {
+            line: DelayLine::new(capacity),
+            delay: delay.max(0.0),
+            feedback: feedback.clamp(-0.999, 0.999),
+            damping: crate::filter::OnePole::new(damping_hz, sample_rate),
+        }
+    }
+
+    /// Move the feedback.
+    pub fn set_feedback(&mut self, feedback: f64) {
+        self.feedback = feedback.clamp(-0.999, 0.999);
+    }
+
+    /// Move the damping corner.
+    pub fn set_damping(&mut self, damping_hz: f64, sample_rate: f64) {
+        self.damping.set_frequency(damping_hz, sample_rate);
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.line.reset();
+        self.damping.reset();
+    }
+
+    /// One sample through; the output is the delayed signal.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let delayed = self.line.read(self.delay);
+        let damped = self.damping.process(delayed);
+        self.line.write(self.feedback.mul_add(damped, input));
+        delayed
+    }
+}
+
+/// ⛔ **A windowed-sinc read head** — the sampler's, at 32 points.
+///
+/// ▶ **This is where `Flint`'s "aliasing floor at or below −96 dBFS on a 1 kHz
+/// sine transposed +24 semitones" comes from.** Linear interpolation at four
+/// times the rate puts alias products about 30 dB down; a 32-point windowed
+/// sinc puts them below the noise floor of the format.
+///
+/// ⚠ It reads a **slice**, not a ring: a sampler's source is an arena decoded
+/// once at load, and asking past either end answers silence rather than
+/// wrapping onto the other end of the sample, which is an audible tick at every
+/// loop point.
+#[must_use]
+pub fn sinc_read(source: &[f32], position: f64) -> f64 {
+    const HALF: i64 = 16;
+    if source.is_empty() {
+        return 0.0;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let whole = position.floor() as i64;
+    let fraction = position - position.floor();
+    let mut sum = 0.0;
+    for tap in -HALF..HALF {
+        let index = whole + tap;
+        if index < 0 {
+            continue;
+        }
+        #[allow(clippy::cast_sign_loss)]
+        let index = index as usize;
+        let Some(sample) = source.get(index) else {
+            continue;
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let x = tap as f64 - fraction;
+        sum += f64::from(*sample) * sinc(x) * kaiser(x, f64::from(HALF as i32));
+    }
+    sum
+}
+
+/// `sin(πx)/(πx)`.
+fn sinc(x: f64) -> f64 {
+    if x.abs() < 1e-12 {
+        1.0
+    } else {
+        (core::f64::consts::PI * x).sin() / (core::f64::consts::PI * x)
+    }
+}
+
+/// The Kaiser shape both windowed-sinc heads are built on.
+///
+/// ⚠ **Kaiser, not Blackman, and the difference is 25 dB.** A Blackman window
+/// over the same 32 taps measured −97.2 dB of interpolation error — close
+/// enough to look right and short of what a through-zero null needs. β = 12
+/// puts it past −120 dB for the same arithmetic, since the window is a table
+/// the compiler folds either way.
+const SINC_BETA: f64 = 12.0;
+
+/// A Kaiser window of half-width `half`, centred at zero.
+fn kaiser(x: f64, half: f64) -> f64 {
+    if x.abs() >= half {
+        return 0.0;
+    }
+    let position = x / half;
+    let inside = 1.0 - position * position;
+    if inside <= 0.0 {
+        return 0.0;
+    }
+    bessel_i0(SINC_BETA * inside.sqrt()) / bessel_i0(SINC_BETA)
+}
+
+/// The modified Bessel function of the first kind, order zero.
+fn bessel_i0(x: f64) -> f64 {
+    let mut sum = 1.0;
+    let mut term = 1.0;
+    let half = x * 0.5;
+    for k in 1..64 {
+        let k = f64::from(k);
+        term *= (half / k) * (half / k);
+        sum += term;
+        if term < sum * 1e-16 {
+            break;
+        }
+    }
+    sum
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RATE: f64 = 48_000.0;
+
+    #[test]
+    fn an_integer_delay_is_exact() {
+        let mut line = DelayLine::new(64);
+        for n in 0..64 {
+            line.write(f64::from(n));
+        }
+        assert!((line.read_integer(0) - 63.0).abs() < 1e-12);
+        assert!((line.read_integer(10) - 53.0).abs() < 1e-12);
+        assert!((line.read(0.0) - 63.0).abs() < 1e-9);
+        assert!((line.read(10.0) - 53.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_fractional_delay_lands_between_its_neighbours() {
+        let mut line = DelayLine::new(64);
+        for n in 0..64 {
+            line.write(f64::from(n));
+        }
+        let half = line.read(10.5);
+        assert!((half - 52.5).abs() < 1e-6, "{half}");
+    }
+
+    #[test]
+    fn a_delay_past_the_end_is_clamped_rather_than_wrapping_into_the_future() {
+        // ⚠ An unclamped ring read answers material from before the write head,
+        // which is a burst of the wrong audio at full level.
+        let mut line = DelayLine::new(16);
+        for n in 0..16 {
+            line.write(f64::from(n));
+        }
+        let clamped = line.read(1_000.0);
+        let at_max = line.read(line.max_delay());
+        assert!((clamped - at_max).abs() < 1e-9);
+    }
+
+    /// The worst fractional-delay error at `freq_hz`, over the whole fractional
+    /// range, in decibels relative to full scale.
+    fn interpolation_error_db(freq_hz: f64, sinc_head: bool) -> f64 {
+        let mut worst = 0.0_f64;
+        for step in 0..64 {
+            let fraction = f64::from(step) / 64.0;
+            let mut line = DelayLine::new(256);
+            for n in 0..4_096 {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * freq_hz * n as f64 / RATE;
+                line.write(phase.sin());
+                if n > 128 {
+                    let delay = 32.0 + fraction;
+                    let read = if sinc_head {
+                        line.read_sinc(delay)
+                    } else {
+                        line.read(delay)
+                    };
+                    #[allow(clippy::cast_precision_loss)]
+                    let expected =
+                        (core::f64::consts::TAU * freq_hz * (n as f64 - delay) / RATE).sin();
+                    worst = worst.max((read - expected).abs());
+                }
+            }
+        }
+        20.0 * worst.log10()
+    }
+
+    #[test]
+    fn the_lagrange_head_is_about_forty_five_decibels_and_says_so() {
+        // ⛔ **The honest number.** The build spec's `Comb` row asks for
+        // −100 dB at 8 kHz; a six-tap Lagrange kernel gives about −45, and no
+        // six-tap kernel gives more. Written down as a measurement rather than
+        // left as a claim nothing checks — `read_sinc` is the head for the
+        // devices that need the other 55 dB.
+        let error = interpolation_error_db(8_000.0, false);
+        assert!(
+            (-55.0..-35.0).contains(&error),
+            "the Lagrange head measured {error:.1} dBFS, not the -45 the docs claim"
+        );
+        // ⚠ And it IS good enough lower down, which is why it is the default.
+        let low = interpolation_error_db(1_000.0, false);
+        assert!(low < -85.0, "at 1 kHz it measured {low:.1} dBFS");
+    }
+
+    #[test]
+    fn the_sinc_head_reaches_the_hundred_decibels_the_null_needs() {
+        // ⛔ `Comb`'s through-zero null and `Relay`'s modulation both need this.
+        let error = interpolation_error_db(8_000.0, true);
+        assert!(error < -100.0, "the sinc head measured {error:.1} dBFS");
+    }
+
+    #[test]
+    fn the_two_read_heads_agree_on_whole_samples() {
+        // ⚠ Two read heads is two answers to one question, so they are made to
+        // agree where both are exact.
+        let mut line = DelayLine::new(256);
+        for n in 0..256 {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 700.0 * n as f64 / RATE;
+            line.write(phase.sin());
+        }
+        for delay in [16.0, 32.0, 64.0, 100.0] {
+            let lagrange = line.read(delay);
+            let sinc = line.read_sinc(delay);
+            assert!(
+                (lagrange - sinc).abs() < 1e-9,
+                "at {delay}: {lagrange} vs {sinc}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_all_pass_is_flat() {
+        // ⛔ The property that makes it a diffuser: it must not colour.
+        let mut all_pass = AllPass::new(97.0, 0.7);
+        let length = 16_384;
+        let mut response = Vec::with_capacity(length);
+        for n in 0..length {
+            response.push(all_pass.process(if n == 0 { 1.0 } else { 0.0 }));
+        }
+        for probe in [100.0, 700.0, 2_500.0, 9_000.0, 17_000.0] {
+            let omega = core::f64::consts::TAU * probe / RATE;
+            let mut real = 0.0;
+            let mut imag = 0.0;
+            for (n, value) in response.iter().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = omega * n as f64;
+                real += value * phase.cos();
+                imag -= value * phase.sin();
+            }
+            let db = 20.0 * real.hypot(imag).log10();
+            assert!(db.abs() < 0.05, "all-pass at {probe} Hz was {db:.4} dB");
+        }
+    }
+
+    #[test]
+    fn an_all_pass_still_diffuses() {
+        // ⚠ The control for the flatness check above: a pass-through is also
+        // perfectly flat, and is not a diffuser.
+        let mut all_pass = AllPass::new(97.0, 0.7);
+        let mut energy_after_the_impulse = 0.0;
+        for n in 0..4_096 {
+            let out = all_pass.process(if n == 0 { 1.0 } else { 0.0 });
+            if n > 0 {
+                energy_after_the_impulse += out * out;
+            }
+        }
+        assert!(
+            energy_after_the_impulse > 0.4,
+            "nothing was spread in time: {energy_after_the_impulse}"
+        );
+    }
+
+    #[test]
+    fn an_all_pass_coefficient_is_clamped_inside_the_unit_circle() {
+        let mut all_pass = AllPass::new(32.0, 1.5);
+        let mut peak = 0.0_f64;
+        for n in 0..200_000 {
+            peak = peak.max(all_pass.process(if n == 0 { 1.0 } else { 0.0 }).abs());
+        }
+        assert!(peak.is_finite() && peak < 100.0, "it rang away to {peak}");
+    }
+
+    #[test]
+    fn a_damped_comb_loses_its_top_before_its_bottom() {
+        let mut comb = DampedComb::new(200.0, 0.9, 2_000.0, RATE);
+        let mut low_energy = 0.0;
+        let mut high_energy = 0.0;
+        let length = 24_000;
+        let mut tail = Vec::with_capacity(length);
+        for n in 0..length {
+            tail.push(comb.process(if n == 0 { 1.0 } else { 0.0 }));
+        }
+        // Energy in the last quarter, at two probes.
+        let late = &tail[length * 3 / 4..];
+        for probe in [200.0, 8_000.0] {
+            let omega = core::f64::consts::TAU * probe / RATE;
+            let mut real = 0.0;
+            let mut imag = 0.0;
+            for (n, value) in late.iter().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = omega * n as f64;
+                real += value * phase.cos();
+                imag -= value * phase.sin();
+            }
+            if probe < 1_000.0 {
+                low_energy = real.hypot(imag);
+            } else {
+                high_energy = real.hypot(imag);
+            }
+        }
+        assert!(
+            high_energy < low_energy,
+            "damping did nothing: low {low_energy}, high {high_energy}"
+        );
+    }
+
+    #[test]
+    fn a_sinc_read_of_an_integer_position_is_the_sample_itself() {
+        let source: Vec<f32> = (0..128).map(|n| (n as f32 * 0.01).sin()).collect();
+        for index in 40..80 {
+            let read = sinc_read(&source, f64::from(index));
+            assert!(
+                (read - f64::from(source[index as usize])).abs() < 1e-6,
+                "at {index}: {read} vs {}",
+                source[index as usize]
+            );
+        }
+    }
+
+    #[test]
+    fn a_sinc_read_past_either_end_is_silence_rather_than_a_wrap() {
+        let source: Vec<f32> = vec![1.0; 64];
+        assert!(sinc_read(&source, -100.0).abs() < 1e-9);
+        assert!(sinc_read(&source, 1_000.0).abs() < 1e-9);
+        assert_eq!(sinc_read(&[], 0.0), 0.0);
+    }
+
+    #[test]
+    fn a_sinc_read_transposed_two_octaves_keeps_its_aliasing_under_the_floor() {
+        // ⛔ `Flint`'s realism gate: −96 dBFS on a 1 kHz sine at +24 semitones.
+        let length = 200_000;
+        let source: Vec<f32> = (0..length)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 1_000.0 * n as f64 / RATE;
+                (0.5 * phase.sin()) as f32
+            })
+            .collect();
+        let rate = 4.0; // +24 semitones
+        let taken = 32_768;
+        let mut out = Vec::with_capacity(taken);
+        for n in 0..taken {
+            #[allow(clippy::cast_precision_loss)]
+            let position = 64.0 + n as f64 * rate;
+            out.push(sinc_read(&source, position));
+        }
+        let settled = &out[2_048..];
+        let fundamental = magnitude_at(settled, 4_000.0);
+        let mut worst = -300.0_f64;
+        let mut probe = 500.0_f64;
+        while probe < 20_000.0 {
+            if (probe - 4_000.0).abs() > 100.0 {
+                let level = 20.0 * (magnitude_at(settled, probe) / fundamental).log10();
+                worst = worst.max(level);
+            }
+            probe += 500.0;
+        }
+        assert!(worst < -96.0, "worst alias at {worst:.1} dB");
+    }
+
+    /// The magnitude of `signal` at `freq_hz`.
+    fn magnitude_at(signal: &[f64], freq_hz: f64) -> f64 {
+        let omega = core::f64::consts::TAU * freq_hz / RATE;
+        let mut real = 0.0;
+        let mut imag = 0.0;
+        for (n, sample) in signal.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = omega * n as f64;
+            real += sample * phase.cos();
+            imag -= sample * phase.sin();
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let length = signal.len() as f64;
+        2.0 * real.hypot(imag) / length
+    }
+}

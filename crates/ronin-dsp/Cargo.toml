@@ -10,5 +10,9 @@ repository.workspace = true
 description = "Ronin's own instruments and effects — the stock device rack."
 
 [dependencies]
+# ⛔ **Every error names something.** An oversampler handed a block it was not
+# sized for says both numbers, because "it did not fit" is not actionable.
+thiserror.workspace = true
+
 [lints]
 workspace = true
