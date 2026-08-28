@@ -1,0 +1,199 @@
+/**
+ * ⛔ **Detachable panels, as a producer uses them** — TASK-063A, FR-008.
+ *
+ * *"Multi-window — editors, mixer and room detachable to a second display."*
+ *
+ * ⚠ **Trap 8 is the whole risk here.** Every piece of this can be built,
+ * unit-tested and green while the feature does not work at all: a button that
+ * asks the wrong window, a region drawn twice, a detached mixer showing the
+ * faders as they stood when it was opened. So these drive the surfaces and
+ * assert on the *other* one — the only shape that can fail when two windows
+ * come apart.
+ */
+
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '../../i18n';
+
+import { AppFrame } from './AppFrame';
+import { PanelWindow } from './PanelWindow';
+import { resetPanelsForTest, takePanelMask, usePanels } from '../../state/panels';
+import { PANEL_IDS, resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { useViewport } from '../../state/layout';
+import { resetMixerForTest } from '../../state/mixer';
+import { resetArrangementForTest } from '../../state/arrangement';
+
+const asked: { name: string; args: Record<string, unknown> }[] = [];
+
+vi.mock('../../lib/backend', () => ({
+  hasBackend: () => true,
+  callBackend: vi.fn((name: string, args: Record<string, unknown> = {}) => {
+    asked.push({ name, args });
+    if (name === 'panels_detached') return Promise.resolve([]);
+    return Promise.resolve(undefined);
+  }),
+  callBackendResult: vi.fn((name: string, args: Record<string, unknown> = {}) => {
+    asked.push({ name, args });
+    return Promise.resolve({ value: undefined, error: undefined });
+  }),
+}));
+
+/** Every region showing. */
+function everythingOpen(): void {
+  usePreferences.setState({
+    panels: Object.fromEntries(PANEL_IDS.map((id) => [id, true])) as Record<
+      (typeof PANEL_IDS)[number],
+      boolean
+    >,
+  });
+}
+
+/**
+ * Renders the frame at a width that fits every region.
+ *
+ * ⚠ **After the render, not before.** `AppFrame`'s own `ResizeObserver`
+ * publishes its element's width on mount, and in jsdom that is zero — which is
+ * below every collapse breakpoint, so every region would be reported as not
+ * fitting and none of them would be drawn.
+ */
+function frameAtFullWidth(): void {
+  render(<AppFrame />);
+  act(() => {
+    useViewport.getState().setWidth(1920);
+  });
+}
+
+describe('detachable panels', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+    everythingOpen();
+  });
+
+  it('⛔ offers every togglable region a way out, and the arrangement none', () => {
+    // ⛔ FR-008 names editors, mixer and room; the five panel buttons are the
+    // five regions, so all five get it. ⚠ **The arrangement does not**, and
+    // that is not an oversight: it is what the window is *for*, and a DAW whose
+    // arrangement is somewhere else has nowhere to put a clip.
+    frameAtFullWidth();
+    for (const id of PANEL_IDS) {
+      expect(screen.getByTestId(`detach-${id}`)).toBeInTheDocument();
+    }
+    expect(screen.queryByTestId('detach-arrangement')).toBeNull();
+  });
+
+  it('⛔ asks for the region the button belongs to', () => {
+    // ⚠ The failure this catches is a button that detaches whichever region
+    // happens to be first — which would look completely right until a producer
+    // pressed the second one.
+    frameAtFullWidth();
+    fireEvent.click(screen.getByTestId('detach-mixer'));
+    const call = asked.find((entry) => entry.name === 'panel_detach');
+    expect(call?.args.region).toBe('mixer');
+  });
+
+  it('⛔ a region that is OUT is not also drawn inside the application', async () => {
+    // ⛔ **The bug this feature would otherwise ship.** Detaching the mixer
+    // while the frame went on drawing one in its place leaves a producer with
+    // two mixers, one of which no gesture reaches.
+    frameAtFullWidth();
+    expect(screen.getByTestId('region-mixer')).toBeInTheDocument();
+
+    act(() => {
+      usePanels.setState({ away: { ...usePanels.getState().away, mixer: true } });
+    });
+    // ⚠ `waitFor`, because a region leaves on the cut — § F-22. It is still
+    // mounted for the length of its exit, which is what an exit animation means.
+    await waitFor(() => {
+      expect(screen.queryByTestId('region-mixer')).toBeNull();
+    });
+    // ⚠ And only that one: detaching the mixer must not take the editor with it.
+    expect(screen.getByTestId('region-editor')).toBeInTheDocument();
+  });
+
+  it('⛔ a detached window draws ONE region and none of the application chrome', () => {
+    // ⛔ § F-34's *"the button IS the state"*: a second row of panel buttons in
+    // every detached window is that rule broken five ways at once. The
+    // transport belongs to the application for the same reason.
+    render(<PanelWindow region="mixer" />);
+    expect(screen.getByTestId('region-mixer')).toBeInTheDocument();
+    expect(screen.queryByTestId('region-editor')).toBeNull();
+    expect(screen.queryByTestId('titlebar')).toBeNull();
+    expect(screen.queryByTestId('transport-bar')).toBeNull();
+    // ⚠ And it cannot detach itself further — the way back is the bar's button.
+    expect(screen.queryByTestId('detach-mixer')).toBeNull();
+  });
+
+  it('⛔ the detached window PUTS THE REGION BACK rather than destroying it', () => {
+    // ⛔ Owner's rule, 2026-08-26: closing a detached panel hides its window,
+    // so geometry, scroll position and every store in that webview survive.
+    render(<PanelWindow region="editor" />);
+    fireEvent.click(screen.getByTestId('panel-attach'));
+    const call = asked.find((entry) => entry.name === 'panel_attach');
+    expect(call?.args.region).toBe('editor');
+    expect(asked.every((entry) => entry.name !== 'panel_destroy')).toBe(true);
+  });
+
+  it('⚠ a detached window can be moved, because nothing else can move it', () => {
+    // ⚠ Every Ronin window is borderless. A panel that drew no drag region
+    // would be a rectangle a producer could not put on the other display —
+    // which is the entire point of the feature.
+    render(<PanelWindow region="room" />);
+    fireEvent.mouseDown(screen.getByTestId('panel-titlebar'), { button: 0 });
+    expect(asked.some((entry) => entry.name === 'window_start_drag')).toBe(true);
+  });
+
+  it('⛔ the drag region stops at the button, or the button never fires', () => {
+    // ⛔ The classic custom-titlebar bug, written up at length in `Titlebar`:
+    // the OS move loop starts on `mousedown`, so a press that begins a drag
+    // never completes as a click and the close button does nothing.
+    render(<PanelWindow region="room" />);
+    fireEvent.mouseDown(screen.getByTestId('panel-attach'), { button: 0 });
+    expect(asked.every((entry) => entry.name !== 'window_start_drag')).toBe(true);
+  });
+
+  it('⚠ a right-press does not start a drag', () => {
+    // ⚠ Starting the OS move loop on a right-click swallows the system menu
+    // Windows and most Linux window managers put there.
+    render(<PanelWindow region="room" />);
+    fireEvent.mouseDown(screen.getByTestId('panel-titlebar'), { button: 2 });
+    expect(asked.every((entry) => entry.name !== 'window_start_drag')).toBe(true);
+  });
+
+  it('⛔ the status bar comes with the panel and answers about it', () => {
+    // ⛔ A detached window is the one place in the product where a producer
+    // could otherwise point at a control and be told nothing. The region names
+    // itself, so `closest` finds the answer from anywhere inside it.
+    render(<PanelWindow region="mixer" />);
+    expect(screen.getByTestId('status-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('region-mixer').getAttribute('data-region')).not.toBe('');
+    expect(screen.getByTestId('region-mixer').getAttribute('data-hint')).not.toBe('');
+  });
+
+  it('⛔ Rust is the one answer to which regions are out', async () => {
+    // ⛔ A producer can close a detached window with its own button, and no
+    // page ever hears about that. If the front end kept its own copy, the main
+    // window would go on believing the region was elsewhere and would never draw
+    // it again — a region that cannot be got back without restarting.
+    frameAtFullWidth();
+
+    act(() => {
+      takePanelMask(0b0001_0000);
+    });
+    expect(usePanels.getState().away.room).toBe(true);
+    await waitFor(() => {
+      expect(screen.queryByTestId('region-room')).toBeNull();
+    });
+
+    // ⚠ And the way back: the window closed, so the region is drawn here again.
+    act(() => {
+      takePanelMask(0);
+    });
+    expect(usePanels.getState().away.room).toBe(false);
+    expect(screen.getByTestId('region-room')).toBeInTheDocument();
+  });
+});

@@ -441,10 +441,32 @@ pub fn render_block(
     transport.set_metronome(controls.metronome());
 
     let timeline = transport.advance(frames);
+    // ⛔ **Where each span sits on the timeline, in subticks** — TASK-058.
+    //
+    // ⛔ **Per SPAN, not per block.** A loop wrapping mid-block produces two
+    // spans that are not adjacent in time, and a curve read as though they were
+    // would sweep backwards through the loop point. The end of each span is the
+    // start of the next, and the end of the last is where the playhead now is.
+    let ends: [u64; crate::transport::MAX_SPANS] = {
+        let mut ends = [transport.position(); crate::transport::MAX_SPANS];
+        let spans = timeline.spans();
+        for at in 0..spans.len().saturating_sub(1) {
+            ends[at] = spans[at + 1].start_subtick;
+        }
+        ends
+    };
     // ⚠ The spans are walked even though Phase 2's graph does not yet read the
     // playhead: the loop is what makes a mid-block loop point audible when clip
     // playback arrives, and building it now means the shape is already right.
-    for span in timeline.spans() {
+    for (at, span) in timeline.spans().iter().enumerate() {
+        // ⚠ Pushed in before the render, exactly as `set_rolling` is: the
+        // transport belongs to this thread and the plan does not.
+        if let Some(plan) = audio.current() {
+            plan.set_span(
+                span.start_subtick,
+                ends.get(at).copied().unwrap_or(span.start_subtick),
+            );
+        }
         let start = span.start_frame * output_channels as usize;
         let end = start + span.frames * output_channels as usize;
         if end > output.len() {
@@ -832,7 +854,13 @@ mod tests {
     fn tone(level: f32) -> Box<crate::graph::RenderPlan> {
         let mut builder = GraphBuilder::new();
         let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
-        let gain = builder.add(NodeKind::Gain { gain: level }, &[source]);
+        let gain = builder.add(
+            NodeKind::Gain {
+                gain: level,
+                automation: None,
+            },
+            &[source],
+        );
         builder.add(NodeKind::Emit { channel: 0 }, &[gain]);
         builder.add(NodeKind::Emit { channel: 1 }, &[gain]);
         match builder.build(512) {

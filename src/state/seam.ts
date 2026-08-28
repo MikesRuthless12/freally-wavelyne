@@ -187,8 +187,43 @@ export function isSeamState(value: unknown): value is SeamState {
     shape.summary != null &&
     shape.mixer != null &&
     Array.isArray(shape.mixer.strips) &&
-    shape.arrangement != null
+    shape.arrangement != null &&
+    // ⚠ **The serial counts.** Without it a reply that had none would compare
+    // `undefined <= newest` as `false` and be absorbed every time, which is the
+    // ordering guard silently doing nothing.
+    typeof shape.serial === 'number'
   );
+}
+
+/**
+ * ⛔ **What "this window has absorbed nothing" is.**
+ *
+ * ⛔ **Not zero.** The serial counts EDITS, so a session nobody has edited
+ * answers with serial `0` — and a guard of `serial <= 0` drops it, which means
+ * the arrangement never loads at all on a fresh project. ⚠ Found by driving
+ * the shipped binary at Phase Gate 5: every window came up with six empty
+ * regions and no explanation.
+ */
+const NOTHING_YET = -1;
+
+/**
+ * ⛔ **The newest answer this window has taken.**
+ *
+ * ⛔ **Because an answer arrives by two paths.** The reply to a gesture this
+ * window made, and a re-read prompted by the seam counter moving in another
+ * window's edit. A window that took a stale one last would draw a fader back
+ * where it used to be. ⚠ Module scope: nothing renders it.
+ */
+let newest = NOTHING_YET;
+
+/** ⛔ What serial this window has absorbed, so it can tell when it is behind. */
+export function seamSerial(): number {
+  return newest;
+}
+
+/** ⚠ Tests only. */
+export function resetSeamForTest(): void {
+  newest = NOTHING_YET;
 }
 
 export function absorb(state: SeamState | undefined): void {
@@ -208,6 +243,11 @@ export function absorb(state: SeamState | undefined): void {
     useArrangement.setState({ problem });
     return;
   }
+  // ⛔ **An answer older than one already taken is DROPPED.** See [[newest]].
+  // ⚠ After the shape check, not before: a malformed reply must still reach
+  // the `problem` above, and a malformed one has no serial to compare.
+  if (state.serial <= newest) return;
+  newest = state.serial;
   useProject.setState({ summary: state.summary });
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });

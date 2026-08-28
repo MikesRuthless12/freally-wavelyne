@@ -327,6 +327,7 @@ fn every_source_and_clip_builder_reaches_the_project() {
         muted: false,
         gain_points: Vec::new(),
         dc_offset: 0.0,
+        take_lane: 0,
         content: ClipContent::Audio {
             source_id: f.samples,
             source_start_frame: 0,

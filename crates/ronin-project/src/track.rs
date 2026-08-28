@@ -246,6 +246,89 @@ pub struct Track {
     pub monitor: bool,
     /// Whether it has been rendered to audio to save CPU.
     pub frozen: bool,
+    /// ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
+    ///
+    /// ⛔ **It is a property of the TRACK, not of a pattern.** A choke group
+    /// says "the open hat silences the closed hat", which is a fact about the
+    /// KIT — and two patterns on one track that disagreed about the kit would
+    /// be two answers to the same question. It is also how a producer thinks:
+    /// *this is my drum track*.
+    ///
+    /// ⚠ It decides which editor a clip on this track opens — see
+    /// `components/editors/routing.ts`. Until Phase 7's instruments land it is
+    /// the only thing that says a track is a kit; when a drum instrument exists,
+    /// this is what it will set.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    #[serde(default)]
+    pub drum_kit: bool,
+    /// ⛔ **The kit's lanes**, by pitch — TASK-057.
+    ///
+    /// ⚠ **Only the lanes a producer has TOUCHED.** A kit is 128 possible
+    /// pitches and a drum grid draws the ones with notes in them; storing 128
+    /// rows of defaults in every project would be 128 rows nobody reads. A
+    /// pitch with no entry here is an unnamed, unmuted, unchoked lane.
+    ///
+    /// ⚠ In pitch order, and one entry per pitch — checked on apply.
+    #[serde(default)]
+    pub drum_lanes: Vec<DrumLane>,
+    /// ⛔ **Its automation** — TASK-058, FR-021.
+    ///
+    /// ⚠ **In target order, one lane per parameter.** Two lanes for one
+    /// parameter would be two answers to where the fader is, and whichever a
+    /// reader found first would win. Checked on apply.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    #[serde(default)]
+    pub automation: Vec<crate::automation::AutomationLane>,
+    /// ⛔ **How this track follows its automation while a control is touched.**
+    ///
+    /// ⚠ A track setting rather than a global one, because a producer writes
+    /// one part at a time — and a global mode would arm every track at once.
+    #[serde(default)]
+    pub automation_mode: crate::automation::AutomationMode,
+    /// ⛔ **The comp** — which take lane plays over which span — TASK-059.
+    ///
+    /// ⛔ **A list of CHOICES, not a copy.** See `crate::takes`. ⚠ Sorted,
+    /// non-overlapping and never empty-spanned; checked on apply, and
+    /// `takes::swipe` is the only thing that should ever build one.
+    #[serde(default)]
+    pub comp: Vec<crate::takes::CompRegion>,
+    /// ⛔ How long a crossfade sits at each comp seam, in ticks.
+    ///
+    /// ⚠ Not zero by default: a hard cut between two takes of one line
+    /// clicks. See `takes::DEFAULT_COMP_CROSSFADE`.
+    #[serde(default = "default_comp_crossfade")]
+    #[ts(type = "number")]
+    pub comp_crossfade_ticks: u64,
+}
+
+/// ⚠ A named function because `serde(default = ...)` takes a path, and the
+/// value has to be the one `takes` publishes rather than a second copy of it.
+fn default_comp_crossfade() -> u64 {
+    crate::takes::DEFAULT_COMP_CROSSFADE
+}
+
+/// ⛔ **One voice of a drum kit** — TASK-057, FR-021.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DrumLane {
+    /// Which MIDI pitch this voice is.
+    pub pitch: u8,
+    /// What the producer calls it. ⚠ Empty means "use the pitch's name".
+    pub name: String,
+    /// ⛔ **Silenced.** ⚠ A lane mute, not a track mute — the rest of the kit
+    /// still plays, which is the whole point of muting one voice.
+    pub muted: bool,
+    /// ⛔ **Which choke group it belongs to**, or `None`.
+    ///
+    /// ⛔ **A voice in a group silences every other voice in that group.** It is
+    /// what makes a closed hat cut off an open one, and it is the one thing a
+    /// drum kit needs that a piano roll has no idea about. ⚠ Groups are
+    /// numbered rather than named: the number is a producer's own label and
+    /// there is nothing for a name to say that "1" does not.
+    pub choke_group: Option<u8>,
 }
 
 impl Track {
@@ -271,6 +354,12 @@ impl Track {
             // ⛔ See the field. Never true by default.
             monitor: false,
             frozen: false,
+            drum_kit: false,
+            drum_lanes: Vec::new(),
+            automation: Vec::new(),
+            automation_mode: crate::automation::AutomationMode::Read,
+            comp: Vec::new(),
+            comp_crossfade_ticks: crate::takes::DEFAULT_COMP_CROSSFADE,
         }
     }
 }
@@ -279,6 +368,72 @@ impl Track {
 pub const DEFAULT_TRACK_COLOR: u32 = 0x0055_8899;
 /// How tall a track opens, in pixels.
 pub const DEFAULT_TRACK_HEIGHT: u32 = 96;
+
+/// ⛔ **What a drum kit actually sounds** — TASK-057, FR-021.
+///
+/// ⛔ **ONE function, used by the editor and by whatever plays it.** A grid that
+/// drew a lane as silent while the engine played it would be the defect Build
+/// Philosophy § 5 is written against, and the only way to stop that is for both
+/// to ask the same question here.
+///
+/// ⚠ A pitch with no lane is an ordinary voice: unnamed, unmuted, unchoked.
+#[must_use]
+pub fn kit_plays(lanes: &[DrumLane], pitch: u8) -> bool {
+    !lanes.iter().any(|lane| lane.pitch == pitch && lane.muted)
+}
+
+/// The lane for one pitch, if the kit has named it.
+#[must_use]
+pub fn lane_for(lanes: &[DrumLane], pitch: u8) -> Option<&DrumLane> {
+    lanes.iter().find(|lane| lane.pitch == pitch)
+}
+
+/// ⛔ **Which notes a choke group silences** — TASK-057, FR-021.
+///
+/// ⛔ **A voice in a group cuts every OTHER voice in that group that is still
+/// sounding.** That is what makes a closed hat stop an open one, and it is the
+/// one thing a drum kit needs that a piano roll has no idea about.
+///
+/// Takes notes in time order and answers each one's end tick, shortened to the
+/// next note in the same choke group. ⚠ A note is never LENGTHENED — a choke
+/// can only cut something short.
+///
+/// ⚠ The answer is (id, end tick) rather than mutated notes, because a choke
+/// is not an edit: it is how the kit sounds, and rewriting the notes would put
+/// the kit's behaviour into the producer's music where undo could take it back.
+#[must_use]
+pub fn choked_ends(
+    lanes: &[DrumLane],
+    notes: &[crate::source::Note],
+) -> Vec<(crate::id::NoteId, u64)> {
+    let mut order: Vec<usize> = (0..notes.len()).collect();
+    order.sort_by_key(|at| notes[*at].start_tick);
+
+    let mut out = Vec::with_capacity(notes.len());
+    for (place, at) in order.iter().enumerate() {
+        let note = &notes[*at];
+        let mut end = note.start_tick.saturating_add(note.length_ticks);
+        let Some(group) = lane_for(lanes, note.pitch).and_then(|lane| lane.choke_group) else {
+            out.push((note.id, end));
+            continue;
+        };
+        // ⚠ Only notes that start LATER can choke this one, and only the
+        // first of them matters — anything after it is past the cut already.
+        for later in &order[place + 1..] {
+            let other = &notes[*later];
+            if other.start_tick <= note.start_tick {
+                continue;
+            }
+            if lane_for(lanes, other.pitch).and_then(|lane| lane.choke_group) != Some(group) {
+                continue;
+            }
+            end = end.min(other.start_tick);
+            break;
+        }
+        out.push((note.id, end));
+    }
+    out
+}
 
 #[cfg(test)]
 mod tests {

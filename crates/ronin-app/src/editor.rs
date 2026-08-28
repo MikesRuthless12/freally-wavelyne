@@ -15,7 +15,11 @@
 
 use std::path::PathBuf;
 
+use ronin_explorer::onsets;
 use ronin_explorer::stream::Source;
+use ronin_project::automation::{
+    AutomationLane, AutomationMode, AutomationPoint, AutomationTarget,
+};
 use ronin_project::id::{ClipId, MidiSourceId, NoteId};
 use ronin_project::op::{Edit, OpKind};
 use ronin_project::project::{Project, Scale, ScaleKind};
@@ -79,7 +83,9 @@ pub struct EditorCcPoint {
 }
 
 /// ⛔ **Everything the piano roll needs to draw one clip's contents.**
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+// ⚠ `PartialEq` without `Eq`: an automation point carries a value and a curve
+// handle, which are fractions. `Eq` bought this wire type nothing.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct EditorView {
@@ -112,6 +118,72 @@ pub struct EditorView {
     pub cc_lanes: Vec<EditorCcLane>,
     /// ⛔ Were there more notes than [`MAX_NOTES`]? ⚠ Said, never hidden.
     pub truncated: bool,
+    /// ⛔ **Whether the clip repeats its pattern to fill itself** —
+    /// `loop_enabled`, the same field the audio editor toggles.
+    pub looping: bool,
+    /// The track this clip sits on. ⚠ Kit edits address THIS, not the pattern.
+    pub track: String,
+    /// ⛔ **Is this track a drum kit?** — TASK-057. Decides which editor opens.
+    pub drum_kit: bool,
+    /// ⛔ **The kit's lanes**, in pitch order — TASK-057, FR-021.
+    ///
+    /// ⚠ Only the lanes a producer has touched. A pitch with no entry is an
+    /// ordinary unnamed, unmuted, unchoked voice — see `Track::drum_lanes`.
+    pub drum_lanes: Vec<EditorDrumLane>,
+    /// ⛔ **The track's automation**, in target order — TASK-058, FR-021.
+    pub automation: Vec<AutomationLane>,
+    /// ⛔ **What each lane ACTUALLY DOES**, sampled across the clip — TASK-062.
+    ///
+    /// ⛔ **Because a lane's points are not the whole story.** A Kata stamp
+    /// overrides the points where it covers them, and the engine resolves the
+    /// two through `automation::value_at_with`. A panel that drew the points
+    /// alone would show a producer a straight line where the shape they stamped
+    /// is — and Build Philosophy §5 is that a readout which can disagree with
+    /// the engine will. So the SAME function answers both, and this is its
+    /// answer.
+    ///
+    /// ⚠ One entry per lane, in the same order as [`Self::automation`], each
+    /// [`RESOLVED_SAMPLES`] values evenly across the clip's own window. A curve
+    /// drawn from more points than a canvas has columns is work for nothing.
+    pub resolved: Vec<Vec<f32>>,
+    /// ⛔ How the track follows it while a control is touched — TASK-058.
+    pub automation_mode: AutomationMode,
+    /// ⛔ **Every saved shape in the session** — TASK-062, FR-023.
+    ///
+    /// ⚠ With the count of stamps that refer to it, because § F-12 says a
+    /// delete must offer *Detach all* — and a surface cannot offer a choice it
+    /// does not know it has to make.
+    pub katas: Vec<EditorKata>,
+}
+
+/// One saved automation shape, as the browser draws it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorKata {
+    /// Its identity. ⛔ What a stamp refers to.
+    pub id: String,
+    /// What the producer calls it.
+    pub name: String,
+    /// How long it is, in beats.
+    pub length_beats: f32,
+    /// ⛔ How many stamps refer to it — § F-12's delete guard.
+    pub stamps: u32,
+}
+
+/// One voice of a drum kit, as the grid draws it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorDrumLane {
+    /// Which MIDI pitch this voice is.
+    pub pitch: u8,
+    /// What the producer calls it. ⚠ Empty means "use the pitch's name".
+    pub name: String,
+    /// ⛔ Silenced. ⚠ A LANE mute — the rest of the kit still plays.
+    pub muted: bool,
+    /// ⛔ Which choke group it is in, or `None`.
+    pub choke_group: Option<u8>,
 }
 
 /// ⛔ **Every gesture that changes what is inside a clip.**
@@ -122,7 +194,10 @@ pub struct EditorView {
 // ⚠ `PartialEq` without `Eq`: `NoteTransform` carries a quantize strength and
 // a stretch factor, which are fractions. `Eq` bought this wire type nothing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[serde(tag = "do", rename_all = "camelCase")]
+// ⚠ `rename_all_fields` as well as `rename_all`: every arm's fields were one
+// word until TASK-057's `choke_group`, which crossed the seam in snake_case
+// while every other field on it was camel. One convention, decided once.
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "do")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub enum EditorEdit {
     /// Draws notes. ⚠ Several at once, so a chord is one press of undo.
@@ -145,6 +220,114 @@ pub enum EditorEdit {
         notes: Vec<String>,
         /// What to do to them.
         transform: NoteTransform,
+    },
+    /// ⛔ **Repeat the clip's pattern to fill it**, or stop — `loop_enabled`.
+    ///
+    /// ⚠ **The same gesture the audio editor has**, and the same operation.
+    /// Looping belongs to the CLIP; a pattern repeats exactly as a sample does,
+    /// and two doors onto one field is how the two start disagreeing.
+    SetRepeat {
+        /// Which clip.
+        clip: String,
+        /// Whether it repeats.
+        on: bool,
+    },
+    /// ⛔ **Says a track's notes are a drum kit** — TASK-057.
+    SetDrumKit {
+        /// Which track.
+        track: String,
+        /// Whether it is a kit.
+        on: bool,
+    },
+    /// ⛔ **Writes one lane of a kit** — its name, its mute, its choke group.
+    SetDrumLane {
+        /// Which track's kit.
+        track: String,
+        /// Which pitch.
+        pitch: u8,
+        /// What the producer calls it. ⚠ Empty means "use the pitch's name".
+        name: String,
+        /// ⛔ Silenced. ⚠ A LANE mute — the rest of the kit still plays.
+        muted: bool,
+        /// Which choke group, or none.
+        choke_group: Option<u8>,
+    },
+    /// Takes a lane back to being an ordinary voice.
+    RemoveDrumLane {
+        /// Which track's kit.
+        track: String,
+        /// Which pitch.
+        pitch: u8,
+    },
+    /// ⛔ **Draws one automation lane** — TASK-058, FR-021.
+    ///
+    /// ⛔ **A whole lane, one operation, one press of undo**, however many
+    /// points the pointer laid down. See `ops::set_automation`.
+    SetAutomation {
+        /// Which track.
+        track: String,
+        /// Which parameter.
+        target: AutomationTarget,
+        /// The points. ⚠ Sorted by the builder underneath.
+        points: Vec<AutomationPoint>,
+    },
+    /// ⛔ **Stops a parameter being automated at all.**
+    RemoveAutomation {
+        /// Which track.
+        track: String,
+        /// Which parameter.
+        target: AutomationTarget,
+    },
+    /// ⛔ **Saves the lane's points over a span as a named Kata** — TASK-062.
+    ///
+    /// ⛔ A shape, not a copy: every stamp of it refers to it by id, and
+    /// editing it reaches all of them. § F-12.
+    SaveKata {
+        /// Which track's lane the points come from.
+        track: String,
+        /// Which parameter.
+        target: AutomationTarget,
+        /// Where the span starts.
+        #[ts(type = "number")]
+        from_tick: u64,
+        /// Where it ends.
+        #[ts(type = "number")]
+        to_tick: u64,
+        /// What to call it.
+        name: String,
+        /// How long it is, in beats.
+        length_beats: f32,
+    },
+    /// ⛔ **Stamps a saved shape onto a lane** — TASK-062, FR-023.
+    StampKata {
+        /// Which track.
+        track: String,
+        /// Which parameter.
+        target: AutomationTarget,
+        /// The stamp. ⚠ It carries the Kata's ID, never its points.
+        stamp: ronin_project::kata::Stamp,
+    },
+    /// ⛔ **Turns every stamp on a lane into plain points** — § F-12's *Detach*.
+    DetachStamps {
+        /// Which track.
+        track: String,
+        /// Which parameter.
+        target: AutomationTarget,
+    },
+    /// ⛔ **Deletes a saved shape.**
+    ///
+    /// ⚠ The surface offers *Detach all* first when stamps still refer to it —
+    /// see `EditorView::katas`, which carries the count.
+    RemoveKata {
+        /// Which shape.
+        kata: String,
+    },
+    /// ⛔ **Sets how a track follows its automation** — TASK-058.
+    SetAutomationMode {
+        /// Which track.
+        track: String,
+        /// Which mode.
+        mode: AutomationMode,
     },
     /// Removes notes.
     RemoveNotes {
@@ -268,6 +451,8 @@ pub struct AudioEditorView {
     /// Where it sits on the timeline, so the playhead can be drawn over it.
     #[ts(type = "number")]
     pub start_tick: u64,
+    /// ⛔ **Whether the material repeats to fill the clip** — `loop_enabled`.
+    pub looping: bool,
     /// ⛔ **How many source frames the clip's length covers.**
     ///
     /// ⛔ **Computed HERE, over the project's tempo map, by the same
@@ -417,6 +602,17 @@ pub enum AudioEditorEdit {
         #[ts(type = "number")]
         to_tick: u64,
     },
+    /// ⛔ **Repeat the material to fill the clip**, or stop — `loop_enabled`.
+    ///
+    /// ⛔ **The field has existed since Phase 3 and nothing could set it.** The
+    /// arrangement already drew the repeat marks; a producer had no way to ask
+    /// for them. Trap 10, and this is the door.
+    Repeat {
+        /// Which clip.
+        clip: String,
+        /// Whether the material repeats.
+        on: bool,
+    },
     /// ⛔ **Subtract the file's mean from every sample**, or stop.
     RemoveDc {
         /// Which clip.
@@ -471,6 +667,10 @@ pub fn audio_view(
             session_rate,
         ),
         source_start_frame,
+        // ⛔ **Whether the material repeats** — `loop_enabled`, which nothing
+        // could set until TASK-063A's neighbourhood. The arrangement has drawn
+        // the repeat marks since Phase 4.
+        looping: found.loop_enabled,
         source_frames: source.frames,
         source_rate: source.sample_rate,
         session_rate,
@@ -510,6 +710,27 @@ fn frames_between(project: &Project, from_tick: u64, to_tick: u64, rate: u32) ->
     frames
 }
 
+/// How many points a detached stamp becomes.
+///
+/// ⛔ **Enough that the detached points render the same line.** A Kata's shape
+/// can be bent and an automation point carries one bend per segment; sampling
+/// finely enough makes the two the same curve, which is what makes *Detach*
+/// safe. ⚠ 128 across a stamp is far finer than a fader can be heard moving.
+const DETACH_POINTS: usize = 128;
+
+/// The track this identifier names, if the project has it.
+///
+/// ⚠ Checked rather than parsed and trusted: a kit edit for a track that is
+/// gone would commit an operation against nothing and report success.
+fn track_id(project: &Project, track: &str) -> Result<ronin_project::TrackId, EditError> {
+    let id = ronin_project::TrackId::parse(track)
+        .ok_or_else(|| "that is not a track identifier".to_owned())?;
+    if project.track(id).is_none() {
+        return Err("there is no such track".to_owned());
+    }
+    Ok(id)
+}
+
 /// ⛔ **Turns one audio-editor edit into one gesture.**
 ///
 /// # Errors
@@ -529,6 +750,7 @@ pub fn audio_gesture(
             to_tick,
         } => return silence_gesture(project, clip, *from_tick, *to_tick),
         AudioEditorEdit::RemoveDc { clip, on } => return dc_gesture(project, clip, *on),
+        AudioEditorEdit::Repeat { clip, on } => return repeat_gesture(project, clip, *on),
         AudioEditorEdit::Reverse { clip, on } => (clip, ops::AudioClipEdit::Reversed(*on)),
         AudioEditorEdit::Normalize { clip, on } => (clip, ops::AudioClipEdit::Normalized(*on)),
         AudioEditorEdit::MoveStart { clip, frame } => {
@@ -553,6 +775,33 @@ pub fn audio_gesture(
     let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
     ops::edit_audio_clip(project, id, change)
         .ok_or_else(|| "that clip holds notes, not audio".to_owned())
+}
+
+/// ⛔ **Repeating a clip, from either editor.**
+///
+/// ⛔ **One function, because there are two doors and one field.** The audio
+/// editor and the piano roll both offer the button — a pattern repeats exactly
+/// as a sample does — and two arms building the same gesture had already
+/// diverged: one checked that the clip existed and the other did not, so the
+/// same press on a deleted clip reported differently depending on which panel
+/// was open. Found by the Phase Gate 5 review.
+///
+/// ⚠ **Not an `AudioClipEdit`.** Looping belongs to the CLIP rather than to
+/// its audio content, so it goes through the same `ops::set_clip_loop` the
+/// arrangement would.
+///
+/// # Errors
+/// Names what was not there, in the producer's words.
+fn repeat_gesture(
+    project: &Project,
+    clip: &str,
+    on: bool,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    if project.clip(id).is_none() {
+        return Err("there is no such clip".to_owned());
+    }
+    Ok(ops::set_clip_loop(id, on))
 }
 
 /// ⛔ **Silence is the ENVELOPE at zero**, not a fifth kind of edit.
@@ -682,6 +931,147 @@ pub const MAX_BUCKETS: usize = 4_096;
 /// past that the peak cache is the right answer, because past that a bucket is
 /// wider than a peak.
 pub const MAX_WINDOW_FRAMES: u64 = 2_880_000;
+
+/// ⛔ **How far into a source the transient scan will read.**
+///
+/// ⚠ A bound because a source can be two hours long and this runs while a
+/// producer waits. Ten minutes at 48 kHz is far longer than any take somebody
+/// asks for markers on, and it is what stops a pathological file from freezing
+/// the panel. ⚠ The scan is `#[tauri::command(async)]` at the seam for the same
+/// reason `audio_editor_window` is: it reads a file.
+pub const MAX_SCAN_FRAMES: u64 = 28_800_000;
+
+/// ⛔ **Where the hits are in a clip** — transient markers, carried from
+/// TASK-055A.
+///
+/// ⛔ **The detector is `ronin_explorer::onsets` and there is one of it.**
+/// TASK-055A pointed its transients at TASK-094's onset code and carried them
+/// rather than writing a second detector; this is that one, called from here.
+///
+/// ⚠ **Answered in frames from the START OF THE CLIP**, not of the source, so
+/// the panel draws them against the same axis as its waveform and a trim from
+/// the left moves them with everything else.
+///
+/// # Errors
+/// Names what was not there, in the producer's words.
+pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> {
+    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let found = project
+        .clip(id)
+        .ok_or_else(|| "there is no such clip".to_owned())?;
+    let ClipContent::Audio {
+        source_id,
+        source_start_frame,
+        ..
+    } = found.content
+    else {
+        return Err("that clip holds notes, not audio".to_owned());
+    };
+    let path = project
+        .audio_source(source_id)
+        .and_then(|source| source.path.clone())
+        .ok_or_else(|| "that recording is not where it was".to_owned())?;
+
+    let mut open = Source::open(PathBuf::from(&path))
+        .map_err(|_| "that recording could not be read".to_owned())?;
+    let channels = open.channels() as usize;
+    if channels == 0 {
+        return Err("that recording has no channels".to_owned());
+    }
+    let available = open.frames().saturating_sub(source_start_frame);
+    let frames = available.min(MAX_SCAN_FRAMES);
+    let Ok(wanted) = usize::try_from(frames) else {
+        return Err("that recording is longer than this machine can hold".to_owned());
+    };
+    if wanted < onsets::HOP {
+        return Ok(Vec::new());
+    }
+
+    // ⚠ **One hop at a time, into a buffer sized once.** The scan walks a whole
+    // take; a read per hop into a fresh `Vec` would be a heap allocation every
+    // five milliseconds of audio.
+    let mut hop = vec![0.0_f32; onsets::HOP * channels];
+    let mut energy = Vec::with_capacity(wanted / onsets::HOP + 1);
+    let mut at = 0_u64;
+    while at + onsets::HOP as u64 <= frames {
+        let read = open
+            .read_at(source_start_frame.saturating_add(at), &mut hop)
+            .map_err(|_| "that recording could not be read".to_owned())?;
+        if read == 0 {
+            break;
+        }
+        energy.push(onsets::energy_of(&hop[..read * channels], channels));
+        at += onsets::HOP as u64;
+    }
+
+    // ⚠ `0` rather than `source_start_frame`: the answer is in frames from the
+    // start of the CLIP — see the note on this function.
+    Ok(onsets::onsets_at(&energy, 0))
+}
+
+/// ⛔ **What one window tells the others to open** — TASK-063A, FR-008.
+///
+/// ⚠ **The clip, not its id.** The routing rule needs its kind and whether
+/// its track is a drum kit to decide which editor opens, and a window that had
+/// only an id would have to ask — a second round trip, and a second chance for
+/// two windows to route the same clip differently. See
+/// `src/components/editors/routing.ts`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct OpenedClip {
+    /// Its identity.
+    pub id: String,
+    /// `audio` or `midi`.
+    pub content: String,
+    /// Whether the track it sits on is a drum kit.
+    pub drum_kit: bool,
+}
+
+/// ⛔ **Where the producer's attention is** — TASK-063A, FR-008.
+///
+/// ⛔ **Neither half belongs in the `.ronin`.** A selection is not a property
+/// of the song: saving it would make opening a project on another machine change
+/// what that machine is looking at, and would put a cursor position in a document
+/// two people are editing at once. So it lives for the length of the session,
+/// and every window reads the same copy.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Attention {
+    /// Which track, as an id. ⚠ `None` is nothing selected.
+    pub selected: Option<String>,
+    /// Which clip the editor has open. ⚠ `None` is nothing open.
+    pub clip: Option<OpenedClip>,
+}
+
+/// ⛔ **How many points a resolved lane carries across a clip.**
+///
+/// ⚠ A canvas column is a sample, and no automation lane in this product is
+/// drawn wider than a screen. More than this is work for nothing; fewer and a
+/// stamped shape draws as a polygon.
+pub const RESOLVED_SAMPLES: usize = 256;
+
+/// ⛔ **What a lane actually does across a clip**, points and stamps together.
+///
+/// ⚠ `automation::value_at_with` is the one function that resolves the two —
+/// the engine calls it to build the curve it plays, and this calls it to build
+/// the curve the panel draws. Two answers to *"what is this fader doing"* is
+/// exactly what Build Philosophy §5 forbids.
+fn resolve_lane(
+    project: &Project,
+    lane: &AutomationLane,
+    start_tick: u64,
+    length_ticks: u64,
+) -> Vec<f32> {
+    let span = length_ticks.max(1);
+    (0..RESOLVED_SAMPLES)
+        .map(|step| {
+            let at = start_tick + span * step as u64 / RESOLVED_SAMPLES as u64;
+            ronin_project::automation::value_at_with(lane, project.katas(), at).unwrap_or(1.0)
+        })
+        .collect()
+}
 
 /// ⛔ **Reads one window of a file and buckets it for drawing.**
 ///
@@ -828,6 +1218,14 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
         .midi_source(source_id)
         .ok_or_else(|| "the pattern this clip plays is missing".to_owned())?;
 
+    // ⚠ **The kit belongs to the TRACK**, so the view reads it there — see
+    // `Track::drum_kit`. A clip on a track that has gone is a project that is
+    // already inconsistent, and the refusal says so rather than drawing a kit
+    // with no lanes.
+    let track = project
+        .track(found.track_id)
+        .ok_or_else(|| "the track this clip sits on is missing".to_owned())?;
+
     let ordered = pattern.notes_in_time_order();
     let truncated = ordered.len() > MAX_NOTES;
     let notes = ordered
@@ -849,6 +1247,7 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
         length_ticks: pattern.length_ticks,
         window_start_tick: found.content_offset_ticks,
         window_length_ticks: found.length_ticks,
+        looping: found.loop_enabled,
         ppq: project.ppq(),
         scale: project.settings().scale,
         notes,
@@ -868,6 +1267,37 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
             })
             .collect(),
         truncated,
+        track: found.track_id.to_string(),
+        drum_kit: track.drum_kit,
+        drum_lanes: track
+            .drum_lanes
+            .iter()
+            .map(|lane| EditorDrumLane {
+                pitch: lane.pitch,
+                name: lane.name.clone(),
+                muted: lane.muted,
+                choke_group: lane.choke_group,
+            })
+            .collect(),
+        automation: track.automation.clone(),
+        // ⛔ **Resolved through the engine's own function.** See
+        // `EditorView::resolved`.
+        resolved: track
+            .automation
+            .iter()
+            .map(|lane| resolve_lane(project, lane, found.start_tick, found.length_ticks))
+            .collect(),
+        automation_mode: track.automation_mode,
+        katas: project
+            .katas()
+            .iter()
+            .map(|kata| EditorKata {
+                id: kata.id.to_string(),
+                name: kata.name.clone(),
+                length_beats: kata.length_beats,
+                stamps: u32::try_from(project.stamps_of(kata.id)).unwrap_or(u32::MAX),
+            })
+            .collect(),
     })
 }
 
@@ -971,6 +1401,126 @@ pub fn gesture(
             };
 
             Ok(ops::write_notes(id, made))
+        }
+
+        EditorEdit::SetAutomation {
+            track,
+            target,
+            points,
+        } => {
+            // ⚠ Clamped here rather than refused, like a note's velocity: a
+            // pointer dragged past the top of its own lane asked for the top,
+            // and throwing the whole sweep away for its last pixel is a gesture
+            // a producer has to repeat.
+            let held: Vec<AutomationPoint> = points
+                .iter()
+                .map(|point| AutomationPoint {
+                    tick: point.tick,
+                    value: if point.value.is_finite() {
+                        point.value.clamp(0.0, 1.0)
+                    } else {
+                        0.0
+                    },
+                    curve: if point.curve.is_finite() {
+                        point.curve.clamp(
+                            -ronin_project::automation::MAX_CURVE,
+                            ronin_project::automation::MAX_CURVE,
+                        )
+                    } else {
+                        0.0
+                    },
+                })
+                .collect();
+            Ok(ops::set_automation(
+                project,
+                track_id(project, track)?,
+                *target,
+                held,
+            ))
+        }
+
+        EditorEdit::RemoveAutomation { track, target } => {
+            Ok(ops::remove_automation(track_id(project, track)?, *target))
+        }
+
+        EditorEdit::SaveKata {
+            track,
+            target,
+            from_tick,
+            to_tick,
+            name,
+            length_beats,
+        } => {
+            let id = track_id(project, track)?;
+            let lane = project
+                .track(id)
+                .and_then(|held| held.automation.iter().find(|lane| lane.target == *target))
+                .ok_or_else(|| "that parameter is not automated yet".to_owned())?;
+            let made = ops::kata_from(&lane.points, *from_tick, *to_tick, name, *length_beats)
+                .ok_or_else(|| "there are no points in that span to save".to_owned())?;
+            // ⚠ Refused BEFORE the operation is built, so a producer naming a
+            // shape is told at once rather than after a commit fails.
+            if !ronin_project::kata::is_valid(&made) {
+                return Err("that shape cannot be saved".to_owned());
+            }
+            Ok(ops::set_kata(made))
+        }
+
+        EditorEdit::StampKata {
+            track,
+            target,
+            stamp,
+        } => {
+            let id = track_id(project, track)?;
+            if project.kata(stamp.kata).is_none() {
+                return Err("there is no such shape".to_owned());
+            }
+            Ok(ops::stamp_kata(project, id, *target, *stamp))
+        }
+
+        EditorEdit::DetachStamps { track, target } => {
+            let id = track_id(project, track)?;
+            ops::detach_stamps(project, id, *target, DETACH_POINTS)
+                .ok_or_else(|| "that parameter is not automated".to_owned())
+        }
+
+        EditorEdit::RemoveKata { kata } => {
+            let id = ronin_project::KataId::parse(kata)
+                .ok_or_else(|| "that is not a shape identifier".to_owned())?;
+            if project.kata(id).is_none() {
+                return Err("there is no such shape".to_owned());
+            }
+            Ok(ops::remove_kata(id))
+        }
+
+        EditorEdit::SetAutomationMode { track, mode } => {
+            Ok(ops::set_automation_mode(track_id(project, track)?, *mode))
+        }
+
+        EditorEdit::SetRepeat { clip, on } => repeat_gesture(project, clip, *on),
+
+        EditorEdit::SetDrumKit { track, on } => {
+            Ok(ops::set_drum_kit(track_id(project, track)?, *on))
+        }
+
+        EditorEdit::SetDrumLane {
+            track,
+            pitch,
+            name,
+            muted,
+            choke_group,
+        } => Ok(ops::set_drum_lane(
+            track_id(project, track)?,
+            ronin_project::track::DrumLane {
+                pitch: *pitch,
+                name: name.clone(),
+                muted: *muted,
+                choke_group: *choke_group,
+            },
+        )),
+
+        EditorEdit::RemoveDrumLane { track, pitch } => {
+            Ok(ops::remove_drum_lane(track_id(project, track)?, *pitch))
         }
 
         EditorEdit::RemoveNotes { source, notes } => {

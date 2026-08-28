@@ -38,11 +38,11 @@ import { observeScale } from '../../lib/uiScale';
 import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
 
 import { Arrangement } from '../arrangement/Arrangement';
-import { MixerRack } from '../mixer/MixerRack';
+import { SessionRewind } from '../history/SessionRewind';
 import { TransportBar } from '../transport/TransportBar';
 
 import { Region } from './Region';
-import { Editor } from '../editors/Editor';
+import { contentFor } from './regionContent';
 import { Splitter } from './Splitter';
 
 /** The translated name of a region, from the one descriptor table. */
@@ -125,6 +125,7 @@ export function AppFrame() {
                   title={names.explorer ?? ''}
                   hint={hints.explorer ?? ''}
                   testId="region-explorer"
+                  detach="explorer"
                 />
               )}
               {shown.generators && (
@@ -133,6 +134,7 @@ export function AppFrame() {
                   title={names.generators ?? ''}
                   hint={hints.generators ?? ''}
                   testId="region-generators"
+                  detach="generators"
                 />
               )}
             </div>
@@ -164,6 +166,10 @@ export function AppFrame() {
             testId="region-arrangement"
           >
             <Arrangement />
+            {/* ⛔ **A second timeline — of the SESSION, not the song.** It sits
+                under the arrangement it rebuilds, collapsed until it is asked
+                for — TASK-063, FR-024, § F-10. */}
+            <SessionRewind />
           </Region>
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
               6 px line fading is not a gesture anybody reads, and animating it
@@ -177,12 +183,15 @@ export function AppFrame() {
             title={names.editor ?? ''}
             hint={hints.editor ?? ''}
             testId="region-editor"
+            detach="editor"
             size="editor"
             show={shown.editor}
           >
             {/* ⛔ **The piano roll** — TASK-055. The region was an empty shell
-                through four phases; this is what fills it. */}
-            <Editor />
+                through four phases; this is what fills it. ⚠ Through
+                `contentFor`, so a detached editor window draws the same thing
+                from the same place — TASK-063A. */}
+            {contentFor('editor')}
           </Region>
         </div>
 
@@ -194,6 +203,7 @@ export function AppFrame() {
           title={names.room ?? ''}
           hint={hints.room ?? ''}
           testId="region-room"
+          detach="room"
           size="room"
           show={shown.room}
         />
@@ -209,10 +219,11 @@ export function AppFrame() {
         title={names.mixer ?? ''}
         hint={hints.mixer ?? ''}
         testId="region-mixer"
+        detach="mixer"
         size="mixer"
         show={shown.mixer}
       >
-        <MixerRack />
+        {contentFor('mixer')}
       </Region>
     </main>
   );

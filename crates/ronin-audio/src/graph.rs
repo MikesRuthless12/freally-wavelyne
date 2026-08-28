@@ -145,6 +145,18 @@ pub enum NodeKind {
     Gain {
         /// Multiplier. `1.0` is unity.
         gain: f32,
+        /// ⛔ **Which curve moves it**, as an index into the plan's own table
+        /// — TASK-058.
+        ///
+        /// ⛔ **An INDEX, not the curve.** A `Curve` is a fixed-size array of
+        /// 64 breakpoints — about a kilobyte — and `NodeKind` is `Copy` and read
+        /// out of the step list once per node per block. Inlining it here made
+        /// every node in the graph a kilobyte and copied all of it per block,
+        /// automated or not. Clippy said so, and it was right.
+        ///
+        /// ⚠ `None` is the ordinary case — a fader nobody has automated — and
+        /// it takes the cheap path: one multiply by a constant.
+        automation: Option<u32>,
     },
     /// Sums its inputs. A bus.
     Sum,
@@ -172,7 +184,38 @@ pub enum NodeKind {
         /// Which of [`crate::player::PlayerBank`]'s streams to drain.
         slot: u32,
     },
+    /// ⛔ **The MIDI note stream's end** — the half of TASK-053A that was
+    /// carried.
+    ///
+    /// ⛔ **It makes no sound today, and that is the plan.** TASK-053A split
+    /// audio from MIDI: *"a MIDI clip cannot sound without an instrument, and
+    /// the stock instruments are TASK-076–TASK-079 in Phase 7. So this task
+    /// builds the note stream … and Phase 7 puts something at the end of it."*
+    /// This is the end of it: the node drains its track's events for the span
+    /// being rendered, so the notes are delivered, in order, on their beat —
+    /// and Phase 7 replaces the silence with voices.
+    ///
+    /// ⚠ **Draining is not a no-op.** The ring keeps the count of notes that
+    /// are sounding from the events taken out of it, which is what an
+    /// instrument will voice and the only thing that can prove the stream is
+    /// alive. A ring nobody drains is trap 10 with a lock-free queue in front
+    /// of it.
+    ///
+    /// ⚠ A slot the bank does not have renders silence rather than panicking,
+    /// exactly as [`NodeKind::Player`] does.
+    Instrument {
+        /// Which of [`crate::notes::NoteBank`]'s streams to drain.
+        slot: u32,
+    },
 }
+
+/// ⛔ **The most note events one span may deliver.**
+///
+/// ⚠ A block is a few milliseconds. Sixty-four events in one is a chord and
+/// its release many times over; more than that in three milliseconds is a
+/// pattern nobody wrote. The rest wait for the next span rather than being
+/// dropped — the ring keeps them and the cursor does not move past them.
+pub const MAX_BLOCK_NOTES: usize = 64;
 
 /// A node as it is described to the builder.
 #[derive(Clone, Debug, PartialEq)]
@@ -221,6 +264,12 @@ pub enum BuildError {
 #[derive(Clone, Debug, Default)]
 pub struct GraphBuilder {
     nodes: Vec<NodeSpec>,
+    /// ⛔ **The automation curves this plan will carry** — TASK-058.
+    ///
+    /// ⚠ A table beside the nodes rather than a field inside them: a `Curve`
+    /// is about a kilobyte, and `NodeKind` is `Copy` and read out once per node
+    /// per block. See `NodeKind::Gain::automation`.
+    curves: Vec<crate::automation::Curve>,
 }
 
 impl GraphBuilder {
@@ -228,6 +277,15 @@ impl GraphBuilder {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// ⛔ **Adds an automation curve** and answers its index — TASK-058.
+    ///
+    /// ⚠ Off the audio thread, like everything else about a plan.
+    pub fn add_curve(&mut self, curve: crate::automation::Curve) -> u32 {
+        let at = u32::try_from(self.curves.len()).unwrap_or(u32::MAX);
+        self.curves.push(curve);
+        at
     }
 
     /// Adds a node and returns its id.
@@ -378,9 +436,18 @@ impl GraphBuilder {
             // its players as silence, which is what a session whose worker has
             // not started actually sounds like.
             players: None,
+            notes: None,
+            // ⚠ One block of a busy pattern is a handful of events; this is
+            // what a drain can take at once, and the rest waits for the next
+            // span rather than being dropped.
+            note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
+            span_from: 0,
+            span_to: 0,
+            // ⚠ Cloned once, here, off the audio thread — see `add_curve`.
+            curves: self.curves.clone().into_boxed_slice(),
             // ⛔ **The one allocation, here, on the thread that is allowed to
             // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
             // of vectors is `buffer_count` separate allocations, `buffer_count`
@@ -479,6 +546,12 @@ pub struct RenderPlan {
     /// throw away the read-ahead the worker built at this position, and Play
     /// would begin with a dropout.
     rolling: bool,
+    /// ⛔ The automation curves, indexed by `NodeKind::Gain::automation`.
+    curves: Box<[crate::automation::Curve]>,
+    /// ⛔ Where this block starts on the timeline, in subticks — TASK-058.
+    span_from: u64,
+    /// Where it ends. ⚠ Equal to `span_from` when the transport is stopped.
+    span_to: u64,
     /// The clip streams [`NodeKind::Player`] drains.
     ///
     /// ⛔ **Held by `Arc` because it OUTLIVES the plan.** A fader move rebuilds
@@ -487,6 +560,13 @@ pub struct RenderPlan {
     /// `schedule` hands the old one back to the scheduler — so the `Arc`'s
     /// release never happens in the callback.
     players: Option<std::sync::Arc<crate::player::PlayerBank>>,
+    /// ⛔ The note streams [`NodeKind::Instrument`] drains — TASK-053A's other
+    /// half. ⚠ A plan with none drains nothing, which is what a session whose
+    /// worker has not started should do.
+    notes: Option<std::sync::Arc<crate::notes::NoteBank>>,
+    /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
+    /// because the audio thread allocates nothing (Build Philosophy §3).
+    note_scratch: Vec<crate::notes::NoteEvent>,
 }
 
 impl RenderPlan {
@@ -517,6 +597,16 @@ impl RenderPlan {
         self.players = Some(players);
     }
 
+    /// ⛔ **Gives the plan the note streams its [`NodeKind::Instrument`] nodes
+    /// drain** — TASK-053A's other half.
+    ///
+    /// ⚠ Shared and outliving the plan, exactly as the players are: a fader
+    /// move rebuilds the plan, and a note that is sounding must not be
+    /// forgotten by the rebuild.
+    pub fn set_notes(&mut self, notes: std::sync::Arc<crate::notes::NoteBank>) {
+        self.notes = Some(notes);
+    }
+
     /// Tells the plan whether the transport is rolling.
     ///
     /// ⛔ **Set every block, from the transport the callback is holding** — see
@@ -526,6 +616,22 @@ impl RenderPlan {
     /// producer wondering what they are hearing.
     pub fn set_rolling(&mut self, rolling: bool) {
         self.rolling = rolling;
+    }
+
+    /// ⛔ **Where this block sits on the timeline, in SUBTICKS** — TASK-058.
+    ///
+    /// ⛔ **Pushed in per block by the engine**, exactly as `set_rolling` is —
+    /// the transport belongs to the audio thread and the plan does not. It is
+    /// what makes an automation curve sample-accurate: without it the plan can
+    /// only know *a* block, not *which* one, and a curve published for twenty
+    /// milliseconds would be replayed from its start in every block it covers.
+    ///
+    /// ⚠ `from == to` is a stopped transport, and every sample of the block
+    /// reads the same point of the curve — which is what a stopped transport
+    /// should sound like.
+    pub fn set_span(&mut self, from: u64, to: u64) {
+        self.span_from = from;
+        self.span_to = to.max(from);
     }
 
     /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
@@ -615,6 +721,30 @@ impl RenderPlan {
                         }
                     }
                 }
+                NodeKind::Instrument { slot } => {
+                    // ⛔ **Silence, and that is the plan** — see the variant.
+                    // Phase 7's instruments render here.
+                    let out = &mut self.scratch[out_base..out_base + frames];
+                    for sample in out.iter_mut() {
+                        *sample = 0.0;
+                    }
+                    // ⛔ **Only while the transport is rolling**, exactly as a
+                    // player is: a stopped transport that drained its notes
+                    // would play a pattern the playhead is not moving through.
+                    if self.rolling {
+                        if let Some(bank) = self.notes.as_deref() {
+                            if let Some(ring) = bank.ring(slot as usize) {
+                                // ⚠ **Up to the END of this span**, which is
+                                // what puts a note on its beat rather than at
+                                // the top of whatever block it fell in. The
+                                // events are dropped into a fixed scratch — an
+                                // allocation here is the one thing the audio
+                                // thread may never do.
+                                ring.drain_until(self.span_to, &mut self.note_scratch);
+                            }
+                        }
+                    }
+                }
                 NodeKind::Sum | NodeKind::Gain { .. } => {
                     for frame in 0..frames {
                         self.scratch[out_base + frame] = 0.0;
@@ -626,9 +756,38 @@ impl RenderPlan {
                             self.scratch[out_base + frame] += value;
                         }
                     }
-                    if let NodeKind::Gain { gain } = kind {
-                        for frame in 0..frames {
-                            self.scratch[out_base + frame] *= gain;
+                    if let NodeKind::Gain { gain, automation } = kind {
+                        match automation.and_then(|at| self.curves.get(at as usize)) {
+                            // ⚠ The ordinary path: one multiply per sample by a
+                            // number that is not moving.
+                            None => {
+                                for frame in 0..frames {
+                                    self.scratch[out_base + frame] *= gain;
+                                }
+                            }
+                            Some(curve) if curve.is_flat() => {
+                                let held = gain * curve.at(0);
+                                for frame in 0..frames {
+                                    self.scratch[out_base + frame] *= held;
+                                }
+                            }
+                            // ⛔ **Per SAMPLE**, which is what "sample-accurate"
+                            // means and the whole reason the curve crosses the
+                            // seam as breakpoints rather than as one number.
+                            //
+                            // ⚠ The sample's position is interpolated across
+                            // the block's own span. That is exact: the tempo
+                            // cannot change inside one block, so subticks
+                            // advance linearly through it.
+                            Some(curve) => {
+                                let span = self.span_to.saturating_sub(self.span_from);
+                                for frame in 0..frames {
+                                    let at = self.span_from
+                                        + span.saturating_mul(frame as u64)
+                                            / (frames.max(1) as u64);
+                                    self.scratch[out_base + frame] *= gain * curve.at(at);
+                                }
+                            }
                         }
                     }
                 }
@@ -688,7 +847,13 @@ mod tests {
     fn passthrough(gain: f32) -> GraphBuilder {
         let mut builder = GraphBuilder::new();
         let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
-        let fader = builder.add(NodeKind::Gain { gain }, &[capture]);
+        let fader = builder.add(
+            NodeKind::Gain {
+                gain,
+                automation: None,
+            },
+            &[capture],
+        );
         builder.add(NodeKind::Emit { channel: 0 }, &[fader]);
         builder
     }
@@ -752,8 +917,20 @@ mod tests {
         // node reads what it has already zeroed.
         let mut builder = GraphBuilder::new();
         let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
-        let a = builder.add(NodeKind::Gain { gain: 2.0 }, &[source]);
-        let b = builder.add(NodeKind::Gain { gain: 3.0 }, &[a]);
+        let a = builder.add(
+            NodeKind::Gain {
+                gain: 2.0,
+                automation: None,
+            },
+            &[source],
+        );
+        let b = builder.add(
+            NodeKind::Gain {
+                gain: 3.0,
+                automation: None,
+            },
+            &[a],
+        );
         builder.add(NodeKind::Emit { channel: 0 }, &[b]);
 
         let plan = builder.build(64).expect("builds");
@@ -774,7 +951,13 @@ mod tests {
         let mut builder = GraphBuilder::new();
         let mut previous = builder.add(NodeKind::Silence, &[]);
         for _ in 0..64 {
-            previous = builder.add(NodeKind::Gain { gain: 1.0 }, &[previous]);
+            previous = builder.add(
+                NodeKind::Gain {
+                    gain: 1.0,
+                    automation: None,
+                },
+                &[previous],
+            );
         }
         builder.add(NodeKind::Emit { channel: 0 }, &[previous]);
 
@@ -901,7 +1084,13 @@ mod tests {
         let mut faders = Vec::with_capacity(1_000);
         for _ in 0..1_000 {
             let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
-            faders.push(builder.add(NodeKind::Gain { gain: 0.001 }, &[source]));
+            faders.push(builder.add(
+                NodeKind::Gain {
+                    gain: 0.001,
+                    automation: None,
+                },
+                &[source],
+            ));
         }
         let bus = builder.add(NodeKind::Sum, &faders);
         builder.add(NodeKind::Emit { channel: 0 }, &[bus]);

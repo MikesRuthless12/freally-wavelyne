@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Adicionar faixa",
+    "asPianoRoll": "Como rolo de piano",
+    "autoTools": {
+      "curve": "Curva",
+      "draw": "Desenhar",
+      "line": "Linha",
+      "pencil": "Degraus"
+    },
+    "automation": "Automação",
+    "automationFor": "Automação de {{parameter}}",
+    "automationMode": "Modo de automação",
+    "automationModes": {
+      "latch": "Trava",
+      "off": "Desligada",
+      "read": "Ler",
+      "touch": "Toque",
+      "write": "Escrever"
+    },
     "cc": {
       "expression": "Expressão",
       "modWheel": "Roda de modulação"
     },
     "ccLane": "Faixa de controlador {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Grupo de corte",
+    "chooseTake": "Usar este take",
+    "clearAutomation": "Apagar a curva",
     "clearEnvelope": "Apagar o envelope",
     "clearLane": "Apagar esta faixa",
+    "compNoTrack": "Selecione uma faixa para ver seus takes.",
+    "deleteTake": "Excluir take",
+    "deleteTakeConfirm": "Esta é a única forma de perder um take. Excluir?",
+    "deleteTakeYes": "Excluir",
+    "detachKata": "Desvincular",
+    "drumKit": "Bateria",
     "fold": "Dobrar na escala",
+    "foldVoices": "Apenas as vozes usadas",
+    "kata": "Kata",
     "kinds": {
       "blues": "Escala de blues",
       "chromatic": "Cromática",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Pentatônica menor",
       "phrygian": "Frígia"
     },
+    "muteVoice": "Silenciar esta voz",
     "normalize": "Normalizar",
     "nothingOpen": "Clique duas vezes em um clipe do arranjo para editar o conteúdo dele.",
-    "rateMismatch": "Este arquivo é de {{source}} Hz e a sessão roda a {{session}} Hz, então toca na velocidade errada até ser convertido.",
+    "parameter": "Parâmetro",
+    "parameters": {
+      "mute": "Mudo",
+      "pan": "Panorama",
+      "volume": "Volume"
+    },
+    "rateMismatch": "Este arquivo está a {{source}} Hz e a sessão roda a {{session}} Hz, então ele é convertido ao tocar.",
     "removeDc": "Remover DC",
+    "repeat": "Repetir",
     "reverse": "Inverter",
     "roll": "Piano roll de {{name}}",
+    "saveKata": "Salvar como Kata",
     "scale": "Escala",
     "scaleKind": "Tipo de escala",
+    "shadowSize": "{{megabytes}} MB guardados",
+    "shadowTakes": "{{count}} takes na sombra",
     "silence": "Silenciar",
     "snap": "Encaixe",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Semicolcheia",
       "triplet": "Tercina"
     },
+    "step": "{{voice}}, passo {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Ferramenta",
     "tools": {
       "draw": "Desenhar",
@@ -101,6 +142,7 @@
       "stretch": "Esticar",
       "toScale": "Para a escala"
     },
+    "transients": "Encontrar batidas",
     "truncated": "Este padrão tem mais notas do que o editor desenha. Tudo continua lá e continua tocando.",
     "velocity": "Velocidade",
     "waveform": "Forma de onda de {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",
     "arrangementCanvas": "Arraste clipes para movê-los, suas bordas para aparar, seus cantos superiores para fades. Delete remove a seleção.",
     "audioEditor": "Arraste para selecionar um trecho; Alt-arraste para desenhar um envelope de ganho. As bordas aparam e as alças de fade moldam. Nada aqui toca no arquivo.",
+    "automation": "Desenhe uma curva sobre o clipe. Uma passada é um desfazer, e a forma que você desenha é a que se ouve.",
     "ccLane": "Desenhe uma curva de controlador sobre a frase. Uma passada é um desfazer.",
+    "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
+    "drumGrid": "Clique num passo para colocar um golpe; arraste para preencher uma linha. Uma passada é um desfazer.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Enviar a janela para a barra de tarefas.",
     "windowRestore": "Devolver a janela ao tamanho anterior.",
     "zoom": "Amplia a linha do tempo. Ctrl e a roda ampliam sob o ponteiro."
+  },
+  "history": {
+    "branchFromHere": "Ramificar daqui",
+    "branchName": "Ramo em {{lamport}}",
+    "moments": "{{count}} momentos",
+    "returnToNow": "Voltar ao agora",
+    "scrub": "Percorrer a sessão",
+    "sessionRewind": "Rebobinar sessão",
+    "undoToHere": "Desfazer até aqui"
   },
   "language": {
     "label": "Idioma"
@@ -206,6 +260,9 @@
     "trimClip": "Aparar clipe"
   },
   "panels": {
+    "attach": "Devolver à janela principal",
+    "attachHint": "Arraste para mover esta janela. O botão devolve o painel.",
+    "detach": "Abrir em uma janela própria",
     "editor": "Editor",
     "editorHint": "Edite as notas, velocidades e automações dentro do clipe selecionado.",
     "explorer": "Explorador de arquivos",
@@ -318,8 +375,10 @@
       "settings": "Abrir configurações"
     },
     "arrangement": {
+      "blade": "A lâmina",
       "end": "Ir para o fim do arranjo",
-      "home": "Voltar ao compasso 1"
+      "home": "Voltar ao compasso 1",
+      "pointer": "O ponteiro"
     },
     "editor": {
       "clearSelection": "Limpar a seleção",

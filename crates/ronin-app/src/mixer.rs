@@ -161,6 +161,119 @@ impl Projection {
         }
     }
 
+    /// ⛔ **Fills every channel's automation curve for the span ahead** —
+    /// TASK-058, FR-021.
+    ///
+    /// ⛔ **Off the audio thread, always.** The curve is a fixed-size `Copy`
+    /// value that crosses with the plan; this is where its breakpoints are
+    /// worked out, from the project's own `automation::value_at` — so the
+    /// drawing and the engine read one answer and cannot disagree (§ 5).
+    ///
+    /// ⚠ **Only the fader**, for now: pan, mute, sends and device parameters
+    /// have lanes in the model and no node in the graph to move yet. Each is one
+    /// more arm here when its node exists — and the model, the editor and the
+    /// file already carry them, so nothing has to be redesigned for it.
+    ///
+    /// `from` and `to` are subticks, and `to` should be far enough ahead to
+    /// cover until the next call.
+    pub fn automate(&self, project: &Project, mixer: &mut Mixer, from: u64, to: u64) {
+        use ronin_audio::automation::{Curve, MAX_BREAKPOINTS};
+        use ronin_audio::transport::SUBTICKS_PER_TICK;
+        use ronin_project::automation::{value_at_with, AutomationTarget};
+
+        for track in project.tracks() {
+            let Some(channel) = self.channels.get(&track.id).copied() else {
+                continue;
+            };
+            let Some(strip) = mixer.get_mut(channel) else {
+                continue;
+            };
+
+            // ⚠ **`Off` means the curve is ignored** — the control stays where
+            // the producer left it, which is what the mode is for.
+            let lane = if track.automation_mode == ronin_project::automation::AutomationMode::Off {
+                None
+            } else {
+                track
+                    .automation
+                    .iter()
+                    .find(|lane| lane.target == AutomationTarget::Volume)
+            };
+            let Some(lane) = lane else {
+                // ⚠ Cleared, not left: a lane a producer deleted must stop
+                // moving the fader on the very next pass.
+                strip.automation = None;
+                continue;
+            };
+
+            // ⛔ **Built from scratch each pass, anchored AT `from`.** The
+            // span always has a first point even when no automation point falls
+            // inside it — and that point is at the span's own start, never at
+            // subtick zero. ⚠ `Curve::flat` was used here and seeds at zero,
+            // so the first segment ran from the beginning of the session to the
+            // first real breakpoint and every sample of the block read a value
+            // from almost the end of it. See `Curve::starting_at`.
+            let curve = {
+                // ⛔ **`value_at_with`, because a STAMP is automation too.** A
+                // Kata a producer stamped is saved in the lane, drawn in the
+                // panel and counted by the seam — and until this line it moved
+                // no fader at all. `value_at` walks the lane's own points and
+                // nothing else; `value_at_with` is *"the one function that
+                // resolves the two"* and had no caller outside its tests. Trap
+                // 10, found by the Phase Gate 5 review.
+                let mut fresh = Curve::starting_at(
+                    from,
+                    value_at_with(lane, project.katas(), from / SUBTICKS_PER_TICK).unwrap_or(1.0),
+                );
+                // ⛔ **Every point inside the span becomes a breakpoint**, so a
+                // step written as two points at one tick is still a step when it
+                // is heard. Points are already in tick order — `check` refuses
+                // any other kind — so they arrive in order here.
+                for point in &lane.points {
+                    let at = point.tick.saturating_mul(SUBTICKS_PER_TICK);
+                    if at <= from || at > to {
+                        continue;
+                    }
+                    // ⚠ Read through the stamps as well: a point under a
+                    // stamp is overridden, and pushing its own value would make
+                    // the curve jump back to the lane for one breakpoint.
+                    let value =
+                        value_at_with(lane, project.katas(), point.tick).unwrap_or(point.value);
+                    if !fresh.push(at, value) {
+                        break;
+                    }
+                }
+                // ⛔ **A stamp needs breakpoints of its own.** A shape between
+                // two of the lane's points has nothing to sample it, so the
+                // curve would be a straight line through it. ⚠ Sampled at a
+                // fixed number of steps across the span rather than at the
+                // shape's own resolution: the span is one worker pass and the
+                // curve holds `MAX_BREAKPOINTS`.
+                if !lane.stamps.is_empty() {
+                    let steps = MAX_BREAKPOINTS / 2;
+                    for step in 1..steps {
+                        let at = from + (to - from) * step as u64 / steps as u64;
+                        let value = value_at_with(lane, project.katas(), at / SUBTICKS_PER_TICK)
+                            .unwrap_or(1.0);
+                        if !fresh.push(at, value) {
+                            break;
+                        }
+                    }
+                }
+                // ⚠ And the value at the END, so the last segment is a ramp
+                // rather than a hold followed by a jump in the next pass.
+                if fresh.len() < MAX_BREAKPOINTS {
+                    fresh.push(
+                        to,
+                        value_at_with(lane, project.katas(), to / SUBTICKS_PER_TICK).unwrap_or(1.0),
+                    );
+                }
+                fresh
+            };
+            strip.automation = Some(curve);
+        }
+    }
+
     /// ⛔ **The rack, as the front end draws it.**
     ///
     /// ⚠ **Values from the project, `audible` and the meter slot from the

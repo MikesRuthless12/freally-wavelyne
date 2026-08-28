@@ -30,6 +30,7 @@ function clip(over: Partial<AudioEditorView> = {}): AudioEditorView {
     name: 'Vocal',
     lengthTicks: BAR,
     startTick: 0,
+    looping: false,
     clipFrames: 96_000,
     sourceStartFrame: 0,
     sourceFrames: 480_000,

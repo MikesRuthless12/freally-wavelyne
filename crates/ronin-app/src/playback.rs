@@ -31,9 +31,10 @@
 
 use std::path::PathBuf;
 
+use ronin_audio::notes::{NoteBank, NoteEvent};
 use ronin_audio::player::PlayerBank;
 use ronin_explorer::stream::Source;
-use ronin_project::clip::ClipContent;
+use ronin_project::clip::{Clip, ClipContent};
 use ronin_project::project::Project;
 use ronin_project::{AudioSourceId, TrackId};
 
@@ -56,6 +57,17 @@ const CHUNK_FRAMES: usize = 4_096;
 /// any drag a producer would call a jump.
 const SEEK_TOLERANCE_FRAMES: i64 = 24_000;
 
+/// ⛔ **The shortest thing a clip may loop.**
+///
+/// ⛔ **A bound because a `.ronin` is untrusted.** TASK-053A names this case:
+/// *"a one-tick source under a two-hour clip is ten million repetitions, and a
+/// file can ask for exactly that."* ⚠ A hundred frames is about two
+/// milliseconds — far below anything a producer would loop deliberately, and far
+/// above the length at which the repeats stop being audio and start being a
+/// denial of service. Below it the clip plays its material once and then
+/// silence, which is what it did before looping existed.
+const MIN_LOOP_FRAMES: u64 = 100;
+
 /// What one track should play next, decided under the project's lock.
 ///
 /// ⛔ **So the decoding happens WITHOUT that lock.** Every command a producer
@@ -72,6 +84,27 @@ pub struct Wanted {
     frames: usize,
     /// What to play, or `None` for a gap between clips.
     clip: Option<Piece>,
+    /// ⛔ **The other take across a comp seam** — TASK-059.
+    ///
+    /// ⛔ **A real crossfade, not a dip.** Both takes are read and mixed here,
+    /// on the worker: fading one out and the other in on a single stream would
+    /// duck the level at every seam, which is audible on anything sustained.
+    crossfade: Option<Crossfade>,
+}
+
+/// ⛔ **One comp seam, as the worker renders it** — TASK-059.
+#[derive(Clone, Debug)]
+struct Crossfade {
+    /// The take on the other side of the seam.
+    other: Piece,
+    /// Where the fade starts, in timeline frames.
+    from_frame: u64,
+    /// How long it lasts, in frames. ⚠ Never zero — the caller checks.
+    length_frames: u64,
+    /// The first frame of the chunk being rendered, in timeline frames.
+    chunk_frame: u64,
+    /// ⚠ Whether the MAIN piece is the one fading IN. The other fades out.
+    rising: bool,
 }
 
 /// One clip's contribution to a chunk, with everything already worked out.
@@ -80,7 +113,14 @@ struct Piece {
     source: AudioSourceId,
     /// Where the file lives. ⚠ `None` for a source whose file has moved.
     path: Option<String>,
-    /// The frame in the FILE this chunk starts at.
+    /// ⛔ **The frame in the source this chunk starts at, at the SESSION's
+    /// rate** — carried from TASK-053A.
+    ///
+    /// ⛔ **Session frames, not file frames.** A 44.1 kHz file in a 48 kHz
+    /// session played about 1.5 semitones sharp until `Source::open_at` put the
+    /// conversion behind the read. Everything in this module is in session
+    /// frames now — clip lengths, fades, envelopes, comp seams and this — so
+    /// there is one unit rather than two to convert between at every use.
     read_from: u64,
     /// How far into the clip this chunk starts, for the fades.
     into_clip: u64,
@@ -103,6 +143,24 @@ struct Piece {
     /// ⚠ Converted to FRAMES when the chunk is planned, so the renderer never
     /// touches a tempo map — it is on the far side of the project's lock.
     envelope: Vec<(u64, f32)>,
+    /// ⛔ **How long the material is before it repeats** — `Clip::loop_enabled`.
+    ///
+    /// ⛔ **Zero is no loop, and that is the ordinary clip.** A looping clip
+    /// plays its material over and over to fill its own length; without this
+    /// `loop_enabled` was a field nobody read and a clip with looping on played
+    /// once, which is trap 10 exactly.
+    ///
+    /// ⚠ In SESSION frames, like everything else here, and bounded — see
+    /// `MIN_LOOP_FRAMES`.
+    loop_frames: u64,
+    /// ⛔ **Where the loop starts, in session frames from `read_from`'s own
+    /// start.** ⚠ Zero for a clip whose loop is its whole material.
+    loop_from: u64,
+    /// ⛔ **The rate this source is opened at.**
+    ///
+    /// ⚠ Carried per piece rather than read from the worker, because a comp
+    /// seam reads two sources in one pass and they need not be at one rate.
+    session_rate: u32,
 }
 
 /// One track's playback stream, as the worker sees it.
@@ -114,6 +172,22 @@ struct Stream {
     /// The file currently open, if any. ⚠ Kept between passes: reopening a
     /// `.wav` per block would be a file open per 85 ms per track.
     open: Option<(AudioSourceId, Source)>,
+    /// ⛔ **How far ahead this track's NOTES have been pushed, in subticks.**
+    ///
+    /// ⛔ **Notes are pushed once and only once.** The worker runs fifty times a
+    /// second over a window a beat wide, so without a high-water mark every note
+    /// in that beat would be pushed on every pass — fifty note-ons for one hit,
+    /// which is a stuck voice and a ring that overflows within a bar.
+    ///
+    /// ⚠ Reset by a seek, because the events for the bar the producer left are
+    /// abandoned and the new bar's have never been sent.
+    notes_to: u64,
+    /// ⛔ The file on the OTHER side of a comp seam — TASK-059.
+    ///
+    /// ⚠ A second handle rather than reusing `open`: a crossfade reads both
+    /// takes in one chunk, and swapping one handle back and forth would reopen
+    /// two files per chunk for the length of every seam.
+    other: Option<(AudioSourceId, Source)>,
 }
 
 /// Fills every track's stream from the project's clips.
@@ -129,6 +203,18 @@ pub struct Playback {
     interleaved: Vec<f32>,
     /// Scratch for one chunk of finished mono audio. ⚠ Allocated once.
     mono: Vec<f32>,
+    /// ⛔ **Where the note planner believes the playhead is, in subticks.**
+    ///
+    /// ⚠ On the worker rather than per stream, because a jump is a fact about
+    /// the transport and every track's notes are abandoned together. See
+    /// `plan_notes`.
+    note_cursor: u64,
+    /// ⛔ Scratch for the OTHER take across a comp seam — TASK-059.
+    ///
+    /// ⚠ Allocated once, like `mono`. A crossfade needs both takes at the
+    /// same time, and mixing them here — on the worker, off the audio thread —
+    /// is what lets one ring per track carry a real crossfade rather than a dip.
+    blend: Vec<f32>,
 }
 
 impl Playback {
@@ -139,9 +225,11 @@ impl Playback {
             streams: Vec::new(),
             sample_rate: sample_rate.max(1),
             cursor: 0,
+            note_cursor: 0,
             // ⚠ Sized for the widest source `stream::Source` will hand back.
             interleaved: vec![0.0; CHUNK_FRAMES * 2],
             mono: vec![0.0; CHUNK_FRAMES],
+            blend: vec![0.0; CHUNK_FRAMES],
         }
     }
 
@@ -182,16 +270,29 @@ impl Playback {
             .map(|stream| stream.slot)
     }
 
-    /// ⛔ **Assigns a stream slot to every audio track**, and forgets the rest.
+    /// ⛔ **Assigns a stream slot to every track that plays something**, and
+    /// forgets the rest.
     ///
-    /// ⚠ **A track keeps its slot across a rebuild.** The slot is what the render
-    /// plan names, and re-minting them on every commit would make every edit
-    /// swap which stream a channel plays — a click on every fader move.
+    /// ⛔ **MIDI tracks too**, since TASK-053A's note stream was built: a
+    /// track's slot is what names BOTH its audio ring and its note ring, and a
+    /// MIDI track without one has nowhere for its notes to go. ⚠ Its audio
+    /// ring carries silence, which costs a ring per MIDI track and buys the
+    /// property that a channel cannot have its samples on one slot and its notes
+    /// on another.
+    ///
+    /// ⚠ **A track keeps its slot across a rebuild.** The slot is what the
+    /// render plan names, and re-minting them on every commit would make every
+    /// edit swap which stream a channel plays — a click on every fader move.
     pub fn reproject(&mut self, project: &Project) {
         let wanted: Vec<TrackId> = project
             .tracks()
             .iter()
-            .filter(|track| track.kind == ronin_project::TrackKind::Audio)
+            .filter(|track| {
+                matches!(
+                    track.kind,
+                    ronin_project::TrackKind::Audio | ronin_project::TrackKind::Midi
+                )
+            })
             .map(|track| track.id)
             .collect();
 
@@ -202,9 +303,11 @@ impl Playback {
                 continue;
             }
             self.streams.push(Stream {
+                other: None,
                 slot: next,
                 track,
                 next_frame: self.cursor,
+                notes_to: 0,
                 open: None,
             });
             next += 1;
@@ -244,6 +347,172 @@ impl Playback {
             stream.next_frame = frame;
         }
         bank.seek_all();
+    }
+
+    /// ⛔ **Abandons the notes as well** — TASK-053A's other half.
+    ///
+    /// ⚠ A separate function rather than a second argument to [`Self::seek`],
+    /// because the two banks are held separately and a caller that has only one
+    /// of them must still be able to seek. A seek that moved the audio and left
+    /// the notes would play the bar the producer left, over the bar they went to.
+    pub fn seek_notes(&mut self, bank: &NoteBank, position: u64) {
+        for stream in &mut self.streams {
+            stream.notes_to = position;
+        }
+        bank.seek_all();
+    }
+
+    /// ⛔ **Pushes every note between `position` and `ahead` into the rings** —
+    /// the half of TASK-053A that was carried.
+    ///
+    /// ⛔ **Under the project's lock, in SUBTICKS, and once each.** The clips
+    /// and the patterns live behind the lock; the events do not need a tempo map
+    /// at all, because a note's place is musical — see `ronin_audio::notes`.
+    ///
+    /// ⚠ `ahead` is how far to look; the caller decides, and the worker's own
+    /// tick rate decides what is generous. Anything already pushed is skipped
+    /// through each stream's own high-water mark.
+    pub fn plan_notes(&mut self, project: &Project, bank: &NoteBank, position: u64, ahead: u64) {
+        const PER: u64 = ronin_audio::transport::SUBTICKS_PER_TICK;
+        // ⛔ **A JUMP IS A SEEK, NOT A CATCH-UP**, exactly as the sample player
+        // treats one: pushing everything between where the playhead was and
+        // where it now is would play the intervening bars all at once.
+        //
+        // ⚠ **Against the last POSITION, not against how far ahead the notes
+        // have been pushed.** Written the other way first, and
+        // `a_note_is_pushed_once_however_often_the_worker_runs` said so: the
+        // high-water mark is a beat ahead of the playhead by design, so every
+        // pass read as a backwards jump and re-sent the whole beat — twenty
+        // note-ons for one hit within half a second.
+        //
+        // ⚠ One beat of tolerance, in the project's own ticks, so no tempo
+        // arithmetic is needed and a pass that runs late is not a seek.
+        let tolerance = u64::from(project.ppq()) * PER;
+        if position < self.note_cursor || position > self.note_cursor.saturating_add(tolerance) {
+            self.seek_notes(bank, position);
+        }
+        self.note_cursor = position;
+
+        for stream in &mut self.streams {
+            let from = stream.notes_to.max(position);
+            let to = ahead.max(from);
+            if to == from {
+                continue;
+            }
+
+            let mut events: Vec<NoteEvent> = Vec::new();
+            // ⛔ **One tick earlier than the window, because a note's OFF can
+            // be the last thing a clip does.** A note that runs to its clip's
+            // end has its *off* at exactly `end_tick` — and a clip that ends
+            // there does not overlap a window that starts there, so the query
+            // would not return it and the note would never stop. ⚠ Found by
+            // the Phase Gate 5 review, which is also how the whole event-window
+            // rule came to be re-derived.
+            let first_tick = (from / PER).saturating_sub(1);
+            for clip in project.clips_between(stream.track, first_tick, to.div_ceil(PER)) {
+                if clip.muted {
+                    continue;
+                }
+                let ClipContent::Midi {
+                    source_id,
+                    transpose_semis,
+                } = clip.content
+                else {
+                    continue;
+                };
+                let Some(source) = project.midi_source(source_id) else {
+                    continue;
+                };
+                let clip_end = clip.end_tick();
+                // ⚠ **`values()` rather than `notes_in_time_order`**, and
+                // deliberately: that function exists because *"a scheduler that
+                // walked it directly would emit note-ons out of time"* — but
+                // this one emits an OFF as well as an ON, and an off's time is
+                // not its note's start. Sorting the finished events by subtick
+                // is the only order that is right, and it makes the source's own
+                // order irrelevant.
+                for note in source.notes.values() {
+                    // ⛔ **The pattern's tick, placed on the timeline.**
+                    // `content_offset_ticks` is what a trim from the left moved,
+                    // so a trimmed clip plays the notes it shows rather than the
+                    // ones it used to start with.
+                    let Some(into_clip) = note.start_tick.checked_sub(clip.content_offset_ticks)
+                    else {
+                        continue;
+                    };
+                    let at = clip.start_tick.saturating_add(into_clip);
+                    if at >= clip_end {
+                        continue;
+                    }
+                    // ⚠ **The note stops where the CLIP does**, however long the
+                    // pattern says it is: a note running past its clip is a note
+                    // a producer trimmed away and can still hear.
+                    let ends = at.saturating_add(note.length_ticks.max(1)).min(clip_end);
+                    let (on, off) = (at * PER, ends * PER);
+                    // ⚠ **An early-out only, and it has to agree with the two
+                    // checks below.** It used to be `off <= from || on >= to`,
+                    // which was the old whole-note-pair rule — and it skipped
+                    // every note whose *off* landed exactly on the boundary the
+                    // pass before, so a note-off could never be pushed at all.
+                    if !(from..to).contains(&on) && !(from..to).contains(&off) {
+                        continue;
+                    }
+                    // ⛔ **Transposed by the PLACEMENT, not by the pattern** —
+                    // `ClipContent::Midi::transpose_semis`. Two clips of one
+                    // pattern can sit a fifth apart, which is the whole reason
+                    // the field is on the clip.
+                    let Ok(pitch) = u8::try_from(
+                        i32::from(note.pitch).saturating_add(i32::from(transpose_semis)),
+                    ) else {
+                        // ⚠ Transposed off the keyboard: dropped, never wrapped.
+                        // A note that wrapped from 127 to 0 is a bass note where
+                        // a cymbal was.
+                        continue;
+                    };
+                    if pitch > ronin_audio::notes::MAX_PITCH {
+                        continue;
+                    }
+                    // ⛔ **AN EVENT IS PUSHED WHEN ITS OWN SUBTICK IS IN THE
+                    // WINDOW, AND ONLY THEN.** The windows are disjoint and
+                    // advance, so each event goes in exactly once — and
+                    // everything pushed in a pass is inside it, so the ring
+                    // stays in time order.
+                    //
+                    // ⛔ **The off used to be pushed unconditionally**, which
+                    // was two bugs at once: a note whose end lay past the
+                    // look-ahead was re-pushed fifty times a second, and its
+                    // far-future subtick sat at the HEAD of the ring — where
+                    // `drain_until` stops on the first event past the span. One
+                    // whole note at the top of a bar blocked every note behind
+                    // it until the playhead reached its end. Found by the Phase
+                    // Gate 5 review.
+                    if (from..to).contains(&on) {
+                        events.push(NoteEvent::on(on, pitch, note.velocity));
+                    }
+                    if (from..to).contains(&off) {
+                        events.push(NoteEvent::off(off, pitch));
+                    }
+                }
+            }
+
+            // ⛔ **In time order, because a ring is a queue.** The clips come
+            // back in start order and the notes inside one do not, so a pattern
+            // whose second note starts before its first ends would arrive with
+            // its events interleaved wrongly.
+            events.sort_by_key(|event| event.at_subtick);
+            if let Some(ring) = bank.ring(stream.slot as usize) {
+                // ⛔ **A window is consumed only when it FITS.** Advancing the
+                // high-water mark past events the ring had no room for would
+                // lose them for ever — a note-on with no off, or an off with no
+                // on. ⚠ Leaving the mark alone retries the same window next
+                // pass, by which time the callback has drained.
+                if events.len() > ring.room() {
+                    continue;
+                }
+                ring.push(&events);
+            }
+            stream.notes_to = to;
+        }
     }
 
     /// ⛔ **Decides what every stream should play next.** Under the project's
@@ -291,12 +560,38 @@ impl Playback {
         let seconds = from_frame as f64 / f64::from(self.sample_rate);
         let tick = ronin_project::timeline::tick_at(seconds, ppq, tempo);
 
+        // ⛔ **THE COMP DECIDES WHICH TAKE IS HEARD** — TASK-059.
+        //
+        // ⛔ **A comp is a list of CHOICES, not a copy.** Every take stays where
+        // it was recorded; what changes is which lane this tick plays. A track
+        // whose comp says nothing about this tick plays whatever is here in the
+        // ordinary way, which is what every session that has never been comped
+        // is. See `takes::comp_at`.
+        //
+        // ⚠ `comp_at` is the ONE answer, and the arrangement's take lanes draw
+        // from it too — § 5.
+        let chosen = project
+            .track(stream.track)
+            .and_then(|track| ronin_project::takes::comp_at(&track.comp, tick));
+
         // ⚠ A one-tick window: what is playing *now*. The clip's own end
         // decides how much of this chunk it covers.
+        // ⛔ **With nothing chosen, the LOWEST lane plays** — TASK-060.
+        //
+        // ⛔ A producer who cleared the comp over stacked takes must hear the
+        // same take every time. Taking whichever the index happened to return
+        // first would make what is heard depend on map order — and a shadow
+        // take could surface without anybody choosing it, which is exactly what
+        // F-13 says must never happen.
         let covering = project
             .clips_between(stream.track, tick, tick.saturating_add(1))
             .into_iter()
-            .find(|clip| !clip.muted && matches!(clip.content, ClipContent::Audio { .. }));
+            .filter(|clip| {
+                !clip.muted
+                    && matches!(clip.content, ClipContent::Audio { .. })
+                    && chosen.is_none_or(|lane| clip.take_lane == lane)
+            })
+            .min_by_key(|clip| clip.take_lane);
 
         let Some(clip) = covering else {
             return Wanted {
@@ -307,74 +602,207 @@ impl Playback {
                 // silence — so every clip after the first gap would play early.
                 frames: self.silence_frames(project, stream.track, tick, from_frame),
                 clip: None,
+                crossfade: None,
             };
         };
 
-        let ClipContent::Audio {
-            source_id,
-            source_start_frame,
-            ..
-        } = clip.content
-        else {
+        // ⚠ A MIDI clip on an audio track is a project that is already
+        // inconsistent; it writes silence rather than stopping the transport.
+        // `piece_of` refuses it too — this is the early exit that keeps the
+        // chunk length honest.
+        if !matches!(clip.content, ClipContent::Audio { .. }) {
             return Wanted {
                 slot: stream.slot,
                 frames: CHUNK_FRAMES,
                 clip: None,
+                crossfade: None,
             };
-        };
+        }
 
-        let clip_start_frame = self.frame_at(project, clip.start_tick);
         let end_frame = self.frame_at(project, clip.end_tick());
-        let into_clip = from_frame.saturating_sub(clip_start_frame);
         let remaining = end_frame.saturating_sub(from_frame) as usize;
         // ⚠ At least one frame, so a clip whose last tick has already passed
         // still makes progress rather than spinning on a zero-length chunk.
         let frames = remaining.clamp(1, CHUNK_FRAMES);
+        // ⚠ Where this chunk ENDS, in ticks — a chunk is about 170 of them at
+        // 120 BPM, and a seam anywhere inside it needs its crossfade. See
+        // `seam_at`.
+        #[allow(clippy::cast_precision_loss)]
+        let end_seconds =
+            from_frame.saturating_add(frames as u64) as f64 / f64::from(self.sample_rate);
+        let end_of_chunk = ronin_project::timeline::tick_at(end_seconds, ppq, tempo);
 
         Wanted {
             slot: stream.slot,
             frames,
-            clip: Some(Piece {
-                source: source_id,
-                path: project
-                    .audio_source(source_id)
-                    .and_then(|source| source.path.clone()),
-                // ⛔ `source_start_frame` is what honours a trimmed clip. Without
-                // it a split replays its material from the beginning, which is
-                // what a split sounds like when it is wrong.
-                read_from: source_start_frame.saturating_add(into_clip),
-                into_clip,
-                clip_frames: end_frame.saturating_sub(clip_start_frame),
-                gain: ronin_audio::mixer::db_to_linear(clip.gain_db),
-                reversed: matches!(clip.content, ClipContent::Audio { reversed: true, .. }),
-                dc_offset: clip.dc_offset,
-                // ⚠ Ticks to frames HERE, under the project's lock, because
-                // that is where the tempo map is. A renderer that converted
-                // would need the map on the far side of the lock this whole
-                // shape exists to give back.
-                envelope: clip
-                    .gain_points
-                    .iter()
-                    .map(|point| {
-                        (
-                            self.frame_at(project, clip.start_tick.saturating_add(point.tick))
-                                .saturating_sub(clip_start_frame),
-                            point.gain,
-                        )
-                    })
-                    .collect(),
-                fade_in_frames: self.fade_frames(
-                    project,
-                    clip.start_tick,
-                    clip.fade_in.length_ticks,
-                ),
-                fade_out_frames: self.fade_frames(
-                    project,
-                    clip.start_tick,
-                    clip.fade_out.length_ticks,
-                ),
-            }),
+            clip: self.piece_of(project, clip, from_frame),
+            // ⚠ **The chunk's whole tick span**, not just its first tick —
+            // see `seam_at`.
+            crossfade: self.seam_at(
+                project,
+                stream.track,
+                tick,
+                end_of_chunk,
+                from_frame,
+                chosen,
+            ),
         }
+    }
+
+    /// ⛔ **One clip, worked out into everything the renderer needs.**
+    ///
+    /// ⚠ **One function, two callers**: the take that is playing and the take
+    /// on the other side of a comp seam. Two copies of this would be two places
+    /// the content offset, the fades and the envelope could drift apart — and
+    /// the offset in particular is the rule a split sounds wrong without.
+    fn piece_of(&self, project: &Project, clip: &Clip, from_frame: u64) -> Option<Piece> {
+        let ClipContent::Audio {
+            source_id,
+            source_start_frame,
+            reversed,
+            ..
+        } = clip.content
+        else {
+            return None;
+        };
+        let clip_start_frame = self.frame_at(project, clip.start_tick);
+        let end_frame = self.frame_at(project, clip.end_tick());
+        let into_clip = from_frame.saturating_sub(clip_start_frame);
+        let source = project.audio_source(source_id);
+
+        // ⛔ **The file's own offset, at the SESSION's rate** — carried from
+        // TASK-053A. `source_start_frame` is a position in the FILE, and the
+        // file need not be at the session's rate; adding a session frame to a
+        // file frame is what made a 44.1 kHz sample play sharp.
+        let start_at_session = source.map_or(source_start_frame, |source| {
+            at_session_rate(source_start_frame, source.sample_rate, self.sample_rate)
+        });
+
+        // ⛔ **How much material there is to repeat** — `Clip::loop_enabled`.
+        //
+        // ⚠ **From the source's own length**, minus where the clip starts in
+        // it. A clip trimmed from the left loops the part it plays, which is
+        // what a producer means by looping a trimmed clip.
+        let material = source.map_or(0, |source| {
+            at_session_rate(source.frames, source.sample_rate, self.sample_rate)
+                .saturating_sub(start_at_session)
+        });
+        let loop_frames = if clip.loop_enabled && material >= MIN_LOOP_FRAMES {
+            material
+        } else {
+            0
+        };
+
+        Some(Piece {
+            source: source_id,
+            path: source.and_then(|source| source.path.clone()),
+            // ⛔ `source_start_frame` is what honours a trimmed clip. Without it
+            // a split replays its material from the beginning, which is what a
+            // split sounds like when it is wrong.
+            read_from: start_at_session.saturating_add(into_clip),
+            loop_frames,
+            loop_from: start_at_session,
+            session_rate: self.sample_rate,
+            into_clip,
+            clip_frames: end_frame.saturating_sub(clip_start_frame),
+            gain: ronin_audio::mixer::db_to_linear(clip.gain_db),
+            reversed,
+            dc_offset: clip.dc_offset,
+            // ⚠ Ticks to frames HERE, under the project's lock, because that is
+            // where the tempo map is. A renderer that converted would need the
+            // map on the far side of the lock this whole shape exists to give
+            // back.
+            envelope: clip
+                .gain_points
+                .iter()
+                .map(|point| {
+                    (
+                        self.frame_at(project, clip.start_tick.saturating_add(point.tick))
+                            .saturating_sub(clip_start_frame),
+                        point.gain,
+                    )
+                })
+                .collect(),
+            fade_in_frames: self.fade_frames(project, clip.start_tick, clip.fade_in.length_ticks),
+            fade_out_frames: self.fade_frames(project, clip.start_tick, clip.fade_out.length_ticks),
+        })
+    }
+
+    /// ⛔ **The other take across a comp seam, if this chunk is on one** —
+    /// TASK-059.
+    ///
+    /// ⛔ **A real crossfade needs BOTH takes.** Fading one out and the other in
+    /// on a single stream would duck the level at every seam, which is audible
+    /// on anything sustained — a held note, a room tone, a pad. Both are read
+    /// here, on the worker, and mixed before the ring.
+    ///
+    /// ⚠ `None` is the ordinary case: no comp, no seam nearby, or the take on
+    /// the other side is not there to read.
+    fn seam_at(
+        &self,
+        project: &Project,
+        track: TrackId,
+        tick: u64,
+        end_tick: u64,
+        from_frame: u64,
+        chosen: Option<u32>,
+    ) -> Option<Crossfade> {
+        let held = project.track(track)?;
+        let crossfade_ticks = held.comp_crossfade_ticks;
+        if crossfade_ticks == 0 || held.comp.is_empty() {
+            return None;
+        }
+        let chosen = chosen?;
+
+        // ⚠ The seam nearest this CHUNK, within half a crossfade either side —
+        // which is what makes the fade CENTRED on the join rather than starting
+        // at it. A fade that started at the seam would be one take at full
+        // level up to the join and a ramp after it: audibly lopsided.
+        //
+        // ⛔ **The chunk's whole span, not its first tick.** A chunk is 4 096
+        // frames — about 170 ticks at 120 BPM — and the default crossfade is 30,
+        // so a window of ±15 ticks around the chunk's START missed roughly five
+        // seams in six. Those chunks rendered straight through the join as a
+        // hard cut: the click TASK-059 exists to remove, on most of the seams a
+        // producer makes. Found by the Phase Gate 5 review.
+        let half = crossfade_ticks / 2;
+        let seam = ronin_project::takes::seams(&held.comp)
+            .into_iter()
+            .find(|seam| end_tick + half >= *seam && *seam + half >= tick)?;
+
+        // ⚠ The lane on the far side. `comp_at(seam)` is the incoming one, so
+        // the outgoing is whatever is a tick before it.
+        let incoming = ronin_project::takes::comp_at(&held.comp, seam)?;
+        let outgoing = ronin_project::takes::comp_at(&held.comp, seam.saturating_sub(1))?;
+        let far = if chosen == incoming {
+            outgoing
+        } else {
+            incoming
+        };
+        if far == chosen {
+            return None;
+        }
+
+        let other = project
+            .clips_between(track, tick, tick.saturating_add(1))
+            .into_iter()
+            .find(|clip| {
+                !clip.muted
+                    && clip.take_lane == far
+                    && matches!(clip.content, ClipContent::Audio { .. })
+            })?;
+
+        let piece = self.piece_of(project, other, from_frame)?;
+        let from_tick = seam.saturating_sub(half);
+        Some(Crossfade {
+            other: piece,
+            from_frame: self.frame_at(project, from_tick),
+            // ⚠ At least one frame: a crossfade of zero frames would divide by
+            // zero, and a seam shorter than a sample is a hard cut anyway.
+            length_frames: self.fade_frames(project, from_tick, crossfade_ticks).max(1),
+            chunk_frame: from_frame,
+            rising: chosen == incoming,
+        })
     }
 
     /// The timeline frame a tick falls on.
@@ -450,82 +878,217 @@ impl Playback {
         for sample in self.mono.iter_mut().take(frames) {
             *sample = 0.0;
         }
+        let Some(index) = self.streams.iter().position(|s| s.slot == item.slot) else {
+            return;
+        };
         let Some(piece) = item.clip.as_ref() else {
             return;
         };
+        Self::fill(
+            &mut self.streams[index].open,
+            piece,
+            frames,
+            &mut self.interleaved,
+            &mut self.mono,
+        );
+
+        // ⛔ **A comp seam is a real crossfade** — TASK-059. Both takes are
+        // read and mixed HERE, on the worker: fading one out and the other in on
+        // a single stream would duck the level at every seam, which is audible
+        // on anything sustained.
+        let Some(seam) = item.crossfade.as_ref() else {
+            return;
+        };
+        for sample in self.blend.iter_mut().take(frames) {
+            *sample = 0.0;
+        }
+        Self::fill(
+            &mut self.streams[index].other,
+            &seam.other,
+            frames,
+            &mut self.interleaved,
+            &mut self.blend,
+        );
+
+        for frame in 0..frames {
+            let at = seam.chunk_frame.saturating_add(frame as u64);
+            #[allow(clippy::cast_precision_loss)]
+            let across = ((at.saturating_sub(seam.from_frame)) as f32 / seam.length_frames as f32)
+                .clamp(0.0, 1.0);
+            // ⛔ **EQUAL POWER, not equal amplitude.** Two takes of one line are
+            // partly correlated and partly not; a linear crossfade dips by up to
+            // 3 dB in the middle of every seam, which is exactly the artefact
+            // this whole feature exists to avoid.
+            let rising = across.sqrt();
+            let falling = (1.0 - across).sqrt();
+            let (here, there) = if seam.rising {
+                (rising, falling)
+            } else {
+                (falling, rising)
+            };
+            self.mono[frame] = self.mono[frame] * here + self.blend[frame] * there;
+        }
+    }
+
+    /// ⛔ **Reads one piece into `out`**, downmixed and with its gains applied.
+    ///
+    /// ⚠ **One function, two callers** — the take that is playing and the take
+    /// on the other side of a seam. `open` is the caller's own handle, kept
+    /// between passes: reopening a `.wav` per chunk would be a file open per
+    /// 85 ms per take.
+    fn fill(
+        open: &mut Option<(AudioSourceId, Source)>,
+        piece: &Piece,
+        frames: usize,
+        interleaved: &mut [f32],
+        out: &mut [f32],
+    ) {
         // ⛔ **A source whose file has moved plays silence and does not stop the
         // transport.** The project still opens and the clip draws as missing —
         // see `AudioSource`. One moved sample must never stop a session.
         let Some(path) = piece.path.as_ref() else {
             return;
         };
-
-        let Some(index) = self.streams.iter().position(|s| s.slot == item.slot) else {
-            return;
-        };
-        if self.streams[index].open.as_ref().map(|(id, _)| *id) != Some(piece.source) {
-            match Source::open(PathBuf::from(path)) {
-                Ok(opened) => self.streams[index].open = Some((piece.source, opened)),
+        if open.as_ref().map(|(id, _)| *id) != Some(piece.source) {
+            // ⛔ **Opened at the SESSION's rate** — carried from TASK-053A.
+            // Everything past this point is in session frames; a 44.1 kHz file
+            // in a 48 kHz session played sharp until the conversion moved behind
+            // this read. See `ronin_explorer::resample`.
+            match Source::open_at(PathBuf::from(path), piece.session_rate) {
+                Ok(opened) => *open = Some((piece.source, opened)),
                 // ⚠ Unreadable is silence, for the same reason as missing.
                 Err(_) => return,
             }
         }
-
-        let Some((_, open)) = self.streams[index].open.as_mut() else {
+        let Some((_, source)) = open.as_mut() else {
             return;
         };
-        let channels = open.channels() as usize;
-        let capacity = self.interleaved.len();
-        let wanted_samples = (frames * channels).min(capacity);
+
+        let channels = source.channels() as usize;
+        if channels == 0 {
+            return;
+        }
+
+        // ⛔ **READ AND DOWNMIX IN PIECES THE SCRATCH CAN HOLD.**
+        //
+        // ⛔ **The scratch is two channels wide and a file is not.** A `.wav`
+        // may declare up to `MAX_CHANNELS`, and this used to slice
+        // `interleaved[..frames * channels]` — which for a six-channel stem is
+        // three times the buffer. The non-looping path clamped and played 28 ms
+        // of every 85 ms as silence; the looping path added by TASK-053A's carry
+        // did not clamp at all and panicked the worker thread, taking every
+        // track's playback with it for the rest of the session. Both found by
+        // the Phase Gate 5 review.
+        //
+        // ⚠ A pass per `per_pass` frames costs one extra seek per 85 ms of
+        // audio on a stereo file — which is none, because a stereo chunk fits in
+        // one pass.
+        let per_pass = (interleaved.len() / channels).max(1);
+        let mut done = 0;
+        while done < frames {
+            let run = per_pass.min(frames - done);
+            let taken = Self::read_run(source, piece, done, run, channels, interleaved);
+            if taken == 0 {
+                break;
+            }
+            Self::downmix(piece, done, taken, channels, interleaved, out);
+            done += taken;
+        }
+    }
+
+    /// ⛔ **One pass of a piece's samples, in OUTPUT order.**
+    ///
+    /// Answers how many frames were written into `interleaved`. ⚠ Zero means
+    /// the source ran out, which is silence rather than an error — a clip longer
+    /// than its material plays to its end.
+    fn read_run(
+        source: &mut Source,
+        piece: &Piece,
+        done: usize,
+        run: usize,
+        channels: usize,
+        interleaved: &mut [f32],
+    ) -> usize {
+        let into = &mut interleaved[..run * channels];
+
+        // ⛔ **A LOOPING CLIP WRAPS BACK TO ITS MATERIAL'S START** —
+        // `Clip::loop_enabled`, which nothing read until Phase 5.
+        //
+        // ⚠ **A pass can straddle the wrap**, so it is read in as many pieces
+        // as it crosses. Reading one and leaving the rest would be a gap at
+        // every repeat, which is the shape a loop is heard as when it is wrong.
+        if piece.loop_frames > 0 && !piece.reversed {
+            let mut filled = 0;
+            while filled < run {
+                let at = piece.into_clip.saturating_add((done + filled) as u64) % piece.loop_frames;
+                let piece_run = ((piece.loop_frames - at) as usize).min(run - filled);
+                let taken = source
+                    .read_at(
+                        piece.loop_from.saturating_add(at),
+                        &mut into[filled * channels..(filled + piece_run) * channels],
+                    )
+                    .unwrap_or(0);
+                if taken == 0 {
+                    break;
+                }
+                filled += taken;
+            }
+            return filled;
+        }
+
         // ⛔ **Reversed reads from the OTHER END, and flips what it read.**
         // Non-destructive: the file is untouched and the clip carries a flag —
-        // see `ClipContent::Audio::reversed`. ⚠ The chunk that is `into_clip`
-        // frames from the START of a reversed clip is the one that is
-        // `into_clip` frames from its END.
-        let read_from = if piece.reversed {
-            let from_end = piece
-                .clip_frames
-                .saturating_sub(piece.into_clip)
-                .saturating_sub(frames as u64);
-            piece
-                .read_from
-                .saturating_sub(piece.into_clip)
-                .saturating_add(from_end)
-        } else {
-            piece.read_from
-        };
-        let read = open
-            .read_at(read_from, &mut self.interleaved[..wanted_samples])
-            .unwrap_or(0);
+        // see `ClipContent::Audio::reversed`. ⚠ The output frames of a pass map
+        // to one contiguous source range, backwards; each pass flips its own.
         if piece.reversed {
+            let base = piece.read_from.saturating_sub(piece.into_clip);
+            let ends = piece
+                .clip_frames
+                .saturating_sub(piece.into_clip.saturating_add(done as u64));
+            let from = base.saturating_add(ends.saturating_sub(run as u64));
+            let taken = source.read_at(from, into).unwrap_or(0).min(run);
             // ⚠ By FRAME, not by sample: reversing an interleaved buffer
             // sample-by-sample swaps the channels as well as the time.
-            let taken = read.min(frames);
-            let channels = open.channels() as usize;
             for frame in 0..taken / 2 {
                 let (low, high) = (frame * channels, (taken - 1 - frame) * channels);
                 for channel in 0..channels {
-                    self.interleaved.swap(low + channel, high + channel);
+                    into.swap(low + channel, high + channel);
                 }
             }
+            return taken;
         }
 
-        // ⛔ **Downmix, clip gain and both fades, here.** Every one is a
-        // multiply the callback would otherwise do per sample, and all three are
-        // known off the audio thread.
-        for frame in 0..frames.min(read) {
+        source
+            .read_at(piece.read_from.saturating_add(done as u64), into)
+            .unwrap_or(0)
+            .min(run)
+    }
+
+    /// ⛔ **Downmix, clip gain, envelope and both fades — one pass of them.**
+    ///
+    /// ⚠ Every one is a multiply the callback would otherwise do per sample,
+    /// and all of them are known off the audio thread.
+    fn downmix(
+        piece: &Piece,
+        done: usize,
+        taken: usize,
+        channels: usize,
+        interleaved: &[f32],
+        out: &mut [f32],
+    ) {
+        for frame in 0..taken {
             let mut value = 0.0_f32;
             for channel in 0..channels {
-                value += self.interleaved[frame * channels + channel];
+                value += interleaved[frame * channels + channel];
             }
             #[allow(clippy::cast_precision_loss)]
             {
                 value /= channels as f32;
             }
-            let at = piece.into_clip + frame as u64;
+            let at = piece.into_clip + (done + frame) as u64;
             // ⛔ **DC comes off the SAMPLE, before every gain.** See
             // `Piece::dc_offset`.
-            self.mono[frame] = (value - piece.dc_offset)
+            out[done + frame] = (value - piece.dc_offset)
                 * piece.gain
                 // ⛔ **The envelope multiplies, it does not replace.** The clip's
                 // fixed gain, its envelope and the track's automation are three
@@ -538,6 +1101,32 @@ impl Playback {
                     piece.fade_out_frames,
                 );
         }
+    }
+}
+
+/// ⛔ **A frame count at one rate, as a frame count at another.**
+///
+/// ⚠ **One function, three callers** — the clip's start in its source, the
+/// source's own length, and the loop's length. Three copies of a rounding rule
+/// is three places for a 44.1 kHz sample to end up one frame short of where the
+/// loop expects it. ⚠ Equal rates pass straight through, which is the
+/// overwhelmingly common case and must cost nothing.
+fn at_session_rate(frames: u64, source_rate: u32, session_rate: u32) -> u64 {
+    // ⛔ **It has to agree with `Resampler::new` about what gets converted.**
+    // The resampler refuses a ratio outside `MAX_RATIO` and the source then
+    // reads at the file's own rate — so scaling here anyway would break the
+    // *"everything past this point is in session frames"* invariant the whole
+    // change rests on, for exactly the files that are already odd.
+    if ronin_explorer::resample::Resampler::new(source_rate, session_rate).is_none() {
+        return frames;
+    }
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    {
+        (frames as f64 * f64::from(session_rate) / f64::from(source_rate)) as u64
     }
 }
 
@@ -590,8 +1179,14 @@ fn fade_at(at: u64, length: u64, fade_in: u64, fade_out: u64) -> f32 {
     if fade_out > 0 && length > 0 {
         let from = length.saturating_sub(fade_out);
         if at >= from {
+            // ⚠ **Saturating**, because `at` can be past `length`. A comp
+            // crossfade renders the FAR take for as many frames as the chosen
+            // one needs, and the far take can be the shorter of the two — so
+            // this subtracted with overflow (a panic under test, a wrap in
+            // release that clamped to 1.0 and dropped the far take's fade-out).
+            // Found by the Phase Gate 5 review.
             #[allow(clippy::cast_precision_loss)]
-            let progress = (length - at) as f32 / fade_out as f32;
+            let progress = length.saturating_sub(at) as f32 / fade_out as f32;
             gain *= progress.clamp(0.0, 1.0).sqrt();
         }
     }

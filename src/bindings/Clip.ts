@@ -101,6 +101,20 @@ gainPoints: Array<GainPoint>,
  */
 dcOffset: number, 
 /**
+ * ⛔ **Which take lane it sits on** — TASK-059, FR-021.
+ *
+ * ⛔ **A take is a clip on a numbered row of its track**, not a copy of
+ * anything. Recording the same bars again stacks a new lane rather than
+ * replacing what was there, and the comp — `Track::comp` — says which lane
+ * is heard where. Nothing is destroyed and nothing is duplicated.
+ *
+ * ⚠ Zero is the ordinary case: a clip on the track's first row, which is
+ * what every clip in a session that has never been comped is.
+ *
+ * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ */
+takeLane: number, 
+/**
  * What it points at.
  */
 content: ClipContent, };

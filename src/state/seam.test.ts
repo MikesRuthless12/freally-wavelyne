@@ -26,6 +26,8 @@ const { callBackend } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend,
   // ⚠ Mirrors the real door, refusal included: `callBackendResult` turns a
   // rejection into `{ error }` rather than letting it escape, and a mock that
@@ -66,6 +68,8 @@ function view(name: string): ArrangementView {
         frozen: false,
         hasGenerator: false,
         clipCount: 0,
+        drumKit: false,
+        comp: [],
       },
     ],
     lengthTicks: 38_400,
@@ -102,8 +106,17 @@ function summary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
   };
 }
 
+/**
+ * ⚠ Every fixture gets its own serial, ascending, because `absorb` drops an
+ * answer older than one it has already taken — TASK-063A. A fixed number would
+ * make the second `absorb` in any test a no-op.
+ */
+let serial = 0;
+
 function answer(overrides: Partial<ProjectSummary> = {}, name = 'Kick'): SeamState {
+  serial += 1;
   return {
+    serial,
     summary: summary(overrides),
     arrangement: view(name),
     mixer: {

@@ -67,6 +67,17 @@ pub enum Message {
         /// Semitones, positive is up.
         semitones: f32,
     },
+    /// ⛔ **Everything sounding stops, now.**
+    ///
+    /// ⛔ **A real MIDI message and a real panic button.** Controllers 120
+    /// (*all sound off*) and 123 (*all notes off*) both mean this, and every
+    /// keyboard has one behind a button somebody presses when a note hangs. A
+    /// synth that treated it as an ordinary controller would leave the note
+    /// hanging, which is exactly what the button is for.
+    ///
+    /// ⚠ It is also what [`crate::notes`] sends on a seek: a note that was on
+    /// when the playhead moved has no *off* coming.
+    AllNotesOff,
 }
 
 /// One event, and where in the block it belongs.
@@ -150,8 +161,16 @@ pub fn decode(data: &[u8], filter: &Filter) -> Result<Message, Rejected> {
             let (Some(&controller), Some(&value)) = (data.get(1), data.get(2)) else {
                 return Err(Rejected::Truncated);
             };
+            let controller = controller & 0x7F;
+            // ⛔ **120 and 123 are not ordinary controllers.** *All sound off*
+            // and *all notes off* are what a keyboard's panic button sends, and
+            // a synth that filed them beside the mod wheel would leave the
+            // hanging note the button was pressed to stop.
+            if controller == 120 || controller == 123 {
+                return Ok(Message::AllNotesOff);
+            }
             Ok(Message::Control {
-                controller: controller & 0x7F,
+                controller,
                 value: value & 0x7F,
             })
         }
@@ -279,8 +298,13 @@ pub struct EventQueue {
 ///
 /// Layout: `[frame:32][kind:8][a:8][b:8][spare:8]`, with pitch bend carrying its
 /// semitones as an `f32` in the low 32 bits instead of `a`/`b`.
+///
+/// ⚠ **`pub(crate)` because the SCHEDULER packs the same messages.**
+/// [`crate::notes`] carries a clip's notes to the callback and they are the same
+/// events a keyboard produces — one encoding, so an instrument in Phase 7 has
+/// one input rather than two that can disagree.
 #[must_use]
-fn pack(event: Event) -> u64 {
+pub(crate) fn pack(event: Event) -> u64 {
     let (kind, payload) = match event.message {
         Message::NoteOff { note, velocity } => (0_u64, u64::from(note) << 8 | u64::from(velocity)),
         Message::NoteOn { note, velocity } => (1, u64::from(note) << 8 | u64::from(velocity)),
@@ -288,13 +312,14 @@ fn pack(event: Event) -> u64 {
             (2, u64::from(controller) << 8 | u64::from(value))
         }
         Message::PitchBend { semitones } => (3, u64::from(semitones.to_bits())),
+        Message::AllNotesOff => (4, 0),
     };
     u64::from(event.frame) << 40 | kind << 32 | payload
 }
 
 /// The inverse of [`pack`].
 #[must_use]
-fn unpack(word: u64) -> Event {
+pub(crate) fn unpack(word: u64) -> Event {
     let frame = u32::try_from(word >> 40).unwrap_or(0);
     let kind = (word >> 32) & 0xFF;
     let payload = word & 0xFFFF_FFFF;
@@ -312,6 +337,7 @@ fn unpack(word: u64) -> Event {
         3 => Message::PitchBend {
             semitones: f32::from_bits(u32::try_from(payload).unwrap_or(0)),
         },
+        4 => Message::AllNotesOff,
         _ => Message::NoteOff {
             note: a,
             velocity: b,

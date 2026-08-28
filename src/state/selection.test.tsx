@@ -43,6 +43,8 @@ const { callBackend, hasBackend } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend,
   callBackendResult: (command: string, args?: Record<string, unknown>) =>
     callBackend(command, args).then((value) => ({ value })),
@@ -89,6 +91,8 @@ function track(overrides: Partial<ArrangementTrack> = {}): ArrangementTrack {
     frozen: false,
     hasGenerator: false,
     clipCount: 0,
+    drumKit: false,
+    comp: [],
     ...overrides,
   };
 }

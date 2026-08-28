@@ -72,6 +72,20 @@ export interface Frame {
   /** A marquee being dragged, in canvas pixels. */
   readonly marquee: { x0: number; y0: number; x1: number; y1: number } | null;
   /**
+   * ⛔ **The blade stroke being drawn** — TASK-061, FR-020.
+   *
+   * ⚠ With the fade the stroke's angle is asking for, in milliseconds. § F-09
+   * asks for a LIVE readout: a producer choosing a slope by eye needs the
+   * number while they are choosing it, not after they let go.
+   */
+  readonly blade: {
+    readonly x0: number;
+    readonly y0: number;
+    readonly x1: number;
+    readonly y1: number;
+    readonly ms: number;
+  } | null;
+  /**
    * ⛔ **The take being recorded right now**, drawn as a clip that grows.
    *
    * Owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
@@ -206,6 +220,7 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
   paintRecording(ctx, frame);
   paintPastEnd(ctx, frame);
   paintMarquee(ctx, frame);
+  paintBlade(ctx, frame);
   paintPlayhead(ctx, frame);
   ctx.restore();
 }
@@ -560,6 +575,33 @@ function paintFades(
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+/**
+ * ⛔ **The blade stroke, and what it is about to do** — TASK-061, FR-020.
+ *
+ * ⚠ The line and the number together. § F-09: *"a live readout of the
+ * resulting fade length in ms, following the cursor."*
+ */
+function paintBlade(ctx: CanvasRenderingContext2D, frame: Frame): void {
+  const stroke = frame.blade;
+  // ⚠ `== null` covers both: a frame built before this field existed passes
+  // `undefined`, and the drawing must not care which it got.
+  if (stroke == null) return;
+  ctx.save();
+  ctx.strokeStyle = frame.palette.error;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(stroke.x0, stroke.y0);
+  ctx.lineTo(stroke.x1, stroke.y1);
+  ctx.stroke();
+
+  // ⚠ Following the cursor, a little clear of it, so the pointer never sits
+  // on top of the number it is choosing.
+  ctx.fillStyle = frame.palette.text;
+  ctx.font = '11px sans-serif';
+  ctx.fillText(`${stroke.ms} ms`, stroke.x1 + 8, stroke.y1 - 8);
+  ctx.restore();
 }
 
 /** The marquee. */

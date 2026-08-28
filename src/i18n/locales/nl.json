@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Baan toevoegen",
+    "asPianoRoll": "Als pianorol",
+    "autoTools": {
+      "curve": "Curve",
+      "draw": "Tekenen",
+      "line": "Lijn",
+      "pencil": "Stappen"
+    },
+    "automation": "Automatisering",
+    "automationFor": "Automatisering voor {{parameter}}",
+    "automationMode": "Automatiseringsmodus",
+    "automationModes": {
+      "latch": "Vergrendelen",
+      "off": "Uit",
+      "read": "Lezen",
+      "touch": "Aanraken",
+      "write": "Schrijven"
+    },
     "cc": {
       "expression": "Expressie",
       "modWheel": "Modulatiewiel"
     },
     "ccLane": "Controllerbaan {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Choke-groep",
+    "chooseTake": "Deze take gebruiken",
+    "clearAutomation": "Curve wissen",
     "clearEnvelope": "Envelop wissen",
     "clearLane": "Deze baan wissen",
+    "compNoTrack": "Kies een track om de takes te zien.",
+    "deleteTake": "Take verwijderen",
+    "deleteTakeConfirm": "Dit is de enige manier waarop een take verloren gaat. Verwijderen?",
+    "deleteTakeYes": "Verwijderen",
+    "detachKata": "Losmaken",
+    "drumKit": "Drumkit",
     "fold": "Vouwen naar toonladder",
+    "foldVoices": "Alleen gebruikte stemmen",
+    "kata": "Kata",
     "kinds": {
       "blues": "Bluestoonladder",
       "chromatic": "Chromatisch",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Mineur pentatoniek",
       "phrygian": "Frygisch"
     },
+    "muteVoice": "Deze stem dempen",
     "normalize": "Normaliseren",
     "nothingOpen": "Dubbelklik op een clip in het arrangement om de inhoud te bewerken.",
-    "rateMismatch": "Dit bestand is {{source}} Hz en de sessie draait op {{session}} Hz, dus het speelt op de verkeerde snelheid tot het is omgezet.",
+    "parameter": "Parameter",
+    "parameters": {
+      "mute": "Dempen",
+      "pan": "Panorama",
+      "volume": "Volume"
+    },
+    "rateMismatch": "Dit bestand is {{source}} Hz en de sessie draait op {{session}} Hz, dus het wordt tijdens het afspelen omgezet.",
     "removeDc": "DC verwijderen",
+    "repeat": "Herhalen",
     "reverse": "Omkeren",
     "roll": "Pianorol voor {{name}}",
+    "saveKata": "Opslaan als Kata",
     "scale": "Toonladder",
     "scaleKind": "Soort toonladder",
+    "shadowSize": "{{megabytes}} MB bewaard",
+    "shadowTakes": "{{count}} schaduw-takes",
     "silence": "Stilte maken",
     "snap": "Uitlijnen",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Zestiende",
       "triplet": "Triool"
     },
+    "step": "{{voice}}, stap {{step}}",
+    "takeLane": "Take {{lane}}",
     "tool": "Gereedschap",
     "tools": {
       "draw": "Tekenen",
@@ -101,6 +142,7 @@
       "stretch": "Uitrekken",
       "toScale": "Naar de toonladder"
     },
+    "transients": "Aanslagen zoeken",
     "truncated": "Dit patroon heeft meer noten dan de editor tekent. Alles is er nog en klinkt gewoon.",
     "velocity": "Aanslagsterkte",
     "waveform": "Golfvorm van {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
     "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
     "audioEditor": "Sleep om een bereik te kiezen; Alt-sleep om een gain-envelop te tekenen. De randen trimmen, de fadegrepen vormen. Niets hier raakt het bestand aan.",
+    "automation": "Teken een curve over de clip. Eén veeg is één keer ongedaan maken, en wat je tekent hoor je ook.",
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
+    "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
+    "drumGrid": "Klik een stap voor een slag; sleep om een rij te vullen. Eén veeg is één keer ongedaan maken.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Het venster naar de taakbalk sturen.",
     "windowRestore": "Het venster terugzetten op de vorige grootte.",
     "zoom": "Zoomt de tijdlijn. Ctrl en het wiel zoomen onder de aanwijzer."
+  },
+  "history": {
+    "branchFromHere": "Vanaf hier vertakken",
+    "branchName": "Vertakking bij {{lamport}}",
+    "moments": "{{count}} momenten",
+    "returnToNow": "Terug naar nu",
+    "scrub": "Door de sessie scrubben",
+    "sessionRewind": "Sessie terugspoelen",
+    "undoToHere": "Tot hier ongedaan maken"
   },
   "language": {
     "label": "Taal"
@@ -206,6 +260,9 @@
     "trimClip": "Clip inkorten"
   },
   "panels": {
+    "attach": "Terug naar het hoofdvenster",
+    "attachHint": "Sleep om dit venster te verplaatsen. De knop zet het paneel terug.",
+    "detach": "In een eigen venster openen",
     "editor": "Editor",
     "editorHint": "Bewerk de noten, aanslagsterktes en automatisering in de geselecteerde clip.",
     "explorer": "Bestandsverkenner",
@@ -318,8 +375,10 @@
       "settings": "Instellingen openen"
     },
     "arrangement": {
+      "blade": "Het mes",
       "end": "Naar het einde van het arrangement",
-      "home": "Terug naar maat 1"
+      "home": "Terug naar maat 1",
+      "pointer": "De aanwijzer"
     },
     "editor": {
       "clearSelection": "Selectie opheffen",

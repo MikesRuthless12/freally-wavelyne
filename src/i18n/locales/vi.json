@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "Thêm làn",
+    "asPianoRoll": "Dạng piano roll",
+    "autoTools": {
+      "curve": "Đường cong",
+      "draw": "Vẽ",
+      "line": "Đường thẳng",
+      "pencil": "Bậc"
+    },
+    "automation": "Tự động hoá",
+    "automationFor": "Tự động hoá cho {{parameter}}",
+    "automationMode": "Chế độ tự động hoá",
+    "automationModes": {
+      "latch": "Chốt",
+      "off": "Tắt",
+      "read": "Đọc",
+      "touch": "Chạm",
+      "write": "Ghi"
+    },
     "cc": {
       "expression": "Biểu cảm",
       "modWheel": "Bánh xe điều biến"
     },
     "ccLane": "Làn bộ điều khiển {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "Nhóm chặn tiếng",
+    "chooseTake": "Dùng bản thu này",
+    "clearAutomation": "Xoá đường cong",
     "clearEnvelope": "Xoá đường bao",
     "clearLane": "Xoá làn này",
+    "compNoTrack": "Chọn một track để xem các bản thu.",
+    "deleteTake": "Xoá bản thu",
+    "deleteTakeConfirm": "Đây là cách duy nhất một bản thu bị mất. Xoá chứ?",
+    "deleteTakeYes": "Xoá",
+    "detachKata": "Tách ra",
+    "drumKit": "Bộ trống",
     "fold": "Gập theo âm giai",
+    "foldVoices": "Chỉ các tiếng đang dùng",
+    "kata": "Kata",
     "kinds": {
       "blues": "Âm giai blues",
       "chromatic": "Bán cung",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "Ngũ cung thứ",
       "phrygian": "Phrygian"
     },
+    "muteVoice": "Tắt tiếng này",
     "normalize": "Chuẩn hoá",
     "nothingOpen": "Nhấp đúp vào một clip trong phần sắp xếp để sửa nội dung bên trong.",
-    "rateMismatch": "Tệp này ở {{source}} Hz còn phiên chạy ở {{session}} Hz, nên nó phát sai tốc độ cho đến khi được chuyển đổi.",
+    "parameter": "Tham số",
+    "parameters": {
+      "mute": "Tắt tiếng",
+      "pan": "Cân bằng",
+      "volume": "Âm lượng"
+    },
+    "rateMismatch": "Tệp này ở {{source}} Hz còn phiên chạy ở {{session}} Hz, nên nó được chuyển đổi khi phát.",
     "removeDc": "Loại bỏ DC",
+    "repeat": "Lặp lại",
     "reverse": "Đảo ngược",
     "roll": "Piano roll cho {{name}}",
+    "saveKata": "Lưu thành Kata",
     "scale": "Âm giai",
     "scaleKind": "Loại âm giai",
+    "shadowSize": "Giữ {{megabytes}} MB",
+    "shadowTakes": "{{count}} bản thu ẩn",
     "silence": "Làm im lặng",
     "snap": "Bắt dính",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "Nốt móc kép",
       "triplet": "Chùm ba"
     },
+    "step": "{{voice}}, bước {{step}}",
+    "takeLane": "Bản thu {{lane}}",
     "tool": "Công cụ",
     "tools": {
       "draw": "Vẽ",
@@ -101,6 +142,7 @@
       "stretch": "Kéo giãn",
       "toScale": "Về thang âm"
     },
+    "transients": "Tìm điểm gõ",
     "truncated": "Mẫu này có nhiều nốt hơn số mà trình sửa vẽ ra. Tất cả vẫn còn và vẫn phát.",
     "velocity": "Lực nhấn",
     "waveform": "Dạng sóng của {{name}}"
@@ -120,7 +162,10 @@
     "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",
     "arrangementCanvas": "Kéo clip để di chuyển, kéo cạnh để cắt, kéo góc trên để fade. Delete xoá phần đang chọn.",
     "audioEditor": "Kéo để chọn một đoạn; Alt-kéo để vẽ đường bao khuếch đại. Các cạnh cắt gọn, tay cầm fade tạo hình. Không gì ở đây động vào tệp.",
+    "automation": "Vẽ một đường cong trên clip. Một lượt kéo là một lần hoàn tác, và hình bạn vẽ chính là hình bạn nghe.",
     "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
+    "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
+    "drumGrid": "Nhấp một bước để đặt tiếng gõ; kéo ngang để lấp đầy một hàng. Một lượt kéo là một lần hoàn tác.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
@@ -158,6 +203,15 @@
     "windowMinimize": "Thu cửa sổ xuống thanh tác vụ.",
     "windowRestore": "Trả cửa sổ về kích thước trước đó.",
     "zoom": "Thu phóng dòng thời gian. Ctrl và con lăn thu phóng ngay dưới con trỏ."
+  },
+  "history": {
+    "branchFromHere": "Rẽ nhánh từ đây",
+    "branchName": "Nhánh tại {{lamport}}",
+    "moments": "{{count}} thời điểm",
+    "returnToNow": "Trở về hiện tại",
+    "scrub": "Rà soát phiên",
+    "sessionRewind": "Tua lại phiên",
+    "undoToHere": "Hoàn tác đến đây"
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -206,6 +260,9 @@
     "trimClip": "Cắt clip"
   },
   "panels": {
+    "attach": "Đưa về cửa sổ chính",
+    "attachHint": "Kéo để di chuyển cửa sổ này. Nút sẽ đưa bảng về chỗ cũ.",
+    "detach": "Mở trong cửa sổ riêng",
     "editor": "Trình chỉnh sửa",
     "editorHint": "Sửa nốt, lực gõ và tự động hoá bên trong clip đang chọn.",
     "explorer": "Trình duyệt tệp",
@@ -318,8 +375,10 @@
       "settings": "Mở cài đặt"
     },
     "arrangement": {
+      "blade": "Lưỡi dao",
       "end": "Đến cuối bản phối",
-      "home": "Quay lại ô nhịp 1"
+      "home": "Quay lại ô nhịp 1",
+      "pointer": "Con trỏ"
     },
     "editor": {
       "clearSelection": "Bỏ chọn",

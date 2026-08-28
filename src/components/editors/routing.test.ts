@@ -12,6 +12,8 @@ import { resetEditorForTest, useEditor } from '../../state/editor';
 import { resetAudioEditorForTest, useAudioEditor } from '../../state/audioEditor';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn((name: string) => {
     if (name === 'editor_view') {
@@ -70,6 +72,19 @@ describe('which editor a clip opens', () => {
   it('sends an audio clip to the waveform editor and a MIDI clip to the roll', () => {
     expect(editorFor({ id: 'a', content: 'audio' })).toBe('audio');
     expect(editorFor({ id: 'b', content: 'midi' })).toBe('roll');
+  });
+
+  it('⛔ sends a MIDI clip on a DRUM-KIT track to the grid', () => {
+    // ⛔ The third answer, and this function is the only place any of them is
+    // decided — TASK-057. The kit is the TRACK's, so every clip on a drum
+    // track opens the grid.
+    expect(editorFor({ id: 'c', content: 'midi', drumKit: true })).toBe('drums');
+  });
+
+  it('⚠ a drum-kit flag does not turn an AUDIO clip into a drum grid', () => {
+    // ⚠ An audio clip on a track somebody marked as a kit is still audio.
+    // Testing `content` first is what makes that true, and this says so.
+    expect(editorFor({ id: 'd', content: 'audio', drumKit: true })).toBe('audio');
   });
 
   it('opens the waveform editor for an audio clip', async () => {

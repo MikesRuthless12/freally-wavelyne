@@ -14,7 +14,7 @@ import type { Peaks } from '../../../bindings/Peaks';
 import type { WaveWindow } from '../../../bindings/WaveWindow';
 import type { Palette } from '../../arrangement/draw';
 
-import { tickToFrame, tickToX, type Span, type WaveLayout } from './layout';
+import { frameToTick, tickToFrame, tickToX, type Span, type WaveLayout } from './layout';
 
 /** How tall the waveform is, as a fraction of the canvas. */
 const WAVE_SHARE = 0.72;
@@ -37,6 +37,14 @@ export interface WavePaint {
   readonly playheadTick: number | null;
   /** The envelope as it is being drawn, over the committed one. */
   readonly pending: ReadonlyMap<number, number>;
+  /**
+   * ⛔ **Where the hits are, in frames from the start of the clip** — transient
+   * markers, carried from TASK-055A.
+   *
+   * ⚠ `undefined` is "never scanned", which is not the same as "no hits": one
+   * draws nothing and the other draws nothing *and* means the take is smooth.
+   */
+  readonly transients: readonly number[] | undefined;
 }
 
 /** Paints the whole editor. */
@@ -47,11 +55,42 @@ export function paintWave(paint: WavePaint): void {
   ctx.fillRect(0, 0, width, height);
 
   paintSamples(paint);
+  paintTransients(paint);
   paintFades(paint);
   paintEnvelope(paint);
   paintSelection(paint);
   paintPlayhead(paint);
   paintEdges(paint);
+}
+
+/**
+ * ⛔ **The hits, as a tick down the waveform** — transient markers.
+ *
+ * ⚠ **Under the fades and the envelope, over the samples.** A marker is a
+ * reference a producer cuts against, not a control: it must be visible through
+ * the waveform and must never sit on top of a handle they are dragging.
+ *
+ * ⚠ **Only where the canvas is**, because a take can have thousands of them and
+ * a stroke per marker off-screen is a stroke for nothing.
+ */
+function paintTransients(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout, transients } = paint;
+  if (transients === undefined || transients.length === 0) return;
+
+  const top = height * WAVE_SHARE;
+  ctx.save();
+  ctx.strokeStyle = colours.textMuted;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const frame of transients) {
+    const x = Math.round(tickToX(frameToTick(frame, view), layout)) + 0.5;
+    if (x < 0 || x > layout.width) continue;
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, top);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**

@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "添加通道",
+    "asPianoRoll": "以钢琴卷帘显示",
+    "autoTools": {
+      "curve": "曲线",
+      "draw": "绘制",
+      "line": "直线",
+      "pencil": "阶梯"
+    },
+    "automation": "自动化",
+    "automationFor": "{{parameter}} 的自动化",
+    "automationMode": "自动化模式",
+    "automationModes": {
+      "latch": "锁存",
+      "off": "关闭",
+      "read": "读取",
+      "touch": "触碰",
+      "write": "写入"
+    },
     "cc": {
       "expression": "表情",
       "modWheel": "调制轮"
     },
     "ccLane": "控制器通道 {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "互斥组",
+    "chooseTake": "使用这条录音",
+    "clearAutomation": "擦除曲线",
     "clearEnvelope": "擦除包络",
     "clearLane": "擦除该通道",
+    "compNoTrack": "选择一个音轨以查看它的录音条。",
+    "deleteTake": "删除录音",
+    "deleteTakeConfirm": "这是录音丢失的唯一途径。要删除吗？",
+    "deleteTakeYes": "删除",
+    "detachKata": "分离",
+    "drumKit": "鼓组",
     "fold": "折叠到音阶",
+    "foldVoices": "仅显示已用音色",
+    "kata": "型",
     "kinds": {
       "blues": "布鲁斯",
       "chromatic": "半音阶",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "小调五声",
       "phrygian": "弗里几亚"
     },
+    "muteVoice": "静音该音色",
     "normalize": "标准化",
     "nothingOpen": "双击编排视图中的片段即可编辑其内容。",
-    "rateMismatch": "该文件为 {{source}} Hz，而会话运行在 {{session}} Hz，转换之前会以错误的速度播放。",
+    "parameter": "参数",
+    "parameters": {
+      "mute": "静音",
+      "pan": "声像",
+      "volume": "音量"
+    },
+    "rateMismatch": "此文件为 {{source}} Hz，而工程运行在 {{session}} Hz，因此播放时会进行转换。",
     "removeDc": "去除直流偏置",
+    "repeat": "循环",
     "reverse": "反向",
     "roll": "{{name}} 的钢琴卷帘",
+    "saveKata": "保存为型",
     "scale": "音阶",
     "scaleKind": "音阶类型",
+    "shadowSize": "已保留 {{megabytes}} MB",
+    "shadowTakes": "{{count}} 条影子录音",
     "silence": "静音",
     "snap": "吸附",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "十六分音符",
       "triplet": "三连音"
     },
+    "step": "{{voice}}，第 {{step}} 步",
+    "takeLane": "第 {{lane}} 条",
     "tool": "工具",
     "tools": {
       "draw": "绘制",
@@ -101,6 +142,7 @@
       "stretch": "伸缩",
       "toScale": "对齐音阶"
     },
+    "transients": "查找击点",
     "truncated": "该乐句的音符多于编辑器所绘制的数量。它们都还在，也照常播放。",
     "velocity": "力度",
     "waveform": "{{name}} 的波形"
@@ -120,7 +162,10 @@
     "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
     "arrangementCanvas": "拖动片段以移动，拖动边缘以修剪，拖动上角以淡入淡出。Delete 删除所选内容。",
     "audioEditor": "拖动可选择一段；按住 Alt 拖动可绘制增益包络。边缘用于裁剪，淡变手柄用于塑形。这里的一切都不会改动文件。",
+    "automation": "在片段上绘制曲线。一次划动就是一次撤销，画出的形状就是听到的形状。",
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
+    "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
+    "drumGrid": "点击步进放置一击；横向拖动可填满整行。一次划动就是一次撤销。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
@@ -158,6 +203,15 @@
     "windowMinimize": "把窗口收进任务栏。",
     "windowRestore": "把窗口还原成原来的大小。",
     "zoom": "缩放时间线。Ctrl 加滚轮以指针位置为中心缩放。"
+  },
+  "history": {
+    "branchFromHere": "从此处分支",
+    "branchName": "在 {{lamport}} 处分支",
+    "moments": "{{count}} 个时刻",
+    "returnToNow": "回到当前",
+    "scrub": "拖动浏览会话",
+    "sessionRewind": "会话回溯",
+    "undoToHere": "撤销到此处"
   },
   "language": {
     "label": "语言"
@@ -206,6 +260,9 @@
     "trimClip": "修剪片段"
   },
   "panels": {
+    "attach": "放回主窗口",
+    "attachHint": "拖动可移动此窗口。按钮会将面板放回原处。",
+    "detach": "在独立窗口中打开",
     "editor": "编辑器",
     "editorHint": "编辑所选片段内的音符、力度和自动化。",
     "explorer": "文件浏览器",
@@ -318,8 +375,10 @@
       "settings": "打开设置"
     },
     "arrangement": {
+      "blade": "刀片",
       "end": "跳到编曲末尾",
-      "home": "回到第 1 小节"
+      "home": "回到第 1 小节",
+      "pointer": "指针"
     },
     "editor": {
       "clearSelection": "取消选择",

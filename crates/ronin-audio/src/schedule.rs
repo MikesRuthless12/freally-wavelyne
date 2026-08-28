@@ -340,7 +340,13 @@ mod tests {
     fn plan(gain: f32) -> Box<RenderPlan> {
         let mut builder = GraphBuilder::new();
         let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
-        let fader = builder.add(NodeKind::Gain { gain }, &[capture]);
+        let fader = builder.add(
+            NodeKind::Gain {
+                gain,
+                automation: None,
+            },
+            &[capture],
+        );
         builder.add(NodeKind::Emit { channel: 0 }, &[fader]);
         Box::new(builder.build(64).expect("builds"))
     }

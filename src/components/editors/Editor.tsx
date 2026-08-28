@@ -33,6 +33,9 @@ import {
 } from '../../state/audioEditor';
 
 import { AudioClipEditor } from './audio/AudioClipEditor';
+import { AutomationPanel } from './automation/AutomationPanel';
+import { CompLanes } from './comp/CompLanes';
+import { DrumGrid } from './drumgrid/DrumGrid';
 import { CcLane } from './pianoroll/CcLane';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { VelocityLane } from './pianoroll/VelocityLane';
@@ -113,6 +116,20 @@ export function Editor() {
   // this, so both being set is a bug rather than a state to render.
   if (audio !== undefined) return <AudioClipEditor />;
 
+  // ⛔ **A clip on a drum-kit track draws the GRID** — TASK-057. Same clip,
+  // same store, same notes: only the shape on screen is different, which is why
+  // the two share every gesture and every shortcut without either knowing about
+  // the other.
+  if (view?.drumKit === true) {
+    return (
+      <>
+        <DrumGrid />
+        <AutomationPanel />
+        <CompLanes />
+      </>
+    );
+  }
+
   if (view === undefined) {
     return (
       <div className="ronin-editor">
@@ -166,6 +183,24 @@ export function Editor() {
             </button>
           ))}
         </div>
+
+        {/* ⛔ **The repeat a producer could never ask for.** `loop_enabled`
+            has existed since Phase 3 and nothing in the interface could set it,
+            while the arrangement drew its repeat marks — trap 10. ⚠ The same
+            button as the audio editor's, on the same operation: a pattern
+            repeats exactly as a sample does. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          aria-pressed={view.looping}
+          data-testid="roll-loop"
+          title={t('editor.repeat')}
+          onClick={() => {
+            void editNote({ do: 'setRepeat', clip: view.clip, on: !view.looping });
+          }}
+        >
+          {t('editor.repeat')}
+        </button>
 
         <label className="ronin-roll-field">
           <span className="ronin-strip-input-label">{t('editor.snap')}</span>
@@ -283,6 +318,22 @@ export function Editor() {
           </select>
         </label>
 
+        {/* ⛔ **The way INTO the drum grid** — TASK-057. The grid can turn the
+            kit off; without this nothing could turn it on, and the whole editor
+            would be reachable only by editing a project file. ⚠ It writes to
+            the TRACK, because the kit is the track's — see `Track::drum_kit`. */}
+        <button
+          type="button"
+          className="ronin-roll-button"
+          data-testid="roll-as-drums"
+          title={t('editor.drumKit')}
+          onClick={() => {
+            void editNote({ do: 'setDrumKit', track: view.track, on: true });
+          }}
+        >
+          {t('editor.drumKit')}
+        </button>
+
         {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
             press and ONE press of undo. ⚠ An empty selection means the whole
             pattern, decided at the seam so no surface can disagree. */}
@@ -347,6 +398,11 @@ export function Editor() {
 
       <div className="ronin-roll-body">
         <PianoRoll />
+        {/* ⛔ **Automation, under whichever editor is open** — TASK-058. A
+            parameter belongs to a TRACK, and the clip a producer has open is
+            the one they are automating around. */}
+        <AutomationPanel />
+        <CompLanes />
         {velocityLane && <VelocityLane />}
         {lanes.map((controller) => (
           <CcLane key={controller} controller={controller} />

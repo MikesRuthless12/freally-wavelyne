@@ -75,6 +75,18 @@ const SCAN_FRAMES: usize = 4_096;
 /// bytes, so nothing real comes near this.
 pub(crate) const MAX_FRAME_BYTES: usize = 4_096;
 
+/// ⛔ **The most channels a file may declare.**
+///
+/// ⛔ **A `fmt ` chunk's channel count is untrusted, and it sizes buffers.** A
+/// header claiming 65 535 channels asked `Source::open_at` for a two-gigabyte
+/// scratch — from a hundred-byte file with an empty `data` chunk, before a
+/// single sample was read, and an allocation failure aborts the process however
+/// the panic strategy is set. Found by the Phase Gate 5 security review.
+///
+/// ⚠ Sixty-four is far above anything real — a Dolby Atmos bed is sixteen — and
+/// far below the number at which a count becomes a payload.
+pub const MAX_CHANNELS: u16 = 64;
+
 /// ⛔ **The drawn shape of one set of samples.**
 ///
 /// Two bytes per bucket: the quietest and the loudest sample in it, mapped from
@@ -547,6 +559,14 @@ fn read_fmt(reader: &mut BufReader<File>, size: u64) -> Result<(Format, u16, u32
         return Err(PeakError::Unsupported(
             "declaring no channels or no sample rate".to_owned(),
         ));
+    }
+    // ⛔ **And a count that is not a real file** — see `MAX_CHANNELS`. This is
+    // the one place a channel count enters the product, so it is the one place
+    // that has to bound it.
+    if channels > MAX_CHANNELS {
+        return Err(PeakError::Unsupported(format!(
+            "declaring {channels} channels; {MAX_CHANNELS} is the most Ronin reads"
+        )));
     }
     Ok((format, channels, sample_rate))
 }

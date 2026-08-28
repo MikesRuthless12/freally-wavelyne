@@ -185,6 +185,21 @@ pub struct Channel {
     /// The mixer knows nothing about either: a worker off the audio thread walks
     /// the project's clips and fills the stream, and the graph node drains it.
     pub player: Option<u32>,
+    /// ⛔ **The notes this track plays** — TASK-053A's other half.
+    ///
+    /// ⚠ A slot into [`crate::notes::NoteBank`], and the same shape as
+    /// [`Self::player`] for the same reasons: one node per track, the worker
+    /// walks the clips, the graph node drains the stream. ⛔ It makes no sound
+    /// until Phase 7's instruments are at the end of it — see
+    /// [`crate::graph::NodeKind::Instrument`].
+    pub notes: Option<u32>,
+    /// ⛔ **How this channel's fader moves across the block** — TASK-058.
+    ///
+    /// ⛔ **Built off the audio thread**, from the project's own
+    /// `automation::value_at`, and handed over with the plan like everything
+    /// else. ⚠ `None` is a fader nobody has automated, which is nearly every
+    /// fader in nearly every session — and it takes the cheap path in the graph.
+    pub automation: Option<crate::automation::Curve>,
     /// Is this channel armed to record?
     ///
     /// ⛔ **It changes what the METER reads, and nothing else.** An armed
@@ -215,6 +230,8 @@ impl Channel {
             monitor: false,
             armed: false,
             player: None,
+            notes: None,
+            automation: None,
             sends: Vec::new(),
         }
     }
@@ -295,6 +312,8 @@ impl Mixer {
                 monitor: false,
                 armed: false,
                 player: None,
+                notes: None,
+                automation: None,
                 sends: Vec::new(),
             }],
             master,
@@ -346,6 +365,8 @@ impl Mixer {
             monitor: false,
             armed: false,
             player: None,
+            notes: None,
+            automation: None,
             sends: Vec::new(),
         });
         id
@@ -796,6 +817,11 @@ impl Mixer {
             if let Some(slot) = channel.player {
                 inputs.push(builder.add(NodeKind::Player { slot }, &[]));
             }
+            // ⛔ **And the notes it plays** — one node per track, exactly as
+            // the clips are, and for the same reason.
+            if let Some(slot) = channel.notes {
+                inputs.push(builder.add(NodeKind::Instrument { slot }, &[]));
+            }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {
                     inputs.push(node);
@@ -809,6 +835,10 @@ impl Mixer {
             // master. Metering the device buffer instead was the Phase Gate 2
             // defect: with two output lanes only the master could ever be given a
             // slot, so every track strip rendered a meter that could not move.
+            // ⚠ Registered BEFORE the node, because the node borrows the
+            // builder and the curve has to be in the table by then. See
+            // `NodeKind::Gain::automation` for why it is an index at all.
+            let curve = channel.automation.map(|curve| builder.add_curve(curve));
             let post_node = builder.add_metered(
                 NodeKind::Gain {
                     gain: if self.audible_with(id, any_solo) {
@@ -816,6 +846,7 @@ impl Mixer {
                     } else {
                         0.0
                     },
+                    automation: curve,
                 },
                 &[pre_node],
                 if input_meter.is_some() {
@@ -839,7 +870,13 @@ impl Mixer {
                     0.0
                 };
                 let source = if send.pre_fader { pre_node } else { post_node };
-                let tap = builder.add(NodeKind::Gain { gain: level }, &[source]);
+                let tap = builder.add(
+                    NodeKind::Gain {
+                        gain: level,
+                        automation: None,
+                    },
+                    &[source],
+                );
                 if let Some(target) = self.index_of(send.to) {
                     taps_for[target].push(tap);
                 }
@@ -854,8 +891,20 @@ impl Mixer {
         // now. Per-channel panning arrives with the stereo graph in Phase 4;
         // what matters here is that there is exactly **one** `pan_gains`.
         let (left, right) = pan_gains(self.get(self.master).map_or(0.0, |c| c.pan));
-        let left_node = builder.add(NodeKind::Gain { gain: left }, &[master_node]);
-        let right_node = builder.add(NodeKind::Gain { gain: right }, &[master_node]);
+        let left_node = builder.add(
+            NodeKind::Gain {
+                gain: left,
+                automation: None,
+            },
+            &[master_node],
+        );
+        let right_node = builder.add(
+            NodeKind::Gain {
+                gain: right,
+                automation: None,
+            },
+            &[master_node],
+        );
         builder.add(NodeKind::Emit { channel: 0 }, &[left_node]);
         builder.add(NodeKind::Emit { channel: 1 }, &[right_node]);
 

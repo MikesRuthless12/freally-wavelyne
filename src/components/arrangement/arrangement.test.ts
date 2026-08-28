@@ -65,6 +65,8 @@ function track(overrides: Partial<ArrangementTrack> = {}): ArrangementTrack {
     frozen: false,
     hasGenerator: false,
     clipCount: 0,
+    drumKit: false,
+    comp: [],
     ...overrides,
   };
 }
@@ -87,6 +89,7 @@ function clip(overrides: Partial<ArrangementClip> = {}): ArrangementClip {
     sourceId: 'source-a',
     transposeSemis: 0,
     placements: 1,
+    takeLane: 0,
     ...overrides,
   };
 }
@@ -456,6 +459,7 @@ function frame(overrides: Partial<Frame> = {}): Frame {
     playheadTick: null,
     endTick: BAR * 64,
     marquee: null,
+    blade: null,
     recording: null,
     ...overrides,
   };

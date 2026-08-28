@@ -366,6 +366,24 @@ pub struct Project {
     audio_sources: BTreeMap<AudioSourceId, AudioSource>,
     master_chain: DeviceChain,
     scenes: Vec<Scene>,
+    /// ⛔ **The saved automation shapes** — TASK-062, FR-023.
+    ///
+    /// ⛔ **On the PROJECT, not on a track.** A Kata is stamped onto any lane of
+    /// any parameter of any track — that is the whole idea — so it cannot live
+    /// inside one of them.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    #[serde(default)]
+    katas: Vec<crate::kata::Kata>,
+    /// ⛔ **The branches of this session** — TASK-063, FR-024.
+    ///
+    /// ⛔ **Part of the FILE.** § F-10: *"the branch list is part of the file."*
+    /// A branch a producer made and could not find after reopening is a branch
+    /// they will not trust the feature enough to make again.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    #[serde(default)]
+    branches: Vec<crate::rewind::Branch>,
     settings: ProjectSettings,
     /// ⛔ **The master fader and pan** — see [`crate::op::ProjectField`].
     ///
@@ -555,6 +573,8 @@ impl Project {
             audio_sources: BTreeMap::new(),
             master_chain: DeviceChain::default(),
             scenes: Vec::new(),
+            katas: Vec::new(),
+            branches: Vec::new(),
             settings: ProjectSettings::default(),
             master_gain_db: 0.0,
             master_pan: 0.0,
@@ -861,6 +881,41 @@ impl Project {
         self.midi_sources.values()
     }
 
+    /// ⛔ **One saved automation shape** — TASK-062, FR-023.
+    ///
+    /// ⚠ A stamp holds only the id, so this is what turns a reference into a
+    /// shape — the one lookup that makes editing a Kata reach every stamp.
+    #[must_use]
+    pub fn kata(&self, id: crate::id::KataId) -> Option<&crate::kata::Kata> {
+        self.katas.iter().find(|kata| kata.id == id)
+    }
+
+    /// Every saved shape, in the order they were named.
+    #[must_use]
+    pub fn katas(&self) -> &[crate::kata::Kata] {
+        &self.katas
+    }
+
+    /// ⛔ **How many stamps refer to one Kata** — § F-12's delete guard.
+    ///
+    /// ⚠ *"Never delete a Kata that stamps reference without offering Detach
+    /// all."* The count is what the surface needs to offer the choice.
+    #[must_use]
+    pub fn stamps_of(&self, id: crate::id::KataId) -> usize {
+        self.tracks
+            .values()
+            .flat_map(|track| track.automation.iter())
+            .flat_map(|lane| lane.stamps.iter())
+            .filter(|stamp| stamp.kata == id)
+            .count()
+    }
+
+    /// ⛔ **Every branch of this session**, oldest first — TASK-063.
+    #[must_use]
+    pub fn branches(&self) -> &[crate::rewind::Branch] {
+        &self.branches
+    }
+
     /// One set of samples.
     #[must_use]
     pub fn audio_source(&self, id: AudioSourceId) -> Option<&AudioSource> {
@@ -900,6 +955,16 @@ impl Project {
     #[must_use]
     pub const fn settings(&self) -> &ProjectSettings {
         &self.settings
+    }
+
+    /// ⛔ **Whose session this is** — TASK-063, FR-024.
+    ///
+    /// ⚠ The log's own author, not a second copy: a rewind rebuilds a shadow
+    /// project and it has to start life belonging to the same person, or every
+    /// replayed operation would be somebody else's undo.
+    #[must_use]
+    pub const fn author(&self) -> AuthorId {
+        self.log.author()
     }
 
     /// The operation log.
@@ -1229,6 +1294,124 @@ impl Project {
             // ⛔ **A whole lane, written or removed.** The inverse is the lane
             // that was there — or `Absent` if there was none, which is what
             // makes undo of a first curve take it away again.
+            Target::Branch { id } => {
+                let at = self.branches.iter().position(|branch| branch.id == *id);
+                let previous = at.map(|index| self.branches[index].clone());
+
+                match &edit.after {
+                    Value::Branch(branch) => {
+                        let fresh = (**branch).clone();
+                        match at {
+                            Some(index) => self.branches[index] = fresh,
+                            // ⚠ Appended: a branch picker shows forks in the
+                            // order they were made, which is the order a producer
+                            // remembers making them in.
+                            None => self.branches.push(fresh),
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            self.branches.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |branch| Value::Branch(Box::new(branch)))
+            }
+
+            Target::Kata { id } => {
+                let at = self.katas.iter().position(|kata| kata.id == *id);
+                let previous = at.map(|index| self.katas[index].clone());
+
+                match &edit.after {
+                    Value::Kata(kata) => {
+                        let fresh = (**kata).clone();
+                        match at {
+                            Some(index) => self.katas[index] = fresh,
+                            // ⚠ Appended rather than sorted: a Kata browser
+                            // shows shapes in the order they were named, which is
+                            // the order a producer remembers making them in.
+                            None => self.katas.push(fresh),
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            self.katas.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |kata| Value::Kata(Box::new(kata)))
+            }
+
+            Target::Automation { track, target } => {
+                let Some(found) = self.tracks.get_mut(track) else {
+                    return Value::Absent;
+                };
+                let at = found
+                    .automation
+                    .iter()
+                    .position(|lane| lane.target == *target);
+                let previous = at.map(|index| found.automation[index].clone());
+
+                match &edit.after {
+                    Value::Automation(lane) => {
+                        let fresh = (**lane).clone();
+                        match at {
+                            Some(index) => found.automation[index] = fresh,
+                            None => {
+                                found.automation.push(fresh);
+                                // ⚠ Kept in target order, so two peers who draw
+                                // two curves in either order end up with the
+                                // same file.
+                                found.automation.sort_by_key(|lane| lane.target);
+                            }
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            found.automation.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |lane| Value::Automation(Box::new(lane)))
+            }
+
+            Target::DrumLane { track, pitch } => {
+                let Some(found) = self.tracks.get_mut(track) else {
+                    return Value::Absent;
+                };
+                let at = found
+                    .drum_lanes
+                    .iter()
+                    .position(|lane| lane.pitch == *pitch);
+                let previous = at.map(|index| found.drum_lanes[index].clone());
+
+                match &edit.after {
+                    Value::DrumLane(lane) => {
+                        let fresh = (**lane).clone();
+                        match at {
+                            Some(index) => found.drum_lanes[index] = fresh,
+                            None => {
+                                found.drum_lanes.push(fresh);
+                                // ⚠ Kept in pitch order, so two peers who name
+                                // two voices in either order end up with the
+                                // same file.
+                                found.drum_lanes.sort_by_key(|lane| lane.pitch);
+                            }
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            found.drum_lanes.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |lane| Value::DrumLane(Box::new(lane)))
+            }
+
             Target::CcLane { source, controller } => {
                 let Some(pattern) = self.midi_sources.get_mut(source) else {
                     return Value::Absent;
@@ -1754,6 +1937,7 @@ impl<'a> Staged<'a> {
                 if !track.chain.is_valid() {
                     return Err(ApplyError::InvalidChain(track.id));
                 }
+                check_drum_lanes(&track.drum_lanes)?;
                 Ok(())
             }
             (Target::TrackField { id, field }, value) => {
@@ -1858,6 +2042,110 @@ impl<'a> Staged<'a> {
                 self.require_midi_source(*source)?;
                 check_cc_lane(*controller, lane)
             }
+
+            (Target::Branch { id }, Value::Branch(branch)) => {
+                check_identity(*id, branch.id, "branch")?;
+                check_name(&branch.name)?;
+                // ⛔ A `.ronin` is untrusted input, and a branch picker with four
+                // billion rows is not a picker.
+                if self.project.branches.len() >= crate::rewind::MAX_BRANCHES
+                    && !self.project.branches.iter().any(|held| held.id == *id)
+                {
+                    return Err(ApplyError::OutOfRange {
+                        what: "the branches".to_owned(),
+                        detail: format!("a session holds at most {}", crate::rewind::MAX_BRANCHES),
+                    });
+                }
+                Ok(())
+            }
+
+            (Target::Kata { id }, Value::Kata(kata)) => {
+                // ⛔ **The shape's own id must match where it lands**, for the
+                // reason a track's must: otherwise a hostile file leaves a Kata
+                // nothing can address, and every stamp of it renders a shape no
+                // control can edit.
+                check_identity(*id, kata.id, "kata")?;
+                check_name(&kata.name)?;
+                if !crate::kata::is_valid(kata) {
+                    return Err(ApplyError::OutOfRange {
+                        what: "an automation shape".to_owned(),
+                        detail: "its points are out of order, out of range, or too many".to_owned(),
+                    });
+                }
+                Ok(())
+            }
+
+            (Target::Automation { track, target }, Value::Automation(lane)) => {
+                self.require_track(*track)?;
+                // ⛔ **The lane's own target must match where it lands**, for the
+                // reason a drum lane's pitch must: otherwise a hostile file
+                // leaves a curve nothing can address, moving a fader no control
+                // can take back.
+                if lane.target != *target {
+                    return Err(ApplyError::OutOfRange {
+                        what: "an automation lane".to_owned(),
+                        detail: "its target is not the one it is landing on".to_owned(),
+                    });
+                }
+                check_automation(&lane.points)?;
+                // ⛔ A `.ronin` is untrusted input, and a stamp is rendered per
+                // planning pass. An unbounded list is a session that will not
+                // play; a `NaN` amount is a fader nobody can move again.
+                if lane.stamps.len() > crate::kata::MAX_STAMPS {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a lane's stamps".to_owned(),
+                        detail: format!(
+                            "{}, and a lane holds at most {}",
+                            lane.stamps.len(),
+                            crate::kata::MAX_STAMPS
+                        ),
+                    });
+                }
+                if let Some(bad) = lane.stamps.iter().find(|stamp| {
+                    !stamp.amount.is_finite()
+                        || !stamp.offset.is_finite()
+                        || !stamp.variance.is_finite()
+                        || !(0.0..=1.0).contains(&stamp.amount)
+                        || !(0.0..=1.0).contains(&stamp.offset)
+                        || !(0.0..=1.0).contains(&stamp.variance)
+                }) {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a Kata stamp".to_owned(),
+                        detail: format!(
+                            "amount {}, offset {}, variance {} — each runs 0.0 to 1.0",
+                            bad.amount, bad.offset, bad.variance
+                        ),
+                    });
+                }
+                Ok(())
+            }
+
+            (Target::DrumLane { track, pitch }, Value::DrumLane(lane)) => {
+                self.require_track(*track)?;
+                // ⛔ **The lane's own pitch must match the target it lands at**,
+                // for the reason a track's id must — otherwise a hostile file
+                // leaves a lane nothing can address, muting a voice no control
+                // can unmute.
+                if lane.pitch != *pitch {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a drum lane".to_owned(),
+                        detail: format!(
+                            "it says pitch {} and it is landing at pitch {pitch}",
+                            lane.pitch
+                        ),
+                    });
+                }
+                if lane.name.chars().count() > MAX_LANE_NAME {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a lane's name".to_owned(),
+                        detail: format!(
+                            "{} characters, and a lane name holds at most {MAX_LANE_NAME}",
+                            lane.name.chars().count()
+                        ),
+                    });
+                }
+                Ok(())
+            }
             // ⚠ **Removal needs no arm of its own**, and adding one was an
             // unreachable pattern: `(_, Value::Absent)` above already accepts
             // every removal, which is the rule that lets two peers delete the
@@ -1877,6 +2165,157 @@ impl<'a> Staged<'a> {
 pub const MAX_GAIN_POINTS: usize = 16_384;
 
 /// ⛔ **Is this gain envelope one the model will accept?**
+/// ⛔ **An automation lane is bounded, in tick order, and inside 0.0 to 1.0.**
+///
+/// ⛔ Every one of these is read on the AUDIO THREAD. An unsorted lane makes
+/// the binary search in `value_at` answer wrongly; a `NaN` value multiplies a
+/// whole track into silence for the rest of the session; an unbounded count is a
+/// file that makes the editor unusable.
+fn check_automation(points: &[crate::automation::AutomationPoint]) -> Result<(), ApplyError> {
+    if points.len() > crate::automation::MAX_AUTOMATION_POINTS {
+        return Err(ApplyError::OutOfRange {
+            what: "an automation lane".to_owned(),
+            detail: format!(
+                "{} points, and a lane holds at most {}",
+                points.len(),
+                crate::automation::MAX_AUTOMATION_POINTS
+            ),
+        });
+    }
+    if points.windows(2).any(|pair| pair[0].tick > pair[1].tick) {
+        return Err(ApplyError::OutOfRange {
+            what: "an automation lane".to_owned(),
+            detail: "its points are not in tick order".to_owned(),
+        });
+    }
+    if let Some(bad) = points
+        .iter()
+        .find(|point| !point.value.is_finite() || point.value < 0.0 || point.value > 1.0)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "an automation point".to_owned(),
+            detail: format!("{}, and a lane runs 0.0 to 1.0", bad.value),
+        });
+    }
+    if let Some(bad) = points
+        .iter()
+        .find(|point| !point.curve.is_finite() || point.curve.abs() > crate::automation::MAX_CURVE)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a curve handle".to_owned(),
+            detail: format!(
+                "{}, and a handle bends at most {}",
+                bad.curve,
+                crate::automation::MAX_CURVE
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **A comp is sorted, non-overlapping and never empty-spanned.**
+///
+/// ⛔ Two regions covering one tick are two answers to what a producer hears
+/// there, and `takes::comp_at` binary-searches this list — an unsorted comp
+/// makes it answer wrongly for the rest of the session.
+fn check_comp(regions: &[crate::takes::CompRegion]) -> Result<(), ApplyError> {
+    if regions.len() > crate::takes::MAX_COMP_REGIONS {
+        return Err(ApplyError::OutOfRange {
+            what: "a comp".to_owned(),
+            detail: format!(
+                "{} regions, and a comp holds at most {}",
+                regions.len(),
+                crate::takes::MAX_COMP_REGIONS
+            ),
+        });
+    }
+    if let Some(bad) = regions
+        .iter()
+        .find(|region| region.to_tick <= region.from_tick)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a comp region".to_owned(),
+            detail: format!(
+                "it runs from {} to {}, which is nothing",
+                bad.from_tick, bad.to_tick
+            ),
+        });
+    }
+    if let Some(bad) = regions
+        .iter()
+        .find(|region| region.lane >= crate::takes::MAX_TAKE_LANES)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a comp region".to_owned(),
+            detail: format!(
+                "lane {}, and a track has {} of them",
+                bad.lane,
+                crate::takes::MAX_TAKE_LANES
+            ),
+        });
+    }
+    if regions
+        .windows(2)
+        .any(|pair| pair[1].from_tick < pair[0].to_tick)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a comp".to_owned(),
+            detail: "its regions are out of order or overlap".to_owned(),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **A kit's lanes are one per pitch, in pitch order.**
+///
+/// ⛔ **Two entries for one pitch is a lane with two answers** to "is this
+/// muted" — and whichever a reader happened to find first would be the one that
+/// won. Sorted for the same reason a controller lane is: two peers who add two
+/// lanes in either order must end up with the same file.
+fn check_drum_lanes(lanes: &[crate::track::DrumLane]) -> Result<(), ApplyError> {
+    if lanes.len() > MAX_DRUM_LANES {
+        return Err(ApplyError::OutOfRange {
+            what: "the kit's lanes".to_owned(),
+            detail: format!(
+                "{} lanes, and a kit holds at most {MAX_DRUM_LANES}",
+                lanes.len()
+            ),
+        });
+    }
+    if lanes.windows(2).any(|pair| pair[0].pitch >= pair[1].pitch) {
+        return Err(ApplyError::OutOfRange {
+            what: "the kit's lanes".to_owned(),
+            detail: "they are not in pitch order, or two of them are the same pitch".to_owned(),
+        });
+    }
+    if let Some(bad) = lanes
+        .iter()
+        .find(|lane| lane.name.chars().count() > MAX_LANE_NAME)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a lane's name".to_owned(),
+            detail: format!(
+                "{} characters, and a lane name holds at most {MAX_LANE_NAME}",
+                bad.name.chars().count()
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **The most lanes one kit may carry.**
+///
+/// ⚠ 128, because a lane is a MIDI pitch and there are 128 of them. It is a
+/// guard against a hostile file rather than a product limit: a `.ronin`
+/// declaring a million lanes is a drum grid nobody can draw.
+pub const MAX_DRUM_LANES: usize = 128;
+
+/// The most characters a lane's name may hold.
+///
+/// ⚠ A drum grid draws the name in a row header a few centimetres wide, and
+/// a `.ronin` is untrusted input — see `check_name`.
+pub const MAX_LANE_NAME: usize = 64;
+
 fn check_gain_points(points: &[crate::clip::GainPoint]) -> Result<(), ApplyError> {
     if points.len() > MAX_GAIN_POINTS {
         return Err(ApplyError::OutOfRange {
@@ -1973,6 +2412,11 @@ fn value_name(value: &Value) -> &'static str {
         Value::Clip(_) => "a clip",
         Value::Note(_) => "a note",
         Value::CcLane(_) => "a controller lane",
+        Value::DrumLane(_) => "a drum lane",
+        Value::Automation(_) => "an automation lane",
+        Value::Comp(_) => "a comp",
+        Value::Kata(_) => "an automation shape",
+        Value::Branch(_) => "a branch",
         Value::MidiSource(_) => "a pattern",
         Value::AudioSource(_) => "a set of samples",
         Value::TrackOrder(_) => "a track order",
@@ -2155,6 +2599,24 @@ fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyEr
 fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError> {
     match (field, value) {
         (TrackField::Name, Value::Text(name)) => check_name(name),
+        // ⛔ **The mode's own wire name, and only one of them.** A `.ronin` is
+        // untrusted input: an unknown mode would be dropped silently by the
+        // writer, leaving the track in whatever mode it was in while the file
+        // says otherwise — a setting that reads one way and behaves another.
+        (TrackField::AutomationMode, Value::Text(mode)) => {
+            if serde_json::from_value::<crate::automation::AutomationMode>(
+                serde_json::Value::String(mode.clone()),
+            )
+            .is_ok()
+            {
+                Ok(())
+            } else {
+                Err(ApplyError::OutOfRange {
+                    what: "an automation mode".to_owned(),
+                    detail: format!("{mode} is not one of them"),
+                })
+            }
+        }
         // ⚠ No `check_finite` here: `check_gain` and `check_pan` open with it,
         // and a non-finite `f64` casts to a non-finite `f32`.
         (TrackField::GainDb, Value::Real(gain)) => check_gain(*gain as f32),
@@ -2165,9 +2627,26 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             | TrackField::Soloed
             | TrackField::Armed
             | TrackField::Monitor
-            | TrackField::Frozen,
+            | TrackField::Frozen
+            | TrackField::DrumKit,
             Value::Bool(_),
         ) => Ok(()),
+        (TrackField::Comp, Value::Comp(regions)) => check_comp(regions),
+        // ⛔ Bounded, because it reaches past the seam it sits on: a crossfade
+        // longer than the region it joins would duck a neighbour a producer
+        // never touched.
+        (TrackField::CompCrossfade, Value::Ticks(ticks)) => {
+            if *ticks > crate::takes::MAX_COMP_CROSSFADE {
+                return Err(ApplyError::OutOfRange {
+                    what: "a comp crossfade".to_owned(),
+                    detail: format!(
+                        "{ticks} ticks, and a seam takes at most {}",
+                        crate::takes::MAX_COMP_CROSSFADE
+                    ),
+                });
+            }
+            Ok(())
+        }
         (field, value) => Err(wrong(&format!("{field:?}"), value)),
     }
 }
@@ -2194,6 +2673,21 @@ fn check_clip_field(clip: &Clip, field: ClipField, value: &Value) -> Result<(), 
             }
         }
         (ClipField::Muted | ClipField::LoopEnabled, Value::Bool(_)) => Ok(()),
+        // ⛔ A `.ronin` is untrusted input, and a lane is a ROW a producer has
+        // to be able to reach. One past the bound is a take nothing can draw and
+        // nothing can comp away from.
+        (ClipField::TakeLane, Value::Int(lane)) => {
+            if *lane < 0 || *lane >= i64::from(crate::takes::MAX_TAKE_LANES) {
+                return Err(ApplyError::OutOfRange {
+                    what: "a take lane".to_owned(),
+                    detail: format!(
+                        "{lane}, and a track has {} of them",
+                        crate::takes::MAX_TAKE_LANES
+                    ),
+                });
+            }
+            Ok(())
+        }
         (field, value) => Err(wrong(&format!("{field:?}"), value)),
     }
 }
@@ -2288,6 +2782,42 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
         TrackField::Armed => flag(&mut track.armed, after),
         TrackField::Monitor => flag(&mut track.monitor, after),
         TrackField::Frozen => flag(&mut track.frozen, after),
+        TrackField::DrumKit => flag(&mut track.drum_kit, after),
+        TrackField::Comp => {
+            let previous = std::mem::take(&mut track.comp);
+            if let Value::Comp(regions) = after {
+                track.comp.clone_from(regions);
+            }
+            Value::Comp(previous)
+        }
+        TrackField::CompCrossfade => {
+            let previous = track.comp_crossfade_ticks;
+            // ⚠ `as_ticks`, not `as_int`: this arrives as a `Value::Ticks` and
+            // `as_int` answers `None` for one. It wrote nothing, silently, and
+            // the test caught it.
+            if let Some(ticks) = after.as_ticks() {
+                track.comp_crossfade_ticks = ticks;
+            }
+            Value::Ticks(previous)
+        }
+        TrackField::AutomationMode => {
+            let previous = track.automation_mode;
+            // ⚠ Through the wire name rather than an index, so a mode added
+            // later cannot silently become a different one.
+            if let Some(text) = after.as_text() {
+                if let Ok(mode) = serde_json::from_value::<crate::automation::AutomationMode>(
+                    serde_json::Value::String(text.to_owned()),
+                ) {
+                    track.automation_mode = mode;
+                }
+            }
+            Value::Text(
+                serde_json::to_value(previous)
+                    .ok()
+                    .and_then(|value| value.as_str().map(str::to_owned))
+                    .unwrap_or_default(),
+            )
+        }
     }
 }
 
@@ -2312,6 +2842,13 @@ fn write_clip_field(clip: &mut Clip, field: ClipField, after: &Value) -> Value {
         }
         ClipField::Muted => flag(&mut clip.muted, after),
         ClipField::LoopEnabled => flag(&mut clip.loop_enabled, after),
+        ClipField::TakeLane => {
+            let previous = clip.take_lane;
+            if let Some(lane) = after.as_int() {
+                clip.take_lane = u32::try_from(lane).unwrap_or(0);
+            }
+            Value::Int(i64::from(previous))
+        }
         ClipField::TransposeSemis => {
             let previous = clip.content.transpose_semis();
             if let Some(semis) = after.as_int() {
@@ -2437,6 +2974,7 @@ mod identity_tests {
             muted: false,
             gain_points: Vec::new(),
             dc_offset: 0.0,
+            take_lane: 0,
             content: ClipContent::Midi {
                 source_id,
                 transpose_semis: 0,

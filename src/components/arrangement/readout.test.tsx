@@ -21,6 +21,8 @@ import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { MeterSnapshot } from '../../lib/meterBridge';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ A window telling the other windows where the producer is looking —
+  // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
   hasBackend: vi.fn(() => true),
@@ -47,6 +49,7 @@ function view(): ArrangementView {
 function at(tick: number, seconds: number): MeterSnapshot {
   return {
     overflowed: false,
+    signals: { seam: 0, attention: 0, panels: 0 },
     channels: [],
     transport: {
       position: tick * SUBTICKS_PER_TICK,

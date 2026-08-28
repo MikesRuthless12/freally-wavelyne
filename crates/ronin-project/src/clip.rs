@@ -255,6 +255,19 @@ pub struct Clip {
     /// so a file written before this field opens and sounds as it did.
     #[serde(default)]
     pub dc_offset: f32,
+    /// ⛔ **Which take lane it sits on** — TASK-059, FR-021.
+    ///
+    /// ⛔ **A take is a clip on a numbered row of its track**, not a copy of
+    /// anything. Recording the same bars again stacks a new lane rather than
+    /// replacing what was there, and the comp — `Track::comp` — says which lane
+    /// is heard where. Nothing is destroyed and nothing is duplicated.
+    ///
+    /// ⚠ Zero is the ordinary case: a clip on the track's first row, which is
+    /// what every clip in a session that has never been comped is.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    #[serde(default)]
+    pub take_lane: u32,
     /// What it points at.
     pub content: ClipContent,
 }
@@ -295,6 +308,7 @@ mod tests {
             muted: false,
             gain_points: Vec::new(),
             dc_offset: 0.0,
+            take_lane: 0,
             content: ClipContent::Midi {
                 source_id: source,
                 transpose_semis: 0,

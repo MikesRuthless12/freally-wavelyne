@@ -23,6 +23,8 @@ import { useTranslation } from 'react-i18next';
 import { Glyph } from '../glyphs/Glyph';
 import type { GlyphName } from '../glyphs/geometry';
 import { useCut } from '../motion/useCut';
+import { detachPanel } from '../../state/panels';
+import type { PanelId } from '../../state/preferences';
 
 export function Region({
   glyph,
@@ -31,10 +33,19 @@ export function Region({
   testId,
   size,
   show = true,
+  detach,
   children,
 }: {
   glyph: GlyphName;
   title: string;
+  /**
+   * ⛔ **Which region this is, so it can be detached** — TASK-063A, FR-008.
+   *
+   * ⚠ `undefined` for a region that cannot be: the arrangement is what the
+   * window is *for*, and a detached one would leave a DAW with nowhere to put
+   * a clip.
+   */
+  detach?: PanelId;
   /**
    * One sentence saying what this panel is **for**.
    *
@@ -70,6 +81,25 @@ export function Region({
         <h2 className="ronin-region-title" title={title}>
           {title}
         </h2>
+        {/* ⛔ **Detach this region into its own window** — TASK-063A, FR-008.
+            ⚠ In the header rather than the titlebar, because it belongs to the
+            region it moves — and a producer looking for "get this out of my
+            way" looks at the thing that is in the way. */}
+        {detach !== undefined && (
+          <button
+            type="button"
+            className="ronin-region-detach"
+            data-testid={`detach-${detach}`}
+            title={t('panels.detach')}
+            aria-label={t('panels.detach')}
+            onClick={() => {
+              void detachPanel(detach);
+            }}
+          >
+            ⇱
+          </button>
+        )}
+
         {/* ⛔ The stretch that takes the leftover width. § F-35: no fixed pixel
             width on anything that can be the last item in a row — the gutter,
             every time. */}

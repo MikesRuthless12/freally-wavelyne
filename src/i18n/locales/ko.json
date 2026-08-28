@@ -42,15 +42,43 @@
   },
   "editor": {
     "addCcLane": "레인 추가",
+    "asPianoRoll": "피아노 롤로 보기",
+    "autoTools": {
+      "curve": "곡선",
+      "draw": "그리기",
+      "line": "직선",
+      "pencil": "스텝"
+    },
+    "automation": "오토메이션",
+    "automationFor": "{{parameter}} 오토메이션",
+    "automationMode": "오토메이션 모드",
+    "automationModes": {
+      "latch": "래치",
+      "off": "끔",
+      "read": "읽기",
+      "touch": "터치",
+      "write": "쓰기"
+    },
     "cc": {
       "expression": "익스프레션",
       "modWheel": "모듈레이션 휠"
     },
     "ccLane": "컨트롤러 레인 {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chokeGroup": "초크 그룹",
+    "chooseTake": "이 테이크 사용",
+    "clearAutomation": "곡선 지우기",
     "clearEnvelope": "엔벨로프 지우기",
     "clearLane": "이 레인 지우기",
+    "compNoTrack": "트랙을 선택하면 테이크가 보입니다.",
+    "deleteTake": "테이크 삭제",
+    "deleteTakeConfirm": "테이크가 사라지는 유일한 방법입니다. 삭제할까요?",
+    "deleteTakeYes": "삭제",
+    "detachKata": "분리",
+    "drumKit": "드럼 킷",
     "fold": "음계로 접기",
+    "foldVoices": "사용 중인 보이스만",
+    "kata": "카타",
     "kinds": {
       "blues": "블루스",
       "chromatic": "반음계",
@@ -66,14 +94,25 @@
       "pentatonicMinor": "단5음 음계",
       "phrygian": "프리지안"
     },
+    "muteVoice": "이 보이스 음소거",
     "normalize": "노멀라이즈",
     "nothingOpen": "편곡 화면의 클립을 두 번 클릭하면 그 안을 편집할 수 있습니다.",
-    "rateMismatch": "이 파일은 {{source}} Hz이고 세션은 {{session}} Hz로 동작합니다. 변환하기 전까지 잘못된 속도로 재생됩니다.",
+    "parameter": "파라미터",
+    "parameters": {
+      "mute": "음소거",
+      "pan": "팬",
+      "volume": "볼륨"
+    },
+    "rateMismatch": "이 파일은 {{source}} Hz이고 세션은 {{session}} Hz로 돌아가므로 재생할 때 변환됩니다.",
     "removeDc": "DC 제거",
+    "repeat": "반복",
     "reverse": "거꾸로",
     "roll": "{{name}}의 피아노 롤",
+    "saveKata": "카타로 저장",
     "scale": "음계",
     "scaleKind": "음계 종류",
+    "shadowSize": "{{megabytes}} MB 보관",
+    "shadowTakes": "섀도 테이크 {{count}}개",
     "silence": "무음으로",
     "snap": "스냅",
     "snaps": {
@@ -85,6 +124,8 @@
       "sixteenth": "16분음표",
       "triplet": "셋잇단음표"
     },
+    "step": "{{voice}}, 스텝 {{step}}",
+    "takeLane": "테이크 {{lane}}",
     "tool": "도구",
     "tools": {
       "draw": "그리기",
@@ -101,6 +142,7 @@
       "stretch": "늘이기",
       "toScale": "스케일에 맞추기"
     },
+    "transients": "타점 찾기",
     "truncated": "이 패턴에는 편집기가 그리는 것보다 많은 노트가 있습니다. 모두 그대로 있고 재생됩니다.",
     "velocity": "세기",
     "waveform": "{{name}}의 파형"
@@ -120,7 +162,10 @@
     "arm": "이 트랙을 녹음 대기로 두어 다음 테이크가 녹음하도록 합니다. 한 번에 한 트랙만 가능합니다.",
     "arrangementCanvas": "클립을 끌어 옮기고, 가장자리로 다듬고, 위 모서리로 페이드합니다. Delete는 선택을 삭제합니다.",
     "audioEditor": "드래그로 구간을 선택하고, Alt 드래그로 게인 엔벨로프를 그립니다. 가장자리는 다듬고 페이드 핸들은 모양을 만듭니다. 파일은 전혀 건드리지 않습니다.",
+    "automation": "클립 전체에 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소이며, 그린 모양이 그대로 들립니다.",
     "ccLane": "프레이즈 전체에 컨트롤러 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
+    "comp": "테이크 위를 드래그하면 그 마디에서 그 테이크가 선택됩니다. 잘리는 것은 없고 실행 취소 한 번이면 되돌아갑니다.",
+    "drumGrid": "스텝을 눌러 히트를 놓고, 가로로 끌어 한 줄을 채웁니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
     "fileMenu": "새로 만들기, 열기, 저장, 실행 취소, 그리고 작업해 온 프로젝트.",
     "import": "선택한 오디오 트랙의 재생 헤드 위치에 녹음을 놓습니다.",
     "input": "이 트랙이 녹음할 장치 입력을 선택합니다.",
@@ -158,6 +203,15 @@
     "windowMinimize": "창을 작업 표시줄로 내립니다.",
     "windowRestore": "창을 원래 크기로 되돌립니다.",
     "zoom": "타임라인을 확대/축소합니다. Ctrl과 휠은 포인터 아래를 기준으로 확대합니다."
+  },
+  "history": {
+    "branchFromHere": "여기서 분기",
+    "branchName": "{{lamport}}에서 분기",
+    "moments": "{{count}}개의 순간",
+    "returnToNow": "현재로 돌아가기",
+    "scrub": "세션 스크럽",
+    "sessionRewind": "세션 되감기",
+    "undoToHere": "여기까지 실행 취소"
   },
   "language": {
     "label": "언어"
@@ -206,6 +260,9 @@
     "trimClip": "클립 다듬기"
   },
   "panels": {
+    "attach": "기본 창으로 되돌리기",
+    "attachHint": "끌어서 이 창을 옮깁니다. 버튼을 누르면 패널이 돌아갑니다.",
+    "detach": "별도 창으로 열기",
     "editor": "편집기",
     "editorHint": "선택한 클립 안의 노트, 벨로시티, 오토메이션을 편집합니다.",
     "explorer": "파일 탐색기",
@@ -318,8 +375,10 @@
       "settings": "설정 열기"
     },
     "arrangement": {
+      "blade": "블레이드",
       "end": "어레인지먼트 끝으로 이동",
-      "home": "1마디로 돌아가기"
+      "home": "1마디로 돌아가기",
+      "pointer": "포인터"
     },
     "editor": {
       "clearSelection": "선택 해제",

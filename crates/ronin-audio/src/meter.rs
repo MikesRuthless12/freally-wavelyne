@@ -116,6 +116,38 @@ fn rms_of(scaled: u64, frames: u32) -> f32 {
     value
 }
 
+/// ⛔ **WHAT EVERY WINDOW HAS TO KNOW, ON A CHANNEL EVERY WINDOW ALREADY READS.**
+///
+/// ⛔ **Because a Tauri EVENT would need a capability grant, and this product
+/// grants none.** `main.rs`'s own header says why the window controls are
+/// wrapped as commands: *"a wrapper here needs none, because a command this
+/// crate registers is always callable. That keeps the permission surface at
+/// nothing."* The core event API is not a command this crate registers — it is
+/// `core:event:allow-listen`, which would be the product's first capability, and
+/// that is an owner's decision rather than one to take quietly.
+///
+/// ⛔ **So the signals ride the meter snapshot.** It is a custom URI scheme, it
+/// needs no permission, and every window is already reading it sixty times a
+/// second. ⚠ What crosses is three COUNTERS, not the data: a window that sees
+/// one move asks the seam for the detail, so this stays four bytes each however
+/// large the thing that changed is.
+///
+/// ⚠ **Found by driving the shipped binary at Phase Gate 5.** The events were
+/// written, wired, unit-tested and green, and silently did nothing at all in the
+/// built application — the same shape as the drag-and-drop trap.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Signals {
+    /// ⛔ Bumped by every answer the seam builds. ⚠ A window whose copy differs
+    /// re-reads the project; see `SeamState::serial`.
+    pub seam: u32,
+    /// ⛔ Bumped when the producer's ATTENTION moves — the selected track, the
+    /// open clip. ⚠ Neither belongs in the `.ronin`; see `state/across.ts`.
+    pub attention: u32,
+    /// ⛔ Which regions are out in a window of their own, as a bit per region.
+    /// ⚠ The order is `window::DETACHABLE`'s.
+    pub panels: u32,
+}
+
 /// The meter bank: one slot per channel, shared between the two threads.
 #[derive(Debug)]
 pub struct Meters {
@@ -360,7 +392,7 @@ impl Meters {
     /// matching decode test on the TypeScript side that reads the same bytes.
     /// ⚠ 48 since layout 3, which added the playhead's seconds and the
     /// count-in's.
-    pub const HEADER_BYTES: usize = 48;
+    pub const HEADER_BYTES: usize = 60;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -370,7 +402,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 3;
+    pub const LAYOUT_VERSION: u32 = 4;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -379,8 +411,11 @@ impl Meters {
     }
 
     /// How many channels have ever carried a sample. ⚠ See `high_water`.
+    ///
+    /// ⚠ Public because [`Fanout`] sizes its own accumulators by it. It must be
+    /// read ONCE per snapshot by whoever is writing one — see `snapshot_into`.
     #[must_use]
-    fn live(&self) -> usize {
+    pub fn live(&self) -> usize {
         self.high_water
             .load(Ordering::Relaxed)
             .min(self.slots.len())
@@ -408,7 +443,12 @@ impl Meters {
     /// other way to read the position sixty times a second is `invoke`, which
     /// is a queue: under load the replies arrive late and in a batch, which is
     /// the same lie the meters take this path to avoid.
-    pub fn snapshot_into(&self, out: &mut [u8], transport: Playhead) -> Option<usize> {
+    pub fn snapshot_into(
+        &self,
+        out: &mut [u8],
+        transport: Playhead,
+        signals: Signals,
+    ) -> Option<usize> {
         // ⛔ **Read ONCE, and everything below sized from that one read.**
         // `high_water` is bumped by the audio thread, so calling `live()` for the
         // length and again for the loop is two different numbers whenever a
@@ -417,6 +457,36 @@ impl Meters {
         // buffer was checked against: a panic on the meter thread, and the
         // producer's meters stop for the rest of the session.
         let live = self.live();
+        let needed = self.write_header(out, live, transport, signals)?;
+        for index in 0..live {
+            Self::write_channel(out, index, self.drain(index));
+        }
+        Some(needed)
+    }
+
+    /// ⛔ **The header, in ONE place**, and the size check with it.
+    ///
+    /// ⛔ Build Philosophy §5: there must be exactly one function answering a
+    /// question two callers ask. Both callers here — [`Meters::snapshot_into`],
+    /// which drains, and [`Fanout::snapshot_into`], which serves one window's
+    /// share of a drain — write the same bytes, and a layout change that reached
+    /// only one of them would give two windows two different meters.
+    ///
+    /// ⚠ `live` is passed in rather than read again: `high_water` is bumped by
+    /// the audio thread, so a second read can be larger than the one the caller
+    /// sized its buffer against — a write past the checked length, a panic on
+    /// the meter thread, and a producer's meters stopped for the rest of the
+    /// session.
+    ///
+    /// Returns how many bytes the whole snapshot needs, or `None` if `out` is
+    /// too small for it.
+    fn write_header(
+        &self,
+        out: &mut [u8],
+        live: usize,
+        transport: Playhead,
+        signals: Signals,
+    ) -> Option<usize> {
         let needed = Self::HEADER_BYTES + live * Self::CHANNEL_BYTES;
         if out.len() < needed {
             return None;
@@ -435,17 +505,23 @@ impl Meters {
         out[28..32].copy_from_slice(&transport.xruns.to_le_bytes());
         out[32..40].copy_from_slice(&transport.seconds.to_le_bytes());
         out[40..48].copy_from_slice(&transport.count_in.to_le_bytes());
-
-        for index in 0..live {
-            let reading = self.drain(index);
-            let at = Self::HEADER_BYTES + index * Self::CHANNEL_BYTES;
-            out[at..at + 4].copy_from_slice(&reading.peak.to_le_bytes());
-            out[at + 4..at + 8].copy_from_slice(&reading.rms.to_le_bytes());
-            out[at + 8..at + 12].copy_from_slice(&reading.frames.to_le_bytes());
-            out[at + 12..at + 16].copy_from_slice(&u32::from(reading.clipped).to_le_bytes());
-        }
-
+        // ⛔ **The cross-window counters** — see [`Signals`].
+        out[48..52].copy_from_slice(&signals.seam.to_le_bytes());
+        out[52..56].copy_from_slice(&signals.attention.to_le_bytes());
+        out[56..60].copy_from_slice(&signals.panels.to_le_bytes());
         Some(needed)
+    }
+
+    /// ⛔ **One channel's sixteen bytes, in ONE place.** See `write_header`.
+    ///
+    /// ⚠ The caller has already been told by `write_header` that `out` is long
+    /// enough for every channel it is going to write.
+    fn write_channel(out: &mut [u8], index: usize, reading: Reading) {
+        let at = Self::HEADER_BYTES + index * Self::CHANNEL_BYTES;
+        out[at..at + 4].copy_from_slice(&reading.peak.to_le_bytes());
+        out[at + 4..at + 8].copy_from_slice(&reading.rms.to_le_bytes());
+        out[at + 8..at + 12].copy_from_slice(&reading.frames.to_le_bytes());
+        out[at + 12..at + 16].copy_from_slice(&u32::from(reading.clipped).to_le_bytes());
     }
 
     /// Clears a latched clip indicator.
@@ -464,6 +540,216 @@ impl Meters {
         for slot in &self.slots {
             slot.clipped.store(false, Ordering::Relaxed);
         }
+    }
+}
+
+/// ⛔ **How many windows may read the meters at once.**
+///
+/// ⚠ One main window and the five detachable regions, plus slack. A bound
+/// because the key is a window label and the accumulator behind it is real
+/// memory; without one, a label typo would grow a list for ever.
+pub const MAX_METER_READERS: usize = 8;
+
+/// ⛔ **How many drains a window may miss before it is forgotten.**
+///
+/// ⚠ Four seconds at 60 Hz. A window that stopped asking is hidden or gone,
+/// and holding its peaks is not merely wasteful — it is WRONG: showing it again
+/// would flash the loudest thing that happened while it was not being looked at,
+/// which is a meter reporting a moment that is over.
+pub const READER_PATIENCE: u32 = 240;
+
+/// One window's share of the drain, waiting to be collected.
+#[derive(Debug)]
+struct Reader {
+    /// Which webview. ⚠ The label, because that is what the URI scheme knows.
+    label: String,
+    /// What has been merged in since this window last read.
+    held: Vec<Reading>,
+    /// How many drains have happened since it last read. ⚠ See [`READER_PATIENCE`].
+    idle: u32,
+}
+
+/// ⛔ **One drain, N windows** — TASK-063A, FR-008.
+///
+/// ⛔ **THE METER BANK IS DRAINED BY READING IT**, and `Meters::drain` says what
+/// that costs: *"two readers that both reset would each see half the peaks."*
+/// For four phases that was a rule with nothing to break it, because there was
+/// exactly one window. FR-008 detaches the mixer into a second one — and a
+/// detached mixer polling `meter://` beside the main window's playhead would
+/// halve every meter in BOTH windows, intermittently, with nothing on screen to
+/// say so.
+///
+/// ⛔ **So the bank is drained ONCE per request and fanned out.** Every window
+/// registered here is credited with every frame the engine rendered, and each
+/// collects its own accumulation when it asks. Nobody sees half.
+///
+/// ⚠ **Not a time-based cache.** Serving the same bytes to whoever asks within
+/// N milliseconds would make the meters depend on how the two windows' frame
+/// clocks happen to interleave — which is exactly the class of "works on my
+/// machine, wrong under load" that this whole binary-snapshot path exists to
+/// avoid. Accumulating per reader has no timing in it at all.
+///
+/// ⚠ **A `Mutex`, and the audio thread never touches it.** Build Philosophy
+/// §3: the audio thread allocates nothing, locks nothing, blocks nothing. This
+/// lives beside the protocol handler rather than inside [`Meters`] precisely so
+/// that the bank the audio thread writes stays lock-free by construction.
+#[derive(Debug, Default)]
+pub struct Fanout {
+    inside: std::sync::Mutex<Inside>,
+}
+
+/// Everything the fanout keeps, behind its one lock.
+#[derive(Debug, Default)]
+struct Inside {
+    /// One per window that is asking.
+    readers: Vec<Reader>,
+    /// ⛔ **The drain, reused frame after frame.**
+    ///
+    /// ⛔ **Not a fresh `Vec` per snapshot.** This runs sixty times a second per
+    /// window for the life of the session, and `audio_thread.rs` holds the whole
+    /// meter path to Build Philosophy §3's *"allocates nothing"* — a snapshot
+    /// that allocated would be a heap allocation between the producer and their
+    /// meters, on every frame, for ever.
+    drained: Vec<Reading>,
+    /// ⛔ **The share being handed out**, swapped with the reader's own so the
+    /// two buffers are traded rather than allocated. See `snapshot_into`.
+    mine: Vec<Reading>,
+}
+
+impl Fanout {
+    /// A fanout with no readers yet. ⚠ They register by asking.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// ⛔ **One window's snapshot: drain once, credit everybody, serve `label`.**
+    ///
+    /// Returns the number of bytes written, or `None` if `out` is too small.
+    ///
+    /// ⚠ A window that has never asked before is registered on its first
+    /// request and is served that request's drain — which is right: it wants
+    /// what is happening now, not a history it was not there for.
+    pub fn snapshot_into(
+        &self,
+        meters: &Meters,
+        label: &str,
+        out: &mut [u8],
+        transport: Playhead,
+        signals: Signals,
+    ) -> Option<usize> {
+        // ⚠ **Read ONCE.** See `Meters::write_into` for why a second read of
+        // the high-water mark is a write past a checked length.
+        let live = meters.live();
+
+        let needed = meters.write_header(out, live, transport, signals)?;
+
+        let mut inside = match self.inside.lock() {
+            Ok(inside) => inside,
+            // ⚠ **A poisoned lock is not a reason to stop metering.** A panic
+            // in another reader must not take the producer's meters with it;
+            // the accumulation is recoverable state, not an invariant.
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        let Inside {
+            readers,
+            drained,
+            mine,
+        } = &mut *inside;
+
+        // ⛔ **The one drain.** Everything below moves these numbers around; the
+        // bank is not touched again.
+        drained.clear();
+        drained.extend((0..live).map(|index| meters.drain(index)));
+
+        // ⚠ Credit every registered window, including the one asking. A window
+        // that has gone quiet for too long is forgotten instead — see
+        // [`READER_PATIENCE`].
+        for reader in readers.iter_mut() {
+            reader.idle = reader.idle.saturating_add(1);
+            if reader.held.len() < live {
+                reader.held.resize(live, Reading::default());
+            }
+            for (held, fresh) in reader.held.iter_mut().zip(drained.iter()) {
+                *held = merge(*held, *fresh);
+            }
+        }
+        readers.retain(|reader| reader.idle <= READER_PATIENCE || reader.label == label);
+
+        mine.clear();
+        match readers.iter().position(|reader| reader.label == label) {
+            Some(at) => {
+                readers[at].idle = 0;
+                // ⚠ **Swapped, not copied.** The reader's accumulation becomes
+                // the answer and the emptied buffer goes back to it, so neither
+                // side allocates on any frame after the first.
+                std::mem::swap(mine, &mut readers[at].held);
+            }
+            None => {
+                // ⚠ **The bound is a refusal to grow, never a refusal to
+                // meter.** Over the ceiling the window is served this drain and
+                // not registered: its meters are live, they are simply not
+                // accumulated between its own frames.
+                if readers.len() < MAX_METER_READERS {
+                    readers.push(Reader {
+                        label: label.to_owned(),
+                        held: Vec::new(),
+                        idle: 0,
+                    });
+                }
+                mine.extend_from_slice(drained);
+            }
+        }
+
+        for (index, reading) in mine.iter().take(live).enumerate() {
+            Meters::write_channel(out, index, *reading);
+        }
+        // ⚠ A reader registered when the bank was narrower holds fewer
+        // channels than are live now; the rest are silence rather than stale
+        // bytes from whatever the caller's buffer used to contain.
+        for index in mine.len()..live {
+            Meters::write_channel(out, index, Reading::default());
+        }
+        Some(needed)
+    }
+
+    /// How many windows are registered. ⚠ Tests, and the reader bound.
+    #[must_use]
+    pub fn readers(&self) -> usize {
+        match self.inside.lock() {
+            Ok(inside) => inside.readers.len(),
+            Err(poisoned) => poisoned.into_inner().readers.len(),
+        }
+    }
+}
+
+/// ⛔ **Two intervals of one channel, as one interval.**
+///
+/// ⚠ **Peak is the larger, energy ADDS, and the clip latch is either.** RMS is
+/// re-derived from the energy rather than averaged: a mean of two RMS values is
+/// not the RMS of the two intervals unless they are the same length, and the
+/// whole reason this exists is that they are not.
+fn merge(held: Reading, fresh: Reading) -> Reading {
+    let frames = held.frames.saturating_add(fresh.frames);
+    if frames == 0 {
+        // ⚠ Nothing rendered in either — which is a real state, and is not
+        // silence. Keep the latch.
+        return Reading {
+            peak: held.peak.max(fresh.peak),
+            rms: 0.0,
+            clipped: held.clipped || fresh.clipped,
+            frames: 0,
+        };
+    }
+    let energy = f64::from(held.rms).powi(2) * f64::from(held.frames)
+        + f64::from(fresh.rms).powi(2) * f64::from(fresh.frames);
+    #[allow(clippy::cast_possible_truncation)]
+    let rms = (energy / f64::from(frames)).sqrt() as f32;
+    Reading {
+        peak: held.peak.max(fresh.peak),
+        rms,
+        clipped: held.clipped || fresh.clipped,
+        frames,
     }
 }
 
@@ -729,13 +1015,18 @@ mod tests {
                     seconds: 12.5,
                     count_in: 2.0,
                 },
+                Signals {
+                    seam: 9,
+                    attention: 5,
+                    panels: 0b0000_0110,
+                },
             )
             .expect("fits");
-        assert_eq!(written, 64, "one channel is a 48-byte header plus 16 bytes");
+        assert_eq!(written, 76, "one channel is a 60-byte header plus 16 bytes");
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &3_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &4_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -748,19 +1039,24 @@ mod tests {
         // is, and a tick is only a time once a tempo map says so.
         assert_eq!(&buffer[32..40], &12.5_f64.to_le_bytes(), "seconds");
         assert_eq!(&buffer[40..48], &2.0_f64.to_le_bytes(), "count-in seconds");
+        // ⛔ Layout 4: the three cross-window counters. A window whose copy of
+        // one differs re-reads the thing it names — see `Signals`.
+        assert_eq!(&buffer[48..52], &9_u32.to_le_bytes(), "seam serial");
+        assert_eq!(&buffer[52..56], &5_u32.to_le_bytes(), "attention serial");
+        assert_eq!(&buffer[56..60], &6_u32.to_le_bytes(), "panels mask");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[48..52], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[52..56], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[56..60], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[60..64], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[60..64], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[64..68], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[68..72], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[72..76], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x03, 0x00, 0x00, 0x00, // version
+                0x04, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -768,6 +1064,9 @@ mod tests {
                 0x07, 0x00, 0x00, 0x00, // xruns
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x29, 0x40, // seconds 12.5
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, // count-in 2.0
+                0x09, 0x00, 0x00, 0x00, // seam serial
+                0x05, 0x00, 0x00, 0x00, // attention serial
+                0x06, 0x00, 0x00, 0x00, // panels mask
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames
@@ -782,7 +1081,10 @@ mod tests {
         // rest of the buffer as meter values.
         let meters = Meters::new(4);
         let mut buffer = [0_u8; 8];
-        assert_eq!(meters.snapshot_into(&mut buffer, Playhead::default()), None);
+        assert_eq!(
+            meters.snapshot_into(&mut buffer, Playhead::default(), Signals::default()),
+            None
+        );
     }
 
     #[test]
@@ -797,7 +1099,7 @@ mod tests {
 
         let mut buffer = vec![0_u8; meters.snapshot_len()];
         meters
-            .snapshot_into(&mut buffer, Playhead::default())
+            .snapshot_into(&mut buffer, Playhead::default(), Signals::default())
             .expect("fits");
 
         assert_eq!(&buffer[8..12], &2_u32.to_le_bytes(), "two live channels");
@@ -826,7 +1128,7 @@ mod tests {
         meters.write(0, &[0.9; 16]);
         let mut buffer = vec![0_u8; meters.snapshot_len()];
         meters
-            .snapshot_into(&mut buffer, Playhead::default())
+            .snapshot_into(&mut buffer, Playhead::default(), Signals::default())
             .expect("fits");
         assert!(!meters.peek(0).is_present(), "the snapshot did not drain");
     }
@@ -889,7 +1191,7 @@ mod tests {
         }
         let mut buffer = vec![0_u8; meters.snapshot_len()];
         let written = meters
-            .snapshot_into(&mut buffer, Playhead::default())
+            .snapshot_into(&mut buffer, Playhead::default(), Signals::default())
             .expect("fits");
 
         let count = u32::from_le_bytes([buffer[8], buffer[9], buffer[10], buffer[11]]) as usize;
@@ -899,5 +1201,321 @@ mod tests {
             Meters::HEADER_BYTES + count * Meters::CHANNEL_BYTES,
             "the byte count and the header must agree, or every frame is rejected"
         );
+    }
+
+    // ── ⛔ The fanout: one drain, N windows — TASK-063A, FR-008 ───────────────
+
+    /// Room for the largest snapshot these tests can produce.
+    ///
+    /// ⚠ **Not `snapshot_len()`.** That is sized by the high-water mark,
+    /// which is zero until something has been written — and half of these tests
+    /// register a window BEFORE anything is, which is exactly the order a real
+    /// session opens in.
+    const ROOM: usize = Meters::HEADER_BYTES + 64 * Meters::CHANNEL_BYTES;
+
+    /// One window's peak out of a snapshot the fanout wrote.
+    fn peak_for(fanout: &Fanout, meters: &Meters, label: &str) -> f32 {
+        let mut buffer = vec![0_u8; ROOM];
+        let written = fanout
+            .snapshot_into(
+                meters,
+                label,
+                &mut buffer,
+                Playhead::default(),
+                Signals::default(),
+            )
+            .expect("the snapshot fits");
+        assert!(written >= Meters::HEADER_BYTES);
+        let at = Meters::HEADER_BYTES;
+        f32::from_le_bytes([buffer[at], buffer[at + 1], buffer[at + 2], buffer[at + 3]])
+    }
+
+    #[test]
+    fn two_windows_each_see_the_whole_peak() {
+        // ⛔ **THE BUG FR-008 WOULD OTHERWISE SHIP.** `drain` resets the bank,
+        // and its own doc says two readers that both reset would each see half
+        // the peaks. Detaching the mixer makes a second reader — so without the
+        // fanout, a transient lands in whichever window asked first and the
+        // other draws silence through it.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+
+        // ⚠ Both windows registered, and the bank emptied by the registering
+        // reads, so what follows is measured from nothing.
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+
+        meters.write(0, &[0.9; 128]);
+
+        let main = peak_for(&fanout, &meters, "main");
+        let panel = peak_for(&fanout, &meters, "panel-mixer");
+        assert!(
+            (main - 0.9).abs() < 1e-6,
+            "the main window lost the transient: {main}"
+        );
+        assert!(
+            (panel - 0.9).abs() < 1e-6,
+            "the detached window lost the transient: {panel}"
+        );
+    }
+
+    #[test]
+    fn a_window_that_reads_twice_does_not_see_the_same_peak_twice() {
+        // ⚠ The other half, and the one a naive cache would fail: a fanout
+        // that simply remembered the last drain would be a peak-hold that never
+        // came down.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+
+        meters.write(0, &[0.9; 128]);
+        assert!(peak_for(&fanout, &meters, "main") > 0.8);
+        assert!(
+            peak_for(&fanout, &meters, "main") < 0.01,
+            "the accumulation was not collected"
+        );
+    }
+
+    #[test]
+    fn a_window_that_asks_between_two_of_anothers_frames_sees_both() {
+        // ⛔ **No timing in it at all.** The two windows' frame clocks
+        // interleave however the operating system schedules them, and the
+        // answer must not depend on that. Here `main` reads twice for every one
+        // of the panel's reads, and the panel still sees the loudest of the
+        // frames it slept through.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+
+        meters.write(0, &[0.3; 64]);
+        let _ = peak_for(&fanout, &meters, "main");
+        meters.write(0, &[0.85; 64]);
+        let _ = peak_for(&fanout, &meters, "main");
+        meters.write(0, &[0.2; 64]);
+
+        let panel = peak_for(&fanout, &meters, "panel-mixer");
+        assert!(
+            (panel - 0.85).abs() < 1e-6,
+            "the panel missed the frame it slept through: {panel}"
+        );
+    }
+
+    #[test]
+    fn energy_adds_across_the_frames_a_window_slept_through() {
+        // ⛔ **RMS is re-derived from the energy, never averaged.** A mean of
+        // two RMS values is not the RMS of two intervals unless they are the
+        // same length — and the whole reason this exists is that they are not.
+        // Here: 128 frames of 0.5 and 128 of 0.0, so the answer is
+        // sqrt(0.25/2) = 0.3536, not the 0.25 an average would give.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+
+        meters.write(0, &[0.5; 128]);
+        let _ = peak_for(&fanout, &meters, "main");
+        meters.write(0, &[0.0; 128]);
+        let _ = peak_for(&fanout, &meters, "main");
+
+        let mut buffer = vec![0_u8; ROOM];
+        let _ = fanout
+            .snapshot_into(
+                &meters,
+                "panel-mixer",
+                &mut buffer,
+                Playhead::default(),
+                Signals::default(),
+            )
+            .expect("the snapshot fits");
+        let at = Meters::HEADER_BYTES + 4;
+        let rms = f32::from_le_bytes([buffer[at], buffer[at + 1], buffer[at + 2], buffer[at + 3]]);
+        assert!(
+            (rms - 0.353_553).abs() < 1e-3,
+            "the energy did not add: {rms}"
+        );
+    }
+
+    #[test]
+    fn the_clip_latch_reaches_every_window() {
+        // ⛔ FR-034's latch is the one reading a producer must never miss, and
+        // a window that was not the one that happened to drain the clipping
+        // frame must still show it.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+
+        meters.write(0, &[1.5; 64]);
+        let _ = peak_for(&fanout, &meters, "main");
+
+        let mut buffer = vec![0_u8; ROOM];
+        let _ = fanout
+            .snapshot_into(
+                &meters,
+                "panel-mixer",
+                &mut buffer,
+                Playhead::default(),
+                Signals::default(),
+            )
+            .expect("the snapshot fits");
+        let at = Meters::HEADER_BYTES + 12;
+        assert_eq!(
+            &buffer[at..at + 4],
+            &1_u32.to_le_bytes(),
+            "the detached window was not told it clipped"
+        );
+    }
+
+    #[test]
+    fn a_window_that_stops_asking_is_forgotten() {
+        // ⛔ Holding a hidden window's peaks is not merely wasteful, it is
+        // WRONG: showing it again would flash the loudest thing that happened
+        // while nobody was looking, which is a meter reporting a moment that is
+        // over.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+        assert_eq!(fanout.readers(), 2);
+
+        for _ in 0..=READER_PATIENCE {
+            let _ = peak_for(&fanout, &meters, "main");
+        }
+        assert_eq!(
+            fanout.readers(),
+            1,
+            "the window that went quiet was still being credited"
+        );
+    }
+
+    #[test]
+    fn a_window_that_keeps_asking_is_never_forgotten() {
+        // ⛔ The other edge of [`READER_PATIENCE`]: the counter is reset by
+        // the window's OWN read, not by anybody's. Without that reset a detached
+        // mixer that has been open for four seconds silently stops
+        // accumulating — it keeps drawing, so nothing looks wrong, and it goes
+        // back to seeing only the frames it happens to land on.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        for _ in 0..READER_PATIENCE * 2 {
+            let _ = peak_for(&fanout, &meters, "main");
+            let _ = peak_for(&fanout, &meters, "panel-mixer");
+        }
+        assert_eq!(fanout.readers(), 2, "a window that kept asking was dropped");
+
+        // ⚠ And it is still being credited: a frame only `main` collected
+        // must still reach it.
+        meters.write(0, &[0.75; 64]);
+        let _ = peak_for(&fanout, &meters, "main");
+        let panel = peak_for(&fanout, &meters, "panel-mixer");
+        assert!(
+            (panel - 0.75).abs() < 1e-6,
+            "the window stopped being credited: {panel}"
+        );
+    }
+
+    #[test]
+    fn a_forgotten_window_that_comes_back_is_served_now_not_a_backlog() {
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        let _ = peak_for(&fanout, &meters, "main");
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+
+        meters.write(0, &[0.95; 64]);
+        for _ in 0..=READER_PATIENCE {
+            let _ = peak_for(&fanout, &meters, "main");
+        }
+        meters.write(0, &[0.2; 64]);
+
+        let panel = peak_for(&fanout, &meters, "panel-mixer");
+        assert!(
+            panel < 0.5,
+            "a window that came back was shown a moment that was over: {panel}"
+        );
+    }
+
+    #[test]
+    fn the_reader_list_is_bounded_and_over_the_bound_still_meters() {
+        // ⚠ **The bound is a refusal to GROW, never a refusal to meter.** A
+        // window over the ceiling is served the live drain; it simply is not
+        // accumulated between its own frames.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        for index in 0..MAX_METER_READERS + 4 {
+            let _ = peak_for(&fanout, &meters, &format!("window-{index}"));
+        }
+        assert_eq!(fanout.readers(), MAX_METER_READERS);
+
+        meters.write(0, &[0.7; 64]);
+        let over = peak_for(&fanout, &meters, "window-unregistered");
+        assert!(
+            (over - 0.7).abs() < 1e-6,
+            "a window over the bound got no meters at all: {over}"
+        );
+    }
+
+    #[test]
+    fn a_window_that_has_never_asked_is_served_the_drain_it_asked_for() {
+        // ⚠ It wants what is happening now, not a history it was not there
+        // for — so the first read is the drain, not an empty accumulator.
+        let meters = Meters::new(1);
+        let fanout = Fanout::new();
+        meters.write(0, &[0.6; 64]);
+        let first = peak_for(&fanout, &meters, "panel-mixer");
+        assert!(
+            (first - 0.6).abs() < 1e-6,
+            "the first read was empty: {first}"
+        );
+    }
+
+    #[test]
+    fn a_channel_that_appears_later_reaches_a_window_already_registered() {
+        // ⚠ The bank grows: a track added mid-session bumps the high-water
+        // mark, and a reader registered when there was one channel must widen
+        // rather than truncate the snapshot to what it happened to hold.
+        let meters = Meters::new(4);
+        let fanout = Fanout::new();
+        meters.write(0, &[0.5; 64]);
+        let _ = peak_for(&fanout, &meters, "panel-mixer");
+        let _ = peak_for(&fanout, &meters, "main");
+
+        meters.write(3, &[0.8; 64]);
+        let _ = peak_for(&fanout, &meters, "main");
+
+        let mut buffer = vec![0_u8; ROOM];
+        let written = fanout
+            .snapshot_into(
+                &meters,
+                "panel-mixer",
+                &mut buffer,
+                Playhead::default(),
+                Signals::default(),
+            )
+            .expect("the snapshot fits");
+        assert_eq!(written, Meters::HEADER_BYTES + 4 * Meters::CHANNEL_BYTES);
+        let at = Meters::HEADER_BYTES + 3 * Meters::CHANNEL_BYTES;
+        let peak = f32::from_le_bytes([buffer[at], buffer[at + 1], buffer[at + 2], buffer[at + 3]]);
+        assert!(
+            (peak - 0.8).abs() < 1e-6,
+            "the new channel never reached the second window: {peak}"
+        );
+    }
+
+    #[test]
+    fn a_buffer_too_small_is_refused_rather_than_written_past() {
+        let meters = Meters::new(2);
+        let fanout = Fanout::new();
+        meters.write(1, &[0.5; 8]);
+        let mut buffer = vec![0_u8; Meters::HEADER_BYTES];
+        assert!(fanout
+            .snapshot_into(
+                &meters,
+                "main",
+                &mut buffer,
+                Playhead::default(),
+                Signals::default()
+            )
+            .is_none());
     }
 }

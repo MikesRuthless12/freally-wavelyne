@@ -11,10 +11,9 @@ verified but not published.
 ## [Unreleased]
 
 **The arrangement view, and the project underneath it.** Phases 3 and 4
-together — the whole `v0.2.0` rung. **The editors** (Phase 5) are in progress
-below.
+together — the whole `v0.2.0` rung. **The editors** (Phase 5) are below.
 
-### Added — the editors (Phase 5, in progress)
+### Added — the editors (Phase 5)
 
 - **The arrangement plays.** The render plan reads the project's clips: an audio
   clip streams from its file at its place on the timeline, honouring its content
@@ -50,10 +49,88 @@ below.
   - ⚠ Five have a keyboard shortcut. Invert and stretch do not: they need a
     number, and a key that guessed it would do the wrong thing quickly.
 - **One rule decides which editor opens**, in one place: a MIDI clip opens the
-  piano roll, an audio clip opens the waveform editor.
-- ⚠ **A file recorded at a different sample rate than the session now says so.**
-  Conversion is still owed; until it lands the editor tells you both numbers
-  rather than letting the file play sharp without explanation.
+  piano roll, an audio clip opens the waveform editor, and a MIDI clip on a drum track
+  opens the drum grid.
+- **The drum grid.** A clip on a track you have marked as a kit opens as a grid
+  of lanes rather than a piano roll — one lane per sound, named, with velocity in
+  the shading, per-lane mute and **choke groups** so a closed hat stops an open
+  one. ⛔ Being a kit is a property of the TRACK, which is what you mean when you
+  say *"my drum track"*.
+- **Automation lanes for every parameter.** Draw, pencil, line and curve tools;
+  read, write, latch and touch modes; a curve handle on every point. ⛔ It is
+  **sample-accurate**: the engine is told where each span of a block sits on the
+  timeline, so a curve is swept correctly even across a loop point that falls in
+  the middle of a buffer.
+- **Kata — a curve you can name and reuse.** Stamp a shape anywhere, with its own
+  amount, offset and variance; edit the shape and **every stamp follows**,
+  because a stamp is a reference rather than a copy. ⚠ The variance is seeded,
+  so a session sounds the same tomorrow.
+- **Comping with take lanes.** Record over a part as many times as you like:
+  every take keeps its own lane and nothing is overwritten. Swipe across the
+  lanes to choose which take plays where, and the seams are **real crossfades** —
+  both takes are read and mixed, at equal power, so the level does not dip in the
+  middle of every join.
+- **Shadow Takes.** A take you did not choose is never deleted. It collapses into
+  a ghost lane and stays in the file until you explicitly delete that take.
+- **The Cut.** Draw a blade stroke across the arrangement and every clip it
+  crosses is split where it crosses — and **the angle of the stroke is the
+  crossfade**: steep is a hard cut, shallow is a long blend, with the length in
+  milliseconds shown while you draw. ⛔ The whole stroke is one press of undo.
+- **Session Rewind.** A second timeline — not of the song, of the session. Drag
+  it and watch the arrangement rebuild itself backwards. ⛔ **Scrubbing is a
+  view**: nothing is changed until you choose one of the three things offered
+  when you let go — return to now, undo to here, or **Branch**, which forks the
+  project from that moment and keeps both.
+- **Panels you can pull out onto a second display.** The File Explorer,
+  Generators, Editor, Mixer and Room each open in a window of their own, with
+  their own titlebar and their own status bar. ⛔ Every window shows the same
+  session: an edit made in one appears in all of them, the track you select in
+  the detached mixer is the track selected in the arrangement, and
+  double-clicking a clip opens it in whichever window the editor is in.
+  ⚠ Closing a detached panel puts it back where it was rather than destroying
+  it, and panels always come back inside the application when you restart — a
+  window restored onto a display you have unplugged is one you cannot reach.
+- **A clip can repeat to fill its own length.** The field had been in the file
+  since Phase 3 and the arrangement had been drawing the repeat marks since Phase
+  4; now there is a button, in both editors, and the material actually repeats.
+- **Find the hits in a take.** One press marks every transient on the waveform —
+  where a producer cuts, lines up to the grid, or trims to the first note.
+- **MIDI clips are scheduled.** A pattern's notes reach the audio thread, on
+  their beat, transposed by the placement they sit in. ⚠ There is nothing at the
+  end of the stream to voice them yet — the instruments are Phase 7 — but the
+  scheduler is there and proven, which is what stops that phase discovering it
+  needs one.
+- **A file recorded at a different sample rate than the session now plays at the
+  right speed.** A 44.1 kHz sample in a 48 kHz session used to come out about a
+  semitone and a half sharp and 9 % short, with nothing to say why. ⛔ The
+  conversion is a windowed-sinc interpolator that filters to the lower of the two
+  Nyquists before it decimates, so nothing folds back into the band you can hear.
+  ⚠ The editor still tells you both numbers: a resampled file is not a native
+  one, and if you are chasing the last half-decibel of a master you are entitled
+  to know which of your sources are being converted.
+
+### Fixed — before any of the above shipped
+
+⚠ Every one of these was found by the Phase Gate 5 review or by driving the
+built application, and every one was green in the test suite first.
+
+- **The arrangement went silent the moment you pressed Play.** A pass that
+  updates automation while the transport rolls was replacing the render plan
+  fifty times a second with one that had no clips attached to it.
+- **Panels detached to a second display could not see the session.** Every
+  window is its own little browser with its own copy of everything, and nothing
+  was telling the others when something changed.
+- **Detaching a panel could hang the application**, and a fresh project opened
+  to a window full of empty panels.
+- **A file with more than two channels stuttered**, and could stop all playback
+  for the rest of the session if the clip was set to repeat.
+- **Automation drawn late in a session played at the wrong level** and stepped
+  instead of sweeping — right at the top of the song, wrong everywhere else.
+- **A stamped Kata neither sounded nor drew**, though it was saved and counted.
+- **Notes after a long one did not play.** A held note at the top of a bar
+  blocked everything behind it until it ended.
+- **Most comp seams were hard cuts** rather than the crossfade you set.
+- **The transient markers on a trimmed clip** would have been in the wrong place.
 
 ### Added — the arrangement (Phase 4)
 

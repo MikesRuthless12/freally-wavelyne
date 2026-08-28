@@ -150,6 +150,10 @@ struct Audio {
     /// in the mixer a dropout. ⚠ Rebuilt only when the number of audio tracks
     /// changes, for the same reason.
     players: Arc<Mutex<Arc<ronin_audio::player::PlayerBank>>>,
+    /// ⛔ **The note streams the arrangement's MIDI clips fill** — TASK-053A's
+    /// other half. ⚠ Beside the players and grown the same way, because a track
+    /// has one of each.
+    notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>>,
     /// ⛔ **The worker that fills them**, off the audio thread.
     ///
     /// ⚠ It plans under the project's lock and reads files without it — see
@@ -276,6 +280,17 @@ fn start_playback(app: tauri::AppHandle) {
                         clippy::cast_sign_loss
                     )]
                     let frame = (seconds * f64::from(rate)) as u64;
+                    // ⛔ **The notes for this window, pushed under the same
+                    // lock** — TASK-053A's other half. ⚠ A beat ahead, like the
+                    // automation below and for the same reason: a pass that runs
+                    // late must still find events the callback has not reached.
+                    if let Ok(notes) = audio.notes.lock() {
+                        let ahead = position.saturating_add(
+                            u64::from(session.project().ppq())
+                                * ronin_audio::transport::SUBTICKS_PER_TICK,
+                        );
+                        playback.plan_notes(session.project(), &notes, position, ahead);
+                    }
                     Some(playback.plan(session.project(), &bank, frame))
                 }
                 Err(_) => None,
@@ -291,6 +306,56 @@ fn start_playback(app: tauri::AppHandle) {
                 Ok(mut playback) => playback.render(&wanted, &bank),
                 Err(_) => continue,
             };
+
+            // ⛔ **AUTOMATION, for the span this pass covers** — TASK-058.
+            //
+            // ⛔ **Here rather than in a command handler**, because a curve is
+            // read while the transport ROLLS: there is no gesture to hang it on.
+            // The worker already knows the playhead and already holds both
+            // locks, so this costs one extra pass over the tracks per tick.
+            //
+            // ⚠ **Two ticks ahead, not one.** A span that ended exactly where
+            // the next pass began would leave the audio thread reading a curve
+            // that had run out whenever a pass ran late — which at twenty
+            // milliseconds it sometimes will. The overlap is thrown away by the
+            // next publish.
+            //
+            // ⚠ **Only while rolling.** A stopped transport has nothing to
+            // sweep, and republishing the plan fifty times a second over a
+            // session nobody is playing is work for nothing.
+            if audio.controls.state().is_rolling() {
+                let position = audio.controls.position();
+                let published = with_session(&project, |session| {
+                    match (audio.mixer.lock(), audio.projection.lock()) {
+                        (Ok(mut mixer), Ok(bridge)) => {
+                            // ⚠ **One beat ahead**, in the project's own ticks —
+                            // no tempo arithmetic, and generous enough that a
+                            // pass running late still finds curve to read. The
+                            // overlap is thrown away by the next publish.
+                            let ahead = position.saturating_add(
+                                u64::from(session.project().ppq())
+                                    * ronin_audio::transport::SUBTICKS_PER_TICK,
+                            );
+                            bridge.automate(session.project(), &mut mixer, position, ahead);
+                            mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES).ok()
+                        }
+                        _ => None,
+                    }
+                });
+                if let Ok(Some(plan)) = published {
+                    if let Ok(slot) = audio.scheduler.lock() {
+                        if let Some(scheduler) = slot.as_ref() {
+                            // ⛔ **Through the ONE door.** This used to call
+                            // `publish` directly and the plan reached the audio
+                            // thread with no player bank and no note bank —
+                            // fifty times a second, while rolling. See
+                            // `publish_plan`.
+                            scheduler.collect();
+                            publish_plan(&audio.players, &audio.notes, scheduler, plan);
+                        }
+                    }
+                }
+            }
         });
 }
 
@@ -345,6 +410,8 @@ fn start_audio() -> Audio {
     let players: Arc<Mutex<Arc<ronin_audio::player::PlayerBank>>> = Arc::new(Mutex::new(Arc::new(
         ronin_audio::player::PlayerBank::new(0),
     )));
+    let notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>> =
+        Arc::new(Mutex::new(Arc::new(ronin_audio::notes::NoteBank::new(0))));
     let playback: Arc<Mutex<ronin_app::playback::Playback>> =
         Arc::new(Mutex::new(ronin_app::playback::Playback::new(48_000)));
     let reopen = Arc::new(AtomicBool::new(false));
@@ -364,6 +431,11 @@ fn start_audio() -> Audio {
     let reopen_for_thread = Arc::clone(&reopen);
     let arm_for_thread = Arc::clone(&arm);
     let ring_for_thread = Arc::clone(&take_ring);
+    // ⚠ **The banks go to the device thread too.** It publishes the first plan
+    // of every open and the rebuild after it, and a plan without them is inert —
+    // see `publish_plan`.
+    let players_for_thread = Arc::clone(&players);
+    let notes_for_thread = Arc::clone(&notes);
 
     let handle = std::thread::Builder::new()
         .name("ronin-audio-device".to_owned())
@@ -378,7 +450,11 @@ fn start_audio() -> Audio {
                 let (fresh, audio_side) = schedule::channel();
                 if let Ok(mixer) = mixer_for_thread.lock() {
                     if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
-                        fresh.publish(Box::new(plan));
+                        // ⛔ **Through the one door.** This published a bare plan
+                        // — no players, no notes — so a device that came back
+                        // after an unplug played nothing at all until some
+                        // unrelated gesture happened to republish.
+                        publish_plan(&players_for_thread, &notes_for_thread, &fresh, plan);
                     }
                 }
 
@@ -445,7 +521,13 @@ fn start_audio() -> Audio {
                                     if let Ok(plan) =
                                         mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES)
                                     {
-                                        scheduler.publish(Box::new(plan));
+                                        // ⛔ The same door, for the same reason.
+                                        publish_plan(
+                                            &players_for_thread,
+                                            &notes_for_thread,
+                                            scheduler,
+                                            plan,
+                                        );
                                     }
                                 }
                             }
@@ -535,6 +617,7 @@ fn start_audio() -> Audio {
         scheduler,
         timing,
         players,
+        notes,
         playback,
         last_timing,
         health,
@@ -985,16 +1068,38 @@ fn republish(audio: &Audio) {
         return;
     };
     scheduler.collect();
-    if let Ok(mut plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
-        // ⛔ **Every plan is handed the streams before it is published.** A
-        // plan without them renders its player nodes as silence, which is what a
-        // rebuild would sound like if this were forgotten — the arrangement
-        // going quiet on every fader move.
-        if let Ok(players) = audio.players.lock() {
-            plan.set_players(Arc::clone(&players));
-        }
-        scheduler.publish(Box::new(plan));
+    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+        publish_plan(&audio.players, &audio.notes, scheduler, plan);
     }
+}
+
+/// ⛔ **THE ONE WAY A PLAN REACHES THE AUDIO THREAD.**
+///
+/// ⛔ **Every plan is handed the streams before it is published**, and this is
+/// the only place that is true. A plan without them renders its player nodes as
+/// silence and drains no notes.
+///
+/// ⛔ **This exists because the recipe was written twice and the copy was
+/// missing three of its five steps.** TASK-058's automation pass built its own
+/// plan on the worker and published it — with no `collect`, no `set_players` and
+/// no `set_notes` — fifty times a second **while the transport rolls**. So every
+/// clip in the arrangement went silent within twenty milliseconds of pressing
+/// Play, and every note stopped being delivered. ⚠ Found by the Phase Gate 5
+/// review, in code that compiled and whose whole test suite was green: nothing
+/// below the seam ever builds a plan, so nothing below the seam could see it.
+fn publish_plan(
+    players: &Mutex<Arc<ronin_audio::player::PlayerBank>>,
+    notes: &Mutex<Arc<ronin_audio::notes::NoteBank>>,
+    scheduler: &ronin_audio::schedule::Scheduler<ronin_audio::graph::RenderPlan>,
+    mut plan: ronin_audio::graph::RenderPlan,
+) {
+    if let Ok(players) = players.lock() {
+        plan.set_players(Arc::clone(&players));
+    }
+    if let Ok(notes) = notes.lock() {
+        plan.set_notes(Arc::clone(&notes));
+    }
+    scheduler.publish(Box::new(plan));
 }
 
 /// ⛔ **Hands the project's tempo map and metre map to the audio thread.**
@@ -1102,6 +1207,11 @@ fn reproject(
                     .and_then(|channel| mixer.get_mut(channel))
                 {
                     channel.player = slot;
+                    // ⛔ **The same slot carries the notes** — TASK-053A's other
+                    // half. ⚠ One stream index per track, for both, so a track
+                    // cannot have its audio on one slot and its notes on
+                    // another.
+                    channel.notes = slot;
                 }
             }
             // ⚠ **Grown, never shrunk while a session is open.** The bank is
@@ -1119,6 +1229,18 @@ fn reproject(
                     // once — so adding a track mid-playback dropped most of a
                     // second everywhere. Found by the Phase Gate review.
                     playback.rewind(&bank);
+                }
+            }
+            // ⛔ **The note bank grows with it**, and never shrinks, for exactly
+            // the reasons above: it is shared with a plan the audio thread may
+            // still be rendering.
+            if let Ok(mut bank) = audio.notes.lock() {
+                if playback.slots_needed() > bank.len() {
+                    *bank = Arc::new(ronin_audio::notes::NoteBank::new(playback.slots_needed()));
+                    // ⚠ A new bank has never been pushed to, so every stream's
+                    // high-water mark has to go back to the playhead or the
+                    // notes between here and there are never sent.
+                    playback.seek_notes(&bank, 0);
                 }
             }
         }
@@ -1177,6 +1299,19 @@ fn commit(
             .commit(gesture, now_ms())
             .map_err(|error| error.to_string())
     })??;
+    // ⛔ **EVERY OTHER WINDOW HEARS EVERY EDIT, AND ONLY EVERY EDIT.**
+    //
+    // ⛔ **It is bumped HERE, in the one place an operation is applied — never
+    // in `seam_state`.** That was the first shape and it is a feedback loop: a
+    // window that saw the counter move re-read the seam, the re-read went through
+    // `seam_state`, `seam_state` bumped the counter, and every window re-read
+    // again. It ran at about three hundred and fifty round trips a second and
+    // the edit it was supposed to carry never got through. ⚠ Found by driving
+    // the shipped binary at Phase Gate 5; the counters were crossing perfectly
+    // and the feature still did not work.
+    if let Ok(mut signals) = project.signals.lock() {
+        signals.seam = signals.seam.wrapping_add(1);
+    }
     Ok(())
 }
 
@@ -1374,11 +1509,49 @@ fn seam_state(
     project: &tauri::State<'_, Project>,
 ) -> Result<ronin_app::SeamState, String> {
     let mixer = reproject(audio, project)?;
-    with_session(project, |session| ronin_app::SeamState {
+    // ⛔ **THE SERIAL IS THE EDIT COUNTER, and that is what makes it useful.**
+    //
+    // ⛔ **It counts EDITS, not answers.** A window absorbs an answer and
+    // records its serial; the same number rides the meter snapshot, so a window
+    // whose copy is behind knows it has missed an edit — and the window that
+    // MADE the edit is already equal and does not re-read what it has. ⚠ A
+    // per-answer counter would have every window re-reading its own gestures.
+    //
+    // ⚠ It also orders the two paths an answer arrives by: `absorb` drops
+    // anything not newer than what it holds.
+    let serial = project
+        .signals
+        .lock()
+        .map(|held| u64::from(held.seam))
+        .unwrap_or(0);
+
+    let state = with_session(project, |session| ronin_app::SeamState {
+        serial,
         summary: session.summary(),
         arrangement: ronin_app::arrangement::view(session.project()),
         mixer,
-    })
+    })?;
+
+    // ⛔ **EVERY WINDOW HEARS EVERY EDIT** — TASK-063A, FR-008.
+    //
+    // ⛔ **The bug FR-008 would otherwise ship.** Each webview is its own
+    // JavaScript context with its own stores, and without this the only window
+    // that learns an edit happened is the one that made it. A detached mixer
+    // would show the faders as they stood when it was opened, for ever — and it
+    // would look completely normal.
+    //
+    // ⛔ **The signal rides the METER SNAPSHOT, not a Tauri event.** An event
+    // needs `core:event:allow-listen`, which would be this product's first
+    // capability grant — and this file's own header says why there are none:
+    // *"a wrapper here needs none, because a command this crate registers is
+    // always callable. That keeps the permission surface at nothing."* ⚠ The
+    // events were written, wired, tested and green, and did nothing at all in
+    // the BUILT application. Found by driving the shipped binary at Phase Gate 5.
+    //
+    // ⚠ What crosses is the SERIAL, four bytes on a channel every window already
+    // reads sixty times a second. A window whose copy differs asks the seam for
+    // the state — so this stays four bytes however large the change was.
+    Ok(state)
 }
 
 /// What the ruler, the track headers and the transport's readouts draw from.
@@ -1507,6 +1680,22 @@ fn audio_editor_window(
     })?
 }
 
+/// ⛔ **Where the hits are in a clip** — transient markers, carried from
+/// TASK-055A.
+///
+/// ⛔ **`(async)` for the reason `audio_editor_window` is**: this reads a
+/// file, and a synchronous command runs on the thread that received the message.
+/// A producer asking for markers would be asking a frozen window.
+#[tauri::command(async)]
+fn audio_editor_transients(
+    project: tauri::State<'_, Project>,
+    clip: String,
+) -> Result<Vec<u64>, String> {
+    with_session(&project, |session| {
+        ronin_app::editor::transients(session.project(), &clip)
+    })?
+}
+
 /// What a MIDI clip draws. ⚠ One outline per pattern, however many clips share
 /// it — which is what makes a pattern a pattern.
 #[tauri::command]
@@ -1516,6 +1705,301 @@ fn arrangement_outline(
 ) -> Result<ronin_app::arrangement::PatternOutline, String> {
     with_session(&project, |session| {
         ronin_app::arrangement::outline(session.project(), &source)
+    })?
+}
+
+// ⚠ The rules about which regions may be detached, what their windows are
+// called and how one is told apart from the application live in
+// `ronin_app::window` beside every other window rule — where they can be tested
+// without a running Tauri.
+use ronin_app::window::{is_detachable, is_panel_window, panel_label, DETACHABLE};
+
+/// ⛔ **Which regions are out in a window of their own, right now.**
+///
+/// ⛔ **Rust is the ONLY answer to this.** A front end that tracked it would
+/// have five copies of it — one per webview — and they would come apart the
+/// first time a producer pressed a detached window's own close button, which
+/// the page never hears about. See `broadcast_panels`.
+///
+/// ⚠ A hidden window is NOT detached: the region belongs back inside the
+/// application, which is what closing one means. § F-34's *"the button IS the
+/// state"*, applied to a window.
+fn detached_regions(app: &tauri::AppHandle) -> Vec<String> {
+    DETACHABLE
+        .iter()
+        .filter(|region| {
+            app.get_webview_window(&panel_label(region))
+                .and_then(|held| held.is_visible().ok())
+                .unwrap_or(false)
+        })
+        .map(|region| (*region).to_owned())
+        .collect()
+}
+
+/// ⛔ **Tells every window which regions are out.**
+///
+/// ⛔ **Called from all THREE places a panel can appear or vanish** — detach,
+/// attach, and the producer pressing a detached window's own close button. The
+/// third is the one a front end cannot see, and leaving it out would strand a
+/// region: the main window would go on believing the panel was elsewhere and
+/// would never draw it again.
+fn broadcast_panels(app: &tauri::AppHandle) {
+    // ⛔ **A BIT PER REGION, on the meter snapshot.** An event would need
+    // `core:event:allow-listen` — this product's first capability grant — and
+    // this file's own header says why there are none. See `meter::Signals`.
+    let mut mask = 0_u32;
+    for (at, region) in DETACHABLE.iter().enumerate() {
+        if detached_regions(app).iter().any(|out| out == region) {
+            mask |= 1 << at;
+        }
+    }
+    if let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) {
+        if let Ok(mut signals) = project.signals.lock() {
+            signals.panels = mask;
+        }
+    }
+}
+
+/// ⛔ **Tells every window where the producer is looking.**
+///
+/// ⚠ It bumps a counter on the meter snapshot; the windows that see it move ask
+/// [`attention`] for the detail. Four bytes cross at frame rate; the detail
+/// crosses once per change.
+#[tauri::command]
+fn set_attention(
+    project: tauri::State<'_, Project>,
+    selected: Option<String>,
+    clip: Option<ronin_app::editor::OpenedClip>,
+) -> Result<(), String> {
+    let mut held = project
+        .attention
+        .lock()
+        .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())?;
+    *held = ronin_app::editor::Attention { selected, clip };
+    if let Ok(mut signals) = project.signals.lock() {
+        signals.attention = signals.attention.wrapping_add(1);
+    }
+    Ok(())
+}
+
+/// ⛔ **Where the producer is looking**, for a window that saw the counter move.
+#[tauri::command]
+fn attention(project: tauri::State<'_, Project>) -> Result<ronin_app::editor::Attention, String> {
+    project
+        .attention
+        .lock()
+        .map(|held| held.clone())
+        .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())
+}
+
+/// ⛔ **Which region THIS window is**, or `None` for the application's.
+///
+/// ⛔ **The window asks; it is not told.** Every webview runs the same bundle,
+/// and what decides which one it draws is its own Tauri label — which the page
+/// cannot choose. ⚠ A URL query was tried and does not survive
+/// `WebviewUrl::App`; see `panel_detach`.
+#[tauri::command]
+fn panel_region(window: tauri::WebviewWindow) -> Option<String> {
+    ronin_app::window::region_of_label(window.label()).map(str::to_owned)
+}
+
+/// ⛔ **Which regions are out**, for a window that has just opened.
+///
+/// ⚠ An event tells a window about a CHANGE; this is how one that missed every
+/// change so far catches up. Both read `detached_regions`, so they cannot
+/// disagree.
+#[tauri::command]
+fn panels_detached(app: tauri::AppHandle) -> Vec<String> {
+    detached_regions(&app)
+}
+
+/// ⛔ **Detaches one region into its own window** — TASK-063A, FR-008.
+///
+/// ⛔ **HIDDEN, NEVER DESTROYED.** Owner's rule, 2026-08-26. A window that is
+/// created once and then shown and hidden keeps its geometry, its scroll
+/// position and every store in its webview — so bringing a panel back is
+/// instant and identical rather than a fresh window in a default spot.
+///
+/// ⚠ **Detachment is a SESSION gesture, not a stored preference.** The owner's
+/// rule overrides FR-008's *"layout persists per machine"*: on restart every
+/// panel comes back INSIDE the application. A detached window restored onto a
+/// display that is no longer connected is off-screen and unreachable, and
+/// restarting is the universal fix a producer reaches for — so a layout that
+/// survives restart is a layout that survives the fix.
+/// ⛔ **`(async)`, AND IT DEADLOCKS WITHOUT IT.**
+///
+/// ⛔ **Building a webview window waits on the event loop; a synchronous
+/// command IS the event loop.** On Windows the two wait for each other and the
+/// press never returns — the window is half-created, its webview sits at
+/// `about:blank`, and the whole application stops answering. ⚠ Found by
+/// driving the shipped binary at Phase Gate 5. Nothing under `vite dev` or in
+/// any test could see it: it is a property of the real event loop.
+#[tauri::command(async)]
+fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
+    if !is_detachable(&region) {
+        return Err("that is not a region".to_owned());
+    }
+    let label = panel_label(&region);
+
+    // ⚠ Already made: show it where it was left, rather than building a
+    // second one. This is the whole reason hiding beats destroying.
+    if let Some(held) = app.get_webview_window(&label) {
+        held.show().map_err(|error| error.to_string())?;
+        held.set_focus().map_err(|error| error.to_string())?;
+        broadcast_panels(&app);
+        return Ok(());
+    }
+
+    // ⛔ **The LABEL names the region, not the URL.** One page, one bundle, one
+    // build — a second entry point would be a second place every theme, locale
+    // and reduced-motion decision had to be made.
+    //
+    // ⛔ **A query string was tried first and does not work.** `WebviewUrl::App`
+    // resolves against the bundle as a PATH, so `index.html?panel=mixer` is not
+    // a file and the window loaded `about:blank` — in the BUILT application,
+    // while working perfectly under `vite dev`. ⚠ Found by driving the shipped
+    // binary at Phase Gate 5. See `panel_region` and `window::region_of_label`.
+    let url = tauri::WebviewUrl::App("index.html".into());
+    tauri::WebviewWindowBuilder::new(&app, &label, url)
+        // ⚠ Borderless, like the main window: Ronin draws its own titlebar and
+        // a detached panel inherits the same controls and the same drag rules.
+        .decorations(false)
+        .title(format!("Freally Ronin — {region}"))
+        .inner_size(720.0, 520.0)
+        .build()
+        .map_err(|error| error.to_string())?;
+    broadcast_panels(&app);
+    Ok(())
+}
+
+/// ⛔ **Hides a detached panel.** ⚠ It is never destroyed — see `panel_detach`.
+/// ⚠ `(async)` like `panel_detach`, for the same reason: it touches windows,
+/// and a window operation from the thread the event loop runs on is a deadlock
+/// waiting for a reason.
+#[tauri::command(async)]
+fn panel_attach(app: tauri::AppHandle, region: String) -> Result<(), String> {
+    let Some(held) = app.get_webview_window(&panel_label(&region)) else {
+        return Ok(());
+    };
+    held.hide().map_err(|error| error.to_string())?;
+    broadcast_panels(&app);
+    Ok(())
+}
+
+/// ⛔ **The session's own timeline** — TASK-063, FR-024, § F-10.
+///
+/// ⚠ Asked for by the strip that draws it rather than pushed with the view:
+/// most sessions never open it, and a ten-thousand-operation list on every seam
+/// reply would be paid for by every producer who does not.
+#[tauri::command]
+fn session_moments(
+    project: tauri::State<'_, Project>,
+) -> Result<Vec<ronin_project::rewind::Moment>, String> {
+    with_session(&project, |session| {
+        ronin_project::rewind::moments(session.project().log())
+    })
+}
+
+/// ⛔ **The arrangement as it stood at a moment** — TASK-063, FR-024.
+///
+/// ⛔ **A VIEW, never a mutation.** § F-10: *"Never mutate the log while
+/// scrubbing."* The project is rebuilt into a shadow and only the shadow's
+/// arrangement crosses back — the producer's own session is untouched, so a
+/// scrub that fails leaves them exactly where they were.
+#[tauri::command]
+fn session_rewind(
+    project: tauri::State<'_, Project>,
+    lamport: u64,
+) -> Result<ronin_app::arrangement::ArrangementView, String> {
+    use ronin_project::rewind::{replay_to, snapshot_before, snapshot_points};
+
+    let held_snapshot = {
+        // ⚠ Taken out and put back, so the session's lock is not held across
+        // the replay. Only this command touches it.
+        let mut slot = project.rewind_snapshot.lock().map_err(|_| {
+            "the session is in an unknown state after an earlier failure".to_owned()
+        })?;
+        slot.take()
+    };
+
+    let (view, keep) = with_session(&project, |session| {
+        let held = session.project();
+        let operations = held.log().operations();
+
+        // ⛔ **Replay from the nearest snapshot AT OR BEFORE the stamp.** One
+        // after it holds operations the producer has scrubbed past, and
+        // replaying forward cannot take them back — see `snapshot_before`.
+        let points: Vec<(u64, usize)> = snapshot_points(operations)
+            .into_iter()
+            .enumerate()
+            .map(|(at, stamp)| (stamp, at))
+            .collect();
+        let wanted = snapshot_before(&points, lamport).and_then(|at| points.get(at).map(|p| p.0));
+
+        // ⚠ The snapshot we already hold, if it is the one this stamp wants.
+        let held_snapshot = held_snapshot.filter(|(at, _)| Some(*at) == wanted);
+        let snapshot = match (wanted, held_snapshot) {
+            (Some(at), Some(kept)) => Some((at, kept.1)),
+            // ⛔ **Built once, then kept.** The first frame of a drag pays for
+            // it; every frame after replays at most `SNAPSHOT_EVERY`.
+            (Some(at), None) => Some((
+                at,
+                replay_to(
+                    held.author(),
+                    held.name(),
+                    held.created_at(),
+                    operations,
+                    at,
+                    None,
+                ),
+            )),
+            (None, _) => None,
+        };
+
+        let shadow = replay_to(
+            held.author(),
+            held.name(),
+            held.created_at(),
+            operations,
+            lamport,
+            snapshot.as_ref().map(|(at, project)| (project, *at)),
+        );
+        (ronin_app::arrangement::view(&shadow), snapshot)
+    })?;
+
+    if let Ok(mut slot) = project.rewind_snapshot.lock() {
+        *slot = keep;
+    }
+    Ok(view)
+}
+
+/// ⛔ **Forks the session from a moment** — TASK-063, FR-024.
+///
+/// ⛔ **Nothing is discarded.** Both sides survive and the fork point is
+/// recorded — see `ops::branch`.
+#[tauri::command]
+fn session_branch(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    name: String,
+    lamport: u64,
+) -> Result<ronin_app::SeamState, String> {
+    let (_, gesture) = ronin_project::ops::branch(name, lamport, now_ms());
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// ⛔ **The takes nobody chose, and what they cost** — TASK-060, FR-019.
+///
+/// ⚠ Asked for by the panel that draws them, not pushed with the view: a
+/// track can have a hundred shadows and most sessions look at none of them.
+#[tauri::command]
+fn arrangement_shadows(
+    project: tauri::State<'_, Project>,
+    track: String,
+) -> Result<ronin_app::arrangement::ShadowTakes, String> {
+    with_session(&project, |session| {
+        ronin_app::arrangement::shadow_takes(session.project(), &track)
     })?
 }
 
@@ -1668,15 +2152,22 @@ fn place_recording(
         .max(1)
     })?;
 
-    // ⛔ **The take REPLACES what it covers, in the same gesture.** Owner's
-    // requirement, 2026-08-27: *"when you start a new recording it should
+    // ⛔ **A TAKE LANDS ON ITS OWN LANE, AND THE COMP CHOOSES IT** — TASK-059.
+    //
+    // Owner's requirement, 2026-08-27: *"when you start a new recording it should
     // overwrite the old recording"*. `import_audio` put the clip on top and both
-    // played — a punch-in with the old vocal still underneath it. Nothing is
-    // destroyed: the displaced clips are trimmed and split, their sources and
-    // their files are untouched, and one Undo puts them back. See
-    // `ops::record_over`.
+    // played — a punch-in with the old vocal still underneath it. `record_over`
+    // fixed that by trimming what the take covered.
+    //
+    // ⛔ **`record_take` is the same promise kept a better way.** The new take
+    // is what is heard, exactly as before — but the earlier take is not trimmed
+    // at all: it stays whole, on its own lane, one swipe away. A producer who
+    // punches in over a good line and then wants it back gets it back without
+    // having to remember how many presses of undo ago that was.
+    //
+    // ⚠ Nothing is destroyed either way; this destroys less.
     with_session(project, |session| {
-        let gesture = ronin_project::ops::record_over(
+        let gesture = ronin_project::ops::record_take(
             session.project(),
             source,
             track_id,
@@ -1960,7 +2451,53 @@ const SPLASH_GRACE_MS: u64 = 4000;
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// The open project, the undo history, the journal and the recent list.
-struct Project(Mutex<Session>);
+struct Project {
+    /// The open session.
+    session: Mutex<Session>,
+    /// ⛔ **What every window watches for a change** — TASK-063A, FR-008.
+    ///
+    /// ⛔ **Three counters on the meter snapshot, because an event would need a
+    /// capability.** See `seam_state` and `ronin_audio::meter::Signals`.
+    signals: Mutex<ronin_audio::meter::Signals>,
+    /// ⛔ **Where the producer's attention is**, for a window that just saw the
+    /// counter move. ⚠ Neither the selected track nor the open clip belongs in
+    /// the `.ronin`: a selection is not a property of the song.
+    attention: Mutex<ronin_app::editor::Attention>,
+    /// ⛔ **The last scrub snapshot, and the stamp it was taken at** —
+    /// TASK-063, § F-10.
+    ///
+    /// ⛔ **This is what makes a scrub interactive rather than merely correct.**
+    /// `rewind.rs`'s headline claim is that replaying ten thousand operations
+    /// from zero on every frame is unusable and a snapshot bounds it to
+    /// `SNAPSHOT_EVERY` — and until the Phase Gate 5 review nothing built one:
+    /// `session_rewind` passed `from: None` and replayed from the beginning on
+    /// every frame of every drag.
+    ///
+    /// ⚠ Kept beside the session rather than inside it, because it is derived
+    /// state — the architecture gate is written against exactly that on
+    /// `Project` — and it is discarded whenever the log changes.
+    rewind_snapshot: Mutex<Option<(u64, ronin_project::project::Project)>>,
+    /// ⛔ **How the seam reaches a window that did not ask for it.**
+    ///
+    /// ⚠ Set once in `setup`, because a command cannot reach the app handle
+    /// through a `State` and threading an `AppHandle` parameter through the
+    /// thirty commands that answer with a `SeamState` would put the broadcast
+    /// in thirty places instead of one. See `seam_state`.
+    app: std::sync::OnceLock<tauri::AppHandle>,
+}
+
+impl Project {
+    /// An empty session, before `setup` has anything to put in it.
+    fn new(session: Session) -> Self {
+        Self {
+            session: Mutex::new(session),
+            signals: Mutex::new(ronin_audio::meter::Signals::default()),
+            attention: Mutex::new(ronin_app::editor::Attention::default()),
+            rewind_snapshot: Mutex::new(None),
+            app: std::sync::OnceLock::new(),
+        }
+    }
+}
 
 /// Milliseconds since the Unix epoch.
 ///
@@ -1987,7 +2524,7 @@ fn with_session<T>(state: &Project, body: impl FnOnce(&mut Session) -> T) -> Res
     // take reaches the state through an `AppHandle`, and deref coercion leaves
     // every existing call site unchanged.
     let mut guard = state
-        .0
+        .session
         .lock()
         .map_err(|_| "the project is in an unknown state after an earlier failure".to_owned())?;
     Ok(body(&mut guard))
@@ -2857,6 +3394,11 @@ fn main() {
     // exit is worse than a crash somebody can report.
     let audio = start_audio();
     let meters_for_protocol = Arc::clone(&audio.meters);
+    // ⛔ **One fanout for the process**, beside the handler rather than inside
+    // `Meters`: the bank the audio thread writes stays lock-free by construction
+    // (Build Philosophy §3), and the accumulation a second window needs lives
+    // where the second window is served. See `Fanout`.
+    let fanout_for_protocol = Arc::new(ronin_audio::meter::Fanout::new());
     // ⚠ Cloned for the protocol handler, which is a `move` closure that outlives
     // this scope. The audio thread writes into these atomics; nothing here does.
     let controls_for_protocol = Arc::clone(&audio.controls);
@@ -2872,7 +3414,7 @@ fn main() {
         session::journal_dir(),
     );
     session.set_recent(session::read_recent());
-    let project = Project(Mutex::new(session));
+    let project = Project::new(session);
 
     // ⚠ The `#[allow]` belongs to the builder chain below, whose final
     // `.expect()` is deliberate — see the comment above it. Anything inserted
@@ -2918,6 +3460,14 @@ fn main() {
         .manage(audio)
         .manage(project)
         .setup(|app| {
+            // ⛔ **The seam's way out to every window** — TASK-063A, FR-008.
+            // Set once, here, because a command cannot reach the app handle
+            // through a `State`. See `seam_state`.
+            if let Some(project) =
+                <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app.handle())
+            {
+                let _ = project.app.set(app.handle().clone());
+            }
             // ⛔ **After `manage`, because the worker reaches its state through
             // the handle.** Started here rather than in `start_audio` for the
             // reason the device thread is not: this one needs the *project*, and
@@ -2934,7 +3484,7 @@ fn main() {
         //
         // ⚠ The layout is mirrored by hand in `src/lib/meterBridge.ts`, and both
         // sides assert the same literal buffer. See `meter.rs`.
-        .register_uri_scheme_protocol("meter", move |_app, request| {
+        .register_uri_scheme_protocol("meter", move |context, request| {
             let mut body = vec![0_u8; meters_for_protocol.snapshot_len()];
             // ⛔ **The playhead rides with the meters** — TASK-045A. It is the
             // only path in the product that reads the engine sixty times a
@@ -2954,8 +3504,30 @@ fn main() {
                 // ⚠ Published by the callback, over the transport's own maps.
                 count_in: controls_for_protocol.count_in_left(),
             };
-            let written = meters_for_protocol
-                .snapshot_into(&mut body, transport)
+            // ⛔ **ONE DRAIN, FANNED OUT TO EVERY WINDOW** — TASK-063A,
+            // FR-008. Reading the bank RESETS it, so the main window's playhead
+            // and a detached mixer both polling this scheme would each see half
+            // the peaks — in both windows, intermittently, with nothing on
+            // screen to say so. `Fanout` drains once and credits every window
+            // that is asking. See `meter.rs`.
+            //
+            // ⚠ The webview's label is the key, and it is Tauri's own — the
+            // page cannot choose it, so a window cannot claim another's share.
+            // ⛔ **The cross-window counters ride here** — see `meter::Signals`.
+            // `try_state` rather than a captured handle, because the protocol is
+            // registered before the state is managed.
+            let signals =
+                <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(context.app_handle())
+                    .and_then(|project| project.signals.lock().ok().map(|held| *held))
+                    .unwrap_or_default();
+            let written = fanout_for_protocol
+                .snapshot_into(
+                    &meters_for_protocol,
+                    context.webview_label(),
+                    &mut body,
+                    transport,
+                    signals,
+                )
                 .unwrap_or(0);
             body.truncate(written);
             tauri::http::Response::builder()
@@ -3036,7 +3608,18 @@ fn main() {
             audio_editor_view,
             audio_editor_edit,
             audio_editor_window,
+            audio_editor_transients,
             arrangement_peaks,
+            arrangement_shadows,
+            panel_detach,
+            panel_attach,
+            panels_detached,
+            panel_region,
+            set_attention,
+            attention,
+            session_moments,
+            session_rewind,
+            session_branch,
             arrangement_import,
             record_arm,
             record_start,
@@ -3121,9 +3704,29 @@ fn main() {
             // ⛔ Saved on the way out, not on every move. A DAW window is
             // dragged continuously during a resize and writing the file on each
             // frame is hundreds of writes a second on the same four numbers.
-            if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if let Some(webview) = window.get_webview_window(MAIN_WINDOW) {
                     save_geometry(&webview);
+                }
+
+                // ⛔ **CLOSING A DETACHED PANEL HIDES IT** — TASK-063A, owner's
+                // rule, 2026-08-26. Geometry, scroll and every store in that
+                // webview survive, so the panel button brings it back exactly
+                // where it was rather than as a fresh window in a default spot.
+                //
+                // ⚠ **The MAIN window still closes.** A `prevent_close` that
+                // could not tell "the producer closed a panel" from "the
+                // application is exiting" would be an application that cannot
+                // be quit.
+                if is_panel_window(window.label(), MAIN_WINDOW) {
+                    api.prevent_close();
+                    let _ = window.hide();
+                    // ⛔ **And the application is told.** This is the one way a
+                    // panel can vanish that no page asked for, so without this
+                    // the main window would go on believing the region was
+                    // elsewhere and would never draw it again — a region a
+                    // producer could not get back without restarting.
+                    broadcast_panels(&window.app_handle().clone());
                 }
             }
         })

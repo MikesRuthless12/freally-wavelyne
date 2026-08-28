@@ -15,14 +15,15 @@
 //! [`move_notes`] with forty ids, which becomes one operation with forty edits
 //! and one undo press — not forty calls to a single-note mover.
 
-use crate::clip::{Clip, ClipContent, Fade, GainPoint, StretchMode};
+use crate::automation::{AutomationLane, AutomationMode, AutomationPoint, AutomationTarget};
+use crate::clip::{Clip, ClipContent, Fade, FadeCurve, GainPoint, StretchMode};
 use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
 };
 use crate::project::{Marker, Project, ProjectSettings, TempoMark, TimeSigMark};
 use crate::source::{AudioSource, CcLane, CcPoint, MidiSource, Note};
-use crate::track::{DeviceChain, Track, TrackKind};
+use crate::track::{DeviceChain, DrumLane, Track, TrackKind};
 
 /// One edit, with the `before` left for [`crate::Project::apply`] to fill in.
 ///
@@ -572,6 +573,7 @@ pub fn place_pattern(
         muted: false,
         gain_points: Vec::new(),
         dc_offset: 0.0,
+        take_lane: 0,
         content: ClipContent::Midi {
             source_id: source,
             transpose_semis: 0,
@@ -606,6 +608,7 @@ pub fn audio_clip(
         muted: false,
         gain_points: Vec::new(),
         dc_offset: 0.0,
+        take_lane: 0,
         content: ClipContent::Audio {
             source_id: source,
             source_start_frame: 0,
@@ -851,7 +854,17 @@ pub enum AudioClipEdit {
     DcOffset(f32),
 }
 
-/// ⛔ **A take lands, and what it covers gets out of the way** — one gesture.
+/// ⛔ **A take lands and what it covers is CLEARED** — the destructive landing.
+///
+/// ⛔ **SUPERSEDED BY [`record_take`], and kept for one reason.** Recording no
+/// longer calls this: a take goes on its own lane and the comp chooses it, so
+/// the earlier take survives whole rather than being trimmed and split. This is
+/// still the right builder for *"put this here and make room"* — a drag that
+/// drops a clip onto occupied bars — and `clear_span` underneath it is what
+/// every one of those wants.
+///
+/// ⚠ If a second caller never appears, this is dead weight and should go. It
+/// is named here rather than quietly kept.
 ///
 /// Owner's requirement, 2026-08-27: *"when you start a new recording it should
 /// overwrite the old recording in real-time"*. Before this, a second take over
@@ -921,6 +934,95 @@ pub fn split_clip(project: &Project, id: ClipId, at_tick: u64) -> Option<Gesture
             edit(Target::Clip { id: right.id }, Value::Clip(Box::new(right))),
         ],
     ))
+}
+
+/// ⛔ **THE CUT** — one blade stroke, one operation — TASK-061, FR-020.
+///
+/// *"A blade stroke across the arrangement splits **every clip it crosses** at
+/// the exact intersection, and the stroke's angle sets the crossfade slope."*
+///
+/// ⛔ **ONE UNDO STEP, however many clips it crossed.** § F-09: *"Never produce
+/// more than one undo step."* That is why the whole stroke arrives here as a
+/// list and leaves as one gesture — a caller looping over `split_clip` would
+/// give a producer thirty presses of undo for one stroke.
+///
+/// ⛔ **The crossfade is clamped PER CLIP** to what that clip's two halves can
+/// support, by `cut::supportable`. A fade longer than either side reaches past
+/// the material it is fading.
+///
+/// ⚠ **Locked or muted clips are skipped**, and a cut that would fall on an
+/// edge is skipped too — a split at a clip's own boundary is not a split. What
+/// was skipped is the difference between what was asked for and the answer's
+/// length, which is what the readout reports.
+#[must_use]
+pub fn cut(project: &Project, cuts: &[crate::cut::CutAt]) -> Gesture {
+    let mut edits = Vec::with_capacity(cuts.len() * 2);
+    for at in cuts {
+        let Some(clip) = project.clip(at.clip) else {
+            continue;
+        };
+        // ⚠ A muted clip is one a producer has set aside; slicing it would be
+        // an edit they did not ask for and cannot see.
+        if clip.muted {
+            continue;
+        }
+        if at.tick <= clip.start_tick || at.tick >= clip.end_tick() {
+            continue;
+        }
+
+        // ⚠ **Milliseconds to ticks HERE**, over the project's own tempo map.
+        // The page sends a duration because a tick is only a time once a map
+        // says so, and the map is on this side — § 5.
+        //
+        // ⛔ **And the duration is CLAMPED, because the page is untrusted.**
+        // The stroke's geometry is worked out on the page — it is the surface
+        // that knows where the pointer went — so this side cannot re-derive it.
+        // What it can do is refuse a length no stroke could have produced:
+        // `MAX_CROSSFADE_MS` is the ceiling `crossfade_ms` itself observes, and
+        // a `.ronin` or a compromised page could otherwise ask for a fade of any
+        // length at all. ⚠ Named by the Phase Gate 5 review, which pointed out
+        // that the Rust copy of the geometry had no caller while the page's did.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let asked = f64::from(at.crossfade_ms).clamp(0.0, crate::cut::MAX_CROSSFADE_MS);
+        let wanted = crate::timeline::tick_at(
+            project.seconds_at(at.tick) + asked / 1_000.0,
+            project.ppq(),
+            project.tempo_map(),
+        )
+        .saturating_sub(at.tick);
+
+        // ⛔ **Clamped to what BOTH halves can hold**, per clip.
+        let room = crate::cut::supportable(
+            wanted,
+            at.tick.saturating_sub(clip.start_tick),
+            clip.end_tick().saturating_sub(at.tick),
+        );
+        let half = room / 2;
+
+        // ⚠ The fade is CENTRED on the split: the left half ends with a fade
+        // out and the right begins with a fade in, each of half the length. An
+        // equal-power pair is what stops the join dipping — see `FadeCurve`.
+        let mut left = head_of(clip, at.tick);
+        left.fade_out = Fade {
+            length_ticks: half,
+            curve: FadeCurve::EqualPower,
+        };
+        let mut right = tail_of(clip, at.tick, ClipId::new());
+        right.fade_in = Fade {
+            length_ticks: half,
+            curve: FadeCurve::EqualPower,
+        };
+
+        edits.push(edit(
+            Target::Clip { id: at.clip },
+            Value::Clip(Box::new(left)),
+        ));
+        edits.push(edit(
+            Target::Clip { id: right.id },
+            Value::Clip(Box::new(right)),
+        ));
+    }
+    (OpKind::TrimClip, edits)
 }
 
 /// ⛔ **Copies clips**, as `Ctrl`/`Cmd`-drag does — one operation for the whole
@@ -1273,6 +1375,517 @@ pub fn remove_cc_lane(source: MidiSourceId, controller: u8) -> Gesture {
     (
         OpKind::EditNotes,
         vec![edit(Target::CcLane { source, controller }, Value::Absent)],
+    )
+}
+
+/// ⛔ **Writes one automation lane, whole** — TASK-058, FR-021.
+///
+/// ⛔ **A drawn curve is ONE operation and ONE press of undo**, however many
+/// points the pointer laid down. That is why the lane is written whole rather
+/// than point by point, and it is the same rule a controller lane follows.
+///
+/// ⚠ Sorted here rather than by a caller remembering to: a drawing gesture
+/// produces points in whatever order the pointer moved, and `check` refuses an
+/// unsorted lane because the audio thread binary-searches it.
+#[must_use]
+pub fn set_automation(
+    project: &Project,
+    track: TrackId,
+    target: AutomationTarget,
+    points: Vec<AutomationPoint>,
+) -> Gesture {
+    let mut points = points;
+    points.sort_by_key(|point| point.tick);
+    // ⛔ **The lane's Kata stamps SURVIVE a redraw of its points.** Drawing
+    // over a lane must not silently unstamp the shapes on it — that is the
+    // copy-versus-reference bug wearing a different hat.
+    let stamps = project
+        .track(track)
+        .and_then(|held| held.automation.iter().find(|lane| lane.target == target))
+        .map(|lane| lane.stamps.clone())
+        .unwrap_or_default();
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Automation { track, target },
+            Value::Automation(Box::new(AutomationLane {
+                target,
+                points,
+                stamps,
+            })),
+        )],
+    )
+}
+
+/// ⛔ **Forks the session from a moment** — TASK-063, FR-024.
+///
+/// ⛔ **NOTHING IS DISCARDED.** § F-10: *"Never silently discard the future
+/// when a branch is made — both survive, and the branch records where it
+/// forked."* This writes a record of the fork; the log it forked from is
+/// untouched, which is what makes *"still have the ruined version to compare"*
+/// true rather than a promise.
+#[must_use]
+pub fn branch(
+    name: impl Into<String>,
+    forked_from_lamport: u64,
+    created_at: i64,
+) -> (crate::rewind::Branch, Gesture) {
+    let made = crate::rewind::Branch {
+        id: crate::id::BranchId::new(),
+        name: name.into(),
+        forked_from_lamport,
+        created_at,
+    };
+    let gesture = (
+        OpKind::EditProject,
+        vec![edit(
+            Target::Branch { id: made.id },
+            Value::Branch(Box::new(made.clone())),
+        )],
+    );
+    (made, gesture)
+}
+
+/// ⛔ **Removes a branch record.**
+///
+/// ⚠ It removes the RECORD, not the work: the operations that branch forked
+/// from are in the log either way. A branch is a bookmark on the session's own
+/// history.
+#[must_use]
+pub fn remove_branch(id: crate::id::BranchId) -> Gesture {
+    (
+        OpKind::EditProject,
+        vec![edit(Target::Branch { id }, Value::Absent)],
+    )
+}
+
+/// ⛔ **Saves a drawn shape as a named Kata** — TASK-062, FR-023.
+///
+/// ⛔ **Editing it later reaches every stamp**, because a stamp holds the id
+/// rather than a copy. That is the whole feature, and it costs nothing at the
+/// call site — the same builder writes both the first save and every edit.
+#[must_use]
+pub fn set_kata(kata: crate::kata::Kata) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Kata { id: kata.id },
+            Value::Kata(Box::new(kata)),
+        )],
+    )
+}
+
+/// ⛔ **Deletes a Kata.**
+///
+/// ⚠ **The GUARD is the surface's**, not this builder's. § F-12: *"Never
+/// delete a Kata that stamps reference without offering Detach all."* Ask
+/// `Project::stamps_of` first; this does what it is told.
+#[must_use]
+pub fn remove_kata(id: crate::id::KataId) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(Target::Kata { id }, Value::Absent)],
+    )
+}
+
+/// ⛔ **A shape drawn from a lane's own points** — § F-12's *Save as Kata…*.
+///
+/// ⚠ The span's points are normalised to 0-to-1 on both axes, which is what
+/// lets one shape stamp onto a fader, a filter and a send without meaning three
+/// different things.
+///
+/// # Errors
+/// Returns `None` when the span holds no points to save.
+#[must_use]
+pub fn kata_from(
+    points: &[AutomationPoint],
+    from_tick: u64,
+    to_tick: u64,
+    name: impl Into<String>,
+    length_beats: f32,
+) -> Option<crate::kata::Kata> {
+    if to_tick <= from_tick {
+        return None;
+    }
+    let span = to_tick - from_tick;
+    let inside: Vec<crate::kata::KataPoint> = points
+        .iter()
+        .filter(|point| point.tick >= from_tick && point.tick <= to_tick)
+        .map(|point| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (point.tick - from_tick) as f32 / span as f32;
+            crate::kata::KataPoint {
+                t: t.clamp(0.0, 1.0),
+                v: point.value.clamp(0.0, 1.0),
+                curve: point.curve,
+            }
+        })
+        .collect();
+    if inside.is_empty() {
+        return None;
+    }
+    Some(crate::kata::Kata {
+        id: crate::id::KataId::new(),
+        name: name.into(),
+        points: inside,
+        length_beats: if length_beats.is_finite() && length_beats > 0.0 {
+            length_beats.min(crate::kata::MAX_LENGTH_BEATS)
+        } else {
+            4.0
+        },
+        sync: crate::kata::KataSync::Beats,
+    })
+}
+
+/// ⛔ **Stamps a Kata onto a lane** — TASK-062, FR-023.
+///
+/// ⛔ **A REFERENCE, not a copy.** The stamp carries the Kata's id; editing the
+/// shape changes every stamp of it everywhere, with no other work. § F-12 names
+/// the copy-on-stamp implementation as the bug this exists to avoid.
+#[must_use]
+pub fn stamp_kata(
+    project: &Project,
+    track: TrackId,
+    target: AutomationTarget,
+    stamp: crate::kata::Stamp,
+) -> Gesture {
+    let held = project
+        .track(track)
+        .and_then(|held| held.automation.iter().find(|lane| lane.target == target));
+    let points = held.map(|lane| lane.points.clone()).unwrap_or_default();
+    let mut stamps = held.map(|lane| lane.stamps.clone()).unwrap_or_default();
+    stamps.push(stamp);
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Automation { track, target },
+            Value::Automation(Box::new(AutomationLane {
+                target,
+                points,
+                stamps,
+            })),
+        )],
+    )
+}
+
+/// ⛔ **Detaches every stamp on a lane into plain points** — § F-12's *Detach*.
+///
+/// ⚠ The points render identically, which is what makes detaching safe: a
+/// producer who wants the shape without the link keeps the sound.
+#[must_use]
+pub fn detach_stamps(
+    project: &Project,
+    track: TrackId,
+    target: AutomationTarget,
+    resolution: usize,
+) -> Option<Gesture> {
+    let lane = project
+        .track(track)?
+        .automation
+        .iter()
+        .find(|lane| lane.target == target)?;
+
+    let mut points = lane.points.clone();
+    for stamp in &lane.stamps {
+        let Some(kata) = project.kata(stamp.kata) else {
+            continue;
+        };
+        points.extend(crate::kata::detach(kata, stamp, resolution));
+    }
+    points.sort_by_key(|point| point.tick);
+    // ⚠ Two points at one tick is a legal STEP everywhere else, but a detach
+    // that produced one would be a step nobody drew.
+    points.dedup_by_key(|point| point.tick);
+
+    Some((
+        OpKind::EditTrack,
+        vec![edit(
+            Target::Automation { track, target },
+            Value::Automation(Box::new(AutomationLane {
+                target,
+                points,
+                stamps: Vec::new(),
+            })),
+        )],
+    ))
+}
+
+/// ⛔ **Stops a parameter being automated at all.**
+///
+/// ⚠ Different from automating it to zero, and removing a lane that is not
+/// there changes nothing rather than failing — two peers clearing the same curve
+/// must not make one of them fail.
+#[must_use]
+pub fn remove_automation(track: TrackId, target: AutomationTarget) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(Target::Automation { track, target }, Value::Absent)],
+    )
+}
+
+/// ⛔ **Sets how a track follows its automation** — read, write, latch, touch.
+#[must_use]
+pub fn set_automation_mode(id: TrackId, mode: AutomationMode) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::AutomationMode,
+            },
+            Value::Text(
+                serde_json::to_value(mode)
+                    .ok()
+                    .and_then(|value| value.as_str().map(str::to_owned))
+                    .unwrap_or_default(),
+            ),
+        )],
+    )
+}
+
+/// ⛔ **Deletes ONE take, and its audio with it** — TASK-060, FR-019.
+///
+/// ⛔ **The ONLY way a take is ever lost.** F-13: *"Never prune automatically,
+/// by age, by count or by size."* Comping does not delete, re-recording does
+/// not delete, flattening does not delete, saving does not delete. This does,
+/// and the surface that calls it confirms first.
+///
+/// ⛔ **The audio goes too, and only when nothing else plays it.** A source
+/// still referenced by another clip stays: a take a producer deleted must not
+/// silence a clip they kept.
+///
+/// ⚠ It also takes the deleted take's span back OUT of the comp when the comp
+/// was pointing at it — otherwise the choice would name a lane whose take is
+/// gone, and the span would fall through to whatever else is there.
+///
+/// # Errors
+/// Returns `None` when there is no such clip.
+#[must_use]
+pub fn delete_take(project: &Project, id: ClipId) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    let track_id = clip.track_id;
+    let lane = clip.take_lane;
+    let (from, to) = (clip.start_tick, clip.end_tick());
+    let source = clip.content.audio_source();
+
+    let mut edits = vec![edit(Target::Clip { id }, Value::Absent)];
+
+    // ⚠ The comp first, so the span stops naming a lane that is about to be
+    // empty. Same operation, so one press of undo puts both back.
+    if let Some(track) = project.track(track_id) {
+        if crate::takes::comp_at(&track.comp, from) == Some(lane) {
+            let (_, mut cleared) = set_comp(track_id, crate::takes::clear(&track.comp, from, to));
+            edits.append(&mut cleared);
+        }
+    }
+
+    // ⛔ **Only when nothing else plays it.** A source shared with another clip
+    // is one another clip needs.
+    if let Some(source) = source {
+        // ⚠ On this TRACK. A source shared across tracks is a case the model
+        // allows and nothing in the product creates — and looking at every clip
+        // in the session is the walk `two_hundred_tracks` measured at 119 ms.
+        let others = project
+            .clips_on(track_id)
+            .iter()
+            .filter(|other| other.id != id && other.content.audio_source() == Some(source))
+            .count();
+        if others == 0 {
+            edits.push(edit(Target::AudioSource { id: source }, Value::Absent));
+        }
+    }
+
+    Some((OpKind::RemoveClip, edits))
+}
+
+/// ⛔ **One swipe across the take lanes** — TASK-059, FR-021.
+///
+/// *"Choose per region with a drag."* ⛔ **One operation and one press of undo**,
+/// however many regions the swipe split, replaced or joined — see
+/// `takes::swipe`, which is the only thing that builds a comp.
+///
+/// # Errors
+/// Returns `None` when the track is not there.
+#[must_use]
+pub fn comp_swipe(
+    project: &Project,
+    track: TrackId,
+    from_tick: u64,
+    to_tick: u64,
+    lane: u32,
+) -> Option<Gesture> {
+    let held = project.track(track)?;
+    let regions = crate::takes::swipe(&held.comp, from_tick, to_tick, lane);
+    Some(set_comp(track, regions))
+}
+
+/// ⛔ **Takes one span back out of the comp**, leaving it unchosen.
+///
+/// ⚠ Different from choosing lane 0 — see `takes::comp_at`.
+#[must_use]
+pub fn comp_clear(
+    project: &Project,
+    track: TrackId,
+    from_tick: u64,
+    to_tick: u64,
+) -> Option<Gesture> {
+    let held = project.track(track)?;
+    Some(set_comp(
+        track,
+        crate::takes::clear(&held.comp, from_tick, to_tick),
+    ))
+}
+
+/// Writes a comp, whole. ⚠ Prefer `comp_swipe`, which keeps the rules.
+#[must_use]
+pub fn set_comp(id: TrackId, regions: Vec<crate::takes::CompRegion>) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::Comp,
+            },
+            Value::Comp(regions),
+        )],
+    )
+}
+
+/// ⛔ **Sets how long a crossfade sits at each comp seam.**
+#[must_use]
+pub fn set_comp_crossfade(id: TrackId, ticks: u64) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::CompCrossfade,
+            },
+            Value::Ticks(ticks),
+        )],
+    )
+}
+
+/// ⛔ **Moves a clip to a take lane.**
+#[must_use]
+pub fn set_take_lane(id: ClipId, lane: u32) -> Gesture {
+    (
+        OpKind::EditClip,
+        vec![edit(
+            Target::ClipField {
+                id,
+                field: ClipField::TakeLane,
+            },
+            Value::Int(i64::from(lane)),
+        )],
+    )
+}
+
+/// ⛔ **The first take lane on this track that is free over a span.**
+///
+/// ⚠ **Free over the SPAN, not free everywhere.** Two takes of different
+/// lines can share a lane, which is what stops a session of thirty punch-ins
+/// becoming thirty rows a producer has to scroll past.
+#[must_use]
+pub fn next_take_lane(project: &Project, track: TrackId, from_tick: u64, to_tick: u64) -> u32 {
+    let mut taken = std::collections::BTreeSet::new();
+    for clip in project.clips_between(track, from_tick, to_tick) {
+        taken.insert(clip.take_lane);
+    }
+    (0..crate::takes::MAX_TAKE_LANES)
+        .find(|lane| !taken.contains(lane))
+        // ⚠ Every lane is full, which needs a hundred and twenty-eight takes
+        // of one line. The last one is reused rather than the take being lost.
+        .unwrap_or(crate::takes::MAX_TAKE_LANES - 1)
+}
+
+/// ⛔ **A take lands on its own lane, and the comp chooses it** — TASK-059.
+///
+/// ⛔ **NOTHING IS TRIMMED, SPLIT OR REPLACED.** That is the whole difference
+/// from `record_over`: the earlier takes stay exactly where they were, on the
+/// lanes they were recorded into, and what changes is which lane is *heard*.
+/// One operation, and one press of undo puts the choice back.
+///
+/// ⚠ The new take is chosen automatically, because a producer who has just
+/// sung something wants to hear it — but every earlier take is one swipe away.
+#[must_use]
+pub fn record_take(
+    project: &Project,
+    source: AudioSource,
+    track_id: TrackId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Gesture {
+    let end_tick = start_tick.saturating_add(length_ticks);
+    let lane = next_take_lane(project, track_id, start_tick, end_tick);
+
+    let (_, mut edits) = import_audio(source, track_id, start_tick, length_ticks, name);
+    // ⚠ The clip's lane is set in the SAME operation, so a take is never
+    // momentarily on lane 0 competing with what is already there.
+    if let Some(id) = edits.iter().find_map(|edit| match &edit.target {
+        Target::Clip { id } => Some(*id),
+        _ => None,
+    }) {
+        let (_, mut lane_edit) = set_take_lane(id, lane);
+        edits.append(&mut lane_edit);
+    }
+
+    if let Some(held) = project.track(track_id) {
+        let (_, mut comp) = set_comp(
+            track_id,
+            crate::takes::swipe(&held.comp, start_tick, end_tick, lane),
+        );
+        edits.append(&mut comp);
+    }
+    (OpKind::AddClip, edits)
+}
+
+/// ⛔ **Says a track's notes are a drum kit** — TASK-057, FR-021.
+///
+/// ⚠ It changes which editor a clip on this track opens, and nothing else
+/// about the music. See `Track::drum_kit`.
+#[must_use]
+pub fn set_drum_kit(id: TrackId, on: bool) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::DrumKit,
+            },
+            Value::Bool(on),
+        )],
+    )
+}
+
+/// ⛔ **Writes one lane of a kit** — its name, its mute and its choke group.
+///
+/// ⚠ One target per PITCH, so two producers naming two voices of one kit do
+/// not contend — see `Target::DrumLane`.
+#[must_use]
+pub fn set_drum_lane(track: TrackId, lane: DrumLane) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::DrumLane {
+                track,
+                pitch: lane.pitch,
+            },
+            Value::DrumLane(Box::new(lane)),
+        )],
+    )
+}
+
+/// ⛔ **Takes a lane out**, back to being an ordinary voice.
+///
+/// ⚠ Removing one that is not there changes nothing rather than failing —
+/// two peers clearing the same voice must not make one of them fail.
+#[must_use]
+pub fn remove_drum_lane(track: TrackId, pitch: u8) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(Target::DrumLane { track, pitch }, Value::Absent)],
     )
 }
 

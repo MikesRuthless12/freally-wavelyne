@@ -3,4 +3,4 @@
 /**
  * One scalar field of a clip. See [`TrackField`] for why the list is short.
  */
-export type ClipField = "startTick" | "lengthTicks" | "contentOffsetTicks" | "gainDb" | "muted" | "name" | "loopEnabled" | "transposeSemis";
+export type ClipField = "startTick" | "lengthTicks" | "contentOffsetTicks" | "gainDb" | "muted" | "name" | "loopEnabled" | "transposeSemis" | "takeLane";
