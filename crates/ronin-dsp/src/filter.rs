@@ -613,6 +613,107 @@ impl LinkwitzRiley {
     }
 }
 
+/// ⛔ **A cascade of first-order all-passes** — dispersion, which is what makes
+/// a spring drip.
+///
+/// ▶ **A spring is a delay line whose speed depends on frequency.** A wave
+/// travelling down a helical spring arrives late at the bottom and early at the
+/// top, so an impulse comes back as a downward *chirp* — the sound everybody
+/// recognises as a spring reverb and nobody can get from a delay line. The
+/// mechanism is dispersion: group delay that falls with frequency.
+///
+/// ⛔ **A Schroeder all-pass is NOT this.** [`crate::delay::AllPass`] has a
+/// delay line in it and its group delay *oscillates* around that delay with
+/// frequency rather than falling — a cascade of them diffuses, which is a
+/// different job. Building a spring out of them gives a chirp that goes the
+/// wrong way, which is how this was found.
+///
+/// ⚠ **One pole each, and the whole design is in the coefficient.** For
+/// `H(z) = (z⁻¹ − a)/(1 − a·z⁻¹)` the group delay is
+/// `(1 − a²) / (1 + a² − 2a·cos ω)` — highest at DC, falling monotonically to
+/// Nyquist, and the *ratio* between two frequencies depends only on `a`. See
+/// [`Dispersion::group_delay_samples`], which is that formula and is what the
+/// gate measures against.
+///
+/// ⛔ **The MINUS in the numerator is the whole direction of the chirp.** ▶ The
+/// obvious-looking `(a + z⁻¹)/(1 + a·z⁻¹)` puts the pole at `−a`, near Nyquist,
+/// and its group delay is largest at the TOP of the band — a spring that drips
+/// upwards. It was written that way first, and only
+/// `the_group_delay_formula_is_the_group_delay_the_audio_has` found it: the
+/// formula said 454 samples at 500 Hz and the filter delivered 36.
+#[derive(Clone, Debug, Default)]
+pub struct Dispersion {
+    /// `x[n−1]` and `y[n−1]` per section.
+    state: Vec<[f64; 2]>,
+    /// The pole, `0.0 ..= 1.0`. Larger disperses more.
+    coefficient: f64,
+}
+
+impl Dispersion {
+    /// A chain of `sections` at `coefficient`. ⛔ Allocates.
+    #[must_use]
+    pub fn new(sections: usize, coefficient: f64) -> Self {
+        Self {
+            state: vec![[0.0; 2]; sections],
+            coefficient: coefficient.clamp(0.0, 0.999),
+        }
+    }
+
+    /// How many sections it has.
+    #[must_use]
+    pub fn sections(&self) -> usize {
+        self.state.len()
+    }
+
+    /// Move the pole. ⚠ Keeps the state: this is a control, not a rebuild.
+    pub fn set_coefficient(&mut self, coefficient: f64) {
+        self.coefficient = coefficient.clamp(0.0, 0.999);
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        for section in &mut self.state {
+            *section = [0.0; 2];
+        }
+    }
+
+    /// ⛔ **The whole chain's group delay at one frequency**, in samples.
+    ///
+    /// ⚠ Analytic rather than measured, and it is the same number the audio
+    /// path produces — *"when two pieces of code can answer the same question,
+    /// add a test that they agree."*
+    #[must_use]
+    pub fn group_delay_samples(&self, freq_hz: f64, sample_rate: f64) -> f64 {
+        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+        let a = self.coefficient;
+        let denominator = a.mul_add(a, 1.0) - 2.0 * a * omega.cos();
+        if denominator <= 1e-12 {
+            return 0.0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let sections = self.state.len() as f64;
+        sections * a.mul_add(-a, 1.0) / denominator
+    }
+
+    /// One sample through every section.
+    ///
+    /// ⚠ The one-multiply all-pass form: `y = a·(y₋₁ − x) + x₋₁`. Two adds and
+    /// one multiply per section, which is what makes a hundred of them per
+    /// sample affordable. ⛔ Note the order inside the bracket — see the type's
+    /// note on which sign puts the pole where.
+    pub fn process(&mut self, input: f64) -> f64 {
+        let a = self.coefficient;
+        let mut signal = input;
+        for section in &mut self.state {
+            let out = a.mul_add(section[1] - signal, section[0]);
+            section[0] = signal;
+            section[1] = out;
+            signal = out;
+        }
+        signal
+    }
+}
+
 /// ⛔ **A pair of all-pass chains 90° apart** — the analytic signal, in IIR.
 ///
 /// ▶ **What it is for.** A phase rotation that is not a delay: turning a
@@ -1112,6 +1213,84 @@ mod tests {
         #[allow(clippy::cast_precision_loss)]
         let length = signal.len() as f64;
         2.0 * real.hypot(imag) / length
+    }
+
+    #[test]
+    fn dispersion_delays_the_bass_more_than_the_top() {
+        // ⛔⛔ **THE MECHANISM A SPRING REVERB IS**, and the direction is the
+        // whole thing. ▶ A cascade of Schroeder all-passes was tried first and
+        // chirps UPWARDS — its group delay oscillates around its delay rather
+        // than falling — so a spring built from one drips backwards. Nothing
+        // but a measurement in two bands would have caught it.
+        let chain = Dispersion::new(120, 0.780_649);
+        let low = chain.group_delay_samples(500.0, RATE);
+        let high = chain.group_delay_samples(4_000.0, RATE);
+        assert!(
+            low > high * 4.5,
+            "500 Hz was delayed {low:.1} samples and 4 kHz {high:.1} — that is not a chirp"
+        );
+    }
+
+    #[test]
+    fn the_group_delay_formula_is_the_group_delay_the_audio_has() {
+        // ⛔ *"When two pieces of code can answer the same question, add a test
+        // that they agree."* The formula is what `Coil` designs against and
+        // what the gate reads; the audio path is what a producer hears. A
+        // formula that drifted from the filter would be a spring whose panel
+        // and sound disagree.
+        //
+        // ⚠ Measured as the centre of energy of the band-limited impulse
+        // response, which is group delay without differentiating a noisy phase.
+        let sections = 60;
+        let coefficient = 0.78;
+        let mut chain = Dispersion::new(sections, coefficient);
+        let frames = 1 << 14;
+        let response: Vec<f64> = (0..frames)
+            .map(|n| chain.process(if n == 0 { 1.0 } else { 0.0 }))
+            .collect();
+
+        for probe in [500.0_f64, 1_000.0, 4_000.0] {
+            let q = core::f64::consts::FRAC_1_SQRT_2;
+            let mut pass = Svf::new(Band::high_pass(probe * 0.7, q), RATE);
+            let mut stop = Svf::new(Band::low_pass(probe * 1.4, q), RATE);
+            let mut weighted = 0.0;
+            let mut total = 0.0;
+            for (index, sample) in response.iter().enumerate() {
+                let banded = stop.process(pass.process(*sample));
+                let energy = banded * banded;
+                #[allow(clippy::cast_precision_loss)]
+                {
+                    weighted += energy * index as f64;
+                }
+                total += energy;
+            }
+            let measured = weighted / total;
+            let predicted = Dispersion::new(sections, coefficient).group_delay_samples(probe, RATE);
+            // ⚠ The band is an octave wide and the group delay changes across
+            // it, so the tolerance is a fifth rather than a percent.
+            assert!(
+                (measured - predicted).abs() < predicted * 0.25,
+                "at {probe} Hz the formula says {predicted:.1} samples and the filter did {measured:.1}"
+            );
+        }
+    }
+
+    #[test]
+    fn dispersion_is_all_pass() {
+        // ⚠ The property that lets a hundred of them sit in a signal path: they
+        // move energy in time and never in level.
+        let mut chain = Dispersion::new(40, 0.8);
+        let frames = 1 << 14;
+        let out: Vec<f64> = (0..frames)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 1_000.0 * n as f64 / RATE;
+                chain.process(0.5 * phase.sin())
+            })
+            .collect();
+        let measured = magnitude_at(&out[frames / 2..], 1_000.0, RATE);
+        let db = 20.0 * (measured / 0.5).log10();
+        assert!(db.abs() < 0.05, "the chain moved the level by {db:.4} dB");
     }
 
     #[test]

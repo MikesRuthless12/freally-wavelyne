@@ -16,17 +16,18 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔ **Nineteen of the seventy-five are built.** The roster is 75 and the honest
+⛔ **Twenty-two of the seventy-five are built.** The roster is 75 and the honest
 figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
 are asserted in the code so neither can drift from a document. The other
-fifty-six appear in the browser named and greyed, with no controls at all — a
+fifty-three appear in the browser named and greyed, with no controls at all — a
 control list without the DSP that gives its numbers meaning would be invented
 ranges that look authoritative.
 
-**The nineteen:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`, `Weld`,
-`Strata`, `Parry` and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp` and `Fold`
-(drive), `Peen` and `Quench` (shaping), `Relay` and `Veer` (time), `Edge`
-(filter), `Stance` (utility), `Crucible` (instrument).
+**The twenty-two:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`,
+`Weld`, `Strata`, `Parry` and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp`
+and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay` and `Veer` (time),
+`Chamber`, `Foil` and `Coil` (reverbs), `Edge` (filter), `Stance` (utility),
+`Crucible` (instrument).
 
 - **`Temper` boosts and cuts the same frequency and does not cancel.** That is
   the whole point of a passive program equaliser and it is the part every
@@ -43,6 +44,20 @@ ranges that look authoritative.
   than run at unity, because a phase rotator and a crossover are all-pass
   networks, and an all-pass left running smears every transient on the track for
   a control nobody touched.
+- **Three reverbs, one tank, and "two seconds" means two seconds in all of
+  them.** `Chamber`, `Foil` and `Coil` share a sixteen-line feedback delay
+  network with an orthogonal mixing matrix, so the decay time is set by the
+  decay control and by nothing else: measured RT60 lands **within 5 %** of what
+  the panel says from 0.2 seconds to 12.
+- **`Coil` drips, and the drip is the mechanism rather than an impression of
+  it.** A spring carries low frequencies more slowly than high ones, so an
+  impulse comes back as a downward chirp; each spring is 120 dispersive
+  all-pass stages, which puts 38 ms of delay on 500 Hz against 7.6 ms on 4 kHz.
+  The tank has one set of springs and two pickups, which is where its stereo
+  comes from — not from running the whole thing twice.
+- **`Foil`'s bass does not ring longer than its top**, which is the one thing
+  that separates a plate from a small hall and the thing every plate emulation
+  gets wrong.
 
 - **They make a sound in the application, not only in a test.** A device on a
   track is built when the render plan is, runs between the strip's sum and its
@@ -94,8 +109,14 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Fifty-six devices.** The instruments, the note devices, the seventeen
-  signature devices and ten of the core effects are declared and not written.
+- **Fifty-three devices.** The instruments, the note devices, the seventeen
+  signature devices and seven of the core effects are declared and not written.
+- **`Foil` and `Coil` behave like a plate and a spring; they are not solutions
+  of the physics.** The specification asks for several thousand resonators from
+  the dispersive thin-plate equation and for three tanks of modelled stages.
+  What is built is the shared reverb tank shaped to behave like each, with
+  `Coil`'s dispersion being the real mechanism and `Foil`'s mode spacing making
+  no claim to follow the plate law.
 - **`Strata` has no linear-phase crossover mode**, where its specification asks
   for one at 4096 taps and 2048 samples of latency. So there is no Filter Mode
   selector on the panel either — a selector with one working position is worse

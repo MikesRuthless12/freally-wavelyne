@@ -48,6 +48,7 @@ pub mod delay;
 pub mod device;
 pub mod devices;
 pub mod envelope;
+pub mod fdn;
 pub mod fft;
 pub mod filter;
 pub mod level;

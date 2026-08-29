@@ -30,6 +30,7 @@ mod eq;
 pub mod instrument;
 mod multiband;
 mod resonant;
+mod reverb;
 mod stereo;
 mod time;
 
@@ -54,6 +55,9 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "veer" => Box::new(time::Veer::new(spec)),
         "edge" => Box::new(resonant::Edge::new(spec)),
         "stance" => Box::new(stereo::Stance::new(spec)),
+        "chamber" => Box::new(reverb::Chamber::new(spec)),
+        "foil" => Box::new(reverb::Foil::new(spec)),
+        "coil" => Box::new(reverb::Coil::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })
