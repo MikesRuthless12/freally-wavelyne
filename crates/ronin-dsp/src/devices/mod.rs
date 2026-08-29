@@ -32,6 +32,7 @@ mod eq;
 pub mod instrument;
 mod multiband;
 mod note;
+mod percussion;
 mod resonant;
 mod reverb;
 mod stereo;
@@ -79,6 +80,9 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "rake" => Box::new(note::Rake::new(spec)),
         "turn" => Box::new(note::Turn::new(spec)),
         "approach" => Box::new(note::Approach::new(spec)),
+        "skin" => Box::new(percussion::Skin::new(spec)),
+        "bronze" => Box::new(percussion::Bronze::new(spec)),
+        "sideband" => Box::new(percussion::Sideband::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })

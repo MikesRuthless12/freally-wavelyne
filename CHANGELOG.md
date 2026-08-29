@@ -16,12 +16,12 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, and eleven of the sixteen note
-devices — forty of the seventy-five. ▶ The core 28 is the whole of what the
+⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
+devices and four instruments — forty-three of the seventy-five. ▶ The core 28 is the whole of what the
 specification calls "everything a producer needs to finish a record without
 reaching for somebody else's plugin". The roster is 75 and the honest figure is
 what `ronin_dsp::registry::implemented_count()` answers; both numbers are
-asserted in the code so neither can drift from a document. The other thirty-five
+asserted in the code so neither can drift from a document. The other thirty-two
 appear in the browser named and greyed, with no controls at all — a control list
 without the DSP that gives its numbers meaning would be invented ranges that
 look authoritative.
@@ -33,7 +33,26 @@ look authoritative.
 **Modulation and filter:** `Shoal`, `Veer`, `Comb`, `Edge`. **Utility:**
 `Stance`. **Instrument:** `Crucible`. **Note devices:** `Runner`, `Stack`,
 `Hone`, `Weight`, `Hold`, `Scatter`, `Trail`, `Hand`, `Approach`, `Rake`,
-`Turn`.
+`Turn`. **Percussion:** `Skin`, `Bronze`, `Sideband`.
+
+### Added — three drum voices that are modelled, not sampled (Phase 7, SP-02)
+
+- **`Skin` is a struck membrane, not a sample.** Its partials are the Bessel
+  zeros — the second is 1.59 times the first, not twice it, which is the whole
+  difference between a drum and a pitched note. Where the beater lands decides
+  which modes are excited, how hard it is decides how long it stays in contact,
+  and a snare's wires only rattle once the head moves enough to throw them off
+  it. **A kick holds its pitch to a cent over a four-second decay.**
+- **`Bronze` is a dispersive plate.** Sixty-four partials that pull apart as they
+  climb, which is why a cymbal is a wash and a string is a chord. A hi-hat's
+  pedal really clamps it: closed, the tail is more than twenty decibels shorter,
+  and the move takes the time the Closure control says.
+- **`Sideband` is four-operator FM** across eight algorithms, oversampled,
+  with its feedback operator held below unity in the DSP as well as on the panel
+  — a self-modulating operator at one is a noise generator that never comes back.
+- ⛔ **The same parameters render the same hit**, every time, on every machine.
+  Every generator is reseeded when the voice is reset rather than carrying on
+  from wherever it happened to be, so a bounce sounds like what was heard.
 
 ### Added — what happens to a part before it is played (Phase 7, AM-D1)
 
@@ -171,8 +190,18 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Thirty-five devices**: the thirteen instruments, the seventeen signature
-  devices and five of the sixteen note devices. ⚠ **Every core effect is built.**
+- **Thirty-two devices**: the nine remaining instruments, the seventeen
+  signature devices, five note devices and one utility. ⚠ **Every core effect is
+  built.**
+- ⛔ **The seven sample-based instruments are blocked on a seam, not on time.**
+  `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` all play
+  a *file*, and there is no way to hand a stock device one: a device is built
+  from a name and a list of numbers. That is the same shape the note devices were
+  in before this phase gave them a note stream — and saying so is worth more than
+  seven greyed panels with a shrug behind them.
+- **`Quiver` and `Muster` wrap other instruments**, and a device cannot contain a
+  device. **`Outpost` plays external hardware** and needs a MIDI port and an
+  audio return, neither of which reaches a device.
 - **Five note devices are blocked rather than unwritten, and for two different
   reasons.** `Weave`, `Yield`, `Revoice` and `Tread` read the project's chord
   track, the arrangement graph or another clip — none of which a device can see.

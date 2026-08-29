@@ -52,6 +52,7 @@ pub mod fdn;
 pub mod fft;
 pub mod filter;
 pub mod level;
+pub mod modal;
 pub mod oversample;
 pub mod registry;
 pub mod ring;

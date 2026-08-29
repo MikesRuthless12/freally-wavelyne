@@ -128,6 +128,23 @@ impl Band {
         }
     }
 
+    /// ⛔ **A band-pass at `freq_hz`.**
+    ///
+    /// ⚠ The SVF has the tap already — see `Coefficients` — and this is the
+    /// only thing missing to reach it by name. Every noise bed in
+    /// `devices::percussion` is one: a drum's snares and a clap's hands are
+    /// band-limited noise, and a low-pass over a high-pass would be two filters
+    /// where the core has one.
+    #[must_use]
+    pub fn band_pass(freq_hz: f64, q: f64) -> Self {
+        Self {
+            shape: Shape::BandPass,
+            freq_hz,
+            q,
+            gain_db: 0.0,
+        }
+    }
+
     /// A bell at `freq_hz`.
     #[must_use]
     pub fn bell(freq_hz: f64, q: f64, gain_db: f64) -> Self {
