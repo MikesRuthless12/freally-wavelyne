@@ -136,6 +136,25 @@ impl DeviceRack {
         }
     }
 
+    /// ⛔ **Run one block of NOTES through the device in `slot`.** The audio
+    /// thread.
+    ///
+    /// ⚠ A slot the rack does not have leaves the stream alone — which means
+    /// nothing is emitted, not that the input passes through. ⛔ That is
+    /// deliberate: a chain whose second device is missing should be the chain
+    /// without it, and the caller passes the input along by not calling this.
+    pub fn process_note_chain(
+        &mut self,
+        slot: usize,
+        stream: &mut ronin_dsp::device::NoteStream<'_>,
+    ) {
+        if let Some(device) = self.devices.get_mut(slot) {
+            device.process_notes(stream);
+        } else {
+            stream.pass_through();
+        }
+    }
+
     /// Empty every device's state. For a transport stop.
     pub fn reset(&mut self) {
         for device in &mut self.devices {

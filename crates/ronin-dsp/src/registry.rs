@@ -2195,6 +2195,566 @@ const SHOAL_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔ **The note-length divisions every note device offers.**
+///
+/// ⚠ **One table, and `devices::note::NOTE_DIVISIONS` holds the beats these
+/// labels name.** A producer who sets an arpeggiator to a sixteenth and a note
+/// echo to a sixteenth expects them to line up, and
+/// `the_division_labels_name_the_beats_the_dsp_uses` asserts they do.
+const NOTE_LENGTHS: &[&str] = &[
+    "1/1", "1/2", "1/4", "1/4T", "1/8", "1/8T", "1/16", "1/16T", "1/32",
+];
+
+/// The counts a control offering 1 to 6 shows.
+const ONE_TO_SIX: &[&str] = &["1", "2", "3", "4", "5", "6"];
+
+/// The counts a control offering 1 to 16 shows.
+///
+/// ⚠ A selector rather than a knob: a step count is a whole number a producer
+/// counts on their fingers, and a continuous control that could sit at 7.4 is
+/// one nobody can set to seven.
+const ONE_TO_SIXTEEN: &[&str] = &[
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
+];
+
+/// `Runner`'s controls, in panel order.
+const RUNNER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("rate", "Rate", NOTE_LENGTHS, 6.0),
+    ParamSpec::choice(
+        "mode",
+        "Mode",
+        &["Up", "Down", "Converge", "Order", "Random"],
+        0.0,
+    ),
+    ParamSpec::choice("octaves", "Octaves", ONE_TO_SIX, 0.0),
+    ParamSpec::new(
+        "gate",
+        "Gate",
+        Unit::Percent,
+        5.0,
+        400.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "swing",
+        "Swing",
+        Unit::Percent,
+        -75.0,
+        75.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("steps", "Steps", ONE_TO_SIXTEEN, 15.0),
+    ParamSpec::new(
+        "velocity",
+        "Velocity",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **Latch lets the held chord sound UNDER the pattern.** Without it an
+    // arpeggiator consumes what it is given, which is what an arpeggiator is —
+    // so this is the control that makes it an addition instead.
+    ParamSpec::choice("latch", "Latch", &["Off", "On"], 0.0),
+];
+
+/// `Weight`'s controls, in panel order.
+///
+/// ⚠ **Everything is in VELOCITY UNITS, not decibels.** A producer shaping a
+/// part thinks in the numbers the piano roll shows them; converting to decibels
+/// and back would put a threshold of "64" somewhere nobody can find.
+const WEIGHT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "gain",
+        "Gain",
+        Unit::None,
+        -64.0,
+        64.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "threshold",
+        "Threshold",
+        Unit::None,
+        1.0,
+        127.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "ratio",
+        "Ratio",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "knee",
+        "Knee",
+        Unit::None,
+        0.0,
+        40.0,
+        12.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "curve",
+        "Curve",
+        Unit::None,
+        0.25,
+        4.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "jitter",
+        "Jitter",
+        Unit::None,
+        0.0,
+        40.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Hold`'s controls, in panel order.
+const HOLD_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("mode", "Mode", &["Fixed", "Beats", "Scale"], 0.0),
+    ParamSpec::new(
+        "length",
+        "Length",
+        Unit::Milliseconds,
+        1.0,
+        8_000.0,
+        250.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("beats", "Beats", NOTE_LENGTHS, 4.0),
+    ParamSpec::new(
+        "scale",
+        "Scale",
+        Unit::Percent,
+        10.0,
+        400.0,
+        100.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "min",
+        "Min",
+        Unit::Milliseconds,
+        1.0,
+        4_000.0,
+        10.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "max",
+        "Max",
+        Unit::Milliseconds,
+        1.0,
+        16_000.0,
+        8_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+];
+
+/// `Scatter`'s controls, in panel order.
+///
+/// ⛔ **Each axis draws from its own stream** — see `devices::note`. Re-rolling
+/// the pitch leaves the timing byte-identical, which is what makes this usable
+/// to fix one thing.
+const SCATTER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "pitch",
+        "Pitch Amount",
+        Unit::Semitones,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch_bias",
+        "Pitch Bias",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "velocity",
+        "Velocity Amount",
+        Unit::None,
+        0.0,
+        64.0,
+        8.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timing",
+        "Timing",
+        Unit::Milliseconds,
+        0.0,
+        120.0,
+        6.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "thin",
+        "Thin",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Trail`'s controls, in panel order.
+const TRAIL_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("time", "Time", NOTE_LENGTHS, 6.0),
+    ParamSpec::choice("repeats", "Repeats", ONE_TO_SIXTEEN, 3.0),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        99.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "interval",
+        "Interval",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "length",
+        "Length",
+        Unit::Milliseconds,
+        10.0,
+        4_000.0,
+        200.0,
+        Taper::Logarithmic,
+        0,
+    ),
+];
+
+/// ⛔ **The twelve roots, and the scales `Hone` and `Stack` share.**
+///
+/// ⚠ **One list, because two devices that disagreed about what Dorian is would
+/// correct a part into a scale the piano roll does not draw.**
+/// `devices::note::SCALES` holds the degrees these labels name, and
+/// `the_scale_labels_name_the_degrees_the_dsp_uses` asserts they agree.
+const ROOTS: &[&str] = &[
+    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+];
+
+/// The scales those two offer.
+const SCALE_NAMES: &[&str] = &[
+    "Major",
+    "Natural Minor",
+    "Harmonic Minor",
+    "Dorian",
+    "Phrygian",
+    "Major Pentatonic",
+    "Minor Pentatonic",
+    "Chromatic",
+];
+
+/// `Hone`'s controls, in panel order.
+///
+/// ⚠ **The key comes from THIS DEVICE**, not from the project. § 2 offers a
+/// project-key and a chord-track source as well; neither is built, because a
+/// device cannot see the project — see `devices::note`.
+const HONE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("root", "Root", ROOTS, 0.0),
+    ParamSpec::choice("scale", "Scale", SCALE_NAMES, 0.0),
+    ParamSpec::choice("direction", "Direction", &["Nearest", "Up", "Down"], 0.0),
+    ParamSpec::choice("tie_break", "Tie Break", &["Up", "Down"], 0.0),
+    ParamSpec::new(
+        "strength",
+        "Strength",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Stack`'s controls, in panel order.
+const STACK_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("root", "Root", ROOTS, 0.0),
+    ParamSpec::choice("scale", "Scale", SCALE_NAMES, 0.0),
+    // ⚠ **Degrees, not intervals.** A third above C in C major is E and above D
+    // is F — four semitones and three. See `devices::note::Stack::voices`.
+    ParamSpec::choice(
+        "degrees",
+        "Degrees",
+        &["Root", "Root + 3rd", "Triad", "7th", "9th", "11th", "13th"],
+        2.0,
+    ),
+    ParamSpec::choice(
+        "inversion",
+        "Inversion",
+        &["Root", "1st", "2nd", "3rd"],
+        0.0,
+    ),
+    ParamSpec::choice("spread", "Spread", &["Closed", "Open", "Wide"], 0.0),
+    ParamSpec::new(
+        "voice_level",
+        "Voice Level",
+        Unit::Percent,
+        40.0,
+        100.0,
+        85.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Hand`'s controls, in panel order.
+///
+/// ⚠ **The timing mean defaults NEGATIVE**, because a player commits before the
+/// beat rather than after it — § 2 names −4 ms — and because a note device
+/// declares no latency, so early is the only direction it can move within a
+/// block.
+const HAND_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "amount",
+        "Amount",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timing_mean",
+        "Timing Mean",
+        Unit::Milliseconds,
+        -20.0,
+        20.0,
+        -4.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "timing_sigma",
+        "Timing Spread",
+        Unit::Milliseconds,
+        0.0,
+        40.0,
+        9.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "skew",
+        "Skew",
+        Unit::None,
+        -1.0,
+        1.0,
+        -0.3,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "velocity_sigma",
+        "Velocity Spread",
+        Unit::None,
+        0.0,
+        32.0,
+        8.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "downbeat",
+        "Downbeat",
+        Unit::None,
+        0.0,
+        32.0,
+        6.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Rake`'s controls, in panel order.
+const RAKE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("stroke", "Stroke", &["Down", "Up", "Alternate"], 0.0),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        22.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "curve",
+        "Curve",
+        &["Even", "Accelerating", "Decelerating"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "velocity_tilt",
+        "Velocity Tilt",
+        Unit::None,
+        0.0,
+        64.0,
+        10.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "grace",
+        "Grace",
+        Unit::Milliseconds,
+        0.0,
+        120.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Turn`'s controls, in panel order.
+///
+/// ⛔ **The same seed and the same phrase give the same result** — § 2 asks for
+/// it by name. A mutator a producer cannot get back to is one nobody will touch.
+const TURN_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("folds", "Folds", ONE_TO_SIX, 0.0),
+    ParamSpec::new(
+        "strength",
+        "Strength",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "swap",
+        "Swap",
+        Unit::Percent,
+        0.0,
+        100.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "displace",
+        "Displace",
+        Unit::Milliseconds,
+        0.0,
+        250.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("invert", "Invert", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "thin",
+        "Thin",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Approach`'s controls, in panel order.
+///
+/// ⚠ **The pitches come from what is HELD**, not from the incoming section's
+/// chord — see `devices::note::Approach` for why. The boundary itself is real:
+/// it comes from `Lookahead::next_section_ticks`, which the engine computes.
+const APPROACH_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "length",
+        "Length",
+        Unit::None,
+        0.5,
+        4.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "density_start",
+        "Density Start",
+        Unit::Percent,
+        0.0,
+        100.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "density_end",
+        "Density End",
+        Unit::Percent,
+        0.0,
+        100.0,
+        90.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("subdivision", "Subdivision", NOTE_LENGTHS, 6.0),
+    ParamSpec::new(
+        "velocity",
+        "Velocity",
+        Unit::Percent,
+        0.0,
+        150.0,
+        90.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
 /// `Oxide`'s controls, in panel order.
 ///
 /// ⚠ **Speed is a selector and not a knob**, because a transport has three
@@ -3433,8 +3993,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "arpeggiator with a step-sequenced pattern lane",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: RUNNER_PARAMS,
     },
     DeviceSpec {
         type_id: "stack",
@@ -3442,8 +4002,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "chord builder that stacks in the project key",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: STACK_PARAMS,
     },
     DeviceSpec {
         type_id: "hone",
@@ -3451,8 +4011,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "scale corrector sharing the piano roll's scale",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: HONE_PARAMS,
     },
     DeviceSpec {
         type_id: "weight",
@@ -3460,8 +4020,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "velocity shaper — scale, compress, curve, randomise",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: WEIGHT_PARAMS,
     },
     DeviceSpec {
         type_id: "hold",
@@ -3469,8 +4029,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "note length device with legato and gate modes",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: HOLD_PARAMS,
     },
     DeviceSpec {
         type_id: "scatter",
@@ -3478,8 +4038,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "seeded randomiser over pitch, velocity and timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: SCATTER_PARAMS,
     },
     DeviceSpec {
         type_id: "trail",
@@ -3487,8 +4047,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "note delay and echo with decay",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: TRAIL_PARAMS,
     },
     DeviceSpec {
         type_id: "hand",
@@ -3496,8 +4056,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "humaniser with real player timing distributions",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: HAND_PARAMS,
     },
     DeviceSpec {
         type_id: "weave",
@@ -3523,8 +4083,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "builds a fill into the next section boundary",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: APPROACH_PARAMS,
     },
     DeviceSpec {
         type_id: "tread",
@@ -3541,8 +4101,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "strum and roll with real hand timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: RAKE_PARAMS,
     },
     DeviceSpec {
         type_id: "revoice",
@@ -3559,8 +4119,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "mutates a phrase, re-rolls identically from seed",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: TURN_PARAMS,
     },
     DeviceSpec {
         type_id: "press",

@@ -221,6 +221,17 @@ pub enum NodeKind {
     Instrument {
         /// Which of [`crate::notes::NoteBank`]'s streams to drain.
         slot: u32,
+        /// ⛔ **The note devices that run BEFORE the instrument**, as a range
+        /// into [`RenderPlan::note_chain`].
+        ///
+        /// ▶ **A range rather than a `Vec` per node**, because a node is copied
+        /// into the plan and a `Vec` in it would be an allocation the audio
+        /// thread could reach. The chain itself is one flat array built with
+        /// the plan.
+        ///
+        /// ⚠ An empty range is a track with no note devices, which is most of
+        /// them: the instrument hears exactly what the arrangement holds.
+        note_chain: (u32, u32),
         /// ⛔ **Which of the plan's rack slots turns those notes into sound** —
         /// Phase 7, and the thing this variant's own comment has been waiting
         /// for since Phase 5.
@@ -280,6 +291,18 @@ pub enum NodeKind {
 /// pattern nobody wrote. The rest wait for the next span rather than being
 /// dropped — the ring keeps them and the cursor does not move past them.
 pub const MAX_BLOCK_NOTES: usize = 64;
+
+/// ⛔ **Two note bounds, and they are not the same number on purpose.**
+///
+/// [`MAX_BLOCK_NOTES`] is how many events one block can *drain from the ring* —
+/// what the arrangement holds. `ronin_dsp::device::MAX_BLOCK_NOTES` is how many
+/// a note *device* may emit, which is larger because a note chain multiplies:
+/// four held notes into an arpeggiator at a thirty-second is a great many more
+/// than four.
+///
+/// ⚠ The device's bound must never be the smaller of the two, or a chain with
+/// no devices in it could overflow on pass-through alone.
+const _: () = assert!(MAX_BLOCK_NOTES <= ronin_dsp::device::MAX_BLOCK_NOTES);
 
 /// ⛔ **Which law a node's pan control obeys.**
 ///
@@ -384,6 +407,9 @@ pub struct GraphBuilder {
     /// ⛔ **The stock devices this plan will run**, indexed by
     /// `NodeKind::Device::slot`. Built here, off the audio thread.
     rack: crate::rack::DeviceRack,
+    /// ⛔ **Every note device, flat**, with each instrument naming a range —
+    /// see `NodeKind::Instrument::note_chain`.
+    note_chain: Vec<u32>,
 }
 
 impl GraphBuilder {
@@ -494,6 +520,46 @@ impl GraphBuilder {
         sample_rate: f64,
         max_block: usize,
     ) -> (NodeId, u32) {
+        self.add_instrument_with_notes(slot, type_id, params, &[], sample_rate, max_block)
+    }
+
+    /// ⛔ **An instrument with a chain of NOTE devices in front of it.**
+    ///
+    /// ▶ **The seam sixteen devices were waiting for.** `Domain::Note` devices
+    /// were dropped when a strip was built — the arpeggiators, the chord
+    /// builders, the humanisers had nowhere to run. They run here, in order,
+    /// between the arrangement's notes and the instrument that voices them.
+    ///
+    /// ⚠ **Through the same one door** as every other stock device — see
+    /// `rack_device`. A note device that is not built, or is not in this
+    /// version, is skipped rather than making the whole chain fail: a `.ronin`
+    /// file from a later build must still open and still play.
+    ///
+    /// ⛔ A note device's latency is NOT added to the instrument's. A note moved
+    /// in time is the effect; delaying the track to undo it would be undoing
+    /// the device.
+    pub fn add_instrument_with_notes(
+        &mut self,
+        slot: u32,
+        type_id: Option<&str>,
+        params: &[f64],
+        notes: &[(&str, &[f64])],
+        sample_rate: f64,
+        max_block: usize,
+    ) -> (NodeId, u32) {
+        #[allow(clippy::cast_possible_truncation)]
+        let start = self.note_chain.len() as u32;
+        for (note_id, note_params) in notes {
+            // ⛔ The same door again.
+            if let Some((device, _)) =
+                self.rack_device(note_id, note_params, sample_rate, max_block)
+            {
+                self.note_chain.push(device);
+            }
+        }
+        #[allow(clippy::cast_possible_truncation)]
+        let length = self.note_chain.len() as u32 - start;
+
         // ⛔ Through the same door — see `rack_device`.
         let built =
             type_id.and_then(|type_id| self.rack_device(type_id, params, sample_rate, max_block));
@@ -502,7 +568,14 @@ impl GraphBuilder {
             None => (None, 0),
         };
         (
-            self.add(NodeKind::Instrument { slot, device }, &[]),
+            self.add(
+                NodeKind::Instrument {
+                    slot,
+                    device,
+                    note_chain: (start, length),
+                },
+                &[],
+            ),
             latency,
         )
     }
@@ -669,6 +742,15 @@ impl GraphBuilder {
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
             note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            note_chain: core::mem::take(&mut self.note_chain).into_boxed_slice(),
+            note_pair: vec![
+                ronin_dsp::device::TimedNote {
+                    frame: 0,
+                    message: ronin_dsp::device::NoteMessage::AllOff,
+                };
+                ronin_dsp::device::MAX_BLOCK_NOTES * 2
+            ],
+            note_overflows: std::sync::atomic::AtomicU64::new(0),
             timed_scratch: vec![
                 ronin_dsp::device::TimedNote {
                     frame: 0,
@@ -849,6 +931,28 @@ pub struct RenderPlan {
     /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
     /// because the audio thread allocates nothing (Build Philosophy §3).
     note_scratch: Vec<crate::notes::NoteEvent>,
+    /// ⛔ **The note devices, flat.** See `NodeKind::Instrument::note_chain`.
+    note_chain: Box<[u32]>,
+    /// ⛔ **Where a note device writes what it wants heard**, and the buffer the
+    /// next one in the chain reads — TWO buffers, in one allocation.
+    ///
+    /// ▶ **Why they are one field split in half rather than two fields.** A
+    /// chain of three devices needs the second to read what the first wrote
+    /// while writing somewhere else, so two buffers swapped between stages is
+    /// the shape. Two *fields* would then have to be borrowed one immutably and
+    /// one mutably through an index the borrow checker cannot follow — the first
+    /// version copied the read half into a `Vec` every stage to get round it,
+    /// which is **an allocation on the audio thread** and the one thing Build
+    /// Philosophy § 3 forbids outright. `split_at_mut` on one field gives two
+    /// disjoint slices and the compiler can see it.
+    ///
+    /// ⚠ `2 · MAX_BLOCK_NOTES`, allocated once, at build.
+    note_pair: Vec<ronin_dsp::device::TimedNote>,
+    /// ⛔ How many notes a note chain has had to drop for want of room, ever.
+    ///
+    /// ⚠ Counted rather than hidden, exactly as an underrun is: an arpeggiator
+    /// that quietly loses a chord is a defect a producer finds a week later.
+    note_overflows: std::sync::atomic::AtomicU64,
     /// ⛔ **The same events, converted for the instrument.** Allocated here for
     /// the same reason, and separate because the two types are deliberately not
     /// shared — see `ronin_dsp::device::NoteMessage`.
@@ -936,6 +1040,18 @@ impl RenderPlan {
     #[must_use]
     pub fn device_type_ids(&self) -> Vec<&'static str> {
         self.rack.type_ids()
+    }
+
+    /// ⛔ **How many times a note chain has run out of room**, ever.
+    ///
+    /// ⚠ **Never smoothed and never hidden**, exactly as an underrun is not:
+    /// an arpeggiator that quietly loses a chord is a defect a producer finds a
+    /// week later and cannot describe. A number that only appears when it is
+    /// bad is one nobody trusts when it is zero.
+    #[must_use]
+    pub fn note_overflows(&self) -> u64 {
+        self.note_overflows
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// Tells the plan whether the transport is rolling.
@@ -1101,7 +1217,11 @@ impl RenderPlan {
                         }
                     }
                 }
-                NodeKind::Instrument { slot, device } => {
+                NodeKind::Instrument {
+                    slot,
+                    device,
+                    note_chain,
+                } => {
                     // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
                     // and the half of TASK-053A that was carried.
                     for lane in 0..CHANNELS {
@@ -1182,14 +1302,63 @@ impl RenderPlan {
                         };
                     }
 
+                    let context = ronin_dsp::device::Context {
+                        sample_rate: self.sample_rate,
+                        tempo_bpm: self.tempo_bpm,
+                        playhead_ticks: self.span_from,
+                        rolling: self.rolling,
+                        ..ronin_dsp::device::Context::default()
+                    };
+
+                    // ⛔⛔ **THE NOTE CHAIN RUNS HERE** — Phase 7, and the seam
+                    // sixteen devices on the roster were waiting for.
+                    //
+                    // ▶ Before it, `Domain::Note` devices were dropped when a
+                    // strip was built: the arpeggiators, the chord builders and
+                    // the humanisers had nowhere to run. They run between the
+                    // arrangement's notes and the instrument that voices them.
+                    //
+                    // ⚠ **Ping-pong between two pre-allocated buffers**, so a
+                    // device reads what the one before it wrote without either
+                    // owning a buffer and without an allocation on this thread.
+                    let mut note_count = taken.min(self.timed_scratch.len());
+                    let (start, length) = (note_chain.0 as usize, note_chain.1 as usize);
+                    if length > 0 {
+                        // ⛔ Two disjoint halves of one allocation — see
+                        // `RenderPlan::note_pair`.
+                        let (mut carried, mut writing) = self
+                            .note_pair
+                            .split_at_mut(ronin_dsp::device::MAX_BLOCK_NOTES);
+                        carried[..note_count].copy_from_slice(&self.timed_scratch[..note_count]);
+                        for step in 0..length {
+                            let Some(which) = self.note_chain.get(start + step).copied() else {
+                                continue;
+                            };
+                            let mut stream = ronin_dsp::device::NoteStream::new(
+                                &carried[..note_count],
+                                writing,
+                                frames,
+                                context,
+                            );
+                            self.rack.process_note_chain(which as usize, &mut stream);
+                            note_count = stream.len();
+                            if stream.overflowed() {
+                                // ⛔ Counted, never hidden. See
+                                // `RenderPlan::note_overflows`.
+                                self.note_overflows
+                                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            }
+                            // ⚠ What was just written is what the next stage
+                            // reads. Swapping the two references costs nothing
+                            // and moves no notes.
+                            core::mem::swap(&mut carried, &mut writing);
+                        }
+                        // ⚠ After the swap, `carried` is what the last stage
+                        // wrote — which is what the instrument hears.
+                        self.timed_scratch[..note_count].copy_from_slice(&carried[..note_count]);
+                    }
+
                     if let Some(device) = device {
-                        let context = ronin_dsp::device::Context {
-                            sample_rate: self.sample_rate,
-                            tempo_bpm: self.tempo_bpm,
-                            playhead_ticks: self.span_from,
-                            rolling: self.rolling,
-                            ..ronin_dsp::device::Context::default()
-                        };
                         // ⚠ **Planar and both lanes**, because an instrument
                         // generates a stereo pair — see `devices::instrument`.
                         // Only the frames this block holds are handed over, so
@@ -1202,7 +1371,7 @@ impl RenderPlan {
                         self.rack.process_notes(
                             device as usize,
                             &mut self.device_scratch[..wanted],
-                            &self.timed_scratch[..taken.min(self.timed_scratch.len())],
+                            &self.timed_scratch[..note_count],
                             context,
                         );
                         for lane in 0..CHANNELS {

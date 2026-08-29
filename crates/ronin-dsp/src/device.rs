@@ -501,6 +501,135 @@ pub struct TimedNote {
     pub message: NoteMessage,
 }
 
+/// ⛔ **How many notes one block can carry.**
+///
+/// ⚠ **Bounded, and the bound is reported rather than hidden.** A note device
+/// that ran out of room and dropped notes silently would lose a chord in a
+/// take, and the producer would find it a week later. Every device that can
+/// generate more notes than it was given — an arpeggiator, an echo, a strummer
+/// — checks what [`NoteStream::emit`] answers.
+///
+/// ⚠ 256 events is four bars of 64th notes on a chord. It is a *block's* worth,
+/// not a bar's.
+pub const MAX_BLOCK_NOTES: usize = 256;
+
+/// ⛔ **A note device's whole world: what came in, and what it wants heard.**
+///
+/// ▶ **Why this exists at all.** Before it, `StockDevice::process` could only
+/// write audio — so a note device had nowhere to put a note, and
+/// `ronin_app::mixer` dropped every `Domain::Note` device out of the chain when
+/// it built a strip. Sixteen devices on the roster had no seam to run in; the
+/// mechanism was missing rather than the devices being unwritten, which is the
+/// shape this project has now found five times.
+///
+/// ⚠ **Two buffers, not one in place.** A note device may emit more notes than
+/// it was given (an arpeggiator, an echo), fewer (a thinner), or the same ones
+/// moved. Rewriting in place would need the device to manage its own gaps; a
+/// separate output buffer costs one pre-allocated array per chain and makes
+/// "pass it through" a one-liner.
+///
+/// ⛔ **Neither buffer is allocated here.** Both come from the plan, sized once.
+#[derive(Debug)]
+pub struct NoteStream<'a> {
+    /// What arrived, sorted by frame.
+    input: &'a [TimedNote],
+    /// Where what should be heard goes.
+    output: &'a mut [TimedNote],
+    /// How much of `output` is filled.
+    written: usize,
+    /// Whether anything had to be dropped.
+    overflowed: bool,
+    /// How many frames this block covers, so a device can place a note in it.
+    pub frames: usize,
+    /// Where the transport is and what the session is doing.
+    pub context: Context,
+}
+
+impl<'a> NoteStream<'a> {
+    /// A stream over an input and an output buffer.
+    pub fn new(
+        input: &'a [TimedNote],
+        output: &'a mut [TimedNote],
+        frames: usize,
+        context: Context,
+    ) -> Self {
+        Self {
+            input,
+            output,
+            written: 0,
+            overflowed: false,
+            frames,
+            context,
+        }
+    }
+
+    /// What arrived. ⚠ Sorted by frame, and a device may rely on that.
+    #[must_use]
+    pub fn input(&self) -> &[TimedNote] {
+        self.input
+    }
+
+    /// ⛔ **Put a note out.** Answers `false` if there was no room.
+    ///
+    /// ⚠ **The answer is not decoration.** A device that ignores it drops notes
+    /// silently, which is the one failure a producer cannot diagnose. Every
+    /// device that can generate more than it was given reports overflow through
+    /// [`Self::overflowed`].
+    pub fn emit(&mut self, note: TimedNote) -> bool {
+        if self.written >= self.output.len() {
+            self.overflowed = true;
+            return false;
+        }
+        self.output[self.written] = note;
+        self.written += 1;
+        true
+    }
+
+    /// ⛔ **Hand the input straight through**, which is what a bypassed note
+    /// device does and what the trait's default implementation is.
+    pub fn pass_through(&mut self) {
+        for index in 0..self.input.len() {
+            if !self.emit(self.input[index]) {
+                break;
+            }
+        }
+    }
+
+    /// What has been put out so far.
+    #[must_use]
+    pub fn written(&self) -> &[TimedNote] {
+        &self.output[..self.written]
+    }
+
+    /// ⛔ Whether anything was dropped for want of room.
+    #[must_use]
+    pub const fn overflowed(&self) -> bool {
+        self.overflowed
+    }
+
+    /// How many notes have been put out.
+    #[must_use]
+    pub const fn len(&self) -> usize {
+        self.written
+    }
+
+    /// Whether nothing has been put out.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.written == 0
+    }
+
+    /// ⛔ **Sort what was written by frame.**
+    ///
+    /// ⚠ A device that emits out of order — an echo scheduling repeats, an
+    /// arpeggiator filling a lane — must call this, because everything
+    /// downstream reads the list in order and an instrument handed a note-off
+    /// before its note-on plays a stuck note.
+    pub fn sort(&mut self) {
+        self.output[..self.written].sort_by_key(|note| note.frame);
+    }
+}
+
 /// What a note event is.
 ///
 /// ⚠ **Deliberately not `ronin_audio::notes::Message`.** This crate does not
@@ -650,6 +779,20 @@ pub trait StockDevice: Send {
     /// be six readouts nothing checks.
     fn reduction_db(&self) -> Option<f64> {
         None
+    }
+
+    /// ⛔ **A note device's whole job: notes in, notes out.**
+    ///
+    /// ⚠ **The default passes everything through**, so the sixty-odd devices
+    /// that will never see a note do not have to say so. A `Domain::Note`
+    /// device overrides this and usually leaves [`Self::process`] empty —
+    /// there is no audio on a note chain, because it runs before the
+    /// instrument that makes any.
+    ///
+    /// ⛔ Called on the audio thread. Allocates nothing, and what it may emit is
+    /// bounded by the buffer it is handed — see [`NoteStream::emit`].
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        stream.pass_through();
     }
 
     /// ⛔ **The correlation this device last measured**, `-1.0 ..= 1.0`, or

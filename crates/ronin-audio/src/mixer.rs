@@ -251,6 +251,14 @@ pub struct Channel {
     /// than in the list of inserts after the sum. One instrument, at most, and
     /// the project model already enforces that.
     pub instrument: Option<StockSlot>,
+    /// ⛔ **The stock NOTE devices on this strip, in order** — Phase 7.
+    ///
+    /// ⚠ **Before the instrument, on the notes rather than on the audio.** § 2.4a
+    /// reads `Note* Instrument? Audio*`, and an arpeggiator put in the insert
+    /// list would be an effect on the sound it was supposed to produce. They run
+    /// in `NodeKind::Instrument`, between the arrangement's notes and the
+    /// instrument that voices them.
+    pub notes_chain: Vec<StockSlot>,
     /// ⛔ **The stock AUDIO devices on this strip, in render order** — Phase 7.
     ///
     /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
@@ -292,6 +300,7 @@ impl Channel {
             notes: None,
             automation: None,
             instrument: None,
+            notes_chain: Vec::new(),
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
@@ -401,6 +410,7 @@ impl Mixer {
                 notes: None,
                 automation: None,
                 instrument: None,
+                notes_chain: Vec::new(),
                 chain: Vec::new(),
                 device_latency: 0,
                 sends: Vec::new(),
@@ -457,6 +467,7 @@ impl Mixer {
             notes: None,
             automation: None,
             instrument: None,
+            notes_chain: Vec::new(),
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
@@ -932,7 +943,15 @@ impl Mixer {
             // stock instruments did not exist; `NodeKind::Instrument`'s own
             // comment said so and said what would replace it.
             if let Some(slot) = channel.notes {
-                let (node, latency) = builder.add_instrument(
+                // ⛔ **The note chain, handed over as (id, params) pairs.** The
+                // builder puts each one through the same one door every other
+                // stock device goes through — see `rack_device`.
+                let note_chain: Vec<(&str, &[f64])> = channel
+                    .notes_chain
+                    .iter()
+                    .map(|slot| (slot.type_id.as_str(), slot.params.as_slice()))
+                    .collect();
+                let (node, latency) = builder.add_instrument_with_notes(
                     slot,
                     channel
                         .instrument
@@ -942,6 +961,7 @@ impl Mixer {
                         .instrument
                         .as_ref()
                         .map_or(&[][..], |slot| slot.params.as_slice()),
+                    &note_chain,
                     self.sample_rate,
                     max_frames,
                 );

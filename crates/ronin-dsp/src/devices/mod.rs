@@ -31,6 +31,7 @@ mod echo;
 mod eq;
 pub mod instrument;
 mod multiband;
+mod note;
 mod resonant;
 mod reverb;
 mod stereo;
@@ -67,6 +68,17 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "oxide" => Box::new(amp::Oxide::new(spec)),
         "furnace" => Box::new(amp::Furnace::new(spec)),
         "baffle" => Box::new(amp::Baffle::new(spec)),
+        "runner" => Box::new(note::Runner::new(spec)),
+        "weight" => Box::new(note::Weight::new(spec)),
+        "hold" => Box::new(note::Hold::new(spec)),
+        "scatter" => Box::new(note::Scatter::new(spec)),
+        "trail" => Box::new(note::Trail::new(spec)),
+        "hone" => Box::new(note::Hone::new(spec)),
+        "stack" => Box::new(note::Stack::new(spec)),
+        "hand" => Box::new(note::Hand::new(spec)),
+        "rake" => Box::new(note::Rake::new(spec)),
+        "turn" => Box::new(note::Turn::new(spec)),
+        "approach" => Box::new(note::Approach::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })

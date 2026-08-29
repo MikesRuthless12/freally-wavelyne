@@ -16,22 +16,48 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, plus `Crucible` — twenty-nine
-of the seventy-five. ▶ That is the whole of what the specification calls "the
-core 28": everything a producer needs to finish a record without reaching for
-somebody else's plugin. The roster is 75 and the honest figure is what
-`ronin_dsp::registry::implemented_count()` answers; both numbers are asserted in
-the code so neither can drift from a document. The other forty-six appear in the
-browser named and greyed, with no controls at all — a control list without the
-DSP that gives its numbers meaning would be invented ranges that look
-authoritative.
+⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, and eleven of the sixteen note
+devices — forty of the seventy-five. ▶ The core 28 is the whole of what the
+specification calls "everything a producer needs to finish a record without
+reaching for somebody else's plugin". The roster is 75 and the honest figure is
+what `ronin_dsp::registry::implemented_count()` answers; both numbers are
+asserted in the code so neither can drift from a document. The other thirty-five
+appear in the browser named and greyed, with no controls at all — a control list
+without the DSP that gives its numbers meaning would be invented ranges that
+look authoritative.
 
 **The equalisers:** `Whetstone`, `Hilt`, `Temper`. **Dynamics:** `Vise`, `Weld`,
 `Strata`, `Parry`, `Ceiling`, `Peen`, `Quench`. **Drive and amplifiers:**
 `Shear`, `Triode`, `Rasp`, `Fold`, `Oxide`, `Furnace`, `Baffle`. **Delays:**
 `Relay`, `Spool`, `Sparks`. **Reverbs:** `Chamber`, `Foil`, `Coil`.
 **Modulation and filter:** `Shoal`, `Veer`, `Comb`, `Edge`. **Utility:**
-`Stance`. **Instrument:** `Crucible`.
+`Stance`. **Instrument:** `Crucible`. **Note devices:** `Runner`, `Stack`,
+`Hone`, `Weight`, `Hold`, `Scatter`, `Trail`, `Hand`, `Approach`, `Rake`,
+`Turn`.
+
+### Added — what happens to a part before it is played (Phase 7, AM-D1)
+
+⛔⛔ **A note device now has somewhere to run**, and until this it did not.
+
+▶ **Sixteen devices were on the roster with no seam to run in.** A stock device
+could only write audio, so an arpeggiator had no way to emit a note; and the code
+that built a channel strip dropped every note device out of the chain, with a
+comment saying it did. The mechanism was missing rather than the devices being
+unwritten — which is the fifth time this project has found that shape.
+
+- **Arpeggiate, harmonise, humanise, echo, correct and mutate a part**, in a
+  chain, before the instrument hears it. Eleven of the sixteen are built.
+- ⛔ **Nothing here can leave a note stuck.** Every device is held to it: a
+  corrector moves a note-off the same way it moved its note-on, a chord builder
+  lets up every voice it sounded, and an arpeggiator's own notes stop when the
+  transport does.
+- ⛔ **Every randomising device re-rolls identically from the project's seed**, so
+  a bounce sounds like what was heard. `Scatter` draws its pitch, velocity and
+  timing from three separate streams, so re-rolling one leaves the others
+  byte-identical — a producer can fix the timing of a part without losing the
+  notes they liked.
+- **A note chain that runs out of room says so**, and the count is kept. An
+  arpeggiator that quietly lost a chord would be a defect found a week later.
 
 - **`Temper` boosts and cuts the same frequency and does not cancel.** That is
   the whole point of a passive program equaliser and it is the part every
@@ -145,9 +171,21 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Forty-six devices**, and they are now whole categories rather than gaps: the
-  thirteen instruments, the sixteen note devices and the seventeen signature
-  devices are declared and not written. ⚠ **Every core effect is built.**
+- **Thirty-five devices**: the thirteen instruments, the seventeen signature
+  devices and five of the sixteen note devices. ⚠ **Every core effect is built.**
+- **Five note devices are blocked rather than unwritten, and for two different
+  reasons.** `Weave`, `Yield`, `Revoice` and `Tread` read the project's chord
+  track, the arrangement graph or another clip — none of which a device can see.
+  `Press` rewrites pressure, timbre and pitch bend, and the note message a device
+  receives has no variant for any of them; it is blocked on the message type, not
+  on anybody's time.
+- **`Hone` and `Stack` take their key from their own panel**, where the
+  specification also offers the project key and the chord track as sources. Both
+  need the project, so neither is offered rather than being offered and inert.
+- **`Approach` builds its fill from what is held**, where the specification asks
+  for the incoming section's chord. The section boundary itself is real — it
+  comes from the look-ahead the engine already computes — so the fill arrives in
+  the right place with the right shape.
 - **`Spool`'s hiss and `Shoal`'s clock whine only sound while something is going
   through.** A real machine hisses whether or not anything is playing; a plugin
   that hisses on a silent track is one a producer removes the first time they

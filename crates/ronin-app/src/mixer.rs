@@ -407,6 +407,7 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     // Putting the instrument in the insert list would have made it an effect
     // fed by silence.
     let mut instrument = None;
+    let mut notes = Vec::new();
     let mut audio = Vec::new();
     for device in track.chain.devices.iter().filter(|device| device.enabled) {
         let DeviceKind::Stock { type_id } = &device.kind else {
@@ -419,15 +420,17 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
         match device.domain {
             Domain::Instrument => instrument = Some(slot),
             Domain::Audio => audio.push(slot),
-            // ⚠ **Note devices are not here yet, and they are DROPPED rather
-            // than mis-placed.** They run before the instrument, on the note
-            // stream — which is the worker's side of the seam, not the audio
-            // thread's. Putting one in the audio chain would make an
-            // arpeggiator an effect on the sound it was supposed to produce.
-            Domain::Note => {}
+            // ⛔ **Note devices go on the NOTE chain** — Phase 7, and until it
+            // existed they were dropped here with a comment saying so. They run
+            // inside `NodeKind::Instrument`, between the arrangement's notes and
+            // the instrument that voices them; putting one in the audio chain
+            // would make an arpeggiator an effect on the sound it was supposed
+            // to produce.
+            Domain::Note => notes.push(slot),
         }
     }
     strip.instrument = instrument;
+    strip.notes_chain = notes;
     strip.chain = audio;
 }
 
