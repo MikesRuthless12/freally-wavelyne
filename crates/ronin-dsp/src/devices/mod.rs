@@ -25,6 +25,7 @@
 use crate::device::{DeviceSpec, StockDevice};
 
 mod amp;
+mod character;
 mod drive;
 mod dynamics;
 mod echo;
@@ -35,8 +36,10 @@ mod note;
 mod percussion;
 mod resonant;
 mod reverb;
+mod space;
 mod stereo;
 mod time;
+mod timeline;
 
 /// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
 pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice>> {
@@ -83,6 +86,15 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "skin" => Box::new(percussion::Skin::new(spec)),
         "bronze" => Box::new(percussion::Bronze::new(spec)),
         "sideband" => Box::new(percussion::Sideband::new(spec)),
+        "waypoint" => Box::new(timeline::Waypoint::new(spec)),
+        "guard" => Box::new(timeline::Guard::new(spec)),
+        "lantern" => Box::new(timeline::Lantern::new(spec)),
+        "gild" => Box::new(character::Gild::new(spec)),
+        "wear" => Box::new(character::Wear::new(spec)),
+        "feint" => Box::new(character::Feint::new(spec)),
+        "skywave" => Box::new(character::Skywave::new(spec)),
+        "toll" => Box::new(space::Toll::new(spec)),
+        "vault" => Box::new(space::Vault::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })

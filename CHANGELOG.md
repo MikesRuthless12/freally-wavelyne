@@ -17,11 +17,12 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
 ⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
-devices and four instruments — forty-three of the seventy-five. ▶ The core 28 is the whole of what the
+devices, four instruments and nine of the seventeen signature devices —
+fifty-two of the seventy-five. ▶ The core 28 is the whole of what the
 specification calls "everything a producer needs to finish a record without
 reaching for somebody else's plugin". The roster is 75 and the honest figure is
 what `ronin_dsp::registry::implemented_count()` answers; both numbers are
-asserted in the code so neither can drift from a document. The other thirty-two
+asserted in the code so neither can drift from a document. The other twenty-three
 appear in the browser named and greyed, with no controls at all — a control list
 without the DSP that gives its numbers meaning would be invented ranges that
 look authoritative.
@@ -34,6 +35,42 @@ look authoritative.
 `Stance`. **Instrument:** `Crucible`. **Note devices:** `Runner`, `Stack`,
 `Hone`, `Weight`, `Hold`, `Scatter`, `Trail`, `Hand`, `Approach`, `Rake`,
 `Turn`. **Percussion:** `Skin`, `Bronze`, `Sideband`.
+**Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
+`Skywave`, `Toll`, `Vault`.
+
+### Added — the devices no plugin could be (Phase 7, AM-C)
+
+⛔⛔ **Three of them read the arrangement, and that is not a longer buffer.**
+
+▶ Reading two bars of *audio* ahead is latency, and every producer in the
+session pays for it. Reading the arrangement's *structure* two bars ahead costs
+**nothing** — the chorus is at bar 33 whether or not anybody has played it yet.
+No plugin format exposes a host's arrangement, which is why these can only exist
+inside a DAW that also wrote them. All three declare **zero latency**, and their
+gate is that changing the structure without changing a single sample changes what
+they do.
+
+- **`Waypoint` is already holding the chorus when it arrives**, rather than
+  reacting to it a few milliseconds late.
+- **`Guard` opens for a hit that has not happened yet.** A threshold cannot: by
+  the time the level is there, the transient is past.
+- **`Lantern` flushes a delay INTO the bar line**, so the tail runs out rather
+  than being cut. A cut is a click, and this device exists to avoid the mess a
+  manual flush makes.
+
+⛔ **Three more re-roll identically from the project's seed**, so a stutter that
+sounded right on the third pass is still there on the fortieth — and a re-roll is
+one undoable operation rather than a gamble. `Feint`, `Wear` and `Skywave`.
+
+- **`Gild` lets you choose the harmonics.** A waveshaper gives whatever mix falls
+  out of its curve; a Chebyshev basis answers exactly the harmonic asked for, so
+  the second and the fifth are separate controls that do separate things.
+- **`Toll` makes any sound ring like a struck object**, driven by the input's own
+  transients — so a snare through a tube rings like a tube being hit by a snare,
+  and a held note barely rings it at all.
+- **`Vault` computes a reverb from a room in metres.** The dimensions decide the
+  reflections' arrival times and the tank's line lengths: a forty-metre room's
+  first reflection really does arrive four times later than a three-metre one.
 
 ### Added — three drum voices that are modelled, not sampled (Phase 7, SP-02)
 
@@ -190,9 +227,15 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Thirty-two devices**: the nine remaining instruments, the seventeen
-  signature devices, five note devices and one utility. ⚠ **Every core effect is
-  built.**
+- **Twenty-three devices**: the nine remaining instruments, eight signature
+  devices, five note devices and one utility. ⚠ **Every core effect is built**,
+  and every one of the twenty-three has a written reason rather than a shrug.
+- **Eight signature devices are blocked on things a device cannot see.**
+  `Quarry`, `Herald`, `Rein`, `Ply` and `Sift` read other tracks' audio, another
+  track's notes or a marked region of the timeline. `Bevel` morphs between two
+  full effect chains and a device cannot contain a device. `Cleave` and `Strand`
+  need a short-time Fourier transform the crate does not have yet — the only two
+  of the eight that are a missing primitive rather than a missing seam.
 - ⛔ **The seven sample-based instruments are blocked on a seam, not on time.**
   `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` all play
   a *file*, and there is no way to hand a stock device one: a device is built
