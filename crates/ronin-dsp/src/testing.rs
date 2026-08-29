@@ -1,0 +1,178 @@
+//! ⛔ **The measurements the gate suite makes**, in one place.
+//!
+//! ▶ **Why this ships rather than living behind `#[cfg(test)]`.** § 4 of
+//! `build-audio-midi-prompts.md` is one suite over all 61 audio devices, and
+//! § 5 of `build-stock-plugins-prompts.md` is twelve more over all 75. Those
+//! run from `tests/`, which is a separate crate and cannot see a `#[cfg(test)]`
+//! module. Twenty-three checks written twice would be twenty-three chances for
+//! the two copies to disagree about what "the declared latency" means.
+//!
+//! ⚠ Nothing here is called from `process`, and nothing here is cheap.
+
+use crate::device::{Block, Context, StockDevice};
+use crate::level;
+use crate::registry;
+
+/// The rate every gate in this crate measures at, unless it says otherwise.
+pub const GATE_RATE: f64 = 48_000.0;
+
+/// Run `frames` of `signal` through `device` in blocks of `block`.
+///
+/// ⚠ **Blocked, not one long buffer.** A device that works on a 4096-sample
+/// buffer and glitches on 64 has a state bug at the block boundary, and a
+/// single-buffer test cannot see it.
+#[must_use]
+pub fn render(device: &mut dyn StockDevice, signal: &[f64], block: usize) -> Vec<f64> {
+    let mut output = signal.to_vec();
+    let context = Context {
+        sample_rate: GATE_RATE,
+        rolling: true,
+        ..Context::default()
+    };
+    for chunk in output.chunks_mut(block.max(1)) {
+        let mut frame = Block {
+            samples: chunk,
+            context,
+        };
+        device.process(&mut frame);
+    }
+    output
+}
+
+/// A sine of `freq_hz` and amplitude `amplitude`, `frames` long.
+#[must_use]
+pub fn sine(freq_hz: f64, amplitude: f64, frames: usize, sample_rate: f64) -> Vec<f64> {
+    (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * freq_hz * n as f64 / sample_rate;
+            amplitude * phase.sin()
+        })
+        .collect()
+}
+
+/// The magnitude of `signal` at `freq_hz`, by direct correlation.
+///
+/// ⚠ Rectangular, so it is for a signal whose content at that frequency
+/// dominates — a device's response to its own test tone. ⛔ **Not for an alias
+/// floor**: an unwindowed correlation leaks the fundamental at about −51 dB,
+/// which is above where an alias measurement has to look. `crate::fft` is what
+/// that needs.
+#[must_use]
+pub fn magnitude_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
+    if signal.is_empty() {
+        return 0.0;
+    }
+    let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+    let mut real = 0.0;
+    let mut imag = 0.0;
+    for (n, sample) in signal.iter().enumerate() {
+        #[allow(clippy::cast_precision_loss)]
+        let phase = omega * n as f64;
+        real += sample * phase.cos();
+        imag -= sample * phase.sin();
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let length = signal.len() as f64;
+    2.0 * real.hypot(imag) / length
+}
+
+/// ⛔ **A device's gain at one frequency**, in decibels, measured through it.
+///
+/// ⚠ The first half of the render is discarded so the answer is the steady
+/// state rather than the filter settling.
+#[must_use]
+pub fn measure_db_at(device: &mut dyn StockDevice, freq_hz: f64, sample_rate: f64) -> f64 {
+    let frames = 32_768;
+    let amplitude = level::from_db(-20.0);
+    let input = sine(freq_hz, amplitude, frames, sample_rate);
+    let output = render(device, &input, 128);
+    let settled = &output[frames / 2..];
+    let measured = magnitude_at(settled, freq_hz, sample_rate);
+    level::to_db(measured / amplitude)
+}
+
+/// ⛔ **Silence in, silence out** — over every parameter's extremes.
+///
+/// ▶ **The check that catches a device making noise from nothing**: an
+/// uninitialised buffer, a denormal that became a NaN, a feedback path that
+/// oscillates at a setting nobody tried. ⚠ It is deliberately run at *both*
+/// ends of every control rather than at the defaults, because the defaults are
+/// where everybody already tested.
+#[must_use]
+pub fn silence_in_silence_out(type_id: &str) -> bool {
+    let Some(spec) = registry::find(type_id) else {
+        return false;
+    };
+    for (index, param) in spec.params.iter().enumerate() {
+        for value in [param.min, param.default, param.max] {
+            let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
+                return false;
+            };
+            device.set_param(index, value);
+            let output = render(device.as_mut(), &vec![0.0; 8_192], 64);
+            if output
+                .iter()
+                .any(|sample| !sample.is_finite() || *sample != 0.0)
+            {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// ⛔ **The declared latency, measured** — § 4 gate 2.
+///
+/// An impulse in, and the peak of what comes out. `None` if the device produced
+/// nothing measurable, which is itself a failure and is reported as one rather
+/// than as a zero.
+#[must_use]
+pub fn measure_latency(device: &mut dyn StockDevice, frames: usize) -> Option<usize> {
+    let mut input = vec![0.0; frames];
+    // ⚠ Not at index 0: a device with a look-ahead needs somewhere to look, and
+    // one whose first block is its warm-up would answer about the warm-up.
+    let position = 64;
+    input[position] = 1.0;
+    let output = render(device, &input, 64);
+    let (peak, value) = output
+        .iter()
+        .enumerate()
+        .skip(position)
+        .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))?;
+    if value.abs() < 1e-6 {
+        return None;
+    }
+    Some(peak - position)
+}
+
+/// ⛔ **Every device in the roster that is built**, freshly constructed.
+///
+/// ⚠ Used by the suite so a device added to the registry is in every gate
+/// without anybody remembering to add it — which is how a device ships
+/// ungated.
+#[must_use]
+pub fn every_built_device(sample_rate: f64, max_block: usize) -> Vec<Box<dyn StockDevice>> {
+    registry::ALL
+        .iter()
+        .filter_map(|spec| registry::build(spec.type_id, sample_rate, max_block))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sine_measures_its_own_amplitude() {
+        let signal = sine(1_000.0, 0.25, 16_384, GATE_RATE);
+        let measured = magnitude_at(&signal, 1_000.0, GATE_RATE);
+        assert!((measured - 0.25).abs() < 0.002, "{measured}");
+    }
+
+    #[test]
+    fn the_roster_offers_every_built_device_to_the_suite() {
+        let devices = every_built_device(GATE_RATE, 512);
+        assert_eq!(devices.len(), registry::implemented_count());
+    }
+}

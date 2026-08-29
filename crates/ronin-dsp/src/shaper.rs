@@ -177,6 +177,20 @@ impl Shaper {
         self.curve
     }
 
+    /// ⛔ **Put the history where a constant input would have left it.**
+    ///
+    /// ⚠ **Without this, a Bias control clicks the moment it is moved**, and
+    /// it clicks hardest from silence. The difference quotient over the segment
+    /// from the old sample to the new one is the whole trick, so a device whose
+    /// input jumps from 0 to the bias in one sample gets the AVERAGE of the
+    /// shaper across that jump — which for a hard clip at bias 1.0 is 0.5
+    /// against a resting value of 1.0, or half full scale of click. Priming
+    /// tells the shaper the signal was already there.
+    pub fn prime(&mut self, x: f64) {
+        self.last_x = x;
+        self.last_f1 = self.curve.antiderivative(x);
+    }
+
     /// Forget the previous sample.
     pub fn reset(&mut self) {
         self.last_x = 0.0;
@@ -387,6 +401,24 @@ mod tests {
         assert!(Curve::Fold.evaluate(2.0).abs() < 1e-12);
         assert!((Curve::Fold.evaluate(3.0) - -1.0).abs() < 1e-12);
         assert!((Curve::Fold.evaluate(-1.5) - -0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn priming_removes_the_click_a_bias_step_would_make() {
+        // ⛔ The click this exists to prevent, measured. From silence, a hard
+        // clip at bias 1.0 answers 0.5 on its first sample and 1.0 for ever
+        // after — half full scale of step, on a device a producer just added.
+        let mut unprimed = Shaper::new(Curve::HardClip);
+        let first = unprimed.process(1.0);
+        let settled = unprimed.process(1.0);
+        assert!(
+            (first - settled).abs() > 0.4,
+            "the step this guards against is not there any more: {first} then {settled}"
+        );
+
+        let mut primed = Shaper::new(Curve::HardClip);
+        primed.prime(1.0);
+        assert!((primed.process(1.0) - settled).abs() < 1e-12);
     }
 
     #[test]

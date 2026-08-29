@@ -14,5 +14,12 @@ description = "Ronin's own instruments and effects — the stock device rack."
 # sized for says both numbers, because "it did not fit" is not actionable.
 thiserror.workspace = true
 
+# ⛔ **The parameter specs cross the Tauri seam.** Gate 8 is that the panel's
+# readout equals the DSP's value, and the only way to make that structurally
+# true is for the panel to be handed the same `min`, `max`, `default` and taper
+# the DSP clamps with — generated from the struct rather than typed twice.
+serde.workspace = true
+ts-rs.workspace = true
+
 [lints]
 workspace = true

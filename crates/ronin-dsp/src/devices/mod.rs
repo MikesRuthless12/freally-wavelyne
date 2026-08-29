@@ -1,0 +1,305 @@
+//! ⛔ **The stock devices themselves**, and the one place a `Box<dyn
+//! StockDevice>` is made.
+//!
+//! ## ⛔ Why the indices are constants and there is a test for each
+//!
+//! A device reads its controls by index on the audio thread, because a string
+//! lookup per block per control is a real cost and a `String` is forbidden
+//! there anyway. So each device declares `const P_THRESHOLD: usize = 0;` and so
+//! on — and each one has a test asserting the constant names the control the
+//! registry has at that position. *"When two pieces of code can answer the same
+//! question, add a test that they agree."* Reordering a panel without moving
+//! the constants would otherwise silently point the threshold knob at the
+//! ratio, which is a device that works and is wrong.
+//!
+//! ## ⚠ What every device in here does the same way
+//!
+//! - **`prepare` allocates; `process` does not.** Every buffer, every delay
+//!   line, every oversampler is sized there and refuses to grow.
+//! - **Latency is declared and measured.** [`crate::device::StockDevice::latency_samples`]
+//!   is asserted against an impulse in `tests/latency.rs` for every device.
+//! - **A `Mix` control is dry/wet against a DELAY-MATCHED dry**, so a device
+//!   with latency at 50 % mix does not comb-filter itself. ⛔ The single most
+//!   common bug in a parallel path, and the reason [`DryPath`] exists.
+
+use crate::device::{DeviceSpec, StockDevice};
+
+mod drive;
+mod dynamics;
+mod eq;
+mod resonant;
+mod time;
+
+/// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
+pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice>> {
+    Some(match spec.type_id {
+        "whetstone" => Box::new(eq::Whetstone::new(spec)) as Box<dyn StockDevice>,
+        "hilt" => Box::new(eq::Hilt::new(spec)),
+        "vise" => Box::new(dynamics::Vise::new(spec)),
+        "weld" => Box::new(dynamics::Weld::new(spec)),
+        "parry" => Box::new(dynamics::Parry::new(spec)),
+        "ceiling" => Box::new(dynamics::Ceiling::new(spec)),
+        "peen" => Box::new(dynamics::Peen::new(spec)),
+        "quench" => Box::new(dynamics::Quench::new(spec)),
+        "shear" => Box::new(drive::Shear::new(spec)),
+        "triode" => Box::new(drive::Triode::new(spec)),
+        "rasp" => Box::new(drive::Rasp::new(spec)),
+        "fold" => Box::new(drive::Fold::new(spec)),
+        "relay" => Box::new(time::Relay::new(spec)),
+        "veer" => Box::new(time::Veer::new(spec)),
+        "edge" => Box::new(resonant::Edge::new(spec)),
+        _ => return None,
+    })
+}
+
+/// ⛔ **Every control's current value, by index.**
+///
+/// ⚠ Clamped on the way in, once, by [`crate::device::ParamSpec::clamp`] — so
+/// nothing downstream has to re-check and the readout and the DSP cannot
+/// disagree about what a knob at its end is set to.
+#[derive(Clone, Debug)]
+pub(crate) struct Params {
+    /// What the controls are.
+    spec: &'static DeviceSpec,
+    /// Where they are.
+    values: Vec<f64>,
+}
+
+impl Params {
+    /// Every control at its default.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            spec,
+            values: spec.defaults(),
+        }
+    }
+
+    /// What it describes.
+    pub(crate) const fn spec(&self) -> &'static DeviceSpec {
+        self.spec
+    }
+
+    /// Move one. ⚠ An index this device does not have is ignored: it arrives
+    /// from a `.ronin` file written by another version.
+    pub(crate) fn set(&mut self, index: usize, value: f64) {
+        let Some(param) = self.spec.params.get(index) else {
+            return;
+        };
+        if let Some(slot) = self.values.get_mut(index) {
+            *slot = param.clamp(value);
+        }
+    }
+
+    /// Read one. ⚠ An index that is not there answers zero rather than
+    /// panicking, for the same reason.
+    pub(crate) fn get(&self, index: usize) -> f64 {
+        self.values.get(index).copied().unwrap_or(0.0)
+    }
+
+    /// Read one as a whole number — a selector, a count, a factor.
+    pub(crate) fn index_at(&self, index: usize) -> usize {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let rounded = self.get(index).round().max(0.0) as usize;
+        rounded
+    }
+
+    /// Read one as a switch. ⚠ Every two-state control in this crate is
+    /// `["Off", "On"]`, so index 1 is on. Asserted per device.
+    pub(crate) fn on(&self, index: usize) -> bool {
+        self.index_at(index) >= 1
+    }
+}
+
+/// ⛔ **A dry path delayed to match a wet one.**
+///
+/// ▶ **Why a device with latency cannot just keep its input around.** A `Mix`
+/// control blends the processed signal against the unprocessed one. If the
+/// processing is late by even a handful of samples — an oversampler, a
+/// look-ahead, a linear-phase filter — then a 50 % blend is a comb filter with
+/// its first notch at half the latency, and the device sounds thin in a way its
+/// panel gives no clue about. ⚠ It is the single most common bug in a parallel
+/// path and it is invisible at 100 % wet, which is where everybody tests.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct DryPath {
+    /// The line.
+    buffer: Vec<f64>,
+    /// Write cursor.
+    cursor: usize,
+    /// How far back to read.
+    delay: usize,
+}
+
+impl DryPath {
+    /// A path able to hold `max_delay` samples.
+    pub(crate) fn prepare(&mut self, max_delay: usize) {
+        self.buffer = vec![0.0; max_delay.max(1).next_power_of_two()];
+        self.cursor = 0;
+        self.delay = 0;
+    }
+
+    /// Match the wet path's latency. ⚠ Clamped to what was reserved rather than
+    /// growing, which would allocate on the audio thread.
+    pub(crate) fn set_delay(&mut self, delay: usize) {
+        self.delay = delay.min(self.buffer.len().saturating_sub(1));
+    }
+
+    /// Empty it.
+    pub(crate) fn reset(&mut self) {
+        self.buffer.fill(0.0);
+        self.cursor = 0;
+    }
+
+    /// Put one sample in and take the delayed one out.
+    pub(crate) fn tick(&mut self, sample: f64) -> f64 {
+        if self.buffer.is_empty() {
+            return sample;
+        }
+        let mask = self.buffer.len() - 1;
+        self.buffer[self.cursor] = sample;
+        let read = (self.cursor + self.buffer.len() - self.delay) & mask;
+        self.cursor = (self.cursor + 1) & mask;
+        self.buffer[read]
+    }
+}
+
+/// A parameter that must not step, because a producer is dragging it.
+///
+/// ⚠ **Per block, not per sample.** A control moved once per block and smoothed
+/// over 5 ms is inaudible; smoothing per sample costs a multiply on every
+/// control of every device for a difference nobody can hear.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Smoothed {
+    /// Where it is.
+    current: f64,
+    /// Where it is going.
+    target: f64,
+    /// Per-block coefficient.
+    coefficient: f64,
+}
+
+impl Smoothed {
+    /// A value that reaches 63 % of a move in `blocks` blocks.
+    pub(crate) fn new(value: f64, blocks: f64) -> Self {
+        Self {
+            current: value,
+            target: value,
+            coefficient: if blocks <= 0.0 {
+                0.0
+            } else {
+                (-1.0 / blocks).exp()
+            },
+        }
+    }
+
+    /// Aim somewhere.
+    pub(crate) const fn set(&mut self, target: f64) {
+        self.target = target;
+    }
+
+    /// Go there now. For a preset recall, where a slide would be wrong.
+    pub(crate) const fn jump(&mut self, value: f64) {
+        self.current = value;
+        self.target = value;
+    }
+
+    /// Advance one block and answer where it is.
+    pub(crate) fn advance(&mut self) -> f64 {
+        self.current = self
+            .coefficient
+            .mul_add(self.current - self.target, self.target);
+        self.current
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::registry;
+
+    #[test]
+    fn a_dry_path_lines_up_with_the_latency_it_was_told() {
+        let mut dry = DryPath::default();
+        dry.prepare(64);
+        dry.set_delay(10);
+        let mut out = Vec::new();
+        for n in 0..32 {
+            out.push(dry.tick(f64::from(n)));
+        }
+        // The first ten are the empty line; then the input, ten late.
+        assert!(out[..10].iter().all(|value| *value == 0.0));
+        assert!((out[10] - 0.0).abs() < 1e-12);
+        assert!((out[20] - 10.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_dry_path_asked_for_more_than_it_reserved_clamps_rather_than_growing() {
+        let mut dry = DryPath::default();
+        dry.prepare(16);
+        dry.set_delay(10_000);
+        for n in 0..64 {
+            assert!(dry.tick(f64::from(n)).is_finite());
+        }
+    }
+
+    #[test]
+    fn params_clamp_once_on_the_way_in() {
+        let spec = registry::find("vise").expect("in the roster");
+        let mut params = Params::new(spec);
+        params.set(0, 1_000.0);
+        assert!((params.get(0) - spec.params[0].max).abs() < 1e-9);
+        params.set(0, f64::NAN);
+        assert!((params.get(0) - spec.params[0].default).abs() < 1e-9);
+    }
+
+    #[test]
+    fn an_index_a_device_does_not_have_is_ignored_rather_than_a_panic() {
+        // ⚠ It arrives from a `.ronin` file written by another version.
+        let spec = registry::find("hilt").expect("in the roster");
+        let mut params = Params::new(spec);
+        params.set(9_999, 1.0);
+        assert_eq!(params.get(9_999), 0.0);
+    }
+
+    #[test]
+    fn a_smoothed_value_arrives_and_a_jump_is_immediate() {
+        let mut smoothed = Smoothed::new(0.0, 4.0);
+        smoothed.set(1.0);
+        let mut arrived = 0.0;
+        for _ in 0..200 {
+            arrived = smoothed.advance();
+        }
+        assert!((arrived - 1.0).abs() < 1e-6, "{arrived}");
+        smoothed.jump(-3.0);
+        assert!((smoothed.advance() - -3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn every_switch_in_the_crate_reads_off_then_on() {
+        // ⚠ `Params::on` assumes it. A device whose switch read ["On", "Off"]
+        // would be inverted, would still work, and would be found by a
+        // producer rather than by a test.
+        //
+        // ⚠ **Not every two-choice control is a switch.** `Vise`'s topology is
+        // ["Feed forward", "Feed back"], which is a genuine either/or and not
+        // an on/off — so the rule is about the WORD "Off", not about the
+        // count. A control that offers "Off" must offer "On" opposite it.
+        for spec in registry::ALL {
+            for param in spec.params {
+                // ⛔ **The invariant `Params::on` actually needs is that
+                // "Off" is at index 0**, because it answers `index >= 1`.
+                // ⚠ It is NOT that the alternative is called "On":
+                // `Parry`'s Listen offers ["Off", "Sidechain"] and `Quench`'s
+                // offers three, and both are correct. Asserting the label
+                // would have been asserting a naming habit rather than the
+                // thing that can break.
+                if let Some(position) = param.choices.iter().position(|label| *label == "Off") {
+                    assert_eq!(
+                        position, 0,
+                        "{}.{} offers Off at index {position}",
+                        spec.type_id, param.id
+                    );
+                }
+            }
+        }
+    }
+}

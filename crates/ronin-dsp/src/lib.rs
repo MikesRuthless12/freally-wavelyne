@@ -34,17 +34,29 @@
 //! | [`fft`] | One transform, one window, one set of ballistics for every analyser |
 //! | [`ring`] | The lock-free handoff from the audio thread to the worker |
 //! | [`level`] | Decibels, true peak and K-weighting, in one place |
+//!
+//! ## ⛔ And the roster
+//!
+//! [`device`] is the interface all 75 are written to, [`registry`] is the
+//! roster and the one door a device is built through, and [`testing`] is the
+//! measurements the gate suite makes — which ships rather than hiding behind
+//! `#[cfg(test)]` because `tests/` is a separate crate and twenty-three checks
+//! written twice would be twenty-three chances to disagree.
 
 pub mod complex;
 pub mod delay;
+pub mod device;
+mod devices;
 pub mod envelope;
 pub mod fft;
 pub mod filter;
 pub mod level;
 pub mod oversample;
+pub mod registry;
 pub mod ring;
 pub mod rng;
 pub mod shaper;
+pub mod testing;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.
