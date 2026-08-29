@@ -24,14 +24,23 @@
 //! [`implemented_count`], never [`ALL`]`.len()`.** `tests/roster.rs` asserts
 //! both numbers and asserts they are reported separately.
 //!
-//! ## ⚠ Six devices are `Declared` for a reason that is not "no time"
+//! ## ⚠ Six stereo devices are `Declared`, and the reason CHANGED
 //!
-//! `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` are stereo devices,
-//! and the render graph has no stereo node: `ronin_audio::graph` gives every
-//! node one buffer and `ronin_audio::mixer::to_graph` applies the pan law only
-//! at the master. Running two independent mono instances would give a widener
-//! that cannot widen and a correlation meter stuck at 1.0, so they wait for the
-//! graph rather than shipping as something that looks like them.
+//! `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` are stereo devices.
+//!
+//! ▶ **They were blocked, and they are not any more.** The render graph had no
+//! stereo node: every node held one buffer and the pan law was applied once, at
+//! the master. Running two independent mono instances would have given a
+//! widener that cannot widen and a correlation meter stuck at 1.0, so they
+//! waited rather than shipping as something that looked like them. Phase 7's
+//! stereo pass removed that — see [`crate::device::CHANNELS`] and
+//! `ronin_audio::graph::CHANNELS`.
+//!
+//! ⛔ **So the honest reason today is that they are not written yet**, and that
+//! is the only reason. Nothing about the graph stops them; they are AM-B and
+//! AM-C work like every other unwritten device on the roster. ⚠ A blocker that
+//! is gone and a comment that still names it is how a roster starts lying about
+//! itself — which is exactly what [`Status`] exists to prevent.
 //! See [`crate::device::Block`].
 
 use crate::device::{Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit};
@@ -2441,9 +2450,13 @@ mod tests {
     }
 
     #[test]
-    fn the_stereo_devices_are_declared_and_the_reason_is_the_graph() {
-        // ⚠ Pinned so nobody "finishes" one by running two mono instances.
-        // See the module header and `device::Block`.
+    fn the_stereo_devices_are_not_claimed_before_they_are_written() {
+        // ⚠ Pinned so nobody "finishes" one by running two mono instances, and
+        // so the roster cannot claim six devices it does not have. ▶ It used to
+        // be named for the graph that blocked them; the graph is stereo now and
+        // the only thing left between these six and `Built` is writing them.
+        // ⛔ **This test is meant to be DELETED, one name at a time**, as each
+        // is written — not amended to keep passing.
         for type_id in ["stance", "chamber", "foil", "coil", "shoal", "vault"] {
             let spec = find(type_id).expect("in the roster");
             assert_eq!(spec.status, Status::Declared, "{type_id}");

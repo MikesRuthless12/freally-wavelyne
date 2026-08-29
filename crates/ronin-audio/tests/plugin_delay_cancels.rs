@@ -29,7 +29,7 @@
 //! threshold — because two identical signals subtracted really are exactly zero
 //! in floating point.
 
-use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
+use ronin_audio::graph::{GraphBuilder, NodeKind, PanLaw, RenderPlan};
 use ronin_audio::meter::Meters;
 use ronin_audio::pdc::{compensate, LatencyNode};
 
@@ -92,6 +92,8 @@ fn null_plan(latency: u32, compensated: bool) -> Box<RenderPlan> {
     let inverted = builder.add(
         NodeKind::Gain {
             gain: -1.0,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: None,
         },
         &[source],

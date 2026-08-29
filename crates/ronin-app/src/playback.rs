@@ -23,11 +23,14 @@
 //! ```
 //!
 //! ⚠ **Everything that can be done off the audio thread is done here**, and that
-//! is not tidiness: the downmix, the clip gain and both fades are a multiply per
-//! sample each, and all three are known in advance. What crosses the ring is
-//! finished audio, so the callback's whole job is a copy.
+//! is not tidiness: the channel placement, the clip gain and both fades are a
+//! multiply per sample each, and all three are known in advance. What crosses
+//! the ring is finished audio, so the callback's whole job is a copy.
 //!
-//! ⚠ **Mono, because the graph is mono per node.** See `ronin_audio::player`.
+//! ⛔ **Interleaved stereo, since the graph grew a second lane.** ▶ This was
+//! mono from Phase 4 until Phase 7 — every stereo file a producer imported was
+//! averaged to one channel *here*, before it ever reached the graph. See
+//! `ronin_audio::player` for why the ring is interleaved and the graph planar.
 
 use std::path::PathBuf;
 
@@ -45,6 +48,13 @@ use ronin_project::{AudioSourceId, TrackId};
 /// 48 kHz — well under the ring, so a pass always makes progress without ever
 /// filling it in one go.
 const CHUNK_FRAMES: usize = 4_096;
+
+/// ⛔ **How many channels the worker finishes and the ring carries.**
+///
+/// ⚠ The ring's number, which is the graph's number. See
+/// [`ronin_audio::player::CHANNELS`] — three constants agreeing by accident is
+/// how a frame's right channel ends up in the next frame's left.
+const PLAYER_CHANNELS: usize = ronin_audio::player::CHANNELS;
 
 /// How far a reported position may drift from the worker's own cursor before it
 /// is treated as a seek, in frames.
@@ -201,8 +211,10 @@ pub struct Playback {
     cursor: u64,
     /// Scratch for one chunk of interleaved source audio. ⚠ Allocated once.
     interleaved: Vec<f32>,
-    /// Scratch for one chunk of finished mono audio. ⚠ Allocated once.
-    mono: Vec<f32>,
+    /// Scratch for one chunk of finished **interleaved stereo** audio, ready to
+    /// push. ⚠ Allocated once, and [`PLAYER_CHANNELS`] times as long as a
+    /// chunk's frame count.
+    chunk: Vec<f32>,
     /// ⛔ **Where the note planner believes the playhead is, in subticks.**
     ///
     /// ⚠ On the worker rather than per stream, because a jump is a fact about
@@ -211,9 +223,10 @@ pub struct Playback {
     note_cursor: u64,
     /// ⛔ Scratch for the OTHER take across a comp seam — TASK-059.
     ///
-    /// ⚠ Allocated once, like `mono`. A crossfade needs both takes at the
-    /// same time, and mixing them here — on the worker, off the audio thread —
-    /// is what lets one ring per track carry a real crossfade rather than a dip.
+    /// ⚠ Allocated once and shaped like `chunk`. A crossfade needs both takes at
+    /// the same time, and mixing them here — on the worker, off the audio thread
+    /// — is what lets one ring per track carry a real crossfade rather than a
+    /// dip.
     blend: Vec<f32>,
 }
 
@@ -228,8 +241,8 @@ impl Playback {
             note_cursor: 0,
             // ⚠ Sized for the widest source `stream::Source` will hand back.
             interleaved: vec![0.0; CHUNK_FRAMES * 2],
-            mono: vec![0.0; CHUNK_FRAMES],
-            blend: vec![0.0; CHUNK_FRAMES],
+            chunk: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
+            blend: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
         }
     }
 
@@ -542,7 +555,10 @@ impl Playback {
             };
             // ⚠ One chunk per track per pass, so a track with a long clip
             // cannot starve the others — see `CHUNK_FRAMES`.
-            if ring.room() < CHUNK_FRAMES {
+            // ⛔ **Frames, because `CHUNK_FRAMES` is frames.** `room()` is
+            // samples; comparing the two directly would have let a pass start
+            // with half the room it needs and push a truncated chunk.
+            if ring.room_frames() < CHUNK_FRAMES {
                 continue;
             }
             wanted.push(self.plan_one(project, stream));
@@ -866,16 +882,20 @@ impl Playback {
                 continue;
             }
             self.render_one(item, frames);
-            let taken = ring.push(&self.mono[..frames]);
+            let taken = ring.push(&self.chunk[..frames * PLAYER_CHANNELS]);
             if let Some(stream) = self.streams.iter_mut().find(|s| s.slot == item.slot) {
-                stream.next_frame += taken as u64;
+                // ⛔ **The ring counts samples and a stream counts frames.**
+                // The one conversion, in the one place — forgetting it advances
+                // the read-ahead at twice the speed of the audio, and every clip
+                // after the first would play early.
+                stream.next_frame += (taken / PLAYER_CHANNELS) as u64;
             }
         }
     }
 
-    /// Renders one chunk into [`Self::mono`].
+    /// Renders one chunk into [`Self::chunk`], interleaved.
     fn render_one(&mut self, item: &Wanted, frames: usize) {
-        for sample in self.mono.iter_mut().take(frames) {
+        for sample in self.chunk.iter_mut().take(frames * PLAYER_CHANNELS) {
             *sample = 0.0;
         }
         let Some(index) = self.streams.iter().position(|s| s.slot == item.slot) else {
@@ -889,7 +909,7 @@ impl Playback {
             piece,
             frames,
             &mut self.interleaved,
-            &mut self.mono,
+            &mut self.chunk,
         );
 
         // ⛔ **A comp seam is a real crossfade** — TASK-059. Both takes are
@@ -899,7 +919,7 @@ impl Playback {
         let Some(seam) = item.crossfade.as_ref() else {
             return;
         };
-        for sample in self.blend.iter_mut().take(frames) {
+        for sample in self.blend.iter_mut().take(frames * PLAYER_CHANNELS) {
             *sample = 0.0;
         }
         Self::fill(
@@ -926,11 +946,19 @@ impl Playback {
             } else {
                 (falling, rising)
             };
-            self.mono[frame] = self.mono[frame] * here + self.blend[frame] * there;
+            // ⛔ **The SAME pair of gains on both channels.** A crossfade is a
+            // time gesture, not a pan: computing it per lane would be identical
+            // arithmetic twice, and getting it not-identical would swing the
+            // image across every seam.
+            for lane in 0..PLAYER_CHANNELS {
+                let at = frame * PLAYER_CHANNELS + lane;
+                self.chunk[at] = self.chunk[at] * here + self.blend[at] * there;
+            }
         }
     }
 
-    /// ⛔ **Reads one piece into `out`**, downmixed and with its gains applied.
+    /// ⛔ **Reads one piece into `out`**, placed in stereo with its gains
+    /// applied.
     ///
     /// ⚠ **One function, two callers** — the take that is playing and the take
     /// on the other side of a seam. `open` is the caller's own handle, kept
@@ -991,7 +1019,7 @@ impl Playback {
             if taken == 0 {
                 break;
             }
-            Self::downmix(piece, done, taken, channels, interleaved, out);
+            Self::place(piece, done, taken, channels, interleaved, out);
             done += taken;
         }
     }
@@ -1068,7 +1096,7 @@ impl Playback {
     ///
     /// ⚠ Every one is a multiply the callback would otherwise do per sample,
     /// and all of them are known off the audio thread.
-    fn downmix(
+    fn place(
         piece: &Piece,
         done: usize,
         taken: usize,
@@ -1077,22 +1105,49 @@ impl Playback {
         out: &mut [f32],
     ) {
         for frame in 0..taken {
-            let mut value = 0.0_f32;
-            for channel in 0..channels {
-                value += interleaved[frame * channels + channel];
+            let source = frame * channels;
+            // ⛔ **A mono source goes to BOTH sides at unity.**
+            //
+            // ⚠ Not at −3 dB. Where a mono clip *sits* in the image is the
+            // strip's pan, and the strip pans a mono source with the constant
+            // power law — see `ronin_audio::graph::PanLaw`. Attenuating here as
+            // well would place it twice, which is the 3-dB-per-bus bug the two
+            // laws exist to prevent.
+            let (mut left, mut right) = if channels == 1 {
+                (interleaved[source], interleaved[source])
+            } else {
+                (interleaved[source], interleaved[source + 1])
+            };
+            if channels > PLAYER_CHANNELS {
+                // ⛔ **More channels than Ronin has, folded into the pair.**
+                //
+                // ⚠ Channels 0 and 1 ARE the stereo pair — that is what every
+                // interleaved format says they are — and everything past them
+                // joins both sides at equal power. A six-channel stem in a
+                // two-channel product has to lose something; losing it evenly is
+                // honest, and guessing a surround matrix would be inventing a
+                // mix nobody made. ▶ What it replaced averaged all six into one
+                // number and called it playback.
+                let mut extra = 0.0_f32;
+                for channel in PLAYER_CHANNELS..channels {
+                    extra += interleaved[source + channel];
+                }
+                #[allow(clippy::cast_precision_loss)]
+                let share = extra / (channels - PLAYER_CHANNELS) as f32;
+                left += share * core::f32::consts::FRAC_1_SQRT_2;
+                right += share * core::f32::consts::FRAC_1_SQRT_2;
             }
-            #[allow(clippy::cast_precision_loss)]
-            {
-                value /= channels as f32;
-            }
+
             let at = piece.into_clip + (done + frame) as u64;
-            // ⛔ **DC comes off the SAMPLE, before every gain.** See
-            // `Piece::dc_offset`.
-            out[done + frame] = (value - piece.dc_offset)
-                * piece.gain
-                // ⛔ **The envelope multiplies, it does not replace.** The clip's
-                // fixed gain, its envelope and the track's automation are three
-                // different controls — see `Clip::gain_points`.
+            // ⛔ **One scale for both channels.** A clip's gain, its envelope and
+            // its fades are all time gestures; applying them per lane would be
+            // the same multiply twice, and any drift between the two would move
+            // the image rather than the level.
+            //
+            // ⛔ **The envelope multiplies, it does not replace.** The clip's
+            // fixed gain, its envelope and the track's automation are three
+            // different controls — see `Clip::gain_points`.
+            let scale = piece.gain
                 * envelope_at(&piece.envelope, at)
                 * fade_at(
                     at,
@@ -1100,6 +1155,11 @@ impl Playback {
                     piece.fade_in_frames,
                     piece.fade_out_frames,
                 );
+            let slot = (done + frame) * PLAYER_CHANNELS;
+            // ⛔ **DC comes off the SAMPLE, before every gain.** See
+            // `Piece::dc_offset`.
+            out[slot] = (left - piece.dc_offset) * scale;
+            out[slot + 1] = (right - piece.dc_offset) * scale;
         }
     }
 }
@@ -1224,6 +1284,33 @@ mod tests {
         }
     }
 
+    /// A mono `.wav` whose every sample says which frame it is.
+    ///
+    /// ⛔ **A constant tone cannot tell you WHERE in a file you are**, and that
+    /// is what the read-ahead cursor is for. Every fixture here was a constant
+    /// until Phase 7, so a worker that read the file at twice the speed would
+    /// have produced exactly the same numbers.
+    fn ramp(path: &std::path::Path, frames: u32) {
+        let data = frames * 4;
+        let mut file = std::fs::File::create(path).expect("creates");
+        file.write_all(b"RIFF").unwrap();
+        file.write_all(&(36 + data).to_le_bytes()).unwrap();
+        file.write_all(b"WAVEfmt ").unwrap();
+        file.write_all(&16_u32.to_le_bytes()).unwrap();
+        file.write_all(&3_u16.to_le_bytes()).unwrap();
+        file.write_all(&1_u16.to_le_bytes()).unwrap();
+        file.write_all(&48_000_u32.to_le_bytes()).unwrap();
+        file.write_all(&(48_000_u32 * 4).to_le_bytes()).unwrap();
+        file.write_all(&4_u16.to_le_bytes()).unwrap();
+        file.write_all(&32_u16.to_le_bytes()).unwrap();
+        file.write_all(b"data").unwrap();
+        file.write_all(&data.to_le_bytes()).unwrap();
+        for frame in 0..frames {
+            file.write_all(&(frame as f32 / frames as f32).to_le_bytes())
+                .unwrap();
+        }
+    }
+
     /// A project with one audio track carrying one clip of a constant tone.
     fn session(name: &str, value: f32) -> (Project, TrackId, std::path::PathBuf) {
         let path = std::env::temp_dir().join(format!("ronin-playback-{name}.wav"));
@@ -1283,6 +1370,85 @@ mod tests {
             "the clip played {} where the file holds 0.5",
             out[0]
         );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn the_read_ahead_advances_one_frame_per_frame_across_a_chunk_seam() {
+        // ⛔⛔ **THE ONE CONVERSION IN THE STEREO PASS.** A ring counts SAMPLES
+        // and a stream counts FRAMES, and `render` divides between them. Drop
+        // the division and the worker reads the file at twice the speed: every
+        // second chunk of every clip is skipped, and every clip after the first
+        // plays early.
+        //
+        // ⚠ **Nothing caught it.** All 196 tests in this crate and all 15 in
+        // `an_arrangement_plays` passed with the division removed, because every
+        // fixture was a constant tone — the same number wherever you read it —
+        // and every assertion looked at the first chunk. This one uses a ramp,
+        // so a sample says which frame it is, and reads across the seam between
+        // two chunks where the cursor is used.
+        const FRAMES: u32 = 48_000;
+        let path = std::env::temp_dir().join("ronin-playback-ramp.wav");
+        let _ = std::fs::remove_file(&path);
+        ramp(&path, FRAMES);
+
+        let mut project = Project::new(AuthorId::nil(), "Ramp", 0);
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let source = AudioSource {
+            id: AudioSourceId::new(),
+            name: "ramp".to_owned(),
+            path: Some(path.to_string_lossy().into_owned()),
+            embedded: false,
+            channels: 1,
+            sample_rate: 48_000,
+            frames: u64::from(FRAMES),
+            peaks_chunk: None,
+            sha256: [0; 32],
+        };
+        project
+            .commit(ops::import_audio(source, id, 0, 1_920, "ramp"), 2)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        // ⚠ Two passes, so the second one starts from the cursor the first
+        // moved. One pass could never see this.
+        for _ in 0..2 {
+            let wanted = worker.plan(&project, &bank, 0);
+            worker.render(&wanted, &bank);
+        }
+
+        let slot = worker.slot_of(id).expect("has a slot");
+        let ring = bank.ring(slot as usize).expect("has a ring");
+        let wanted_frames = CHUNK_FRAMES + 8;
+        let mut out = vec![0.0_f32; wanted_frames * PLAYER_CHANNELS];
+        let read = ring.pop(&mut out);
+        assert_eq!(
+            read,
+            wanted_frames * PLAYER_CHANNELS,
+            "two passes did not fill two chunks"
+        );
+
+        // ⛔ **Every frame, in order, at one frame per frame.** The seam is at
+        // `CHUNK_FRAMES`; the assertion is over all of it because a cursor that
+        // is wrong is wrong everywhere after the first chunk.
+        for frame in 0..wanted_frames {
+            #[allow(clippy::cast_precision_loss)]
+            let expected = frame as f32 / FRAMES as f32;
+            let got = out[frame * PLAYER_CHANNELS];
+            assert!(
+                (got - expected).abs() < 1e-6,
+                "frame {frame} played {got} where the file holds {expected}"
+            );
+        }
         let _ = std::fs::remove_file(&path);
     }
 

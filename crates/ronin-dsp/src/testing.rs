@@ -9,7 +9,7 @@
 //!
 //! ⚠ Nothing here is called from `process`, and nothing here is cheap.
 
-use crate::device::{Block, Context, StockDevice};
+use crate::device::{Block, Context, StockDevice, CHANNELS};
 use crate::level;
 use crate::registry;
 
@@ -23,17 +23,58 @@ pub const GATE_RATE: f64 = 48_000.0;
 /// single-buffer test cannot see it.
 #[must_use]
 pub fn render(device: &mut dyn StockDevice, signal: &[f64], block: usize) -> Vec<f64> {
-    let mut output = signal.to_vec();
+    let (left, _) = render_stereo(device, signal, signal, block);
+    left
+}
+
+/// ⛔ **Run a stereo pair through `device`**, in blocks of `block`.
+///
+/// ⚠ **This is the one that tells a stereo device from two mono ones.** A
+/// widener, a correlation meter or a mid/side stage answers the same as a
+/// pass-through when both channels are given the same signal, so a gate for one
+/// of those has to feed them something different.
+#[must_use]
+pub fn render_stereo(
+    device: &mut dyn StockDevice,
+    left: &[f64],
+    right: &[f64],
+    block: usize,
+) -> (Vec<f64>, Vec<f64>) {
+    let frames = left.len().min(right.len());
     let context = Context {
         sample_rate: GATE_RATE,
         rolling: true,
         ..Context::default()
     };
-    for chunk in output.chunks_mut(block.max(1)) {
-        let mut frame = Block::audio(chunk, context);
-        device.process(&mut frame);
+    let block = block.max(1);
+    // ⚠ Planar: the whole left channel then the whole right, which is the shape
+    // `Block::split` takes.
+    let mut scratch = vec![0.0_f64; block * CHANNELS];
+    let mut out_left = Vec::with_capacity(frames);
+    let mut out_right = Vec::with_capacity(frames);
+
+    let mut at = 0;
+    while at < frames {
+        let take = block.min(frames - at);
+        scratch[..take].copy_from_slice(&left[at..at + take]);
+        scratch[block..block + take].copy_from_slice(&right[at..at + take]);
+        {
+            // ⚠ Only the frames this pass actually holds are handed over, so a
+            // short final block is a short block rather than one padded with
+            // whatever the previous one left behind.
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut frame = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+        out_left.extend_from_slice(&scratch[..take]);
+        out_right.extend_from_slice(&scratch[block..block + take]);
+        at += take;
     }
-    output
+    (out_left, out_right)
 }
 
 /// A sine of `freq_hz` and amplitude `amplitude`, `frames` long.

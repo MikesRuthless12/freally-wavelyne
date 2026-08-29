@@ -222,3 +222,129 @@ fn a_devices_declared_latency_reaches_the_compensation() {
         "no compensation line was built for a latent stock device"
     );
 }
+
+/// Renders `blocks` blocks of a constant `level` and answers the last frame's
+/// left and right output.
+fn steady(mixer: &Mixer, level: f32, blocks: usize) -> (f32, f32) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    let meters = Meters::new(8);
+    let frames = 128;
+    let input = vec![level; frames];
+    let mut output = vec![0.0_f32; frames * 2];
+    for _ in 0..blocks {
+        plan.process(&input, 1, &mut output, 2, frames, &meters);
+    }
+    (output[0], output[1])
+}
+
+/// A track monitoring input lane 0, at `pan`, with `chain` on it.
+fn monitored(pan: f32, chain: Vec<StockSlot>) -> Mixer {
+    let mut mixer = session(chain);
+    // ⚠ `match` rather than `expect`: `allow-expect-in-tests` covers `#[test]`
+    // functions and `#[cfg(test)]` modules, and an integration test's free
+    // helper is neither.
+    let id = match mixer
+        .channels()
+        .iter()
+        .find(|channel| channel.kind == ChannelKind::Track)
+    {
+        Some(channel) => channel.id,
+        None => panic!("the session has no track"),
+    };
+    match mixer.get_mut(id) {
+        Some(strip) => {
+            strip.input = Some(0);
+            strip.monitor = true;
+            strip.pan = pan;
+        }
+        None => panic!("the track went missing"),
+    }
+    mixer
+}
+
+#[test]
+fn a_device_processes_both_lanes_and_not_only_the_left() {
+    // ⛔⛔ **THE NEAR-MISS THIS TEST EXISTS FOR, AND IT WAS REAL.**
+    //
+    // When the graph's buffers became stereo, the `Device` arm's rewrite
+    // silently did not apply — a scripted replacement whose anchor had been
+    // reformatted — so the arm still handed the device ONE lane's worth of
+    // samples. `Block::split` dutifully halved it, the device processed the
+    // first half as "left" and the second half as "right", and the right lane
+    // of the graph was never touched at all.
+    //
+    // ⚠ **Every other test still passed.** They all measure the LEFT output,
+    // and the left output was correct. A constant input makes it obvious: the
+    // high-pass removes DC from whichever lane it actually ran on.
+    let mixer = monitored(
+        0.0,
+        vec![StockSlot {
+            type_id: "hilt".to_owned(),
+            // A 600 Hz high-pass, so a constant input comes out at nothing.
+            params: vec![600.0],
+        }],
+    );
+    let (left, right) = steady(&mixer, 0.5, 80);
+    assert!(left.abs() < 0.01, "the left lane was not processed: {left}");
+    assert!(
+        right.abs() < 0.01,
+        "THE RIGHT LANE WAS NOT PROCESSED: {right}"
+    );
+}
+
+#[test]
+fn a_strips_pan_actually_moves_it() {
+    // ⛔ **Per-channel pan did not exist until the graph had two lanes.**
+    // `mixer.rs` applied the pan law once, at the master, under a comment
+    // saying per-channel panning "arrives with the stereo graph in Phase 4" —
+    // so every strip's pan control moved a number that reached nothing.
+    let (hard_left_l, hard_left_r) = steady(&monitored(-1.0, Vec::new()), 0.5, 8);
+    assert!(hard_left_l.abs() > 0.4, "hard left is quiet: {hard_left_l}");
+    assert!(
+        hard_left_r.abs() < 1e-6,
+        "hard left still comes out of the right: {hard_left_r}"
+    );
+
+    let (hard_right_l, hard_right_r) = steady(&monitored(1.0, Vec::new()), 0.5, 8);
+    assert!(hard_right_r.abs() > 0.4);
+    assert!(
+        hard_right_l.abs() < 1e-6,
+        "hard right still comes out of the left: {hard_right_l}"
+    );
+}
+
+#[test]
+fn a_centred_track_is_not_attenuated_twice_by_its_buses() {
+    // ⛔ **The 3 dB per bus bug, and it was real for one commit.** A track's
+    // pan PLACES its mono source: constant power, −3.01 dB per side at centre.
+    // A bus receives something already placed and must only TILT it: unity at
+    // centre. Applying the placing law at every summing point costs a mix 3 dB
+    // per bus, silently.
+    //
+    // ⚠ Two tests caught it the first time; this is the one that names it.
+    let flat = monitored(0.0, Vec::new());
+    let (direct, _) = steady(&flat, 0.5, 8);
+
+    // The same track, through a group, into the master — one more summing
+    // point, and the level must not move.
+    let mut through_group = monitored(0.0, Vec::new());
+    let group = through_group.add(ChannelKind::Group, "Bus");
+    let track = through_group
+        .channels()
+        .iter()
+        .find(|channel| channel.kind == ChannelKind::Track)
+        .map(|channel| channel.id)
+        .expect("a track");
+    through_group.route(track, group).expect("routes");
+    let (bussed, _) = steady(&through_group, 0.5, 8);
+
+    assert!(
+        (direct - bussed).abs() < 1e-6,
+        "a bus cost {:.3} dB",
+        20.0 * f64::from(bussed / direct).log10()
+    );
+}

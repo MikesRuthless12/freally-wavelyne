@@ -16,16 +16,17 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔ **Fifteen of the seventy-five are built.** The roster is 75 and the honest
+⛔ **Sixteen of the seventy-five are built.** The roster is 75 and the honest
 figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
-are asserted in the code so neither can drift from a document. The other sixty
-appear in the browser named and greyed, with no controls at all — a control
-list without the DSP that gives its numbers meaning would be invented ranges
-that look authoritative.
+are asserted in the code so neither can drift from a document. The other
+fifty-nine appear in the browser named and greyed, with no controls at all — a
+control list without the DSP that gives its numbers meaning would be invented
+ranges that look authoritative.
 
-**The fifteen:** `Whetstone` and `Hilt` (equalisers), `Vise`, `Weld`, `Parry`
+**The sixteen:** `Whetstone` and `Hilt` (equalisers), `Vise`, `Weld`, `Parry`
 and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp` and `Fold` (drive), `Peen`
-and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter).
+and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter), `Crucible`
+(instrument).
 
 - **They make a sound in the application, not only in a test.** A device on a
   track is built when the render plan is, runs between the strip's sum and its
@@ -45,6 +46,35 @@ and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter).
   that keeps tracking when it leaves the panel.
 - **Every device says what it costs you.** A device with a latency shows it, in
   samples and milliseconds, on its own panel.
+- **A MIDI clip makes a sound.** An instrument on a track receives the notes the
+  arrangement holds, sample-accurately within the block, and its output is what
+  the strip's chain and fader work on. ⚠ Before this the notes reached the graph
+  and stopped there.
+
+### Added — Ronin is stereo, end to end (Phase 7)
+
+⛔ **Every audio path in Ronin now carries two channels.** It carried one, and
+that was not a limitation in a comment:
+
+- **A stereo file plays in stereo.** A stereo import was averaged to one channel
+  by the playback worker before it ever reached the render graph. A producer
+  could import a stereo bounce, look at a stereo waveform, and be listening to a
+  centre sum — with nothing anywhere saying so.
+- **Every channel strip has a pan that works.** There was no per-channel pan in
+  the product at all: the pan law was applied once, at the master.
+- ⛔ **A pan and a balance are two different laws, and Ronin uses both.** A mono
+  source is *placed* at constant power, so panning it across does not change its
+  loudness. A signal that is already stereo is *tilted* at unity, so a bus that
+  passes it on does not attenuate it. Applying the placing law at every summing
+  point is how a mix quietly loses 3 dB per bus — which it did, once, and two
+  tests now say so.
+- **Delay compensation is per channel.** A delay line is memory; one line shared
+  by two channels would put each channel's history into the other's output,
+  which is a mono sum with extra steps.
+- **A file with more channels than Ronin has is folded honestly.** Channels 1
+  and 2 are the pair; anything past them joins both sides at equal power. A
+  six-channel stem loses something in a two-channel product, and losing it
+  evenly is the answer that does not invent a mix nobody made.
 
 ⚠ **What is not built, said plainly.**
 
@@ -55,10 +85,10 @@ and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter).
 - **The analyser, the gain-reduction trace and the metering displays.** The
   measurement layer underneath them is built and calibrated — a −20 dBFS sine
   at 1 kHz reads −20 dB — and nothing draws it yet.
-- **Five devices are blocked rather than unwritten.** `Stance`, `Chamber`,
-  `Foil`, `Coil` and `Shoal` are stereo, and the render graph has no stereo
-  node: every node has one buffer and the pan law is applied only at the
-  master. Two mono instances would be a widener that cannot widen.
+- **The six stereo devices.** `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and
+  `Vault` were *blocked* rather than unwritten until the stereo pass above; the
+  graph they were waiting for is here, and they are now simply unwritten, like
+  the other fifty-three.
 - **The control labels are in English on every panel in every language.**
   Translating them is a translation pass rather than a code change, and adding
   English text to seventeen catalogs is precisely what the locale gate forbids.

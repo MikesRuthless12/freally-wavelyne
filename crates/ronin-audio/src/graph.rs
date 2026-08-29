@@ -145,6 +145,20 @@ pub enum NodeKind {
     Gain {
         /// Multiplier. `1.0` is unity.
         gain: f32,
+        /// ⛔ **Where this channel sits in the image**, `-1.0` to `1.0` — and
+        /// there was nowhere to put it until the graph had two lanes.
+        ///
+        /// ▶ `mixer.rs` applied the pan law once, at the master, under a
+        /// comment saying per-channel panning "arrives with the stereo graph in
+        /// Phase 4". It did not arrive, so every strip's pan control moved a
+        /// number that reached nothing.
+        ///
+        /// ⚠ Two laws in the product — [`crate::mixer::pan_gains`] and
+        /// [`crate::mixer::balance_gains`] — and the `Gain` arm of
+        /// [`RenderPlan::process`] is the only place either is applied.
+        pan: f32,
+        /// Which of the two laws [`Self::Gain::pan`] obeys. See [`PanLaw`].
+        pan_law: PanLaw,
         /// ⛔ **Which curve moves it**, as an index into the plan's own table
         /// — TASK-058.
         ///
@@ -266,6 +280,43 @@ pub enum NodeKind {
 /// pattern nobody wrote. The rest wait for the next span rather than being
 /// dropped — the ring keeps them and the cursor does not move past them.
 pub const MAX_BLOCK_NOTES: usize = 64;
+
+/// ⛔ **Which law a node's pan control obeys.**
+///
+/// ▶ See [`crate::mixer::balance_gains`] for the difference and for the bug
+/// that made it necessary: a pan *places* a mono source and a balance *tilts*
+/// a stereo one, and applying the placing law at every summing point costs a
+/// mix 3 dB per bus.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PanLaw {
+    /// ⚠ **The default, and the safe one.** Unity at centre, so a node that
+    /// does not mean to move anything does not. Every hand-built node, every
+    /// send and every bus.
+    #[default]
+    Balance,
+    /// Constant power, −3.01 dB at centre. ⚠ For a strip whose source is mono
+    /// — which is what `Capture` and the player rings produce — and nothing
+    /// else, because placing a signal twice is placing it wrongly.
+    Position,
+}
+
+/// ⛔ **How many channels every buffer in the graph carries.**
+///
+/// ▶ **This was one until Phase 7's stereo pass, and it was load-bearing.**
+/// Every node had a single buffer, so: a stereo audio clip was summed to mono
+/// by the worker before it ever reached the graph, there was no per-channel pan
+/// anywhere in the product — the pan law was applied once, at the master — and
+/// six stock devices could not be written at all. `player.rs` and `mixer.rs`
+/// both carried comments saying a stereo path "is worth doing" and naming Phase
+/// 4 as when it would happen.
+///
+/// ⚠ **The buffers are PLANAR**: a buffer holds its whole left channel and then
+/// its whole right one. Interleaving would make every per-channel loop in the
+/// graph and in `ronin-dsp` step by two, for nothing.
+///
+/// ⚠ A constant rather than a two spread through the arithmetic, so surround —
+/// a later phase — widens in one place instead of in eighty.
+pub const CHANNELS: usize = 2;
 
 /// A node as it is described to the builder.
 #[derive(Clone, Debug, PartialEq)]
@@ -632,7 +683,7 @@ impl GraphBuilder {
             // it on the first block — see `set_sample_rate` and `set_tempo`.
             sample_rate: 48_000.0,
             tempo_bpm: 120.0,
-            device_scratch: vec![0.0; frames].into_boxed_slice(),
+            device_scratch: vec![0.0; frames * CHANNELS].into_boxed_slice(),
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
@@ -643,10 +694,18 @@ impl GraphBuilder {
             // ⛔ **Allocated here, on the thread that is allowed to.** Ten
             // seconds at 192 kHz is the ceiling `pdc` clamps to, so a hostile
             // reported latency costs a bounded amount and not a crash.
+            // ⛔ **`CHANNELS` lines per `Delay` node**, laid out
+            // `[node0 left, node0 right, node1 left, …]` — the index the arm
+            // computes as `line * CHANNELS + lane`. ⚠ A delay line is memory,
+            // and one shared by two channels would put each channel's history
+            // into the other's output, which is a mono sum with extra steps.
             delays: self
                 .delays
                 .iter()
-                .map(|frames| crate::pdc::DelayLine::new(*frames))
+                .flat_map(|frames| {
+                    core::iter::repeat_with(move || crate::pdc::DelayLine::new(*frames))
+                        .take(CHANNELS)
+                })
                 .collect::<Vec<_>>()
                 .into_boxed_slice(),
             // ⛔ **The one allocation, here, on the thread that is allowed to
@@ -656,10 +715,12 @@ impl GraphBuilder {
             // reading one buffer while writing another a borrow-checker problem
             // that is usually "solved" with unsafe. Flat and indexed, it is
             // neither.
-            scratch: vec![0.0_f32; buffer_count * frames].into_boxed_slice(),
+            // ⛔ `CHANNELS` lanes per buffer, planar — see `CHANNELS`.
+            scratch: vec![0.0_f32; buffer_count * CHANNELS * frames].into_boxed_slice(),
             // ⛔ One block, for the delay nodes to read through. See the
             // `NodeKind::Delay` arm in `process` for why the copy exists.
             delay_scratch: vec![0.0_f32; frames].into_boxed_slice(),
+            player_scratch: vec![0.0_f32; frames * CHANNELS].into_boxed_slice(),
         })
     }
 
@@ -760,7 +821,15 @@ pub struct RenderPlan {
     delays: Box<[crate::pdc::DelayLine]>,
     /// One block of scratch the delay nodes read through — see the
     /// `NodeKind::Delay` arm of [`RenderPlan::process`].
+    ///
+    /// ⚠ One LANE wide, because a delay node processes one lane at a time.
     delay_scratch: Box<[f32]>,
+    /// ⛔ One block of scratch the player nodes de-interleave through.
+    ///
+    /// ⚠ `CHANNELS` lanes wide, because a ring is interleaved and the graph is
+    /// planar — see [`crate::player`]. Allocated here, once, at build: the
+    /// audio thread does not allocate.
+    player_scratch: Box<[f32]>,
     /// ⛔ Where this block starts on the timeline, in subticks — TASK-058.
     span_from: u64,
     /// Where it ends. ⚠ Equal to `span_from` when the transport is stopped.
@@ -939,7 +1008,10 @@ impl RenderPlan {
             return 0;
         }
 
-        let stride = self.max_frames;
+        // ⛔ **One buffer is `CHANNELS` lanes of `max_frames`**, planar. The
+        // base of buffer `b`'s lane `c` is `b * stride + c * self.max_frames`.
+        let stride = self.max_frames * CHANNELS;
+        let lane_stride = self.max_frames;
 
         for index in 0..self.steps.len() {
             // ⚠ Indexed rather than iterated: the loop body needs `&mut
@@ -957,24 +1029,34 @@ impl RenderPlan {
 
             match kind {
                 NodeKind::Silence => {
-                    for frame in 0..frames {
-                        self.scratch[out_base + frame] = 0.0;
+                    for lane in 0..CHANNELS {
+                        let base = out_base + lane * lane_stride;
+                        for frame in 0..frames {
+                            self.scratch[base + frame] = 0.0;
+                        }
                     }
                 }
                 NodeKind::Capture { channel } => {
                     let channels = input_channels as usize;
-                    let lane = channel as usize;
+                    let source_lane = channel as usize;
+                    // ⛔ **One input lane, written to BOTH of this buffer's.**
+                    // A track captures one channel of the interface — that is
+                    // what `Channel::input` is — so it is a mono source, and a
+                    // mono source is centred. Where it ends up in the image is
+                    // the strip's pan, which `NodeKind::Gain` applies.
                     for frame in 0..frames {
                         // ⚠ A channel the open stream does not have is silence,
                         // not a panic and not a wrap. An interface that comes
                         // back with fewer inputs than it left with is ordinary.
-                        let source = frame * channels + lane;
-                        self.scratch[out_base + frame] = if lane < channels && source < input.len()
-                        {
+                        let source = frame * channels + source_lane;
+                        let value = if source_lane < channels && source < input.len() {
                             input[source]
                         } else {
                             0.0
                         };
+                        for lane in 0..CHANNELS {
+                            self.scratch[out_base + lane * lane_stride + frame] = value;
+                        }
                     }
                 }
                 NodeKind::Player { slot } => {
@@ -982,9 +1064,11 @@ impl RenderPlan {
                     // had.** `pop` leaves the tail alone, so an underrun renders
                     // silence rather than the previous block again — which is
                     // the difference between a gap and a stutter.
-                    let out = &mut self.scratch[out_base..out_base + frames];
-                    for sample in out.iter_mut() {
-                        *sample = 0.0;
+                    for lane in 0..CHANNELS {
+                        let base = out_base + lane * lane_stride;
+                        for frame in 0..frames {
+                            self.scratch[base + frame] = 0.0;
+                        }
                     }
                     // ⛔ **Only while the transport is rolling.** See
                     // `RenderPlan::rolling`: without this the arrangement played
@@ -992,7 +1076,27 @@ impl RenderPlan {
                     if self.rolling {
                         if let Some(bank) = self.players.as_deref() {
                             if let Some(ring) = bank.ring(slot as usize) {
-                                ring.pop(out);
+                                // ⛔ **A ring is INTERLEAVED and this buffer is
+                                // PLANAR** — see `crate::player` for why each is
+                                // the shape it is. This is the one place in the
+                                // product that converts between them.
+                                //
+                                // ⚠ **The tail of the scratch is zeroed first,
+                                // not just the part `pop` fills.** `pop` leaves
+                                // what it could not supply alone, so an underrun
+                                // that read stale scratch would play the
+                                // previous block again — a stutter where the
+                                // producer should hear a gap.
+                                let wanted = frames * CHANNELS;
+                                self.player_scratch[..wanted].fill(0.0);
+                                ring.pop(&mut self.player_scratch[..wanted]);
+                                for lane in 0..CHANNELS {
+                                    let base = out_base + lane * lane_stride;
+                                    for frame in 0..frames {
+                                        self.scratch[base + frame] =
+                                            self.player_scratch[frame * CHANNELS + lane];
+                                    }
+                                }
                             }
                         }
                     }
@@ -1000,9 +1104,11 @@ impl RenderPlan {
                 NodeKind::Instrument { slot, device } => {
                     // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
                     // and the half of TASK-053A that was carried.
-                    let out_range = out_base..out_base + frames;
-                    for sample in &mut self.scratch[out_range.clone()] {
-                        *sample = 0.0;
+                    for lane in 0..CHANNELS {
+                        let base = out_base + lane * lane_stride;
+                        for frame in 0..frames {
+                            self.scratch[base + frame] = 0.0;
+                        }
                     }
                     // ⛔ **Only while the transport is rolling**, exactly as a
                     // player is: a stopped transport that drained its notes
@@ -1084,19 +1190,27 @@ impl RenderPlan {
                             rolling: self.rolling,
                             ..ronin_dsp::device::Context::default()
                         };
-                        for sample in &mut self.device_scratch[..frames] {
+                        // ⚠ **Planar and both lanes**, because an instrument
+                        // generates a stereo pair — see `devices::instrument`.
+                        // Only the frames this block holds are handed over, so
+                        // a short final block is short rather than padded with
+                        // whatever the last one left behind.
+                        let wanted = frames * CHANNELS;
+                        for sample in &mut self.device_scratch[..wanted] {
                             *sample = 0.0;
                         }
                         self.rack.process_notes(
                             device as usize,
-                            &mut self.device_scratch[..frames],
+                            &mut self.device_scratch[..wanted],
                             &self.timed_scratch[..taken.min(self.timed_scratch.len())],
                             context,
                         );
-                        for (offset, sample) in self.device_scratch[..frames].iter().enumerate() {
-                            #[allow(clippy::cast_possible_truncation)]
-                            let narrowed = *sample as f32;
-                            self.scratch[out_base + offset] = narrowed;
+                        for lane in 0..CHANNELS {
+                            for frame in 0..frames {
+                                #[allow(clippy::cast_possible_truncation)]
+                                let narrowed = self.device_scratch[lane * frames + frame] as f32;
+                                self.scratch[out_base + lane * lane_stride + frame] = narrowed;
+                            }
                         }
                     }
                 }
@@ -1117,22 +1231,37 @@ impl RenderPlan {
                         .map(|buffer| buffer.0 as usize * stride);
                     match in_base {
                         Some(in_base) => {
-                            self.delay_scratch[..frames]
-                                .copy_from_slice(&self.scratch[in_base..in_base + frames]);
-                            match self.delays.get_mut(line as usize) {
-                                Some(delay) => delay.process(
-                                    &self.delay_scratch,
-                                    &mut self.scratch[out_base..out_base + frames],
-                                    frames,
-                                ),
-                                // ⚠ A line the plan does not have passes its
-                                // input through — the same rule every other
-                                // slot-holding node follows.
-                                None => self.scratch[out_base..out_base + frames]
-                                    .copy_from_slice(&self.delay_scratch[..frames]),
+                            // ⛔ **One line PER LANE.** A delay line is memory,
+                            // and one line shared by two channels would put each
+                            // channel's history into the other's output —
+                            // which is a mono sum with extra steps. The lines
+                            // are allocated `CHANNELS` at a time in `build`.
+                            for lane in 0..CHANNELS {
+                                let from = in_base + lane * lane_stride;
+                                let to = out_base + lane * lane_stride;
+                                self.delay_scratch[..frames]
+                                    .copy_from_slice(&self.scratch[from..from + frames]);
+                                let which = line as usize * CHANNELS + lane;
+                                match self.delays.get_mut(which) {
+                                    Some(delay) => delay.process(
+                                        &self.delay_scratch,
+                                        &mut self.scratch[to..to + frames],
+                                        frames,
+                                    ),
+                                    // ⚠ A line the plan does not have passes its
+                                    // input through — the same rule every other
+                                    // slot-holding node follows.
+                                    None => self.scratch[to..to + frames]
+                                        .copy_from_slice(&self.delay_scratch[..frames]),
+                                }
                             }
                         }
-                        None => self.scratch[out_base..out_base + frames].fill(0.0),
+                        None => {
+                            for lane in 0..CHANNELS {
+                                let to = out_base + lane * lane_stride;
+                                self.scratch[to..to + frames].fill(0.0);
+                            }
+                        }
                     }
                 }
                 NodeKind::Device { slot } => {
@@ -1157,90 +1286,139 @@ impl RenderPlan {
                         .map(|buffer| buffer.0 as usize * stride);
                     match in_base {
                         Some(in_base) => {
-                            for (slot_index, sample) in
-                                self.device_scratch[..frames].iter_mut().enumerate()
-                            {
-                                *sample = f64::from(self.scratch[in_base + slot_index]);
+                            // ⚠ Planar, `frames` per lane — the shape
+                            // `ronin_dsp::device::Block::split` takes.
+                            for lane in 0..CHANNELS {
+                                for frame in 0..frames {
+                                    self.device_scratch[lane * frames + frame] = f64::from(
+                                        self.scratch[in_base + lane * lane_stride + frame],
+                                    );
+                                }
                             }
                             self.rack.process(
                                 slot as usize,
-                                &mut self.device_scratch[..frames],
+                                &mut self.device_scratch[..frames * CHANNELS],
                                 context,
                             );
-                            for (slot_index, sample) in
-                                self.device_scratch[..frames].iter().enumerate()
-                            {
-                                #[allow(clippy::cast_possible_truncation)]
-                                let narrowed = *sample as f32;
-                                self.scratch[out_base + slot_index] = narrowed;
+                            for lane in 0..CHANNELS {
+                                for frame in 0..frames {
+                                    #[allow(clippy::cast_possible_truncation)]
+                                    let narrowed =
+                                        self.device_scratch[lane * frames + frame] as f32;
+                                    self.scratch[out_base + lane * lane_stride + frame] = narrowed;
+                                }
                             }
                         }
-                        None => self.scratch[out_base..out_base + frames].fill(0.0),
+                        None => {
+                            for lane in 0..CHANNELS {
+                                let to = out_base + lane * lane_stride;
+                                self.scratch[to..to + frames].fill(0.0);
+                            }
+                        }
                     }
                 }
                 NodeKind::Sum | NodeKind::Gain { .. } => {
-                    for frame in 0..frames {
-                        self.scratch[out_base + frame] = 0.0;
-                    }
-                    for slot in 0..self.steps[index].inputs.len() {
-                        let in_base = self.steps[index].inputs[slot].0 as usize * stride;
+                    for lane in 0..CHANNELS {
+                        let to = out_base + lane * lane_stride;
                         for frame in 0..frames {
-                            let value = self.scratch[in_base + frame];
-                            self.scratch[out_base + frame] += value;
+                            self.scratch[to + frame] = 0.0;
+                        }
+                        for slot in 0..self.steps[index].inputs.len() {
+                            let from = self.steps[index].inputs[slot].0 as usize * stride
+                                + lane * lane_stride;
+                            for frame in 0..frames {
+                                let value = self.scratch[from + frame];
+                                self.scratch[to + frame] += value;
+                            }
                         }
                     }
-                    if let NodeKind::Gain { gain, automation } = kind {
-                        match automation.and_then(|at| self.curves.get(at as usize)) {
-                            // ⚠ The ordinary path: one multiply per sample by a
-                            // number that is not moving.
-                            None => {
-                                for frame in 0..frames {
-                                    self.scratch[out_base + frame] *= gain;
+                    if let NodeKind::Gain {
+                        gain,
+                        pan,
+                        pan_law,
+                        automation,
+                    } = kind
+                    {
+                        // ⛔ **PER-CHANNEL PAN, and it did not exist until the
+                        // graph had two lanes.** `mixer.rs` applied the pan law
+                        // once, at the master, under a comment saying
+                        // per-channel panning "arrives with the stereo graph in
+                        // Phase 4". It did not, so until now a strip's pan
+                        // control moved nothing.
+                        //
+                        // ⚠ One pan law in the product — `mixer::pan_gains` —
+                        // and this is the only place it is applied.
+                        let (left, right) = match pan_law {
+                            PanLaw::Position => crate::mixer::pan_gains(pan),
+                            PanLaw::Balance => crate::mixer::balance_gains(pan),
+                        };
+                        let sides = [f64::from(left), f64::from(right)];
+                        for lane in 0..CHANNELS {
+                            let to = out_base + lane * lane_stride;
+                            #[allow(clippy::cast_possible_truncation)]
+                            let side = sides[lane.min(sides.len() - 1)] as f32;
+                            match automation.and_then(|at| self.curves.get(at as usize)) {
+                                // ⚠ The ordinary path: one multiply per sample
+                                // by a number that is not moving.
+                                None => {
+                                    let held = gain * side;
+                                    for frame in 0..frames {
+                                        self.scratch[to + frame] *= held;
+                                    }
                                 }
-                            }
-                            Some(curve) if curve.is_flat() => {
-                                let held = gain * curve.at(0);
-                                for frame in 0..frames {
-                                    self.scratch[out_base + frame] *= held;
+                                Some(curve) if curve.is_flat() => {
+                                    let held = gain * side * curve.at(0);
+                                    for frame in 0..frames {
+                                        self.scratch[to + frame] *= held;
+                                    }
                                 }
-                            }
-                            // ⛔ **Per SAMPLE**, which is what "sample-accurate"
-                            // means and the whole reason the curve crosses the
-                            // seam as breakpoints rather than as one number.
-                            //
-                            // ⚠ The sample's position is interpolated across
-                            // the block's own span. That is exact: the tempo
-                            // cannot change inside one block, so subticks
-                            // advance linearly through it.
-                            Some(curve) => {
-                                let span = self.span_to.saturating_sub(self.span_from);
-                                for frame in 0..frames {
-                                    let at = self.span_from
-                                        + span.saturating_mul(frame as u64)
-                                            / (frames.max(1) as u64);
-                                    self.scratch[out_base + frame] *= gain * curve.at(at);
+                                // ⛔ **Per SAMPLE**, which is what
+                                // "sample-accurate" means and the whole reason
+                                // the curve crosses the seam as breakpoints
+                                // rather than as one number.
+                                //
+                                // ⚠ The sample's position is interpolated
+                                // across the block's own span. That is exact:
+                                // the tempo cannot change inside one block, so
+                                // subticks advance linearly through it.
+                                Some(curve) => {
+                                    let span = self.span_to.saturating_sub(self.span_from);
+                                    for frame in 0..frames {
+                                        let at = self.span_from
+                                            + span.saturating_mul(frame as u64)
+                                                / (frames.max(1) as u64);
+                                        self.scratch[to + frame] *= gain * side * curve.at(at);
+                                    }
                                 }
                             }
                         }
                     }
                 }
                 NodeKind::Emit { channel } => {
+                    // ⛔ **An emit takes ITS OWN lane of each input**, which is
+                    // what makes the graph stereo rather than two mono graphs:
+                    // `Emit { channel: 1 }` sums the right lanes of everything
+                    // that reaches it. Before there were lanes it summed the one
+                    // buffer and the pan law separated the two afterwards.
+                    let lane = (channel as usize).min(CHANNELS - 1);
+                    let to = out_base + lane * lane_stride;
                     for frame in 0..frames {
-                        self.scratch[out_base + frame] = 0.0;
+                        self.scratch[to + frame] = 0.0;
                     }
                     for slot in 0..self.steps[index].inputs.len() {
-                        let in_base = self.steps[index].inputs[slot].0 as usize * stride;
+                        let from =
+                            self.steps[index].inputs[slot].0 as usize * stride + lane * lane_stride;
                         for frame in 0..frames {
-                            let value = self.scratch[in_base + frame];
-                            self.scratch[out_base + frame] += value;
+                            let value = self.scratch[from + frame];
+                            self.scratch[to + frame] += value;
                         }
                     }
                     let channels = output_channels as usize;
-                    let lane = channel as usize;
-                    if lane < channels {
+                    let out_lane = channel as usize;
+                    if out_lane < channels {
                         for frame in 0..frames {
-                            let value = self.scratch[out_base + frame];
-                            let destination = frame * channels + lane;
+                            let value = self.scratch[to + frame];
+                            let destination = frame * channels + out_lane;
                             if destination < output.len() {
                                 output[destination] = value;
                             }
@@ -1283,6 +1461,8 @@ mod tests {
         let fader = builder.add(
             NodeKind::Gain {
                 gain,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[capture],
@@ -1353,6 +1533,8 @@ mod tests {
         let a = builder.add(
             NodeKind::Gain {
                 gain: 2.0,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[source],
@@ -1360,6 +1542,8 @@ mod tests {
         let b = builder.add(
             NodeKind::Gain {
                 gain: 3.0,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[a],
@@ -1387,6 +1571,8 @@ mod tests {
             previous = builder.add(
                 NodeKind::Gain {
                     gain: 1.0,
+                    pan: 0.0,
+                    pan_law: PanLaw::Balance,
                     automation: None,
                 },
                 &[previous],
@@ -1520,6 +1706,8 @@ mod tests {
             faders.push(builder.add(
                 NodeKind::Gain {
                     gain: 0.001,
+                    pan: 0.0,
+                    pan_law: PanLaw::Balance,
                     automation: None,
                 },
                 &[source],

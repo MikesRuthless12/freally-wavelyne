@@ -335,7 +335,7 @@ impl AudioSide<RenderPlan> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::graph::{GraphBuilder, NodeKind};
+    use crate::graph::{GraphBuilder, NodeKind, PanLaw};
 
     fn plan(gain: f32) -> Box<RenderPlan> {
         let mut builder = GraphBuilder::new();
@@ -343,6 +343,8 @@ mod tests {
         let fader = builder.add(
             NodeKind::Gain {
                 gain,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[capture],

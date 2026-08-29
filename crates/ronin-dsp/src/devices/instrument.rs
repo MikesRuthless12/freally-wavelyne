@@ -14,12 +14,13 @@
 //!    to do: *"import what exists and do not wait … what must never happen is
 //!    Ronin authoring the missing ones itself to get ahead."* The panel binds
 //!    what the crate has, so re-importing widens it with no change here.
-//! 2. ⛔ **It renders MONO, and that is the render graph rather than the
-//!    synth.** `ronin_audio::graph` gives every node one buffer and the pan law
-//!    is applied only at the master. The engine renders a proper stereo pair
-//!    and the two are summed at half — so the instrument is heard, correctly,
-//!    in the centre, and its width arrives with the stereo graph. Faking the
-//!    width by discarding one side would be worse than summing.
+//! 2. ▶ **It renders in STEREO, and it did not until the graph could.** The
+//!    engine has always produced a proper stereo pair — its own delay and
+//!    reverb are stereo — and the first version of this device summed the two
+//!    at half because every node in the render graph had one buffer. That is
+//!    fixed: the pair now reaches the mix as a pair, which is most of what
+//!    makes these instruments sound like instruments rather than like a mono
+//!    recording of one.
 
 use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice};
 use crate::devices::{Params, Smoothed};
@@ -181,13 +182,18 @@ impl StockDevice for Crucible {
         self.output
             .set(level::from_db(self.params.get(crucible::OUTPUT)));
         let output = self.output.advance();
+        // ▶ **The engine's own stereo pair, kept as a pair.**
+        let [out_left, out_right] = &mut block.lanes;
         for index in 0..frames {
-            // ⛔ Summed at half, not discarded — see the module note.
-            let mono = (f64::from(self.left[index]) + f64::from(self.right[index])) * 0.5;
-            block.samples[index] = mono * output;
+            out_left[index] = f64::from(self.left[index]) * output;
+            out_right[index] = f64::from(self.right[index]) * output;
         }
-        for sample in block.samples.iter_mut().skip(frames) {
-            *sample = 0.0;
+        // ⚠ Anything past what the engine rendered is silence rather than
+        // whatever the buffer held: a short final block is ordinary.
+        for lane in [out_left, out_right] {
+            for sample in lane.iter_mut().skip(frames) {
+                *sample = 0.0;
+            }
         }
     }
 }
@@ -200,24 +206,47 @@ mod tests {
     use crate::testing::GATE_RATE;
 
     /// Render `frames` through `device`, with `notes` in the first block.
+    ///
+    /// ⚠ Answers the LEFT channel; `play_stereo` answers both.
     fn play(device: &mut dyn StockDevice, notes: &[TimedNote], frames: usize) -> Vec<f64> {
-        let mut out = vec![0.0_f64; frames];
+        play_stereo(device, notes, frames).0
+    }
+
+    /// The same, keeping both channels.
+    fn play_stereo(
+        device: &mut dyn StockDevice,
+        notes: &[TimedNote],
+        frames: usize,
+    ) -> (Vec<f64>, Vec<f64>) {
+        let block = 256;
         let context = Context {
             sample_rate: GATE_RATE,
             rolling: true,
             ..Context::default()
         };
+        let mut scratch = vec![0.0_f64; block * crate::device::CHANNELS];
+        let mut left = Vec::with_capacity(frames);
+        let mut right = Vec::with_capacity(frames);
+        let mut at = 0;
         let mut first = true;
-        for chunk in out.chunks_mut(256) {
-            let mut block = Block {
-                samples: chunk,
-                notes: if first { notes } else { &[] },
-                context,
-            };
-            device.process(&mut block);
+        while at < frames {
+            let take = block.min(frames - at);
+            scratch.fill(0.0);
+            {
+                let (head, rest) = scratch.split_at_mut(block);
+                let mut frame = Block {
+                    lanes: [&mut head[..take], &mut rest[..take]],
+                    notes: if first { notes } else { &[] },
+                    context,
+                };
+                device.process(&mut frame);
+            }
+            left.extend_from_slice(&scratch[..take]);
+            right.extend_from_slice(&scratch[block..block + take]);
+            at += take;
             first = false;
         }
-        out
+        (left, right)
     }
 
     #[test]
@@ -347,6 +376,46 @@ mod tests {
         assert!(
             late_peak < early_peak,
             "the tail is not decaying: {early_peak} then {late_peak}"
+        );
+    }
+
+    #[test]
+    fn the_engines_stereo_pair_reaches_the_mix_as_a_pair() {
+        // ⛔ **The thing summing to mono threw away**, and the reason the
+        // stereo graph was worth doing: the engine's delay and reverb are
+        // stereo, so the two channels differ. A device that summed them — or
+        // that copied one to both — would answer identically here.
+        // ⚠ **The init patch is mono-identical**, because its reverb and delay
+        // are off — so the first version of this test compared two identical
+        // signals and would have passed against a device that summed them.
+        // Switching the reverb on is what makes the pair a pair; it has a
+        // `width` and that width is the thing being carried.
+        let spec = registry::find("crucible").expect("in the roster");
+        let mut device = Crucible::new(spec);
+        device.prepare(GATE_RATE, 256);
+        device.engine.patch_mut().fx.reverb.enabled = true;
+        device.engine.patch_mut().fx.reverb.mix = 0.5;
+        device.engine.patch_mut().fx.reverb.width = 1.0;
+        let (left, right) = play_stereo(
+            &mut device,
+            &[TimedNote {
+                frame: 0,
+                message: NoteMessage::On {
+                    note: 60,
+                    velocity: 1.0,
+                },
+            }],
+            48_000,
+        );
+        let difference: f64 = left
+            .iter()
+            .zip(&right)
+            .map(|(l, r)| (l - r).abs())
+            .sum::<f64>()
+            / left.len() as f64;
+        assert!(
+            difference > 1e-5,
+            "the two channels are the same signal: mean difference {difference}"
         );
     }
 

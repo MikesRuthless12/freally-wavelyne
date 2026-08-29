@@ -851,7 +851,7 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::graph::{GraphBuilder, NodeKind};
+    use crate::graph::{GraphBuilder, NodeKind, PanLaw};
     use crate::schedule;
     use crate::transport::{LoopRegion, SUBTICKS_PER_QUARTER};
 
@@ -862,6 +862,8 @@ mod tests {
         let gain = builder.add(
             NodeKind::Gain {
                 gain: level,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[source],

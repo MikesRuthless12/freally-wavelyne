@@ -6,7 +6,7 @@
 //! way a device and the session disagree about the same thing.
 
 use crate::delay::{AllPass, DelayLine};
-use crate::device::{Block, DeviceSpec, StockDevice};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Svf};
@@ -21,10 +21,16 @@ const MAX_DELAY_S: f64 = 4.0;
 /// ⚠ Index 0 is Free, which reads the Time control instead.
 const DIVISIONS: [f64; 8] = [0.0, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
 
-/// `Relay` — the clean tempo-synced digital delay.
-pub(crate) struct Relay {
-    /// Its controls.
-    params: Params,
+/// ⛔ **One delay line per channel — which is what makes it a stereo delay.**
+///
+/// ▶ Before the graph could carry two channels this was one line, so a stereo
+/// source went in as a mono sum and came back mono. A delay is the device a
+/// producer most expects to hear *across* the image, and now it can be.
+///
+/// ⚠ The diffusers' lengths are mutually prime so the four do not reinforce
+/// each other into a pitched ring, and each channel gets its own set.
+#[derive(Clone, Debug)]
+struct RelayChannel {
     /// The line.
     line: DelayLine,
     /// The diffusion all-passes.
@@ -33,7 +39,44 @@ pub(crate) struct Relay {
     low_cut: Svf,
     /// The feedback path's high cut.
     high_cut: Svf,
-    /// What the ducker listens to.
+}
+
+impl RelayChannel {
+    /// A channel with its lines and filters at their defaults.
+    fn new() -> Self {
+        Self {
+            line: DelayLine::new(8),
+            diffusers: [
+                AllPass::new(142.0, 0.62),
+                AllPass::new(107.0, 0.62),
+                AllPass::new(379.0, 0.5),
+                AllPass::new(277.0, 0.5),
+            ],
+            low_cut: Svf::default(),
+            high_cut: Svf::default(),
+        }
+    }
+
+    /// Empty everything.
+    fn reset(&mut self) {
+        self.line.reset();
+        for diffuser in &mut self.diffusers {
+            diffuser.reset();
+        }
+        self.low_cut.reset();
+        self.high_cut.reset();
+    }
+}
+
+/// `Relay` — the clean tempo-synced digital delay.
+pub(crate) struct Relay {
+    /// Its controls.
+    params: Params,
+    /// One line and one set of filters per channel.
+    channels: [RelayChannel; CHANNELS],
+    /// ⛔ What the ducker listens to — **shared**, because the ducking is a
+    /// property of the source rather than of a side. Two duckers would move the
+    /// image every time a vocal favoured one channel.
     ducker: Follower,
     /// The delay time, smoothed so a knob move glides rather than clicking.
     time: Smoothed,
@@ -70,17 +113,7 @@ impl Relay {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            line: DelayLine::new(8),
-            // ⚠ Mutually prime lengths, so the four do not reinforce each
-            // other into a pitched ring.
-            diffusers: [
-                AllPass::new(142.0, 0.62),
-                AllPass::new(107.0, 0.62),
-                AllPass::new(379.0, 0.5),
-                AllPass::new(277.0, 0.5),
-            ],
-            low_cut: Svf::default(),
-            high_cut: Svf::default(),
+            channels: core::array::from_fn(|_| RelayChannel::new()),
             ducker: Follower::new(Detection::Peak, 0.002, 0.15, 48_000.0),
             time: Smoothed::new(0.0, 64.0),
             sample_rate: 48_000.0,
@@ -101,7 +134,7 @@ impl Relay {
             }
             _ => self.params.get(relay::TIME) / 1_000.0,
         };
-        (seconds * self.sample_rate).clamp(1.0, self.line.max_delay())
+        (seconds * self.sample_rate).clamp(1.0, self.channels[0].line.max_delay())
     }
 }
 
@@ -114,9 +147,11 @@ impl StockDevice for Relay {
         self.sample_rate = sample_rate;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let capacity = (MAX_DELAY_S * sample_rate) as usize + 64;
-        self.line = DelayLine::new(capacity);
-        self.low_cut = Svf::new(Band::high_pass(120.0, 0.707), sample_rate);
-        self.high_cut = Svf::new(Band::low_pass(8_000.0, 0.707), sample_rate);
+        for channel in &mut self.channels {
+            channel.line = DelayLine::new(capacity);
+            channel.low_cut = Svf::new(Band::high_pass(120.0, 0.707), sample_rate);
+            channel.high_cut = Svf::new(Band::low_pass(8_000.0, 0.707), sample_rate);
+        }
         self.ducker = Follower::new(Detection::Peak, 0.002, 0.15, sample_rate);
         self.time.jump(self.target_samples(120.0));
     }
@@ -139,12 +174,9 @@ impl StockDevice for Relay {
     }
 
     fn reset(&mut self) {
-        self.line.reset();
-        for diffuser in &mut self.diffusers {
-            diffuser.reset();
+        for channel in &mut self.channels {
+            channel.reset();
         }
-        self.low_cut.reset();
-        self.high_cut.reset();
         self.ducker.reset();
     }
 
@@ -156,72 +188,101 @@ impl StockDevice for Relay {
         let mix = self.params.get(relay::MIX) / 100.0;
 
         self.time.set(self.target_samples(block.context.tempo_bpm));
-        self.low_cut.set(
-            Band::high_pass(self.params.get(relay::LOW_CUT), 0.707),
-            self.sample_rate,
-        );
-        self.high_cut.set(
-            Band::low_pass(self.params.get(relay::HIGH_CUT), 0.707),
-            self.sample_rate,
-        );
+        for channel in &mut self.channels {
+            channel.low_cut.set(
+                Band::high_pass(self.params.get(relay::LOW_CUT), 0.707),
+                self.sample_rate,
+            );
+            channel.high_cut.set(
+                Band::low_pass(self.params.get(relay::HIGH_CUT), 0.707),
+                self.sample_rate,
+            );
+            for diffuser in &mut channel.diffusers {
+                diffuser.set_gain(0.7 * diffusion);
+            }
+        }
         self.ducker.set_times(
             0.002,
             self.params.get(relay::DUCK_RELEASE) / 1_000.0,
             self.sample_rate,
         );
-        for diffuser in &mut self.diffusers {
-            diffuser.set_gain(0.7 * diffusion);
-        }
 
-        for sample in block.samples.iter_mut() {
-            let dry = *sample;
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⚠ **The time advances ONCE per frame**, not once per channel: two
+            // advances would glide at twice the rate, and the two channels
+            // would read the line at different distances — which is a chorus,
+            // not a delay.
             let time = self.time.advance();
-            // ⛔ **The sinc head, because a moving read is what a delay does.**
-            // The Lagrange head is 45 dB accurate; on a time knob being dragged
-            // that is audible as a dull sweep. See `crate::delay`.
-            let mut wet = self.line.read_sinc(time);
-            for diffuser in &mut self.diffusers {
-                wet = diffuser.process(wet);
-            }
-            wet = self.high_cut.process(self.low_cut.process(wet));
 
             // ⛔ **The ducker's envelope comes from the DRY input, not from the
             // wet return** — the row says so, and it is the difference between
             // a delay that gets out of the way of a vocal and one that ducks
-            // itself into silence.
-            let envelope = self.ducker.process(dry.abs());
+            // itself into silence. ⚠ From the louder side, so the ducking does
+            // not move the image.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
+            let envelope = self.ducker.process(loudest);
             let duck = if duck_db > 0.0 {
                 level::from_db(-duck_db * envelope.min(1.0))
             } else {
                 1.0
             };
 
-            let into_line = if freeze {
-                // ⚠ Freeze holds what is there rather than muting the input:
-                // a freeze that stopped writing AND stopped feeding back would
-                // decay to nothing, which is not what the word means.
-                wet
-            } else {
-                feedback.mul_add(wet, dry)
-            };
-            self.line.write(into_line);
-            *sample = mix.mul_add(wet * duck - dry, dry);
+            for (index_of, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let channel = &mut self.channels[index_of];
+                let dry = inputs[index_of];
+                // ⛔ **The sinc head, because a moving read is what a delay
+                // does.** The Lagrange head is 45 dB accurate; on a time knob
+                // being dragged that is audible as a dull sweep. See
+                // `crate::delay`.
+                let mut wet = channel.line.read_sinc(time);
+                for diffuser in &mut channel.diffusers {
+                    wet = diffuser.process(wet);
+                }
+                let cut = channel.low_cut.process(wet);
+                wet = channel.high_cut.process(cut);
+
+                let into_line = if freeze {
+                    // ⚠ Freeze holds what is there rather than muting the
+                    // input: a freeze that stopped writing AND stopped feeding
+                    // back would decay to nothing, which is not what the word
+                    // means.
+                    wet
+                } else {
+                    feedback.mul_add(wet, dry)
+                };
+                channel.line.write(into_line);
+                lane[index] = mix.mul_add(wet * duck - dry, dry);
+            }
         }
     }
+}
+
+/// ⛔ **One ladder of all-passes per channel, ONE LFO for both.**
+///
+/// ⚠ Two free-running LFOs would drift apart and turn a phaser into two
+/// phasers; one LFO with a per-channel offset is how a stereo phaser is built,
+/// and the offset arrives with the Stereo Offset control its row names.
+#[derive(Clone, Copy, Debug)]
+struct VeerChannel {
+    /// Up to twenty-four one-pole all-pass stages.
+    stages: [Svf; 24],
+    /// The feedback store.
+    feedback_store: f64,
+    /// The envelope follower, for the Envelope Amount control.
+    follower: Follower,
 }
 
 /// `Veer` — the phaser.
 pub(crate) struct Veer {
     /// Its controls.
     params: Params,
-    /// Up to twenty-four one-pole all-pass stages.
-    stages: [Svf; 24],
-    /// The LFO's phase, in turns.
+    /// One ladder per channel.
+    channels: [VeerChannel; CHANNELS],
+    /// The LFO's phase, in turns. ⚠ Shared — see [`VeerChannel`].
     phase: f64,
-    /// The feedback store.
-    feedback_store: f64,
-    /// The envelope follower, for the Envelope Amount control.
-    follower: Follower,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -255,10 +316,12 @@ impl Veer {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            stages: [Svf::default(); 24],
+            channels: [VeerChannel {
+                stages: [Svf::default(); 24],
+                feedback_store: 0.0,
+                follower: Follower::new(Detection::Rms, 0.01, 0.1, 48_000.0),
+            }; CHANNELS],
             phase: 0.0,
-            feedback_store: 0.0,
-            follower: Follower::new(Detection::Rms, 0.01, 0.1, 48_000.0),
             output: Smoothed::new(1.0, 4.0),
             sample_rate: 48_000.0,
         }
@@ -272,17 +335,19 @@ impl StockDevice for Veer {
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.follower = Follower::new(Detection::Rms, 0.01, 0.1, sample_rate);
-        for stage in &mut self.stages {
-            *stage = Svf::new(
-                Band {
-                    shape: crate::filter::Shape::AllPass,
-                    freq_hz: 900.0,
-                    q: 0.5,
-                    gain_db: 0.0,
-                },
-                sample_rate,
-            );
+        for channel in &mut self.channels {
+            channel.follower = Follower::new(Detection::Rms, 0.01, 0.1, sample_rate);
+            for stage in &mut channel.stages {
+                *stage = Svf::new(
+                    Band {
+                        shape: crate::filter::Shape::AllPass,
+                        freq_hz: 900.0,
+                        q: 0.5,
+                        gain_db: 0.0,
+                    },
+                    sample_rate,
+                );
+            }
         }
         self.output
             .jump(level::from_db(self.params.get(veer::OUTPUT)));
@@ -301,12 +366,14 @@ impl StockDevice for Veer {
     }
 
     fn reset(&mut self) {
-        for stage in &mut self.stages {
-            stage.reset();
+        for channel in &mut self.channels {
+            for stage in &mut channel.stages {
+                stage.reset();
+            }
+            channel.feedback_store = 0.0;
+            channel.follower.reset();
         }
         self.phase = 0.0;
-        self.feedback_store = 0.0;
-        self.follower.reset();
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -323,42 +390,50 @@ impl StockDevice for Veer {
         let output = self.output.advance();
         let phase_step = rate / self.sample_rate;
 
-        for sample in block.samples.iter_mut() {
-            let dry = *sample;
+        let frames = block.frames();
+        let sample_rate = self.sample_rate;
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            // ⚠ **One LFO, advanced once per frame.** Advancing it inside each
+            // channel's loop would run it at twice the rate a producer set.
             self.phase = (self.phase + phase_step).fract();
             let lfo = (core::f64::consts::TAU * self.phase).sin();
-            let envelope = self.follower.process(dry);
-            // ⛔ **The notches move together**, which is what an all-pass chain
-            // does and a bank of independent notches does not: one sweep value
-            // sets the whole ladder and the spread fans them across it.
-            let sweep = depth.mul_add(lfo, envelope_amount * envelope.min(1.0));
-            let base = centre * 2.0_f64.powf(sweep * spread * 0.5);
 
-            // ⛔ Feedback taken BEFORE the last stage, per the row.
-            let mut signal = feedback.mul_add(self.feedback_store, dry);
-            let mut before_last = signal;
-            for (index, stage) in self.stages.iter_mut().take(count).enumerate() {
-                #[allow(clippy::cast_precision_loss)]
-                let fraction = index as f64 / count.max(1) as f64;
-                let freq = (base * 2.0_f64.powf(fraction * spread)).clamp(20.0, 20_000.0);
-                stage.set(
-                    Band {
-                        shape: crate::filter::Shape::AllPass,
-                        freq_hz: freq,
-                        q: 0.5,
-                        gain_db: 0.0,
-                    },
-                    self.sample_rate,
-                );
-                if index + 1 == count {
-                    before_last = signal;
+            for (which, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let channel = &mut self.channels[which];
+                let dry = lane[index];
+                let envelope = channel.follower.process(dry);
+                // ⛔ **The notches move together**, which is what an all-pass
+                // chain does and a bank of independent notches does not: one
+                // sweep value sets the whole ladder and the spread fans them
+                // across it.
+                let sweep = depth.mul_add(lfo, envelope_amount * envelope.min(1.0));
+                let base = centre * 2.0_f64.powf(sweep * spread * 0.5);
+
+                // ⛔ Feedback taken BEFORE the last stage, per the row.
+                let mut signal = feedback.mul_add(channel.feedback_store, dry);
+                let mut before_last = signal;
+                for (at, stage) in channel.stages.iter_mut().take(count).enumerate() {
+                    #[allow(clippy::cast_precision_loss)]
+                    let fraction = at as f64 / count.max(1) as f64;
+                    let freq = (base * 2.0_f64.powf(fraction * spread)).clamp(20.0, 20_000.0);
+                    stage.set(
+                        Band {
+                            shape: crate::filter::Shape::AllPass,
+                            freq_hz: freq,
+                            q: 0.5,
+                            gain_db: 0.0,
+                        },
+                        sample_rate,
+                    );
+                    if at + 1 == count {
+                        before_last = signal;
+                    }
+                    signal = stage.process(signal);
                 }
-                signal = stage.process(signal);
+                channel.feedback_store = before_last;
+                lane[index] = mix.mul_add(signal - dry, dry) * output;
             }
-            self.feedback_store = before_last;
-
-            let wet = signal;
-            *sample = mix.mul_add(wet - dry, dry) * output;
         }
     }
 }
@@ -419,19 +494,42 @@ mod tests {
             device.set_param(relay::LOW_CUT, 20.0);
             device.set_param(relay::HIGH_CUT, 20_000.0);
 
-            let mut samples = vec![0.0; 96_000];
-            samples[64] = 1.0;
+            // ⚠ **Planar, so the flat buffer is not the signal.** A block is
+            // the left channel then the right, so chunking one long array and
+            // then scanning it end to end reads L, R, L, R in 256-frame
+            // stripes — which is what made the first version of this test
+            // report an echo at 47935 samples.
+            let block = 512;
+            let frames = 96_000;
             let context = Context {
                 sample_rate: GATE_RATE,
                 tempo_bpm: tempo,
                 rolling: true,
                 ..Context::default()
             };
-            for chunk in samples.chunks_mut(256) {
-                let mut frame = Block::audio(chunk, context);
-                device.process(&mut frame);
+            let mut scratch = vec![0.0_f64; block * crate::device::CHANNELS];
+            let mut heard = Vec::with_capacity(frames);
+            let mut at = 0;
+            while at < frames {
+                let take = block.min(frames - at);
+                scratch.fill(0.0);
+                if at == 0 {
+                    scratch[64] = 1.0;
+                    scratch[block + 64] = 1.0;
+                }
+                {
+                    let (head, rest) = scratch.split_at_mut(block);
+                    let mut frame = Block {
+                        lanes: [&mut head[..take], &mut rest[..take]],
+                        notes: &[],
+                        context,
+                    };
+                    device.process(&mut frame);
+                }
+                heard.extend_from_slice(&scratch[..take]);
+                at += take;
             }
-            samples
+            heard
                 .iter()
                 .enumerate()
                 .skip(200)

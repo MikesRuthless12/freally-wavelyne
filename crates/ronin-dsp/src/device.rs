@@ -518,25 +518,35 @@ pub enum NoteMessage {
     AllOff,
 }
 
+/// ⛔ **How many channels a device processes.**
+///
+/// ▶ **Two, and it was one until Phase 7's stereo pass.** The render graph gave
+/// every node a single buffer, so every device was mono, every stereo audio
+/// clip was summed by the worker before it reached the graph, and there was no
+/// per-channel pan in the product at all — the pan law was applied once, at the
+/// master. `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` could not
+/// be written, and `Crucible` had to sum its own stereo pair.
+///
+/// ⚠ **A constant rather than a two spread through the arithmetic**, so
+/// surround — which is a later phase — widens in one place instead of in
+/// eighty.
+pub const CHANNELS: usize = 2;
+
 /// ⛔ **A block of audio, as a device sees it.**
 ///
-/// ⚠ **Mono, and that is a real limit rather than a simplification.** The render
-/// graph gives every node one buffer and applies the pan law only at the master
-/// — `mixer.rs` says so in a comment that has been waiting since Phase 4. Every
-/// device here is therefore mono, and the stereo ones in the roster
-/// (`Stance`, `Chamber`, `Shoal`, `Foil`, `Coil`, `Vault`) are `Declared`
-/// rather than `Built` until the graph has a stereo node. ⛔ Faking them by
-/// running two independent mono instances would be a widener that cannot widen
-/// and a correlation meter that always reads 1.0.
+/// ⚠ **Planar, not interleaved.** `lanes[0]` is left and `lanes[1]` is right,
+/// each a contiguous run of frames. Every filter, delay line and envelope in
+/// this crate walks one channel at a time; interleaving would make each of them
+/// step by two and would put the two channels' cache lines on top of each
+/// other for no gain.
 #[derive(Debug)]
 pub struct Block<'a> {
-    /// The samples, in place.
-    pub samples: &'a mut [f64],
+    /// The samples, in place, one slice per channel.
+    pub lanes: [&'a mut [f64]; CHANNELS],
     /// ⛔ **The notes that happen during this block**, in time order.
     ///
     /// ⚠ Empty for an audio effect, which is most of them. An instrument reads
-    /// it and writes over `samples`; a note device reads it and writes
-    /// [`Self::notes_out`].
+    /// it and writes over [`Self::lanes`].
     pub notes: &'a [TimedNote],
     /// What the device knows about the session.
     pub context: Context,
@@ -544,19 +554,43 @@ pub struct Block<'a> {
 
 impl Block<'_> {
     /// How many frames.
+    ///
+    /// ⚠ From the first lane: every lane in a block is the same length, and the
+    /// one place that could break it — [`Self::split`] — is the only
+    /// constructor.
     #[must_use]
     pub fn frames(&self) -> usize {
-        self.samples.len()
+        self.lanes[0].len()
     }
 
-    /// A block with no notes — what an audio effect gets.
+    /// ⛔ **A block over one flat planar buffer**, with no notes.
+    ///
+    /// `samples` is `CHANNELS · frames` long: the left channel then the right.
+    /// ⚠ A buffer that does not divide evenly is treated as the frames it does
+    /// hold rather than refused — a short final block is ordinary, and a panic
+    /// on the audio thread is not.
     #[must_use]
-    pub fn audio(samples: &mut [f64], context: Context) -> Block<'_> {
+    pub fn split(samples: &mut [f64], context: Context) -> Block<'_> {
+        let frames = samples.len() / CHANNELS;
+        let (left, rest) = samples.split_at_mut(frames);
+        let (right, _) = rest.split_at_mut(frames);
         Block {
-            samples,
+            lanes: [left, right],
             notes: &[],
             context,
         }
+    }
+
+    /// The same, with notes — what an instrument gets.
+    #[must_use]
+    pub fn split_with_notes<'a>(
+        samples: &'a mut [f64],
+        notes: &'a [TimedNote],
+        context: Context,
+    ) -> Block<'a> {
+        let mut block = Self::split(samples, context);
+        block.notes = notes;
+        block
     }
 }
 

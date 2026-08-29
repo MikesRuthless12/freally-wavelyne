@@ -10,7 +10,7 @@
 //! otherwise, and [`crate::filter::Cascade`] is already the steep-cut mechanism
 //! the twelfth band will use.
 
-use crate::device::{Block, DeviceSpec, StockDevice};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::filter::{Band, Shape, Svf};
 use crate::level;
@@ -43,8 +43,13 @@ const AUTO_GAIN_PROBES: usize = 31;
 pub(crate) struct Whetstone {
     /// Its controls.
     params: Params,
-    /// One filter per band.
-    bands: [Svf; BANDS],
+    /// ⛔ **One filter per band, PER CHANNEL.**
+    ///
+    /// ⚠ A filter is state, and two channels through one filter is not an
+    /// equaliser — it is a mono sum with the second channel's history in it.
+    /// The coefficients are shared because they are the *design*; the
+    /// integrators are not because they are the *signal*.
+    bands: [[Svf; BANDS]; CHANNELS],
     /// Output trim, smoothed so a drag does not step.
     trim: Smoothed,
     /// The rate it was prepared at.
@@ -66,7 +71,7 @@ impl Whetstone {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            bands: [Svf::default(); BANDS],
+            bands: [[Svf::default(); BANDS]; CHANNELS],
             trim: Smoothed::new(0.0, 4.0),
             sample_rate: 48_000.0,
         }
@@ -129,7 +134,10 @@ impl StockDevice for Whetstone {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         for index in 0..BANDS {
-            self.bands[index] = Svf::new(self.band(index), sample_rate);
+            let band = self.band(index);
+            for channel in 0..CHANNELS {
+                self.bands[channel][index] = Svf::new(band, sample_rate);
+            }
         }
         self.trim.jump(level::from_db(self.params.get(W_OUTPUT)));
     }
@@ -150,8 +158,10 @@ impl StockDevice for Whetstone {
     }
 
     fn reset(&mut self) {
-        for band in &mut self.bands {
-            band.reset();
+        for channel in &mut self.bands {
+            for band in channel {
+                band.reset();
+            }
         }
     }
 
@@ -160,25 +170,33 @@ impl StockDevice for Whetstone {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        // ⛔ Coefficients once per block, not once per sample. Four `tan` and
-        // four `powf` per block is nothing; per sample it is the device.
+        // ⛔ Coefficients once per block, not once per sample — and once per
+        // block for BOTH channels, because the design is shared even though
+        // the state is not. Four `tan` and four `powf` per block is nothing;
+        // per sample per channel it is the device.
         for index in 0..BANDS {
             let band = self.band(index);
-            self.bands[index].set(band, self.sample_rate);
+            for channel in 0..CHANNELS {
+                self.bands[channel][index].set(band, self.sample_rate);
+            }
         }
         // ⚠ Computed before the borrow, not inside it: `auto_gain_db` walks
         // the bands, which needs `&self` while `trim` needs `&mut self`.
         let compensation = self.auto_gain_db();
         self.trim
             .set(level::from_db(self.params.get(W_OUTPUT) + compensation));
+        // ⚠ Advanced ONCE per block, not once per channel: two advances would
+        // move the smoothing at twice the rate the token says.
         let trim = self.trim.advance();
 
-        for sample in block.samples.iter_mut() {
-            let mut signal = *sample;
-            for band in &mut self.bands {
-                signal = band.process(signal);
+        for (lane, bands) in block.lanes.iter_mut().zip(self.bands.iter_mut()) {
+            for sample in lane.iter_mut() {
+                let mut signal = *sample;
+                for band in bands.iter_mut() {
+                    signal = band.process(signal);
+                }
+                *sample = signal * trim;
             }
-            *sample = signal * trim;
         }
     }
 }
@@ -187,8 +205,10 @@ impl StockDevice for Whetstone {
 pub(crate) struct Hilt {
     /// Its controls.
     params: Params,
-    /// High pass, low shelf, low mid, high mid, high shelf.
-    stages: [Svf; 5],
+    /// High pass, low shelf, low mid, high mid, high shelf — per channel.
+    /// ⚠ See `Whetstone::bands` for why the state is per channel and the
+    /// coefficients are not.
+    stages: [[Svf; 5]; CHANNELS],
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -226,7 +246,7 @@ impl Hilt {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            stages: [Svf::default(); 5],
+            stages: [[Svf::default(); 5]; CHANNELS],
             output: Smoothed::new(1.0, 4.0),
             sample_rate: 48_000.0,
         }
@@ -288,8 +308,10 @@ impl StockDevice for Hilt {
         // ⚠ The bands are read before the stages are borrowed: `bands` needs
         // `&self` and `stages.iter_mut` holds `&mut self`.
         let bands = self.bands();
-        for (stage, band) in self.stages.iter_mut().zip(bands) {
-            *stage = Svf::new(band, sample_rate);
+        for channel in &mut self.stages {
+            for (stage, band) in channel.iter_mut().zip(bands) {
+                *stage = Svf::new(band, sample_rate);
+            }
         }
         self.output
             .jump(level::from_db(self.params.get(hilt::OUTPUT)));
@@ -308,8 +330,10 @@ impl StockDevice for Hilt {
     }
 
     fn reset(&mut self) {
-        for stage in &mut self.stages {
-            stage.reset();
+        for channel in &mut self.stages {
+            for stage in channel {
+                stage.reset();
+            }
         }
     }
 
@@ -319,19 +343,23 @@ impl StockDevice for Hilt {
 
     fn process(&mut self, block: &mut Block<'_>) {
         let bands = self.bands();
-        for (stage, band) in self.stages.iter_mut().zip(bands) {
-            stage.set(band, self.sample_rate);
+        for channel in &mut self.stages {
+            for (stage, band) in channel.iter_mut().zip(bands) {
+                stage.set(band, self.sample_rate);
+            }
         }
         self.output
             .set(level::from_db(self.params.get(hilt::OUTPUT)));
         let output = self.output.advance();
 
-        for sample in block.samples.iter_mut() {
-            let mut signal = *sample;
-            for stage in &mut self.stages {
-                signal = stage.process(signal);
+        for (lane, stages) in block.lanes.iter_mut().zip(self.stages.iter_mut()) {
+            for sample in lane.iter_mut() {
+                let mut signal = *sample;
+                for stage in stages.iter_mut() {
+                    signal = stage.process(signal);
+                }
+                *sample = signal * output;
             }
-            *sample = signal * output;
         }
     }
 }
@@ -462,6 +490,25 @@ mod tests {
                 "at {probe} Hz the panel draws {drawn:.3} and the audio is {measured:.3}"
             );
         }
+    }
+
+    #[test]
+    fn the_two_channels_do_not_share_a_filter() {
+        // ⛔ **The bug a single set of filters would have**, and it is invisible
+        // on a mono signal: with one filter for both lanes, the right channel's
+        // history leaks into the left and the output is neither channel. Feed
+        // silence to one side and a tone to the other — a shared filter leaks.
+        let spec = registry::find("hilt").expect("in the roster");
+        let mut device = Hilt::new(spec);
+        device.prepare(48_000.0, 512);
+        device.set_param(hilt::LOW_GAIN, 12.0);
+        let tone = crate::testing::sine(200.0, 0.5, 8_192, 48_000.0);
+        let quiet = vec![0.0_f64; 8_192];
+        let (left, right) = crate::testing::render_stereo(&mut device, &tone, &quiet, 128);
+        let leaked = right.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
+        let passed = left.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
+        assert!(passed > 0.4, "the tone did not come through: {passed}");
+        assert!(leaked < 1e-12, "the channels share state: {leaked}");
     }
 
     #[test]

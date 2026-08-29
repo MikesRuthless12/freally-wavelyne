@@ -108,9 +108,11 @@ impl DeviceRack {
     /// ⚠ A slot the rack does not have leaves the block alone rather than
     /// panicking, exactly as every other slot-holding node in this crate does:
     /// a plan can be published a moment before the rack that goes with it.
+    /// ⚠ `samples` is planar: `CHANNELS · frames`, the left channel then the
+    /// right. See `ronin_dsp::device::Block`.
     pub fn process(&mut self, slot: usize, samples: &mut [f64], context: Context) {
         if let Some(device) = self.devices.get_mut(slot) {
-            let mut block = Block::audio(samples, context);
+            let mut block = Block::split(samples, context);
             device.process(&mut block);
         }
     }
@@ -129,11 +131,7 @@ impl DeviceRack {
         context: Context,
     ) {
         if let Some(device) = self.devices.get_mut(slot) {
-            let mut block = Block {
-                samples,
-                notes,
-                context,
-            };
+            let mut block = Block::split_with_notes(samples, notes, context);
             device.process(&mut block);
         }
     }

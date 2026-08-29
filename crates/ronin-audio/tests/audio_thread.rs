@@ -58,7 +58,7 @@ use std::cell::Cell;
 use std::time::Instant;
 
 use ronin_audio::engine::{render_block, Block, Controls, RecordTap};
-use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
+use ronin_audio::graph::{GraphBuilder, NodeKind, PanLaw, RenderPlan};
 use ronin_audio::meter::Meters;
 use ronin_audio::record::{Arm, SampleRing};
 use ronin_audio::schedule::{self, AudioSide};
@@ -209,6 +209,8 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
         faders.push(builder.add(
             NodeKind::Gain {
                 gain: 0.7,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[capture],
@@ -218,6 +220,8 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
     let master = builder.add(
         NodeKind::Gain {
             gain: 0.9,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: None,
         },
         &[bus],
@@ -271,6 +275,8 @@ fn playing_session(
         faders.push(builder.add(
             NodeKind::Gain {
                 gain: 0.7,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[player],
@@ -280,6 +286,8 @@ fn playing_session(
     let master = builder.add(
         NodeKind::Gain {
             gain: 0.9,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: None,
         },
         &[bus],
@@ -492,6 +500,8 @@ fn reading_automation_allocates_nothing() {
     let fader = builder.add(
         NodeKind::Gain {
             gain: 1.0,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: Some(at),
         },
         &[capture],

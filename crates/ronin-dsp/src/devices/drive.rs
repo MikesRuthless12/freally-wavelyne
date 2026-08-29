@@ -8,10 +8,24 @@
 //!
 //! ⚠ **The oversampler is built at its widest in `prepare` and never in
 //! `process`.** A factor control therefore selects between *prepared* factors
-//! rather than constructing one — which is why each of these holds an array of
+//! rather than constructing one — which is why each channel holds an array of
 //! oversamplers rather than one it re-makes.
+//!
+//! ## ⛔ One [`DriveChannel`] per channel, and the controls read once
+//!
+//! ▶ **Every one of these is a few fields of state and a page of arithmetic,
+//! and the state has to exist twice.** An oversampler has delay lines, a shaper
+//! has a previous sample and a DC blocker has two — running two channels
+//! through one set of them is not a stereo device, it is a mono sum with the
+//! other channel's history in it. ⚠ It is invisible on a mono signal, which is
+//! what `the_two_channels_do_not_share_an_oversampler` exists to catch.
+//!
+//! ⚠ So the shape is the same in all four: read the controls into a plain
+//! `Copy` struct once per block, then hand that struct to each channel's own
+//! state. It keeps the borrow checker out of the way and it makes it obvious
+//! which numbers are *design* — shared — and which are *signal*, which are not.
 
-use crate::device::{Block, DeviceSpec, StockDevice};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::filter::{Band, DcBlocker, Svf};
 use crate::level;
@@ -22,27 +36,32 @@ use crate::shaper::{Curve, Shaper};
 /// selectors lists them in.
 const FACTORS: [usize; 3] = [4, 8, 16];
 
+/// `Shear`'s oversampling selector offers 2× as well as the shared three.
+const SHEAR_FACTORS: [usize; 4] = [2, 4, 8, 16];
+
+/// The most fold stages any device in this module cascades.
+const MAX_STAGES: usize = 6;
+
+/// The Q every Butterworth-ish single section in this module uses.
+const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
+
 /// ⛔ **A bank of prepared oversamplers**, one per offered factor.
 ///
 /// ▶ **Why a bank rather than one that is rebuilt.** `Oversampler::new`
 /// allocates its delay lines and designs its taps; doing that when a producer
 /// turns the oversampling knob would be an allocation on the audio thread, and
 /// the knob is exactly the kind of thing somebody turns while the transport is
-/// rolling. Preparing all three costs a few kilobytes once.
+/// rolling. Preparing all of them costs a few kilobytes once.
+#[derive(Clone, Debug, Default)]
 struct OversamplerBank {
-    /// One per entry of [`FACTORS`].
+    /// One per offered factor.
     banks: Vec<Oversampler>,
 }
 
 impl OversamplerBank {
-    /// An empty bank; [`Self::prepare`] fills it.
-    const fn new() -> Self {
-        Self { banks: Vec::new() }
-    }
-
-    /// Build one oversampler per factor, sized for `max_block`.
-    fn prepare(&mut self, max_block: usize) {
-        self.banks = FACTORS
+    /// Build one oversampler per factor in `factors`, sized for `max_block`.
+    fn prepare(&mut self, factors: &[usize], max_block: usize) {
+        self.banks = factors
             .iter()
             .map(|factor| Oversampler::new(*factor, max_block))
             .collect();
@@ -76,27 +95,109 @@ impl OversamplerBank {
     }
 }
 
+/// ⛔ **Everything a drive device needs ONE OF PER CHANNEL.**
+///
+/// ⚠ Shared by all four rather than written four times, because they genuinely
+/// need the same things: something to oversample with, something to shape with,
+/// somewhere to keep the dry path, a DC blocker for the offset a Bias control
+/// makes, and one or two filters of their own.
+#[derive(Clone, Debug, Default)]
+struct DriveChannel {
+    /// One per offered factor.
+    oversamplers: OversamplerBank,
+    /// The nonlinearity. ⚠ `Fold` cascades all six; the rest use the first.
+    shapers: [Shaper; MAX_STAGES],
+    /// Removes the offset a Bias or an Offset makes.
+    blocker: DcBlocker,
+    /// The dry path, delayed to match the wet one.
+    dry: DryPath,
+    /// The delayed dry, captured before the wet pass overwrites the lane.
+    dry_scratch: Vec<f64>,
+    /// The device's own filters — a tilt, a low cut, a post filter.
+    filters: [Svf; 2],
+    /// The supply-sag envelope, for the devices that model one.
+    sag: f64,
+    /// ⛔ **The controls the shapers' priming depends on.**
+    ///
+    /// ⚠ A Bias control moves what "silence" looks like to a shaper, and
+    /// `Fold`'s four controls each move where a later stage rests. Priming on
+    /// the wrong key leaves a click nobody can trace — see
+    /// [`crate::shaper::Shaper::prime`].
+    primed_at: (f64, f64, usize, f64),
+}
+
+impl DriveChannel {
+    /// Size everything for a rate and a block.
+    fn prepare(&mut self, factors: &[usize], sample_rate: f64, max_block: usize, blocker_hz: f64) {
+        self.oversamplers.prepare(factors, max_block);
+        self.dry.prepare(512);
+        self.dry_scratch = vec![0.0; max_block];
+        self.blocker = DcBlocker::new(blocker_hz, sample_rate);
+        self.sag = 0.0;
+        self.primed_at = (f64::NAN, f64::NAN, 0, f64::NAN);
+    }
+
+    /// Empty every buffer.
+    fn reset(&mut self) {
+        self.oversamplers.reset();
+        for shaper in &mut self.shapers {
+            shaper.reset();
+        }
+        self.blocker.reset();
+        self.dry.reset();
+        self.dry_scratch.fill(0.0);
+        for filter in &mut self.filters {
+            filter.reset();
+        }
+        self.sag = 0.0;
+        self.primed_at = (f64::NAN, f64::NAN, 0, f64::NAN);
+    }
+
+    /// ⛔ **Capture the delayed dry BEFORE the wet pass**, which works in place.
+    ///
+    /// Reading it afterwards is the bug that makes a Mix control blend the
+    /// output against itself and do nothing. Answers how many frames it holds.
+    fn capture_dry(&mut self, lane: &[f64], latency: usize) -> usize {
+        self.dry.set_delay(latency);
+        let frames = lane.len().min(self.dry_scratch.len());
+        for (slot, sample) in self.dry_scratch[..frames].iter_mut().zip(lane) {
+            *slot = self.dry.tick(*sample);
+        }
+        frames
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shear
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The controls `Shear` reads, once per block.
+#[derive(Clone, Copy, Debug)]
+struct ShearSettings {
+    /// Input gain into the shaper.
+    drive: f64,
+    /// Where it clips.
+    ceiling: f64,
+    /// Asymmetry.
+    bias: f64,
+    /// Which analytic knee.
+    curve: Curve,
+    /// Which prepared oversampler.
+    choice: usize,
+    /// Listen to what was removed.
+    delta: bool,
+    /// Dry/wet.
+    mix: f64,
+}
+
 /// `Shear` — the oversampled clipper.
 pub(crate) struct Shear {
     /// Its controls.
     params: Params,
-    /// One per offered factor.
-    oversamplers: OversamplerBank,
-    /// The nonlinearity.
-    shaper: Shaper,
-    /// The dry path, delayed to match.
-    dry: DryPath,
-    /// The delayed dry, captured before the wet pass overwrites the block.
-    dry_scratch: Vec<f64>,
-    /// Removes the offset a Bias setting makes.
-    blocker: DcBlocker,
-    /// Output, smoothed.
+    /// One set of state per channel.
+    channels: [DriveChannel; CHANNELS],
+    /// Output, smoothed. ⚠ Shared: it is a design number, not a signal one.
     output: Smoothed,
-    /// The resting input the shaper's history is primed at.
-    ///
-    /// ⚠ A Bias control moves what "silence" looks like to the shaper. See
-    /// [`crate::shaper::Shaper::prime`].
-    primed_at: f64,
     /// The block size it was prepared for.
     max_block: usize,
 }
@@ -124,22 +225,69 @@ mod shear {
 /// `Shear`'s four knees, in its selector's order.
 const SHEAR_KNEES: [Curve; 4] = [Curve::HardClip, Curve::Cubic, Curve::Tanh, Curve::Arctan];
 
-/// `Shear`'s oversampling selector offers 2x as well as the shared three.
-const SHEAR_FACTORS: [usize; 4] = [2, 4, 8, 16];
-
 impl Shear {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            oversamplers: OversamplerBank::new(),
-            shaper: Shaper::new(Curve::HardClip),
-            dry: DryPath::default(),
-            dry_scratch: Vec::new(),
-            blocker: DcBlocker::default(),
+            channels: core::array::from_fn(|_| DriveChannel::default()),
             output: Smoothed::new(1.0, 4.0),
-            primed_at: 0.0,
             max_block: 512,
+        }
+    }
+
+    /// The controls, read once.
+    fn settings(&self) -> ShearSettings {
+        ShearSettings {
+            drive: level::from_db(self.params.get(shear::DRIVE)),
+            ceiling: level::from_db(self.params.get(shear::CEILING)),
+            bias: self.params.get(shear::BIAS),
+            curve: SHEAR_KNEES
+                .get(self.params.index_at(shear::KNEE))
+                .copied()
+                .unwrap_or(Curve::HardClip),
+            choice: self.params.index_at(shear::OVERSAMPLE),
+            delta: self.params.on(shear::DELTA),
+            mix: self.params.get(shear::MIX) / 100.0,
+        }
+    }
+}
+
+impl DriveChannel {
+    /// One channel of `Shear`.
+    fn shear(&mut self, lane: &mut [f64], set: ShearSettings, output: f64) {
+        self.shapers[0].set_curve(set.curve);
+        // ⛔ The bias's own output is subtracted, so silence in is silence out
+        // at every setting — and the shaper's history is primed there, or the
+        // first sample after a bias move is half full scale of click.
+        let key = (set.bias, 0.0, 0, 0.0);
+        if key != self.primed_at {
+            self.shapers[0].prime(set.bias);
+            self.primed_at = key;
+        }
+        let rest = set.curve.evaluate(set.bias) * set.ceiling;
+
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let latency = self.oversamplers.latency(set.choice).round() as usize;
+        let frames = self.capture_dry(lane, latency);
+
+        let shaper = &mut self.shapers[0];
+        let blocker = &mut self.blocker;
+        self.oversamplers.run(set.choice, lane, |over| {
+            for sample in over.iter_mut() {
+                let driven = sample.mul_add(set.drive, set.bias);
+                let clipped = shaper.process(driven).mul_add(set.ceiling, -rest);
+                *sample = blocker.process(clipped);
+            }
+        });
+
+        for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
+            let wet = *sample * output;
+            *sample = if set.delta {
+                dry - wet
+            } else {
+                set.mix.mul_add(wet - dry, *dry)
+            };
         }
     }
 }
@@ -151,13 +299,9 @@ impl StockDevice for Shear {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.max_block = max_block.max(1);
-        self.oversamplers.banks = SHEAR_FACTORS
-            .iter()
-            .map(|factor| Oversampler::new(*factor, self.max_block))
-            .collect();
-        self.dry.prepare(512);
-        self.dry_scratch = vec![0.0; self.max_block];
-        self.blocker = DcBlocker::new(5.0, sample_rate);
+        for channel in &mut self.channels {
+            channel.prepare(&SHEAR_FACTORS, sample_rate, self.max_block, 5.0);
+        }
         self.output
             .jump(level::from_db(self.params.get(shear::OUTPUT)));
     }
@@ -172,7 +316,7 @@ impl StockDevice for Shear {
 
     fn latency_samples(&self) -> u32 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self
+        let latency = self.channels[0]
             .oversamplers
             .latency(self.params.index_at(shear::OVERSAMPLE))
             .round() as u32;
@@ -180,96 +324,57 @@ impl StockDevice for Shear {
     }
 
     fn reset(&mut self) {
-        self.oversamplers.reset();
-        self.shaper.reset();
-        self.dry.reset();
-        self.dry_scratch.fill(0.0);
-        self.blocker.reset();
+        for channel in &mut self.channels {
+            channel.reset();
+        }
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let drive = level::from_db(self.params.get(shear::DRIVE));
-        let ceiling = level::from_db(self.params.get(shear::CEILING));
-        let bias = self.params.get(shear::BIAS);
-        let delta = self.params.on(shear::DELTA);
-        let mix = self.params.get(shear::MIX) / 100.0;
-        let choice = self.params.index_at(shear::OVERSAMPLE);
-        let curve = SHEAR_KNEES
-            .get(self.params.index_at(shear::KNEE))
-            .copied()
-            .unwrap_or(Curve::HardClip);
-        self.shaper.set_curve(curve);
-        if (bias - self.primed_at).abs() > f64::EPSILON {
-            self.shaper.prime(bias);
-            self.primed_at = bias;
-        }
+        let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(shear::OUTPUT)));
+        // ⚠ Advanced ONCE per block, not once per channel: two advances would
+        // move the smoothing at twice the rate its token says.
         let output = self.output.advance();
-
-        // ⛔ The dry path is delayed by the oversampler's latency, so a 50 %
-        // mix is a blend rather than a comb filter. See `DryPath`.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversamplers.latency(choice).round() as usize;
-        self.dry.set_delay(latency);
-
-        // ⛔ **The dry is captured BEFORE the wet pass**, because the
-        // oversampler works in place. Reading it afterwards is the bug that
-        // makes a Mix control blend the output against itself and do nothing.
-        let frames = block.frames().min(self.dry_scratch.len());
-        for index in 0..frames {
-            self.dry_scratch[index] = self.dry.tick(block.samples[index]);
-        }
-
-        let shaper = &mut self.shaper;
-        let blocker = &mut self.blocker;
-        self.oversamplers.run(choice, block.samples, |over| {
-            // ⛔ **The bias's own output is subtracted**, so silence in is
-            // silence out at every setting. A DC blocker alone is not enough:
-            // it takes a fraction of a second to settle, and in that time a
-            // device a producer just added has made a thump out of nothing.
-            let rest = shaper.curve().evaluate(bias) * ceiling;
-            for sample in over.iter_mut() {
-                let driven = sample.mul_add(drive, bias);
-                let clipped = shaper.process(driven).mul_add(ceiling, -rest);
-                *sample = blocker.process(clipped);
-            }
-        });
-
-        for index in 0..frames {
-            let wet = block.samples[index] * output;
-            let dry = self.dry_scratch[index];
-            block.samples[index] = if delta {
-                dry - wet
-            } else {
-                mix.mul_add(wet - dry, dry)
-            };
+        for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
+            channel.shear(lane, set, output);
         }
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Triode
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The controls `Triode` reads, once per block.
+#[derive(Clone, Copy, Debug)]
+struct TriodeSettings {
+    /// Input gain.
+    drive: f64,
+    /// Grid bias — the asymmetry.
+    bias: f64,
+    /// Tone tilt, in decibels.
+    tilt_db: f64,
+    /// How far the supply sags.
+    sag_amount: f64,
+    /// Which prepared oversampler.
+    choice: usize,
+    /// Dry/wet.
+    mix: f64,
+    /// The rate, for the tilt's design.
+    sample_rate: f64,
+    /// The sag envelope's per-sample coefficient.
+    sag_pole: f64,
 }
 
 /// `Triode` — the valve stage.
 pub(crate) struct Triode {
     /// Its controls.
     params: Params,
-    /// One per offered factor.
-    oversamplers: OversamplerBank,
-    /// The nonlinearity.
-    shaper: Shaper,
-    /// The tone tilt.
-    tilt: Svf,
-    /// The coupling high-pass every real stage has.
-    coupling: DcBlocker,
-    /// The supply-sag envelope.
-    sag_envelope: f64,
-    /// The dry path.
-    dry: DryPath,
-    /// The delayed dry, captured before the wet pass.
-    dry_scratch: Vec<f64>,
+    /// One set of state per channel.
+    channels: [DriveChannel; CHANNELS],
     /// Output, smoothed.
     output: Smoothed,
-    /// The resting input the shaper's history is primed at.
-    primed_at: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -297,16 +402,62 @@ impl Triode {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            oversamplers: OversamplerBank::new(),
-            shaper: Shaper::new(Curve::Tanh),
-            tilt: Svf::default(),
-            coupling: DcBlocker::default(),
-            sag_envelope: 0.0,
-            dry: DryPath::default(),
-            dry_scratch: Vec::new(),
+            channels: core::array::from_fn(|_| DriveChannel::default()),
             output: Smoothed::new(1.0, 4.0),
-            primed_at: 0.0,
             sample_rate: 48_000.0,
+        }
+    }
+
+    /// The controls, read once.
+    fn settings(&self) -> TriodeSettings {
+        TriodeSettings {
+            drive: level::from_db(self.params.get(triode::DRIVE)),
+            bias: self.params.get(triode::BIAS) * 0.5,
+            tilt_db: self.params.get(triode::TONE_TILT),
+            sag_amount: self.params.get(triode::SAG) / 100.0,
+            choice: self.params.index_at(triode::OVERSAMPLE),
+            mix: self.params.get(triode::MIX) / 100.0,
+            sample_rate: self.sample_rate,
+            // ⚠ The 40 ms recovery constant the row names.
+            sag_pole: (-1.0 / (0.040 * self.sample_rate)).exp(),
+        }
+    }
+}
+
+impl DriveChannel {
+    /// One channel of `Triode`.
+    fn triode(&mut self, lane: &mut [f64], set: TriodeSettings, output: f64) {
+        self.shapers[0].set_curve(Curve::Tanh);
+        let key = (set.bias, 0.0, 0, 0.0);
+        if key != self.primed_at {
+            self.shapers[0].prime(set.bias);
+            self.primed_at = key;
+        }
+        let rest = Curve::Tanh.evaluate(set.bias);
+        self.filters[0].set(Band::high_shelf(900.0, 0.5, set.tilt_db), set.sample_rate);
+
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let latency = self.oversamplers.latency(set.choice).round() as usize;
+        let frames = self.capture_dry(lane, latency);
+
+        let shaper = &mut self.shapers[0];
+        let blocker = &mut self.blocker;
+        let sag = &mut self.sag;
+        self.oversamplers.run(set.choice, lane, |over| {
+            for sample in over.iter_mut() {
+                // ⛔ **Supply sag: the drive falls as the stage draws current.**
+                // That is what makes a valve stage feel dynamic rather than
+                // merely distorted, and it is one envelope and one multiply.
+                *sag = set.sag_pole.mul_add(*sag - sample.abs(), sample.abs());
+                let sagged = set.drive * (1.0 - set.sag_amount * *sag).clamp(0.2, 1.0);
+                let driven = sample.mul_add(sagged, set.bias);
+                *sample = blocker.process(shaper.process(driven) - rest);
+            }
+        });
+
+        for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
+            let wet = self.filters[0].process(*sample) * output;
+            *sample = set.mix.mul_add(wet - dry, *dry);
         }
     }
 }
@@ -318,11 +469,10 @@ impl StockDevice for Triode {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        self.oversamplers.prepare(max_block.max(1));
-        self.dry.prepare(512);
-        self.dry_scratch = vec![0.0; max_block.max(1)];
-        self.coupling = DcBlocker::new(12.0, sample_rate);
-        self.tilt = Svf::new(Band::high_shelf(900.0, 0.5, 0.0), sample_rate);
+        for channel in &mut self.channels {
+            channel.prepare(&FACTORS, sample_rate, max_block.max(1), 12.0);
+            channel.filters[0] = Svf::new(Band::high_shelf(900.0, 0.5, 0.0), sample_rate);
+        }
         self.output
             .jump(level::from_db(self.params.get(triode::OUTPUT)));
     }
@@ -337,7 +487,7 @@ impl StockDevice for Triode {
 
     fn latency_samples(&self) -> u32 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self
+        let latency = self.channels[0]
             .oversamplers
             .latency(self.params.index_at(triode::OVERSAMPLE))
             .round() as u32;
@@ -345,121 +495,25 @@ impl StockDevice for Triode {
     }
 
     fn reset(&mut self) {
-        self.oversamplers.reset();
-        self.shaper.reset();
-        self.tilt.reset();
-        self.coupling.reset();
-        self.dry.reset();
-        self.dry_scratch.fill(0.0);
-        self.sag_envelope = 0.0;
+        for channel in &mut self.channels {
+            channel.reset();
+        }
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let drive = level::from_db(self.params.get(triode::DRIVE));
-        let bias = self.params.get(triode::BIAS) * 0.5;
-        let sag_amount = self.params.get(triode::SAG) / 100.0;
-        let mix = self.params.get(triode::MIX) / 100.0;
-        let choice = self.params.index_at(triode::OVERSAMPLE);
-        if (bias - self.primed_at).abs() > f64::EPSILON {
-            self.shaper.prime(bias);
-            self.primed_at = bias;
-        }
-        self.tilt.set(
-            Band::high_shelf(900.0, 0.5, self.params.get(triode::TONE_TILT)),
-            self.sample_rate,
-        );
+        let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(triode::OUTPUT)));
         let output = self.output.advance();
-
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversamplers.latency(choice).round() as usize;
-        self.dry.set_delay(latency);
-
-        // ⛔ Captured before the wet pass — see `Shear::process`.
-        let frames = block.frames().min(self.dry_scratch.len());
-        for index in 0..frames {
-            self.dry_scratch[index] = self.dry.tick(block.samples[index]);
-        }
-
-        let shaper = &mut self.shaper;
-        let coupling = &mut self.coupling;
-        let sag = &mut self.sag_envelope;
-        // ⚠ The sag envelope's coefficient is the 40 ms recovery the row names.
-        let sag_pole = (-1.0 / (0.040 * self.sample_rate)).exp();
-        self.oversamplers.run(choice, block.samples, |over| {
-            // ⛔ Silence in, silence out at every bias — see `Shear::process`.
-            let rest = shaper.curve().evaluate(bias);
-            for sample in over.iter_mut() {
-                // ⛔ **Supply sag: the drive falls as the stage draws current.**
-                // That is what makes a valve stage feel dynamic rather than
-                // merely distorted, and it is one envelope and one multiply.
-                *sag = sag_pole.mul_add(*sag - sample.abs(), sample.abs());
-                let sagged = drive * (1.0 - sag_amount * *sag).clamp(0.2, 1.0);
-                let driven = sample.mul_add(sagged, bias);
-                *sample = coupling.process(shaper.process(driven) - rest);
-            }
-        });
-
-        for index in 0..frames {
-            let wet = self.tilt.process(block.samples[index]) * output;
-            let dry = self.dry_scratch[index];
-            block.samples[index] = mix.mul_add(wet - dry, dry);
+        for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
+            channel.triode(lane, set, output);
         }
     }
 }
 
-/// `Rasp` — the transistor and diode stage.
-pub(crate) struct Rasp {
-    /// Its controls.
-    params: Params,
-    /// One per offered factor.
-    oversamplers: OversamplerBank,
-    /// The nonlinearity.
-    shaper: Shaper,
-    /// The tilt.
-    tilt: Svf,
-    /// The low cut.
-    low_cut: Svf,
-    /// Removes the offset the bias makes.
-    blocker: DcBlocker,
-    /// The dry path.
-    dry: DryPath,
-    /// The delayed dry, captured before the wet pass.
-    dry_scratch: Vec<f64>,
-    /// The sag envelope.
-    sag_envelope: f64,
-    /// Output, smoothed.
-    output: Smoothed,
-    /// The resting input the shaper's history is primed at.
-    primed_at: f64,
-    /// The rate it was prepared at.
-    sample_rate: f64,
-}
-
-/// `Rasp`'s control indices, in panel order.
-mod rasp {
-    /// Drive.
-    pub(super) const DRIVE: usize = 0;
-    /// Asymmetry.
-    pub(super) const BIAS: usize = 1;
-    /// Which diode.
-    pub(super) const DIODE: usize = 2;
-    /// The class-AB crossover discontinuity.
-    pub(super) const CROSSOVER: usize = 3;
-    /// Supply sag.
-    pub(super) const SAG: usize = 4;
-    /// Tilt.
-    pub(super) const TILT: usize = 5;
-    /// Low cut.
-    pub(super) const LOW_CUT: usize = 6;
-    /// Oversampling factor.
-    pub(super) const OVERSAMPLE: usize = 7;
-    /// Dry/wet.
-    pub(super) const MIX: usize = 8;
-    /// Output.
-    pub(super) const OUTPUT: usize = 9;
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// Rasp
+// ─────────────────────────────────────────────────────────────────────────────
 
 /// ⛔ **The class-AB crossover discontinuity**, as one function.
 ///
@@ -488,21 +542,76 @@ fn crossover_stage(signal: f64, amount: f64) -> f64 {
 /// material rather than a flavour name. `None` is the transistor pair alone.
 const DIODE_KNEES: [Option<f64>; 4] = [Some(0.65), Some(0.28), Some(1.8), None];
 
+/// The controls `Rasp` reads, once per block.
+#[derive(Clone, Copy, Debug)]
+struct RaspSettings {
+    /// Input gain.
+    drive: f64,
+    /// Asymmetry.
+    bias: f64,
+    /// The selected diode's forward knee, if any.
+    knee: Option<f64>,
+    /// How wide the dead band is.
+    crossover: f64,
+    /// How far the supply sags.
+    sag_amount: f64,
+    /// Tilt, in decibels.
+    tilt_db: f64,
+    /// The low cut's corner.
+    low_cut_hz: f64,
+    /// Which prepared oversampler.
+    choice: usize,
+    /// Dry/wet.
+    mix: f64,
+    /// The rate, for the filters' design.
+    sample_rate: f64,
+    /// The sag envelope's per-sample coefficient.
+    sag_pole: f64,
+}
+
+/// `Rasp` — the transistor and diode stage.
+pub(crate) struct Rasp {
+    /// Its controls.
+    params: Params,
+    /// One set of state per channel.
+    channels: [DriveChannel; CHANNELS],
+    /// Output, smoothed.
+    output: Smoothed,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+/// `Rasp`'s control indices, in panel order.
+mod rasp {
+    /// Drive.
+    pub(super) const DRIVE: usize = 0;
+    /// Asymmetry.
+    pub(super) const BIAS: usize = 1;
+    /// Which diode.
+    pub(super) const DIODE: usize = 2;
+    /// The class-AB crossover discontinuity.
+    pub(super) const CROSSOVER: usize = 3;
+    /// Supply sag.
+    pub(super) const SAG: usize = 4;
+    /// Tilt.
+    pub(super) const TILT: usize = 5;
+    /// Low cut.
+    pub(super) const LOW_CUT: usize = 6;
+    /// Oversampling factor.
+    pub(super) const OVERSAMPLE: usize = 7;
+    /// Dry/wet.
+    pub(super) const MIX: usize = 8;
+    /// Output.
+    pub(super) const OUTPUT: usize = 9;
+}
+
 impl Rasp {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            oversamplers: OversamplerBank::new(),
-            shaper: Shaper::new(Curve::Cubic),
-            tilt: Svf::default(),
-            low_cut: Svf::default(),
-            blocker: DcBlocker::default(),
-            dry: DryPath::default(),
-            dry_scratch: Vec::new(),
-            sag_envelope: 0.0,
+            channels: core::array::from_fn(|_| DriveChannel::default()),
             output: Smoothed::new(1.0, 4.0),
-            primed_at: 0.0,
             sample_rate: 48_000.0,
         }
     }
@@ -514,6 +623,77 @@ impl Rasp {
             .copied()
             .flatten()
     }
+
+    /// The controls, read once.
+    fn settings(&self) -> RaspSettings {
+        RaspSettings {
+            drive: level::from_db(self.params.get(rasp::DRIVE)),
+            bias: self.params.get(rasp::BIAS) * 0.4,
+            knee: self.diode_knee(),
+            crossover: self.params.get(rasp::CROSSOVER) / 100.0,
+            sag_amount: self.params.get(rasp::SAG) / 100.0,
+            tilt_db: self.params.get(rasp::TILT),
+            low_cut_hz: self.params.get(rasp::LOW_CUT),
+            choice: self.params.index_at(rasp::OVERSAMPLE),
+            mix: self.params.get(rasp::MIX) / 100.0,
+            sample_rate: self.sample_rate,
+            sag_pole: (-1.0 / (0.030 * self.sample_rate)).exp(),
+        }
+    }
+}
+
+impl DriveChannel {
+    /// One channel of `Rasp`.
+    fn rasp(&mut self, lane: &mut [f64], set: RaspSettings, output: f64) {
+        self.shapers[0].set_curve(Curve::Cubic);
+        // ⚠ **The crossover stage moves the resting point**, so what the diode
+        // sees at rest is the biased signal AFTER it — not the bias. Priming at
+        // the bias itself left `Rasp` clicking out of silence whenever both
+        // controls were up, and it was the only device in the batch that did.
+        let resting_in = crossover_stage(set.bias, set.crossover);
+        let resting = resting_in / set.knee.unwrap_or(1.0);
+        let key = (resting, 0.0, 0, 0.0);
+        if key != self.primed_at {
+            self.shapers[0].prime(resting);
+            self.primed_at = key;
+        }
+        let resting_out = set.knee.map_or(resting_in, |volts| {
+            Curve::Cubic.evaluate(resting_in / volts) * volts
+        });
+
+        self.filters[0].set(Band::high_shelf(1_200.0, 0.5, set.tilt_db), set.sample_rate);
+        self.filters[1].set(Band::high_pass(set.low_cut_hz, FLAT_Q), set.sample_rate);
+
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let latency = self.oversamplers.latency(set.choice).round() as usize;
+        let frames = self.capture_dry(lane, latency);
+
+        let shaper = &mut self.shapers[0];
+        let blocker = &mut self.blocker;
+        let sag = &mut self.sag;
+        self.oversamplers.run(set.choice, lane, |over| {
+            for sample in over.iter_mut() {
+                *sag = set.sag_pole.mul_add(*sag - sample.abs(), sample.abs());
+                let sagged = set.drive * (1.0 - set.sag_amount * *sag).clamp(0.2, 1.0);
+                let mut signal = crossover_stage(sample.mul_add(sagged, set.bias), set.crossover);
+                // ⚠ The shunt diodes: a knee at the material's own forward
+                // voltage, above which the signal is held.
+                if let Some(volts) = set.knee {
+                    signal = shaper.process(signal / volts) * volts;
+                }
+                *sample = blocker.process(signal - resting_out);
+            }
+        });
+
+        for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
+            // ⚠ Two statements, not one: `self.filters[1].process(self.filters[0]…)`
+            // borrows the array mutably twice in one expression.
+            let tilted = self.filters[0].process(*sample);
+            let filtered = self.filters[1].process(tilted);
+            let wet = filtered * output;
+            *sample = set.mix.mul_add(wet - dry, *dry);
+        }
+    }
 }
 
 impl StockDevice for Rasp {
@@ -523,12 +703,11 @@ impl StockDevice for Rasp {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        self.oversamplers.prepare(max_block.max(1));
-        self.dry.prepare(512);
-        self.dry_scratch = vec![0.0; max_block.max(1)];
-        self.blocker = DcBlocker::new(5.0, sample_rate);
-        self.tilt = Svf::new(Band::high_shelf(1_200.0, 0.5, 0.0), sample_rate);
-        self.low_cut = Svf::new(Band::high_pass(20.0, 0.707), sample_rate);
+        for channel in &mut self.channels {
+            channel.prepare(&FACTORS, sample_rate, max_block.max(1), 5.0);
+            channel.filters[0] = Svf::new(Band::high_shelf(1_200.0, 0.5, 0.0), sample_rate);
+            channel.filters[1] = Svf::new(Band::high_pass(20.0, FLAT_Q), sample_rate);
+        }
         self.output
             .jump(level::from_db(self.params.get(rasp::OUTPUT)));
     }
@@ -543,7 +722,7 @@ impl StockDevice for Rasp {
 
     fn latency_samples(&self) -> u32 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self
+        let latency = self.channels[0]
             .oversamplers
             .latency(self.params.index_at(rasp::OVERSAMPLE))
             .round() as u32;
@@ -551,114 +730,57 @@ impl StockDevice for Rasp {
     }
 
     fn reset(&mut self) {
-        self.oversamplers.reset();
-        self.shaper.reset();
-        self.tilt.reset();
-        self.low_cut.reset();
-        self.blocker.reset();
-        self.dry.reset();
-        self.dry_scratch.fill(0.0);
-        self.sag_envelope = 0.0;
+        for channel in &mut self.channels {
+            channel.reset();
+        }
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let drive = level::from_db(self.params.get(rasp::DRIVE));
-        let bias = self.params.get(rasp::BIAS) * 0.4;
-        let crossover = self.params.get(rasp::CROSSOVER) / 100.0;
-        let mix = self.params.get(rasp::MIX) / 100.0;
-        let sag_amount = self.params.get(rasp::SAG) / 100.0;
-        let choice = self.params.index_at(rasp::OVERSAMPLE);
-        let knee = self.diode_knee();
-        // ⚠ **The crossover stage moves the resting point**, so what the diode
-        // sees at rest is the biased signal AFTER it — not the bias. Priming
-        // the shaper at the bias itself left `Rasp` making a click out of
-        // silence whenever both controls were up, and it was the only device
-        // in the batch that did.
-        let resting_in = crossover_stage(bias, crossover);
-        let resting = resting_in / knee.unwrap_or(1.0);
-        if (resting - self.primed_at).abs() > f64::EPSILON {
-            self.shaper.prime(resting);
-            self.primed_at = resting;
-        }
-        // The whole stage's resting output, subtracted below.
-        let resting_out = knee.map_or(resting_in, |volts| {
-            self.shaper.curve().evaluate(resting_in / volts) * volts
-        });
-        self.tilt.set(
-            Band::high_shelf(1_200.0, 0.5, self.params.get(rasp::TILT)),
-            self.sample_rate,
-        );
-        self.low_cut.set(
-            Band::high_pass(self.params.get(rasp::LOW_CUT), 0.707),
-            self.sample_rate,
-        );
+        let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(rasp::OUTPUT)));
         let output = self.output.advance();
-
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversamplers.latency(choice).round() as usize;
-        self.dry.set_delay(latency);
-        let frames = block.frames().min(self.dry_scratch.len());
-        for index in 0..frames {
-            self.dry_scratch[index] = self.dry.tick(block.samples[index]);
-        }
-
-        let shaper = &mut self.shaper;
-        let blocker = &mut self.blocker;
-        let sag = &mut self.sag_envelope;
-        let sag_pole = (-1.0 / (0.030 * self.sample_rate)).exp();
-        self.oversamplers.run(choice, block.samples, |over| {
-            for sample in over.iter_mut() {
-                *sag = sag_pole.mul_add(*sag - sample.abs(), sample.abs());
-                let sagged = drive * (1.0 - sag_amount * *sag).clamp(0.2, 1.0);
-                let mut signal = crossover_stage(sample.mul_add(sagged, bias), crossover);
-
-                // ⚠ The shunt diodes: a knee at the material's own forward
-                // voltage, above which the signal is held.
-                if let Some(volts) = knee {
-                    signal = shaper.process(signal / volts) * volts;
-                }
-                // ⛔ The stage's resting output is subtracted, so silence in is
-                // silence out at every bias — see `Shear::process`.
-                *sample = blocker.process(signal - resting_out);
-            }
-        });
-
-        for index in 0..frames {
-            let filtered = self
-                .low_cut
-                .process(self.tilt.process(block.samples[index]));
-            let wet = filtered * output;
-            let dry = self.dry_scratch[index];
-            block.samples[index] = mix.mul_add(wet - dry, dry);
+        for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
+            channel.rasp(lane, set, output);
         }
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fold
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The controls `Fold` reads, once per block.
+#[derive(Clone, Copy, Debug)]
+struct FoldSettings {
+    /// How many stages.
+    stages: usize,
+    /// Input gain.
+    drive: f64,
+    /// How far each stage is biased.
+    symmetry: f64,
+    /// A constant added before the first stage.
+    offset: f64,
+    /// The gain between stages.
+    stage_gain: f64,
+    /// The post filter's corner.
+    post_hz: f64,
+    /// Which prepared oversampler.
+    choice: usize,
+    /// Dry/wet.
+    mix: f64,
+    /// The rate, for the post filter's design.
+    sample_rate: f64,
 }
 
 /// `Fold` — the wavefolder.
 pub(crate) struct Fold {
     /// Its controls.
     params: Params,
-    /// One per offered factor.
-    oversamplers: OversamplerBank,
-    /// One shaper per fold stage.
-    shapers: [Shaper; 6],
-    /// The post filter.
-    post: Svf,
-    /// Removes the offset the stages make.
-    blocker: DcBlocker,
-    /// The dry path.
-    dry: DryPath,
-    /// The delayed dry, captured before the wet pass.
-    dry_scratch: Vec<f64>,
+    /// One set of state per channel.
+    channels: [DriveChannel; CHANNELS],
     /// Output, smoothed.
     output: Smoothed,
-    /// ⚠ **The four controls that move where the stages rest.** Priming on the
-    /// offset alone left `Fold` clicking whenever the symmetry, the stage count
-    /// or the stage gain moved — each of which changes what every stage after
-    /// it sees at rest.
-    primed_at: (f64, f64, usize, f64),
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -690,15 +812,77 @@ impl Fold {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            oversamplers: OversamplerBank::new(),
-            shapers: [Shaper::new(Curve::Fold); 6],
-            post: Svf::default(),
-            blocker: DcBlocker::default(),
-            dry: DryPath::default(),
-            dry_scratch: Vec::new(),
+            channels: core::array::from_fn(|_| DriveChannel::default()),
             output: Smoothed::new(1.0, 4.0),
-            primed_at: (f64::NAN, f64::NAN, 0, f64::NAN),
             sample_rate: 48_000.0,
+        }
+    }
+
+    /// The controls, read once.
+    fn settings(&self) -> FoldSettings {
+        FoldSettings {
+            stages: self.params.index_at(fold::FOLDS).clamp(1, MAX_STAGES),
+            drive: level::from_db(self.params.get(fold::DRIVE)),
+            symmetry: self.params.get(fold::SYMMETRY),
+            offset: self.params.get(fold::OFFSET),
+            stage_gain: level::from_db(self.params.get(fold::STAGE_GAIN)),
+            post_hz: self.params.get(fold::POST_FILTER),
+            choice: self.params.index_at(fold::OVERSAMPLE),
+            mix: self.params.get(fold::MIX) / 100.0,
+            sample_rate: self.sample_rate,
+        }
+    }
+}
+
+impl DriveChannel {
+    /// One channel of `Fold`.
+    fn fold(&mut self, lane: &mut [f64], set: FoldSettings, output: f64) {
+        for shaper in &mut self.shapers {
+            shaper.set_curve(Curve::Fold);
+        }
+        // ⚠ **Every stage rests somewhere different**, because each one's input
+        // is the one before it at rest. Priming them all is what makes silence
+        // in silence out at any Offset and Symmetry — and all four controls
+        // move where they rest, so all four are the key.
+        let key = (set.offset, set.symmetry, set.stages, set.stage_gain);
+        if key != self.primed_at {
+            let mut resting = set.offset;
+            for shaper in self.shapers.iter_mut().take(set.stages) {
+                shaper.prime(resting + set.symmetry * 0.25);
+                resting = Curve::Fold.evaluate(resting + set.symmetry * 0.25) * set.stage_gain;
+            }
+            self.primed_at = key;
+        }
+        // The chain's resting output, subtracted below.
+        let mut rest = set.offset;
+        for _ in 0..set.stages {
+            rest = Curve::Fold.evaluate(rest + set.symmetry * 0.25) * set.stage_gain;
+        }
+
+        self.filters[0].set(Band::low_pass(set.post_hz, FLAT_Q), set.sample_rate);
+
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let latency = self.oversamplers.latency(set.choice).round() as usize;
+        let frames = self.capture_dry(lane, latency);
+
+        let shapers = &mut self.shapers;
+        let blocker = &mut self.blocker;
+        self.oversamplers.run(set.choice, lane, |over| {
+            for sample in over.iter_mut() {
+                let mut signal = sample.mul_add(set.drive, set.offset);
+                for shaper in shapers.iter_mut().take(set.stages) {
+                    // ⚠ Symmetry biases each stage differently, which is what
+                    // makes a cascade of folds interesting rather than a
+                    // higher-frequency version of one.
+                    signal = shaper.process(signal + set.symmetry * 0.25) * set.stage_gain;
+                }
+                *sample = blocker.process(signal - rest);
+            }
+        });
+
+        for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
+            let wet = self.filters[0].process(*sample) * output;
+            *sample = set.mix.mul_add(wet - dry, *dry);
         }
     }
 }
@@ -710,11 +894,10 @@ impl StockDevice for Fold {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        self.oversamplers.prepare(max_block.max(1));
-        self.dry.prepare(512);
-        self.dry_scratch = vec![0.0; max_block.max(1)];
-        self.blocker = DcBlocker::new(5.0, sample_rate);
-        self.post = Svf::new(Band::low_pass(20_000.0, 0.707), sample_rate);
+        for channel in &mut self.channels {
+            channel.prepare(&FACTORS, sample_rate, max_block.max(1), 5.0);
+            channel.filters[0] = Svf::new(Band::low_pass(20_000.0, FLAT_Q), sample_rate);
+        }
         self.output
             .jump(level::from_db(self.params.get(fold::OUTPUT)));
     }
@@ -729,7 +912,7 @@ impl StockDevice for Fold {
 
     fn latency_samples(&self) -> u32 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self
+        let latency = self.channels[0]
             .oversamplers
             .latency(self.params.index_at(fold::OVERSAMPLE))
             .round() as u32;
@@ -737,79 +920,18 @@ impl StockDevice for Fold {
     }
 
     fn reset(&mut self) {
-        self.oversamplers.reset();
-        for shaper in &mut self.shapers {
-            shaper.reset();
+        for channel in &mut self.channels {
+            channel.reset();
         }
-        self.post.reset();
-        self.blocker.reset();
-        self.dry.reset();
-        self.dry_scratch.fill(0.0);
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let stages = self.params.index_at(fold::FOLDS).clamp(1, 6);
-        let drive = level::from_db(self.params.get(fold::DRIVE));
-        let symmetry = self.params.get(fold::SYMMETRY);
-        let offset = self.params.get(fold::OFFSET);
-        let stage_gain = level::from_db(self.params.get(fold::STAGE_GAIN));
-        let mix = self.params.get(fold::MIX) / 100.0;
-        let choice = self.params.index_at(fold::OVERSAMPLE);
-        // ⚠ Every stage rests somewhere different, because each one's input
-        // is the one before it at rest. Priming them all is what makes silence
-        // in silence out at any Offset and Symmetry.
-        let resting_controls = (offset, symmetry, stages, stage_gain);
-        if resting_controls != self.primed_at {
-            let mut resting = offset;
-            for shaper in self.shapers.iter_mut().take(stages) {
-                shaper.prime(resting + symmetry * 0.25);
-                resting =
-                    crate::shaper::Curve::Fold.evaluate(resting + symmetry * 0.25) * stage_gain;
-            }
-            self.primed_at = resting_controls;
-        }
-        self.post.set(
-            Band::low_pass(self.params.get(fold::POST_FILTER), 0.707),
-            self.sample_rate,
-        );
+        let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(fold::OUTPUT)));
         let output = self.output.advance();
-
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversamplers.latency(choice).round() as usize;
-        self.dry.set_delay(latency);
-        let frames = block.frames().min(self.dry_scratch.len());
-        for index in 0..frames {
-            self.dry_scratch[index] = self.dry.tick(block.samples[index]);
-        }
-
-        let shapers = &mut self.shapers;
-        let blocker = &mut self.blocker;
-        self.oversamplers.run(choice, block.samples, |over| {
-            // ⛔ The chain's resting output, so silence in is silence out at
-            // every offset and symmetry — see `Shear::process`. Six evaluations
-            // per block, not per sample.
-            let mut rest = offset;
-            for _ in 0..stages {
-                rest = crate::shaper::Curve::Fold.evaluate(rest + symmetry * 0.25) * stage_gain;
-            }
-            for sample in over.iter_mut() {
-                let mut signal = sample.mul_add(drive, offset);
-                for shaper in shapers.iter_mut().take(stages) {
-                    // ⚠ Symmetry biases each stage differently, which is what
-                    // makes a cascade of folds interesting rather than a
-                    // higher-frequency version of one.
-                    signal = shaper.process(signal + symmetry * 0.25) * stage_gain;
-                }
-                *sample = blocker.process(signal - rest);
-            }
-        });
-
-        for index in 0..frames {
-            let wet = self.post.process(block.samples[index]) * output;
-            let dry = self.dry_scratch[index];
-            block.samples[index] = mix.mul_add(wet - dry, dry);
+        for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
+            channel.fold(lane, set, output);
         }
     }
 }
@@ -818,7 +940,9 @@ impl StockDevice for Fold {
 mod tests {
     use super::*;
     use crate::registry;
-    use crate::testing::{measure_latency, render, silence_in_silence_out, sine, GATE_RATE};
+    use crate::testing::{
+        measure_latency, render, render_stereo, silence_in_silence_out, sine, GATE_RATE,
+    };
 
     #[test]
     fn the_index_constants_name_the_controls_the_registry_has() {
@@ -977,8 +1101,8 @@ mod tests {
             device.prepare(GATE_RATE, 512);
             device.set_param(fold::FOLDS, stages);
             device.set_param(fold::DRIVE, 12.0);
-            // ⚠ Stage gain is what makes a cascade a cascade: `fold(x)` is
-            // the identity for |x| <= 1, so a second stage at unity sees an
+            // ⚠ Stage gain is what makes a cascade a cascade: `fold(x)` is the
+            // identity for |x| <= 1, so a second stage at unity sees an
             // already-folded signal and passes it straight through.
             device.set_param(fold::STAGE_GAIN, 6.0);
             let input = sine(220.0, 0.5, 32_768, GATE_RATE);
@@ -1002,9 +1126,31 @@ mod tests {
     }
 
     #[test]
+    fn the_two_channels_do_not_share_an_oversampler() {
+        // ⛔ **The bug ONE set of state would have**, and it is invisible on a
+        // mono signal: an oversampler has delay lines and a shaper has a
+        // previous sample, so two channels through one of each is a mono sum
+        // with the other channel's history in it. Feed one side a tone and the
+        // other silence — shared state leaks.
+        for type_id in ["shear", "triode", "rasp", "fold"] {
+            let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
+            let tone = sine(300.0, 0.6, 8_192, GATE_RATE);
+            let quiet = vec![0.0_f64; 8_192];
+            let (left, right) = render_stereo(device.as_mut(), &tone, &quiet, 128);
+            let passed = left.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
+            let leaked = right.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
+            assert!(passed > 0.05, "{type_id} passed nothing: {passed}");
+            assert!(
+                leaked < passed * 1e-3,
+                "{type_id} leaks between channels: {leaked} against {passed}"
+            );
+        }
+    }
+
+    #[test]
     fn no_drive_device_makes_a_sound_out_of_silence() {
         // ⚠ A bias control makes a constant out of nothing, which is exactly
-        // what the DC blocker in each of these is for.
+        // what the DC blocker and the shaper priming in each of these are for.
         for type_id in ["shear", "triode", "rasp", "fold"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }

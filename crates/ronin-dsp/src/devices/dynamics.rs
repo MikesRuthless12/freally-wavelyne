@@ -10,8 +10,23 @@
 //! nothing; above it, the full ratio; across it, a parabola that meets both
 //! with a continuous slope. A linear knee has a corner in its *derivative*,
 //! which is audible on a sine sweep as a click at the threshold.
+//!
+//! ## ⛔ ONE DETECTOR, BOTH CHANNELS — and that is the correct answer
+//!
+//! ▶ **A dynamics device is the one family that must NOT have per-channel
+//! state in its detector.** Two independent compressors on a stereo pair move
+//! the image every time one side is louder than the other: a snare hard left
+//! pulls the whole mix left as it ducks only that channel. Every hardware
+//! stereo compressor ever built links them, and every software one offers
+//! linking as the default.
+//!
+//! ⛔ So the detector, the follower, the sidechain filter and the resulting
+//! gain are **shared**, fed by the louder of the two channels, and the same
+//! gain is applied to both. What IS per channel is only the audio path — the
+//! look-ahead delay and the dry path, which are memory rather than measurement.
+//! `the_gain_is_linked_across_the_pair` is the gate.
 
-use crate::device::{Block, DeviceSpec, StockDevice};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{AutoRelease, Detection, Follower};
 use crate::filter::{Band, Svf};
@@ -98,10 +113,11 @@ pub(crate) struct Vise {
     follower: Follower,
     /// The opto cell's two-constant release.
     opto: AutoRelease,
-    /// The main path, delayed by the look-ahead.
-    delay: DryPath,
-    /// The dry path, delayed to match.
-    dry: DryPath,
+    /// ⛔ The main path, delayed by the look-ahead — **per channel**, because
+    /// a delay line is memory rather than measurement.
+    delay: [DryPath; CHANNELS],
+    /// The dry path, delayed to match — per channel for the same reason.
+    dry: [DryPath; CHANNELS],
     /// Makeup, smoothed.
     makeup: Smoothed,
     /// The last gain reduction applied, in decibels — what the panel's trace
@@ -160,8 +176,8 @@ impl Vise {
             sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Hybrid, 0.01, 0.15, 48_000.0),
             opto: AutoRelease::new(0.06, 0.5, 48_000.0),
-            delay: DryPath::default(),
-            dry: DryPath::default(),
+            delay: core::array::from_fn(|_| DryPath::default()),
+            dry: core::array::from_fn(|_| DryPath::default()),
             makeup: Smoothed::new(1.0, 4.0),
             last_reduction_db: 0.0,
             feedback_db: level::SILENCE_DB,
@@ -182,8 +198,10 @@ impl StockDevice for Vise {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         let reserve = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2;
-        self.delay.prepare(reserve);
-        self.dry.prepare(reserve);
+        for channel in 0..CHANNELS {
+            self.delay[channel].prepare(reserve);
+            self.dry[channel].prepare(reserve);
+        }
         self.follower = Follower::new(Detection::Hybrid, 0.01, 0.15, sample_rate);
         self.opto = AutoRelease::new(0.06, 0.5, sample_rate);
         self.makeup
@@ -210,8 +228,10 @@ impl StockDevice for Vise {
         self.sidechain.reset();
         self.follower.reset();
         self.opto.reset();
-        self.delay.reset();
-        self.dry.reset();
+        for channel in 0..CHANNELS {
+            self.delay[channel].reset();
+            self.dry[channel].reset();
+        }
         self.last_reduction_db = 0.0;
         self.feedback_db = level::SILENCE_DB;
     }
@@ -250,16 +270,24 @@ impl StockDevice for Vise {
         );
 
         let lookahead = ms_to_samples(self.params.get(vise::LOOKAHEAD), self.sample_rate);
-        self.delay.set_delay(lookahead);
-        self.dry.set_delay(lookahead);
+        for channel in 0..CHANNELS {
+            self.delay[channel].set_delay(lookahead);
+            self.dry[channel].set_delay(lookahead);
+        }
         self.sidechain
             .set(self.params.get(vise::SIDECHAIN_HPF), None, self.sample_rate);
         self.makeup
             .set(level::from_db(self.params.get(vise::MAKEUP)));
         let makeup = self.makeup.advance();
 
-        for sample in block.samples.iter_mut() {
-            let input = *sample;
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⛔ **One detector, both channels** — see the module note. The
+            // louder side drives it, which is what stops a snare hard left
+            // pulling the whole mix left as it ducks.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
             // ⛔ **Feed-back reads the OUTPUT.** That is what makes the four
             // cells behave differently at the same settings rather than
             // identically with different labels: in feed-back the reduction is
@@ -267,7 +295,7 @@ impl StockDevice for Vise {
             let detector_input = if feedback {
                 level::from_db(self.feedback_db)
             } else {
-                input
+                loudest
             };
             let sensed = self.sidechain.process(detector_input);
             let envelope = self.follower.process(sensed);
@@ -289,11 +317,16 @@ impl StockDevice for Vise {
 
             self.last_reduction_db = reduction;
             let gain = level::from_db(reduction);
-            let delayed = self.delay.tick(input);
-            let wet = delayed * gain * makeup;
-            let dry = self.dry.tick(input);
-            self.feedback_db = level::to_db(wet.abs().max(1e-12));
-            *sample = mix.mul_add(wet - dry, dry);
+            let mut loudest_out = 0.0_f64;
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = inputs[channel];
+                let delayed = self.delay[channel].tick(input);
+                let wet = delayed * gain * makeup;
+                let dry = self.dry[channel].tick(input);
+                loudest_out = loudest_out.max(wet.abs());
+                lane[index] = mix.mul_add(wet - dry, dry);
+            }
+            self.feedback_db = level::to_db(loudest_out.max(1e-12));
         }
     }
 }
@@ -308,8 +341,8 @@ pub(crate) struct Weld {
     follower: Follower,
     /// The program-dependent release.
     auto: AutoRelease,
-    /// The dry path.
-    dry: DryPath,
+    /// The dry path — per channel, because it is memory.
+    dry: [DryPath; CHANNELS],
     /// Makeup, smoothed.
     makeup: Smoothed,
     /// The last reduction, for the trace.
@@ -353,7 +386,7 @@ impl Weld {
             sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Rms, 0.01, 0.3, 48_000.0),
             auto: AutoRelease::new(0.1, 1.2, 48_000.0),
-            dry: DryPath::default(),
+            dry: core::array::from_fn(|_| DryPath::default()),
             makeup: Smoothed::new(1.0, 4.0),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
@@ -372,7 +405,9 @@ impl StockDevice for Weld {
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.dry.prepare(4);
+        for path in &mut self.dry {
+            path.prepare(4);
+        }
         self.follower = Follower::new(Detection::Rms, 0.01, 0.3, sample_rate);
         self.auto = AutoRelease::new(0.1, 1.2, sample_rate);
         self.makeup
@@ -395,7 +430,9 @@ impl StockDevice for Weld {
         self.sidechain.reset();
         self.follower.reset();
         self.auto.reset();
-        self.dry.reset();
+        for path in &mut self.dry {
+            path.reset();
+        }
         self.last_reduction_db = 0.0;
     }
 
@@ -423,9 +460,14 @@ impl StockDevice for Weld {
             .set(level::from_db(self.params.get(weld::MAKEUP)));
         let makeup = self.makeup.advance();
 
-        for sample in block.samples.iter_mut() {
-            let input = *sample;
-            let sensed = self.sidechain.process(input);
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⛔ One detector, both channels — see the module note. A bus
+            // compressor is the device this matters most for.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
+            let sensed = self.sidechain.process(loudest);
             let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
             let mut reduction = gain_reduction_db(level_db, threshold, ratio, knee);
@@ -439,10 +481,14 @@ impl StockDevice for Weld {
             // a bus compressor safe to leave running.
             reduction = reduction.max(-range);
             self.last_reduction_db = reduction;
+            let gain = level::from_db(reduction);
 
-            let wet = input * level::from_db(reduction) * makeup;
-            let dry = self.dry.tick(input);
-            *sample = mix.mul_add(wet - dry, dry);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = inputs[channel];
+                let wet = input * gain * makeup;
+                let dry = self.dry[channel].tick(input);
+                lane[index] = mix.mul_add(wet - dry, dry);
+            }
         }
     }
 }
@@ -455,10 +501,10 @@ pub(crate) struct Parry {
     sidechain: Sidechain,
     /// What it measures.
     follower: Follower,
-    /// The main path, delayed by the look-ahead.
-    delay: DryPath,
-    /// The dry path, delayed to match.
-    dry: DryPath,
+    /// The main path, delayed by the look-ahead — per channel.
+    delay: [DryPath; CHANNELS],
+    /// The dry path, delayed to match — per channel.
+    dry: [DryPath; CHANNELS],
     /// Whether the gate is open.
     open: bool,
     /// How many samples of hold are left.
@@ -506,8 +552,8 @@ impl Parry {
             params: Params::new(spec),
             sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Peak, 0.0005, 0.1, 48_000.0),
-            delay: DryPath::default(),
-            dry: DryPath::default(),
+            delay: core::array::from_fn(|_| DryPath::default()),
+            dry: core::array::from_fn(|_| DryPath::default()),
             open: false,
             held: 0,
             gain_db: 0.0,
@@ -524,8 +570,10 @@ impl StockDevice for Parry {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         let reserve = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2;
-        self.delay.prepare(reserve);
-        self.dry.prepare(reserve);
+        for channel in 0..CHANNELS {
+            self.delay[channel].prepare(reserve);
+            self.dry[channel].prepare(reserve);
+        }
         self.follower = Follower::new(Detection::Peak, 0.0005, 0.1, sample_rate);
     }
 
@@ -548,8 +596,10 @@ impl StockDevice for Parry {
     fn reset(&mut self) {
         self.sidechain.reset();
         self.follower.reset();
-        self.delay.reset();
-        self.dry.reset();
+        for channel in 0..CHANNELS {
+            self.delay[channel].reset();
+            self.dry[channel].reset();
+        }
         self.open = false;
         self.held = 0;
         self.gain_db = 0.0;
@@ -575,8 +625,10 @@ impl StockDevice for Parry {
             self.sample_rate,
         );
         let lookahead = ms_to_samples(self.params.get(parry::LOOKAHEAD), self.sample_rate);
-        self.delay.set_delay(lookahead);
-        self.dry.set_delay(lookahead);
+        for channel in 0..CHANNELS {
+            self.delay[channel].set_delay(lookahead);
+            self.dry[channel].set_delay(lookahead);
+        }
 
         // Per-sample coefficients for the gain's own attack and release.
         let attack_coefficient = if attack_s <= 0.0 {
@@ -590,9 +642,16 @@ impl StockDevice for Parry {
             (-1.0 / (release_s * self.sample_rate)).exp()
         };
 
-        for sample in block.samples.iter_mut() {
-            let input = *sample;
-            let sensed = self.sidechain.process(input);
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⛔ **Linked, and for a gate it matters more than for anything
+            // else**: two independent gates on a stereo pair open and close at
+            // different moments, which is heard as the image flicking sideways
+            // on every quiet passage.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
+            let sensed = self.sidechain.process(loudest);
             let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
 
@@ -627,14 +686,14 @@ impl StockDevice for Parry {
             };
             self.gain_db = coefficient.mul_add(self.gain_db - target_db, target_db);
 
-            let delayed = self.delay.tick(input);
-            let wet = if listen {
-                sensed
-            } else {
-                delayed * level::from_db(self.gain_db)
-            };
-            let dry = self.dry.tick(input);
-            *sample = mix.mul_add(wet - dry, dry);
+            let gain = level::from_db(self.gain_db);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = inputs[channel];
+                let delayed = self.delay[channel].tick(input);
+                let wet = if listen { sensed } else { delayed * gain };
+                let dry = self.dry[channel].tick(input);
+                lane[index] = mix.mul_add(wet - dry, dry);
+            }
         }
     }
 }
@@ -645,8 +704,8 @@ pub(crate) struct Ceiling {
     params: Params,
     /// For the true-peak estimate.
     oversampler: Oversampler,
-    /// The look-ahead line.
-    delay: DryPath,
+    /// The look-ahead line — per channel, because it is memory.
+    delay: [DryPath; CHANNELS],
     /// The gain envelope's two smoothing stages.
     smoothing: [f64; 2],
     /// The oversampled scratch, sized at prepare.
@@ -686,7 +745,7 @@ impl Ceiling {
         Self {
             params: Params::new(spec),
             oversampler: Oversampler::new(8, 512),
-            delay: DryPath::default(),
+            delay: core::array::from_fn(|_| DryPath::default()),
             smoothing: [0.0; 2],
             scratch: Vec::new(),
             last_reduction_db: 0.0,
@@ -710,8 +769,9 @@ impl StockDevice for Ceiling {
         self.max_block = max_block.max(1);
         self.oversampler = Oversampler::new(8, self.max_block);
         self.scratch = vec![0.0; self.max_block];
-        self.delay
-            .prepare(ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2);
+        for path in &mut self.delay {
+            path.prepare(ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2);
+        }
         self.smoothing = [1.0; 2];
     }
 
@@ -736,7 +796,9 @@ impl StockDevice for Ceiling {
     }
 
     fn reset(&mut self) {
-        self.delay.reset();
+        for path in &mut self.delay {
+            path.reset();
+        }
         self.oversampler.reset();
         self.smoothing = [1.0; 2];
         self.last_reduction_db = 0.0;
@@ -752,7 +814,9 @@ impl StockDevice for Ceiling {
         let input_gain = level::from_db(self.params.get(ceiling::GAIN));
         let delta = self.params.on(ceiling::DELTA);
         let lookahead = ms_to_samples(self.params.get(ceiling::LOOKAHEAD), self.sample_rate);
-        self.delay.set_delay(lookahead);
+        for path in &mut self.delay {
+            path.set_delay(lookahead);
+        }
 
         let factor = CEILING_FACTORS
             .get(self.params.index_at(ceiling::OVERSAMPLE))
@@ -768,16 +832,24 @@ impl StockDevice for Ceiling {
         // ⛔ **The true peak, measured** — inter-sample peaks live between the
         // samples, and a limiter that reads the sample values alone lets them
         // through to whatever converter or codec meets them next.
-        self.scratch[..frames].copy_from_slice(&block.samples[..frames]);
-        for sample in &mut self.scratch[..frames] {
-            *sample *= input_gain;
-        }
+        //
+        // ⛔ **Over BOTH channels, into one gain.** A limiter that measured each
+        // side separately would move the image on every peak — the same reason
+        // every other device in this module links its detector. ⚠ The
+        // oversampler is run per channel because it has state, and the peaks
+        // are then taken together.
         let mut true_peak = 0.0_f64;
-        let _ = self.oversampler.run(&mut self.scratch[..frames], |over| {
-            for sample in over.iter() {
-                true_peak = true_peak.max(sample.abs());
+        for lane in block.lanes.iter() {
+            self.scratch[..frames].copy_from_slice(&lane[..frames]);
+            for sample in &mut self.scratch[..frames] {
+                *sample *= input_gain;
             }
-        });
+            let _ = self.oversampler.run(&mut self.scratch[..frames], |over| {
+                for sample in over.iter() {
+                    true_peak = true_peak.max(sample.abs());
+                }
+            });
+        }
 
         // ⚠ **Character is the smoothing, not a curve.** Transparent smooths
         // most; Hold barely at all, which is what makes it grab and stay.
@@ -800,8 +872,8 @@ impl StockDevice for Ceiling {
             1.0
         };
 
-        for sample in block.samples[..frames].iter_mut() {
-            let input = *sample * input_gain;
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
             // Two cascaded one-poles: an attack that is instant on the way down
             // and smoothed on the way back, which is what stops a limiter
             // pumping on every transient.
@@ -814,9 +886,12 @@ impl StockDevice for Ceiling {
             }
             let gain = self.smoothing[1];
             self.last_reduction_db = level::to_db(gain);
-            let delayed = self.delay.tick(input);
-            let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
-            *sample = if delta { delayed - limited } else { limited };
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = lane[index] * input_gain;
+                let delayed = self.delay[channel].tick(input);
+                let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
+                lane[index] = if delta { delayed - limited } else { limited };
+            }
         }
     }
 }
@@ -924,9 +999,15 @@ impl StockDevice for Peen {
             .set(level::from_db(self.params.get(peen::OUTPUT)));
         let output = self.output.advance();
 
-        for sample in block.samples.iter_mut() {
-            let input = *sample;
-            let sensed = self.sidechain.process(input);
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⛔ Linked, like every detector in this module: a transient shaper
+            // that moved one side more than the other would smear the image on
+            // every hit.
+            let loudest = inputs[0].abs().max(inputs[1].abs());
+            let sensed = self.sidechain.process(loudest);
             let fast = self.fast.process(sensed);
             let slow = self.slow.process(sensed);
 
@@ -938,13 +1019,17 @@ impl StockDevice for Peen {
             let transient = (ratio - 1.0).clamp(-1.0, 1.0);
             let body = (1.0 - ratio).clamp(-1.0, 1.0);
             let gain_db = attack.mul_add(transient, sustain * body);
-            let mut wet = input * level::from_db(gain_db);
-            if guard {
-                // ⚠ Not a limiter, a guard: it stops the shaper from making a
-                // sample bigger than full scale, and the panel says so.
-                wet = wet.clamp(-1.0, 1.0);
+            let gain = level::from_db(gain_db);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = inputs[channel];
+                let mut wet = input * gain;
+                if guard {
+                    // ⚠ Not a limiter, a guard: it stops the shaper from making
+                    // a sample bigger than full scale, and the panel says so.
+                    wet = wet.clamp(-1.0, 1.0);
+                }
+                lane[index] = mix.mul_add(wet - input, input) * output;
             }
-            *sample = mix.mul_add(wet - input, input) * output;
         }
     }
 }
@@ -959,8 +1044,9 @@ pub(crate) struct Quench {
     reference: Svf,
     /// The follower over the sibilance measure.
     follower: Follower,
-    /// The band being reduced, for split mode.
-    band: Svf,
+    /// The band being reduced, for split mode — **per channel**, because it is
+    /// in the audio path rather than in the detector.
+    band: [Svf; CHANNELS],
     /// The rate it was prepared at.
     sample_rate: f64,
     /// The last zero crossing's sign, for the density measure.
@@ -1001,7 +1087,7 @@ impl Quench {
             sibilant: Svf::default(),
             reference: Svf::default(),
             follower: Follower::new(Detection::Rms, 0.001, 0.06, 48_000.0),
-            band: Svf::default(),
+            band: [Svf::default(); CHANNELS],
             sample_rate: 48_000.0,
             last_sign: 0.0,
             density: 0.0,
@@ -1019,7 +1105,7 @@ impl StockDevice for Quench {
         self.follower = Follower::new(Detection::Rms, 0.001, 0.06, sample_rate);
         self.sibilant = Svf::new(Band::high_pass(5_000.0, 0.707), sample_rate);
         self.reference = Svf::new(Band::low_pass(5_000.0, 0.707), sample_rate);
-        self.band = Svf::new(Band::bell(7_000.0, 2.0, 0.0), sample_rate);
+        self.band = [Svf::new(Band::bell(7_000.0, 2.0, 0.0), sample_rate); CHANNELS];
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1037,7 +1123,9 @@ impl StockDevice for Quench {
     fn reset(&mut self) {
         self.sibilant.reset();
         self.reference.reset();
-        self.band.reset();
+        for band in &mut self.band {
+            band.reset();
+        }
         self.follower.reset();
         self.last_sign = 0.0;
         self.density = 0.0;
@@ -1069,16 +1157,20 @@ impl StockDevice for Quench {
         // Zero-crossing density's smoothing, per sample.
         let density_pole = (-1.0 / (0.005 * self.sample_rate)).exp();
 
-        for sample in block.samples.iter_mut() {
-            let input = *sample;
-            let high = self.sibilant.process(input);
-            let low = self.reference.process(input);
+        let frames = block.frames();
+        let [left, right] = &mut block.lanes;
+        for index in 0..frames {
+            let inputs = [left[index], right[index]];
+            // ⛔ Linked: sibilance is a property of the voice, not of a side.
+            let summed = (inputs[0] + inputs[1]) * 0.5;
+            let high = self.sibilant.process(summed);
+            let low = self.reference.process(summed);
 
             // ⛔ **Spectral shape, not raw high-frequency level.** A cymbal
             // tail is loud up there and is not sibilance; the ratio of band
             // energies plus the zero-crossing density is what tells them apart,
             // and it is the row's whole claim.
-            let sign = if input >= 0.0 { 1.0 } else { -1.0 };
+            let sign = if summed >= 0.0 { 1.0 } else { -1.0 };
             let crossed = if (sign - self.last_sign).abs() > 1.0 {
                 1.0
             } else {
@@ -1096,18 +1188,21 @@ impl StockDevice for Quench {
 
             let over = (measured_db - threshold).max(0.0);
             let reduction = -(over.min(range));
-            let wet = if split {
-                self.band
-                    .set(Band::bell(frequency, q, reduction), self.sample_rate);
-                self.band.process(input)
-            } else {
-                input * level::from_db(reduction)
-            };
-            *sample = match listen {
-                1 => high,
-                2 => input - wet,
-                _ => mix.mul_add(wet - input, input),
-            };
+            let gain = level::from_db(reduction);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let input = inputs[channel];
+                let wet = if split {
+                    self.band[channel].set(Band::bell(frequency, q, reduction), self.sample_rate);
+                    self.band[channel].process(input)
+                } else {
+                    input * gain
+                };
+                lane[index] = match listen {
+                    1 => high,
+                    2 => input - wet,
+                    _ => mix.mul_add(wet - input, input),
+                };
+            }
         }
     }
 }

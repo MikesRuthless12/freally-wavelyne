@@ -43,7 +43,7 @@
 
 use std::f32::consts::FRAC_PI_4;
 
-use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, RenderPlan};
+use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
 
 /// A channel, stable across graph rebuilds.
 ///
@@ -91,6 +91,31 @@ pub fn linear_to_db(linear: f32) -> f32 {
         return MIN_FADER_DB;
     }
     (20.0 * linear.log10()).max(MIN_FADER_DB)
+}
+
+/// ⛔ **The left and right multipliers for a BALANCE**, which is not a pan.
+///
+/// ▶ **Two laws, and the difference is what the signal already is.** A pan
+/// *places* a mono source in the image: constant power, −3.01 dB on both sides
+/// at centre, so a source panned across keeps its loudness — that is
+/// [`pan_gains`]. A balance *tilts* a signal that is already stereo: unity on
+/// both sides at centre, turning one side down rather than redistributing.
+///
+/// ⛔ **Applying the pan law at every summing point is how a mix loses 3 dB per
+/// bus.** A track's pan placed its signal; the group it feeds and the master
+/// above that must not place it again. That is exactly what happened the first
+/// time per-channel pan was wired: a centred track came out 3 dB down because
+/// the master panned it a second time, and two tests caught it.
+#[must_use]
+pub fn balance_gains(pan: f32) -> (f32, f32) {
+    let pan = if pan.is_nan() {
+        0.0
+    } else {
+        pan.clamp(-1.0, 1.0)
+    };
+    let left = if pan <= 0.0 { 1.0 } else { 1.0 - pan };
+    let right = if pan >= 0.0 { 1.0 } else { 1.0 + pan };
+    (left, right)
 }
 
 /// The left and right multipliers for a pan position.
@@ -1032,6 +1057,24 @@ impl Mixer {
                     } else {
                         0.0
                     },
+                    // ⛔ **THE STRIP'S OWN PAN, APPLIED AT ITS OWN FADER** —
+                    // and until the graph had two lanes there was nowhere to
+                    // put it. The comment below this function has said
+                    // "per-channel panning arrives with the stereo graph in
+                    // Phase 4" since Phase 4; every strip's pan control moved a
+                    // number that reached nothing.
+                    pan: channel.pan,
+                    // ⛔ **A TRACK places, a bus tilts.** A track's source is
+                    // mono — `Capture` and the player rings write the same
+                    // value to both lanes — so its pan is a placement; a group
+                    // or the master receives something already placed, and
+                    // placing it again costs 3 dB per bus. See
+                    // `mixer::balance_gains`.
+                    pan_law: if channel.kind == ChannelKind::Track {
+                        PanLaw::Position
+                    } else {
+                        PanLaw::Balance
+                    },
                     automation: curve,
                 },
                 &[pre_node],
@@ -1059,6 +1102,11 @@ impl Mixer {
                 let tap = builder.add(
                     NodeKind::Gain {
                         gain: level,
+                        // ⚠ A send is a LEVEL, not a position: it taps the
+                        // strip after its own pan has been applied, so panning
+                        // it again would move it twice.
+                        pan: 0.0,
+                        pan_law: PanLaw::Balance,
                         automation: None,
                     },
                     &[source],
@@ -1073,26 +1121,16 @@ impl Mixer {
             return Err(BuildError::NoOutput);
         };
 
-        // ⚠ Stereo out, and the pan law is applied per side at the master for
-        // now. Per-channel panning arrives with the stereo graph in Phase 4;
-        // what matters here is that there is exactly **one** `pan_gains`.
-        let (left, right) = pan_gains(self.get(self.master).map_or(0.0, |c| c.pan));
-        let left_node = builder.add(
-            NodeKind::Gain {
-                gain: left,
-                automation: None,
-            },
-            &[master_node],
-        );
-        let right_node = builder.add(
-            NodeKind::Gain {
-                gain: right,
-                automation: None,
-            },
-            &[master_node],
-        );
-        builder.add(NodeKind::Emit { channel: 0 }, &[left_node]);
-        builder.add(NodeKind::Emit { channel: 1 }, &[right_node]);
+        // ⛔ **The master's own pan was applied at its own fader**, like every
+        // other strip's, so what is left here is only the split into the
+        // device's two output lanes. ⚠ `Emit { channel: n }` takes lane `n` of
+        // what reaches it — see its arm in `graph.rs` — so the pair arrives as
+        // a pair rather than being separated by a gain per side.
+        //
+        // ⚠ There is still exactly **one** `pan_gains` in the product, and it
+        // is now called from the `Gain` arm rather than from here.
+        builder.add(NodeKind::Emit { channel: 0 }, &[master_node]);
+        builder.add(NodeKind::Emit { channel: 1 }, &[master_node]);
 
         // ⛔ **The plan is told the rate its devices were BUILT at**, here,
         // rather than being told separately by whoever publishes it. Two places
@@ -1772,9 +1810,14 @@ mod tests {
             "to_graph took {} ms for 1 000 channels — the sort has gone superlinear",
             elapsed.as_millis()
         );
-        // Each channel is a source, a sum and a fader; the master adds two pan
-        // gains and two emits.
-        assert_eq!(plan.steps().len(), 1_002 * 3 + 4);
+        // Each channel is a source, a sum and a fader; the master adds two
+        // emits.
+        //
+        // ⚠ **Two nodes fewer since the stereo pass.** The master used to need
+        // a `Gain` per side to apply the pan law, because there was only one
+        // lane to separate; now its own fader places it like every other
+        // strip's and the emits take a lane each.
+        assert_eq!(plan.steps().len(), 1_002 * 3 + 2);
     }
 
     #[test]

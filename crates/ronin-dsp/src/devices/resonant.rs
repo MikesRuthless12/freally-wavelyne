@@ -13,7 +13,7 @@
 //! not_one_device` is the gate: if two of them measure the same, one of them is
 //! wrong.
 
-use crate::device::{Block, DeviceSpec, StockDevice};
+use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Shape, Svf, Taps};
@@ -21,10 +21,13 @@ use crate::level;
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
 
-/// `Edge` — the filter.
-pub(crate) struct Edge {
-    /// Its controls.
-    params: Params,
+/// ⛔ **Everything `Edge` needs one of PER CHANNEL.**
+///
+/// ⚠ The LFO is deliberately NOT in here: one LFO sweeps both channels
+/// together, which is what a filter with a stereo input does. Two free-running
+/// LFOs would drift apart and turn a sweep into a phaser.
+#[derive(Clone, Debug)]
+struct EdgeChannel {
     /// The four one-pole sections of the ladder.
     ladder: [f64; 4],
     /// The state-variable topology's filter.
@@ -33,14 +36,22 @@ pub(crate) struct Edge {
     shaper: Shaper,
     /// The envelope follower, for the Envelope Amount control.
     follower: Follower,
-    /// The LFO's phase, in turns.
-    phase: f64,
     /// Oversampling, because a resonant nonlinearity aliases badly.
     oversampler: Oversampler,
     /// The dry path, delayed by the oversampler so a Mix blend is a blend.
     dry: crate::devices::DryPath,
-    /// The delayed dry, captured before the wet pass overwrites the block.
+    /// The delayed dry, captured before the wet pass overwrites the lane.
     dry_scratch: Vec<f64>,
+}
+
+/// `Edge` — the filter.
+pub(crate) struct Edge {
+    /// Its controls.
+    params: Params,
+    /// One set of state per channel.
+    channels: [EdgeChannel; CHANNELS],
+    /// The LFO's phase, in turns. ⚠ Shared — see [`EdgeChannel`].
+    phase: f64,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -88,14 +99,16 @@ impl Edge {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            ladder: [0.0; 4],
-            state_variable: Svf::default(),
-            shaper: Shaper::new(Curve::Tanh),
-            follower: Follower::new(Detection::Rms, 0.005, 0.12, 48_000.0),
+            channels: core::array::from_fn(|_| EdgeChannel {
+                ladder: [0.0; 4],
+                state_variable: Svf::default(),
+                shaper: Shaper::new(Curve::Tanh),
+                follower: Follower::new(Detection::Rms, 0.005, 0.12, 48_000.0),
+                oversampler: Oversampler::new(EDGE_FACTOR, 512),
+                dry: crate::devices::DryPath::default(),
+                dry_scratch: Vec::new(),
+            }),
             phase: 0.0,
-            oversampler: Oversampler::new(EDGE_FACTOR, 512),
-            dry: crate::devices::DryPath::default(),
-            dry_scratch: Vec::new(),
             output: Smoothed::new(1.0, 4.0),
             sample_rate: 48_000.0,
         }
@@ -109,14 +122,18 @@ impl StockDevice for Edge {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        self.oversampler = Oversampler::new(EDGE_FACTOR, max_block.max(1));
-        self.dry.prepare(256);
-        self.dry_scratch = vec![0.0; max_block.max(1)];
-        self.follower = Follower::new(Detection::Rms, 0.005, 0.12, sample_rate);
-        self.state_variable = Svf::new(
-            Band::low_pass(1_200.0, core::f64::consts::FRAC_1_SQRT_2),
-            sample_rate * f64::from(u32::try_from(EDGE_FACTOR).unwrap_or(4)),
-        );
+        #[allow(clippy::cast_precision_loss)]
+        let oversample_rate = sample_rate * EDGE_FACTOR as f64;
+        for channel in &mut self.channels {
+            channel.oversampler = Oversampler::new(EDGE_FACTOR, max_block.max(1));
+            channel.dry.prepare(256);
+            channel.dry_scratch = vec![0.0; max_block.max(1)];
+            channel.follower = Follower::new(Detection::Rms, 0.005, 0.12, sample_rate);
+            channel.state_variable = Svf::new(
+                Band::low_pass(1_200.0, core::f64::consts::FRAC_1_SQRT_2),
+                oversample_rate,
+            );
+        }
         self.output.jump(1.0);
     }
 
@@ -130,18 +147,20 @@ impl StockDevice for Edge {
 
     fn latency_samples(&self) -> u32 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversampler.latency_samples().round() as u32;
+        let latency = self.channels[0].oversampler.latency_samples().round() as u32;
         latency
     }
 
     fn reset(&mut self) {
-        self.ladder = [0.0; 4];
-        self.state_variable.reset();
-        self.shaper.reset();
-        self.follower.reset();
-        self.oversampler.reset();
-        self.dry.reset();
-        self.dry_scratch.fill(0.0);
+        for channel in &mut self.channels {
+            channel.ladder = [0.0; 4];
+            channel.state_variable.reset();
+            channel.shaper.reset();
+            channel.follower.reset();
+            channel.oversampler.reset();
+            channel.dry.reset();
+            channel.dry_scratch.fill(0.0);
+        }
         self.phase = 0.0;
     }
 
@@ -160,137 +179,156 @@ impl StockDevice for Edge {
         let lfo_rate = self.params.get(edge::LFO_RATE);
         let mix = self.params.get(edge::MIX) / 100.0;
 
-        self.follower.set_times(
-            self.params.get(edge::ATTACK) / 1_000.0,
-            self.params.get(edge::RELEASE) / 1_000.0,
-            self.sample_rate,
-        );
+        for channel in &mut self.channels {
+            channel.follower.set_times(
+                self.params.get(edge::ATTACK) / 1_000.0,
+                self.params.get(edge::RELEASE) / 1_000.0,
+                self.sample_rate,
+            );
+        }
 
         let phase_step = lfo_rate / self.sample_rate;
         #[allow(clippy::cast_precision_loss)]
         let oversample_rate = self.sample_rate * EDGE_FACTOR as f64;
+        self.output.set(1.0);
+        // ⚠ Advanced once per block, not once per channel.
+        let output = self.output.advance();
 
-        // ⛔ The dry is captured before the wet pass, delayed by the
-        // oversampler, so a Mix blend is a blend and not a comb filter.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let latency = self.oversampler.latency_samples().round() as usize;
-        self.dry.set_delay(latency);
-        let frames = block.frames().min(self.dry_scratch.len());
-        for index in 0..frames {
-            self.dry_scratch[index] = self.dry.tick(block.samples[index]);
-        }
-        let shaper = &mut self.shaper;
-        let ladder = &mut self.ladder;
-        let state_variable = &mut self.state_variable;
-        let phase = &mut self.phase;
-        let follower = &mut self.follower;
+        // ⛔ **The LFO is ONE LFO, and each channel runs it from the same
+        // starting phase.** Advancing a shared phase inside each channel's loop
+        // would run it at twice the rate a producer set, and giving each channel
+        // its own would let them drift apart — which turns a filter sweep into a
+        // phaser nobody asked for.
+        let start_phase = self.phase;
+        let mut ended_at = self.phase;
 
-        let _ = self.oversampler.run(block.samples, |over| {
-            // ⚠ `over` is four times the block, so the LFO advances four
-            // times per base sample. Its step is divided to match, or the
-            // panel's rate would be four times what a producer set.
-            #[allow(clippy::cast_precision_loss)]
-            let step = phase_step / EDGE_FACTOR as f64;
-            for sample in over.iter_mut() {
-                *phase = (*phase + step).fract();
-                let turns = *phase;
-                let lfo = match lfo_shape {
-                    1 => 4.0 * (turns - (turns + 0.5).floor()).abs() - 1.0,
-                    2 => 2.0f64.mul_add(turns, -1.0),
-                    3 => {
-                        if turns < 0.5 {
-                            1.0
-                        } else {
-                            -1.0
-                        }
-                    }
-                    _ => (core::f64::consts::TAU * turns).sin(),
-                };
-                let envelope = follower.process(*sample).min(1.0);
-                let octaves = envelope_amount.mul_add(envelope * 4.0, lfo * 2.0);
-                let moved = (cutoff * 2.0_f64.powf(octaves)).clamp(20.0, oversample_rate * 0.45);
+        for (index, lane) in block.lanes.iter_mut().enumerate() {
+            let channel = &mut self.channels[index];
+            // ⛔ The dry is captured before the wet pass, delayed by the
+            // oversampler, so a Mix blend is a blend and not a comb filter.
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let latency = channel.oversampler.latency_samples().round() as usize;
+            channel.dry.set_delay(latency);
+            let frames = lane.len().min(channel.dry_scratch.len());
+            for at in 0..frames {
+                channel.dry_scratch[at] = channel.dry.tick(lane[at]);
+            }
 
-                let input = *sample * drive;
-                *sample = match topology {
-                    2 => {
-                        // ⛔ State variable: the saturation is only in the
-                        // resonance path, which is what keeps it clean at low
-                        // resonance and lets it scream at high.
-                        let q = 0.5 + resonance * 12.0;
-                        state_variable.set(
-                            Band {
-                                shape: match mode {
-                                    1 => Shape::BandPass,
-                                    2 => Shape::HighPass,
-                                    3 => Shape::Notch,
-                                    _ => Shape::LowPass,
-                                },
-                                freq_hz: moved,
-                                q,
-                                gain_db: 0.0,
-                            },
-                            oversample_rate,
-                        );
-                        let Taps { low, band, high } = state_variable.process_taps(input);
-                        let resonant = shaper.process(band * resonance);
-                        match mode {
-                            1 => band + resonant * 0.2,
-                            2 => high + resonant * 0.2,
-                            3 => (low + high) + resonant * 0.2,
-                            _ => low + resonant * 0.2,
-                        }
-                    }
-                    _ => {
-                        // ⛔ A ladder of TPT one-poles with the feedback
-                        // saturated INSIDE the loop.
-                        //
-                        // ⚠ **The one-pole is the trapezoidal form, not
-                        // `y += G·(x − y)`.** The naive Euler update looks
-                        // identical and puts its corner at the wrong place: at
-                        // 1 kHz it lands near 500, so a four-pole ladder set to
-                        // 1 kHz was 24 dB down on its own cutoff and resonance
-                        // read as "did nothing".
-                        let g = (core::f64::consts::PI * moved / oversample_rate).tan();
-                        let one_pole = g / (1.0 + g);
-                        // A diode ladder saturates harder and asymmetrically.
-                        let feedback_gain = resonance * if topology == 1 { 4.5 } else { 4.0 };
-                        let bias = if topology == 1 { 0.15 } else { 0.0 };
-                        // ⚠ The passband loss the feedback costs is put back,
-                        // which is what stops a resonance knob doubling as a
-                        // volume knob.
-                        let compensated = input * feedback_gain.mul_add(0.5, 1.0);
-                        let fed = shaper
-                            .process(feedback_gain.mul_add(-ladder[poles - 1], compensated) + bias);
-                        let mut signal = fed;
-                        for stage in ladder.iter_mut().take(poles) {
-                            let v = (signal - *stage) * one_pole;
-                            let out = v + *stage;
-                            *stage = out + v;
-                            signal = out;
-                            if topology == 1 {
-                                // Per-stage saturation is what a diode ladder
-                                // has and a transistor one does not.
-                                signal = signal.clamp(-1.5, 1.5);
+            let shaper = &mut channel.shaper;
+            let ladder = &mut channel.ladder;
+            let state_variable = &mut channel.state_variable;
+            let follower = &mut channel.follower;
+            let mut phase = start_phase;
+
+            let _ = channel.oversampler.run(lane, |over| {
+                // ⚠ `over` is four times the block, so the LFO advances four
+                // times per base sample. Its step is divided to match, or the
+                // panel's rate would be four times what a producer set.
+                #[allow(clippy::cast_precision_loss)]
+                let step = phase_step / EDGE_FACTOR as f64;
+                for sample in over.iter_mut() {
+                    phase = (phase + step).fract();
+                    let turns = phase;
+                    let lfo = match lfo_shape {
+                        1 => 4.0 * (turns - (turns + 0.5).floor()).abs() - 1.0,
+                        2 => 2.0f64.mul_add(turns, -1.0),
+                        3 => {
+                            if turns < 0.5 {
+                                1.0
+                            } else {
+                                -1.0
                             }
                         }
-                        match mode {
-                            1 => signal - ladder[poles.saturating_sub(2)] * 0.5,
-                            2 => fed - signal,
-                            3 => fed - 2.0 * signal,
-                            _ => signal,
-                        }
-                    }
-                };
-            }
-        });
+                        _ => (core::f64::consts::TAU * turns).sin(),
+                    };
+                    let envelope = follower.process(*sample).min(1.0);
+                    let octaves = envelope_amount.mul_add(envelope * 4.0, lfo * 2.0);
+                    let moved =
+                        (cutoff * 2.0_f64.powf(octaves)).clamp(20.0, oversample_rate * 0.45);
 
-        self.output.set(1.0);
-        let output = self.output.advance();
-        for index in 0..frames {
-            let wet = block.samples[index] * output;
-            let dry = self.dry_scratch[index];
-            block.samples[index] = mix.mul_add(wet - dry, dry);
+                    let input = *sample * drive;
+                    *sample = match topology {
+                        2 => {
+                            // ⛔ State variable: the saturation is only in the
+                            // resonance path, which is what keeps it clean at
+                            // low resonance and lets it scream at high.
+                            let q = 0.5 + resonance * 12.0;
+                            state_variable.set(
+                                Band {
+                                    shape: match mode {
+                                        1 => Shape::BandPass,
+                                        2 => Shape::HighPass,
+                                        3 => Shape::Notch,
+                                        _ => Shape::LowPass,
+                                    },
+                                    freq_hz: moved,
+                                    q,
+                                    gain_db: 0.0,
+                                },
+                                oversample_rate,
+                            );
+                            let Taps { low, band, high } = state_variable.process_taps(input);
+                            let resonant = shaper.process(band * resonance);
+                            match mode {
+                                1 => band + resonant * 0.2,
+                                2 => high + resonant * 0.2,
+                                3 => (low + high) + resonant * 0.2,
+                                _ => low + resonant * 0.2,
+                            }
+                        }
+                        _ => {
+                            // ⛔ A ladder of TPT one-poles with the feedback
+                            // saturated INSIDE the loop.
+                            //
+                            // ⚠ **The one-pole is the trapezoidal form, not
+                            // `y += G·(x − y)`.** The naive Euler update looks
+                            // identical and puts its corner at the wrong place:
+                            // at 1 kHz it lands near 500, so a four-pole ladder
+                            // set to 1 kHz was 24 dB down on its own cutoff and
+                            // resonance read as "did nothing".
+                            let g = (core::f64::consts::PI * moved / oversample_rate).tan();
+                            let one_pole = g / (1.0 + g);
+                            // A diode ladder saturates harder and asymmetrically.
+                            let feedback_gain = resonance * if topology == 1 { 4.5 } else { 4.0 };
+                            let bias = if topology == 1 { 0.15 } else { 0.0 };
+                            // ⚠ The passband loss the feedback costs is put
+                            // back, which is what stops a resonance knob
+                            // doubling as a volume knob.
+                            let compensated = input * feedback_gain.mul_add(0.5, 1.0);
+                            let fed = shaper.process(
+                                feedback_gain.mul_add(-ladder[poles - 1], compensated) + bias,
+                            );
+                            let mut signal = fed;
+                            for stage in ladder.iter_mut().take(poles) {
+                                let v = (signal - *stage) * one_pole;
+                                let out = v + *stage;
+                                *stage = out + v;
+                                signal = out;
+                                if topology == 1 {
+                                    // Per-stage saturation is what a diode
+                                    // ladder has and a transistor one does not.
+                                    signal = signal.clamp(-1.5, 1.5);
+                                }
+                            }
+                            match mode {
+                                1 => signal - ladder[poles.saturating_sub(2)] * 0.5,
+                                2 => fed - signal,
+                                3 => fed - 2.0 * signal,
+                                _ => signal,
+                            }
+                        }
+                    };
+                }
+            });
+            ended_at = phase;
+
+            for at in 0..frames {
+                let wet = lane[at] * output;
+                let dry = channel.dry_scratch[at];
+                lane[at] = mix.mul_add(wet - dry, dry);
+            }
         }
+        self.phase = ended_at;
     }
 }
 
