@@ -252,6 +252,7 @@ mod tests {
             format,
             domain: ronin_project::track::Domain::Audio,
             has_editor: true,
+            what_it_is: String::new(),
         }
     }
 

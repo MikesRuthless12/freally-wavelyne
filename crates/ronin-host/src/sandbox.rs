@@ -852,6 +852,7 @@ fn placeholder_descriptor() -> DeviceDescriptor {
         path: String::new(),
         domain: ronin_project::track::Domain::Audio,
         has_editor: false,
+        what_it_is: String::new(),
     }
 }
 

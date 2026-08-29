@@ -113,7 +113,9 @@ impl Plugins {
         if let Ok(text) = serde_json::to_string(&self.scan.paths()) {
             let _ = ronin_app::store::write_document(ronin_app::plugins::PATHS_FILE, &text);
         }
-        if let Ok(text) = serde_json::to_string(&self.scan.index()) {
+        // ⛔ `scanned()`, not `index()`: the stock roster is a property of this
+        // build and must never be cached — see `Scanner::scanned`.
+        if let Ok(text) = serde_json::to_string(&self.scan.scanned()) {
             let _ = ronin_app::store::write_document(ronin_app::plugins::INDEX_FILE, &text);
         }
     }

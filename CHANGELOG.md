@@ -619,6 +619,46 @@ that was not a limitation in a comment:
   one, and if you are chasing the last half-decibel of a master you are entitled
   to know which of your sources are being converted.
 
+### Fixed — ⛔⛔ THE WHOLE ROSTER WAS UNREACHABLE (Phase 7)
+
+**Fifty-four devices, their panels, their curves, their recipe strings — all
+built, all tested, and not one of them in the browser.** A producer could not
+add a single one of Ronin's own devices to a track.
+
+▶ The plugin browser lists what the **scanner** found on disk, and a stock
+device is compiled into the binary rather than scanned — `scan::describe_one`
+refuses one by name. Nothing ever put the roster into that index, so
+`device_add` answered *"no scanned plugin has the id hilt"* for every one of the
+seventy-five, and the list showed none of them. ⚠ **Every other gate was
+green**, because every other gate asked whether a device *worked*. None asked
+whether anybody could reach one.
+
+⛔ **It is the fifth time this project has shipped a whole mechanism with
+nothing calling it**, and the fifth time the question that found it was the same
+one: *what would a producer actually press?* The new gates in
+`plugins::browser` ask it — every device in the roster is in the browser, a
+stock device can actually be added to a track, the roster comes first and the
+scan is not lost — and all three were watched failing against exactly this.
+
+⚠ **A second half, in the interface.** The format badge was
+`format === 'vst3' ? 'VST3' : 'CLAP'` — a two-branch expression over a
+three-variant type, so every one of Ronin's own would have been labelled
+**CLAP** the moment they reached the list. It is a lookup now, so a fourth
+format is a compile error rather than whichever branch loses.
+
+⚠ **And a second reachability defect underneath it: the browser could not
+SEARCH them.** § 1 is explicit — *"the search index over that column is not
+optional; it is the only thing making an evocative name usable, and shipping the
+names without it makes the whole set worse than generic ones"* — and the filter
+read the name and the vendor only. `Vise` is a compressor and nothing about the
+word says so. A device now carries what it is across the seam and the search
+looks at it, so typing "compressor" finds it.
+
+⚠ **The cache never carries the roster.** It is a property of the build, not of
+the machine: a cache written by one version and read by another would resurrect
+devices that no longer exist, and the browser would offer one the registry
+answers `None` for.
+
 ### Fixed — three gates that were watching the wrong thing (Phase 7)
 
 - ⛔⛔ **Two Rust types were writing one TypeScript file, and the bindings gate

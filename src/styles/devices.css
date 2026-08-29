@@ -147,6 +147,14 @@
   flex: none;
 }
 
+/* ⛔ **Ronin's own, marked as its own.** A producer scrolling a list of two
+   hundred plugins should be able to tell at a glance which of them ship with
+   the DAW and are therefore on every machine a project opens on. */
+.ronin-device-badge[data-format='stock'] {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
 .ronin-device-name {
   min-width: 0;
   overflow: hidden;

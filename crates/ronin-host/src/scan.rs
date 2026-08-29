@@ -539,6 +539,7 @@ mod tests {
             path: format!("/plugins/{name}.clap"),
             domain: ronin_project::track::Domain::Audio,
             has_editor: true,
+            what_it_is: String::new(),
         }
     }
 
