@@ -23,6 +23,8 @@
 import { create } from 'zustand';
 
 import type { DevicePanelView } from '../bindings/DevicePanelView';
+import type { PresetRecall } from '../bindings/PresetRecall';
+import type { RecipePreview } from '../bindings/RecipePreview';
 
 import type { PluginsState } from '../bindings/PluginsState';
 import type { RackView } from '../bindings/RackView';
@@ -301,6 +303,96 @@ export async function setDeviceParam(
 ): Promise<void> {
   absorb(await callBackend<SeamState>('device_set_param', { track, device, index, value }));
   await openDevicePanel(track, device);
+}
+
+/**
+ * ⛔ **A device's settings as a pasteable line** — TASK-084.
+ *
+ * ⚠ `undefined` for a hosted plugin, whose state is an opaque vendor blob that
+ * no line could carry.
+ */
+export async function deviceRecipe(track: string, device: string): Promise<string | undefined> {
+  const answer = await callBackendResult<string | null>('device_recipe', { track, device });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return undefined;
+  }
+  return answer.value ?? undefined;
+}
+
+/**
+ * ⛔ **What a pasted line would change** — § F-18's preview.
+ *
+ * ▶ Answers the backend's own sentence as a `string` when the line is refused,
+ * because *"that recipe sets Threshold to 12, and it goes from −60 to 0"* is
+ * something a producer can act on and "invalid" is not. ⚠ Nothing is written
+ * either way; only [`applyDeviceRecipe`] does that.
+ */
+export async function previewDeviceRecipe(
+  track: string,
+  device: string,
+  recipe: string,
+): Promise<RecipePreview | string> {
+  const answer = await callBackendResult<RecipePreview>('device_recipe_preview', {
+    track,
+    device,
+    recipe,
+  });
+  return answer.error ?? answer.value!;
+}
+
+/** ⛔ Put a pasted recipe in. **One gesture, so one undo step.** */
+export async function applyDeviceRecipe(
+  track: string,
+  device: string,
+  recipe: string,
+): Promise<void> {
+  const answer = await callBackendResult<SeamState>('device_apply_recipe', {
+    track,
+    device,
+    recipe,
+  });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  absorb(answer.value);
+  await openDevicePanel(track, device);
+}
+
+/**
+ * ⛔ **Save the whole rack as a chain preset** — TASK-084A.
+ *
+ * ⚠ Answers `false` when the producer cancelled the dialog, which is not an
+ * error and must not be shown as one.
+ */
+export async function saveChainPreset(track: string, name: string): Promise<boolean> {
+  const answer = await callBackendResult<boolean>('chain_preset_save', { track, name });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return false;
+  }
+  return answer.value ?? false;
+}
+
+/**
+ * ⛔ **Recall one onto a track** — TASK-084A.
+ *
+ * ▶ Answers the preset's own warnings — a plugin at a different version than it
+ * was saved against has its state restored and says so. ⚠ `undefined` is a
+ * cancelled dialog, which is a different thing from "no warnings".
+ */
+export async function recallChainPreset(track: string): Promise<readonly string[] | undefined> {
+  const answer = await callBackendResult<PresetRecall | null>('chain_preset_load', { track });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return undefined;
+  }
+  const recalled = answer.value ?? null;
+  if (recalled === null) return undefined;
+  absorb(recalled.state);
+  await refreshRack(track);
+  return recalled.warnings;
 }
 
 /** ⛔ FR-042's *Reload*: throw a crashed plugin away and load it again. */

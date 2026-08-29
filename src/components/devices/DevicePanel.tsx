@@ -32,6 +32,7 @@ import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
 import { DeviceCurve } from './DeviceCurve';
+import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { travelFromValue, valueFromTravel } from './taper';
 
@@ -41,6 +42,12 @@ export interface DevicePanelProps {
   readonly onBypass: (enabled: boolean) => void;
   /** Moves one control. ⚠ The index is into the device's own panel order. */
   readonly onParam: (index: number, value: number) => void;
+  /**
+   * ⛔ **Copy recipe / Paste recipe** — TASK-084. ⚠ Optional, because a panel
+   * drawn in a test or a story has nothing to paste into and a header button
+   * that did nothing would be worse than no button.
+   */
+  readonly recipe?: DeviceRecipeProps;
 }
 
 /** One control, drawn as whatever kind of control it is. */
@@ -100,7 +107,7 @@ function Control({
   );
 }
 
-export function DevicePanel({ panel, enabled, onBypass, onParam }: DevicePanelProps) {
+export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: DevicePanelProps) {
   const { t } = useTranslation();
   return (
     <DeviceShell
@@ -118,6 +125,9 @@ export function DevicePanel({ panel, enabled, onBypass, onParam }: DevicePanelPr
           no curve draws nothing at all rather than an empty box — see
           `DeviceCurve`. */}
       <DeviceCurve curve={panel.curve} name={panel.name} />
+      {/* ⛔ **Above the controls and below the picture**, because a recipe is
+          about the whole device rather than any one knob. */}
+      {recipe !== undefined && <DeviceRecipe {...recipe} />}
       {panel.params.length === 0 ? (
         <p className="ronin-region-empty">{t('devices.noControls')}</p>
       ) : (

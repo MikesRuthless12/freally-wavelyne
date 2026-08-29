@@ -121,8 +121,26 @@ pub fn magnitude_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
 /// state rather than the filter settling.
 #[must_use]
 pub fn measure_db_at(device: &mut dyn StockDevice, freq_hz: f64, sample_rate: f64) -> f64 {
+    measure_db_at_level(device, freq_hz, sample_rate, -20.0)
+}
+
+/// ⛔ **The same measurement, at a level the caller chooses.**
+///
+/// ▶ **Level matters, and for a saturating device it matters enormously.**
+/// `Furnace` at its default 18 dB of gain answers −7.97 dB at 80 Hz to a
+/// −20 dBFS tone and −0.01 dB to a −60 dBFS one, because the first is being
+/// compressed and the second is not. A frequency response is a SMALL-SIGNAL
+/// quantity; measuring one through a valve stage at working level measures the
+/// valve.
+#[must_use]
+pub fn measure_db_at_level(
+    device: &mut dyn StockDevice,
+    freq_hz: f64,
+    sample_rate: f64,
+    level_db: f64,
+) -> f64 {
     let frames = 32_768;
-    let amplitude = level::from_db(-20.0);
+    let amplitude = level::from_db(level_db);
     let input = sine(freq_hz, amplitude, frames, sample_rate);
     let output = render(device, &input, 128);
     let settled = &output[frames / 2..];

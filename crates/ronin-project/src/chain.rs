@@ -349,6 +349,61 @@ pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Optio
     ))
 }
 
+/// ⛔ **Every one of a device's controls at once** — TASK-084, a pasted recipe.
+///
+/// ▶ **One gesture, so one undo step.** A recipe that arrived as twelve
+/// `set_param` calls would take twelve presses of `Ctrl+Z` to get out of, and a
+/// producer who pasted the wrong line into the wrong device would have to guess
+/// how many. ⚠ Which is also why the whole list is *replaced* rather than
+/// merged: a recipe describes a device completely, and leaving a control the
+/// recipe did not mention at whatever it happened to be would produce a device
+/// that is not the one that was shared.
+///
+/// ⚠ `None` if the device is not in this chain, or if the recipe carries more
+/// controls than [`MAX_DEVICE_PARAMS`] — the bound against a hostile file, which
+/// a pasted line is a second source of.
+#[must_use]
+pub fn set_params(track: &Track, id: DeviceId, values: Vec<f64>) -> Option<Gesture> {
+    if values.len() > MAX_DEVICE_PARAMS {
+        return None;
+    }
+    let position = track
+        .chain
+        .devices
+        .iter()
+        .position(|device| device.id == id)?;
+    let mut chain = track.chain.clone();
+    chain.devices[position].params = values;
+    Some(with_chain(track, chain))
+}
+
+/// ⛔ **Put a whole saved chain on a track** — TASK-084A, recalling a preset.
+///
+/// ▶ **One gesture, so one undo step.** A recall that arrived as one
+/// `add_device` per device would take four presses of `Ctrl+Z` to get out of,
+/// and a producer who recalled onto the wrong track would have to count them.
+///
+/// # Errors
+/// [`Refusal`], so the menu can say why — a preset whose devices do not read
+/// `Note* Instrument? Audio*` is not a chain, and `prd.md` § 2.4a makes that a
+/// property of the type rather than a rule somebody remembers.
+pub fn replace_chain(track: &Track, chain: DeviceChain) -> Result<Gesture, Refusal> {
+    if chain.devices.len() > MAX_CHAIN_LENGTH {
+        return Err(Refusal::ChainTooLong {
+            limit: MAX_CHAIN_LENGTH,
+        });
+    }
+    // ⛔ **Checked here rather than at the file's edge.** `chain_preset` reads a
+    // file and does not know what a valid chain is; this module does, and it is
+    // the only place that decides.
+    if !chain.is_valid() {
+        // ⚠ The sentence a producer reads for the commonest way a preset can be
+        // out of order — a note device that ended up after the instrument.
+        return Err(Refusal::NoteAfterInstrument);
+    }
+    Ok(with_chain(track, chain))
+}
+
 /// Store a plugin's reported latency back into the project.
 #[must_use]
 pub fn set_latency(track: &Track, id: DeviceId, samples: u32) -> Option<Gesture> {
@@ -395,6 +450,84 @@ mod tests {
                 .map(|(index, domain)| device(*domain, &format!("d{index}")))
                 .collect(),
         }
+    }
+
+    #[test]
+    fn a_recalled_chain_arrives_in_one_gesture_and_in_order() {
+        // ⛔ TASK-084A. **One gesture, so one press of `Ctrl+Z`.** A recall built
+        // out of one `add_device` per device would take four.
+        let track = Track::new(TrackKind::Midi, "Lead");
+        let wanted = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
+        let (_kind, edits) = replace_chain(&track, wanted.clone()).expect("a valid chain");
+        assert_eq!(edits.len(), 1, "one edit, so one undo step");
+        match &edits[0].after {
+            crate::op::Value::Track(after) => assert_eq!(after.chain, wanted),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_recalled_chain_that_is_not_a_chain_is_refused_with_the_reason() {
+        // ⛔ **The file does not decide what a valid chain is; this module
+        // does.** A preset somebody else wrote can say anything, and
+        // `Note* Instrument? Audio*` is a property of the type rather than a
+        // rule the reader remembers — § 2.4a.
+        let track = Track::new(TrackKind::Midi, "Lead");
+        let backwards = chain_of(&[Domain::Instrument, Domain::Note]);
+        let refusal = replace_chain(&track, backwards).expect_err("refused");
+        assert!(
+            refusal.to_string().contains("before the instrument"),
+            "{refusal}"
+        );
+    }
+
+    #[test]
+    fn a_recalled_chain_longer_than_a_chain_is_refused_before_it_is_built() {
+        // ⚠ A shared preset is a file somebody else wrote — HANDOFF trap 3.
+        let track = Track::new(TrackKind::Midi, "Lead");
+        let domains = vec![Domain::Audio; MAX_CHAIN_LENGTH + 1];
+        let refusal = replace_chain(&track, chain_of(&domains)).expect_err("refused");
+        assert_eq!(
+            refusal,
+            Refusal::ChainTooLong {
+                limit: MAX_CHAIN_LENGTH
+            }
+        );
+    }
+
+    #[test]
+    fn a_pasted_recipe_moves_every_control_in_one_gesture() {
+        // ⛔ TASK-084. **Replaced rather than merged**: a recipe describes a
+        // device completely, and a control it did not mention left wherever it
+        // happened to be is a device that is not the one that was shared.
+        let mut track = Track::new(TrackKind::Audio, "Vocal");
+        let mut only = device(Domain::Audio, "eq");
+        only.params = vec![1.0, 2.0, 3.0];
+        let id = only.id;
+        track.chain = DeviceChain {
+            devices: vec![only],
+        };
+        let (_kind, edits) = set_params(&track, id, vec![9.0, 8.0]).expect("it is there");
+        assert_eq!(edits.len(), 1, "one edit, so one undo step");
+        match &edits[0].after {
+            crate::op::Value::Track(after) => {
+                assert_eq!(after.chain.devices[0].params, vec![9.0, 8.0]);
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_recipe_naming_more_controls_than_any_device_has_is_refused() {
+        // ⚠ The same bound `with_param` keeps, for the same reason: a pasted
+        // line is a second source of a number an attacker chose.
+        let mut track = Track::new(TrackKind::Audio, "Vocal");
+        let only = device(Domain::Audio, "eq");
+        let id = only.id;
+        track.chain = DeviceChain {
+            devices: vec![only],
+        };
+        assert!(set_params(&track, id, vec![0.0; MAX_DEVICE_PARAMS + 1]).is_none());
     }
 
     #[test]

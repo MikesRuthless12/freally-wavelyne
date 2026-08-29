@@ -551,3 +551,159 @@
   font-size: var(--text-micro);
   color: var(--color-text-3);
 }
+
+/* ⛔ Copy recipe / Paste recipe — TASK-084, § F-18.
+   ⚠ The line is a real text input rather than a styled span: a producer whose
+   webview refuses the clipboard has to be able to select it with the keyboard,
+   and only a form control gives them that for free. */
+.ronin-device-recipe {
+  margin: 0 0 var(--space-3);
+}
+
+.ronin-device-recipe-open {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-device-recipe-open:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.ronin-device-recipe-body {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-device-recipe-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+}
+
+.ronin-device-recipe-row input {
+  /* ⚠ A recipe is one long unbroken word by design, so the field has to be
+     allowed to shrink inside the grid rather than push the row wider. */
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+.ronin-device-recipe-row button {
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-device-recipe-row button:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.ronin-device-recipe-refusal {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-error);
+}
+
+.ronin-device-recipe-preview ul {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ronin-device-recipe-preview li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.ronin-device-recipe-control {
+  color: var(--color-text-2);
+}
+
+.ronin-device-recipe-from {
+  color: var(--color-text-3);
+}
+
+.ronin-device-recipe-to {
+  color: var(--color-text);
+}
+
+/* ⛔ Save chain / Recall chain — TASK-084A. */
+.ronin-chain-preset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.ronin-chain-preset button {
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-chain-preset button:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.ronin-chain-preset-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-chain-preset-name input {
+  font-size: var(--text-small);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* ⚠ A recall's warnings take the whole row: they are sentences, not labels,
+   and a producer who later hears something wrong should have been able to read
+   them without hovering anything. */
+.ronin-chain-preset-warnings {
+  flex-basis: 100%;
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--color-warning);
+}

@@ -86,11 +86,36 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-⛔ **What is not there yet, stated plainly.** Ronin has **no instruments or
-effects of its own** — hosting somebody else's is done, writing our own is the
-next phase — so a MIDI clip still needs a plugin to make a sound. And nothing
-collaborative exists yet: no room, no split sheet, no peers. The ladder is in the
-changelog.
+**Done — its own devices.** **Fifty-four of a roster of seventy-five**, and all
+twenty-eight of the core effects: the equalisers, the compressors, the drives and
+amplifiers, the delays, the reverbs, the modulation, the note devices, three
+modelled drum voices and a four-operator FM synth. Every panel is drawn from the
+device's own description, so the readout on the knob is the number the DSP is
+using rather than a second one that agrees most of the time. **A device's
+settings copy as one line you can paste into a chat**, and a whole rack — stock
+devices and hosted plugins together — saves as a file and recalls onto any track
+in one undo step.
+
+⛔ **Six of them do something no plugin can**, because a plugin cannot see the
+arrangement it is inside or the seed the project was rolled from. Three read the
+structure, and three re-roll identically from the seed — so a stutter that
+sounded right on the third pass is still there on the fortieth, and a re-roll is
+one undoable step rather than a gamble. `Waypoint` is already holding the chorus when it
+arrives rather than reacting to it. `Guard` opens for a hit two bars before it
+happens. `Lantern` empties a delay *into* the bar line so the tail runs out
+instead of being cut. ▶ Reading two bars of *audio* ahead is latency and every
+producer pays for it; reading the arrangement's *structure* costs nothing, and
+all three declare **zero**.
+
+⛔ **What is not there yet, stated plainly.** **Twenty-one devices are named and
+greyed with no controls at all** — nine instruments, six signature devices, five
+note devices and one wrapper — and every one of them has a written reason in the
+changelog rather than a shrug. The seven sample-based instruments are waiting on
+a seam, not on anybody's time: a device is built from a name and a list of
+numbers, and there is no way to hand one a file yet. The analyser and the
+gain-reduction trace are not live — the curve is real and calibrated, the moving
+needle is not built. And nothing collaborative exists yet: no room, no split
+sheet, no peers. The ladder is in the changelog.
 
 ## What it is
 
@@ -122,8 +147,12 @@ nothing anybody can switch off.
   LUFS on the master, and a masking view that is arithmetic rather than a model
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- Its own instruments and effects, including **Freally Secretarium**, and stock
-  devices whose knobs draw the curve they are changing
+- **Fifty-four of its own instruments and effects**, including **Freally
+  Secretarium**, with panels that draw the curve the device is applying —
+  measured against the audio to a tenth of a decibel, not sketched
+- **Recipe strings**: a device's settings as one line you can paste into a chat,
+  and a whole rack saved as a file that still loads on a machine missing one of
+  its plugins
 - Audio recording and MIDI keyboard input on Windows, macOS and Linux
 - A File Explorer with a full-width waveform preview strip, drag MIDI onto MIDI
   tracks and audio onto audio tracks
@@ -147,6 +176,11 @@ nothing anybody can switch off.
 - **Kata** — automation shapes you draw once and stamp everywhere
 - **Shadow Takes** — the takes you didn't choose are never deleted
 - **Session Timelapse** — the DAW exports a finished "how I made this" video
+- **Devices that read the arrangement** — a compressor already holding the
+  chorus when it arrives, a gate that opens for a hit two bars before it
+  happens, a delay that empties *into* the bar line. Reading two bars of audio
+  ahead is latency; reading the structure costs nothing, and no plugin format
+  exposes it
 
 ## Building from source
 

@@ -41,12 +41,26 @@ use ts_rs::TS;
 /// from one `cargo test` to the next and left the working tree dirty for no
 /// reason anybody could see. The two types are structurally identical, so one
 /// emitted file serves every binding that names either; `ronin_project` owns it
-/// because the project model is what a `.ronin` file is written from. ⚠ Adding
-/// `export` back here would not break the build — it would just make the
-/// working tree flicker again.
+/// because the project model is what a `.ronin` file is written from.
+///
+/// ## ⛔⛔ IT IS CALLED `DeviceDomain` IN TYPESCRIPT, AND THAT IS NOT COSMETIC
+///
+/// ▶ **Two Rust types writing one binding file is a race, and dropping
+/// `#[ts(export)]` does not stop it.** ts-rs writes a type whenever it is
+/// reachable from something that *is* exported — and [`DeviceSpec`] carries a
+/// `domain`, so `src/bindings/Domain.ts` was written from here anyway. Which
+/// version survived depended on **which crate ran its tests last**, so
+/// `check-bindings` reported drift on a tree nobody had touched — and would
+/// eventually have reported none on a tree that had really changed.
+///
+/// ⚠ **Removing the word `export` was the first attempt and it did not work.**
+/// It looked like it had, because the ordering happened to favour the project;
+/// it came back the next time a `ronin-dsp` test ran last. The fix is a name of
+/// its own, and `scripts/check-bindings.mjs` now refuses any two exported types
+/// that would land on one path — watched failing against exactly this defect.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "../../../src/bindings/")]
+#[ts(export, export_to = "../../../src/bindings/", rename = "DeviceDomain")]
 pub enum Domain {
     /// Notes in, notes out — an arpeggiator, a chord device.
     Note,

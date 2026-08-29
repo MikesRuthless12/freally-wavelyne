@@ -1,0 +1,187 @@
+/**
+ * ⛔ **Copy recipe / Paste recipe** — TASK-084, `build-prompts-guide.md` § F-18.
+ *
+ * ▶ *"Preset sharing with no file, no upload and no account — how a Discord
+ * community actually trades sounds."* One line out, one line in.
+ *
+ * ## ⛔ Why the paste is a FIELD rather than a clipboard read
+ *
+ * ⚠ `navigator.clipboard.readText()` asks the operating system for whatever the
+ * producer last copied — a password, a message, a document — and the webview
+ * raises a permission prompt to say so. **A text field asks for nothing.** The
+ * producer presses `Ctrl+V` into it, which they were going to press anyway, and
+ * the application never has access to a clipboard it was not handed. Writing is
+ * the harmless direction and uses the clipboard API, with the line left visible
+ * and selectable so a refused write is still a line somebody can take.
+ *
+ * ## ⛔ Nothing is applied until the preview has been read
+ *
+ * § F-18: *"a preview of what will change is shown before applying."* The
+ * backend parses and validates the line and answers what would move; this
+ * component shows it and offers *Apply*. A line that fails validation produces a
+ * sentence and no button — see `ronin_app::recipe`, where every refusal is
+ * written in words a producer can act on.
+ */
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { RecipePreview } from '../../bindings/RecipePreview';
+
+export interface DeviceRecipeProps {
+  /** The device's own line, or `undefined` while it is being fetched. */
+  readonly recipe: string | undefined;
+  /** Read a pasted line and say what it would change. */
+  readonly onPreview: (text: string) => Promise<RecipePreview | string>;
+  /** Put it in. ⛔ One gesture, so one undo step. */
+  readonly onApply: (text: string) => Promise<void>;
+}
+
+export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [pasted, setPasted] = useState('');
+  const [preview, setPreview] = useState<RecipePreview | undefined>(undefined);
+  const [refusal, setRefusal] = useState<string | undefined>(undefined);
+  const [copied, setCopied] = useState(false);
+
+  async function copy(): Promise<void> {
+    if (recipe === undefined) return;
+    try {
+      await navigator.clipboard.writeText(recipe);
+      setCopied(true);
+    } catch {
+      // ⚠ **Not an error a producer needs to read.** The line is on screen and
+      // selectable; a clipboard the webview was not granted is a reason to
+      // select it by hand, not a failure of the feature.
+      setCopied(false);
+    }
+  }
+
+  async function look(): Promise<void> {
+    const answer = await onPreview(pasted);
+    if (typeof answer === 'string') {
+      setRefusal(answer);
+      setPreview(undefined);
+      return;
+    }
+    setRefusal(undefined);
+    setPreview(answer);
+  }
+
+  async function apply(): Promise<void> {
+    await onApply(pasted);
+    setPreview(undefined);
+    setPasted('');
+    setOpen(false);
+  }
+
+  const moved = preview?.changes.filter((change) => change.moves) ?? [];
+
+  return (
+    <div className="ronin-device-recipe">
+      <button
+        type="button"
+        className="ronin-device-recipe-open"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        data-testid="device-recipe-open"
+      >
+        {t('devices.recipe')}
+      </button>
+
+      {open && (
+        <div className="ronin-device-recipe-body">
+          <label className="ronin-device-recipe-row">
+            <span>{t('devices.recipeYours')}</span>
+            {/* ⚠ Read-only and selectable: a producer whose webview refuses the
+                clipboard can still take the line with the keyboard. */}
+            <input
+              type="text"
+              readOnly
+              value={recipe ?? ''}
+              data-testid="device-recipe-line"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <button type="button" onClick={() => void copy()} data-testid="device-recipe-copy">
+              {copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
+            </button>
+          </label>
+
+          <label className="ronin-device-recipe-row">
+            <span>{t('devices.recipePaste')}</span>
+            <input
+              type="text"
+              value={pasted}
+              placeholder="ronin:1:…"
+              onChange={(event) => {
+                setPasted(event.currentTarget.value);
+                // ⚠ A preview of the previous line must not survive the line
+                // being edited — it would describe changes nothing would make.
+                setPreview(undefined);
+                setRefusal(undefined);
+              }}
+              data-testid="device-recipe-input"
+            />
+            <button
+              type="button"
+              disabled={pasted.trim() === ''}
+              onClick={() => void look()}
+              data-testid="device-recipe-preview"
+            >
+              {t('devices.recipePreview')}
+            </button>
+          </label>
+
+          {/* ⛔ The refusal is the backend's own sentence — it names what is
+              wrong with the line rather than saying it is invalid. */}
+          {refusal !== undefined && (
+            <p
+              className="ronin-device-recipe-refusal"
+              role="alert"
+              data-testid="device-recipe-refusal"
+            >
+              {refusal}
+            </p>
+          )}
+
+          {preview !== undefined && (
+            <div className="ronin-device-recipe-preview" data-testid="device-recipe-changes">
+              {!preview.matches ? (
+                <p
+                  className="ronin-device-recipe-refusal"
+                  role="alert"
+                  data-testid="device-recipe-other"
+                >
+                  {t('devices.recipeOtherDevice', { name: preview.name })}
+                </p>
+              ) : moved.length === 0 ? (
+                <p data-testid="device-recipe-same">{t('devices.recipeNoChange')}</p>
+              ) : (
+                <>
+                  <ul>
+                    {moved.map((change) => (
+                      <li key={change.name}>
+                        <span className="ronin-device-recipe-control">{change.name}</span>
+                        <span className="ronin-device-recipe-from">{change.from}</span>
+                        <span aria-hidden="true">→</span>
+                        <span className="ronin-device-recipe-to">{change.to}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => void apply()}
+                    data-testid="device-recipe-apply"
+                  >
+                    {t('devices.recipeApply', { count: moved.length })}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,183 @@
+/**
+ * ⛔ **Copy recipe / Paste recipe** — TASK-084, `build-prompts-guide.md` § F-18.
+ *
+ * ▶ The format, the validation and every refusal are gated in
+ * `ronin_dsp::preset` and `ronin_app::recipe`. What is gated here is the part
+ * only the interface can get wrong: **that nothing is applied until a producer
+ * has read what would change, and that a refusal is shown rather than
+ * swallowed.**
+ */
+
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { RecipePreview } from '../../bindings/RecipePreview';
+
+import { DeviceRecipe } from './DeviceRecipe';
+
+const LINE = 'ronin:1:hilt:MTAwLDAuNw';
+
+function preview(overrides: Partial<RecipePreview> = {}): RecipePreview {
+  return {
+    typeId: 'hilt',
+    name: 'Hilt',
+    matches: true,
+    changes: [
+      { name: 'Low Cut', from: '20 Hz', to: '120 Hz', moves: true },
+      { name: 'Resonance', from: '0.70', to: '0.70', moves: false },
+    ],
+    ...overrides,
+  };
+}
+
+describe('the recipe control', () => {
+  it('shows the device its own line, selectable', async () => {
+    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE);
+  });
+
+  it('applies nothing until the preview has been read', async () => {
+    // ⛔⛔ **THE ONE THAT MATTERS.** § F-18: *"a preview of what will change is
+    // shown before applying."* A producer pasting a line from a chat is about
+    // to replace every control on a device they may have spent an hour on.
+    const onApply = vi.fn();
+    render(
+      <DeviceRecipe
+        recipe={LINE}
+        onPreview={vi.fn().mockResolvedValue(preview())}
+        onApply={onApply}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    // ⚠ There is no Apply button at all yet — not a disabled one, because a
+    // disabled button is something to try clicking.
+    expect(screen.queryByTestId('device-recipe-apply')).toBeNull();
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    await screen.findByTestId('device-recipe-apply');
+    expect(onApply).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId('device-recipe-apply'));
+    expect(onApply).toHaveBeenCalledWith(LINE);
+  });
+
+  it('lists what moves and leaves out what does not', async () => {
+    render(
+      <DeviceRecipe
+        recipe={LINE}
+        onPreview={vi.fn().mockResolvedValue(preview())}
+        onApply={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    const changes = await screen.findByTestId('device-recipe-changes');
+    expect(changes).toHaveTextContent('Low Cut');
+    expect(changes).toHaveTextContent('120 Hz');
+    // ⚠ A row that says "0.70 → 0.70" and calls itself a change is a preview a
+    // producer stops reading.
+    expect(changes).not.toHaveTextContent('Resonance');
+  });
+
+  it('shows the backend sentence when a line is refused', async () => {
+    // ⛔ The refusal is what `ronin_dsp::preset` wrote, which names what is
+    // wrong. "Invalid" would tell a producer nothing about whether to ask for
+    // the line again.
+    const said = 'that recipe sets Low Cut to 90000, and it goes from 20 to 2000';
+    render(
+      <DeviceRecipe recipe={LINE} onPreview={vi.fn().mockResolvedValue(said)} onApply={vi.fn()} />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), 'ronin:1:hilt:bad');
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    expect(await screen.findByTestId('device-recipe-refusal')).toHaveTextContent(said);
+    expect(screen.queryByTestId('device-recipe-apply')).toBeNull();
+  });
+
+  it('drops a preview when the line under it is edited', async () => {
+    // ⛔⛔ **A PREVIEW OF A LINE THAT IS NO LONGER IN THE FIELD IS A LIE**, and
+    // it is the kind that gets clicked: the changes are on screen, the Apply
+    // button is under them, and what would be applied is something else.
+    render(
+      <DeviceRecipe
+        recipe={LINE}
+        onPreview={vi.fn().mockResolvedValue(preview())}
+        onApply={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    await screen.findByTestId('device-recipe-apply');
+    await userEvent.type(screen.getByTestId('device-recipe-input'), 'X');
+    await waitFor(() => expect(screen.queryByTestId('device-recipe-apply')).toBeNull());
+  });
+
+  it('offers to add the device when the recipe is for another one', async () => {
+    // ⚠ § F-18: pasting onto a track *creates* the device, so a recipe that
+    // does not match what it was dropped on is a thing to offer, not an error.
+    render(
+      <DeviceRecipe
+        recipe={LINE}
+        onPreview={vi.fn().mockResolvedValue(preview({ matches: false, name: 'Temper' }))}
+        onApply={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    // ⚠ Asserted on WHICH message is shown, not on its words: the test
+    // environment renders keys rather than the catalog, and a gate that read
+    // the copy would be a gate on the copy.
+    await screen.findByTestId('device-recipe-other');
+    expect(screen.queryByTestId('device-recipe-apply')).toBeNull();
+  });
+
+  it('says nothing would change rather than offering to change nothing', async () => {
+    render(
+      <DeviceRecipe
+        recipe={LINE}
+        onPreview={vi
+          .fn()
+          .mockResolvedValue(
+            preview({ changes: [{ name: 'Low Cut', from: '20 Hz', to: '20 Hz', moves: false }] }),
+          )}
+        onApply={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    await userEvent.click(screen.getByTestId('device-recipe-preview'));
+    await screen.findByTestId('device-recipe-same');
+    expect(screen.queryByTestId('device-recipe-apply')).toBeNull();
+  });
+
+  it('never reads the clipboard', async () => {
+    // ⛔⛔ **`readText()` asks the operating system for whatever the producer
+    // last copied** — a password, a message, a document — and raises a
+    // permission prompt to say so. The paste is a text field for exactly this
+    // reason, and this gate is here so a later "convenience" cannot quietly
+    // change it.
+    const readText = vi.fn();
+    Object.assign(navigator, { clipboard: { readText, writeText: vi.fn() } });
+    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
+    expect(readText).not.toHaveBeenCalled();
+  });
+
+  it('leaves the line on screen when the clipboard refuses the copy', async () => {
+    // ⚠ A webview that was not granted the clipboard is a reason to select the
+    // line by hand, not a failure of the feature — and certainly not an
+    // unhandled rejection.
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await userEvent.click(screen.getByTestId('device-recipe-copy'));
+    expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE);
+  });
+});

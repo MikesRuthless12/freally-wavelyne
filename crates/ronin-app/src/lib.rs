@@ -28,6 +28,7 @@ pub mod panel;
 pub mod playback;
 pub mod plugins;
 pub mod prefs;
+pub mod recipe;
 pub mod session;
 pub mod store;
 pub mod timing;

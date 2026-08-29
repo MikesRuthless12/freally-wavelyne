@@ -11,7 +11,7 @@ acknowledgement within 72 hours and an assessment within seven days.
 
 ## What is in scope
 
-Freally Ronin parses untrusted input in seven places, and all seven are in
+Freally Ronin parses untrusted input in eight places, and all eight are in
 scope:
 
 | Surface | Why it matters |
@@ -21,7 +21,8 @@ scope:
 | **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
 | **Plugin state blobs** | Written by third-party plugins, restored by us. ⚠ **In scope from Phase 6.** A state blob is bounded at 64 MiB **before** anything is allocated for it, on the way out of the file and again on the way back from a plugin — and it is handed to the plugin inside a process of its own, so a plugin whose own parser can be exploited by one takes only that process down |
 | **Everything a plugin sandbox says** | ⚠ **In scope from Phase 6.** `ronin-hostproc` is a process Ronin started, running somebody else's code, and its output is exactly as untrusted as a project file. Every frame length, channel count, frame count and event count is checked against a constant **before** a buffer is reserved, and a malformed block is refused on the control channel rather than taking either process down |
-| **Recipe strings** | Pasted from Discord by design |
+| **Recipe strings** | Pasted from Discord by design. ⚠ **In scope from Phase 7.** The line's length is checked **before anything is allocated**; the base64 is decoded into a buffer bounded by that check; an unknown device is refused **by name** rather than guessed at; and every value is checked against its own control's range and **refused rather than clamped**, because a clamp turns a corrupted line into a device that looks right and sounds wrong. ⛔ A `NaN` parses as a number and is refused too — one that reached a filter's state would silence the track for the rest of the session with nothing on the panel to say why. A recipe carries only numbers, so there is structurally nowhere to put a path, a sample or anything else from the sender's machine |
+| **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.ronin`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Ronin is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
 | **Room codes** | Pasted from anywhere |
 | **Peer messages** | Sent by another person over the internet, in real time |
 | **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.ronin` hands Ronin a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Ronin with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |

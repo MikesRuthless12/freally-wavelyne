@@ -508,6 +508,20 @@ describe('the registries', () => {
     }
   });
 
+  /**
+   * ⛔ **A counted key resolves through its plural forms, not through itself.**
+   *
+   * ▶ i18next looks `t('a.b', { count })` up as `a.b_one` or `a.b_other` and
+   * never as `a.b`, so a gate that only looked for the bare key would call a
+   * correctly-declared plural missing. ⚠ **BOTH forms are required**: a key with
+   * only `_other` renders as the key itself for a count of one, which is the
+   * exact failure this gate exists for, only harder to notice because it needs
+   * the singular case to show it.
+   */
+  function isPlural(key: string): boolean {
+    return english?.get(`${key}_one`) !== undefined && english?.get(`${key}_other`) !== undefined;
+  }
+
   it('resolves every literal key used in src/', () => {
     // ⛔ **A `t()` key that does not exist renders as the key itself.** Nothing
     // throws, nothing warns, and `transport.showTakes` sits in the middle of a
@@ -524,7 +538,7 @@ describe('the registries', () => {
         const key = match[1] ?? '';
         // ⚠ A key with no dot is not one of ours — `t` is a common name.
         if (!key.includes('.')) continue;
-        if (english?.get(key) === undefined) missing.push(`${key} (${file})`);
+        if (english?.get(key) === undefined && !isPlural(key)) missing.push(`${key} (${file})`);
       }
     }
     expect(missing).toEqual([]);

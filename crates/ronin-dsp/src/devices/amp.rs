@@ -727,22 +727,46 @@ impl Furnace {
 
     /// The response the panel draws at `freq_hz`, in decibels.
     fn response_db_at(&self, freq_hz: f64) -> f64 {
-        let stack: f64 = self
+        // ⛔⛔ **EVERY FILTER IN THE PATH, NOT JUST THE TONE STACK.** ▶ The
+        // first version of this drew the stack and the presence lift and
+        // nothing else, and the gate suite measured it **2.9 dB out at 4 kHz**
+        // — the bright cap across the gain control and the output
+        // transformer's own roll-off are both in the audio path and were
+        // missing from the picture of it. A curve that omits a stage is a
+        // decoration of the device rather than a measurement of it.
+        //
+        // ⚠ **The gain staging is deliberately NOT here** — see the note on
+        // [`StockDevice::curve_db_at`]. `Gain`, `Master` and the three triodes'
+        // small-signal slopes move the whole curve up and down without bending
+        // it, and modelling a valve's slope here would be the non-linearity
+        // written a second time in a place nothing holds to the first.
+        let mut total = Band::high_shelf(1_800.0, FLAT_Q, self.params.get(furnace::BRIGHT) * 12.0)
+            .coefficients(self.sample_rate)
+            .magnitude_db_at(freq_hz, self.sample_rate);
+        // ⚠ One per triode stage, as the audio path has them.
+        total += TRIODE_STAGES as f64
+            * Band::high_pass(28.0, FLAT_Q)
+                .coefficients(self.sample_rate)
+                .magnitude_db_at(freq_hz, self.sample_rate);
+        total += self
             .stack_bands()
             .iter()
             .map(|band| {
                 band.coefficients(self.sample_rate)
                     .magnitude_db_at(freq_hz, self.sample_rate)
             })
-            .sum();
-        let presence = Band::high_shelf(
+            .sum::<f64>();
+        total += Band::high_shelf(
             2_500.0,
             FLAT_Q,
             (self.params.get(furnace::PRESENCE) - 0.5) * 12.0,
         )
         .coefficients(self.sample_rate)
         .magnitude_db_at(freq_hz, self.sample_rate);
-        stack + presence + self.params.get(furnace::OUTPUT)
+        total += Band::low_pass(9_000.0, FLAT_Q)
+            .coefficients(self.sample_rate)
+            .magnitude_db_at(freq_hz, self.sample_rate);
+        total + self.params.get(furnace::OUTPUT)
     }
 }
 

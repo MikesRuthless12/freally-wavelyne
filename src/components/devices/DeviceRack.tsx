@@ -21,15 +21,20 @@ import { useTranslation } from 'react-i18next';
 
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
+  applyDeviceRecipe,
   closeDevicePanel,
+  deviceRecipe,
   gapRefusal,
   locateDevice,
   moveDevice,
   openDeviceEditor,
   openDevicePanel,
+  previewDeviceRecipe,
+  recallChainPreset,
   refreshRack,
   reloadDevice,
   removeDevice,
+  saveChainPreset,
   setDeviceEnabled,
   setDeviceParam,
   setRackCollapsed,
@@ -38,6 +43,7 @@ import {
 import { useMixer } from '../../state/seam';
 
 import { ChainDropTarget } from './ChainDropTarget';
+import { ChainPresetMenu } from './ChainPresetMenu';
 import { DeviceCardView } from './DeviceCard';
 import { DevicePanel } from './DevicePanel';
 
@@ -53,6 +59,28 @@ export function DeviceRack() {
   const picked = useRack((state) => state.picked);
   const panel = useRack((state) => state.panel);
   const panelFor = useRack((state) => state.panelFor);
+  // ⛔ **The device's own line, fetched when its panel opens** — TASK-084.
+  //
+  // ⚠ **Not derived in this file from the panel's values.** The format, the
+  // version and the encoding all live in `ronin_dsp::preset`, and a second
+  // writer here would produce lines the reader there stopped accepting the
+  // first time either changed.
+  const [line, setLine] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    // ⚠ No track selected is an ordinary state, not an error — the rack draws
+    // its empty message and there is nothing to make a line out of.
+    if (panelFor === undefined || track === null) {
+      setLine(undefined);
+      return;
+    }
+    let current = true;
+    void deviceRecipe(track, panelFor).then((got) => {
+      if (current) setLine(got);
+    });
+    return () => {
+      current = false;
+    };
+  }, [track, panelFor, panel]);
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
@@ -113,6 +141,16 @@ export function DeviceRack() {
             ms: view.totalLatencyMs.toFixed(1),
           })}
         </span>
+        {/* ⛔ **Save a whole rack, and recall one** — TASK-084A. ⚠ In the
+            rack's own header rather than on a device, because what it saves is
+            the chain and its order, not any one device's settings. */}
+        {track !== null && (
+          <ChainPresetMenu
+            hasDevices={view.cards.length > 0}
+            onSave={(name) => saveChainPreset(track, name)}
+            onRecall={() => recallChainPreset(track)}
+          />
+        )}
         {view.cards.length > 0 ? (
           <button
             type="button"
@@ -186,6 +224,11 @@ export function DeviceRack() {
                 enabled={card.enabled}
                 onBypass={(enabled) => void setDeviceEnabled(track, card.id, enabled)}
                 onParam={(at, value) => void setDeviceParam(track, card.id, at, value)}
+                recipe={{
+                  recipe: line,
+                  onPreview: (text) => previewDeviceRecipe(track, card.id, text),
+                  onApply: (text) => applyDeviceRecipe(track, card.id, text),
+                }}
               />
             ) : null}
             <ChainDropTarget

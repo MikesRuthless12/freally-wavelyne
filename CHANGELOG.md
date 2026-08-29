@@ -38,6 +38,117 @@ look authoritative.
 **Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
 `Skywave`, `Toll`, `Vault`, `Cleave`, `Strand`.
 
+### Added — sharing what you made (Phase 7, TASK-084 and TASK-084A)
+
+⛔⛔ **A device's settings go in one line you can paste into a chat.** No file,
+no upload, no account — which is how a community actually trades sounds.
+
+```
+ronin:1:oxide:MC41LDAsMTUsMSwzLDAuNSwwLjMsMC40LC00OCwyMCwzMCww
+```
+
+▶ **Every line that arrives is treated as hostile**, because it came from a
+stranger through a chat window. The length is checked **before anything is
+allocated**; an unknown device is refused by name rather than guessed at; every
+value is checked against its own control's range and a line outside it is
+**refused rather than clamped** — a clamp turns a corrupted line into a device
+that looks right and sounds wrong, which is the failure a producer cannot
+diagnose. A `NaN` parses as a number and is refused too: one that reached a
+filter's state would silence the track for the rest of the session with nothing
+on the panel to say why.
+
+⛔ **Nothing is applied until you have read what would change.** The panel lists
+the controls that move, from and to, in the DSP's own formatter — so the preview
+cannot say a number the knob then contradicts — and only then offers to apply
+it, as **one undo step**. ⚠ The paste is a text field rather than a clipboard
+read: `readText()` asks the operating system for whatever you last copied, and a
+field asks for nothing.
+
+⚠ **The line carries no deflate**, which § F-18's sketch suggested. The target
+was under 200 characters and the whole roster measures at well under half that
+uncompressed, so compression would have bought characters nobody is counting for
+the price of two dependencies on a tree whose licence gate fails the build. The
+version byte is there so a future device that needs it can have it.
+
+⛔⛔ **AND A WHOLE RACK SAVES AS A FILE.** *"Can we save groups of VST3s and
+their settings as presets — or groups of stock plugins?"* — yes, both, in order,
+with every device's controls, its bypass state and its plugin's own opaque
+state. It is Ableton's *Audio Effect Rack* and FL's *mixer state*, and nothing
+covered it: a recipe string is **one** device, and a vocal chain of four had no
+way to be saved at all.
+
+- **A file, not a line, and the distinction is load-bearing.** A stock device's
+  state is a handful of numbers. A hosted plugin's is an opaque vendor blob and
+  is routinely megabytes; a serialiser that tried to make one pasteable would
+  either truncate it or emit something nobody can send.
+- ⛔ **A preset naming a plugin you do not have STILL LOADS** — keeping its
+  settings, its state and its position in the chain, drawn as the placeholder
+  that offers *Locate…*. Refusing the whole preset because one device is missing
+  is how a shared preset becomes useless.
+- ⚠ **It records what it cannot promise.** A preset carries the plugin version
+  it was saved with, and recalling it against a different version restores the
+  state and **says so** — a vendor is free to change what a state means between
+  releases, and silently loading a mangled one is worse than a warning.
+- ⛔ **A preset never carries a latency figure.** Latency is what a device
+  *reports* when it loads; a file that could set it would let a stranger's
+  preset misalign every track in your project, and you would hear it as your own
+  timing going wrong.
+- It is the **same container as `.ronin`**, deliberately — the magic, the
+  version refusal, the chunk count checked before the directory is reserved and
+  the checked arithmetic on every offset are all already right there, and the
+  second copy of all that is the one that would be got wrong.
+
+### Added — the gate suite, over the whole roster (Phase 7, TASK-193)
+
+⛔⛔ **No stock device allocates while it is processing, measured rather than
+assumed.** Every built device, at every parameter extreme and with all its
+controls at maximum together, run through a **counting global allocator** —
+which lives in `ronin-audio`'s audio-thread suite because a process gets exactly
+one and that one is already there. ⚠ Watched failing against a device sabotaged
+to allocate eight floats. ▶ Section 3 of the build philosophy says no
+allocation on the audio thread; until this, that was a rule with a review behind
+it rather than a measurement.
+
+⛔⛔ **One suite, and it walks the registry rather than a list somebody
+maintains** — so a device added tomorrow is in every gate without anybody
+remembering to add it. Fourteen gates: no allocation at four block sizes and
+every parameter extreme, declared latency against measured, silence in silence
+out, determinism per seed, note devices that report an overflow instead of
+dropping a chord, no stuck notes after an all-off, the drawn curve against the
+audio, the structural advantage, and no captured impulse response anywhere in
+the tree.
+
+▶ **Four of them assert an ABSENCE, and each is paired with a presence
+assertion** — because a gate that asserts an absence passes trivially against a
+device that does nothing. The suite must first be shown to have run over a real
+roster, to have changed a real signal, to have filled a real note buffer.
+
+**Three real defects, found by writing it:**
+
+- ⛔ **`Furnace` drew its tone stack and left out two stages of its own audio
+  path** — the bright cap across the gain control and the output transformer's
+  roll-off — and was **2.9 dB out at 4 kHz** against what it actually did. A
+  curve missing a stage is a decoration of the device rather than a measurement
+  of it. Fixed, and the curve now tracks the audio to a tenth of a decibel.
+- ⛔ **`Lantern` looked like it ignored the arrangement** and did not: the gate's
+  render was 8 192 samples long and its delay was 12 000, so nothing had come
+  back yet. A gate that measures a tail has to run past it.
+- ⛔ **"The declared latency is where the impulse peaks" is wrong**, and two
+  devices prove it in opposite directions. `Toll` declares zero and peaks at
+  1 332 — it is a resonator, and its ring builds after an impulse that went
+  straight through. `Strand`'s window rings 517 samples *before* its peak. Both
+  declarations are honest; the measurement was not. The gate now measures where
+  the response **begins** and where it **peaks**, and asserts what each can
+  prove: nothing may arrive later than declared, and nothing may peak earlier.
+
+⚠ **A frequency response is a small-signal quantity, and two devices needed that
+said out loud.** `Furnace` answers −7.97 dB at 80 Hz to a −20 dBFS tone and
+−0.01 dB to a quiet one, because the first is being compressed. `Oxide`'s wow
+and flutter move the read position, which is frequency modulation — a steady
+4 kHz tone loses 3 dB into sidebands that no magnitude curve would ever draw.
+The gate holds modulation still and measures quietly, and says why in both
+places.
+
 ### Added — the devices no plugin could be (Phase 7, AM-C)
 
 ⛔⛔ **Three of them read the arrangement, and that is not a longer buffer.**
@@ -77,6 +188,16 @@ one undoable operation rather than a gamble. `Feint`, `Wear` and `Skywave`.
   nothing to learn: it is a statement about the shape of the sound.
 - **`Strand` rebuilds a sound out of the partials it can find in it**, so the
   breath and the bow noise can be turned down separately from the notes.
+
+⚠ **The "no plugin could be this" claim, re-checked against what shipped rather
+than against what was specified** — Phase Gate 7 asks for exactly that, because
+an overclaim in a specification becomes an overclaim in marketing. ▶ **Six**
+of the eleven earn it: three read the arrangement's structure (`Waypoint`,
+`Guard`, `Lantern`) and three are deterministic from the project's seed
+(`Feint`, `Wear`, `Skywave`), neither of which any plugin format exposes. The
+other five — `Gild`, `Toll`, `Vault`, `Cleave`, `Strand` — are distinctive DSP
+and are described above on their own merits, with no claim that they could not
+have been written as plugins. The README said eleven and now says six.
 
 ### Added — three drum voices that are modelled, not sampled (Phase 7, SP-02)
 
@@ -296,16 +417,39 @@ that was not a limitation in a comment:
   valve stage with a supply of its own.
 - **`Whetstone` has four bands and no linear-phase path**, where its
   specification asks for twelve and both phase modes.
-- **The analyser, the gain-reduction trace and the metering displays.** The
-  measurement layer underneath them is built and calibrated — a −20 dBFS sine
-  at 1 kHz reads −20 dB — and nothing draws it yet.
+- **The analyser and the gain-reduction trace are not LIVE.** The curve a
+  device applies is drawn, calibrated, on a real frequency-and-decibel grid, and
+  the gate suite holds it to a tenth of a decibel of the audio. What is beside
+  it — the gain reduction and the correlation — are the device's **resting**
+  values, read from one built to answer the question and thrown away. A moving
+  trace needs a tap on the engine's own instance pushing into a lock-free ring,
+  and that is not built. ⚠ Said in `panel.rs`'s module header rather than left
+  for somebody to wonder why the needle never moves.
+- **The curve is the SHAPE, not the gain staging.** Where a device dips and
+  lifts is drawn and gated; how loud it is overall is not, because a valve
+  amplifier's small-signal level is three triode slopes and a feedback loop, and
+  putting that in the drawn curve would be the non-linear model written a second
+  time somewhere nothing holds it to the first.
 - **The stereo devices that were blocked are not any more.** `Stance`,
   `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` were waiting on a render graph
   with two channels rather than on anybody's time. That graph is here and
   `Stance` is built; the other five are now simply unwritten, like the rest.
 - **The control labels are in English on every panel in every language.**
-  Translating them is a translation pass rather than a code change, and adding
-  English text to seventeen catalogs is precisely what the locale gate forbids.
+  Fifty-four built devices carry 525 control labels, 317 of them distinct, and
+  the locale gate requires exact key parity across all eighteen catalogs — so it
+  is 5 706 strings, all or nothing. Translating them is a translation pass
+  rather than a code change, and machine-inventing translations nobody can
+  verify would be worse than saying this. ⚠ No key is added at all, so parity
+  holds and the panel shows the specification's own English name.
+- **A chain preset cannot be dropped on a track from the file manager**, and the
+  rack library it is the format for (200 first-party racks) is not written. What
+  is built is the format, the save, the recall and the warnings — the menu asks
+  for a file through a native dialog, which is the only path this application
+  will ever trust.
+- **Recipe strings are one device.** Pasting one onto a *track* to create the
+  device is § F-18's second half and is not wired: the preview says which device
+  the line is for and offers nothing, rather than adding something the producer
+  did not ask for.
 
 ### Added — plugin hosting (Phase 6)
 
@@ -474,6 +618,33 @@ that was not a limitation in a comment:
   ⚠ The editor still tells you both numbers: a resampled file is not a native
   one, and if you are chasing the last half-decibel of a master you are entitled
   to know which of your sources are being converted.
+
+### Fixed — three gates that were watching the wrong thing (Phase 7)
+
+- ⛔⛔ **Two Rust types were writing one TypeScript file, and the bindings gate
+  could not see it.** `ronin_dsp::device::Domain` and
+  `ronin_project::track::Domain` both generated `src/bindings/Domain.ts`, so
+  **whichever crate ran its tests last won** — the working tree flickered, and
+  the check reported drift on a tree nobody had touched. ⚠ **The first fix
+  removed one crate's `export` and appeared to work**, because the ordering
+  happened to favour the project; it came back the next time a `ronin-dsp` test
+  ran last. ts-rs writes a type whenever anything exported can reach it, and an
+  exported `DeviceSpec` carries a `domain`. ▶ The DSP's is now `DeviceDomain` in
+  TypeScript, and **`check-bindings` refuses any two exported types that would
+  land on one path** — watched failing against exactly this defect. What that
+  gate would eventually have reported is *no* drift on a tree that had really
+  changed.
+- ⛔ **A chain preset was written with `fs::write`.** `SECURITY.md` states that
+  Ronin writes beside a target with `O_EXCL` and renames over it — so a symbolic
+  link planted where a file would go is refused rather than written through —
+  and that had exactly one implementation, inside the project save. The second
+  writer had none of it. ▶ `io::write_atomic` is now that implementation, and
+  both callers go through it.
+- ⚠ **The locale gate called a correctly-declared plural a missing key.**
+  i18next resolves `t('a.b', { count })` through `a.b_one` and `a.b_other` and
+  never through `a.b`. The gate now understands that and **requires both
+  forms** — a key with only `_other` renders as the key itself for a count of
+  one, which is the exact failure it exists to catch, only harder to see.
 
 ### Fixed — before any of the above shipped
 

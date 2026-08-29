@@ -934,3 +934,22 @@ mod tests {
             .any(|folder| folder.path.contains("mine")));
     }
 }
+
+/// ⛔ **What a recalled chain preset came back with** — TASK-084A.
+///
+/// ⚠ **The warnings travel WITH the state, not beside it.** A recall that
+/// returned the new project and left the warnings to a second call would show a
+/// rack that had already changed before saying what could not be promised about
+/// it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PresetRecall {
+    /// What the producer called it when they saved it.
+    pub name: String,
+    /// ⛔ One sentence per device whose plugin is at a different version than
+    /// the preset was saved against. ⚠ Empty is the ordinary case.
+    pub warnings: Vec<String>,
+    /// The project after the recall.
+    pub state: crate::SeamState,
+}

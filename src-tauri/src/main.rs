@@ -3228,6 +3228,188 @@ fn device_set_param(
     commit_and_reproject(&audio, &project, gesture)
 }
 
+/// ⛔ **Save a whole rack as a chain preset** — TASK-084A.
+///
+/// ⛔ **It takes no path**, for exactly the reason `project_save_as` does not:
+/// a page can hand a command any string, and `io::save` creates missing parents
+/// and renames over the target. A path is trustworthy because the producer
+/// picked it in a native dialog and for no other reason.
+///
+/// ⚠ Cancelling the dialog answers `false` rather than an error. A producer who
+/// changed their mind has not made a mistake.
+#[tauri::command]
+fn chain_preset_save(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    track: String,
+    name: String,
+) -> Result<bool, String> {
+    let track_id = parse_track(&track)?;
+    let bytes = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        Ok::<Vec<u8>, String>(ronin_project::chain_preset::save(&name, &found.chain))
+    })??;
+    let Some(chosen) = pick_preset_save(&app, &name) else {
+        return Ok(false);
+    };
+    // ⛔ **Not `fs::write`.** `io::write_atomic` is the same beside-the-target,
+    // `O_EXCL`, `sync_all`, rename a project save uses — so a symbolic link
+    // planted where the preset would go is refused rather than written through,
+    // and a preset half-written by a power cut is not left at the path looking
+    // like one that worked. ⚠ `SECURITY.md` states that property of Ronin'''s
+    // writes; a second writer without it would make the statement false.
+    ronin_project::io::write_atomic(&bytes, &chosen).map_err(|error| error.to_string())?;
+    Ok(true)
+}
+
+/// ⛔ **Recall a chain preset onto a track** — TASK-084A.
+///
+/// ▶ **One gesture, so one undo step**, and the preset's own warnings come back
+/// with it: a plugin at a different version than the preset was saved against
+/// has its state restored and **says so**, because a vendor is free to change
+/// what a state means between releases.
+///
+/// ⚠ A preset naming a plugin this machine does not have still loads — the rack
+/// draws it as the missing-device placeholder and offers *Locate…*, which is
+/// what makes a shared preset worth sharing.
+#[tauri::command]
+fn chain_preset_load(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+) -> Result<Option<ronin_app::plugins::PresetRecall>, String> {
+    let track_id = parse_track(&track)?;
+    let Some(chosen) = pick_preset_open(&app) else {
+        // ⚠ Cancelling a dialog is not an error.
+        return Ok(None);
+    };
+    let bytes = std::fs::read(&chosen)
+        .map_err(|error| format!("that preset could not be read: {error}"))?;
+
+    // ⛔ **What this machine actually has**, by uid — so a version difference can
+    // be reported rather than guessed at.
+    let index = plugins.scan.index();
+    let installed = |uid: &str| -> Option<String> {
+        index
+            .plugins
+            .iter()
+            .find(|plugin| plugin.descriptor.identity.uid == uid)
+            .map(|plugin| plugin.descriptor.identity.version.clone())
+    };
+    let loaded =
+        ronin_project::chain_preset::load(&bytes, &installed).map_err(|error| error.to_string())?;
+    let warnings = loaded.warnings.clone();
+    let name = loaded.name.clone();
+
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::replace_chain(found, loaded.chain)
+            .map_err(|refusal| refusal.to_string())
+    })??;
+    let state = commit_and_reproject(&audio, &project, gesture)?;
+    Ok(Some(ronin_app::plugins::PresetRecall {
+        name,
+        warnings,
+        state,
+    }))
+}
+
+/// ⛔ **A stock device's settings as a pasteable line** — TASK-084, § F-18.
+///
+/// ⚠ `None` for a hosted plugin: its state is an opaque vendor blob, routinely
+/// megabytes, and a line nobody can send is worse than no button.
+#[tauri::command]
+fn device_recipe(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+) -> Result<Option<String>, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        let Some(device) = found.chain.devices.iter().find(|d| d.id == device_id) else {
+            return Err("that device is not on this track".to_owned());
+        };
+        Ok(ronin_app::recipe::of(device))
+    })?
+}
+
+/// ⛔ **What a pasted line would change, before it changes it** — § F-18.
+///
+/// ⚠ **This touches nothing.** A recipe that fails validation produces a
+/// sentence the panel can show and no gesture at all; `device_apply_recipe` is
+/// the only thing here that writes.
+#[tauri::command]
+fn device_recipe_preview(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: Option<String>,
+    recipe: String,
+) -> Result<ronin_app::recipe::RecipePreview, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = device.as_deref().map(parse_device).transpose()?;
+    with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        let target = device_id.and_then(|id| found.chain.devices.iter().find(|d| d.id == id));
+        ronin_app::recipe::preview(&recipe, target).map_err(|error| error.to_string())
+    })?
+}
+
+/// ⛔ **Put a pasted recipe into a device** — TASK-084.
+///
+/// ⛔ **One gesture, so one undo step.** Twelve `device_set_param` calls would
+/// take twelve presses of `Ctrl+Z` to get out of, and a producer who pasted the
+/// wrong line would have to count them.
+///
+/// ⚠ The recipe is validated by `ronin_dsp::preset` before anything is written —
+/// an unknown device, a value outside its range or a version from a newer Ronin
+/// all come back as a sentence and leave the project alone.
+#[tauri::command]
+fn device_apply_recipe(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    recipe: String,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        let target = found
+            .chain
+            .devices
+            .iter()
+            .find(|d| d.id == device_id)
+            .ok_or_else(|| "that device is not on this track".to_owned())?;
+        // ⛔ **Validated in full before a single control moves** — the format,
+        // the version, the device's name, the count, every value's own range,
+        // and that it is a recipe for THIS device.
+        let values = ronin_app::recipe::values_for(&recipe, target)?;
+        ronin_project::chain::set_params(found, device_id, values)
+            .ok_or_else(|| "that device is not on this track".to_owned())
+    })??;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
 /// ⛔ **Open a hosted plugin's own window** — TASK-071.
 ///
 /// ⚠ Loads the sandbox if it is not loaded. A producer who presses *Open* on a
@@ -3638,6 +3820,39 @@ fn pick_save(app: &tauri::AppHandle, suggested: &str) -> Option<std::path::PathB
         .file()
         .add_filter("Ronin project", &[ronin_project::file::EXTENSION])
         .set_file_name(format!("{suggested}.{}", ronin_project::file::EXTENSION))
+        .blocking_save_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
+/// Asks which chain preset to recall — TASK-084A.
+///
+/// ⚠ Its own extension, so a producer's file manager can tell a rack from a
+/// project and so the picker does not offer them a `.ronin` to load as a chain.
+fn pick_preset_open(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter(
+            "Ronin chain preset",
+            &[ronin_project::chain_preset::EXTENSION],
+        )
+        .blocking_pick_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
+/// Asks where to write one.
+fn pick_preset_save(app: &tauri::AppHandle, suggested: &str) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter(
+            "Ronin chain preset",
+            &[ronin_project::chain_preset::EXTENSION],
+        )
+        .set_file_name(format!(
+            "{suggested}.{}",
+            ronin_project::chain_preset::EXTENSION
+        ))
         .blocking_save_file()
         .and_then(|chosen| chosen.into_path().ok())
 }
@@ -4328,6 +4543,11 @@ fn main() {
             device_add,
             device_panel,
             device_set_param,
+            device_recipe,
+            device_recipe_preview,
+            device_apply_recipe,
+            chain_preset_save,
+            chain_preset_load,
             device_remove,
             device_move,
             device_set_enabled,

@@ -69,8 +69,23 @@ pub fn save(
     path: &Path,
     unknown_keys: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<(), IoError> {
-    let bytes = file::to_bytes(project, unknown_keys);
+    write_atomic(&file::to_bytes(project, unknown_keys), path)
+}
 
+/// ⛔ **Write bytes where nothing already there can be written through.**
+///
+/// ▶ **The half of [`save`] that is not about projects**, factored out so the
+/// second thing Ronin writes to a path somebody chose — a chain preset,
+/// TASK-084A — inherits every property below rather than getting a
+/// `fs::write` that has none of them. ⚠ One implementation, one answer: the
+/// rule this carries is stated in `SECURITY.md`, and a second writer that did
+/// not follow it would make that statement false without touching it.
+///
+/// ⛔ Beside the target, `O_EXCL`, `sync_all`, **then** rename over it.
+///
+/// # Errors
+/// [`IoError`], naming the path it could not write.
+pub fn write_atomic(bytes: &[u8], path: &Path) -> Result<(), IoError> {
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(disk(parent))?;
@@ -101,7 +116,7 @@ pub fn save(
             .create_new(true)
             .open(&temporary)
             .map_err(disk(&temporary))?;
-        handle.write_all(&bytes).map_err(disk(&temporary))?;
+        handle.write_all(bytes).map_err(disk(&temporary))?;
         handle.flush().map_err(disk(&temporary))?;
         handle.sync_all().map_err(disk(&temporary))?;
         Ok(())

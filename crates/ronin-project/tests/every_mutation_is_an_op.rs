@@ -206,6 +206,16 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "Moment",
     "Device",
     "DeviceChain",
+    // ⚠ **A chain preset is a FILE, and none of these three ever lives inside a
+    // `Project`** — TASK-084A. `ChainPreset` and `PresetDevice` are what gets
+    // written to disk and read back; `Loaded` is the read's result on its way to
+    // `chain::replace_chain`, which is the gesture that puts it on a track and
+    // therefore the write that goes through `apply`. ⛔ Reading a preset changes
+    // nothing at all until that gesture is committed, which is what makes the
+    // recall one undo step. See `chain_preset`.
+    "ChainPreset",
+    "PresetDevice",
+    "Loaded",
     "PluginIdentity",
     "InputRouting",
     "OutputRouting",
