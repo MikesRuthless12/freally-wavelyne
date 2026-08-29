@@ -278,6 +278,53 @@ impl LoudnessMeter {
     }
 }
 
+/// ⛔ **The left and right multipliers for a PAN** — constant power.
+///
+/// `position` runs `-1.0` (hard left) to `1.0` (hard right); `0.0` is centre.
+///
+/// ▶ **Two laws in this product, and the difference is what the signal already
+/// is.** A pan *places* a mono source: the sum of squares is 1 at every
+/// position, so a source panned across keeps its loudness, and centre is
+/// −3.01 dB on each side. A balance *tilts* something that is already stereo —
+/// see [`balance_gains`].
+///
+/// ⛔ **Applying the placing law at every summing point is how a mix loses 3 dB
+/// per bus.** A track's pan placed its signal; the group it feeds and the master
+/// above that must not place it again. That is exactly what happened the first
+/// time per-channel pan was wired, and two tests caught it.
+///
+/// ⚠ **It lives here rather than in `ronin_audio::mixer` because two crates
+/// need it**: the render graph pans strips, and `Stance` balances a signal on
+/// the audio path. `mixer` delegates. Two implementations of a pan law is two
+/// answers to "what is centre", found by A/B-ing a utility against a fader.
+#[must_use]
+pub fn pan_gains(position: f64) -> (f64, f64) {
+    let position = if position.is_nan() {
+        0.0
+    } else {
+        position.clamp(-1.0, 1.0)
+    };
+    let angle = (position + 1.0) * core::f64::consts::FRAC_PI_4;
+    (angle.cos(), angle.sin())
+}
+
+/// ⛔ **The left and right multipliers for a BALANCE** — unity at centre.
+///
+/// ⚠ Turns one side down rather than redistributing, so a stereo signal passing
+/// through a centred balance is untouched. See [`pan_gains`] for the other law
+/// and for why there are two.
+#[must_use]
+pub fn balance_gains(position: f64) -> (f64, f64) {
+    let position = if position.is_nan() {
+        0.0
+    } else {
+        position.clamp(-1.0, 1.0)
+    };
+    let left = if position <= 0.0 { 1.0 } else { 1.0 - position };
+    let right = if position >= 0.0 { 1.0 } else { 1.0 + position };
+    (left, right)
+}
+
 /// ⛔ **A correlation meter**, from a running normalised cross-product.
 ///
 /// ⚠ **Normalised, and both denominators guarded.** Silence has no correlation;

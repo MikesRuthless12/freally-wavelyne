@@ -33,9 +33,20 @@ use ts_rs::TS;
 /// shared: this crate does not depend on the project model, and the project
 /// does not depend on the DSP. `tests/domains_agree.rs` asserts the two walk in
 /// step, which is cheaper than a dependency in either direction.
+///
+/// ⛔ **It derives `TS` but does NOT export**, and the missing word is
+/// load-bearing. ▶ Both `Domain`s used to carry `#[ts(export)]` to the same
+/// path, so `src/bindings/Domain.ts` was written twice per test run and kept
+/// whichever crate finished last — the file flipped between two doc comments
+/// from one `cargo test` to the next and left the working tree dirty for no
+/// reason anybody could see. The two types are structurally identical, so one
+/// emitted file serves every binding that names either; `ronin_project` owns it
+/// because the project model is what a `.ronin` file is written from. ⚠ Adding
+/// `export` back here would not break the build — it would just make the
+/// working tree flicker again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/bindings/")]
+#[ts(export_to = "../../../src/bindings/")]
 pub enum Domain {
     /// Notes in, notes out — an arpeggiator, a chord device.
     Note,
@@ -638,6 +649,17 @@ pub trait StockDevice: Send {
     /// against a measurement. A readout each device exposed its own way would
     /// be six readouts nothing checks.
     fn reduction_db(&self) -> Option<f64> {
+        None
+    }
+
+    /// ⛔ **The correlation this device last measured**, `-1.0 ..= 1.0`, or
+    /// `None` for a device that does not meter one.
+    ///
+    /// ⚠ **A reading, not a control.** It exists so a gate can assert the
+    /// measurement against an analytic value today and AM-A3's meter can draw
+    /// the same number tomorrow — one measurement with two readers, rather than
+    /// a display that computes its own and disagrees with the DSP.
+    fn correlation(&self) -> Option<f64> {
         None
     }
 

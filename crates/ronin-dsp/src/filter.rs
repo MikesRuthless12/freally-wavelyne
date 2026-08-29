@@ -554,11 +554,18 @@ pub fn butterworth_q(index: usize, sections: usize) -> f64 {
 /// ⛔ **A Linkwitz-Riley crossover** — two identical Butterworth sections, so the
 /// low and high halves sum flat.
 ///
-/// ⚠ **The high half is polarity-inverted at LR4 and it must not be at LR8.**
-/// An even number of cascaded second-order Butterworth pairs puts the two bands
-/// 360° apart and an odd number puts them 180° apart. Getting this wrong gives
-/// a crossover that sums to a 40 dB notch at the corner, which is
-/// `Strata`'s whole realism gate.
+/// ⛔ **The high half is polarity-inverted at LR2 and must NOT be at LR4.**
+///
+/// ⚠ **This comment said the opposite of what the code does**, and the code was
+/// right — `a_linkwitz_riley_crossover_sums_flat` proves it at `sections = 2`.
+/// The arithmetic: with `D = s² + √2s + 1`, an LR4 half is `1/D²` against
+/// `s⁴/D²`, and `|1 + s⁴| = |D|²` at every `s = jω`, so the two halves sum
+/// **all-pass on their own**. An LR2 half is `1/(s+1)²` against `s²/(s+1)²`,
+/// whose sum nulls at the corner and whose *difference* is the all-pass. Hence
+/// `sections % 2 == 1`: odd counts invert, even ones must not.
+///
+/// ⛔ Getting it the wrong way round gives a crossover that sums to a deep
+/// notch at the corner, which is `Strata`'s whole realism gate.
 #[derive(Clone, Debug, Default)]
 pub struct LinkwitzRiley {
     /// The low half.
@@ -603,6 +610,160 @@ impl LinkwitzRiley {
         let low = self.low.process(input);
         let high = self.high.process(input);
         (low, if self.invert_high { -high } else { high })
+    }
+}
+
+/// ⛔ **A pair of all-pass chains 90° apart** — the analytic signal, in IIR.
+///
+/// ▶ **What it is for.** A phase rotation that is not a delay: turning a
+/// signal's phase by an arbitrary angle at *every* frequency at once. A bass
+/// guitar or a kick whose waveform is lopsided — most of its excursion on one
+/// side of zero — has several dB of headroom to gain from a rotation that
+/// changes nothing anybody can hear, and there is no way to do it with a
+/// filter, because a filter's phase shift is frequency-dependent by
+/// construction.
+///
+/// ⚠ **Two chains, neither of which is the input.** Both outputs are all-pass;
+/// what is engineered is the *difference* between their phase responses, which
+/// is held at 90° ± 0.1° from about `0.005·fs` to `0.495·fs`. So
+/// [`Hilbert::process`] at zero degrees is NOT the input — it is an all-pass
+/// version of it. ⛔ A device that offers a rotation control must bypass this
+/// network entirely at zero rather than run it at zero degrees, or a utility
+/// that claims to do nothing is quietly smearing transients. `Stance` does.
+///
+/// ⚠ **The constants here are `a²`, not `a`.** The published design gives `a`;
+/// squaring it is not a detail, because using the published numbers directly
+/// leaves the two chains 13° out at the extremes instead of 0.7° — which is a
+/// rotation control that is wrong by an eighth of a turn in the top octave and
+/// looks perfectly fine on a 1 kHz sine. Each section is
+/// `y[n] = a²·(x[n] + y[n−2]) − x[n−2]`, a second-order all-pass with no
+/// first-order term: two multiplies and no divide.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Hilbert {
+    /// The in-phase chain's sections.
+    a: [HilbertSection; HILBERT_SECTIONS],
+    /// The quadrature chain's sections.
+    b: [HilbertSection; HILBERT_SECTIONS],
+    /// ⛔ The one-sample delay the quadrature chain is designed around. Without
+    /// it the two chains are 90° apart plus half a sample, which drifts with
+    /// frequency and is exactly what the design solved for.
+    delayed: f64,
+    /// Whether the coefficients have been laid in.
+    ready: bool,
+}
+
+/// How many all-pass sections each of [`Hilbert`]'s two chains has.
+pub const HILBERT_SECTIONS: usize = 4;
+
+/// The in-phase chain's `a²` coefficients — the chain fed the DELAYED input.
+const HILBERT_A: [f64; HILBERT_SECTIONS] = [
+    0.479_400_865_588_840,
+    0.876_218_493_539_310,
+    0.976_597_589_508_199,
+    0.997_499_255_935_549,
+];
+
+/// The quadrature chain's `a²` coefficients — the chain fed the input direct.
+const HILBERT_B: [f64; HILBERT_SECTIONS] = [
+    0.161_758_498_367_701,
+    0.733_028_932_341_490,
+    0.945_349_700_329_113,
+    0.990_599_156_684_529,
+];
+
+/// One second-order all-pass with no first-order term.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HilbertSection {
+    /// `a²`.
+    coefficient: f64,
+    /// `x[n−1]`, `x[n−2]`.
+    input: [f64; 2],
+    /// `y[n−1]`, `y[n−2]`.
+    output: [f64; 2],
+}
+
+impl HilbertSection {
+    /// One sample through.
+    fn process(&mut self, input: f64) -> f64 {
+        let out = self
+            .coefficient
+            .mul_add(input + self.output[1], -self.input[1]);
+        self.input[1] = self.input[0];
+        self.input[0] = input;
+        self.output[1] = self.output[0];
+        self.output[0] = out;
+        out
+    }
+
+    /// Empty it.
+    fn reset(&mut self) {
+        self.input = [0.0; 2];
+        self.output = [0.0; 2];
+    }
+}
+
+impl Hilbert {
+    /// A pair with its coefficients laid in and its state empty.
+    ///
+    /// ⚠ **Rate-independent**, unlike every other filter here: the design is in
+    /// normalised frequency, so 44.1 kHz and 96 kHz get the same 90° across the
+    /// same *fraction* of the band. That is the right answer for a phase
+    /// rotation and it is worth saying, because it is the only primitive in
+    /// this module that does not take a sample rate.
+    #[must_use]
+    pub fn new() -> Self {
+        let mut pair = Self::default();
+        for (section, coefficient) in pair.a.iter_mut().zip(HILBERT_A) {
+            section.coefficient = coefficient;
+        }
+        for (section, coefficient) in pair.b.iter_mut().zip(HILBERT_B) {
+            section.coefficient = coefficient;
+        }
+        pair.ready = true;
+        pair
+    }
+
+    /// Empty both chains.
+    pub fn reset(&mut self) {
+        for section in &mut self.a {
+            section.reset();
+        }
+        for section in &mut self.b {
+            section.reset();
+        }
+        self.delayed = 0.0;
+    }
+
+    /// One sample in; the in-phase and quadrature pair out.
+    ///
+    /// ⚠ `(in_phase, quadrature)`, where the quadrature output **leads** the
+    /// in-phase one by 90° — measured, and asserted by
+    /// `the_hilbert_pair_is_ninety_degrees_apart_across_the_band`. Both are
+    /// all-pass; see the type's note.
+    pub fn process(&mut self, input: f64) -> (f64, f64) {
+        if !self.ready {
+            return (input, 0.0);
+        }
+        let mut in_phase = self.delayed;
+        for section in &mut self.a {
+            in_phase = section.process(in_phase);
+        }
+        let mut quadrature = input;
+        for section in &mut self.b {
+            quadrature = section.process(quadrature);
+        }
+        self.delayed = input;
+        (in_phase, quadrature)
+    }
+
+    /// ⛔ **One sample, rotated by `radians`.**
+    ///
+    /// ⚠ The whole point is that the magnitude does not change. A rotation is a
+    /// unit-modulus multiply on the analytic signal, so `cos` against `sin` on
+    /// a quadrature pair is exactly it.
+    pub fn rotate(&mut self, input: f64, radians: f64) -> f64 {
+        let (in_phase, quadrature) = self.process(input);
+        radians.cos().mul_add(in_phase, radians.sin() * quadrature)
     }
 }
 
@@ -920,6 +1081,93 @@ mod tests {
             let taps = taps_filter.process_taps(input);
             let low = low_only.process(input);
             assert!((taps.low - low).abs() < 1e-12);
+        }
+    }
+
+    /// The phase of `signal` at `freq_hz`, in degrees.
+    fn phase_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
+        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+        let mut real = 0.0;
+        let mut imag = 0.0;
+        for (n, value) in signal.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = omega * n as f64;
+            real += value * phase.cos();
+            imag -= value * phase.sin();
+        }
+        imag.atan2(real).to_degrees()
+    }
+
+    /// The magnitude of `signal` at `freq_hz`.
+    fn magnitude_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
+        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+        let mut real = 0.0;
+        let mut imag = 0.0;
+        for (n, value) in signal.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = omega * n as f64;
+            real += value * phase.cos();
+            imag -= value * phase.sin();
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let length = signal.len() as f64;
+        2.0 * real.hypot(imag) / length
+    }
+
+    #[test]
+    fn the_hilbert_pair_is_ninety_degrees_apart_across_the_band() {
+        // ⛔ **The one property the network exists for.** ⚠ And the one that
+        // passes at 1 kHz whatever the coefficients are: the published design
+        // gives `a`, and feeding those numbers in as `a²` leaves the pair 13°
+        // out at the extremes while looking perfect in the middle. So this
+        // probes the ENDS of the band, which is where a wrong constant shows.
+        let mut worst: f64 = 0.0;
+        for probe in [240.0, 500.0, 1_000.0, 4_000.0, 10_000.0, 18_000.0, 22_000.0] {
+            let mut pair = Hilbert::new();
+            let frames = 16_384;
+            let mut in_phase = Vec::with_capacity(frames);
+            let mut quadrature = Vec::with_capacity(frames);
+            for n in 0..frames {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * probe * n as f64 / RATE;
+                let (i, q) = pair.process(phase.sin());
+                in_phase.push(i);
+                quadrature.push(q);
+            }
+            // ⚠ The second half only: the chains have to settle.
+            let settled = frames / 2;
+            let difference = phase_at(&quadrature[settled..], probe, RATE)
+                - phase_at(&in_phase[settled..], probe, RATE);
+            let normalised = (difference + 540.0) % 360.0 - 180.0;
+            worst = worst.max((normalised.abs() - 90.0).abs());
+        }
+        assert!(worst < 1.0, "the pair was {worst:.3}° off 90° at its worst");
+    }
+
+    #[test]
+    fn a_rotation_does_not_change_the_level() {
+        // ⛔ **What makes a phase rotation usable at all.** A producer reaches
+        // for one to buy headroom on a lopsided waveform; one that changed the
+        // level would just be a gain with a confusing name.
+        for degrees in [0.0, 45.0, 90.0, 135.0, 180.0, -60.0] {
+            for probe in [80.0, 1_000.0, 9_000.0] {
+                let mut pair = Hilbert::new();
+                let frames = 16_384;
+                let radians = f64::to_radians(degrees);
+                let out: Vec<f64> = (0..frames)
+                    .map(|n| {
+                        #[allow(clippy::cast_precision_loss)]
+                        let phase = core::f64::consts::TAU * probe * n as f64 / RATE;
+                        pair.rotate(0.5 * phase.sin(), radians)
+                    })
+                    .collect();
+                let measured = magnitude_at(&out[frames / 2..], probe, RATE);
+                let db = 20.0 * (measured / 0.5).log10();
+                assert!(
+                    db.abs() < 0.1,
+                    "{degrees}° at {probe} Hz moved the level by {db:.4} dB"
+                );
+            }
         }
     }
 

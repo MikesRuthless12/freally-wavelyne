@@ -16,17 +16,33 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔ **Sixteen of the seventy-five are built.** The roster is 75 and the honest
+⛔ **Nineteen of the seventy-five are built.** The roster is 75 and the honest
 figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
 are asserted in the code so neither can drift from a document. The other
-fifty-nine appear in the browser named and greyed, with no controls at all — a
+fifty-six appear in the browser named and greyed, with no controls at all — a
 control list without the DSP that gives its numbers meaning would be invented
 ranges that look authoritative.
 
-**The sixteen:** `Whetstone` and `Hilt` (equalisers), `Vise`, `Weld`, `Parry`
-and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp` and `Fold` (drive), `Peen`
-and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter), `Crucible`
-(instrument).
+**The nineteen:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`, `Weld`,
+`Strata`, `Parry` and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp` and `Fold`
+(drive), `Peen` and `Quench` (shaping), `Relay` and `Veer` (time), `Edge`
+(filter), `Stance` (utility), `Crucible` (instrument).
+
+- **`Temper` boosts and cuts the same frequency and does not cancel.** That is
+  the whole point of a passive program equaliser and it is the part every
+  imitation built from a parametric gets wrong: the boost and the cut share the
+  inductor, so 6 dB of each at 100 Hz leaves **+2.0 dB** underneath and a
+  **−1.4 dB** dip at 180 Hz rather than a flat line.
+- **`Strata` splits four bands that sum back to what went in.** Within
+  **0.01 dB** across every crossover region, which takes all-pass corrections on
+  the bands that skipped a crossover — without them a multiband processor combs
+  in exactly the places it exists to work on. Each band compresses downward and
+  lifts upward from **one** detector, so the two halves cannot disagree.
+- **`Stance` is bit-identical when you have not asked it for anything.** Not
+  "close enough" — the same numbers out as in. Every stage is skipped rather
+  than run at unity, because a phase rotator and a crossover are all-pass
+  networks, and an all-pass left running smears every transient on the track for
+  a control nobody touched.
 
 - **They make a sound in the application, not only in a test.** A device on a
   track is built when the render plan is, runs between the strip's sum and its
@@ -78,17 +94,28 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Sixty devices.** The instruments, the note devices, the seventeen signature
-  devices and thirteen of the core effects are declared and not written.
+- **Fifty-six devices.** The instruments, the note devices, the seventeen
+  signature devices and ten of the core effects are declared and not written.
+- **`Strata` has no linear-phase crossover mode**, where its specification asks
+  for one at 4096 taps and 2048 samples of latency. So there is no Filter Mode
+  selector on the panel either — a selector with one working position is worse
+  than an absent one. The magnitude criterion is met on the LR4 path; the ±0.5°
+  phase criterion belongs to the mode that is not here, and an LR4 tree cannot
+  meet it.
+- **`Temper` models the passive network's behaviour rather than solving it.**
+  The interaction a producer reaches for is measured against the specification's
+  own numbers; the fourth-order nodal state-space underneath it is not the
+  circuit, and its drive stage is an oversampled nonlinearity rather than a
+  valve stage with a supply of its own.
 - **`Whetstone` has four bands and no linear-phase path**, where its
   specification asks for twelve and both phase modes.
 - **The analyser, the gain-reduction trace and the metering displays.** The
   measurement layer underneath them is built and calibrated — a −20 dBFS sine
   at 1 kHz reads −20 dB — and nothing draws it yet.
-- **The six stereo devices.** `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and
-  `Vault` were *blocked* rather than unwritten until the stereo pass above; the
-  graph they were waiting for is here, and they are now simply unwritten, like
-  the other fifty-three.
+- **The stereo devices that were blocked are not any more.** `Stance`,
+  `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` were waiting on a render graph
+  with two channels rather than on anybody's time. That graph is here and
+  `Stance` is built; the other five are now simply unwritten, like the rest.
 - **The control labels are in English on every panel in every language.**
   Translating them is a translation pass rather than a code change, and adding
   English text to seventeen catalogs is precisely what the locale gate forbids.

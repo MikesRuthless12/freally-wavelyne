@@ -41,8 +41,6 @@
 //! explicit. [`Mixer::to_graph`] builds from `parent`, so the tree shape is what
 //! makes this true rather than a rule the graph-builder follows.
 
-use std::f32::consts::FRAC_PI_4;
-
 use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
 
 /// A channel, stable across graph rebuilds.
@@ -106,16 +104,15 @@ pub fn linear_to_db(linear: f32) -> f32 {
 /// above that must not place it again. That is exactly what happened the first
 /// time per-channel pan was wired: a centred track came out 3 dB down because
 /// the master panned it a second time, and two tests caught it.
+///
+/// ⚠ **Delegates to `ronin_dsp::level`**, which is where both laws live: the
+/// graph pans strips and `Stance` balances on the audio path, and two
+/// implementations is two answers to "what is centre".
 #[must_use]
 pub fn balance_gains(pan: f32) -> (f32, f32) {
-    let pan = if pan.is_nan() {
-        0.0
-    } else {
-        pan.clamp(-1.0, 1.0)
-    };
-    let left = if pan <= 0.0 { 1.0 } else { 1.0 - pan };
-    let right = if pan >= 0.0 { 1.0 } else { 1.0 + pan };
-    (left, right)
+    let (left, right) = ronin_dsp::level::balance_gains(f64::from(pan));
+    #[allow(clippy::cast_possible_truncation)]
+    (left as f32, right as f32)
 }
 
 /// The left and right multipliers for a pan position.
@@ -124,17 +121,13 @@ pub fn balance_gains(pan: f32) -> (f32, f32) {
 ///
 /// ⛔ **The one pan law in the product.** See the module comment: constant
 /// power, −3.01 dB at centre.
+///
+/// ⚠ **Delegates to `ronin_dsp::level`** — see [`balance_gains`].
 #[must_use]
 pub fn pan_gains(pan: f32) -> (f32, f32) {
-    let pan = if pan.is_nan() {
-        0.0
-    } else {
-        pan.clamp(-1.0, 1.0)
-    };
-    // Map −1..1 onto 0..π/2 and take cosine/sine. The sum of squares is 1 at
-    // every position, which is what "constant power" is.
-    let angle = (pan + 1.0) * FRAC_PI_4;
-    (angle.cos(), angle.sin())
+    let (left, right) = ronin_dsp::level::pan_gains(f64::from(pan));
+    #[allow(clippy::cast_possible_truncation)]
+    (left as f32, right as f32)
 }
 
 /// What a channel is for.

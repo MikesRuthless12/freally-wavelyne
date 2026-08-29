@@ -28,7 +28,9 @@ mod drive;
 mod dynamics;
 mod eq;
 pub mod instrument;
+mod multiband;
 mod resonant;
+mod stereo;
 mod time;
 
 /// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
@@ -36,8 +38,10 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
     Some(match spec.type_id {
         "whetstone" => Box::new(eq::Whetstone::new(spec)) as Box<dyn StockDevice>,
         "hilt" => Box::new(eq::Hilt::new(spec)),
+        "temper" => Box::new(eq::Temper::new(spec)),
         "vise" => Box::new(dynamics::Vise::new(spec)),
         "weld" => Box::new(dynamics::Weld::new(spec)),
+        "strata" => Box::new(multiband::Strata::new(spec)),
         "parry" => Box::new(dynamics::Parry::new(spec)),
         "ceiling" => Box::new(dynamics::Ceiling::new(spec)),
         "peen" => Box::new(dynamics::Peen::new(spec)),
@@ -49,6 +53,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "relay" => Box::new(time::Relay::new(spec)),
         "veer" => Box::new(time::Veer::new(spec)),
         "edge" => Box::new(resonant::Edge::new(spec)),
+        "stance" => Box::new(stereo::Stance::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })

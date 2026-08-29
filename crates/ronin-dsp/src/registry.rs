@@ -1481,6 +1481,528 @@ const CRUCIBLE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// `Strata`'s controls: three crossovers, then a block of seven per band, then
+/// the two global ones.
+///
+/// ⛔ **The per-band blocks are seven wide and `devices::multiband::band_base`
+/// is the only place that arithmetic lives.** Thirty-three controls indexed by
+/// hand is thirty-three chances to point the third band's threshold at the
+/// second band's release, which is a device that works and is wrong.
+///
+/// ⚠ **Ratio Up defaults to 1:1**, which is off. Upward compression is the half
+/// of this device that flatters a mix and ruins one, and a producer who opens it
+/// should hear their own signal until they ask for something else.
+const STRATA_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "crossover_1",
+        "Crossover 1",
+        Unit::Hertz,
+        30.0,
+        500.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_2",
+        "Crossover 2",
+        Unit::Hertz,
+        200.0,
+        3_000.0,
+        800.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "crossover_3",
+        "Crossover 3",
+        Unit::Hertz,
+        1_500.0,
+        16_000.0,
+        5_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    // ── Band 1, Low ───────────────────────────────────────────
+    ParamSpec::new(
+        "band1_threshold",
+        "Low Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band1_ratio_down",
+        "Low Ratio Down",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band1_ratio_up",
+        "Low Ratio Up",
+        Unit::Ratio,
+        1.0,
+        10.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band1_attack",
+        "Low Attack",
+        Unit::Milliseconds,
+        0.1,
+        300.0,
+        10.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band1_release",
+        "Low Release",
+        Unit::Milliseconds,
+        5.0,
+        2_000.0,
+        150.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band1_gain",
+        "Low Gain",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("band1_state", "Low", STRATA_STATES, 0.0),
+    // ── Band 2, Low Mid ───────────────────────────────────────────
+    ParamSpec::new(
+        "band2_threshold",
+        "Low Mid Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band2_ratio_down",
+        "Low Mid Ratio Down",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band2_ratio_up",
+        "Low Mid Ratio Up",
+        Unit::Ratio,
+        1.0,
+        10.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band2_attack",
+        "Low Mid Attack",
+        Unit::Milliseconds,
+        0.1,
+        300.0,
+        10.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band2_release",
+        "Low Mid Release",
+        Unit::Milliseconds,
+        5.0,
+        2_000.0,
+        150.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band2_gain",
+        "Low Mid Gain",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("band2_state", "Low Mid", STRATA_STATES, 0.0),
+    // ── Band 3, High Mid ───────────────────────────────────────────
+    ParamSpec::new(
+        "band3_threshold",
+        "High Mid Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band3_ratio_down",
+        "High Mid Ratio Down",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band3_ratio_up",
+        "High Mid Ratio Up",
+        Unit::Ratio,
+        1.0,
+        10.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band3_attack",
+        "High Mid Attack",
+        Unit::Milliseconds,
+        0.1,
+        300.0,
+        10.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band3_release",
+        "High Mid Release",
+        Unit::Milliseconds,
+        5.0,
+        2_000.0,
+        150.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band3_gain",
+        "High Mid Gain",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("band3_state", "High Mid", STRATA_STATES, 0.0),
+    // ── Band 4, High ───────────────────────────────────────────
+    ParamSpec::new(
+        "band4_threshold",
+        "High Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "band4_ratio_down",
+        "High Ratio Down",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        2.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band4_ratio_up",
+        "High Ratio Up",
+        Unit::Ratio,
+        1.0,
+        10.0,
+        1.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band4_attack",
+        "High Attack",
+        Unit::Milliseconds,
+        0.1,
+        300.0,
+        10.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "band4_release",
+        "High Release",
+        Unit::Milliseconds,
+        5.0,
+        2_000.0,
+        150.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "band4_gain",
+        "High Gain",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("band4_state", "High", STRATA_STATES, 0.0),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// What a `Strata` band's state selector offers.
+///
+/// ⚠ **Not a switch**, so `Params::on` is not what reads it — and "Off" is not
+/// one of the three, because a band is never off: it is heard, silenced, or the
+/// only one heard.
+const STRATA_STATES: &[&str] = &["Normal", "Mute", "Solo"];
+
+/// `Temper`'s controls, in panel order.
+///
+/// ⛔ **Boost and Cut are both positive numbers**, and that is the panel a
+/// passive program equaliser has: you turn the boost up and you turn the cut up,
+/// and what you get is not their difference. See `TEMPER_CUT_SPREAD` for why.
+/// ⚠ A cut control that went negative would read as a boost with a minus sign,
+/// which is the one thing this device is not.
+const TEMPER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "low_boost",
+        "Low Boost",
+        Unit::Decibels,
+        0.0,
+        14.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Decibels,
+        0.0,
+        14.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("low_freq", "Low Frequency", TEMPER_LOW_LABELS, 3.0),
+    ParamSpec::new(
+        "bandwidth",
+        "Bandwidth",
+        Unit::None,
+        0.3,
+        3.0,
+        0.7,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "high_boost",
+        "High Boost",
+        Unit::Decibels,
+        0.0,
+        14.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("boost_band", "Boost Band", TEMPER_BOOST_LABELS, 4.0),
+    ParamSpec::new(
+        "high_cut",
+        "High Cut",
+        Unit::Decibels,
+        0.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "high_cut_freq",
+        "High Cut Frequency",
+        TEMPER_CUT_LABELS,
+        1.0,
+    ),
+    ParamSpec::new(
+        "drive",
+        "Drive",
+        Unit::Decibels,
+        0.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    // ⚠ **Not a switch**, so `Params::on` is not what reads it — it is a
+    // genuine either/or over two bases, like `Vise`'s topology.
+    ParamSpec::choice("mid_side", "Processing", &["Left/Right", "Mid/Side"], 0.0),
+    ParamSpec::new(
+        "output",
+        "Output Trim",
+        Unit::Decibels,
+        -18.0,
+        18.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// The labels on `Temper`'s low-frequency selector.
+///
+/// ⚠ **The labels and the frequencies they name are two lists**, and
+/// `the_selector_labels_name_the_frequencies_the_dsp_uses` asserts they agree.
+/// A device whose panel says 60 Hz and whose filter sits at 100 is one nobody
+/// can find by ear.
+const TEMPER_LOW_LABELS: &[&str] = &["20 Hz", "30 Hz", "60 Hz", "100 Hz"];
+/// The labels on its high-boost selector.
+const TEMPER_BOOST_LABELS: &[&str] = &[
+    "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz",
+];
+/// The labels on its high-cut selector.
+const TEMPER_CUT_LABELS: &[&str] = &["5 kHz", "10 kHz", "20 kHz"];
+
+/// `Stance`'s controls, in panel order.
+///
+/// ⚠ **Balance is not a pan and Width is not a balance**, and the three sit
+/// beside each other on the panel because a producer reaches for whichever one
+/// matches the problem. See `crate::level::balance_gains`.
+const STANCE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "gain",
+        "Gain",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "balance",
+        "Balance",
+        Unit::None,
+        -1.0,
+        1.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⛔ **The minimum IS off**, and the panel says so by saying 20 Hz: there
+    // is nothing on a record below it to fold. See `Stance::folding`, which
+    // skips the crossover there rather than running an all-pass for nothing.
+    ParamSpec::new(
+        "mono_below",
+        "Mono Below",
+        Unit::Hertz,
+        20.0,
+        400.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "mid_trim",
+        "Mid Trim",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "side_trim",
+        "Side Trim",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("invert_l", "Invert L", &["Off", "On"], 0.0),
+    ParamSpec::choice("invert_r", "Invert R", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "rotate",
+        "Phase Rotate",
+        Unit::Degrees,
+        -180.0,
+        180.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("swap", "Swap L/R", &["Off", "On"], 0.0),
+    // ⚠ **Off by default**, which is not taste: a utility that is not
+    // bit-transparent at its defaults is a utility a producer cannot trust to
+    // do only the one thing they reached for.
+    ParamSpec::choice("dc_filter", "DC Filter", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "meter_time",
+        "Meter Time",
+        Unit::Milliseconds,
+        10.0,
+        1_000.0,
+        300.0,
+        Taper::Logarithmic,
+        0,
+    ),
+];
+
 /// ⛔ **Every stock device Ronin ships.** § 5 gate 11 counts this.
 ///
 /// ⚠ In roster order: the 28 core effects, the 17 signature devices, the 16
@@ -1511,8 +2033,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "passive-style program EQ",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: TEMPER_PARAMS,
     },
     DeviceSpec {
         type_id: "vise",
@@ -1538,8 +2060,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "four-band multiband dynamics",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: STRATA_PARAMS,
     },
     DeviceSpec {
         type_id: "parry",
@@ -1736,8 +2258,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "gain, width and mono-fold utility",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: STANCE_PARAMS,
     },
     DeviceSpec {
         type_id: "waypoint",
@@ -2457,7 +2979,7 @@ mod tests {
         // the only thing left between these six and `Built` is writing them.
         // ⛔ **This test is meant to be DELETED, one name at a time**, as each
         // is written — not amended to keep passing.
-        for type_id in ["stance", "chamber", "foil", "coil", "shoal", "vault"] {
+        for type_id in ["chamber", "foil", "coil", "shoal", "vault"] {
             let spec = find(type_id).expect("in the roster");
             assert_eq!(spec.status, Status::Declared, "{type_id}");
         }
