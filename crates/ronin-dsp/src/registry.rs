@@ -4053,6 +4053,155 @@ const VAULT_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// `Cleave`'s controls, in panel order.
+///
+/// ⚠ **The two median windows are not controls.** § 2 names 9 frames and 17
+/// bins, and a median over a window a producer could move would need a sort per
+/// bin per frame. What the controls scale is how the score is *used*.
+const CLEAVE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "split",
+        "Split",
+        Unit::Percent,
+        5.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "transient_gain",
+        "Transient Gain",
+        Unit::Decibels,
+        -40.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tonal_gain",
+        "Tonal Gain",
+        Unit::Decibels,
+        -40.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "transient_drive",
+        "Transient Drive",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "tonal_drive",
+        "Tonal Drive",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("listen", "Listen", &["Both", "Transient", "Tonal"], 0.0),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Strand`'s controls, in panel order.
+const STRAND_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "partials",
+        "Partials",
+        &["16", "32", "48", "64", "80", "96", "112", "128"],
+        3.0,
+    ),
+    ParamSpec::new(
+        "threshold",
+        "Threshold",
+        Unit::Decibels,
+        -90.0,
+        -20.0,
+        -60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "stretch",
+        "Freq Stretch",
+        Unit::Percent,
+        -50.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "odd_even",
+        "Odd / Even",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "residue",
+        "Residue",
+        Unit::Decibels,
+        -90.0,
+        0.0,
+        -12.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch",
+        "Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "blur",
+        "Blur",
+        Unit::Percent,
+        0.0,
+        95.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
 /// `Oxide`'s controls, in panel order.
 ///
 /// ⚠ **Speed is a selector and not a knob**, because a transport has three
@@ -5228,8 +5377,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "splits hits from tone, processes each apart",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: CLEAVE_PARAMS,
     },
     DeviceSpec {
         type_id: "strand",
@@ -5237,8 +5386,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "rebuilds a sound from its tracked partials",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: STRAND_PARAMS,
     },
     DeviceSpec {
         type_id: "bevel",

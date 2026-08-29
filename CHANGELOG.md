@@ -17,12 +17,12 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
 ⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
-devices, four instruments and nine of the seventeen signature devices —
-fifty-two of the seventy-five. ▶ The core 28 is the whole of what the
+devices, four instruments and eleven of the seventeen signature devices —
+fifty-four of the seventy-five. ▶ The core 28 is the whole of what the
 specification calls "everything a producer needs to finish a record without
 reaching for somebody else's plugin". The roster is 75 and the honest figure is
 what `ronin_dsp::registry::implemented_count()` answers; both numbers are
-asserted in the code so neither can drift from a document. The other twenty-three
+asserted in the code so neither can drift from a document. The other twenty-one
 appear in the browser named and greyed, with no controls at all — a control list
 without the DSP that gives its numbers meaning would be invented ranges that
 look authoritative.
@@ -36,7 +36,7 @@ look authoritative.
 `Hone`, `Weight`, `Hold`, `Scatter`, `Trail`, `Hand`, `Approach`, `Rake`,
 `Turn`. **Percussion:** `Skin`, `Bronze`, `Sideband`.
 **Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
-`Skywave`, `Toll`, `Vault`.
+`Skywave`, `Toll`, `Vault`, `Cleave`, `Strand`.
 
 ### Added — the devices no plugin could be (Phase 7, AM-C)
 
@@ -71,6 +71,12 @@ one undoable operation rather than a gamble. `Feint`, `Wear` and `Skywave`.
 - **`Vault` computes a reverb from a room in metres.** The dimensions decide the
   reflections' arrival times and the tank's line lengths: a forty-metre room's
   first reflection really does arrive four times later than a three-metre one.
+- **`Cleave` separates the hits from the tone**, by asking of every point in the
+  spectrum whether it is loud *now* and quiet a moment either side — a hit — or
+  loud *here* and quiet a bin either side — a note. It needs no threshold and
+  nothing to learn: it is a statement about the shape of the sound.
+- **`Strand` rebuilds a sound out of the partials it can find in it**, so the
+  breath and the bow noise can be turned down separately from the notes.
 
 ### Added — three drum voices that are modelled, not sampled (Phase 7, SP-02)
 
@@ -227,15 +233,19 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Twenty-three devices**: the nine remaining instruments, eight signature
-  devices, five note devices and one utility. ⚠ **Every core effect is built**,
-  and every one of the twenty-three has a written reason rather than a shrug.
-- **Eight signature devices are blocked on things a device cannot see.**
-  `Quarry`, `Herald`, `Rein`, `Ply` and `Sift` read other tracks' audio, another
-  track's notes or a marked region of the timeline. `Bevel` morphs between two
-  full effect chains and a device cannot contain a device. `Cleave` and `Strand`
-  need a short-time Fourier transform the crate does not have yet — the only two
-  of the eight that are a missing primitive rather than a missing seam.
+- **Twenty-one devices**: nine instruments, six signature devices, five note
+  devices and one wrapper. ⚠ **Every core effect is built**, and every one of the
+  twenty-one has a written reason rather than a shrug.
+- **Six signature devices are blocked on things a device cannot see.** `Quarry`,
+  `Herald`, `Rein`, `Ply` and `Sift` read other tracks' audio, another track's
+  notes or a marked region of the timeline. `Bevel` morphs between two full
+  effect chains, and a device cannot contain a device.
+- **`Strand` transposes by moving bins rather than with a phase vocoder**, where
+  its specification asks for phase-continuous oscillators — so a transposed
+  partial lands on the nearest bin centre and is smeared rather than clean. It
+  runs at 1024 points where the specification asks for 4096, because the
+  transform is shared with `Cleave`, whose transient work needs the shorter
+  window and two window sizes would be two overlap-adds.
 - ⛔ **The seven sample-based instruments are blocked on a seam, not on time.**
   `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` all play
   a *file*, and there is no way to hand a stock device one: a device is built

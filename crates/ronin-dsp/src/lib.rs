@@ -58,6 +58,7 @@ pub mod registry;
 pub mod ring;
 pub mod rng;
 pub mod shaper;
+pub mod stft;
 pub mod testing;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

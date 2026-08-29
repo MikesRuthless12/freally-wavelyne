@@ -37,6 +37,7 @@ mod percussion;
 mod resonant;
 mod reverb;
 mod space;
+mod spectral;
 mod stereo;
 mod time;
 mod timeline;
@@ -95,6 +96,8 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "skywave" => Box::new(character::Skywave::new(spec)),
         "toll" => Box::new(space::Toll::new(spec)),
         "vault" => Box::new(space::Vault::new(spec)),
+        "cleave" => Box::new(spectral::Cleave::new(spec)),
+        "strand" => Box::new(spectral::Strand::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })
