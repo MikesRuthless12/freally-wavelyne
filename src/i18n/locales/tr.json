@@ -45,6 +45,8 @@
     "bypassWhy": "Aygıtı bellekten kaldırmadan kapatır. Gecikmesi dengelenmeye devam eder, böylece başka hiçbir şey kaymaz.",
     "chainLatency": "Bu zincir parçayı {{samples}} örnek ({{ms}} ms) geciktiriyor.",
     "collapse": "Daralt",
+    "curveFor": "{{name}} eğrisi",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Bir aygıtı buraya bırakın",
     "empty": "Bu parçada henüz bir şey yok. Dosya gezgininden bir eklenti ekleyin.",
     "expand": "Genişlet",

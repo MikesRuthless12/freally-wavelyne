@@ -19,6 +19,24 @@
 //! `log(value/min)/log(max/min)` would be the second opinion once more. The
 //! knob is handed a number in `0.0 ..= 1.0` and hands one back.
 //!
+//! ## ⛔ The curve is the device's own, and so is every number on the panel
+//!
+//! ▶ § 3.5: *"the curve the device applies draws on the same axes as the
+//! spectrum, not beside it."* [`DevicePanelView::curve`] is
+//! `StockDevice::curve_db_at` sampled on `ronin_dsp::fft`'s drawn axis — the
+//! same function the DSP's own gate measures against real audio, and the same
+//! axis a spectrum would be drawn on. A front end that redrew a filter's
+//! response from its controls would be a second answer to one question.
+//!
+//! ## ⚠ The honest limit: the trace is not LIVE yet
+//!
+//! [`DevicePanelView::reduction_db`] and [`DevicePanelView::correlation`] are
+//! read from a device built here and asked once — so they are its **resting**
+//! values, which is what a panel opened before the transport rolls should show.
+//! A live trace needs a tap on the engine's own instance of the device pushing
+//! into a lock-free ring, which is real work and is not done. ⛔ Said here
+//! rather than left for somebody to wonder why the needle never moves.
+//!
 //! ## ⚠ The honest limit: these labels are not localised yet
 //!
 //! § 3.4 of the device standard requires every control label in all eighteen
@@ -35,6 +53,28 @@ use ronin_project::id::DeviceId;
 use ronin_project::track::{Device, DeviceKind};
 use serde::Serialize;
 use ts_rs::TS;
+
+/// ⛔ **The curve a device applies, on the drawn axis.**
+///
+/// ▶ **§ 3.5: "the curve the device applies draws on the same axes as the
+/// spectrum, not beside it. An EQ curve floating above its own analyser is two
+/// pictures of one thing."** They can only share axes if they share a sampling,
+/// so both come from `ronin_dsp::fft::axis_hz` and both are computed here.
+///
+/// ⛔ **And it is the DEVICE'S OWN curve**, from
+/// `ronin_dsp::device::StockDevice::curve_db_at` — the same function the DSP's
+/// gates measure against. A front end that redrew a filter's response from its
+/// controls would be the second answer, and the two would part company the first
+/// time a Q was interpreted differently.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct CurvePoint {
+    /// Where on the axis, in hertz.
+    pub hz: f64,
+    /// What the device does there, in decibels.
+    pub db: f64,
+}
 
 /// One control, as its knob needs it.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
@@ -112,6 +152,21 @@ pub struct DevicePanelView {
     pub latency_ms: f64,
     /// Its controls, in panel order.
     pub params: Vec<PanelParam>,
+    /// ⛔ **The response it applies**, or empty for a device that draws none.
+    ///
+    /// ⚠ Sampled on `ronin_dsp::fft`'s drawn axis so it lines up with a
+    /// spectrum — see [`CurvePoint`].
+    pub curve: Vec<CurvePoint>,
+    /// ⛔ **How much this device is taking off right now**, in decibels, or
+    /// `None` for one that is not a dynamics device.
+    ///
+    /// ⚠ **The gain the DSP actually applied**, not a number drawn from the
+    /// settings — § 3.5 is explicit that a trace computed from the controls is a
+    /// picture of the panel rather than of the sound.
+    pub reduction_db: Option<f64>,
+    /// ⛔ **What it last measured the correlation to be**, `-1.0 ..= 1.0`, or
+    /// `None`. See `ronin_dsp::device::StockDevice::correlation`.
+    pub correlation: Option<f64>,
 }
 
 /// The name a taper goes by across the seam.
@@ -192,6 +247,47 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
             panel_param(param, value)
         })
         .collect();
+    // ⛔⛔ **THE CURVE COMES FROM THE DEVICE ITSELF.**
+    //
+    // ▶ A device is built here, at this rate, with this producer's settings, and
+    // asked what it does at each point of the drawn axis. That is
+    // `StockDevice::curve_db_at` — the same function `curve_matches_audio`
+    // measures against actual audio. Redrawing a filter's response in
+    // TypeScript from its controls would be a second answer to one question,
+    // and the two would part company the first time a Q was read differently.
+    //
+    // ⚠ **Built and thrown away.** The panel is drawn on a gesture, not per
+    // block; constructing a device to ask it one question costs a few
+    // microseconds off the audio thread and keeps the panel from holding a
+    // handle on something the engine owns.
+    let rate = if sample_rate == 0 {
+        48_000.0
+    } else {
+        f64::from(sample_rate)
+    };
+    let mut curve = Vec::new();
+    let mut reduction_db = None;
+    let mut correlation = None;
+    if let Some(mut built) = ronin_dsp::registry::build(type_id, rate, 512) {
+        for (index, value) in device.params.iter().enumerate() {
+            built.set_param(index, *value);
+        }
+        if built.curve_db_at(1_000.0).is_some() {
+            curve = (0..ronin_dsp::fft::AXIS_POINTS)
+                .filter_map(|index| {
+                    let hz = ronin_dsp::fft::axis_hz(index);
+                    built.curve_db_at(hz).map(|db| CurvePoint { hz, db })
+                })
+                .collect();
+        }
+        // ⚠ A freshly built device has processed nothing, so these are its
+        // resting values — which is what a panel opened before the transport
+        // rolls should show. The live trace arrives with the engine's tap; see
+        // the module note.
+        reduction_db = built.reduction_db();
+        correlation = built.correlation();
+    }
+
     Some(DevicePanelView {
         id: device.id,
         type_id: type_id.clone(),
@@ -204,6 +300,9 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
             f64::from(device.latency_samples) * 1_000.0 / f64::from(sample_rate)
         },
         params,
+        curve,
+        reduction_db,
+        correlation,
     })
 }
 
@@ -350,6 +449,65 @@ mod tests {
         let spec = ronin_dsp::registry::find("hilt").expect("in the roster");
         assert!((panel.params[0].value - spec.params[0].max).abs() < f64::EPSILON);
         assert!((panel.params[0].travel - 1.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn an_equaliser_hands_its_panel_the_curve_it_applies() {
+        // ⛔⛔ § 3.5: *"the curve the device applies draws on the same axes as
+        // the spectrum."* ▶ It comes from `StockDevice::curve_db_at` — the same
+        // function the DSP measures against real audio — rather than from a
+        // TypeScript twin of the filter design, which would be a second answer
+        // to one question.
+        let mut device = stock("hilt");
+        // Low shelf at +12 dB, which is control index 1.
+        device.params = vec![16.0, 12.0, 100.0];
+        let view = device_panel_at(&device).expect("hilt draws a panel");
+        assert_eq!(view.curve.len(), ronin_dsp::fft::AXIS_POINTS);
+
+        let at = |hz: f64| -> f64 {
+            view.curve
+                .iter()
+                .min_by(|a, b| (a.hz - hz).abs().total_cmp(&(b.hz - hz).abs()))
+                .map(|point| point.db)
+                .unwrap_or_default()
+        };
+        assert!(at(50.0) > 6.0, "the shelf drew {} dB at 50 Hz", at(50.0));
+        assert!(
+            at(8_000.0).abs() < 1.0,
+            "the shelf drew {} dB at 8 kHz",
+            at(8_000.0)
+        );
+    }
+
+    #[test]
+    fn the_curve_is_on_the_axis_a_spectrum_would_be_drawn_on() {
+        // ⛔ **Two pictures of one thing have to line up.** They can only share
+        // axes if they share a sampling, so both come from `fft::axis_hz`.
+        let view = device_panel_at(&stock("whetstone")).expect("draws a panel");
+        for (index, point) in view.curve.iter().enumerate() {
+            let expected = ronin_dsp::fft::axis_hz(index);
+            assert!(
+                (point.hz - expected).abs() < 1e-9,
+                "point {index} is at {} and the axis says {expected}",
+                point.hz
+            );
+        }
+        assert!((view.curve[0].hz - ronin_dsp::fft::AXIS_LOW_HZ).abs() < 1e-9);
+        let last = view.curve.last().expect("has points");
+        assert!((last.hz - ronin_dsp::fft::AXIS_HIGH_HZ).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_device_with_no_curve_draws_none_rather_than_a_flat_line() {
+        // ⚠ An empty curve is "this device has no response to show"; a flat one
+        // is "this device does nothing", and they are different claims. A
+        // compressor is the first and a bypassed equaliser is the second.
+        let view = device_panel_at(&stock("vise")).expect("vise draws a panel");
+        assert!(view.curve.is_empty(), "a compressor drew a frequency curve");
+        assert!(
+            view.reduction_db.is_some(),
+            "a compressor has no gain reduction to report"
+        );
     }
 
     #[test]

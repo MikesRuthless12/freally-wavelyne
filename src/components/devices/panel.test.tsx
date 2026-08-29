@@ -52,6 +52,11 @@ function panelOf(params: readonly PanelParam[]): DevicePanelView {
     latencySamples: 0,
     latencyMs: 0,
     params: [...params],
+    // ⚠ A compressor draws no frequency curve — see `DeviceCurve`, which is
+    // explicit that an empty curve and a flat one are different claims.
+    curve: [],
+    reductionDb: 0,
+    correlation: null,
   };
 }
 

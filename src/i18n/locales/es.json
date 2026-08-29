@@ -45,6 +45,8 @@
     "bypassWhy": "Apaga el dispositivo sin descargarlo. Su retardo sigue compensado, así nada más se desplaza.",
     "chainLatency": "Esta cadena retrasa la pista {{samples}} muestras ({{ms}} ms).",
     "collapse": "Contraer",
+    "curveFor": "Curva de {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Suelta un dispositivo aquí",
     "empty": "Todavía no hay nada en esta pista. Añade un complemento desde el explorador de archivos.",
     "expand": "Expandir",

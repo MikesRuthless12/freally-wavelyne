@@ -45,6 +45,8 @@
     "bypassWhy": "Desliga o dispositivo sem descarregá-lo. O atraso continua compensado, então nada mais se desloca.",
     "chainLatency": "Esta cadeia atrasa a faixa em {{samples}} amostras ({{ms}} ms).",
     "collapse": "Recolher",
+    "curveFor": "Curva de {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Solte um dispositivo aqui",
     "empty": "Ainda não há nada nesta faixa. Adicione um plug-in pelo explorador de arquivos.",
     "expand": "Expandir",

@@ -31,6 +31,7 @@ import { Knob } from '../controls/Knob';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
+import { DeviceCurve } from './DeviceCurve';
 import { DeviceShell } from './DeviceShell';
 import { travelFromValue, valueFromTravel } from './taper';
 
@@ -111,6 +112,12 @@ export function DevicePanel({ panel, enabled, onBypass, onParam }: DevicePanelPr
       latencyMs={panel.latencyMs}
       testId={`device-panel-${panel.typeId}`}
     >
+      {/* ⛔ **The display goes ABOVE the controls**, which is § 3.4's layout:
+          where a device has a curve, the picture is the thing a producer looks
+          at and the knobs are what they reach for afterwards. ⚠ A device with
+          no curve draws nothing at all rather than an empty box — see
+          `DeviceCurve`. */}
+      <DeviceCurve curve={panel.curve} name={panel.name} />
       {panel.params.length === 0 ? (
         <p className="ronin-region-empty">{t('devices.noControls')}</p>
       ) : (

@@ -56,6 +56,27 @@ const PRESERVED = new Set<string>([
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ French spells "moments" exactly as English does.
   'history.moments': ['fr'],
+  // ⛔ **"±24 dB" is a number and a unit, and `dB` is on the PRESERVED list.**
+  // ⚠ So the whole string is identical in every language that writes the unit
+  // in Latin script — there is nothing in it to translate. Russian and
+  // Ukrainian write "дБ" and Arabic writes it in its own script; those three
+  // are still checked.
+  'devices.curveRange': [
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
   // ⛔ **"Clip" is the studio word for a piece of audio or MIDI on a timeline**,
   // and German, Spanish, French, Italian and Dutch audio software all write it
   // exactly as English does — it is what Ableton, Logic and Cubase say in each

@@ -45,6 +45,8 @@
     "bypassWhy": "Spegne il dispositivo senza scaricarlo. Il suo ritardo resta compensato, così nient’altro si sposta.",
     "chainLatency": "Questa catena ritarda la traccia di {{samples}} campioni ({{ms}} ms).",
     "collapse": "Comprimi",
+    "curveFor": "Curva di {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Rilascia qui un dispositivo",
     "empty": "Ancora niente su questa traccia. Aggiungi un plug-in dall’esploratore file.",
     "expand": "Espandi",

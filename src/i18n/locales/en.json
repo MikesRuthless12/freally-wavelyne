@@ -45,6 +45,8 @@
     "bypassWhy": "Switch the device off without unloading it. Its delay stays compensated, so nothing else moves.",
     "chainLatency": "This chain delays the track by {{samples}} samples ({{ms}} ms).",
     "collapse": "Collapse",
+    "curveFor": "The curve {{name}} applies",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Drop a device here",
     "empty": "Nothing on this track yet. Add a plugin from the File Explorer.",
     "expand": "Expand",

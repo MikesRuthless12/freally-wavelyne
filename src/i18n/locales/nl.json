@@ -45,6 +45,8 @@
     "bypassWhy": "Zet het apparaat uit zonder het te ontladen. De vertraging blijft gecompenseerd, dus verschuift er niets anders.",
     "chainLatency": "Deze keten vertraagt het spoor met {{samples}} samples ({{ms}} ms).",
     "collapse": "Inklappen",
+    "curveFor": "Curve van {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Laat hier een apparaat los",
     "empty": "Nog niets op dit spoor. Voeg een plug-in toe vanuit de bestandsverkenner.",
     "expand": "Uitklappen",

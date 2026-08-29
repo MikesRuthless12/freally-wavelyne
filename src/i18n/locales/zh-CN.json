@@ -45,6 +45,8 @@
     "bypassWhy": "关闭设备但不卸载它。它的延迟仍被补偿，其他部分不会移位。",
     "chainLatency": "这条链把轨道延迟了 {{samples}} 个采样（{{ms}} 毫秒）。",
     "collapse": "折叠",
+    "curveFor": "{{name}} 的曲线",
+    "curveRange": "±{{range}} dB",
     "dropHere": "把设备放到这里",
     "empty": "这条轨道上还没有任何设备。从文件浏览器中添加插件。",
     "expand": "展开",

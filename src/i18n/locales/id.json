@@ -45,6 +45,8 @@
     "bypassWhy": "Mematikan perangkat tanpa melepasnya. Penundaannya tetap dikompensasi, jadi tidak ada yang lain bergeser.",
     "chainLatency": "Rantai ini menunda trek sebanyak {{samples}} sampel ({{ms}} ms).",
     "collapse": "Ciutkan",
+    "curveFor": "Kurva {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Lepaskan perangkat di sini",
     "empty": "Belum ada apa pun di trek ini. Tambahkan plugin dari penjelajah berkas.",
     "expand": "Bentangkan",

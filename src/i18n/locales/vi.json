@@ -45,6 +45,8 @@
     "bypassWhy": "Tắt thiết bị mà không gỡ nó ra. Độ trễ vẫn được bù, nên không có gì khác bị xê dịch.",
     "chainLatency": "Chuỗi này làm trễ track {{samples}} mẫu ({{ms}} ms).",
     "collapse": "Thu gọn",
+    "curveFor": "Đường cong của {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Thả một thiết bị vào đây",
     "empty": "Chưa có gì trên track này. Thêm plugin từ trình duyệt tệp.",
     "expand": "Mở rộng",

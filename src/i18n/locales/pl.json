@@ -45,6 +45,8 @@
     "bypassWhy": "Wyłącza urządzenie bez jego zwalniania. Jego opóźnienie nadal jest kompensowane, więc nic innego się nie przesuwa.",
     "chainLatency": "Ten łańcuch opóźnia ścieżkę o {{samples}} próbek ({{ms}} ms).",
     "collapse": "Zwiń",
+    "curveFor": "Krzywa {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Upuść tutaj urządzenie",
     "empty": "Na tej ścieżce nie ma jeszcze niczego. Dodaj wtyczkę z eksploratora plików.",
     "expand": "Rozwiń",

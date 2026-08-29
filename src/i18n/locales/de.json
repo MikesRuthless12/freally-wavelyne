@@ -45,6 +45,8 @@
     "bypassWhy": "Schaltet das Gerät ab, ohne es zu entladen. Seine Verzögerung bleibt ausgeglichen, damit sich sonst nichts verschiebt.",
     "chainLatency": "Diese Kette verzögert die Spur um {{samples}} Samples ({{ms}} ms).",
     "collapse": "Einklappen",
+    "curveFor": "Kurve von {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Gerät hier ablegen",
     "empty": "Auf dieser Spur ist noch nichts. Füge ein Plug-in aus dem Dateibrowser hinzu.",
     "expand": "Ausklappen",

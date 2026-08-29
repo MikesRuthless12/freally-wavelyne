@@ -45,6 +45,8 @@
     "bypassWhy": "Éteint l’appareil sans le décharger. Son retard reste compensé, donc rien d’autre ne bouge.",
     "chainLatency": "Cette chaîne retarde la piste de {{samples}} échantillons ({{ms}} ms).",
     "collapse": "Replier",
+    "curveFor": "Courbe de {{name}}",
+    "curveRange": "±{{range}} dB",
     "dropHere": "Déposez un appareil ici",
     "empty": "Rien sur cette piste pour l’instant. Ajoutez un module depuis l’explorateur de fichiers.",
     "expand": "Déplier",

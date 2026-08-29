@@ -45,6 +45,8 @@
     "bypassWhy": "디바이스를 언로드하지 않고 끕니다. 지연은 계속 보정되므로 다른 것은 밀리지 않습니다.",
     "chainLatency": "이 체인은 트랙을 {{samples}} 샘플({{ms}} 밀리초) 지연시킵니다.",
     "collapse": "접기",
+    "curveFor": "{{name}} 곡선",
+    "curveRange": "±{{range}} dB",
     "dropHere": "여기에 디바이스를 놓으세요",
     "empty": "이 트랙에는 아직 아무것도 없습니다. 파일 탐색기에서 플러그인을 추가하세요.",
     "expand": "펼치기",

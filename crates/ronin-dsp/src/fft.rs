@@ -166,6 +166,34 @@ impl Default for Ballistics {
     }
 }
 
+/// ⛔ **The bottom of the drawn frequency axis**, in hertz. ⚠ § 3.5.
+pub const AXIS_LOW_HZ: f64 = 20.0;
+
+/// And the top.
+pub const AXIS_HIGH_HZ: f64 = 20_000.0;
+
+/// ⛔ **How many points every curve and every spectrum in the product is drawn
+/// at.**
+///
+/// ▶ **One number, because two pictures of one thing have to line up.** § 3.5:
+/// *"the curve the device applies draws on the same axes as the spectrum, not
+/// beside it. An EQ curve floating above its own analyser is two pictures of one
+/// thing."* They can only share axes if they share a sampling, and 256 points
+/// across 500-odd pixels is finer than a display can show.
+pub const AXIS_POINTS: usize = 256;
+
+/// ⛔ **The frequency point `index` of the drawn axis sits at.**
+///
+/// ▶ **Logarithmic, because hearing is.** A linear axis puts everything below
+/// 2 kHz into the first tenth of a panel, which is where music is. ⚠ One
+/// function, so a curve and a spectrum drawn on "the same axes" really are.
+#[must_use]
+pub fn axis_hz(index: usize) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let travel = index as f64 / (AXIS_POINTS - 1).max(1) as f64;
+    AXIS_LOW_HZ * (AXIS_HIGH_HZ / AXIS_LOW_HZ).powf(travel.clamp(0.0, 1.0))
+}
+
 /// ⛔ **The analyser every spectrum in the product is drawn from.**
 #[derive(Clone, Debug)]
 pub struct Analyser {
@@ -289,6 +317,45 @@ impl Analyser {
     #[must_use]
     pub fn peaks_db(&self) -> &[f64] {
         &self.peaks_db
+    }
+
+    /// ⛔ **The spectrum on the DRAWN axis**, in dBFS, `AXIS_POINTS` long.
+    ///
+    /// ▶ **Resampled here rather than in the front end.** The bins are linear in
+    /// frequency and the display is logarithmic; a panel that did the conversion
+    /// itself would be the second opinion, and the first thing to disagree would
+    /// be where 1 kHz is. ⚠ `peaks` chooses the hold trace over the
+    /// instantaneous one — both are drawn, and both come through here.
+    pub fn trace_db(&self, peaks: bool, out: &mut [f64]) {
+        let source = if peaks { &self.peaks_db } else { &self.bins_db };
+        for (index, slot) in out.iter_mut().enumerate().take(AXIS_POINTS) {
+            *slot = Self::sample_at(source, axis_hz(index), self.sample_rate, self.size);
+        }
+    }
+
+    /// ⛔ **One frequency's level, interpolated between the two nearest bins.**
+    ///
+    /// ⚠ **Linear in DECIBELS**, not in magnitude. Interpolating magnitudes and
+    /// converting afterwards pulls every point toward its louder neighbour,
+    /// which reads as a display that will not go quiet — and at the bottom of a
+    /// log axis, where one pixel spans several bins, it is most of the picture.
+    fn sample_at(bins: &[f64], hz: f64, sample_rate: f64, size: usize) -> f64 {
+        if bins.is_empty() || sample_rate <= 0.0 {
+            return crate::level::SILENCE_DB;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let position = hz / sample_rate * size as f64;
+        if position <= 0.0 {
+            return bins[0];
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let low = position.floor() as usize;
+        if low + 1 >= bins.len() {
+            return *bins.last().unwrap_or(&crate::level::SILENCE_DB);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let across = position - low as f64;
+        bins[low] + (bins[low + 1] - bins[low]) * across
     }
 
     /// Forget everything.
