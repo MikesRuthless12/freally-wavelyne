@@ -21,7 +21,7 @@
 
 use crate::delay::{Bucket, DelayLine, MAX_BUCKET_STAGES};
 use crate::device::{Block, Context, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed};
+use crate::devices::{Params, Smoothed, Wobble};
 use crate::filter::{Band, OnePole, Svf};
 use crate::level;
 use crate::rng;
@@ -60,51 +60,6 @@ fn delay_samples(
         beats * 60.0 / context.tempo_bpm.max(1.0)
     };
     (seconds * sample_rate).clamp(1.0, max_samples)
-}
-
-/// ⛔ **A multi-rate wow and flutter generator.**
-///
-/// ▶ **One rate is not tape.** A capstan's own rotation, the pinch roller, the
-/// reel and the scrape of the tape over the head are four different periods, and
-/// what a listener hears as "wow and flutter" is their sum. A single sine gives
-/// a vibrato, which is the sound of an emulation rather than of a machine.
-///
-/// ⚠ § 2 asks `Spool` for a flutter spectrum peaking at **6 Hz ±0.5** — that is
-/// the second rate below, and it is the one the Flutter control scales.
-#[derive(Clone, Copy, Debug, Default)]
-struct Wobble {
-    /// Where each component has got to, in cycles.
-    phase: [f64; 4],
-}
-
-/// The four rates, in hertz. ⚠ Mutually irrational-ish, so the sum never
-/// repeats on a period anybody can hear.
-const WOBBLE_RATES: [f64; 4] = [0.61, 6.0, 17.3, 41.7];
-
-/// How much of the total each rate contributes.
-///
-/// ⛔ The first two are wow, the last two are flutter and scrape. The Wow and
-/// Flutter controls scale them in pairs.
-const WOBBLE_WEIGHTS: [f64; 4] = [1.0, 0.55, 0.22, 0.09];
-
-impl Wobble {
-    /// Advance one sample and answer the displacement, `-1.0 ..= 1.0`.
-    fn advance(&mut self, wow: f64, flutter: f64, sample_rate: f64) -> f64 {
-        let mut total = 0.0;
-        for (index, rate) in WOBBLE_RATES.iter().enumerate() {
-            self.phase[index] = (self.phase[index] + rate / sample_rate).fract();
-            let depth = if index < 2 { wow } else { flutter };
-            total +=
-                WOBBLE_WEIGHTS[index] * depth * (core::f64::consts::TAU * self.phase[index]).sin();
-        }
-        let sum: f64 = WOBBLE_WEIGHTS.iter().sum();
-        total / sum
-    }
-
-    /// Put every component back at the start.
-    fn reset(&mut self) {
-        self.phase = [0.0; 4];
-    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -16,18 +16,22 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔ **Twenty-six of the seventy-five are built.** The roster is 75 and the honest
-figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
-are asserted in the code so neither can drift from a document. The other
-forty-nine appear in the browser named and greyed, with no controls at all — a
-control list without the DSP that gives its numbers meaning would be invented
-ranges that look authoritative.
+⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, plus `Crucible` — twenty-nine
+of the seventy-five. ▶ That is the whole of what the specification calls "the
+core 28": everything a producer needs to finish a record without reaching for
+somebody else's plugin. The roster is 75 and the honest figure is what
+`ronin_dsp::registry::implemented_count()` answers; both numbers are asserted in
+the code so neither can drift from a document. The other forty-six appear in the
+browser named and greyed, with no controls at all — a control list without the
+DSP that gives its numbers meaning would be invented ranges that look
+authoritative.
 
-**The twenty-six:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`,
-`Weld`, `Strata`, `Parry` and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp`
-and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay`, `Spool` and `Sparks`
-(delays), `Chamber`, `Foil` and `Coil` (reverbs), `Shoal`, `Veer` and `Comb`
-(modulation), `Edge` (filter), `Stance` (utility), `Crucible` (instrument).
+**The equalisers:** `Whetstone`, `Hilt`, `Temper`. **Dynamics:** `Vise`, `Weld`,
+`Strata`, `Parry`, `Ceiling`, `Peen`, `Quench`. **Drive and amplifiers:**
+`Shear`, `Triode`, `Rasp`, `Fold`, `Oxide`, `Furnace`, `Baffle`. **Delays:**
+`Relay`, `Spool`, `Sparks`. **Reverbs:** `Chamber`, `Foil`, `Coil`.
+**Modulation and filter:** `Shoal`, `Veer`, `Comb`, `Edge`. **Utility:**
+`Stance`. **Instrument:** `Crucible`.
 
 - **`Temper` boosts and cuts the same frequency and does not cancel.** That is
   the whole point of a passive program equaliser and it is the part every
@@ -75,6 +79,21 @@ and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay`, `Spool` and `Sparks`
   by nothing at all, at every width and every frequency, because the sum and the
   width are built separately rather than the width being a polarity trick that
   cancels when it is folded.
+- **`Oxide`'s tape is duller at 7½ ips than at 15**, and duller again as the
+  head wears — because a playback head cannot resolve a wavelength shorter than
+  its own gap, which is `|sin(x)/x|` and one line rather than a curve somebody
+  drew. Its head bump moves with the tape speed for the same reason, and it
+  distorts a rising edge differently from a falling one, which is what a
+  magnetic loop does and a waveshaper cannot.
+- **`Furnace` gives way rather than just getting squarer.** Its supply sags
+  under what the output valves draw, so a chord pulls the rails down and the
+  next note is quieter until they come back: **4 dB of compression at 6 dB past
+  clip**, with the Sag control having real authority over that number.
+- **`Baffle` has no impulse responses in it, and that is literal.** A resonant
+  driver, a cone break-up peak, a ported alignment, a baffle-edge step, a
+  microphone with a distance and an axis, and a short room — every one of them a
+  coefficient rather than a file. A twelve-inch driver resonates at 75 Hz, a
+  fifteen lower, an eight higher.
 
 - **They make a sound in the application, not only in a test.** A device on a
   track is built when the render plan is, runs between the strip's sum and its
@@ -126,9 +145,9 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Forty-nine devices.** The instruments, the note devices, the seventeen
-  signature devices and three of the core effects — `Oxide`, `Furnace` and
-  `Baffle` — are declared and not written.
+- **Forty-six devices**, and they are now whole categories rather than gaps: the
+  thirteen instruments, the sixteen note devices and the seventeen signature
+  devices are declared and not written. ⚠ **Every core effect is built.**
 - **`Spool`'s hiss and `Shoal`'s clock whine only sound while something is going
   through.** A real machine hisses whether or not anything is playing; a plugin
   that hisses on a silent track is one a producer removes the first time they
@@ -145,6 +164,11 @@ that was not a limitation in a comment:
   than an absent one. The magnitude criterion is met on the LR4 path; the ±0.5°
   phase criterion belongs to the mode that is not here, and an LR4 tree cannot
   meet it.
+- **`Oxide`'s hysteresis is not a Jiles-Atherton solve**, and `Furnace`'s tone
+  stack is not the nodal circuit solution its specification asks for — so the
+  stack's ±0.3 dB criterion is not claimed. What each of them *is* is written in
+  its own module header, beside what is real: `Oxide`'s gap loss and speed
+  behaviour are the physics, and `Coil`'s dispersion is the mechanism.
 - **`Temper` models the passive network's behaviour rather than solving it.**
   The interaction a producer reaches for is measured against the specification's
   own numbers; the fourth-order nodal state-space underneath it is not the

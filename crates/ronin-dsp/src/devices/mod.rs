@@ -24,6 +24,7 @@
 
 use crate::device::{DeviceSpec, StockDevice};
 
+mod amp;
 mod drive;
 mod dynamics;
 mod echo;
@@ -63,6 +64,9 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "sparks" => Box::new(echo::Sparks::new(spec)),
         "comb" => Box::new(echo::Comb::new(spec)),
         "shoal" => Box::new(echo::Shoal::new(spec)),
+        "oxide" => Box::new(amp::Oxide::new(spec)),
+        "furnace" => Box::new(amp::Furnace::new(spec)),
+        "baffle" => Box::new(amp::Baffle::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })
@@ -175,6 +179,57 @@ impl DryPath {
         let read = (self.cursor + self.buffer.len() - self.delay) & mask;
         self.cursor = (self.cursor + 1) & mask;
         self.buffer[read]
+    }
+}
+
+/// ⛔ **A multi-rate wow and flutter generator**, shared by `Spool` and
+/// `Oxide`.
+///
+/// ⚠ **One generator, because a machine is a machine.** A tape echo and a tape
+/// saturator are the same transport with different things hanging off it; two
+/// generators would be two answers to what 20 % wow sounds like, found by
+/// putting both on a track.
+///
+/// ▶ **One rate is not tape.** A capstan's own rotation, the pinch roller, the
+/// reel and the scrape of the tape over the head are four different periods, and
+/// what a listener hears as "wow and flutter" is their sum. A single sine gives
+/// a vibrato, which is the sound of an emulation rather than of a machine.
+///
+/// ⚠ § 2 asks `Spool` for a flutter spectrum peaking at **6 Hz ±0.5** — that is
+/// the second rate below, and it is the one the Flutter control scales.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Wobble {
+    /// Where each component has got to, in cycles.
+    phase: [f64; 4],
+}
+
+/// The four rates, in hertz. ⚠ Mutually irrational-ish, so the sum never
+/// repeats on a period anybody can hear.
+const WOBBLE_RATES: [f64; 4] = [0.61, 6.0, 17.3, 41.7];
+
+/// How much of the total each rate contributes.
+///
+/// ⛔ The first two are wow, the last two are flutter and scrape. The Wow and
+/// Flutter controls scale them in pairs.
+const WOBBLE_WEIGHTS: [f64; 4] = [1.0, 0.55, 0.22, 0.09];
+
+impl Wobble {
+    /// Advance one sample and answer the displacement, `-1.0 ..= 1.0`.
+    pub(crate) fn advance(&mut self, wow: f64, flutter: f64, sample_rate: f64) -> f64 {
+        let mut total = 0.0;
+        for (index, rate) in WOBBLE_RATES.iter().enumerate() {
+            self.phase[index] = (self.phase[index] + rate / sample_rate).fract();
+            let depth = if index < 2 { wow } else { flutter };
+            total +=
+                WOBBLE_WEIGHTS[index] * depth * (core::f64::consts::TAU * self.phase[index]).sin();
+        }
+        let sum: f64 = WOBBLE_WEIGHTS.iter().sum();
+        total / sum
+    }
+
+    /// Put every component back at the start.
+    pub(crate) fn reset(&mut self) {
+        self.phase = [0.0; 4];
     }
 }
 
