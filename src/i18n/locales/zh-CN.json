@@ -40,6 +40,27 @@
     "seconds-4": "4 秒",
     "seconds-5": "5 秒"
   },
+  "devices": {
+    "bypass": "旁通",
+    "bypassWhy": "关闭设备但不卸载它。它的延迟仍被补偿，其他部分不会移位。",
+    "chainLatency": "这条链把轨道延迟了 {{samples}} 个采样（{{ms}} 毫秒）。",
+    "collapse": "折叠",
+    "dropHere": "把设备放到这里",
+    "empty": "这条轨道上还没有任何设备。从文件浏览器中添加插件。",
+    "expand": "展开",
+    "foundByName": "按名称和厂商匹配，而不是按标识符。",
+    "latency": "{{samples}} 个采样 · {{ms}} 毫秒",
+    "locate": "定位…",
+    "missing": "这台机器上没有 {{name}}。你的所有设置都还在。",
+    "noEditor": "这个设备没有自己的窗口。",
+    "noTrack": "选择一条轨道以查看它的设备。",
+    "open": "打开",
+    "rack": "设备架",
+    "reload": "重新加载",
+    "reloadWhy": "重新启动插件，保留你所有的设置。",
+    "remove": "移除",
+    "removeWhy": "把设备从轨道上取下。一次撤销会连同你的所有设置一起还原。"
+  },
   "editor": {
     "addCcLane": "添加通道",
     "asPianoRoll": "以钢琴卷帘显示",
@@ -125,6 +146,10 @@
       "triplet": "三连音"
     },
     "step": "{{voice}}，第 {{step}} 步",
+    "tabs": {
+      "clip": "片段",
+      "rack": "设备架"
+    },
     "takeLane": "第 {{lane}} 条",
     "tool": "工具",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "你与最多三位其他制作人共享的这次会话。",
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
+  },
+  "plugins": {
+    "add": "添加",
+    "addFolder": "添加文件夹…",
+    "addFolderWhy": "再选一个要查找的文件夹。",
+    "alreadyScanning": "已经有一次扫描在进行中。",
+    "blocked": "已搁置",
+    "blockedWhy": "让扫描停了 {{failures}} 次：{{reason}}",
+    "filter": "按名称或厂商筛选",
+    "folderLimit": "你自己的文件夹最多五个——扫描会为找到的每个插件启动一个进程。",
+    "folderMissing": "当前不存在",
+    "foldersRemaining": "你还可以添加 {{left}} 个自己的文件夹。",
+    "noEngine": "Ronin 没有在运行音频引擎，所以没有可扫描的内容。",
+    "noTrack": "请先选择一条轨道。",
+    "none": "还没有找到插件。请在设置中检查文件夹，然后重新扫描。",
+    "paths": "Ronin 在哪里查找插件",
+    "pathsHelp": "标准文件夹可以关闭，但不能修改。最多可以添加五个你自己的文件夹。",
+    "progress": "正在查看 {{name}} — 第 {{done}} 个，共 {{total}} 个",
+    "removeFolder": "移除",
+    "rescan": "重新扫描",
+    "rescanWhy": "重新查看每一个文件夹。",
+    "standardFolder": "标准文件夹",
+    "title": "插件",
+    "tryAgain": "再试一次",
+    "walkThis": "在 {{path}} 中查找"
   },
   "project": {
     "clearRecent": "清空列表",

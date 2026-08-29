@@ -10,5 +10,72 @@ repository.workspace = true
 description = "Plugin scanning, sandbox supervision and the parameter model."
 
 [dependencies]
+# ⚠ Every type here crosses the Tauri seam — the scan's results, the parameter
+# model, the device rack's cards — so the front end's interface is generated
+# from these structs rather than typed a second time beside them.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ⚠ The sandbox's CONTROL channel, and only that. A gesture crosses at human
+# rates and a self-describing format means a sandbox from a slightly different
+# build says "unknown field" instead of reading a `u32` at the wrong offset.
+# ⛔ Audio does not go through it — `proto::AudioMessage` is packed binary,
+# because a JSON number per sample is ninety-four thousand of them a second.
+serde_json.workspace = true
+
+# ⛔ **Every error names something.** `prd.md` § 12 promises a hung plugin is
+# "bypassed and reported by name"; an error type that cannot say which plugin
+# cannot keep that promise.
+thiserror.workspace = true
+
+# ⛔ **`PluginIdentity` and `Domain` are the FILE's types, and they are reused
+# rather than mirrored.** A second identity struct here would be a second answer
+# to "is this the same plugin", and the two would drift on the first update.
+#
+# ⚠ The direction matters: `ronin-project` depends on nothing internal, and
+# `ronin-audio` depends on THIS crate for its device node. A dependency the
+# other way would be a cycle.
+ronin-project.workspace = true
+
+# ⛔ **The plugin formats, and they are OPTIONAL on purpose.**
+#
+# Only `ronin-hostproc` turns `hosting` on. The application binary a producer
+# runs is built from `src-tauri`, which does not — so it does not link a plugin
+# loader at all and **cannot** open somebody else's shared library. That is a
+# property of the build rather than a rule somebody follows.
+#
+# ⚠ Both are MIT / Apache-2.0 and both are pure Rust. See
+# `docs/legal/vst3-sdk.md` for the licence that had to be read before the second
+# one could be written.
+clack-host = { version = "0.1", optional = true }
+clack-extensions = { version = "0.1", optional = true, features = [
+  "clack-host",
+  "audio-ports",
+  "note-ports",
+  "params",
+  "state",
+  "latency",
+  "gui",
+] }
+
+# ⛔ **Pinned EXACTLY, and the reason is the ABI.** `vst3` ships pre-generated
+# bindings — no SDK checkout, no `build.rs`, no C++ toolchain — and a minor bump
+# that regenerated them against a newer SDK would change the COM vtables this
+# host calls through. That is a crash inside somebody else's plugin, not a
+# compile error. The revision behind 0.3.0 is VST 3.8.0; both are recorded in
+# `docs/legal/vst3-sdk.md`.
+vst3 = { version = "=0.3.0", optional = true }
+
+# ⚠ How a `.vst3` is opened at all. CLAP goes through `clack-host`, which loads
+# its own; VST 3's module contract is a bare `GetPluginFactory` symbol, so the
+# `dlopen` is the host's to do. ISC, and already in the graph through
+# `clack-host`.
+libloading = { version = "0.8", optional = true }
+
+[features]
+default = []
+# Everything that can open somebody else's shared library.
+hosting = ["dep:clack-host", "dep:clack-extensions", "dep:vst3", "dep:libloading"]
+
 [lints]
 workspace = true

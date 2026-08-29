@@ -538,6 +538,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "clack-common"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f6a27523c0b3563da8286628d3f3a54fde73de3190d28586c2c314c3bdad1e6"
+dependencies = [
+ "bitflags 2.13.1",
+ "clap-sys",
+]
+
+[[package]]
+name = "clack-extensions"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6d97d8b4cab1975314c053b9ec35575c5cccd8c7b3db37b21cbe435be6174416"
+dependencies = [
+ "bitflags 2.13.1",
+ "clack-common",
+ "clack-host",
+ "clap-sys",
+]
+
+[[package]]
+name = "clack-host"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0f0d9f10d8ea9b1b79863aefb41fb8eae144db8491557cc58f91e16c8be32e55"
+dependencies = [
+ "clack-common",
+ "clap-sys",
+ "libloading 0.8.9",
+ "objc2-foundation",
+]
+
+[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -547,6 +581,18 @@ dependencies = [
  "libc",
  "libloading 0.8.9",
 ]
+
+[[package]]
+name = "clap-sys"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a76abbdb2907f6fd97fb6bc0b7be96b77d328f2dd9669d1075cc03369ed22154"
+
+[[package]]
+name = "com-scrape-types"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5ce183b975b8fc736a20919c4002717255fbd867df575c792aeefa9a56a73ad0"
 
 [[package]]
 name = "combine"
@@ -1229,6 +1275,7 @@ dependencies = [
  "ronin-app",
  "ronin-audio",
  "ronin-explorer",
+ "ronin-host",
  "ronin-project",
  "serde_json",
  "tauri",
@@ -3170,6 +3217,7 @@ version = "0.1.0"
 dependencies = [
  "ronin-audio",
  "ronin-explorer",
+ "ronin-host",
  "ronin-project",
  "serde",
  "serde_json",
@@ -3184,6 +3232,7 @@ dependencies = [
  "cpal",
  "midir",
  "serde",
+ "thiserror 2.0.20",
  "ts-rs",
 ]
 
@@ -3207,10 +3256,24 @@ dependencies = [
 [[package]]
 name = "ronin-host"
 version = "0.1.0"
+dependencies = [
+ "clack-extensions",
+ "clack-host",
+ "libloading 0.8.9",
+ "ronin-project",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "vst3",
+]
 
 [[package]]
 name = "ronin-hostproc"
 version = "0.1.0"
+dependencies = [
+ "ronin-host",
+]
 
 [[package]]
 name = "ronin-ledger"
@@ -4642,6 +4705,15 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vst3"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e31e3fe7a6f028ded8c5a9984cf283319e6dc63572c9b71da1d4ee9d71d3b6bf"
+dependencies = [
+ "com-scrape-types",
+]
 
 [[package]]
 name = "vswhom"

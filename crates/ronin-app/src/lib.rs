@@ -25,6 +25,7 @@ pub mod crash;
 pub mod editor;
 pub mod mixer;
 pub mod playback;
+pub mod plugins;
 pub mod prefs;
 pub mod session;
 pub mod store;

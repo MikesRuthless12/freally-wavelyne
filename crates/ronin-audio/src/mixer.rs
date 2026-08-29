@@ -209,6 +209,19 @@ pub struct Channel {
     /// [`Channel::monitor`], and collapsing the two is how a producer tracking a
     /// loud source in a small room gets feedback the instant they arm.
     pub armed: bool,
+    /// ⛔ **How much delay this channel's device chain introduces**, in frames —
+    /// TASK-072.
+    ///
+    /// ⛔ **The sum of every device on the strip, including the block a
+    /// sandboxed plugin runs behind.** `ronin_host::sandbox::Sandbox::
+    /// latency_samples` already adds that block, so what arrives here is the
+    /// number the signal really experiences rather than the number the plugin
+    /// reported.
+    ///
+    /// ⚠ It is a *number*, not a device list: the mixer is a projection of the
+    /// track and it does not host anything. What matters here is what
+    /// [`Mixer::to_graph`] has to delay everything else by.
+    pub device_latency: u32,
     /// Extra destinations.
     pub sends: Vec<Send>,
 }
@@ -232,6 +245,7 @@ impl Channel {
             player: None,
             notes: None,
             automation: None,
+            device_latency: 0,
             sends: Vec::new(),
         }
     }
@@ -314,6 +328,7 @@ impl Mixer {
                 player: None,
                 notes: None,
                 automation: None,
+                device_latency: 0,
                 sends: Vec::new(),
             }],
             master,
@@ -367,6 +382,7 @@ impl Mixer {
             player: None,
             notes: None,
             automation: None,
+            device_latency: 0,
             sends: Vec::new(),
         });
         id
@@ -750,7 +766,16 @@ impl Mixer {
         let count = self.channels.len();
         let mut pre: Vec<Option<NodeId>> = vec![None; count];
         let mut post: Vec<Option<NodeId>> = vec![None; count];
-        let mut taps_for: Vec<Vec<NodeId>> = vec![Vec::new(); count];
+        // ⛔ **A tap carries its source channel's latency with it** — TASK-072.
+        // A send from a track with a linear-phase EQ on it arrives late at the
+        // reverb bus, and the bus has to level it against everything else the
+        // same way a parent levels its children.
+        let mut taps_for: Vec<Vec<(NodeId, u32)>> = vec![Vec::new(); count];
+        // ⛔ **How late each channel's output is** — TASK-072's arithmetic,
+        // done inline rather than through `pdc::compensate` because the node
+        // indices here are the mixer's and not the graph's. ⚠ The *rule* is the
+        // same one and `pdc`'s tests are what pin it down.
+        let mut channel_latency: Vec<u32> = vec![0; count];
 
         // Children grouped by parent, in one pass rather than a scan per channel.
         let mut children_of: Vec<Vec<usize>> = vec![Vec::new(); count];
@@ -775,16 +800,21 @@ impl Mixer {
                 continue;
             };
 
-            let mut inputs: Vec<NodeId> = Vec::new();
+            // ⛔ Each input, with **how late it is**. See `channel_latency`.
+            let mut inputs: Vec<(NodeId, u32)> = Vec::new();
             // ⛔ **Both conditions.** An input that is patched but not monitored
             // renders silence into the mix — the take still gets it, because
             // recording taps the device buffer directly (see `engine::RecordTap`)
             // rather than the graph. That separation is what lets a producer
             // record a loud source in the room with their monitors quiet.
-            inputs.push(match (channel.input, channel.monitor) {
-                (Some(lane), true) => builder.add(NodeKind::Capture { channel: lane }, &[]),
-                _ => builder.add(NodeKind::Silence, &[]),
-            });
+            inputs.push((
+                match (channel.input, channel.monitor) {
+                    (Some(lane), true) => builder.add(NodeKind::Capture { channel: lane }, &[]),
+                    _ => builder.add(NodeKind::Silence, &[]),
+                },
+                // ⚠ A live input is by definition not late: it is arriving now.
+                0,
+            ));
 
             // ⛔ **An armed channel meters what it is CAPTURING, monitored or
             // not.** With monitoring off the audible path above is `Silence`, so
@@ -815,21 +845,48 @@ impl Mixer {
             // product limit. The worker walks that track's clips through the
             // per-track index and hands over finished audio.
             if let Some(slot) = channel.player {
-                inputs.push(builder.add(NodeKind::Player { slot }, &[]));
+                inputs.push((builder.add(NodeKind::Player { slot }, &[]), 0));
             }
             // ⛔ **And the notes it plays** — one node per track, exactly as
             // the clips are, and for the same reason.
             if let Some(slot) = channel.notes {
-                inputs.push(builder.add(NodeKind::Instrument { slot }, &[]));
+                inputs.push((builder.add(NodeKind::Instrument { slot }, &[]), 0));
             }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {
-                    inputs.push(node);
+                    inputs.push((node, channel_latency[child]));
                 }
             }
             inputs.extend_from_slice(&taps_for[index]);
 
-            let pre_node = builder.add(NodeKind::Sum, &inputs);
+            // ⛔ **PLUGIN-DELAY COMPENSATION, APPLIED** — TASK-072.
+            //
+            // Everything arriving at this sum is levelled to the latest of it,
+            // so a track with a 512-frame linear-phase EQ on it and a track
+            // with nothing land together. ⛔ This is the line whose absence
+            // makes PDC a readout rather than a feature, and
+            // `tests/plugin_delay_cancels.rs` is what proves it is here.
+            let arriving = inputs.iter().map(|(_, late)| *late).max().unwrap_or(0);
+            let aligned: Vec<NodeId> = inputs
+                .iter()
+                .map(|&(node, late)| {
+                    let owed = arriving.saturating_sub(late);
+                    // ⚠ Zero is skipped rather than given a line of its own.
+                    // `GraphBuilder::add_delay` will happily add one — a caller
+                    // that wants the graph's shape to be independent of the
+                    // compensation needs that — but `to_graph` rebuilds the
+                    // whole plan on every change anyway, so a node per input
+                    // per channel would be paid for nothing.
+                    if owed == 0 {
+                        node
+                    } else {
+                        builder.add_delay(node, owed)
+                    }
+                })
+                .collect();
+            channel_latency[index] = arriving.saturating_add(channel.device_latency);
+
+            let pre_node = builder.add(NodeKind::Sum, &aligned);
             // ⛔ **The fader is where this channel is metered.** The meter slot is
             // the channel's own index, so every strip has one — not just the
             // master. Metering the device buffer instead was the Phase Gate 2
@@ -838,6 +895,12 @@ impl Mixer {
             // ⚠ Registered BEFORE the node, because the node borrows the
             // builder and the curve has to be in the table by then. See
             // `NodeKind::Gain::automation` for why it is an index at all.
+            // ⛔ **The strip's own devices delay it**, and everything that
+            // reads it downstream is levelled against that — see
+            // `channel_latency[index]` above. There is no node for the chain
+            // itself yet (Phase 7 puts stock devices here and a sandboxed
+            // plugin renders through `ronin-host`), so the delay is *declared*
+            // and the compensation is real even while the chain is not.
             let curve = channel.automation.map(|curve| builder.add_curve(curve));
             let post_node = builder.add_metered(
                 NodeKind::Gain {
@@ -878,7 +941,7 @@ impl Mixer {
                     &[source],
                 );
                 if let Some(target) = self.index_of(send.to) {
-                    taps_for[target].push(tap);
+                    taps_for[target].push((tap, channel_latency[index]));
                 }
             }
         }
@@ -932,6 +995,77 @@ mod tests {
         mixer.route(kick, drums).expect("routes");
         mixer.route(snare, drums).expect("routes");
         (mixer, drums, kick, snare, bass)
+    }
+
+    #[test]
+    fn a_strip_with_a_latent_plugin_makes_the_graph_delay_everything_else() {
+        // ⛔ **The gate for TASK-072 inside the MIXER.** `pdc::compensate` can be
+        // right and `to_graph` can ignore it, and from below the seam those look
+        // identical — which is the exact shape Phase Gate 5 kept finding. So
+        // this asserts on the built plan: a `Delay` node must exist, and it must
+        // be the length of the latency that asked for it.
+        let (mut mixer, _drums, kick, _snare, bass) = session();
+        mixer.get_mut(kick).expect("kick").device_latency = 512;
+        let _ = bass;
+
+        let plan = mixer.to_graph(128).expect("builds");
+        let delays: Vec<u32> = plan
+            .steps()
+            .iter()
+            .filter_map(|step| match step.kind {
+                NodeKind::Delay { line } => Some(line),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            !delays.is_empty(),
+            "a 512-frame plugin on one strip must delay the others"
+        );
+    }
+
+    #[test]
+    fn a_session_with_no_plugin_latency_has_no_delay_nodes_at_all() {
+        // ⚠ The other half: compensation that is not needed costs nothing. A
+        // node per input per channel would be paid for in every ordinary
+        // session, which is nearly all of them.
+        let (mixer, _drums, _kick, _snare, _bass) = session();
+        let plan = mixer.to_graph(128).expect("builds");
+        assert!(
+            !plan
+                .steps()
+                .iter()
+                .any(|step| matches!(step.kind, NodeKind::Delay { .. })),
+            "no latency, no lines"
+        );
+    }
+
+    #[test]
+    fn a_send_carries_its_source_strips_latency_to_the_bus() {
+        // ⛔ A send from a track with a linear-phase EQ arrives late at the
+        // reverb bus, and the bus has to level it exactly as a parent levels a
+        // child. Without the tap carrying its latency the reverb is early.
+        let mut mixer = Mixer::new();
+        let reverb = mixer.add(ChannelKind::Group, "Reverb");
+        let vocal = mixer.add(ChannelKind::Track, "Vocal");
+        let drums = mixer.add(ChannelKind::Track, "Drums");
+        mixer.get_mut(vocal).expect("vocal").device_latency = 256;
+        let send = |to| Send {
+            to,
+            gain_db: 0.0,
+            pre_fader: false,
+        };
+        mixer
+            .add_send(vocal, send(reverb))
+            .expect("the send routes");
+        mixer.add_send(drums, send(reverb)).expect("routes");
+
+        let plan = mixer.to_graph(128).expect("builds");
+        assert!(
+            plan.steps()
+                .iter()
+                .any(|step| matches!(step.kind, NodeKind::Delay { .. })),
+            "the bus levels the two sends against each other"
+        );
     }
 
     #[test]

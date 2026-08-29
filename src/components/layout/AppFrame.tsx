@@ -126,7 +126,14 @@ export function AppFrame() {
                   hint={hints.explorer ?? ''}
                   testId="region-explorer"
                   detach="explorer"
-                />
+                >
+                  {/* ⛔ **Through `contentFor`, exactly as the editor and the
+                      mixer are** — so a detached File Explorer draws the same
+                      Plugins tab as the one inside the window. A second
+                      implementation would be a panel that is the real one in
+                      one window and a stale near-copy in the other. */}
+                  {contentFor('explorer')}
+                </Region>
               )}
               {shown.generators && (
                 <Region

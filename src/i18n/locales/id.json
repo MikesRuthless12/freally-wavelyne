@@ -40,6 +40,27 @@
     "seconds-4": "4 detik",
     "seconds-5": "5 detik"
   },
+  "devices": {
+    "bypass": "Lewati",
+    "bypassWhy": "Mematikan perangkat tanpa melepasnya. Penundaannya tetap dikompensasi, jadi tidak ada yang lain bergeser.",
+    "chainLatency": "Rantai ini menunda trek sebanyak {{samples}} sampel ({{ms}} ms).",
+    "collapse": "Ciutkan",
+    "dropHere": "Lepaskan perangkat di sini",
+    "empty": "Belum ada apa pun di trek ini. Tambahkan plugin dari penjelajah berkas.",
+    "expand": "Bentangkan",
+    "foundByName": "Dicocokkan berdasarkan nama dan pembuat, bukan berdasarkan id.",
+    "latency": "{{samples}} sampel · {{ms}} ms",
+    "locate": "Cari…",
+    "missing": "{{name}} tidak ada di mesin ini. Semua pengaturanmu masih tersimpan.",
+    "noEditor": "Perangkat ini tidak punya jendela sendiri.",
+    "noTrack": "Pilih trek untuk melihat perangkatnya.",
+    "open": "Buka",
+    "rack": "Rak perangkat",
+    "reload": "Muat ulang",
+    "reloadWhy": "Menjalankan plugin lagi dengan semua pengaturanmu tetap utuh.",
+    "remove": "Hapus",
+    "removeWhy": "Melepas perangkat dari trek. Satu urungkan mengembalikannya dengan semua pengaturanmu."
+  },
   "editor": {
     "addCcLane": "Tambah jalur",
     "asPianoRoll": "Sebagai piano roll",
@@ -125,6 +146,10 @@
       "triplet": "Triol"
     },
     "step": "{{voice}}, langkah {{step}}",
+    "tabs": {
+      "clip": "Klip",
+      "rack": "Rak perangkat"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Alat",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "Sesi yang Anda bagikan dengan maksimal tiga produser lain.",
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
+  },
+  "plugins": {
+    "add": "Tambah",
+    "addFolder": "Tambah folder…",
+    "addFolderWhy": "Pilih folder lain untuk ditelusuri.",
+    "alreadyScanning": "Pemindaian sedang berjalan.",
+    "blocked": "Dikesampingkan",
+    "blockedWhy": "Menghentikan pemindaian {{failures}} kali: {{reason}}",
+    "filter": "Saring berdasarkan nama atau pembuat",
+    "folderLimit": "Lima folder milikmu adalah batasnya — pemindaian menjalankan satu proses untuk tiap plugin yang ditemukan.",
+    "folderMissing": "Sedang tidak ada",
+    "foldersRemaining": "Tersisa {{left}} folder milikmu.",
+    "noEngine": "Ronin tidak menjalankan mesin audionya, jadi tidak ada yang bisa dipindai.",
+    "noTrack": "Pilih trek dulu.",
+    "none": "Belum ada plugin yang ditemukan. Periksa folder di Pengaturan, lalu pindai ulang.",
+    "paths": "Tempat Ronin mencari plugin",
+    "pathsHelp": "Folder standar bisa dimatikan tetapi tidak bisa diubah. Tambahkan sampai lima folder milikmu.",
+    "progress": "Memeriksa {{name}} — {{done}} dari {{total}}",
+    "removeFolder": "Hapus",
+    "rescan": "Pindai ulang",
+    "rescanWhy": "Menelusuri setiap folder lagi.",
+    "standardFolder": "Folder standar",
+    "title": "Plugin",
+    "tryAgain": "Coba lagi",
+    "walkThis": "Cari di {{path}}"
   },
   "project": {
     "clearRecent": "Kosongkan daftar",

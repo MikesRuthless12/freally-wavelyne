@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `npm run ci:local` — the fifteen gates, in CI's own environment.
+ * `npm run ci:local` — the sixteen gates, in CI's own environment.
  *
  * ⛔ **This is not "the tests I wrote pass".** It is every gate this project
  * relies on, run the way CI runs them, with `CI=true` set so the tools take
@@ -54,7 +54,11 @@ const ONLY = argv
 const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
 
 /**
- * The fifteen. Order is deliberate: cheapest and most likely to fail first, so
+
+ * ⚠ **Sixteen from Phase 6**: the plugin-host conformance harness joined, and
+ * it is the only gate that drives a shipped BINARY rather than a library.
+ *
+ * The set. Order is deliberate: cheapest and most likely to fail first, so
  * a broken tree reports in seconds rather than after the e2e suite.
  */
 const GATES = [
@@ -130,6 +134,19 @@ const GATES = [
     title: '18 locales × 2 themes',
     command: 'npx',
     args: ['playwright', 'test', '--project=sweep'],
+  },
+  {
+    id: 'conformance',
+    title: 'Plugin-host conformance',
+    command: 'node',
+    args: ['scripts/host-conformance.mjs'],
+    // ⛔ **TASK-075.** The half that needs no plugin runs everywhere: the
+    // shipped `ronin-hostproc` answering over a real pipe, refusing a hostile
+    // block without dying, and naming a plugin that is not there. ⚠ The pinned
+    // plugins are *reported* as absent rather than skipped silently — a harness
+    // that printed a green tick over nothing is worse than no harness — and
+    // `--require` turns their absence into a failure on a machine that is
+    // supposed to have them.
   },
   { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
 

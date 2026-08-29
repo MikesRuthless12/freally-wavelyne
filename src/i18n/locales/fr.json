@@ -40,6 +40,27 @@
     "seconds-4": "4 secondes",
     "seconds-5": "5 secondes"
   },
+  "devices": {
+    "bypass": "Contourner",
+    "bypassWhy": "Éteint l’appareil sans le décharger. Son retard reste compensé, donc rien d’autre ne bouge.",
+    "chainLatency": "Cette chaîne retarde la piste de {{samples}} échantillons ({{ms}} ms).",
+    "collapse": "Replier",
+    "dropHere": "Déposez un appareil ici",
+    "empty": "Rien sur cette piste pour l’instant. Ajoutez un module depuis l’explorateur de fichiers.",
+    "expand": "Déplier",
+    "foundByName": "Associé par nom et fabricant plutôt que par identifiant.",
+    "latency": "{{samples}} échantillons · {{ms}} ms",
+    "locate": "Localiser…",
+    "missing": "{{name}} n’est pas sur cette machine. Tous vos réglages sont toujours là.",
+    "noEditor": "Cet appareil n’a pas de fenêtre à lui.",
+    "noTrack": "Sélectionnez une piste pour voir ses appareils.",
+    "open": "Ouvrir",
+    "rack": "Rack d’appareils",
+    "reload": "Recharger",
+    "reloadWhy": "Relance le module en conservant tous vos réglages.",
+    "remove": "Retirer",
+    "removeWhy": "Retire l’appareil de la piste. Une annulation le ramène avec tous vos réglages."
+  },
   "editor": {
     "addCcLane": "Ajouter une piste",
     "asPianoRoll": "En piano roll",
@@ -125,6 +146,10 @@
       "triplet": "Triolet"
     },
     "step": "{{voice}}, pas {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Rack d’appareils"
+    },
     "takeLane": "Prise {{lane}}",
     "tool": "Outil",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "La session que vous partagez avec jusqu'à trois autres producteurs.",
     "settings": "Réglages",
     "tooNarrow": "La fenêtre est trop étroite pour {{region}}"
+  },
+  "plugins": {
+    "add": "Ajouter",
+    "addFolder": "Ajouter un dossier…",
+    "addFolderWhy": "Choisissez un autre dossier à parcourir.",
+    "alreadyScanning": "Une analyse est déjà en cours.",
+    "blocked": "Mis de côté",
+    "blockedWhy": "A interrompu l’analyse {{failures}} fois : {{reason}}",
+    "filter": "Filtrer par nom ou fabricant",
+    "folderLimit": "Cinq dossiers à vous est la limite — une analyse lance un processus pour chaque module trouvé.",
+    "folderMissing": "Absent pour le moment",
+    "foldersRemaining": "Il vous reste {{left}} dossiers à vous.",
+    "noEngine": "Ronin n’exécute pas son moteur audio, il n’y a donc rien à analyser.",
+    "noTrack": "Sélectionnez d’abord une piste.",
+    "none": "Aucun module trouvé pour l’instant. Vérifiez les dossiers dans les Réglages, puis relancez l’analyse.",
+    "paths": "Où Ronin cherche les modules",
+    "pathsHelp": "Les dossiers standard peuvent être désactivés mais pas modifiés. Ajoutez jusqu’à cinq dossiers à vous.",
+    "progress": "Examen de {{name}} — {{done}} sur {{total}}",
+    "removeFolder": "Retirer",
+    "rescan": "Réanalyser",
+    "rescanWhy": "Parcourt de nouveau chaque dossier.",
+    "standardFolder": "Dossier standard",
+    "title": "Modules externes",
+    "tryAgain": "Réessayer",
+    "walkThis": "Chercher dans {{path}}"
   },
   "project": {
     "clearRecent": "Vider la liste",

@@ -1,0 +1,372 @@
+/*
+ * ⛔ **The device rack and the plugins list** — Phase 6, TASK-070 and TASK-071A.
+ *
+ * ⚠ **Every value is a token.** Build Philosophy §8 and `tokens.defined.test.ts`
+ * are what enforce it; a raw hex here would look right in the dark theme and
+ * wrong in the light one, which is the failure nobody notices until somebody
+ * switches.
+ *
+ * ⚠ **No fixed pixel widths.** § F-35: nothing that can be the last item in a
+ * row takes one, and every row here can be.
+ */
+
+/* ── The rack ───────────────────────────────────────────────────────────── */
+
+.ronin-device-rack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.ronin-device-rack-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ The chain's whole delay. `--font-mono`, because it is a number a producer
+ * compares against another number, and a proportional font makes two figures of
+ * the same width look different.
+ */
+.ronin-device-rack-latency {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  margin-inline-start: auto;
+}
+
+/* ⛔ A refused drop, in the words § 2.4a's rule produced. */
+.ronin-device-refusal {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.ronin-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/*
+ * ⚠ **Collapsed hides the detail, never the ORDER.** The thing a producer looks
+ * at a rack for is which device comes before which, so a collapsed card keeps
+ * its name, its badge and its place and drops everything else.
+ */
+.ronin-device-rack[data-collapsed='true'] .ronin-device-latency,
+.ronin-device-rack[data-collapsed='true'] .ronin-device-card-actions,
+.ronin-device-rack[data-collapsed='true'] .ronin-device-missing,
+.ronin-device-rack[data-collapsed='true'] .ronin-device-guess {
+  display: none;
+}
+
+/*
+ * ⛔ **One slot: a card and the gap after it.** The gap is a sibling rather than
+ * a child so a drop between two cards is unambiguous — a target inside a card
+ * would make "before this one" and "after the one above" the same pixel.
+ */
+.ronin-chain-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The gap before the first card, which has no slot of its own. */
+.ronin-chain-gap-row {
+  display: flex;
+  min-width: 0;
+}
+
+/* ── One card ───────────────────────────────────────────────────────────── */
+
+.ronin-device-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  /* ⚠ The whole card is the drag handle, so the pointer says so. */
+  cursor: grab;
+}
+
+/*
+ * ⛔ **Bypassed reads as OFF, not as gone.** The device is still loaded and its
+ * delay is still compensated — see `ronin_project::chain` — so it dims rather
+ * than greying out the way a missing one does.
+ */
+.ronin-device-card[data-enabled='false'] {
+  opacity: 0.55;
+}
+
+/*
+ * ⛔ **Missing greys and keeps its name** — FR-042 and § 12. A device that
+ * vanished would take its automation's meaning with it.
+ */
+.ronin-device-card[data-missing='true'] {
+  border-style: dashed;
+  border-color: var(--color-warning);
+}
+
+.ronin-device-card[data-dragging='true'] {
+  border-color: var(--color-primary);
+  box-shadow: var(--glow-primary);
+}
+
+.ronin-device-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ The format badge. It is what tells a producer at a glance which of their
+ * devices survive moving the project to another machine.
+ */
+.ronin-device-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-2);
+  flex: none;
+}
+
+.ronin-device-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-device-preset {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-device-missing {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.ronin-device-guess {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+/* ⛔ Monospaced, for the same reason the chain's total is. */
+.ronin-device-latency {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.ronin-device-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ronin-device-bypass[aria-pressed='true'] {
+  color: var(--color-warning);
+}
+
+.ronin-device-remove {
+  margin-inline-start: auto;
+}
+
+/* ── The gap between two cards ──────────────────────────────────────────── */
+
+/*
+ * ⛔ **A drop target that refuses has to SAY SO** — § F-34. It is why this has
+ * a `data-refused` state at all rather than simply not lighting up.
+ */
+.ronin-chain-gap {
+  min-height: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-control);
+}
+
+.ronin-chain-gap[data-active='true'] {
+  background: var(--color-primary);
+}
+
+.ronin-chain-gap[data-refused='true'][data-active='true'] {
+  background: transparent;
+  outline: 1px dashed var(--color-warning);
+}
+
+.ronin-chain-gap-why {
+  color: var(--color-warning);
+  font-size: var(--text-micro);
+}
+
+/* ── The Plugins tab ────────────────────────────────────────────────────── */
+
+.ronin-plugins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.ronin-plugins-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ **The scan's progress, by name.** `--color-info`, because it is what is
+ * happening rather than what went wrong.
+ */
+.ronin-plugins-progress {
+  color: var(--color-info);
+  font-size: var(--text-small);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-plugins-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.ronin-plugins-list,
+.ronin-plugins-blocked ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ronin-plugins-list li,
+.ronin-plugins-blocked li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ronin-plugin-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-plugin-vendor {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * ⛔ **A quarantined plugin is SHOWN, with what happened to it.** A blocklist
+ * nobody can see is a plugin that silently disappeared from a collection.
+ */
+.ronin-plugins-blocked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+}
+
+.ronin-plugin-reason {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  min-width: 0;
+}
+
+/* ── Where a scan looks ─────────────────────────────────────────────────── */
+
+.ronin-plugin-paths {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ronin-plugin-paths li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ **The full path IS the label**, and it is monospaced so two folders that
+ * differ by one component can be told apart at a glance.
+ */
+.ronin-plugin-path {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/* ⚠ Shown and KEPT: an unplugged drive is plugged in again tomorrow. */
+.ronin-plugin-path-missing {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+}
+
+.ronin-plugin-path-standard {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  margin-inline-start: auto;
+}
+
+/* ── The editor's tab strip ─────────────────────────────────────────────── */
+
+.ronin-editor-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}

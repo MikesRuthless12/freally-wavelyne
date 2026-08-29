@@ -40,6 +40,27 @@
     "seconds-4": "4 giây",
     "seconds-5": "5 giây"
   },
+  "devices": {
+    "bypass": "Bỏ qua",
+    "bypassWhy": "Tắt thiết bị mà không gỡ nó ra. Độ trễ vẫn được bù, nên không có gì khác bị xê dịch.",
+    "chainLatency": "Chuỗi này làm trễ track {{samples}} mẫu ({{ms}} ms).",
+    "collapse": "Thu gọn",
+    "dropHere": "Thả một thiết bị vào đây",
+    "empty": "Chưa có gì trên track này. Thêm plugin từ trình duyệt tệp.",
+    "expand": "Mở rộng",
+    "foundByName": "Khớp theo tên và nhà sản xuất thay vì theo mã định danh.",
+    "latency": "{{samples}} mẫu · {{ms}} ms",
+    "locate": "Tìm…",
+    "missing": "{{name}} không có trên máy này. Mọi thiết lập của bạn vẫn còn.",
+    "noEditor": "Thiết bị này không có cửa sổ riêng.",
+    "noTrack": "Chọn một track để xem thiết bị của nó.",
+    "open": "Mở",
+    "rack": "Giá thiết bị",
+    "reload": "Tải lại",
+    "reloadWhy": "Khởi động lại plugin, giữ nguyên mọi thiết lập của bạn.",
+    "remove": "Gỡ bỏ",
+    "removeWhy": "Lấy thiết bị ra khỏi track. Một lần hoàn tác đưa nó về cùng mọi thiết lập của bạn."
+  },
   "editor": {
     "addCcLane": "Thêm làn",
     "asPianoRoll": "Dạng piano roll",
@@ -125,6 +146,10 @@
       "triplet": "Chùm ba"
     },
     "step": "{{voice}}, bước {{step}}",
+    "tabs": {
+      "clip": "Đoạn",
+      "rack": "Giá thiết bị"
+    },
     "takeLane": "Bản thu {{lane}}",
     "tool": "Công cụ",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "Phiên làm việc bạn chia sẻ với tối đa ba nhà sản xuất khác.",
     "settings": "Cài đặt",
     "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
+  },
+  "plugins": {
+    "add": "Thêm",
+    "addFolder": "Thêm thư mục…",
+    "addFolderWhy": "Chọn thêm một thư mục để tìm.",
+    "alreadyScanning": "Đang có một lượt quét chạy rồi.",
+    "blocked": "Đã để riêng",
+    "blockedWhy": "Đã làm dừng lượt quét {{failures}} lần: {{reason}}",
+    "filter": "Lọc theo tên hoặc nhà sản xuất",
+    "folderLimit": "Tối đa năm thư mục của bạn — mỗi plugin tìm thấy sẽ chạy trong một tiến trình riêng.",
+    "folderMissing": "Hiện không có",
+    "foldersRemaining": "Còn {{left}} thư mục của bạn.",
+    "noEngine": "Ronin không chạy bộ máy âm thanh, nên không có gì để quét.",
+    "noTrack": "Hãy chọn một track trước.",
+    "none": "Chưa tìm thấy plugin nào. Kiểm tra các thư mục trong Cài đặt rồi quét lại.",
+    "paths": "Nơi Ronin tìm plugin",
+    "pathsHelp": "Các thư mục chuẩn có thể tắt nhưng không thể sửa. Thêm tối đa năm thư mục của bạn.",
+    "progress": "Đang xem {{name}} — {{done}} trên {{total}}",
+    "removeFolder": "Gỡ bỏ",
+    "rescan": "Quét lại",
+    "rescanWhy": "Duyệt lại mọi thư mục.",
+    "standardFolder": "Thư mục chuẩn",
+    "title": "Plugin",
+    "tryAgain": "Thử lại",
+    "walkThis": "Tìm trong {{path}}"
   },
   "project": {
     "clearRecent": "Xoá danh sách",

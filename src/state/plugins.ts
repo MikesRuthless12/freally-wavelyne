@@ -1,0 +1,273 @@
+/**
+ * ⛔ **Plugins, as the interface sees them** — TASK-070, TASK-070A, TASK-071A.
+ *
+ * ⛔ **Two stores, and they are separate on purpose.** The *scan* is a fact
+ * about this machine — its folders, its cache, whether a walk is running — and
+ * it belongs to the application. The *rack* is a fact about one track of one
+ * project and changes with every edit. Putting them together would mean a scan
+ * finishing re-rendered every device card, and a device dragged re-rendered the
+ * folder list.
+ *
+ * ⛔ **The scan is POLLED while it runs, and pushed to never.** Not laziness:
+ * Tauri's event API needs `core:event:allow-listen`, this product grants no
+ * capabilities, and an emit therefore runs, returns `Ok` and does nothing —
+ * the shape that killed the whole of FR-008's first implementation. A poll is
+ * what works, and it stops the moment the scan does.
+ *
+ * ⚠ **Every gesture on the rack goes through the seam and comes back as a
+ * `SeamState`**, exactly as the mixer's do — so adding a plugin lights the
+ * unsaved dot, fills in the Undo label and reaches every other window, and none
+ * of that had to be remembered at the call site.
+ */
+
+import { create } from 'zustand';
+
+import type { PluginsState } from '../bindings/PluginsState';
+import type { RackView } from '../bindings/RackView';
+import type { SeamState } from '../bindings/SeamState';
+import { callBackend, callBackendResult } from '../lib/backend';
+
+import { absorb } from './seam';
+
+/** How often the panel asks where a running scan has got to. */
+export const SCAN_POLL_MS = 250;
+
+interface PluginsStore {
+  /** What the last answer said. */
+  readonly state?: PluginsState | undefined;
+  /** ⚠ `false` until the first read answers. Outside Tauri it stays false. */
+  readonly loaded: boolean;
+  /** ⛔ The last refusal, in the producer's words — a folder that is already in the list, a plugin that would not load. */
+  readonly problem?: string | undefined;
+}
+
+export const usePlugins = create<PluginsStore>(() => ({ loaded: false }));
+
+interface RackStore {
+  /** The cards for the selected track. */
+  readonly view: RackView;
+  /** ⛔ Whether the rack is drawn collapsed. ⚠ The producer's own toggle, seeded from the view's default. */
+  readonly collapsed: boolean;
+  /** ⛔ What a refused drop said, so the target can show it — § F-34. */
+  readonly refusal?: string | undefined;
+  /**
+   * ⛔ **The plugin currently being dragged out of the Plugins tab.**
+   *
+   * ⚠ Its `domain` is what decides which gaps light up: § 2.4a's rule is
+   * answered in Rust and carried on the rack as `drops`, so the target can say
+   * *why* it will not take something before the drop rather than after it.
+   */
+  readonly picked?: { readonly uid: string; readonly domain: string } | undefined;
+}
+
+const EMPTY_RACK: RackView = {
+  track: null,
+  cards: [],
+  totalLatencySamples: 0,
+  totalLatencyMs: 0,
+  collapsed: false,
+  drops: [],
+};
+
+export const useRack = create<RackStore>(() => ({ view: EMPTY_RACK, collapsed: false }));
+
+/** Take an answer from the plugins seam. */
+function absorbPlugins(state: PluginsState | undefined): void {
+  if (state === undefined) return;
+  usePlugins.setState({ state, loaded: true, problem: undefined });
+}
+
+/** Read the scan's state. */
+export async function refreshPlugins(): Promise<void> {
+  absorbPlugins(await callBackend<PluginsState>('plugins_state'));
+}
+
+/**
+ * ⛔ **Start a scan and poll it to the end.**
+ *
+ * ⚠ The poll stops when `scanning` comes back `null`, and the returned function
+ * stops it early — which is what an unmounting panel calls. A poller that
+ * outlived its panel would be a timer per visit to the settings page.
+ */
+export function startScan(): () => void {
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const tick = async (): Promise<void> => {
+    if (stopped) return;
+    const state = await callBackend<PluginsState>('plugins_state');
+    absorbPlugins(state);
+    if (stopped) return;
+    if (state?.scanning != null) {
+      timer = setTimeout(() => void tick(), SCAN_POLL_MS);
+    }
+  };
+
+  void (async () => {
+    absorbPlugins(await callBackend<PluginsState>('plugins_rescan'));
+    await tick();
+  })();
+
+  return () => {
+    stopped = true;
+    if (timer !== undefined) clearTimeout(timer);
+  };
+}
+
+/** Add one of the user's own folders, through the operating system's picker. */
+export async function addFolder(): Promise<void> {
+  const answer = await callBackendResult<PluginsState>('plugins_add_folder');
+  if (answer.error !== undefined) {
+    usePlugins.setState({ problem: answer.error });
+    return;
+  }
+  absorbPlugins(answer.value);
+}
+
+/** Remove one of the user's own folders. */
+export async function removeFolder(path: string): Promise<void> {
+  absorbPlugins(await callBackend<PluginsState>('plugins_remove_folder', { path }));
+}
+
+/** ⛔ Switch a standard folder on or off. It is never removed. */
+export async function setFolderEnabled(path: string, enabled: boolean): Promise<void> {
+  absorbPlugins(await callBackend<PluginsState>('plugins_set_folder_enabled', { path, enabled }));
+}
+
+/** Let a blocked plugin be tried again. */
+export async function unblock(path: string): Promise<void> {
+  absorbPlugins(await callBackend<PluginsState>('plugins_unblock', { path }));
+}
+
+/** Read the rack for one track. */
+export async function refreshRack(track: string | null): Promise<void> {
+  if (track === null) {
+    useRack.setState({ view: EMPTY_RACK, refusal: undefined });
+    return;
+  }
+  const view = await callBackend<RackView>('device_rack', { track });
+  if (view === undefined) return;
+  // ⛔ **The producer's own collapse choice survives a refresh.** `view.collapsed`
+  // is Rust's *suggestion* — "this rack is long enough to fold" — and it is
+  // recomputed on every read. Re-seeding from it meant a rack you had expanded
+  // folded shut again the moment you pressed Bypass on a card inside it, and
+  // after every add, move, remove and locate.
+  //
+  // ⚠ Which is why the suggestion is taken only when the rack is for a
+  // *different* track from the one whose state this is.
+  const sameTrack = useRack.getState().view.track === view.track;
+  useRack.setState({
+    view,
+    collapsed: sameTrack ? useRack.getState().collapsed : view.collapsed,
+    refusal: undefined,
+  });
+}
+
+/**
+ * ⛔ **Pick a plugin up in the Plugins tab**, so the rack's gaps can light up.
+ *
+ * ⚠ Passing `null` puts it down — a cancelled drag has to clear this or every
+ * gap stays lit for the rest of the session.
+ */
+export function pickUpPlugin(
+  picked: { readonly uid: string; readonly domain: string } | null,
+): void {
+  useRack.setState({ picked: picked ?? undefined });
+}
+
+/**
+ * ⛔ **Why a gap will not take what is being dragged**, or `undefined`.
+ *
+ * ⚠ Read out of the rack's own `drops`, which Rust computed from § 2.4a's one
+ * rule. Deciding it here would be a second implementation, and the one that was
+ * wrong would be the one a producer was looking at.
+ */
+export function gapRefusal(view: RackView, domain: string, index: number): string | undefined {
+  const rules = view.drops.find((entry) => entry.domain === domain);
+  return rules?.gaps.find((gap) => gap.index === index)?.refusal ?? undefined;
+}
+
+/** Draw the rack open or collapsed. */
+export function setRackCollapsed(collapsed: boolean): void {
+  useRack.setState({ collapsed });
+}
+
+/**
+ * ⛔ **Put a scanned plugin into a track's chain.**
+ *
+ * ⚠ A refusal is kept rather than thrown: § 2.4a's rule produces a *sentence*,
+ * and the drop target's whole job is to show it.
+ */
+export async function addDevice(track: string, uid: string, at: number): Promise<void> {
+  const answer = await callBackendResult<SeamState>('device_add', { track, uid, at });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  absorb(answer.value);
+  useRack.setState({ refusal: undefined });
+  await refreshRack(track);
+}
+
+/** ⛔ Take a device out — one undo step, and it comes back with its state. */
+export async function removeDevice(track: string, device: string): Promise<void> {
+  absorb(await callBackend<SeamState>('device_remove', { track, device }));
+  await refreshRack(track);
+}
+
+/** Move a device to another place in the chain. */
+export async function moveDevice(track: string, device: string, to: number): Promise<void> {
+  const answer = await callBackendResult<SeamState>('device_move', { track, device, to });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  absorb(answer.value);
+  useRack.setState({ refusal: undefined });
+  await refreshRack(track);
+}
+
+/** ⛔ Bypass a device. It stays loaded and its delay stays compensated. */
+export async function setDeviceEnabled(
+  track: string,
+  device: string,
+  enabled: boolean,
+): Promise<void> {
+  absorb(await callBackend<SeamState>('device_set_enabled', { track, device, enabled }));
+  await refreshRack(track);
+}
+
+/** Show a hosted plugin's own window. */
+export async function openDeviceEditor(track: string, device: string): Promise<void> {
+  const answer = await callBackendResult<null>('device_open_editor', { track, device });
+  if (answer.error !== undefined) useRack.setState({ refusal: answer.error });
+}
+
+/** ⛔ FR-042's *Reload*: throw a crashed plugin away and load it again. */
+export async function reloadDevice(track: string, device: string): Promise<void> {
+  const answer = await callBackendResult<null>('device_reload', { track, device });
+  if (answer.error !== undefined) useRack.setState({ refusal: answer.error });
+}
+
+/** ⛔ *Locate…* — point at the file and have it verified before it binds. */
+export async function locateDevice(track: string, device: string): Promise<void> {
+  const answer = await callBackendResult<SeamState>('device_locate', { track, device });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  absorb(answer.value);
+  useRack.setState({ refusal: undefined });
+  await refreshRack(track);
+}
+
+/** ⚠ Test-only: put both stores back where they started. */
+export function resetPluginsForTest(): void {
+  usePlugins.setState({ state: undefined, loaded: false, problem: undefined });
+  useRack.setState({
+    view: EMPTY_RACK,
+    collapsed: false,
+    refusal: undefined,
+    picked: undefined,
+  });
+}

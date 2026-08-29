@@ -40,6 +40,27 @@
     "seconds-4": "4초",
     "seconds-5": "5초"
   },
+  "devices": {
+    "bypass": "바이패스",
+    "bypassWhy": "디바이스를 언로드하지 않고 끕니다. 지연은 계속 보정되므로 다른 것은 밀리지 않습니다.",
+    "chainLatency": "이 체인은 트랙을 {{samples}} 샘플({{ms}} 밀리초) 지연시킵니다.",
+    "collapse": "접기",
+    "dropHere": "여기에 디바이스를 놓으세요",
+    "empty": "이 트랙에는 아직 아무것도 없습니다. 파일 탐색기에서 플러그인을 추가하세요.",
+    "expand": "펼치기",
+    "foundByName": "ID가 아니라 이름과 제조사로 찾았습니다.",
+    "latency": "{{samples}} 샘플 · {{ms}} 밀리초",
+    "locate": "위치 지정…",
+    "missing": "{{name}} 은(는) 이 컴퓨터에 없습니다. 설정은 모두 그대로 있습니다.",
+    "noEditor": "이 디바이스에는 자체 창이 없습니다.",
+    "noTrack": "디바이스를 보려면 트랙을 선택하세요.",
+    "open": "열기",
+    "rack": "디바이스 랙",
+    "reload": "다시 불러오기",
+    "reloadWhy": "설정을 그대로 둔 채 플러그인을 다시 시작합니다.",
+    "remove": "제거",
+    "removeWhy": "트랙에서 디바이스를 뺍니다. 한 번 실행 취소하면 설정까지 그대로 돌아옵니다."
+  },
   "editor": {
     "addCcLane": "레인 추가",
     "asPianoRoll": "피아노 롤로 보기",
@@ -125,6 +146,10 @@
       "triplet": "셋잇단음표"
     },
     "step": "{{voice}}, 스텝 {{step}}",
+    "tabs": {
+      "clip": "클립",
+      "rack": "디바이스 랙"
+    },
     "takeLane": "테이크 {{lane}}",
     "tool": "도구",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "최대 세 명의 다른 프로듀서와 공유하는 세션입니다.",
     "settings": "설정",
     "tooNarrow": "창이 {{region}} 을(를) 표시하기에 너무 좁습니다"
+  },
+  "plugins": {
+    "add": "추가",
+    "addFolder": "폴더 추가…",
+    "addFolderWhy": "찾아볼 폴더를 하나 더 고르세요.",
+    "alreadyScanning": "이미 검색이 진행 중입니다.",
+    "blocked": "보류됨",
+    "blockedWhy": "검색을 {{failures}}번 멈추게 했습니다: {{reason}}",
+    "filter": "이름 또는 제조사로 거르기",
+    "folderLimit": "직접 추가하는 폴더는 다섯 개까지입니다 — 검색은 찾은 플러그인마다 프로세스를 띄웁니다.",
+    "folderMissing": "지금은 없습니다",
+    "foldersRemaining": "직접 추가할 수 있는 폴더가 {{left}}개 남았습니다.",
+    "noEngine": "Ronin이 오디오 엔진을 실행하고 있지 않아 검색할 것이 없습니다.",
+    "noTrack": "먼저 트랙을 선택하세요.",
+    "none": "아직 플러그인을 찾지 못했습니다. 설정에서 폴더를 확인한 뒤 다시 검색하세요.",
+    "paths": "Ronin이 플러그인을 찾는 곳",
+    "pathsHelp": "표준 폴더는 끌 수는 있지만 바꿀 수는 없습니다. 직접 다섯 개까지 추가하세요.",
+    "progress": "{{name}} 확인 중 — {{total}} 중 {{done}}",
+    "removeFolder": "제거",
+    "rescan": "다시 검색",
+    "rescanWhy": "모든 폴더를 다시 훑습니다.",
+    "standardFolder": "표준 폴더",
+    "title": "플러그인",
+    "tryAgain": "다시 시도",
+    "walkThis": "{{path}} 안을 찾기"
   },
   "project": {
     "clearRecent": "목록 비우기",

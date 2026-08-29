@@ -40,6 +40,27 @@
     "seconds-4": "4 seconds",
     "seconds-5": "5 seconds"
   },
+  "devices": {
+    "bypass": "Bypass",
+    "bypassWhy": "Switch the device off without unloading it. Its delay stays compensated, so nothing else moves.",
+    "chainLatency": "This chain delays the track by {{samples}} samples ({{ms}} ms).",
+    "collapse": "Collapse",
+    "dropHere": "Drop a device here",
+    "empty": "Nothing on this track yet. Add a plugin from the File Explorer.",
+    "expand": "Expand",
+    "foundByName": "Matched by name and maker rather than by id.",
+    "latency": "{{samples}} samples · {{ms}} ms",
+    "locate": "Locate…",
+    "missing": "{{name}} is not on this machine. Everything you set is still here.",
+    "noEditor": "This device has no window of its own.",
+    "noTrack": "Select a track to see its devices.",
+    "open": "Open",
+    "rack": "Device rack",
+    "reload": "Reload",
+    "reloadWhy": "Start the plugin again, keeping everything you had set.",
+    "remove": "Remove",
+    "removeWhy": "Take the device off the track. One undo brings it back with everything you had set."
+  },
   "editor": {
     "addCcLane": "Add a lane",
     "asPianoRoll": "As a piano roll",
@@ -125,6 +146,10 @@
       "triplet": "Triplet"
     },
     "step": "{{voice}}, step {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Device rack"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Tool",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "The session you are sharing with up to three other producers.",
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
+  },
+  "plugins": {
+    "add": "Add",
+    "addFolder": "Add folder…",
+    "addFolderWhy": "Choose another folder to look in.",
+    "alreadyScanning": "A scan is already running.",
+    "blocked": "Set aside",
+    "blockedWhy": "Stopped the scan {{failures}} times: {{reason}}",
+    "filter": "Filter by name or maker",
+    "folderLimit": "Five folders of your own is the limit — a scan starts a process for every plugin it finds.",
+    "folderMissing": "Not there right now",
+    "foldersRemaining": "{{left}} of your own folders left.",
+    "noEngine": "Ronin is not running its audio engine, so there is nothing to scan.",
+    "noTrack": "Select a track first.",
+    "none": "No plugins found yet. Check the folders in Settings, then rescan.",
+    "paths": "Where Ronin looks for plugins",
+    "pathsHelp": "The standard folders can be switched off but not changed. Add up to five of your own.",
+    "progress": "Looking at {{name}} — {{done}} of {{total}}",
+    "removeFolder": "Remove",
+    "rescan": "Rescan",
+    "rescanWhy": "Look through every folder again.",
+    "standardFolder": "Standard folder",
+    "title": "Plugins",
+    "tryAgain": "Try again",
+    "walkThis": "Look in {{path}}"
   },
   "project": {
     "clearRecent": "Clear the list",

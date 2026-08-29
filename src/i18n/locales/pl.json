@@ -40,6 +40,27 @@
     "seconds-4": "4 sekundy",
     "seconds-5": "5 sekundy"
   },
+  "devices": {
+    "bypass": "Pomiń",
+    "bypassWhy": "Wyłącza urządzenie bez jego zwalniania. Jego opóźnienie nadal jest kompensowane, więc nic innego się nie przesuwa.",
+    "chainLatency": "Ten łańcuch opóźnia ścieżkę o {{samples}} próbek ({{ms}} ms).",
+    "collapse": "Zwiń",
+    "dropHere": "Upuść tutaj urządzenie",
+    "empty": "Na tej ścieżce nie ma jeszcze niczego. Dodaj wtyczkę z eksploratora plików.",
+    "expand": "Rozwiń",
+    "foundByName": "Dopasowano po nazwie i producencie, nie po identyfikatorze.",
+    "latency": "{{samples}} próbek · {{ms}} ms",
+    "locate": "Znajdź…",
+    "missing": "Nie ma {{name}} na tym komputerze. Wszystkie twoje ustawienia nadal tu są.",
+    "noEditor": "To urządzenie nie ma własnego okna.",
+    "noTrack": "Wybierz ścieżkę, aby zobaczyć jej urządzenia.",
+    "open": "Otwórz",
+    "rack": "Regał urządzeń",
+    "reload": "Wczytaj ponownie",
+    "reloadWhy": "Uruchamia wtyczkę od nowa, zachowując wszystkie ustawienia.",
+    "remove": "Usuń",
+    "removeWhy": "Zdejmuje urządzenie ze ścieżki. Jedno cofnięcie przywraca je ze wszystkimi ustawieniami."
+  },
   "editor": {
     "addCcLane": "Dodaj pas",
     "asPianoRoll": "Jako pianola",
@@ -125,6 +146,10 @@
       "triplet": "Triola"
     },
     "step": "{{voice}}, krok {{step}}",
+    "tabs": {
+      "clip": "Klip",
+      "rack": "Regał urządzeń"
+    },
     "takeLane": "Ujęcie {{lane}}",
     "tool": "Narzędzie",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "Sesja, którą dzielisz z maksymalnie trzema innymi producentami.",
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
+  },
+  "plugins": {
+    "add": "Dodaj",
+    "addFolder": "Dodaj folder…",
+    "addFolderWhy": "Wybierz kolejny folder do przeszukania.",
+    "alreadyScanning": "Przeszukiwanie już trwa.",
+    "blocked": "Odłożone",
+    "blockedWhy": "Zatrzymało przeszukiwanie {{failures}} razy: {{reason}}",
+    "filter": "Filtruj według nazwy lub producenta",
+    "folderLimit": "Pięć własnych folderów to maksimum — przeszukiwanie uruchamia proces dla każdej znalezionej wtyczki.",
+    "folderMissing": "W tej chwili niedostępny",
+    "foldersRemaining": "Pozostało {{left}} własnych folderów.",
+    "noEngine": "Ronin nie uruchomił swojego silnika dźwięku, więc nie ma czego przeszukiwać.",
+    "noTrack": "Najpierw wybierz ścieżkę.",
+    "none": "Nie znaleziono jeszcze żadnych wtyczek. Sprawdź foldery w Ustawieniach i przeszukaj ponownie.",
+    "paths": "Gdzie Ronin szuka wtyczek",
+    "pathsHelp": "Foldery standardowe można wyłączyć, ale nie zmienić. Dodaj do pięciu własnych.",
+    "progress": "Sprawdzanie {{name}} — {{done}} z {{total}}",
+    "removeFolder": "Usuń",
+    "rescan": "Przeszukaj ponownie",
+    "rescanWhy": "Przegląda ponownie każdy folder.",
+    "standardFolder": "Folder standardowy",
+    "title": "Wtyczki",
+    "tryAgain": "Spróbuj ponownie",
+    "walkThis": "Szukaj w {{path}}"
   },
   "project": {
     "clearRecent": "Wyczyść listę",

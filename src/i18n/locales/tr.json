@@ -40,6 +40,27 @@
     "seconds-4": "4 saniye",
     "seconds-5": "5 saniye"
   },
+  "devices": {
+    "bypass": "Atla",
+    "bypassWhy": "Aygıtı bellekten kaldırmadan kapatır. Gecikmesi dengelenmeye devam eder, böylece başka hiçbir şey kaymaz.",
+    "chainLatency": "Bu zincir parçayı {{samples}} örnek ({{ms}} ms) geciktiriyor.",
+    "collapse": "Daralt",
+    "dropHere": "Bir aygıtı buraya bırakın",
+    "empty": "Bu parçada henüz bir şey yok. Dosya gezgininden bir eklenti ekleyin.",
+    "expand": "Genişlet",
+    "foundByName": "Kimlik yerine ad ve üreticiye göre eşleştirildi.",
+    "latency": "{{samples}} örnek · {{ms}} ms",
+    "locate": "Bul…",
+    "missing": "{{name}} bu makinede yok. Ayarladığınız her şey hâlâ burada.",
+    "noEditor": "Bu aygıtın kendine ait bir penceresi yok.",
+    "noTrack": "Aygıtlarını görmek için bir parça seçin.",
+    "open": "Aç",
+    "rack": "Aygıt rafı",
+    "reload": "Yeniden yükle",
+    "reloadWhy": "Eklentiyi, tüm ayarlarınızı koruyarak yeniden başlatır.",
+    "remove": "Kaldır",
+    "removeWhy": "Aygıtı parçadan çıkarır. Bir geri alma, tüm ayarlarınızla birlikte geri getirir."
+  },
   "editor": {
     "addCcLane": "Şerit ekle",
     "asPianoRoll": "Piyano rulosu olarak",
@@ -125,6 +146,10 @@
       "triplet": "Triole"
     },
     "step": "{{voice}}, adım {{step}}",
+    "tabs": {
+      "clip": "Klip",
+      "rack": "Aygıt rafı"
+    },
     "takeLane": "Çekim {{lane}}",
     "tool": "Araç",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "En fazla üç yapımcıyla daha paylaştığınız oturum.",
     "settings": "Ayarlar",
     "tooNarrow": "Pencere {{region}} için fazla dar"
+  },
+  "plugins": {
+    "add": "Ekle",
+    "addFolder": "Klasör ekle…",
+    "addFolderWhy": "Bakılacak başka bir klasör seçin.",
+    "alreadyScanning": "Zaten bir tarama sürüyor.",
+    "blocked": "Bir kenara ayrıldı",
+    "blockedWhy": "Taramayı {{failures}} kez durdurdu: {{reason}}",
+    "filter": "Ada veya üreticiye göre süz",
+    "folderLimit": "Kendinize ait beş klasör sınırdır — tarama, bulduğu her eklenti için bir süreç başlatır.",
+    "folderMissing": "Şu anda yok",
+    "foldersRemaining": "Kendinize ait {{left}} klasör hakkınız kaldı.",
+    "noEngine": "Ronin ses motorunu çalıştırmıyor, bu yüzden taranacak bir şey yok.",
+    "noTrack": "Önce bir parça seçin.",
+    "none": "Henüz eklenti bulunamadı. Ayarlar’daki klasörleri denetleyip yeniden tarayın.",
+    "paths": "Ronin eklentileri nerede arıyor",
+    "pathsHelp": "Standart klasörler kapatılabilir ama değiştirilemez. Kendinizden en çok beş tane ekleyin.",
+    "progress": "{{name}} inceleniyor — {{total}} içinden {{done}}",
+    "removeFolder": "Kaldır",
+    "rescan": "Yeniden tara",
+    "rescanWhy": "Her klasöre yeniden bakar.",
+    "standardFolder": "Standart klasör",
+    "title": "Eklentiler",
+    "tryAgain": "Yeniden dene",
+    "walkThis": "{{path}} içinde ara"
   },
   "project": {
     "clearRecent": "Listeyi temizle",

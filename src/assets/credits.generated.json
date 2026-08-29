@@ -1,14 +1,14 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 909,
+    "total": 915,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
       "Unlicense": 12,
       "BSD-3-Clause": 9,
       "Apache-2.0": 98,
-      "MIT": 691,
+      "MIT": 697,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
@@ -642,6 +642,39 @@
     },
     {
       "kind": "crate",
+      "name": "clack-common",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Adrien Prokopowicz <prokopylmc@gmail.com>"
+      ],
+      "url": "https://github.com/prokopyl/clack"
+    },
+    {
+      "kind": "crate",
+      "name": "clack-extensions",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Adrien Prokopowicz <prokopylmc@gmail.com>"
+      ],
+      "url": "https://github.com/prokopyl/clack"
+    },
+    {
+      "kind": "crate",
+      "name": "clack-host",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Adrien Prokopowicz <prokopylmc@gmail.com>"
+      ],
+      "url": "https://github.com/prokopyl/clack"
+    },
+    {
+      "kind": "crate",
       "name": "clang-sys",
       "version": "1.9.1",
       "licence": "Apache-2.0",
@@ -650,6 +683,29 @@
         "Kyle Mayes <kyle@mayeses.com>"
       ],
       "url": "https://github.com/KyleMayes/clang-sys"
+    },
+    {
+      "kind": "crate",
+      "name": "clap-sys",
+      "version": "0.5.0",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Micah Johnston <micah@photophore.systems>",
+        "Robbert van der Helm <mail@robbertvanderhelm.nl"
+      ],
+      "url": "https://github.com/micahrj/clap-sys"
+    },
+    {
+      "kind": "crate",
+      "name": "com-scrape-types",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Micah Johnston <micahrjohnston@gmail.com>"
+      ],
+      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
       "kind": "crate",
@@ -4737,6 +4793,17 @@
         "Tim Visee <3a4fb3964f@sinenomine.email>"
       ],
       "url": "https://gitlab.com/timvisee/version-compare"
+    },
+    {
+      "kind": "crate",
+      "name": "vst3",
+      "version": "0.3.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Micah Johnston <micahrjohnston@gmail.com>"
+      ],
+      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
       "kind": "crate",

@@ -52,6 +52,7 @@ use std::fs;
 use ronin_app as _;
 use ronin_audio as _;
 use ronin_explorer as _;
+use ronin_host as _;
 use ronin_project as _;
 use serde_json as _;
 use tauri as _;
@@ -97,6 +98,17 @@ const REACHES_THE_DISK: &[&str] = &[
     // be told when a call gets a new name.
     "place_recording(",
     "Source::open(",
+    // ⛔ **Phase 6 added three new ways to reach the disk WITH A PATH, and two
+    // of them reach the SHELL.** A scan spawns a process on a file; a sandbox
+    // spawns one and hands it a plugin to `dlopen`. Nothing in this branch
+    // takes such a path from the page — every one comes out of the scan index
+    // or a native picker — but this gate matches call names, and its own
+    // comment above records what happens when a call gets a new name and the
+    // list is not told: a future command that took `path: String` and handed it
+    // to `describe_one` would have passed in silence.
+    "describe_one(",
+    "Sandbox::spawn(",
+    "Command::new(",
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.

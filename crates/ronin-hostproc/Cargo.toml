@@ -10,5 +10,11 @@ repository.workspace = true
 description = "The sandbox binary — one process per hosted plugin instance."
 
 [dependencies]
+# ⛔ **The ONLY crate that turns `hosting` on.** Everything that can open
+# somebody else's shared library lives behind that feature, so this binary is
+# the only one in the product that links a plugin loader — and the application
+# a producer runs is built from `src-tauri`, which does not.
+ronin-host = { workspace = true, features = ["hosting"] }
+
 [lints]
 workspace = true

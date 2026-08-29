@@ -40,6 +40,27 @@
     "seconds-4": "4 segundos",
     "seconds-5": "5 segundos"
   },
+  "devices": {
+    "bypass": "Ignorar",
+    "bypassWhy": "Desliga o dispositivo sem descarregá-lo. O atraso continua compensado, então nada mais se desloca.",
+    "chainLatency": "Esta cadeia atrasa a faixa em {{samples}} amostras ({{ms}} ms).",
+    "collapse": "Recolher",
+    "dropHere": "Solte um dispositivo aqui",
+    "empty": "Ainda não há nada nesta faixa. Adicione um plug-in pelo explorador de arquivos.",
+    "expand": "Expandir",
+    "foundByName": "Correspondido por nome e fabricante, não pelo identificador.",
+    "latency": "{{samples}} amostras · {{ms}} ms",
+    "locate": "Localizar…",
+    "missing": "{{name}} não está nesta máquina. Tudo o que você ajustou continua aqui.",
+    "noEditor": "Este dispositivo não tem uma janela própria.",
+    "noTrack": "Selecione uma faixa para ver seus dispositivos.",
+    "open": "Abrir",
+    "rack": "Rack de dispositivos",
+    "reload": "Recarregar",
+    "reloadWhy": "Inicia o plug-in de novo, mantendo tudo o que você ajustou.",
+    "remove": "Remover",
+    "removeWhy": "Tira o dispositivo da faixa. Um desfazer traz tudo de volta como você havia ajustado."
+  },
   "editor": {
     "addCcLane": "Adicionar faixa",
     "asPianoRoll": "Como rolo de piano",
@@ -125,6 +146,10 @@
       "triplet": "Tercina"
     },
     "step": "{{voice}}, passo {{step}}",
+    "tabs": {
+      "clip": "Clipe",
+      "rack": "Rack de dispositivos"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Ferramenta",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "A sessão que você compartilha com até outros três produtores.",
     "settings": "Configurações",
     "tooNarrow": "A janela é estreita demais para {{region}}"
+  },
+  "plugins": {
+    "add": "Adicionar",
+    "addFolder": "Adicionar pasta…",
+    "addFolderWhy": "Escolha outra pasta para procurar.",
+    "alreadyScanning": "Já há uma varredura em andamento.",
+    "blocked": "Postos de lado",
+    "blockedWhy": "Interrompeu a varredura {{failures}} vezes: {{reason}}",
+    "filter": "Filtrar por nome ou fabricante",
+    "folderLimit": "Cinco pastas suas é o limite — uma varredura inicia um processo para cada plug-in que encontra.",
+    "folderMissing": "Não está lá no momento",
+    "foldersRemaining": "Restam {{left}} pastas suas.",
+    "noEngine": "O Ronin não está executando seu motor de áudio, então não há nada para varrer.",
+    "noTrack": "Selecione uma faixa primeiro.",
+    "none": "Nenhum plug-in encontrado ainda. Confira as pastas nas Configurações e varra de novo.",
+    "paths": "Onde o Ronin procura plug-ins",
+    "pathsHelp": "As pastas padrão podem ser desligadas, mas não alteradas. Adicione até cinco suas.",
+    "progress": "Analisando {{name}} — {{done}} de {{total}}",
+    "removeFolder": "Remover",
+    "rescan": "Varrer de novo",
+    "rescanWhy": "Percorre todas as pastas de novo.",
+    "standardFolder": "Pasta padrão",
+    "title": "Plug-ins",
+    "tryAgain": "Tentar de novo",
+    "walkThis": "Procurar em {{path}}"
   },
   "project": {
     "clearRecent": "Limpar a lista",

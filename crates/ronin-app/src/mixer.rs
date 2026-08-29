@@ -364,6 +364,26 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     // `ronin_audio::mixer::Channel::armed`: it changes the meter and nothing
     // else, and it is projected here because arming is the project's answer.
     strip.armed = track.armed;
+    // ⛔ **This is where plugin-delay compensation gets its numbers** —
+    // TASK-072. The chain's declared latency becomes the channel's, and
+    // `Mixer::to_graph` levels every summing point against it.
+    //
+    // ⛔ **The whole chain, not the enabled part.** Bypass keeps a device
+    // loaded and keeps its delay in the graph, because a bypass that changed
+    // the track's delay would move every other track relative to it —
+    // `ronin_project::chain` says the same thing from the other side.
+    //
+    // ⚠ Saturating rather than wrapping: the project's `u64` is bounded at the
+    // file's end, and a corrupt one must not become a small delay.
+    strip.device_latency = u32::try_from(
+        track
+            .chain
+            .devices
+            .iter()
+            .map(|device| u64::from(device.latency_samples))
+            .sum::<u64>(),
+    )
+    .unwrap_or(u32::MAX);
 }
 
 /// What a project track becomes in the engine's rack.

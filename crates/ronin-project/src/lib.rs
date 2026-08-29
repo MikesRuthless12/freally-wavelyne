@@ -29,6 +29,7 @@
 //! session opens with. [`journal`] is what makes a crash cost nothing.
 
 pub mod automation;
+pub mod chain;
 pub mod clip;
 pub mod cut;
 pub mod file;

@@ -27,5 +27,10 @@ midir = "0.10"
 serde.workspace = true
 ts-rs.workspace = true
 
+# ⛔ **Every error names something.** `pdc::PdcError` says which node reads
+# which node it should not, because "the graph is wrong" is not something
+# anybody can act on at three in the morning.
+thiserror.workspace = true
+
 [lints]
 workspace = true

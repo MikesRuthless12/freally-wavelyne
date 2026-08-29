@@ -27,6 +27,7 @@ import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
 import { LanguageSection } from './LanguageSection';
 import { PendingSection } from './PendingSection';
+import { PluginsSection } from './PluginsSection';
 import { RecordingSection } from './RecordingSection';
 import { ShortcutsSection } from './ShortcutsSection';
 
@@ -60,7 +61,9 @@ const SECTIONS = [
   { id: 'general', labelKey: 'settings.general', Panel: GeneralSection },
   { id: 'audio', labelKey: 'settings.audio' },
   { id: 'midi', labelKey: 'settings.midi' },
-  { id: 'plugins', labelKey: 'settings.plugins' },
+  // ⛔ Where a scan looks — TASK-070A. The devices themselves live in the
+  // File Explorer's Plugins tab; this section is only the folders.
+  { id: 'plugins', labelKey: 'settings.plugins', Panel: PluginsSection },
   { id: 'recording', labelKey: 'settings.recording', Panel: RecordingSection },
   { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
   { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },

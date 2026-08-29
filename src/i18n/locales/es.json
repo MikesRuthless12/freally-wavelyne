@@ -40,6 +40,27 @@
     "seconds-4": "4 segundos",
     "seconds-5": "5 segundos"
   },
+  "devices": {
+    "bypass": "Omitir",
+    "bypassWhy": "Apaga el dispositivo sin descargarlo. Su retardo sigue compensado, así nada más se desplaza.",
+    "chainLatency": "Esta cadena retrasa la pista {{samples}} muestras ({{ms}} ms).",
+    "collapse": "Contraer",
+    "dropHere": "Suelta un dispositivo aquí",
+    "empty": "Todavía no hay nada en esta pista. Añade un complemento desde el explorador de archivos.",
+    "expand": "Expandir",
+    "foundByName": "Emparejado por nombre y fabricante, no por identificador.",
+    "latency": "{{samples}} muestras · {{ms}} ms",
+    "locate": "Localizar…",
+    "missing": "{{name}} no está en este equipo. Todo lo que ajustaste sigue aquí.",
+    "noEditor": "Este dispositivo no tiene ventana propia.",
+    "noTrack": "Selecciona una pista para ver sus dispositivos.",
+    "open": "Abrir",
+    "rack": "Rack de dispositivos",
+    "reload": "Recargar",
+    "reloadWhy": "Vuelve a arrancar el complemento conservando todo lo que habías ajustado.",
+    "remove": "Quitar",
+    "removeWhy": "Quita el dispositivo de la pista. Un deshacer lo devuelve con todo lo que habías ajustado."
+  },
   "editor": {
     "addCcLane": "Añadir carril",
     "asPianoRoll": "Como rollo de pianola",
@@ -125,6 +146,10 @@
       "triplet": "Tresillo"
     },
     "step": "{{voice}}, paso {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Rack de dispositivos"
+    },
     "takeLane": "Toma {{lane}}",
     "tool": "Herramienta",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "La sesión que compartes con hasta otros tres productores.",
     "settings": "Ajustes",
     "tooNarrow": "La ventana es demasiado estrecha para {{region}}"
+  },
+  "plugins": {
+    "add": "Añadir",
+    "addFolder": "Añadir carpeta…",
+    "addFolderWhy": "Elige otra carpeta donde buscar.",
+    "alreadyScanning": "Ya hay un análisis en curso.",
+    "blocked": "Apartados",
+    "blockedWhy": "Detuvo el análisis {{failures}} veces: {{reason}}",
+    "filter": "Filtrar por nombre o fabricante",
+    "folderLimit": "Cinco carpetas propias es el máximo: un análisis inicia un proceso por cada complemento que encuentra.",
+    "folderMissing": "Ahora mismo no está",
+    "foldersRemaining": "Te quedan {{left}} carpetas propias.",
+    "noEngine": "Ronin no está ejecutando su motor de audio, así que no hay nada que analizar.",
+    "noTrack": "Selecciona primero una pista.",
+    "none": "Todavía no se han encontrado complementos. Revisa las carpetas en Ajustes y vuelve a analizar.",
+    "paths": "Dónde busca Ronin los complementos",
+    "pathsHelp": "Las carpetas estándar se pueden desactivar pero no cambiar. Añade hasta cinco propias.",
+    "progress": "Revisando {{name}}: {{done}} de {{total}}",
+    "removeFolder": "Quitar",
+    "rescan": "Volver a analizar",
+    "rescanWhy": "Vuelve a mirar en todas las carpetas.",
+    "standardFolder": "Carpeta estándar",
+    "title": "Complementos",
+    "tryAgain": "Intentar de nuevo",
+    "walkThis": "Buscar en {{path}}"
   },
   "project": {
     "clearRecent": "Vaciar la lista",

@@ -33,6 +33,16 @@
 export const THRESHOLD_PX = 4;
 
 /**
+ * ⛔ **The drag family the Plugins tab and the device rack's gaps share.**
+ *
+ * ⚠ **Here rather than in either component**, because both need it and a
+ * constant exported from one of them makes the other import a panel to learn a
+ * string — an edge between two features that have nothing else to say to each
+ * other, and one React's fast-refresh rule complains about besides.
+ */
+export const PLUGIN_DRAG_GROUP = 'plugin';
+
+/**
  * Controls that own the pointer themselves.
  *
  * ⛔ A fader, a knob, a select or a button already has a gesture, and a drag

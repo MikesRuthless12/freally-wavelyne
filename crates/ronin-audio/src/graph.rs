@@ -207,6 +207,26 @@ pub enum NodeKind {
         /// Which of [`crate::notes::NoteBank`]'s streams to drain.
         slot: u32,
     },
+    /// ⛔ **Holds its input back by a whole number of frames** — TASK-072.
+    ///
+    /// ⛔ **This is what plugin-delay compensation actually IS.** The
+    /// arithmetic in [`crate::pdc`] decides how much; this node is where it
+    /// happens. A host that computed the numbers and never inserted the lines
+    /// would be a host whose PDC is a readout — which is the exact shape
+    /// Phase Gate 5 kept finding, and why the null test drives the real plan
+    /// rather than the arithmetic.
+    ///
+    /// ⚠ **An INDEX, not the line**, for the same reason `Gain::automation` is:
+    /// a line is a buffer of up to ten seconds and `NodeKind` is `Copy` and
+    /// read out of the step list once per node per block.
+    ///
+    /// ⚠ A line the plan does not have passes its input through unchanged
+    /// rather than panicking — the same rule every other slot-holding node
+    /// follows.
+    Delay {
+        /// Which of the plan's delay lines to run this through.
+        line: u32,
+    },
 }
 
 /// ⛔ **The most note events one span may deliver.**
@@ -270,6 +290,12 @@ pub struct GraphBuilder {
     /// is about a kilobyte, and `NodeKind` is `Copy` and read out once per node
     /// per block. See `NodeKind::Gain::automation`.
     curves: Vec<crate::automation::Curve>,
+    /// ⛔ **How long each delay line is**, indexed by `NodeKind::Delay::line`.
+    ///
+    /// ⚠ A table beside the nodes, exactly as `curves` is, and for the same
+    /// reason: the lines are allocated once, at build, on the thread that is
+    /// allowed to allocate.
+    delays: Vec<u32>,
 }
 
 impl GraphBuilder {
@@ -286,6 +312,26 @@ impl GraphBuilder {
         let at = u32::try_from(self.curves.len()).unwrap_or(u32::MAX);
         self.curves.push(curve);
         at
+    }
+
+    /// ⛔ **Adds a delay of `frames` in front of `input`** — TASK-072's other
+    /// half.
+    ///
+    /// ⚠ **A delay of zero still adds a node.** Refusing to would make the
+    /// graph's shape depend on the compensation, so a plugin whose reported
+    /// latency changed from 0 to 512 would need a different graph rather than a
+    /// different number — and rebuilding the graph mid-session is the thing
+    /// this architecture is arranged to make rare.
+    pub fn add_delay(&mut self, input: NodeId, frames: u32) -> NodeId {
+        let line = u32::try_from(self.delays.len()).unwrap_or(u32::MAX);
+        self.delays.push(frames);
+        self.add(NodeKind::Delay { line }, &[input])
+    }
+
+    /// How many delay lines this plan will carry.
+    #[must_use]
+    pub fn delay_count(&self) -> usize {
+        self.delays.len()
     }
 
     /// Adds a node and returns its id.
@@ -448,6 +494,15 @@ impl GraphBuilder {
             span_to: 0,
             // ⚠ Cloned once, here, off the audio thread — see `add_curve`.
             curves: self.curves.clone().into_boxed_slice(),
+            // ⛔ **Allocated here, on the thread that is allowed to.** Ten
+            // seconds at 192 kHz is the ceiling `pdc` clamps to, so a hostile
+            // reported latency costs a bounded amount and not a crash.
+            delays: self
+                .delays
+                .iter()
+                .map(|frames| crate::pdc::DelayLine::new(*frames))
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
             // ⛔ **The one allocation, here, on the thread that is allowed to
             // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
             // of vectors is `buffer_count` separate allocations, `buffer_count`
@@ -456,6 +511,9 @@ impl GraphBuilder {
             // that is usually "solved" with unsafe. Flat and indexed, it is
             // neither.
             scratch: vec![0.0_f32; buffer_count * frames].into_boxed_slice(),
+            // ⛔ One block, for the delay nodes to read through. See the
+            // `NodeKind::Delay` arm in `process` for why the copy exists.
+            delay_scratch: vec![0.0_f32; frames].into_boxed_slice(),
         })
     }
 
@@ -548,6 +606,15 @@ pub struct RenderPlan {
     rolling: bool,
     /// ⛔ The automation curves, indexed by `NodeKind::Gain::automation`.
     curves: Box<[crate::automation::Curve]>,
+    /// ⛔ The delay lines, indexed by `NodeKind::Delay::line` — TASK-072.
+    ///
+    /// ⚠ Allocated here, once, at build. A plan that had to make one on the
+    /// audio thread would allocate at exactly the moment a producer added the
+    /// plugin whose latency asked for it.
+    delays: Box<[crate::pdc::DelayLine]>,
+    /// One block of scratch the delay nodes read through — see the
+    /// `NodeKind::Delay` arm of [`RenderPlan::process`].
+    delay_scratch: Box<[f32]>,
     /// ⛔ Where this block starts on the timeline, in subticks — TASK-058.
     span_from: u64,
     /// Where it ends. ⚠ Equal to `span_from` when the transport is stopped.
@@ -630,6 +697,20 @@ impl RenderPlan {
     /// reads the same point of the curve — which is what a stopped transport
     /// should sound like.
     pub fn set_span(&mut self, from: u64, to: u64) {
+        // ⛔ **A jump clears the compensation lines** — TASK-072. Without it, a
+        // seek backwards plays the tail of wherever the playhead used to be
+        // through every compensated track: the lines hold up to ten seconds of
+        // audio from a part of the song the producer has left.
+        //
+        // ⚠ **A jump, not a step.** The ordinary case is `from == self.span_to`
+        // — this block starting where the last one ended — and clearing then
+        // would be clearing on every block, which is a delay line that delays
+        // nothing.
+        if !self.delays.is_empty() && from != self.span_to {
+            for line in self.delays.iter_mut() {
+                line.reset();
+            }
+        }
         self.span_from = from;
         self.span_to = to.max(from);
     }
@@ -743,6 +824,41 @@ impl RenderPlan {
                                 ring.drain_until(self.span_to, &mut self.note_scratch);
                             }
                         }
+                    }
+                }
+                NodeKind::Delay { line } => {
+                    // ⛔ **Plugin-delay compensation, applied.** One input, one
+                    // line, no allocation.
+                    //
+                    // ⚠ The input is copied into the plan's own one-block
+                    // scratch first. A delay line reads its input and writes
+                    // its output, and the two live in the same flat `scratch`
+                    // array — so handing it two ranges of that array would be a
+                    // borrow of the same field twice. The copy is one block of
+                    // memcpy and it removes the only reason this node would
+                    // have needed `unsafe`.
+                    let in_base = self.steps[index]
+                        .inputs
+                        .first()
+                        .map(|buffer| buffer.0 as usize * stride);
+                    match in_base {
+                        Some(in_base) => {
+                            self.delay_scratch[..frames]
+                                .copy_from_slice(&self.scratch[in_base..in_base + frames]);
+                            match self.delays.get_mut(line as usize) {
+                                Some(delay) => delay.process(
+                                    &self.delay_scratch,
+                                    &mut self.scratch[out_base..out_base + frames],
+                                    frames,
+                                ),
+                                // ⚠ A line the plan does not have passes its
+                                // input through — the same rule every other
+                                // slot-holding node follows.
+                                None => self.scratch[out_base..out_base + frames]
+                                    .copy_from_slice(&self.delay_scratch[..frames]),
+                            }
+                        }
+                        None => self.scratch[out_base..out_base + frames].fill(0.0),
                     }
                 }
                 NodeKind::Sum | NodeKind::Gain { .. } => {

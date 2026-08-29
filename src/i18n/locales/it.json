@@ -40,6 +40,27 @@
     "seconds-4": "4 secondi",
     "seconds-5": "5 secondi"
   },
+  "devices": {
+    "bypass": "Escludi",
+    "bypassWhy": "Spegne il dispositivo senza scaricarlo. Il suo ritardo resta compensato, così nient’altro si sposta.",
+    "chainLatency": "Questa catena ritarda la traccia di {{samples}} campioni ({{ms}} ms).",
+    "collapse": "Comprimi",
+    "dropHere": "Rilascia qui un dispositivo",
+    "empty": "Ancora niente su questa traccia. Aggiungi un plug-in dall’esploratore file.",
+    "expand": "Espandi",
+    "foundByName": "Abbinato per nome e produttore anziché per identificativo.",
+    "latency": "{{samples}} campioni · {{ms}} ms",
+    "locate": "Individua…",
+    "missing": "{{name}} non è su questa macchina. Tutte le tue impostazioni sono ancora qui.",
+    "noEditor": "Questo dispositivo non ha una finestra propria.",
+    "noTrack": "Seleziona una traccia per vedere i suoi dispositivi.",
+    "open": "Apri",
+    "rack": "Rack dei dispositivi",
+    "reload": "Ricarica",
+    "reloadWhy": "Riavvia il plug-in mantenendo tutte le impostazioni.",
+    "remove": "Rimuovi",
+    "removeWhy": "Toglie il dispositivo dalla traccia. Un annulla lo riporta con tutte le impostazioni."
+  },
   "editor": {
     "addCcLane": "Aggiungi corsia",
     "asPianoRoll": "Come piano roll",
@@ -125,6 +146,10 @@
       "triplet": "Terzina"
     },
     "step": "{{voice}}, passo {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Rack dei dispositivi"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Strumento",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "La sessione che condividi con un massimo di altri tre producer.",
     "settings": "Impostazioni",
     "tooNarrow": "La finestra è troppo stretta per {{region}}"
+  },
+  "plugins": {
+    "add": "Aggiungi",
+    "addFolder": "Aggiungi cartella…",
+    "addFolderWhy": "Scegli un’altra cartella in cui cercare.",
+    "alreadyScanning": "Un’analisi è già in corso.",
+    "blocked": "Messi da parte",
+    "blockedWhy": "Ha fermato l’analisi {{failures}} volte: {{reason}}",
+    "filter": "Filtra per nome o produttore",
+    "folderLimit": "Cinque cartelle tue sono il limite: un’analisi avvia un processo per ogni plug-in trovato.",
+    "folderMissing": "Al momento non c’è",
+    "foldersRemaining": "Ti restano {{left}} cartelle tue.",
+    "noEngine": "Ronin non sta eseguendo il suo motore audio, quindi non c’è nulla da analizzare.",
+    "noTrack": "Seleziona prima una traccia.",
+    "none": "Nessun plug-in trovato finora. Controlla le cartelle nelle Impostazioni e rianalizza.",
+    "paths": "Dove Ronin cerca i plug-in",
+    "pathsHelp": "Le cartelle standard si possono disattivare ma non modificare. Aggiungine fino a cinque tue.",
+    "progress": "Sto esaminando {{name}} — {{done}} di {{total}}",
+    "removeFolder": "Rimuovi",
+    "rescan": "Rianalizza",
+    "rescanWhy": "Riesamina ogni cartella.",
+    "standardFolder": "Cartella standard",
+    "title": "Plug-in",
+    "tryAgain": "Riprova",
+    "walkThis": "Cerca in {{path}}"
   },
   "project": {
     "clearRecent": "Svuota l'elenco",

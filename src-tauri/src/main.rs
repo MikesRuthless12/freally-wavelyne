@@ -33,11 +33,15 @@ use ronin_app::store;
 use ronin_app::window::{DisplayBounds, FocusTarget, WindowGeometry};
 use ronin_app::BuildInfo;
 use ronin_audio::engine::{Controls, Engine};
+// ⚠ The trait, for `activate` and `latency_samples` on a `Sandbox`. ⛔ Its
+// methods are the interface a stock device will implement too, from Phase 7 —
+// which is the point of there being one.
 use ronin_audio::meter::Meters;
 use ronin_audio::mixer::Mixer;
 use ronin_audio::record::{Arm, SampleRing, TakeSession};
 use ronin_audio::schedule;
 use ronin_audio::transport::Transport;
+use ronin_host::device::Device as _;
 use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 /// How many channels the meter bank holds.
@@ -51,6 +55,69 @@ use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 /// Sizing it to the session instead would mean reallocating while the audio
 /// thread reads it, which is the one thing it must never do.
 const METER_CHANNELS: usize = ronin_audio::meter::MAX_METER_CHANNELS;
+
+/// ⛔ **What the seam holds on behalf of PLUGIN HOSTING** — Phase 6.
+///
+/// ⚠ **The scan and the loaded sandboxes, and nothing else.** The plugin
+/// *loaders* are not in this binary at all: they sit behind `ronin-host`'s
+/// `hosting` feature, which only `ronin-hostproc` turns on. So the application
+/// a producer runs cannot open somebody else's shared library — it can only ask
+/// a process that can.
+struct Plugins {
+    /// The scan, its folders and its cache.
+    scan: Arc<ronin_app::plugins::PluginScan>,
+    /// ⛔ One sandbox per loaded device instance, by the device's project id.
+    ///
+    /// ⚠ Keyed by `DeviceId` rather than by plugin: the same reverb twice on
+    /// one track is two instances with two states, and a map keyed by plugin
+    /// would silently make them one.
+    hosted:
+        Mutex<std::collections::HashMap<ronin_project::id::DeviceId, ronin_host::sandbox::Sandbox>>,
+    /// ⛔ **Where each plugin's own window was left** — TASK-071.
+    ///
+    /// ⚠ **For the life of the session, not of the project**, and the
+    /// difference is worth being exact about. The roadmap asks for "position
+    /// remembered per project"; what is wired is the size the plugin reported
+    /// and the placement it was given, clamped to the displays that are
+    /// actually plugged in. Writing it into the `.ronin` file is the other
+    /// half and it waits on a host-side container to position a child window
+    /// in — see `ronin_host::editor`, which says the same thing.
+    editors: Mutex<ronin_host::editor::EditorLayout>,
+}
+
+impl Plugins {
+    /// The scan restored from what was written last time.
+    fn restored() -> Self {
+        let paths = ronin_app::store::read_document(ronin_app::plugins::PATHS_FILE)
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default();
+        // ⚠ A corrupt cache is *discarded*, never repaired: it is a cache, and
+        // the next scan rebuilds it. A corrupt folder list would be a user's
+        // setting and is why the two are separate documents.
+        let index = ronin_app::store::read_document(ronin_app::plugins::INDEX_FILE)
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default();
+        Self {
+            scan: Arc::new(ronin_app::plugins::PluginScan::restored(paths, index)),
+            hosted: Mutex::new(std::collections::HashMap::new()),
+            editors: Mutex::new(ronin_host::editor::EditorLayout::default()),
+        }
+    }
+
+    /// Write the folders and the cache back to disk.
+    ///
+    /// ⚠ Both, on every change. They are small and `store::write_document` is
+    /// atomic; a "write it at shutdown" scheme loses a scan to the one crash it
+    /// was most likely to cause.
+    fn persist(&self) {
+        if let Ok(text) = serde_json::to_string(&self.scan.paths()) {
+            let _ = ronin_app::store::write_document(ronin_app::plugins::PATHS_FILE, &text);
+        }
+        if let Ok(text) = serde_json::to_string(&self.scan.index()) {
+            let _ = ronin_app::store::write_document(ronin_app::plugins::INDEX_FILE, &text);
+        }
+    }
+}
 
 /// What the seam holds on behalf of the audio engine.
 ///
@@ -2858,6 +2925,621 @@ fn persist_recent(project: &tauri::State<'_, Project>) {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Plugins — TASK-070, TASK-070A, TASK-071, TASK-071A, TASK-073
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Everything the plugins panel draws.
+#[tauri::command]
+fn plugins_state(plugins: tauri::State<'_, Plugins>) -> ronin_app::plugins::PluginsState {
+    plugins.scan.state()
+}
+
+/// ⛔ **Start a scan and answer at once** — FR-041, the UI never blocks.
+///
+/// ⚠ Answers the state as it is *now*, with `scanning` already set if the walk
+/// started. The panel polls `plugins_state` from there.
+#[tauri::command]
+fn plugins_rescan(plugins: tauri::State<'_, Plugins>) -> ronin_app::plugins::PluginsState {
+    // ⛔ **The cache is written when the walk ENDS, on the walk's own thread.**
+    // Nothing wrote it before, so a producer who scanned four hundred plugins
+    // and quit waited for all of it again next launch — with the cache key and
+    // the restore path both in place and correct.
+    //
+    // ⚠ The paths are written here too and they cost nothing: they are a few
+    // lines of JSON, `store::write_document` is atomic, and keeping the pair
+    // together means there is one place that knows what "persist" means.
+    let paths = plugins.scan.paths();
+    plugins
+        .scan
+        .start(ronin_host::scan::DEFAULT_SCAN_TIMEOUT, move |index| {
+            if let Ok(text) = serde_json::to_string(&paths) {
+                let _ = ronin_app::store::write_document(ronin_app::plugins::PATHS_FILE, &text);
+            }
+            if let Ok(text) = serde_json::to_string(index) {
+                let _ = ronin_app::store::write_document(ronin_app::plugins::INDEX_FILE, &text);
+            }
+        });
+    plugins.scan.state()
+}
+
+/// ⛔ **Add one of the user's own folders, through the OPERATING SYSTEM's own
+/// picker.**
+///
+/// ⚠ **And it costs no capability.** The roadmap expected this to be *"the
+/// first permission this application grants"* — Tauri's `dialog` plugin has a
+/// JavaScript bridge that needs `dialog:allow-open`. ⛔ Ronin does not use that
+/// bridge: `DialogExt` **from inside a command** is the same native picker with
+/// nothing new exposed to the webview, which is the shape TASK-041 already
+/// settled for Open and Save As. The permission surface stays at nothing.
+///
+/// ⚠ Rooted at the machine's file system rather than at the application's
+/// directory, which is what the plugin's own default does.
+#[tauri::command]
+fn plugins_add_folder(
+    app: tauri::AppHandle,
+    plugins: tauri::State<'_, Plugins>,
+) -> Result<ronin_app::plugins::PluginsState, String> {
+    let Some(chosen) = pick_folder(&app) else {
+        // ⚠ Cancelling is not a failure. The panel gets the state it had.
+        return Ok(plugins.scan.state());
+    };
+    plugins
+        .scan
+        .add_folder(&chosen)
+        .map_err(|error| error.to_string())?;
+    plugins.persist();
+    Ok(plugins.scan.state())
+}
+
+/// Remove one of the user's own folders.
+#[tauri::command]
+fn plugins_remove_folder(
+    plugins: tauri::State<'_, Plugins>,
+    path: String,
+) -> ronin_app::plugins::PluginsState {
+    if plugins.scan.remove_folder(&path) {
+        plugins.persist();
+    }
+    plugins.scan.state()
+}
+
+/// ⛔ Switch a **standard** folder on or off. It is never removed.
+#[tauri::command]
+fn plugins_set_folder_enabled(
+    plugins: tauri::State<'_, Plugins>,
+    path: String,
+    enabled: bool,
+) -> ronin_app::plugins::PluginsState {
+    if plugins.scan.set_folder_enabled(&path, enabled) {
+        plugins.persist();
+    }
+    plugins.scan.state()
+}
+
+/// ⛔ Let a blocked plugin be tried again — the *Try again* beside a blocked row.
+#[tauri::command]
+fn plugins_unblock(
+    plugins: tauri::State<'_, Plugins>,
+    path: String,
+) -> ronin_app::plugins::PluginsState {
+    if plugins.scan.unblock(&path) {
+        plugins.persist();
+    }
+    plugins.scan.state()
+}
+
+/// The device rack for one track.
+#[tauri::command]
+fn device_rack(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+) -> Result<ronin_app::plugins::RackView, String> {
+    let track = parse_track(&track)?;
+    let rate = session_rate(&audio);
+    let index = plugins.scan.index();
+    with_session(&project, |session| {
+        ronin_app::plugins::rack(session.project(), track, &index, rate)
+    })
+}
+
+/// ⛔ **Put a scanned plugin into a track's chain.**
+///
+/// ⚠ The refusal is the *sentence* § 2.4a's rule produces, so the drop target
+/// can say "an arpeggiator has to come before the instrument" rather than
+/// shrugging (§ F-34).
+#[tauri::command]
+fn device_add(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+    uid: String,
+    at: u32,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let index = plugins.scan.index();
+    let found = index
+        .plugins
+        .iter()
+        .find(|plugin| plugin.descriptor.identity.uid == uid)
+        .ok_or_else(|| format!("no scanned plugin has the id {uid}"))?;
+    let device = ronin_app::plugins::device_from(&found.descriptor);
+    let added = device.id;
+
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::add_device(found, device, at as usize)
+            .map_err(|refusal| refusal.to_string())
+    })??;
+    let state = commit_and_reproject(&audio, &project, gesture)?;
+
+    // ⛔ **Loaded straight away, so its latency is compensated from the first
+    // block it is in the graph for.** ⚠ A failure is not fatal here: the device
+    // is already in the project and its card will show why it would not load.
+    // Refusing the *add* because the plugin would not start would lose the
+    // producer's gesture over something the card is designed to explain.
+    let _ = load_device(&audio, &project, &plugins, track_id, added);
+    seam_state(&audio, &project).or(Ok(state))
+}
+
+/// ⛔ **Take a device out — one undo step, and it comes back with its state.**
+#[tauri::command]
+fn device_remove(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+    device: String,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::remove_device(found, device_id)
+            .ok_or_else(|| "that device is not on this track".to_owned())
+    })??;
+    let state = commit_and_reproject(&audio, &project, gesture)?;
+    // ⛔ **The sandbox goes AFTER the removal is committed.** A removed device
+    // whose process kept running is a plugin window still on the screen and a
+    // core still busy — but killing it *first* meant a removal the project
+    // refused (a stale `DeviceId` from a rack that had not caught up) still
+    // took the plugin down, and the producer's next note went through nothing.
+    release_sandbox(&plugins, device_id);
+    Ok(state)
+}
+
+/// Move a device to another place in the chain.
+#[tauri::command]
+fn device_move(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    to: u32,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::move_device(found, device_id, to as usize)
+            .map_err(|refusal| refusal.to_string())
+    })??;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
+/// ⛔ Bypass a device. It stays loaded and its delay stays compensated.
+#[tauri::command]
+fn device_set_enabled(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    enabled: bool,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::set_enabled(found, device_id, enabled)
+            .ok_or_else(|| "that device is not on this track".to_owned())
+    })??;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
+/// ⛔ **Open a hosted plugin's own window** — TASK-071.
+///
+/// ⚠ Loads the sandbox if it is not loaded. A producer who presses *Open* on a
+/// device that has never sounded expects a window, not a message about the
+/// engine's internal state.
+#[tauri::command(async)]
+fn device_open_editor(
+    window: WebviewWindow,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+    device: String,
+) -> Result<(), String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    // ⛔ Through the one door, so opening an editor is also what tells the
+    // compensation graph how late this device is.
+    load_device(&audio, &project, &plugins, track_id, device_id)?;
+
+    // ⛔ **The parent is the window the gesture came from**, so a plugin opened
+    // from a detached editor is parented to *that* window rather than to the
+    // main one — which is the whole of FR-008's promise for a hosted device.
+    let parent = native_handle(&window)?;
+
+    let mut hosted = plugins
+        .hosted
+        .lock()
+        .map_err(|_| "the plugin host is in an unknown state".to_owned())?;
+    let sandbox = hosted
+        .get_mut(&device_id)
+        .ok_or_else(|| "that plugin is not loaded".to_owned())?;
+    let reported = sandbox
+        .open_editor(parent)
+        .map_err(|error| error.to_string())?;
+    // ⛔ **The size the plugin asked to be, turned into a placement that is
+    // actually on a display.** `Live-To-Do.md`'s multi-window matrix has the
+    // row: a window restored onto a monitor that has been unplugged is
+    // unreachable, and restarting is the fix a producer reaches for.
+    drop(hosted);
+    if let Ok(mut layout) = plugins.editors.lock() {
+        let monitors = editor_monitors(&window);
+        let placement = layout.opening_at(device_id, reported, &monitors);
+        layout.remember(device_id, placement);
+    }
+    Ok(())
+}
+
+/// Every display, as `ronin_host::editor` describes them.
+///
+/// ⚠ **Separate from `displays`, and it has to be**: `DisplayBounds` carries a
+/// rectangle and `editor::Monitor` carries the scale factor as well, because a
+/// plugin editor's size is in physical pixels on one platform and logical
+/// points on another. A laptop at 200 % beside an external at 100 % is the
+/// ordinary case, and the window geometry does not need to know.
+///
+/// ⚠ An empty list is a real answer — a headless machine, or a display asleep
+/// mid-query — and `Placement::clamped_to` handles it rather than assuming a
+/// 1080p primary that may not exist.
+fn editor_monitors(window: &WebviewWindow) -> Vec<ronin_host::editor::Monitor> {
+    let primary = window
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map(|monitor| monitor.position().x);
+    window
+        .available_monitors()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|monitor| {
+            let position = monitor.position();
+            let size = monitor.size();
+            ronin_host::editor::Monitor {
+                x: position.x,
+                y: position.y,
+                width: i32::try_from(size.width).unwrap_or(0),
+                height: i32::try_from(size.height).unwrap_or(0),
+                scale: monitor.scale_factor(),
+                // ⚠ Compared by position rather than by name: two displays of
+                // the same model report the same name, and only one of them is
+                // the primary.
+                primary: primary == Some(position.x),
+            }
+        })
+        .collect()
+}
+
+/// Hide a hosted plugin's own window.
+#[tauri::command(async)]
+fn device_close_editor(plugins: tauri::State<'_, Plugins>, device: String) -> Result<(), String> {
+    let device_id = parse_device(&device)?;
+    let mut hosted = plugins
+        .hosted
+        .lock()
+        .map_err(|_| "the plugin host is in an unknown state".to_owned())?;
+    if let Some(sandbox) = hosted.get_mut(&device_id) {
+        sandbox.close_editor().map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+/// ⛔ **FR-042's *Reload*: throw a crashed plugin away and load it again.**
+#[tauri::command(async)]
+fn device_reload(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    track: String,
+    device: String,
+) -> Result<(), String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let state = with_session(&project, |session| {
+        session
+            .project()
+            .track(track_id)
+            .and_then(|track| {
+                track
+                    .chain
+                    .devices
+                    .iter()
+                    .find(|candidate| candidate.id == device_id)
+            })
+            .map(|found| found.state.clone())
+    })?;
+    {
+        let mut hosted = plugins
+            .hosted
+            .lock()
+            .map_err(|_| "the plugin host is in an unknown state".to_owned())?;
+        // ⚠ Nothing loaded is not an error: *Reload* on a device that never
+        // loaded is the same request, and `load_device` below is what it means.
+        if let Some(sandbox) = hosted.get_mut(&device_id) {
+            sandbox
+                .reload(state.as_deref())
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    // ⛔ **And re-read the latency.** A plugin that came back in a different
+    // mode reports a different delay, and a host that kept the old number
+    // compensates for a delay that is no longer there.
+    load_device(&audio, &project, &plugins, track_id, device_id).map(|_| ())
+}
+
+/// ⛔ ***Locate…*** — point at the file and have it verified before it binds.
+///
+/// ⚠ **It verifies rather than trusts.** Pointing at the wrong file would
+/// otherwise rebind a device to a different plugin while keeping the old
+/// plugin's state, which loads as garbage or crashes.
+#[tauri::command]
+fn device_locate(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let Some(chosen) = pick_plugin(&app) else {
+        return seam_state(&audio, &project);
+    };
+    let Some(format) = ronin_host::scan::format_of(&chosen) else {
+        return Err("that file is not a .clap or a .vst3".to_owned());
+    };
+    let candidate = ronin_host::scan::Candidate {
+        path: chosen,
+        format,
+    };
+    let found = ronin_host::scan::describe_one(&candidate, ronin_host::scan::DEFAULT_SCAN_TIMEOUT)
+        .map_err(|error| error.to_string())?;
+
+    let gesture = with_session(&project, |session| -> Result<_, String> {
+        let track = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        let device = track
+            .chain
+            .devices
+            .iter()
+            .find(|candidate| candidate.id == device_id)
+            .ok_or_else(|| "that device is not on this track".to_owned())?;
+        let kind = ronin_host::identity::locate(&device.kind, &found)
+            .map_err(|error| error.to_string())?;
+        let mut next = track.clone();
+        if let Some(slot) = next
+            .chain
+            .devices
+            .iter_mut()
+            .find(|candidate| candidate.id == device_id)
+        {
+            slot.kind = kind;
+        }
+        Ok(ronin_project::ops::replace_track(next))
+    })??;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
+/// ⛔ **Load a device into a sandbox, and write back what it reports.**
+///
+/// ⛔ **THE ONE DOOR a hosted plugin is loaded through**, and the reason it is
+/// one function rather than three call sites is TASK-072. A plugin reports its
+/// latency only once it is *loaded*; `device_from` therefore writes zero into
+/// the project, and until something writes the real figure back,
+/// `Channel::device_latency` is zero, `Mixer::to_graph` emits no `Delay` node,
+/// and **plugin-delay compensation does not happen at all** — with `pdc.rs`,
+/// the `Delay` node and the null test all green.
+///
+/// ⚠ That is the exact shape Phase Gate 5 found four times: a mechanism that is
+/// right, and nothing assembling the real thing that calls it.
+///
+/// # Errors
+/// Whatever the plugin, the scan or the sandbox reports.
+fn load_device(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    plugins: &tauri::State<'_, Plugins>,
+    track: ronin_project::id::TrackId,
+    device: ronin_project::id::DeviceId,
+) -> Result<u32, String> {
+    let (format, path, uid, known) = locate_for_load(project, plugins, track, device)?;
+
+    let reported = {
+        let mut hosted = plugins
+            .hosted
+            .lock()
+            .map_err(|_| "the plugin host is in an unknown state".to_owned())?;
+        let sandbox = match hosted.entry(device) {
+            std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                let mut fresh = ronin_host::sandbox::Sandbox::spawn(
+                    format,
+                    std::path::Path::new(&path),
+                    &uid,
+                    ronin_host::sandbox::DEFAULT_WATCHDOG,
+                )
+                .map_err(|error| error.to_string())?;
+                // ⛔ **Activated before it is asked anything.** A plugin's
+                // latency can differ between inactive and active — a
+                // linear-phase mode is the ordinary case — and the number that
+                // matters is the one it reports while it is running.
+                let rate = f64::from(session_rate(audio));
+                let _ = fresh.activate(ronin_host::device::Activation {
+                    sample_rate: rate,
+                    max_block_frames: ronin_audio::graph::MAX_BLOCK_FRAMES as u32,
+                });
+                entry.insert(fresh)
+            }
+        };
+        sandbox.latency_samples()
+    };
+
+    // ⛔ **Written back into the PROJECT**, not kept beside it. The file has to
+    // carry it so a machine without the plugin still compensates for the delay
+    // it had — which is what keeps a missing-plugin placeholder's mix aligned.
+    if reported != known {
+        let gesture = with_session(project, |session| {
+            let found = session
+                .project()
+                .track(track)
+                .ok_or_else(|| "that track is not in this project".to_owned())?;
+            ronin_project::chain::set_latency(found, device, reported)
+                .ok_or_else(|| "that device is not on this track".to_owned())
+        })??;
+        commit_and_reproject(audio, project, gesture)?;
+    }
+    Ok(reported)
+}
+
+/// Take a sandbox down, if there is one.
+fn release_sandbox(plugins: &tauri::State<'_, Plugins>, device: ronin_project::id::DeviceId) {
+    if let Ok(mut hosted) = plugins.hosted.lock() {
+        if let Some(mut sandbox) = hosted.remove(&device) {
+            sandbox.shutdown();
+        }
+    }
+    // ⚠ And where its window was. A placement kept for a device that is gone is
+    // a map that grows for the life of the session.
+    if let Ok(mut layout) = plugins.editors.lock() {
+        layout.forget(device);
+    }
+}
+
+/// What a device needs to be loaded: its format, its file on **this** machine,
+/// its id inside that file, and the delay the project currently remembers —
+/// which [`load_device`] compares against what the plugin really reports.
+fn locate_for_load(
+    project: &tauri::State<'_, Project>,
+    plugins: &tauri::State<'_, Plugins>,
+    track: ronin_project::id::TrackId,
+    device: ronin_project::id::DeviceId,
+) -> Result<(ronin_host::device::PluginFormat, String, String, u32), String> {
+    let index = plugins.scan.index();
+    with_session(project, |session| {
+        let track = session
+            .project()
+            .track(track)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        let found = track
+            .chain
+            .devices
+            .iter()
+            .find(|candidate| candidate.id == device)
+            .ok_or_else(|| "that device is not on this track".to_owned())?;
+        match ronin_host::identity::resolve(&found.kind, &index) {
+            Some(ronin_host::identity::Resolution::Found { descriptor, .. }) => Ok((
+                descriptor.format,
+                descriptor.path.clone(),
+                descriptor.identity.uid.clone(),
+                found.latency_samples,
+            )),
+            // ⛔ A missing plugin is not an error to swallow — it is the card's
+            // own state, and the message is what the producer reads.
+            Some(ronin_host::identity::Resolution::Missing { identity, .. }) => Err(format!(
+                "{} is not on this machine — use Locate… to find it",
+                identity.name
+            )),
+            None => Err("a stock device does not run in a sandbox".to_owned()),
+        }
+    })?
+}
+
+/// A device id from the webview. ⛔ Garbage is an error, never a nil id.
+///
+/// ⚠ The same shape as `parse_track`, and separate for the same reason the ids
+/// are separate types: a `DeviceId` where a `TrackId` belongs is a bug the
+/// compiler catches, and one parser for both would give that back.
+fn parse_device(text: &str) -> Result<ronin_project::id::DeviceId, String> {
+    ronin_project::id::DeviceId::parse(text).ok_or_else(|| "that is not a device id".to_owned())
+}
+
+/// ⛔ **The native window handle a plugin's editor is parented to.**
+///
+/// ⚠ Only where the platform allows it — see `ronin_host::editor::Embedding`.
+/// On macOS and Wayland a plugin gets a window of its own and this is never
+/// asked for.
+fn native_handle(window: &WebviewWindow) -> Result<u64, String> {
+    if !ronin_host::editor::Embedding::native().is_child_of_host() {
+        // ⚠ Zero means "no parent", which is what a floating editor wants.
+        return Ok(0);
+    }
+    #[cfg(windows)]
+    {
+        window
+            .hwnd()
+            .map(|handle| handle.0 as usize as u64)
+            .map_err(|error| error.to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        // ⚠ X11 embedding needs the window's X id, which `tao` exposes through
+        // `gtk_window`. Until that is threaded through, a Linux editor is
+        // floating — which is what Wayland gets anyway, and it is a window a
+        // producer can still use.
+        Ok(0)
+    }
+}
+
+/// Asks for a plugin file, for *Locate…*.
+fn pick_plugin(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter("Plugin", &["clap", "vst3"])
+        .blocking_pick_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
+/// ⛔ **Asks for a FOLDER, through the operating system's own picker.**
+fn pick_folder(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .blocking_pick_folder()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
 /// Asks for a project to open.
 ///
 /// ⚠ Blocking, and deliberately so: a Tauri sync command already runs off the
@@ -3459,6 +4141,10 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(audio)
         .manage(project)
+        // ⛔ **The plugin scan, restored from disk.** A producer who scanned
+        // four hundred plugins last week must not wait for it again on launch —
+        // that is what the path + mtime + size cache is for.
+        .manage(Plugins::restored())
         .setup(|app| {
             // ⛔ **The seam's way out to every window** — TASK-063A, FR-008.
             // Set once, here, because a command cannot reach the app handle
@@ -3565,6 +4251,21 @@ fn main() {
                 .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
         })
         .invoke_handler(tauri::generate_handler![
+            plugins_state,
+            plugins_rescan,
+            plugins_add_folder,
+            plugins_remove_folder,
+            plugins_set_folder_enabled,
+            plugins_unblock,
+            device_rack,
+            device_add,
+            device_remove,
+            device_move,
+            device_set_enabled,
+            device_open_editor,
+            device_close_editor,
+            device_reload,
+            device_locate,
             build_info,
             window_minimize,
             window_toggle_maximize,

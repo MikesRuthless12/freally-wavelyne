@@ -40,6 +40,27 @@
     "seconds-4": "4 Sekunden",
     "seconds-5": "5 Sekunden"
   },
+  "devices": {
+    "bypass": "Umgehen",
+    "bypassWhy": "Schaltet das Gerät ab, ohne es zu entladen. Seine Verzögerung bleibt ausgeglichen, damit sich sonst nichts verschiebt.",
+    "chainLatency": "Diese Kette verzögert die Spur um {{samples}} Samples ({{ms}} ms).",
+    "collapse": "Einklappen",
+    "dropHere": "Gerät hier ablegen",
+    "empty": "Auf dieser Spur ist noch nichts. Füge ein Plug-in aus dem Dateibrowser hinzu.",
+    "expand": "Ausklappen",
+    "foundByName": "Über Name und Hersteller zugeordnet, nicht über die Kennung.",
+    "latency": "{{samples}} Samples · {{ms}} ms",
+    "locate": "Suchen …",
+    "missing": "{{name}} ist auf diesem Rechner nicht vorhanden. Alle deine Einstellungen sind weiterhin da.",
+    "noEditor": "Dieses Gerät hat kein eigenes Fenster.",
+    "noTrack": "Wähle eine Spur, um ihre Geräte zu sehen.",
+    "open": "Öffnen",
+    "rack": "Geräte-Rack",
+    "reload": "Neu laden",
+    "reloadWhy": "Startet das Plug-in neu und behält alle Einstellungen.",
+    "remove": "Entfernen",
+    "removeWhy": "Nimmt das Gerät von der Spur. Ein Rückgängig holt es mit allen Einstellungen zurück."
+  },
   "editor": {
     "addCcLane": "Spur hinzufügen",
     "asPianoRoll": "Als Piano Roll",
@@ -125,6 +146,10 @@
       "triplet": "Triole"
     },
     "step": "{{voice}}, Schritt {{step}}",
+    "tabs": {
+      "clip": "Clip",
+      "rack": "Geräte-Rack"
+    },
     "takeLane": "Take {{lane}}",
     "tool": "Werkzeug",
     "tools": {
@@ -276,6 +301,31 @@
     "roomHint": "Die Session, die Sie mit bis zu drei weiteren Produzenten teilen.",
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
+  },
+  "plugins": {
+    "add": "Hinzufügen",
+    "addFolder": "Ordner hinzufügen …",
+    "addFolderWhy": "Wähle einen weiteren Ordner zum Durchsuchen.",
+    "alreadyScanning": "Es läuft bereits eine Suche.",
+    "blocked": "Zurückgestellt",
+    "blockedWhy": "Hat die Suche {{failures}} Mal angehalten: {{reason}}",
+    "filter": "Nach Name oder Hersteller filtern",
+    "folderLimit": "Fünf eigene Ordner sind das Maximum — eine Suche startet für jedes gefundene Plug-in einen Prozess.",
+    "folderMissing": "Zurzeit nicht vorhanden",
+    "foldersRemaining": "Noch {{left}} eigene Ordner möglich.",
+    "noEngine": "Ronin betreibt keine Audio-Engine, also gibt es nichts zu durchsuchen.",
+    "noTrack": "Wähle zuerst eine Spur.",
+    "none": "Noch keine Plug-ins gefunden. Prüfe die Ordner in den Einstellungen und suche erneut.",
+    "paths": "Wo Ronin nach Plug-ins sucht",
+    "pathsHelp": "Die Standardordner lassen sich abschalten, aber nicht ändern. Füge bis zu fünf eigene hinzu.",
+    "progress": "Prüft {{name}} — {{done}} von {{total}}",
+    "removeFolder": "Entfernen",
+    "rescan": "Neu durchsuchen",
+    "rescanWhy": "Durchsucht jeden Ordner erneut.",
+    "standardFolder": "Standardordner",
+    "title": "Plug-ins",
+    "tryAgain": "Erneut versuchen",
+    "walkThis": "In {{path}} suchen"
   },
   "project": {
     "clearRecent": "Liste leeren",
