@@ -252,6 +252,7 @@ mod tests {
             format,
             domain: ronin_project::track::Domain::Audio,
             has_editor: true,
+            what_it_is: String::new(),
         }
     }
 
@@ -403,6 +404,7 @@ mod tests {
             domain: Domain::Audio,
             enabled: true,
             state: b"an hour of tweaking".to_vec(),
+            params: Vec::new(),
             preset_name: Some("Cathedral".to_owned()),
             latency_samples: 128,
         };

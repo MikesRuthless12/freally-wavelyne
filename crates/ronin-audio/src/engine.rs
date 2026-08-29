@@ -466,6 +466,11 @@ pub fn render_block(
                 span.start_subtick,
                 ends.get(at).copied().unwrap_or(span.start_subtick),
             );
+            // ⛔ **And the tempo the devices sync to** — Phase 7. `Relay`'s
+            // sync control reads this rather than a number a producer typed
+            // twice, so a tempo change moves the delay without anybody
+            // touching the device.
+            plan.set_tempo(transport.tempo().bpm_at(span.start_subtick));
         }
         let start = span.start_frame * output_channels as usize;
         let end = start + span.frames * output_channels as usize;
@@ -846,7 +851,7 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::graph::{GraphBuilder, NodeKind};
+    use crate::graph::{GraphBuilder, NodeKind, PanLaw};
     use crate::schedule;
     use crate::transport::{LoopRegion, SUBTICKS_PER_QUARTER};
 
@@ -857,6 +862,8 @@ mod tests {
         let gain = builder.add(
             NodeKind::Gain {
                 gain: level,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[source],

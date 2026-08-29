@@ -14,13 +14,29 @@
 //! do per sample, and all three are known off-thread. What crosses is finished
 //! audio, so the callback's whole job is a copy.
 //!
-//! ⚠ **Mono per ring, because the graph is mono per node.** `NodeKind::Capture`
-//! takes one device lane and the pan law is applied per side at the master —
-//! that is the shape of `graph.rs` today, and a player that produced two
-//! channels would have nowhere to put the second. A stereo path through the
-//! whole graph is a real change to every node and every buffer, and it is worth
-//! doing; it is not worth doing inside the task that makes a clip audible at
-//! all. Until then a stereo source is summed by the worker.
+//! ⛔ **INTERLEAVED STEREO per ring, since the graph grew a second lane.**
+//!
+//! ▶ This module said "mono per ring, because the graph is mono per node" from
+//! Phase 4 until Phase 7, and the consequence was not a limitation in a comment:
+//! **every stereo audio file in Ronin played in mono**, averaged to one channel
+//! by the worker before it ever reached the graph. A producer could import a
+//! stereo bounce, hear it, look at a stereo waveform, and be listening to a
+//! centre sum. Nothing failed and nothing said so.
+//!
+//! ⚠ **Interleaved here, planar in the graph**, and the difference is on
+//! purpose. A ring is a *stream* and a stream has one cursor; two planar halves
+//! in one ring would be two regions that can disagree about how much is
+//! buffered, and a seek would have to abandon both in step. A frame's pair
+//! travelling together cannot come apart. A block is not a stream, so
+//! [`crate::graph`] keeps its lanes separate, where every per-channel loop in it
+//! and in `ronin_dsp` wants them; [`crate::graph::NodeKind::Player`] is the one
+//! place that de-interleaves.
+//!
+//! ⛔ **Every count in this module is SAMPLES, never frames.** [`PlayRing::push`]
+//! and [`PlayRing::pop`] count slots, and a slot is one channel of one frame.
+//! A caller that means frames multiplies by [`CHANNELS`] — see the worker in
+//! `ronin_app::playback`, where forgetting it advances the read-ahead cursor at
+//! twice the speed of the audio.
 //!
 //! # Seeking, which is the part that is easy to get wrong
 //!
@@ -45,14 +61,25 @@
 
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
+/// ⛔ **How many channels one ring carries, interleaved.**
+///
+/// ⚠ **The graph's number, not a second opinion.** A ring that carried a
+/// different count than the node draining it would put one frame's right
+/// channel into the next frame's left, which is not a bug that sounds like a
+/// bug — it sounds like a slightly odd stereo image.
+pub const CHANNELS: usize = crate::graph::CHANNELS;
+
 /// How many samples one track's ring holds.
 ///
-/// ⚠ 32 768 is about 680 ms at 48 kHz — long enough that a worker descheduled
-/// for a moment does not drop out, short enough that a seek is heard promptly
-/// and that two hundred tracks is 26 MB rather than 260. ⛔ A power of two, so
-/// the wrap is a mask rather than a modulo: a division per sample on the audio
-/// thread is not free.
-pub const RING_SAMPLES: usize = 1 << 15;
+/// ⚠ 65 536 samples is 32 768 **frames**, about 680 ms at 48 kHz — long enough
+/// that a worker descheduled for a moment does not drop out, short enough that a
+/// seek is heard promptly and that two hundred tracks is 52 MB rather than 520.
+/// ▶ It doubled when the ring went stereo, precisely so that the read-ahead in
+/// *time* did not halve: a producer must not start dropping out because their
+/// files gained a channel.
+/// ⛔ A power of two, so the wrap is a mask rather than a modulo: a division per
+/// sample on the audio thread is not free.
+pub const RING_SAMPLES: usize = 1 << 16;
 
 /// One track's playback stream.
 ///
@@ -131,6 +158,16 @@ impl PlayRing {
     #[must_use]
     pub fn starved(&self) -> u64 {
         self.starved.load(Ordering::Relaxed)
+    }
+
+    /// How much room there is for read-ahead, in **frames**.
+    ///
+    /// ⚠ Beside [`Self::room`] rather than instead of it, because the worker
+    /// thinks in frames and the ring thinks in samples, and the place that
+    /// conversion goes wrong is a caller doing it by hand.
+    #[must_use]
+    pub fn room_frames(&self) -> usize {
+        self.room() / CHANNELS
     }
 
     /// ⛔ **Abandons everything written so far.** The worker's half of a seek.
@@ -288,6 +325,37 @@ mod tests {
         // ⚠ The tail is left alone, so a caller that zeroed it renders silence
         // rather than the previous block again.
         assert_eq!(out[2], 9.0);
+    }
+
+    #[test]
+    fn a_frame_is_a_pair_and_the_two_stay_together() {
+        // ⛔ The reason the ring is interleaved rather than two planar halves:
+        // one cursor, so a frame's two channels cannot come apart — not across
+        // a wrap, and not across a seek.
+        let ring = PlayRing::new();
+        // Six samples: three frames of (left, right).
+        assert_eq!(ring.push(&[-1.0, 1.0, -2.0, 2.0, -3.0, 3.0]), 6);
+        let mut out = [0.0_f32; 4];
+        assert_eq!(ring.pop(&mut out), 4);
+        assert_eq!(out, [-1.0, 1.0, -2.0, 2.0]);
+        // ⚠ The third frame is still whole behind them.
+        let mut rest = [0.0_f32; 2];
+        assert_eq!(ring.pop(&mut rest), 2);
+        assert_eq!(rest, [-3.0, 3.0]);
+    }
+
+    #[test]
+    fn the_ring_holds_the_same_read_ahead_in_time_as_it_did_in_mono() {
+        // ⛔ **The reason `RING_SAMPLES` doubled.** Going stereo without this
+        // would have halved every track's read-ahead — a producer would have
+        // started hearing dropouts because their files gained a channel, and
+        // nothing would have said why.
+        assert_eq!(
+            RING_SAMPLES / CHANNELS,
+            1 << 15,
+            "the read-ahead in frames moved"
+        );
+        assert_eq!(PlayRing::new().room_frames(), 1 << 15);
     }
 
     #[test]

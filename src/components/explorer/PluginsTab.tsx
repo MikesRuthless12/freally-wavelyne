@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { PluginFormat } from '../../bindings/PluginFormat';
 import {
   dragMember,
   startPointerDrag,
@@ -37,6 +38,19 @@ import {
   useRack,
 } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
+
+/**
+ * ⛔ **What each format is called on a card**, and it is never translated —
+ * `VST3` and `CLAP` are the formats' own names.
+ *
+ * ⚠ **A record rather than a ternary**, so a fourth format is a TypeScript
+ * error here instead of silently rendering as whichever branch loses.
+ */
+const BADGE: Record<PluginFormat, string> = {
+  stock: 'Ronin',
+  vst3: 'VST3',
+  clap: 'CLAP',
+};
 
 export function PluginsTab() {
   const { t } = useTranslation();
@@ -68,7 +82,12 @@ export function PluginsTab() {
     return all.filter(
       (plugin) =>
         plugin.descriptor.identity.name.toLowerCase().includes(needle) ||
-        plugin.descriptor.identity.vendor.toLowerCase().includes(needle),
+        plugin.descriptor.identity.vendor.toLowerCase().includes(needle) ||
+        // ⛔ **What it IS, not just what it is called.** Ronin's own names are
+        // evocative — `Vise`, `Hilt`, `Temper` — and § 1 is explicit that
+        // shipping them without a search over this column makes the whole set
+        // worse than generic names would have been.
+        plugin.descriptor.whatItIs.toLowerCase().includes(needle),
     );
   }, [state, filter]);
 
@@ -165,8 +184,13 @@ export function PluginsTab() {
               }
             >
               <span className="ronin-device-badge" data-format={plugin.descriptor.format}>
-                {/* ⛔ The format's own name, untranslated. */}
-                {plugin.descriptor.format === 'vst3' ? 'VST3' : 'CLAP'}
+                {/* ⛔ The format's own name, untranslated. ⚠ A ternary on
+                    `=== 'vst3'` labelled every one of Ronin's own seventy-five
+                    "CLAP" the moment they reached this list — a two-branch
+                    expression over a three-variant type, which is why
+                    `plugins::domain_name`'s rule is that a name comes from the
+                    thing rather than from a comparison. */}
+                {BADGE[plugin.descriptor.format]}
               </span>
               <span className="ronin-plugin-name">{plugin.descriptor.identity.name}</span>
               <span className="ronin-plugin-vendor">{plugin.descriptor.identity.vendor}</span>

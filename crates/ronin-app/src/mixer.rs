@@ -43,11 +43,11 @@
 
 use std::collections::BTreeMap;
 
-use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer};
+use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer, StockSlot};
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
 use ronin_project::ops;
-use ronin_project::track::TrackKind;
+use ronin_project::track::{DeviceKind, Domain, TrackKind};
 use ronin_project::Project;
 
 use crate::{ChannelStrip, MixerState};
@@ -375,15 +375,76 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     //
     // ⚠ Saturating rather than wrapping: the project's `u64` is bounded at the
     // file's end, and a corrupt one must not become a small delay.
+    //
+    // ⛔ **Only the devices the GRAPH DOES NOT RUN** — Phase 7. A stock device
+    // is rendered by `Mixer::to_graph`, which asks the device it built what its
+    // latency is; counting the project's figure for the same device here as
+    // well would compensate it twice, and a track would drift late by its own
+    // chain. `ronin_audio::mixer::Channel::device_latency` says the same thing
+    // from the other side.
     strip.device_latency = u32::try_from(
         track
             .chain
             .devices
             .iter()
+            .filter(|device| !is_rendered_stock(device))
             .map(|device| u64::from(device.latency_samples))
             .sum::<u64>(),
     )
     .unwrap_or(u32::MAX);
+
+    // ⛔⛔ **THE STOCK DEVICES, HANDED TO THE ENGINE** — Phase 7, and this is
+    // the line that makes `ronin-dsp` audible in the shipped application.
+    //
+    // ⚠ **Enabled only.** `chain::set_enabled` keeps a bypassed device loaded
+    // and keeps its latency in the compensation — that is deliberate, because a
+    // bypass that changed the track's delay would move every other track
+    // relative to it — so the latency above counts the whole chain and this
+    // list carries only what should cost CPU.
+    // ⛔ **The chain is SPLIT the way § 2.4a splits it.** `Note* Instrument?
+    // Audio*` — so the instrument goes on the node that drains the notes, where
+    // the sound starts, and only the audio effects are inserts after the sum.
+    // Putting the instrument in the insert list would have made it an effect
+    // fed by silence.
+    let mut instrument = None;
+    let mut notes = Vec::new();
+    let mut audio = Vec::new();
+    for device in track.chain.devices.iter().filter(|device| device.enabled) {
+        let DeviceKind::Stock { type_id } = &device.kind else {
+            continue;
+        };
+        let slot = StockSlot {
+            type_id: type_id.clone(),
+            params: device.params.clone(),
+        };
+        match device.domain {
+            Domain::Instrument => instrument = Some(slot),
+            Domain::Audio => audio.push(slot),
+            // ⛔ **Note devices go on the NOTE chain** — Phase 7, and until it
+            // existed they were dropped here with a comment saying so. They run
+            // inside `NodeKind::Instrument`, between the arrangement's notes and
+            // the instrument that voices them; putting one in the audio chain
+            // would make an arpeggiator an effect on the sound it was supposed
+            // to produce.
+            Domain::Note => notes.push(slot),
+        }
+    }
+    strip.instrument = instrument;
+    strip.notes_chain = notes;
+    strip.chain = audio;
+}
+
+/// Whether this device is one the render graph builds and runs itself.
+///
+/// ⚠ A stock device this build does not have — one of the sixty that are
+/// declared, or a name from a later version — is NOT rendered, so its recorded
+/// latency still counts. That is the missing-device placeholder keeping its
+/// place in the compensation, exactly as a missing plugin does.
+fn is_rendered_stock(device: &ronin_project::track::Device) -> bool {
+    let DeviceKind::Stock { type_id } = &device.kind else {
+        return false;
+    };
+    device.enabled && ronin_dsp::registry::build(type_id, 48_000.0, 512).is_some()
 }
 
 /// What a project track becomes in the engine's rack.

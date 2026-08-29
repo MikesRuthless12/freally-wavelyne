@@ -30,9 +30,23 @@ export interface KnobProps {
   readonly max: number;
   readonly defaultValue: number;
   readonly step: number;
-  /** How the value reads to a person — "‑6.0 dB", "440 Hz". */
-  readonly format: (value: number) => string;
+  /**
+   * How the value reads to a person — "‑6.0 dB", "440 Hz".
+   *
+   * ⛔ **`fine` is not decoration.** § 3.3: *"the readout gains a decimal place
+   * so the producer can see the precision they just bought."* A fine mode
+   * nothing on screen reflects is a fine mode nobody discovers.
+   */
+  readonly format: (value: number, fine: boolean) => string;
   readonly onChange: (value: number) => void;
+  /**
+   * ⛔ **Where this control resists**, or nothing for one that does not.
+   *
+   * ⚠ A bipolar control detents at its centre; a gain from −60 to 0 has no
+   * centre worth finding. See `gesture.tsx` for why it resists rather than
+   * snapping.
+   */
+  readonly detent?: number | undefined;
   readonly size?: number;
   readonly testId?: string;
 }
@@ -60,10 +74,11 @@ export function Knob({
   step,
   format,
   onChange,
+  detent,
   size = 44,
   testId,
 }: KnobProps) {
-  const { dragging, handlers, id, fraction, editor } = useValueControl({
+  const { dragging, fine, handlers, id, fraction, editor } = useValueControl({
     label,
     value,
     min,
@@ -71,6 +86,7 @@ export function Knob({
     defaultValue,
     step,
     onChange,
+    detent,
   });
 
   const [tipX, tipY] = pointAt(fraction, 15);
@@ -88,7 +104,7 @@ export function Knob({
         aria-valuenow={value}
         // ⛔ The value a person would read, not the raw number. A screen-reader
         // user hearing "minus six" needs to know it is decibels.
-        aria-valuetext={format(value)}
+        aria-valuetext={format(value, fine)}
         aria-describedby={id}
         data-testid={testId}
         data-dragging={dragging}
@@ -115,8 +131,8 @@ export function Knob({
       {/* ⚠ The readout appears on grab and is always in the accessibility tree.
           `product-vision.md` § Component philosophy: "a value readout that
           appears on grab". */}
-      <span id={id} className="ronin-knob-readout" data-dragging={dragging}>
-        {format(value)}
+      <span id={id} className="ronin-knob-readout" data-dragging={dragging} data-fine={fine}>
+        {format(value, fine)}
       </span>
 
       {editor}

@@ -10,5 +10,21 @@ repository.workspace = true
 description = "Ronin's own instruments and effects — the stock device rack."
 
 [dependencies]
+# ⛔ **Every error names something.** An oversampler handed a block it was not
+# sized for says both numbers, because "it did not fit" is not actionable.
+thiserror.workspace = true
+
+# ⛔ **The parameter specs cross the Tauri seam.** Gate 8 is that the panel's
+# readout equals the DSP's value, and the only way to make that structurally
+# true is for the panel to be handed the same `min`, `max`, `default` and taper
+# the DSP clamps with — generated from the struct rather than typed twice.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ⛔ **The imported synth core** — TASK-077. `Crucible` is a thin host over it
+# and authors no DSP; every sound it makes is this crate's, so that a preset
+# made in Freally MIDI Master sounds the same here.
+ronin-synth.workspace = true
+
 [lints]
 workspace = true

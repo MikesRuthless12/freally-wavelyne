@@ -729,6 +729,19 @@ pub struct DeviceDescriptor {
     pub domain: ronin_project::track::Domain,
     /// Whether it can show a window of its own.
     pub has_editor: bool,
+    /// ⛔ **Plain producer English, and the browser searches it** — empty for a
+    /// hosted plugin, which only ever tells a host its name.
+    ///
+    /// ▶ `build-audio-midi-prompts.md` § 1: *"the search index over that column
+    /// is not optional — it is the only thing making an evocative name usable,
+    /// and shipping the names without it makes the whole set worse than generic
+    /// ones."* `Vise` is a compressor and nothing about the word says so; a
+    /// producer who types "compressor" has to find it.
+    ///
+    /// ⚠ `serde(default)`, so a plugin cache written before this field existed
+    /// still reads — and an empty string is exactly right for what is in one.
+    #[serde(default)]
+    pub what_it_is: String,
 }
 
 /// Which plugin format a device speaks.
@@ -916,6 +929,7 @@ mod tests {
             path: String::new(),
             domain: ronin_project::track::Domain::Audio,
             has_editor: false,
+            what_it_is: String::new(),
         }
     }
 

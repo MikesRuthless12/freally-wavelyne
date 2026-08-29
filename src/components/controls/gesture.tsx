@@ -13,10 +13,41 @@
  * |---|---|
  * | Vertical drag | Change the value. Up increases, always, on both controls |
  * | `Shift`-drag | Fine — a quarter of the travel per pixel |
+ * | **Grip zone** | Grabbing near the centre is fine; the outer ring is coarse |
  * | Double-click | Back to the default |
+ * | **`Alt`/`Option`-click** | Back to the default |
+ * | **Wheel** | One step, `Shift` for fine |
  * | Right-click | Type a value |
  * | `↑` / `↓` | One step, `Shift` for fine, `PageUp`/`PageDown` for coarse |
  * | `Home` / `End` | Minimum / maximum |
+ *
+ * ## ⛔ The three from § 3.3 that are here, and the one that is not
+ *
+ * `build-stock-plugins-prompts.md` § 3.3 is the control standard, and this is
+ * where the parts of it that are *feel* rather than drawing live.
+ *
+ * - **Grip zones.** Grabbing the outer ring is coarse and grabbing near the
+ *   centre is fine, exactly like a real hand on a real shaft. ⚠ Discoverable
+ *   through the cursor changing, or it is a secret — see `.ronin-knob` in
+ *   `controls.css`.
+ * - **Detents with resistance, not snapping.** A bipolar control resists
+ *   leaving its centre: the value sticks through a few pixels of travel and
+ *   then releases. ⛔ **Overridable by continuing to drag, never a hard snap** —
+ *   *"a control that cannot be set to +0.3 dB because it wants 0 is broken."*
+ * - **`Alt`-click as well as double-click**, because producers arrive from
+ *   different tools.
+ *
+ * ⛔ **Inertia is deliberately NOT here, and the spec's own argument is why.**
+ * § 3.3 asks for "a settle of one or two frames, so the control feels like it
+ * has mass". On a *value* control that means the number keeps moving after the
+ * hand has stopped — which is the same complaint the detent rule makes two
+ * lines earlier: a control that will not stay where it was put cannot be set to
+ * +0.3 dB. It belongs to the drawing, not to the value, and it arrives when a
+ * knob's cap is drawn separately from its value.
+ *
+ * ⚠ **Pointer capture is on the grab** (`setPointerCapture`), so a drag that
+ * leaves the panel keeps tracking — § 3.3 calls that the single most-reported
+ * control bug in every DAW.
  *
  * ⚠ **Vertical, even for a horizontal fader.** Every DAW does this and the
  * reason is Fitts's law upside down: a fader's travel is 120 px and a screen is
@@ -46,6 +77,24 @@ const PIXELS_FOR_FULL_RANGE = 200;
 /** ⚠ `Shift` is a quarter, not a tenth: a tenth needs 2000 px of travel for a full sweep. */
 const FINE_FACTOR = 0.25;
 
+/**
+ * ⛔ **The grip zone**: inside this fraction of the control's radius, a grab is
+ * fine rather than coarse.
+ *
+ * ⚠ 0.45 is a little under half, which is the part of a real knob cap your
+ * fingertip covers when you pinch the middle rather than the rim.
+ */
+const GRIP_INNER = 0.45;
+
+/**
+ * ⛔ **How far a detent resists**, in pixels of travel.
+ *
+ * ⚠ Twelve is about a fifth of a knob's height: enough that centre is easy to
+ * find by feel, small enough that a producer who means +0.3 dB gets there
+ * without noticing they pushed through anything.
+ */
+const DETENT_PIXELS = 12;
+
 export interface DragValueOptions {
   /** Names the control to a screen reader, and labels the typed editor. */
   readonly label: string;
@@ -59,11 +108,26 @@ export interface DragValueOptions {
   readonly onChange: (value: number) => void;
   /** Opens the typed-value editor. */
   readonly onType: () => void;
+  /**
+   * ⛔ **Where this control resists**, or `undefined` for one that does not.
+   *
+   * ⚠ A bipolar control detents at its centre; a gain from −60 to 0 has no
+   * centre worth finding and passes nothing.
+   */
+  readonly detent?: number | undefined;
 }
 
 export interface DragValueResult {
   /** Is the pointer down on this control? Drives the readout and the dimming. */
   readonly dragging: boolean;
+  /**
+   * ⛔ **Is the drag in fine mode?** — `Shift`, or a grab inside the grip zone.
+   *
+   * ⚠ § 3.3: *"the readout gains a decimal place so the producer can see the
+   * precision they just bought."* A fine mode nothing on screen reflects is a
+   * fine mode nobody discovers.
+   */
+  readonly fine: boolean;
   readonly handlers: {
     readonly onPointerDown: (event: React.PointerEvent<HTMLElement>) => void;
     readonly onPointerMove: (event: React.PointerEvent<HTMLElement>) => void;
@@ -72,6 +136,7 @@ export interface DragValueResult {
     readonly onDoubleClick: (event: React.MouseEvent<HTMLElement>) => void;
     readonly onContextMenu: (event: React.MouseEvent<HTMLElement>) => void;
     readonly onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => void;
+    readonly onWheel: (event: React.WheelEvent<HTMLElement>) => void;
   };
 }
 
@@ -153,6 +218,22 @@ export function useValueControl(options: Omit<DragValueOptions, 'onType'>): Valu
   };
 }
 
+/**
+ * ⛔ **Where a grab landed, as a fraction of the control's radius.**
+ *
+ * ⚠ Guarded at every step: a control with no layout yet — one being measured in
+ * a test environment, or one mid-mount — has a zero-sized rect, and dividing by
+ * it would make every grab read as fine.
+ */
+function gripFraction(element: HTMLElement, clientX: number, clientY: number): number {
+  const box = element.getBoundingClientRect();
+  const radius = Math.min(box.width, box.height) / 2;
+  if (radius <= 0) return 1;
+  const dx = clientX - (box.left + box.width / 2);
+  const dy = clientY - (box.top + box.height / 2);
+  return Math.min(1, Math.hypot(dx, dy) / radius);
+}
+
 export function useDragValue({
   value,
   min,
@@ -161,9 +242,18 @@ export function useDragValue({
   step,
   onChange,
   onType,
+  detent,
 }: DragValueOptions): DragValueResult {
   const [dragging, setDragging] = useState(false);
-  const start = useRef<{ y: number; value: number } | null>(null);
+  const [fine, setFine] = useState(false);
+  const start = useRef<{
+    y: number;
+    value: number;
+    /** ⛔ Set on the grab: inside the grip zone the whole drag is fine. */
+    grip: boolean;
+    /** Where the value stuck, and the pointer Y it stuck at. */
+    held: { at: number; y: number } | null;
+  } | null>(null);
 
   const onPointerDown = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
@@ -171,14 +261,23 @@ export function useDragValue({
       // where typing a value lives.
       if (event.button !== 0) return;
       event.preventDefault();
-      start.current = { y: event.clientY, value };
+      // ⛔ § 3.3: Alt/Option-click resets, as well as double-click, "because
+      // producers arrive from different tools". ⚠ Before the drag starts, or a
+      // reset would be followed by a one-pixel drag away from the default.
+      if (event.altKey) {
+        onChange(defaultValue);
+        return;
+      }
+      const grip = gripFraction(event.currentTarget, event.clientX, event.clientY) < GRIP_INNER;
+      start.current = { y: event.clientY, value, grip, held: null };
       setDragging(true);
+      setFine(grip || event.shiftKey);
       event.currentTarget.setPointerCapture(event.pointerId);
       // ⛔ § F-35: never reflow mid-drag. `uiScale` holds its recomputation
       // until every drag is up, so a control cannot change size under the hand.
       holdReflow('control');
     },
-    [value],
+    [defaultValue, onChange, value],
   );
 
   const onPointerMove = useCallback(
@@ -189,16 +288,38 @@ export function useDragValue({
       // exactly once — doing it at each call site is how one control ends up
       // backwards.
       const travelled = from.y - event.clientY;
-      const scale = event.shiftKey ? FINE_FACTOR : 1;
+      const isFine = from.grip || event.shiftKey;
+      setFine(isFine);
+      const scale = isFine ? FINE_FACTOR : 1;
       const range = max - min;
-      onChange(clamp(from.value + (travelled / PIXELS_FOR_FULL_RANGE) * range * scale, min, max));
+      const raw = clamp(from.value + (travelled / PIXELS_FOR_FULL_RANGE) * range * scale, min, max);
+
+      // ⛔ **The detent: resistance, not a snap.** Crossing it holds the value
+      // there; continuing to drag past `DETENT_PIXELS` releases it and the
+      // control carries on from where it stuck. A hard snap is the thing § 3.3
+      // forbids by name.
+      if (detent !== undefined) {
+        if (from.held !== null) {
+          if (Math.abs(event.clientY - from.held.y) < DETENT_PIXELS) {
+            onChange(from.held.at);
+            return;
+          }
+          from.held = null;
+        } else if (Math.sign(raw - detent) !== Math.sign(value - detent) && raw !== value) {
+          from.held = { at: detent, y: event.clientY };
+          onChange(detent);
+          return;
+        }
+      }
+      onChange(raw);
     },
-    [max, min, onChange],
+    [detent, max, min, onChange, value],
   );
 
   const release = useCallback((event: React.PointerEvent<HTMLElement>) => {
     start.current = null;
     setDragging(false);
+    setFine(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -211,6 +332,22 @@ export function useDragValue({
       onChange(defaultValue);
     },
     [defaultValue, onChange],
+  );
+
+  /**
+   * ⛔ **The wheel** — § 3.3 lists it, and a trackpad user has no third hand.
+   *
+   * ⚠ `deltaY` is negative upward, and up increases, so the sign is inverted
+   * here exactly once — the same rule the drag follows.
+   */
+  const onWheel = useCallback(
+    (event: React.WheelEvent<HTMLElement>) => {
+      if (event.deltaY === 0) return;
+      const scale = event.shiftKey ? FINE_FACTOR : 1;
+      const direction = event.deltaY < 0 ? 1 : -1;
+      onChange(clamp(value + direction * step * scale, min, max));
+    },
+    [max, min, onChange, step, value],
   );
 
   const onContextMenu = useCallback(
@@ -256,6 +393,7 @@ export function useDragValue({
 
   return {
     dragging,
+    fine,
     handlers: {
       onPointerDown,
       onPointerMove,
@@ -264,6 +402,7 @@ export function useDragValue({
       onDoubleClick,
       onContextMenu,
       onKeyDown,
+      onWheel,
     },
   };
 }

@@ -39,7 +39,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BINDINGS = join(ROOT, 'src', 'bindings');
@@ -109,6 +109,91 @@ if (drift.length > 0) {
       drift.map((line) => `  · ${line}\n`).join('') +
       '\nA Rust type that crosses the seam changed and its TypeScript did not.\n' +
       'They have just been regenerated in src/bindings/ — review and commit them.\n',
+  );
+  process.exit(1);
+}
+
+// -----------------------------------------------------------------------------
+// ⛔⛔ **NO TWO RUST TYPES MAY LAND ON ONE BINDING FILE.**
+//
+// ▶ This is the gate for a defect that got past the one above **twice**.
+// `ronin_dsp::device::Domain` and `ronin_project::track::Domain` both generated
+// `src/bindings/Domain.ts`, so whichever crate's tests ran last won — and the
+// check above, which regenerates everything in one go and then compares, sees a
+// consistent tree either way. What it reports is drift on a tree nobody
+// touched; what it would eventually report is **no drift on a tree that really
+// changed**, because the two versions kept overwriting each other.
+//
+// ⚠ **Dropping `#[ts(export)]` does not fix it and looked like it did.** ts-rs
+// writes a type's file whenever the type is reachable from something that *is*
+// exported, so a non-exported `Domain` reached by an exported `DeviceSpec` is
+// still written. The first fix removed the word, the ordering happened to
+// favour the project crate, and it came back the next time a `ronin-dsp` test
+// ran last.
+//
+// ⛔ So the rule is enforced on the SOURCE rather than on the output: every
+// `#[ts(...)]` type in the workspace is read out of the Rust, its TypeScript
+// name resolved (`rename` wins), and two types claiming one name is an error
+// naming both files.
+// -----------------------------------------------------------------------------
+
+/** Every `.rs` file under a directory. */
+function rustFiles(dir) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    // ⚠ `target` is build output and holds generated copies of everything.
+    if (entry.name === 'target' || entry.name === 'node_modules') continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...rustFiles(path));
+    else if (entry.name.endsWith('.rs')) found.push(path);
+  }
+  return found;
+}
+
+const claimed = new Map();
+const collisions = [];
+for (const dir of ['crates', 'engine', 'src-tauri'].map((d) => join(ROOT, d))) {
+  if (!existsSync(dir)) continue;
+  for (const file of rustFiles(dir)) {
+    const source = readFileSync(file, 'utf8');
+    // ⚠ The attribute block and the item it sits on, in one match: a `#[ts(...)]`
+    // followed by whatever other attributes, then the `pub struct`/`pub enum`.
+    for (const match of source.matchAll(
+      /#\[ts\(([^\]]*)\)\][\s\S]{0,400}?\bpub (?:struct|enum) (\w+)/g,
+    )) {
+      const attrs = match[1] ?? '';
+      const rustName = match[2] ?? '';
+      const renamed = /\brename\s*=\s*"([^"]+)"/.exec(attrs);
+      const name = renamed?.[1] ?? rustName;
+      const where = relative(ROOT, file);
+      const already = claimed.get(name);
+      if (already !== undefined && already !== where) {
+        collisions.push(`${name}.ts — written from both ${already} and ${where}`);
+      } else {
+        claimed.set(name, where);
+      }
+    }
+  }
+}
+
+// ⛔ An empty result is a failure, for the same reason the check above says so:
+// a regex that stopped matching would make this gate vacuous and green for ever.
+if (claimed.size < 50) {
+  process.stderr.write(
+    `\n⛔ THE BINDING-NAME SCAN FOUND ONLY ${claimed.size} TYPES\n` +
+      'It should find every `#[ts(...)]` type in the workspace. The pattern has\n' +
+      'stopped matching, and this gate is now vacuous.\n',
+  );
+  process.exit(1);
+}
+
+if (collisions.length > 0) {
+  process.stderr.write(
+    '\n⛔ TWO RUST TYPES WRITE ONE BINDING FILE\n' +
+      collisions.map((line) => `  · ${line}\n`).join('') +
+      "\nWhichever crate's tests run last wins, so the working tree flickers and\n" +
+      'this check reports drift on a tree nobody touched. Give one of them a\n' +
+      'TypeScript name of its own with #[ts(rename = "...")].\n',
   );
   process.exit(1);
 }

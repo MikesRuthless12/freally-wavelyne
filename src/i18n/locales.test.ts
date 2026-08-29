@@ -56,6 +56,27 @@ const PRESERVED = new Set<string>([
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ French spells "moments" exactly as English does.
   'history.moments': ['fr'],
+  // ⛔ **"±24 dB" is a number and a unit, and `dB` is on the PRESERVED list.**
+  // ⚠ So the whole string is identical in every language that writes the unit
+  // in Latin script — there is nothing in it to translate. Russian and
+  // Ukrainian write "дБ" and Arabic writes it in its own script; those three
+  // are still checked.
+  'devices.curveRange': [
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
   // ⛔ **"Clip" is the studio word for a piece of audio or MIDI on a timeline**,
   // and German, Spanish, French, Italian and Dutch audio software all write it
   // exactly as English does — it is what Ableton, Logic and Cubase say in each
@@ -487,6 +508,20 @@ describe('the registries', () => {
     }
   });
 
+  /**
+   * ⛔ **A counted key resolves through its plural forms, not through itself.**
+   *
+   * ▶ i18next looks `t('a.b', { count })` up as `a.b_one` or `a.b_other` and
+   * never as `a.b`, so a gate that only looked for the bare key would call a
+   * correctly-declared plural missing. ⚠ **BOTH forms are required**: a key with
+   * only `_other` renders as the key itself for a count of one, which is the
+   * exact failure this gate exists for, only harder to notice because it needs
+   * the singular case to show it.
+   */
+  function isPlural(key: string): boolean {
+    return english?.get(`${key}_one`) !== undefined && english?.get(`${key}_other`) !== undefined;
+  }
+
   it('resolves every literal key used in src/', () => {
     // ⛔ **A `t()` key that does not exist renders as the key itself.** Nothing
     // throws, nothing warns, and `transport.showTakes` sits in the middle of a
@@ -503,7 +538,7 @@ describe('the registries', () => {
         const key = match[1] ?? '';
         // ⚠ A key with no dot is not one of ours — `t` is a common name.
         if (!key.includes('.')) continue;
-        if (english?.get(key) === undefined) missing.push(`${key} (${file})`);
+        if (english?.get(key) === undefined && !isPlural(key)) missing.push(`${key} (${file})`);
       }
     }
     expect(missing).toEqual([]);

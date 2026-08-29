@@ -6,12 +6,13 @@
 //! one block — not merely different between blocks.
 
 use ronin_audio::automation::{Curve, MAX_BREAKPOINTS};
-use ronin_audio::graph::{GraphBuilder, NodeKind};
+use ronin_audio::graph::{GraphBuilder, NodeKind, PanLaw};
 use ronin_audio::meter::Meters;
 
 // ⚠ Workspace dependencies this test does not use.
 use cpal as _;
 use midir as _;
+use ronin_dsp as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
@@ -24,6 +25,8 @@ fn plan(curve: Option<Curve>) -> ronin_audio::graph::RenderPlan {
     let fader = builder.add(
         NodeKind::Gain {
             gain: 1.0,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: at,
         },
         &[capture],

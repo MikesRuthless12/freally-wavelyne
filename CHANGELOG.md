@@ -10,9 +10,446 @@ verified but not published.
 
 ## [Unreleased]
 
-**Plugin hosting** (Phase 6) is at the top; **the editors** (Phase 5) and **the
-arrangement view and the project underneath it** (Phases 3 and 4, the whole
-`v0.2.0` rung) are below.
+**Ronin's own devices** (Phase 7, in progress) is at the top, then **plugin
+hosting** (Phase 6), **the editors** (Phase 5) and **the arrangement view and
+the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — Ronin's own devices (Phase 7, IN PROGRESS)
+
+⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
+devices, four instruments and eleven of the seventeen signature devices —
+fifty-four of the seventy-five. ▶ The core 28 is the whole of what the
+specification calls "everything a producer needs to finish a record without
+reaching for somebody else's plugin". The roster is 75 and the honest figure is
+what `ronin_dsp::registry::implemented_count()` answers; both numbers are
+asserted in the code so neither can drift from a document. The other twenty-one
+appear in the browser named and greyed, with no controls at all — a control list
+without the DSP that gives its numbers meaning would be invented ranges that
+look authoritative.
+
+**The equalisers:** `Whetstone`, `Hilt`, `Temper`. **Dynamics:** `Vise`, `Weld`,
+`Strata`, `Parry`, `Ceiling`, `Peen`, `Quench`. **Drive and amplifiers:**
+`Shear`, `Triode`, `Rasp`, `Fold`, `Oxide`, `Furnace`, `Baffle`. **Delays:**
+`Relay`, `Spool`, `Sparks`. **Reverbs:** `Chamber`, `Foil`, `Coil`.
+**Modulation and filter:** `Shoal`, `Veer`, `Comb`, `Edge`. **Utility:**
+`Stance`. **Instrument:** `Crucible`. **Note devices:** `Runner`, `Stack`,
+`Hone`, `Weight`, `Hold`, `Scatter`, `Trail`, `Hand`, `Approach`, `Rake`,
+`Turn`. **Percussion:** `Skin`, `Bronze`, `Sideband`.
+**Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
+`Skywave`, `Toll`, `Vault`, `Cleave`, `Strand`.
+
+### Added — sharing what you made (Phase 7, TASK-084 and TASK-084A)
+
+⛔⛔ **A device's settings go in one line you can paste into a chat.** No file,
+no upload, no account — which is how a community actually trades sounds.
+
+```
+ronin:1:oxide:MC41LDAsMTUsMSwzLDAuNSwwLjMsMC40LC00OCwyMCwzMCww
+```
+
+▶ **Every line that arrives is treated as hostile**, because it came from a
+stranger through a chat window. The length is checked **before anything is
+allocated**; an unknown device is refused by name rather than guessed at; every
+value is checked against its own control's range and a line outside it is
+**refused rather than clamped** — a clamp turns a corrupted line into a device
+that looks right and sounds wrong, which is the failure a producer cannot
+diagnose. A `NaN` parses as a number and is refused too: one that reached a
+filter's state would silence the track for the rest of the session with nothing
+on the panel to say why.
+
+⛔ **Nothing is applied until you have read what would change.** The panel lists
+the controls that move, from and to, in the DSP's own formatter — so the preview
+cannot say a number the knob then contradicts — and only then offers to apply
+it, as **one undo step**. ⚠ The paste is a text field rather than a clipboard
+read: `readText()` asks the operating system for whatever you last copied, and a
+field asks for nothing.
+
+⚠ **The line carries no deflate**, which § F-18's sketch suggested. The target
+was under 200 characters and the whole roster measures at well under half that
+uncompressed, so compression would have bought characters nobody is counting for
+the price of two dependencies on a tree whose licence gate fails the build. The
+version byte is there so a future device that needs it can have it.
+
+⛔⛔ **AND A WHOLE RACK SAVES AS A FILE.** *"Can we save groups of VST3s and
+their settings as presets — or groups of stock plugins?"* — yes, both, in order,
+with every device's controls, its bypass state and its plugin's own opaque
+state. It is Ableton's *Audio Effect Rack* and FL's *mixer state*, and nothing
+covered it: a recipe string is **one** device, and a vocal chain of four had no
+way to be saved at all.
+
+- **A file, not a line, and the distinction is load-bearing.** A stock device's
+  state is a handful of numbers. A hosted plugin's is an opaque vendor blob and
+  is routinely megabytes; a serialiser that tried to make one pasteable would
+  either truncate it or emit something nobody can send.
+- ⛔ **A preset naming a plugin you do not have STILL LOADS** — keeping its
+  settings, its state and its position in the chain, drawn as the placeholder
+  that offers *Locate…*. Refusing the whole preset because one device is missing
+  is how a shared preset becomes useless.
+- ⚠ **It records what it cannot promise.** A preset carries the plugin version
+  it was saved with, and recalling it against a different version restores the
+  state and **says so** — a vendor is free to change what a state means between
+  releases, and silently loading a mangled one is worse than a warning.
+- ⛔ **A preset never carries a latency figure.** Latency is what a device
+  *reports* when it loads; a file that could set it would let a stranger's
+  preset misalign every track in your project, and you would hear it as your own
+  timing going wrong.
+- It is the **same container as `.ronin`**, deliberately — the magic, the
+  version refusal, the chunk count checked before the directory is reserved and
+  the checked arithmetic on every offset are all already right there, and the
+  second copy of all that is the one that would be got wrong.
+
+### Added — the gate suite, over the whole roster (Phase 7, TASK-193)
+
+⛔⛔ **No stock device allocates while it is processing, measured rather than
+assumed.** Every built device, at every parameter extreme and with all its
+controls at maximum together, run through a **counting global allocator** —
+which lives in `ronin-audio`'s audio-thread suite because a process gets exactly
+one and that one is already there. ⚠ Watched failing against a device sabotaged
+to allocate eight floats. ▶ Section 3 of the build philosophy says no
+allocation on the audio thread; until this, that was a rule with a review behind
+it rather than a measurement.
+
+⛔⛔ **One suite, and it walks the registry rather than a list somebody
+maintains** — so a device added tomorrow is in every gate without anybody
+remembering to add it. Fourteen gates: no allocation at four block sizes and
+every parameter extreme, declared latency against measured, silence in silence
+out, determinism per seed, note devices that report an overflow instead of
+dropping a chord, no stuck notes after an all-off, the drawn curve against the
+audio, the structural advantage, and no captured impulse response anywhere in
+the tree.
+
+▶ **Four of them assert an ABSENCE, and each is paired with a presence
+assertion** — because a gate that asserts an absence passes trivially against a
+device that does nothing. The suite must first be shown to have run over a real
+roster, to have changed a real signal, to have filled a real note buffer.
+
+**Three real defects, found by writing it:**
+
+- ⛔ **`Furnace` drew its tone stack and left out two stages of its own audio
+  path** — the bright cap across the gain control and the output transformer's
+  roll-off — and was **2.9 dB out at 4 kHz** against what it actually did. A
+  curve missing a stage is a decoration of the device rather than a measurement
+  of it. Fixed, and the curve now tracks the audio to a tenth of a decibel.
+- ⛔ **`Lantern` looked like it ignored the arrangement** and did not: the gate's
+  render was 8 192 samples long and its delay was 12 000, so nothing had come
+  back yet. A gate that measures a tail has to run past it.
+- ⛔ **"The declared latency is where the impulse peaks" is wrong**, and two
+  devices prove it in opposite directions. `Toll` declares zero and peaks at
+  1 332 — it is a resonator, and its ring builds after an impulse that went
+  straight through. `Strand`'s window rings 517 samples *before* its peak. Both
+  declarations are honest; the measurement was not. The gate now measures where
+  the response **begins** and where it **peaks**, and asserts what each can
+  prove: nothing may arrive later than declared, and nothing may peak earlier.
+
+⚠ **A frequency response is a small-signal quantity, and two devices needed that
+said out loud.** `Furnace` answers −7.97 dB at 80 Hz to a −20 dBFS tone and
+−0.01 dB to a quiet one, because the first is being compressed. `Oxide`'s wow
+and flutter move the read position, which is frequency modulation — a steady
+4 kHz tone loses 3 dB into sidebands that no magnitude curve would ever draw.
+The gate holds modulation still and measures quietly, and says why in both
+places.
+
+### Added — the devices no plugin could be (Phase 7, AM-C)
+
+⛔⛔ **Three of them read the arrangement, and that is not a longer buffer.**
+
+▶ Reading two bars of *audio* ahead is latency, and every producer in the
+session pays for it. Reading the arrangement's *structure* two bars ahead costs
+**nothing** — the chorus is at bar 33 whether or not anybody has played it yet.
+No plugin format exposes a host's arrangement, which is why these can only exist
+inside a DAW that also wrote them. All three declare **zero latency**, and their
+gate is that changing the structure without changing a single sample changes what
+they do.
+
+- **`Waypoint` is already holding the chorus when it arrives**, rather than
+  reacting to it a few milliseconds late.
+- **`Guard` opens for a hit that has not happened yet.** A threshold cannot: by
+  the time the level is there, the transient is past.
+- **`Lantern` flushes a delay INTO the bar line**, so the tail runs out rather
+  than being cut. A cut is a click, and this device exists to avoid the mess a
+  manual flush makes.
+
+⛔ **Three more re-roll identically from the project's seed**, so a stutter that
+sounded right on the third pass is still there on the fortieth — and a re-roll is
+one undoable operation rather than a gamble. `Feint`, `Wear` and `Skywave`.
+
+- **`Gild` lets you choose the harmonics.** A waveshaper gives whatever mix falls
+  out of its curve; a Chebyshev basis answers exactly the harmonic asked for, so
+  the second and the fifth are separate controls that do separate things.
+- **`Toll` makes any sound ring like a struck object**, driven by the input's own
+  transients — so a snare through a tube rings like a tube being hit by a snare,
+  and a held note barely rings it at all.
+- **`Vault` computes a reverb from a room in metres.** The dimensions decide the
+  reflections' arrival times and the tank's line lengths: a forty-metre room's
+  first reflection really does arrive four times later than a three-metre one.
+- **`Cleave` separates the hits from the tone**, by asking of every point in the
+  spectrum whether it is loud *now* and quiet a moment either side — a hit — or
+  loud *here* and quiet a bin either side — a note. It needs no threshold and
+  nothing to learn: it is a statement about the shape of the sound.
+- **`Strand` rebuilds a sound out of the partials it can find in it**, so the
+  breath and the bow noise can be turned down separately from the notes.
+
+⚠ **The "no plugin could be this" claim, re-checked against what shipped rather
+than against what was specified** — Phase Gate 7 asks for exactly that, because
+an overclaim in a specification becomes an overclaim in marketing. ▶ **Six**
+of the eleven earn it: three read the arrangement's structure (`Waypoint`,
+`Guard`, `Lantern`) and three are deterministic from the project's seed
+(`Feint`, `Wear`, `Skywave`), neither of which any plugin format exposes. The
+other five — `Gild`, `Toll`, `Vault`, `Cleave`, `Strand` — are distinctive DSP
+and are described above on their own merits, with no claim that they could not
+have been written as plugins. The README said eleven and now says six.
+
+### Added — three drum voices that are modelled, not sampled (Phase 7, SP-02)
+
+- **`Skin` is a struck membrane, not a sample.** Its partials are the Bessel
+  zeros — the second is 1.59 times the first, not twice it, which is the whole
+  difference between a drum and a pitched note. Where the beater lands decides
+  which modes are excited, how hard it is decides how long it stays in contact,
+  and a snare's wires only rattle once the head moves enough to throw them off
+  it. **A kick holds its pitch to a cent over a four-second decay.**
+- **`Bronze` is a dispersive plate.** Sixty-four partials that pull apart as they
+  climb, which is why a cymbal is a wash and a string is a chord. A hi-hat's
+  pedal really clamps it: closed, the tail is more than twenty decibels shorter,
+  and the move takes the time the Closure control says.
+- **`Sideband` is four-operator FM** across eight algorithms, oversampled,
+  with its feedback operator held below unity in the DSP as well as on the panel
+  — a self-modulating operator at one is a noise generator that never comes back.
+- ⛔ **The same parameters render the same hit**, every time, on every machine.
+  Every generator is reseeded when the voice is reset rather than carrying on
+  from wherever it happened to be, so a bounce sounds like what was heard.
+
+### Added — what happens to a part before it is played (Phase 7, AM-D1)
+
+⛔⛔ **A note device now has somewhere to run**, and until this it did not.
+
+▶ **Sixteen devices were on the roster with no seam to run in.** A stock device
+could only write audio, so an arpeggiator had no way to emit a note; and the code
+that built a channel strip dropped every note device out of the chain, with a
+comment saying it did. The mechanism was missing rather than the devices being
+unwritten — which is the fifth time this project has found that shape.
+
+- **Arpeggiate, harmonise, humanise, echo, correct and mutate a part**, in a
+  chain, before the instrument hears it. Eleven of the sixteen are built.
+- ⛔ **Nothing here can leave a note stuck.** Every device is held to it: a
+  corrector moves a note-off the same way it moved its note-on, a chord builder
+  lets up every voice it sounded, and an arpeggiator's own notes stop when the
+  transport does.
+- ⛔ **Every randomising device re-rolls identically from the project's seed**, so
+  a bounce sounds like what was heard. `Scatter` draws its pitch, velocity and
+  timing from three separate streams, so re-rolling one leaves the others
+  byte-identical — a producer can fix the timing of a part without losing the
+  notes they liked.
+- **A note chain that runs out of room says so**, and the count is kept. An
+  arpeggiator that quietly lost a chord would be a defect found a week later.
+
+- **`Temper` boosts and cuts the same frequency and does not cancel.** That is
+  the whole point of a passive program equaliser and it is the part every
+  imitation built from a parametric gets wrong: the boost and the cut share the
+  inductor, so 6 dB of each at 100 Hz leaves **+2.0 dB** underneath and a
+  **−1.4 dB** dip at 180 Hz rather than a flat line.
+- **`Strata` splits four bands that sum back to what went in.** Within
+  **0.01 dB** across every crossover region, which takes all-pass corrections on
+  the bands that skipped a crossover — without them a multiband processor combs
+  in exactly the places it exists to work on. Each band compresses downward and
+  lifts upward from **one** detector, so the two halves cannot disagree.
+- **`Stance` is bit-identical when you have not asked it for anything.** Not
+  "close enough" — the same numbers out as in. Every stage is skipped rather
+  than run at unity, because a phase rotator and a crossover are all-pass
+  networks, and an all-pass left running smears every transient on the track for
+  a control nobody touched.
+- **Three reverbs, one tank, and "two seconds" means two seconds in all of
+  them.** `Chamber`, `Foil` and `Coil` share a sixteen-line feedback delay
+  network with an orthogonal mixing matrix, so the decay time is set by the
+  decay control and by nothing else: measured RT60 lands **within 5 %** of what
+  the panel says from 0.2 seconds to 12.
+- **`Coil` drips, and the drip is the mechanism rather than an impression of
+  it.** A spring carries low frequencies more slowly than high ones, so an
+  impulse comes back as a downward chirp; each spring is 120 dispersive
+  all-pass stages, which puts 38 ms of delay on 500 Hz against 7.6 ms on 4 kHz.
+  The tank has one set of springs and two pickups, which is where its stereo
+  comes from — not from running the whole thing twice.
+- **`Foil`'s bass does not ring longer than its top**, which is the one thing
+  that separates a plate from a small hall and the thing every plate emulation
+  gets wrong.
+- **`Spool`'s repeats get duller and dirtier each time round**, because the
+  saturation and the head's gap loss are inside the feedback loop rather than on
+  the way out. Tape or bucket brigade: the bucket path's bandwidth follows its
+  clock down, so a long delay is a dark delay — which is what a bucket-brigade
+  part actually is, rather than a delay with a filter after it.
+- **`Comb` is a true through-zero flanger.** The dry path is delayed too, so the
+  modulated one sweeps through it and out the other side; at the crossing the
+  two carry the same samples to better than **60 dB**, which is a null a
+  flanger that can only approach zero cannot reach. ⚠ That dry delay is real
+  latency and is declared, so throwing the switch does not put the track early.
+- **`Sparks` transposes without drifting**, to better than a thousandth of a
+  cent across ±24 semitones, and its grain windows sum to unity at every density
+  rather than only at the one overlap where Hann windows happen to.
+- **`Shoal` keeps its width through a mono fold.** Widening moves the mono sum
+  by nothing at all, at every width and every frequency, because the sum and the
+  width are built separately rather than the width being a polarity trick that
+  cancels when it is folded.
+- **`Oxide`'s tape is duller at 7½ ips than at 15**, and duller again as the
+  head wears — because a playback head cannot resolve a wavelength shorter than
+  its own gap, which is `|sin(x)/x|` and one line rather than a curve somebody
+  drew. Its head bump moves with the tape speed for the same reason, and it
+  distorts a rising edge differently from a falling one, which is what a
+  magnetic loop does and a waveshaper cannot.
+- **`Furnace` gives way rather than just getting squarer.** Its supply sags
+  under what the output valves draw, so a chord pulls the rails down and the
+  next note is quieter until they come back: **4 dB of compression at 6 dB past
+  clip**, with the Sag control having real authority over that number.
+- **`Baffle` has no impulse responses in it, and that is literal.** A resonant
+  driver, a cone break-up peak, a ported alignment, a baffle-edge step, a
+  microphone with a distance and an axis, and a short room — every one of them a
+  coefficient rather than a file. A twelve-inch driver resonates at 75 Hz, a
+  fifteen lower, an eight higher.
+
+- **They make a sound in the application, not only in a test.** A device on a
+  track is built when the render plan is, runs between the strip's sum and its
+  fader — where an insert goes — and the delay it declares is what every other
+  track is levelled against. ⛔ There is exactly one place a stock device can
+  be constructed, and it hands back the latency in the same call, so the two
+  cannot come apart.
+- **A panel you can actually turn.** One shell for every device so they read as
+  a family, and one panel drawn from the device's own description. ⛔ The panel
+  never formats a number: it is handed the string the DSP's own formatter made,
+  so the readout cannot disagree with what you will hear.
+- **Controls that behave like controls.** 270° of travel, a drag ratio matched
+  to a hand, `Shift` for fine — which shows you the decimal it bought — a grip
+  zone that is fine near the centre and coarse at the rim, detents that
+  **resist rather than snap** so a bipolar control can still be set to +0.3 dB,
+  `Alt`-click and double-click to reset, the wheel, full keyboard, and a drag
+  that keeps tracking when it leaves the panel.
+- **Every device says what it costs you.** A device with a latency shows it, in
+  samples and milliseconds, on its own panel.
+- **A MIDI clip makes a sound.** An instrument on a track receives the notes the
+  arrangement holds, sample-accurately within the block, and its output is what
+  the strip's chain and fader work on. ⚠ Before this the notes reached the graph
+  and stopped there.
+
+### Added — Ronin is stereo, end to end (Phase 7)
+
+⛔ **Every audio path in Ronin now carries two channels.** It carried one, and
+that was not a limitation in a comment:
+
+- **A stereo file plays in stereo.** A stereo import was averaged to one channel
+  by the playback worker before it ever reached the render graph. A producer
+  could import a stereo bounce, look at a stereo waveform, and be listening to a
+  centre sum — with nothing anywhere saying so.
+- **Every channel strip has a pan that works.** There was no per-channel pan in
+  the product at all: the pan law was applied once, at the master.
+- ⛔ **A pan and a balance are two different laws, and Ronin uses both.** A mono
+  source is *placed* at constant power, so panning it across does not change its
+  loudness. A signal that is already stereo is *tilted* at unity, so a bus that
+  passes it on does not attenuate it. Applying the placing law at every summing
+  point is how a mix quietly loses 3 dB per bus — which it did, once, and two
+  tests now say so.
+- **Delay compensation is per channel.** A delay line is memory; one line shared
+  by two channels would put each channel's history into the other's output,
+  which is a mono sum with extra steps.
+- **A file with more channels than Ronin has is folded honestly.** Channels 1
+  and 2 are the pair; anything past them joins both sides at equal power. A
+  six-channel stem loses something in a two-channel product, and losing it
+  evenly is the answer that does not invent a mix nobody made.
+
+⚠ **What is not built, said plainly.**
+
+- **Twenty-one devices**: nine instruments, six signature devices, five note
+  devices and one wrapper. ⚠ **Every core effect is built**, and every one of the
+  twenty-one has a written reason rather than a shrug.
+- **Six signature devices are blocked on things a device cannot see.** `Quarry`,
+  `Herald`, `Rein`, `Ply` and `Sift` read other tracks' audio, another track's
+  notes or a marked region of the timeline. `Bevel` morphs between two full
+  effect chains, and a device cannot contain a device.
+- **`Strand` transposes by moving bins rather than with a phase vocoder**, where
+  its specification asks for phase-continuous oscillators — so a transposed
+  partial lands on the nearest bin centre and is smeared rather than clean. It
+  runs at 1024 points where the specification asks for 4096, because the
+  transform is shared with `Cleave`, whose transient work needs the shorter
+  window and two window sizes would be two overlap-adds.
+- ⛔ **The seven sample-based instruments are blocked on a seam, not on time.**
+  `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` all play
+  a *file*, and there is no way to hand a stock device one: a device is built
+  from a name and a list of numbers. That is the same shape the note devices were
+  in before this phase gave them a note stream — and saying so is worth more than
+  seven greyed panels with a shrug behind them.
+- **`Quiver` and `Muster` wrap other instruments**, and a device cannot contain a
+  device. **`Outpost` plays external hardware** and needs a MIDI port and an
+  audio return, neither of which reaches a device.
+- **Five note devices are blocked rather than unwritten, and for two different
+  reasons.** `Weave`, `Yield`, `Revoice` and `Tread` read the project's chord
+  track, the arrangement graph or another clip — none of which a device can see.
+  `Press` rewrites pressure, timbre and pitch bend, and the note message a device
+  receives has no variant for any of them; it is blocked on the message type, not
+  on anybody's time.
+- **`Hone` and `Stack` take their key from their own panel**, where the
+  specification also offers the project key and the chord track as sources. Both
+  need the project, so neither is offered rather than being offered and inert.
+- **`Approach` builds its fill from what is held**, where the specification asks
+  for the incoming section's chord. The section boundary itself is real — it
+  comes from the look-ahead the engine already computes — so the fill arrives in
+  the right place with the right shape.
+- **`Spool`'s hiss and `Shoal`'s clock whine only sound while something is going
+  through.** A real machine hisses whether or not anything is playing; a plugin
+  that hisses on a silent track is one a producer removes the first time they
+  solo a quiet passage.
+- **`Foil` and `Coil` behave like a plate and a spring; they are not solutions
+  of the physics.** The specification asks for several thousand resonators from
+  the dispersive thin-plate equation and for three tanks of modelled stages.
+  What is built is the shared reverb tank shaped to behave like each, with
+  `Coil`'s dispersion being the real mechanism and `Foil`'s mode spacing making
+  no claim to follow the plate law.
+- **`Strata` has no linear-phase crossover mode**, where its specification asks
+  for one at 4096 taps and 2048 samples of latency. So there is no Filter Mode
+  selector on the panel either — a selector with one working position is worse
+  than an absent one. The magnitude criterion is met on the LR4 path; the ±0.5°
+  phase criterion belongs to the mode that is not here, and an LR4 tree cannot
+  meet it.
+- **`Oxide`'s hysteresis is not a Jiles-Atherton solve**, and `Furnace`'s tone
+  stack is not the nodal circuit solution its specification asks for — so the
+  stack's ±0.3 dB criterion is not claimed. What each of them *is* is written in
+  its own module header, beside what is real: `Oxide`'s gap loss and speed
+  behaviour are the physics, and `Coil`'s dispersion is the mechanism.
+- **`Temper` models the passive network's behaviour rather than solving it.**
+  The interaction a producer reaches for is measured against the specification's
+  own numbers; the fourth-order nodal state-space underneath it is not the
+  circuit, and its drive stage is an oversampled nonlinearity rather than a
+  valve stage with a supply of its own.
+- **`Whetstone` has four bands and no linear-phase path**, where its
+  specification asks for twelve and both phase modes.
+- **The analyser and the gain-reduction trace are not LIVE.** The curve a
+  device applies is drawn, calibrated, on a real frequency-and-decibel grid, and
+  the gate suite holds it to a tenth of a decibel of the audio. What is beside
+  it — the gain reduction and the correlation — are the device's **resting**
+  values, read from one built to answer the question and thrown away. A moving
+  trace needs a tap on the engine's own instance pushing into a lock-free ring,
+  and that is not built. ⚠ Said in `panel.rs`'s module header rather than left
+  for somebody to wonder why the needle never moves.
+- **The curve is the SHAPE, not the gain staging.** Where a device dips and
+  lifts is drawn and gated; how loud it is overall is not, because a valve
+  amplifier's small-signal level is three triode slopes and a feedback loop, and
+  putting that in the drawn curve would be the non-linear model written a second
+  time somewhere nothing holds it to the first.
+- **The stereo devices that were blocked are not any more.** `Stance`,
+  `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` were waiting on a render graph
+  with two channels rather than on anybody's time. That graph is here and
+  `Stance` is built; the other five are now simply unwritten, like the rest.
+- **The control labels are in English on every panel in every language.**
+  Fifty-four built devices carry 525 control labels, 317 of them distinct, and
+  the locale gate requires exact key parity across all eighteen catalogs — so it
+  is 5 706 strings, all or nothing. Translating them is a translation pass
+  rather than a code change, and machine-inventing translations nobody can
+  verify would be worse than saying this. ⚠ No key is added at all, so parity
+  holds and the panel shows the specification's own English name.
+- **A chain preset cannot be dropped on a track from the file manager**, and the
+  rack library it is the format for (200 first-party racks) is not written. What
+  is built is the format, the save, the recall and the warnings — the menu asks
+  for a file through a native dialog, which is the only path this application
+  will ever trust.
+- **Recipe strings are one device.** Pasting one onto a *track* to create the
+  device is § F-18's second half and is not wired: the preview says which device
+  the line is for and offers nothing, rather than adding something the producer
+  did not ask for.
 
 ### Added — plugin hosting (Phase 6)
 
@@ -181,6 +618,73 @@ arrangement view and the project underneath it** (Phases 3 and 4, the whole
   ⚠ The editor still tells you both numbers: a resampled file is not a native
   one, and if you are chasing the last half-decibel of a master you are entitled
   to know which of your sources are being converted.
+
+### Fixed — ⛔⛔ THE WHOLE ROSTER WAS UNREACHABLE (Phase 7)
+
+**Fifty-four devices, their panels, their curves, their recipe strings — all
+built, all tested, and not one of them in the browser.** A producer could not
+add a single one of Ronin's own devices to a track.
+
+▶ The plugin browser lists what the **scanner** found on disk, and a stock
+device is compiled into the binary rather than scanned — `scan::describe_one`
+refuses one by name. Nothing ever put the roster into that index, so
+`device_add` answered *"no scanned plugin has the id hilt"* for every one of the
+seventy-five, and the list showed none of them. ⚠ **Every other gate was
+green**, because every other gate asked whether a device *worked*. None asked
+whether anybody could reach one.
+
+⛔ **It is the fifth time this project has shipped a whole mechanism with
+nothing calling it**, and the fifth time the question that found it was the same
+one: *what would a producer actually press?* The new gates in
+`plugins::browser` ask it — every device in the roster is in the browser, a
+stock device can actually be added to a track, the roster comes first and the
+scan is not lost — and all three were watched failing against exactly this.
+
+⚠ **A second half, in the interface.** The format badge was
+`format === 'vst3' ? 'VST3' : 'CLAP'` — a two-branch expression over a
+three-variant type, so every one of Ronin's own would have been labelled
+**CLAP** the moment they reached the list. It is a lookup now, so a fourth
+format is a compile error rather than whichever branch loses.
+
+⚠ **And a second reachability defect underneath it: the browser could not
+SEARCH them.** § 1 is explicit — *"the search index over that column is not
+optional; it is the only thing making an evocative name usable, and shipping the
+names without it makes the whole set worse than generic ones"* — and the filter
+read the name and the vendor only. `Vise` is a compressor and nothing about the
+word says so. A device now carries what it is across the seam and the search
+looks at it, so typing "compressor" finds it.
+
+⚠ **The cache never carries the roster.** It is a property of the build, not of
+the machine: a cache written by one version and read by another would resurrect
+devices that no longer exist, and the browser would offer one the registry
+answers `None` for.
+
+### Fixed — three gates that were watching the wrong thing (Phase 7)
+
+- ⛔⛔ **Two Rust types were writing one TypeScript file, and the bindings gate
+  could not see it.** `ronin_dsp::device::Domain` and
+  `ronin_project::track::Domain` both generated `src/bindings/Domain.ts`, so
+  **whichever crate ran its tests last won** — the working tree flickered, and
+  the check reported drift on a tree nobody had touched. ⚠ **The first fix
+  removed one crate's `export` and appeared to work**, because the ordering
+  happened to favour the project; it came back the next time a `ronin-dsp` test
+  ran last. ts-rs writes a type whenever anything exported can reach it, and an
+  exported `DeviceSpec` carries a `domain`. ▶ The DSP's is now `DeviceDomain` in
+  TypeScript, and **`check-bindings` refuses any two exported types that would
+  land on one path** — watched failing against exactly this defect. What that
+  gate would eventually have reported is *no* drift on a tree that had really
+  changed.
+- ⛔ **A chain preset was written with `fs::write`.** `SECURITY.md` states that
+  Ronin writes beside a target with `O_EXCL` and renames over it — so a symbolic
+  link planted where a file would go is refused rather than written through —
+  and that had exactly one implementation, inside the project save. The second
+  writer had none of it. ▶ `io::write_atomic` is now that implementation, and
+  both callers go through it.
+- ⚠ **The locale gate called a correctly-declared plural a missing key.**
+  i18next resolves `t('a.b', { count })` through `a.b_one` and `a.b_other` and
+  never through `a.b`. The gate now understands that and **requires both
+  forms** — a key with only `_other` renders as the key itself for a count of
+  one, which is the exact failure it exists to catch, only harder to see.
 
 ### Fixed — before any of the above shipped
 

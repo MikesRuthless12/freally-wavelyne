@@ -21,21 +21,31 @@ import { useTranslation } from 'react-i18next';
 
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
+  applyDeviceRecipe,
+  closeDevicePanel,
+  deviceRecipe,
   gapRefusal,
   locateDevice,
   moveDevice,
   openDeviceEditor,
+  openDevicePanel,
+  previewDeviceRecipe,
+  recallChainPreset,
   refreshRack,
   reloadDevice,
   removeDevice,
+  saveChainPreset,
   setDeviceEnabled,
+  setDeviceParam,
   setRackCollapsed,
   useRack,
 } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
 
 import { ChainDropTarget } from './ChainDropTarget';
+import { ChainPresetMenu } from './ChainPresetMenu';
 import { DeviceCardView } from './DeviceCard';
+import { DevicePanel } from './DevicePanel';
 
 export function DeviceRack() {
   const { t } = useTranslation();
@@ -47,11 +57,38 @@ export function DeviceRack() {
   const collapsed = useRack((state) => state.collapsed);
   const refusal = useRack((state) => state.refusal);
   const picked = useRack((state) => state.picked);
+  const panel = useRack((state) => state.panel);
+  const panelFor = useRack((state) => state.panelFor);
+  // ⛔ **The device's own line, fetched when its panel opens** — TASK-084.
+  //
+  // ⚠ **Not derived in this file from the panel's values.** The format, the
+  // version and the encoding all live in `ronin_dsp::preset`, and a second
+  // writer here would produce lines the reader there stopped accepting the
+  // first time either changed.
+  const [line, setLine] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    // ⚠ No track selected is an ordinary state, not an error — the rack draws
+    // its empty message and there is nothing to make a line out of.
+    if (panelFor === undefined || track === null) {
+      setLine(undefined);
+      return;
+    }
+    let current = true;
+    void deviceRecipe(track, panelFor).then((got) => {
+      if (current) setLine(got);
+    });
+    return () => {
+      current = false;
+    };
+  }, [track, panelFor, panel]);
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
   useEffect(() => {
     void refreshRack(track);
+    // ⚠ A panel belongs to a device on a track, so changing track closes it.
+    // Leaving it open would draw one track's device over another's rack.
+    closeDevicePanel();
   }, [track]);
 
   if (track === null) {
@@ -104,6 +141,16 @@ export function DeviceRack() {
             ms: view.totalLatencyMs.toFixed(1),
           })}
         </span>
+        {/* ⛔ **Save a whole rack, and recall one** — TASK-084A. ⚠ In the
+            rack's own header rather than on a device, because what it saves is
+            the chain and its order, not any one device's settings. */}
+        {track !== null && (
+          <ChainPresetMenu
+            hasDevices={view.cards.length > 0}
+            onSave={(name) => saveChainPreset(track, name)}
+            onRecall={() => recallChainPreset(track)}
+          />
+        )}
         {view.cards.length > 0 ? (
           <button
             type="button"
@@ -150,10 +197,40 @@ export function DeviceRack() {
               dragging={dragging === card.id || over === card.id}
               onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
               onRemove={(id) => void removeDevice(track, id)}
-              onOpenEditor={(id) => void openDeviceEditor(track, id)}
+              // ⛔ **`Open` means two different things and the device decides
+              //     which.** One of Ronin's own opens its panel in the rack;
+              //     a hosted plugin opens its OWN window, because that window
+              //     is the vendor's and drawing our own controls over it would
+              //     be a second opinion about the plugin's state.
+              onOpenEditor={(id) => {
+                if (card.badge === 'STOCK') {
+                  if (panelFor === id) {
+                    closeDevicePanel();
+                  } else {
+                    void openDevicePanel(track, id);
+                  }
+                } else {
+                  void openDeviceEditor(track, id);
+                }
+              }}
               onReload={(id) => void reloadDevice(track, id)}
               onLocate={(id) => void locateDevice(track, id)}
             />
+            {/* ⛔ **The panel, under the card it belongs to.** One at a time —
+                see `RackStore.panel` for why. */}
+            {panel !== undefined && panelFor === card.id ? (
+              <DevicePanel
+                panel={panel}
+                enabled={card.enabled}
+                onBypass={(enabled) => void setDeviceEnabled(track, card.id, enabled)}
+                onParam={(at, value) => void setDeviceParam(track, card.id, at, value)}
+                recipe={{
+                  recipe: line,
+                  onPreview: (text) => previewDeviceRecipe(track, card.id, text),
+                  onApply: (text) => applyDeviceRecipe(track, card.id, text),
+                }}
+              />
+            ) : null}
             <ChainDropTarget
               index={index + 1}
               group={PLUGIN_DRAG_GROUP}

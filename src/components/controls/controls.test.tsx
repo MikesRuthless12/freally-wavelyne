@@ -372,3 +372,133 @@ describe('the fader scale', () => {
     expect(drawn).toBeCloseTo(unity * 100, 4);
   });
 });
+
+/**
+ * ⛔ **§ 3.3's control standard — the parts that are FEEL rather than drawing.**
+ *
+ * `build-stock-plugins-prompts.md` § 3.3 is where "ULTRA-REALISTIC" cashes out,
+ * and its own summary of why it matters is that a producer's hands are on these
+ * for hours. Each of these is one of its bullets.
+ */
+describe('the control standard', () => {
+  /** A knob from −12 to +12, defaulting to 0 — a bipolar control. */
+  function bipolar(onChange: (value: number) => void, detent?: number) {
+    return render(
+      <Knob
+        label="Attack"
+        value={0}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(value, fine) => `${value.toFixed(fine ? 2 : 1)} dB`}
+        onChange={onChange}
+        detent={detent}
+        testId="feel"
+      />,
+    );
+  }
+
+  it('resets on Alt-click as well as on double-click', () => {
+    // ⛔ Both, because producers arrive from different tools.
+    const onChange = vi.fn();
+    bipolar(onChange);
+    const knob = screen.getByTestId('feel');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1, altKey: true });
+    expect(onChange).toHaveBeenCalledWith(0);
+    fireEvent.doubleClick(knob);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not start a drag on the Alt-click that reset it', () => {
+    // ⚠ Otherwise the reset is immediately followed by a one-pixel drag away
+    // from the default, and the control lands somewhere nobody asked for.
+    const onChange = vi.fn();
+    bipolar(onChange);
+    const knob = screen.getByTestId('feel');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1, altKey: true });
+    onChange.mockClear();
+    fireEvent.pointerMove(knob, { clientY: 100, pointerId: 1 });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('moves one step per wheel notch, and a quarter of one under Shift', () => {
+    // ⛔ § 3.3 lists the wheel, and a trackpad user has no third hand.
+    const onChange = vi.fn();
+    bipolar(onChange);
+    const knob = screen.getByTestId('feel');
+    // ⚠ `deltaY` is negative upward and up increases — the same rule the drag
+    // follows, inverted in exactly one place.
+    fireEvent.wheel(knob, { deltaY: -100 });
+    expect(onChange).toHaveBeenLastCalledWith(0.1);
+    fireEvent.wheel(knob, { deltaY: 100 });
+    expect(onChange).toHaveBeenLastCalledWith(-0.1);
+    fireEvent.wheel(knob, { deltaY: -100, shiftKey: true });
+    expect(onChange).toHaveBeenLastCalledWith(0.025);
+  });
+
+  it('ignores a wheel event that carries no movement', () => {
+    const onChange = vi.fn();
+    bipolar(onChange);
+    fireEvent.wheel(screen.getByTestId('feel'), { deltaY: 0 });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows a decimal more while the drag is fine', () => {
+    // ⛔ § 3.3: "the readout gains a decimal place so the producer can see the
+    // precision they just bought." A fine mode nothing reflects is a secret.
+    const onChange = vi.fn();
+    bipolar(onChange);
+    const knob = screen.getByTestId('feel');
+    expect(screen.getByText('0.0 dB')).toBeInTheDocument();
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(knob, { clientY: 200, pointerId: 1, shiftKey: true });
+    expect(screen.getByText('0.00 dB')).toBeInTheDocument();
+    fireEvent.pointerUp(knob, { pointerId: 1 });
+    expect(screen.getByText('0.0 dB')).toBeInTheDocument();
+  });
+
+  it('resists a detent and lets a longer drag through it', () => {
+    // ⛔ **Resistance, not a snap.** § 3.3: "it must be overridable by
+    // continuing to drag, never a hard snap; a control that cannot be set to
+    // +0.3 dB because it wants 0 is broken."
+    const onChange = vi.fn();
+    // The knob is at −1 and the detent is at 0; dragging up crosses it.
+    render(
+      <Knob
+        label="Attack"
+        value={-1}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(value) => `${value.toFixed(1)} dB`}
+        onChange={onChange}
+        detent={0}
+        testId="detent"
+      />,
+    );
+    const knob = screen.getByTestId('detent');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
+    // Far enough up to cross zero: it sticks there.
+    fireEvent.pointerMove(knob, { clientY: 190, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    // A few more pixels and it is still held.
+    fireEvent.pointerMove(knob, { clientY: 186, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    // Keep going, and it releases rather than staying stuck.
+    fireEvent.pointerMove(knob, { clientY: 160, pointerId: 1 });
+    expect(onChange.mock.calls.at(-1)?.[0]).toBeGreaterThan(0);
+  });
+
+  it('a control with no detent never sticks', () => {
+    // ⚠ The control for the check above: without this, a detent that always
+    // engaged would look like a detent that worked.
+    const onChange = vi.fn();
+    bipolar(onChange);
+    const knob = screen.getByTestId('feel');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(knob, { clientY: 190, pointerId: 1 });
+    expect(onChange.mock.calls.at(-1)?.[0]).toBeGreaterThan(0);
+  });
+});

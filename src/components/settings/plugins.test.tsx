@@ -214,6 +214,7 @@ describe('the plugins tab', () => {
                 path: 'D:/Plugins/Surge XT.clap',
                 domain: 'instrument',
                 hasEditor: true,
+                whatItIs: '',
               },
               key: { path: 'D:/Plugins/Surge XT.clap', modified: 1, size: 1 },
             },
@@ -246,6 +247,7 @@ describe('the plugins tab', () => {
                 path: 'D:/Plugins/Surge XT.clap',
                 domain: 'instrument',
                 hasEditor: true,
+                whatItIs: '',
               },
               key: { path: 'D:/Plugins/Surge XT.clap', modified: 1, size: 1 },
             },
@@ -273,6 +275,9 @@ describe('the plugins tab', () => {
         path: `D:/Plugins/${name}.clap`,
         domain: 'audio' as const,
         hasEditor: true,
+        // ⚠ Empty, as it is for every hosted plugin — a VST 3 or a CLAP tells a
+        // host its name and nothing about what it does.
+        whatItIs: '',
       },
       key: { path: `D:/Plugins/${name}.clap`, modified: 1, size: 1 },
     });
@@ -288,5 +293,67 @@ describe('the plugins tab', () => {
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'valhalla' } });
     expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
     expect(screen.queryByTestId('plugin-b')).toBeNull();
+  });
+
+  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", () => {
+    // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
+    // only thing making an evocative name usable, and shipping the names
+    // without it makes the whole set worse than generic ones."* `Vise` is a
+    // compressor and nothing about the word says so.
+    const stock = (uid: string, name: string, whatItIs: string) => ({
+      descriptor: {
+        identity: { uid, name, vendor: 'Ronin', version: '0.1.0' },
+        format: 'stock' as const,
+        path: '',
+        domain: 'audio' as const,
+        hasEditor: false,
+        whatItIs,
+      },
+      key: { path: '', modified: 0, size: 0 },
+    });
+    show(
+      state({
+        index: {
+          plugins: [
+            stock('vise', 'Vise', 'clean compressor, four modelled circuits'),
+            stock('chamber', 'Chamber', 'the room reverb'),
+          ],
+          blocked: [],
+        },
+      }),
+    );
+    render(<PluginsTab />);
+    fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
+    expect(screen.getByTestId('plugin-vise')).toBeInTheDocument();
+    expect(screen.queryByTestId('plugin-chamber')).toBeNull();
+  });
+
+  it("⚠ labels Ronin's own as Ronin rather than as CLAP", () => {
+    // ⛔ The badge was `format === 'vst3' ? 'VST3' : 'CLAP'` — a two-branch
+    // expression over a three-variant type, which called every one of the
+    // seventy-five a CLAP the moment they reached this list.
+    show(
+      state({
+        index: {
+          plugins: [
+            {
+              descriptor: {
+                identity: { uid: 'vise', name: 'Vise', vendor: 'Ronin', version: '0.1.0' },
+                format: 'stock' as const,
+                path: '',
+                domain: 'audio' as const,
+                hasEditor: false,
+                whatItIs: 'clean compressor',
+              },
+              key: { path: '', modified: 0, size: 0 },
+            },
+          ],
+          blocked: [],
+        },
+      }),
+    );
+    render(<PluginsTab />);
+    expect(screen.getByTestId('plugin-vise')).toHaveTextContent('Ronin');
+    expect(screen.getByTestId('plugin-vise')).not.toHaveTextContent('CLAP');
   });
 });

@@ -41,6 +41,20 @@ enabled: boolean,
  */
 state: number[], 
 /**
+ * ⛔ **A stock device's controls**, in its `DeviceSpec::params` order.
+ *
+ * ▶ **Two representations because they are two different things.** A
+ * stock device's state is a handful of numbers — which is what lets
+ * TASK-084 put it in a line somebody pastes into Discord. A hosted
+ * plugin's is [`Self::state`]: an opaque vendor blob, routinely megabytes,
+ * which no serialiser could make pasteable without truncating it.
+ *
+ * ⚠ **`serde(default)`, so every project written before Phase 7 loads.**
+ * An empty list means "the defaults", which is what a device a producer
+ * added and did not touch actually is.
+ */
+params: Array<number>, 
+/**
  * Which preset it is showing, when it knows.
  */
 presetName: string | null, 

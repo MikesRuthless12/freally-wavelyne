@@ -30,6 +30,7 @@ use ronin_project::{ops, AudioSource, AudioSourceId, AuthorId, TrackId};
 use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use. See `two_hundred_tracks`.
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use serde as _;
@@ -63,20 +64,24 @@ fn wav(
     frames: u32,
     sample: impl Fn(u32) -> f32,
 ) -> std::io::Result<()> {
-    wav_channels(path, rate, frames, 1, sample)
+    wav_channels(path, rate, frames, 1, |frame, _| sample(frame))
 }
 
 /// The same, with a channel count the caller chooses.
 ///
-/// ⚠ **Every channel carries the same sample**, so the downmix answers the
-/// value the caller asked for however many there are — a fixture whose channels
-/// differed would be testing the mean rather than the path.
+/// ⛔ **The closure is given the CHANNEL as well as the frame**, and it is not a
+/// convenience. ▶ Every fixture in this file wrote the same value to every
+/// channel, on the reasoning that "a fixture whose channels differed would be
+/// testing the mean rather than the path" — and the mean was all there was, so
+/// nothing here could see that a stereo file was being summed to mono. A
+/// fixture that cannot tell two channels apart cannot fail when they are mixed
+/// together. See `a_stereo_file_keeps_its_two_channels_all_the_way_to_the_output`.
 fn wav_channels(
     path: &std::path::Path,
     rate: u32,
     frames: u32,
     channels: u16,
-    sample: impl Fn(u32) -> f32,
+    sample: impl Fn(u32, u16) -> f32,
 ) -> std::io::Result<()> {
     let data = frames * 4 * u32::from(channels);
     let mut file = std::fs::File::create(path)?;
@@ -93,8 +98,8 @@ fn wav_channels(
     file.write_all(b"data")?;
     file.write_all(&data.to_le_bytes())?;
     for frame in 0..frames {
-        for _ in 0..channels {
-            file.write_all(&sample(frame).to_le_bytes())?;
+        for channel in 0..channels {
+            file.write_all(&sample(frame, channel).to_le_bytes())?;
         }
     }
     Ok(())
@@ -453,7 +458,7 @@ fn session_wide(
 ) -> std::io::Result<(Project, TrackId, std::path::PathBuf)> {
     let path = std::env::temp_dir().join(format!("ronin-plays-{name}.wav"));
     let _ = std::fs::remove_file(&path);
-    wav_channels(&path, RATE, frames, channels, |_| 0.6)?;
+    wav_channels(&path, RATE, frames, channels, |_, _| 0.6)?;
 
     let mut project = Project::new(AuthorId::nil(), "Wide", 0);
     let track = Track::new(TrackKind::Audio, "Stem");
@@ -514,6 +519,115 @@ fn a_six_channel_stem_that_loops_does_not_take_the_worker_down() {
     assert!(
         output.iter().any(|sample| sample.abs() > 0.1),
         "the looping six-channel stem produced nothing"
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+/// A project holding one audio track with one clip of a **stereo** tone whose
+/// two channels differ, at bar 1.
+///
+/// ⚠ **The two values must differ**, and that is the whole point: a fixture
+/// whose channels are equal cannot tell a stereo path from a mono one, which is
+/// how this went unnoticed for three phases.
+fn stereo_session(
+    name: &str,
+    left: f32,
+    right: f32,
+) -> std::io::Result<(Project, TrackId, std::path::PathBuf)> {
+    let path = std::env::temp_dir().join(format!("ronin-plays-{name}.wav"));
+    let _ = std::fs::remove_file(&path);
+    wav_channels(&path, RATE, RATE, 2, |_, channel| {
+        if channel == 0 {
+            left
+        } else {
+            right
+        }
+    })?;
+
+    let mut project = Project::new(AuthorId::nil(), "Plays", 0);
+    let track = Track::new(TrackKind::Audio, "Vocal");
+    let id = track.id;
+    commit(&mut project, ops::add_track(track), 1);
+
+    let source = AudioSource {
+        id: AudioSourceId::new(),
+        name: "pair".to_owned(),
+        path: Some(path.to_string_lossy().into_owned()),
+        embedded: false,
+        channels: 2,
+        sample_rate: RATE,
+        frames: u64::from(RATE),
+        peaks_chunk: None,
+        sha256: [0; 32],
+    };
+    commit(
+        &mut project,
+        ops::import_audio(source, id, 0, 1_920, "pair"),
+        2,
+    );
+    Ok((project, id, path))
+}
+
+#[test]
+fn a_stereo_file_keeps_its_two_channels_all_the_way_to_the_output() {
+    // ⛔⛔ **THE STEREO PASS, PROVEN WHERE IT COUNTS** — Phase 7.
+    //
+    // ▶ **Every stereo file in Ronin played in mono from Phase 4 until now**, and
+    // nothing failed. The worker averaged a file's channels into one number
+    // because the ring held one channel, because the graph held one buffer per
+    // node. Three comments said so and named a later phase; no test said so,
+    // because every fixture in this file wrote the same value to every channel
+    // and every assertion read the left output.
+    //
+    // ⚠ **This asserts the RATIO, not the levels.** What the pan law does to a
+    // strip is a different claim with its own tests — see
+    // `a_stock_device_is_audible`. What is claimed here is only that the file's
+    // two channels arrive as two channels, and a ratio survives any gain
+    // applied equally to both.
+    let (project, track, path) = stereo_session("pair", 0.6, -0.2).expect("writes the fixture");
+    let output = render(&project, track, 256);
+
+    assert!(
+        output[0].abs() > 0.05,
+        "the left channel produced {} at the output",
+        output[0]
+    );
+    assert!(
+        output[1].abs() > 0.05,
+        "the right channel produced {} at the output",
+        output[1]
+    );
+    // ⛔ **Opposite signs**, which the old mono average could not produce from
+    // this fixture at all: 0.6 and −0.2 average to +0.2 on both sides.
+    assert!(
+        output[0] > 0.0 && output[1] < 0.0,
+        "the pair came out as {} and {}; the channels were mixed together",
+        output[0],
+        output[1]
+    );
+    let ratio = output[1] / output[0];
+    assert!(
+        (ratio - (-0.2 / 0.6)).abs() < 1e-3,
+        "the pair arrived at a ratio of {ratio}, and the file's is {}",
+        -0.2 / 0.6
+    );
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_mono_file_reaches_both_sides_equally() {
+    // ⚠ The other half of the claim above. A stereo path must not turn a mono
+    // clip into a one-sided one — a mono source is centred, and *where it sits*
+    // is the strip's pan, applied once. See `ronin_audio::graph::PanLaw`.
+    let (project, track, path) = session("centred", 0.5).expect("writes the fixture");
+    let output = render(&project, track, 256);
+
+    assert!(output[0].abs() > 0.1, "a mono clip was silent on the left");
+    assert!(
+        (output[0] - output[1]).abs() < 1e-6,
+        "a centred mono clip came out at {} and {}",
+        output[0],
+        output[1]
     );
     let _ = std::fs::remove_file(&path);
 }

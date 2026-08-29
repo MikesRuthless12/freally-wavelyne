@@ -250,7 +250,7 @@ pub fn render_offline(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::graph::{GraphBuilder, NodeKind};
+    use crate::graph::{GraphBuilder, NodeKind, PanLaw};
 
     fn freeze(fingerprint: Fingerprint) -> Freeze {
         Freeze {
@@ -386,6 +386,8 @@ mod tests {
         let gain = builder.add(
             NodeKind::Gain {
                 gain: value,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[silence],

@@ -41,9 +41,7 @@
 //! explicit. [`Mixer::to_graph`] builds from `parent`, so the tree shape is what
 //! makes this true rather than a rule the graph-builder follows.
 
-use std::f32::consts::FRAC_PI_4;
-
-use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, RenderPlan};
+use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
 
 /// A channel, stable across graph rebuilds.
 ///
@@ -93,23 +91,43 @@ pub fn linear_to_db(linear: f32) -> f32 {
     (20.0 * linear.log10()).max(MIN_FADER_DB)
 }
 
+/// ⛔ **The left and right multipliers for a BALANCE**, which is not a pan.
+///
+/// ▶ **Two laws, and the difference is what the signal already is.** A pan
+/// *places* a mono source in the image: constant power, −3.01 dB on both sides
+/// at centre, so a source panned across keeps its loudness — that is
+/// [`pan_gains`]. A balance *tilts* a signal that is already stereo: unity on
+/// both sides at centre, turning one side down rather than redistributing.
+///
+/// ⛔ **Applying the pan law at every summing point is how a mix loses 3 dB per
+/// bus.** A track's pan placed its signal; the group it feeds and the master
+/// above that must not place it again. That is exactly what happened the first
+/// time per-channel pan was wired: a centred track came out 3 dB down because
+/// the master panned it a second time, and two tests caught it.
+///
+/// ⚠ **Delegates to `ronin_dsp::level`**, which is where both laws live: the
+/// graph pans strips and `Stance` balances on the audio path, and two
+/// implementations is two answers to "what is centre".
+#[must_use]
+pub fn balance_gains(pan: f32) -> (f32, f32) {
+    let (left, right) = ronin_dsp::level::balance_gains(f64::from(pan));
+    #[allow(clippy::cast_possible_truncation)]
+    (left as f32, right as f32)
+}
+
 /// The left and right multipliers for a pan position.
 ///
 /// `pan` runs `-1.0` (hard left) to `1.0` (hard right); `0.0` is centre.
 ///
 /// ⛔ **The one pan law in the product.** See the module comment: constant
 /// power, −3.01 dB at centre.
+///
+/// ⚠ **Delegates to `ronin_dsp::level`** — see [`balance_gains`].
 #[must_use]
 pub fn pan_gains(pan: f32) -> (f32, f32) {
-    let pan = if pan.is_nan() {
-        0.0
-    } else {
-        pan.clamp(-1.0, 1.0)
-    };
-    // Map −1..1 onto 0..π/2 and take cosine/sine. The sum of squares is 1 at
-    // every position, which is what "constant power" is.
-    let angle = (pan + 1.0) * FRAC_PI_4;
-    (angle.cos(), angle.sin())
+    let (left, right) = ronin_dsp::level::pan_gains(f64::from(pan));
+    #[allow(clippy::cast_possible_truncation)]
+    (left as f32, right as f32)
 }
 
 /// What a channel is for.
@@ -123,6 +141,19 @@ pub enum ChannelKind {
     Group,
     /// The one channel everything reaches. Exactly one per mixer.
     Master,
+}
+
+/// ⛔ **One of Ronin's own devices on a strip**, as the graph needs it.
+///
+/// ⚠ **Stock only.** A hosted plugin renders in its own process through
+/// `ronin-host` and reaches the mix another way; what it contributes here is
+/// its declared latency, which is what [`Channel::device_latency`] carries.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StockSlot {
+    /// Which device — a `ronin_dsp::registry` `type_id`.
+    pub type_id: String,
+    /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
+    pub params: Vec<f64>,
 }
 
 /// One mixer channel.
@@ -212,6 +243,29 @@ pub struct Channel {
     /// ⛔ **How much delay this channel's device chain introduces**, in frames —
     /// TASK-072.
     ///
+    /// ⛔ **The instrument on this strip**, if it has one — Phase 7.
+    ///
+    /// ⚠ **Separate from [`Self::chain`] because § 2.4a makes it separate.**
+    /// A chain reads `Note* Instrument? Audio*`: the instrument is where the
+    /// sound *starts*, so it belongs on the node that drains the notes rather
+    /// than in the list of inserts after the sum. One instrument, at most, and
+    /// the project model already enforces that.
+    pub instrument: Option<StockSlot>,
+    /// ⛔ **The stock NOTE devices on this strip, in order** — Phase 7.
+    ///
+    /// ⚠ **Before the instrument, on the notes rather than on the audio.** § 2.4a
+    /// reads `Note* Instrument? Audio*`, and an arpeggiator put in the insert
+    /// list would be an effect on the sound it was supposed to produce. They run
+    /// in `NodeKind::Instrument`, between the arrangement's notes and the
+    /// instrument that voices them.
+    pub notes_chain: Vec<StockSlot>,
+    /// ⛔ **The stock AUDIO devices on this strip, in render order** — Phase 7.
+    ///
+    /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
+    /// loaded and keeps its latency in the compensation, and the project side
+    /// filters here so a bypassed device costs no CPU while still costing its
+    /// samples. See [`Self::device_latency`].
+    pub chain: Vec<StockSlot>,
     /// ⛔ **The sum of every device on the strip, including the block a
     /// sandboxed plugin runs behind.** `ronin_host::sandbox::Sandbox::
     /// latency_samples` already adds that block, so what arrives here is the
@@ -245,6 +299,9 @@ impl Channel {
             player: None,
             notes: None,
             automation: None,
+            instrument: None,
+            notes_chain: Vec::new(),
+            chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
         }
@@ -281,6 +338,13 @@ pub enum SoloMode {
 /// The mixer.
 #[derive(Clone, Debug)]
 pub struct Mixer {
+    /// ⛔ **The rate the stock devices are built for** — Phase 7.
+    ///
+    /// ⚠ **A filter designed at the wrong rate is at the wrong frequency**, so
+    /// this is set by the engine when the stream opens rather than defaulted
+    /// and hoped for. 48 kHz until it is told, which is right on most machines
+    /// and wrong on the rest — see [`Mixer::set_sample_rate`].
+    sample_rate: f64,
     channels: Vec<Channel>,
     master: ChannelId,
     next_id: u32,
@@ -308,11 +372,28 @@ pub enum RouteError {
 }
 
 impl Mixer {
+    /// ⛔ **Tell the mixer what rate its devices will run at.**
+    ///
+    /// ⚠ It takes effect on the next [`Self::to_graph`], because a device's
+    /// filters are designed when it is built. The engine calls this before it
+    /// publishes the first plan.
+    pub fn set_sample_rate(&mut self, sample_rate: f64) {
+        self.sample_rate = sample_rate.clamp(8_000.0, 768_000.0);
+    }
+
+    /// The rate its devices are built for.
+    #[must_use]
+    pub const fn sample_rate(&self) -> f64 {
+        self.sample_rate
+    }
+
     /// A mixer with one master channel and nothing else.
     #[must_use]
     pub fn new() -> Self {
         let master = ChannelId(0);
         Self {
+            // ⚠ 48 kHz until the engine says otherwise — see `set_sample_rate`.
+            sample_rate: 48_000.0,
             channels: vec![Channel {
                 id: master,
                 kind: ChannelKind::Master,
@@ -328,6 +409,9 @@ impl Mixer {
                 player: None,
                 notes: None,
                 automation: None,
+                instrument: None,
+                notes_chain: Vec::new(),
+                chain: Vec::new(),
                 device_latency: 0,
                 sends: Vec::new(),
             }],
@@ -382,6 +466,9 @@ impl Mixer {
             player: None,
             notes: None,
             automation: None,
+            instrument: None,
+            notes_chain: Vec::new(),
+            chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
         });
@@ -847,10 +934,42 @@ impl Mixer {
             if let Some(slot) = channel.player {
                 inputs.push((builder.add(NodeKind::Player { slot }, &[]), 0));
             }
-            // ⛔ **And the notes it plays** — one node per track, exactly as
-            // the clips are, and for the same reason.
+            // ⛔ **And the notes it plays, THROUGH THE INSTRUMENT ON IT** —
+            // one node per track, exactly as the clips are, and for the same
+            // reason.
+            //
+            // ▶ **This is the line that makes a MIDI clip audible.** Until
+            // Phase 7 the node drained the stream into silence, because the
+            // stock instruments did not exist; `NodeKind::Instrument`'s own
+            // comment said so and said what would replace it.
             if let Some(slot) = channel.notes {
-                inputs.push((builder.add(NodeKind::Instrument { slot }, &[]), 0));
+                // ⛔ **The note chain, handed over as (id, params) pairs.** The
+                // builder puts each one through the same one door every other
+                // stock device goes through — see `rack_device`.
+                let note_chain: Vec<(&str, &[f64])> = channel
+                    .notes_chain
+                    .iter()
+                    .map(|slot| (slot.type_id.as_str(), slot.params.as_slice()))
+                    .collect();
+                let (node, latency) = builder.add_instrument_with_notes(
+                    slot,
+                    channel
+                        .instrument
+                        .as_ref()
+                        .map(|slot| slot.type_id.as_str()),
+                    channel
+                        .instrument
+                        .as_ref()
+                        .map_or(&[][..], |slot| slot.params.as_slice()),
+                    &note_chain,
+                    self.sample_rate,
+                    max_frames,
+                );
+                // ⚠ An instrument generates rather than delays, so this is
+                // normally zero — but it is read from the device rather than
+                // assumed, because a sampler that band-limits at load may not
+                // be.
+                inputs.push((node, latency));
             }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {
@@ -884,9 +1003,41 @@ impl Mixer {
                     }
                 })
                 .collect();
-            channel_latency[index] = arriving.saturating_add(channel.device_latency);
+            let summed = builder.add(NodeKind::Sum, &aligned);
 
-            let pre_node = builder.add(NodeKind::Sum, &aligned);
+            // ⛔⛔ **THE STRIP'S OWN DEVICES, RENDERED** — Phase 7.
+            //
+            // ▶ **This is the line whose absence would have made `ronin-dsp` a
+            // mechanism with no caller**, in exactly the shape this project has
+            // now found four times: seventy-five devices, a registry, a
+            // parameter model and a gate suite, and not one sample of audio
+            // going through any of them in the shipped application. The comment
+            // that used to sit here said "Phase 7 puts stock devices here"; it
+            // does, and `tests/a_stock_device_is_audible.rs` is what stops it
+            // quietly stopping.
+            //
+            // ⚠ **Between the sum and the fader**, which is where an insert
+            // goes: a pre-fader send taps the sum, so it taps the strip's
+            // devices too, and the fader moves what they produced rather than
+            // what they were given.
+            let mut pre_node = summed;
+            let mut stock_latency = 0_u32;
+            for slot in &channel.chain {
+                // ⚠ A device this build does not have leaves the audio path
+                // alone — the missing-device placeholder behaviour a hosted
+                // plugin already has, and the honest answer for one of the 60
+                // that are declared and not written.
+                if let Some((node, latency)) = builder.add_stock_device(
+                    pre_node,
+                    &slot.type_id,
+                    &slot.params,
+                    self.sample_rate,
+                    max_frames,
+                ) {
+                    pre_node = node;
+                    stock_latency = stock_latency.saturating_add(latency);
+                }
+            }
             // ⛔ **The fader is where this channel is metered.** The meter slot is
             // the channel's own index, so every strip has one — not just the
             // master. Metering the device buffer instead was the Phase Gate 2
@@ -901,6 +1052,16 @@ impl Mixer {
             // itself yet (Phase 7 puts stock devices here and a sandboxed
             // plugin renders through `ronin-host`), so the delay is *declared*
             // and the compensation is real even while the chain is not.
+            // ⛔ **Measured, not declared, for anything the graph actually
+            // runs.** `device_latency` carries what this graph does NOT render
+            // — a sandboxed plugin, or a device this build does not have — and
+            // `stock_latency` is what the devices above reported when they were
+            // built. Adding the project's figure for a stock device as well
+            // would compensate it twice.
+            channel_latency[index] = arriving
+                .saturating_add(channel.device_latency)
+                .saturating_add(stock_latency);
+
             let curve = channel.automation.map(|curve| builder.add_curve(curve));
             let post_node = builder.add_metered(
                 NodeKind::Gain {
@@ -908,6 +1069,24 @@ impl Mixer {
                         channel.gain()
                     } else {
                         0.0
+                    },
+                    // ⛔ **THE STRIP'S OWN PAN, APPLIED AT ITS OWN FADER** —
+                    // and until the graph had two lanes there was nowhere to
+                    // put it. The comment below this function has said
+                    // "per-channel panning arrives with the stereo graph in
+                    // Phase 4" since Phase 4; every strip's pan control moved a
+                    // number that reached nothing.
+                    pan: channel.pan,
+                    // ⛔ **A TRACK places, a bus tilts.** A track's source is
+                    // mono — `Capture` and the player rings write the same
+                    // value to both lanes — so its pan is a placement; a group
+                    // or the master receives something already placed, and
+                    // placing it again costs 3 dB per bus. See
+                    // `mixer::balance_gains`.
+                    pan_law: if channel.kind == ChannelKind::Track {
+                        PanLaw::Position
+                    } else {
+                        PanLaw::Balance
                     },
                     automation: curve,
                 },
@@ -936,6 +1115,11 @@ impl Mixer {
                 let tap = builder.add(
                     NodeKind::Gain {
                         gain: level,
+                        // ⚠ A send is a LEVEL, not a position: it taps the
+                        // strip after its own pan has been applied, so panning
+                        // it again would move it twice.
+                        pan: 0.0,
+                        pan_law: PanLaw::Balance,
                         automation: None,
                     },
                     &[source],
@@ -950,28 +1134,24 @@ impl Mixer {
             return Err(BuildError::NoOutput);
         };
 
-        // ⚠ Stereo out, and the pan law is applied per side at the master for
-        // now. Per-channel panning arrives with the stereo graph in Phase 4;
-        // what matters here is that there is exactly **one** `pan_gains`.
-        let (left, right) = pan_gains(self.get(self.master).map_or(0.0, |c| c.pan));
-        let left_node = builder.add(
-            NodeKind::Gain {
-                gain: left,
-                automation: None,
-            },
-            &[master_node],
-        );
-        let right_node = builder.add(
-            NodeKind::Gain {
-                gain: right,
-                automation: None,
-            },
-            &[master_node],
-        );
-        builder.add(NodeKind::Emit { channel: 0 }, &[left_node]);
-        builder.add(NodeKind::Emit { channel: 1 }, &[right_node]);
+        // ⛔ **The master's own pan was applied at its own fader**, like every
+        // other strip's, so what is left here is only the split into the
+        // device's two output lanes. ⚠ `Emit { channel: n }` takes lane `n` of
+        // what reaches it — see its arm in `graph.rs` — so the pair arrives as
+        // a pair rather than being separated by a gain per side.
+        //
+        // ⚠ There is still exactly **one** `pan_gains` in the product, and it
+        // is now called from the `Gain` arm rather than from here.
+        builder.add(NodeKind::Emit { channel: 0 }, &[master_node]);
+        builder.add(NodeKind::Emit { channel: 1 }, &[master_node]);
 
-        builder.build(max_frames)
+        // ⛔ **The plan is told the rate its devices were BUILT at**, here,
+        // rather than being told separately by whoever publishes it. Two places
+        // setting one number is two places that can drift, and the drift would
+        // be a filter designed at 48 kHz reporting itself as running at 96.
+        let mut plan = builder.build(max_frames)?;
+        plan.set_sample_rate(self.sample_rate);
+        Ok(plan)
     }
 }
 
@@ -1643,9 +1823,14 @@ mod tests {
             "to_graph took {} ms for 1 000 channels — the sort has gone superlinear",
             elapsed.as_millis()
         );
-        // Each channel is a source, a sum and a fader; the master adds two pan
-        // gains and two emits.
-        assert_eq!(plan.steps().len(), 1_002 * 3 + 4);
+        // Each channel is a source, a sum and a fader; the master adds two
+        // emits.
+        //
+        // ⚠ **Two nodes fewer since the stereo pass.** The master used to need
+        // a `Gain` per side to apply the pan law, because there was only one
+        // lane to separate; now its own fader places it like every other
+        // strip's and the emits take a lane each.
+        assert_eq!(plan.steps().len(), 1_002 * 3 + 2);
     }
 
     #[test]

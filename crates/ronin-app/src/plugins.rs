@@ -143,9 +143,43 @@ impl PluginScan {
             .unwrap_or_default()
     }
 
-    /// The index, for writing to disk.
+    /// ⛔⛔ **Every device a producer can reach** — what was scanned, and
+    /// **Ronin's own seventy-five**.
+    ///
+    /// ▶ **THE ROSTER WAS UNREACHABLE, and every gate was green.** Fifty-four
+    /// devices, their panels, their curves, their recipe strings — all built,
+    /// all tested, and **not one of them in the browser**, because this index
+    /// held only what the scanner found on disk and a stock device is
+    /// compiled in rather than scanned. `device_add` looks a uid up here and
+    /// answers *"no scanned plugin has the id hilt"*; the browser lists what is
+    /// here and listed none of them. ⚠ It is the fifth time this project has
+    /// shipped a whole mechanism with nothing calling it, and the first four
+    /// were found the same way: by asking what a producer would actually press.
+    ///
+    /// ⚠ **Merged here rather than injected at scan time**, because a stock
+    /// device is not scanned — `scan::describe_one` refuses one by name. They
+    /// are a property of the build, so they are added wherever the index is
+    /// read and never written to the cache; see [`Self::scanned`].
     #[must_use]
     pub fn index(&self) -> PluginIndex {
+        let mut index = self.scanned();
+        // ⛔ **Ronin's own first**, because they are the ones that are always
+        // there — a producer looking for a compressor should not have to scroll
+        // past somebody else's to find `Vise`.
+        let mut all = stock_plugins();
+        all.append(&mut index.plugins);
+        index.plugins = all;
+        index
+    }
+
+    /// ⛔ **Only what the scan found**, for writing to disk.
+    ///
+    /// ⚠ **The cache must not carry the stock roster.** It is a property of the
+    /// build rather than of the machine, so a cache written by one version and
+    /// read by another would resurrect devices that no longer exist — and the
+    /// browser would offer a device `registry::build` answers `None` for.
+    #[must_use]
+    pub fn scanned(&self) -> PluginIndex {
         self.index
             .lock()
             .map(|index| index.clone())
@@ -521,11 +555,257 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
         // been opened has no state, and inventing one here would be a preset
         // the plugin did not write.
         state: Vec::new(),
+        // ⛔ **A STOCK device's defaults ARE known, and they go in here.**
+        //
+        // ⚠ **This is not the same decision as `state` above and the
+        // difference matters.** A plugin's state is opaque and only the plugin
+        // can write one, so inventing it would be a lie. A stock device's
+        // controls are `DeviceSpec::params`, which this build compiled in — so
+        // writing them is recording what the producer will actually see and
+        // hear, and leaving them empty would make the first parameter move
+        // look like a change from zero.
+        params: stock_defaults(descriptor),
         preset_name: None,
-        // ⚠ Filled in the first time the sandbox reports it — see
-        // `chain::set_latency`. Zero until then, which under-compensates by
-        // exactly one plugin for exactly one block.
-        latency_samples: 0,
+        // ⛔ **A STOCK device's latency is known NOW, and Phase Gate 6 is why
+        // this line exists.** `chain::set_latency` was the write-back for a
+        // plugin's reported figure and it had no callers, so plugin-delay
+        // compensation had never once happened in the shipped application. A
+        // stock device does not need to be asked: the registry can build one
+        // and it declares its latency straight away, so the compensation is
+        // right from the block it is added on rather than from the block after.
+        latency_samples: stock_latency(descriptor),
+    }
+}
+
+/// ⛔ **Ronin's own devices, as the browser needs to see them.**
+///
+/// ▶ Every entry in `registry::ALL`, including the twenty-one that are declared
+/// and not built — the specification's own instruction is that they appear
+/// *"named and greyed, with no controls at all"*, and a device missing from the
+/// browser is not greyed, it is absent.
+///
+/// ⚠ **The `CacheKey` is a placeholder and the path is empty**, because there is
+/// no file: a stock device lives in this binary. Nothing reads either for a
+/// stock entry — `describe_one` refuses to scan one by name — and
+/// [`PluginScan::scanned`] keeps them out of the cache that would.
+#[must_use]
+fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
+    ronin_dsp::registry::ALL
+        .iter()
+        .map(|spec| ronin_host::scan::ScannedPlugin {
+            descriptor: ronin_host::device::DeviceDescriptor {
+                identity: ronin_project::track::PluginIdentity {
+                    // ⛔ The `type_id`, because that is what
+                    // `DeviceKind::Stock` carries and what a `.ronin` file
+                    // holds for ever.
+                    uid: spec.type_id.to_owned(),
+                    name: spec.name.to_owned(),
+                    vendor: STOCK_VENDOR.to_owned(),
+                    version: env!("CARGO_PKG_VERSION").to_owned(),
+                },
+                format: PluginFormat::Stock,
+                path: String::new(),
+                domain: domain_of(spec.domain),
+                // ⚠ A stock device's panel is drawn inside the rack; it has no
+                // window of its own to open.
+                has_editor: false,
+                // ⛔ **What the browser's search is FOR.** Seventy-five
+                // evocative names are worse than seventy-five generic ones
+                // unless a producer who types "compressor" finds `Vise`.
+                what_it_is: spec.what_it_is.to_owned(),
+            },
+            // ⚠ A key over nothing: there is no file to have changed, and
+            // `fresh` is only ever asked about paths the scanner walked.
+            key: ronin_host::scan::CacheKey {
+                path: String::new(),
+                modified: 0,
+                size: 0,
+            },
+        })
+        .collect()
+}
+
+/// ⛔ **The two `Domain`s, converted at the one place they meet.**
+///
+/// ⚠ `ronin_dsp` and `ronin_project` each have their own and neither depends on
+/// the other — `ronin-dsp/tests/domains_agree.rs` holds them in step, and this
+/// is the seam where a value crosses.
+const fn domain_of(domain: ronin_dsp::device::Domain) -> Domain {
+    match domain {
+        ronin_dsp::device::Domain::Note => Domain::Note,
+        ronin_dsp::device::Domain::Instrument => Domain::Instrument,
+        ronin_dsp::device::Domain::Audio => Domain::Audio,
+    }
+}
+
+/// What the browser shows in the vendor column for Ronin's own.
+const STOCK_VENDOR: &str = "Ronin";
+
+/// The compiled-in defaults of a stock device, or empty for a hosted plugin.
+fn stock_defaults(descriptor: &ronin_host::device::DeviceDescriptor) -> Vec<f64> {
+    if descriptor.format != PluginFormat::Stock {
+        return Vec::new();
+    }
+    ronin_dsp::registry::find(&descriptor.identity.uid)
+        .map(ronin_dsp::device::DeviceSpec::defaults)
+        .unwrap_or_default()
+}
+
+/// The declared latency of a stock device, or zero for a hosted plugin.
+///
+/// ⚠ Built and dropped: constructing one is the only honest way to ask, and
+/// this happens once, when a producer drops the device on a track.
+fn stock_latency(descriptor: &ronin_host::device::DeviceDescriptor) -> u32 {
+    if descriptor.format != PluginFormat::Stock {
+        return 0;
+    }
+    ronin_dsp::registry::build(&descriptor.identity.uid, 48_000.0, 512)
+        .map_or(0, |device| device.latency_samples())
+}
+
+#[cfg(test)]
+mod browser {
+    //! ⛔⛔ **CAN A PRODUCER REACH RONIN'S OWN DEVICES?**
+    //!
+    //! ▶ This is the gate that was missing while fifty-four devices, their
+    //! panels, their curves and their recipe strings were all built, all tested
+    //! and **not one of them in the browser**. Every other gate asked whether a
+    //! device *worked*; none asked whether anybody could get to one.
+    //!
+    //! ⚠ *"What calls this?"* — the question the last four instances of this
+    //! defect were all found by.
+
+    use super::{PluginScan, STOCK_VENDOR};
+    use ronin_host::device::PluginFormat;
+
+    #[test]
+    fn every_device_in_the_roster_is_in_the_browser() {
+        // ⛔ **Including the twenty-one that are declared and not built.** The
+        // specification says they appear *"named and greyed, with no controls at
+        // all"* — and a device missing from the browser is not greyed, it is
+        // absent.
+        let index = PluginScan::default().index();
+        for spec in ronin_dsp::registry::ALL {
+            let found = index
+                .plugins
+                .iter()
+                .find(|plugin| plugin.descriptor.identity.uid == spec.type_id);
+            let found = found.unwrap_or_else(|| panic!("{} is not in the browser", spec.name));
+            assert_eq!(found.descriptor.identity.name, spec.name);
+            assert_eq!(found.descriptor.format, PluginFormat::Stock);
+            assert_eq!(found.descriptor.identity.vendor, STOCK_VENDOR);
+        }
+    }
+
+    #[test]
+    fn a_stock_device_can_actually_be_added_to_a_track() {
+        // ⛔⛔ **THE WHOLE POINT.** `device_add` looks a uid up in this index and
+        // refuses what it cannot find — it used to answer *"no scanned plugin
+        // has the id hilt"* for every one of the seventy-five. This walks the
+        // same path the command does.
+        let index = PluginScan::default().index();
+        let found = index
+            .plugins
+            .iter()
+            .find(|plugin| plugin.descriptor.identity.uid == "hilt")
+            .expect("Hilt is in the roster");
+        let device = super::device_from(&found.descriptor);
+        match &device.kind {
+            ronin_project::track::DeviceKind::Stock { type_id } => assert_eq!(type_id, "hilt"),
+            other => panic!("a stock device became {other:?}"),
+        }
+        // ⚠ And it arrives with its controls, so the first knob move is not a
+        // change from zero — see `stock_defaults`.
+        assert!(!device.params.is_empty());
+    }
+
+    #[test]
+    fn the_roster_comes_first_and_the_scan_is_not_lost() {
+        // ⚠ Ronin's own are the ones that are always there; a producer looking
+        // for a compressor should not scroll past somebody else's to find
+        // `Vise`. And merging must not drop what the scan found.
+        let scanner = PluginScan::default();
+        let index = scanner.index();
+        assert_eq!(
+            index.plugins.len(),
+            ronin_dsp::registry::ALL.len() + scanner.scanned().plugins.len()
+        );
+        assert_eq!(
+            index.plugins[0].descriptor.identity.uid,
+            ronin_dsp::registry::ALL[0].type_id
+        );
+    }
+
+    #[test]
+    fn the_cache_never_carries_the_roster() {
+        // ⛔ **The stock roster is a property of the BUILD, not of the machine.**
+        // A cache written by one version and read by another would resurrect
+        // devices that no longer exist, and the browser would offer one
+        // `registry::build` answers `None` for.
+        let scanner = PluginScan::default();
+        assert!(
+            scanner.scanned().plugins.is_empty(),
+            "the cache picked up the roster"
+        );
+    }
+
+    #[test]
+    fn a_producer_who_types_compressor_finds_vise() {
+        // ⛔⛔ **§ 1: *"the search index over that column is not optional — it is
+        // the only thing making an evocative name usable, and shipping the names
+        // without it makes the whole set worse than generic ones."*** `Vise` is
+        // a compressor and nothing about the word says so.
+        let index = PluginScan::default().index();
+        let found: Vec<&str> = index
+            .plugins
+            .iter()
+            .filter(|plugin| {
+                plugin
+                    .descriptor
+                    .what_it_is
+                    .to_lowercase()
+                    .contains("compressor")
+            })
+            .map(|plugin| plugin.descriptor.identity.uid.as_str())
+            .collect();
+        assert!(found.contains(&"vise"), "typing compressor found {found:?}");
+    }
+
+    #[test]
+    fn every_device_says_what_it_is() {
+        // ⚠ An empty column is a device the search cannot reach — which for an
+        // evocative name is a device nobody will find.
+        let index = PluginScan::default().index();
+        for plugin in index
+            .plugins
+            .iter()
+            .filter(|plugin| plugin.descriptor.format == PluginFormat::Stock)
+        {
+            assert!(
+                !plugin.descriptor.what_it_is.trim().is_empty(),
+                "{} says nothing about what it is",
+                plugin.descriptor.identity.name
+            );
+        }
+    }
+
+    #[test]
+    fn a_stock_device_has_no_window_of_its_own_to_open() {
+        // ⚠ Its panel is drawn inside the rack. A `has_editor` of `true` would
+        // put an *Open* button on a card that has nothing to open — the
+        // control-less feature Phase Gate 4 found four of.
+        let index = PluginScan::default().index();
+        for plugin in index
+            .plugins
+            .iter()
+            .filter(|plugin| plugin.descriptor.format == PluginFormat::Stock)
+        {
+            assert!(
+                !plugin.descriptor.has_editor,
+                "{} claims a window",
+                plugin.descriptor.identity.name
+            );
+        }
     }
 }
 
@@ -548,6 +828,7 @@ mod tests {
             path: format!("/plugins/{name}"),
             domain: Domain::Audio,
             has_editor: true,
+            what_it_is: String::new(),
         }
     }
 
@@ -591,7 +872,7 @@ mod tests {
         Device {
             id: DeviceId::new(),
             kind: DeviceKind::Clap {
-                identity: PluginIdentity {
+                identity: ronin_project::track::PluginIdentity {
                     uid: uid.to_owned(),
                     name: name.to_owned(),
                     vendor: "Example".to_owned(),
@@ -601,6 +882,7 @@ mod tests {
             domain: Domain::Audio,
             enabled: true,
             state: Vec::new(),
+            params: Vec::new(),
             preset_name: None,
             latency_samples: latency,
         }
@@ -896,4 +1178,23 @@ mod tests {
             .iter()
             .any(|folder| folder.path.contains("mine")));
     }
+}
+
+/// ⛔ **What a recalled chain preset came back with** — TASK-084A.
+///
+/// ⚠ **The warnings travel WITH the state, not beside it.** A recall that
+/// returned the new project and left the warnings to a second call would show a
+/// rack that had already changed before saying what could not be promised about
+/// it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PresetRecall {
+    /// What the producer called it when they saved it.
+    pub name: String,
+    /// ⛔ One sentence per device whose plugin is at a different version than
+    /// the preset was saved against. ⚠ Empty is the ordinary case.
+    pub warnings: Vec<String>,
+    /// The project after the recall.
+    pub state: crate::SeamState,
 }

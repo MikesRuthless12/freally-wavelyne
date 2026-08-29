@@ -24,6 +24,7 @@ pub mod mixer;
 pub mod notes;
 pub mod pdc;
 pub mod player;
+pub mod rack;
 pub mod record;
 pub mod schedule;
 pub mod transport;

@@ -58,7 +58,7 @@ use std::cell::Cell;
 use std::time::Instant;
 
 use ronin_audio::engine::{render_block, Block, Controls, RecordTap};
-use ronin_audio::graph::{GraphBuilder, NodeKind, RenderPlan};
+use ronin_audio::graph::{GraphBuilder, NodeKind, PanLaw, RenderPlan};
 use ronin_audio::meter::Meters;
 use ronin_audio::record::{Arm, SampleRing};
 use ronin_audio::schedule::{self, AudioSide};
@@ -208,6 +208,8 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
         faders.push(builder.add(
             NodeKind::Gain {
                 gain: 0.7,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[capture],
@@ -217,6 +219,8 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
     let master = builder.add(
         NodeKind::Gain {
             gain: 0.9,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: None,
         },
         &[bus],
@@ -270,6 +274,8 @@ fn playing_session(
         faders.push(builder.add(
             NodeKind::Gain {
                 gain: 0.7,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
                 automation: None,
             },
             &[player],
@@ -279,6 +285,8 @@ fn playing_session(
     let master = builder.add(
         NodeKind::Gain {
             gain: 0.9,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: None,
         },
         &[bus],
@@ -491,6 +499,8 @@ fn reading_automation_allocates_nothing() {
     let fader = builder.add(
         NodeKind::Gain {
             gain: 1.0,
+            pan: 0.0,
+            pan_law: PanLaw::Balance,
             automation: Some(at),
         },
         &[capture],
@@ -826,6 +836,124 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
         }
     });
     assert!(counted.is_clean(), "a wrapping block allocated {counted:?}");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ § 4 GATE 1 — no stock device allocates on the audio thread
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **Every built device, run under the counting allocator** — the gate
+/// `build-audio-midi-prompts.md` § 4 asks for first, and the one
+/// `the_gate_suite` could only approximate.
+///
+/// ▶ **The allocator is process-wide**, which is why this lives here rather than
+/// in `ronin-dsp`'s own suite: this test binary installs one, and a crate cannot
+/// install a second. What `the_gate_suite` does instead is run every device at
+/// four block sizes and every parameter extreme and assert the output is
+/// finite — the *shape* this protects. **This is the measurement.**
+///
+/// ⚠ **Everything is built before the counter is armed.** Constructing a device
+/// allocates by design; what must not allocate is `process`.
+///
+/// ⛔ **Every parameter extreme, not the defaults.** § 4: *"a look-ahead device
+/// at maximum look-ahead and an FDN at maximum size are where a lazy
+/// `Vec::resize` hides."* A device is only ever asked to grow by a setting
+/// nobody tried.
+#[test]
+fn no_stock_device_allocates_while_it_is_processing() {
+    // ⚠ Aliased: this file already has an `engine::Block`, and two things
+    // called Block in one function is a reader tripping over a name.
+    use ronin_dsp::device::{Block as DeviceBlock, Context, Domain, Status, CHANNELS};
+    use ronin_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+
+    let mut checked = 0_usize;
+    let mut dirty: Vec<String> = Vec::new();
+    for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
+        // ⚠ A note device writes notes rather than audio; its own bound is
+        // `the_gate_suite`'s overflow gate.
+        if spec.domain == Domain::Note {
+            continue;
+        }
+        // ⛔ Every control at each end and at its default, one at a time — plus
+        // one pass with **all of them at maximum together**, which is the case a
+        // per-control sweep cannot reach and where a look-ahead buffer and an
+        // FDN's longest line are both asked for at once.
+        let mut settings: Vec<Vec<f64>> = Vec::new();
+        for (index, param) in spec.params.iter().enumerate() {
+            for value in [param.min, param.max] {
+                let mut one: Vec<f64> = spec.params.iter().map(|p| p.default).collect();
+                one[index] = value;
+                settings.push(one);
+            }
+        }
+        settings.push(spec.params.iter().map(|p| p.max).collect());
+        settings.push(spec.params.iter().map(|p| p.min).collect());
+
+        for values in settings {
+            let Some(mut device) = registry::build(spec.type_id, 48_000.0, BLOCK) else {
+                continue;
+            };
+            for (index, value) in values.iter().enumerate() {
+                device.set_param(index, *value);
+            }
+            // ⚠ Built, set and WARMED before the counter is armed: a device is
+            // entitled to allocate in `prepare` and on its first block, and a
+            // smoother reaching its target is not an allocation either way.
+            let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+            for (n, sample) in lanes.iter_mut().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let at = (n % BLOCK) as f64 / 48_000.0;
+                *sample = 0.4 * (core::f64::consts::TAU * 220.0 * at).sin();
+            }
+            let mut warm = lanes.clone();
+            {
+                let (head, rest) = warm.split_at_mut(BLOCK);
+                let mut block = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                device.process(&mut block);
+            }
+
+            let (_, counted) = armed(|| {
+                let (head, rest) = lanes.split_at_mut(BLOCK);
+                let mut block = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                device.process(&mut block);
+            });
+            checked += 1;
+            if !counted.is_clean() {
+                dirty.push(format!(
+                    "{} allocated {} and freed {}",
+                    spec.type_id, counted.allocations, counted.deallocations
+                ));
+            }
+        }
+    }
+
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    // ⛔ **The presence half.** This gate asserts an ABSENCE, and an absence is
+    // green against a roster nothing walked. § 4 names that trap by name.
+    assert!(
+        checked > 500,
+        "only {checked} device settings were measured, which is not the roster"
+    );
 }
 
 #[test]

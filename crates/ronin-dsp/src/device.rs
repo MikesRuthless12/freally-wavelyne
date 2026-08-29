@@ -1,0 +1,971 @@
+//! ⛔ **What a stock device IS** — the one interface all 75 are written to, and
+//! the one the hosted plugins already proved.
+//!
+//! ▶ **Phase 6 before Phase 7, and this is the reason.** `docs/product-roadmap.md`
+//! Build order § 5: *"The stock devices are written against the same device
+//! interface hosted plugins use, so the interface has to exist and be proven
+//! against somebody else's code first."* [`StockDevice`] is that interface with
+//! the sandbox taken off: same parameter model, same declared latency, same
+//! bypass contract, same block shape.
+//!
+//! ## ⛔ The parameter is the contract, and gate 8 is why
+//!
+//! *"The readout equals the DSP value, asserted per control across the full
+//! range including both clamps."* Seventy-five devices is a lot of places for a
+//! panel and a DSP to disagree about the same number, so there is exactly one
+//! description of each control — [`ParamSpec`] — it crosses the Tauri seam by
+//! `ts-rs`, and the panel computes its readout from the same `min`, `max`,
+//! `default` and [`Taper`] the DSP clamps with. ⛔ **A panel that carried its
+//! own range would be the second opinion this whole design exists to prevent.**
+//!
+//! ## ⚠ `f64` in, `f64` out, and no `String` anywhere near `process`
+//!
+//! Formatting a value is a UI act and it allocates. [`ParamSpec::format_into`]
+//! writes into a caller's buffer so a test can check the readout without
+//! putting a `String` on the audio thread's side of the seam.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+/// What a device consumes and produces.
+///
+/// ⚠ **The same three `ronin_project::track::Domain` has**, deliberately not
+/// shared: this crate does not depend on the project model, and the project
+/// does not depend on the DSP. `tests/domains_agree.rs` asserts the two walk in
+/// step, which is cheaper than a dependency in either direction.
+///
+/// ⛔ **It derives `TS` but does NOT export**, and the missing word is
+/// load-bearing. ▶ Both `Domain`s used to carry `#[ts(export)]` to the same
+/// path, so `src/bindings/Domain.ts` was written twice per test run and kept
+/// whichever crate finished last — the file flipped between two doc comments
+/// from one `cargo test` to the next and left the working tree dirty for no
+/// reason anybody could see. The two types are structurally identical, so one
+/// emitted file serves every binding that names either; `ronin_project` owns it
+/// because the project model is what a `.ronin` file is written from.
+///
+/// ## ⛔⛔ IT IS CALLED `DeviceDomain` IN TYPESCRIPT, AND THAT IS NOT COSMETIC
+///
+/// ▶ **Two Rust types writing one binding file is a race, and dropping
+/// `#[ts(export)]` does not stop it.** ts-rs writes a type whenever it is
+/// reachable from something that *is* exported — and [`DeviceSpec`] carries a
+/// `domain`, so `src/bindings/Domain.ts` was written from here anyway. Which
+/// version survived depended on **which crate ran its tests last**, so
+/// `check-bindings` reported drift on a tree nobody had touched — and would
+/// eventually have reported none on a tree that had really changed.
+///
+/// ⚠ **Removing the word `export` was the first attempt and it did not work.**
+/// It looked like it had, because the ordering happened to favour the project;
+/// it came back the next time a `ronin-dsp` test ran last. The fix is a name of
+/// its own, and `scripts/check-bindings.mjs` now refuses any two exported types
+/// that would land on one path — watched failing against exactly this defect.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/", rename = "DeviceDomain")]
+pub enum Domain {
+    /// Notes in, notes out — an arpeggiator, a chord device.
+    Note,
+    /// Notes in, audio out.
+    Instrument,
+    /// Audio in, audio out.
+    Audio,
+}
+
+/// What a number means, so a panel can label it without being told twice.
+///
+/// ⛔ **Unit strings are NOT translated** — `build-stock-plugins-prompts.md`
+/// § 3.4. `dB`, `Hz`, `ms` and `%` go in the locale files' `PRESERVED` list and
+/// nowhere else, because a producer reading a German panel still expects `dB`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Unit {
+    /// A bare number.
+    #[default]
+    None,
+    /// `dB`.
+    Decibels,
+    /// `dBTP` — true peak, which is not the same measurement and must not share
+    /// a label with [`Self::Decibels`].
+    TruePeakDecibels,
+    /// `LUFS`.
+    Lufs,
+    /// `Hz`.
+    Hertz,
+    /// `ms`.
+    Milliseconds,
+    /// `s`.
+    Seconds,
+    /// `%`.
+    Percent,
+    /// `st`.
+    Semitones,
+    /// `¢`.
+    Cents,
+    /// `:1`, for a compression ratio.
+    Ratio,
+    /// `smp`.
+    Samples,
+    /// `°`.
+    Degrees,
+    /// `oct`.
+    Octaves,
+    /// A count of things — voices, stages, players.
+    Count,
+    /// One of a fixed list. ⚠ See [`ParamSpec::choices`].
+    Choice,
+}
+
+impl Unit {
+    /// The suffix a panel puts after the number. ⚠ Never translated.
+    #[must_use]
+    pub const fn suffix(self) -> &'static str {
+        match self {
+            Self::None | Self::Choice => "",
+            Self::Decibels => " dB",
+            Self::TruePeakDecibels => " dBTP",
+            Self::Lufs => " LUFS",
+            Self::Hertz => " Hz",
+            Self::Milliseconds => " ms",
+            Self::Seconds => " s",
+            Self::Percent => " %",
+            Self::Semitones => " st",
+            Self::Cents => " ¢",
+            Self::Ratio => ":1",
+            Self::Samples => " smp",
+            Self::Degrees => "°",
+            Self::Octaves => " oct",
+            Self::Count => "",
+        }
+    }
+}
+
+/// How a control's travel maps onto its value.
+///
+/// ▶ **A frequency knob is not linear and never has been.** 20 Hz to 20 kHz
+/// across 270° puts everything below 2 kHz in the last five degrees if it is,
+/// which is a filter nobody can set. The taper is part of the *control's*
+/// description rather than the DSP's, which is why it lives here and not in the
+/// device.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Taper {
+    /// Travel and value move together.
+    #[default]
+    Linear,
+    /// Equal travel is equal *ratio* — every frequency and time control.
+    /// ⚠ Requires `min > 0`; a logarithmic control through zero is not a thing,
+    /// and [`ParamSpec::from_travel`] falls back to linear rather than
+    /// answering a NaN.
+    Logarithmic,
+    /// Travel squared. For a control that wants resolution at the bottom
+    /// without the full ratio law — a mix or a depth percentage.
+    Squared,
+    /// Whole numbers only. ⚠ A selector, a voice count, an oversampling factor.
+    Stepped,
+}
+
+/// ⛔ **One control, described once**, for the DSP and the panel both.
+// ⛔ **`Serialize` and not `Deserialize`.** A spec is compiled into the binary
+// and travels one way — out to the panel, so it can draw a control from the
+// same range the DSP clamps with. Nothing ever reads one back, and a
+// `&'static [ParamSpec]` could not be deserialised into anyway.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ParamSpec {
+    /// Stable across versions. ⛔ It is in the `.ronin` file and in a recipe
+    /// string, so renaming one silently changes what a saved preset recalls.
+    pub id: &'static str,
+    /// The locale key's leaf. ⚠ The full key is `device.<type_id>.<id>`.
+    pub name: &'static str,
+    /// What the number means.
+    pub unit: Unit,
+    /// The smallest value the DSP will act on.
+    pub min: f64,
+    /// The largest.
+    pub max: f64,
+    /// Where a double-click and an `Alt`-click both return to.
+    pub default: f64,
+    /// How travel maps to value.
+    pub taper: Taper,
+    /// How many decimal places a readout shows. ⚠ `Shift` adds one — § 3.3,
+    /// *"the readout gains a decimal place so the producer can see the
+    /// precision they just bought."*
+    pub decimals: u8,
+    /// The labels, when [`Unit::Choice`]. ⚠ Empty otherwise.
+    #[ts(type = "string[]")]
+    pub choices: &'static [&'static str],
+}
+
+impl ParamSpec {
+    /// A continuous control.
+    #[must_use]
+    pub const fn new(
+        id: &'static str,
+        name: &'static str,
+        unit: Unit,
+        min: f64,
+        max: f64,
+        default: f64,
+        taper: Taper,
+        decimals: u8,
+    ) -> Self {
+        Self {
+            id,
+            name,
+            unit,
+            min,
+            max,
+            default,
+            taper,
+            decimals,
+            choices: &[],
+        }
+    }
+
+    /// A selector over a fixed list.
+    #[must_use]
+    pub const fn choice(
+        id: &'static str,
+        name: &'static str,
+        choices: &'static [&'static str],
+        default: f64,
+    ) -> Self {
+        Self {
+            id,
+            name,
+            unit: Unit::Choice,
+            min: 0.0,
+            max: if choices.is_empty() {
+                0.0
+            } else {
+                (choices.len() - 1) as f64
+            },
+            default,
+            taper: Taper::Stepped,
+            decimals: 0,
+            choices,
+        }
+    }
+
+    /// ⛔ **The clamp, done once, at the edge** — § 3.3, *"clamping happens
+    /// once, at the edge, and the readout reflects it."*
+    ///
+    /// ⚠ A NaN answers the default rather than propagating. A NaN parameter
+    /// reaching a filter is a NaN in the state, and from there every subsequent
+    /// sample on that track is silent for the rest of the session.
+    #[must_use]
+    pub fn clamp(&self, value: f64) -> f64 {
+        if value.is_nan() {
+            return self.default;
+        }
+        let clamped = value.clamp(self.min.min(self.max), self.max.max(self.min));
+        if matches!(self.taper, Taper::Stepped) {
+            clamped.round()
+        } else {
+            clamped
+        }
+    }
+
+    /// Value from control travel in `0.0 ..= 1.0`.
+    ///
+    /// ⚠ It takes `&self` despite the name: `from_*` conventionally does not,
+    /// but the mapping is a property of THIS control's range and taper, and a
+    /// free function taking a `ParamSpec` would read worse at every call site.
+    #[allow(clippy::wrong_self_convention)]
+    #[must_use]
+    pub fn from_travel(&self, travel: f64) -> f64 {
+        let travel = if travel.is_nan() {
+            0.0
+        } else {
+            travel.clamp(0.0, 1.0)
+        };
+        let value = match self.taper {
+            Taper::Linear | Taper::Stepped => travel.mul_add(self.max - self.min, self.min),
+            Taper::Squared => (travel * travel).mul_add(self.max - self.min, self.min),
+            Taper::Logarithmic => {
+                if self.min <= 0.0 || self.max <= 0.0 {
+                    // ⚠ A logarithmic control through zero is not a thing. Fall
+                    // back rather than answer a NaN, and say so here so nobody
+                    // "fixes" it into a panic later.
+                    travel.mul_add(self.max - self.min, self.min)
+                } else {
+                    self.min * (self.max / self.min).powf(travel)
+                }
+            }
+        };
+        self.clamp(value)
+    }
+
+    /// Control travel in `0.0 ..= 1.0` from a value. ⚠ The exact inverse of
+    /// [`Self::from_travel`], which `tests` asserts over every registered
+    /// control.
+    ///
+    /// ⚠ `&self` rather than `self` so the pair reads the same way round; the
+    /// struct is `Copy` and the borrow costs nothing.
+    #[allow(clippy::wrong_self_convention)]
+    #[must_use]
+    pub fn to_travel(&self, value: f64) -> f64 {
+        let value = self.clamp(value);
+        let span = self.max - self.min;
+        if span.abs() < f64::EPSILON {
+            return 0.0;
+        }
+        let travel = match self.taper {
+            Taper::Linear | Taper::Stepped => (value - self.min) / span,
+            Taper::Squared => ((value - self.min) / span).max(0.0).sqrt(),
+            Taper::Logarithmic => {
+                if self.min <= 0.0 || self.max <= 0.0 {
+                    (value - self.min) / span
+                } else {
+                    (value / self.min).ln() / (self.max / self.min).ln()
+                }
+            }
+        };
+        travel.clamp(0.0, 1.0)
+    }
+
+    /// ⛔ **The readout**, written into a caller's buffer.
+    ///
+    /// ⚠ **No allocation, so a gate can call it in a loop over 75 devices and
+    /// every control's full range without measuring an allocator instead of a
+    /// formatter.** The panel calls the TypeScript twin of this; gate 8 asserts
+    /// they agree.
+    ///
+    /// # Errors
+    ///
+    /// Whatever `fmt::Write` returns — for a `String` sink, never.
+    pub fn format_into<W: core::fmt::Write>(
+        &self,
+        value: f64,
+        fine: bool,
+        out: &mut W,
+    ) -> core::fmt::Result {
+        let value = self.clamp(value);
+        if self.unit == Unit::Choice {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let index = value.round().max(0.0) as usize;
+            return out.write_str(self.choices.get(index).copied().unwrap_or("—"));
+        }
+        let decimals = usize::from(self.decimals) + usize::from(fine);
+        write!(out, "{value:.decimals$}{}", self.unit.suffix())
+    }
+}
+
+/// Which build batch a device belongs to, so the roster can be counted the way
+/// the spec counts it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Category {
+    /// An instrument device — a player, not a sound. 14 of them.
+    Instrument,
+    /// One of the 28 a producer cannot work without.
+    CoreEffect,
+    /// One of the 17 that exist nowhere else.
+    Signature,
+    /// One of the 16 note devices.
+    NoteEffect,
+}
+
+/// ⛔ **How much of a device is actually built.**
+///
+/// ▶ **This field exists because of what this project keeps finding.** Four
+/// times in three phases a whole mechanism has been correct with nothing
+/// assembling it, and every time the suite was green. A roster that listed 75
+/// devices with no way to say which ones make a sound would be the fifth. ⛔ The
+/// README, the CHANGELOG and the docs site quote
+/// [`crate::registry::implemented_count`], never `ALL.len()`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Status {
+    /// Its DSP is built, its gates run, and [`build`] returns one.
+    Built,
+    /// Its slot, name, domain and panel are declared and its DSP is not written
+    /// yet. ⛔ [`build`] returns `None`, the browser shows it greyed with the
+    /// reason, and no chain can contain one.
+    Declared,
+}
+
+/// ⛔ **One device, described once.**
+// ⛔ One way out, exactly as `ParamSpec` is.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DeviceSpec {
+    /// What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
+    /// in every `.ronin` file that ever used the device.
+    pub type_id: &'static str,
+    /// What it is called on the panel and in the browser.
+    pub name: &'static str,
+    /// ⛔ **Plain producer English, and the browser indexes it.**
+    /// `build-audio-midi-prompts.md` § 1: *"the search index over that column is
+    /// not optional — it is the only thing making an evocative name usable, and
+    /// shipping the names without it makes the whole set worse than generic
+    /// ones."* A producer who types "compressor" finds `Vise`.
+    pub what_it_is: &'static str,
+    /// What it consumes and produces.
+    pub domain: Domain,
+    /// Which of the four groups the count in § 1 puts it in.
+    pub category: Category,
+    /// How much of it is built.
+    pub status: Status,
+    /// Its controls, **in panel order** — § 3.4, *"the Controls column of every
+    /// spec row is the layout."*
+    // ⚠ `as` rather than `type`: `#[ts(type = "...")]` writes the text and
+    // nothing else, so the generated file said `ParamSpec[]` with no import of
+    // `ParamSpec` and did not compile. `as` tells ts-rs what the shape IS, so it
+    // emits the import too.
+    #[ts(as = "Vec<ParamSpec>")]
+    pub params: &'static [ParamSpec],
+}
+
+impl DeviceSpec {
+    /// The index of a control by its id.
+    #[must_use]
+    pub fn index_of(&self, id: &str) -> Option<usize> {
+        self.params.iter().position(|param| param.id == id)
+    }
+
+    /// Every control's default, in panel order.
+    ///
+    /// ⚠ Allocates: this is a load-time call, not a `process` one.
+    #[must_use]
+    pub fn defaults(&self) -> Vec<f64> {
+        self.params.iter().map(|param| param.default).collect()
+    }
+}
+
+/// ⛔ **What the device knows about the session it is inside.**
+///
+/// ▶ **This is the structural advantage, and its shape is the whole argument.**
+/// `build-audio-midi-prompts.md` § 2.1a: a plugin is told where the playhead is
+/// and never what is ahead of it. A Ronin device is handed [`Lookahead`], which
+/// a worker filled — so `Waypoint` can begin its move before the chorus and
+/// `Guard` can open on a note that has not been played.
+///
+/// ⚠ **Everything here was computed off the audio thread.** § 6: *"a
+/// structural-advantage device that works in a test and stutters in a real
+/// project has broken this and nothing else."*
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Context {
+    /// Samples per second.
+    pub sample_rate: f64,
+    /// The session tempo at the start of this block.
+    pub tempo_bpm: f64,
+    /// Where the playhead is, in the project's ticks.
+    pub playhead_ticks: u64,
+    /// Ticks per quarter note, so a device can sync without a second constant.
+    pub ppq: u32,
+    /// Whether the transport is rolling.
+    pub rolling: bool,
+    /// ⛔ The project's seed. Every device that draws noise takes its stream
+    /// from this and its own domain — never from a shared generator.
+    pub seed: u64,
+    /// ⛔ What is coming, computed by a worker.
+    pub lookahead: Lookahead,
+}
+
+impl Default for Context {
+    fn default() -> Self {
+        Self {
+            sample_rate: 48_000.0,
+            tempo_bpm: 120.0,
+            playhead_ticks: 0,
+            ppq: 960,
+            rolling: false,
+            seed: 0,
+            lookahead: Lookahead::default(),
+        }
+    }
+}
+
+/// ⛔ **The arrangement, ahead of the playhead.**
+///
+/// ⚠ **A look-ahead device is not one with a longer buffer.** § 2.1a: reading
+/// two bars of *audio* is latency; reading the arrangement's *structure* two
+/// bars out is the advantage, and the gate in § 4 distinguishes them by changing
+/// the structure without changing a sample of audio.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Lookahead {
+    /// Ticks until the next section marker, or `None` if none is in range.
+    pub next_section_ticks: Option<u64>,
+    /// Ticks until the next note-on anywhere on this track.
+    pub next_note_ticks: Option<u64>,
+    /// Ticks until the next clip starts on this track.
+    pub next_clip_ticks: Option<u64>,
+    /// ⛔ How loud this track's next section is, relative to now, in decibels —
+    /// what lets a compressor move *before* the chorus rather than into it.
+    pub next_section_level_db: Option<f64>,
+}
+
+/// ⛔ **What a note device or an instrument is told**, and when.
+///
+/// ⚠ **A frame offset, not a tick.** By the time a block reaches a device the
+/// question "when in this block" has exactly one right answer and it is in
+/// samples. Handing a device the project's ticks would make every instrument
+/// re-derive the same conversion, and the eighth one would get it wrong.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TimedNote {
+    /// How many frames into this block it happens.
+    pub frame: u32,
+    /// What happens.
+    pub message: NoteMessage,
+}
+
+/// ⛔ **How many notes one block can carry.**
+///
+/// ⚠ **Bounded, and the bound is reported rather than hidden.** A note device
+/// that ran out of room and dropped notes silently would lose a chord in a
+/// take, and the producer would find it a week later. Every device that can
+/// generate more notes than it was given — an arpeggiator, an echo, a strummer
+/// — checks what [`NoteStream::emit`] answers.
+///
+/// ⚠ 256 events is four bars of 64th notes on a chord. It is a *block's* worth,
+/// not a bar's.
+pub const MAX_BLOCK_NOTES: usize = 256;
+
+/// ⛔ **A note device's whole world: what came in, and what it wants heard.**
+///
+/// ▶ **Why this exists at all.** Before it, `StockDevice::process` could only
+/// write audio — so a note device had nowhere to put a note, and
+/// `ronin_app::mixer` dropped every `Domain::Note` device out of the chain when
+/// it built a strip. Sixteen devices on the roster had no seam to run in; the
+/// mechanism was missing rather than the devices being unwritten, which is the
+/// shape this project has now found five times.
+///
+/// ⚠ **Two buffers, not one in place.** A note device may emit more notes than
+/// it was given (an arpeggiator, an echo), fewer (a thinner), or the same ones
+/// moved. Rewriting in place would need the device to manage its own gaps; a
+/// separate output buffer costs one pre-allocated array per chain and makes
+/// "pass it through" a one-liner.
+///
+/// ⛔ **Neither buffer is allocated here.** Both come from the plan, sized once.
+#[derive(Debug)]
+pub struct NoteStream<'a> {
+    /// What arrived, sorted by frame.
+    input: &'a [TimedNote],
+    /// Where what should be heard goes.
+    output: &'a mut [TimedNote],
+    /// How much of `output` is filled.
+    written: usize,
+    /// Whether anything had to be dropped.
+    overflowed: bool,
+    /// How many frames this block covers, so a device can place a note in it.
+    pub frames: usize,
+    /// Where the transport is and what the session is doing.
+    pub context: Context,
+}
+
+impl<'a> NoteStream<'a> {
+    /// A stream over an input and an output buffer.
+    pub fn new(
+        input: &'a [TimedNote],
+        output: &'a mut [TimedNote],
+        frames: usize,
+        context: Context,
+    ) -> Self {
+        Self {
+            input,
+            output,
+            written: 0,
+            overflowed: false,
+            frames,
+            context,
+        }
+    }
+
+    /// What arrived. ⚠ Sorted by frame, and a device may rely on that.
+    #[must_use]
+    pub fn input(&self) -> &[TimedNote] {
+        self.input
+    }
+
+    /// ⛔ **Put a note out.** Answers `false` if there was no room.
+    ///
+    /// ⚠ **The answer is not decoration.** A device that ignores it drops notes
+    /// silently, which is the one failure a producer cannot diagnose. Every
+    /// device that can generate more than it was given reports overflow through
+    /// [`Self::overflowed`].
+    pub fn emit(&mut self, note: TimedNote) -> bool {
+        if self.written >= self.output.len() {
+            self.overflowed = true;
+            return false;
+        }
+        self.output[self.written] = note;
+        self.written += 1;
+        true
+    }
+
+    /// ⛔ **Hand the input straight through**, which is what a bypassed note
+    /// device does and what the trait's default implementation is.
+    pub fn pass_through(&mut self) {
+        for index in 0..self.input.len() {
+            if !self.emit(self.input[index]) {
+                break;
+            }
+        }
+    }
+
+    /// What has been put out so far.
+    #[must_use]
+    pub fn written(&self) -> &[TimedNote] {
+        &self.output[..self.written]
+    }
+
+    /// ⛔ Whether anything was dropped for want of room.
+    #[must_use]
+    pub const fn overflowed(&self) -> bool {
+        self.overflowed
+    }
+
+    /// How many notes have been put out.
+    #[must_use]
+    pub const fn len(&self) -> usize {
+        self.written
+    }
+
+    /// Whether nothing has been put out.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.written == 0
+    }
+
+    /// ⛔ **Sort what was written by frame.**
+    ///
+    /// ⚠ A device that emits out of order — an echo scheduling repeats, an
+    /// arpeggiator filling a lane — must call this, because everything
+    /// downstream reads the list in order and an instrument handed a note-off
+    /// before its note-on plays a stuck note.
+    pub fn sort(&mut self) {
+        self.output[..self.written].sort_by_key(|note| note.frame);
+    }
+}
+
+/// What a note event is.
+///
+/// ⚠ **Deliberately not `ronin_audio::notes::Message`.** This crate does not
+/// depend on the audio engine — the DSP is host-agnostic on purpose, which is
+/// what lets the synth core be shared with two other products — so the two
+/// types are converted at the seam and `tests/note_messages_agree.rs` asserts
+/// they walk in step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NoteMessage {
+    /// A note begins. ⚠ Velocity is `0.0 ..= 1.0`, not 0–127: every synthesis
+    /// engine in the crate works in normalised units and converting once at the
+    /// seam is one conversion rather than one per instrument.
+    On {
+        /// MIDI note number.
+        note: u8,
+        /// How hard, `0.0 ..= 1.0`.
+        velocity: f32,
+    },
+    /// A note ends.
+    Off {
+        /// MIDI note number.
+        note: u8,
+    },
+    /// ⛔ **Everything stops.** The playhead moved, so a note that was sounding
+    /// has no *off* coming — the stuck note every DAW has shipped at least once.
+    AllOff,
+}
+
+/// ⛔ **How many channels a device processes.**
+///
+/// ▶ **Two, and it was one until Phase 7's stereo pass.** The render graph gave
+/// every node a single buffer, so every device was mono, every stereo audio
+/// clip was summed by the worker before it reached the graph, and there was no
+/// per-channel pan in the product at all — the pan law was applied once, at the
+/// master. `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` could not
+/// be written, and `Crucible` had to sum its own stereo pair.
+///
+/// ⚠ **A constant rather than a two spread through the arithmetic**, so
+/// surround — which is a later phase — widens in one place instead of in
+/// eighty.
+pub const CHANNELS: usize = 2;
+
+/// ⛔ **A block of audio, as a device sees it.**
+///
+/// ⚠ **Planar, not interleaved.** `lanes[0]` is left and `lanes[1]` is right,
+/// each a contiguous run of frames. Every filter, delay line and envelope in
+/// this crate walks one channel at a time; interleaving would make each of them
+/// step by two and would put the two channels' cache lines on top of each
+/// other for no gain.
+#[derive(Debug)]
+pub struct Block<'a> {
+    /// The samples, in place, one slice per channel.
+    pub lanes: [&'a mut [f64]; CHANNELS],
+    /// ⛔ **The notes that happen during this block**, in time order.
+    ///
+    /// ⚠ Empty for an audio effect, which is most of them. An instrument reads
+    /// it and writes over [`Self::lanes`].
+    pub notes: &'a [TimedNote],
+    /// What the device knows about the session.
+    pub context: Context,
+}
+
+impl Block<'_> {
+    /// How many frames.
+    ///
+    /// ⚠ From the first lane: every lane in a block is the same length, and the
+    /// one place that could break it — [`Self::split`] — is the only
+    /// constructor.
+    #[must_use]
+    pub fn frames(&self) -> usize {
+        self.lanes[0].len()
+    }
+
+    /// ⛔ **A block over one flat planar buffer**, with no notes.
+    ///
+    /// `samples` is `CHANNELS · frames` long: the left channel then the right.
+    /// ⚠ A buffer that does not divide evenly is treated as the frames it does
+    /// hold rather than refused — a short final block is ordinary, and a panic
+    /// on the audio thread is not.
+    #[must_use]
+    pub fn split(samples: &mut [f64], context: Context) -> Block<'_> {
+        let frames = samples.len() / CHANNELS;
+        let (left, rest) = samples.split_at_mut(frames);
+        let (right, _) = rest.split_at_mut(frames);
+        Block {
+            lanes: [left, right],
+            notes: &[],
+            context,
+        }
+    }
+
+    /// The same, with notes — what an instrument gets.
+    #[must_use]
+    pub fn split_with_notes<'a>(
+        samples: &'a mut [f64],
+        notes: &'a [TimedNote],
+        context: Context,
+    ) -> Block<'a> {
+        let mut block = Self::split(samples, context);
+        block.notes = notes;
+        block
+    }
+}
+
+/// ⛔ **The interface all 75 are written to.**
+#[allow(clippy::module_name_repetitions)]
+pub trait StockDevice: Send {
+    /// What it is.
+    fn spec(&self) -> &'static DeviceSpec;
+
+    /// ⛔ **Sized here, allocated here, and nowhere else.** Called off the audio
+    /// thread when the rate or the block size changes.
+    fn prepare(&mut self, sample_rate: f64, max_block: usize);
+
+    /// Move one control. ⚠ `index` is into [`DeviceSpec::params`]; an index the
+    /// device does not have is ignored rather than panicking, because it
+    /// arrives from a `.ronin` file written by an older version.
+    fn set_param(&mut self, index: usize, value: f64);
+
+    /// Read one control back. ⚠ The value the DSP is actually using — gate 8.
+    fn param(&self, index: usize) -> f64;
+
+    /// ⛔ **What the graph has to delay everything else by**, exactly.
+    ///
+    /// § 4 gate 2 measures this against an impulse. *"A device that reports the
+    /// wrong latency is worse than one with more of it."*
+    fn latency_samples(&self) -> u32;
+
+    /// Empty every buffer. For a transport stop or a preset recall.
+    fn reset(&mut self);
+
+    /// ⛔ **One block. The audio thread. No allocation, no lock, no `String`.**
+    fn process(&mut self, block: &mut Block<'_>);
+
+    /// ⛔ **The gain reduction being applied right now**, in decibels, or
+    /// `None` for a device that does not reduce gain.
+    ///
+    /// ▶ **§ 3.5: "the actual gain applied, sampled from the DSP, not an
+    /// approximation drawn from the settings."** A gain-reduction trace drawn
+    /// from the threshold and the ratio is a picture of the panel rather than
+    /// of the audio, and it is right exactly when nothing interesting is
+    /// happening.
+    ///
+    /// ⚠ **This is on the trait rather than on the six devices that have one**
+    /// so the gate suite can walk the roster and check every one of them
+    /// against a measurement. A readout each device exposed its own way would
+    /// be six readouts nothing checks.
+    fn reduction_db(&self) -> Option<f64> {
+        None
+    }
+
+    /// ⛔ **A note device's whole job: notes in, notes out.**
+    ///
+    /// ⚠ **The default passes everything through**, so the sixty-odd devices
+    /// that will never see a note do not have to say so. A `Domain::Note`
+    /// device overrides this and usually leaves [`Self::process`] empty —
+    /// there is no audio on a note chain, because it runs before the
+    /// instrument that makes any.
+    ///
+    /// ⛔ Called on the audio thread. Allocates nothing, and what it may emit is
+    /// bounded by the buffer it is handed — see [`NoteStream::emit`].
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        stream.pass_through();
+    }
+
+    /// ⛔ **The correlation this device last measured**, `-1.0 ..= 1.0`, or
+    /// `None` for a device that does not meter one.
+    ///
+    /// ⚠ **A reading, not a control.** It exists so a gate can assert the
+    /// measurement against an analytic value today and AM-A3's meter can draw
+    /// the same number tomorrow — one measurement with two readers, rather than
+    /// a display that computes its own and disagrees with the DSP.
+    fn correlation(&self) -> Option<f64> {
+        None
+    }
+
+    /// ⛔ **The curve this device applies at `freq_hz`**, in decibels, or `None`
+    /// for a device that does not draw one.
+    ///
+    /// ▶ **This is gate 8 made structural.** *"When two pieces of code can
+    /// answer the same question, add a test that they agree"* — so the panel's
+    /// EQ curve, the analyser's overlay and the gate's measurement all come
+    /// through here, and `testing::curve_matches_audio` asserts the answer
+    /// against an actual measurement for every device that gives one.
+    fn curve_db_at(&self, _freq_hz: f64) -> Option<f64> {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const GAIN: ParamSpec = ParamSpec::new(
+        "gain",
+        "Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    );
+    const FREQ: ParamSpec = ParamSpec::new(
+        "freq",
+        "Frequency",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        1_000.0,
+        Taper::Logarithmic,
+        0,
+    );
+    const MODE: ParamSpec = ParamSpec::choice("mode", "Mode", &["VCA", "Opto", "FET"], 0.0);
+
+    #[test]
+    fn travel_round_trips_through_every_taper() {
+        for spec in [GAIN, FREQ, MODE] {
+            for step in 0..=100 {
+                let travel = f64::from(step) / 100.0;
+                let value = spec.from_travel(travel);
+                let back = spec.to_travel(value);
+                let tolerance = if matches!(spec.taper, Taper::Stepped) {
+                    0.51 / spec.max.max(1.0)
+                } else {
+                    1e-9
+                };
+                assert!(
+                    (back - travel).abs() <= tolerance,
+                    "{}: {travel} -> {value} -> {back}",
+                    spec.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_logarithmic_control_puts_the_middle_at_the_geometric_mean() {
+        // ⚠ The point of the taper: 20 Hz to 20 kHz puts 632 Hz at the centre
+        // of the travel, not 10 kHz. A linear one is a filter nobody can set.
+        // ⚠ **The same figure, to the same precision, as the panel's own test
+        // asserts** — `src/components/devices/panel.test.tsx`. Two languages,
+        // one answer; a tolerance loose enough to hide a disagreement would be
+        // two tests rather than one agreement.
+        let middle = FREQ.from_travel(0.5);
+        assert!((middle - 632.455_532_033_675_9).abs() < 1e-6, "{middle}");
+    }
+
+    #[test]
+    fn both_ends_of_the_travel_are_both_ends_of_the_range() {
+        for spec in [GAIN, FREQ] {
+            assert!((spec.from_travel(0.0) - spec.min).abs() < 1e-9);
+            assert!((spec.from_travel(1.0) - spec.max).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn a_nan_answers_the_default_rather_than_poisoning_the_filter() {
+        // ⛔ One NaN in an integrator silences the track for the rest of the
+        // session, and nothing on screen says why.
+        assert!((GAIN.clamp(f64::NAN) - GAIN.default).abs() < f64::EPSILON);
+        assert!(GAIN.from_travel(f64::NAN).is_finite());
+        assert!(FREQ.to_travel(f64::NAN).is_finite());
+    }
+
+    #[test]
+    fn clamping_happens_once_at_the_edge_and_the_readout_reflects_it() {
+        let mut out = String::new();
+        GAIN.format_into(999.0, false, &mut out).expect("writes");
+        assert_eq!(out, "12.0 dB");
+        out.clear();
+        GAIN.format_into(-999.0, false, &mut out).expect("writes");
+        assert_eq!(out, "-60.0 dB");
+    }
+
+    #[test]
+    fn fine_mode_buys_a_decimal_place_and_shows_it() {
+        // § 3.3: "the readout gains a decimal place so the producer can see the
+        // precision they just bought."
+        let mut coarse = String::new();
+        let mut fine = String::new();
+        GAIN.format_into(3.25, false, &mut coarse).expect("writes");
+        GAIN.format_into(3.25, true, &mut fine).expect("writes");
+        assert_eq!(coarse, "3.2 dB");
+        assert_eq!(fine, "3.25 dB");
+    }
+
+    #[test]
+    fn a_choice_reads_its_label_and_an_out_of_range_one_reads_a_dash() {
+        let mut out = String::new();
+        MODE.format_into(1.0, false, &mut out).expect("writes");
+        assert_eq!(out, "Opto");
+        out.clear();
+        // ⚠ Clamped first, so this is "FET" rather than the dash. The dash is
+        // for a spec whose choices list is empty, which is a bug in the spec.
+        MODE.format_into(99.0, false, &mut out).expect("writes");
+        assert_eq!(out, "FET");
+    }
+
+    #[test]
+    fn a_stepped_control_lands_on_whole_numbers() {
+        for step in 0..=20 {
+            let value = MODE.from_travel(f64::from(step) / 20.0);
+            assert!((value - value.round()).abs() < 1e-12, "{value}");
+        }
+    }
+
+    #[test]
+    fn a_logarithmic_spec_through_zero_falls_back_rather_than_answering_a_nan() {
+        let broken = ParamSpec::new(
+            "bad",
+            "Bad",
+            Unit::Hertz,
+            0.0,
+            100.0,
+            10.0,
+            Taper::Logarithmic,
+            0,
+        );
+        for step in 0..=10 {
+            assert!(broken.from_travel(f64::from(step) / 10.0).is_finite());
+        }
+        assert!(broken.to_travel(50.0).is_finite());
+    }
+}

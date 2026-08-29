@@ -963,6 +963,7 @@ mod tests {
                 path: "/usr/lib/vst3/Reverb.vst3".into(),
                 domain: ronin_project::track::Domain::Audio,
                 has_editor: true,
+                what_it_is: String::new(),
             }),
             params: vec![],
             layout: Box::new(BusLayout {

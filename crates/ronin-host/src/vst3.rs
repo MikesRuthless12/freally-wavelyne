@@ -872,6 +872,7 @@ impl Vst3Device {
                     // is read when the device is loaded.
                     domain: domain_from_subcategories(&class.subcategories),
                     has_editor: true,
+                    what_it_is: String::new(),
                 });
             }
         }
@@ -1007,6 +1008,7 @@ impl Vst3Device {
             path: display,
             domain: layout.domain(),
             has_editor: controller.is_some(),
+            what_it_is: String::new(),
         };
 
         Ok(Self {

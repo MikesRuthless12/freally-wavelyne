@@ -24,6 +24,11 @@ cpal = "0.15"
 # MIDI input — TASK-034. MIT.
 midir = "0.10"
 
+# ⛔ **The stock devices, so a chain can actually be heard.** `ronin-dsp` takes
+# no dependency back on this crate — the DSP is host-agnostic on purpose — so
+# the arrow points one way and `NodeKind::Device` is the only place it is used.
+ronin-dsp.workspace = true
+
 serde.workspace = true
 ts-rs.workspace = true
 

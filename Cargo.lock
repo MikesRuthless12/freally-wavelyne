@@ -3216,6 +3216,7 @@ name = "ronin-app"
 version = "0.1.0"
 dependencies = [
  "ronin-audio",
+ "ronin-dsp",
  "ronin-explorer",
  "ronin-host",
  "ronin-project",
@@ -3231,6 +3232,7 @@ version = "0.1.0"
 dependencies = [
  "cpal",
  "midir",
+ "ronin-dsp",
  "serde",
  "thiserror 2.0.20",
  "ts-rs",
@@ -3239,6 +3241,12 @@ dependencies = [
 [[package]]
 name = "ronin-dsp"
 version = "0.1.0"
+dependencies = [
+ "ronin-synth",
+ "serde",
+ "thiserror 2.0.20",
+ "ts-rs",
+]
 
 [[package]]
 name = "ronin-engine"
@@ -3302,6 +3310,10 @@ dependencies = [
 [[package]]
 name = "ronin-synth"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "rustc-hash"

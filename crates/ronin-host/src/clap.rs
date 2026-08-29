@@ -233,6 +233,7 @@ impl ClapDevice {
             path: display,
             domain: layout.domain(),
             has_editor,
+            what_it_is: String::new(),
         };
 
         Ok(Self {
@@ -299,6 +300,7 @@ impl ClapDevice {
                     // ports are read for real when the device is loaded.
                     domain: domain_from_features(descriptor),
                     has_editor: false,
+                    what_it_is: String::new(),
                 })
             })
             .collect())

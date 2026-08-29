@@ -1,0 +1,148 @@
+/**
+ * ⛔ **Every stock device's panel, drawn from its own description.**
+ *
+ * ▶ **One panel component, fifteen devices, and seventy-five when the rest are
+ * written.** A hand-drawn panel per device is seventy-five places for the
+ * control feel to drift, seventy-five chances to forget the readout, and
+ * seventy-five panels to re-check when § 3.3 changes. The `DeviceSpec` already
+ * says what every control is, what it means and how its travel maps — so the
+ * panel is a function of it.
+ *
+ * ⚠ **This is the GRAMMAR, not the last word.** § 3.4 gives the display
+ * two-thirds of the panel where a device has an analyser, a curve or a GR
+ * trace; that is AM-A3's work and it will be a *layout* a device opts into
+ * rather than a second panel component. What is here is the part every device
+ * has: its controls, in panel order, on one grid.
+ *
+ * ## ⛔ Where each number comes from, and why not from here
+ *
+ * `min`, `max`, `default`, the taper, the decimals and **the readout itself**
+ * all arrive from the backend, computed by the same `ParamSpec` the DSP clamps
+ * with. § 5 gate 8: *"the readout equals the DSP value, asserted per control
+ * across the full range including both clamps."* A panel that formatted its own
+ * numbers would be a second answer to a question that already has one.
+ */
+
+import { useTranslation } from 'react-i18next';
+
+import type { DevicePanelView } from '../../bindings/DevicePanelView';
+import type { PanelParam } from '../../bindings/PanelParam';
+import { Knob } from '../controls/Knob';
+import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
+
+import { DeviceCurve } from './DeviceCurve';
+import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
+import { DeviceShell } from './DeviceShell';
+import { travelFromValue, valueFromTravel } from './taper';
+
+export interface DevicePanelProps {
+  readonly panel: DevicePanelView;
+  readonly enabled: boolean;
+  readonly onBypass: (enabled: boolean) => void;
+  /** Moves one control. ⚠ The index is into the device's own panel order. */
+  readonly onParam: (index: number, value: number) => void;
+  /**
+   * ⛔ **Copy recipe / Paste recipe** — TASK-084. ⚠ Optional, because a panel
+   * drawn in a test or a story has nothing to paste into and a header button
+   * that did nothing would be worse than no button.
+   */
+  readonly recipe?: DeviceRecipeProps;
+}
+
+/** One control, drawn as whatever kind of control it is. */
+function Control({
+  param,
+  index,
+  onParam,
+}: {
+  readonly param: PanelParam;
+  readonly index: number;
+  readonly onParam: (index: number, value: number) => void;
+}) {
+  // ⚠ A two-state selector is a switch and gets a switch, not a two-item list.
+  // A producer flips a bypass; they do not choose from a menu of two.
+  if (param.choices.length === 2 && param.choices[0] === 'Off') {
+    return (
+      <Toggle
+        label={param.name}
+        checked={param.value >= 1}
+        onChange={(on) => onParam(index, on ? 1 : 0)}
+        testId={`param-${param.id}`}
+      />
+    );
+  }
+
+  if (param.choices.length > 0) {
+    return (
+      <Selector
+        label={param.name}
+        value={String(Math.round(param.value))}
+        options={param.choices.map((label, at) => ({ value: String(at), label }))}
+        onChange={(next) => onParam(index, Number(next))}
+        testId={`param-${param.id}`}
+      />
+    );
+  }
+
+  return (
+    <Knob
+      label={param.name}
+      value={param.travel}
+      min={0}
+      max={1}
+      defaultValue={travelFromValue(param, param.default)}
+      // ⚠ A hundredth of the travel per arrow press, so a keyboard user can
+      // cross a control in a hundred presses rather than in two thousand.
+      step={0.01}
+      // ⛔ The readouts the BACKEND made, not ones this file could make. Both
+      // come from one formatter, so the fine one cannot contradict the coarse.
+      format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+      // ⛔ § 3.3's detent, decided by the backend — see `PanelParam::detent`.
+      // ⚠ In TRAVEL, because that is what this knob's value is.
+      detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
+      onChange={(travel) => onParam(index, valueFromTravel(param, travel))}
+      testId={`param-${param.id}`}
+    />
+  );
+}
+
+export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: DevicePanelProps) {
+  const { t } = useTranslation();
+  return (
+    <DeviceShell
+      name={panel.name}
+      whatItIs={panel.whatItIs}
+      enabled={enabled}
+      onBypass={onBypass}
+      latencySamples={panel.latencySamples}
+      latencyMs={panel.latencyMs}
+      testId={`device-panel-${panel.typeId}`}
+    >
+      {/* ⛔ **The display goes ABOVE the controls**, which is § 3.4's layout:
+          where a device has a curve, the picture is the thing a producer looks
+          at and the knobs are what they reach for afterwards. ⚠ A device with
+          no curve draws nothing at all rather than an empty box — see
+          `DeviceCurve`. */}
+      <DeviceCurve curve={panel.curve} name={panel.name} />
+      {/* ⛔ **Above the controls and below the picture**, because a recipe is
+          about the whole device rather than any one knob. */}
+      {recipe !== undefined && <DeviceRecipe {...recipe} />}
+      {panel.params.length === 0 ? (
+        <p className="ronin-region-empty">{t('devices.noControls')}</p>
+      ) : (
+        <div className="ronin-device-grid">
+          {panel.params.map((param, index) => (
+            <div className="ronin-device-cell" key={param.id}>
+              <Control param={param} index={index} onParam={onParam} />
+              {/* ⚠ The unit is beside the label rather than only inside the
+                  readout, so a producer can see what a control IS without
+                  grabbing it. § 3.4: unit strings are never translated. */}
+              <span className="ronin-device-unit">{param.unit}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </DeviceShell>
+  );
+}

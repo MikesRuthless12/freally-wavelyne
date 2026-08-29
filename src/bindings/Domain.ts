@@ -2,5 +2,10 @@
 
 /**
  * What a device consumes and produces — ⛔ `prd.md` § 2.4a.
+ *
+ * ⛔ **This is the one that EXPORTS the binding.** `ronin_dsp::device::Domain`
+ * is the same three variants and deliberately not shared; it derives `TS`
+ * without `export` so the two do not race to write the same file. See its
+ * note, and `tests/domains_agree.rs`, which holds them to each other.
  */
 export type Domain = "note" | "instrument" | "audio";

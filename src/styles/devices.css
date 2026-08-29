@@ -147,6 +147,14 @@
   flex: none;
 }
 
+/* ⛔ **Ronin's own, marked as its own.** A producer scrolling a list of two
+   hundred plugins should be able to tell at a glance which of them ship with
+   the DAW and are therefore on every machine a project opens on. */
+.ronin-device-badge[data-format='stock'] {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
 .ronin-device-name {
   min-width: 0;
   overflow: hidden;
@@ -369,4 +377,341 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
+}
+
+/* ── ⛔ THE DEVICE SHELL — `build-stock-plugins-prompts.md` § 3.1 ────────────
+ *
+ * ▶ One shell, every device, so the set reads as a family rather than as a
+ * folder. § 3.1 is the whole specification and this is it in CSS.
+ *
+ * ⛔ **Tokens, never pixels or hex** (§ 3.2). A hard-coded `#1a1a1a` breaks the
+ * light theme, and the light theme is not optional.
+ *
+ * ⛔ **ONE LIGHT SOURCE, TOP-LEFT, FIXED** (§ 3.2). Every recess and every
+ * raised cap in every panel casts its shadow the same way. ▶ It is what makes a
+ * panel read as a physical object, it costs nothing but discipline, and a
+ * single control lit from the wrong side undoes it for the whole panel.
+ */
+
+.ronin-device {
+  /* ⛔ `relative`, and every layer inside it is positioned. The build guide
+     records `.stage__error` sitting invisible behind an `inset: 0` sibling for
+     a whole phase; seventy-five panels with canvas layers is that trap
+     seventy-five times, so it is settled here once. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* ⚠ Anodised aluminium under diffuse light: a very slight vertical luminance
+     gradient and NOTHING else. No noise texture, no brushed-metal bitmap, no
+     screws — § 3.0's resolution is realistic in BEHAVIOUR, modern in form. */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface-2) 96%, white 4%),
+    var(--color-surface-2)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-block-start: var(--space-2);
+  overflow: hidden;
+}
+
+/* ⚠ Bypassed reads as *dimmed*, not as hidden: the device is still loaded and
+   still delaying the track, and a panel that vanished would say otherwise. */
+.ronin-device[data-enabled='false'] {
+  opacity: 0.55;
+}
+
+/* ── The header: fixed height, identical on all seventy-five ─────────────── */
+
+.ronin-device-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  min-height: 2rem;
+}
+
+/* ⚠ A state, not an animation — § 3.6, "no motion on the audio-critical
+   readouts". */
+.ronin-device-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-text-3);
+  flex: 0 0 auto;
+}
+
+.ronin-device-dot[data-enabled='true'] {
+  background: var(--color-signal);
+}
+
+.ronin-device-name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-device-bypass {
+  /* ⚠ `inline-end`, not `right` — § 3.4, RTL is real. */
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+
+/* ── The body: § 3.4's grid ─────────────────────────────────────────────── */
+
+.ronin-device-body {
+  padding: var(--space-3);
+}
+
+/* ⛔ **A single column grid**, and devices sized in whole columns. Panels are
+   4, 6, 8 or 12 columns; nothing between. ▶ Seventy-five devices laid out ad
+   hoc is seventy-five devices to learn. */
+.ronin-device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--device-col), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.ronin-device-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* ⚠ Units are NEVER translated — § 3.4 puts dB, Hz, ms and % in `PRESERVED`,
+   because a producer reading a German panel still expects `dB`. */
+.ronin-device-unit {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-text-3);
+  /* ⛔ Tabular figures, so a value does not shimmy as it counts — § 3.2. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The footer: only where there is something honest to report ──────────── */
+
+.ronin-device-footer {
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+/*
+ * ⛔ **The curve a device applies** — AM-A3, TASK-083.
+ *
+ * ▶ § 3.5: *"a grid that is drawn but not calibrated is a lie with gridlines on
+ * it."* So the grid is drawn at real frequencies and real decibels, and the
+ * zero line is emphasised — a producer reads "flat" off that line and nothing
+ * else on the panel tells them where it is.
+ */
+.ronin-device-curve {
+  margin: 0 0 var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ronin-device-curve svg {
+  width: 100%;
+  height: 8rem;
+  display: block;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-device-curve-grid line {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ **Zero is the line a producer reads "flat" off**, so it is not one of the
+ * others. */
+.ronin-device-curve-grid line[data-zero='true'] {
+  stroke: var(--color-text-3);
+}
+
+.ronin-device-curve-line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  /* ⛔ **The stroke does not stretch with the box.** `preserveAspectRatio` is
+   * off so the curve fills the panel's width, which would otherwise make the
+   * line thick at one end and thin at the other. */
+  vector-effect: non-scaling-stroke;
+}
+
+.ronin-device-curve-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-micro);
+  color: var(--color-text-3);
+}
+
+/* ⛔ Copy recipe / Paste recipe — TASK-084, § F-18.
+   ⚠ The line is a real text input rather than a styled span: a producer whose
+   webview refuses the clipboard has to be able to select it with the keyboard,
+   and only a form control gives them that for free. */
+.ronin-device-recipe {
+  margin: 0 0 var(--space-3);
+}
+
+.ronin-device-recipe-open {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-device-recipe-open:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.ronin-device-recipe-body {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-device-recipe-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+}
+
+.ronin-device-recipe-row input {
+  /* ⚠ A recipe is one long unbroken word by design, so the field has to be
+     allowed to shrink inside the grid rather than push the row wider. */
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+.ronin-device-recipe-row button {
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-device-recipe-row button:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.ronin-device-recipe-refusal {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-error);
+}
+
+.ronin-device-recipe-preview ul {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ronin-device-recipe-preview li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.ronin-device-recipe-control {
+  color: var(--color-text-2);
+}
+
+.ronin-device-recipe-from {
+  color: var(--color-text-3);
+}
+
+.ronin-device-recipe-to {
+  color: var(--color-text);
+}
+
+/* ⛔ Save chain / Recall chain — TASK-084A. */
+.ronin-chain-preset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.ronin-chain-preset button {
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.ronin-chain-preset button:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.ronin-chain-preset-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ronin-chain-preset-name input {
+  font-size: var(--text-small);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* ⚠ A recall's warnings take the whole row: they are sentences, not labels,
+   and a producer who later hears something wrong should have been able to read
+   them without hovering anything. */
+.ronin-chain-preset-warnings {
+  flex-basis: 100%;
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--color-warning);
 }
