@@ -21,5 +21,10 @@ thiserror.workspace = true
 serde.workspace = true
 ts-rs.workspace = true
 
+# ⛔ **The imported synth core** — TASK-077. `Crucible` is a thin host over it
+# and authors no DSP; every sound it makes is this crate's, so that a preset
+# made in Freally MIDI Master sounds the same here.
+ronin-synth.workspace = true
+
 [lints]
 workspace = true

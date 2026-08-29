@@ -187,13 +187,14 @@ pub enum NodeKind {
     /// ⛔ **The MIDI note stream's end** — the half of TASK-053A that was
     /// carried.
     ///
-    /// ⛔ **It makes no sound today, and that is the plan.** TASK-053A split
-    /// audio from MIDI: *"a MIDI clip cannot sound without an instrument, and
+    /// ⛔ **AND SINCE PHASE 7 IT MAKES A SOUND.** TASK-053A split audio from
+    /// MIDI and said so: *"a MIDI clip cannot sound without an instrument, and
     /// the stock instruments are TASK-076–TASK-079 in Phase 7. So this task
     /// builds the note stream … and Phase 7 puts something at the end of it."*
-    /// This is the end of it: the node drains its track's events for the span
-    /// being rendered, so the notes are delivered, in order, on their beat —
-    /// and Phase 7 replaces the silence with voices.
+    /// This is the end of it, and [`Self::Instrument::device`] is the something:
+    /// the node drains its track's events for the span being rendered, hands
+    /// them to a stock instrument at their own frame, and writes what it
+    /// renders.
     ///
     /// ⚠ **Draining is not a no-op.** The ring keeps the count of notes that
     /// are sounding from the events taken out of it, which is what an
@@ -206,6 +207,15 @@ pub enum NodeKind {
     Instrument {
         /// Which of [`crate::notes::NoteBank`]'s streams to drain.
         slot: u32,
+        /// ⛔ **Which of the plan's rack slots turns those notes into sound** —
+        /// Phase 7, and the thing this variant's own comment has been waiting
+        /// for since Phase 5.
+        ///
+        /// ⚠ `None` is a track with notes and no instrument on it, which is an
+        /// ordinary state — a producer draws a part before choosing a sound.
+        /// It renders silence and still DRAINS, so the stream stays alive and
+        /// the notes are not replayed the moment an instrument is added.
+        device: Option<u32>,
     },
     /// ⛔ **Holds its input back by a whole number of frames** — TASK-072.
     ///
@@ -388,13 +398,62 @@ impl GraphBuilder {
         sample_rate: f64,
         max_block: usize,
     ) -> Option<(NodeId, u32)> {
+        let (slot, latency) = self.rack_device(type_id, params, sample_rate, max_block)?;
+        Some((self.add(NodeKind::Device { slot }, &[input]), latency))
+    }
+
+    /// ⛔⛔ **THE ONE PLACE A STOCK DEVICE IS CONSTRUCTED.**
+    ///
+    /// ▶ **There are two node SHAPES and one door.** An audio effect becomes a
+    /// [`NodeKind::Device`] with an input; an instrument becomes a
+    /// [`NodeKind::Instrument`] with a note stream. Both need a built device
+    /// and both need its latency, so both come through here — and
+    /// `tests/one_door_to_a_stock_device.rs` asserts this is the only call to
+    /// `registry::build` in the crate. ⚠ It caught the second door the day it
+    /// was added, which is the whole reason it exists.
+    fn rack_device(
+        &mut self,
+        type_id: &str,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+    ) -> Option<(u32, u32)> {
         let mut device = ronin_dsp::registry::build(type_id, sample_rate, max_block)?;
         for (index, value) in params.iter().enumerate() {
             device.set_param(index, *value);
         }
         let latency = device.latency_samples();
-        let slot = self.rack.push(device);
-        Some((self.add(NodeKind::Device { slot }, &[input]), latency))
+        Some((self.rack.push(device), latency))
+    }
+
+    /// ⛔ **An instrument node, with the device that voices it.**
+    ///
+    /// Answers the node and the instrument's declared latency, exactly as
+    /// [`Self::add_stock_device`] does and for the same reason — see that
+    /// function's note about the door.
+    ///
+    /// ⚠ A `type_id` this build does not have gives a node with no device: the
+    /// stream is still drained, so a producer who adds the instrument a moment
+    /// later does not hear the last two seconds of notes all at once.
+    pub fn add_instrument(
+        &mut self,
+        slot: u32,
+        type_id: Option<&str>,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+    ) -> (NodeId, u32) {
+        // ⛔ Through the same door — see `rack_device`.
+        let built =
+            type_id.and_then(|type_id| self.rack_device(type_id, params, sample_rate, max_block));
+        let (device, latency) = match built {
+            Some((slot, latency)) => (Some(slot), latency),
+            None => (None, 0),
+        };
+        (
+            self.add(NodeKind::Instrument { slot, device }, &[]),
+            latency,
+        )
     }
 
     /// How many stock devices this plan will run.
@@ -559,6 +618,13 @@ impl GraphBuilder {
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
             note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            timed_scratch: vec![
+                ronin_dsp::device::TimedNote {
+                    frame: 0,
+                    message: ronin_dsp::device::NoteMessage::AllOff,
+                };
+                MAX_BLOCK_NOTES
+            ],
             // ⛔ Moved into the plan, not cloned: a device is not `Clone` and
             // must not be — two copies of a reverb are two different tails.
             rack: core::mem::take(&mut self.rack),
@@ -714,6 +780,10 @@ pub struct RenderPlan {
     /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
     /// because the audio thread allocates nothing (Build Philosophy §3).
     note_scratch: Vec<crate::notes::NoteEvent>,
+    /// ⛔ **The same events, converted for the instrument.** Allocated here for
+    /// the same reason, and separate because the two types are deliberately not
+    /// shared — see `ronin_dsp::device::NoteMessage`.
+    timed_scratch: Vec<ronin_dsp::device::TimedNote>,
     /// ⛔ The stock devices [`NodeKind::Device`] runs — Phase 7.
     rack: crate::rack::DeviceRack,
     /// ⛔ **What the devices are told about the session.**
@@ -927,16 +997,17 @@ impl RenderPlan {
                         }
                     }
                 }
-                NodeKind::Instrument { slot } => {
-                    // ⛔ **Silence, and that is the plan** — see the variant.
-                    // Phase 7's instruments render here.
-                    let out = &mut self.scratch[out_base..out_base + frames];
-                    for sample in out.iter_mut() {
+                NodeKind::Instrument { slot, device } => {
+                    // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
+                    // and the half of TASK-053A that was carried.
+                    let out_range = out_base..out_base + frames;
+                    for sample in &mut self.scratch[out_range.clone()] {
                         *sample = 0.0;
                     }
                     // ⛔ **Only while the transport is rolling**, exactly as a
                     // player is: a stopped transport that drained its notes
                     // would play a pattern the playhead is not moving through.
+                    let mut taken = 0;
                     if self.rolling {
                         if let Some(bank) = self.notes.as_deref() {
                             if let Some(ring) = bank.ring(slot as usize) {
@@ -946,8 +1017,86 @@ impl RenderPlan {
                                 // events are dropped into a fixed scratch — an
                                 // allocation here is the one thing the audio
                                 // thread may never do.
-                                ring.drain_until(self.span_to, &mut self.note_scratch);
+                                taken = ring.drain_until(self.span_to, &mut self.note_scratch);
                             }
+                        }
+                    }
+
+                    // ⛔ **A subtick becomes a frame HERE, once.** The span the
+                    // block covers is known and the block's length is known, so
+                    // the conversion is one line — and doing it in the device
+                    // would make every instrument re-derive it, with the eighth
+                    // one getting it wrong.
+                    #[allow(clippy::cast_precision_loss)]
+                    let span = self.span_to.saturating_sub(self.span_from) as f64;
+                    #[allow(clippy::cast_precision_loss)]
+                    let length = frames as f64;
+                    for index in 0..taken.min(self.timed_scratch.len()) {
+                        let event = self.note_scratch[index];
+                        #[allow(clippy::cast_precision_loss)]
+                        let into = event.at_subtick.saturating_sub(self.span_from) as f64;
+                        let frame = if span > 0.0 {
+                            (into / span * length).clamp(0.0, length - 1.0)
+                        } else {
+                            0.0
+                        };
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        let frame = frame as u32;
+                        self.timed_scratch[index] = ronin_dsp::device::TimedNote {
+                            frame,
+                            message: match event.message {
+                                // ⚠ Velocity is 0–127 on the wire and
+                                // 0.0..=1.0 in every engine in `ronin-dsp`.
+                                // Converted once, here.
+                                crate::midi::Message::NoteOn { note, velocity } => {
+                                    ronin_dsp::device::NoteMessage::On {
+                                        note,
+                                        velocity: f32::from(velocity) / 127.0,
+                                    }
+                                }
+                                crate::midi::Message::NoteOff { note, .. } => {
+                                    ronin_dsp::device::NoteMessage::Off { note }
+                                }
+                                crate::midi::Message::AllNotesOff => {
+                                    ronin_dsp::device::NoteMessage::AllOff
+                                }
+                                // ⚠ **Controllers and pitch bend do not reach a
+                                // device yet, and they are DROPPED rather than
+                                // mapped onto something.** `NoteMessage` has no
+                                // variant for them because nothing downstream
+                                // could act on one — `Crucible` has no Bend
+                                // Range control for exactly the same reason.
+                                // They arrive together, with the message that
+                                // gives them somewhere to go.
+                                crate::midi::Message::Control { .. }
+                                | crate::midi::Message::PitchBend { .. } => {
+                                    continue;
+                                }
+                            },
+                        };
+                    }
+
+                    if let Some(device) = device {
+                        let context = ronin_dsp::device::Context {
+                            sample_rate: self.sample_rate,
+                            tempo_bpm: self.tempo_bpm,
+                            playhead_ticks: self.span_from,
+                            rolling: self.rolling,
+                            ..ronin_dsp::device::Context::default()
+                        };
+                        for sample in &mut self.device_scratch[..frames] {
+                            *sample = 0.0;
+                        }
+                        self.rack.process_notes(
+                            device as usize,
+                            &mut self.device_scratch[..frames],
+                            &self.timed_scratch[..taken.min(self.timed_scratch.len())],
+                            context,
+                        );
+                        for (offset, sample) in self.device_scratch[..frames].iter().enumerate() {
+                            #[allow(clippy::cast_possible_truncation)]
+                            let narrowed = *sample as f32;
+                            self.scratch[out_base + offset] = narrowed;
                         }
                     }
                 }

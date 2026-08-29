@@ -476,6 +476,48 @@ pub struct Lookahead {
     pub next_section_level_db: Option<f64>,
 }
 
+/// ⛔ **What a note device or an instrument is told**, and when.
+///
+/// ⚠ **A frame offset, not a tick.** By the time a block reaches a device the
+/// question "when in this block" has exactly one right answer and it is in
+/// samples. Handing a device the project's ticks would make every instrument
+/// re-derive the same conversion, and the eighth one would get it wrong.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TimedNote {
+    /// How many frames into this block it happens.
+    pub frame: u32,
+    /// What happens.
+    pub message: NoteMessage,
+}
+
+/// What a note event is.
+///
+/// ⚠ **Deliberately not `ronin_audio::notes::Message`.** This crate does not
+/// depend on the audio engine — the DSP is host-agnostic on purpose, which is
+/// what lets the synth core be shared with two other products — so the two
+/// types are converted at the seam and `tests/note_messages_agree.rs` asserts
+/// they walk in step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NoteMessage {
+    /// A note begins. ⚠ Velocity is `0.0 ..= 1.0`, not 0–127: every synthesis
+    /// engine in the crate works in normalised units and converting once at the
+    /// seam is one conversion rather than one per instrument.
+    On {
+        /// MIDI note number.
+        note: u8,
+        /// How hard, `0.0 ..= 1.0`.
+        velocity: f32,
+    },
+    /// A note ends.
+    Off {
+        /// MIDI note number.
+        note: u8,
+    },
+    /// ⛔ **Everything stops.** The playhead moved, so a note that was sounding
+    /// has no *off* coming — the stuck note every DAW has shipped at least once.
+    AllOff,
+}
+
 /// ⛔ **A block of audio, as a device sees it.**
 ///
 /// ⚠ **Mono, and that is a real limit rather than a simplification.** The render
@@ -490,6 +532,12 @@ pub struct Lookahead {
 pub struct Block<'a> {
     /// The samples, in place.
     pub samples: &'a mut [f64],
+    /// ⛔ **The notes that happen during this block**, in time order.
+    ///
+    /// ⚠ Empty for an audio effect, which is most of them. An instrument reads
+    /// it and writes over `samples`; a note device reads it and writes
+    /// [`Self::notes_out`].
+    pub notes: &'a [TimedNote],
     /// What the device knows about the session.
     pub context: Context,
 }
@@ -499,6 +547,16 @@ impl Block<'_> {
     #[must_use]
     pub fn frames(&self) -> usize {
         self.samples.len()
+    }
+
+    /// A block with no notes — what an audio effect gets.
+    #[must_use]
+    pub fn audio(samples: &mut [f64], context: Context) -> Block<'_> {
+        Block {
+            samples,
+            notes: &[],
+            context,
+        }
     }
 }
 

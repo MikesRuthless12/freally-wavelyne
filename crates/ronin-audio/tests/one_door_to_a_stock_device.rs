@@ -18,8 +18,13 @@
 //! # The rule, stated so a machine can check it
 //!
 //! 1. ⛔ **`registry::build` appears exactly once in this crate's `src`**, in
-//!    `graph.rs`, inside `add_stock_device`.
+//!    `graph.rs`, inside `GraphBuilder::rack_device`.
 //! 2. ⛔ **`add_stock_device` returns the latency**, not just the node.
+//!
+//! ⚠ **Rule 1 caught its second door the day Phase 7 added one.**
+//! `add_instrument` needed a built device too, and wrote its own `build` call
+//! — which was a second place that would have to remember the latency. The two
+//! now share `rack_device` and there is one door with two node shapes.
 //! 3. ⛔ **`Mixer::to_graph` adds what it returned to `channel_latency`.** That
 //!    is the write-back, and it is what makes the compensation real rather than
 //!    arithmetic.
@@ -121,6 +126,13 @@ fn a_stock_device_is_constructed_in_exactly_one_place() {
         sites[0].starts_with("graph.rs:"),
         "the one door moved to {}",
         sites[0]
+    );
+    // ⚠ And it is inside the private helper both public ones call, rather than
+    // inside either of them.
+    let graph = source("graph.rs");
+    assert!(
+        graph.contains("fn rack_device("),
+        "the door has been inlined back into its callers"
     );
 }
 

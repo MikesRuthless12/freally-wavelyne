@@ -428,10 +428,7 @@ mod tests {
                 ..Context::default()
             };
             for chunk in samples.chunks_mut(256) {
-                let mut frame = Block {
-                    samples: chunk,
-                    context,
-                };
+                let mut frame = Block::audio(chunk, context);
                 device.process(&mut frame);
             }
             samples

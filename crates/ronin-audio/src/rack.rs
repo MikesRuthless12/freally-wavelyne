@@ -110,7 +110,30 @@ impl DeviceRack {
     /// a plan can be published a moment before the rack that goes with it.
     pub fn process(&mut self, slot: usize, samples: &mut [f64], context: Context) {
         if let Some(device) = self.devices.get_mut(slot) {
-            let mut block = Block { samples, context };
+            let mut block = Block::audio(samples, context);
+            device.process(&mut block);
+        }
+    }
+
+    /// ⛔ **Run one block through the device in `slot`, with notes.** The audio
+    /// thread.
+    ///
+    /// ⚠ Separate from [`Self::process`] rather than an `Option` on it, so the
+    /// dozens of audio effects that will never see a note do not carry an empty
+    /// slice through every block.
+    pub fn process_notes(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        notes: &[ronin_dsp::device::TimedNote],
+        context: Context,
+    ) {
+        if let Some(device) = self.devices.get_mut(slot) {
+            let mut block = Block {
+                samples,
+                notes,
+                context,
+            };
             device.process(&mut block);
         }
     }

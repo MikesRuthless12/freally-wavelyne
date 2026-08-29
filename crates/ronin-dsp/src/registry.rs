@@ -1428,6 +1428,50 @@ const EDGE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// crucible's controls, in panel order.
+const CRUCIBLE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "engine",
+        "Engine",
+        &[
+            "Wavetable",
+            "Modal",
+            "String",
+            "Bowed",
+            "Wind",
+            "Piano",
+            "Reed",
+            "Vocal",
+            "Percussion",
+            "World Perc",
+            "Impact",
+            "Drum Machine",
+            "Signature",
+        ],
+        0.0,
+    ),
+    ParamSpec::new(
+        "glide",
+        "Glide",
+        Unit::Milliseconds,
+        0.0,
+        2000.0,
+        0.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
 /// ⛔ **Every stock device Ronin ships.** § 5 gate 11 counts this.
 ///
 /// ⚠ In roster order: the 28 core effects, the 17 signature devices, the 16
@@ -1984,6 +2028,15 @@ pub const ALL: &[DeviceSpec] = &[
         params: &[],
     },
     DeviceSpec {
+        type_id: "crucible",
+        name: "Crucible",
+        what_it_is: "front panel for the modelled synthesis engines",
+        domain: Domain::Instrument,
+        category: Category::Instrument,
+        status: Status::Built,
+        params: CRUCIBLE_PARAMS,
+    },
+    DeviceSpec {
         type_id: "flint",
         name: "Flint",
         what_it_is: "fast one-shot and loop sampler for one sample",
@@ -2041,15 +2094,6 @@ pub const ALL: &[DeviceSpec] = &[
         type_id: "sideband",
         name: "Sideband",
         what_it_is: "FM percussion voice for bells and metal hits",
-        domain: Domain::Instrument,
-        category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
-    },
-    DeviceSpec {
-        type_id: "crucible",
-        name: "Crucible",
-        what_it_is: "front panel for the modelled synthesis engines",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Declared,
@@ -2376,6 +2420,24 @@ mod tests {
             let ids: HashSet<_> = spec.params.iter().map(|param| param.id).collect();
             assert_eq!(ids.len(), spec.params.len(), "{}", spec.type_id);
         }
+    }
+
+    #[test]
+    fn crucibles_selector_reaches_every_engine_the_import_has() {
+        // ⛔ TASK-192's warning as a gate, at the registry rather than in the
+        // device: "a panel that only exposes what a wavetable needs makes the
+        // other 36 unreachable." The selector's labels come from the import, so
+        // it cannot claim an engine the crate does not have — nor miss one.
+        let spec = find("crucible").expect("in the roster");
+        let engine = &spec.params[0];
+        assert_eq!(engine.id, "engine");
+        assert_eq!(
+            engine.choices.len(),
+            crate::devices::instrument::engine_count(),
+            "the panel reaches {} of {} engines",
+            engine.choices.len(),
+            crate::devices::instrument::engine_count()
+        );
     }
 
     #[test]

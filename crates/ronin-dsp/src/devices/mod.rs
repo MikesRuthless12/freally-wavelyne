@@ -27,6 +27,7 @@ use crate::device::{DeviceSpec, StockDevice};
 mod drive;
 mod dynamics;
 mod eq;
+pub mod instrument;
 mod resonant;
 mod time;
 
@@ -48,6 +49,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "relay" => Box::new(time::Relay::new(spec)),
         "veer" => Box::new(time::Veer::new(spec)),
         "edge" => Box::new(resonant::Edge::new(spec)),
+        "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })
 }

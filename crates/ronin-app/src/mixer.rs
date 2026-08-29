@@ -47,7 +47,7 @@ use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer, StockSlot};
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
 use ronin_project::ops;
-use ronin_project::track::{DeviceKind, TrackKind};
+use ronin_project::track::{DeviceKind, Domain, TrackKind};
 use ronin_project::Project;
 
 use crate::{ChannelStrip, MixerState};
@@ -401,21 +401,34 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     // bypass that changed the track's delay would move every other track
     // relative to it — so the latency above counts the whole chain and this
     // list carries only what should cost CPU.
-    strip.chain = track
-        .chain
-        .devices
-        .iter()
-        .filter(|device| device.enabled)
-        .filter_map(|device| {
-            let DeviceKind::Stock { type_id } = &device.kind else {
-                return None;
-            };
-            Some(StockSlot {
-                type_id: type_id.clone(),
-                params: device.params.clone(),
-            })
-        })
-        .collect();
+    // ⛔ **The chain is SPLIT the way § 2.4a splits it.** `Note* Instrument?
+    // Audio*` — so the instrument goes on the node that drains the notes, where
+    // the sound starts, and only the audio effects are inserts after the sum.
+    // Putting the instrument in the insert list would have made it an effect
+    // fed by silence.
+    let mut instrument = None;
+    let mut audio = Vec::new();
+    for device in track.chain.devices.iter().filter(|device| device.enabled) {
+        let DeviceKind::Stock { type_id } = &device.kind else {
+            continue;
+        };
+        let slot = StockSlot {
+            type_id: type_id.clone(),
+            params: device.params.clone(),
+        };
+        match device.domain {
+            Domain::Instrument => instrument = Some(slot),
+            Domain::Audio => audio.push(slot),
+            // ⚠ **Note devices are not here yet, and they are DROPPED rather
+            // than mis-placed.** They run before the instrument, on the note
+            // stream — which is the worker's side of the seam, not the audio
+            // thread's. Putting one in the audio chain would make an
+            // arpeggiator an effect on the sound it was supposed to produce.
+            Domain::Note => {}
+        }
+    }
+    strip.instrument = instrument;
+    strip.chain = audio;
 }
 
 /// Whether this device is one the render graph builds and runs itself.

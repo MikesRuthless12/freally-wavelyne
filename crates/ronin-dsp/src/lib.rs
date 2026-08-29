@@ -46,7 +46,7 @@
 pub mod complex;
 pub mod delay;
 pub mod device;
-mod devices;
+pub mod devices;
 pub mod envelope;
 pub mod fft;
 pub mod filter;

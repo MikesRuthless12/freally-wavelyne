@@ -225,7 +225,15 @@ pub struct Channel {
     /// ⛔ **How much delay this channel's device chain introduces**, in frames —
     /// TASK-072.
     ///
-    /// ⛔ **The stock devices on this strip, in render order** — Phase 7.
+    /// ⛔ **The instrument on this strip**, if it has one — Phase 7.
+    ///
+    /// ⚠ **Separate from [`Self::chain`] because § 2.4a makes it separate.**
+    /// A chain reads `Note* Instrument? Audio*`: the instrument is where the
+    /// sound *starts*, so it belongs on the node that drains the notes rather
+    /// than in the list of inserts after the sum. One instrument, at most, and
+    /// the project model already enforces that.
+    pub instrument: Option<StockSlot>,
+    /// ⛔ **The stock AUDIO devices on this strip, in render order** — Phase 7.
     ///
     /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
     /// loaded and keeps its latency in the compensation, and the project side
@@ -265,6 +273,7 @@ impl Channel {
             player: None,
             notes: None,
             automation: None,
+            instrument: None,
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
@@ -373,6 +382,7 @@ impl Mixer {
                 player: None,
                 notes: None,
                 automation: None,
+                instrument: None,
                 chain: Vec::new(),
                 device_latency: 0,
                 sends: Vec::new(),
@@ -428,6 +438,7 @@ impl Mixer {
             player: None,
             notes: None,
             automation: None,
+            instrument: None,
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
@@ -894,10 +905,33 @@ impl Mixer {
             if let Some(slot) = channel.player {
                 inputs.push((builder.add(NodeKind::Player { slot }, &[]), 0));
             }
-            // ⛔ **And the notes it plays** — one node per track, exactly as
-            // the clips are, and for the same reason.
+            // ⛔ **And the notes it plays, THROUGH THE INSTRUMENT ON IT** —
+            // one node per track, exactly as the clips are, and for the same
+            // reason.
+            //
+            // ▶ **This is the line that makes a MIDI clip audible.** Until
+            // Phase 7 the node drained the stream into silence, because the
+            // stock instruments did not exist; `NodeKind::Instrument`'s own
+            // comment said so and said what would replace it.
             if let Some(slot) = channel.notes {
-                inputs.push((builder.add(NodeKind::Instrument { slot }, &[]), 0));
+                let (node, latency) = builder.add_instrument(
+                    slot,
+                    channel
+                        .instrument
+                        .as_ref()
+                        .map(|slot| slot.type_id.as_str()),
+                    channel
+                        .instrument
+                        .as_ref()
+                        .map_or(&[][..], |slot| slot.params.as_slice()),
+                    self.sample_rate,
+                    max_frames,
+                );
+                // ⚠ An instrument generates rather than delays, so this is
+                // normally zero — but it is read from the device rather than
+                // assumed, because a sampler that band-limits at load may not
+                // be.
+                inputs.push((node, latency));
             }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {

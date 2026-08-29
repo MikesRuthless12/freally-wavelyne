@@ -30,10 +30,7 @@ pub fn render(device: &mut dyn StockDevice, signal: &[f64], block: usize) -> Vec
         ..Context::default()
     };
     for chunk in output.chunks_mut(block.max(1)) {
-        let mut frame = Block {
-            samples: chunk,
-            context,
-        };
+        let mut frame = Block::audio(chunk, context);
         device.process(&mut frame);
     }
     output
