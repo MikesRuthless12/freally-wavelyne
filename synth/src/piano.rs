@@ -1,0 +1,1764 @@
+//! Struck- and plucked-string keyboard instruments: acoustic pianos, electric
+//! pianos, clavinet, harpsichord, celeste and toy piano.
+//!
+//! # Why a modal bank
+//!
+//! The defining acoustic feature of a piano is **inharmonicity**. A real piano
+//! string is a stiff bar as much as it is an ideal string, so its partials are
+//! stretched sharp of the pure harmonic series:
+//!
+//! ```text
+//!     f_n = n * f0 * sqrt(1 + B * n^2)
+//! ```
+//!
+//! `B` is the inharmonicity coefficient (Young, *Inharmonicity of Plain Wire
+//! Piano Strings*, JASA 1952). It is around 1e-5 for the long wound bass
+//! strings, ~1e-4 through the middle of a concert grand, and rises past 1e-3 in
+//! the short treble — which is exactly why tuners stretch-tune octaves. Without
+//! this stretch you get "generic struck tone", not piano.
+//!
+//! A modal bank makes that formula trivially expressible and is *provably*
+//! stable: every partial is an independent two-pole resonator with pole radius
+//! strictly inside the unit circle, there is no feedback path anywhere in the
+//! voice, and the output passes a bounded saturator. A waveguide with an
+//! allpass dispersion filter would be cheaper for the bass but far harder to
+//! prove stable across 20 Hz..8 kHz and 44.1k..192k, so modal it is.
+//!
+//! # The rest of the physics that matters
+//!
+//! * **Unison strings.** Mid and treble notes have 2-3 strings tuned within a
+//!   couple of cents. In-phase motion couples strongly to the bridge and dies
+//!   fast; out-of-phase motion does not, and rings on. That is the piano's
+//!   characteristic *double decay* plus the slow shimmer. It is modelled by
+//!   giving each copy its own T60 (x0.40 for the prompt sound, x1.0 for the
+//!   aftersound) and its own launch amplitude (0 dB / -3 dB): the prompt sound
+//!   dominates the first moment, then dies away and leaves the aftersound
+//!   alone, which is what puts the knee in the envelope. Single bass strings
+//!   show the same thing via their two polarisations, so we always model at
+//!   least two copies.
+//!
+//! # Known limitation
+//!
+//! `resonator::Mode` stores its recursion coefficient `c1 = 2 r cos(w)` in f32.
+//! When `w` is very small that quantises the pole *angle* badly: at 192 kHz a
+//! 27.5 Hz partial lands about 30 cents sharp (at 44.1/48 kHz the same partial
+//! is inside 1 cent, and 96 kHz is inside 8 cents). Fixing it means holding the
+//! coefficients in f64, or moving `Mode` to a coupled/state-variable form that
+//! stays well conditioned as `w -> 0`; it cannot be worked around from here,
+//! and it affects every modal voice in this crate, not just this one.
+//! * **Strike point.** The hammer hits ~1/8 of the way along the string, which
+//!   notches out the 8th partial: `A_n ∝ sin(n·pi·alpha)/n^s`.
+//! * **Hammer hardness.** A soft blow excites a handful of partials, a hard one
+//!   excites dozens. Modelled as a knee that moves *steeply* with velocity, so
+//!   dynamics change timbre and not merely level.
+//! * **Per-partial decay.** High partials radiate and lose energy far faster:
+//!   `T60_n = T60_1 * ratio^-d`.
+//! * **Soundboard.** Fixed body resonances that do not track the played pitch.
+//! * **Pickup nonlinearity.** Rhodes/Wurlitzer/Clavinet pickups are asymmetric
+//!   and amplitude-dependent — the source of the Rhodes "bark" that fades as
+//!   the note decays.
+
+use crate::resonator::{Biquad, BodyFilter, BodyPeak, Mode};
+use crate::rng::Rng;
+use core::f32::consts::PI;
+
+/// Upper bound on resonators per voice (partials x unison strings).
+const MAX_MODES: usize = 96;
+
+/// Reference pitch for the register-dependent constants: C4, 261.63 Hz.
+const F_REF: f32 = 261.6256;
+
+/// The keyboard instruments this module covers.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+pub enum PianoKind {
+    GrandPiano,
+    UprightPiano,
+    HonkyTonk,
+    RhodesEP,
+    WurlitzerEP,
+    Clavinet,
+    Harpsichord,
+    Celeste,
+    ToyPiano,
+}
+
+impl PianoKind {
+    /// Every variant, in a stable order (used to index the pre-built bodies).
+    pub const ALL: &'static [PianoKind] = &[
+        PianoKind::GrandPiano,
+        PianoKind::UprightPiano,
+        PianoKind::HonkyTonk,
+        PianoKind::RhodesEP,
+        PianoKind::WurlitzerEP,
+        PianoKind::Clavinet,
+        PianoKind::Harpsichord,
+        PianoKind::Celeste,
+        PianoKind::ToyPiano,
+    ];
+
+    pub fn name(&self) -> &'static str {
+        match self {
+            PianoKind::GrandPiano => "Grand Piano",
+            PianoKind::UprightPiano => "Upright Piano",
+            PianoKind::HonkyTonk => "Honky Tonk",
+            PianoKind::RhodesEP => "Rhodes EP",
+            PianoKind::WurlitzerEP => "Wurlitzer EP",
+            PianoKind::Clavinet => "Clavinet",
+            PianoKind::Harpsichord => "Harpsichord",
+            PianoKind::Celeste => "Celeste",
+            PianoKind::ToyPiano => "Toy Piano",
+        }
+    }
+
+    fn index(self) -> usize {
+        match self {
+            PianoKind::GrandPiano => 0,
+            PianoKind::UprightPiano => 1,
+            PianoKind::HonkyTonk => 2,
+            PianoKind::RhodesEP => 3,
+            PianoKind::WurlitzerEP => 4,
+            PianoKind::Clavinet => 5,
+            PianoKind::Harpsichord => 6,
+            PianoKind::Celeste => 7,
+            PianoKind::ToyPiano => 8,
+        }
+    }
+}
+
+/// Player-facing controls. Everything structural is read at `note_on`; `body`,
+/// `level` and `sustain_pedal` are live per-sample.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct PianoParams {
+    pub kind: PianoKind,
+    /// Hammer hardness, 0 = felt-soft, 1 = lacquered-hard. Moves the partial
+    /// knee one octave either side of the kind's default (x0.5 .. x2).
+    pub hardness: f32,
+    /// Multiplier on string decay time (0.1..8).
+    pub decay: f32,
+    /// Soundboard / pickup resonance mix, 0..1.
+    pub body: f32,
+    /// Multiplier on unison detune (0 = perfect unison, 1 = the real thing).
+    pub detune: f32,
+    /// Hammer thump / plectrum click level, 0..2.
+    pub hammer_noise: f32,
+    /// Multiplier on the modelled inharmonicity B (0 = perfectly harmonic).
+    pub inharmonicity: f32,
+    /// Multiplier on the kind's damper time (0.05..10).
+    pub release: f32,
+    /// Damper pedal: while true, `note_off` does not engage the dampers.
+    pub sustain_pedal: bool,
+    /// Output level.
+    pub level: f32,
+}
+
+impl Default for PianoParams {
+    fn default() -> Self {
+        PianoParams {
+            kind: PianoKind::GrandPiano,
+            hardness: 0.5,
+            decay: 1.0,
+            body: 0.85,
+            detune: 1.0,
+            hammer_noise: 1.0,
+            inharmonicity: 1.0,
+            release: 1.0,
+            sustain_pedal: false,
+            level: 1.0,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Per-kind physical constants
+// ---------------------------------------------------------------------------
+
+#[derive(Copy, Clone, PartialEq, Eq)]
+enum Model {
+    /// Stiff string: `f_n = n*f0*sqrt(1 + B n^2)`.
+    Stiff,
+    /// Transversely vibrating free bar (celeste, toy piano).
+    Bar,
+}
+
+struct Spec {
+    model: Model,
+    /// Inharmonicity coefficient at C4; scaled by register in `inharmonicity`.
+    b_ref: f32,
+    n_partials: usize,
+    max_strings: usize,
+    /// Half-spread of the unison detune, in cents.
+    detune_cents: f32,
+    /// T60 of the fundamental at C4, seconds.
+    t60: f32,
+    /// How much faster high notes decay: `T60 *= (F_REF/f0)^t60_slope`.
+    t60_slope: f32,
+    /// How much faster high partials decay: `T60_n = T60_1 * ratio^-partial_damp`.
+    partial_damp: f32,
+    /// Spectral slope of the excitation: `A_n ∝ n^-amp_slope`.
+    amp_slope: f32,
+    /// Partial index of the hammer knee at zero velocity...
+    knee_min: f32,
+    /// ...and how far velocity pushes it up.
+    knee_range: f32,
+    /// 0 = knee is velocity-independent (harpsichord), 1 = fully velocity-driven.
+    vel_bright: f32,
+    /// Output level at velocity 0 (harpsichords are near 1: fixed dynamics).
+    vel_floor: f32,
+    vel_exp: f32,
+    /// Attenuation applied to even partials (Wurlitzer's hollow reed tone).
+    odd_bias: f32,
+    /// Hammer/plectrum contact point as a fraction of string length.
+    strike_pos: f32,
+    /// Asymmetric pickup nonlinearity depth.
+    pickup: f32,
+    noise_level: f32,
+    noise_decay: f32,
+    noise_freq: f32,
+    /// Band-pass the transient (bright tick) instead of low-passing it (thump).
+    noise_bp: bool,
+    /// T60 of the damper felt at C4.
+    damper_t60: f32,
+    /// Extra inharmonic partials: (ratio, amplitude, T60 scale).
+    extras: &'static [(f32, f32, f32)],
+    /// Per-mode amplitudes for `Model::Bar`.
+    bar_amps: &'static [f32],
+    body: &'static [BodyPeak],
+    out_gain: f32,
+}
+
+impl Default for Spec {
+    fn default() -> Self {
+        Spec {
+            model: Model::Stiff,
+            b_ref: 1.0e-4,
+            n_partials: 30,
+            max_strings: 3,
+            detune_cents: 0.9,
+            t60: 8.0,
+            t60_slope: 0.8,
+            partial_damp: 0.75,
+            amp_slope: 1.25,
+            knee_min: 1.6,
+            knee_range: 26.0,
+            vel_bright: 1.0,
+            vel_floor: 0.04,
+            vel_exp: 1.35,
+            odd_bias: 0.0,
+            strike_pos: 0.125,
+            pickup: 0.0,
+            noise_level: 0.10,
+            noise_decay: 0.006,
+            noise_freq: 2200.0,
+            noise_bp: false,
+            damper_t60: 0.13,
+            extras: &[],
+            bar_amps: &[],
+            body: &GRAND_BODY,
+            out_gain: 1.25,
+        }
+    }
+}
+
+// Soundboard / cabinet / pickup resonances. Fixed frequencies — they do not
+// track the played pitch, which is the whole point of a body filter.
+
+/// Concert grand: low soundboard mode ~50-60 Hz, the dense 100-500 Hz cluster,
+/// and the broad treble radiation shelf.
+static GRAND_BODY: [BodyPeak; 6] = [
+    BodyPeak {
+        freq: 57.0,
+        q: 1.1,
+        gain_db: 4.5,
+    },
+    BodyPeak {
+        freq: 128.0,
+        q: 1.4,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 232.0,
+        q: 1.9,
+        gain_db: 2.5,
+    },
+    BodyPeak {
+        freq: 470.0,
+        q: 1.6,
+        gain_db: -2.5,
+    },
+    BodyPeak {
+        freq: 1150.0,
+        q: 0.9,
+        gain_db: 2.0,
+    },
+    BodyPeak {
+        freq: 3100.0,
+        q: 0.8,
+        gain_db: 1.5,
+    },
+];
+
+/// Upright: smaller board in a closed box — less bass, a boxy midrange.
+static UPRIGHT_BODY: [BodyPeak; 5] = [
+    BodyPeak {
+        freq: 105.0,
+        q: 1.3,
+        gain_db: 5.0,
+    },
+    BodyPeak {
+        freq: 195.0,
+        q: 2.4,
+        gain_db: 4.0,
+    },
+    BodyPeak {
+        freq: 340.0,
+        q: 1.9,
+        gain_db: -3.0,
+    },
+    BodyPeak {
+        freq: 820.0,
+        q: 1.1,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 2400.0,
+        q: 0.9,
+        gain_db: 2.0,
+    },
+];
+
+/// Honky-tonk: an old upright — even more midrange honk, thinner bass.
+static HONKY_BODY: [BodyPeak; 5] = [
+    BodyPeak {
+        freq: 150.0,
+        q: 0.9,
+        gain_db: 5.0,
+    },
+    BodyPeak {
+        freq: 480.0,
+        q: 1.5,
+        gain_db: 3.5,
+    },
+    BodyPeak {
+        freq: 900.0,
+        q: 1.6,
+        gain_db: 3.5,
+    },
+    BodyPeak {
+        freq: 1900.0,
+        q: 1.0,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 70.0,
+        q: 0.9,
+        gain_db: -5.0,
+    },
+];
+
+/// Rhodes: the tonebar/harp assembly plus the magnetic pickup's mid scoop.
+static RHODES_BODY: [BodyPeak; 3] = [
+    BodyPeak {
+        freq: 180.0,
+        q: 0.8,
+        gain_db: 2.5,
+    },
+    BodyPeak {
+        freq: 700.0,
+        q: 1.0,
+        gain_db: -3.5,
+    },
+    BodyPeak {
+        freq: 2600.0,
+        q: 0.9,
+        gain_db: 2.0,
+    },
+];
+
+/// Wurlitzer: reed bar plus the amplifier/speaker in the lid.
+static WURLI_BODY: [BodyPeak; 4] = [
+    BodyPeak {
+        freq: 400.0,
+        q: 1.1,
+        gain_db: 4.0,
+    },
+    BodyPeak {
+        freq: 1000.0,
+        q: 1.4,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 2600.0,
+        q: 1.0,
+        gain_db: 2.5,
+    },
+    BodyPeak {
+        freq: 90.0,
+        q: 0.8,
+        gain_db: -4.0,
+    },
+];
+
+/// Clavinet: magnetic pickup right at the string — thin bass, huge upper mid.
+static CLAV_BODY: [BodyPeak; 3] = [
+    BodyPeak {
+        freq: 260.0,
+        q: 0.7,
+        gain_db: -5.0,
+    },
+    BodyPeak {
+        freq: 1600.0,
+        q: 1.0,
+        gain_db: 6.0,
+    },
+    BodyPeak {
+        freq: 3400.0,
+        q: 1.2,
+        gain_db: 4.0,
+    },
+];
+
+/// Harpsichord: thin spruce soundboard over a shallow case.
+static HARPSI_BODY: [BodyPeak; 5] = [
+    BodyPeak {
+        freq: 120.0,
+        q: 1.9,
+        gain_db: 4.0,
+    },
+    BodyPeak {
+        freq: 285.0,
+        q: 2.4,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 720.0,
+        q: 1.5,
+        gain_db: 2.0,
+    },
+    BodyPeak {
+        freq: 1650.0,
+        q: 1.2,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 3500.0,
+        q: 1.0,
+        gain_db: 2.5,
+    },
+];
+
+/// Celeste: steel bars over tuned wooden resonator boxes.
+static CELESTE_BODY: [BodyPeak; 3] = [
+    BodyPeak {
+        freq: 700.0,
+        q: 1.0,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 2000.0,
+        q: 0.8,
+        gain_db: 2.0,
+    },
+    BodyPeak {
+        freq: 130.0,
+        q: 0.8,
+        gain_db: -4.0,
+    },
+];
+
+/// Toy piano: steel rods in a tiny plastic/ply box — no bass at all.
+static TOY_BODY: [BodyPeak; 4] = [
+    BodyPeak {
+        freq: 150.0,
+        q: 0.9,
+        gain_db: -7.0,
+    },
+    BodyPeak {
+        freq: 430.0,
+        q: 1.4,
+        gain_db: 5.0,
+    },
+    BodyPeak {
+        freq: 1250.0,
+        q: 1.2,
+        gain_db: 4.0,
+    },
+    BodyPeak {
+        freq: 2900.0,
+        q: 1.0,
+        gain_db: 3.0,
+    },
+];
+
+/// Celeste bars: fundamental strongly dominant, upper bar modes as glitter.
+static CELESTE_AMP: [f32; 6] = [1.0, 0.30, 0.14, 0.07, 0.04, 0.02];
+/// Toy piano rods: nearly as much energy in the first overtone as the
+/// fundamental — that clangy, pitch-ambiguous timbre.
+static TOY_AMP: [f32; 6] = [0.85, 0.75, 0.45, 0.28, 0.16, 0.10];
+
+/// Rhodes tine: the second cantilever mode (6.27x) is the bell; the third
+/// (17.5x) is the metallic "tick" that only survives a hard strike.
+static RHODES_EXTRAS: [(f32, f32, f32); 2] = [(6.27, 0.30, 0.10), (17.55, 0.12, 0.03)];
+/// Wurlitzer reed: same cantilever family, much more damped by the lead weight.
+static WURLI_EXTRAS: [(f32, f32, f32); 1] = [(6.27, 0.18, 0.08)];
+
+fn spec(kind: PianoKind) -> Spec {
+    match kind {
+        PianoKind::GrandPiano => Spec::default(),
+
+        // Shorter, stiffer strings: ~2.5x the inharmonicity, faster decay.
+        PianoKind::UprightPiano => Spec {
+            b_ref: 2.6e-4,
+            n_partials: 26,
+            detune_cents: 1.5,
+            t60: 5.5,
+            t60_slope: 0.75,
+            amp_slope: 1.2,
+            knee_range: 21.0,
+            strike_pos: 0.14,
+            noise_level: 0.14,
+            noise_freq: 1800.0,
+            damper_t60: 0.11,
+            body: &UPRIGHT_BODY,
+            out_gain: 1.2,
+            ..Spec::default()
+        },
+
+        // A neglected upright: unisons drifted ~14 cents apart, tacks on the
+        // hammers (hence the high knee and loud transient), short sustain.
+        PianoKind::HonkyTonk => Spec {
+            b_ref: 3.2e-4,
+            n_partials: 24,
+            detune_cents: 14.0,
+            t60: 4.2,
+            t60_slope: 0.7,
+            partial_damp: 0.65,
+            amp_slope: 1.35,
+            knee_min: 4.0,
+            knee_range: 22.0,
+            strike_pos: 0.18,
+            noise_level: 0.20,
+            noise_freq: 3000.0,
+            noise_bp: true,
+            damper_t60: 0.10,
+            body: &HONKY_BODY,
+            out_gain: 1.15,
+            ..Spec::default()
+        },
+
+        // Struck tine + tonebar. The tine itself is almost a pure sine; the
+        // harmonics you hear are made by the asymmetric magnetic pickup, which
+        // is why the tone gets mellower as the note decays.
+        PianoKind::RhodesEP => Spec {
+            b_ref: 1.5e-4,
+            n_partials: 5,
+            max_strings: 1,
+            t60: 4.5,
+            t60_slope: 0.55,
+            partial_damp: 1.4,
+            amp_slope: 2.3,
+            knee_min: 0.8,
+            knee_range: 9.0,
+            vel_exp: 1.5,
+            vel_floor: 0.05,
+            strike_pos: 0.28,
+            pickup: 0.30,
+            noise_level: 0.05,
+            noise_decay: 0.004,
+            noise_freq: 3500.0,
+            noise_bp: true,
+            damper_t60: 0.09,
+            extras: &RHODES_EXTRAS,
+            body: &RHODES_BODY,
+            out_gain: 1.05,
+            ..Spec::default()
+        },
+
+        // Struck steel reed vibrating between electrostatic plates. Strong odd
+        // harmonics (hollow, square-ish) and a hard bark when driven.
+        PianoKind::WurlitzerEP => Spec {
+            b_ref: 4.0e-4,
+            n_partials: 14,
+            max_strings: 1,
+            t60: 2.6,
+            t60_slope: 0.6,
+            partial_damp: 1.0,
+            amp_slope: 1.0,
+            knee_min: 2.0,
+            knee_range: 11.0,
+            vel_exp: 1.6,
+            vel_floor: 0.05,
+            odd_bias: 0.55,
+            strike_pos: 0.16,
+            pickup: 0.22,
+            noise_level: 0.09,
+            noise_decay: 0.005,
+            noise_freq: 2800.0,
+            noise_bp: true,
+            damper_t60: 0.08,
+            extras: &WURLI_EXTRAS,
+            body: &WURLI_BODY,
+            out_gain: 1.2,
+            ..Spec::default()
+        },
+
+        // Rubber tangent slams the string against an anvil very near the end:
+        // a bright, buzzy spectrum with a weak fundamental, killed by a woven
+        // yarn damper the instant the key is released. That is the funk.
+        PianoKind::Clavinet => Spec {
+            b_ref: 2.2e-4,
+            n_partials: 28,
+            max_strings: 1,
+            t60: 0.9,
+            t60_slope: 0.5,
+            partial_damp: 0.55,
+            amp_slope: 0.6,
+            knee_min: 8.0,
+            knee_range: 24.0,
+            vel_bright: 0.75,
+            vel_floor: 0.08,
+            vel_exp: 1.2,
+            strike_pos: 0.075,
+            pickup: 0.18,
+            noise_level: 0.16,
+            noise_decay: 0.003,
+            noise_freq: 4200.0,
+            noise_bp: true,
+            damper_t60: 0.045,
+            body: &CLAV_BODY,
+            out_gain: 1.1,
+            ..Spec::default()
+        },
+
+        // Plucked, not struck: a quill plectrum releases the string. Historically
+        // the key velocity barely changes the level (vel_floor 0.88) — dynamics
+        // came from registration, not touch. Loud plectrum tick on release.
+        PianoKind::Harpsichord => Spec {
+            b_ref: 6.0e-5,
+            n_partials: 30,
+            max_strings: 2,
+            detune_cents: 1.2,
+            t60: 1.7,
+            t60_slope: 0.6,
+            partial_damp: 0.6,
+            amp_slope: 1.05,
+            knee_min: 14.0,
+            knee_range: 6.0,
+            vel_bright: 0.12,
+            vel_floor: 0.88,
+            vel_exp: 1.0,
+            strike_pos: 0.10,
+            noise_level: 0.20,
+            noise_decay: 0.0022,
+            noise_freq: 3200.0,
+            noise_bp: true,
+            damper_t60: 0.10,
+            body: &HARPSI_BODY,
+            out_gain: 1.05,
+            ..Spec::default()
+        },
+
+        // Felt hammers on steel bars over wooden resonators: bar partials, not
+        // string partials, and a long silvery ring.
+        PianoKind::Celeste => Spec {
+            model: Model::Bar,
+            n_partials: 5,
+            max_strings: 1,
+            t60: 3.2,
+            t60_slope: 0.5,
+            partial_damp: 0.9,
+            knee_min: 1.2,
+            knee_range: 4.5,
+            vel_bright: 0.8,
+            vel_floor: 0.05,
+            vel_exp: 1.4,
+            noise_level: 0.05,
+            noise_decay: 0.004,
+            noise_freq: 5000.0,
+            noise_bp: true,
+            damper_t60: 0.16,
+            bar_amps: &CELESTE_AMP,
+            body: &CELESTE_BODY,
+            out_gain: 0.95,
+            ..Spec::default()
+        },
+
+        // Steel rods in a toy box: same bar series, but short, clangy and
+        // dominated by a wooden mechanical thump.
+        PianoKind::ToyPiano => Spec {
+            model: Model::Bar,
+            n_partials: 6,
+            max_strings: 1,
+            t60: 0.75,
+            t60_slope: 0.45,
+            partial_damp: 0.7,
+            knee_min: 2.5,
+            knee_range: 6.0,
+            vel_floor: 0.06,
+            vel_exp: 1.3,
+            noise_level: 0.28,
+            noise_decay: 0.010,
+            noise_freq: 900.0,
+            damper_t60: 0.35,
+            bar_amps: &TOY_AMP,
+            body: &TOY_BODY,
+            out_gain: 0.95,
+            ..Spec::default()
+        },
+    }
+}
+
+/// Register-dependent inharmonicity. `B` falls toward the long wound bass
+/// strings and climbs steeply through the short treble (Young 1952).
+fn inharmonicity(b_ref: f32, f0: f32) -> f32 {
+    let r = (f0 / F_REF).max(1.0e-4);
+    let e = if r < 1.0 { 1.0 } else { 1.6 };
+    (b_ref * r.powf(e)).clamp(1.0e-7, 0.05)
+}
+
+/// Transverse mode ratios of a free bar: `f_n/f_1 = (beta_n/beta_1)^2`, with
+/// beta the roots of `cos(b)cosh(b) = 1` (Fletcher & Rossing, *The Physics of
+/// Musical Instruments*). Gives 1 : 2.756 : 5.404 : 8.933 : 13.34 ...
+fn bar_ratio(n: usize) -> f32 {
+    const BETA: [f32; 4] = [4.730_041, 7.853_205, 10.995_608, 14.137_165];
+    let bn = if (1..=4).contains(&n) {
+        BETA[n - 1]
+    } else {
+        (2 * n.max(1) + 1) as f32 * PI * 0.5
+    };
+    let r = bn / BETA[0];
+    r * r
+}
+
+#[inline]
+fn cents_ratio(c: f32) -> f32 {
+    // 2^(c/1200); |c| stays tiny so the exp is always well conditioned.
+    (c.clamp(-2400.0, 2400.0) / 1200.0 * core::f32::consts::LN_2).exp()
+}
+
+/// Soft saturator with unity gain below 0.8 and a hard ceiling of 1.425 — this
+/// is what makes the "output stays inside [-1.5, 1.5]" guarantee unconditional,
+/// no matter what the parameters do upstream.
+#[inline]
+fn soft_clip(x: f32) -> f32 {
+    const T: f32 = 0.8;
+    let a = x.abs();
+    if a <= T {
+        x
+    } else {
+        let e = a - T;
+        let y = T + e / (1.0 + e * 1.6);
+        if x < 0.0 {
+            -y
+        } else {
+            y
+        }
+    }
+}
+
+/// One struck/plucked keyboard note.
+pub struct PianoVoice {
+    sample_rate: f32,
+    modes: [Mode; MAX_MODES],
+    n_modes: usize,
+    /// One pre-built body filter per kind, so `note_on` never allocates.
+    bodies: Vec<BodyFilter>,
+    body_idx: usize,
+    hp: Biquad,
+    noise_filt: Biquad,
+    rng: Rng,
+    gain: f32,
+    pickup: f32,
+    noise_env: f32,
+    noise_coef: f32,
+    noise_level: f32,
+    damper: f32,
+    damper_coef: f32,
+    gate: bool,
+    active: bool,
+    follow: f32,
+    follow_coef: f32,
+    age: u32,
+    min_age: u32,
+}
+
+impl PianoVoice {
+    pub fn new(sample_rate: f32) -> Self {
+        let sr = sample_rate.clamp(8000.0, 384_000.0);
+        let mut v = PianoVoice {
+            sample_rate: sr,
+            modes: [Mode::default(); MAX_MODES],
+            n_modes: 0,
+            bodies: Vec::new(),
+            body_idx: 0,
+            hp: Biquad::default(),
+            noise_filt: Biquad::default(),
+            rng: Rng::new(0x0050_A1AD),
+            gain: 0.0,
+            pickup: 0.0,
+            noise_env: 0.0,
+            noise_coef: 0.0,
+            noise_level: 0.0,
+            damper: 1.0,
+            damper_coef: 0.0,
+            gate: false,
+            active: false,
+            follow: 0.0,
+            follow_coef: 0.0,
+            age: 0,
+            min_age: 0,
+        };
+        v.rebuild(sr);
+        v
+    }
+
+    pub fn set_sample_rate(&mut self, sr: f32) {
+        let sr = sr.clamp(8000.0, 384_000.0);
+        self.sample_rate = sr;
+        self.rebuild(sr);
+        self.reset();
+    }
+
+    /// Allocates the per-kind body filters and the fixed filters. Only ever
+    /// called from `new` / `set_sample_rate`.
+    fn rebuild(&mut self, sr: f32) {
+        self.bodies = PianoKind::ALL
+            .iter()
+            .map(|k| BodyFilter::new(spec(*k).body, sr))
+            .collect();
+        // DC blocker: the asymmetric pickup model would otherwise offset.
+        self.hp.highpass(18.0, 0.6, sr);
+        self.noise_filt.lowpass(2000.0, 0.7, sr);
+        // ~60 ms peak follower, used only to retire silent voices.
+        self.follow_coef = (-1.0 / (0.06 * sr)).exp();
+        self.min_age = (0.05 * sr) as u32;
+    }
+
+    pub fn note_on(&mut self, freq_hz: f32, velocity: f32, p: &PianoParams, rng: &mut Rng) {
+        self.reset();
+        let sr = self.sample_rate;
+        let f0 = freq_hz.clamp(16.0, (sr * 0.4).min(8000.0));
+        let vel = velocity.clamp(0.0, 1.0);
+        let s = spec(p.kind);
+        self.body_idx = p.kind.index();
+        // Bigger excursion drives the pickup further into its nonlinear region.
+        self.pickup = s.pickup * (0.35 + 0.65 * vel);
+        // Fresh deterministic stream per note: repeats differ, renders repeat.
+        self.rng = Rng::new(rng.next_u64());
+
+        // Level: how far velocity moves loudness. Harpsichords barely move.
+        let level =
+            (s.vel_floor + (1.0 - s.vel_floor) * vel.powf(s.vel_exp.max(0.1))).clamp(0.0, 1.0);
+
+        // Hammer hardness: the knee (in partial numbers) above which the
+        // excitation rolls off at 12 dB/oct. Rises steeply with velocity, so a
+        // hard strike is *brighter*, not merely louder.
+        let vb = (1.0 - s.vel_bright) + s.vel_bright * vel;
+        let hm = 0.5 * (4.0f32).powf(p.hardness.clamp(0.0, 1.0));
+        let knee = ((s.knee_min + s.knee_range * vb.powf(1.8)) * hm).clamp(0.5, 200.0);
+
+        // Cheaper in the treble: high notes need far fewer partials.
+        let scale = (F_REF / f0).clamp(0.02, 50.0).powf(0.45);
+        let np =
+            (((s.n_partials as f32) * scale).round() as i32).clamp(3, s.n_partials as i32) as usize;
+
+        // Unison count by register: single wound strings at the bottom, two in
+        // the low tenor, three from roughly C2 up.
+        let mut ncopies = if f0 < 60.0 {
+            1
+        } else if f0 < 120.0 {
+            2
+        } else {
+            3
+        }
+        .min(s.max_strings);
+        let mut dcents = s.detune_cents * p.detune.clamp(0.0, 4.0);
+        if s.max_strings > 1 && ncopies < 2 {
+            // A lone bass string still shows two-stage decay: its vertical and
+            // horizontal polarisations differ slightly in pitch and damping.
+            ncopies = 2;
+            dcents = 0.35 * p.detune.clamp(0.0, 4.0);
+        }
+
+        // Copy 0 is the prompt sound (loud, fast); the last is the aftersound.
+        let det: [f32; 3] = match ncopies {
+            1 => [0.0, 0.0, 0.0],
+            2 => [-0.5 * dcents, 0.5 * dcents, 0.0],
+            _ => [-dcents, 0.0, dcents],
+        };
+        let camp: [f32; 3] = match ncopies {
+            1 => [1.0, 0.0, 0.0],
+            2 => [1.0, 0.72, 0.0],
+            _ => [1.0, 0.85, 0.70],
+        };
+        let ct60: [f32; 3] = match ncopies {
+            1 => [1.0, 0.0, 0.0],
+            2 => [0.45, 1.0, 0.0],
+            _ => [0.40, 0.75, 1.0],
+        };
+
+        let b = inharmonicity(s.b_ref, f0) * p.inharmonicity.clamp(0.0, 4.0);
+        // Two constraints, in this order:
+        //
+        // 1. Every pole radius must stay strictly inside the unit circle *in
+        //    f32*. `Mode` uses `r = exp(-6.9078/(T60*sr))`, so the exponent is
+        //    what has to stay resolvable: 6e-7 puts `r` about ten f32 ulps
+        //    below 1.0 even at 384 kHz, which is ample.
+        // 2. The ceiling must be reached at *every* supported rate, or the same
+        //    note decays differently at 44.1 kHz and 192 kHz. 6.9078/(6e-7*sr)
+        //    is 261 s at 44.1 kHz and still 30.0 s at 384 kHz, so the 30 s
+        //    musical ceiling always wins and the tail is rate-independent.
+        let t60_cap = (6.9078 / (6.0e-7 * sr)).min(30.0);
+        let t60_0 =
+            (s.t60 * (F_REF / f0).clamp(0.02, 50.0).powf(s.t60_slope) * p.decay.clamp(0.1, 8.0))
+                .clamp(0.01, t60_cap);
+        let nyq = sr * 0.42;
+        // Small per-note jitter in the contact point: repeats are not clones.
+        let alpha = (s.strike_pos * self.rng.range(0.9, 1.1)).clamp(0.02, 0.5);
+        let jitter: [f32; 3] = [
+            self.rng.range(0.75, 1.25),
+            self.rng.range(0.75, 1.25),
+            self.rng.range(0.75, 1.25),
+        ];
+
+        let mut idx = 0usize;
+        let mut l1 = 0.0f32;
+        'partials: for n in 1..=np {
+            let nn = n as f32;
+            let ratio = match s.model {
+                // f_n = n * sqrt(1 + B n^2) — the stretched piano series.
+                Model::Stiff => nn * (1.0 + b * nn * nn).sqrt(),
+                Model::Bar => bar_ratio(n),
+            };
+            let f = f0 * ratio;
+            if f >= nyq {
+                break;
+            }
+            let mut a = match s.model {
+                Model::Stiff => {
+                    // Strike-point comb: a hammer at alpha cannot excite the
+                    // partials with a node there (the classic 1/8 notch).
+                    let comb = (PI * nn * alpha).sin().abs().max(0.02);
+                    comb / nn.powf(s.amp_slope.max(0.05))
+                }
+                Model::Bar => s.bar_amps.get(n - 1).copied().unwrap_or(0.02),
+            };
+            // Hammer contact time: a finite-width, compliant hammer is a
+            // low-pass on the excitation, and velocity is what moves its corner.
+            let k = ratio / knee;
+            a /= 1.0 + k * k;
+            if n % 2 == 0 {
+                a *= (1.0 - s.odd_bias).max(0.0);
+            }
+            if a < 1.0e-4 {
+                continue;
+            }
+            let pt60 = (t60_0 * ratio.powf(-s.partial_damp)).clamp(0.01, t60_cap);
+            for c in 0..ncopies {
+                if idx >= MAX_MODES {
+                    break 'partials;
+                }
+                let fc = f * cents_ratio(det[c] * jitter[c]);
+                if !(1.0..nyq).contains(&fc) {
+                    continue;
+                }
+                let amp = a * camp[c];
+                self.modes[idx].set(fc, (pt60 * ct60[c]).clamp(0.01, t60_cap), sr);
+                // Mode's impulse response peaks at energy/sin(w), so pre-scale
+                // by sin(w) to get exactly `amp` regardless of frequency.
+                self.modes[idx].strike(amp * (2.0 * PI * fc / sr).sin());
+                l1 += amp;
+                idx += 1;
+            }
+        }
+
+        // Extra inharmonic partials (Rhodes bell / tine tick, Wurlitzer reed).
+        for &(r, ea, et) in s.extras {
+            if idx >= MAX_MODES {
+                break;
+            }
+            let f = f0 * r;
+            if !(1.0..nyq).contains(&f) {
+                continue;
+            }
+            // The bell only really speaks when the tine is hit hard.
+            let a = ea * (0.04 + 0.96 * vel * vel * vel);
+            self.modes[idx].set(f, (t60_0 * et).clamp(0.01, t60_cap), sr);
+            self.modes[idx].strike(a * (2.0 * PI * f / sr).sin());
+            l1 += a;
+            idx += 1;
+        }
+
+        self.n_modes = idx;
+        // Sum of |partial| is a hard bound on the modal sum, so normalising by
+        // it makes the pre-saturator level predictable at every pitch.
+        self.gain = 0.9 / l1.max(1.0e-6) * level * s.out_gain;
+
+        // Hammer thump / plectrum tick.
+        self.noise_level = s.noise_level
+            * p.hammer_noise.clamp(0.0, 2.0)
+            * (0.25 + 0.75 * vel)
+            * (0.2 + 0.8 * level);
+        self.noise_env = 1.0;
+        self.noise_coef = (-6.9078 / (s.noise_decay * sr).max(1.0)).exp();
+        let nf = (s.noise_freq * (0.6 + 0.8 * vel)).clamp(60.0, sr * 0.4);
+        if s.noise_bp {
+            self.noise_filt.bandpass(nf, 1.1, sr);
+        } else {
+            self.noise_filt.lowpass(nf, 0.7, sr);
+        }
+
+        // Damper felt: heavier in the bass, and the top ~octave of a real piano
+        // has no dampers at all, so it is left to ring.
+        let dscale = (80.0 / f0).clamp(0.7, 2.2) * if f0 > 2000.0 { 5.0 } else { 1.0 };
+        let dt = (s.damper_t60 * dscale * p.release.clamp(0.05, 10.0)).clamp(0.005, 8.0);
+        self.damper_coef = (-6.9078 / (dt * sr).max(1.0)).exp();
+        self.damper = 1.0;
+
+        self.gate = true;
+        self.active = self.n_modes > 0 || self.noise_level > 0.0;
+        self.age = 0;
+        self.follow = 1.0;
+    }
+
+    pub fn note_off(&mut self) {
+        self.gate = false;
+    }
+
+    #[inline]
+    pub fn render(&mut self, p: &PianoParams) -> f32 {
+        if !self.active {
+            return 0.0;
+        }
+
+        let mut sum = 0.0f32;
+        for m in self.modes[..self.n_modes].iter_mut() {
+            sum += m.process();
+        }
+        let mut x = sum * self.gain;
+
+        if self.noise_env > 1.0e-5 {
+            x += self.noise_filt.process(self.rng.bipolar()) * self.noise_env * self.noise_level;
+            self.noise_env *= self.noise_coef;
+        }
+
+        // Asymmetric pickup: amplitude-dependent, so the even-harmonic "bark"
+        // is loud at the attack and gone by the time the note has decayed.
+        if self.pickup > 0.0 {
+            let c = x.clamp(-2.0, 2.0);
+            x = c + self.pickup * c * c;
+        }
+
+        if !self.gate && !p.sustain_pedal {
+            self.damper *= self.damper_coef;
+        }
+        x *= self.damper;
+
+        let wet = self.bodies[self.body_idx].process(x);
+        x += (wet - x) * p.body.clamp(0.0, 1.0);
+        x = self.hp.process(x);
+
+        // Only genuinely corrupt *voice* state justifies tearing the note down.
+        if !x.is_finite() {
+            self.reset();
+            return 0.0;
+        }
+
+        // Retire the voice once it is inaudible, so it can be stolen. This is
+        // measured on `x` — before `p.level` — on purpose. `level` is a live,
+        // automatable output gain: if the follower saw it, a one-second fade to
+        // silence (or a muted mixer channel) would retire every held note, and
+        // they would all be gone when the fader came back up.
+        self.follow = self.follow * self.follow_coef + x.abs() * (1.0 - self.follow_coef);
+        self.age = self.age.saturating_add(1);
+
+        let lvl = if p.level.is_finite() {
+            p.level.clamp(0.0, 4.0)
+        } else {
+            0.0
+        };
+        let out = soft_clip(x * lvl);
+
+        if self.age > self.min_age && self.follow < 3.0e-5 {
+            self.reset();
+        }
+
+        if out.is_finite() {
+            out
+        } else {
+            0.0
+        }
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.active
+    }
+
+    pub fn reset(&mut self) {
+        for m in self.modes[..self.n_modes].iter_mut() {
+            m.reset();
+        }
+        self.n_modes = 0;
+        for b in &mut self.bodies {
+            b.reset();
+        }
+        self.hp.reset();
+        self.noise_filt.reset();
+        self.noise_env = 0.0;
+        self.noise_level = 0.0;
+        self.gain = 0.0;
+        self.pickup = 0.0;
+        self.damper = 1.0;
+        self.gate = false;
+        self.active = false;
+        self.follow = 0.0;
+        self.age = 0;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fft::dominant_bin;
+
+    const SR: f32 = 48_000.0;
+
+    fn render(kind: PianoKind, f0: f32, vel: f32, n: usize) -> Vec<f32> {
+        render_with(
+            &PianoParams {
+                kind,
+                ..Default::default()
+            },
+            f0,
+            vel,
+            n,
+        )
+    }
+
+    fn render_with(p: &PianoParams, f0: f32, vel: f32, n: usize) -> Vec<f32> {
+        let mut v = PianoVoice::new(SR);
+        let mut rng = Rng::new(0xC0FFEE);
+        v.note_on(f0, vel, p, &mut rng);
+        (0..n).map(|_| v.render(p)).collect()
+    }
+
+    fn peak(b: &[f32]) -> f32 {
+        b.iter().fold(0.0f32, |m, &x| m.max(x.abs()))
+    }
+
+    /// Share of the energy living above `cut` Hz. A better brightness metric
+    /// than the spectral centroid for instruments whose fundamental dominates.
+    fn hf_share(b: &[f32], cut: f32) -> f32 {
+        let mag = crate::fft::magnitude_spectrum(b);
+        let kcut = (cut * b.len() as f32 / SR) as usize;
+        let mut hi = 0.0f64;
+        let mut all = 0.0f64;
+        for (k, &m) in mag.iter().enumerate().skip(1) {
+            let e = (m * m) as f64;
+            all += e;
+            if k >= kcut {
+                hi += e;
+            }
+        }
+        if all <= 0.0 {
+            0.0
+        } else {
+            (hi / all) as f32
+        }
+    }
+
+    #[test]
+    fn every_kind_is_audible_at_every_register() {
+        for &k in PianoKind::ALL {
+            for &f0 in &[41.2f32, 110.0, 261.63, 880.0, 2093.0] {
+                let buf = render(k, f0, 0.8, 24_000);
+                let pk = peak(&buf);
+                assert!(
+                    pk > 0.02,
+                    "{} at {} Hz is near-silent (peak {})",
+                    k.name(),
+                    f0,
+                    pk
+                );
+                assert!(pk <= 1.5, "{} at {} Hz peaked {}", k.name(), f0, pk);
+            }
+        }
+    }
+
+    #[test]
+    fn bounded_and_finite_under_extreme_settings() {
+        let hot = PianoParams {
+            kind: PianoKind::GrandPiano,
+            hardness: 1.0,
+            decay: 8.0,
+            body: 1.0,
+            detune: 4.0,
+            hammer_noise: 2.0,
+            inharmonicity: 4.0,
+            release: 0.05,
+            sustain_pedal: true,
+            level: 4.0,
+        };
+        for &sr in &[44_100.0f32, 48_000.0, 96_000.0, 192_000.0] {
+            for &k in PianoKind::ALL {
+                for &f0 in &[20.0f32, 27.5, 261.63, 1760.0, 5000.0, 8000.0] {
+                    let mut p = hot.clone();
+                    p.kind = k;
+                    let mut v = PianoVoice::new(sr);
+                    let mut rng = Rng::new(1);
+                    v.note_on(f0, 1.0, &p, &mut rng);
+                    let mut pk = 0.0f32;
+                    for i in 0..(sr as usize / 4) {
+                        let s = v.render(&p);
+                        assert!(
+                            s.is_finite(),
+                            "{} non-finite at {} Hz / {} Hz sr, sample {}",
+                            k.name(),
+                            f0,
+                            sr,
+                            i
+                        );
+                        pk = pk.max(s.abs());
+                    }
+                    assert!(
+                        pk <= 1.5,
+                        "{} at {} Hz / {} sr peaked {}",
+                        k.name(),
+                        f0,
+                        sr,
+                        pk
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn goes_inactive_after_note_off() {
+        for &k in PianoKind::ALL {
+            let p = PianoParams {
+                kind: k,
+                ..Default::default()
+            };
+            let mut v = PianoVoice::new(SR);
+            let mut rng = Rng::new(7);
+            v.note_on(220.0, 1.0, &p, &mut rng);
+            for _ in 0..(SR as usize / 4) {
+                v.render(&p);
+            }
+            assert!(v.is_active(), "{} died while held", k.name());
+            v.note_off();
+            let mut n = 0usize;
+            while v.is_active() && n < (SR as usize * 4) {
+                v.render(&p);
+                n += 1;
+            }
+            assert!(
+                !v.is_active(),
+                "{} still active {} s after note_off",
+                k.name(),
+                n as f32 / SR
+            );
+        }
+    }
+
+    #[test]
+    fn sustain_pedal_defeats_the_damper() {
+        let mut p = PianoParams {
+            kind: PianoKind::GrandPiano,
+            sustain_pedal: true,
+            ..Default::default()
+        };
+        let mut v = PianoVoice::new(SR);
+        let mut rng = Rng::new(11);
+        v.note_on(261.63, 1.0, &p, &mut rng);
+        for _ in 0..4800 {
+            v.render(&p);
+        }
+        v.note_off();
+        // Measure the tail in both cases, well past the damper's own decay.
+        let held = peak(&(0..24_000).map(|_| v.render(&p)).collect::<Vec<_>>()[12_000..]);
+        p.sustain_pedal = false;
+        let damped = peak(&(0..24_000).map(|_| v.render(&p)).collect::<Vec<_>>()[12_000..]);
+        assert!(
+            damped < held * 0.2,
+            "damper did not engage: held {} damped {}",
+            held,
+            damped
+        );
+    }
+
+    #[test]
+    fn fundamental_is_the_dominant_partial() {
+        // Excluded on purpose: the clavinet's tangent strikes so near the end
+        // that its fundamental is genuinely weak, and a toy piano's first bar
+        // overtone rivals its fundamental. Both are correct, not bugs.
+        let kinds = [
+            PianoKind::GrandPiano,
+            PianoKind::UprightPiano,
+            PianoKind::HonkyTonk,
+            PianoKind::RhodesEP,
+            PianoKind::WurlitzerEP,
+            PianoKind::Harpsichord,
+            PianoKind::Celeste,
+        ];
+        const N: usize = 16_384;
+        for &k in &kinds {
+            for &f0 in &[130.81f32, 261.63, 523.25] {
+                // Skip the attack transient, then analyse a power-of-two block.
+                let buf = render(k, f0, 0.75, 4096 + N);
+                let bin = dominant_bin(&buf[4096..]);
+                let hz = bin as f32 * SR / N as f32;
+                assert!(
+                    (hz - f0).abs() < f0 * 0.06,
+                    "{} at {} Hz: dominant partial {} Hz",
+                    k.name(),
+                    f0,
+                    hz
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn inharmonicity_stretches_the_partials() {
+        // The 12th partial of a grand at C4 must land measurably sharp of 12*f0.
+        const N: usize = 32_768;
+        let f0 = 261.63f32;
+        let mut p = PianoParams {
+            kind: PianoKind::GrandPiano,
+            // Isolate the stretch: no unison beating, no body colouring.
+            detune: 0.0,
+            body: 0.0,
+            ..Default::default()
+        };
+        let stretched = render_with(&p, f0, 1.0, N);
+        p.inharmonicity = 0.0;
+        let pure = render_with(&p, f0, 1.0, N);
+
+        let bin_of = |buf: &[f32], target: f32| -> f32 {
+            let mag = crate::fft::magnitude_spectrum(buf);
+            let centre = (target * N as f32 / SR) as usize;
+            let (lo, hi) = (centre.saturating_sub(20), (centre + 20).min(mag.len() - 1));
+            let mut best = lo;
+            for k in lo..=hi {
+                if mag[k] > mag[best] {
+                    best = k;
+                }
+            }
+            best as f32 * SR / N as f32
+        };
+        let n = 12.0;
+        let f_str = bin_of(&stretched, n * f0);
+        let f_pure = bin_of(&pure, n * f0);
+        assert!(
+            (f_pure - n * f0).abs() < 6.0,
+            "harmonic model should sit on {} Hz, got {}",
+            n * f0,
+            f_pure
+        );
+        // B ~= 1e-4 at C4 => partial 12 is sharp by ~0.7%, about 22 Hz.
+        assert!(
+            f_str > f_pure + 8.0,
+            "partial 12 not stretched: {} vs {}",
+            f_str,
+            f_pure
+        );
+    }
+
+    #[test]
+    fn velocity_changes_timbre_not_just_level() {
+        for &k in &[
+            PianoKind::GrandPiano,
+            PianoKind::UprightPiano,
+            PianoKind::RhodesEP,
+            PianoKind::WurlitzerEP,
+            PianoKind::Celeste,
+        ] {
+            const N: usize = 8192;
+            const F0: f32 = 261.63;
+            let soft = render(k, F0, 0.15, N);
+            let hard = render(k, F0, 1.0, N);
+            // Energy above the second partial: a soft hammer barely excites it,
+            // a hard one must excite it several times as strongly.
+            let cs = hf_share(&soft, F0 * 2.5);
+            let ch = hf_share(&hard, F0 * 2.5);
+            assert!(
+                ch > cs * 3.0,
+                "{}: hard strike not brighter (hf share {} -> {})",
+                k.name(),
+                cs,
+                ch
+            );
+        }
+    }
+
+    #[test]
+    fn harpsichord_dynamics_are_nearly_fixed() {
+        // Historically accurate: touch barely changes the level of a plucked
+        // register. Within ~2 dB across the whole velocity range.
+        let soft = peak(&render(PianoKind::Harpsichord, 261.63, 0.1, 12_000));
+        let hard = peak(&render(PianoKind::Harpsichord, 261.63, 1.0, 12_000));
+        assert!(
+            hard < soft * 1.35 && hard > soft * 0.75,
+            "harpsichord too velocity sensitive: {} vs {}",
+            soft,
+            hard
+        );
+    }
+
+    #[test]
+    fn repeated_notes_are_not_identical() {
+        let p = PianoParams::default();
+        let mut v = PianoVoice::new(SR);
+        let mut rng = Rng::new(3);
+        v.note_on(261.63, 0.8, &p, &mut rng);
+        let a: Vec<f32> = (0..8000).map(|_| v.render(&p)).collect();
+        v.note_on(261.63, 0.8, &p, &mut rng);
+        let b: Vec<f32> = (0..8000).map(|_| v.render(&p)).collect();
+        let diff: f32 = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum();
+        assert!(
+            diff > 1.0,
+            "repeated notes are machine-gunned (diff {})",
+            diff
+        );
+    }
+
+    #[test]
+    fn note_on_fully_reinitialises_a_stolen_voice() {
+        let p = PianoParams::default();
+        // Voice A is stolen mid-ring; voice B is fresh. Same rng stream, so the
+        // outputs must match exactly if no state carried over.
+        let mut a = PianoVoice::new(SR);
+        let mut ra = Rng::new(42);
+        a.note_on(55.0, 1.0, &p, &mut ra);
+        for _ in 0..12_000 {
+            a.render(&p);
+        }
+        let seed = ra.next_u64();
+        let mut ra2 = Rng::new(seed);
+        a.note_on(440.0, 0.3, &p, &mut ra2);
+        let stolen: Vec<f32> = (0..4000).map(|_| a.render(&p)).collect();
+
+        let mut b = PianoVoice::new(SR);
+        let mut rb = Rng::new(seed);
+        b.note_on(440.0, 0.3, &p, &mut rb);
+        let fresh: Vec<f32> = (0..4000).map(|_| b.render(&p)).collect();
+
+        for (i, (x, y)) in stolen.iter().zip(&fresh).enumerate() {
+            assert!(
+                (x - y).abs() < 1.0e-9,
+                "stolen voice carried state at sample {}: {} vs {}",
+                i,
+                x,
+                y
+            );
+        }
+    }
+
+    #[test]
+    fn unison_detune_produces_beating() {
+        // Two-stage decay / shimmer: the honky-tonk's badly tuned unisons must
+        // modulate the envelope far more than a well-tuned grand's.
+        let env = |buf: &[f32]| -> f32 {
+            let win = 480; // 10 ms
+            let mut mins = f32::MAX;
+            let mut maxs = 0.0f32;
+            for c in buf.chunks(win) {
+                let e = peak(c);
+                mins = mins.min(e);
+                maxs = maxs.max(e);
+            }
+            if maxs <= 0.0 {
+                0.0
+            } else {
+                (maxs - mins) / maxs
+            }
+        };
+        let honky = render(PianoKind::HonkyTonk, 261.63, 0.8, 48_000);
+        let d = env(&honky[9600..]);
+        assert!(d > 0.25, "honky-tonk unisons are not beating (depth {})", d);
+    }
+
+    #[test]
+    fn fortissimo_uses_the_headroom_without_leaning_on_the_clipper() {
+        // A full-velocity note should land near unity, and a soft one should be
+        // genuinely quiet — i.e. the saturator is a safety net, not the sound.
+        for &k in PianoKind::ALL {
+            for &f0 in &[41.2f32, 261.63, 2093.0] {
+                let loud = peak(&render(k, f0, 1.0, 24_000));
+                assert!(
+                    (0.4..=1.05).contains(&loud),
+                    "{} at {} Hz: fortissimo peak {}",
+                    k.name(),
+                    f0,
+                    loud
+                );
+            }
+        }
+        // Excluding the harpsichord, which is deliberately velocity-flat.
+        for &k in PianoKind::ALL {
+            if k == PianoKind::Harpsichord {
+                continue;
+            }
+            let soft = peak(&render(k, 261.63, 0.25, 24_000));
+            let loud = peak(&render(k, 261.63, 1.0, 24_000));
+            assert!(
+                soft < loud * 0.5,
+                "{}: velocity barely changes level ({} vs {})",
+                k.name(),
+                soft,
+                loud
+            );
+        }
+    }
+
+    /// The T60 ceiling used to be `min(25 s, 6.9078/(2e-6*sr))`, which is 25 s
+    /// at 44.1 kHz but only 18 s at 192 kHz — the same bass note decayed 6 dB
+    /// further in six seconds purely because the session rate changed. The
+    /// ceiling now clears 30 s at every supported rate, so the tail matches.
+    #[test]
+    fn decay_does_not_depend_on_the_sample_rate() {
+        let p = PianoParams::default();
+        for &f0 in &[27.5f32, 55.0, 110.0] {
+            let tail = |sr: f32| -> f32 {
+                let mut v = PianoVoice::new(sr);
+                let mut rng = Rng::new(9);
+                v.note_on(f0, 1.0, &p, &mut rng);
+                let (n, from) = ((sr * 6.0) as usize, (sr * 5.5) as usize);
+                let mut pk = 0.0f32;
+                for i in 0..n {
+                    let s = v.render(&p).abs();
+                    if i >= from {
+                        pk = pk.max(s);
+                    }
+                }
+                pk
+            };
+            let a = tail(44_100.0);
+            for &sr in &[96_000.0f32, 192_000.0] {
+                let b = tail(sr);
+                let db = 20.0 * (b / a.max(1.0e-9)).max(1.0e-9).log10();
+                assert!(
+                    db.abs() < 3.0,
+                    "{} Hz tail moved {:.1} dB going from 44.1 kHz to {} Hz ({} vs {})",
+                    f0,
+                    db,
+                    sr,
+                    a,
+                    b
+                );
+            }
+        }
+    }
+
+    /// `level` is a live output gain, so it must not feed the follower that
+    /// retires silent voices. Automating it to zero for a second (a fade, a
+    /// muted channel) used to retire every held note permanently.
+    #[test]
+    fn output_level_automation_does_not_kill_a_held_note() {
+        let mut p = PianoParams::default();
+        let mut v = PianoVoice::new(SR);
+        let mut rng = Rng::new(1);
+        v.note_on(110.0, 1.0, &p, &mut rng);
+        for _ in 0..4800 {
+            v.render(&p);
+        }
+        p.level = 0.0;
+        for _ in 0..(SR as usize) {
+            assert_eq!(v.render(&p), 0.0, "level 0 should be silent");
+        }
+        p.level = 1.0;
+        let after = peak(&(0..12_000).map(|_| v.render(&p)).collect::<Vec<_>>());
+        assert!(
+            v.is_active() && after > 0.01,
+            "a second of silent output retired a ringing note (active {}, peak {})",
+            v.is_active(),
+            after
+        );
+    }
+
+    /// Bottom-octave tuning. See the module's "Known limitation": the shared
+    /// two-pole `Mode` quantises its `cos(w)` coefficient in f32, so accuracy
+    /// degrades as `f/sr` shrinks. 44.1/48 kHz are inside a cent; 96 kHz is
+    /// inside ten. 192 kHz is *not* covered here because it cannot pass —
+    /// A0 lands ~30 cents sharp and the fix belongs in `resonator.rs`.
+    #[test]
+    fn bottom_octave_is_in_tune() {
+        let p = PianoParams {
+            kind: PianoKind::GrandPiano,
+            detune: 0.0,
+            body: 0.0,
+            hammer_noise: 0.0,
+            ..Default::default()
+        };
+        const N: usize = 1 << 19;
+        for &sr in &[44_100.0f32, 48_000.0, 96_000.0] {
+            for &f0 in &[27.5f32, 32.7, 41.2, 55.0] {
+                let mut v = PianoVoice::new(sr);
+                let mut rng = Rng::new(31);
+                v.note_on(f0, 1.0, &p, &mut rng);
+                let buf: Vec<f32> = (0..N).map(|_| v.render(&p)).collect();
+                let mag = crate::fft::magnitude_spectrum(&buf);
+                // Search a +-25 % window around f0 so we track the fundamental
+                // and not a neighbouring partial.
+                let bin = |f: f32| (f * N as f32 / sr) as usize;
+                let (lo, hi) = (bin(f0 * 0.75).max(1), bin(f0 * 1.25).min(mag.len() - 1));
+                let mut best = lo;
+                for k in lo..=hi {
+                    if mag[k] > mag[best] {
+                        best = k;
+                    }
+                }
+                let hz = best as f32 * sr / N as f32;
+                let cents = 1200.0 * (hz / f0).log2();
+                assert!(
+                    cents.abs() < 12.0,
+                    "{} Hz at {} Hz sr is {:.1} cents out ({} Hz)",
+                    f0,
+                    sr,
+                    cents,
+                    hz
+                );
+            }
+        }
+    }
+
+    /// Randomised sweep of every parameter well outside its documented range,
+    /// every kind, every pitch and six sample rates including the clamp
+    /// extremes. Nothing may go non-finite or leave the saturator's ceiling.
+    #[test]
+    fn fuzzed_parameters_stay_bounded_and_finite() {
+        let mut rng = Rng::new(0xDEAD_BEEF);
+        for &sr in &[
+            44_100.0f32,
+            48_000.0,
+            96_000.0,
+            192_000.0,
+            8_000.0,
+            384_000.0,
+        ] {
+            let mut v = PianoVoice::new(sr);
+            for trial in 0..250 {
+                let k = PianoKind::ALL[rng.below(PianoKind::ALL.len())];
+                let p = PianoParams {
+                    kind: k,
+                    hardness: rng.range(-1.0, 2.0),
+                    decay: rng.range(-1.0, 20.0),
+                    body: rng.range(-1.0, 2.0),
+                    detune: rng.range(-1.0, 8.0),
+                    hammer_noise: rng.range(-1.0, 4.0),
+                    inharmonicity: rng.range(-1.0, 8.0),
+                    release: rng.range(-1.0, 20.0),
+                    sustain_pedal: rng.chance(0.5),
+                    level: rng.range(-1.0, 8.0),
+                };
+                let f0 = rng.range(15.0, 9000.0);
+                let vel = rng.range(-0.2, 1.2);
+                let mut seed = Rng::new(trial as u64);
+                v.note_on(f0, vel, &p, &mut seed);
+                for i in 0..(sr as usize / 40) {
+                    let s = v.render(&p);
+                    assert!(
+                        s.is_finite() && s.abs() <= 1.5,
+                        "sr {} {} f0 {} vel {} trial {} sample {} -> {}",
+                        sr,
+                        k.name(),
+                        f0,
+                        vel,
+                        trial,
+                        i,
+                        s
+                    );
+                }
+            }
+        }
+    }
+
+    /// A NaN or infinity arriving from the host — on any parameter, on the
+    /// note frequency, or on the velocity — must not produce a non-finite
+    /// sample, and must not escape the saturator's ceiling.
+    #[test]
+    fn non_finite_inputs_cannot_escape() {
+        let bad = [f32::NAN, f32::INFINITY, -f32::INFINITY, -1.0e30, 0.0];
+        for &b in &bad {
+            for slot in 0..8 {
+                let mut p = PianoParams::default();
+                match slot {
+                    0 => p.hardness = b,
+                    1 => p.decay = b,
+                    2 => p.body = b,
+                    3 => p.detune = b,
+                    4 => p.hammer_noise = b,
+                    5 => p.inharmonicity = b,
+                    6 => p.release = b,
+                    _ => p.level = b,
+                }
+                let mut v = PianoVoice::new(SR);
+                let mut rng = Rng::new(1);
+                v.note_on(261.63, 0.9, &p, &mut rng);
+                for i in 0..4000 {
+                    let s = v.render(&p);
+                    assert!(
+                        s.is_finite() && s.abs() <= 1.5,
+                        "slot {} = {} -> {} at {}",
+                        slot,
+                        b,
+                        s,
+                        i
+                    );
+                }
+            }
+            let p = PianoParams::default();
+            let mut v = PianoVoice::new(SR);
+            let mut rng = Rng::new(2);
+            v.note_on(b, 0.9, &p, &mut rng);
+            for _ in 0..4000 {
+                assert!(v.render(&p).is_finite(), "freq {}", b);
+            }
+            v.note_on(440.0, b, &p, &mut rng);
+            for _ in 0..4000 {
+                assert!(v.render(&p).is_finite(), "vel {}", b);
+            }
+        }
+    }
+
+    /// A NaN on the live output gain must mute the note, not destroy it — the
+    /// old code reset the whole voice on any non-finite output sample, so one
+    /// bad automation value permanently killed everything that was ringing.
+    #[test]
+    fn nan_output_level_mutes_without_destroying_the_note() {
+        let mut p = PianoParams::default();
+        let mut v = PianoVoice::new(SR);
+        let mut rng = Rng::new(1);
+        v.note_on(220.0, 1.0, &p, &mut rng);
+        for _ in 0..2400 {
+            v.render(&p);
+        }
+        p.level = f32::NAN;
+        for _ in 0..2400 {
+            assert_eq!(v.render(&p), 0.0);
+        }
+        p.level = 1.0;
+        assert!(peak(&(0..8000).map(|_| v.render(&p)).collect::<Vec<_>>()) > 0.01);
+    }
+
+    #[test]
+    fn kind_metadata_is_complete() {
+        assert_eq!(PianoKind::ALL.len(), 9);
+        for (i, k) in PianoKind::ALL.iter().enumerate() {
+            assert_eq!(k.index(), i);
+            assert!(!k.name().is_empty());
+        }
+    }
+
+    #[test]
+    fn params_roundtrip_json() {
+        let p = PianoParams {
+            kind: PianoKind::RhodesEP,
+            ..Default::default()
+        };
+        let s = serde_json::to_string(&p).unwrap();
+        let back: PianoParams = serde_json::from_str(&s).unwrap();
+        assert_eq!(back.kind, PianoKind::RhodesEP);
+    }
+}

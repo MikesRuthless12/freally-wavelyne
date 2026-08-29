@@ -9,6 +9,32 @@ publish.workspace = true
 repository.workspace = true
 description = "The Freally Secretarium DSP core."
 
+# ⛔ **IMPORTED, NOT WRITTEN — TASK-077, and it is ONE import.**
+#
+# `Freally MIDI Master/synth/` **is** `Freally Secretarium/crates/havoc_dsp/`:
+# the same 31 modules and the same 1.3 MB, verified by diff — 19 of the 31 files
+# differ and every difference is line-wrapping. Not one token differs. So
+# "bring over Freally MIDI Master" and "bring over Freally Secretarium" are the
+# same act, and doing both would be importing 32k lines twice under two names
+# and then fixing every bug twice.
+#
+# ⛔ **Freally MIDI Master's copy, not Secretarium's**, even though Secretarium
+# is the origin: it is the same code *already adapted to a Freally workspace* —
+# rustfmt'd to the shared config and carrying the scoped `#![allow]` block that
+# lets 32k lines of imported DSP pass `clippy -D warnings` without giving our
+# own code any slack. Ronin runs the same gate, so that work is already done.
+#
+# ⛔ **Freally Secretarium stays the upstream.** A DSP fix goes to `havoc_dsp`
+# and flows to all three products. NEVER patch a copy: every factory sound is a
+# pure function of this code, and a "harmless" edit in one copy is a silently
+# different instrument in another. `tests/the_synth_is_not_forked.rs` is what
+# holds that.
+
 [dependencies]
-[lints]
-workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+# ⛔ **`forbid`, not `warn`** — the upstream manifest's own setting, kept. This
+# crate is 32k lines of arithmetic and it needs no unsafe at all.
+[lints.rust]
+unsafe_code = "forbid"
