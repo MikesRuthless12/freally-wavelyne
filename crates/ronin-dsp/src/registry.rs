@@ -24,24 +24,22 @@
 //! [`implemented_count`], never [`ALL`]`.len()`.** `tests/roster.rs` asserts
 //! both numbers and asserts they are reported separately.
 //!
-//! ## ⚠ Six stereo devices are `Declared`, and the reason CHANGED
+//! ## ▶ Six stereo devices were BLOCKED, and none of them is any more
 //!
-//! `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` are stereo devices.
+//! `Stance`, `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` are stereo devices,
+//! and the render graph used to have no stereo node: every node held one buffer
+//! and the pan law was applied once, at the master. Running two independent mono
+//! instances would have given a widener that cannot widen and a correlation
+//! meter stuck at 1.0, so they waited rather than shipping as something that
+//! looked like them.
 //!
-//! ▶ **They were blocked, and they are not any more.** The render graph had no
-//! stereo node: every node held one buffer and the pan law was applied once, at
-//! the master. Running two independent mono instances would have given a
-//! widener that cannot widen and a correlation meter stuck at 1.0, so they
-//! waited rather than shipping as something that looked like them. Phase 7's
-//! stereo pass removed that — see [`crate::device::CHANNELS`] and
-//! `ronin_audio::graph::CHANNELS`.
-//!
-//! ⛔ **So the honest reason today is that they are not written yet**, and that
-//! is the only reason. Nothing about the graph stops them; they are AM-B and
-//! AM-C work like every other unwritten device on the roster. ⚠ A blocker that
-//! is gone and a comment that still names it is how a roster starts lying about
-//! itself — which is exactly what [`Status`] exists to prevent.
-//! See [`crate::device::Block`].
+//! ⛔ **Phase 7's stereo pass removed that, five of the six are built, and the
+//! test that pinned them has been deleted.** `Vault` is `Declared` for the same
+//! reason as every other unwritten device — nobody has written it — and no
+//! comment anywhere should still say otherwise. ⚠ A blocker that is gone and a
+//! note that still names it is how a roster starts lying about itself, which is
+//! what [`Status`] exists to prevent.
+//! See [`crate::device::CHANNELS`] and [`crate::device::Block`].
 
 use crate::device::{Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit};
 
@@ -1800,6 +1798,403 @@ const STRATA_PARAMS: &[ParamSpec] = &[
 /// only one heard.
 const STRATA_STATES: &[&str] = &["Normal", "Mute", "Solo"];
 
+/// ⛔ **The sync divisions every tempo-locked device in the crate offers.**
+///
+/// ⚠ **One table, so a dotted eighth is a dotted eighth.** `Relay`, `Spool`,
+/// `Sparks`, `Comb` and `Veer` all read it; two copies would be two delays on
+/// the same division drifting apart, which a producer finds by ear and cannot
+/// explain. `devices::echo::DIVISIONS` holds the numbers these labels name.
+const SYNC_DIVISIONS: &[&str] = &["Free", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1 bar"];
+
+/// `Spool`'s controls, in panel order.
+///
+/// ⚠ **Stages is only meaningful when Medium is BBD**, and it stays on the panel
+/// on tape rather than vanishing: a control that appears and disappears as
+/// another moves is a panel a producer cannot learn.
+const SPOOL_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "time",
+        "Time",
+        Unit::Milliseconds,
+        10.0,
+        4_000.0,
+        375.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("sync", "Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        110.0,
+        35.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("medium", "Medium", &["Tape", "BBD"], 0.0),
+    ParamSpec::choice("stages", "Stages", &["1024", "2048", "4096"], 0.0),
+    ParamSpec::choice("heads", "Heads", &["1", "2", "3"], 0.0),
+    ParamSpec::new(
+        "wow",
+        "Wow",
+        Unit::Percent,
+        0.0,
+        100.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "flutter",
+        "Flutter",
+        Unit::Percent,
+        0.0,
+        100.0,
+        25.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new("age", "Age", Unit::None, 0.0, 1.0, 0.4, Taper::Linear, 2),
+    ParamSpec::new(
+        "saturation",
+        "Saturation",
+        Unit::Decibels,
+        0.0,
+        18.0,
+        4.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "noise",
+        "Noise",
+        Unit::Decibels,
+        -96.0,
+        -40.0,
+        -84.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Sparks`'s controls, in panel order.
+///
+/// ⚠ **Pitch is in semitones and Spread is in cents**, which is not an
+/// inconsistency: one is a musical interval a producer chooses and the other is
+/// a scatter they do not want to think about in twelfths.
+const SPARKS_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "time",
+        "Time",
+        Unit::Milliseconds,
+        10.0,
+        2_000.0,
+        300.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("sync", "Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new(
+        "grain_size",
+        "Grain Size",
+        Unit::Milliseconds,
+        5.0,
+        500.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "density",
+        "Density",
+        Unit::None,
+        0.5,
+        80.0,
+        12.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch",
+        "Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Cents,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "spray",
+        "Spray",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "reverse",
+        "Reverse",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        100.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pan_width",
+        "Pan Width",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "filter",
+        "Filter",
+        Unit::Hertz,
+        500.0,
+        20_000.0,
+        9_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        40.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Comb`'s controls, in panel order.
+///
+/// ⚠ **Feedback is signed.** A flanger's notches move to the odd harmonics when
+/// the feedback is inverted, which is a different sound rather than the same
+/// sound backwards — so the control runs through zero rather than from it.
+const COMB_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "delay",
+        "Delay",
+        Unit::Milliseconds,
+        0.1,
+        25.0,
+        5.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice("through_zero", "Through Zero", &["Off", "On"], 1.0),
+    ParamSpec::new(
+        "rate",
+        "Rate",
+        Unit::Hertz,
+        0.01,
+        10.0,
+        0.25,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::choice("sync", "Sync", SYNC_DIVISIONS, 0.0),
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        -95.0,
+        95.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "manual",
+        "Manual",
+        Unit::None,
+        0.0,
+        2.0,
+        1.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "stereo_offset",
+        "Stereo Offset",
+        Unit::Degrees,
+        0.0,
+        180.0,
+        90.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "envelope",
+        "Envelope Amount",
+        Unit::None,
+        0.0,
+        2.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Hertz,
+        20.0,
+        1_000.0,
+        40.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Shoal`'s controls, in panel order.
+const SHOAL_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("voices", "Voices", &["1", "2", "3", "4", "5", "6"], 2.0),
+    ParamSpec::new(
+        "rate",
+        "Rate",
+        Unit::Hertz,
+        0.02,
+        8.0,
+        0.6,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Milliseconds,
+        0.1,
+        8.0,
+        2.5,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Degrees,
+        0.0,
+        180.0,
+        90.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("stages", "Stages", &["1024", "2048", "4096"], 0.0),
+    ParamSpec::choice("companding", "Companding", &["Off", "On"], 1.0),
+    ParamSpec::new(
+        "clock_noise",
+        "Clock Noise",
+        Unit::Decibels,
+        -120.0,
+        -50.0,
+        -96.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "feedback",
+        "Feedback",
+        Unit::Percent,
+        0.0,
+        90.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        200.0,
+        120.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Hertz,
+        20.0,
+        1_000.0,
+        120.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        40.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
 /// `Chamber`'s controls, in panel order.
 ///
 /// ⚠ **Size is in metres and Decay is in seconds, and they are not the same
@@ -2519,8 +2914,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "modelled tape and bucket-brigade echo",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: SPOOL_PARAMS,
     },
     DeviceSpec {
         type_id: "sparks",
@@ -2528,8 +2923,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "granular pitched delay",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: SPARKS_PARAMS,
     },
     DeviceSpec {
         type_id: "chamber",
@@ -2564,8 +2959,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "bucket-brigade chorus and ensemble",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: SHOAL_PARAMS,
     },
     DeviceSpec {
         type_id: "veer",
@@ -2582,8 +2977,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "through-zero flanger",
         domain: Domain::Audio,
         category: Category::CoreEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: COMB_PARAMS,
     },
     DeviceSpec {
         type_id: "edge",
@@ -3311,19 +3706,5 @@ mod tests {
             engine.choices.len(),
             crate::devices::instrument::engine_count()
         );
-    }
-
-    #[test]
-    fn the_stereo_devices_are_not_claimed_before_they_are_written() {
-        // ⚠ Pinned so nobody "finishes" one by running two mono instances, and
-        // so the roster cannot claim six devices it does not have. ▶ It used to
-        // be named for the graph that blocked them; the graph is stereo now and
-        // the only thing left between these six and `Built` is writing them.
-        // ⛔ **This test is meant to be DELETED, one name at a time**, as each
-        // is written — not amended to keep passing.
-        for type_id in ["shoal", "vault"] {
-            let spec = find(type_id).expect("in the roster");
-            assert_eq!(spec.status, Status::Declared, "{type_id}");
-        }
     }
 }

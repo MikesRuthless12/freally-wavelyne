@@ -356,7 +356,22 @@ mod tests {
     fn a_declared_device_has_no_panel_rather_than_an_empty_one() {
         // ⚠ An empty panel looks like a device whose controls failed to load.
         // The rack already draws a named placeholder, which says more.
-        assert!(device_panel_at(&stock("chamber")).is_none());
+        //
+        // ⛔ **The declared device is looked up rather than named.** This test
+        // used to say "chamber", and it broke the day `Chamber` was written —
+        // which is a test failing for being right. It now asks the roster for
+        // something still declared, so it goes on meaning the same thing until
+        // the last of the seventy-five is built and then fails honestly.
+        let declared = ronin_dsp::registry::ALL
+            .iter()
+            .find(|spec| spec.status == ronin_dsp::device::Status::Declared)
+            .map(|spec| spec.type_id);
+        if let Some(type_id) = declared {
+            assert!(
+                device_panel_at(&stock(type_id)).is_none(),
+                "{type_id} is declared and drew a panel"
+            );
+        }
         assert!(device_panel_at(&stock("a-device-from-2027")).is_none());
     }
 

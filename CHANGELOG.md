@@ -16,18 +16,18 @@ the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
 ### Added — Ronin's own devices (Phase 7, IN PROGRESS)
 
-⛔ **Twenty-two of the seventy-five are built.** The roster is 75 and the honest
+⛔ **Twenty-six of the seventy-five are built.** The roster is 75 and the honest
 figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
 are asserted in the code so neither can drift from a document. The other
-fifty-three appear in the browser named and greyed, with no controls at all — a
+forty-nine appear in the browser named and greyed, with no controls at all — a
 control list without the DSP that gives its numbers meaning would be invented
 ranges that look authoritative.
 
-**The twenty-two:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`,
+**The twenty-six:** `Whetstone`, `Hilt` and `Temper` (equalisers), `Vise`,
 `Weld`, `Strata`, `Parry` and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp`
-and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay` and `Veer` (time),
-`Chamber`, `Foil` and `Coil` (reverbs), `Edge` (filter), `Stance` (utility),
-`Crucible` (instrument).
+and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay`, `Spool` and `Sparks`
+(delays), `Chamber`, `Foil` and `Coil` (reverbs), `Shoal`, `Veer` and `Comb`
+(modulation), `Edge` (filter), `Stance` (utility), `Crucible` (instrument).
 
 - **`Temper` boosts and cuts the same frequency and does not cancel.** That is
   the whole point of a passive program equaliser and it is the part every
@@ -58,6 +58,23 @@ and `Fold` (drive), `Peen` and `Quench` (shaping), `Relay` and `Veer` (time),
 - **`Foil`'s bass does not ring longer than its top**, which is the one thing
   that separates a plate from a small hall and the thing every plate emulation
   gets wrong.
+- **`Spool`'s repeats get duller and dirtier each time round**, because the
+  saturation and the head's gap loss are inside the feedback loop rather than on
+  the way out. Tape or bucket brigade: the bucket path's bandwidth follows its
+  clock down, so a long delay is a dark delay — which is what a bucket-brigade
+  part actually is, rather than a delay with a filter after it.
+- **`Comb` is a true through-zero flanger.** The dry path is delayed too, so the
+  modulated one sweeps through it and out the other side; at the crossing the
+  two carry the same samples to better than **60 dB**, which is a null a
+  flanger that can only approach zero cannot reach. ⚠ That dry delay is real
+  latency and is declared, so throwing the switch does not put the track early.
+- **`Sparks` transposes without drifting**, to better than a thousandth of a
+  cent across ±24 semitones, and its grain windows sum to unity at every density
+  rather than only at the one overlap where Hann windows happen to.
+- **`Shoal` keeps its width through a mono fold.** Widening moves the mono sum
+  by nothing at all, at every width and every frequency, because the sum and the
+  width are built separately rather than the width being a polarity trick that
+  cancels when it is folded.
 
 - **They make a sound in the application, not only in a test.** A device on a
   track is built when the render plan is, runs between the strip's sum and its
@@ -109,8 +126,13 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Fifty-three devices.** The instruments, the note devices, the seventeen
-  signature devices and seven of the core effects are declared and not written.
+- **Forty-nine devices.** The instruments, the note devices, the seventeen
+  signature devices and three of the core effects — `Oxide`, `Furnace` and
+  `Baffle` — are declared and not written.
+- **`Spool`'s hiss and `Shoal`'s clock whine only sound while something is going
+  through.** A real machine hisses whether or not anything is playing; a plugin
+  that hisses on a silent track is one a producer removes the first time they
+  solo a quiet passage.
 - **`Foil` and `Coil` behave like a plate and a spring; they are not solutions
   of the physics.** The specification asks for several thousand resonators from
   the dispersive thin-plate equation and for three tanks of modelled stages.

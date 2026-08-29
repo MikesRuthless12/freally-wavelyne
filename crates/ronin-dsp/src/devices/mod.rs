@@ -26,6 +26,7 @@ use crate::device::{DeviceSpec, StockDevice};
 
 mod drive;
 mod dynamics;
+mod echo;
 mod eq;
 pub mod instrument;
 mod multiband;
@@ -58,6 +59,10 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "chamber" => Box::new(reverb::Chamber::new(spec)),
         "foil" => Box::new(reverb::Foil::new(spec)),
         "coil" => Box::new(reverb::Coil::new(spec)),
+        "spool" => Box::new(echo::Spool::new(spec)),
+        "sparks" => Box::new(echo::Sparks::new(spec)),
+        "comb" => Box::new(echo::Comb::new(spec)),
+        "shoal" => Box::new(echo::Shoal::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         _ => return None,
     })

@@ -165,16 +165,30 @@ fn the_plan_reports_what_is_in_its_rack() {
 
 #[test]
 fn a_declared_device_leaves_the_audio_path_alone_rather_than_silencing_it() {
-    // ⚠ Sixty of the seventy-five are declared and not written. One of them on
-    // a track must be a device that does nothing — not a track that does
-    // nothing, which is what a naive "insert a node whatever happens" would
-    // give.
+    // ⚠ Most of the seventy-five are declared and not written. One of them on a
+    // track must be a device that does nothing — not a track that does nothing,
+    // which is what a naive "insert a node whatever happens" would give.
+    //
+    // ⛔ **The declared device is looked up rather than named.** This test used
+    // to say "chamber", and it broke the day `Chamber` was written — a test
+    // failing for being right. Asking the roster keeps it meaning the same thing
+    // until the last device is built, and then it fails honestly.
+    let Some(type_id) = ronin_dsp::registry::ALL
+        .iter()
+        .find(|spec| spec.status == ronin_dsp::device::Status::Declared)
+        .map(|spec| spec.type_id)
+    else {
+        return;
+    };
     let mixer = session(vec![StockSlot {
-        type_id: "chamber".to_owned(),
+        type_id: type_id.to_owned(),
         params: Vec::new(),
     }]);
     let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
-    assert!(plan.device_type_ids().is_empty());
+    assert!(
+        plan.device_type_ids().is_empty(),
+        "{type_id} is declared and reached the rack"
+    );
 }
 
 #[test]

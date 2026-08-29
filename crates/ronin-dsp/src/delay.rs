@@ -40,6 +40,8 @@
 //! line is clamped and reported, never grown — `Vec::resize` in `process` is
 //! what gate 1 counts.
 
+use crate::filter::OnePole;
+
 /// ⛔ **A delay line with a fractional read head.**
 #[derive(Clone, Debug)]
 pub struct DelayLine {
@@ -198,6 +200,216 @@ fn lagrange5(taps: &[f64; 6], x: f64) -> f64 {
         sum += weight * tap;
     }
     sum
+}
+
+/// ⛔ **A modelled bucket-brigade delay line** — the analogue one, with all the
+/// things that make it sound like itself.
+///
+/// ▶ **A BBD is not a delay with a filter on it.** It is a chain of capacitors
+/// that pass their charge along on every clock tick, and *every* character it
+/// has comes from that being true:
+///
+/// - **The delay is set by the CLOCK, not by a read position.** `stages` buckets
+///   clocked at `f` give `stages / 2f` seconds — so modulating a BBD's delay
+///   means changing the clock, and changing the clock changes the *pitch* of
+///   what is already in the line. That is why a BBD chorus warbles and a
+///   digital one glides.
+/// - **The bandwidth follows the clock down.** The clock has to be filtered out
+///   of the output, so a long delay is a dark delay. A BBD echo that stayed
+///   bright at 400 ms would not be one.
+/// - **Charge does not transfer perfectly**, and the loss compounds over
+///   thousands of stages — more stages is darker again, on top of the clock.
+/// - **There is a compander around it**, because the raw noise floor is
+///   unusable. It is what makes a BBD breathe on transients.
+///
+/// ## ⚠ The honest limit
+///
+/// The buckets are **not** simulated one at a time. What is modelled is the
+/// aggregate: a fractional delay set by the clock, the two filters the clock
+/// forces, the compounded transfer loss, the compander and the clock's own
+/// whine. ⛔ So `Spool` and `Shoal` warble, darken with length and breathe —
+/// but a per-bucket charge simulation would also give the odd-harmonic
+/// distortion of the transfer itself, and that is not here.
+#[derive(Clone, Debug)]
+pub struct Bucket {
+    /// The line the delay is read from.
+    line: DelayLine,
+    /// How many buckets. ⚠ Sets both the delay and the darkness.
+    stages: usize,
+    /// The anti-alias filter in front, two poles.
+    input: [OnePole; 2],
+    /// The reconstruction filter behind, two poles. ⚠ This is what buries the
+    /// clock.
+    output: [OnePole; 2],
+    /// The compounded charge-transfer loss.
+    loss: OnePole,
+    /// The compander's shared envelope.
+    envelope: f64,
+    /// How fast that envelope moves.
+    envelope_coefficient: f64,
+    /// Where the clock's own whine has got to, in cycles.
+    clock_phase: f64,
+    /// How loud that whine is, linear.
+    whine: f64,
+    /// ⛔ Whether the compander is in circuit — see [`Bucket::set_companding`].
+    companding: bool,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+/// The most stages a modelled BBD offers. ⚠ 4 096 is the largest part anybody
+/// shipped.
+pub const MAX_BUCKET_STAGES: usize = 4_096;
+
+/// ⛔ **How far above the audio band the clock has to run.**
+///
+/// ⚠ The clock must be above twice the highest frequency the line carries, or
+/// the anti-alias filter is not one. 2.2 rather than 2.0 leaves room for the
+/// filters to actually reach their stopband.
+const CLOCK_HEADROOM: f64 = 2.2;
+
+impl Bucket {
+    /// ⛔ A line able to hold `max_delay_samples`. Allocates.
+    #[must_use]
+    pub fn new(max_delay_samples: usize, sample_rate: f64) -> Self {
+        Self {
+            line: DelayLine::new(max_delay_samples.max(64)),
+            stages: 1_024,
+            input: [OnePole::new(6_000.0, sample_rate); 2],
+            output: [OnePole::new(6_000.0, sample_rate); 2],
+            loss: OnePole::new(12_000.0, sample_rate),
+            envelope: 0.0,
+            // ⚠ About 15 ms, which is a compander and not a limiter.
+            envelope_coefficient: (-1.0 / (0.015 * sample_rate)).exp(),
+            clock_phase: 0.0,
+            whine: 0.0,
+            companding: true,
+            sample_rate,
+        }
+    }
+
+    /// ⛔ **Set the delay, and everything the clock decides with it.**
+    ///
+    /// ⚠ **One call, because they are one fact.** A caller that could set the
+    /// delay without moving the bandwidth would have a BBD that stayed bright
+    /// at 400 ms, which is the emulation everyone has heard.
+    pub fn set_delay(&mut self, delay_samples: f64, stages: usize) {
+        self.stages = stages.clamp(64, MAX_BUCKET_STAGES);
+        let delay = delay_samples.max(1.0).min(self.line.max_delay());
+        // ⛔ The clock the delay implies: `stages / 2f` seconds.
+        #[allow(clippy::cast_precision_loss)]
+        let clock_hz = self.stages as f64 * self.sample_rate / (2.0 * delay);
+        let corner = (clock_hz / CLOCK_HEADROOM).clamp(800.0, self.sample_rate * 0.45);
+        for filter in &mut self.input {
+            filter.set_frequency(corner, self.sample_rate);
+        }
+        for filter in &mut self.output {
+            filter.set_frequency(corner, self.sample_rate);
+        }
+        // ⚠ **More stages is darker on top of the clock.** Charge that does not
+        // transfer is charge that stays behind, and it compounds.
+        #[allow(clippy::cast_precision_loss)]
+        let transfer = 20_000.0 * (1_024.0 / self.stages as f64).sqrt();
+        self.loss.set_frequency(
+            transfer.clamp(1_200.0, self.sample_rate * 0.45),
+            self.sample_rate,
+        );
+    }
+
+    /// How loud the clock's whine is, in decibels below full scale.
+    pub fn set_whine_db(&mut self, whine_db: f64) {
+        self.whine = crate::level::from_db(whine_db.min(0.0));
+    }
+
+    /// ⛔ **Whether the compander is in circuit.**
+    ///
+    /// ▶ **A real switch on a real panel, and it changes what the part IS.** A
+    /// BBD's raw noise floor is unusable, so every shipping part had a compander
+    /// around it — and the compander is what makes a BBD chorus breathe on
+    /// transients. Switching it out gives the quieter, flatter, more digital
+    /// sound of the line alone, which is exactly what somebody reaching for a
+    /// clean chorus wants and exactly not what somebody chasing a Juno wants.
+    pub fn set_companding(&mut self, companding: bool) {
+        self.companding = companding;
+    }
+
+    /// How long the line currently is, in samples.
+    #[must_use]
+    pub fn max_delay(&self) -> f64 {
+        self.line.max_delay()
+    }
+
+    /// Empty it.
+    pub fn reset(&mut self) {
+        self.line.reset();
+        for filter in &mut self.input {
+            filter.reset();
+        }
+        for filter in &mut self.output {
+            filter.reset();
+        }
+        self.loss.reset();
+        self.envelope = 0.0;
+        self.clock_phase = 0.0;
+    }
+
+    /// ⛔ **One sample in, one delayed sample out.**
+    ///
+    /// ⚠ `delay_samples` is read fresh every sample, because a BBD's delay
+    /// moves by moving its clock — see the type's note. A caller that wants the
+    /// warble calls [`Self::set_delay`] once per block for the bandwidth and
+    /// passes the modulated position here per sample.
+    pub fn process(&mut self, input: f64, delay_samples: f64) -> f64 {
+        // ⛔ **The compander, in.** One detector for both halves, or the
+        // expansion does not undo the compression and the device is a
+        // compressor with a delay in it.
+        let level = input.abs();
+        self.envelope = if level > self.envelope {
+            level
+        } else {
+            self.envelope_coefficient
+                .mul_add(self.envelope - level, level)
+        };
+        let compressed = if self.companding && self.envelope > 1e-6 {
+            input / self.envelope.sqrt().max(1e-3)
+        } else {
+            input
+        };
+
+        let mut signal = compressed;
+        for filter in &mut self.input {
+            signal = filter.process(signal);
+        }
+        self.line.write(signal);
+
+        let delay = delay_samples.clamp(1.0, self.line.max_delay());
+        let mut out = self.loss.process(self.line.read(delay));
+
+        // ⚠ The clock's own whine, injected before the reconstruction filter so
+        // that filter attenuates it — which is what actually happens.
+        //
+        // ⛔ **And only while something is going through.** A real part whines
+        // whether or not it is fed; a plugin that whines on a silent track is
+        // one a producer removes, and `silence_in_silence_out` — the gate that
+        // catches a device making noise out of nothing — would fail on it.
+        // Found exactly that way.
+        if self.whine > 0.0 && self.envelope > 1e-6 {
+            #[allow(clippy::cast_precision_loss)]
+            let clock_hz = self.stages as f64 * self.sample_rate / (2.0 * delay);
+            self.clock_phase = (self.clock_phase + clock_hz / self.sample_rate).fract();
+            out += self.whine * (core::f64::consts::TAU * self.clock_phase).sin();
+        }
+
+        for filter in &mut self.output {
+            out = filter.process(out);
+        }
+
+        // ⛔ **The compander, out.** The same envelope, undone.
+        if self.companding && self.envelope > 1e-6 {
+            out *= self.envelope.sqrt().max(1e-3);
+        }
+        out
+    }
 }
 
 /// ⛔ **A Schroeder all-pass**, the diffusion stage in every reverb and echo.
@@ -395,6 +607,86 @@ fn bessel_i0(x: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
+
+    /// A bucket line prepared at the gate rate.
+    fn bucket(sample_rate: f64) -> Bucket {
+        Bucket::new(1 << 16, sample_rate)
+    }
+
+    #[test]
+    fn a_bucket_line_gets_darker_as_it_gets_longer() {
+        // ⛔⛔ **THE THING THAT MAKES IT A BBD.** The clock sets the delay, the
+        // clock has to be filtered out, so a long delay is a dark delay. A
+        // model that kept its bandwidth at 400 ms would be a digital delay with
+        // a noise floor painted on.
+        let brightness = |delay_ms: f64| -> f64 {
+            let mut line = bucket(RATE);
+            let delay = delay_ms / 1_000.0 * RATE;
+            line.set_delay(delay, 1_024);
+            let frames = 1 << 14;
+            let out: Vec<f64> = (0..frames)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let phase = core::f64::consts::TAU * 6_000.0 * n as f64 / RATE;
+                    line.process(0.5 * phase.sin(), delay)
+                })
+                .collect();
+            let mut peak = 0.0_f64;
+            for sample in &out[frames / 2..] {
+                peak = peak.max(sample.abs());
+            }
+            peak
+        };
+        let short = brightness(20.0);
+        let long = brightness(400.0);
+        assert!(
+            long < short * 0.5,
+            "6 kHz came through at {short:.4} at 20 ms and {long:.4} at 400 ms"
+        );
+    }
+
+    #[test]
+    fn a_bucket_line_delays_by_what_it_was_asked_for() {
+        // ⚠ The model is a model, but the delay is the delay: a producer sets
+        // 250 ms and hears the repeat a quarter of a second later.
+        let mut line = bucket(RATE);
+        let delay = 0.05 * RATE;
+        line.set_delay(delay, 1_024);
+        let frames = 8_192;
+        let out: Vec<f64> = (0..frames)
+            .map(|n| line.process(if n == 64 { 1.0 } else { 0.0 }, delay))
+            .collect();
+        let (peak, _) = out
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+            .expect("something came out");
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let expected = 64 + delay as usize;
+        assert!(
+            peak.abs_diff(expected) < 64,
+            "a 50 ms delay peaked at {peak} where {expected} was asked for"
+        );
+    }
+
+    #[test]
+    fn the_clock_whine_stays_where_it_was_set() {
+        // ⛔ § 2's acceptance for `Spool`: **the clock whine at least 70 dB
+        // down**. ⚠ It is injected before the reconstruction filter, which is
+        // where it happens in the part — so the filter attenuates it further,
+        // and this asserts the floor rather than an exact level.
+        let mut line = bucket(RATE);
+        let delay = 0.02 * RATE;
+        line.set_delay(delay, 1_024);
+        line.set_whine_db(-80.0);
+        let frames = 1 << 14;
+        let mut peak = 0.0_f64;
+        for _ in 0..frames {
+            peak = peak.max(line.process(0.0, delay).abs());
+        }
+        let db = 20.0 * peak.max(1e-30).log10();
+        assert!(db < -70.0, "the whine reached {db:.1} dBFS on silence");
+    }
     use super::*;
 
     const RATE: f64 = 48_000.0;
