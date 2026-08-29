@@ -125,6 +125,19 @@ pub enum ChannelKind {
     Master,
 }
 
+/// ⛔ **One of Ronin's own devices on a strip**, as the graph needs it.
+///
+/// ⚠ **Stock only.** A hosted plugin renders in its own process through
+/// `ronin-host` and reaches the mix another way; what it contributes here is
+/// its declared latency, which is what [`Channel::device_latency`] carries.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StockSlot {
+    /// Which device — a `ronin_dsp::registry` `type_id`.
+    pub type_id: String,
+    /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
+    pub params: Vec<f64>,
+}
+
 /// One mixer channel.
 #[derive(Clone, Debug)]
 pub struct Channel {
@@ -212,6 +225,13 @@ pub struct Channel {
     /// ⛔ **How much delay this channel's device chain introduces**, in frames —
     /// TASK-072.
     ///
+    /// ⛔ **The stock devices on this strip, in render order** — Phase 7.
+    ///
+    /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
+    /// loaded and keeps its latency in the compensation, and the project side
+    /// filters here so a bypassed device costs no CPU while still costing its
+    /// samples. See [`Self::device_latency`].
+    pub chain: Vec<StockSlot>,
     /// ⛔ **The sum of every device on the strip, including the block a
     /// sandboxed plugin runs behind.** `ronin_host::sandbox::Sandbox::
     /// latency_samples` already adds that block, so what arrives here is the
@@ -245,6 +265,7 @@ impl Channel {
             player: None,
             notes: None,
             automation: None,
+            chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
         }
@@ -281,6 +302,13 @@ pub enum SoloMode {
 /// The mixer.
 #[derive(Clone, Debug)]
 pub struct Mixer {
+    /// ⛔ **The rate the stock devices are built for** — Phase 7.
+    ///
+    /// ⚠ **A filter designed at the wrong rate is at the wrong frequency**, so
+    /// this is set by the engine when the stream opens rather than defaulted
+    /// and hoped for. 48 kHz until it is told, which is right on most machines
+    /// and wrong on the rest — see [`Mixer::set_sample_rate`].
+    sample_rate: f64,
     channels: Vec<Channel>,
     master: ChannelId,
     next_id: u32,
@@ -308,11 +336,28 @@ pub enum RouteError {
 }
 
 impl Mixer {
+    /// ⛔ **Tell the mixer what rate its devices will run at.**
+    ///
+    /// ⚠ It takes effect on the next [`Self::to_graph`], because a device's
+    /// filters are designed when it is built. The engine calls this before it
+    /// publishes the first plan.
+    pub fn set_sample_rate(&mut self, sample_rate: f64) {
+        self.sample_rate = sample_rate.clamp(8_000.0, 768_000.0);
+    }
+
+    /// The rate its devices are built for.
+    #[must_use]
+    pub const fn sample_rate(&self) -> f64 {
+        self.sample_rate
+    }
+
     /// A mixer with one master channel and nothing else.
     #[must_use]
     pub fn new() -> Self {
         let master = ChannelId(0);
         Self {
+            // ⚠ 48 kHz until the engine says otherwise — see `set_sample_rate`.
+            sample_rate: 48_000.0,
             channels: vec![Channel {
                 id: master,
                 kind: ChannelKind::Master,
@@ -328,6 +373,7 @@ impl Mixer {
                 player: None,
                 notes: None,
                 automation: None,
+                chain: Vec::new(),
                 device_latency: 0,
                 sends: Vec::new(),
             }],
@@ -382,6 +428,7 @@ impl Mixer {
             player: None,
             notes: None,
             automation: None,
+            chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
         });
@@ -884,9 +931,41 @@ impl Mixer {
                     }
                 })
                 .collect();
-            channel_latency[index] = arriving.saturating_add(channel.device_latency);
+            let summed = builder.add(NodeKind::Sum, &aligned);
 
-            let pre_node = builder.add(NodeKind::Sum, &aligned);
+            // ⛔⛔ **THE STRIP'S OWN DEVICES, RENDERED** — Phase 7.
+            //
+            // ▶ **This is the line whose absence would have made `ronin-dsp` a
+            // mechanism with no caller**, in exactly the shape this project has
+            // now found four times: seventy-five devices, a registry, a
+            // parameter model and a gate suite, and not one sample of audio
+            // going through any of them in the shipped application. The comment
+            // that used to sit here said "Phase 7 puts stock devices here"; it
+            // does, and `tests/a_stock_device_is_audible.rs` is what stops it
+            // quietly stopping.
+            //
+            // ⚠ **Between the sum and the fader**, which is where an insert
+            // goes: a pre-fader send taps the sum, so it taps the strip's
+            // devices too, and the fader moves what they produced rather than
+            // what they were given.
+            let mut pre_node = summed;
+            let mut stock_latency = 0_u32;
+            for slot in &channel.chain {
+                // ⚠ A device this build does not have leaves the audio path
+                // alone — the missing-device placeholder behaviour a hosted
+                // plugin already has, and the honest answer for one of the 60
+                // that are declared and not written.
+                if let Some((node, latency)) = builder.add_stock_device(
+                    pre_node,
+                    &slot.type_id,
+                    &slot.params,
+                    self.sample_rate,
+                    max_frames,
+                ) {
+                    pre_node = node;
+                    stock_latency = stock_latency.saturating_add(latency);
+                }
+            }
             // ⛔ **The fader is where this channel is metered.** The meter slot is
             // the channel's own index, so every strip has one — not just the
             // master. Metering the device buffer instead was the Phase Gate 2
@@ -901,6 +980,16 @@ impl Mixer {
             // itself yet (Phase 7 puts stock devices here and a sandboxed
             // plugin renders through `ronin-host`), so the delay is *declared*
             // and the compensation is real even while the chain is not.
+            // ⛔ **Measured, not declared, for anything the graph actually
+            // runs.** `device_latency` carries what this graph does NOT render
+            // — a sandboxed plugin, or a device this build does not have — and
+            // `stock_latency` is what the devices above reported when they were
+            // built. Adding the project's figure for a stock device as well
+            // would compensate it twice.
+            channel_latency[index] = arriving
+                .saturating_add(channel.device_latency)
+                .saturating_add(stock_latency);
+
             let curve = channel.automation.map(|curve| builder.add_curve(curve));
             let post_node = builder.add_metered(
                 NodeKind::Gain {
@@ -971,7 +1060,13 @@ impl Mixer {
         builder.add(NodeKind::Emit { channel: 0 }, &[left_node]);
         builder.add(NodeKind::Emit { channel: 1 }, &[right_node]);
 
-        builder.build(max_frames)
+        // ⛔ **The plan is told the rate its devices were BUILT at**, here,
+        // rather than being told separately by whoever publishes it. Two places
+        // setting one number is two places that can drift, and the drift would
+        // be a filter designed at 48 kHz reporting itself as running at 96.
+        let mut plan = builder.build(max_frames)?;
+        plan.set_sample_rate(self.sample_rate);
+        Ok(plan)
     }
 }
 

@@ -227,6 +227,26 @@ pub enum NodeKind {
         /// Which of the plan's delay lines to run this through.
         line: u32,
     },
+    /// ⛔ **Runs one of Ronin's own devices** — Phase 7.
+    ///
+    /// ⛔ **This is the node whose absence would have made all of `ronin-dsp`
+    /// a mechanism with no caller.** Seventy-five devices, a registry, a
+    /// parameter model and a gate suite are worth nothing in the shipped
+    /// application until a block of audio goes through one, and this is where
+    /// it does. See [`crate::rack`].
+    ///
+    /// ⚠ **An INDEX, not the device**, for the same reason `Gain::automation`
+    /// and `Delay::line` are: `NodeKind` is `Copy` and read out of the step
+    /// list once per node per block, and a device is a great deal larger than
+    /// a `u32`.
+    ///
+    /// ⚠ A slot the rack does not have passes its input through unchanged
+    /// rather than panicking — the rule every other slot-holding node here
+    /// already follows.
+    Device {
+        /// Which of the plan's [`crate::rack::DeviceRack`] slots to run.
+        slot: u32,
+    },
 }
 
 /// ⛔ **The most note events one span may deliver.**
@@ -281,7 +301,11 @@ pub enum BuildError {
 }
 
 /// Builds a plan. ⛔ Off the audio thread, always.
-#[derive(Clone, Debug, Default)]
+///
+/// ⚠ **Not `Clone` since Phase 7.** It holds the device rack, and a device is
+/// not `Clone` and must not be: two copies of a reverb are two different tails
+/// and only one of them is the one the producer heard.
+#[derive(Debug, Default)]
 pub struct GraphBuilder {
     nodes: Vec<NodeSpec>,
     /// ⛔ **The automation curves this plan will carry** — TASK-058.
@@ -296,6 +320,9 @@ pub struct GraphBuilder {
     /// reason: the lines are allocated once, at build, on the thread that is
     /// allowed to allocate.
     delays: Vec<u32>,
+    /// ⛔ **The stock devices this plan will run**, indexed by
+    /// `NodeKind::Device::slot`. Built here, off the audio thread.
+    rack: crate::rack::DeviceRack,
 }
 
 impl GraphBuilder {
@@ -332,6 +359,48 @@ impl GraphBuilder {
     #[must_use]
     pub fn delay_count(&self) -> usize {
         self.delays.len()
+    }
+
+    /// ⛔⛔ **THE ONE DOOR TO A STOCK DEVICE IN THE GRAPH.**
+    ///
+    /// Builds the device named by `type_id`, sets its controls, puts it in the
+    /// rack and adds the node that runs it — and answers **the latency it
+    /// declared**, so the caller can write that back where the compensation
+    /// reads it.
+    ///
+    /// ▶ **Why one function and not three.** Phase Gate 6 found that
+    /// plugin-delay compensation had never once happened: every piece was
+    /// right, `chain::set_latency` was the write-back, and it had no callers.
+    /// The fix that generalises is a door — a single place that loads a device
+    /// AND reports its latency in the same breath, so the two cannot come
+    /// apart. `tests/one_door_to_a_stock_device.rs` asserts this is the only
+    /// place `ronin_dsp::registry::build` is called outside its own crate.
+    ///
+    /// ⚠ `None` when the device is not in this build — a `Declared` one, or a
+    /// name from a later version. The caller leaves the chain's audio path
+    /// alone, which is the missing-device placeholder behaviour a hosted
+    /// plugin already has.
+    pub fn add_stock_device(
+        &mut self,
+        input: NodeId,
+        type_id: &str,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+    ) -> Option<(NodeId, u32)> {
+        let mut device = ronin_dsp::registry::build(type_id, sample_rate, max_block)?;
+        for (index, value) in params.iter().enumerate() {
+            device.set_param(index, *value);
+        }
+        let latency = device.latency_samples();
+        let slot = self.rack.push(device);
+        Some((self.add(NodeKind::Device { slot }, &[input]), latency))
+    }
+
+    /// How many stock devices this plan will run.
+    #[must_use]
+    pub fn device_count(&self) -> usize {
+        self.rack.len()
     }
 
     /// Adds a node and returns its id.
@@ -377,7 +446,10 @@ impl GraphBuilder {
     /// project file, and none of them can reach the audio thread — which is the
     /// point of doing all of this here.
     #[allow(clippy::too_many_lines)]
-    pub fn build(&self, max_frames: usize) -> Result<RenderPlan, BuildError> {
+    /// ⚠ **`&mut self` since Phase 7**, because the plan takes ownership of the
+    /// device rack. A device is not `Clone` and must not be: two copies of a
+    /// reverb are two different tails.
+    pub fn build(&mut self, max_frames: usize) -> Result<RenderPlan, BuildError> {
         if self.nodes.len() > MAX_NODES {
             return Err(BuildError::TooManyNodes(self.nodes.len()));
         }
@@ -487,6 +559,14 @@ impl GraphBuilder {
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
             note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            // ⛔ Moved into the plan, not cloned: a device is not `Clone` and
+            // must not be — two copies of a reverb are two different tails.
+            rack: core::mem::take(&mut self.rack),
+            // ⚠ 48 kHz and 120 bpm until told otherwise, and the engine tells
+            // it on the first block — see `set_sample_rate` and `set_tempo`.
+            sample_rate: 48_000.0,
+            tempo_bpm: 120.0,
+            device_scratch: vec![0.0; frames].into_boxed_slice(),
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
@@ -634,6 +714,23 @@ pub struct RenderPlan {
     /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
     /// because the audio thread allocates nothing (Build Philosophy §3).
     note_scratch: Vec<crate::notes::NoteEvent>,
+    /// ⛔ The stock devices [`NodeKind::Device`] runs — Phase 7.
+    rack: crate::rack::DeviceRack,
+    /// ⛔ **What the devices are told about the session.**
+    ///
+    /// ⚠ The rate is fixed for the plan's life — a rate change reopens the
+    /// stream and rebuilds — but the tempo is not, so it is set per block by
+    /// whoever sets the span. A device that cached a tempo would be the second
+    /// opinion `Relay`'s sync control exists to avoid.
+    sample_rate: f64,
+    /// The session tempo at the start of this block.
+    tempo_bpm: f64,
+    /// ⛔ **One block widened to `f64`, for the devices.**
+    ///
+    /// ⚠ Allocated at build. The graph's buffers are `f32` and every device in
+    /// `ronin-dsp` runs in `f64` — see `crate::rack` for why — so a block is
+    /// widened on the way in and narrowed on the way out through this.
+    device_scratch: Box<[f64]>,
 }
 
 impl RenderPlan {
@@ -672,6 +769,34 @@ impl RenderPlan {
     /// forgotten by the rebuild.
     pub fn set_notes(&mut self, notes: std::sync::Arc<crate::notes::NoteBank>) {
         self.notes = Some(notes);
+    }
+
+    /// ⛔ **Tell the devices what rate they are running at.**
+    ///
+    /// ⚠ Called by the engine when the stream opens. A plan that was never told
+    /// runs its devices at 48 kHz, which is right on most machines and wrong on
+    /// the rest — so `engine` calls it rather than leaving the default to be
+    /// right by luck.
+    pub fn set_sample_rate(&mut self, sample_rate: f64) {
+        self.sample_rate = sample_rate;
+    }
+
+    /// The rate the devices are being told.
+    #[must_use]
+    pub const fn sample_rate(&self) -> f64 {
+        self.sample_rate
+    }
+
+    /// ⛔ **Tell the devices the session's tempo**, so a synced delay follows
+    /// it rather than a number somebody typed twice.
+    pub fn set_tempo(&mut self, tempo_bpm: f64) {
+        self.tempo_bpm = tempo_bpm;
+    }
+
+    /// What is in the rack, in slot order. ⚠ For a gate, not the audio thread.
+    #[must_use]
+    pub fn device_type_ids(&self) -> Vec<&'static str> {
+        self.rack.type_ids()
     }
 
     /// Tells the plan whether the transport is rolling.
@@ -856,6 +981,49 @@ impl RenderPlan {
                                 // slot-holding node follows.
                                 None => self.scratch[out_base..out_base + frames]
                                     .copy_from_slice(&self.delay_scratch[..frames]),
+                            }
+                        }
+                        None => self.scratch[out_base..out_base + frames].fill(0.0),
+                    }
+                }
+                NodeKind::Device { slot } => {
+                    // ⛔⛔ **THIS IS WHERE A STOCK DEVICE MAKES A SOUND.**
+                    //
+                    // ⚠ The input is copied into the plan's own scratch first,
+                    // for the reason `NodeKind::Delay` gives at length: input
+                    // and output live in the same flat array, and handing a
+                    // device two ranges of it would be borrowing one field
+                    // twice. Here the copy also does the `f32` to `f64`
+                    // widening the devices need, so it costs nothing extra.
+                    let context = ronin_dsp::device::Context {
+                        sample_rate: self.sample_rate,
+                        tempo_bpm: self.tempo_bpm,
+                        playhead_ticks: self.span_from,
+                        rolling: self.rolling,
+                        ..ronin_dsp::device::Context::default()
+                    };
+                    let in_base = self.steps[index]
+                        .inputs
+                        .first()
+                        .map(|buffer| buffer.0 as usize * stride);
+                    match in_base {
+                        Some(in_base) => {
+                            for (slot_index, sample) in
+                                self.device_scratch[..frames].iter_mut().enumerate()
+                            {
+                                *sample = f64::from(self.scratch[in_base + slot_index]);
+                            }
+                            self.rack.process(
+                                slot as usize,
+                                &mut self.device_scratch[..frames],
+                                context,
+                            );
+                            for (slot_index, sample) in
+                                self.device_scratch[..frames].iter().enumerate()
+                            {
+                                #[allow(clippy::cast_possible_truncation)]
+                                let narrowed = *sample as f32;
+                                self.scratch[out_base + slot_index] = narrowed;
                             }
                         }
                         None => self.scratch[out_base..out_base + frames].fill(0.0),

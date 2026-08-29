@@ -1,0 +1,224 @@
+//! ⛔⛔ **THE GATE FOR THE MOST REPEATED DEFECT IN THIS PROJECT'S HISTORY.**
+//!
+//! ▶ Four times in three phases a whole mechanism has been correct with nothing
+//! assembling it, and every time the suite was green:
+//!
+//! - Phase Gate 3 — the mixer edited a project nothing committed.
+//! - Phase Gate 4 — four features with no control that could reach them.
+//! - Phase Gate 5 — a published plan the arrangement never rendered from.
+//! - Phase Gate 6 — plugin-delay compensation that had **never once
+//!   happened**: `pdc.rs` did the arithmetic, `NodeKind::Delay` applied it, a
+//!   null test cancelled to exactly zero, and in the shipped application no
+//!   `Delay` node was ever built because the write-back had no callers.
+//!
+//! `ronin-dsp` is the obvious candidate for the fifth: a registry of
+//! seventy-five devices, a parameter model, a gate suite of its own — and not
+//! one sample of audio going through any of it in the application.
+//!
+//! ⛔ **So this test drives the real seam.** A project track, through
+//! `ronin_app::mixer`'s projection, into `Mixer::to_graph`, into a
+//! `RenderPlan`, into `process` — and asserts the audio came out *changed by
+//! the device*. Every layer between the producer and the DSP is in the path,
+//! and any one of them going quiet fails this.
+//!
+//! ⚠ **Watched red.** Commenting out the `add_stock_device` loop in
+//! `Mixer::to_graph` fails `a_device_on_a_track_changes_the_audio` and
+//! `the_plan_reports_what_is_in_its_rack`; leaving the loop and dropping the
+//! `NodeKind::Device` arm from `RenderPlan::process` fails the first alone,
+//! which is the more interesting half — the plan would still *say* it had the
+//! device.
+
+// ⚠ An integration test binary links the whole crate's dependency list —
+// see the note in `audio_thread.rs`.
+use cpal as _;
+use midir as _;
+use serde as _;
+use thiserror as _;
+use ts_rs as _;
+
+use ronin_audio::graph::MAX_BLOCK_FRAMES;
+use ronin_audio::meter::Meters;
+use ronin_audio::mixer::{ChannelKind, Mixer, StockSlot};
+
+/// The rate everything here runs at.
+const RATE: f64 = 48_000.0;
+
+/// A mixer with one track carrying `chain`, at unity, routed to the master.
+fn session(chain: Vec<StockSlot>) -> Mixer {
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(RATE);
+    let track = mixer.add(ChannelKind::Track, "Bass");
+    // ⚠ `match` rather than `expect`: `allow-expect-in-tests` covers `#[test]`
+    // functions and `#[cfg(test)]` modules, and an integration test's free
+    // helper is neither — the note `audio_thread.rs` already carries.
+    match mixer.get_mut(track) {
+        Some(strip) => strip.chain = chain,
+        None => panic!("the channel that was just added is not there"),
+    }
+    mixer
+}
+
+/// Renders `frames` of `signal` through `mixer` and answers the left output.
+fn render(mixer: &Mixer, signal: &[f32]) -> Vec<f32> {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    let meters = Meters::new(8);
+    let mut out = Vec::with_capacity(signal.len());
+    let block = 128;
+    for chunk in signal.chunks(block) {
+        // ⚠ The track has no input lane and no player, so the signal is fed in
+        // as a captured device input on lane 0 — which is the same path a live
+        // input takes, and the only one that does not need a worker thread.
+        let mut input = vec![0.0_f32; chunk.len()];
+        input.copy_from_slice(chunk);
+        let mut output = vec![0.0_f32; chunk.len() * 2];
+        let rendered = plan.process(&input, 1, &mut output, 2, chunk.len(), &meters);
+        for frame in 0..rendered {
+            out.push(output[frame * 2]);
+        }
+    }
+    out
+}
+
+/// A sine of `freq_hz`, `frames` long, at amplitude 0.5.
+fn sine(freq_hz: f64, frames: usize) -> Vec<f32> {
+    (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * freq_hz * n as f64 / RATE;
+            #[allow(clippy::cast_possible_truncation)]
+            let sample = (0.5 * phase.sin()) as f32;
+            sample
+        })
+        .collect()
+}
+
+/// The peak of the settled half of a rendered block.
+fn settled_peak(signal: &[f32]) -> f32 {
+    let from = signal.len() / 2;
+    signal[from..]
+        .iter()
+        .fold(0.0_f32, |acc, sample| acc.max(sample.abs()))
+}
+
+#[test]
+fn a_device_on_a_track_changes_the_audio() {
+    // ⛔ **The one that matters.** `Hilt` with an 18 dB low-shelf cut at 600 Hz,
+    // on a 100 Hz tone: if the device runs, the tone is most of the way gone.
+    let mut mixer = session(vec![StockSlot {
+        type_id: "hilt".to_owned(),
+        // low shelf gain, low shelf frequency — see `ronin_dsp` `Hilt`'s panel
+        // order, which its own test pins to the registry.
+        params: vec![16.0, -18.0, 600.0],
+    }]);
+    // The track has to be monitoring a live input for the capture node to exist.
+    let id = mixer
+        .channels()
+        .iter()
+        .find(|channel| channel.kind == ChannelKind::Track)
+        .map(|channel| channel.id)
+        .expect("a track");
+    {
+        let strip = mixer.get_mut(id).expect("a track");
+        strip.input = Some(0);
+        strip.monitor = true;
+    }
+
+    let signal = sine(100.0, 8_192);
+    let with_device = render(&mixer, &signal);
+
+    let mut bare = mixer.clone();
+    bare.get_mut(id).expect("a track").chain.clear();
+    let without_device = render(&bare, &signal);
+
+    let cut = settled_peak(&with_device);
+    let flat = settled_peak(&without_device);
+    assert!(
+        flat > 0.2,
+        "the bare path was silent, so the comparison means nothing: {flat}"
+    );
+    assert!(
+        cut < flat * 0.35,
+        "the device did not change the audio: {flat} became {cut}"
+    );
+}
+
+#[test]
+fn the_plan_reports_what_is_in_its_rack() {
+    let mixer = session(vec![
+        StockSlot {
+            type_id: "hilt".to_owned(),
+            params: Vec::new(),
+        },
+        StockSlot {
+            type_id: "vise".to_owned(),
+            params: Vec::new(),
+        },
+    ]);
+    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    assert_eq!(plan.device_type_ids(), ["hilt", "vise"]);
+    assert!((plan.sample_rate() - RATE).abs() < f64::EPSILON);
+}
+
+#[test]
+fn a_declared_device_leaves_the_audio_path_alone_rather_than_silencing_it() {
+    // ⚠ Sixty of the seventy-five are declared and not written. One of them on
+    // a track must be a device that does nothing — not a track that does
+    // nothing, which is what a naive "insert a node whatever happens" would
+    // give.
+    let mixer = session(vec![StockSlot {
+        type_id: "chamber".to_owned(),
+        params: Vec::new(),
+    }]);
+    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    assert!(plan.device_type_ids().is_empty());
+}
+
+#[test]
+fn a_device_name_this_build_does_not_have_is_not_a_broken_plan() {
+    // ⚠ A `.ronin` file from a later version. It must open.
+    let mixer = session(vec![StockSlot {
+        type_id: "a-device-from-2027".to_owned(),
+        params: Vec::new(),
+    }]);
+    assert!(mixer.to_graph(MAX_BLOCK_FRAMES).is_ok());
+}
+
+#[test]
+fn a_devices_declared_latency_reaches_the_compensation() {
+    // ⛔ **Phase Gate 6's defect, in the shape it would take here.** `Shear` at
+    // its default oversampling declares a latency; the graph must build a
+    // `Delay` line to level the other tracks against it, and the number must
+    // be the one the device reported rather than a zero nobody wrote back.
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(RATE);
+    let driven = mixer.add(ChannelKind::Track, "Driven");
+    let clean = mixer.add(ChannelKind::Track, "Clean");
+    let _ = clean;
+    mixer.get_mut(driven).expect("a track").chain = vec![StockSlot {
+        type_id: "shear".to_owned(),
+        params: Vec::new(),
+    }];
+
+    let declared = ronin_dsp::registry::build("shear", RATE, MAX_BLOCK_FRAMES)
+        .expect("built")
+        .latency_samples();
+    assert!(declared > 0, "the fixture device is not latent");
+
+    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    let lines: Vec<u32> = plan
+        .steps()
+        .iter()
+        .filter_map(|step| match step.kind {
+            ronin_audio::graph::NodeKind::Delay { line } => Some(line),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        !lines.is_empty(),
+        "no compensation line was built for a latent stock device"
+    );
+}

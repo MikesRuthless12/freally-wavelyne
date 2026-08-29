@@ -521,12 +521,48 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
         // been opened has no state, and inventing one here would be a preset
         // the plugin did not write.
         state: Vec::new(),
+        // ⛔ **A STOCK device's defaults ARE known, and they go in here.**
+        //
+        // ⚠ **This is not the same decision as `state` above and the
+        // difference matters.** A plugin's state is opaque and only the plugin
+        // can write one, so inventing it would be a lie. A stock device's
+        // controls are `DeviceSpec::params`, which this build compiled in — so
+        // writing them is recording what the producer will actually see and
+        // hear, and leaving them empty would make the first parameter move
+        // look like a change from zero.
+        params: stock_defaults(descriptor),
         preset_name: None,
-        // ⚠ Filled in the first time the sandbox reports it — see
-        // `chain::set_latency`. Zero until then, which under-compensates by
-        // exactly one plugin for exactly one block.
-        latency_samples: 0,
+        // ⛔ **A STOCK device's latency is known NOW, and Phase Gate 6 is why
+        // this line exists.** `chain::set_latency` was the write-back for a
+        // plugin's reported figure and it had no callers, so plugin-delay
+        // compensation had never once happened in the shipped application. A
+        // stock device does not need to be asked: the registry can build one
+        // and it declares its latency straight away, so the compensation is
+        // right from the block it is added on rather than from the block after.
+        latency_samples: stock_latency(descriptor),
     }
+}
+
+/// The compiled-in defaults of a stock device, or empty for a hosted plugin.
+fn stock_defaults(descriptor: &ronin_host::device::DeviceDescriptor) -> Vec<f64> {
+    if descriptor.format != PluginFormat::Stock {
+        return Vec::new();
+    }
+    ronin_dsp::registry::find(&descriptor.identity.uid)
+        .map(ronin_dsp::device::DeviceSpec::defaults)
+        .unwrap_or_default()
+}
+
+/// The declared latency of a stock device, or zero for a hosted plugin.
+///
+/// ⚠ Built and dropped: constructing one is the only honest way to ask, and
+/// this happens once, when a producer drops the device on a track.
+fn stock_latency(descriptor: &ronin_host::device::DeviceDescriptor) -> u32 {
+    if descriptor.format != PluginFormat::Stock {
+        return 0;
+    }
+    ronin_dsp::registry::build(&descriptor.identity.uid, 48_000.0, 512)
+        .map_or(0, |device| device.latency_samples())
 }
 
 #[cfg(test)]
@@ -601,6 +637,7 @@ mod tests {
             domain: Domain::Audio,
             enabled: true,
             state: Vec::new(),
+            params: Vec::new(),
             preset_name: None,
             latency_samples: latency,
         }

@@ -389,7 +389,11 @@ pub struct DeviceSpec {
     pub status: Status,
     /// Its controls, **in panel order** — § 3.4, *"the Controls column of every
     /// spec row is the layout."*
-    #[ts(type = "ParamSpec[]")]
+    // ⚠ `as` rather than `type`: `#[ts(type = "...")]` writes the text and
+    // nothing else, so the generated file said `ParamSpec[]` with no import of
+    // `ParamSpec` and did not compile. `as` tells ts-rs what the shape IS, so it
+    // emits the import too.
+    #[ts(as = "Vec<ParamSpec>")]
     pub params: &'static [ParamSpec],
 }
 

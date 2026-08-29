@@ -37,6 +37,7 @@ use ronin_project::track::{Track, TrackKind};
 use ronin_project::{ops, AuthorId, MidiSourceId, NoteId, TrackId};
 
 // ⚠ Workspace dependencies this test does not use.
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use serde as _;

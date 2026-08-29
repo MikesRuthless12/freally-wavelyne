@@ -49,6 +49,11 @@ ronin-project.workspace = true
 # application binary cannot open somebody else's shared library at all.
 ronin-host.workspace = true
 
+# ⛔ **The stock devices' registry.** `ronin-app` needs it for two things and
+# both are seams: what a dropped stock device's defaults and latency are, and
+# which chain entries the render graph will run itself.
+ronin-dsp.workspace = true
+
 # ⚠ `SessionError` — a read-only project refusing an edit is a different thing
 # from a gesture that changed nothing, and the seam has to say which.
 thiserror.workspace = true

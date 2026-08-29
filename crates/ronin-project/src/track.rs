@@ -98,6 +98,19 @@ pub struct Device {
     /// bounds-checked before it reaches an allocator.
     #[ts(type = "number[]")]
     pub state: Vec<u8>,
+    /// ⛔ **A stock device's controls**, in its `DeviceSpec::params` order.
+    ///
+    /// ▶ **Two representations because they are two different things.** A
+    /// stock device's state is a handful of numbers — which is what lets
+    /// TASK-084 put it in a line somebody pastes into Discord. A hosted
+    /// plugin's is [`Self::state`]: an opaque vendor blob, routinely megabytes,
+    /// which no serialiser could make pasteable without truncating it.
+    ///
+    /// ⚠ **`serde(default)`, so every project written before Phase 7 loads.**
+    /// An empty list means "the defaults", which is what a device a producer
+    /// added and did not touch actually is.
+    #[serde(default)]
+    pub params: Vec<f64>,
     /// Which preset it is showing, when it knows.
     pub preset_name: Option<String>,
     /// How much delay it introduces, for graph-wide compensation.
@@ -469,6 +482,7 @@ mod tests {
             domain,
             enabled: true,
             state: Vec::new(),
+            params: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }
@@ -495,6 +509,7 @@ mod tests {
             domain,
             enabled: true,
             state: Vec::new(),
+            params: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         };

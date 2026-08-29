@@ -37,6 +37,7 @@ use ronin_audio::pdc::{compensate, LatencyNode};
 // the note in `audio_thread.rs`.
 use cpal as _;
 use midir as _;
+use ronin_dsp as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;

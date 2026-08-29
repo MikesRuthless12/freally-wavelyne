@@ -582,7 +582,15 @@ fn start_audio() -> Audio {
                         // mixer and never reached the plan: the device came back
                         // playing at the old gain while the strip showed the new
                         // one, until some other control happened to republish.
-                        if let Ok(mixer) = mixer_for_thread.lock() {
+                        if let Ok(mut mixer) = mixer_for_thread.lock() {
+                            // ⛔ **The rate the device ACTUALLY opened at, not
+                            // the one that was asked for** — Phase 7. A stock
+                            // device's filters are designed when it is built,
+                            // so a mixer that had not been told would put every
+                            // EQ band and every delay time at the wrong
+                            // frequency on any machine that is not 48 kHz —
+                            // and it would sound almost right, which is worse.
+                            mixer.set_sample_rate(f64::from(engine.sample_rate()));
                             if let Ok(slot) = scheduler_for_thread.lock() {
                                 if let Some(scheduler) = slot.as_ref() {
                                     if let Ok(plan) =
