@@ -10,9 +10,58 @@ verified but not published.
 
 ## [Unreleased]
 
-**Plugin hosting** (Phase 6) is at the top; **the editors** (Phase 5) and **the
-arrangement view and the project underneath it** (Phases 3 and 4, the whole
-`v0.2.0` rung) are below.
+**Ronin's own devices** (Phase 7, in progress) is at the top, then **plugin
+hosting** (Phase 6), **the editors** (Phase 5) and **the arrangement view and
+the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — Ronin's own devices (Phase 7, IN PROGRESS)
+
+⛔ **Fifteen of the seventy-five are built.** The roster is 75 and the honest
+figure is what `ronin_dsp::registry::implemented_count()` answers; both numbers
+are asserted in the code so neither can drift from a document. The other sixty
+appear in the browser named and greyed, with no controls at all — a control
+list without the DSP that gives its numbers meaning would be invented ranges
+that look authoritative.
+
+**The fifteen:** `Whetstone` and `Hilt` (equalisers), `Vise`, `Weld`, `Parry`
+and `Ceiling` (dynamics), `Shear`, `Triode`, `Rasp` and `Fold` (drive), `Peen`
+and `Quench` (shaping), `Relay` and `Veer` (time), `Edge` (filter).
+
+- **They make a sound in the application, not only in a test.** A device on a
+  track is built when the render plan is, runs between the strip's sum and its
+  fader — where an insert goes — and the delay it declares is what every other
+  track is levelled against. ⛔ There is exactly one place a stock device can
+  be constructed, and it hands back the latency in the same call, so the two
+  cannot come apart.
+- **A panel you can actually turn.** One shell for every device so they read as
+  a family, and one panel drawn from the device's own description. ⛔ The panel
+  never formats a number: it is handed the string the DSP's own formatter made,
+  so the readout cannot disagree with what you will hear.
+- **Controls that behave like controls.** 270° of travel, a drag ratio matched
+  to a hand, `Shift` for fine — which shows you the decimal it bought — a grip
+  zone that is fine near the centre and coarse at the rim, detents that
+  **resist rather than snap** so a bipolar control can still be set to +0.3 dB,
+  `Alt`-click and double-click to reset, the wheel, full keyboard, and a drag
+  that keeps tracking when it leaves the panel.
+- **Every device says what it costs you.** A device with a latency shows it, in
+  samples and milliseconds, on its own panel.
+
+⚠ **What is not built, said plainly.**
+
+- **Sixty devices.** The instruments, the note devices, the seventeen signature
+  devices and thirteen of the core effects are declared and not written.
+- **`Whetstone` has four bands and no linear-phase path**, where its
+  specification asks for twelve and both phase modes.
+- **The analyser, the gain-reduction trace and the metering displays.** The
+  measurement layer underneath them is built and calibrated — a −20 dBFS sine
+  at 1 kHz reads −20 dB — and nothing draws it yet.
+- **Five devices are blocked rather than unwritten.** `Stance`, `Chamber`,
+  `Foil`, `Coil` and `Shoal` are stereo, and the render graph has no stereo
+  node: every node has one buffer and the pan law is applied only at the
+  master. Two mono instances would be a widener that cannot widen.
+- **The control labels are in English on every panel in every language.**
+  Translating them is a translation pass rather than a code change, and adding
+  English text to seventeen catalogs is precisely what the locale gate forbids.
 
 ### Added — plugin hosting (Phase 6)
 
