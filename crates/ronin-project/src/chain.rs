@@ -251,6 +251,40 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
     Some(next)
 }
 
+/// The chain with one of a device's controls moved.
+///
+/// ⚠ `None` if the device is not in this chain, or if `index` is past what any
+/// device could have — [`MAX_DEVICE_PARAMS`], which is a bound against a file
+/// claiming a device with four billion controls, not a product limit.
+#[must_use]
+pub fn with_param(
+    chain: &DeviceChain,
+    id: DeviceId,
+    index: usize,
+    value: f64,
+) -> Option<DeviceChain> {
+    if index >= MAX_DEVICE_PARAMS {
+        return None;
+    }
+    let position = chain.devices.iter().position(|device| device.id == id)?;
+    let mut next = chain.clone();
+    let params = &mut next.devices[position].params;
+    if params.len() <= index {
+        params.resize(index + 1, 0.0);
+    }
+    params[index] = value;
+    Some(next)
+}
+
+/// ⛔ **The most controls one device may have.**
+///
+/// ⛔ **A bound against untrusted input, NOT a product limit** — the same
+/// distinction [`MAX_CHAIN_LENGTH`] draws. A `.ronin` file is untrusted (§ 2.7)
+/// and `with_param` grows the list to fit the index it is given, so without
+/// this an operation naming control four billion is an allocation of thirty-two
+/// gigabytes. ⚠ The widest panel in the roster has twenty controls.
+pub const MAX_DEVICE_PARAMS: usize = 256;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Gestures
 // ─────────────────────────────────────────────────────────────────────────────
@@ -290,6 +324,29 @@ pub fn set_enabled(track: &Track, id: DeviceId, enabled: bool) -> Option<Gesture
 #[must_use]
 pub fn set_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<Gesture> {
     Some(with_chain(track, with_state(&track.chain, id, state)?))
+}
+
+/// ⛔ **Move one of a stock device's controls** — Phase 7.
+///
+/// ▶ **One operation, so one undo step**, exactly as every other gesture in
+/// this module: a producer who nudges a threshold and changes their mind gets
+/// it back with `Ctrl+Z` like everything else. ⚠ And it goes through
+/// `replace_track` rather than a `TrackField`, for the reason at the top of
+/// this file — the scalars a producer *drags* are deliberately a short list,
+/// and a device's controls are compound.
+///
+/// ⚠ **The list is grown to fit rather than refused.** A device whose
+/// parameters were never written — one added before Phase 7, or one whose file
+/// omitted them — has an empty `params`, and moving control 5 has to work
+/// rather than being ignored. The gap is filled with the caller's own value
+/// only at `index`; everything below it stays zero, which the device then
+/// clamps to its own default.
+#[must_use]
+pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Option<Gesture> {
+    Some(with_chain(
+        track,
+        with_param(&track.chain, id, index, value)?,
+    ))
 }
 
 /// Store a plugin's reported latency back into the project.

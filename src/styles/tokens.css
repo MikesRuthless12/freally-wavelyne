@@ -190,6 +190,19 @@
   --text-body: 0.9375rem; /* Body */
   --text-small: 0.8125rem; /* Track names, device labels */
 
+  /* ⛔ **The device grid's column** — `build-stock-plugins-prompts.md` § 3.4.
+   *
+   * ▶ *"A single column grid, `--device-col` wide, with devices sized in whole
+   * columns. Panels are 4, 6, 8 or 12 columns. Nothing between."* Seventy-five
+   * devices laid out ad hoc is seventy-five devices to learn; one column width
+   * is what makes a producer who has learned one panel have learned the set.
+   *
+   * ⚠ 4.5rem is a 44 px knob with its label and its readout under it, plus the
+   * air either side. Below that a knob cannot be gripped — `product-vision.md`
+   * § Component philosophy puts the floor at 28 px and this is comfortably
+   * above it. */
+  --device-col: 4.5rem;
+
   /* ⛔ --text-micro is for numbers and never for sentences, and it is never
    * combined with --color-text-3. */
   --text-micro: 0.6875rem;

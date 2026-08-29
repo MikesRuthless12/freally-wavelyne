@@ -52,6 +52,7 @@
     "latency": "{{samples}} muestras · {{ms}} ms",
     "locate": "Localizar…",
     "missing": "{{name}} no está en este equipo. Todo lo que ajustaste sigue aquí.",
+    "noControls": "Este dispositivo no tiene controles.",
     "noEditor": "Este dispositivo no tiene ventana propia.",
     "noTrack": "Selecciona una pista para ver sus dispositivos.",
     "open": "Abrir",

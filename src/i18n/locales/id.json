@@ -52,6 +52,7 @@
     "latency": "{{samples}} sampel · {{ms}} ms",
     "locate": "Cari…",
     "missing": "{{name}} tidak ada di mesin ini. Semua pengaturanmu masih tersimpan.",
+    "noControls": "Perangkat ini tidak memiliki kontrol.",
     "noEditor": "Perangkat ini tidak punya jendela sendiri.",
     "noTrack": "Pilih trek untuk melihat perangkatnya.",
     "open": "Buka",

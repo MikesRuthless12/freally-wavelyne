@@ -24,6 +24,7 @@ pub mod arrangement;
 pub mod crash;
 pub mod editor;
 pub mod mixer;
+pub mod panel;
 pub mod playback;
 pub mod plugins;
 pub mod prefs;

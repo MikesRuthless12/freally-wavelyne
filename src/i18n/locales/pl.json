@@ -52,6 +52,7 @@
     "latency": "{{samples}} próbek · {{ms}} ms",
     "locate": "Znajdź…",
     "missing": "Nie ma {{name}} na tym komputerze. Wszystkie twoje ustawienia nadal tu są.",
+    "noControls": "To urządzenie nie ma regulatorów.",
     "noEditor": "To urządzenie nie ma własnego okna.",
     "noTrack": "Wybierz ścieżkę, aby zobaczyć jej urządzenia.",
     "open": "Otwórz",

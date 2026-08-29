@@ -613,8 +613,12 @@ mod tests {
     fn a_logarithmic_control_puts_the_middle_at_the_geometric_mean() {
         // ⚠ The point of the taper: 20 Hz to 20 kHz puts 632 Hz at the centre
         // of the travel, not 10 kHz. A linear one is a filter nobody can set.
+        // ⚠ **The same figure, to the same precision, as the panel's own test
+        // asserts** — `src/components/devices/panel.test.tsx`. Two languages,
+        // one answer; a tolerance loose enough to hide a disagreement would be
+        // two tests rather than one agreement.
         let middle = FREQ.from_travel(0.5);
-        assert!((middle - 632.45).abs() < 0.1, "{middle}");
+        assert!((middle - 632.455_532_033_675_9).abs() < 1e-6, "{middle}");
     }
 
     #[test]

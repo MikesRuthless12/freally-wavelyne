@@ -52,6 +52,7 @@
     "latency": "{{samples}} campioni · {{ms}} ms",
     "locate": "Individua…",
     "missing": "{{name}} non è su questa macchina. Tutte le tue impostazioni sono ancora qui.",
+    "noControls": "Questo dispositivo non ha comandi.",
     "noEditor": "Questo dispositivo non ha una finestra propria.",
     "noTrack": "Seleziona una traccia per vedere i suoi dispositivi.",
     "open": "Apri",

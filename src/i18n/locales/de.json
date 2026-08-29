@@ -52,6 +52,7 @@
     "latency": "{{samples}} Samples · {{ms}} ms",
     "locate": "Suchen …",
     "missing": "{{name}} ist auf diesem Rechner nicht vorhanden. Alle deine Einstellungen sind weiterhin da.",
+    "noControls": "Dieses Gerät hat keine Regler.",
     "noEditor": "Dieses Gerät hat kein eigenes Fenster.",
     "noTrack": "Wähle eine Spur, um ihre Geräte zu sehen.",
     "open": "Öffnen",

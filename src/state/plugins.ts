@@ -22,6 +22,8 @@
 
 import { create } from 'zustand';
 
+import type { DevicePanelView } from '../bindings/DevicePanelView';
+
 import type { PluginsState } from '../bindings/PluginsState';
 import type { RackView } from '../bindings/RackView';
 import type { SeamState } from '../bindings/SeamState';
@@ -58,6 +60,16 @@ interface RackStore {
    * *why* it will not take something before the drop rather than after it.
    */
   readonly picked?: { readonly uid: string; readonly domain: string } | undefined;
+  /**
+   * ⛔ **The open device's panel** — Phase 7.
+   *
+   * ⚠ One at a time, on purpose: a rack of twelve panels is a scroll, and the
+   * thing a producer looks at the rack *for* is the order. The same argument
+   * `collapsed` already makes.
+   */
+  readonly panel: DevicePanelView | undefined;
+  /** Which device the open panel belongs to. */
+  readonly panelFor: string | undefined;
 }
 
 const EMPTY_RACK: RackView = {
@@ -69,7 +81,12 @@ const EMPTY_RACK: RackView = {
   drops: [],
 };
 
-export const useRack = create<RackStore>(() => ({ view: EMPTY_RACK, collapsed: false }));
+export const useRack = create<RackStore>(() => ({
+  view: EMPTY_RACK,
+  collapsed: false,
+  panel: undefined,
+  panelFor: undefined,
+}));
 
 /** Take an answer from the plugins seam. */
 function absorbPlugins(state: PluginsState | undefined): void {
@@ -241,6 +258,49 @@ export async function setDeviceEnabled(
 export async function openDeviceEditor(track: string, device: string): Promise<void> {
   const answer = await callBackendResult<null>('device_open_editor', { track, device });
   if (answer.error !== undefined) useRack.setState({ refusal: answer.error });
+}
+
+/**
+ * ⛔ **Open one of Ronin's own devices' panels** — Phase 7.
+ *
+ * ⚠ **`null` is an answer, not a failure.** A hosted plugin opens its own
+ * window and a device this build does not have is a placeholder in the rack;
+ * both come back `null`, and the rack simply does not draw a panel.
+ */
+export async function openDevicePanel(track: string, device: string): Promise<void> {
+  const answer = await callBackendResult<DevicePanelView | null>('device_panel', {
+    track,
+    device,
+  });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  useRack.setState({ panel: answer.value ?? undefined, panelFor: device });
+}
+
+/** Close whichever panel is open. */
+export function closeDevicePanel(): void {
+  useRack.setState({ panel: undefined, panelFor: undefined });
+}
+
+/**
+ * ⛔ **Move one of a device's controls.**
+ *
+ * ⚠ **The panel is re-read from the backend rather than patched here.** The
+ * value the DSP ends up with is clamped by `ParamSpec`, and the readout is
+ * formatted by it — so a panel that guessed the new state locally would be the
+ * second answer gate 8 exists to prevent. It is one round trip per knob
+ * movement, which is what every other gesture in the mixer already costs.
+ */
+export async function setDeviceParam(
+  track: string,
+  device: string,
+  index: number,
+  value: number,
+): Promise<void> {
+  absorb(await callBackend<SeamState>('device_set_param', { track, device, index, value }));
+  await openDevicePanel(track, device);
 }
 
 /** ⛔ FR-042's *Reload*: throw a crashed plugin away and load it again. */

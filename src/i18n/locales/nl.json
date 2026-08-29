@@ -52,6 +52,7 @@
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Zoeken…",
     "missing": "{{name}} staat niet op deze machine. Al je instellingen zijn er nog.",
+    "noControls": "Dit apparaat heeft geen regelaars.",
     "noEditor": "Dit apparaat heeft geen eigen venster.",
     "noTrack": "Selecteer een spoor om de apparaten te zien.",
     "open": "Openen",

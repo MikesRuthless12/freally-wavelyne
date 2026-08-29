@@ -52,6 +52,7 @@
     "latency": "{{samples}} 个采样 · {{ms}} 毫秒",
     "locate": "定位…",
     "missing": "这台机器上没有 {{name}}。你的所有设置都还在。",
+    "noControls": "此设备没有控件。",
     "noEditor": "这个设备没有自己的窗口。",
     "noTrack": "选择一条轨道以查看它的设备。",
     "open": "打开",

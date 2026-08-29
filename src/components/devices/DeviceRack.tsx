@@ -21,14 +21,17 @@ import { useTranslation } from 'react-i18next';
 
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
+  closeDevicePanel,
   gapRefusal,
   locateDevice,
   moveDevice,
   openDeviceEditor,
+  openDevicePanel,
   refreshRack,
   reloadDevice,
   removeDevice,
   setDeviceEnabled,
+  setDeviceParam,
   setRackCollapsed,
   useRack,
 } from '../../state/plugins';
@@ -36,6 +39,7 @@ import { useMixer } from '../../state/seam';
 
 import { ChainDropTarget } from './ChainDropTarget';
 import { DeviceCardView } from './DeviceCard';
+import { DevicePanel } from './DevicePanel';
 
 export function DeviceRack() {
   const { t } = useTranslation();
@@ -47,11 +51,16 @@ export function DeviceRack() {
   const collapsed = useRack((state) => state.collapsed);
   const refusal = useRack((state) => state.refusal);
   const picked = useRack((state) => state.picked);
+  const panel = useRack((state) => state.panel);
+  const panelFor = useRack((state) => state.panelFor);
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
   useEffect(() => {
     void refreshRack(track);
+    // ⚠ A panel belongs to a device on a track, so changing track closes it.
+    // Leaving it open would draw one track's device over another's rack.
+    closeDevicePanel();
   }, [track]);
 
   if (track === null) {
@@ -150,10 +159,35 @@ export function DeviceRack() {
               dragging={dragging === card.id || over === card.id}
               onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
               onRemove={(id) => void removeDevice(track, id)}
-              onOpenEditor={(id) => void openDeviceEditor(track, id)}
+              // ⛔ **`Open` means two different things and the device decides
+              //     which.** One of Ronin's own opens its panel in the rack;
+              //     a hosted plugin opens its OWN window, because that window
+              //     is the vendor's and drawing our own controls over it would
+              //     be a second opinion about the plugin's state.
+              onOpenEditor={(id) => {
+                if (card.badge === 'STOCK') {
+                  if (panelFor === id) {
+                    closeDevicePanel();
+                  } else {
+                    void openDevicePanel(track, id);
+                  }
+                } else {
+                  void openDeviceEditor(track, id);
+                }
+              }}
               onReload={(id) => void reloadDevice(track, id)}
               onLocate={(id) => void locateDevice(track, id)}
             />
+            {/* ⛔ **The panel, under the card it belongs to.** One at a time —
+                see `RackStore.panel` for why. */}
+            {panel !== undefined && panelFor === card.id ? (
+              <DevicePanel
+                panel={panel}
+                enabled={card.enabled}
+                onBypass={(enabled) => void setDeviceEnabled(track, card.id, enabled)}
+                onParam={(at, value) => void setDeviceParam(track, card.id, at, value)}
+              />
+            ) : null}
             <ChainDropTarget
               index={index + 1}
               group={PLUGIN_DRAG_GROUP}

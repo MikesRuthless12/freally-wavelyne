@@ -370,3 +370,131 @@
   gap: var(--space-1);
   min-width: 0;
 }
+
+/* ── ⛔ THE DEVICE SHELL — `build-stock-plugins-prompts.md` § 3.1 ────────────
+ *
+ * ▶ One shell, every device, so the set reads as a family rather than as a
+ * folder. § 3.1 is the whole specification and this is it in CSS.
+ *
+ * ⛔ **Tokens, never pixels or hex** (§ 3.2). A hard-coded `#1a1a1a` breaks the
+ * light theme, and the light theme is not optional.
+ *
+ * ⛔ **ONE LIGHT SOURCE, TOP-LEFT, FIXED** (§ 3.2). Every recess and every
+ * raised cap in every panel casts its shadow the same way. ▶ It is what makes a
+ * panel read as a physical object, it costs nothing but discipline, and a
+ * single control lit from the wrong side undoes it for the whole panel.
+ */
+
+.ronin-device {
+  /* ⛔ `relative`, and every layer inside it is positioned. The build guide
+     records `.stage__error` sitting invisible behind an `inset: 0` sibling for
+     a whole phase; seventy-five panels with canvas layers is that trap
+     seventy-five times, so it is settled here once. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* ⚠ Anodised aluminium under diffuse light: a very slight vertical luminance
+     gradient and NOTHING else. No noise texture, no brushed-metal bitmap, no
+     screws — § 3.0's resolution is realistic in BEHAVIOUR, modern in form. */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface-2) 96%, white 4%),
+    var(--color-surface-2)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-block-start: var(--space-2);
+  overflow: hidden;
+}
+
+/* ⚠ Bypassed reads as *dimmed*, not as hidden: the device is still loaded and
+   still delaying the track, and a panel that vanished would say otherwise. */
+.ronin-device[data-enabled='false'] {
+  opacity: 0.55;
+}
+
+/* ── The header: fixed height, identical on all seventy-five ─────────────── */
+
+.ronin-device-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  min-height: 2rem;
+}
+
+/* ⚠ A state, not an animation — § 3.6, "no motion on the audio-critical
+   readouts". */
+.ronin-device-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-text-3);
+  flex: 0 0 auto;
+}
+
+.ronin-device-dot[data-enabled='true'] {
+  background: var(--color-signal);
+}
+
+.ronin-device-name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-device-bypass {
+  /* ⚠ `inline-end`, not `right` — § 3.4, RTL is real. */
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+
+/* ── The body: § 3.4's grid ─────────────────────────────────────────────── */
+
+.ronin-device-body {
+  padding: var(--space-3);
+}
+
+/* ⛔ **A single column grid**, and devices sized in whole columns. Panels are
+   4, 6, 8 or 12 columns; nothing between. ▶ Seventy-five devices laid out ad
+   hoc is seventy-five devices to learn. */
+.ronin-device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--device-col), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.ronin-device-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* ⚠ Units are NEVER translated — § 3.4 puts dB, Hz, ms and % in `PRESERVED`,
+   because a producer reading a German panel still expects `dB`. */
+.ronin-device-unit {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-text-3);
+  /* ⛔ Tabular figures, so a value does not shimmy as it counts — § 3.2. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The footer: only where there is something honest to report ──────────── */
+
+.ronin-device-footer {
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}

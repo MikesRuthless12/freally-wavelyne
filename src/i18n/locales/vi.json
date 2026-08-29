@@ -52,6 +52,7 @@
     "latency": "{{samples}} mẫu · {{ms}} ms",
     "locate": "Tìm…",
     "missing": "{{name}} không có trên máy này. Mọi thiết lập của bạn vẫn còn.",
+    "noControls": "Thiết bị này không có nút điều khiển.",
     "noEditor": "Thiết bị này không có cửa sổ riêng.",
     "noTrack": "Chọn một track để xem thiết bị của nó.",
     "open": "Mở",

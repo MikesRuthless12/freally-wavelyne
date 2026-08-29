@@ -52,6 +52,7 @@
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Locate…",
     "missing": "{{name}} is not on this machine. Everything you set is still here.",
+    "noControls": "This device has no controls.",
     "noEditor": "This device has no window of its own.",
     "noTrack": "Select a track to see its devices.",
     "open": "Open",

@@ -3169,6 +3169,65 @@ fn device_set_enabled(
     commit_and_reproject(&audio, &project, gesture)
 }
 
+/// ⛔ **One of Ronin's own devices, as its panel needs it** — Phase 7.
+///
+/// ⚠ `None` for a hosted plugin, which opens its own window through
+/// `device_open_editor`, and for a stock device this build does not have — the
+/// rack already draws that as a named placeholder, which says more than an
+/// empty panel would.
+#[tauri::command]
+fn device_panel(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+) -> Result<Option<ronin_app::panel::DevicePanelView>, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let rate = session_rate(&audio);
+    with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        Ok(found
+            .chain
+            .devices
+            .iter()
+            .find(|device| device.id == device_id)
+            .and_then(|found| ronin_app::panel::device_panel(found, rate)))
+    })?
+}
+
+/// ⛔ **Move one of a stock device's controls** — Phase 7.
+///
+/// ⛔ **One operation, so one undo step**, like every other gesture in the
+/// rack. ⚠ The value is NOT clamped here: `ParamSpec::clamp` does it once, at
+/// the edge, inside the device — and `panel::device_panel` clamps what it draws
+/// from the same function, so the readout reflects the clamp rather than
+/// disagreeing with it.
+#[tauri::command]
+fn device_set_param(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    index: usize,
+    value: f64,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        let found = session
+            .project()
+            .track(track_id)
+            .ok_or_else(|| "that track is not in this project".to_owned())?;
+        ronin_project::chain::set_param(found, device_id, index, value)
+            .ok_or_else(|| "that device does not have that control".to_owned())
+    })??;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
 /// ⛔ **Open a hosted plugin's own window** — TASK-071.
 ///
 /// ⚠ Loads the sandbox if it is not loaded. A producer who presses *Open* on a
@@ -4267,6 +4326,8 @@ fn main() {
             plugins_unblock,
             device_rack,
             device_add,
+            device_panel,
+            device_set_param,
             device_remove,
             device_move,
             device_set_enabled,

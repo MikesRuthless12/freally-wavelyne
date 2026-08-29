@@ -1,0 +1,101 @@
+/**
+ * ⛔⛔ **ONE SHELL, EVERY DEVICE** — `build-stock-plugins-prompts.md` § 3.1.
+ *
+ * ▶ *"One shell, 75 devices, so they read as a family — the single thing that
+ * decides whether the set looks designed or assembled."* A device that drew its
+ * own chassis would be the first of seventy-five that each look slightly
+ * different, and nobody would be able to say when it happened.
+ *
+ * ## What is on it, top to bottom
+ *
+ * - **Chassis** — one surface, one radius, one border, a background that is a
+ *   *token*. ⛔ No noise texture, no brushed-metal bitmap, no screws: § 3.0's
+ *   resolution is *realistic in behaviour, modern in form*.
+ * - **Header** — the name, an activity dot, and bypass. Fixed height, identical
+ *   on all seventy-five.
+ * - **Body** — the device's own controls, on § 3.4's grid.
+ * - **Footer** — ⛔ **only where the device has something honest to report.**
+ *   § 3.1: *"a device with a latency shows it. Hiding it in a manual is how a
+ *   producer discovers their drums are late."*
+ *
+ * ⛔ **The chassis is `position: relative` and every layer inside it is
+ * positioned.** `build-prompts-guide.md` records `.stage__error` sitting
+ * invisible behind an FX layer for a whole phase because it was a static
+ * sibling of an `inset: 0` element. Seventy-five panels with canvas layers is
+ * that trap seventy-five times, so it is settled here once.
+ */
+
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+export interface DeviceShellProps {
+  /** What it is called. */
+  readonly name: string;
+  /** Plain English, for the header's title attribute. */
+  readonly whatItIs: string;
+  /** Whether it is switched on. */
+  readonly enabled: boolean;
+  /** ⛔ Bypass, which is not remove — the device stays loaded and stays late. */
+  readonly onBypass: (enabled: boolean) => void;
+  /** Its declared delay, in frames. ⚠ Shown when it is not zero. */
+  readonly latencySamples: number;
+  /**
+   * The same delay in milliseconds.
+   *
+   * ⚠ **Computed by the backend, not divided here.** A rate of zero — a panel
+   * drawn before any audio device has opened — is an ordinary state, and this
+   * file dividing by it would print `Infinity ms`.
+   */
+  readonly latencyMs: number;
+  /** The device's own controls. */
+  readonly children: ReactNode;
+  readonly testId?: string;
+}
+
+export function DeviceShell({
+  name,
+  whatItIs,
+  enabled,
+  onBypass,
+  latencySamples,
+  latencyMs,
+  children,
+  testId,
+}: DeviceShellProps) {
+  const { t } = useTranslation();
+
+  return (
+    <section className="ronin-device" data-enabled={enabled} data-testid={testId} aria-label={name}>
+      <header className="ronin-device-header">
+        {/* ⚠ The activity dot is a state, not an animation: § 3.6, "no motion
+            on the audio-critical readouts". It is dim when bypassed. */}
+        <span className="ronin-device-dot" data-enabled={enabled} aria-hidden="true" />
+        <h3 className="ronin-device-name" title={whatItIs}>
+          {name}
+        </h3>
+        <button
+          type="button"
+          className="ronin-device-bypass"
+          aria-pressed={!enabled}
+          onClick={() => onBypass(!enabled)}
+        >
+          {t('devices.bypass')}
+        </button>
+      </header>
+
+      <div className="ronin-device-body">{children}</div>
+
+      {/* ⛔ Only when there is something honest to report. A footer that said
+          "0 samples" on every device would be noise, and noise is what a
+          producer learns to stop reading. */}
+      {latencySamples > 0 && (
+        <footer className="ronin-device-footer" data-testid="device-latency">
+          {t('devices.latency', {
+            samples: latencySamples,
+            ms: latencyMs.toFixed(2),
+          })}
+        </footer>
+      )}
+    </section>
+  );
+}

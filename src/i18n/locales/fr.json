@@ -52,6 +52,7 @@
     "latency": "{{samples}} échantillons · {{ms}} ms",
     "locate": "Localiser…",
     "missing": "{{name}} n’est pas sur cette machine. Tous vos réglages sont toujours là.",
+    "noControls": "Cet appareil n'a aucune commande.",
     "noEditor": "Cet appareil n’a pas de fenêtre à lui.",
     "noTrack": "Sélectionnez une piste pour voir ses appareils.",
     "open": "Ouvrir",
