@@ -58,7 +58,13 @@ export function DeviceCardView({
   const { t } = useTranslation();
 
   return (
-    <li
+    // ⚠ **An `<article>`, not an `<li>`.** The rack already wraps each card in
+    // an `<li className="ronin-chain-slot">` that also holds the card's drop
+    // gap — and since Phase 7 its panel — so a card that was itself an `<li>`
+    // made an `<li>` inside an `<li>`. That is invalid, React said so on every
+    // render, and a screen reader announces the list length wrong because of
+    // it. The list item is the SLOT; the card is what is in it.
+    <article
       className="ronin-device-card"
       data-testid={`device-card-${card.id}`}
       data-index={index}
@@ -158,6 +164,6 @@ export function DeviceCardView({
           {t('devices.remove')}
         </button>
       </div>
-    </li>
+    </article>
   );
 }

@@ -55,4 +55,23 @@ travel: number,
 /**
  * ⛔ **The number the DSP is using**, formatted by the DSP's own formatter.
  */
-readout: string, };
+readout: string, 
+/**
+ * ⛔ **The same number with one more decimal**, for while `Shift` is down.
+ *
+ * ⚠ § 3.3: *"the readout gains a decimal place so the producer can see the
+ * precision they just bought."* Both strings come from the same formatter,
+ * so the fine one cannot say something the coarse one contradicts.
+ */
+readoutFine: string, 
+/**
+ * ⛔ **Where this control resists**, or `None`.
+ *
+ * ⚠ **Decided here rather than guessed by the panel.** A control detents
+ * where a producer needs to find a place by feel, and that is its default
+ * when the default sits inside the range rather than at an end — a
+ * bipolar gain centres at 0, a threshold from −60 to 0 has nothing to
+ * find. A panel inferring it from the numbers would infer it differently
+ * the first time a range changed.
+ */
+detent: number | null, };

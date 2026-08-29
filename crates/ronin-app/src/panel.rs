@@ -69,6 +69,21 @@ pub struct PanelParam {
     pub travel: f64,
     /// ⛔ **The number the DSP is using**, formatted by the DSP's own formatter.
     pub readout: String,
+    /// ⛔ **The same number with one more decimal**, for while `Shift` is down.
+    ///
+    /// ⚠ § 3.3: *"the readout gains a decimal place so the producer can see the
+    /// precision they just bought."* Both strings come from the same formatter,
+    /// so the fine one cannot say something the coarse one contradicts.
+    pub readout_fine: String,
+    /// ⛔ **Where this control resists**, or `None`.
+    ///
+    /// ⚠ **Decided here rather than guessed by the panel.** A control detents
+    /// where a producer needs to find a place by feel, and that is its default
+    /// when the default sits inside the range rather than at an end — a
+    /// bipolar gain centres at 0, a threshold from −60 to 0 has nothing to
+    /// find. A panel inferring it from the numbers would infer it differently
+    /// the first time a range changed.
+    pub detent: Option<f64>,
 }
 
 /// A stock device's whole panel.
@@ -113,9 +128,18 @@ const fn taper_name(taper: Taper) -> &'static str {
 fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
     let value = spec.clamp(value);
     let mut readout = String::new();
+    let mut readout_fine = String::new();
     // ⚠ Writing into a `String` cannot fail; the `Result` is `fmt::Write`'s and
     // is discarded rather than unwrapped, because there is nothing to report.
     let _ = spec.format_into(value, false, &mut readout);
+    let _ = spec.format_into(value, true, &mut readout_fine);
+    // ⚠ A selector has nothing to find by feel and nothing between its steps.
+    let detent =
+        if spec.unit == Unit::Choice || spec.default <= spec.min || spec.default >= spec.max {
+            None
+        } else {
+            Some(spec.default)
+        };
     PanelParam {
         id: spec.id.to_owned(),
         name: spec.name.to_owned(),
@@ -137,6 +161,8 @@ fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
         value,
         travel: spec.to_travel(value),
         readout,
+        readout_fine,
+        detent,
     }
 }
 
@@ -227,6 +253,43 @@ mod tests {
         assert_eq!(threshold.id, "threshold");
         assert_eq!(threshold.readout, "-18.0 dB");
         assert!((threshold.value - -18.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn a_control_gains_a_decimal_place_under_fine() {
+        // ⛔ § 3.3: "the readout gains a decimal place so the producer can see
+        // the precision they just bought."
+        let panel = device_panel_at(&stock("vise")).expect("a panel");
+        let threshold = &panel.params[0];
+        assert_eq!(threshold.readout, "-18.0 dB");
+        assert_eq!(threshold.readout_fine, "-18.00 dB");
+    }
+
+    #[test]
+    fn a_control_resists_where_a_producer_needs_to_find_a_place_by_feel() {
+        // ⚠ A bipolar gain centres; a threshold that defaults away from its
+        // ends still has a place worth finding; a selector has neither.
+        let peen = device_panel_at(&stock("peen")).expect("a panel");
+        let attack = &peen.params[0];
+        assert_eq!(attack.id, "attack");
+        assert_eq!(attack.detent, Some(0.0));
+
+        let vise = device_panel_at(&stock("vise")).expect("a panel");
+        let cell = vise
+            .params
+            .iter()
+            .find(|param| param.id == "cell")
+            .expect("a selector");
+        assert_eq!(cell.detent, None);
+
+        // ⚠ A Mix control defaults to 100 %, which is its maximum: there is
+        // nothing above it to come back from, so it does not resist.
+        let mix = vise
+            .params
+            .iter()
+            .find(|param| param.id == "mix")
+            .expect("a mix");
+        assert_eq!(mix.detent, None);
     }
 
     #[test]

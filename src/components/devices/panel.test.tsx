@@ -36,6 +36,8 @@ function param(over: Partial<PanelParam>): PanelParam {
     value: 0,
     travel: 0.8333333333333334,
     readout: '0.0 dB',
+    readoutFine: '0.00 dB',
+    detent: null,
     ...over,
   };
 }

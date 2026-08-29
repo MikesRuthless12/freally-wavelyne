@@ -87,8 +87,12 @@ function Control({
       // ⚠ A hundredth of the travel per arrow press, so a keyboard user can
       // cross a control in a hundred presses rather than in two thousand.
       step={0.01}
-      // ⛔ The readout the BACKEND made, not one this file could make. Gate 8.
-      format={() => param.readout}
+      // ⛔ The readouts the BACKEND made, not ones this file could make. Both
+      // come from one formatter, so the fine one cannot contradict the coarse.
+      format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+      // ⛔ § 3.3's detent, decided by the backend — see `PanelParam::detent`.
+      // ⚠ In TRAVEL, because that is what this knob's value is.
+      detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
       onChange={(travel) => onParam(index, valueFromTravel(param, travel))}
       testId={`param-${param.id}`}
     />
