@@ -77,6 +77,17 @@ impl ModelVoice {
         }
     }
 
+    /// ⛔ **Build whatever this model builds lazily**, off the audio thread.
+    ///
+    /// ⚠ Only the Signature engine has anything to do here: every other model
+    /// allocates all of its state in `new`. See [`crate::signature::
+    /// SignatureVoice::prime`] for why that matters.
+    pub fn prime(&mut self, p: &crate::patch::ModelParams, _rng: &mut crate::rng::Rng) {
+        if let ModelVoice::Signature(v) = self {
+            v.prime(&p.signature);
+        }
+    }
+
     pub fn set_sample_rate(&mut self, sr: f32) {
         match self {
             ModelVoice::Modal(v) => v.set_sample_rate(sr),

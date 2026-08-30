@@ -11,6 +11,7 @@
 //!
 //! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
 
+pub mod arrangement;
 pub mod automation;
 pub mod click;
 pub mod device;
@@ -18,6 +19,7 @@ pub mod engine;
 pub mod freeze;
 pub mod graph;
 pub mod latency;
+pub mod live;
 pub mod meter;
 pub mod midi;
 pub mod mixer;

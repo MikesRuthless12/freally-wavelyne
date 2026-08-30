@@ -10,11 +10,17 @@ verified but not published.
 
 ## [Unreleased]
 
-**Ronin's own devices** (Phase 7, in progress) is at the top, then **plugin
-hosting** (Phase 6), **the editors** (Phase 5) and **the arrangement view and
-the project underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+**Ronin's own devices** (Phase 7) is at the top, then **plugin hosting**
+(Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
+underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
-### Added — Ronin's own devices (Phase 7, IN PROGRESS)
+⚠ **Phases 6 and 7 both landed on `main` on 2026-08-29**, as merge commits
+`43785ad` and `7bb1ea1`. Together they are the `v0.3.0` rung — a DAW that hosts
+your plugins *and* has its own — and the rung is **not tagged yet**: it wants
+`REL-0.3.0`, the end-to-end release build, first. `v0.2.0` and `v0.2.5` are
+still untagged behind it.
+
+### Added — Ronin's own devices (Phase 7)
 
 ⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
 devices, four instruments and eleven of the seventeen signature devices —
@@ -37,6 +43,48 @@ look authoritative.
 `Turn`. **Percussion:** `Skin`, `Bronze`, `Sideband`.
 **Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
 `Skywave`, `Toll`, `Vault`, `Cleave`, `Strand`.
+
+### Added — every control, in every language (Phase 7)
+
+⛔⛔ **The panels speak all eighteen languages.** 319 distinct control labels
+across the 54 built devices, translated into every catalog Ronin ships — the
+last thing in Phase 7 that was still English everywhere.
+
+▶ **Industry convention, which is not the same as translating everything.**
+`Gain`, `Attack`, `Release`, `Threshold`, `Ratio`, `Low Cut` stay as they are in
+German, French, Spanish, Italian, Dutch and the rest, because that is what a
+producer reads on every other DAW they have opened — Cubase and Studio One ship
+German panels saying exactly those words. Rendering them as `Verstärkung`,
+`Ansprechzeit` and `Schwellwert` is correct German and **more** foreign, not
+less. ⚠ The plainly descriptive vocabulary — `Frequency`, `Level`, `Width`,
+`Length`, `Size`, `Noise`, `Material` — is translated everywhere.
+
+⚠ **Japanese, Korean, Chinese, Russian, Ukrainian, Arabic and Hindi keep no
+Latin text at all**, because their own DAWs do not: katakana `アタック`, hangul
+`어택`, `起音`, `Атака`. It is the same convention giving a different answer,
+and **not one of those seven appears in the kept-English list** — all 319 are
+checked in all seven.
+
+⛔ **The key is computed in Rust, from the label.** `Gain` is **one** string for
+the whole roster rather than the eleven it would be keyed per device, and a
+renamed control produces a key the locale gate calls missing instead of a panel
+that quietly falls back to English with every test still green.
+
+⚠ **The grid is composed from a per-language pattern, not written out sixty
+times.** `Band 1 Frequency` … `Band 4 Shape` and the four-band dynamics grid
+differ only in a digit or a band, so each language states its own word order
+once. ⛔ The first attempt used a single form per band and produced
+`Hoch Ratio Up`, `Высокие Соотношение вверх` and `Tief Decay` — all
+grammatically wrong. A band word that stands alone on a tone control is not the
+word that qualifies another noun: German needs `Höhen-` and a hyphen, Russian
+and Ukrainian need the **genitive** and go *after* the term. Both forms are now
+given separately.
+
+⚠ **`Look Ahead` and `Lookahead` were the same control spelled two ways** —
+three devices said one, two said the other. Unified on `Lookahead`, which is
+what the majority used and what modern limiters print. That is one fewer
+duplicate translation in eighteen languages, and a gate now refuses two labels
+that differ only in spacing or case.
 
 ### Added — sharing what you made (Phase 7, TASK-084 and TASK-084A)
 
@@ -434,13 +482,6 @@ that was not a limitation in a comment:
   `Chamber`, `Foil`, `Coil`, `Shoal` and `Vault` were waiting on a render graph
   with two channels rather than on anybody's time. That graph is here and
   `Stance` is built; the other five are now simply unwritten, like the rest.
-- **The control labels are in English on every panel in every language.**
-  Fifty-four built devices carry 525 control labels, 317 of them distinct, and
-  the locale gate requires exact key parity across all eighteen catalogs — so it
-  is 5 706 strings, all or nothing. Translating them is a translation pass
-  rather than a code change, and machine-inventing translations nobody can
-  verify would be worse than saying this. ⚠ No key is added at all, so parity
-  holds and the panel shows the specification's own English name.
 - **A chain preset cannot be dropped on a track from the file manager**, and the
   rack library it is the format for (200 first-party racks) is not written. What
   is built is the format, the save, the recall and the warnings — the menu asks

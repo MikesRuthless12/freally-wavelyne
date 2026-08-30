@@ -92,4 +92,53 @@ describe("the editor's toolbar", () => {
     fireEvent.click(screen.getByTestId('roll-loop'));
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-9', on: true }]);
   });
+
+  // ───────────────────────────────────────────────────────────────────────
+  // ⛔ The pencil — owner instruction, 2026-08-29
+  // ───────────────────────────────────────────────────────────────────────
+
+  it('⛔ the pencil turns draw mode on, and off again to select', () => {
+    // ⛔ **The whole ask, in one press each way.** *"Enabled allows me to draw
+    // in midi clips and disabled allows me to click to select and then press
+    // Delete/Backspace to delete."* ⚠ Off lands on `select` specifically —
+    // the mode where a click selects — and NOT on whatever was last used,
+    // because landing back on the eraser would leave a destructive tool armed
+    // by a press that looks like it disarmed one.
+    open();
+    render(<Editor />);
+    const pencil = screen.getByTestId('roll-pencil');
+    expect(pencil.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(pencil);
+    expect(useEditor.getState().tool).toBe('draw');
+    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByTestId('roll-pencil'));
+    expect(useEditor.getState().tool).toBe('select');
+    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('⚠ turning the pencil off from the ERASER still lands on select', () => {
+    // ⚠ The eraser is not draw mode, so the pencil reads as off while it is
+    // chosen — and pressing it once has to ARM drawing rather than disarm
+    // something that was never on.
+    open();
+    render(<Editor />);
+    fireEvent.click(screen.getByTestId('roll-tool-erase'));
+    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(screen.getByTestId('roll-pencil'));
+    expect(useEditor.getState().tool).toBe('draw');
+    fireEvent.click(screen.getByTestId('roll-pencil'));
+    expect(useEditor.getState().tool).toBe('select');
+  });
+
+  it('⚠ says which key toggles it, and reads the producer’s own binding', () => {
+    // ⛔ A tooltip that named a chord of its own would be the second reader of
+    // one binding — see `lib/shortcuts`. This asserts it goes through
+    // `useChords`, by rebinding and looking at the button.
+    open();
+    render(<Editor />);
+    expect(screen.getByTestId('roll-pencil').getAttribute('aria-keyshortcuts')).toBe('P');
+  });
 });

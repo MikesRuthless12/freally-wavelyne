@@ -72,6 +72,17 @@ export interface Frame {
   /** A marquee being dragged, in canvas pixels. */
   readonly marquee: { x0: number; y0: number; x1: number; y1: number } | null;
   /**
+   * ⛔ **The blank span the pencil is drawing right now** — owner instruction,
+   * 2026-08-29. In canvas pixels, spanning one track's row.
+   *
+   * ⚠ **Its own field rather than the marquee's**, even though both are a
+   * rectangle that follows a drag. They mean opposite things — one selects what
+   * is already there, the other says where something new will go — and drawing
+   * them identically would be the interface lying about which gesture is in
+   * flight.
+   */
+  readonly drawing: { x0: number; x1: number; top: number; height: number } | null;
+  /**
    * ⛔ **The blade stroke being drawn** — TASK-061, FR-020.
    *
    * ⚠ With the fade the stroke's angle is asking for, in milliseconds. § F-09
@@ -220,6 +231,7 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
   paintRecording(ctx, frame);
   paintPastEnd(ctx, frame);
   paintMarquee(ctx, frame);
+  paintDrawing(ctx, frame);
   paintBlade(ctx, frame);
   paintPlayhead(ctx, frame);
   ctx.restore();
@@ -455,6 +467,21 @@ function paintContent(
     paintNotes(ctx, frame, clip, outline, y, inner, colour);
     return;
   }
+  // ⛔ **A blank clip is a span waiting for a take** — owner instruction,
+  // 2026-08-29. ⚠ It is drawn as a dashed outline and NOT as an empty solid
+  // body, because an empty body is what a clip whose peaks have not been
+  // computed yet also looks like, and a producer must be able to tell "nothing
+  // recorded here" from "still loading the waveform".
+  if (clip.content === 'blank') {
+    ctx.save();
+    ctx.strokeStyle = colour;
+    ctx.globalAlpha = 0.7;
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left + 1.5, y + 0.5, Math.max(0, width - 3), Math.max(0, inner - 1));
+    ctx.restore();
+    return;
+  }
   const peaks = frame.peaks[clip.sourceId];
   if (peaks === undefined) return;
   paintWaveform(ctx, peaks, left, y, width, inner, colour);
@@ -601,6 +628,31 @@ function paintBlade(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.fillStyle = frame.palette.text;
   ctx.font = '11px sans-serif';
   ctx.fillText(`${stroke.ms} ms`, stroke.x1 + 8, stroke.y1 - 8);
+  ctx.restore();
+}
+
+/**
+ * ⛔ **The span the pencil is drawing**, while the pointer is still down.
+ *
+ * ⚠ Dashed and unfilled, matching what the committed clip will look like, so
+ * the gesture and its result read as the same thing. The marquee is filled;
+ * these two must not be confused at a glance.
+ */
+function paintDrawing(ctx: CanvasRenderingContext2D, frame: Frame): void {
+  const span = frame.drawing;
+  if (span === null) return;
+  const x = Math.min(span.x0, span.x1);
+  const w = Math.abs(span.x1 - span.x0);
+  if (w < 1) return;
+  ctx.save();
+  ctx.fillStyle = frame.palette.primary;
+  ctx.globalAlpha = 0.12;
+  ctx.fillRect(x, span.top, w, span.height);
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = frame.palette.primary;
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, span.top + 0.5, w, span.height - 1);
   ctx.restore();
 }
 

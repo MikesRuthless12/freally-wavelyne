@@ -43,6 +43,7 @@
 
 use std::collections::BTreeMap;
 
+use ronin_audio::arrangement::{ArrangementIndex, TrackAhead, MAX_POSITIONS};
 use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer, StockSlot};
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
@@ -535,6 +536,181 @@ pub fn armed_track(project: &Project) -> Option<TrackId> {
         .map(|track| track.id)
 }
 
+/// ⛔⛔ **THE SPAN A RECORDING IS ALLOWED TO WRITE INTO**, in subticks, or
+/// `None` for a track with nothing drawn on it.
+///
+/// ▶ **Owner instruction, 2026-08-29:** *"draw in a blank audio clip that i can
+/// use to fill with a recording in a loop so that you don't go over that loop
+/// point or the end of the audio clip when recording."*
+///
+/// ⛔ **`ronin_audio::record::Punch` has existed since Phase 2 and NOTHING HAS
+/// EVER SET ONE.** `should_write` reads it on the audio thread, refuses every
+/// frame outside it, and has its own tests; `Arm::set_punch` had no callers
+/// anywhere in the product. ⚠ **Sixth instance of this project's signature
+/// defect** — a whole mechanism, correct, with nothing calling it — and the
+/// gate that finds it is the same one every time: *what would a producer
+/// actually press?*
+///
+/// ## ⚠ The earliest blank clip, and only one
+///
+/// A track may carry several drawn spans. The punch is a single range in the
+/// engine, so this answers **the first one at or after `from`** — the one a
+/// producer is about to record into, rather than the union of all of them,
+/// which would arm a punch across a gap they deliberately left.
+///
+/// ⛔ **A blank clip that is already behind the playhead is not offered**, or
+/// arming a track would silently punch into a span recorded past an hour ago.
+#[must_use]
+pub fn punch_span(project: &Project, track: TrackId, from_tick: u64) -> Option<(u64, u64)> {
+    project
+        .clips_on(track)
+        .into_iter()
+        .filter(|clip| clip.content.is_blank())
+        // ⚠ Its END, so a span the playhead is already inside still counts —
+        // punching in halfway through a drawn bar is ordinary.
+        .filter(|clip| clip.start_tick + clip.length_ticks > from_tick)
+        .min_by_key(|clip| clip.start_tick)
+        .map(|clip| (clip.start_tick, clip.start_tick + clip.length_ticks))
+}
+
+/// ⛔⛔ **THE ARRANGEMENT, AS THE DEVICES THAT READ IT NEED IT.**
+///
+/// ▶ **This function is what makes Phase 7's headline claim true.**
+/// `ronin_dsp::device::Lookahead` — *"a plugin is told where the playhead is
+/// and never what is ahead of it"* — was never filled in by anything, so
+/// `Waypoint`, `Guard` and `Lantern` read all-`None` every block and were an
+/// ordinary compressor, gate and delay with a dead Look Ahead control. ⚠ Every
+/// gate stayed green because every gate hand-built its own `Lookahead`; not one
+/// asked whether a device ever *received* one.
+///
+/// ⛔ **In the audio mixer's CHANNEL order**, because that is the index a
+/// `NodeKind::Device` carries. ⚠ A track with no channel contributes nothing
+/// rather than shifting every later track's future by one — which is the bug a
+/// parallel array invites and the reason the channel index is looked up rather
+/// than counted.
+///
+/// ⚠ **Off the audio thread**, and it allocates freely: it runs when the
+/// arrangement changes, not per block.
+#[must_use]
+pub fn arrangement_index(
+    project: &Project,
+    projection: &Projection,
+    mixer: &Mixer,
+) -> ArrangementIndex {
+    // ⛔ **Sections are the project's markers**, shared by every track — a
+    // section boundary is a property of the song rather than of a lane.
+    let mut sections: Vec<u64> = project.markers().iter().map(|marker| marker.tick).collect();
+    sections.sort_unstable();
+    sections.dedup();
+    sections.truncate(MAX_POSITIONS);
+
+    let mut tracks = vec![TrackAhead::default(); mixer.channels().len()];
+    for track in project.tracks() {
+        let Some(index) = projection
+            .channel_of(track.id)
+            .and_then(|channel| mixer.index_of(channel))
+        else {
+            continue;
+        };
+        let Some(slot) = tracks.get_mut(index) else {
+            continue;
+        };
+
+        let clips = project.clips_on(track.id);
+        let mut starts: Vec<u64> = clips.iter().map(|clip| clip.start_tick).collect();
+
+        // ⛔ **Note-ONs, in absolute project ticks.** A note lives in a
+        // *source*, whose ticks are relative to the pattern; a placement puts it
+        // on the timeline. ⚠ Getting that conversion wrong would make `Guard`
+        // open at the right offset into the wrong bar.
+        let mut note_ons: Vec<u64> = Vec::new();
+        for clip in &clips {
+            let Some(source) = clip
+                .content
+                .midi_source()
+                .and_then(|id| project.midi_source(id))
+            else {
+                continue;
+            };
+            for note in source.notes.values() {
+                // ⚠ The clip's own offset: a clip trimmed from the left starts
+                // part-way into its pattern.
+                let Some(into) = note.start_tick.checked_sub(clip.content_offset_ticks) else {
+                    continue;
+                };
+                if into >= clip.length_ticks {
+                    continue;
+                }
+                note_ons.push(clip.start_tick.saturating_add(into));
+            }
+            if note_ons.len() > MAX_POSITIONS {
+                break;
+            }
+        }
+
+        starts.sort_unstable();
+        starts.dedup();
+        note_ons.sort_unstable();
+        note_ons.dedup();
+        // ⛔ **Cut short rather than unbounded, and it SAYS it was cut short.**
+        // A device that stopped looking ahead two thirds of the way through a
+        // long song would work in the verse and not in the outro, which is the
+        // kind of failure nobody reports as a bug.
+        let exhausted = starts.len() > MAX_POSITIONS || note_ons.len() > MAX_POSITIONS;
+        starts.truncate(MAX_POSITIONS);
+        note_ons.truncate(MAX_POSITIONS);
+
+        slot.clip_starts = starts.into_boxed_slice();
+        slot.note_ons = note_ons.into_boxed_slice();
+        slot.exhausted = exhausted;
+    }
+
+    // ⛔ **How loud each section is, from the gains a producer SET.** ⚠ Not a
+    // measurement — see `ronin_audio::arrangement`'s header for why nothing
+    // short of rendering the section knows its loudness, and why this is still
+    // worth having.
+    let section_levels = sections
+        .iter()
+        .map(|start| section_level_db(project, *start))
+        .collect::<Vec<f64>>();
+
+    ArrangementIndex {
+        // ⛔ **The project's seed, carried with its arrangement.** Six note
+        // devices read `context.seed` and it was always zero — see
+        // `ronin_audio::arrangement::ArrangementIndex::seed`.
+        seed: project.settings().seed,
+        sections: sections.into_boxed_slice(),
+        section_levels: section_levels.into_boxed_slice(),
+        tracks: tracks.into_boxed_slice(),
+    }
+}
+
+/// ⛔ **The mean clip gain across every track at `tick`**, in decibels.
+///
+/// ⚠ **A level a producer set, not one anything measured.** It moves in the
+/// right direction for the case `Waypoint` exists for — a chorus whose clips are
+/// pushed up — and says nothing at all about a chorus that is louder because it
+/// was played harder. Stated here rather than left to be discovered from a
+/// compressor that did not move.
+fn section_level_db(project: &Project, tick: u64) -> f64 {
+    let mut total = 0.0;
+    let mut count = 0_u32;
+    for track in project.tracks() {
+        for clip in project.clips_between(track.id, tick, tick.saturating_add(1)) {
+            if clip.muted {
+                continue;
+            }
+            total += f64::from(clip.gain_db);
+            count += 1;
+        }
+    }
+    if count == 0 {
+        0.0
+    } else {
+        total / f64::from(count)
+    }
+}
+
 /// ⛔ **The track selection moves to the NEXT one when a track is deleted** —
 /// owner's requirement, TASK-045C.
 ///
@@ -570,6 +746,114 @@ mod tests {
                 .expect("and it changed something");
         }
         (project, ids)
+    }
+
+    // ───────────────────────────────────────────────────────────────────
+    // ⛔ The punch a producer DRAWS — owner instruction, 2026-08-29
+    // ───────────────────────────────────────────────────────────────────
+
+    /// A named audio source that points at nothing on disk.
+    ///
+    /// ⚠ Enough for the model to accept a clip against it; nothing here plays.
+    fn source_named(
+        id: ronin_project::id::AudioSourceId,
+        name: &str,
+    ) -> ronin_project::source::AudioSource {
+        ronin_project::source::AudioSource {
+            id,
+            name: name.to_owned(),
+            path: None,
+            embedded: false,
+            channels: 2,
+            sample_rate: 48_000,
+            frames: 96_000,
+            peaks_chunk: None,
+            sha256: [0; 32],
+        }
+    }
+
+    /// A blank clip on `track`, from `start` for `length` ticks.
+    fn draw_blank(project: &mut Project, track: TrackId, start: u64, length: u64, at: i64) {
+        project
+            .commit(
+                ops::add_clip(ops::blank_clip(track, start, length, "Take")),
+                at,
+            )
+            .expect("a drawn span is a valid clip")
+            .expect("and it changed something");
+    }
+
+    #[test]
+    fn a_drawn_blank_clip_is_the_span_the_recorder_may_write_into() {
+        // ⛔⛔ **THE WHOLE FEATURE.** *"Draw in a blank audio clip that i can
+        // use to fill with a recording … so that you don't go over that loop
+        // point or the end of the audio clip when recording."* The span comes
+        // from the rectangle, and `record::should_write` refuses every frame
+        // outside it.
+        let (mut project, ids) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        let track = ids[0];
+        assert_eq!(punch_span(&project, track, 0), None);
+
+        draw_blank(&mut project, track, 3_840, 7_680, 1);
+        assert_eq!(punch_span(&project, track, 0), Some((3_840, 3_840 + 7_680)));
+    }
+
+    #[test]
+    fn a_track_with_nothing_drawn_on_it_records_without_a_punch() {
+        // ⚠ **`None` and not a span covering everything.** A punch that always
+        // existed would make "record from here to the end" a special case of
+        // itself, and the first bug would be an off-by-one at the end of the
+        // timeline that nobody could turn off.
+        let (mut project, ids) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        let track = ids[0];
+        let source = ronin_project::id::AudioSourceId::new();
+        project
+            .commit(ops::add_audio_source(source_named(source, "Kick")), 1)
+            .expect("a source is valid")
+            .expect("and it changed something");
+        project
+            .commit(
+                ops::add_clip(ops::audio_clip(track, source, 0, 1_920, "Kick")),
+                2,
+            )
+            .expect("an audio clip is valid")
+            .expect("and it changed something");
+
+        // ⛔ An ordinary audio clip is NOT a punch range. Only a blank one is.
+        assert_eq!(punch_span(&project, track, 0), None);
+    }
+
+    #[test]
+    fn the_first_span_ahead_wins_and_a_finished_one_is_not_offered() {
+        // ⚠ A track may carry several drawn spans and the engine holds ONE
+        // punch. Offering the union would arm a punch across a gap the producer
+        // deliberately left; offering a span already behind the playhead would
+        // punch into a bar recorded an hour ago.
+        let (mut project, ids) = project_with(&[(TrackKind::Audio, "Vocal")]);
+        let track = ids[0];
+        draw_blank(&mut project, track, 0, 1_920, 1);
+        draw_blank(&mut project, track, 7_680, 1_920, 2);
+
+        assert_eq!(punch_span(&project, track, 0), Some((0, 1_920)));
+        // ⚠ Inside the first span still answers the first span — punching in
+        // halfway through a drawn bar is ordinary.
+        assert_eq!(punch_span(&project, track, 960), Some((0, 1_920)));
+        // ⛔ Past its end, the next one.
+        assert_eq!(punch_span(&project, track, 1_920), Some((7_680, 9_600)));
+        // ⛔ Past every one of them, nothing.
+        assert_eq!(punch_span(&project, track, 9_600), None);
+    }
+
+    #[test]
+    fn a_span_drawn_on_another_track_does_not_bound_this_one() {
+        // ⛔ **ANOTHER track.** The failure this catches is a query that forgot
+        // its track filter,
+        // which looks completely right in a one-track project.
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Audio, "Gtr")]);
+        draw_blank(&mut project, ids[1], 3_840, 1_920, 1);
+        assert_eq!(punch_span(&project, ids[0], 0), None);
+        assert_eq!(punch_span(&project, ids[1], 0), Some((3_840, 5_760)));
     }
 
     #[test]

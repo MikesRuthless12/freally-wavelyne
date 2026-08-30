@@ -565,6 +565,12 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
         // hear, and leaving them empty would make the first parameter move
         // look like a change from zero.
         params: stock_defaults(descriptor),
+        // ⛔ **Sized to the device's slots and every one empty**, so a sampler
+        // added to a track has somewhere to put a sound before it has one. ⚠ A
+        // list sized here rather than grown on the first drop means the panel
+        // can draw sixteen pads on a `Bench` a producer has not touched, which
+        // is what a pad grid IS.
+        samples: stock_sample_slots(descriptor),
         preset_name: None,
         // ⛔ **A STOCK device's latency is known NOW, and Phase Gate 6 is why
         // this line exists.** `chain::set_latency` was the write-back for a
@@ -649,6 +655,20 @@ fn stock_defaults(descriptor: &ronin_host::device::DeviceDescriptor) -> Vec<f64>
     ronin_dsp::registry::find(&descriptor.identity.uid)
         .map(ronin_dsp::device::DeviceSpec::defaults)
         .unwrap_or_default()
+}
+
+/// ⛔ **One empty place per sample slot**, and none for a hosted plugin.
+///
+/// ⚠ A hosted plugin keeps its samples inside its own opaque state, which is
+/// the plugin's business and not something this seam can or should reach into.
+fn stock_sample_slots(
+    descriptor: &ronin_host::device::DeviceDescriptor,
+) -> Vec<Option<ronin_project::id::AudioSourceId>> {
+    if descriptor.format != PluginFormat::Stock {
+        return Vec::new();
+    }
+    ronin_dsp::registry::find(&descriptor.identity.uid)
+        .map_or_else(Vec::new, |spec| vec![None; spec.samples.len()])
 }
 
 /// The declared latency of a stock device, or zero for a hosted plugin.
@@ -883,6 +903,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: latency,
         }

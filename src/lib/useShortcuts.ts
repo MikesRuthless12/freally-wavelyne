@@ -23,7 +23,7 @@ import { useEffect } from 'react';
 import { actionFor, isTyping } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
-import { runRollCommand } from '../state/editor';
+import { runRollCommand, togglePencil } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, togglePanel, useSettingsOpen } from '../state/layout';
 
@@ -91,6 +91,18 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         if (isTyping(event.target) || event.defaultPrevented) return;
         event.preventDefault();
         setTool(action === 'arrangement.blade' ? 'blade' : 'pointer');
+        return;
+      }
+
+      // ⛔ **The pencil** — owner instruction, 2026-08-29. ⚠ It is handled
+      // here, beside the blade, rather than through `commandFor`: the editor
+      // command set is a set of EDITS over what is selected, and a mode toggle
+      // is not one of those. Putting it there would have made every surface
+      // that answers editor commands have to say it does not do this one.
+      if (action === 'editor.pencil') {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        event.preventDefault();
+        togglePencil();
         return;
       }
 

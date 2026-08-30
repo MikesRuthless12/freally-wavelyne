@@ -42,4 +42,12 @@ stateChunk: number | null,
 /**
  * ⛔ **The plugin version this was saved against**, for the warning.
  */
-savedVersion: string | null, };
+savedVersion: string | null, 
+/**
+ * ⛔ **Where each sample slot's audio was**, by slot index — see the module
+ * header for why this is a path and not an id.
+ *
+ * ⚠ `None` is a slot nobody filled, and a list shorter than the device's
+ * slots is ordinary rather than an error.
+ */
+samples: Array<string | null>, };

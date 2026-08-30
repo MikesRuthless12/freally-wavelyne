@@ -223,6 +223,29 @@ struct Audio {
     /// other half. ⚠ Beside the players and grown the same way, because a track
     /// has one of each.
     notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>>,
+    /// ⛔⛔ **WHAT IS AHEAD OF THE PLAYHEAD, PER TRACK** — the other half of
+    /// Phase 7's structural advantage.
+    ///
+    /// ▶ `ronin_dsp::device::Lookahead` existed from the start of the phase and
+    /// **nothing ever filled one in**, so `Waypoint`, `Guard` and `Lantern`
+    /// read all-`None` every block. ⚠ Beside the players and the notes because
+    /// it is the same kind of thing: rebuilt when the project changes, shared
+    /// with a plan the audio thread may still be rendering, never shrunk under
+    /// one.
+    arrangement: Arc<Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>>,
+    /// ⛔⛔ **NOTES PLAYED BY HAND** — the virtual keyboard and every MIDI port.
+    ///
+    /// ▶ **Ronin could not sound a note before this.** `ronin_audio::midi` was
+    /// built, tested and referenced by no crate outside `ronin-audio`, so
+    /// nothing ever opened a port; `NoteBank` is filled only by the playback
+    /// worker, from clips. ⚠ Eighth instance of a mechanism correct with nothing
+    /// calling it.
+    ///
+    /// ⛔ **One queue for both doors.** A key on screen and a key on a
+    /// controller are the same event arriving differently; two paths would be
+    /// two answers to what velocity means and two all-notes-off rules. See
+    /// `ronin_audio::live`.
+    live: Arc<ronin_audio::live::LiveNotes>,
     /// ⛔ **The worker that fills them**, off the audio thread.
     ///
     /// ⚠ It plans under the project's lock and reads files without it — see
@@ -420,7 +443,14 @@ fn start_playback(app: tauri::AppHandle) {
                             // fifty times a second, while rolling. See
                             // `publish_plan`.
                             scheduler.collect();
-                            publish_plan(&audio.players, &audio.notes, scheduler, plan);
+                            publish_plan(
+                                &audio.players,
+                                &audio.notes,
+                                &audio.arrangement,
+                                &audio.live,
+                                scheduler,
+                                plan,
+                            );
                         }
                     }
                 }
@@ -481,6 +511,18 @@ fn start_audio() -> Audio {
     )));
     let notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>> =
         Arc::new(Mutex::new(Arc::new(ronin_audio::notes::NoteBank::new(0))));
+    // ⛔ **What is ahead of the playhead**, rebuilt on every reproject. ⚠ An
+    // empty one is the honest starting state: before a project is open there is
+    // no future to read, which is exactly what `Lookahead::default()` says.
+    let arrangement: Arc<Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>> =
+        Arc::new(Mutex::new(Arc::new(
+            ronin_audio::arrangement::ArrangementIndex::default(),
+        )));
+    // ⛔ **Sized to the meter bank**, which is the same ceiling every other
+    // per-channel table in the seam uses. ⚠ Never re-sized while a session is
+    // open: it is shared with a plan the audio thread may still be rendering,
+    // exactly as the player and note banks are.
+    let live = Arc::new(ronin_audio::live::LiveNotes::new(METER_CHANNELS));
     let playback: Arc<Mutex<ronin_app::playback::Playback>> =
         Arc::new(Mutex::new(ronin_app::playback::Playback::new(48_000)));
     let reopen = Arc::new(AtomicBool::new(false));
@@ -505,6 +547,15 @@ fn start_audio() -> Audio {
     // see `publish_plan`.
     let players_for_thread = Arc::clone(&players);
     let notes_for_thread = Arc::clone(&notes);
+    // ⚠ **And the arrangement, for the same reason.** A device that comes back
+    // after an unplug republishes its plan from this thread, and a plan without
+    // the index is one whose look-ahead devices go inert until some unrelated
+    // gesture happens to republish.
+    let arrangement_for_thread = Arc::clone(&arrangement);
+    // ⚠ And the live notes, for the same reason: a device that comes back after
+    // an unplug republishes its plan from this thread, and a plan without the
+    // queue is one whose keyboard has gone silent.
+    let live_for_thread = Arc::clone(&live);
 
     let handle = std::thread::Builder::new()
         .name("ronin-audio-device".to_owned())
@@ -523,7 +574,14 @@ fn start_audio() -> Audio {
                         // — no players, no notes — so a device that came back
                         // after an unplug played nothing at all until some
                         // unrelated gesture happened to republish.
-                        publish_plan(&players_for_thread, &notes_for_thread, &fresh, plan);
+                        publish_plan(
+                            &players_for_thread,
+                            &notes_for_thread,
+                            &arrangement_for_thread,
+                            &live_for_thread,
+                            &fresh,
+                            plan,
+                        );
                     }
                 }
 
@@ -602,6 +660,8 @@ fn start_audio() -> Audio {
                                         publish_plan(
                                             &players_for_thread,
                                             &notes_for_thread,
+                                            &arrangement_for_thread,
+                                            &live_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -695,6 +755,8 @@ fn start_audio() -> Audio {
         timing,
         players,
         notes,
+        arrangement,
+        live,
         playback,
         last_timing,
         health,
@@ -762,6 +824,7 @@ fn sync_arm(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>
         // stay in step rather than being two separate settings.
         audio.arm.set_input(input as usize);
     }
+    sync_punch(audio, project);
     if let Ok(mut slot) = audio.armed_channel.lock() {
         *slot = with_session(project, |session| {
             ronin_app::mixer::armed_track(session.project())
@@ -777,6 +840,121 @@ fn sync_arm(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>
         })
         .map(|channel| channel.0);
     }
+}
+
+/// ⛔⛔ **Puts the recorder's punch range where the producer DREW it.**
+///
+/// ▶ **Owner instruction, 2026-08-29:** *"draw in a blank audio clip that i can
+/// use to fill with a recording in a loop so that you don't go over that loop
+/// point or the end of the audio clip when recording."*
+///
+/// ⛔ **`Arm::set_punch` had no callers.** The range, the atomics and
+/// `should_write`'s refusal of every frame outside it have been in
+/// `ronin_audio::record` since Phase 2, with tests — and nothing in the product
+/// could set one, so no recording has ever been bounded by anything. ⚠ Sixth
+/// instance of the defect this project keeps finding.
+///
+/// ⚠ **Derived from the project, beside the arm, and for the same reason.**
+/// Undoing the drawn clip has to move the punch too, and a second copy of
+/// "where the recording stops" is a second answer that can disagree with the
+/// rectangle a producer is looking at.
+fn sync_punch(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+    let span = with_session(project, |session| {
+        let armed = ronin_app::mixer::armed_track(session.project())?;
+        // ⚠ From the start of the timeline rather than from the playhead: this
+        // runs on an arm, which is a gesture a producer makes *before* they
+        // locate. `punch_span` skips spans that have already finished.
+        ronin_app::mixer::punch_span(session.project(), armed, 0)
+    })
+    .ok()
+    .flatten();
+
+    // ⛔ **Subticks, because the transport counts in subticks.** A punch stored
+    // in ticks would be up to half a millisecond out at the top of the tempo
+    // range, which is the drift `transport.rs` is arranged to make impossible.
+    let punch = span.map(|(start, end)| ronin_audio::record::Punch {
+        start: start * ronin_audio::transport::SUBTICKS_PER_TICK,
+        end: end * ronin_audio::transport::SUBTICKS_PER_TICK,
+    });
+    // ⚠ The answer is discarded on purpose: `set_punch` refuses a range whose
+    // end is at or before its start, and `punch_span` cannot produce one — a
+    // clip's length is what makes the end, and a zero-length clip is not a
+    // thing the model holds. Nothing here can act on a refusal anyway.
+    let _ = audio.arm.set_punch(punch);
+}
+
+/// ⛔⛔ **PLAY A NOTE BY HAND** — the virtual keyboard's door, and the one
+/// every MIDI port will share.
+///
+/// ▶ **It goes to the ARMED track**, because that is the track a producer is
+/// working on and the one whose instrument they are choosing a sound from. ⚠ A
+/// note with nothing armed is not an error and not a silent failure: it answers
+/// `false`, and the keyboard draws itself as having nowhere to play.
+///
+/// ⚠ **Velocity is 1–127.** A note-on of velocity zero is a note-*off* in MIDI,
+/// and letting one in here would make a keyboard that could hang a note by
+/// pressing very gently. `decode` says the same thing about the wire.
+#[tauri::command]
+fn note_play(audio: tauri::State<'_, Audio>, note: u8, velocity: u8) -> bool {
+    let Some(channel) = armed_channel(&audio) else {
+        return false;
+    };
+    audio.live.push(
+        channel as usize,
+        ronin_audio::midi::Message::NoteOn {
+            note: note.min(127),
+            velocity: velocity.clamp(1, 127),
+        },
+    )
+}
+
+/// ⛔ **Let a note up.**
+///
+/// ⚠ It goes to the same channel the press did, which is why it is derived the
+/// same way rather than remembered: a producer who re-armed a track mid-note
+/// would otherwise leave one sounding on the track they left.
+#[tauri::command]
+fn note_release(audio: tauri::State<'_, Audio>, note: u8) -> bool {
+    let Some(channel) = armed_channel(&audio) else {
+        return false;
+    };
+    audio.live.push(
+        channel as usize,
+        ronin_audio::midi::Message::NoteOff {
+            note: note.min(127),
+            velocity: 0,
+        },
+    )
+}
+
+/// ⛔ **Everything the keyboard is holding, released.**
+///
+/// ⚠ For a closed panel, a moved octave range or a changed arm. ⛔ It clears the
+/// QUEUE as well as sounding the release: notes still waiting are gestures the
+/// producer has since abandoned, and sounding them afterwards is the stuck note
+/// this whole path exists to avoid.
+#[tauri::command]
+fn note_all_off(audio: tauri::State<'_, Audio>) {
+    audio.live.clear();
+    if let Some(channel) = armed_channel(&audio) {
+        // ⚠ A real all-notes-off rather than a release per held pitch: the seam
+        // does not track what is down, and the instrument does.
+        for note in 0..=127_u8 {
+            audio.live.push(
+                channel as usize,
+                ronin_audio::midi::Message::NoteOff { note, velocity: 0 },
+            );
+        }
+    }
+}
+
+/// Which mixer channel the armed track draws, if one is armed.
+///
+/// ⚠ Read from the projection rather than remembered, so arming a different
+/// track moves it with no second copy to keep in step — the same rule
+/// `sync_arm` follows.
+fn armed_channel(audio: &tauri::State<'_, Audio>) -> Option<u32> {
+    audio.armed_channel.lock().ok().and_then(|slot| *slot)
 }
 
 /// Turns monitoring on or off for a track.
@@ -969,7 +1147,21 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     // count-in rolled backwards, and not where it stopped. ⚠ And read before
     // the worker runs, because a producer who presses Record again straight away
     // moves it: owner's requirement, each take is its own clip.
-    let start_tick = audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK;
+    //
+    // ⛔⛔ **A PUNCH MOVES THE START, and getting this wrong silently
+    // misaligns the take.** `record::should_write` refuses every frame outside
+    // the punch, so the FILE begins at the punch-in — not at `record_from`. A
+    // clip placed at `record_from` would put the first sample of the take
+    // wherever Record was pressed and slide the whole performance late by the
+    // distance between the two.
+    //
+    // ⚠ **The later of the two**, because a producer who presses Record inside
+    // a drawn span starts writing there rather than at its beginning.
+    let punch_start = audio.arm.punch().map_or(0, |range| {
+        range.start / ronin_audio::transport::SUBTICKS_PER_TICK
+    });
+    let start_tick =
+        (audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK).max(punch_start);
     let track = with_session(&app.state::<Project>(), |session| {
         ronin_app::mixer::armed_track(session.project())
     })
@@ -1146,7 +1338,14 @@ fn republish(audio: &Audio) {
     };
     scheduler.collect();
     if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
-        publish_plan(&audio.players, &audio.notes, scheduler, plan);
+        publish_plan(
+            &audio.players,
+            &audio.notes,
+            &audio.arrangement,
+            &audio.live,
+            scheduler,
+            plan,
+        );
     }
 }
 
@@ -1167,6 +1366,8 @@ fn republish(audio: &Audio) {
 fn publish_plan(
     players: &Mutex<Arc<ronin_audio::player::PlayerBank>>,
     notes: &Mutex<Arc<ronin_audio::notes::NoteBank>>,
+    arrangement: &Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>,
+    live: &Arc<ronin_audio::live::LiveNotes>,
     scheduler: &ronin_audio::schedule::Scheduler<ronin_audio::graph::RenderPlan>,
     mut plan: ronin_audio::graph::RenderPlan,
 ) {
@@ -1176,6 +1377,19 @@ fn publish_plan(
     if let Ok(notes) = notes.lock() {
         plan.set_notes(Arc::clone(&notes));
     }
+    // ⛔⛔ **AND THE ARRANGEMENT, which is the line that makes three devices
+    // real.** Without it every plan carried `arrangement: None`, so
+    // `Context::lookahead` was `Lookahead::default()` and `Waypoint`, `Guard`
+    // and `Lantern` were an ordinary compressor, gate and delay. ⚠ It belongs
+    // in this function for precisely the reason the function exists: the recipe
+    // was written twice once already and the copy was missing three of its five
+    // steps.
+    if let Ok(arrangement) = arrangement.lock() {
+        plan.set_arrangement(Arc::clone(&arrangement));
+    }
+    // ⛔⛔ **AND THE LIVE NOTES.** Without this line a producer's keyboard is
+    // silent — which is what shipped, because there was no queue to attach.
+    plan.set_live(Arc::clone(live));
     scheduler.publish(Box::new(plan));
 }
 
@@ -1320,6 +1534,26 @@ fn reproject(
                     playback.seek_notes(&bank, 0);
                 }
             }
+        }
+
+        // ⛔⛔ **THE INDEX IS REBUILT HERE, and this line is the whole fix.**
+        //
+        // ▶ Everything above this — the `Lookahead` type, the three devices
+        // that read it, their gates — existed for the whole of Phase 7 and
+        // **nothing ever built one**. ⚠ It is rebuilt on every reproject rather
+        // than on a narrower signal for exactly the reason `retime` and
+        // `sync_arm` are: anything that reprojects has committed an operation,
+        // and adding a marker, moving a clip and re-rolling the seed are all
+        // operations. A narrower list is the kind that goes stale.
+        //
+        // ⚠ **After `projection.apply`**, because the index is in the mixer's
+        // channel order and that call is what settles it.
+        if let Ok(mut slot) = audio.arrangement.lock() {
+            *slot = Arc::new(ronin_app::mixer::arrangement_index(
+                session.project(),
+                &projection,
+                &mixer,
+            ));
         }
 
         Some(projection.state(session.project(), &mixer, METER_CHANNELS))
@@ -2244,7 +2478,7 @@ fn place_recording(
     //
     // ⚠ Nothing is destroyed either way; this destroys less.
     with_session(project, |session| {
-        let gesture = ronin_project::ops::record_take(
+        let (kind, mut edits) = ronin_project::ops::record_take(
             session.project(),
             source,
             track_id,
@@ -2252,8 +2486,37 @@ fn place_recording(
             length_ticks,
             name,
         );
+
+        // ⛔⛔ **THE TAKE CONSUMES THE SPAN IT WAS DRAWN INTO** — owner
+        // instruction, 2026-08-29.
+        //
+        // ▶ A blank clip is *"somewhere a take is going to go"*, so once the
+        // take is there the blank has done its job. Leaving it would put a
+        // dashed empty rectangle underneath every recording, and — worse —
+        // `punch_span` would still find it and punch the NEXT take into the
+        // same bars.
+        //
+        // ⛔ **In the SAME gesture, so it is one press of undo.** Two
+        // operations would mean undoing a take left an empty span behind, and
+        // undoing twice removed a span the producer drew by hand.
+        let consumed: Vec<ronin_project::ClipId> = session
+            .project()
+            .clips_on(track_id)
+            .into_iter()
+            .filter(|clip| clip.content.is_blank())
+            // ⚠ Overlap, not containment: a take that stopped early still
+            // fills the span it was recorded into, and one that began mid-span
+            // still belongs to it.
+            .filter(|clip| {
+                clip.start_tick < start_tick.saturating_add(length_ticks)
+                    && clip.start_tick.saturating_add(clip.length_ticks) > start_tick
+            })
+            .map(|clip| clip.id)
+            .collect();
+        edits.extend(ronin_project::ops::remove_clips(&consumed).1);
+
         session
-            .commit(gesture, now_ms())
+            .commit((kind, edits), now_ms())
             .map_err(|error| error.to_string())
     })??;
 
@@ -3201,6 +3464,58 @@ fn device_panel(
     })?
 }
 
+/// ⛔⛔ **THE ARMED TRACK'S INSTRUMENT, FOR THE MACRO ROW** — owner
+/// instruction, 2026-08-29.
+///
+/// ▶ **A command of its own rather than store gymnastics.** The row above the
+/// virtual keyboard is about **the instrument a producer is playing**, and the
+/// rack shows one open panel for whichever device was clicked. Deriving "the
+/// armed instrument" from the rack would mean the row went blank whenever
+/// somebody opened a different device's panel, which is not what the row is
+/// about.
+///
+/// ⚠ **It answers the whole panel, not four controls.** `MacroRow` picks the
+/// macros out by id, so "which of these is a macro" is decided in one place —
+/// and this command stays useful if the row ever grows.
+///
+/// ⚠ `None` when nothing is armed, when the armed track has no instrument, or
+/// when the instrument is a hosted plugin (which has no panel of ours). All
+/// three are ordinary states and the row simply draws nothing.
+#[tauri::command]
+fn armed_instrument_panel(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<ronin_app::panel::ArmedPanel>, String> {
+    let rate = session_rate(&audio);
+    with_session(&project, |session| {
+        let Some(track_id) = ronin_app::mixer::armed_track(session.project()) else {
+            return Ok(None);
+        };
+        let Some(found) = session.project().track(track_id) else {
+            return Ok(None);
+        };
+        // ⛔ **The INSTRUMENT of the chain**, which § 2.4a guarantees is at most
+        // one: a chain reads `Note* Instrument? Audio*`.
+        let Some(device) = found
+            .chain
+            .devices
+            .iter()
+            .find(|device| device.domain == ronin_project::track::Domain::Instrument)
+        else {
+            return Ok(None);
+        };
+        Ok(
+            ronin_app::panel::device_panel(device, rate).map(|panel| {
+                ronin_app::panel::ArmedPanel {
+                    track: track_id.to_string(),
+                    device: device.id.to_string(),
+                    panel,
+                }
+            }),
+        )
+    })?
+}
+
 /// ⛔ **Move one of a stock device's controls** — Phase 7.
 ///
 /// ⛔ **One operation, so one undo step**, like every other gesture in the
@@ -3252,7 +3567,20 @@ fn chain_preset_save(
             .project()
             .track(track_id)
             .ok_or_else(|| "that track is not in this project".to_owned())?;
-        Ok::<Vec<u8>, String>(ronin_project::chain_preset::save(&name, &found.chain))
+        // ⛔ **A sample slot travels as a PATH.** An `AudioSourceId` names a
+        // source inside THIS project and would name nothing on the machine
+        // that opened the preset, so a drum rack would have arrived with
+        // sixteen empty pads and no explanation. ⚠ An embedded source has no
+        // path and writes an empty slot, which is honest: a preset cannot
+        // carry audio that lives inside a project file nobody else has.
+        let resolve = |id: ronin_project::id::AudioSourceId| -> Option<String> {
+            session.project().audio_source(id)?.path.clone()
+        };
+        Ok::<Vec<u8>, String>(ronin_project::chain_preset::save(
+            &name,
+            &found.chain,
+            &resolve,
+        ))
     })??;
     let Some(chosen) = pick_preset_save(&app, &name) else {
         return Ok(false);
@@ -4544,7 +4872,11 @@ fn main() {
             device_rack,
             device_add,
             device_panel,
+            armed_instrument_panel,
             device_set_param,
+            note_play,
+            note_release,
+            note_all_off,
             device_recipe,
             device_recipe_preview,
             device_apply_recipe,

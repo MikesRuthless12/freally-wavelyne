@@ -44,7 +44,19 @@ clips: Array<string>,
 /**
  * Where the cut falls.
  */
-atTick: number, } | { "do": "removeClips", 
+atTick: number, } | { "do": "drawBlankClip", 
+/**
+ * Which track it goes on. ⛔ Audio only — see the refusal in `apply`.
+ */
+track: string, 
+/**
+ * Where it starts.
+ */
+startTick: number, 
+/**
+ * How long it is.
+ */
+lengthTicks: number, } | { "do": "removeClips", 
 /**
  * Which clips.
  */

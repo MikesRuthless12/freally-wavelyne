@@ -21,4 +21,36 @@ metronome: boolean,
  * have made months ago, and a missing field must be a default rather than
  * a refusal.
  */
-scale: Scale, };
+scale: Scale, 
+/**
+ * ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
+ *
+ * ▶ **`ronin_dsp::device::Context::seed` is documented as *"the project's
+ * seed. Every device that draws noise takes its stream from this and its
+ * own domain"*, and there was nothing to take it from.** Six note devices —
+ * `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — call
+ * `rng::stream(context.seed, …)`, the graph built its `Context` with
+ * `..Context::default()`, and the field is zero there. Every project
+ * humanised identically, on every machine, for ever.
+ *
+ * ⛔ **It is what makes a re-roll one undoable operation.** *"A re-roll is
+ * a seed change, which is one undoable operation rather than a render you
+ * cannot get back."* Changing this number is an edit in the log like any
+ * other, so `Ctrl+Z` puts the take back exactly.
+ *
+ * ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.ronin`
+ * written before this field opens at seed 0 and sounds exactly as it did,
+ * which is the only behaviour that does not change somebody's finished mix
+ * when they update.
+ *
+ * ⛔ **It crosses the seam as a `number`, and the RE-ROLL is what keeps
+ * that honest.** ts-rs sends a `u64` as a `bigint` by default, which every
+ * other 64-bit field here overrides to `number` — and for a tick that is
+ * safe because a two-hour timeline is nowhere near 2⁵³. A seed could
+ * legitimately use the whole range, and a value above 2⁵³ would come back
+ * from JavaScript changed, so a project saved from the interface would
+ * render differently from the one that was open. ⚠ **So the re-roll draws
+ * below 2⁵³** — see `ops::reroll_seed` — and the type is exact on both
+ * sides rather than merely convenient on one.
+ */
+seed: number, };

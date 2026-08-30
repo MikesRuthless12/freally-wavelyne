@@ -72,6 +72,10 @@ type Gesture =
   // ⛔ **THE CUT** — TASK-061, FR-020. A stroke at any angle, splitting every
   // clip it crosses, with the angle setting the crossfade. One undo step.
   | { kind: 'blade'; x0: number; y0: number; x1: number; y1: number }
+  // ⛔ **THE PENCIL** — owner instruction, 2026-08-29. A drag across empty
+  // ground on an audio track, which becomes the blank clip a take is recorded
+  // into and the punch range the recorder may not write past.
+  | { kind: 'draw'; x0: number; y0: number; x1: number; row: Row }
   | {
       kind: 'move' | 'copy' | 'trim-start' | 'trim-end' | 'fade-in' | 'fade-out';
       hit: Hit;
@@ -161,7 +165,18 @@ export function Timeline() {
   const preview = useCallback(
     (clip: ArrangementClip): ArrangementClip => {
       const g = gesture.current;
-      if (g.kind === 'none' || g.kind === 'marquee' || g.kind === 'scrub' || g.kind === 'blade')
+      // ⚠ **The pencil is in this list because it moves nothing.** A gesture
+      // that draws a NEW span leaves every existing clip exactly where it is,
+      // so there is no preview to compute — the in-flight rectangle is painted
+      // by `frame`, beside the marquee's, rather than by pretending a clip
+      // moved.
+      if (
+        g.kind === 'none' ||
+        g.kind === 'marquee' ||
+        g.kind === 'scrub' ||
+        g.kind === 'blade' ||
+        g.kind === 'draw'
+      )
         return clip;
       const moving = selection.includes(clip.id) || clip.id === g.hit.clip.id;
       if (!moving) return clip;
@@ -245,6 +260,12 @@ export function Timeline() {
       })(),
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
+      // ⚠ The row's top is in content space and the canvas is scrolled, so the
+      // scroll comes off here — the same conversion the blade's row list makes.
+      drawing:
+        g.kind === 'draw'
+          ? { x0: g.x0, x1: g.x1, top: g.row.top - scrollY, height: g.row.height }
+          : null,
       // ⛔ **The blade stroke, with the fade its angle is asking for** —
       // TASK-061. § F-09 asks for the readout to be LIVE: a producer choosing a
       // slope by eye needs the number while they are choosing it.
@@ -363,6 +384,23 @@ export function Timeline() {
       return;
     }
 
+    // ⛔ **The pencil draws a blank audio clip** — owner instruction,
+    // 2026-08-29. ⚠ **On empty ground only**: a drag that began on a clip is a
+    // move, and a pencil that swallowed that would make the tool unable to
+    // rearrange anything it had drawn.
+    if (tool === 'draw' && hit === null) {
+      const row = rowAt(rows, y, scrollY);
+      // ⚠ Audio tracks only, and silently on a MIDI one rather than drawing
+      // something the backend will refuse — the refusal is still there, in
+      // `ArrangementEdit::DrawBlankClip`, because a command can arrive from
+      // anywhere.
+      if (row !== null && row.track.kind === 'audio') {
+        gesture.current = { kind: 'draw', x0: x, y0: y, x1: x, row };
+        redraw((n) => n + 1);
+        return;
+      }
+    }
+
     if (hit === null) {
       // ⚠ Empty ground: a marquee, and the selection is cleared unless the
       // producer is adding to it.
@@ -397,6 +435,15 @@ export function Timeline() {
     if (g.kind === 'blade') {
       // ⚠ `Shift` constrains to vertical — a pure split, zero fade. § F-09.
       gesture.current = { ...g, x1: event.shiftKey ? g.x0 : x, y1: y };
+      redraw((n) => n + 1);
+      return;
+    }
+    if (g.kind === 'draw') {
+      // ⚠ Only the horizontal moves. A blank clip belongs to the track the
+      // press landed on; letting it follow the pointer up a lane would make a
+      // drag that strayed one row draw the span somewhere the producer was not
+      // looking.
+      gesture.current = { ...g, x1: x };
       redraw((n) => n + 1);
       return;
     }
@@ -439,6 +486,34 @@ export function Timeline() {
       );
       if (plan.cuts.length > 0) void edit({ do: 'cut', cuts: plan.cuts });
       redraw((n) => n + 1);
+      return;
+    }
+
+    if (g.kind === 'draw') {
+      // ⛔⛔ **THE SPAN, COMMITTED** — owner instruction, 2026-08-29.
+      //
+      // ⚠ **Both edges snap, and the length is what is left**, rather than
+      // snapping the start and adding a snapped length. Snapping a length
+      // independently makes a span drawn from the middle of a bar end in the
+      // middle of the next one, which is the opposite of what a grid is for.
+      const from = snapTick(xToTick(Math.min(g.x0, g.x1), scrollTicks, pixelsPerTick));
+      const to = snapTick(xToTick(Math.max(g.x0, g.x1), scrollTicks, pixelsPerTick));
+      gesture.current = { kind: 'none' };
+      redraw((n) => n + 1);
+
+      // ⚠ **A press with no travel draws nothing**, which is how a producer
+      // cancels — the same threshold the marquee tells a locate by. ⛔ And a
+      // drag shorter than one grid step still gets a whole step rather than a
+      // sliver nothing can be recorded into.
+      if (Math.abs(g.x1 - g.x0) < THRESHOLD_PX) return;
+      const grid = Math.max(1, gridAt(from).grid);
+      const length = Math.max(grid, to - from);
+      void edit({
+        do: 'drawBlankClip',
+        track: g.row.track.id,
+        startTick: Math.max(0, from),
+        lengthTicks: length,
+      });
       return;
     }
 

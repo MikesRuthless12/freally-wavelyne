@@ -1,0 +1,359 @@
+/**
+ * ⛔⛔ **THE VIRTUAL KEYBOARD**, ported from Freally MIDI Master.
+ *
+ * Owner instruction, 2026-08-29: *"you need to implement the virtual keyboard
+ * like in 'Freally MIDI Master' for the arrangement view's separate midi clip's
+ * piano rolls"*, then *"do the same one as 'Freally MIDI Master'"*, then — the
+ * one that decided where it lives — *"it should be attached to the piano roll,
+ * so if the piano roll leaves, or gets detached, then so should the midi
+ * keyboard."*
+ *
+ * ## ⛔ It belongs to the ROLL, not to the panel list
+ *
+ * It is rendered inside the Editor region's roll, so it closes when the roll
+ * closes and travels with the region when it is detached to a second window.
+ * ▶ A keyboard left behind in the main window while the roll is on another
+ * display would be playing notes into an editor the producer is not looking at —
+ * and this product detaches regions, so that is a state that would really
+ * happen. It also means no entry in `PANELS` and no panel shortcut.
+ *
+ * ## ⛔ Nothing here could sound a note until the live seam existed
+ *
+ * `ronin_audio::midi` was built, tested and referenced by no crate outside
+ * `ronin-audio` — nothing in the product ever opened a MIDI port — and
+ * `NoteBank` is filled only by the playback worker, from clips. So there was no
+ * path from a gesture to an instrument at all. `note_play` / `note_release` /
+ * `note_all_off` are that path, and a hardware controller will share it.
+ *
+ * ## ⚠ The height risk is real, and the other project reverted three attempts
+ *
+ * FMM's own note: a row that grows takes pixels from the editor above it, and
+ * the velocity lane is what loses them. It is `flex: none` there for that
+ * reason and here for the same one. ⚠ Its gate was an e2e run **on Linux**,
+ * because the attempt that failed passed on Windows and differed only in font
+ * metrics.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { callBackend, callBackendResult } from '../../../lib/backend';
+
+import { MacroRow } from './MacroRow';
+
+import type { ArmedPanel } from '../../../bindings/ArmedPanel';
+
+import {
+  BLACK_HEIGHT,
+  OCTAVE_RANGES,
+  clampStart,
+  keyAt,
+  layout,
+  typedNote,
+  velocityAt,
+  type KeyBox,
+  type OctaveRange,
+} from './keys';
+
+/** How many octaves the board shows until a producer changes it. */
+const DEFAULT_OCTAVES: OctaveRange = 5;
+/** Where it starts — C2, which puts a bass and a lead both in reach. */
+const DEFAULT_START = 36;
+
+/**
+ * ⛔ **Send one note, and never wait for the answer.**
+ *
+ * ⚠ `void`, deliberately: a key press must not be held up by a round trip, and
+ * the command answers `false` when nothing is armed — which is a state the
+ * board already shows, not an error to surface twice.
+ */
+function play(note: number, velocity: number): void {
+  void callBackend('note_play', { note, velocity });
+}
+
+/** Let one note up. */
+function release(note: number): void {
+  void callBackend('note_release', { note });
+}
+
+/**
+ * ⛔ **Everything up.** For a closed board, a moved range, or an unmount.
+ *
+ * ⚠ It clears the queue as well as releasing: notes still waiting are gestures
+ * the producer has abandoned, and sounding them afterwards is a stuck note.
+ */
+function panic(): void {
+  void callBackend('note_all_off', {});
+}
+
+/**
+ * The board itself.
+ *
+ * ⛔⛔ **KEYED ON ITS RANGE, AND THAT *IS* THE ALL-NOTES-OFF.** Ported from
+ * FMM, whose note explains it: moving the octave with a key held would leave a
+ * note sounding and nothing on screen left to press. ▶ Doing that with an
+ * effect that cleared state on `[start, octaves]` is a cascading render and
+ * exactly what `react-hooks/set-state-in-effect` refuses. **Remounting is
+ * React's own answer to "reset state when a prop changes"** — and the unmount
+ * cleanup below already sends the panic, so one mechanism covers a moved range,
+ * a closed board and a closed roll rather than three that can drift.
+ */
+export function Keyboard() {
+  const [start, setStart] = useState(DEFAULT_START);
+  const [octaves, setOctaves] = useState<OctaveRange>(DEFAULT_OCTAVES);
+  return (
+    <Board
+      key={`${start}:${octaves}`}
+      start={start}
+      octaves={octaves}
+      onStart={setStart}
+      onOctaves={setOctaves}
+    />
+  );
+}
+
+interface BoardProps {
+  readonly start: number;
+  readonly octaves: OctaveRange;
+  readonly onStart: (start: number) => void;
+  readonly onOctaves: (octaves: OctaveRange) => void;
+}
+
+function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
+  const { t } = useTranslation();
+  const surface = useRef<HTMLDivElement>(null);
+  /**
+   * ⛔ **The armed track's instrument, for the macro row above the board.**
+   *
+   * ⚠ Fetched rather than derived from the rack: the rack shows whichever
+   * device was last clicked, and the row is about the instrument being PLAYED.
+   * See `armed_instrument_panel`.
+   */
+  const [armed, setArmed] = useState<ArmedPanel | null>(null);
+  /** Which notes are down, so a key lights and releases exactly once. */
+  const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
+  /** Which note each pointer is on, so a drag across the board re-triggers. */
+  const pointers = useRef(new Map<number, number>());
+
+  const keys = useMemo(() => layout(start, octaves), [start, octaves]);
+
+  const down = useCallback((note: number, velocity: number) => {
+    setHeld((current) => {
+      if (current.has(note)) return current;
+      const next = new Set(current);
+      next.add(note);
+      return next;
+    });
+    play(note, velocity);
+  }, []);
+
+  const up = useCallback((note: number) => {
+    setHeld((current) => {
+      if (!current.has(note)) return current;
+      const next = new Set(current);
+      next.delete(note);
+      return next;
+    });
+    release(note);
+  }, []);
+
+  // ⛔ **The panic on the way out.** This is what makes the remount above a
+  // complete mechanism: unmounting for a moved range, a closed board or a
+  // closed roll all arrive here.
+  useEffect(() => panic, []);
+
+  /**
+   * ⛔ **Re-read the armed instrument.**
+   *
+   * ⚠ Called on mount and after every macro move, because a control's readout
+   * is made by the backend — reading it back is what keeps the knob's label and
+   * the DSP's value from becoming two opinions.
+   */
+  const refresh = useCallback(() => {
+    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {}).then((answer) => {
+      setArmed(answer.value ?? null);
+    });
+  }, []);
+
+  useEffect(refresh, [refresh]);
+
+  // ⛔ **The typing bed.** ⚠ On the WINDOW, because a producer typing notes is
+  // not going to keep the board focused — and guarded on `repeat`, or holding a
+  // key machine-guns note-ons at the OS's repeat rate.
+  useEffect(() => {
+    const onDown = (event: KeyboardEvent): void => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      // ⚠ Never while somebody is typing into a field — a track name with an
+      // `a` in it would play a note per letter.
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) return;
+      }
+      const note = typedNote(event.code, start);
+      if (note === null) return;
+      event.preventDefault();
+      // ⚠ A typed note has no travel to read a velocity from, so it takes a
+      // firm default rather than a guess.
+      down(note, 100);
+    };
+    const onUp = (event: KeyboardEvent): void => {
+      const note = typedNote(event.code, start);
+      if (note === null) return;
+      up(note);
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, [start, down, up]);
+
+  /** Where a pointer is, in fractions of the board. */
+  const at = (event: React.PointerEvent<HTMLDivElement>): { x: number; y: number } => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return {
+      x: box.width === 0 ? 0 : (event.clientX - box.left) / box.width,
+      y: box.height === 0 ? 0 : (event.clientY - box.top) / box.height,
+    };
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const { x, y } = at(event);
+    const key = keyAt(keys, x, y);
+    if (key === null) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointers.current.set(event.pointerId, key.note);
+    down(key.note, velocityAt(y, 1));
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const was = pointers.current.get(event.pointerId);
+    if (was === undefined) return;
+    const { x, y } = at(event);
+    const key = keyAt(keys, x, y);
+    if (key === null || key.note === was) return;
+    // ⚠ **A drag across the board plays a glissando**, which is what a finger
+    // on a real keyboard does — the old note is released before the new one
+    // sounds, so a slide never leaves a trail of held notes.
+    up(was);
+    pointers.current.set(event.pointerId, key.note);
+    down(key.note, velocityAt(y, 1));
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const was = pointers.current.get(event.pointerId);
+    if (was === undefined) return;
+    pointers.current.delete(event.pointerId);
+    up(was);
+  };
+
+  const lowest = clampStart(start - 12, octaves);
+  const highest = clampStart(start + 12, octaves);
+
+  return (
+    <div className="ronin-keys" data-testid="virtual-keyboard">
+      {/* ⛔⛔ **THE MACRO ROW, ABOVE THE BOARD** — owner instruction,
+          2026-08-29: *"it needs to be above the virtual piano, so that you can
+          change the [reverb, delay and drive] separately as well as the pitch
+          modulation."* ⚠ It draws nothing when the armed track has no
+          instrument, rather than four knobs that go nowhere. */}
+      {armed !== null && (
+        <MacroRow
+          params={armed.panel.params}
+          onChange={(index, value) => {
+            void callBackend('device_set_param', {
+              track: armed.track,
+              device: armed.device,
+              index,
+              value,
+            }).then(refresh);
+          }}
+        />
+      )}
+
+      <div data-fluid-row className="ronin-keys-bar">
+        <button
+          type="button"
+          className="ronin-roll-button"
+          data-testid="keys-down"
+          disabled={lowest === start}
+          title={t('editor.keys.down')}
+          onClick={() => {
+            onStart(lowest);
+          }}
+        >
+          −
+        </button>
+        <span className="ronin-keys-range" data-testid="keys-range">
+          {t('editor.keys.range', { octaves })}
+        </span>
+        <button
+          type="button"
+          className="ronin-roll-button"
+          data-testid="keys-up"
+          disabled={highest === start}
+          title={t('editor.keys.up')}
+          onClick={() => {
+            onStart(highest);
+          }}
+        >
+          +
+        </button>
+        <label className="ronin-roll-field">
+          <span className="ronin-strip-input-label">{t('editor.keys.octaves')}</span>
+          <select
+            className="ronin-roll-select"
+            data-testid="keys-octaves"
+            value={octaves}
+            onChange={(event) => {
+              const chosen = Number(event.target.value);
+              const found = OCTAVE_RANGES.find((span) => span === chosen);
+              if (found !== undefined) onOctaves(found);
+            }}
+          >
+            {OCTAVE_RANGES.map((span) => (
+              <option key={span} value={span}>
+                {span}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div
+        ref={surface}
+        className="ronin-keys-board"
+        data-testid="keys-board"
+        role="application"
+        aria-label={t('editor.keys.board')}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {keys.map((key: KeyBox) => (
+          <span
+            key={key.note}
+            // ⚠ **One class and a data attribute**, not a conditional class
+            // string — the house style every other stateful surface here uses
+            // (`data-enabled`, `data-collapsed`, `data-tool`). ⛔ It is also
+            // what `classes.defined.test.ts` can see: that gate reads
+            // `className="…"` literals, so a ternary hides both class names
+            // from it and they report as orphans.
+            className="ronin-key"
+            data-note={key.note}
+            data-black={key.black}
+            data-held={held.has(key.note)}
+            style={{
+              left: `${key.x * 100}%`,
+              width: `${key.w * 100}%`,
+              height: key.black ? `${BLACK_HEIGHT * 100}%` : '100%',
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

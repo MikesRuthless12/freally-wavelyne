@@ -31,19 +31,21 @@
 use crate::complex::Complex;
 use crate::fft;
 
-/// ⛔ **How long a frame is.**
+/// ⛔ **The default frame length.**
 ///
 /// ⚠ **1024, and it is a compromise both ways.** Longer resolves frequency
 /// better and time worse: at 4096 a snare's transient is smeared across 85 ms,
 /// which is exactly what a transient splitter must not do. Shorter cannot tell
 /// two partials a semitone apart at the bottom of a bass. § 2 asks `Cleave` for
-/// 1024 and `Strand` for 4096; this is `Cleave`'s, and `Strand`'s honest limit
-/// is written in its own module.
+/// 1024 and `Sift` for 4096 — **so the frame is a constructor argument**, and
+/// this is only what [`Stft::new`] picks.
 pub const FRAME: usize = 1024;
 
-/// ⛔ **How far the window moves between frames.**
+/// ⛔ **How far the window moves between frames**, at the default length.
 ///
-/// ⚠ `FRAME / 4` — 75 % overlap. § 2 asks for 256 at 1024, which is this.
+/// ⚠ `FRAME / 4` — 75 % overlap. § 2 asks for 256 at 1024, which is this, and
+/// for 1024 at 4096, which is also a quarter. [`Stft::with_frame`] keeps the
+/// ratio.
 pub const HOP: usize = FRAME / 4;
 
 /// How many bins a real transform of [`FRAME`] samples has.
@@ -55,9 +57,9 @@ pub const BINS: usize = FRAME / 2 + 1;
 /// periodic form is the one that satisfies the overlap-add condition exactly,
 /// and the symmetric one misses it by a part in `N` — which is a slow ripple at
 /// the hop rate that nobody can find by looking at a spectrum.
-fn hann(index: usize) -> f64 {
+fn hann(index: usize, frame: usize) -> f64 {
     #[allow(clippy::cast_precision_loss)]
-    let travel = index as f64 / FRAME as f64;
+    let travel = index as f64 / frame as f64;
     0.5 * (1.0 - (core::f64::consts::TAU * travel).cos())
 }
 
@@ -90,6 +92,16 @@ pub struct Stft {
     /// halves: the slot being written is the slot being read, and the frame is
     /// laid down starting at the oldest sample, which is the one after it.
     cursor: usize,
+    /// ⛔ **How long this transform's frame is.**
+    ///
+    /// ▶ **A field, not the module's constant.** § 2 asks different devices for
+    /// different lengths — 1024 where a transient must not smear, 4096 where a
+    /// noise floor has to be resolved to a few hertz — and a transform that
+    /// could only be one length meant every device that wanted the other one
+    /// shipped with a note explaining why it was wrong.
+    frame: usize,
+    /// How far the window moves between frames. ⚠ Always a quarter of `frame`.
+    hop: usize,
     /// ⛔ The normalisation the window's square demands — see the module note.
     scale: f64,
 }
@@ -101,35 +113,62 @@ impl Default for Stft {
 }
 
 impl Stft {
-    /// ⛔ A transform with everything allocated. Off the audio thread.
+    /// ⛔ A transform with everything allocated, at [`FRAME`]. Off the audio
+    /// thread.
     #[must_use]
     pub fn new() -> Self {
-        let window: Vec<f64> = (0..FRAME).map(hann).collect();
+        Self::with_frame(FRAME)
+    }
+
+    /// ⛔ **A transform of `frame` samples**, hopping a quarter of it.
+    ///
+    /// ⚠ `frame` is rounded up to a power of two and held at or above 64 —
+    /// [`crate::fft::transform`] is radix-2, and a length it cannot factor
+    /// would be a silent wrong answer rather than a failure.
+    #[must_use]
+    pub fn with_frame(frame: usize) -> Self {
+        let frame = frame.max(64).next_power_of_two();
+        let hop = frame / 4;
+        let window: Vec<f64> = (0..frame).map(|index| hann(index, frame)).collect();
         // ⛔ **The sum of the window's SQUARE across the overlaps.** Applying the
         // window twice — once on analysis, once on synthesis — is what keeps a
         // modified spectrum from buzzing at the hop rate, and this is the
         // constant that undoes it.
         let mut overlap = 0.0;
         let mut at = 0;
-        while at < FRAME {
+        while at < frame {
             overlap += window[at] * window[at];
-            at += HOP;
+            at += hop;
         }
         Self {
             window,
-            input: vec![0.0; FRAME],
+            input: vec![0.0; frame],
             filled: 0,
-            spectrum: vec![Complex::ZERO; FRAME],
-            output: vec![0.0; FRAME],
+            spectrum: vec![Complex::ZERO; frame],
+            output: vec![0.0; frame],
             cursor: 0,
             scale: 1.0 / overlap.max(1e-12),
+            frame,
+            hop,
         }
     }
 
     /// ⛔ **How late this makes a device**, in samples. One whole frame.
     #[must_use]
-    pub const fn latency_samples() -> usize {
-        FRAME
+    pub const fn latency_samples(&self) -> usize {
+        self.frame
+    }
+
+    /// How long its frame is.
+    #[must_use]
+    pub const fn frame_len(&self) -> usize {
+        self.frame
+    }
+
+    /// How many bins below and including Nyquist it has.
+    #[must_use]
+    pub const fn bins(&self) -> usize {
+        self.frame / 2 + 1
     }
 
     /// Empty every buffer.
@@ -157,10 +196,10 @@ impl Stft {
         self.input[self.cursor] = sample;
         let out = self.output[self.cursor] * self.scale;
         self.output[self.cursor] = 0.0;
-        self.cursor = (self.cursor + 1) % FRAME;
+        self.cursor = (self.cursor + 1) % self.frame;
 
         self.filled += 1;
-        if self.filled >= HOP {
+        if self.filled >= self.hop {
             self.filled = 0;
             self.frame(change);
         }
@@ -174,15 +213,15 @@ impl Stft {
         // wraps, and the frame it produces is laid back down in the same
         // places — which puts its first sample where the next `process` will
         // read it, and makes the latency one whole frame.
-        for index in 0..FRAME {
-            let from = (self.cursor + index) % FRAME;
+        for index in 0..self.frame {
+            let from = (self.cursor + index) % self.frame;
             self.spectrum[index] = Complex::new(self.input[from] * self.window[index], 0.0);
         }
         fft::transform(&mut self.spectrum);
         change(&mut self.spectrum);
         inverse(&mut self.spectrum);
-        for index in 0..FRAME {
-            let into = (self.cursor + index) % FRAME;
+        for index in 0..self.frame {
+            let into = (self.cursor + index) % self.frame;
             self.output[into] += self.spectrum[index].re * self.window[index];
         }
     }
@@ -194,8 +233,12 @@ impl Stft {
     /// imaginary part — which shows up as a quiet copy of the change, delayed
     /// and inverted. One line, and every caller needs it.
     pub fn mirror(spectrum: &mut [Complex]) {
-        for index in 1..FRAME / 2 {
-            spectrum[FRAME - index] = Complex::new(spectrum[index].re, -spectrum[index].im);
+        // ⚠ The length comes from the slice rather than a constant, so this is
+        // right for any frame a caller chose. It used to read `FRAME`, which
+        // was correct only while there was one length in the crate.
+        let frame = spectrum.len();
+        for index in 1..frame / 2 {
+            spectrum[frame - index] = Complex::new(spectrum[index].re, -spectrum[index].im);
         }
         spectrum[0].im = 0.0;
         spectrum[FRAME / 2].im = 0.0;
@@ -250,7 +293,7 @@ mod tests {
             .collect();
 
         // ⚠ Delayed by one frame, and the first frame is the buffer filling.
-        let delay = Stft::latency_samples();
+        let delay = Stft::new().latency_samples();
         let mut worst = 0.0_f64;
         for index in (delay + FRAME)..frames {
             worst = worst.max((out[index] - input[index - delay]).abs());
@@ -343,9 +386,9 @@ mod tests {
         // ⛔ **The constant overlap-add condition, asserted.** A window that
         // does not satisfy it gives a reconstruction with a ripple at the hop
         // rate, and no amount of care in the change function fixes that.
-        let window: Vec<f64> = (0..FRAME).map(hann).collect();
+        let window: Vec<f64> = (0..FRAME).map(|index| hann(index, FRAME)).collect();
         for offset in 0..HOP {
-            let mut sum = 0.0;
+            let mut sum = 0.0_f64;
             let mut at = offset;
             while at < FRAME {
                 sum += window[at] * window[at];

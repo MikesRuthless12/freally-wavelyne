@@ -207,7 +207,10 @@ function picture(name: GlyphName): string {
 }
 
 describe('the panel glyphs', () => {
-  it('ships the twelve § F-34 names', () => {
+  it('ships the twelve § F-34 names, and then the tool glyphs', () => {
+    // ⚠ **The twelve are the panel row and their order is § F-34's.** Anything
+    // after them is a tool glyph — drawn to the same rules and held to the same
+    // gates, which is why it lives in the same map. See `geometry.ts`.
     expect(GLYPH_NAMES).toEqual([
       'arrangement',
       'pianoRoll',
@@ -221,6 +224,7 @@ describe('the panel glyphs', () => {
       'automation',
       'timelapse',
       'settings',
+      'pencil',
     ]);
   });
 

@@ -50,6 +50,23 @@ export interface DevicePanelProps {
   readonly recipe?: DeviceRecipeProps;
 }
 
+/**
+ * ⛔ **What a control is called, in the producer's own language.**
+ *
+ * ▶ The key comes from the BACKEND (`ParamSpec::label_key`), not from slugging
+ * `param.name` here — so a renamed control produces a key the locale gate
+ * reports as missing rather than a panel that quietly reverts to English.
+ *
+ * ⚠ **`param.name` is the fallback and it is the right one.** A control whose
+ * translation has not been written yet reads in English, which a producer can
+ * still use; rendering the key would put `controlLabels.lowMidRatioUp` in the middle
+ * of a panel.
+ */
+function useLabel(param: PanelParam): string {
+  const { t } = useTranslation();
+  return t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
+}
+
 /** One control, drawn as whatever kind of control it is. */
 function Control({
   param,
@@ -60,12 +77,13 @@ function Control({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
+  const label = useLabel(param);
   // ⚠ A two-state selector is a switch and gets a switch, not a two-item list.
   // A producer flips a bypass; they do not choose from a menu of two.
   if (param.choices.length === 2 && param.choices[0] === 'Off') {
     return (
       <Toggle
-        label={param.name}
+        label={label}
         checked={param.value >= 1}
         onChange={(on) => onParam(index, on ? 1 : 0)}
         testId={`param-${param.id}`}
@@ -76,7 +94,7 @@ function Control({
   if (param.choices.length > 0) {
     return (
       <Selector
-        label={param.name}
+        label={label}
         value={String(Math.round(param.value))}
         options={param.choices.map((label, at) => ({ value: String(at), label }))}
         onChange={(next) => onParam(index, Number(next))}
@@ -87,7 +105,7 @@ function Control({
 
   return (
     <Knob
-      label={param.name}
+      label={label}
       value={param.travel}
       min={0}
       max={1}

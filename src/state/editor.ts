@@ -475,6 +475,29 @@ export function setTool(tool: RollTool): void {
   useEditor.setState({ tool });
 }
 
+/**
+ * ⛔ **Draw mode on or off** — the pencil, as Ableton has it. Owner
+ * instruction, 2026-08-29: *"a 'Pencil' glyph button that can be
+ * enabled/disabled … enabled allows me to draw in midi clips and disabled
+ * allows me to click to select and then press Delete/Backspace"*.
+ *
+ * ▶ **It toggles against `select` and not against whatever was last used.**
+ * Turning the pencil off from the eraser has exactly one sensible destination
+ * — the tool where a click selects and `Delete` deletes — and "back to the
+ * previous tool" would leave the eraser armed on a press that looks like it
+ * disarmed something.
+ *
+ * ⚠ Answers where it landed, so a caller can announce it without reading the
+ * store back.
+ */
+export function togglePencil(on?: boolean): RollTool {
+  const drawing = useEditor.getState().tool === 'draw';
+  const wanted = on ?? !drawing;
+  const tool: RollTool = wanted ? 'draw' : 'select';
+  useEditor.setState({ tool });
+  return tool;
+}
+
 /** Sets what gestures snap to. */
 export function setSnap(snap: RollSnap): void {
   useEditor.setState({ snap });

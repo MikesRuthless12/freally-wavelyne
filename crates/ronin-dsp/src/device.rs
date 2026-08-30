@@ -24,6 +24,8 @@
 //! writes into a caller's buffer so a test can check the readout without
 //! putting a `String` on the audio thread's side of the seam.
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -177,7 +179,15 @@ pub struct ParamSpec {
     /// Stable across versions. ⛔ It is in the `.ronin` file and in a recipe
     /// string, so renaming one silently changes what a saved preset recalls.
     pub id: &'static str,
-    /// The locale key's leaf. ⚠ The full key is `device.<type_id>.<id>`.
+    /// ⛔ **What the panel calls it, in English.**
+    ///
+    /// ⚠ **The locale key is [`Self::label_key`], and it is derived from THIS
+    /// rather than from [`Self::id`].** An earlier note here said the key was
+    /// `device.<type_id>.<id>`, which would have been **525 keys** — one per
+    /// device per control, so `Gain` on `Vise` and `Gain` on `Temper` were two
+    /// strings that had to be translated identically for ever. § 3 is a
+    /// **control standard**: a label means one thing across the roster, so it
+    /// gets one key. That is 317.
     pub name: &'static str,
     /// What the number means.
     pub unit: Unit,
@@ -199,6 +209,25 @@ pub struct ParamSpec {
 }
 
 impl ParamSpec {
+    /// ⛔ **The locale key's leaf for this control's label.**
+    ///
+    /// ▶ `"Band 1 Frequency"` → `band1Frequency`, `"Pre-Delay"` → `preDelay`,
+    /// `"Swap L/R"` → `swapLR`. The panel looks up `controls.<this>`.
+    ///
+    /// ⚠ **Derived from the NAME, not the id.** Two devices that call a control
+    /// the same thing share a translation — which is what a control standard
+    /// means — while their ids stay whatever each device needs them to be. ⛔
+    /// The ids are not unique across the roster anyway: eleven devices have a
+    /// `mix`.
+    ///
+    /// ⛔ **A renamed label changes its key**, so the locale gate reports the
+    /// new one as missing rather than the panel quietly falling back to
+    /// English. That is the whole reason this is not slugged in TypeScript.
+    #[must_use]
+    pub fn label_key(&self) -> String {
+        key_for(self.name)
+    }
+
     /// A continuous control.
     #[must_use]
     pub const fn new(
@@ -389,6 +418,40 @@ pub enum Status {
     Declared,
 }
 
+/// ⛔ **An English label as a locale key's leaf**, shared by control names and
+/// by the options inside a selector.
+///
+/// ▶ Letters and digits survive, everything else is a word boundary, and each
+/// word after the first is capitalised: `"Low Cut"` → `lowCut`, `"Odd / Even"`
+/// → `oddEven`, `"12 dB/oct"` → `12DbOct`.
+///
+/// ⚠ **Digits do not start a new word.** `"Band 1 Frequency"` is
+/// `band1Frequency` rather than `band1frequency`, because the `1` ends a word
+/// and `Frequency` starts the next.
+#[must_use]
+pub fn key_for(label: &str) -> String {
+    let mut out = String::with_capacity(label.len());
+    let mut fresh = false;
+    for character in label.chars() {
+        if character.is_ascii_alphanumeric() {
+            if out.is_empty() {
+                out.push(character.to_ascii_lowercase());
+            } else if fresh {
+                out.push(character.to_ascii_uppercase());
+            } else {
+                out.push(character);
+            }
+            fresh = false;
+        } else {
+            // ⚠ Only a real separator starts a new word, and only if something
+            // is already there — a leading `/` must not capitalise the first
+            // letter.
+            fresh = !out.is_empty();
+        }
+    }
+    out
+}
+
 /// ⛔ **One device, described once.**
 // ⛔ One way out, exactly as `ParamSpec` is.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
@@ -420,6 +483,19 @@ pub struct DeviceSpec {
     // emits the import too.
     #[ts(as = "Vec<ParamSpec>")]
     pub params: &'static [ParamSpec],
+    /// ⛔ **The places a FILE goes**, in panel order, and empty for the
+    /// sixty-eight devices that take none.
+    ///
+    /// ▶ **A control is a number; a sample is not.** [`ParamSpec`] carries
+    /// `f64` because the audio thread may not see a `String`, so seven
+    /// instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
+    /// `Salvage` — had a `Sample` row in their spec that no control could
+    /// express, and were `Declared` for exactly that reason. The panel draws a
+    /// drop target per slot, the `.ronin` file stores a path against the slot's
+    /// `id`, and the host decodes off-thread and calls
+    /// [`StockDevice::load_sample`]. See [`crate::sample`].
+    #[ts(as = "Vec<crate::sample::SampleSlot>")]
+    pub samples: &'static [crate::sample::SampleSlot],
 }
 
 impl DeviceSpec {
@@ -427,6 +503,12 @@ impl DeviceSpec {
     #[must_use]
     pub fn index_of(&self, id: &str) -> Option<usize> {
         self.params.iter().position(|param| param.id == id)
+    }
+
+    /// The index of a sample slot by its id.
+    #[must_use]
+    pub fn sample_index_of(&self, id: &str) -> Option<usize> {
+        self.samples.iter().position(|slot| slot.id == id)
     }
 
     /// Every control's default, in panel order.
@@ -819,6 +901,25 @@ pub trait StockDevice: Send {
     fn correlation(&self) -> Option<f64> {
         None
     }
+
+    /// ⛔ **Hand this device a sample.** ⚠ **Called OFF the audio thread**, and
+    /// that is not a convention — it is the contract.
+    ///
+    /// ▶ **The swap is cheap and the DROP is not.** Installing an
+    /// [`Arc<SampleData>`](crate::sample::SampleData) is a pointer write, which
+    /// would be safe anywhere; releasing the last reference to the arena it
+    /// replaced **frees forty megabytes**, and a free is an allocator call. So
+    /// the old arena leaves through this method's caller, on the thread that
+    /// called it, rather than through `process`.
+    ///
+    /// ⚠ `slot` indexes [`DeviceSpec::samples`]. A slot the device does not
+    /// have is ignored rather than panicking, exactly as
+    /// [`Self::set_param`] ignores an index it does not have and for the same
+    /// reason: it arrives from a `.ronin` file written by another version.
+    ///
+    /// ⛔ **The default does nothing and answers nothing**, because sixty-eight
+    /// of the seventy-five devices have no slots to fill.
+    fn load_sample(&mut self, _slot: usize, _sample: Option<Arc<crate::sample::SampleData>>) {}
 
     /// ⛔ **The curve this device applies at `freq_hz`**, in decibels, or `None`
     /// for a device that does not draw one.

@@ -26,6 +26,9 @@ function param(over: Partial<PanelParam>): PanelParam {
   return {
     id: 'gain',
     name: 'Gain',
+    // ⚠ The locale key the backend computes from the name. The panel looks up
+    // `controlLabels.gain` and falls back to `name` when no catalog has it.
+    labelKey: 'gain',
     unit: 'dB',
     min: -60,
     max: 12,

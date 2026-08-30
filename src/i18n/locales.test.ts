@@ -54,6 +54,173 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── The control labels that keep their English word ──────────────────────
+  //
+  // ⛔ **ONE decision, not 106 excuses: pro audio is an English-jargon field.**
+  // Cubase and Studio One ship German panels that say `Gain`, `Attack`,
+  // `Threshold` and `Low Cut`, and a German producer reads those words on every
+  // other DAW they have ever opened. Translating them to `Verstärkung`,
+  // `Ansprechzeit` and `Schwellwert` is correct German and wrong for the
+  // audience — the panel would be *more* foreign, not less.
+  //
+  // ⚠ **It applies to the Latin-script languages only, and that is the whole
+  // point.** Japanese, Korean, Chinese, Russian, Ukrainian, Arabic and Hindi do
+  // not keep Latin text in an interface — they use katakana, hangul, a real
+  // translation or a transliteration — so **not one of them appears in a list
+  // below**, and every one of them is still checked. The same convention gives
+  // different answers because the markets' own DAWs do.
+  //
+  // ⛔ **What is NOT here is the test of it.** `Frequency`, `Level`, `Width`,
+  // `Length`, `Size`, `Depth`, `Noise`, `Material` and two hundred more are
+  // plainly descriptive words, and every catalog translates them.
+  // ── The word French and English genuinely share ──────────────────────────
+  //
+  // ⚠ **`Octaves` IS the French word**, and so is `{{octaves}} octaves`. The gate is right to be suspicious of a
+  // string identical to English, and wrong here — French, like English, took it
+  // from the Latin *octava*. ⛔ Translating it to anything else would be
+  // inventing a word to satisfy a test, which is the failure this registry
+  // exists to make impossible: the exemption is one line, it names the locale,
+  // and `has no SAME_AS_ENGLISH entry that is no longer true` deletes it the day
+  // somebody translates the key properly.
+  'editor.keys.octaves': ['fr'],
+  'editor.keys.range': ['fr'],
+  'controlLabels.accent': ['fr', 'nl'],
+  'controlLabels.detune': ['id'],
+  'controlLabels.pad10Choke': ['de'],
+  'controlLabels.pad11Choke': ['de'],
+  'controlLabels.pad12Choke': ['de'],
+  'controlLabels.pad13Choke': ['de'],
+  'controlLabels.pad14Choke': ['de'],
+  'controlLabels.pad15Choke': ['de'],
+  'controlLabels.pad16Choke': ['de'],
+  'controlLabels.pad1Choke': ['de'],
+  'controlLabels.pad2Choke': ['de'],
+  'controlLabels.pad3Choke': ['de'],
+  'controlLabels.pad4Choke': ['de'],
+  'controlLabels.pad5Choke': ['de'],
+  'controlLabels.pad6Choke': ['de'],
+  'controlLabels.pad7Choke': ['de'],
+  'controlLabels.pad8Choke': ['de'],
+  'controlLabels.pad9Choke': ['de'],
+  'controlLabels.pan': ['id', 'vi'],
+  'controlLabels.pattern': ['it'],
+  // ⚠ `Position` is the German and the French word too — same Latin root, and
+  // it is what Cubase's own German panel says.
+  'controlLabels.position': ['de', 'fr'],
+  'controlLabels.register': ['id'],
+  // ⚠ `Round Robin` is what a German sampler panel says — Kontakt's own, and
+  // every library built for it. ⛔ `Rundlauf` is correct German and would
+  // read as a networking term to the audience this panel has.
+  'controlLabels.roundRobin': ['de'],
+  'controlLabels.slots': ['de', 'nl'],
+  'controlLabels.start': ['de'],
+  'controlLabels.reverb': ['es', 'id', 'pt-BR', 'tr'],
+  'controlLabels.absorption': ['de', 'fr'],
+  'controlLabels.air': ['fr'],
+  'controlLabels.attack': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.balance': ['de', 'es', 'fr'],
+  'controlLabels.band1Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band1Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band2Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band2Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band3Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band3Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band4Gain': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.band4Q': ['de', 'id', 'nl', 'tr'],
+  'controlLabels.bass': ['de', 'id', 'vi'],
+  'controlLabels.beats': ['de'],
+  'controlLabels.bias': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ceiling': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.centre': ['fr'],
+  'controlLabels.compander': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.crossover': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.crossover1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.crossover2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.crossover3': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.curve': ['nl'],
+  'controlLabels.cutoff': ['de', 'id', 'it', 'nl'],
+  'controlLabels.decay': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.delay': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.diffusion': ['de', 'fr'],
+  'controlLabels.diode': ['de', 'fr', 'nl', 'vi'],
+  'controlLabels.direction': ['fr'],
+  'controlLabels.dispersion': ['de', 'fr'],
+  'controlLabels.dither': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.drip': ['de'],
+  'controlLabels.drive': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.duck': ['de'],
+  'controlLabels.engine': ['de', 'nl', 'vi'],
+  'controlLabels.feedback': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.filter': ['de', 'id', 'nl'],
+  'controlLabels.floor': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.flutter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.formulation': ['fr'],
+  'controlLabels.gain': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.gate': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.glide': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.headBump': ['de', 'id'],
+  'controlLabels.highCut': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.highPass': ['de', 'id', 'tr', 'vi'],
+  'controlLabels.highShelf': ['de', 'id', 'nl', 'pl', 'tr', 'vi'],
+  'controlLabels.hold': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.input': ['id'],
+  'controlLabels.interval': ['id', 'nl'],
+  'controlLabels.jitter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.knee': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.landing': ['nl'],
+  'controlLabels.latch': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.level': ['id'],
+  'controlLabels.lookahead': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.lowCut': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.lowShelf': ['de', 'id', 'nl', 'pl', 'tr', 'vi'],
+  'controlLabels.makeup': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.manual': ['es', 'id', 'pt-BR'],
+  'controlLabels.master': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.material': ['de', 'es', 'id', 'pt-BR'],
+  'controlLabels.max': ['de', 'fr', 'it', 'nl'],
+  'controlLabels.mid': ['id'],
+  'controlLabels.midQ': ['id'],
+  'controlLabels.min': ['de', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
+  'controlLabels.mix': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.mode': ['fr', 'id'],
+  'controlLabels.model': ['id', 'nl', 'pl', 'tr'],
+  'controlLabels.modes': ['fr'],
+  'controlLabels.modulation': ['de', 'fr'],
+  'controlLabels.object': ['nl'],
+  'controlLabels.octaves': ['fr'],
+  'controlLabels.offset': ['id', 'it', 'nl'],
+  'controlLabels.output': ['id'],
+  'controlLabels.oversample': ['id', 'vi'],
+  'controlLabels.pitch': ['id', 'pt-BR'],
+  'controlLabels.pitchBend': ['de', 'id'],
+  'controlLabels.preDelay': ['de', 'id'],
+  'controlLabels.presence': ['de', 'id', 'nl', 'pl', 'tr', 'vi'],
+  'controlLabels.range': ['de', 'it'],
+  'controlLabels.rate': ['de'],
+  'controlLabels.ratio': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ratioA': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ratioB': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ratioC': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ratioD': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.ratioDown': ['de'],
+  'controlLabels.ratioUp': ['de'],
+  'controlLabels.release': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.sag': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.saturation': ['fr'],
+  'controlLabels.sidechainHPF': ['tr'],
+  'controlLabels.sidechainLPF': ['tr'],
+  'controlLabels.squelch': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.subdivision': ['fr'],
+  'controlLabels.sustain': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.swing': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.sync': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.tension': ['fr'],
+  'controlLabels.threshold': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.tilt': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  'controlLabels.timing': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'vi'],
+  'controlLabels.treble': ['id', 'vi'],
+  'controlLabels.velocity': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'controlLabels.wow': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   // ⚠ French spells "moments" exactly as English does.
   'history.moments': ['fr'],
   // ⛔ **"±24 dB" is a number and a unit, and `dB` is on the PRESERVED list.**
@@ -225,6 +392,23 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **Every stock device's control label** — `DevicePanel` builds
+  // `` t(`controlLabels.${param.labelKey}`) `` from a key the BACKEND computed,
+  // so a typo here is a panel reading `controlLabels.lowMidRatioUp` in the
+  // middle of a compressor.
+  //
+  // ⚠ **Read from English rather than pasted**, which is only safe because
+  // `ronin-app`'s `the_english_catalog_names_every_control_in_the_roster`
+  // holds English to the registry itself. Those two gates together mean the
+  // chain runs registry → English → the other seventeen with nothing able to
+  // drift in between; either one alone would be vacuous.
+  controlLabels: Object.keys(
+    (
+      JSON.parse(readFileSync(join(LOCALES_DIR, 'en.json'), 'utf8')) as {
+        controlLabels: Record<string, string>;
+      }
+    ).controlLabels,
+  ),
   // `TransportBar` builds `transport.state.<state>` from what the ENGINE
   // published, not from what was clicked. ⛔ All four are listed because
   // `countingIn` is the one that matters most and the easiest to leave out: it

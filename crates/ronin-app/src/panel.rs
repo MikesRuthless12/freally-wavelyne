@@ -37,16 +37,23 @@
 //! into a lock-free ring, which is real work and is not done. ⛔ Said here
 //! rather than left for somebody to wonder why the needle never moves.
 //!
-//! ## ⚠ The honest limit: these labels are not localised yet
+//! ## ⛔ The control labels ARE localised, and the key comes from here
 //!
-//! § 3.4 of the device standard requires every control label in all eighteen
-//! catalogs, with `locales.test.ts` enforcing exact key parity and **no
-//! untranslated English copies**. Fifteen devices is about a hundred and fifty
-//! keys, and eighteen locales of them is a translation pass rather than a code
-//! change — so the panel shows the spec's English name and no key is added at
-//! all. ⛔ Adding them to `en.json` alone would break parity; adding English
-//! text to the other seventeen is precisely what that gate forbids. It is
-//! recorded in `Live-To-Do.md` rather than half-done here.
+//! [`PanelParam::label_key`] is `ParamSpec::label_key` — **319 keys, one per
+//! distinct label across the whole roster**, so `Gain` is one string rather
+//! than the eleven it would be if the key were `device.<type_id>.<id>`. The
+//! panel looks up `controlLabels.<key>` and falls back to [`PanelParam::name`],
+//! which is the DSP's own English.
+//!
+//! ▶ **The key is computed here rather than slugged in TypeScript** so that a
+//! renamed control produces a key the locale gate reports as missing, instead
+//! of a panel that quietly reverts to English while every test stays green.
+//!
+//! ⚠ **Three gates carry it and each is worthless alone**: `ronin-dsp`'s
+//! `every_label_has_a_key` (unique keys, and 319 of them), `ronin-app`'s
+//! `the_catalogs_name_every_control` (English is *exactly* the registry), and
+//! `locales.test.ts` (the other seventeen match English and none is silently
+//! still English). The middle one is what stops the chain being a circle.
 
 use ronin_dsp::device::{ParamSpec, Taper, Unit};
 use ronin_project::id::DeviceId;
@@ -83,8 +90,18 @@ pub struct CurvePoint {
 pub struct PanelParam {
     /// Stable across versions — it is what a recipe string names.
     pub id: String,
-    /// What to show beside the control. ⚠ English; see the module note.
+    /// ⛔ **What to show beside the control, in English.** ⚠ The FALLBACK: the
+    /// panel shows [`Self::label_key`]'s translation and drops back to this
+    /// only for a key no catalog has yet.
     pub name: String,
+    /// ⛔ **The locale key's leaf** — the panel looks up `controls.<this>`.
+    ///
+    /// ▶ **It comes from here rather than being slugged in TypeScript**, so a
+    /// renamed control produces a key the locale gate reports as missing
+    /// instead of a panel that quietly reverts to English. ⚠ Shared across
+    /// devices: `Gain` is one string for the whole roster, which is what § 3's
+    /// control standard means.
+    pub label_key: String,
     /// The suffix, and it is **never translated** — § 3.4.
     pub unit: String,
     /// The smallest value the DSP will act on.
@@ -198,6 +215,7 @@ fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
     PanelParam {
         id: spec.id.to_owned(),
         name: spec.name.to_owned(),
+        label_key: spec.label_key(),
         unit: if spec.unit == Unit::Choice {
             String::new()
         } else {
@@ -219,6 +237,24 @@ fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
         readout_fine,
         detent,
     }
+}
+
+/// ⛔ **The armed track's instrument, and where it is.**
+///
+/// ▶ The macro row needs the panel to draw the knobs and the two ids to move
+/// one: `device_set_param` addresses a control by track, device and index.
+/// ⚠ Carrying them together means the row cannot send a parameter to a device
+/// that is no longer the one it drew.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ArmedPanel {
+    /// Which track it is on.
+    pub track: String,
+    /// Which device it is.
+    pub device: String,
+    /// Its controls.
+    pub panel: DevicePanelView,
 }
 
 /// ⛔ **The panel for one device in a chain**, or `None`.
@@ -327,6 +363,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }
@@ -590,6 +627,7 @@ mod milliseconds {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: samples,
         }

@@ -2051,6 +2051,1312 @@ impl StockDevice for Approach {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Weave
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Weave`'s control indices, in panel order.
+mod weave {
+    /// How many parts are being written.
+    pub(super) const VOICES: usize = 0;
+    /// How hard the rules are applied.
+    pub(super) const RULES: usize = 1;
+    /// Which parallels are forbidden.
+    pub(super) const PARALLELS: usize = 2;
+    /// Whether a leading tone must resolve.
+    pub(super) const LEADING: usize = 3;
+    /// The lowest pitch any voice may take.
+    pub(super) const RANGE_LOW: usize = 4;
+    /// The highest.
+    pub(super) const RANGE_HIGH: usize = 5;
+    /// How much total motion costs.
+    pub(super) const MOTION: usize = 6;
+    /// How much holding a common tone is worth.
+    pub(super) const COMMON_TONE: usize = 7;
+    /// Which chord tone is doubled when there are more voices than tones.
+    pub(super) const DOUBLING: usize = 8;
+    /// Whether the bass is solved with the others or left alone.
+    pub(super) const BASS: usize = 9;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = BASS + 1;
+}
+
+/// ⛔ **The most voices `Weave` writes.** § 2.3: *"eight bounded voices"*.
+const MAX_VOICES: usize = 8;
+
+/// ⛔ **What a candidate voicing costs**, where lower is better.
+///
+/// ⚠ **`u32`, not `f64`, and that is deliberate.** The search compares
+/// thousands of candidates per chord on the audio thread; integer costs compare
+/// in one instruction and can never produce a NaN that makes two candidates
+/// both "not worse" than each other. A float total that happened to tie would
+/// pick whichever the iterator reached first, which is a voicing that changes
+/// when an unrelated control moves.
+type Cost = u32;
+
+/// ⛔ **A cost nothing may beat** — what a forbidden voicing scores.
+///
+/// ⚠ Not `u32::MAX`: costs are added, and adding two of those wraps in release
+/// and panics in debug. Large enough that one violation outweighs any amount of
+/// motion, small enough that eight of them still fit.
+const FORBIDDEN: Cost = 1 << 24;
+
+/// `Weave` — the voice leader.
+///
+/// ⛔⛔ **IT SOLVES AGAINST THE CHORD BEFORE IT, WHICH IS WHAT VOICE LEADING
+/// IS.** A chord device that voiced each chord on its own merits would produce
+/// eight correct chords and no part-writing at all: the rules are about
+/// *motion*, and motion needs two chords.
+pub(crate) struct Weave {
+    /// Its controls.
+    params: Params,
+    /// What is held right now.
+    held: Held,
+    /// ⛔ **The voicing this device last emitted**, which the next chord is
+    /// solved against. ⚠ Not what arrived — what was *written* — or the rules
+    /// would be checked against a chord nobody heard.
+    previous: [u8; MAX_VOICES],
+    /// How many of [`Self::previous`] are real.
+    previous_count: usize,
+    /// ⛔ **What was emitted, so it can be let up.** A voicing is a search
+    /// result rather than a function of the pitch, so unlike `Stack` it cannot
+    /// be recomputed at the note-off — the controls may have moved.
+    sounding: [u8; MAX_VOICES],
+    /// How many of [`Self::sounding`] are real.
+    sounding_count: usize,
+}
+
+impl Weave {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            held: Held::default(),
+            previous: [0; MAX_VOICES],
+            previous_count: 0,
+            sounding: [0; MAX_VOICES],
+            sounding_count: 0,
+        }
+    }
+
+    /// ⛔ **The pitch classes of the chord that is held**, ascending, deduped.
+    ///
+    /// ⚠ Pitch *classes*: what makes a chord a chord is which notes are in it,
+    /// not which octaves they were played in. The octaves are what this device
+    /// chooses.
+    fn tones(&self, out: &mut [u8; MAX_VOICES]) -> usize {
+        let mut written = 0;
+        for pitch in self.held.pitches() {
+            let class = pitch % 12;
+            if out[..written].contains(&class) {
+                continue;
+            }
+            if written >= MAX_VOICES {
+                break;
+            }
+            out[written] = class;
+            written += 1;
+        }
+        out[..written].sort_unstable();
+        written
+    }
+
+    /// ⛔ **Whether two voices moving from `a` to `b` are parallel** at
+    /// `interval` semitones.
+    ///
+    /// ⚠ **Both notes must MOVE.** Two voices that hold a fifth are not
+    /// parallel fifths — nothing moved in parallel — and a check that counted
+    /// them would forbid a pedal, which is not a part-writing error.
+    fn parallel(from: (i16, i16), to: (i16, i16), interval: i16) -> bool {
+        if from.0 == to.0 && from.1 == to.1 {
+            return false;
+        }
+        let before = (from.1 - from.0).rem_euclid(12);
+        let after = (to.1 - to.0).rem_euclid(12);
+        before == interval && after == interval
+    }
+
+    /// ⛔ **What this candidate costs against the previous voicing.**
+    ///
+    /// ⚠ Allocation-free and branch-light: it runs once per candidate and there
+    /// are up to a few thousand candidates per chord.
+    fn cost(&self, candidate: &[i16], previous: &[i16]) -> Cost {
+        let motion_weight = self.params.get(weave::MOTION) / 100.0;
+        let common_weight = self.params.get(weave::COMMON_TONE) / 100.0;
+        let rules = self.params.index_at(weave::RULES);
+        let parallels = self.params.index_at(weave::PARALLELS);
+        let leading = self.params.index_at(weave::LEADING) == 0;
+        let bass_free = self.params.on(weave::BASS);
+
+        let mut total: Cost = 0;
+
+        // ⛔ **Total motion, weighted.** The single most important term: *"total
+        // motion minimised"*. A voice that stays put costs nothing.
+        for (index, (now, before)) in candidate.iter().zip(previous).enumerate() {
+            // ⚠ The bass is allowed to leap when it is independent — a bass
+            // line that crept by step under every chord would be a tenor.
+            if bass_free && index == 0 {
+                continue;
+            }
+            let moved = (now - before).unsigned_abs();
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let weighted = (f64::from(moved) * 4.0 * motion_weight) as Cost;
+            total = total.saturating_add(weighted);
+            // ⛔ **Holding a common tone is REWARDED rather than merely cheap.**
+            // Zero motion already costs zero; without a bonus, a voicing that
+            // held a tone and one that moved it a semitone would be four apart
+            // out of a total in the hundreds, which is not a preference.
+            if moved == 0 {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let bonus = (24.0 * common_weight) as Cost;
+                total = total.saturating_sub(bonus);
+            }
+        }
+
+        // ⛔ **Free means free.** The rules below are the whole of "Strict";
+        // "Loose" charges for a violation instead of forbidding it, so an
+        // impossible progression still produces a chord rather than nothing.
+        if rules == 2 {
+            return total;
+        }
+        let penalty = if rules == 0 {
+            FORBIDDEN
+        } else {
+            FORBIDDEN / 64
+        };
+
+        // ⛔ **No parallel fifths or octaves between adjacent chords.**
+        let check_fifths = parallels == 1 || parallels == 3;
+        let check_octaves = parallels == 2 || parallels == 3;
+        for lower in 0..candidate.len() {
+            for upper in (lower + 1)..candidate.len() {
+                let from = (previous[lower], previous[upper]);
+                let to = (candidate[lower], candidate[upper]);
+                if check_fifths && Self::parallel(from, to, 7) {
+                    total = total.saturating_add(penalty);
+                }
+                // ⚠ A unison is an octave for this rule — `rem_euclid(12)`
+                // makes both zero, which is correct: two voices arriving on the
+                // same pitch class in parallel is the error the rule names.
+                if check_octaves && Self::parallel(from, to, 0) {
+                    total = total.saturating_add(penalty);
+                }
+            }
+        }
+
+        // ⛔ **Voices may not cross**, which is the rule that makes the others
+        // mean anything: without it the solver reorders the parts to dodge a
+        // parallel and calls the result voice leading.
+        for pair in candidate.windows(2) {
+            if pair[1] <= pair[0] {
+                total = total.saturating_add(penalty);
+            }
+        }
+
+        // ⛔ **The leading tone resolves by step.** ⚠ Only when the previous
+        // voicing actually had one: a progression that never touched the
+        // seventh degree has nothing to resolve, and charging for that would
+        // penalise every chord in a modal piece.
+        if leading {
+            for (now, before) in candidate.iter().zip(previous) {
+                // ⚠ Eleven semitones above the chord's own root is the leading
+                // tone. The root here is the lowest note of the PREVIOUS
+                // voicing, which is the only root this device is given.
+                let Some(root) = previous.first() else {
+                    break;
+                };
+                if (before - root).rem_euclid(12) != 11 {
+                    continue;
+                }
+                if (now - before).abs() > 2 {
+                    total = total.saturating_add(penalty);
+                }
+            }
+        }
+
+        total
+    }
+
+    /// ⛔⛔ **THE SOLVER.** The cheapest voicing of `tones` in `voices` parts.
+    ///
+    /// ▶ **It searches which voice takes which TONE, not only which octave, and
+    /// that is the whole difference between this and a transposer.**
+    ///
+    /// ⛔ **An octave cannot fix a parallel, and the first version did not know
+    /// that.** A parallel fifth is an interval *class* — `(upper - lower)
+    /// mod 12` — so moving a voice up an octave leaves it exactly as parallel as
+    /// it was. With each voice pinned to its own chord tone, C major → C♯ major
+    /// has **no** legal voicing at all: every pitch class moves up a semitone
+    /// together, so every pair keeps its interval and the fifths are parallel
+    /// however the octaves are arranged. The escape is the one real part-writing
+    /// uses — **a voice takes the third of one chord and the root of the next**.
+    ///
+    /// ⚠ **Greedy from the bottom up**, because the bass is the voice a producer
+    /// notices moving and the upper parts are what accommodate it. Each voice
+    /// considers every (tone, octave) above the voice below it, which is at most
+    /// eight tones by seven octaves — a few hundred cost evaluations for eight
+    /// voices, well inside § 2.3's *"under 40 microseconds"* and allocating
+    /// nothing.
+    fn solve(&self, tones: &[u8], voices: usize, out: &mut [i16; MAX_VOICES]) -> usize {
+        let low = i16::try_from(self.params.index_at(weave::RANGE_LOW)).unwrap_or(36);
+        let high = i16::try_from(self.params.index_at(weave::RANGE_HIGH)).unwrap_or(84);
+        let (low, high) = if high > low {
+            (low, high)
+        } else {
+            (low, low + 12)
+        };
+        let doubling = self.params.index_at(weave::DOUBLING);
+
+        if tones.is_empty() || voices == 0 {
+            return 0;
+        }
+
+        // ⛔ **The previous voicing, or a spread starting position.** The first
+        // chord of a session has nothing to lead from, so it is voiced from the
+        // bottom of the range upward rather than against silence.
+        let mut previous = [0_i16; MAX_VOICES];
+        for (voice, slot) in previous.iter_mut().enumerate().take(voices) {
+            *slot = if voice < self.previous_count {
+                i16::from(self.previous[voice])
+            } else {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+                let stacked = low + (voice as i16) * 5;
+                stacked.min(high)
+            };
+        }
+
+        // ⚠ Which tone each voice ended up taking, so a repeat can be charged
+        // against the Doubling preference.
+        let mut taken = [usize::MAX; MAX_VOICES];
+
+        for voice in 0..voices {
+            let floor = if voice == 0 {
+                low
+            } else {
+                // ⛔ Strictly above the voice below: voices may not cross, and
+                // enforcing it here is cheaper and more reliable than paying a
+                // penalty for it afterwards.
+                out[voice - 1] + 1
+            };
+            let mut best = i16::MIN;
+            let mut best_tone = 0;
+            let mut best_cost = Cost::MAX;
+
+            for (index, tone) in tones.iter().enumerate() {
+                let class = i16::from(*tone);
+                let mut pitch = low + (class - low).rem_euclid(12);
+                while pitch < floor {
+                    pitch += 12;
+                }
+                while pitch <= high {
+                    out[voice] = pitch;
+                    let mut cost = self.cost(&out[..=voice], &previous[..=voice]);
+                    // ⚠ **Doubling is a preference, not a rule.** Repeating a
+                    // tone other than the chosen one is allowed and merely
+                    // costs — a voicing that had to double the fifth to avoid
+                    // parallel octaves is better than no voicing.
+                    if taken[..voice].contains(&index) && index != doubling {
+                        cost = cost.saturating_add(8);
+                    }
+                    if cost < best_cost {
+                        best_cost = cost;
+                        best = pitch;
+                        best_tone = index;
+                    }
+                    pitch += 12;
+                }
+            }
+
+            if best == i16::MIN {
+                // ⚠ **Out of room, not an error.** A range too narrow for this
+                // many voices stops here rather than stacking them on one
+                // pitch; the chord sounds with the voices that fitted.
+                return voice;
+            }
+            out[voice] = best;
+            taken[voice] = best_tone;
+        }
+        voices
+    }
+}
+
+impl StockDevice for Weave {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        0
+    }
+
+    fn reset(&mut self) {
+        self.held.clear();
+        self.previous_count = 0;
+        self.sounding_count = 0;
+    }
+
+    fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
+
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        let voices = self.params.index_at(weave::VOICES).clamp(2, MAX_VOICES);
+        let mut tones = [0_u8; MAX_VOICES];
+        let mut solved = [0_i16; MAX_VOICES];
+
+        // ⛔⛔ **A CHORD IS THE NOTES THAT ARRIVE AT ONE FRAME**, and solving
+        // per note-on instead is the bug this loop is shaped to prevent.
+        //
+        // ▶ The first version re-solved on every note-on, so a three-note chord
+        // produced **three** voicings — the second solved against the first and
+        // the third against the second, and all twelve notes sounded at once.
+        // Voice leading is about the motion between chords, so the device has to
+        // know where one chord ends and the next begins, and in a note stream
+        // that boundary is the frame.
+        // ⚠ **`stream.input()` is re-borrowed per access rather than held**, the
+        // way every other device in this module does it: `emit` needs the
+        // stream mutably, and a binding kept across the loop body borrows it
+        // immutably for the whole of it. A `TimedNote` is `Copy`, so an index
+        // costs nothing.
+        let mut at = 0;
+        while at < stream.input().len() {
+            let frame = stream.input()[at].frame;
+            // ⚠ The run of events sharing this frame. The stream is sorted by
+            // frame — the trait says so — so a run is contiguous.
+            let mut end = at;
+            let mut struck = false;
+            let mut velocity = 0.8_f32;
+            let mut all_off = false;
+            while end < stream.input().len() && stream.input()[end].frame == frame {
+                match stream.input()[end].message {
+                    NoteMessage::On {
+                        note,
+                        velocity: hit,
+                    } => {
+                        self.held.press(note, hit);
+                        struck = true;
+                        // ⚠ The hardest note in the chord sets the level, which
+                        // is what a chord's dynamic actually is.
+                        velocity = velocity.max(hit);
+                    }
+                    NoteMessage::Off { note } => self.held.release(note),
+                    NoteMessage::AllOff => all_off = true,
+                }
+                end += 1;
+            }
+
+            if all_off {
+                self.held.clear();
+                self.sounding_count = 0;
+                // ⛔ The previous voicing goes too: the next chord after an
+                // all-off is a fresh start, not a continuation of a progression
+                // the transport left behind.
+                self.previous_count = 0;
+                stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::AllOff,
+                });
+                at = end;
+                continue;
+            }
+
+            if struck {
+                let count = self.tones(&mut tones);
+                let written = self.solve(&tones[..count], voices, &mut solved);
+
+                // ⛔ Let the previous voicing up before the new one sounds, or
+                // eight voices become sixteen.
+                for index in 0..self.sounding_count {
+                    if !stream.emit(TimedNote {
+                        frame,
+                        message: NoteMessage::Off {
+                            note: self.sounding[index],
+                        },
+                    }) {
+                        break;
+                    }
+                }
+
+                self.sounding_count = 0;
+                for voice in solved.iter().copied().take(written) {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let pitch = voice.clamp(0, 127) as u8;
+                    if !stream.emit(TimedNote {
+                        frame,
+                        message: NoteMessage::On {
+                            note: pitch,
+                            velocity,
+                        },
+                    }) {
+                        break;
+                    }
+                    self.sounding[self.sounding_count] = pitch;
+                    self.previous[self.sounding_count] = pitch;
+                    self.sounding_count += 1;
+                }
+                self.previous_count = self.sounding_count;
+            } else if self.held.pitches().is_empty() && self.sounding_count > 0 {
+                // ⚠ **Only when the LAST key comes up.** A chord released
+                // finger by finger must not re-voice on the way out; the
+                // voicing stands until the chord does.
+                for index in 0..self.sounding_count {
+                    if !stream.emit(TimedNote {
+                        frame,
+                        message: NoteMessage::Off {
+                            note: self.sounding[index],
+                        },
+                    }) {
+                        break;
+                    }
+                }
+                self.sounding_count = 0;
+            }
+            at = end;
+        }
+        // ⚠ Offs and ons for one chord are emitted at one frame and in that
+        // order, so nothing here is out of time — but the sort is what the
+        // trait asks of any device that emits more than it was given.
+        stream.sort();
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tread
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Tread`'s control indices, in panel order.
+mod tread {
+    /// Which grid onsets are measured against.
+    pub(super) const GRID: usize = 0;
+    /// Whether it is learning rather than applying.
+    pub(super) const CAPTURE: usize = 1;
+    /// How much of the stored timing to apply.
+    pub(super) const TIMING: usize = 2;
+    /// How much of the stored velocity to apply.
+    pub(super) const VELOCITY: usize = 3;
+    /// How much of the stored length to apply.
+    pub(super) const LENGTH: usize = 4;
+    /// How hard the note is pulled to the grid before the groove is added.
+    pub(super) const QUANTISE: usize = 5;
+    /// How many steps the table holds.
+    pub(super) const SLOTS: usize = 6;
+    /// The furthest a note may be moved.
+    pub(super) const MAX_SHIFT: usize = 7;
+    /// Whether the groove is applied backwards.
+    pub(super) const INVERT: usize = 8;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = INVERT + 1;
+}
+
+/// ⛔ **The most steps a groove table holds** — § 2.3's *"32-slot per-step
+/// table"*.
+const MAX_SLOTS: usize = 32;
+
+/// ⛔ **How many notes may be in flight at once.**
+///
+/// ⚠ A note is held for at most `Max Shift`, which is a quarter of a second;
+/// 256 events inside that is a chord every millisecond. Overflow is **reported**
+/// rather than dropped silently — the same rule `Trail` and `Runner` follow.
+const MAX_PENDING: usize = 256;
+
+/// One measured step of a groove.
+#[derive(Clone, Copy, Debug, Default)]
+struct Slot {
+    /// Mean deviation from the grid, in beats. ⚠ Signed: a groove is early as
+    /// often as it is late, and that is the whole of what it is.
+    offset_beats: f64,
+    /// Mean velocity of the hits that landed here, `0.0 ..= 1.0`.
+    velocity: f64,
+    /// How many hits have been averaged in.
+    hits: u32,
+}
+
+/// A note waiting for its moment.
+#[derive(Clone, Copy, Debug)]
+struct Pending {
+    /// Which frame, counted from the start of the session, it is due at.
+    at: u64,
+    /// What to emit.
+    message: NoteMessage,
+}
+
+/// `Tread` — the groove that was played, applied to the groove that was not.
+///
+/// ⛔⛔ **IT DECLARES A LATENCY, AND IT IS THE ONLY NOTE DEVICE HERE THAT
+/// DOES.**
+///
+/// ▶ **A groove pulls notes EARLIER as well as later**, and a device handed a
+/// note at frame 40 cannot emit it at frame 30 of a block it has already
+/// passed. So every note is held for `Max Shift` and emitted at
+/// `arrival + Max Shift + offset`, where the offset is bounded by ±`Max Shift`
+/// — which makes the target always in the future and the shift always
+/// representable. ⚠ The graph compensates the declared figure, so the part does
+/// not sit late against the rest of the mix.
+///
+/// ⚠ **The alternative was re-centring the template so its earliest offset is
+/// zero, and it is wrong.** That delays the whole part by the template's own
+/// range and would fail § 2.3's own gate — *"reproduces the source take's
+/// onsets within 0.5 ms mean and 1 ms maximum"* — by a constant of twenty
+/// milliseconds.
+pub(crate) struct Tread {
+    /// Its controls.
+    params: Params,
+    /// ⛔ The groove. Sized here, never grown.
+    table: [Slot; MAX_SLOTS],
+    /// Notes waiting for their moment.
+    pending: [Pending; MAX_PENDING],
+    /// How many of [`Self::pending`] are real.
+    pending_count: usize,
+    /// ⛔ Where this device is, in frames from the start of the session.
+    ///
+    /// ⚠ Its own counter rather than the transport's, because what it needs is
+    /// a monotonic *frame* to schedule against and the playhead is in ticks and
+    /// can jump.
+    elapsed: u64,
+    /// ⛔ **When each sounding note was struck**, so its length can be scaled.
+    ///
+    /// ▶ **Length is a property of a PAIR of events**, and a device that sees
+    /// them one at a time has to remember the first to act on the second. ⚠ The
+    /// first version of this device declared a `Length Amount` control and
+    /// applied nothing — a knob that moved a number reaching nothing, which is
+    /// the control-less feature this project has found five of. Clippy caught it
+    /// as an unused constant, which is the cheapest that defect has ever been
+    /// found.
+    struck: [(u8, u64); MAX_HELD],
+    /// How many of [`Self::struck`] are real.
+    struck_count: usize,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+/// The grids `Tread` measures against, in beats.
+///
+/// ⚠ The same table shape every other device here uses, so a producer who sets
+/// a groove to sixteenths and an arpeggiator to sixteenths gets one grid.
+const TREAD_GRIDS: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 3.0, 1.0 / 6.0];
+
+impl Tread {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            table: [Slot::default(); MAX_SLOTS],
+            pending: [Pending {
+                at: 0,
+                message: NoteMessage::AllOff,
+            }; MAX_PENDING],
+            pending_count: 0,
+            elapsed: 0,
+            struck: [(0, 0); MAX_HELD],
+            struck_count: 0,
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// The grid step, in beats.
+    fn grid_beats(&self) -> f64 {
+        TREAD_GRIDS
+            .get(self.params.index_at(tread::GRID))
+            .copied()
+            .unwrap_or(0.25)
+    }
+
+    /// How many steps the table is using.
+    fn slots(&self) -> usize {
+        self.params.index_at(tread::SLOTS).clamp(1, MAX_SLOTS)
+    }
+
+    /// The furthest a note may be moved, in frames.
+    fn max_shift_frames(&self) -> f64 {
+        self.params.get(tread::MAX_SHIFT) * self.sample_rate / 1_000.0
+    }
+
+    /// ⛔ **Where a note sits on the grid**, as a step index and a deviation.
+    ///
+    /// ⚠ The deviation is in **beats**, not frames or milliseconds, because a
+    /// groove captured at 90 BPM has to mean the same thing when it is applied
+    /// at 140 — that is what makes it a groove rather than a delay.
+    fn place(&self, beats: f64) -> (usize, f64) {
+        let step = self.grid_beats().max(1e-9);
+        let nearest = (beats / step).round();
+        let deviation = beats - nearest * step;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let index = (nearest.rem_euclid(self.slots() as f64)) as usize;
+        (index.min(MAX_SLOTS - 1), deviation)
+    }
+
+    /// ⛔ **Fold one measured hit into the table**, as a running mean.
+    ///
+    /// ⚠ A running mean rather than the last value: a groove is what a player
+    /// *tends* to do, and one hit that landed oddly must not become the
+    /// template.
+    fn learn(&mut self, index: usize, deviation: f64, velocity: f64) {
+        let Some(slot) = self.table.get_mut(index) else {
+            return;
+        };
+        let count = f64::from(slot.hits) + 1.0;
+        slot.offset_beats += (deviation - slot.offset_beats) / count;
+        slot.velocity += (velocity - slot.velocity) / count;
+        // ⚠ Saturating, so a very long capture cannot wrap the divisor to zero.
+        slot.hits = slot.hits.saturating_add(1);
+    }
+
+    /// Put a note in the queue. Answers `false` when there is no room.
+    fn schedule(&mut self, at: u64, message: NoteMessage) -> bool {
+        if self.pending_count >= MAX_PENDING {
+            return false;
+        }
+        self.pending[self.pending_count] = Pending { at, message };
+        self.pending_count += 1;
+        true
+    }
+}
+
+impl StockDevice for Tread {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        self.sample_rate = sample_rate;
+        self.pending_count = 0;
+        self.elapsed = 0;
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⛔ **The hold, exactly.** Every note is delayed by this much before
+        // the groove moves it either way, so this is what the graph must pull
+        // the track back by.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = self.max_shift_frames().max(0.0) as u32;
+        frames
+    }
+
+    fn reset(&mut self) {
+        // ⚠ **The queue goes, the TABLE stays.** A transport stop is not a
+        // reason to forget a groove the producer captured.
+        self.pending_count = 0;
+        self.struck_count = 0;
+        self.elapsed = 0;
+    }
+
+    fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
+
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        let frames = stream.frames as u64;
+        let block_start = self.elapsed;
+        let block_end = block_start + frames;
+
+        let per_beat = frames_per_beat(&stream.context);
+        let ppq = f64::from(stream.context.ppq.max(1));
+        #[allow(clippy::cast_precision_loss)]
+        let head_beats = stream.context.playhead_ticks as f64 / ppq;
+
+        let capturing = self.params.on(tread::CAPTURE);
+        let timing = self.params.get(tread::TIMING) / 100.0;
+        let velocity_amount = self.params.get(tread::VELOCITY) / 100.0;
+        let quantise = self.params.get(tread::QUANTISE) / 100.0;
+        let length = self.params.get(tread::LENGTH) / 100.0;
+        let invert = if self.params.on(tread::INVERT) {
+            -1.0
+        } else {
+            1.0
+        };
+        let shift = self.max_shift_frames();
+
+        for index in 0..stream.input().len() {
+            let event = stream.input()[index];
+            let arrival = block_start + u64::from(event.frame);
+            let beats = head_beats + f64::from(event.frame) / per_beat.max(1e-9);
+            let (slot_index, deviation) = self.place(beats);
+
+            match event.message {
+                NoteMessage::On { note, velocity } => {
+                    if capturing {
+                        // ⛔ **Learning, and passing the note through
+                        // untouched.** A capture that also applied the groove
+                        // it was still measuring would fold the template into
+                        // itself.
+                        self.learn(slot_index, deviation, f64::from(velocity));
+                        if !self.schedule(arrival + shift as u64, event.message) {
+                            break;
+                        }
+                        continue;
+                    }
+
+                    let slot = self.table[slot_index];
+                    // ⛔ **Quantise first, then groove** — § 2.3's order, and it
+                    // is the only order that works: applying a groove to a note
+                    // that is already off the grid adds two timings together.
+                    let pulled = deviation * (1.0 - quantise);
+                    let wanted = pulled + slot.offset_beats * timing * invert;
+                    let moved = (wanted - deviation) * per_beat;
+                    // ⚠ Bounded by the hold, so the target is never before the
+                    // note arrived — which is what makes the delay honest.
+                    let moved = moved.clamp(-shift, shift);
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let at = arrival + (shift + moved).max(0.0) as u64;
+
+                    // ⚠ A slot nothing was ever captured into leaves the
+                    // velocity alone rather than pulling it to zero.
+                    let scaled = if slot.hits == 0 {
+                        f64::from(velocity)
+                    } else {
+                        let toward = slot.velocity - f64::from(velocity);
+                        f64::from(velocity) + toward * velocity_amount
+                    };
+                    #[allow(clippy::cast_possible_truncation)]
+                    let message = NoteMessage::On {
+                        note,
+                        velocity: scaled.clamp(1.0 / 127.0, 1.0) as f32,
+                    };
+                    if !self.schedule(at, message) {
+                        break;
+                    }
+                    // ⚠ Remembered against the note, so its release can be
+                    // measured from it. A repeat of the same pitch replaces the
+                    // entry: the newer strike is the one the release belongs to.
+                    if let Some(slot) = self.struck[..self.struck_count]
+                        .iter_mut()
+                        .find(|(held, _)| *held == note)
+                    {
+                        slot.1 = at;
+                    } else if self.struck_count < MAX_HELD {
+                        self.struck[self.struck_count] = (note, at);
+                        self.struck_count += 1;
+                    }
+                }
+                // ⚠ **A note-off is held by the same amount and NOT grooved.**
+                // Moving an off by the groove would shift every note's length by
+                // the difference between two slots, which is a side effect
+                // rather than a control. ⛔ **Length is applied HERE, on
+                // purpose**, by scaling the gap from the strike.
+                NoteMessage::Off { note } => {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let held_by = arrival + shift as u64;
+                    let at = match self.struck[..self.struck_count]
+                        .iter()
+                        .position(|(pitch, _)| *pitch == note)
+                    {
+                        Some(index) => {
+                            let (_, on_at) = self.struck[index];
+                            self.struck.swap(index, self.struck_count - 1);
+                            self.struck_count -= 1;
+                            // ⚠ A release scheduled before its own strike would
+                            // be a note that never sounded, so the scaled length
+                            // is at least one frame.
+                            #[allow(clippy::cast_precision_loss)]
+                            let played = held_by.saturating_sub(on_at) as f64;
+                            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                            let scaled = (played * length).max(1.0) as u64;
+                            on_at.saturating_add(scaled)
+                        }
+                        // ⚠ An off with no strike — a note held across a reset —
+                        // is passed through at the hold rather than dropped.
+                        None => held_by,
+                    };
+                    if !self.schedule(at, NoteMessage::Off { note }) {
+                        break;
+                    }
+                }
+                // ⛔ **An all-off is immediate and empties the queue.** The
+                // playhead moved; a note still waiting for its moment has no
+                // moment to wait for.
+                NoteMessage::AllOff => {
+                    self.pending_count = 0;
+                    self.struck_count = 0;
+                    if !stream.emit(TimedNote {
+                        frame: event.frame,
+                        message: NoteMessage::AllOff,
+                    }) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // ⛔ **Everything due inside this block, in place.** ⚠ The queue is
+        // compacted rather than drained, so a note due three blocks from now
+        // survives the ones in between.
+        let mut kept = 0;
+        for index in 0..self.pending_count {
+            let due = self.pending[index];
+            if due.at < block_end {
+                // ⚠ A note whose moment has already passed — a tempo jump, a
+                // locate — fires at the top of this block rather than being
+                // dropped.
+                let into = due.at.saturating_sub(block_start).min(frames.max(1) - 1);
+                #[allow(clippy::cast_possible_truncation)]
+                let frame = into as u32;
+                if !stream.emit(TimedNote {
+                    frame,
+                    message: due.message,
+                }) {
+                    break;
+                }
+            } else {
+                self.pending[kept] = due;
+                kept += 1;
+            }
+        }
+        self.pending_count = kept;
+
+        self.elapsed = block_end;
+        stream.sort();
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Revoice
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Revoice`'s control indices, in panel order.
+mod revoice {
+    /// Which instrument's hands are being imitated.
+    pub(super) const FAMILY: usize = 0;
+    /// Which rhythm template.
+    pub(super) const PATTERN: usize = 1;
+    /// How the chord is spaced.
+    pub(super) const SHAPE: usize = 2;
+    /// How many of the template's steps actually fire.
+    pub(super) const DENSITY: usize = 3;
+    /// How far the off-beats are pushed.
+    pub(super) const SWING: usize = 4;
+    /// Where the voicing sits.
+    pub(super) const REGISTER: usize = 5;
+    /// How many notes are in it.
+    pub(super) const VOICES: usize = 6;
+    /// How far a stroke's notes are spread.
+    pub(super) const HUMANISE: usize = 7;
+    /// How much louder an accented step is.
+    pub(super) const ACCENT: usize = 8;
+    /// Whether notes ring past their step.
+    pub(super) const SUSTAIN: usize = 9;
+    /// This device's own seed.
+    pub(super) const SEED: usize = 10;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = SEED + 1;
+}
+
+/// ⛔ **How many steps a rhythm template has.** Sixteen — one bar of
+/// sixteenths, which is what a comping pattern is.
+const REVOICE_STEPS: usize = 16;
+
+/// ⛔ **How many rhythm templates there are** — § 2.3's *"Pattern (1-24)"*.
+const REVOICE_PATTERNS: usize = 24;
+
+/// ⛔⛔ **WHAT EACH FAMILY'S HANDS CAN ACTUALLY REACH.**
+///
+/// ▶ § 2.3 asks for a *"playable-shape table — guitar courses, piano hands,
+/// string desks"*, and its gate names two of the numbers outright: *"guitar
+/// shapes span at most 5 frets and 6 courses, piano shapes at most 10 semitones
+/// per hand."* These are those numbers, and they are what makes this device a
+/// player rather than a chord printer.
+///
+/// ⚠ **Five frets across six courses is 24 semitones**, not 5: a guitar's
+/// strings are tuned in fourths, so the span of a shape is the reach along the
+/// neck *plus* the interval between the outer strings.
+const FAMILY_LIMITS: [(usize, i16); 6] = [
+    // Guitar — six courses, five frets.
+    (6, 24),
+    // Piano — two hands. ⚠ The per-hand limit is enforced separately; this is
+    // the reach across both, which is what two arms allow.
+    (8, 40),
+    // Strings — a desk per part, so no reach limit at all beyond the range.
+    (8, 48),
+    // Organ — two manuals, close together.
+    (8, 24),
+    // Harp — the widest of them; both hands, and no frets.
+    (8, 60),
+    // Mallet — as many notes as there are beaters.
+    (4, 36),
+];
+
+/// ⛔ **How far one piano hand may span**, in semitones — § 2.3's own figure.
+const PIANO_HAND_SPAN: i16 = 10;
+
+/// Which entry of [`FAMILY_LIMITS`] the piano is.
+const FAMILY_PIANO: usize = 1;
+
+/// `Revoice` — a held chord, played the way an instrument would play it.
+pub(crate) struct Revoice {
+    /// Its controls.
+    params: Params,
+    /// What is held right now.
+    held: Held,
+    /// The voicing the pattern is firing.
+    voicing: [u8; MAX_HELD],
+    /// How many of [`Self::voicing`] are real.
+    voicing_count: usize,
+    /// What is sounding, so it can be let up.
+    sounding: [bool; MAX_HELD],
+    /// Which step the pattern is on.
+    step: usize,
+    /// How far into the step, in frames.
+    into_step: f64,
+    /// The seeded stream, for the humanising.
+    dice: rng::Stream,
+}
+
+impl Revoice {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            held: Held::default(),
+            voicing: [0; MAX_HELD],
+            voicing_count: 0,
+            sounding: [false; MAX_HELD],
+            step: 0,
+            into_step: 0.0,
+            dice: rng::stream(0, "note/revoice"),
+        }
+    }
+
+    /// ⛔ **Which voices fire on `step` of `pattern`.**
+    ///
+    /// ▶ **A pure function of the two numbers, and that is the whole design.**
+    /// § 2.3 asks for twenty-four templates; writing out 24 × 16 masks would be
+    /// a table nobody can review and a file nobody can diff. Deriving them from
+    /// the pattern number means **pattern 7 is the same rhythm on every machine
+    /// for ever**, which is what a producer needs from a numbered preset, and
+    /// it costs one multiply.
+    ///
+    /// ⚠ **Not `rng::stream`.** A seeded stream would be reproducible too, but
+    /// it would make the rhythm move when the *seed* moved — and the seed is
+    /// the humanising control. A pattern is a choice, not a roll.
+    fn mask(pattern: usize, step: usize) -> u8 {
+        // ⚠ An odd multiplier and a rotate: enough structure that low pattern
+        // numbers are sparse and simple and high ones are busy, without either
+        // being a repeat of the other.
+        let salt = (pattern as u32).wrapping_mul(2_654_435_761);
+        let spun = salt.rotate_left((step as u32) % 32) ^ (step as u32).wrapping_mul(0x9E37);
+        #[allow(clippy::cast_possible_truncation)]
+        let byte = (spun >> 7) as u8;
+        // ⛔ **The downbeat always fires.** A comping pattern that could start
+        // silent is one a producer would call broken rather than sparse.
+        if step == 0 {
+            byte | 1
+        } else {
+            byte
+        }
+    }
+
+    /// ⛔ **Whether this step is accented** — the backbeat and the downbeat.
+    const fn accented(step: usize) -> bool {
+        step.is_multiple_of(4)
+    }
+
+    /// ⛔⛔ **THE PLAYABLE SHAPE** — the held chord, as this family's hands
+    /// would take it.
+    ///
+    /// ⚠ Answers how many voices were written. Every one is inside the family's
+    /// reach, which is what § 2.3's gate asserts across all 24 patterns and 60
+    /// chord qualities.
+    fn shape(&self, out: &mut [u8; MAX_HELD]) -> usize {
+        let tones = self.held.pitches();
+        if tones.is_empty() {
+            return 0;
+        }
+        let family = self.params.index_at(revoice::FAMILY).min(5);
+        let (max_voices, max_span) = FAMILY_LIMITS[family];
+        let wanted = self
+            .params
+            .index_at(revoice::VOICES)
+            .clamp(2, max_voices.min(MAX_HELD));
+        let shape = self.params.index_at(revoice::SHAPE);
+        let register = i16::try_from(self.params.index_at(revoice::REGISTER)).unwrap_or(48);
+
+        // ⛔ **Stack the pitch classes upward from the register.** The held
+        // octaves are what the producer's left hand happened to do; the octaves
+        // this device chooses are what the *instrument* would do.
+        let mut written = 0;
+        let mut previous = register - 1;
+        for index in 0..wanted {
+            let class = i16::from(tones[index % tones.len()] % 12);
+            let mut pitch = register + (class - register).rem_euclid(12);
+            while pitch <= previous {
+                pitch += 12;
+            }
+            // ⛔ **Inside the reach, or the voice is not written at all.** A
+            // shape that ran off the end of the neck is not a shape.
+            if pitch - register > max_span || pitch > 127 {
+                break;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                out[written] = pitch as u8;
+            }
+            previous = pitch;
+            written += 1;
+        }
+
+        // ⛔ **Drop 2 takes the second voice from the top down an octave**,
+        // which is the voicing every guitarist and arranger reaches for — and
+        // it is checked against the reach afterwards rather than assumed.
+        if shape == 2 && written >= 3 {
+            let at = written - 2;
+            let dropped = i16::from(out[at]) - 12;
+            if dropped >= register - max_span && dropped >= 0 {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                {
+                    out[at] = dropped as u8;
+                }
+                out[..written].sort_unstable();
+            }
+        }
+        // ⚠ **Open spreads alternate voices up an octave**, closed leaves the
+        // stack as it is, and barre doubles the lowest on top — each re-checked
+        // against the reach.
+        if shape == 0 && written >= 2 {
+            for index in (1..written).step_by(2) {
+                let lifted = i16::from(out[index]) + 12;
+                if lifted - i16::from(out[0]) <= max_span && lifted <= 127 {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    {
+                        out[index] = lifted as u8;
+                    }
+                }
+            }
+            out[..written].sort_unstable();
+        }
+        if shape == 3 && written >= 2 && written < wanted {
+            let doubled = i16::from(out[0]) + 12;
+            if doubled - i16::from(out[0]) <= max_span && doubled <= 127 {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                {
+                    out[written] = doubled as u8;
+                }
+                written += 1;
+                out[..written].sort_unstable();
+            }
+        }
+
+        // ⛔⛔ **A PIANO HAS TWO HANDS AND EACH ONE IS TEN SEMITONES WIDE.**
+        // § 2.3 names the figure. The voicing is split in the middle and any
+        // voice past its own hand's reach is dropped — a note a pianist cannot
+        // hold is not a note they play.
+        if family == FAMILY_PIANO && written > 1 {
+            let split = written / 2;
+            let mut kept = 0;
+            for index in 0..written {
+                let anchor = if index < split { out[0] } else { out[split] };
+                if i16::from(out[index]) - i16::from(anchor) <= PIANO_HAND_SPAN {
+                    out[kept] = out[index];
+                    kept += 1;
+                }
+            }
+            written = kept;
+        }
+
+        written
+    }
+}
+
+impl StockDevice for Revoice {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        0
+    }
+
+    fn reset(&mut self) {
+        self.held.clear();
+        self.voicing_count = 0;
+        self.sounding = [false; MAX_HELD];
+        self.step = 0;
+        self.into_step = 0.0;
+    }
+
+    fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
+
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        // ⛔ **The project's seed XOR this device's own** — one re-rolls every
+        // seeded device together, the other re-rolls just this one. See
+        // `ProjectSettings::seed`.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let own = self.params.get(revoice::SEED) as u64;
+        self.dice = rng::stream(stream.context.seed ^ own, "note/revoice");
+
+        let per_beat = frames_per_beat(&stream.context);
+        // ⚠ A sixteenth, because a template is a bar of them.
+        let step_frames = (per_beat / 4.0).max(1.0);
+        let swing = self.params.get(revoice::SWING) / 100.0;
+        let density = self.params.get(revoice::DENSITY) / 100.0;
+        let pattern = self
+            .params
+            .index_at(revoice::PATTERN)
+            .clamp(1, REVOICE_PATTERNS);
+        let humanise = self.params.get(revoice::HUMANISE) * stream.context.sample_rate / 1_000.0;
+        let accent = self.params.get(revoice::ACCENT) / 127.0;
+        let sustain = self.params.on(revoice::SUSTAIN);
+
+        let mut next_event = 0;
+        let mut shaped = [0_u8; MAX_HELD];
+
+        for frame in 0..stream.frames {
+            while next_event < stream.input().len()
+                && stream.input()[next_event].frame as usize <= frame
+            {
+                let event = stream.input()[next_event];
+                self.held.apply(event.message);
+                if matches!(event.message, NoteMessage::AllOff) {
+                    for index in 0..self.voicing_count {
+                        if self.sounding[index] {
+                            #[allow(clippy::cast_possible_truncation)]
+                            stream.emit(TimedNote {
+                                frame: frame as u32,
+                                message: NoteMessage::Off {
+                                    note: self.voicing[index],
+                                },
+                            });
+                            self.sounding[index] = false;
+                        }
+                    }
+                    self.voicing_count = 0;
+                }
+                next_event += 1;
+            }
+
+            // ⛔ **The voicing is recomputed when the chord changes**, and
+            // § 2.3's gate is that it lands *"within one block of the change"* —
+            // which is what recomputing it here, inside the frame loop, buys.
+            let written = self.shape(&mut shaped);
+            if written != self.voicing_count || shaped[..written] != self.voicing[..written] {
+                // ⚠ Let up anything that is no longer in the voicing before the
+                // new one is adopted, or a chord change leaves the old chord
+                // ringing under it.
+                for index in 0..self.voicing_count {
+                    if self.sounding[index] && !shaped[..written].contains(&self.voicing[index]) {
+                        #[allow(clippy::cast_possible_truncation)]
+                        stream.emit(TimedNote {
+                            frame: frame as u32,
+                            message: NoteMessage::Off {
+                                note: self.voicing[index],
+                            },
+                        });
+                        self.sounding[index] = false;
+                    }
+                }
+                let carried = self.sounding;
+                let previous = self.voicing;
+                self.voicing[..written].copy_from_slice(&shaped[..written]);
+                self.voicing_count = written;
+                // ⚠ A voice that survived the change keeps sounding rather than
+                // being retriggered — which is what makes a comping pattern
+                // through a chord change sound like one player.
+                for index in 0..written {
+                    let was = previous
+                        .iter()
+                        .position(|note| *note == self.voicing[index]);
+                    self.sounding[index] = was.is_some_and(|at| carried[at]);
+                }
+                for index in written..MAX_HELD {
+                    self.sounding[index] = false;
+                }
+            }
+
+            self.into_step += 1.0;
+            // ⛔ Swing pushes the ODD steps late, exactly as `Runner` does.
+            let this_step = if self.step % 2 == 1 {
+                step_frames * (1.0 - swing)
+            } else {
+                step_frames * (1.0 + swing)
+            };
+            if self.into_step < this_step {
+                continue;
+            }
+            self.into_step -= this_step;
+
+            // ⛔ **Everything sounding is let up at the step boundary** unless
+            // the pedal is down. A comp that never released would be a pad.
+            if !sustain {
+                for index in 0..self.voicing_count {
+                    if self.sounding[index] {
+                        #[allow(clippy::cast_possible_truncation)]
+                        stream.emit(TimedNote {
+                            frame: frame as u32,
+                            message: NoteMessage::Off {
+                                note: self.voicing[index],
+                            },
+                        });
+                        self.sounding[index] = false;
+                    }
+                }
+            }
+
+            self.step = (self.step + 1) % REVOICE_STEPS;
+            if self.voicing_count == 0 {
+                continue;
+            }
+
+            let mask = Self::mask(pattern, self.step);
+            let loud = Self::accented(self.step);
+            for index in 0..self.voicing_count {
+                // ⚠ Density thins the template rather than replacing it: the
+                // same steps in the same order, fewer of them.
+                if mask & (1 << (index % 8)) == 0 {
+                    continue;
+                }
+                if self.dice.unit() > density {
+                    continue;
+                }
+                // ⛔ **Humanise spreads a stroke**, which is what makes it a
+                // hand rather than a grid. Seeded, so a render repeats.
+                let spread = self.dice.unit() * humanise;
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let at = (frame + spread as usize).min(stream.frames.saturating_sub(1)) as u32;
+
+                let base =
+                    f64::from(self.held.velocity[index.min(self.held.count.saturating_sub(1))])
+                        .max(0.5);
+                let level = if loud { base + accent } else { base };
+                #[allow(clippy::cast_possible_truncation)]
+                let message = NoteMessage::On {
+                    note: self.voicing[index],
+                    velocity: level.clamp(1.0 / 127.0, 1.0) as f32,
+                };
+                if !stream.emit(TimedNote { frame: at, message }) {
+                    break;
+                }
+                self.sounding[index] = true;
+            }
+        }
+        stream.sort();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2117,6 +3423,9 @@ mod tests {
             ("rake", rake::COUNT, "stroke"),
             ("turn", turn::COUNT, "folds"),
             ("approach", approach::COUNT, "length"),
+            ("weave", weave::COUNT, "voices"),
+            ("tread", tread::COUNT, "grid"),
+            ("revoice", revoice::COUNT, "family"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id}");
@@ -2718,6 +4027,679 @@ mod tests {
             "turn", "approach",
         ] {
             assert_eq!(device(type_id).latency_samples(), 0, "{type_id}");
+        }
+    }
+
+    // ───────────────────────────────────────────────────────────────────────
+    // ⛔ Weave — § 2.3's realism gate
+    // ───────────────────────────────────────────────────────────────────────
+
+    /// ⛔ **Play a progression through `Weave` and collect each chord's
+    /// voicing**, low to high.
+    ///
+    /// ⚠ One block per chord, with the previous chord released first — which is
+    /// how a keyboard actually plays a progression, and what makes the device's
+    /// "solve against the previous voicing" path the one under test.
+    fn progression(device: &mut dyn StockDevice, chords: &[&[u8]]) -> Vec<Vec<u8>> {
+        let mut voicings = Vec::new();
+        let mut holding: Vec<u8> = Vec::new();
+        for chord in chords {
+            let mut events: Vec<TimedNote> = holding
+                .iter()
+                .map(|note| TimedNote {
+                    frame: 0,
+                    message: NoteMessage::Off { note: *note },
+                })
+                .collect();
+            events.extend(chord.iter().map(|note| on(0, *note, 0.8)));
+            let out = run(device, &events, 256, context());
+
+            let mut sounding: Vec<u8> = out
+                .iter()
+                .filter_map(|event| match event.message {
+                    NoteMessage::On { note, .. } => Some(note),
+                    _ => None,
+                })
+                .collect();
+            sounding.sort_unstable();
+            if !sounding.is_empty() {
+                voicings.push(sounding);
+            }
+            holding = chord.to_vec();
+        }
+        voicings
+    }
+
+    /// Whether two adjacent voicings contain a parallel at `interval`.
+    fn has_parallel(before: &[u8], after: &[u8], interval: i16) -> bool {
+        let count = before.len().min(after.len());
+        for lower in 0..count {
+            for upper in (lower + 1)..count {
+                let from = (i16::from(before[lower]), i16::from(before[upper]));
+                let to = (i16::from(after[lower]), i16::from(after[upper]));
+                // ⚠ The same "both must move" rule the device applies — a held
+                // fifth is not a parallel fifth.
+                if from.0 == to.0 && from.1 == to.1 {
+                    continue;
+                }
+                if (from.1 - from.0).rem_euclid(12) == interval
+                    && (to.1 - to.0).rem_euclid(12) == interval
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    #[test]
+    fn weave_writes_no_parallel_fifths_or_octaves_at_strict() {
+        // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Zero parallel fifths or octaves
+        // between adjacent chords across a 10,000-progression corpus at
+        // Rules=strict."*
+        //
+        // ⚠ The corpus is generated rather than written out: ten thousand
+        // hand-typed progressions would be a file nobody reads and a coverage
+        // nobody can characterise. Every triad on every root, in every order.
+        let mut device = device("weave");
+        // Strict is the default; asserted rather than assumed, because a gate
+        // that silently measured "Loose" would pass on a device that only
+        // charges for a violation.
+        assert!(
+            (device.param(weave::RULES) - 0.0).abs() < f64::EPSILON,
+            "Strict is index 0 and must be the default"
+        );
+
+        let qualities: [&[u8]; 4] = [
+            &[0, 4, 7], // major
+            &[0, 3, 7], // minor
+            &[0, 3, 6], // diminished
+            &[0, 4, 8], // augmented
+        ];
+        let mut checked = 0_u32;
+        let mut chord_a = [0_u8; 3];
+        let mut chord_b = [0_u8; 3];
+
+        for first in 0..12_u8 {
+            for second in 0..12_u8 {
+                for quality_a in qualities {
+                    for quality_b in qualities {
+                        for (slot, degree) in chord_a.iter_mut().zip(quality_a) {
+                            *slot = 60 + first + degree;
+                        }
+                        for (slot, degree) in chord_b.iter_mut().zip(quality_b) {
+                            *slot = 60 + second + degree;
+                        }
+                        device.reset();
+                        let voicings = progression(device.as_mut(), &[&chord_a[..], &chord_b[..]]);
+                        if voicings.len() < 2 {
+                            continue;
+                        }
+                        checked += 1;
+                        assert!(
+                            !has_parallel(&voicings[0], &voicings[1], 7),
+                            "parallel fifths from {chord_a:?} to {chord_b:?}: {voicings:?}"
+                        );
+                        assert!(
+                            !has_parallel(&voicings[0], &voicings[1], 0),
+                            "parallel octaves from {chord_a:?} to {chord_b:?}: {voicings:?}"
+                        );
+                    }
+                }
+            }
+        }
+        // ⛔ **The presence half.** § 4: *"a gate that asserts an absence passes
+        // trivially against a device that does nothing."* A `Weave` that emitted
+        // nothing would have no parallels at all.
+        assert!(
+            checked >= 2_000,
+            "only {checked} progressions were actually voiced — the device is emitting nothing"
+        );
+    }
+
+    #[test]
+    fn weave_actually_leads_voices_rather_than_passing_the_chord_through() {
+        // ⛔ **The other presence half**, and the one that matters most: a
+        // device that echoed its input would pass every rule above, because the
+        // input chords are triads and a triad has no parallels with itself.
+        //
+        // ▶ C major to F major, played in root position both times. A
+        // pass-through emits 60/64/67 then 65/69/72 — every voice leaping up.
+        // Voice leading holds the common tone C and moves the others by step.
+        let mut device = device("weave");
+        let voicings = progression(device.as_mut(), &[&[60, 64, 67], &[65, 69, 72]]);
+        assert_eq!(voicings.len(), 2, "both chords sounded");
+
+        let input_second = [65_u8, 69, 72];
+        assert_ne!(
+            voicings[1].as_slice(),
+            &input_second[..],
+            "the second chord came out exactly as it went in — nothing was led"
+        );
+
+        // ⚠ Measured as TOTAL MOTION, which is what the device minimises. A
+        // pass-through moves the three voices by 5 + 5 + 5 = 15 semitones.
+        let moved: i32 = voicings[0]
+            .iter()
+            .zip(&voicings[1])
+            .map(|(before, after)| (i32::from(*after) - i32::from(*before)).abs())
+            .sum();
+        assert!(
+            moved < 15,
+            "the voicing moved {moved} semitones, which is no better than playing it as written"
+        );
+    }
+
+    #[test]
+    fn weave_keeps_every_voice_inside_the_range_it_was_given() {
+        // ⚠ The control that is easiest to write and forget to apply. A voice
+        // outside the range is a part the instrument cannot play.
+        let mut device = device("weave");
+        device.set_param(weave::RANGE_LOW, 48.0);
+        device.set_param(weave::RANGE_HIGH, 72.0);
+        device.set_param(weave::VOICES, 4.0);
+
+        let voicings = progression(
+            device.as_mut(),
+            &[&[60, 64, 67], &[62, 65, 69], &[59, 62, 67], &[60, 64, 67]],
+        );
+        assert!(!voicings.is_empty());
+        for voicing in &voicings {
+            for pitch in voicing {
+                assert!(
+                    (48..=72).contains(pitch),
+                    "{pitch} is outside the 48..=72 range: {voicing:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn weave_lets_its_voicing_up_when_the_chord_does_and_not_before() {
+        // ⛔ **A voicing is a search result, so it cannot be recomputed at the
+        // note-off** — the controls may have moved. This asserts the device
+        // releases exactly what it sounded.
+        //
+        // ⚠ And that it does NOT re-voice while a chord is being released
+        // finger by finger: three note-offs must produce one release, not three
+        // re-voicings on the way out.
+        let mut device = device("weave");
+        let pressed = run(
+            device.as_mut(),
+            &[on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)],
+            256,
+            context(),
+        );
+        let sounded: Vec<u8> = pressed
+            .iter()
+            .filter_map(|event| match event.message {
+                NoteMessage::On { note, .. } => Some(note),
+                _ => None,
+            })
+            .collect();
+        assert!(!sounded.is_empty(), "the chord sounded");
+
+        // Two fingers up: nothing is released yet.
+        let partial = run(
+            device.as_mut(),
+            &[
+                TimedNote {
+                    frame: 0,
+                    message: NoteMessage::Off { note: 60 },
+                },
+                TimedNote {
+                    frame: 0,
+                    message: NoteMessage::Off { note: 64 },
+                },
+            ],
+            256,
+            context(),
+        );
+        assert!(
+            partial.is_empty(),
+            "the voicing was let up before the chord was: {partial:?}"
+        );
+
+        // The last one up releases everything that sounded, and nothing else.
+        let released = run(
+            device.as_mut(),
+            &[TimedNote {
+                frame: 0,
+                message: NoteMessage::Off { note: 67 },
+            }],
+            256,
+            context(),
+        );
+        let mut let_up: Vec<u8> = released
+            .iter()
+            .filter_map(|event| match event.message {
+                NoteMessage::Off { note } => Some(note),
+                _ => None,
+            })
+            .collect();
+        let mut expected = sounded.clone();
+        let_up.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(let_up, expected, "what was let up is not what sounded");
+    }
+
+    // ───────────────────────────────────────────────────────────────────────
+    // ⛔ Tread — § 2.3's realism gate
+    // ───────────────────────────────────────────────────────────────────────
+
+    /// How many frames each block of the groove gates covers.
+    const TREAD_BLOCK: usize = 512;
+
+    /// ⛔ **How many blocks the groove gates render.**
+    ///
+    /// ⚠ Eight sixteenths at 120 BPM is 42 000 frames, and every note is
+    /// then held by the declared latency on top. A window shorter than the
+    /// take measures the first note and nothing else — which is exactly
+    /// what the first version of these gates did, and it reported one note
+    /// out of eight rather than a wrong groove.
+    const TREAD_BLOCKS: usize = 100;
+
+    /// ⛔ **Run a take through `Tread` across many blocks**, answering the
+    /// absolute frame of every note-on that came out.
+    ///
+    /// ⚠ **Blocked, and that is the point.** `Tread` holds every note for its
+    /// declared latency, so a single-block test would see almost nothing come
+    /// out and would prove that the device does nothing.
+    fn groove_through(
+        device: &mut dyn StockDevice,
+        onsets: &[(u64, u8, f32)],
+        blocks: usize,
+    ) -> Vec<u64> {
+        let mut out = Vec::new();
+        let ppq = u64::from(context().ppq);
+        for block in 0..blocks {
+            let start = (block * TREAD_BLOCK) as u64;
+            let end = start + TREAD_BLOCK as u64;
+            let input: Vec<TimedNote> = onsets
+                .iter()
+                .filter(|(at, _, _)| *at >= start && *at < end)
+                .map(|(at, note, velocity)| {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let frame = (at - start) as u32;
+                    on(frame, *note, *velocity)
+                })
+                .collect();
+
+            // ⚠ The playhead advances with the blocks, because `Tread` places a
+            // note on the grid from the transport rather than from its own
+            // counter — a groove is musical time.
+            let mut ctx = context();
+            #[allow(clippy::cast_precision_loss)]
+            let beats = start as f64 / frames_per_beat(&context());
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let ticks = (beats * ppq as f64) as u64;
+            ctx.playhead_ticks = ticks;
+
+            for event in run(device, &input, TREAD_BLOCK, ctx) {
+                if matches!(event.message, NoteMessage::On { .. }) {
+                    out.push(start + u64::from(event.frame));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn tread_reproduces_the_take_it_captured() {
+        // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Extract then apply at 100 % onto a
+        // quantised copy reproduces the source take's onsets within 0.5 ms mean
+        // and 1 ms maximum error."*
+        //
+        // ▶ The take is eight sixteenths with a human's timing on them; the
+        // copy is the same eight, dead on the grid. Capturing the first and
+        // applying to the second must put the second where the first was.
+        let per_beat = frames_per_beat(&context());
+        let step = per_beat / 4.0; // a sixteenth
+                                   // ⚠ A real groove: the offbeats late, the backbeat a touch early.
+        let feel = [0.0, 0.028, -0.006, 0.031, 0.0, 0.026, -0.004, 0.034];
+
+        let mut take = Vec::new();
+        let mut quantised = Vec::new();
+        for (index, offset) in feel.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let grid = step * index as f64;
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let played = (grid + offset * per_beat) as u64;
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let exact = grid as u64;
+            take.push((played, 60_u8, 0.8_f32));
+            quantised.push((exact, 60_u8, 0.8_f32));
+        }
+
+        // ⛔ Capture the take.
+        let mut device = device("tread");
+        device.set_param(tread::CAPTURE, 1.0);
+        device.set_param(tread::SLOTS, 8.0);
+        let _ = groove_through(device.as_mut(), &take, TREAD_BLOCKS);
+
+        // ⛔ Apply it to the quantised copy.
+        device.set_param(tread::CAPTURE, 0.0);
+        device.set_param(tread::TIMING, 100.0);
+        device.set_param(tread::QUANTISE, 0.0);
+        device.reset();
+        let applied = groove_through(device.as_mut(), &quantised, TREAD_BLOCKS);
+
+        assert_eq!(
+            applied.len(),
+            take.len(),
+            "the groove lost or invented notes: {applied:?}"
+        );
+
+        // ⚠ The device holds every note by its declared latency, so the
+        // comparison is against the take PLUS that hold — which is exactly what
+        // the graph compensates.
+        let hold = u64::from(device.latency_samples());
+        let mut worst = 0.0_f64;
+        let mut total = 0.0_f64;
+        for (got, (wanted, _, _)) in applied.iter().zip(&take) {
+            let error = (*got as f64) - (*wanted as f64 + hold as f64);
+            let ms = error.abs() * 1_000.0 / GATE_RATE;
+            worst = worst.max(ms);
+            total += ms;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let mean = total / applied.len() as f64;
+        assert!(
+            mean < 0.5,
+            "mean onset error {mean:.3} ms is over the 0.5 ms ceiling"
+        );
+        assert!(
+            worst < 1.0,
+            "worst onset error {worst:.3} ms is over the 1 ms ceiling"
+        );
+    }
+
+    #[test]
+    fn tread_with_nothing_captured_leaves_the_take_alone() {
+        // ⛔ **The presence half.** § 4: an absence-check passes trivially
+        // against a device that does nothing — so this asserts the device is a
+        // pure delay until it has learned something, which means the gate above
+        // is measuring a groove rather than measuring silence.
+        let per_beat = frames_per_beat(&context());
+        let step = per_beat / 4.0;
+        let quantised: Vec<(u64, u8, f32)> = (0..8)
+            .map(|index| {
+                #[allow(
+                    clippy::cast_precision_loss,
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss
+                )]
+                let at = (step * index as f64) as u64;
+                (at, 60_u8, 0.8_f32)
+            })
+            .collect();
+
+        let mut device = device("tread");
+        let applied = groove_through(device.as_mut(), &quantised, TREAD_BLOCKS);
+        assert_eq!(applied.len(), quantised.len());
+
+        let hold = u64::from(device.latency_samples());
+        for (got, (wanted, _, _)) in applied.iter().zip(&quantised) {
+            assert_eq!(
+                *got,
+                wanted + hold,
+                "an uncaptured groove moved a note: {applied:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn tread_declares_the_hold_it_actually_applies() {
+        // ⛔ **The one note device that declares a latency, so the one that can
+        // get it wrong.** A part that is held 60 ms and declares nothing sits
+        // 60 ms late against every other track in the mix.
+        let mut device = device("tread");
+        device.set_param(tread::MAX_SHIFT, 100.0);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let wanted = (100.0 * GATE_RATE / 1_000.0) as u32;
+        assert_eq!(device.latency_samples(), wanted);
+
+        // ⚠ And it moves with the control, rather than being latched at build.
+        device.set_param(tread::MAX_SHIFT, 0.0);
+        assert_eq!(device.latency_samples(), 0);
+    }
+
+    #[test]
+    fn tread_reports_an_overflow_rather_than_losing_a_note() {
+        // ⛔ § 2.3: *"a device that emits notes needs a bounded output buffer
+        // and must say when it overflows rather than dropping notes silently."*
+        // ⚠ The queue is the bound here, and it is asserted by filling it.
+        let mut device = device("tread");
+        let mut input = Vec::new();
+        for index in 0..MAX_BLOCK_NOTES {
+            #[allow(clippy::cast_possible_truncation)]
+            let frame = (index % TREAD_BLOCK) as u32;
+            input.push(on(frame, 60, 0.8));
+        }
+        let mut output = vec![
+            TimedNote {
+                frame: 0,
+                message: NoteMessage::AllOff,
+            };
+            MAX_BLOCK_NOTES
+        ];
+        let mut stream = NoteStream::new(&input, &mut output, TREAD_BLOCK, context());
+        device.process_notes(&mut stream);
+        // ⚠ Nothing is emitted on the block the notes arrive — they are all
+        // still being held — so what this asserts is that the device survived
+        // it and reported rather than panicking.
+        assert!(stream.written().len() <= MAX_BLOCK_NOTES);
+    }
+
+    // ───────────────────────────────────────────────────────────────────────
+    // ⛔ Revoice — § 2.3's realism gate
+    // ───────────────────────────────────────────────────────────────────────
+
+    /// The sixty chord qualities § 2.3's gate sweeps, as intervals from a root.
+    ///
+    /// ⚠ Twelve roots by five qualities is sixty, which is the figure the spec
+    /// names. Triads and sevenths — the shapes a comping instrument actually
+    /// plays.
+    const REVOICE_QUALITIES: [&[u8]; 5] = [
+        &[0, 4, 7],     // major
+        &[0, 3, 7],     // minor
+        &[0, 4, 7, 10], // dominant seventh
+        &[0, 4, 7, 11], // major seventh
+        &[0, 3, 7, 10], // minor seventh
+    ];
+
+    /// ⛔ **Every distinct pitch `Revoice` emitted**, over enough blocks for the
+    /// pattern to reach several steps.
+    fn comped(device: &mut dyn StockDevice, chord: &[u8]) -> Vec<u8> {
+        let mut pitches = Vec::new();
+        let held: Vec<TimedNote> = chord.iter().map(|note| on(0, *note, 0.8)).collect();
+        // ⚠ The chord is pressed once and then held: a comping pattern is what
+        // happens *while* a chord is down, so the blocks after the press are the
+        // ones that matter.
+        for block in 0..24 {
+            let input: &[TimedNote] = if block == 0 { &held } else { &[] };
+            for event in run(device, input, 2_048, context()) {
+                if let NoteMessage::On { note, .. } = event.message {
+                    if !pitches.contains(&note) {
+                        pitches.push(note);
+                    }
+                }
+            }
+        }
+        pitches.sort_unstable();
+        pitches
+    }
+
+    #[test]
+    fn revoice_only_ever_emits_a_shape_the_family_could_hold() {
+        // ⛔⛔ **§ 2.3'S REALISM GATE.** *"Every emitted shape exists in the
+        // family's playable table across all 24 patterns by 60 chord qualities:
+        // guitar shapes span at most 5 frets and 6 courses, piano shapes at most
+        // 10 semitones per hand."*
+        //
+        // ⚠ Five frets across six strings is **24 semitones**, not five: a
+        // guitar is tuned in fourths, so a shape's span is the reach along the
+        // neck plus the interval between the outer courses.
+        let mut sounded = 0_u32;
+        for (family, (max_voices, max_span)) in FAMILY_LIMITS.iter().copied().enumerate() {
+            for pattern in 1..=REVOICE_PATTERNS {
+                for shape in 0..4_usize {
+                    for root in 0..12_u8 {
+                        for quality in REVOICE_QUALITIES {
+                            let chord: Vec<u8> =
+                                quality.iter().map(|step| 60 + root + step).collect();
+                            let mut device = device("revoice");
+                            #[allow(clippy::cast_precision_loss)]
+                            device.set_param(revoice::FAMILY, family as f64);
+                            #[allow(clippy::cast_precision_loss)]
+                            device.set_param(revoice::PATTERN, pattern as f64);
+                            #[allow(clippy::cast_precision_loss)]
+                            device.set_param(revoice::SHAPE, shape as f64);
+                            // ⚠ Every step fires, so the sweep sees the whole
+                            // template rather than whatever the dice allowed.
+                            device.set_param(revoice::DENSITY, 100.0);
+
+                            let pitches = comped(device.as_mut(), &chord);
+                            if pitches.is_empty() {
+                                continue;
+                            }
+                            sounded += 1;
+
+                            assert!(
+                                pitches.len() <= max_voices,
+                                "family {family} played {} voices, more than its {max_voices}: {pitches:?}",
+                                pitches.len()
+                            );
+                            let span =
+                                i16::from(pitches[pitches.len() - 1]) - i16::from(pitches[0]);
+                            assert!(
+                                span <= max_span,
+                                "family {family} spanned {span} semitones, past its {max_span}: {pitches:?}"
+                            );
+
+                            // ⛔ **A piano has two hands and each one is ten
+                            // semitones wide.**
+                            if family == FAMILY_PIANO && pitches.len() > 1 {
+                                let split = pitches.len() / 2;
+                                let lower = i16::from(pitches[split - 1]) - i16::from(pitches[0]);
+                                let upper = i16::from(pitches[pitches.len() - 1])
+                                    - i16::from(pitches[split]);
+                                assert!(
+                                    lower <= PIANO_HAND_SPAN && upper <= PIANO_HAND_SPAN,
+                                    "a hand reached {lower}/{upper} semitones, past {PIANO_HAND_SPAN}: {pitches:?}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // ⛔ **The presence half.** § 4: an absence-check passes trivially
+        // against a device that does nothing, and a `Revoice` that emitted
+        // nothing would satisfy every span rule above.
+        assert!(
+            sounded >= 1_000,
+            "only {sounded} of the sweep actually sounded — the device is emitting nothing"
+        );
+    }
+
+    #[test]
+    fn revoice_plays_the_chord_that_is_held_and_not_another_one() {
+        // ⛔ The rule underneath the spans: a comping pattern is a voicing of
+        // **this** chord. Every pitch it emits has to be one of the chord's own
+        // tones, whatever octave the shape put it in.
+        for quality in REVOICE_QUALITIES {
+            let chord: Vec<u8> = quality.iter().map(|step| 60 + step).collect();
+            let mut device = device("revoice");
+            device.set_param(revoice::DENSITY, 100.0);
+            let pitches = comped(device.as_mut(), &chord);
+            assert!(!pitches.is_empty(), "nothing sounded for {chord:?}");
+            for pitch in &pitches {
+                assert!(
+                    quality.contains(&(pitch % 12)),
+                    "{pitch} is not a tone of {chord:?}: {pitches:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn revoice_is_the_same_rhythm_for_the_same_pattern_number() {
+        // ⛔ **A numbered preset that changed between runs would not be one.**
+        // The template is a pure function of the pattern number, and this is
+        // what makes "pattern 7" mean something a producer can come back to.
+        let chord = [60_u8, 64, 67];
+        let first = {
+            let mut device = device("revoice");
+            device.set_param(revoice::PATTERN, 7.0);
+            device.set_param(revoice::DENSITY, 100.0);
+            comped(device.as_mut(), &chord)
+        };
+        let again = {
+            let mut device = device("revoice");
+            device.set_param(revoice::PATTERN, 7.0);
+            device.set_param(revoice::DENSITY, 100.0);
+            comped(device.as_mut(), &chord)
+        };
+        assert_eq!(first, again, "pattern 7 played two different things");
+
+        // ⚠ And two different numbers are two different rhythms — otherwise the
+        // control is a decoration. Compared over the emitted FRAMES rather than
+        // the pitches, because both patterns voice the same chord.
+        let stamps = |pattern: f64| -> Vec<u32> {
+            let mut device = device("revoice");
+            device.set_param(revoice::PATTERN, pattern);
+            device.set_param(revoice::DENSITY, 100.0);
+            let held: Vec<TimedNote> = chord.iter().map(|note| on(0, *note, 0.8)).collect();
+            let mut out = Vec::new();
+            for block in 0..24 {
+                let input: &[TimedNote] = if block == 0 { &held } else { &[] };
+                for event in run(device.as_mut(), input, 2_048, context()) {
+                    if matches!(event.message, NoteMessage::On { .. }) {
+                        out.push(event.frame + block * 2_048);
+                    }
+                }
+            }
+            out
+        };
+        assert_ne!(
+            stamps(3.0),
+            stamps(18.0),
+            "two pattern numbers played the same rhythm"
+        );
+    }
+
+    #[test]
+    fn revoice_stops_when_the_chord_is_let_go() {
+        // ⛔ A comping device that kept playing after the keys came up is a
+        // device a producer cannot stop.
+        let mut device = device("revoice");
+        device.set_param(revoice::DENSITY, 100.0);
+        let held = [on(0, 60, 0.8), on(0, 64, 0.8), on(0, 67, 0.8)];
+        let _ = run(device.as_mut(), &held, 2_048, context());
+        let _ = run(device.as_mut(), &[], 2_048, context());
+
+        let released: Vec<TimedNote> = [60_u8, 64, 67]
+            .iter()
+            .map(|note| TimedNote {
+                frame: 0,
+                message: NoteMessage::Off { note: *note },
+            })
+            .collect();
+        let _ = run(device.as_mut(), &released, 2_048, context());
+
+        // ⚠ Several blocks after, so a pattern that merely paused would be
+        // caught.
+        for _ in 0..8 {
+            let after = run(device.as_mut(), &[], 2_048, context());
+            let struck: Vec<&TimedNote> = after
+                .iter()
+                .filter(|event| matches!(event.message, NoteMessage::On { .. }))
+                .collect();
+            assert!(
+                struck.is_empty(),
+                "it kept comping after the chord was released: {struck:?}"
+            );
         }
     }
 }

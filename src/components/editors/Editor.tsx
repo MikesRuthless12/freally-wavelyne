@@ -18,6 +18,7 @@ import {
   setFolded,
   setSnap,
   setTool,
+  togglePencil,
   openCcLane,
   setVelocityLane,
   shownCcLanes,
@@ -32,13 +33,17 @@ import {
   useAudioEditor,
 } from '../../state/audioEditor';
 
+import { useChords } from '../../lib/shortcuts';
+
 import { DeviceRack } from '../devices/DeviceRack';
+import { Glyph } from '../glyphs/Glyph';
 
 import { AudioClipEditor } from './audio/AudioClipEditor';
 import { AutomationPanel } from './automation/AutomationPanel';
 import { CompLanes } from './comp/CompLanes';
 import { DrumGrid } from './drumgrid/DrumGrid';
 import { CcLane } from './pianoroll/CcLane';
+import { Keyboard } from './keyboard/Keyboard';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { VelocityLane } from './pianoroll/VelocityLane';
 
@@ -116,6 +121,10 @@ export function Editor() {
   const view = useEditor((state) => state.view);
   const problem = useEditor((state) => state.problem);
   const tool = useEditor((state) => state.tool);
+  // ⚠ Through `useChords`, so a producer who rebound the pencil sees what they
+  // bound rather than what it shipped with. Two readers of one binding is how a
+  // shortcut starts lying — see `lib/shortcuts`.
+  const pencilChord = useChords()['editor.pencil'];
   const snap = useEditor((state) => state.snap);
   const folded = useEditor((state) => state.folded);
   const velocityLane = useEditor((state) => state.velocityLane);
@@ -228,6 +237,30 @@ export function Editor() {
         <span className="ronin-roll-name" data-testid="editor-name">
           {view.name}
         </span>
+
+        {/* ⛔ **The pencil, and it is a TOGGLE rather than a third of a
+            radio group.** Owner instruction, 2026-08-29: *"a 'Pencil' glyph
+            button that can be enabled/disabled like ableton, where enabled
+            allows me to draw in midi clips and disabled allows me to click to
+            select and then press the 'Delete'/'Backspace' key to delete"*.
+            ⚠ It sits BESIDE the three tools rather than replacing them: the
+            eraser is a real tool a producer uses and taking it away was not
+            what was asked for. Pressing the pencil lands on `draw`; releasing
+            it lands on `select`, which is the mode where Delete deletes. */}
+        <button
+          type="button"
+          className="ronin-roll-button ronin-roll-pencil"
+          aria-pressed={tool === 'draw'}
+          data-testid="roll-pencil"
+          title={`${t('editor.tools.pencil')} (${pencilChord})`}
+          aria-keyshortcuts={pencilChord}
+          onClick={() => {
+            togglePencil();
+          }}
+        >
+          <Glyph name="pencil" />
+          <span className="ronin-visually-hidden">{t('editor.tools.pencil')}</span>
+        </button>
 
         <div className="ronin-roll-group" role="group" aria-label={t('editor.tool')}>
           {TOOLS.map((each) => (
@@ -471,6 +504,17 @@ export function Editor() {
           <CcLane key={controller} controller={controller} />
         ))}
       </div>
+
+      {/* ⛔⛔ **THE VIRTUAL KEYBOARD BELONGS TO THE ROLL** — owner instruction,
+          2026-08-29: *"it should be attached to the piano roll, so if the piano
+          roll leaves, or gets detached, then so should the midi keyboard."*
+          ▶ So it is rendered here, inside the region, rather than as a panel of
+          its own: it unmounts when the roll closes and it travels with the
+          region when it is detached to a second window. A keyboard left behind
+          in the main window would be playing notes into an editor the producer
+          is not looking at. ⚠ Its unmount sends the all-notes-off, so closing
+          the roll cannot leave a note sounding. */}
+      <Keyboard />
     </div>
   );
 }

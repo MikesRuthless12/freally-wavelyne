@@ -35,6 +35,20 @@
 //! compressor they do not own should get the other three devices in the right
 //! order rather than an error.
 //!
+//! ## ⛔ A rack's SAMPLES travel as paths, because an id would not survive
+//!
+//! ▶ A device's sample slots hold an [`AudioSourceId`](crate::id::AudioSourceId),
+//! which identifies a source **inside one project** — carrying that into a
+//! shared file would name nothing on the machine that opened it, and a drum
+//! rack preset would load with sixteen empty pads and no explanation. So a
+//! preset records the **path** each slot pointed at, and [`Loaded::sample_paths`]
+//! hands them back for the project to register as sources of its own.
+//!
+//! ⚠ **The paths are untrusted like everything else in the file.**
+//! [`MAX_PRESET_SAMPLES`] and [`MAX_PATH_BYTES`] are checked before anything is
+//! kept, and a slot that fails either is dropped rather than the preset being
+//! refused — a rack with fifteen good pads is worth more than an error.
+//!
 //! ## ⚠ It records what it cannot promise
 //!
 //! A preset carries the plugin **version** it was saved with. Loading it against
@@ -72,6 +86,19 @@ pub const PRESET_VERSION: u32 = 1;
 /// [`crate::track::MAX_CHAIN_LENGTH`], because a preset that could not be loaded
 /// into a chain is a preset that should not be written.
 pub const MAX_PRESET_DEVICES: usize = crate::track::MAX_CHAIN_LENGTH;
+
+/// ⛔ **The most sample slots one device in a preset may declare.**
+///
+/// ⚠ A bound against untrusted input, not a product limit. The widest slot list
+/// on the roster is `Bench`'s and `Salvage`'s sixteen pads; sixty-four leaves
+/// room and still refuses a file claiming four billion.
+pub const MAX_PRESET_SAMPLES: usize = 64;
+
+/// ⛔ **The longest path a preset may carry for one slot.**
+///
+/// ⚠ Longer than any real path on any of the three platforms, and short enough
+/// that a file cannot spend a producer's memory on one string.
+pub const MAX_PATH_BYTES: usize = 4_096;
 
 /// What went wrong with a preset file.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -128,6 +155,13 @@ pub struct PresetDevice {
     /// ⛔ **The plugin version this was saved against**, for the warning.
     #[serde(default)]
     pub saved_version: Option<String>,
+    /// ⛔ **Where each sample slot's audio was**, by slot index — see the module
+    /// header for why this is a path and not an id.
+    ///
+    /// ⚠ `None` is a slot nobody filled, and a list shorter than the device's
+    /// slots is ordinary rather than an error.
+    #[serde(default)]
+    pub samples: Vec<Option<String>>,
 }
 
 /// ⛔ **A whole rack, saved.**
@@ -156,6 +190,16 @@ pub struct Loaded {
     /// plugin is at a different version than it was saved against. ⚠ Empty is
     /// the ordinary case and the interface shows nothing.
     pub warnings: Vec<String>,
+    /// ⛔ **The sample paths each device wants**, parallel to
+    /// [`Self::chain`]`.devices` and in slot order.
+    ///
+    /// ▶ **Handed back rather than resolved here**, because turning a path into
+    /// an [`AudioSourceId`](crate::id::AudioSourceId) means reading the file to
+    /// hash it and this module does no IO. The caller registers each one as a
+    /// source and writes the id into the device's own `samples`. ⚠ A path this
+    /// machine does not have becomes the same missing-source state a moved clip
+    /// already has, which is the behaviour that exists rather than a new one.
+    pub sample_paths: Vec<Vec<Option<String>>>,
 }
 
 /// ⛔ **Save a chain.**
@@ -163,8 +207,19 @@ pub struct Loaded {
 /// ▶ Every device's kind, domain, enabled state, controls and preset name go
 /// into the manifest, in order; every hosted plugin's opaque state goes into a
 /// chunk of its own.
+///
+/// ⛔ **`source_path` turns a sample slot's id into somewhere on disk.** The
+/// project owns the source table and this module owns the format, so the lookup
+/// is passed in rather than this module reaching for a project it does not
+/// have. ⚠ Answering `None` — an embedded source, or one whose file has moved —
+/// writes an empty slot, which is honest: a preset cannot carry audio that lives
+/// inside a project file somebody else does not have.
 #[must_use]
-pub fn save(name: &str, chain: &DeviceChain) -> Vec<u8> {
+pub fn save(
+    name: &str,
+    chain: &DeviceChain,
+    source_path: &dyn Fn(crate::id::AudioSourceId) -> Option<String>,
+) -> Vec<u8> {
     let mut writer = Writer::new();
     let mut devices = Vec::with_capacity(chain.devices.len());
     let mut states = Vec::new();
@@ -188,6 +243,16 @@ pub fn save(name: &str, chain: &DeviceChain) -> Vec<u8> {
             preset_name: device.preset_name.clone(),
             state_chunk,
             saved_version: identity_of(&device.kind).map(|id| id.version.clone()),
+            // ⛔ The path, not the id — see the module header. ⚠ A slot whose
+            // source has no path (an embedded one) writes `None` rather than a
+            // path that names nothing, because a shared preset cannot carry
+            // audio that lives inside somebody else's project file.
+            samples: device
+                .samples
+                .iter()
+                .take(MAX_PRESET_SAMPLES)
+                .map(|slot| slot.and_then(source_path))
+                .collect(),
         });
     }
 
@@ -249,6 +314,7 @@ pub fn load(
 
     let mut devices = Vec::with_capacity(preset.devices.len());
     let mut warnings = Vec::new();
+    let mut sample_paths = Vec::with_capacity(preset.devices.len());
     for saved in preset.devices {
         // ⚠ A chunk index that names nothing is an empty state rather than an
         // error: the manifest and the chunks are two halves of one file and a
@@ -277,6 +343,17 @@ pub fn load(
             }
         }
 
+        // ⛔ **Untrusted, and bounded before anything is kept.** A slot list
+        // longer than any device has is truncated and a path longer than any
+        // real one is dropped — rather than the whole preset being refused,
+        // because a rack with fifteen good pads is worth more than an error.
+        let paths: Vec<Option<String>> = saved
+            .samples
+            .into_iter()
+            .take(MAX_PRESET_SAMPLES)
+            .map(|slot| slot.filter(|path| !path.is_empty() && path.len() <= MAX_PATH_BYTES))
+            .collect();
+
         devices.push(Device {
             // ⛔ A fresh id: a preset loaded twice is two devices.
             id: DeviceId::new(),
@@ -285,18 +362,24 @@ pub fn load(
             enabled: saved.enabled,
             state,
             params: saved.params,
+            // ⚠ Empty, and filled by the caller from `sample_paths`. This module
+            // does no IO, and turning a path into a source id means reading the
+            // file to hash it.
+            samples: Vec::new(),
             preset_name: saved.preset_name,
             // ⚠ Zero, because latency is what a device REPORTS when it loads,
             // not what a file claims. A preset that could set it would let a
             // shared file misalign somebody else's whole project.
             latency_samples: 0,
         });
+        sample_paths.push(paths);
     }
 
     Ok(Loaded {
         name: preset.name,
         chain: DeviceChain { devices },
         warnings,
+        sample_paths,
     })
 }
 
@@ -321,6 +404,11 @@ const fn identity_of(kind: &DeviceKind) -> Option<&PluginIdentity> {
 mod tests {
     use super::*;
 
+    /// A resolver for a chain whose devices have no sample slots.
+    fn no_samples(_id: crate::id::AudioSourceId) -> Option<String> {
+        None
+    }
+
     fn stock(type_id: &str, params: Vec<f64>) -> Device {
         Device {
             id: DeviceId::new(),
@@ -331,6 +419,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params,
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }
@@ -351,6 +440,7 @@ mod tests {
             enabled: true,
             state,
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: Some("Vocal Bus".to_owned()),
             latency_samples: 64,
         }
@@ -372,7 +462,7 @@ mod tests {
                 stock("temper", vec![1.0, 2.0, 3.0]),
             ],
         };
-        let bytes = save("Vocal chain", &chain);
+        let bytes = save("Vocal chain", &chain, &no_samples);
         let loaded = load(&bytes, &nothing_installed).expect("loads");
         assert_eq!(loaded.name, "Vocal chain");
         assert_eq!(loaded.chain.devices.len(), 3);
@@ -393,7 +483,7 @@ mod tests {
         let chain = DeviceChain {
             devices: vec![stock("hilt", vec![1.0])],
         };
-        let bytes = save("One", &chain);
+        let bytes = save("One", &chain, &no_samples);
         let first = load(&bytes, &nothing_installed).expect("loads");
         let second = load(&bytes, &nothing_installed).expect("loads");
         assert_ne!(first.chain.devices[0].id, second.chain.devices[0].id);
@@ -411,7 +501,7 @@ mod tests {
                 stock("temper", vec![2.0]),
             ],
         };
-        let bytes = save("Shared", &chain);
+        let bytes = save("Shared", &chain, &no_samples);
         let loaded = load(&bytes, &nothing_installed).expect("loads anyway");
         assert_eq!(loaded.chain.devices.len(), 3);
         // ⛔ Its state and its POSITION both survived.
@@ -431,7 +521,7 @@ mod tests {
         let chain = DeviceChain {
             devices: vec![hosted("com.example.comp", "2.1.0", vec![4, 5])],
         };
-        let bytes = save("Bus", &chain);
+        let bytes = save("Bus", &chain, &no_samples);
         let loaded = load(&bytes, &|_| Some("3.0.0".to_owned())).expect("loads");
         assert_eq!(loaded.chain.devices[0].state, vec![4, 5], "restored");
         assert_eq!(loaded.warnings.len(), 1);
@@ -445,7 +535,7 @@ mod tests {
         let chain = DeviceChain {
             devices: vec![hosted("com.example.comp", "2.1.0", vec![4, 5])],
         };
-        let bytes = save("Bus", &chain);
+        let bytes = save("Bus", &chain, &no_samples);
         let loaded = load(&bytes, &|_| Some("2.1.0".to_owned())).expect("loads");
         assert!(loaded.warnings.is_empty());
     }
@@ -459,7 +549,7 @@ mod tests {
         let chain = DeviceChain {
             devices: vec![hosted("com.example.comp", "1.0", vec![1])],
         };
-        let loaded = load(&save("X", &chain), &nothing_installed).expect("loads");
+        let loaded = load(&save("X", &chain, &no_samples), &nothing_installed).expect("loads");
         assert_eq!(loaded.chain.devices[0].latency_samples, 0);
     }
 
@@ -525,6 +615,7 @@ mod tests {
             &DeviceChain {
                 devices: vec![stock("hilt", vec![1.0])],
             },
+            &no_samples,
         );
         let hostile: Vec<Vec<u8>> = vec![
             Vec::new(),

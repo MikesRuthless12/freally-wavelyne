@@ -19,8 +19,8 @@ import { readAttention, shareAttention } from '../../state/across';
 import { closeEditor, openClip } from '../../state/editor';
 import { closeAudioEditor, openAudioClip } from '../../state/audioEditor';
 
-/** Which editor a clip opens. */
-export type EditorKind = 'roll' | 'drums' | 'audio';
+/** Which editor a clip opens. ⚠ `none` is a real answer — see [`editorFor`]. */
+export type EditorKind = 'roll' | 'drums' | 'audio' | 'none';
 
 /** What the routing rule needs to know about a clip. ⚠ A subset of `ArrangementClip`. */
 export interface Routable {
@@ -42,6 +42,12 @@ export interface Routable {
  * by "my drum track".
  */
 export function editorFor(clip: Routable): EditorKind {
+  // ⛔ **A blank clip opens NOTHING** — owner instruction, 2026-08-29. It is a
+  // span waiting for a take, so there is no waveform to edit and no pattern to
+  // draw notes in. ⚠ Falling through to the roll would open a piano roll on an
+  // audio clip, and falling through to the audio editor would open a waveform
+  // view of a file that does not exist.
+  if (clip.content === 'blank') return 'none';
   if (clip.content === 'audio') return 'audio';
   return clip.drumKit === true ? 'drums' : 'roll';
 }
@@ -71,7 +77,12 @@ export async function openEditorFor(clip: Routable, share = true): Promise<boole
       });
     });
   }
-  if (editorFor(clip) === 'audio') {
+  const kind = editorFor(clip);
+  // ⛔ **Nothing opens, and nothing that was open closes either.** A
+  // double-click on a span waiting for a take is not a request to put away the
+  // clip the producer was working on.
+  if (kind === 'none') return false;
+  if (kind === 'audio') {
     closeEditor();
     return openAudioClip(clip.id);
   }

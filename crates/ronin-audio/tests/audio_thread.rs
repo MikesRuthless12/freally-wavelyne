@@ -863,10 +863,46 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
 fn no_stock_device_allocates_while_it_is_processing() {
     // ⚠ Aliased: this file already has an `engine::Block`, and two things
     // called Block in one function is a reader tripping over a name.
-    use ronin_dsp::device::{Block as DeviceBlock, Context, Domain, Status, CHANNELS};
+    use ronin_dsp::device::{
+        Block as DeviceBlock, Context, Domain, NoteMessage, Status, TimedNote, CHANNELS,
+    };
     use ronin_dsp::registry;
+    use ronin_dsp::sample::SampleData;
 
     const BLOCK: usize = 512;
+
+    // ⛔⛔ **A CLIP AND A CHORD, BECAUSE THE GATE USED TO MEASURE NEITHER.**
+    //
+    // ▶ Until Phase 7's samplers this walked every built device with **no
+    // sample loaded and no note sounding** — so a sampler's read head, a
+    // grain cloud's pool and every instrument's voice loop were never once
+    // under the counting allocator. The gate was green over the code that
+    // could not run. ⚠ That is this project's own signature defect, found for
+    // the fifth time; § 4 names it.
+    //
+    // ⚠ Two seconds is longer than the longest grain (500 ms) so a read that
+    // runs off the end is the device's own business rather than the fixture's.
+    let clip = std::sync::Arc::new(SampleData::from_lanes(
+        (0..96_000)
+            .map(|n| ((n % 480) as f32 / 240.0) - 1.0)
+            .collect(),
+        (0..96_000)
+            .map(|n| ((n % 331) as f32 / 165.0) - 1.0)
+            .collect(),
+        48_000.0,
+    ));
+    // ⚠ A chord rather than one note: a voice pool that allocates when it runs
+    // out of voices needs more than one voice claimed to show it.
+    let chord: Vec<TimedNote> = [36_u8, 48, 55, 60, 64, 67, 72, 79]
+        .iter()
+        .map(|note| TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: *note,
+                velocity: 0.8,
+            },
+        })
+        .collect();
     let context = Context {
         sample_rate: 48_000.0,
         tempo_bpm: 120.0,
@@ -904,6 +940,12 @@ fn no_stock_device_allocates_while_it_is_processing() {
             for (index, value) in values.iter().enumerate() {
                 device.set_param(index, *value);
             }
+            // ⛔ **Every slot filled.** A device with a slot and nothing in it
+            // takes an early return, which is exactly the path that was being
+            // measured before.
+            for slot in 0..spec.samples.len() {
+                device.load_sample(slot, Some(std::sync::Arc::clone(&clip)));
+            }
             // ⚠ Built, set and WARMED before the counter is armed: a device is
             // entitled to allocate in `prepare` and on its first block, and a
             // smoother reaching its target is not an allocation either way.
@@ -918,7 +960,10 @@ fn no_stock_device_allocates_while_it_is_processing() {
                 let (head, rest) = warm.split_at_mut(BLOCK);
                 let mut block = DeviceBlock {
                     lanes: [head, rest],
-                    notes: &[],
+                    // ⛔ **Struck in the WARM-UP block**, so the voices are
+                    // ringing when the counter arms — and a device is still
+                    // entitled to allocate on its first block.
+                    notes: &chord,
                     context,
                 };
                 device.process(&mut block);
@@ -928,15 +973,23 @@ fn no_stock_device_allocates_while_it_is_processing() {
                 let (head, rest) = lanes.split_at_mut(BLOCK);
                 let mut block = DeviceBlock {
                     lanes: [head, rest],
-                    notes: &[],
+                    // ⛔ **And struck again while the counter is armed**, so
+                    // claiming a voice — and stealing one, with eight already
+                    // ringing — is measured rather than warmed past.
+                    notes: &chord,
                     context,
                 };
                 device.process(&mut block);
             });
             checked += 1;
             if !counted.is_clean() {
+                // ⚠ **The settings are named in the message.** Four of these
+                // were found at once when the gate learned to load a sample
+                // and strike a chord, and three of them only appeared at one
+                // end of one control — a failure that does not say WHICH
+                // setting is a failure nobody can act on.
                 dirty.push(format!(
-                    "{} allocated {} and freed {}",
+                    "{} allocated {} and freed {} at {values:?}",
                     spec.type_id, counted.allocations, counted.deallocations
                 ));
             }

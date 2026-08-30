@@ -58,6 +58,7 @@ pub mod preset;
 pub mod registry;
 pub mod ring;
 pub mod rng;
+pub mod sample;
 pub mod shaper;
 pub mod stft;
 pub mod testing;

@@ -81,6 +81,15 @@ describe('which editor a clip opens', () => {
     expect(editorFor({ id: 'c', content: 'midi', drumKit: true })).toBe('drums');
   });
 
+  it('⛔ opens nothing for a blank clip — there is no take in it yet', () => {
+    // ⛔ Owner instruction, 2026-08-29. A drawn span has no waveform to edit
+    // and no pattern to draw notes in. ⚠ Before this it fell through to the
+    // roll, which would have opened a piano roll on an audio clip.
+    expect(editorFor({ id: 'blank', content: 'blank' })).toBe('none');
+    // ⚠ And the drum-kit flag does not rescue it: the clip is what decides.
+    expect(editorFor({ id: 'blank', content: 'blank', drumKit: true })).toBe('none');
+  });
+
   it('⚠ a drum-kit flag does not turn an AUDIO clip into a drum grid', () => {
     // ⚠ An audio clip on a track somebody marked as a kit is still audio.
     // Testing `content` first is what makes that true, and this says so.

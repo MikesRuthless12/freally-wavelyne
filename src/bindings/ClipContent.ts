@@ -64,4 +64,4 @@ sourceId: MidiSourceId,
  * on the pattern** — otherwise transposing one copy transposes all of
  * them, which is the bug this design exists to make unrepresentable.
  */
-transposeSemis: number, };
+transposeSemis: number, } | { "kind": "blank" };

@@ -2,6 +2,7 @@
 import type { Category } from "./Category";
 import type { DeviceDomain } from "./DeviceDomain";
 import type { ParamSpec } from "./ParamSpec";
+import type { SampleSlot } from "./SampleSlot";
 import type { Status } from "./Status";
 
 /**
@@ -41,4 +42,18 @@ status: Status,
  * Its controls, **in panel order** — § 3.4, *"the Controls column of every
  * spec row is the layout."*
  */
-params: Array<ParamSpec>, };
+params: Array<ParamSpec>, 
+/**
+ * ⛔ **The places a FILE goes**, in panel order, and empty for the
+ * sixty-eight devices that take none.
+ *
+ * ▶ **A control is a number; a sample is not.** [`ParamSpec`] carries
+ * `f64` because the audio thread may not see a `String`, so seven
+ * instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
+ * `Salvage` — had a `Sample` row in their spec that no control could
+ * express, and were `Declared` for exactly that reason. The panel draws a
+ * drop target per slot, the `.ronin` file stores a path against the slot's
+ * `id`, and the host decodes off-thread and calls
+ * [`StockDevice::load_sample`]. See [`crate::sample`].
+ */
+samples: Array<SampleSlot>, };

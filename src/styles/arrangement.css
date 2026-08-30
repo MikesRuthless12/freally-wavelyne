@@ -441,6 +441,23 @@
   border-color: var(--color-primary);
 }
 
+/* ⛔ **The pencil is a glyph, so it is square** — the text buttons beside it
+   are as wide as their word and this one has no word to be as wide as.
+   ⚠ It inherits `[aria-pressed='true']` above rather than lighting itself,
+   which is what makes "the pencil is on" read the same as "Solo is on". */
+.ronin-roll-pencil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target-min);
+  padding: 0;
+}
+
+.ronin-roll-pencil svg {
+  width: 16px;
+  height: 16px;
+}
+
 .ronin-roll-select {
   min-height: var(--hit-target-min);
   font-size: var(--text-micro);
@@ -821,4 +838,83 @@
 
 .ronin-rewind-moment[data-here='true'] {
   background: var(--color-signal);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔ THE VIRTUAL KEYBOARD — ported from Freally MIDI Master
+ *
+ * ⛔⛔ **`flex: none`, and the other project reverted three attempts at this.**
+ * The board sits under the roll, so a row that GROWS takes its pixels from the
+ * editor above — and the velocity lane is what loses them. FMM's own note says
+ * its gate was an e2e run on **Linux**, because the attempt that failed passed
+ * on Windows and differed only in font metrics.
+ * ───────────────────────────────────────────────────────────────────────── */
+.ronin-keys {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ⛔ The macro row, above the board. ⚠ `flex: none` for the same reason the
+   whole block is: a row that grows takes its pixels from the editor above. */
+.ronin-macro-row {
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding-bottom: var(--space-1);
+}
+
+.ronin-keys-bar {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ronin-keys-range {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ A fixed height for the same reason the whole block is `flex: none`. */
+.ronin-keys-board {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  touch-action: none;
+  user-select: none;
+}
+
+.ronin-key {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  border-radius: 0 0 2px 2px;
+}
+
+/* ⚠ The white keys are the ground the black ones sit on, so they are drawn
+   first and the black ones stack above by source order — the same paint order
+   `layout()` returns them in, and the same order `keyAt` hit-tests. */
+.ronin-key {
+  z-index: 0;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+.ronin-key[data-black='true'] {
+  z-index: 1;
+  background: var(--color-bg);
+}
+
+/* ⛔ A held key is unmistakable in BOTH themes, which is why it is the primary
+   token rather than a lightened surface: on a light theme a lightened key is
+   the same colour as its neighbour. */
+.ronin-key[data-held='true'] {
+  background: var(--color-primary);
 }
