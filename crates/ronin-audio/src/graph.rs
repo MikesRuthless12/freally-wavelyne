@@ -775,6 +775,12 @@ impl GraphBuilder {
                 MAX_BLOCK_NOTES
             ],
             arrangement: None,
+            // ⚠ Empty until an arrangement is published, which is what a
+            // device should read when there is no project: nothing sounding.
+            sounding_scratch: Vec::new(),
+            soon_scratch: Vec::new(),
+            ahead_scratch: Vec::new(),
+            pulse_scratch: Vec::new(),
             // ⚠ One block of a busy pattern is a handful of events; this is
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
@@ -1019,6 +1025,26 @@ pub struct RenderPlan {
     /// same reason: it outlives the plan, so a fader move does not throw the
     /// arrangement away — and the audio thread never drops one.
     arrangement: Option<crate::arrangement::SharedArrangement>,
+    /// ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, THIS BLOCK.**
+    ///
+    /// ▶ **A per-block answer needs somewhere to live that is not the `Arc`.**
+    /// The index is shared and immutable; which pitches are sounding depends on
+    /// the playhead, so it is recomputed once at the top of every span and
+    /// every device on every channel reads the same slice.
+    ///
+    /// ⚠ **Sized in `set_arrangement`, off the audio thread.** `fill_sounding`
+    /// only ever writes into what is already there.
+    ///
+    /// ⚠ **Once per span, not once per device.** Seventy-five devices asking
+    /// the index the same question would be seventy-five binary searches for
+    /// one answer.
+    sounding_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ The same, across the next beat. See `Context::sounding_soon`.
+    soon_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ And across the next two. See `Context::sounding_ahead`.
+    ahead_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ How hard and how busy each track is. See `Context::pulse`.
+    pulse_scratch: Vec<ronin_dsp::device::TrackPulse>,
 
     /// ⛔ The stock devices [`NodeKind::Device`] runs — Phase 7.
     rack: crate::rack::DeviceRack,
@@ -1086,8 +1112,24 @@ impl RenderPlan {
     /// to fix it and one to forget.
     ///
     /// ⚠ Allocation-free: three binary searches over sorted slices.
-    fn context_for(&self, channel: u32) -> ronin_dsp::device::Context {
+    ///
+    /// ⚠ **`sounding` is an argument rather than read from `self`**, and it has
+    /// to be: a `Context` that borrowed `self` would be alive across every
+    /// `&mut self.rack` in the render loop. Passing the slice ties the returned
+    /// context to the scratch buffer alone, which is a different field.
+    fn context_for<'a>(
+        &self,
+        channel: u32,
+        sounding: &'a [ronin_dsp::device::PitchSet],
+        soon: &'a [ronin_dsp::device::PitchSet],
+        ahead: &'a [ronin_dsp::device::PitchSet],
+        pulse: &'a [ronin_dsp::device::TrackPulse],
+    ) -> ronin_dsp::device::Context<'a> {
         ronin_dsp::device::Context {
+            sounding,
+            sounding_soon: soon,
+            sounding_ahead: ahead,
+            pulse,
             sample_rate: self.sample_rate,
             tempo_bpm: self.tempo_bpm,
             // ⛔ **TICKS, and `span_from` is in SUBTICKS.** The field is
@@ -1146,6 +1188,16 @@ impl RenderPlan {
     /// ⚠ Shared and outliving the plan, exactly as the players and the notes
     /// are: an arrangement edit rebuilds the index, a fader move does not.
     pub fn set_arrangement(&mut self, arrangement: crate::arrangement::SharedArrangement) {
+        // ⛔ **Sized HERE, off the audio thread.** `fill_sounding` only writes;
+        // growing the buffer in the render callback would be an allocation on
+        // the audio thread, which is the rule this crate breaks first.
+        let tracks = arrangement.tracks_len();
+        let empty = ronin_dsp::device::PitchSet::new();
+        self.sounding_scratch.resize(tracks, empty);
+        self.soon_scratch.resize(tracks, empty);
+        self.ahead_scratch.resize(tracks, empty);
+        self.pulse_scratch
+            .resize(tracks, ronin_dsp::device::TrackPulse::default());
         self.arrangement = Some(arrangement);
     }
 
@@ -1228,6 +1280,28 @@ impl RenderPlan {
         }
         self.span_from = from;
         self.span_to = to.max(from);
+
+        // ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, ONCE PER SPAN.**
+        //
+        // ▶ **Here rather than in `context_for`**, because `context_for` runs
+        // once per device per channel and the answer is the same for all of
+        // them — seventy-five binary searches for one result. ⚠ And here rather
+        // than in `render`, because this is where the playhead is decided; a
+        // fill that ran anywhere else would be answering about the previous
+        // span, which is the class of bug that made `playhead_ticks` 65 536
+        // times too large and went unnoticed for a phase.
+        //
+        // ⚠ Writes only — `sounding_scratch` was sized in `set_arrangement`.
+        if let Some(index) = &self.arrangement {
+            let playhead = self.span_from / crate::transport::SUBTICKS_PER_TICK;
+            index.fill_sounding(playhead, &mut self.sounding_scratch);
+            // ⚠ A beat is `PPQ` ticks by definition — the same constant
+            // `Context::ppq` hands the devices, so nothing derives it twice.
+            let beat = u64::from(crate::transport::PPQ);
+            index.fill_window(playhead, playhead + beat, &mut self.soon_scratch);
+            index.fill_window(playhead, playhead + beat * 2, &mut self.ahead_scratch);
+            index.fill_pulse(playhead, beat, &mut self.pulse_scratch);
+        }
     }
 
     /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
@@ -1494,7 +1568,16 @@ impl RenderPlan {
                     }
                     taken = merged;
 
-                    let context = self.context_for(channel);
+                    // ⚠ Borrowed from the scratch field directly, so the
+                    // context does not hold a borrow of the whole plan — see
+                    // `context_for`.
+                    let context = {
+                        let sounding: &[ronin_dsp::device::PitchSet] = &self.sounding_scratch;
+                        let soon: &[ronin_dsp::device::PitchSet] = &self.soon_scratch;
+                        let ahead: &[ronin_dsp::device::PitchSet] = &self.ahead_scratch;
+                        let pulse: &[ronin_dsp::device::TrackPulse] = &self.pulse_scratch;
+                        self.context_for(channel, sounding, soon, ahead, pulse)
+                    };
 
                     // ⛔⛔ **THE NOTE CHAIN RUNS HERE** — Phase 7, and the seam
                     // sixteen devices on the roster were waiting for.
@@ -1628,7 +1711,13 @@ impl RenderPlan {
                     // device two ranges of it would be borrowing one field
                     // twice. Here the copy also does the `f32` to `f64`
                     // widening the devices need, so it costs nothing extra.
-                    let context = self.context_for(channel);
+                    let context = {
+                        let sounding: &[ronin_dsp::device::PitchSet] = &self.sounding_scratch;
+                        let soon: &[ronin_dsp::device::PitchSet] = &self.soon_scratch;
+                        let ahead: &[ronin_dsp::device::PitchSet] = &self.ahead_scratch;
+                        let pulse: &[ronin_dsp::device::TrackPulse] = &self.pulse_scratch;
+                        self.context_for(channel, sounding, soon, ahead, pulse)
+                    };
                     let in_base = self.steps[index]
                         .inputs
                         .first()

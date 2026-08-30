@@ -1519,27 +1519,31 @@ pub const MACRO_PARAMS: &[ParamSpec] = with_macro_row![];
 /// drift from its length.
 pub const MACRO_COUNT: usize = MACRO_PARAMS.len();
 
+/// ⛔ **The thirteen engines the imported synth has**, in `EngineKind::ALL`'s
+/// order.
+///
+/// ⚠ **One list, two devices.** `Crucible` and `Muster` both select an engine,
+/// and two copies of these names would be two chances for the selectors to
+/// disagree about what index `9` is — which is a device that plays the wrong
+/// instrument and no test that could tell.
+const ENGINE_NAMES: &[&str] = &[
+    "Wavetable",
+    "Modal",
+    "String",
+    "Bowed",
+    "Wind",
+    "Piano",
+    "Reed",
+    "Vocal",
+    "Percussion",
+    "World Perc",
+    "Impact",
+    "Drum Machine",
+    "Signature",
+];
+
 const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
-    ParamSpec::choice(
-        "engine",
-        "Engine",
-        &[
-            "Wavetable",
-            "Modal",
-            "String",
-            "Bowed",
-            "Wind",
-            "Piano",
-            "Reed",
-            "Vocal",
-            "Percussion",
-            "World Perc",
-            "Impact",
-            "Drum Machine",
-            "Signature",
-        ],
-        0.0,
-    ),
+    ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
         "glide",
         "Glide",
@@ -3751,6 +3755,592 @@ const BENCH_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// `Rein`'s controls, in panel order.
+///
+/// ⛔⛔ **§ 2 LISTS A `Pressure Depth %` AND THIS DOES NOT HAVE ONE.**
+///
+/// ▶ **There is no per-note pressure in a Ronin project to read.**
+/// `ronin_project::source::Note` carries a pitch, a velocity, a release
+/// velocity and a channel — poly pressure is not recorded, so a `Pressure
+/// Depth` control would be a knob with nothing behind it. That is this
+/// project's most-found defect and shipping a seventh instance of it
+/// deliberately would be worse than shipping one control fewer.
+///
+/// ⚠ **It comes back when the model does.** `NoteMessage::Pressure` exists as
+/// of `Press`, so the DSP seam is there; what is missing is the *stored* note.
+/// When the project model records pressure, this control is one entry and one
+/// term in `Rein::asked_for`.
+const REIN_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "source",
+        "Source Track",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Count,
+        0.0,
+        2.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "velocity_depth",
+        "Velocity Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch_track",
+        "Pitch Track",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "density_depth",
+        "Density Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "glide",
+        "Glide",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        10.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "curve",
+        "Curve",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **`Off` first**, which `Params::on` requires of every control that
+    // offers it — see `ReinTarget::of`. ⛔ The defaults move with it: `Target A`
+    // is the cutoff, `Target B` is off.
+    ParamSpec::choice(
+        "target_a",
+        "Target A",
+        &["Off", "Cutoff", "Drive", "Delay Time"],
+        1.0,
+    ),
+    ParamSpec::choice(
+        "target_b",
+        "Target B",
+        &["Off", "Cutoff", "Drive", "Delay Time"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Ply`'s controls, in panel order.
+///
+/// ⚠ **`Source Track` is a channel number, not a picker.** Same reason
+/// `Yield`'s watch slots are: a device's parameters are a flat `Vec<f64>` and a
+/// track reference has to survive being saved, pasted into a chain preset and
+/// automated. `0` is "no track", which is the setting a producer starts from.
+const PLY_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "source",
+        "Source Track",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        4.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "intervals",
+        "Interval Set",
+        &["Chord Tones", "Octaves", "Thirds"],
+        0.0,
+    ),
+    // ⚠ **`Lookahead`, one word**, because `Yield` already spells it that way
+    // and `two_labels_that_mean_the_same_thing_are_spelled_the_same` is right
+    // to refuse two spellings of one idea — they would be two catalog keys and
+    // a translator would have no way to know they were the same control.
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Count,
+        0.0,
+        2.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "formant",
+        "Formant",
+        Unit::Cents,
+        -1_200.0,
+        1_200.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Cents,
+        0.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "humanize",
+        "Humanize",
+        Unit::Milliseconds,
+        0.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Hertz,
+        20.0,
+        2_000.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "voice_pan",
+        "Voice Pan",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Press`'s controls, in panel order.
+///
+/// ⛔⛔ **A "BREAKPOINT CURVE" IS FOUR NUMBERED CONTROLS.**
+///
+/// ▶ § 2 lists *"Pressure Curve (breakpoints)"*, and a device's parameters are
+/// a flat `Vec<f64>` — which is what a `.ronin` file saves, what a chain preset
+/// carries and what an automation lane addresses by index. A list of dragged
+/// points has no place in it. ⚠ Four numbered levels do, they draw every shape
+/// a producer reaches for — a swell, a fall, a hump, a dip — and each one can
+/// be automated on its own, which a dragged curve could not be.
+///
+/// ⚠ **The defaults are flat**, so a `Press` dropped into a chain passes the
+/// performance through at the level the curve names rather than shaping it
+/// before anybody has touched it.
+const PRESS_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "pressure1",
+        "Pressure 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure2",
+        "Pressure 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure3",
+        "Pressure 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure4",
+        "Pressure 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre1",
+        "Timbre 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre2",
+        "Timbre 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre3",
+        "Timbre 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre4",
+        "Timbre 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend1",
+        "Bend 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend2",
+        "Bend 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend3",
+        "Bend 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend4",
+        "Bend 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend_range",
+        "Bend Range",
+        Unit::Semitones,
+        1.0,
+        96.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "slide_quantise",
+        "Slide Quantise",
+        &["Off", "Chromatic", "Scale"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "rate",
+        "Rate",
+        Unit::Hertz,
+        20.0,
+        400.0,
+        200.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "smoothing",
+        "Smoothing",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("zone", "Zone", &["Lower", "Upper"], 0.0),
+    // ⚠ **Fifteen, and the maximum is not a coincidence.** An MPE zone has a
+    // master channel and fifteen members; a control that went to sixteen would
+    // be offering the zone master, which § 2 forbids by name.
+    ParamSpec::new(
+        "members",
+        "Member Channels",
+        Unit::Count,
+        1.0,
+        15.0,
+        15.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release Shape",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        500.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "amount",
+        "Amount",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Yield`'s controls, in panel order.
+///
+/// ⛔⛔ **`Watch Tracks` IS EIGHT SLOTS, NOT A MULTI-SELECT.**
+///
+/// ▶ § 2 lists *"Watch Tracks (multi-select)"*, and a device's parameters are a
+/// flat `Vec<f64>` — that vector is what a `.ronin` file saves, what a chain
+/// preset carries and what an automation lane addresses by index. A set of
+/// track ids has no place in it. ⚠ Eight numbered slots do: each holds a
+/// channel number, `0` means empty, and a panel renders them as eight pickers
+/// which is what a producer sees anyway.
+///
+/// ⚠ **Eight, because that is a full arrangement's worth of things to dodge.**
+/// A part that has to stay clear of nine other tracks has a mix problem no
+/// note device can solve.
+const YIELD_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "watch1",
+        "Watch 1",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch2",
+        "Watch 2",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch3",
+        "Watch 3",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch4",
+        "Watch 4",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch5",
+        "Watch 5",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch6",
+        "Watch 6",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch7",
+        "Watch 7",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch8",
+        "Watch 8",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "margin",
+        "Band Margin",
+        Unit::Semitones,
+        0.0,
+        12.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "action",
+        "Action",
+        &["Octave Up", "Octave Down", "Nearest", "Drop"],
+        2.0,
+    ),
+    ParamSpec::choice("priority", "Priority", &["Yield", "Hold"], 0.0),
+    // ⚠ **`All` by default**, because it is the setting that does what the
+    // device is for. See `Yield::process_notes` for what the three mean.
+    ParamSpec::choice(
+        "protected",
+        "Voices Protected",
+        &["Root", "Top", "All"],
+        2.0,
+    ),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::None,
+        0.0,
+        2.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::choice("update", "Update Rate", &["Per Block", "Per Bar"], 0.0),
+    ParamSpec::new(
+        "hysteresis",
+        "Hysteresis",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        120.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **A pitch, and the default is the top of the keyboard** — nothing is
+    // exempt until a producer says so, which is the setting that does what the
+    // device is for.
+    ParamSpec::new(
+        "bypass",
+        "Bypass Above",
+        Unit::None,
+        0.0,
+        127.0,
+        127.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("report", "Report", &["Off", "On"], 0.0),
+];
+
 /// `Sift`'s controls, in panel order.
 ///
 /// ⚠ **`Learn` is a toggle, not a button.** § 2 describes it as *"marks
@@ -4105,6 +4695,445 @@ const ARMORY_PARAMS: &[ParamSpec] = &[
         1.0,
         64.0,
         32.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// `Quiver`'s controls, in panel order.
+///
+/// ⛔⛔ **A CHAIN HOSTS AN ENGINE, NOT AN ARBITRARY DEVICE.**
+///
+/// ▶ § 2 asks for *"instruments in one rack"*, and a chain that could hold any
+/// device on the roster brings two problems this shape does not have: a rack
+/// that can hold a rack recurses, and a device's parameters are a flat
+/// `Vec<f64>` — a nested chain's controls would have to live somewhere, and
+/// there is nowhere. ⚠ A chain holds one of the thirteen engines the imported
+/// synth has, which is what `Crucible` and `Muster` also mean by "instrument".
+///
+/// ⚠ **Only chain 1 is audible at its defaults**, spanning the whole keyboard
+/// at unity; the other seven are at −60 dB with an empty zone. A rack that
+/// opened with eight instruments stacked would be a device nobody could hear
+/// their way out of.
+const QUIVER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("chain1_engine", "Chain 1 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain1_key_low",
+        "Chain 1 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain1_key_high",
+        "Chain 1 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        128.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain1_gain",
+        "Chain 1 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain2_engine", "Chain 2 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain2_key_low",
+        "Chain 2 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain2_key_high",
+        "Chain 2 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain2_gain",
+        "Chain 2 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain3_engine", "Chain 3 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain3_key_low",
+        "Chain 3 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain3_key_high",
+        "Chain 3 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain3_gain",
+        "Chain 3 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain4_engine", "Chain 4 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain4_key_low",
+        "Chain 4 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain4_key_high",
+        "Chain 4 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain4_gain",
+        "Chain 4 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain5_engine", "Chain 5 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain5_key_low",
+        "Chain 5 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain5_key_high",
+        "Chain 5 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain5_gain",
+        "Chain 5 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain6_engine", "Chain 6 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain6_key_low",
+        "Chain 6 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain6_key_high",
+        "Chain 6 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain6_gain",
+        "Chain 6 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain7_engine", "Chain 7 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain7_key_low",
+        "Chain 7 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain7_key_high",
+        "Chain 7 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain7_gain",
+        "Chain 7 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain8_engine", "Chain 8 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain8_key_low",
+        "Chain 8 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain8_key_high",
+        "Chain 8 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain8_gain",
+        "Chain 8 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "zone_fade",
+        "Zone Fade",
+        Unit::Semitones,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        64.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// `Muster`'s controls, in panel order.
+///
+/// ⚠ **No `Re-roll` button**, for the reason `Filings` gives: a re-roll is a
+/// seed change, `Seed` is that control, and moving it is the re-roll — which is
+/// also what makes it one undoable operation rather than a render nobody can
+/// get back.
+const MUSTER_PARAMS: &[ParamSpec] = &[
+    // ⚠ The same selector `Crucible` has, over the same thirteen engines.
+    ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "players",
+        "Players",
+        Unit::Count,
+        2.0,
+        12.0,
+        4.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "timing",
+        "Timing Spread",
+        Unit::Milliseconds,
+        0.0,
+        60.0,
+        12.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tune",
+        "Tune Spread",
+        Unit::Cents,
+        0.0,
+        50.0,
+        8.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "level_spread",
+        "Level Spread",
+        Unit::Decibels,
+        0.0,
+        12.0,
+        2.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "attack_spread",
+        "Attack Spread",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        100.0,
+        70.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "spread_curve",
+        "Spread Curve",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        64.0,
+        8.0,
         Taper::Stepped,
         0,
     ),
@@ -6840,8 +7869,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "effect performed by a MIDI clip, not an LFO",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: REIN_PARAMS,
         samples: &[],
     },
     DeviceSpec {
@@ -6850,8 +7879,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "harmonizer that follows the song's actual chords",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: PLY_PARAMS,
         samples: &[],
     },
     DeviceSpec {
@@ -7060,8 +8089,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "keeps a part clear of another track's register",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: YIELD_PARAMS,
         samples: &[],
     },
     DeviceSpec {
@@ -7120,8 +8149,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "MPE shaper for pressure, slide and glide",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: PRESS_PARAMS,
         samples: &[],
     },
     DeviceSpec {
@@ -7210,8 +8239,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "layer, split and macro-map instruments in one rack",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: QUIVER_PARAMS,
         samples: &[],
     },
     DeviceSpec {
@@ -7250,8 +8279,8 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "turns one part into a section of players",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: MUSTER_PARAMS,
         samples: &[],
     },
     DeviceSpec {

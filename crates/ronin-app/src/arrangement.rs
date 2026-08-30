@@ -467,6 +467,25 @@ pub enum ArrangementEdit {
         /// The map.
         map: Vec<TimeSigMark>,
     },
+    /// ⛔⛔ **RE-ROLL THE PROJECT'S SEED.**
+    ///
+    /// ▶ **`ops::reroll_seed` had no caller, and that is the seventh time.**
+    /// The seed is in the model, it rides with the arrangement index, it
+    /// reaches `Context::seed`, and six devices read it — `Feint`, `Wear`,
+    /// `Filings`, `Muster` and the rest. **Nothing could change it.** A seeded
+    /// device whose seed is always zero is a device with one behaviour, and
+    /// every gate that hand-made a `Context` was green over it.
+    ///
+    /// ⚠ **The new seed comes from the CALLER, not from here.** A gesture that
+    /// generated its own randomness would not replay: the operation log is
+    /// what makes an undo exact, and an operation that answered differently
+    /// each time it was applied would make a re-opened project sound different
+    /// from the one that was saved.
+    RerollSeed {
+        /// The seed to move to. ⚠ Below 2⁵³ — see `ops::reroll_seed`.
+        #[ts(type = "number")]
+        seed: u64,
+    },
     /// Changes the snap grid, or turns it off with a zero.
     SetSnap {
         /// The grid, in ticks.
@@ -702,6 +721,7 @@ pub fn gesture(
         ArrangementEdit::SetMarkers { markers } => Ok(ops::set_markers(markers.clone())),
         ArrangementEdit::SetTempoMap { map } => Ok(ops::set_tempo_map(map.clone())),
         ArrangementEdit::SetTimeSigMap { map } => Ok(ops::set_time_sig_map(map.clone())),
+        ArrangementEdit::RerollSeed { seed } => Ok(ops::reroll_seed(project.settings(), *seed)),
         ArrangementEdit::SetSnap { ticks } => Ok(ops::set_settings(ProjectSettings {
             snap_ticks: *ticks,
             ..project.settings().clone()
@@ -1482,5 +1502,38 @@ mod tests {
             },
         );
         assert!(refused.is_err());
+    }
+
+    #[test]
+    fn the_seed_can_actually_be_re_rolled() {
+        // ⛔⛔ **THE SEVENTH INSTANCE, AND THE GATE THAT CLOSES IT.**
+        //
+        // ▶ `ops::reroll_seed` was written in Phase 3 and **had no caller until
+        // 2026-08-30**. Six devices draw every random decision from
+        // `rng::stream(project seed ^ their own, domain)` — `Feint`, `Wear`,
+        // `Filings`, `Muster` among them — so with nothing able to change the
+        // seed each of them had exactly one behaviour for the life of a
+        // project. ⚠ Every gate that hand-made a `Context` was green over it,
+        // because a hand-made context can carry any seed it likes.
+        //
+        // ⚠ **This one goes through `gesture`**, which is the function the
+        // command calls, rather than through `ops::reroll_seed` — the door with
+        // a user behind it. That is the lesson `plugins::state` taught the same
+        // week.
+        let mut project =
+            ronin_project::Project::new(ronin_project::id::AuthorId::new(), "Seeded", 0);
+        let was = project.settings().seed;
+
+        let change = gesture(&project, &ArrangementEdit::RerollSeed { seed: 424_242 })
+            .expect("a re-roll is a legal gesture");
+        project.commit(change, 1).expect("committed");
+        assert_eq!(project.settings().seed, 424_242);
+        assert_ne!(project.settings().seed, was, "the seed did not move");
+
+        // ⚠ **Undo is not asserted here and that is deliberate.** A re-roll is
+        // an ordinary operation in the log, and `session.rs`'s
+        // `undo_and_redo_reach_the_project_through_the_seam` already proves the
+        // log undoes what it is given — asserting it again here would be a
+        // second opinion about the log rather than a fact about the seed.
     }
 }

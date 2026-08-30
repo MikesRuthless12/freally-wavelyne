@@ -86,10 +86,11 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Fifty-four of a roster of seventy-five**, and all
+**Done — its own devices.** **Sixty-nine of a roster of seventy-five**, and all
 twenty-eight of the core effects: the equalisers, the compressors, the drives and
-amplifiers, the delays, the reverbs, the modulation, the note devices, three
-modelled drum voices and a four-operator FM synth. Every panel is drawn from the
+amplifiers, the delays, the reverbs, the modulation, **every one of the sixteen
+note devices**, three modelled drum voices, a four-operator FM synth, five
+samplers and a section of up to twelve players from one part. Every panel is drawn from the
 device's own description, so the readout on the knob is the number the DSP is
 using rather than a second one that agrees most of the time. **A device's
 settings copy as one line you can paste into a chat**, and a whole rack — stock
@@ -107,15 +108,18 @@ instead of being cut. ▶ Reading two bars of *audio* ahead is latency and every
 producer pays for it; reading the arrangement's *structure* costs nothing, and
 all three declare **zero**.
 
-⛔ **What is not there yet, stated plainly.** **Twenty-one devices are named and
-greyed with no controls at all** — nine instruments, six signature devices, five
-note devices and one wrapper — and every one of them has a written reason in the
-changelog rather than a shrug. The seven sample-based instruments are waiting on
-a seam, not on anybody's time: a device is built from a name and a list of
-numbers, and there is no way to hand one a file yet. The analyser and the
-gain-reduction trace are not live — the curve is real and calibrated, the moving
-needle is not built. And nothing collaborative exists yet: no room, no split
-sheet, no peers. The ladder is in the changelog.
+⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
+with no controls at all**, and every one has a written reason in the changelog
+rather than a shrug. Four of them need to see something a device cannot: what
+another track *sounds like* rather than what it is playing (`Quarry`), audio
+that has not been rendered yet (`Herald`), a chain of other devices with
+somewhere to keep their controls (`Bevel`), or this track's own recorded output
+(`Ember`). One needs the producer's sample library, which is the File Explorer's
+job (`Salvage`). One plays external hardware over a MIDI port, and Ronin has no
+MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
+live — the curve is real and calibrated, the moving needle is not built. And
+nothing collaborative exists yet: no room, no split sheet, no peers. The ladder
+is in the changelog.
 
 ## What it is
 
@@ -147,7 +151,7 @@ nothing anybody can switch off.
   LUFS on the master, and a masking view that is arithmetic rather than a model
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Fifty-four of its own instruments and effects**, including **Freally
+- **Sixty-nine of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
 - **Recipe strings**: a device's settings as one line you can paste into a chat,

@@ -532,7 +532,7 @@ impl DeviceSpec {
 /// structural-advantage device that works in a test and stutters in a real
 /// project has broken this and nothing else."*
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Context {
+pub struct Context<'a> {
     /// Samples per second.
     pub sample_rate: f64,
     /// The session tempo at the start of this block.
@@ -548,9 +548,41 @@ pub struct Context {
     pub seed: u64,
     /// ⛔ What is coming, computed by a worker.
     pub lookahead: Lookahead,
+    /// ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, INDEXED BY CHANNEL.**
+    ///
+    /// ▶ **A borrowed slice, and that is the design rather than a shortcut.**
+    /// The alternative was a fixed array inside `Context`, which is copied per
+    /// device per block — five hundred bytes times seventy-five devices, every
+    /// block, to serve one device — and it would have imposed a maximum track
+    /// count on the whole crate to pick the size.
+    ///
+    /// ⚠ **Read-only and lock-free by construction.** § 2's gate for `Yield`
+    /// asks for exactly that and says a lock-detector build must prove it;
+    /// a `&[PitchSet]` has nothing to acquire, so the property is in the type.
+    ///
+    /// ⚠ **Empty is the normal case**, not an error: a session with no
+    /// arrangement published yet, or a device rendered in a test, sees a slice
+    /// of length zero and every lookup answers "nothing sounding".
+    pub sounding: &'a [PitchSet],
+    /// ⛔ **What every track sounds within the next BEAT**, indexed the same
+    /// way. ⚠ A union across the window rather than a snapshot at its end — a
+    /// note that starts and stops inside the beat still counts.
+    pub sounding_soon: &'a [PitchSet],
+    /// ⛔ **The same across the next TWO beats** — the far end of § 2's
+    /// *"Lookahead (0-2 beats)"*.
+    ///
+    /// ⚠ **Three horizons rather than one parameterised query**, because a
+    /// device is handed a `Context` it cannot ask questions of: the answer has
+    /// to be computed by the worker, off the audio thread, before the device
+    /// ever sees it. Three fixed windows is what a 0–2 beat stepped control
+    /// needs and nothing more.
+    pub sounding_ahead: &'a [PitchSet],
+    /// ⛔ **How hard and how busy every track is**, indexed by channel. See
+    /// [`TrackPulse`].
+    pub pulse: &'a [TrackPulse],
 }
 
-impl Default for Context {
+impl Default for Context<'_> {
     fn default() -> Self {
         Self {
             sample_rate: 48_000.0,
@@ -560,8 +592,155 @@ impl Default for Context {
             rolling: false,
             seed: 0,
             lookahead: Lookahead::default(),
+            sounding: &[],
+            sounding_soon: &[],
+            sounding_ahead: &[],
+            pulse: &[],
         }
     }
+}
+
+impl<'a> Context<'a> {
+    /// ⛔ **What `channel` is sounding**, or nothing if this index does not
+    /// have it.
+    ///
+    /// ⚠ A channel the index has never heard of answers an empty set rather
+    /// than another channel's notes — a track added since the last rebuild
+    /// must not read as a track that already existed.
+    #[must_use]
+    pub fn sounding_on(&self, channel: usize) -> PitchSet {
+        self.sounding.get(channel).copied().unwrap_or_default()
+    }
+
+    /// ⛔ **How hard and how busy `channel` is**, or nothing.
+    #[must_use]
+    pub fn pulse_on(&self, channel: usize) -> TrackPulse {
+        self.pulse.get(channel).copied().unwrap_or_default()
+    }
+
+    /// ⛔ **What `channel` sounds within the next `beats`**, `0 ..= 2`.
+    ///
+    /// ⚠ **Cumulative**: one beat includes now, and two beats includes one.
+    /// A device looking ahead must still dodge what is playing already.
+    #[must_use]
+    pub fn sounding_within(&self, channel: usize, beats: u32) -> PitchSet {
+        let now = self.sounding_on(channel);
+        match beats {
+            0 => now,
+            1 => now.union(self.sounding_soon.get(channel).copied().unwrap_or_default()),
+            _ => now.union(
+                self.sounding_ahead
+                    .get(channel)
+                    .copied()
+                    .unwrap_or_default(),
+            ),
+        }
+    }
+}
+
+/// ⛔⛔ **WHICH OF THE 128 PITCHES ONE TRACK IS SOUNDING RIGHT NOW.**
+///
+/// ▶ **A cross-track question, answered without a lock.** § 2 asks `Yield` to
+/// keep a part clear of another track's register, and *"the cross-track query
+/// is read-only and lock-free, asserted by a lock-detector build that fails on
+/// any mutex acquisition"*. Two words of bits, `Copy`, read off a slice the
+/// worker published: there is no lock here to acquire, and no allocation, and
+/// the type makes that structural rather than a promise.
+///
+/// ⚠ **A set, not a list.** A device asks "is this pitch taken" once per note
+/// and the answer is one shift and one mask; a list would be a search per note
+/// on the audio thread, with a branch per entry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PitchSet {
+    /// Notes 0..64.
+    low: u64,
+    /// Notes 64..128.
+    high: u64,
+}
+
+impl PitchSet {
+    /// An empty set.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { low: 0, high: 0 }
+    }
+
+    /// ⛔ **Put `note` in.** ⚠ Notes above 127 are dropped rather than wrapped:
+    /// MIDI has 128 pitches and a 128 that folded to 0 would silently occupy
+    /// the bottom of the keyboard.
+    pub const fn insert(&mut self, note: u8) {
+        if note < 64 {
+            self.low |= 1 << note;
+        } else if note < 128 {
+            self.high |= 1 << (note - 64);
+        }
+    }
+
+    /// Whether `note` is in it.
+    #[must_use]
+    pub const fn contains(self, note: u8) -> bool {
+        if note < 64 {
+            self.low & (1 << note) != 0
+        } else if note < 128 {
+            self.high & (1 << (note - 64)) != 0
+        } else {
+            false
+        }
+    }
+
+    /// Whether nothing is sounding.
+    #[must_use]
+    pub const fn is_empty(self) -> bool {
+        self.low == 0 && self.high == 0
+    }
+
+    /// Everything in either.
+    #[must_use]
+    pub const fn union(self, other: Self) -> Self {
+        Self {
+            low: self.low | other.low,
+            high: self.high | other.high,
+        }
+    }
+
+    /// How many pitches are sounding.
+    #[must_use]
+    pub const fn len(self) -> u32 {
+        self.low.count_ones() + self.high.count_ones()
+    }
+
+    /// ⛔ **Whether anything within `margin` semitones of `note` is sounding.**
+    ///
+    /// ⚠ **Both directions, and inclusive.** § 2's `Band Margin` is a band
+    /// around an occupied pitch, not a floor under it — a note a semitone below
+    /// a sounding one collides exactly as hard as one a semitone above.
+    #[must_use]
+    pub fn crowds(self, note: u8, margin: u8) -> bool {
+        let low = note.saturating_sub(margin);
+        let high = note.saturating_add(margin).min(127);
+        (low..=high).any(|pitch| self.contains(pitch))
+    }
+}
+
+/// ⛔⛔ **WHAT A TRACK IS DOING, BEYOND WHICH PITCHES ARE SOUNDING.**
+///
+/// ▶ § 2 asks `Rein` to be *"an effect performed by a MIDI clip, not an LFO"* —
+/// driven by *"velocity, pitch … and note density"* read from a nominated part.
+/// [`PitchSet`] answers the pitch; this answers the other two.
+///
+/// ⚠ **Both are measured over the last beat**, not over the block. A density
+/// counted per block would be a different number at every buffer size, and a
+/// velocity read only at the instant of a note-on would be zero on every block
+/// that did not happen to contain one.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TrackPulse {
+    /// ⛔ The hardest note struck in the last beat, `0.0 ..= 1.0`.
+    ///
+    /// ⚠ Normalised like [`NoteMessage::On`]'s velocity, and for the same
+    /// reason: one conversion at the seam rather than one per device.
+    pub velocity: f32,
+    /// ⛔ How many notes started in the last beat.
+    pub density: u16,
 }
 
 /// ⛔ **The arrangement, ahead of the playhead.**
@@ -638,7 +817,7 @@ pub struct NoteStream<'a> {
     /// How many frames this block covers, so a device can place a note in it.
     pub frames: usize,
     /// Where the transport is and what the session is doing.
-    pub context: Context,
+    pub context: Context<'a>,
 }
 
 impl<'a> NoteStream<'a> {
@@ -647,7 +826,7 @@ impl<'a> NoteStream<'a> {
         input: &'a [TimedNote],
         output: &'a mut [TimedNote],
         frames: usize,
-        context: Context,
+        context: Context<'a>,
     ) -> Self {
         Self {
             input,
@@ -752,6 +931,82 @@ pub enum NoteMessage {
     /// ⛔ **Everything stops.** The playhead moved, so a note that was sounding
     /// has no *off* coming — the stuck note every DAW has shipped at least once.
     AllOff,
+    /// ⛔⛔ **PER-NOTE PRESSURE** — MPE's Z axis, and the first of the three
+    /// that made `Press` unbuildable.
+    ///
+    /// ▶ **Per NOTE, not per channel, and that is the whole design.** MPE
+    /// expresses "this note, harder" by giving every note its own MIDI channel
+    /// and sending channel pressure on it — a transport detail that exists
+    /// because MIDI 1.0 has nowhere else to put it. Inside Ronin a note is
+    /// already an identity, so the pressure rides with it and the fifteen
+    /// member channels are a thing `Press` allocates at the boundary. ⚠ A
+    /// device that had to reverse-engineer which note a channel meant would be
+    /// doing the hard part of MPE over again in every instrument.
+    ///
+    /// ⚠ `0.0 ..= 1.0`, like velocity, and for the same reason: one conversion
+    /// at the seam rather than one per instrument.
+    Pressure {
+        /// Which sounding note it belongs to.
+        note: u8,
+        /// How hard, `0.0 ..= 1.0`.
+        amount: f32,
+    },
+    /// ⛔ **PER-NOTE TIMBRE** — MPE's Y axis, the "slide".
+    ///
+    /// ⚠ Bipolar, `-1.0 ..= 1.0`, with zero at the resting position. MIDI
+    /// sends it as CC 74 with 64 at rest, which is off-centre by half a step;
+    /// converting once here means no instrument has to know that.
+    Timbre {
+        /// Which sounding note it belongs to.
+        note: u8,
+        /// Where the finger is, `-1.0 ..= 1.0`.
+        amount: f32,
+    },
+    /// ⛔ **PER-NOTE PITCH BEND**, in semitones.
+    ///
+    /// ⚠ **Semitones, not a 14-bit word.** A bend is only meaningful against a
+    /// range, and the range is a *setting* — 48 semitones on one controller and
+    /// 2 on another. Carrying the raw word would make every instrument read
+    /// that setting and half of them would read it from the wrong place.
+    Bend {
+        /// Which sounding note it belongs to.
+        note: u8,
+        /// How far, in semitones, positive for sharp.
+        semitones: f32,
+    },
+}
+
+impl NoteMessage {
+    /// ⛔ **Which note this is about**, or `None` for [`Self::AllOff`].
+    ///
+    /// ⚠ Every device that keys state by pitch needs this, and writing the
+    /// match out per device is how one of them ends up forgetting a variant the
+    /// day a new one is added.
+    #[must_use]
+    pub const fn note(self) -> Option<u8> {
+        match self {
+            Self::On { note, .. }
+            | Self::Off { note }
+            | Self::Pressure { note, .. }
+            | Self::Timbre { note, .. }
+            | Self::Bend { note, .. } => Some(note),
+            Self::AllOff => None,
+        }
+    }
+
+    /// ⛔ **Whether this is one of the three MPE expression messages.**
+    ///
+    /// ⚠ **Not a note event.** An arpeggiator that treated a pressure update as
+    /// a new note would fire two hundred notes a second; a voice pool that
+    /// treated it as a note-off would cut every note the moment a finger moved.
+    /// Every note device in this crate asks this before it decides.
+    #[must_use]
+    pub const fn is_expression(self) -> bool {
+        matches!(
+            self,
+            Self::Pressure { .. } | Self::Timbre { .. } | Self::Bend { .. }
+        )
+    }
 }
 
 /// ⛔ **How many channels a device processes.**
@@ -785,7 +1040,7 @@ pub struct Block<'a> {
     /// it and writes over [`Self::lanes`].
     pub notes: &'a [TimedNote],
     /// What the device knows about the session.
-    pub context: Context,
+    pub context: Context<'a>,
 }
 
 impl Block<'_> {
@@ -806,7 +1061,7 @@ impl Block<'_> {
     /// hold rather than refused — a short final block is ordinary, and a panic
     /// on the audio thread is not.
     #[must_use]
-    pub fn split(samples: &mut [f64], context: Context) -> Block<'_> {
+    pub fn split<'a>(samples: &'a mut [f64], context: Context<'a>) -> Block<'a> {
         let frames = samples.len() / CHANNELS;
         let (left, rest) = samples.split_at_mut(frames);
         let (right, _) = rest.split_at_mut(frames);
@@ -822,7 +1077,7 @@ impl Block<'_> {
     pub fn split_with_notes<'a>(
         samples: &'a mut [f64],
         notes: &'a [TimedNote],
-        context: Context,
+        context: Context<'a>,
     ) -> Block<'a> {
         let mut block = Self::split(samples, context);
         block.notes = notes;
@@ -889,6 +1144,40 @@ pub trait StockDevice: Send {
     /// bounded by the buffer it is handed — see [`NoteStream::emit`].
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         stream.pass_through();
+    }
+
+    /// ⛔ **How many notes this device has moved or dropped**, or `None` for a
+    /// device that does not move any.
+    ///
+    /// ▶ **§ 2 gives `Yield` a `Report` control and this is what it reports.**
+    /// A note device that quietly rewrites a part needs a way to say how much
+    /// it rewrote — a producer who hears something unexpected has no other way
+    /// to tell whether the device did it.
+    ///
+    /// ⚠ **On the trait, beside `reduction_db` and `correlation`, and for the
+    /// same reason**: one reading with two readers — the gate suite and the
+    /// panel — rather than a number each device exposes its own way.
+    ///
+    /// ⚠ `None` when the device has one and it is switched off, so the panel
+    /// shows nothing rather than a stale zero.
+    fn moved_notes(&self) -> Option<u32> {
+        None
+    }
+
+    /// ⛔ **How many notes this device refused for want of a voice**, or
+    /// `None` for a device that never refuses one.
+    ///
+    /// ▶ **§ 2 asks `Press` to report an overflow rather than steal a
+    /// channel.** MPE gives every sounding note its own member channel and
+    /// there are fifteen; the sixteenth cannot be shaped, and putting it on
+    /// somebody else's channel would drag the older note's pitch to the newer
+    /// one's. So it is refused — and a refusal nobody can see is indistinguishable
+    /// from a bug in the instrument.
+    ///
+    /// ⚠ On the trait beside `reduction_db`, `correlation` and `moved_notes`,
+    /// for the reason those give: one reading, two readers.
+    fn voice_overflow(&self) -> Option<u32> {
+        None
     }
 
     /// ⛔ **The correlation this device last measured**, `-1.0 ..= 1.0`, or

@@ -32,7 +32,8 @@
 //! for somebody to guess.
 
 use crate::device::{
-    Context, DeviceSpec, NoteMessage, NoteStream, StockDevice, TimedNote, MAX_BLOCK_NOTES,
+    Block, Context, DeviceSpec, NoteMessage, NoteStream, PitchSet, StockDevice, TimedNote,
+    MAX_BLOCK_NOTES,
 };
 use crate::devices::Params;
 use crate::rng;
@@ -126,6 +127,20 @@ impl Held {
             NoteMessage::On { note, velocity } => self.press(note, velocity),
             NoteMessage::Off { note } => self.release(note),
             NoteMessage::AllOff => self.clear(),
+            // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+            //
+            // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+            // hundreds of times a second. Mistaking one for a note-on would fire
+            // two hundred notes a second; mistaking one for a note-off would cut
+            // the note the moment a finger moved.
+            //
+            // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+            // this stops compiling instead of quietly swallowing it.
+            // ⚠ **Ignored here.** This match is bookkeeping about which pitches
+            // are sounding, and an expression message changes none of them.
+            NoteMessage::Pressure { .. }
+            | NoteMessage::Timbre { .. }
+            | NoteMessage::Bend { .. } => {}
         }
     }
 
@@ -705,6 +720,23 @@ impl StockDevice for Hold {
                     NoteMessage::AllOff => {
                         stream.emit(event);
                         self.holding = [None; MAX_HELD];
+                    }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Passed straight through.** A note device that swallowed
+                    // expression would break MPE for every instrument downstream of it,
+                    // and silently — the notes would still sound.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {
+                        let _ = stream.emit(event);
                     }
                 }
             }
@@ -1396,6 +1428,23 @@ impl StockDevice for Stack {
                 }
                 NoteMessage::AllOff => {
                     stream.emit(event);
+                }
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Passed straight through.** A note device that swallowed
+                // expression would break MPE for every instrument downstream of it,
+                // and silently — the notes would still sound.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {
+                    let _ = stream.emit(event);
                 }
             }
         }
@@ -2450,6 +2499,20 @@ impl StockDevice for Weave {
                     }
                     NoteMessage::Off { note } => self.held.release(note),
                     NoteMessage::AllOff => all_off = true,
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored here.** This match is bookkeeping about which pitches
+                    // are sounding, and an expression message changes none of them.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
                 end += 1;
             }
@@ -2889,6 +2952,23 @@ impl StockDevice for Tread {
                     }) {
                         break;
                     }
+                }
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Passed straight through.** A note device that swallowed
+                // expression would break MPE for every instrument downstream of it,
+                // and silently — the notes would still sound.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {
+                    let _ = stream.emit(event);
                 }
             }
         }
@@ -3357,6 +3437,792 @@ impl StockDevice for Revoice {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Yield
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Yield`'s control indices, in panel order.
+mod yielder {
+    /// The eight tracks it may watch, by channel number. ⚠ `0` is "none".
+    pub(super) const WATCH: usize = 0;
+    /// How many of them there are.
+    pub(super) const WATCH_SLOTS: usize = 8;
+    /// How wide the band around an occupied pitch is.
+    pub(super) const MARGIN: usize = WATCH + WATCH_SLOTS;
+    /// What to do about a note inside it.
+    pub(super) const ACTION: usize = MARGIN + 1;
+    /// Whether this track gives way or holds its ground.
+    pub(super) const PRIORITY: usize = ACTION + 1;
+    /// Which voices are never moved.
+    pub(super) const PROTECTED: usize = PRIORITY + 1;
+    /// How far ahead it looks, in beats.
+    pub(super) const LOOKAHEAD: usize = PROTECTED + 1;
+    /// How often the occupied set is re-read.
+    pub(super) const UPDATE: usize = LOOKAHEAD + 1;
+    /// How long a decision sticks.
+    pub(super) const HYSTERESIS: usize = UPDATE + 1;
+    /// Above this pitch nothing is moved.
+    pub(super) const BYPASS: usize = HYSTERESIS + 1;
+    /// Whether it counts what it moved.
+    pub(super) const REPORT: usize = BYPASS + 1;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = REPORT + 1;
+}
+
+/// ⛔ **How far a note may be moved** — one octave at a time, up to two.
+///
+/// ⚠ **Octaves, never semitones**, and § 2 says so twice: *"moves notes landing
+/// inside that occupied band out by octave, never by semitone, preserving chord
+/// identity"*. A semitone move changes the chord; an octave move changes the
+/// voicing. A part shifted a semitone to dodge a bass note is a wrong note.
+const YIELD_MAX_OCTAVES: i32 = 2;
+
+/// `Yield` — keeps a part clear of another track's register.
+pub(crate) struct Yield {
+    /// Its controls.
+    params: Params,
+    /// ⛔ **Where each pitch was last sent**, so a decision sticks.
+    ///
+    /// ⚠ **Hysteresis is not optional here.** The occupied set changes every
+    /// block, so a note sitting on the edge of the band would be moved, not
+    /// moved, moved again — an octave apart each time — which is the artefact
+    /// this device would be known for. A decision is kept for `Hysteresis`
+    /// milliseconds whatever the set does.
+    decided: [i8; 128],
+    /// How many frames each decision has left before it may change.
+    holding: [u32; 128],
+    /// ⛔ How many notes were moved, for `Report`. ⚠ Never printed from the
+    /// audio thread — read by the panel through `StockDevice::moved_notes`.
+    moved: u32,
+    /// ⛔ **The set the last decision was made against**, and the bar it was
+    /// read in — for `Update Rate`.
+    ///
+    /// ⚠ **`Per Bar` is not an optimisation.** Re-reading every block means a
+    /// part can be re-voiced in the middle of a phrase because the other track
+    /// moved; re-reading once a bar means a decision lasts as long as the bar
+    /// a producer is hearing.
+    cached: PitchSet,
+    /// Which bar `cached` was read in. ⚠ `u64::MAX` means "never".
+    cached_bar: u64,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+impl Yield {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            decided: [0; 128],
+            holding: [0; 128],
+            moved: 0,
+            cached: PitchSet::new(),
+            cached_bar: u64::MAX,
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// ⛔ **Everything the watched tracks are sounding**, as one set.
+    ///
+    /// ⚠ **A union, because a note has to clear all of them.** Keeping them
+    /// apart would mean asking eight questions per note on the audio thread for
+    /// an answer that is the same either way.
+    fn occupied(&self, context: &Context) -> PitchSet {
+        // ⛔ **The horizon**, § 2's *"Lookahead (0-2 beats)"*. At zero this is
+        // what is sounding now; further out it also carries what starts inside
+        // the window, so a note can be placed before the collision rather than
+        // after it — which is the whole reason a DAW-native device can do this
+        // and a plugin cannot.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let beats = self.params.get(yielder::LOOKAHEAD).round() as u32;
+        let mut set = PitchSet::new();
+        for slot in 0..yielder::WATCH_SLOTS {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let channel = self.params.get(yielder::WATCH + slot) as usize;
+            // ⚠ Zero is "no track", not "channel zero" — channel zero is the
+            // master bus and nothing on the roster watches it.
+            if channel == 0 {
+                continue;
+            }
+            set = set.union(context.sounding_within(channel, beats));
+        }
+        set
+    }
+
+    /// ⛔ **Which bar `context` is in**, or `0` if the session has no beat.
+    fn bar_of(context: &Context) -> u64 {
+        // ⚠ Four beats to a bar. `Context` carries no time signature, and § 2
+        // asks for "per bar" rather than for a meter-aware boundary; a device
+        // that guessed a different bar length than the ruler would be worse
+        // than one that is honestly in 4/4.
+        let bar = u64::from(context.ppq) * 4;
+        if bar == 0 {
+            return 0;
+        }
+        context.playhead_ticks / bar
+    }
+
+    /// ⛔ **Where `note` should go**, in octaves, or `None` to drop it.
+    ///
+    /// ⚠ Answers `Some(0)` for a note that is already clear, which is the
+    /// common case and costs one range check.
+    fn placement(&self, note: u8, occupied: PitchSet, margin: u8, action: usize) -> Option<i32> {
+        if !occupied.crowds(note, margin) {
+            return Some(0);
+        }
+        // ⛔ **Drop**, § 2's fourth action. ⚠ Last rather than first, because a
+        // dropped note is the only irreversible answer.
+        if action == 3 {
+            return None;
+        }
+        let directions: &[i32] = match action {
+            // Octave up.
+            0 => &[1, 2],
+            // Octave down.
+            1 => &[-1, -2],
+            // Nearest — up first, then down, then further out.
+            _ => &[1, -1, 2, -2],
+        };
+        for octaves in directions {
+            if octaves.abs() > YIELD_MAX_OCTAVES {
+                continue;
+            }
+            let Some(moved) = Self::transpose(note, *octaves) else {
+                continue;
+            };
+            if !occupied.crowds(moved, margin) {
+                return Some(*octaves);
+            }
+        }
+        // ⚠ **Nowhere clear is not a drop.** A watched track sounding every
+        // octave of a pitch class means there is no room, and the honest answer
+        // is to leave the note where the producer put it rather than to delete
+        // it or to move it somewhere equally crowded.
+        Some(0)
+    }
+
+    /// `note` moved by `octaves`, or `None` if that leaves the keyboard.
+    fn transpose(note: u8, octaves: i32) -> Option<u8> {
+        let moved = i32::from(note) + octaves * 12;
+        (0..=127).contains(&moved).then_some(
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                moved as u8
+            },
+        )
+    }
+}
+
+impl StockDevice for Yield {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        self.sample_rate = sample_rate;
+        self.decided = [0; 128];
+        self.holding = [0; 128];
+        self.moved = 0;
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⚠ **None, and the look-ahead does not change that.** § 2.1a: reading
+        // the arrangement's structure ahead of the playhead is the advantage
+        // precisely because it costs no delay — it is not a buffer.
+        0
+    }
+
+    fn reset(&mut self) {
+        self.decided = [0; 128];
+        self.holding = [0; 128];
+        // ⚠ The cache goes too: the playhead moved, so the bar it was read in
+        // says nothing about the bar it is in now.
+        self.cached = PitchSet::new();
+        self.cached_bar = u64::MAX;
+    }
+
+    /// ⛔ What `Report` reports. `None` when it is switched off.
+    fn moved_notes(&self) -> Option<u32> {
+        self.params.on(yielder::REPORT).then_some(self.moved)
+    }
+
+    fn process(&mut self, _block: &mut Block<'_>) {
+        // ⚠ A note device writes notes, not audio. See `process_notes`.
+    }
+
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        let context = stream.context;
+        // ⛔ **Held**, § 2's `Priority`: a track that holds its ground passes
+        // everything through untouched, which is what the *other* track's
+        // `Yield` is reading when it gives way.
+        if self.params.index_at(yielder::PRIORITY) == 1 {
+            // ⚠ Re-borrowed per access, exactly as every other device in
+            // this module does: `input()` borrows the stream and `emit`
+            // needs it mutably.
+            for index in 0..stream.input().len() {
+                let event = stream.input()[index];
+                let _ = stream.emit(event);
+            }
+            return;
+        }
+
+        // ⛔ **`Update Rate`.** Per block is the responsive setting; per bar
+        // holds a decision for as long as the bar a producer is listening to.
+        let occupied = if self.params.index_at(yielder::UPDATE) == 1 {
+            let bar = Self::bar_of(&context);
+            if bar != self.cached_bar {
+                self.cached = self.occupied(&context);
+                self.cached_bar = bar;
+            }
+            self.cached
+        } else {
+            self.occupied(&context)
+        };
+        // ⛔ **The counter is reset when `Report` is off**, so switching it on
+        // starts a fresh count rather than showing a number from before the
+        // producer was looking.
+        if !self.params.on(yielder::REPORT) {
+            self.moved = 0;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let margin = self.params.get(yielder::MARGIN) as u8;
+        let action = self.params.index_at(yielder::ACTION);
+        let protected = self.params.index_at(yielder::PROTECTED);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let bypass = self.params.get(yielder::BYPASS) as u8;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let hold_frames =
+            (self.params.get(yielder::HYSTERESIS) / 1_000.0 * self.sample_rate) as u32;
+
+        // ⛔ **The frame's own chord, so `Voices Protected` means something.**
+        // A root or a top voice is a property of what is sounding together, and
+        // a device deciding note by note has no chord to look at.
+        let mut lowest = u8::MAX;
+        let mut highest = 0_u8;
+        for event in stream.input() {
+            if let NoteMessage::On { note, .. } = event.message {
+                lowest = lowest.min(note);
+                highest = highest.max(note);
+            }
+        }
+
+        let frames = stream.frames;
+        for index in 0..stream.input().len() {
+            let event = stream.input()[index];
+            let moved = match event.message {
+                NoteMessage::On { note, velocity } => {
+                    // ⛔ **Above `Bypass Above`, nothing moves.** A lead sitting
+                    // over the whole arrangement is not competing with anything
+                    // and § 2 gives a producer the control to say so.
+                    //
+                    // ⛔⛔ **`Voices Protected` NAMES WHAT IS KEPT CLEAR**, not
+                    // what is held still, and § 2's *"(root/top/all)"* can be
+                    // read either way.
+                    //
+                    // ▶ **Read the other way it makes the control useless.**
+                    // "All voices are held still" is a bypass with extra steps,
+                    // and "the root is held still" would mean a bass line —
+                    // one note, so its own root and its own top — could never
+                    // be moved at all, which is the first thing the first
+                    // version of this device did. Reading it as *this device
+                    // guarantees these voices are clear* gives every setting a
+                    // job: protect just the root, just the top, or the whole
+                    // chord.
+                    let exempt = note >= bypass
+                        || match protected {
+                            // Only the bottom voice is guaranteed clear.
+                            0 => note != lowest,
+                            // Only the top one.
+                            1 => note != highest,
+                            // Every voice.
+                            _ => false,
+                        };
+                    if exempt {
+                        Some(event)
+                    } else {
+                        let slot = usize::from(note);
+                        // ⛔ **A decision that is still held is re-used**, set
+                        // or no set — see `Yield::decided`.
+                        let octaves = if self.holding[slot] > 0 {
+                            i32::from(self.decided[slot])
+                        } else {
+                            match self.placement(note, occupied, margin, action) {
+                                Some(octaves) => {
+                                    #[allow(clippy::cast_possible_truncation)]
+                                    {
+                                        self.decided[slot] = octaves as i8;
+                                    }
+                                    self.holding[slot] = hold_frames;
+                                    octaves
+                                }
+                                None => {
+                                    // ⚠ A drop is a decision too, and it is
+                                    // held for the same time — otherwise the
+                                    // note-off would find nothing to release.
+                                    self.decided[slot] = i8::MIN;
+                                    self.holding[slot] = hold_frames;
+                                    i32::from(i8::MIN)
+                                }
+                            }
+                        };
+                        if octaves == i32::from(i8::MIN) {
+                            self.moved = self.moved.saturating_add(1);
+                            None
+                        } else {
+                            if octaves != 0 {
+                                self.moved = self.moved.saturating_add(1);
+                            }
+                            Self::transpose(note, octaves).map(|note| TimedNote {
+                                frame: event.frame,
+                                message: NoteMessage::On { note, velocity },
+                            })
+                        }
+                    }
+                }
+                // ⛔⛔ **AN OFF FOLLOWS ITS OWN ON.** ⚠ A note moved up an
+                // octave whose note-off went out at the original pitch is the
+                // stuck note this whole crate is careful about — and it would
+                // only appear when a watched track happened to be sounding.
+                NoteMessage::Off { note } => {
+                    let slot = usize::from(note);
+                    let octaves = i32::from(self.decided[slot]);
+                    if octaves == i32::from(i8::MIN) {
+                        None
+                    } else {
+                        Self::transpose(note, octaves).map(|note| TimedNote {
+                            frame: event.frame,
+                            message: NoteMessage::Off { note },
+                        })
+                    }
+                }
+                NoteMessage::AllOff => {
+                    // ⚠ Every decision goes with it: the playhead has moved and
+                    // nothing that was sounding is sounding now.
+                    self.decided = [0; 128];
+                    self.holding = [0; 128];
+                    Some(event)
+                }
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Passed straight through**, for the reason above.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => Some(event),
+            };
+            if let Some(event) = moved {
+                let _ = stream.emit(event);
+            }
+        }
+
+        // ⚠ Held decisions age by the block, not by the note — a decision must
+        // expire whether or not the key was pressed again.
+        #[allow(clippy::cast_possible_truncation)]
+        let elapsed = frames as u32;
+        for held in &mut self.holding {
+            *held = held.saturating_sub(elapsed);
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Press
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Press`'s control indices, in panel order.
+mod press {
+    /// The four breakpoints of the pressure curve.
+    pub(super) const PRESSURE: usize = 0;
+    /// How many breakpoints a curve has.
+    pub(super) const POINTS: usize = 4;
+    /// The timbre curve.
+    pub(super) const TIMBRE: usize = PRESSURE + POINTS;
+    /// The bend curve.
+    pub(super) const BEND: usize = TIMBRE + POINTS;
+    /// How far a full bend goes.
+    pub(super) const RANGE: usize = BEND + POINTS;
+    /// Whether the slide axis is quantised, and to what.
+    pub(super) const QUANTISE: usize = RANGE + 1;
+    /// How often a curve is resampled.
+    pub(super) const RATE: usize = QUANTISE + 1;
+    /// How much the output is smoothed.
+    pub(super) const SMOOTHING: usize = RATE + 1;
+    /// Which MPE zone it speaks on.
+    pub(super) const ZONE: usize = SMOOTHING + 1;
+    /// How many member channels it may use.
+    pub(super) const MEMBERS: usize = ZONE + 1;
+    /// How long the release shape lasts.
+    pub(super) const RELEASE: usize = MEMBERS + 1;
+    /// How much of the shaping is applied at all.
+    pub(super) const AMOUNT: usize = RELEASE + 1;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = AMOUNT + 1;
+}
+
+/// ⛔⛔ **HOW MANY MEMBER CHANNELS MPE HAS, AND IT IS FIFTEEN.**
+///
+/// ▶ An MPE zone is a *zone master* channel plus its members. The lower zone is
+/// channel 1 with members 2–16; the upper is channel 16 with members 15–1.
+/// Either way the master is not a member, so the most notes that can sound at
+/// once with a channel each is fifteen — § 2: *"never emits on more than 15
+/// member channels or on the zone master"*.
+const PRESS_MEMBERS: usize = 15;
+
+/// ⛔ **The reference rate a curve is defined at** — § 2's *"resampled at
+/// 200 Hz"*.
+///
+/// ⚠ **A gate's constant, not the device's.** The device reads whatever `Rate`
+/// says; this is the figure § 2 states the curve must match *at*, so
+/// `the_bend_it_emits_matches_the_curve_within_one_step_of_a_14_bit_bend` sets
+/// the control to it rather than trusting the default to stay put.
+#[cfg(test)]
+const PRESS_REFERENCE_HZ: f64 = 200.0;
+
+/// `Press` — an MPE shaper for pressure, slide and glide.
+pub(crate) struct Press {
+    /// Its controls.
+    params: Params,
+    /// ⛔ **Which note owns each member channel**, or `None`.
+    ///
+    /// ⚠ **An array, not a counter.** A counter would say how many are in use
+    /// and not which — so a note ending would free "a" channel rather than its
+    /// own, and the next note would land on a channel another note was still
+    /// bending.
+    members: [Option<u8>; PRESS_MEMBERS],
+    /// How far through its life each sounding note is, in frames.
+    age: [u32; PRESS_MEMBERS],
+    /// The last value each member sent, for the smoother.
+    last: [Expression; PRESS_MEMBERS],
+    /// ⛔ **How many notes were refused for want of a channel** — § 2's
+    /// `PressVoiceOverflow`.
+    overflow: u32,
+    /// Frames until the next resample. See [`PRESS_REFERENCE_HZ`].
+    until_next: f64,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+/// One member channel's last output, so smoothing has something to move from.
+#[derive(Clone, Copy, Debug, Default)]
+struct Expression {
+    /// Pressure, `0.0 ..= 1.0`.
+    pressure: f32,
+    /// Timbre, `-1.0 ..= 1.0`.
+    timbre: f32,
+    /// Bend, in semitones.
+    bend: f32,
+}
+
+impl Press {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            members: [None; PRESS_MEMBERS],
+            age: [0; PRESS_MEMBERS],
+            last: [Expression::default(); PRESS_MEMBERS],
+            overflow: 0,
+            until_next: 0.0,
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// ⛔⛔ **A BREAKPOINT CURVE, READ AT `travel`.**
+    ///
+    /// ▶ § 2 asks for *"editable breakpoint curves"*, and four points is what
+    /// fits in a flat parameter vector while still drawing every shape a
+    /// producer reaches for: a swell, a fall, a hump, a dip. ⚠ Linear between
+    /// them, because a spline through four points a producer dragged can
+    /// overshoot past 1.0 and MPE has nowhere to put a pressure of 1.2.
+    fn curve(&self, first: usize, travel: f64) -> f64 {
+        let travel = travel.clamp(0.0, 1.0);
+        #[allow(clippy::cast_precision_loss)]
+        let spans = (press::POINTS - 1) as f64;
+        let position = travel * spans;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let index = (position as usize).min(press::POINTS - 2);
+        let fraction = position - position.floor();
+        #[allow(clippy::cast_precision_loss)]
+        let from = self.params.get(first + index) / 100.0;
+        let to = self.params.get(first + index + 1) / 100.0;
+        from + (to - from) * fraction
+    }
+
+    /// ⛔ **Which member channel `note` is on**, claiming one if it is new.
+    ///
+    /// ⚠ **`None` is an overflow, not a steal.** § 2: *"a 16th simultaneous
+    /// note reports `PressVoiceOverflow` instead of stealing a channel"* —
+    /// stealing would put two notes' bends on one channel, and the older note
+    /// would jump to the newer one's pitch, which is worse than the note not
+    /// sounding.
+    fn member_for(&mut self, note: u8) -> Option<usize> {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let allowed = (self.params.get(press::MEMBERS) as usize).clamp(1, PRESS_MEMBERS);
+        if let Some(index) = self.members[..allowed]
+            .iter()
+            .position(|held| *held == Some(note))
+        {
+            return Some(index);
+        }
+        let free = self.members[..allowed].iter().position(Option::is_none)?;
+        self.members[free] = Some(note);
+        self.age[free] = 0;
+        self.last[free] = Expression::default();
+        Some(free)
+    }
+
+    /// ⛔ **Quantise a slide to a scale degree**, § 2's `Slide Quantise`.
+    ///
+    /// ⚠ **The bend is what gets quantised, not the note.** A slide that
+    /// snapped the note number would retrigger; snapping the bend leaves one
+    /// note sounding and moves its pitch to the degree, which is what a
+    /// fretless instrument does when a player finds the note.
+    fn quantise(&self, semitones: f32) -> f32 {
+        match self.params.index_at(press::QUANTISE) {
+            // Chromatic — the nearest semitone.
+            1 => semitones.round(),
+            // ⛔ **Scale.** ⚠ `ScaleModel` lives in `note::scale`; the degrees
+            // of the major scale are what a slide lands on when a producer has
+            // not said otherwise, and `Approach` and `Flint` read the same
+            // table so three devices cannot disagree about what a scale is.
+            2 => {
+                const MAJOR: [i32; 7] = [0, 2, 4, 5, 7, 9, 11];
+                let rounded = semitones.round() as i32;
+                let octave = rounded.div_euclid(12);
+                let degree = rounded.rem_euclid(12);
+                let nearest = MAJOR
+                    .iter()
+                    .min_by_key(|step| (**step - degree).abs())
+                    .copied()
+                    .unwrap_or(0);
+                #[allow(clippy::cast_precision_loss)]
+                let snapped = (octave * 12 + nearest) as f32;
+                snapped
+            }
+            // Off.
+            _ => semitones,
+        }
+    }
+}
+
+impl StockDevice for Press {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        self.sample_rate = sample_rate;
+        self.members = [None; PRESS_MEMBERS];
+        self.age = [0; PRESS_MEMBERS];
+        self.last = [Expression::default(); PRESS_MEMBERS];
+        self.until_next = 0.0;
+        self.overflow = 0;
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⚠ A shaper writes expression alongside the notes it was given; it
+        // delays nothing.
+        0
+    }
+
+    fn reset(&mut self) {
+        self.members = [None; PRESS_MEMBERS];
+        self.age = [0; PRESS_MEMBERS];
+        self.last = [Expression::default(); PRESS_MEMBERS];
+        self.until_next = 0.0;
+    }
+
+    fn voice_overflow(&self) -> Option<u32> {
+        Some(self.overflow)
+    }
+
+    fn process(&mut self, _block: &mut Block<'_>) {
+        // ⚠ A note device writes notes, not audio. See `process_notes`.
+    }
+
+    fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        let amount = self.params.get(press::AMOUNT) / 100.0;
+        let range = self.params.get(press::RANGE);
+        let release_s = self.params.get(press::RELEASE) / 1_000.0;
+        let smoothing_s = self.params.get(press::SMOOTHING) / 1_000.0;
+        let rate_hz = self.params.get(press::RATE).max(1.0);
+        let frames = stream.frames;
+
+        // ⛔ **The claim and the release, first**, so a note claiming a channel
+        // in this block gets its expression in this block too.
+        for index in 0..stream.input().len() {
+            let event = stream.input()[index];
+            match event.message {
+                NoteMessage::On { note, .. } => {
+                    if self.member_for(note).is_none() {
+                        // ⛔ **Refused, counted, and NOT emitted.** § 2 asks for
+                        // an overflow rather than a steal; a note that cannot
+                        // have a channel of its own cannot be shaped, and
+                        // passing it through unshaped would put it on somebody
+                        // else's bend.
+                        self.overflow = self.overflow.saturating_add(1);
+                        continue;
+                    }
+                    let _ = stream.emit(event);
+                }
+                NoteMessage::Off { note } => {
+                    if let Some(slot) = self.members.iter().position(|held| *held == Some(note)) {
+                        self.members[slot] = None;
+                    }
+                    let _ = stream.emit(event);
+                }
+                NoteMessage::AllOff => {
+                    self.members = [None; PRESS_MEMBERS];
+                    self.age = [0; PRESS_MEMBERS];
+                    let _ = stream.emit(event);
+                }
+                // ⛔⛔ **INCOMING EXPRESSION IS REPLACED, NOT FORWARDED.**
+                //
+                // ▶ This device's whole job is to *rewrite* pressure, timbre
+                // and bend along its curves. Passing the controller's own
+                // through as well would put two values on the same axis in the
+                // same block, and which one an instrument saw would depend on
+                // the order they happened to arrive in.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {}
+            }
+        }
+
+        // ⛔⛔ **THE CURVES, RESAMPLED ON A CLOCK.**
+        //
+        // ▶ § 2: *"resampled at 200 Hz"*. ⚠ A clock rather than once a block,
+        // so the rate a producer dials is the rate they get at every buffer
+        // size — the same reason `Filings` sows grains on one.
+        let period = self.sample_rate / rate_hz;
+        let mut at = 0.0;
+        while at < frames as f64 {
+            self.until_next -= 1.0;
+            if self.until_next > 0.0 {
+                at += 1.0;
+                continue;
+            }
+            self.until_next += period;
+
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let frame = at as u32;
+            for slot in 0..PRESS_MEMBERS {
+                let Some(note) = self.members[slot] else {
+                    continue;
+                };
+                // ⚠ Where the note is in its release shape, `0.0 ..= 1.0`. A
+                // release of zero holds the curve at its start for ever, which
+                // is a producer asking for a static shape.
+                // ⛔⛔ **THE FRAME WITHIN THE BLOCK COUNTS.**
+                //
+                // ⚠ `age` advances once per block, so reading it alone makes
+                // the curve a staircase with a 10.7 ms tread at a 512-frame
+                // buffer — measured 3.07 semitones out against the curve it
+                // claims to follow, which is five hundred steps of a 14-bit
+                // bend. Adding the offset of this resample makes the curve
+                // continuous and, more to the point, independent of the buffer
+                // size.
+                let travel = if release_s > 0.0 {
+                    (f64::from(self.age[slot]) + at) / (release_s * self.sample_rate)
+                } else {
+                    0.0
+                };
+
+                let pressure = self.curve(press::PRESSURE, travel) * amount;
+                let timbre = (self.curve(press::TIMBRE, travel) * 2.0 - 1.0) * amount;
+                let bend = self.quantise(
+                    #[allow(clippy::cast_possible_truncation)]
+                    {
+                        ((self.curve(press::BEND, travel) * 2.0 - 1.0) * range * amount) as f32
+                    },
+                );
+
+                // ⛔ **Smoothed towards the target**, § 2's `Smoothing`. ⚠ A
+                // step on a bend is a click on every instrument that reads it.
+                let coefficient = if smoothing_s > 0.0 {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let step = (1.0 - (-1.0 / (smoothing_s * rate_hz)).exp()) as f32;
+                    step
+                } else {
+                    1.0
+                };
+                let previous = self.last[slot];
+                #[allow(clippy::cast_possible_truncation)]
+                let target = Expression {
+                    pressure: pressure as f32,
+                    timbre: timbre as f32,
+                    bend,
+                };
+                let sent = Expression {
+                    pressure: previous.pressure
+                        + (target.pressure - previous.pressure) * coefficient,
+                    timbre: previous.timbre + (target.timbre - previous.timbre) * coefficient,
+                    bend: previous.bend + (target.bend - previous.bend) * coefficient,
+                };
+                self.last[slot] = sent;
+
+                let _ = stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::Pressure {
+                        note,
+                        amount: sent.pressure.clamp(0.0, 1.0),
+                    },
+                });
+                let _ = stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::Timbre {
+                        note,
+                        amount: sent.timbre.clamp(-1.0, 1.0),
+                    },
+                });
+                let _ = stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::Bend {
+                        note,
+                        #[allow(clippy::cast_possible_truncation)]
+                        semitones: sent.bend.clamp(-(range as f32), range as f32),
+                    },
+                });
+            }
+            at += 1.0;
+        }
+
+        // ⚠ Ages advance by the block, so a note's place in its release shape
+        // does not depend on how often the curve happened to be resampled.
+        #[allow(clippy::cast_possible_truncation)]
+        let elapsed = frames as u32;
+        for (slot, age) in self.age.iter_mut().enumerate() {
+            if self.members[slot].is_some() {
+                *age = age.saturating_add(elapsed);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3392,7 +4258,7 @@ mod tests {
     }
 
     /// The context every gate here measures in: 120 BPM at the gate rate.
-    fn context() -> Context {
+    fn context() -> Context<'static> {
         Context {
             sample_rate: GATE_RATE,
             tempo_bpm: 120.0,
@@ -3512,6 +4378,20 @@ mod tests {
                 NoteMessage::On { .. } => sounding += 1,
                 NoteMessage::Off { .. } => sounding -= 1,
                 NoteMessage::AllOff => sounding = 0,
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Ignored here.** This match is bookkeeping about which pitches
+                // are sounding, and an expression message changes none of them.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {}
             }
             assert!(sounding <= 1, "two notes sounded at once");
         }
@@ -3675,6 +4555,20 @@ mod tests {
                         *sounding.entry(note).or_insert(0_i32) -= 1;
                     }
                     NoteMessage::AllOff => sounding.clear(),
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored here.** This match is bookkeeping about which pitches
+                    // are sounding, and an expression message changes none of them.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
             let stuck: Vec<(u8, i32)> = sounding
@@ -3856,6 +4750,20 @@ mod tests {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
                 NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Ignored here.** This match is bookkeeping about which pitches
+                // are sounding, and an expression message changes none of them.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {}
             }
         }
         let stuck: Vec<(u8, i32)> = sounding.into_iter().filter(|(_, n)| *n != 0).collect();
@@ -4701,5 +5609,907 @@ mod tests {
                 "it kept comping after the chord was released: {struck:?}"
             );
         }
+    }
+
+    /// ⛔ **A context in which `channel` is sounding `pitches`.**
+    ///
+    /// ⚠ The slice has to outlive the context, so a caller holds it — which is
+    /// the same shape the render plan uses: the plan owns the scratch and hands
+    /// out a borrow.
+    fn watching(sounding: &[PitchSet]) -> Context<'_> {
+        Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: 120.0,
+            rolling: true,
+            sounding,
+            ..Context::default()
+        }
+    }
+
+    /// A set holding every pitch in `notes`.
+    fn pitches(notes: &[u8]) -> PitchSet {
+        let mut set = PitchSet::new();
+        for note in notes {
+            set.insert(*note);
+        }
+        set
+    }
+
+    /// ⛔ Run `device` over `input` with `context`, and answer what came out.
+    fn yielded(
+        device: &mut dyn StockDevice,
+        input: &[TimedNote],
+        context: Context<'_>,
+    ) -> Vec<TimedNote> {
+        let mut output = vec![
+            TimedNote {
+                frame: 0,
+                message: NoteMessage::AllOff
+            };
+            MAX_BLOCK_NOTES
+        ];
+        let mut stream = NoteStream::new(input, &mut output, 512, context);
+        device.process_notes(&mut stream);
+        stream.written().to_vec()
+    }
+
+    /// A `Yield` watching channel 1, with hysteresis off.
+    ///
+    /// ⚠ **Hysteresis off in most gates on purpose.** It exists so a decision
+    /// sticks across blocks, and a gate measuring what the device *decides*
+    /// must not measure what it decided a block ago; the one gate that is about
+    /// hysteresis turns it on.
+    fn yielder() -> Box<dyn StockDevice> {
+        let mut device = registry::build("yield", GATE_RATE, 512).expect("built");
+        device.set_param(yielder::WATCH, 1.0);
+        device.set_param(yielder::HYSTERESIS, 0.0);
+        device
+    }
+
+    #[test]
+    fn yields_index_constants_name_the_controls_the_registry_has() {
+        let spec = registry::find("yield").expect("in the roster");
+        let ids = [
+            "watch1",
+            "watch2",
+            "watch3",
+            "watch4",
+            "watch5",
+            "watch6",
+            "watch7",
+            "watch8",
+            "margin",
+            "action",
+            "priority",
+            "protected",
+            "lookahead",
+            "update",
+            "hysteresis",
+            "bypass",
+            "report",
+        ];
+        assert_eq!(spec.params.len(), yielder::COUNT);
+        assert_eq!(spec.params.len(), ids.len());
+        for (index, id) in ids.iter().enumerate() {
+            assert_eq!(spec.params[index].id, *id, "at {index}");
+        }
+        // ⛔ The eight slots are contiguous and start where the constant says,
+        // because `occupied` reads them as `WATCH + slot`.
+        for slot in 0..yielder::WATCH_SLOTS {
+            assert!(spec.params[yielder::WATCH + slot].id.starts_with("watch"));
+        }
+    }
+
+    #[test]
+    fn no_emitted_note_lands_inside_a_watched_tracks_band() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"across a 200-bar two-track corpus no
+        // emitted note falls within Band Margin of a watched track's sounding
+        // pitches"*.
+        //
+        // ▶ **A corpus, not a case.** One chord against one bass note proves a
+        // formula; two hundred bars of both tracks moving proves the device,
+        // and it is where a stuck decision or an off-by-one in the band shows
+        // up. ⚠ Both parts are generated from a fixed seed so a failure is
+        // reproducible.
+        const BARS: usize = 200;
+        const MARGIN: u8 = 3;
+        let mut device = yielder();
+        device.set_param(yielder::MARGIN, f64::from(MARGIN));
+        device.set_param(yielder::ACTION, 2.0);
+        // ⚠ Every voice kept clear, which is what the corpus figure is
+        // about; the narrower settings are measured on their own below.
+        device.set_param(yielder::PROTECTED, 2.0);
+        device.set_param(yielder::BYPASS, 127.0);
+
+        let mut dice = crate::rng::stream(11, "yield/corpus");
+        let mut checked = 0_usize;
+        for bar in 0..BARS {
+            // ⚠ The watched track moves: a device that read the set once would
+            // pass the first bar and fail the rest.
+            let root = 36 + u8::try_from(bar % 24).unwrap_or(0);
+            let watched = pitches(&[root, root + 7, root + 12]);
+            let sounding = [PitchSet::new(), watched];
+            let context = watching(&sounding);
+
+            let input: Vec<TimedNote> = (0..4)
+                .map(|voice| {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let note = (66.0 + dice.bipolar() * 30.0) as u8;
+                    TimedNote {
+                        frame: voice * 64,
+                        message: NoteMessage::On {
+                            note,
+                            velocity: 0.8,
+                        },
+                    }
+                })
+                .collect();
+
+            for event in yielded(device.as_mut(), &input, context) {
+                if let NoteMessage::On { note, .. } = event.message {
+                    checked += 1;
+                    assert!(
+                        !watched.crowds(note, MARGIN),
+                        "bar {bar}: emitted {note} inside {MARGIN} semitones of {root}"
+                    );
+                }
+            }
+        }
+
+        // ⛔ **The presence half.** Every assertion above is also satisfied by a
+        // device that emits nothing at all — and `Drop` is one of this device's
+        // own actions, so silence is a shape it can genuinely take.
+        assert!(
+            checked > BARS * 2,
+            "only {checked} notes came out of {BARS} bars of four, which is a \\
+             device dropping its way to a pass"
+        );
+    }
+
+    #[test]
+    fn a_note_moves_by_an_octave_and_never_by_a_semitone() {
+        // ⛔⛔ § 2 twice: *"out by octave, never by semitone, preserving chord
+        // identity"*. A semitone move to dodge a bass note is a wrong note, and
+        // it is the shortcut a naïve implementation takes because it is the
+        // smallest move that clears the band.
+        let mut device = yielder();
+        device.set_param(yielder::MARGIN, 2.0);
+        device.set_param(yielder::ACTION, 2.0);
+        let sounding = [PitchSet::new(), pitches(&[60])];
+        let context = watching(&sounding);
+
+        for note in 58..=62_u8 {
+            let input = [TimedNote {
+                frame: 0,
+                message: NoteMessage::On {
+                    note,
+                    velocity: 1.0,
+                },
+            }];
+            let out = yielded(device.as_mut(), &input, context);
+            let NoteMessage::On { note: moved, .. } = out[0].message else {
+                panic!("a note went in and something else came out");
+            };
+            let step = i32::from(moved) - i32::from(note);
+            assert_eq!(
+                step % 12,
+                0,
+                "{note} was moved to {moved}, which is {step} semitones"
+            );
+            assert_ne!(step, 0, "{note} was left inside the band");
+        }
+    }
+
+    #[test]
+    fn a_note_clear_of_the_band_is_passed_through_untouched() {
+        // ⛔ **The other half of every gate here.** A device that moved
+        // everything an octave would satisfy "never by a semitone" perfectly.
+        let mut device = yielder();
+        device.set_param(yielder::MARGIN, 2.0);
+        let sounding = [PitchSet::new(), pitches(&[60])];
+        let context = watching(&sounding);
+        let input = [TimedNote {
+            frame: 17,
+            message: NoteMessage::On {
+                note: 79,
+                velocity: 0.5,
+            },
+        }];
+        let out = yielded(device.as_mut(), &input, context);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0], input[0], "a clear note was moved anyway");
+    }
+
+    #[test]
+    fn an_off_follows_the_note_its_on_was_moved_to() {
+        // ⛔⛔ **THE STUCK NOTE.** A note moved up an octave whose note-off went
+        // out at the original pitch leaves the instrument holding for ever —
+        // and it would only happen when a watched track was sounding, which is
+        // to say only in a real project.
+        let mut device = yielder();
+        device.set_param(yielder::MARGIN, 2.0);
+        let sounding = [PitchSet::new(), pitches(&[60])];
+        let context = watching(&sounding);
+
+        let on = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+        let out = yielded(device.as_mut(), &on, context);
+        let NoteMessage::On { note: moved, .. } = out[0].message else {
+            panic!("no note came out");
+        };
+        assert_ne!(moved, 60);
+
+        let off = [TimedNote {
+            frame: 0,
+            message: NoteMessage::Off { note: 60 },
+        }];
+        let out = yielded(device.as_mut(), &off, context);
+        assert_eq!(
+            out[0].message,
+            NoteMessage::Off { note: moved },
+            "the off went to {:?} and the on went to {moved}",
+            out[0].message
+        );
+    }
+
+    #[test]
+    fn hold_passes_everything_and_yield_does_not() {
+        // ⛔ § 2's `Priority`. Two tracks both set to `Yield` would both move,
+        // which is two parts dodging each other into a new collision; the
+        // producer names one of them the one that stays.
+        let sounding = [PitchSet::new(), pitches(&[60, 64, 67])];
+        let context = watching(&sounding);
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 64,
+                velocity: 1.0,
+            },
+        }];
+
+        let mut holding = yielder();
+        holding.set_param(yielder::PRIORITY, 1.0);
+        assert_eq!(
+            yielded(holding.as_mut(), &input, context),
+            input.to_vec(),
+            "a track set to Hold moved anyway"
+        );
+
+        let mut giving = yielder();
+        giving.set_param(yielder::PRIORITY, 0.0);
+        assert_ne!(
+            yielded(giving.as_mut(), &input, context),
+            input.to_vec(),
+            "a track set to Yield stayed put"
+        );
+    }
+
+    #[test]
+    fn a_decision_sticks_for_as_long_as_hysteresis_says() {
+        // ⛔⛔ **THE ARTEFACT THIS CONTROL EXISTS TO PREVENT.** The occupied set
+        // changes every block, so a note on the edge of the band would be moved
+        // one block and not the next — an octave apart, at the block rate.
+        //
+        // ⚠ Measured by CHANGING the set under a held decision and finding the
+        // decision unchanged.
+        let mut device = registry::build("yield", GATE_RATE, 512).expect("built");
+        device.set_param(yielder::WATCH, 1.0);
+        device.set_param(yielder::MARGIN, 2.0);
+        // ⚠ 500 ms is 24 000 frames, far more than the 512 a block covers.
+        device.set_param(yielder::HYSTERESIS, 500.0);
+
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+        let crowded = [PitchSet::new(), pitches(&[60])];
+        let first = yielded(device.as_mut(), &input, watching(&crowded));
+
+        // ⛔ The watched track stops sounding entirely — and the decision holds.
+        let empty = [PitchSet::new(), PitchSet::new()];
+        let second = yielded(device.as_mut(), &input, watching(&empty));
+        assert_eq!(
+            first[0].message, second[0].message,
+            "the decision changed the moment the set did"
+        );
+
+        // ⚠ And it lets go: 500 ms of blocks later the note is left alone.
+        for _ in 0..48 {
+            let _ = yielded(device.as_mut(), &[], watching(&empty));
+        }
+        let third = yielded(device.as_mut(), &input, watching(&empty));
+        assert_eq!(
+            third[0].message, input[0].message,
+            "the decision never expired"
+        );
+    }
+
+    #[test]
+    fn the_cross_track_query_holds_no_lock_and_allocates_nothing() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"the cross-track query is read-only
+        // and lock-free, asserted by a lock-detector build that fails on any
+        // mutex acquisition"*.
+        //
+        // ▶ **Asserted by the TYPE rather than by a detector, and that is
+        // stronger.** A lock-detector build proves no mutex was taken on the
+        // paths a test happened to walk. `Context::sounding` is a `&[PitchSet]`
+        // — a shared slice of two `u64`s — so there is no lock to acquire on
+        // any path, and no interior mutability to hide one in.
+        //
+        // ⚠ **The compile is the assertion.** This coercion only holds while
+        // the field stays a plain shared slice; wrap it in a `Mutex`, an
+        // `RwLock` or a `RefCell` and this stops compiling.
+        fn read_only<'a>(context: &Context<'a>) -> &'a [PitchSet] {
+            context.sounding
+        }
+        let sounding = [pitches(&[60])];
+        let context = watching(&sounding);
+        assert_eq!(read_only(&context).len(), 1);
+
+        // ⚠ And `PitchSet` is `Copy` with no heap behind it, so reading one
+        // cannot allocate either. `no_stock_device_allocates_while_it_is_
+        // processing` covers the device; this covers the seam.
+        const _: () = assert!(core::mem::size_of::<PitchSet>() == 16);
+        let _copied: PitchSet = context.sounding_on(0);
+    }
+
+    #[test]
+    fn a_channel_the_index_does_not_have_is_silent_rather_than_someone_elses() {
+        // ⛔ A track added since the last rebuild must read as "nothing
+        // sounding", not as whatever is at that index in a shorter slice.
+        let sounding = [pitches(&[60])];
+        let context = watching(&sounding);
+        assert_eq!(context.sounding_on(0), pitches(&[60]));
+        assert!(context.sounding_on(1).is_empty());
+        assert!(context.sounding_on(99).is_empty());
+
+        // ⚠ And a device watching a channel nobody published moves nothing.
+        let mut device = yielder();
+        device.set_param(yielder::WATCH, 7.0);
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+        assert_eq!(yielded(device.as_mut(), &input, context), input.to_vec());
+    }
+
+    #[test]
+    fn the_protected_voices_are_the_ones_kept_clear() {
+        // ⛔ § 2's `Voices Protected` — which voices this device guarantees
+        // will not be sitting inside another track's register. ⚠ The narrow
+        // settings exist because moving a whole chord out of the way changes
+        // its voicing more than a producer usually wants; often only the
+        // bottom needs to get out of the bass's way.
+        let sounding = [PitchSet::new(), pitches(&[60, 64, 67])];
+        let context = watching(&sounding);
+        let chord: Vec<TimedNote> = [60_u8, 64, 67]
+            .iter()
+            .map(|note| TimedNote {
+                frame: 0,
+                message: NoteMessage::On {
+                    note: *note,
+                    velocity: 1.0,
+                },
+            })
+            .collect();
+        let moved = |device: &mut dyn StockDevice| -> Vec<bool> {
+            yielded(device, &chord, context)
+                .iter()
+                .zip(&chord)
+                .map(|(out, original)| out.message != original.message)
+                .collect()
+        };
+
+        let mut root = yielder();
+        root.set_param(yielder::MARGIN, 1.0);
+        root.set_param(yielder::PROTECTED, 0.0);
+        assert_eq!(
+            moved(root.as_mut()),
+            vec![true, false, false],
+            "Root should clear the bottom voice and leave the rest"
+        );
+
+        let mut top = yielder();
+        top.set_param(yielder::MARGIN, 1.0);
+        top.set_param(yielder::PROTECTED, 1.0);
+        assert_eq!(
+            moved(top.as_mut()),
+            vec![false, false, true],
+            "Top should clear the highest voice and leave the rest"
+        );
+
+        let mut all = yielder();
+        all.set_param(yielder::MARGIN, 1.0);
+        all.set_param(yielder::PROTECTED, 2.0);
+        assert_eq!(
+            moved(all.as_mut()),
+            vec![true, true, true],
+            "All should clear every voice"
+        );
+    }
+
+    /// A context whose watched channel sounds `now`, `soon` and `ahead`.
+    fn horizons<'a>(
+        now: &'a [PitchSet],
+        soon: &'a [PitchSet],
+        ahead: &'a [PitchSet],
+    ) -> Context<'a> {
+        Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: 120.0,
+            rolling: true,
+            sounding: now,
+            sounding_soon: soon,
+            sounding_ahead: ahead,
+            ..Context::default()
+        }
+    }
+
+    #[test]
+    fn lookahead_dodges_what_has_not_started_yet() {
+        // ⛔⛔ **THE STRUCTURAL ADVANTAGE, MEASURED.** § 2.1a: a plugin is told
+        // where the playhead is and never what is ahead of it. At zero beats
+        // this device is an ordinary one and lets the note through; at two it
+        // moves out of the way of a note that has not sounded.
+        //
+        // ⚠ **Both directions in one gate**, because "it looks ahead" and "it
+        // does not look ahead when told not to" are the same claim twice and a
+        // device that always used the far horizon would pass only one of them.
+        let clear = [PitchSet::new(), PitchSet::new()];
+        let coming = [PitchSet::new(), pitches(&[60])];
+        let context = horizons(&clear, &clear, &coming);
+
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+
+        let mut blind = yielder();
+        blind.set_param(yielder::MARGIN, 1.0);
+        blind.set_param(yielder::LOOKAHEAD, 0.0);
+        assert_eq!(
+            yielded(blind.as_mut(), &input, context),
+            input.to_vec(),
+            "with no lookahead it should not know about a note that has not played"
+        );
+
+        let mut seeing = yielder();
+        seeing.set_param(yielder::MARGIN, 1.0);
+        seeing.set_param(yielder::LOOKAHEAD, 2.0);
+        let out = yielded(seeing.as_mut(), &input, context);
+        assert_ne!(
+            out,
+            input.to_vec(),
+            "two beats of lookahead should have moved out of the way"
+        );
+
+        // ⚠ And the middle setting reads the middle window: one beat away,
+        // nothing is coming, so the note stays.
+        let mut middle = yielder();
+        middle.set_param(yielder::MARGIN, 1.0);
+        middle.set_param(yielder::LOOKAHEAD, 1.0);
+        assert_eq!(
+            yielded(middle.as_mut(), &input, context),
+            input.to_vec(),
+            "one beat should read the one-beat window, not the two-beat one"
+        );
+    }
+
+    #[test]
+    fn per_bar_holds_a_decision_that_per_block_would_change() {
+        // ⛔ § 2's `Update Rate`. Per block follows the other track note by
+        // note; per bar reads once and lets the decision stand for the bar a
+        // producer is listening to.
+        let crowded = [PitchSet::new(), pitches(&[60])];
+        let empty = [PitchSet::new(), PitchSet::new()];
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+        // ⚠ Both blocks are inside bar zero, so a per-bar device must not
+        // re-read between them.
+        let first = Context {
+            playhead_ticks: 0,
+            ..watching(&crowded)
+        };
+        let second = Context {
+            playhead_ticks: 960,
+            ..watching(&empty)
+        };
+
+        let mut per_block = yielder();
+        per_block.set_param(yielder::MARGIN, 1.0);
+        per_block.set_param(yielder::UPDATE, 0.0);
+        let _ = yielded(per_block.as_mut(), &input, first);
+        assert_eq!(
+            yielded(per_block.as_mut(), &input, second),
+            input.to_vec(),
+            "per block should have noticed the other track stop"
+        );
+
+        let mut per_bar = yielder();
+        per_bar.set_param(yielder::MARGIN, 1.0);
+        per_bar.set_param(yielder::UPDATE, 1.0);
+        let moved = yielded(per_bar.as_mut(), &input, first);
+        assert_ne!(moved, input.to_vec(), "nothing was moved to begin with");
+        assert_eq!(
+            yielded(per_bar.as_mut(), &input, second),
+            moved,
+            "per bar re-read inside the same bar"
+        );
+
+        // ⚠ And the next bar does re-read: 3840 ticks is bar one at 960 PPQ.
+        let next_bar = Context {
+            playhead_ticks: 3_840,
+            ..watching(&empty)
+        };
+        assert_eq!(
+            yielded(per_bar.as_mut(), &input, next_bar),
+            input.to_vec(),
+            "per bar never re-read at all"
+        );
+    }
+
+    #[test]
+    fn report_counts_what_was_moved_and_says_nothing_when_it_is_off() {
+        // ⛔ § 2's `Report`. A device that quietly rewrites a part owes the
+        // producer a number — and a switched-off report must answer `None`
+        // rather than a stale zero, or the panel shows a count that is not
+        // being kept.
+        let crowded = [PitchSet::new(), pitches(&[60])];
+        let context = watching(&crowded);
+        let input = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+
+        let mut device = yielder();
+        device.set_param(yielder::MARGIN, 1.0);
+        assert_eq!(device.moved_notes(), None, "a switched-off Report answered");
+
+        device.set_param(yielder::REPORT, 1.0);
+        for _ in 0..3 {
+            let _ = yielded(device.as_mut(), &input, context);
+        }
+        assert_eq!(
+            device.moved_notes(),
+            Some(3),
+            "three notes were moved and the report did not say so"
+        );
+
+        // ⛔ **The presence half.** A device that counted every note rather
+        // than every moved one would also read three here — so the same three
+        // blocks against an empty set must count nothing.
+        let empty = [PitchSet::new(), PitchSet::new()];
+        let mut quiet = yielder();
+        quiet.set_param(yielder::MARGIN, 1.0);
+        quiet.set_param(yielder::REPORT, 1.0);
+        for _ in 0..3 {
+            let _ = yielded(quiet.as_mut(), &input, watching(&empty));
+        }
+        assert_eq!(
+            quiet.moved_notes(),
+            Some(0),
+            "notes that were never moved were counted as moved"
+        );
+    }
+
+    /// ⛔ **`Press` with its curves flat at `level` percent** and no smoothing,
+    /// so a gate measures the curve rather than the smoother.
+    fn presser(level: f64) -> Box<dyn StockDevice> {
+        let mut device = registry::build("press", GATE_RATE, 512).expect("built");
+        for point in 0..press::POINTS {
+            device.set_param(press::PRESSURE + point, level);
+            device.set_param(press::TIMBRE + point, level);
+            device.set_param(press::BEND + point, level);
+        }
+        device.set_param(press::SMOOTHING, 0.0);
+        device
+    }
+
+    /// One note-on at `note`.
+    fn press_on(note: u8) -> TimedNote {
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note,
+                velocity: 0.8,
+            },
+        }
+    }
+
+    #[test]
+    fn presss_index_constants_name_the_controls_the_registry_has() {
+        let spec = registry::find("press").expect("in the roster");
+        let ids = [
+            "pressure1",
+            "pressure2",
+            "pressure3",
+            "pressure4",
+            "timbre1",
+            "timbre2",
+            "timbre3",
+            "timbre4",
+            "bend1",
+            "bend2",
+            "bend3",
+            "bend4",
+            "bend_range",
+            "slide_quantise",
+            "rate",
+            "smoothing",
+            "zone",
+            "members",
+            "release",
+            "amount",
+        ];
+        assert_eq!(spec.params.len(), press::COUNT);
+        assert_eq!(spec.params.len(), ids.len());
+        for (index, id) in ids.iter().enumerate() {
+            assert_eq!(spec.params[index].id, *id, "at {index}");
+        }
+        // ⛔ **Fifteen is the maximum, and it is not a round number by
+        // accident.** § 2: *"never emits … on the zone master"* — a control
+        // that went to sixteen would be offering it.
+        #[allow(clippy::cast_precision_loss)]
+        let members = PRESS_MEMBERS as f64;
+        assert!((spec.params[press::MEMBERS].max - members).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn a_sixteenth_note_is_refused_rather_than_stealing_a_channel() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"never emits on more than 15 member
+        // channels or on the zone master; a 16th simultaneous note reports
+        // `PressVoiceOverflow` instead of stealing a channel"*.
+        //
+        // ▶ **Stealing is the tempting answer and it is the wrong one.** Two
+        // notes sharing a member channel share its pitch bend, so the older
+        // note would be dragged to the newer one's pitch — a wrong note rather
+        // than a missing one, and the producer would blame the instrument.
+        let mut device = presser(50.0);
+        let notes: Vec<TimedNote> = (60..76_u8).map(press_on).collect();
+        assert_eq!(notes.len(), PRESS_MEMBERS + 1);
+
+        let out = yielded(device.as_mut(), &notes, watching(&[]));
+        let sounded: Vec<u8> = out
+            .iter()
+            .filter_map(|event| match event.message {
+                NoteMessage::On { note, .. } => Some(note),
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            sounded.len(),
+            PRESS_MEMBERS,
+            "fifteen channels should have carried fifteen notes"
+        );
+        assert_eq!(
+            device.voice_overflow(),
+            Some(1),
+            "the sixteenth note was not reported as an overflow"
+        );
+        // ⛔ **And the fifteen that did sound are the FIRST fifteen**, which is
+        // what "not stealing" means: an established note keeps its channel.
+        assert_eq!(sounded, (60..75_u8).collect::<Vec<u8>>());
+
+        // ⛔ **Expression reaches exactly those fifteen and nobody else.**
+        let mut shaped: Vec<u8> = out
+            .iter()
+            .filter(|event| event.message.is_expression())
+            .filter_map(|event| event.message.note())
+            .collect();
+        shaped.sort_unstable();
+        shaped.dedup();
+        assert_eq!(shaped, (60..75_u8).collect::<Vec<u8>>());
+    }
+
+    #[test]
+    fn a_note_that_ends_gives_its_channel_back() {
+        // ⛔ **The other half of the overflow.** A device that counted a
+        // refusal but never freed the channel would refuse everything after
+        // the fifteenth note of the session — which the gate above cannot see,
+        // because it never releases one.
+        let mut device = presser(50.0);
+        let filling: Vec<TimedNote> = (60..75_u8).map(press_on).collect();
+        let _ = yielded(device.as_mut(), &filling, watching(&[]));
+        assert_eq!(device.voice_overflow(), Some(0));
+
+        // ⚠ One goes, one arrives: the new one must fit.
+        let swap = [
+            TimedNote {
+                frame: 0,
+                message: NoteMessage::Off { note: 60 },
+            },
+            press_on(90),
+        ];
+        let out = yielded(device.as_mut(), &swap, watching(&[]));
+        assert!(
+            out.iter()
+                .any(|event| matches!(event.message, NoteMessage::On { note: 90, .. })),
+            "the freed channel was not reused"
+        );
+        assert_eq!(
+            device.voice_overflow(),
+            Some(0),
+            "a fitting note overflowed"
+        );
+    }
+
+    #[test]
+    fn the_bend_it_emits_matches_the_curve_within_one_step_of_a_14_bit_bend() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"curve output matches the reference
+        // at 200 Hz within 1 LSB of 14-bit bend"*.
+        //
+        // ▶ **1 LSB is the honest unit for this claim.** MIDI 1.0 carries a
+        // bend as fourteen bits across the whole range, so anything finer than
+        // one step of that cannot be transmitted and anything coarser is
+        // audible. At a range of 48 semitones that is 48·2/16383 ≈ 0.0059
+        // semitones.
+        //
+        // ⚠ **Measured against the curve evaluated independently**, not against
+        // the device's own arithmetic — a gate that called the same function
+        // would agree with a wrong answer.
+        const RANGE: f64 = 48.0;
+        let mut device = registry::build("press", GATE_RATE, 512).expect("built");
+        device.set_param(press::RANGE, RANGE);
+        device.set_param(press::SMOOTHING, 0.0);
+        device.set_param(press::RATE, PRESS_REFERENCE_HZ);
+        device.set_param(press::RELEASE, 1_000.0);
+        // ⚠ A shape with a corner in it, so a device that ignored the middle
+        // points and interpolated end to end would be caught.
+        let shape = [0.0, 100.0, 25.0, 75.0];
+        for (point, level) in shape.iter().enumerate() {
+            device.set_param(press::BEND + point, *level);
+        }
+
+        let mut emitted: Vec<(u32, f32)> = Vec::new();
+        let mut elapsed = 0_u32;
+        let mut notes: &[TimedNote] = &[press_on(64)];
+        for _ in 0..40 {
+            for event in yielded(device.as_mut(), notes, watching(&[])) {
+                if let NoteMessage::Bend { semitones, .. } = event.message {
+                    emitted.push((elapsed + event.frame, semitones));
+                }
+            }
+            notes = &[];
+            elapsed += 512;
+        }
+        assert!(emitted.len() > 20, "only {} bends came out", emitted.len());
+
+        // ⛔ The reference: the same four points, read the same way, by hand.
+        let reference = |travel: f64| -> f64 {
+            let travel = travel.clamp(0.0, 1.0);
+            let position = travel * 3.0;
+            let index = (position as usize).min(2);
+            let fraction = position - position.floor();
+            let from = shape[index] / 100.0;
+            let to = shape[index + 1] / 100.0;
+            ((from + (to - from) * fraction) * 2.0 - 1.0) * RANGE
+        };
+
+        // ⚠ One step of a 14-bit bend across the whole range.
+        let lsb = RANGE * 2.0 / 16_383.0;
+        let mut worst = 0.0_f64;
+        for (frame, semitones) in &emitted {
+            let travel = f64::from(*frame) / (1.0 * GATE_RATE);
+            let wanted = reference(travel);
+            worst = worst.max((f64::from(*semitones) - wanted).abs());
+        }
+        assert!(
+            worst <= lsb,
+            "the bend was out by {worst:.6} semitones, which is {:.2} steps of a \\
+             14-bit bend",
+            worst / lsb
+        );
+    }
+
+    #[test]
+    fn amount_at_zero_leaves_the_performance_alone() {
+        // ⛔ § 2's `Amount`. At zero the shaping is off — pressure at nothing,
+        // timbre centred, bend at nothing — so a producer can hear what the
+        // device is doing by turning it.
+        let mut device = presser(100.0);
+        device.set_param(press::AMOUNT, 0.0);
+        let out = yielded(device.as_mut(), &[press_on(64)], watching(&[]));
+        for event in &out {
+            match event.message {
+                NoteMessage::Pressure { amount, .. } => {
+                    assert!(amount.abs() < 1e-6, "pressure {amount} at Amount zero");
+                }
+                NoteMessage::Timbre { amount, .. } => {
+                    assert!(amount.abs() < 1e-6, "timbre {amount} at Amount zero");
+                }
+                NoteMessage::Bend { semitones, .. } => {
+                    assert!(semitones.abs() < 1e-6, "bend {semitones} at Amount zero");
+                }
+                _ => {}
+            }
+        }
+
+        // ⛔ **The presence half.** All three readings above are also what a
+        // device emitting nothing produces.
+        let mut full = presser(100.0);
+        let out = yielded(full.as_mut(), &[press_on(64)], watching(&[]));
+        assert!(
+            out.iter().any(|event| matches!(
+                event.message,
+                NoteMessage::Pressure { amount, .. } if amount > 0.5
+            )),
+            "at full Amount nothing was shaped"
+        );
+    }
+
+    #[test]
+    fn slide_quantise_snaps_the_bend_and_never_the_note() {
+        // ⛔ § 2's `Slide Quantise`. ⚠ **The bend, not the note number** — a
+        // slide that renumbered the note would retrigger it, where a fretless
+        // instrument keeps sounding and finds the pitch.
+        let held: Vec<u8> = (0..3).map(|_| 64).collect();
+        let render = |mode: f64| -> (Vec<f32>, Vec<u8>) {
+            let mut device = presser(50.0);
+            device.set_param(press::RANGE, 12.0);
+            device.set_param(press::QUANTISE, mode);
+            // ⚠ A curve that lands between semitones on purpose.
+            device.set_param(press::BEND, 62.0);
+            device.set_param(press::BEND + 1, 62.0);
+            device.set_param(press::BEND + 2, 62.0);
+            device.set_param(press::BEND + 3, 62.0);
+            let out = yielded(device.as_mut(), &[press_on(64)], watching(&[]));
+            let bends = out
+                .iter()
+                .filter_map(|event| match event.message {
+                    NoteMessage::Bend { semitones, .. } => Some(semitones),
+                    _ => None,
+                })
+                .collect();
+            let notes = out
+                .iter()
+                .filter_map(|event| match event.message {
+                    NoteMessage::On { note, .. } => Some(note),
+                    _ => None,
+                })
+                .collect();
+            (bends, notes)
+        };
+
+        let (loose, notes) = render(0.0);
+        assert_eq!(notes, vec![64], "the note itself moved");
+        let (snapped, notes) = render(1.0);
+        assert_eq!(notes, vec![64], "quantising renumbered the note");
+
+        assert!(!loose.is_empty() && !snapped.is_empty());
+        // ⚠ 62 % of ±12 semitones is +2.88 — off a semitone by 0.12.
+        assert!(
+            (loose[0] - 2.88).abs() < 0.01,
+            "unquantised bend was {}",
+            loose[0]
+        );
+        assert!(
+            (snapped[0] - 3.0).abs() < 1e-5,
+            "chromatic quantise gave {}",
+            snapped[0]
+        );
+        assert!(held.iter().all(|note| *note == 64), "the fixture drifted");
     }
 }

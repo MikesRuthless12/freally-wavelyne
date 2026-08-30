@@ -409,6 +409,20 @@ impl StockDevice for Skin {
                         self.noise.reset();
                         self.claps = [-1.0; CLAP_BURSTS];
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
@@ -691,6 +705,20 @@ impl StockDevice for Bronze {
                         self.plate.reset();
                         self.wash.reset();
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
@@ -962,6 +990,20 @@ impl StockDevice for Sideband {
                     NoteMessage::AllOff => {
                         self.envelope.reset();
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 

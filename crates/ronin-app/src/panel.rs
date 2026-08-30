@@ -184,6 +184,14 @@ pub struct DevicePanelView {
     /// ⛔ **What it last measured the correlation to be**, `-1.0 ..= 1.0`, or
     /// `None`. See `ronin_dsp::device::StockDevice::correlation`.
     pub correlation: Option<f64>,
+    /// ⛔ **How many notes it has moved**, or `None`. See
+    /// `ronin_dsp::device::StockDevice::moved_notes`.
+    #[ts(type = "number | null")]
+    pub moved_notes: Option<u32>,
+    /// ⛔ **How many notes it refused for want of a voice**, or `None`. See
+    /// `ronin_dsp::device::StockDevice::voice_overflow`.
+    #[ts(type = "number | null")]
+    pub voice_overflow: Option<u32>,
 }
 
 /// The name a taper goes by across the seam.
@@ -304,6 +312,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     let mut curve = Vec::new();
     let mut reduction_db = None;
     let mut correlation = None;
+    let mut moved_notes = None;
+    let mut voice_overflow = None;
     if let Some(mut built) = ronin_dsp::registry::build(type_id, rate, 512) {
         for (index, value) in device.params.iter().enumerate() {
             built.set_param(index, *value);
@@ -322,6 +332,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         // the module note.
         reduction_db = built.reduction_db();
         correlation = built.correlation();
+        moved_notes = built.moved_notes();
+        voice_overflow = built.voice_overflow();
     }
 
     Some(DevicePanelView {
@@ -338,6 +350,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         params,
         curve,
         reduction_db,
+        moved_notes,
+        voice_overflow,
         correlation,
     })
 }

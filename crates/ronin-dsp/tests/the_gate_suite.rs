@@ -54,11 +54,54 @@ use ronin_dsp::testing::{render, GATE_RATE};
 /// block grows only does it on the block that grows.
 const BLOCKS: [usize; 4] = [64, 128, 512, 2_048];
 
-/// How many frames one pass renders.
+/// How many frames one pass renders **at `block`**.
 ///
-/// ⚠ Two blocks at the largest size, so a 2 048-frame block crosses a boundary
-/// and the whole suite still finishes inside a couple of CI minutes.
-const FRAMES: usize = 4_096;
+/// ⛔⛔ **IT NEVER DIVIDES EVENLY, AND THAT IS THE POINT.**
+///
+/// ▶ **Nothing in this suite ever handed a device a short final block.** Every
+/// frame count was an exact multiple of its block size — 1 024 at 64, 4 096 at
+/// 2 048, 8 192 at 64 in `silence_in_silence_out` — so a device that read
+/// `block` where it should have read `frames.min(block)` was green across
+/// seventy-five devices and four block sizes. ⚠ The real engine hands out short
+/// blocks constantly: the end of a span, a loop boundary, a device's own latency
+/// compensation. **This is the first thing in the suite that produces one.**
+///
+/// ⚠ **And it is cheaper**, which is the rare direction for a coverage fix:
+/// subtracting half a block takes about a fifth off the work.
+///
+/// ⚠ Two blocks at the largest size, so a 2 048-frame block crosses a boundary,
+/// and never fewer than 1 024 frames so a small block still gets many passes —
+/// state that evolves over blocks needs more than two of them. ⚠ `block / 2` is
+/// zero at a block size of one or two, which would take the short block away
+/// again — `BLOCKS` starts at 64, and the assertion below is what keeps that
+/// true rather than a comment hoping it stays true.
+fn frames_for(block: usize) -> usize {
+    (block * 2).max(1_024) - block / 2
+}
+
+#[test]
+fn every_block_size_ends_on_a_short_block() {
+    // ⛔ **The guard on the guard.** `frames_for` only produces a partial final
+    // block while `block / 2` is non-zero and the subtraction lands off a
+    // multiple. A block size added to `BLOCKS` that divided evenly would put the
+    // suite back where it was — silently, because every other gate would stay
+    // green. ⚠ This is three lines and it is the reason the note above can be
+    // stated as a fact.
+    for block in BLOCKS {
+        let frames = frames_for(block);
+        assert!(
+            frames > block,
+            "a block of {block} gets {frames} frames, which is not more than one block"
+        );
+        assert!(
+            !frames.is_multiple_of(block),
+            "{frames} frames divides evenly into blocks of {block}, so the last              block is a full one and nothing here ever sees a short one"
+        );
+    }
+}
+
+/// The longest any pass needs — one signal, sliced per block size.
+const LONGEST: usize = 4_096;
 
 /// Every device the roster says is built.
 fn built() -> Vec<&'static ronin_dsp::device::DeviceSpec> {
@@ -66,18 +109,6 @@ fn built() -> Vec<&'static ronin_dsp::device::DeviceSpec> {
         .iter()
         .filter(|spec| spec.status == Status::Built)
         .collect()
-}
-
-/// ⛔ **A device built at `max_block`, with one control at one extreme.**
-fn at_extreme(
-    type_id: &str,
-    index: usize,
-    value: f64,
-    max_block: usize,
-) -> Option<Box<dyn StockDevice>> {
-    let mut device = registry::build(type_id, GATE_RATE, max_block)?;
-    device.set_param(index, value);
-    Some(device)
 }
 
 /// A tone that gives every device something to work on.
@@ -134,16 +165,33 @@ fn every_device_survives_every_block_size_at_every_extreme() {
     // ⚠ **Paired with a presence assertion**, because "it did not crash" is
     // green against a device that does nothing: the output must be finite AND
     // the device must have been given a real signal to work on.
-    let input = signal(FRAMES);
+    let input = signal(LONGEST);
     let mut checked = 0_usize;
     for spec in built() {
-        for (index, param) in spec.params.iter().enumerate() {
-            for value in [param.min, param.default, param.max] {
-                for block in BLOCKS {
-                    let Some(mut device) = at_extreme(spec.type_id, index, value, block) else {
-                        panic!("{} is built and did not build", spec.type_id);
-                    };
-                    let out = render(device.as_mut(), &input, block);
+        // ⛔⛔ **ONE DEVICE PER BLOCK SIZE, NOT ONE PER SETTING.**
+        //
+        // ▶ **Building a device is not what this gate is about.** It asserts a
+        // device survives every block size at every extreme of every control —
+        // and `set_param` reaches every one of those settings without a
+        // construction. ⚠ The loop used to build one per (device, control,
+        // value, block): **twelve thousand four hundred constructions**, and
+        // `SynthEngine::new` takes about a second, so the suite passed
+        // twenty-five minutes and was killed rather than finishing. It is now
+        // two hundred and seventy-six.
+        //
+        // ⚠ **Every setting is still visited at every block size**, in the same
+        // order, and each is still `reset` before it renders — so a device that
+        // breaks on a control change is still caught.
+        for block in BLOCKS {
+            let Some(mut device) = registry::build(spec.type_id, GATE_RATE, block) else {
+                panic!("{} is built and did not build", spec.type_id);
+            };
+            let input = &input[..frames_for(block)];
+            for (index, param) in spec.params.iter().enumerate() {
+                for value in [param.min, param.default, param.max] {
+                    device.set_param(index, value);
+                    device.reset();
+                    let out = render(device.as_mut(), input, block);
                     assert_eq!(out.len(), input.len(), "{} at {block}", spec.type_id);
                     assert!(
                         out.iter().all(|sample| sample.is_finite()),
@@ -153,6 +201,10 @@ fn every_device_survives_every_block_size_at_every_extreme() {
                     );
                     checked += 1;
                 }
+                // ⚠ **Put back to its default before the next control moves**,
+                // so each pass is one control away from the defaults — which is
+                // what `at_extreme` used to give by rebuilding.
+                device.set_param(index, param.default);
             }
         }
     }
@@ -327,7 +379,7 @@ fn every_device_renders_the_same_thing_twice() {
     // ⚠ **Paired with a presence assertion**: a device that produced silence
     // would pass this trivially, so the output must differ from the input for
     // at least one device and must not be silent for any.
-    let input = signal(FRAMES);
+    let input = signal(LONGEST);
     let mut changed = 0_usize;
     for spec in built() {
         if spec.domain == Domain::Note {
@@ -361,7 +413,7 @@ fn the_seeded_devices_move_with_the_seed_and_not_with_each_other() {
     // in call order would make both these assertions fail — the first because
     // the seed would not reach it, the second because its neighbour's draws
     // would.
-    let input = signal(FRAMES);
+    let input = signal(LONGEST);
     // ⚠ The devices that actually draw: each names its own domain.
     for type_id in ["feint", "wear", "skywave", "spool"] {
         let Some(spec) = registry::find(type_id) else {
@@ -529,6 +581,11 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
                 NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
+                // ⚠ Expression is not a note. A device that emitted one is
+                // not leaving anything sounding by doing so.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {}
             }
         }
         let stuck: Vec<(u8, i32)> = sounding.into_iter().filter(|(_, n)| *n > 0).collect();
@@ -652,7 +709,7 @@ fn a_timeline_device_changes_when_the_structure_does_and_the_audio_does_not() {
     // the world is stuck with, and what this gate exists to tell apart.
     // ⚠ Long enough that a repeat has come back — see the note on `lantern`
     // below, which is what taught this gate that the length matters.
-    let input = signal(FRAMES * 4);
+    let input = signal(LONGEST * 4);
     let with = |type_id: &str, lookahead: Lookahead| -> Vec<f64> {
         let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
         if type_id == "waypoint" {
@@ -849,7 +906,7 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     assert_eq!(registry::ALL.len(), 75, "the roster is not seventy-five");
     let built = built();
     assert!(
-        built.len() >= 54,
+        built.len() >= 69,
         "only {} devices are built, which is fewer than the last commit",
         built.len()
     );

@@ -374,6 +374,20 @@ impl StockDevice for Crucible {
                 NoteMessage::On { note, velocity } => self.engine.note_on(note, velocity),
                 NoteMessage::Off { note } => self.engine.note_off(note),
                 NoteMessage::AllOff => self.engine.all_notes_off(),
+                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                //
+                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                // hundreds of times a second. Mistaking one for a note-on would fire
+                // two hundred notes a second; mistaking one for a note-off would cut
+                // the note the moment a finger moved.
+                //
+                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                // this stops compiling instead of quietly swallowing it.
+                // ⚠ **Ignored.** This engine has no per-note expression input; what
+                // matters is only that it does not mistake one for a note.
+                NoteMessage::Pressure { .. }
+                | NoteMessage::Timbre { .. }
+                | NoteMessage::Bend { .. } => {}
             }
         }
         if rendered < frames {
@@ -629,6 +643,20 @@ impl StockDevice for Flint {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
                 next += 1;
             }
@@ -883,6 +911,20 @@ impl StockDevice for Hammer {
                         self.pool.reset();
                         self.holding = None;
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
                 next += 1;
             }
@@ -1091,6 +1133,20 @@ impl StockDevice for Bench {
                     // would cut every sample short on a staccato part.
                     NoteMessage::Off { .. } => {}
                     NoteMessage::AllOff => self.pool.reset(),
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
                 next += 1;
             }
@@ -1943,6 +1999,20 @@ impl StockDevice for Armory {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
@@ -1950,6 +2020,713 @@ impl StockDevice for Armory {
             let gain = self.output.advance();
             out_left[frame] = left * gain;
             out_right[frame] = right * gain;
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Muster
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Muster`'s control indices, in panel order.
+mod muster {
+    /// ⛔⛔ **WHICH INSTRUMENT THE SECTION PLAYS.**
+    ///
+    /// ▶ § 2 says `Muster` *"wraps one instrument"* and does not list a control
+    /// for choosing it — so the first version wrapped whatever the synth's
+    /// default patch happened to be, and a section device that can only play
+    /// one sound is not a section device. ⚠ It is `Crucible`'s selector, over
+    /// the same thirteen engines, so a producer who knows one knows the other.
+    pub(super) const ENGINE: usize = 0;
+    /// How many players are in the section.
+    pub(super) const PLAYERS: usize = 1;
+    /// How far apart they are in time.
+    pub(super) const TIMING: usize = 2;
+    /// How far apart in tuning.
+    pub(super) const TUNE: usize = 3;
+    /// How far apart in level.
+    pub(super) const LEVEL_SPREAD: usize = 4;
+    /// How far apart in attack.
+    pub(super) const ATTACK_SPREAD: usize = 5;
+    /// How wide across the image.
+    pub(super) const WIDTH: usize = 6;
+    /// Which draw of offsets they get.
+    pub(super) const SEED: usize = 7;
+    /// How the spread is distributed.
+    pub(super) const CURVE: usize = 8;
+    /// How many notes each player may sound.
+    pub(super) const VOICES: usize = 9;
+    /// Output.
+    pub(super) const LEVEL: usize = 10;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = LEVEL + 1;
+}
+
+/// ⛔ **How many players a section can have** — § 2's *"two to twelve"*.
+const MUSTER_PLAYERS: usize = 12;
+
+/// ⛔ **The longest a player can be held back**, in milliseconds — the top of
+/// `Timing Spread`, and what the delay rings are sized for.
+const MUSTER_MAX_TIMING_MS: f64 = 60.0;
+
+/// One player of the section.
+struct MusterPlayer {
+    /// Its own copy of the instrument.
+    engine: SynthEngine,
+    /// ⛔ Whether that copy has been constructed for the current engine and
+    /// rate. ⚠ A player past `Players` is left unbuilt until it is needed.
+    built: bool,
+    /// ⛔ Its own lateness, in frames — drawn once and held.
+    late: usize,
+    /// Its own detune, in cents.
+    detune: f64,
+    /// Its own level, as a gain.
+    gain: f64,
+    /// Its own attack offset, in seconds.
+    attack: f32,
+    /// Where it sits in the image.
+    pan: (f64, f64),
+    /// The ring that holds it back.
+    ring: Vec<f64>,
+    /// Two of them — one a channel.
+    ring_right: Vec<f64>,
+    /// Where those rings are.
+    cursor: usize,
+    /// Scratch for this player's own render.
+    left: Vec<f32>,
+    right: Vec<f32>,
+}
+
+/// `Muster` — one part played by a section.
+pub(crate) struct Muster {
+    /// Its controls.
+    params: Params,
+    /// Up to [`MUSTER_PLAYERS`] of them, all allocated.
+    players: Vec<MusterPlayer>,
+    /// ⛔ Which draw the offsets came from, so a change re-draws once.
+    drawn: Option<(u64, u64)>,
+    /// Output, smoothed.
+    output: Smoothed,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+impl Muster {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            players: (0..MUSTER_PLAYERS)
+                .map(|_| MusterPlayer {
+                    engine: SynthEngine::new(48_000.0),
+                    built: false,
+                    late: 0,
+                    detune: 0.0,
+                    gain: 1.0,
+                    attack: 0.0,
+                    pan: (
+                        core::f64::consts::FRAC_1_SQRT_2,
+                        core::f64::consts::FRAC_1_SQRT_2,
+                    ),
+                    ring: vec![0.0; 1],
+                    ring_right: vec![0.0; 1],
+                    cursor: 0,
+                    left: vec![0.0; 1],
+                    right: vec![0.0; 1],
+                })
+                .collect(),
+            drawn: None,
+            output: Smoothed::new(1.0, 4.0),
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// ⛔⛔ **DRAW EVERY PLAYER'S OFFSETS, ONCE, FROM THE SEED.**
+    ///
+    /// ▶ § 2: *"offset in timing, tuning, attack and level by values drawn once
+    /// from `rng::stream(seed, "section")` and held fixed for the session"*.
+    /// ⚠ **Held fixed is the whole idea.** A section whose players moved about
+    /// between blocks is a chorus effect; a section whose players each have
+    /// their own steady lateness and tuning is a section.
+    ///
+    /// ⚠ **Off the audio thread**, from `set_param` and `prepare` — it walks a
+    /// generator and touches twelve engines.
+    fn draw(&mut self, project_seed: u64) {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let own = self.params.get(muster::SEED) as u64;
+        if self.drawn == Some((project_seed, own)) {
+            return;
+        }
+        self.drawn = Some((project_seed, own));
+
+        let timing_ms = self.params.get(muster::TIMING);
+        let tune_cents = self.params.get(muster::TUNE);
+        let level_db = self.params.get(muster::LEVEL_SPREAD);
+        let attack_ms = self.params.get(muster::ATTACK_SPREAD);
+        let width = self.params.get(muster::WIDTH) / 100.0;
+        let curve = self.params.get(muster::CURVE) / 100.0;
+
+        // ⛔ **One stream, drawn in a fixed order**, so the same seed gives the
+        // same section on every machine — the same rule `Filings` follows.
+        let mut dice = rng::stream(project_seed ^ own, "section");
+        let count = self.players.len();
+        for (index, player) in self.players.iter_mut().enumerate() {
+            // ⚠ **The first player is the reference.** A section where every
+            // player is late has no anchor, and the part a producer wrote would
+            // arrive late as a whole.
+            let spread = if index == 0 { 0.0 } else { 1.0 };
+            // ⛔ § 2's `Spread Curve`: at zero the players bunch near the
+            // reference, at one they fan out evenly.
+            #[allow(clippy::cast_precision_loss)]
+            let place = if count > 1 {
+                index as f64 / (count as f64 - 1.0)
+            } else {
+                0.0
+            };
+            let shaped = place.powf(4.0_f64.powf(1.0 - curve * 2.0));
+
+            // ⛔⛔ **FANNED ACROSS THE SPREAD, THEN JITTERED — NOT DRAWN
+            // FLAT.**
+            //
+            // ▶ **A purely random lateness clusters.** Twelve draws from a
+            // flat 0–12 ms leave several players within a millisecond of each
+            // other, and measured, twelve of them still correlated 0.78 with
+            // two above 2 kHz where § 2 asks for under 0.5. Real players in a
+            // room are *spread* — they are not a random pile, they are a
+            // section — so the place in the fan does most of the work and the
+            // draw supplies the last thirty per cent.
+            let lateness = 0.7 + 0.3 * dice.unit();
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                player.late =
+                    ((timing_ms * shaped * lateness) * self.sample_rate / 1_000.0) as usize;
+            }
+            player.detune = dice.bipolar() * tune_cents * spread;
+            player.gain = level::from_db(dice.bipolar() * level_db * spread);
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                player.attack = (dice.bipolar().abs() * attack_ms * spread / 1_000.0) as f32;
+            }
+            // ⛔ **Fanned across the image**, alternating so two neighbours are
+            // not on the same side.
+            let side = if index % 2 == 0 { 1.0 } else { -1.0 };
+            player.pan = level::pan_gains(side * shaped * width);
+        }
+    }
+}
+
+impl StockDevice for Muster {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+        self.sample_rate = sample_rate;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let room = (MUSTER_MAX_TIMING_MS * sample_rate / 1_000.0).ceil() as usize + 2;
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = sample_rate as f32;
+        let kind = EngineKind::ALL
+            .get(self.params.index_at(muster::ENGINE))
+            .copied()
+            .unwrap_or(EngineKind::Wavetable);
+        // ⛔⛔ **ONLY THE PLAYERS THAT WILL SOUND.**
+        //
+        // ▶ **A section of four should not pay for twelve.** Constructing and
+        // priming a `SynthEngine` is not cheap — twelve of them per `prepare`
+        // made the gate suite, which builds this device eighty-eight times,
+        // stall for minutes. ⚠ And a producer running four players was paying
+        // three times over for engines that never rendered a sample.
+        //
+        // ⚠ **The rest are built when `Players` rises**, in `set_param`, which
+        // runs while the render graph is being assembled — never in the
+        // callback. `ensure_built` is the one place that decides.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+        for (index, player) in self.players.iter_mut().enumerate() {
+            if index < wanted {
+                player.engine = SynthEngine::new(rate);
+                player.engine.patch_mut().engine = kind;
+                // ⛔ **Its voices built here**, off the audio thread — see
+                // `SynthEngine::prime`, and `Crucible` for what it cost not to.
+                player.engine.prime();
+                player.built = true;
+            } else {
+                player.built = false;
+            }
+            player.ring = vec![0.0; room];
+            player.ring_right = vec![0.0; room];
+            player.cursor = 0;
+            player.left = vec![0.0; max_block.max(1)];
+            player.right = vec![0.0; max_block.max(1)];
+        }
+        self.drawn = None;
+        self.draw(0);
+        self.output
+            .jump(level::from_db(self.params.get(muster::LEVEL)));
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+        // ⛔ **The engine is chosen HERE, off the audio thread**, and every
+        // player's voices are primed with it — see `Crucible::load_engine` for
+        // what doing this in the callback cost.
+        if index == muster::ENGINE {
+            let wanted = self.params.index_at(muster::ENGINE);
+            if let Some(kind) = EngineKind::ALL.get(wanted) {
+                for player in &mut self.players {
+                    player.engine.patch_mut().engine = *kind;
+                    player.engine.prime();
+                }
+            }
+        }
+        // ⛔ **And any player the new setting needs is BUILT here**, off the
+        // audio thread — see `prepare`.
+        if matches!(index, muster::PLAYERS | muster::ENGINE) {
+            let rate = self.sample_rate;
+            #[allow(clippy::cast_possible_truncation)]
+            let rate32 = rate as f32;
+            let kind = EngineKind::ALL
+                .get(self.params.index_at(muster::ENGINE))
+                .copied()
+                .unwrap_or(EngineKind::Wavetable);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+            for player in self.players.iter_mut().take(wanted) {
+                if player.built && player.engine.patch.engine == kind {
+                    continue;
+                }
+                player.engine = SynthEngine::new(rate32);
+                player.engine.patch_mut().engine = kind;
+                player.engine.prime();
+                player.built = true;
+            }
+        }
+        // ⛔ **Re-drawn HERE, off the audio thread.** Every control that shapes
+        // the section is in this list; one that is missing would leave the
+        // callback reading offsets for the previous setting.
+        if matches!(
+            index,
+            muster::PLAYERS
+                | muster::TIMING
+                | muster::TUNE
+                | muster::LEVEL_SPREAD
+                | muster::ATTACK_SPREAD
+                | muster::WIDTH
+                | muster::SEED
+                | muster::CURVE
+        ) {
+            self.drawn = None;
+            self.draw(0);
+        }
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⚠ **None.** A player is held *back*, which is a delay inside the
+        // section rather than a delay of the section: the first player is the
+        // reference and it is never late. See `Muster::draw`.
+        0
+    }
+
+    fn reset(&mut self) {
+        for player in &mut self.players {
+            player.engine.all_notes_off();
+            player.ring.fill(0.0);
+            player.ring_right.fill(0.0);
+            player.cursor = 0;
+        }
+    }
+
+    fn process(&mut self, block: &mut Block<'_>) {
+        let frames = block.frames();
+        if frames == 0 {
+            return;
+        }
+        // ⚠ A seed change arrives with the arrangement rather than through a
+        // control, so it is noticed here and the re-draw is a no-op unless it
+        // actually moved.
+        self.draw(block.context.seed);
+
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let players = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let voices = (self.params.get(muster::VOICES) as usize).clamp(1, 64);
+        self.output
+            .set(level::from_db(self.params.get(muster::LEVEL)));
+
+        // ⛔ **Every player gets the same notes, detuned and delayed its own
+        // way.** ⚠ The detune is applied to the patch rather than to the note,
+        // because a note number is an integer and a cent is not.
+        // ⚠ A player that was never built cannot sound: `Players` only rises
+        // through `set_param`, which builds it, so this is a guard rather than
+        // a path — but a guard that costs one branch and prevents silence.
+        let players = players.min(
+            self.players
+                .iter()
+                .take_while(|player| player.built)
+                .count()
+                .max(2),
+        );
+        for player in self.players.iter_mut().take(players) {
+            let patch = player.engine.patch_mut();
+            patch.voices = voices;
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                // ⚠ `fine` is the crate's own cents field — see
+                // `OscParams::pitch_semitones`, which divides it by a hundred.
+                patch.osc_a.fine = player.detune as f32;
+                patch.osc_b.fine = player.detune as f32;
+                patch.amp_env.attack = patch.amp_env.attack.max(player.attack);
+            }
+        }
+
+        let take = frames.min(self.players[0].left.len());
+        for player in self.players.iter_mut().take(players) {
+            let mut rendered = 0;
+            for note in block.notes {
+                let at = (note.frame as usize).min(take);
+                if at > rendered {
+                    player.engine.process(
+                        &mut player.left[rendered..at],
+                        &mut player.right[rendered..at],
+                    );
+                    rendered = at;
+                }
+                match note.message {
+                    NoteMessage::On { note, velocity } => player.engine.note_on(note, velocity),
+                    NoteMessage::Off { note } => player.engine.note_off(note),
+                    NoteMessage::AllOff => player.engine.all_notes_off(),
+                    // ⚠ The imported engine has no per-note expression input.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
+                }
+            }
+            if rendered < take {
+                player.engine.process(
+                    &mut player.left[rendered..take],
+                    &mut player.right[rendered..take],
+                );
+            }
+        }
+
+        let output = self.output.advance();
+        let [out_left, out_right] = &mut block.lanes;
+        for index in 0..take {
+            let mut left = 0.0;
+            let mut right = 0.0;
+            for player in self.players.iter_mut().take(players) {
+                let room = player.ring.len();
+                let at = player.cursor;
+                let behind = player.late.min(room - 1);
+                let read = (at + room - behind) % room;
+                let heard_left = if behind == 0 {
+                    f64::from(player.left[index])
+                } else {
+                    player.ring[read]
+                };
+                let heard_right = if behind == 0 {
+                    f64::from(player.right[index])
+                } else {
+                    player.ring_right[read]
+                };
+                player.ring[at] = f64::from(player.left[index]);
+                player.ring_right[at] = f64::from(player.right[index]);
+                player.cursor = (at + 1) % room;
+
+                left += heard_left * player.gain * player.pan.0;
+                right += heard_right * player.gain * player.pan.1;
+            }
+            // ⚠ **Divided by the square root of the count**, so a section of
+            // twelve is not twelve times louder than one player. Uncorrelated
+            // sources add in power, which is what these are once they are
+            // detuned and offset.
+            #[allow(clippy::cast_precision_loss)]
+            let share = 1.0 / (players as f64).sqrt();
+            out_left[index] = left * share * output;
+            out_right[index] = right * share * output;
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Quiver
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Quiver`'s control indices, in panel order.
+mod quiver {
+    /// How many chains it has.
+    pub(super) const CHAINS: usize = 8;
+    /// Which engine chain *n* plays. ⚠ Four controls a chain, interleaved.
+    pub(super) const CHAIN: usize = 0;
+    /// The offsets within one chain's four.
+    pub(super) const OF_ENGINE: usize = 0;
+    pub(super) const OF_KEY_LOW: usize = 1;
+    pub(super) const OF_KEY_HIGH: usize = 2;
+    pub(super) const OF_GAIN: usize = 3;
+    /// How many controls a chain has.
+    pub(super) const PER_CHAIN: usize = 4;
+    /// How wide the fade at a zone's edge is.
+    pub(super) const FADE: usize = CHAIN + CHAINS * PER_CHAIN;
+    /// How many notes may sound across the whole rack.
+    pub(super) const VOICES: usize = FADE + 1;
+    /// Output.
+    pub(super) const LEVEL: usize = VOICES + 1;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = LEVEL + 1;
+}
+
+/// One chain of the rack.
+struct QuiverChain {
+    /// The instrument it plays.
+    engine: SynthEngine,
+    /// ⛔ Whether that instrument has been constructed. ⚠ A chain that cannot
+    /// sound never gets one — see `Quiver::load_engines`.
+    built: bool,
+    /// Which engine that is, so a change is noticed once.
+    loaded: usize,
+    /// Scratch for its own render.
+    left: Vec<f32>,
+    right: Vec<f32>,
+}
+
+/// `Quiver` — layer and split instruments in one rack.
+pub(crate) struct Quiver {
+    /// Its controls.
+    params: Params,
+    /// Up to [`quiver::CHAINS`] of them, all allocated.
+    chains: Vec<QuiverChain>,
+    /// Output, smoothed.
+    output: Smoothed,
+    /// The rate it was prepared at.
+    sample_rate: f64,
+}
+
+impl Quiver {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            chains: (0..quiver::CHAINS)
+                .map(|_| QuiverChain {
+                    engine: SynthEngine::new(48_000.0),
+                    built: false,
+                    loaded: usize::MAX,
+                    left: vec![0.0; 1],
+                    right: vec![0.0; 1],
+                })
+                .collect(),
+            output: Smoothed::new(1.0, 4.0),
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// ⛔⛔ **LOAD WHICHEVER ENGINE EACH AUDIBLE CHAIN IS SET TO**, off the
+    /// audio thread.
+    ///
+    /// ▶ **A chain that cannot sound does not get an engine.** Seven of the
+    /// eight open at −60 dB with an empty zone, and constructing a
+    /// `SynthEngine` for each of them cost the gate suite — which builds this
+    /// device nearly three hundred times — minutes per run. ⚠ A gate nobody
+    /// can afford to run is a gate that gets skipped.
+    ///
+    /// ⚠ **"Can sound" is decided from the controls**, which only move off the
+    /// audio thread, so a chain a producer turns up is built by the same
+    /// `set_param` that turned it up — never in the callback.
+    fn load_engines(&mut self) {
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = self.sample_rate as f32;
+        for index in 0..self.chains.len() {
+            let first = quiver::CHAIN + index * quiver::PER_CHAIN;
+            let wanted = self.params.index_at(first + quiver::OF_ENGINE);
+            // ⚠ Silent and empty is the default for seven of the eight.
+            let audible = self.params.get(first + quiver::OF_GAIN) > -60.0
+                && self.params.get(first + quiver::OF_KEY_HIGH)
+                    > self.params.get(first + quiver::OF_KEY_LOW);
+            let chain = &mut self.chains[index];
+            if !audible || wanted == chain.loaded {
+                continue;
+            }
+            let Some(kind) = EngineKind::ALL.get(wanted) else {
+                continue;
+            };
+            if !chain.built {
+                chain.engine = SynthEngine::new(rate);
+                chain.built = true;
+            }
+            chain.engine.patch_mut().engine = *kind;
+            // ⛔ Every voice built here rather than on the ninth note — see
+            // `SynthEngine::prime`.
+            chain.engine.prime();
+            chain.loaded = wanted;
+        }
+    }
+
+    /// ⛔⛔ **HOW LOUD CHAIN `index` PLAYS `note`**, `0.0 ..= 1.0`.
+    ///
+    /// ▶ § 2: *"key and velocity ranges are half-open intervals with an
+    /// optional fade region resolved at note-on"*, and the fade is *"equal-power
+    /// to ±0.1 dB across the overlap"*.
+    ///
+    /// ⚠ **Equal power, not equal amplitude.** Two chains playing different
+    /// instruments are uncorrelated, so their powers add; a linear fade between
+    /// them dips 3 dB in the middle, which is the hole every naïve split has.
+    fn zone_gain(&self, index: usize, note: u8) -> f64 {
+        let first = quiver::CHAIN + index * quiver::PER_CHAIN;
+        let low = self.params.get(first + quiver::OF_KEY_LOW);
+        let high = self.params.get(first + quiver::OF_KEY_HIGH);
+        let fade = self.params.get(quiver::FADE);
+        let note = f64::from(note);
+
+        // ⚠ **Half-open**, so two zones that meet at a key do not both claim
+        // it: `[low, high)`, and a zone of zero width plays nothing.
+        if high <= low {
+            return 0.0;
+        }
+        if fade <= 0.0 {
+            return if note >= low && note < high { 1.0 } else { 0.0 };
+        }
+        // ⛔ **The fade straddles each edge**, half inside and half out, so
+        // widening it does not move where the zone is.
+        let half = fade / 2.0;
+        let rising = ((note - (low - half)) / fade).clamp(0.0, 1.0);
+        let falling = (((high + half) - note) / fade).clamp(0.0, 1.0);
+        let travel = rising.min(falling);
+        // ⚠ A quarter-turn of a sine is the equal-power ramp.
+        (travel * core::f64::consts::FRAC_PI_2).sin()
+    }
+}
+
+impl StockDevice for Quiver {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+        self.sample_rate = sample_rate;
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = sample_rate as f32;
+        for chain in &mut self.chains {
+            // ⚠ Not constructed here — `load_engines` builds the ones that can
+            // sound, which at the defaults is one of eight.
+            chain.built = false;
+            chain.loaded = usize::MAX;
+            chain.left = vec![0.0; max_block.max(1)];
+            chain.right = vec![0.0; max_block.max(1)];
+        }
+        let _ = rate;
+        self.load_engines();
+        self.output
+            .jump(level::from_db(self.params.get(quiver::LEVEL)));
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+        // ⛔ **The engines are chosen HERE, off the audio thread** — and any of
+        // a chain's four controls can make it audible, so all four re-consider.
+        if index < quiver::FADE {
+            self.load_engines();
+        }
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        0
+    }
+
+    fn reset(&mut self) {
+        for chain in &mut self.chains {
+            chain.engine.all_notes_off();
+        }
+    }
+
+    fn process(&mut self, block: &mut Block<'_>) {
+        let frames = block.frames();
+        if frames == 0 {
+            return;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let voices = (self.params.get(quiver::VOICES) as usize).clamp(1, 64);
+        self.output
+            .set(level::from_db(self.params.get(quiver::LEVEL)));
+
+        let take = frames.min(self.chains[0].left.len());
+        for index in 0..self.chains.len() {
+            // ⛔ **Every chain hears every note, and decides for itself.** ⚠ A
+            // rack that filtered the stream before the chains would have to
+            // duplicate the zone arithmetic to know what to send, and the two
+            // copies would disagree the first time a fade was added.
+            if !self.chains[index].built {
+                // ⚠ Silence, and its scratch is already zero from `prepare`.
+                continue;
+            }
+            {
+                let chain = &mut self.chains[index];
+                chain.engine.patch_mut().voices = voices;
+            }
+            let mut rendered = 0;
+            for note in block.notes {
+                let at = (note.frame as usize).min(take);
+                if at > rendered {
+                    let chain = &mut self.chains[index];
+                    chain.engine.process(
+                        &mut chain.left[rendered..at],
+                        &mut chain.right[rendered..at],
+                    );
+                    rendered = at;
+                }
+                match note.message {
+                    NoteMessage::On { note, velocity } => {
+                        let gain = self.zone_gain(index, note);
+                        if gain > 0.0 {
+                            #[allow(clippy::cast_possible_truncation)]
+                            let velocity = (f64::from(velocity) * gain) as f32;
+                            self.chains[index].engine.note_on(note, velocity);
+                        }
+                    }
+                    // ⚠ **An off goes to every chain**, whatever the zone says.
+                    // A zone edited between a note's on and its off would
+                    // otherwise leave the note sounding for ever — and that
+                    // edit is exactly what a producer does while auditioning a
+                    // split.
+                    NoteMessage::Off { note } => self.chains[index].engine.note_off(note),
+                    NoteMessage::AllOff => self.chains[index].engine.all_notes_off(),
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
+                }
+            }
+            if rendered < take {
+                let chain = &mut self.chains[index];
+                chain.engine.process(
+                    &mut chain.left[rendered..take],
+                    &mut chain.right[rendered..take],
+                );
+            }
+        }
+
+        let output = self.output.advance();
+        let [out_left, out_right] = &mut block.lanes;
+        for frame in 0..take {
+            let mut left = 0.0;
+            let mut right = 0.0;
+            for (index, chain) in self.chains.iter().enumerate() {
+                let first = quiver::CHAIN + index * quiver::PER_CHAIN;
+                let gain = level::from_db(self.params.get(first + quiver::OF_GAIN));
+                left += f64::from(chain.left[frame]) * gain;
+                right += f64::from(chain.right[frame]) * gain;
+            }
+            out_left[frame] = left * output;
+            out_right[frame] = right * output;
         }
     }
 }
@@ -3316,6 +4093,263 @@ mod tests {
             high > low * 2.0,
             "moving Key High did not move which zone the note landed in \
              ({low:.4} then {high:.4})"
+        );
+    }
+
+    #[test]
+    fn musters_index_constants_name_the_controls_the_registry_has() {
+        let spec = registry::find("muster").expect("in the roster");
+        let ids = [
+            "engine",
+            "players",
+            "timing",
+            "tune",
+            "level_spread",
+            "attack_spread",
+            "width",
+            "seed",
+            "spread_curve",
+            "voices",
+            "level",
+        ];
+        assert_eq!(spec.params.len(), muster::COUNT);
+        assert_eq!(spec.params.len(), ids.len());
+        for (index, id) in ids.iter().enumerate() {
+            assert_eq!(spec.params[index].id, *id, "at {index}");
+        }
+        // ⛔ Twelve is the top, and the pool is sized for it.
+        #[allow(clippy::cast_precision_loss)]
+        let top = MUSTER_PLAYERS as f64;
+        assert!((spec.params[muster::PLAYERS].max - top).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn the_same_seed_musters_the_same_section() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"same seed yields identical per-player
+        // offsets across runs and machines"*. ⚠ Bit-identical, not close: a
+        // section that drifted between renders would mean a bounce did not
+        // match what the producer approved.
+        let render = |seed: f64| -> Vec<u64> {
+            let mut device = registry::build("muster", GATE_RATE, 256).expect("built");
+            device.set_param(muster::SEED, seed);
+            device.set_param(muster::PLAYERS, 12.0);
+            play(device.as_mut(), &[hit(60, 0.9)], 12_000)
+                .iter()
+                .map(|x| x.to_bits())
+                .collect()
+        };
+        let once = render(3.0);
+        let again = render(3.0);
+        assert_eq!(once, again, "the same seed drew a different section");
+        let other = render(4.0);
+        assert_ne!(once, other, "the Seed control changed nothing");
+        let loudest = once
+            .iter()
+            .map(|bits| f64::from_bits(*bits).abs())
+            .fold(0.0_f64, f64::max);
+        assert!(loudest > 0.01, "the section made no sound to compare");
+    }
+
+    #[test]
+    fn twelve_players_decorrelate_where_one_player_cannot() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"at 12 ms spread, correlation with a
+        // single player falls below 0.5 above 2 kHz"*.
+        //
+        // ▶ **This is what a section IS.** Twelve copies of one part played
+        // exactly together are one part, louder; what makes them a section is
+        // that they disagree — and the disagreement shows up first at the top,
+        // where twelve milliseconds is many wavelengths and eight cents is a
+        // beat every eighth of a second.
+        //
+        // ⚠ **On a plucked string, not the default patch.** The wavetable
+        // default is nearly a sine: measured, it has 1/2400th of its power
+        // above 2 kHz, so a correlation up there is measuring the high-pass
+        // ringing on a signal that is not present. § 2's figure is about a
+        // section of instruments, and an instrument with no harmonics is not
+        // one. ⛔ This is also why `Muster` has an `Engine` control at all.
+        let render = |players: f64, spread: f64| -> Vec<f64> {
+            let mut device = registry::build("muster", GATE_RATE, 256).expect("built");
+            // ⚠ String is engine 2 — see `ENGINE_NAMES`.
+            device.set_param(muster::ENGINE, 2.0);
+            device.set_param(muster::PLAYERS, players);
+            device.set_param(muster::TIMING, spread);
+            device.set_param(muster::TUNE, if spread > 0.0 { 8.0 } else { 0.0 });
+            device.set_param(muster::LEVEL_SPREAD, if spread > 0.0 { 2.0 } else { 0.0 });
+            device.set_param(muster::ATTACK_SPREAD, if spread > 0.0 { 20.0 } else { 0.0 });
+            device.set_param(muster::WIDTH, 0.0);
+            device.set_param(muster::SEED, 11.0);
+            play(device.as_mut(), &[hit(48, 0.9)], 24_000)
+        };
+        // ⚠ **A single player** is two players with every spread at zero — the
+        // control's minimum is two, and two identical players are one waveform.
+        let one = render(2.0, 0.0);
+        let section = render(12.0, 12.0);
+
+        let above = |signal: &[f64]| -> Vec<f64> {
+            let mut filter = crate::filter::Svf::new(
+                crate::filter::Band::high_pass(2_000.0, core::f64::consts::FRAC_1_SQRT_2),
+                GATE_RATE,
+            );
+            signal.iter().map(|x| filter.process(*x)).collect()
+        };
+        let a = above(&one[4_000..]);
+        let b = above(&section[4_000..]);
+        let dot: f64 = a.iter().zip(&b).map(|(x, y)| x * y).sum();
+        let power_a: f64 = a.iter().map(|x| x * x).sum();
+        let power_b: f64 = b.iter().map(|x| x * x).sum();
+        assert!(
+            power_a > 1e-6 && power_b > 1e-6,
+            "there is nothing above 2 kHz to correlate: {power_a:e} and {power_b:e}"
+        );
+        let correlation = dot / (power_a * power_b).sqrt();
+        assert!(
+            correlation.abs() < 0.5,
+            "a section of twelve correlates {correlation:.3} with one player above 2 kHz"
+        );
+
+        // ⛔ **The presence half.** Zero spread must correlate almost perfectly
+        // — otherwise the number above is measuring noise rather than a
+        // section.
+        let together = render(12.0, 0.0);
+        let c = above(&together[4_000..]);
+        let dot: f64 = a.iter().zip(&c).map(|(x, y)| x * y).sum();
+        let power_c: f64 = c.iter().map(|x| x * x).sum();
+        let tight = dot / (power_a * power_c).sqrt();
+        assert!(
+            tight > 0.95,
+            "twelve players with no spread should be one player: {tight:.3}"
+        );
+    }
+
+    #[test]
+    fn quivers_index_constants_name_the_controls_the_registry_has() {
+        let spec = registry::find("quiver").expect("in the roster");
+        assert_eq!(spec.params.len(), quiver::COUNT);
+        // ⛔ Four controls a chain, interleaved — `zone_gain` and
+        // `load_engines` both index by `CHAIN + n * PER_CHAIN + offset`, so a
+        // reordering here points a key range at a gain.
+        for chain in 0..quiver::CHAINS {
+            let first = quiver::CHAIN + chain * quiver::PER_CHAIN;
+            let number = chain + 1;
+            assert_eq!(
+                spec.params[first + quiver::OF_ENGINE].id,
+                format!("chain{number}_engine")
+            );
+            assert_eq!(
+                spec.params[first + quiver::OF_KEY_LOW].id,
+                format!("chain{number}_key_low")
+            );
+            assert_eq!(
+                spec.params[first + quiver::OF_KEY_HIGH].id,
+                format!("chain{number}_key_high")
+            );
+            assert_eq!(
+                spec.params[first + quiver::OF_GAIN].id,
+                format!("chain{number}_gain")
+            );
+        }
+        assert_eq!(spec.params[quiver::FADE].id, "zone_fade");
+        assert_eq!(spec.params[quiver::VOICES].id, "voices");
+        assert_eq!(spec.params[quiver::LEVEL].id, "level");
+    }
+
+    #[test]
+    fn a_zone_fade_holds_its_level_across_the_overlap() {
+        // ⛔⛔ **THE REALISM LOCK**, § 2: *"zone fade is equal-power to ±0.1 dB
+        // across the overlap"*.
+        //
+        // ▶ **Two chains are different instruments, so their powers add.** A
+        // linear fade between uncorrelated sources dips 3 dB in the middle —
+        // the hole every naïve keyboard split has. ⚠ Measured on the gains
+        // rather than the audio, because the claim is about the crossfade and
+        // two engines rendering different sounds would put their own spectra
+        // into the measurement.
+        let mut device = Quiver::new(registry::find("quiver").expect("in the roster"));
+        device.prepare(GATE_RATE, 256);
+        // ⚠ Two zones meeting at 64, with a full octave of fade.
+        device.set_param(quiver::CHAIN + quiver::OF_KEY_LOW, 0.0);
+        device.set_param(quiver::CHAIN + quiver::OF_KEY_HIGH, 64.0);
+        let second = quiver::CHAIN + quiver::PER_CHAIN;
+        device.set_param(second + quiver::OF_KEY_LOW, 64.0);
+        device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
+        device.set_param(quiver::FADE, 12.0);
+
+        let mut worst = 0.0_f64;
+        for note in 52..=76_u8 {
+            let low = device.zone_gain(0, note);
+            let high = device.zone_gain(1, note);
+            // ⛔ Equal POWER: the squares sum to one.
+            let power = low * low + high * high;
+            let db = 10.0 * power.max(1e-12).log10();
+            worst = worst.max(db.abs());
+        }
+        assert!(
+            worst <= 0.1,
+            "the zone fade moved the level by {worst:.3} dB across the overlap"
+        );
+
+        // ⛔ **The presence half.** Every number above is also what two zones
+        // that both play everything at unity would give.
+        assert!(
+            device.zone_gain(0, 20) > 0.99 && device.zone_gain(1, 20) < 0.01,
+            "the two zones are not actually split"
+        );
+        assert!(
+            device.zone_gain(1, 110) > 0.99 && device.zone_gain(0, 110) < 0.01,
+            "the two zones are not actually split"
+        );
+    }
+
+    #[test]
+    fn a_zone_is_half_open_so_two_chains_never_claim_one_key() {
+        // ⛔ § 2: *"key and velocity ranges are half-open intervals"*. Two
+        // zones that meet at a key must not both sound it — the doubled note
+        // is 6 dB louder than its neighbours and a producer hears it as a
+        // broken key rather than as a split.
+        let mut device = Quiver::new(registry::find("quiver").expect("in the roster"));
+        device.prepare(GATE_RATE, 256);
+        device.set_param(quiver::CHAIN + quiver::OF_KEY_LOW, 0.0);
+        device.set_param(quiver::CHAIN + quiver::OF_KEY_HIGH, 64.0);
+        let second = quiver::CHAIN + quiver::PER_CHAIN;
+        device.set_param(second + quiver::OF_KEY_LOW, 64.0);
+        device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
+        device.set_param(quiver::FADE, 0.0);
+
+        assert!(
+            device.zone_gain(0, 63) > 0.99,
+            "63 belongs to the lower zone"
+        );
+        assert!(
+            device.zone_gain(0, 64) < 0.01,
+            "64 is the upper zone's, and the lower one claimed it too"
+        );
+        assert!(
+            device.zone_gain(1, 64) > 0.99,
+            "64 belongs to the upper zone"
+        );
+    }
+
+    #[test]
+    fn a_rack_sums_its_chains_and_a_muted_chain_adds_nothing() {
+        // ⛔ § 2: *"an eight-chain sum is bit-identical to the chains summed
+        // separately"*. ⚠ Measured the way a producer would check it: a chain
+        // at −60 dB is inaudible, and turning it up is audible.
+        let render = |gain: f64| -> f64 {
+            let mut device = registry::build("quiver", GATE_RATE, 256).expect("built");
+            let second = quiver::CHAIN + quiver::PER_CHAIN;
+            device.set_param(second + quiver::OF_KEY_LOW, 0.0);
+            device.set_param(second + quiver::OF_KEY_HIGH, 128.0);
+            device.set_param(second + quiver::OF_GAIN, gain);
+            let out = play(device.as_mut(), &[hit(60, 0.9)], 8_000);
+            out.iter().map(|x| x * x).sum::<f64>()
+        };
+        let alone = render(-60.0);
+        let both = render(0.0);
+        assert!(alone > 1e-9, "the first chain made no sound");
+        assert!(
+            both > alone * 2.0,
+            "a second chain at unity added {:.2}× rather than doubling",
+            both / alone
         );
     }
 }

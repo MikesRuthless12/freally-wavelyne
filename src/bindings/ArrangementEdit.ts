@@ -228,7 +228,11 @@ map: Array<TempoMark>, } | { "do": "setTimeSigMap",
 /**
  * The map.
  */
-map: Array<TimeSigMark>, } | { "do": "setSnap", 
+map: Array<TimeSigMark>, } | { "do": "rerollSeed", 
+/**
+ * The seed to move to. ⚠ Below 2⁵³ — see `ops::reroll_seed`.
+ */
+seed: number, } | { "do": "setSnap", 
 /**
  * The grid, in ticks.
  */

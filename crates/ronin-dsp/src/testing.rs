@@ -160,13 +160,33 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
     let Some(spec) = registry::find(type_id) else {
         return false;
     };
+    // ⛔⛔ **ONE DEVICE, NOT ONE PER SETTING — and this is the second place
+    // that mistake was hiding.**
+    //
+    // ▶ **The property is "silence in, silence out at every setting", and
+    // `set_param` reaches every setting.** Building a device is not part of it.
+    // ⚠ The loop used to construct one per (control, value): **two thousand
+    // two hundred and ninety-eight constructions** across the roster, and
+    // `SynthEngine::new` takes about a second — `Muster` primes twelve engines,
+    // `Quiver` eight. This one function was **nineteen minutes** of the gate
+    // suite's run, and it was killed rather than finishing.
+    //
+    // ⚠ **`reset` between settings, and the input is silence throughout**, so
+    // a shared device is in the same state a fresh one would be. If anything it
+    // checks harder: engines built lazily by an earlier setting stay built, so
+    // more of the device is running on nothing than before.
+    let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
+        return false;
+    };
+    // ⚠ **Not a multiple of 64**, so the last block is a short one — see
+    // `frames_for` in the gate suite. Nothing in this suite used to produce a
+    // partial block at all.
+    let silence = vec![0.0; 8_160];
     for (index, param) in spec.params.iter().enumerate() {
         for value in [param.min, param.default, param.max] {
-            let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
-                return false;
-            };
             device.set_param(index, value);
-            let output = render(device.as_mut(), &vec![0.0; 8_192], 64);
+            device.reset();
+            let output = render(device.as_mut(), &silence, 64);
             if output
                 .iter()
                 .any(|sample| !sample.is_finite() || *sample != 0.0)
@@ -174,6 +194,10 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
                 return false;
             }
         }
+        // ⚠ **Back to its default before the next control moves**, so each
+        // pass is one control away from the defaults — which is what building a
+        // fresh device used to give.
+        device.set_param(index, param.default);
     }
     true
 }

@@ -45,6 +45,7 @@ use std::collections::BTreeMap;
 
 use ronin_audio::arrangement::{ArrangementIndex, TrackAhead, MAX_POSITIONS};
 use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer, StockSlot};
+use ronin_dsp::device::PitchSet;
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
 use ronin_project::ops;
@@ -624,6 +625,14 @@ pub fn arrangement_index(
         // on the timeline. ⚠ Getting that conversion wrong would make `Guard`
         // open at the right offset into the wrong bar.
         let mut note_ons: Vec<u64> = Vec::new();
+        // ⛔⛔ **AND THE SPANS, because `Yield` asks what is SOUNDING.**
+        //
+        // ▶ A note-on says a note began; it does not say the note is still
+        // going. § 2 asks `Yield` for *"the pitch set every watched track is
+        // sounding"*, which is a question about spans — so both ends of every
+        // note are collected here and swept into change points below.
+        let mut edges: Vec<(u64, u8, bool)> = Vec::new();
+        let mut strikes: Vec<(u64, u8)> = Vec::new();
         for clip in &clips {
             let Some(source) = clip
                 .content
@@ -641,7 +650,26 @@ pub fn arrangement_index(
                 if into >= clip.length_ticks {
                     continue;
                 }
-                note_ons.push(clip.start_tick.saturating_add(into));
+                let at = clip.start_tick.saturating_add(into);
+                note_ons.push(at);
+                // ⛔ **The velocity beside the tick**, for `Rein`. ⚠ Kept in
+                // step with `note_ons` below, where the pair is sorted and
+                // deduplicated together — sorting one and not the other would
+                // give every note somebody else's velocity, which is the kind
+                // of wrong that still sounds like music.
+                strikes.push((at, note.velocity));
+                // ⚠ **Clipped to the clip**, not to the note: a note running
+                // past the end of a trimmed clip stops when the clip does,
+                // which is what a producer hears.
+                let end = into
+                    .saturating_add(note.length_ticks)
+                    .min(clip.length_ticks);
+                let until = clip
+                    .start_tick
+                    .saturating_add(end)
+                    .max(at.saturating_add(1));
+                edges.push((at, note.pitch, true));
+                edges.push((until, note.pitch, false));
             }
             if note_ons.len() > MAX_POSITIONS {
                 break;
@@ -652,16 +680,89 @@ pub fn arrangement_index(
         starts.dedup();
         note_ons.sort_unstable();
         note_ons.dedup();
+        // ⛔⛔ **THE VELOCITIES, IN THE SAME ORDER AS `note_ons`.**
+        //
+        // ⚠ `note_ons` is deduplicated — two notes of a chord share a tick —
+        // so the velocities have to be reduced the same way. The **hardest**
+        // note at a tick is the one that speaks for it: a chord is as loud as
+        // its loudest voice, and a mean would make a chord quieter than the
+        // single note that ends it.
+        strikes.sort_unstable();
+        let mut velocities: Vec<u8> = Vec::with_capacity(note_ons.len());
+        let mut at = 0;
+        for tick in &note_ons {
+            let mut hardest = 0;
+            while at < strikes.len() && strikes[at].0 < *tick {
+                at += 1;
+            }
+            while at < strikes.len() && strikes[at].0 == *tick {
+                hardest = hardest.max(strikes[at].1);
+                at += 1;
+            }
+            velocities.push(hardest);
+        }
+        // ⛔⛔ **THE OCCUPANCY TIMELINE**, swept from the note edges.
+        //
+        // ▶ **A running count per pitch, not a set of booleans.** Two notes of
+        // the same pitch overlapping is ordinary — a sustained chord with a
+        // repeated top note — and a set would have the first note's end switch
+        // the pitch off while the second was still sounding. ⚠ The count is
+        // what makes overlaps right, and it is why this is not three lines.
+        edges.sort_unstable_by_key(|(tick, pitch, on)| (*tick, *pitch, !*on));
+        let mut sounding = [0_u16; 128];
+        let mut occupancy: Vec<(u64, PitchSet)> = Vec::new();
+        let mut at = 0;
+        while at < edges.len() {
+            let tick = edges[at].0;
+            // ⚠ Every edge at this tick, before the set is written: a note
+            // ending exactly where another begins must not flicker.
+            while at < edges.len() && edges[at].0 == tick {
+                let (_, pitch, on) = edges[at];
+                let slot = usize::from(pitch).min(127);
+                if on {
+                    sounding[slot] = sounding[slot].saturating_add(1);
+                } else {
+                    sounding[slot] = sounding[slot].saturating_sub(1);
+                }
+                at += 1;
+            }
+            let mut set = PitchSet::new();
+            for (pitch, count) in sounding.iter().enumerate() {
+                if *count > 0 {
+                    #[allow(clippy::cast_possible_truncation)]
+                    set.insert(pitch as u8);
+                }
+            }
+            // ⚠ A change point that changes nothing is dropped: a binary search
+            // over duplicates is slower and answers the same thing.
+            if occupancy.last().map(|(_, last)| *last) != Some(set) {
+                occupancy.push((tick, set));
+            }
+            if occupancy.len() > MAX_POSITIONS {
+                break;
+            }
+        }
+
         // ⛔ **Cut short rather than unbounded, and it SAYS it was cut short.**
         // A device that stopped looking ahead two thirds of the way through a
         // long song would work in the verse and not in the outro, which is the
         // kind of failure nobody reports as a bug.
-        let exhausted = starts.len() > MAX_POSITIONS || note_ons.len() > MAX_POSITIONS;
+        let exhausted = starts.len() > MAX_POSITIONS
+            || note_ons.len() > MAX_POSITIONS
+            || occupancy.len() > MAX_POSITIONS;
         starts.truncate(MAX_POSITIONS);
         note_ons.truncate(MAX_POSITIONS);
+        // ⛔ **Truncated with it, not after it.** The two are read by index in
+        // `fill_pulse`; a velocities list longer than its note-ons is harmless
+        // and one shorter is silently wrong, so they are cut together and
+        // `the_velocities_line_up_with_the_note_ons` says so.
+        velocities.truncate(note_ons.len());
+        occupancy.truncate(MAX_POSITIONS);
 
         slot.clip_starts = starts.into_boxed_slice();
         slot.note_ons = note_ons.into_boxed_slice();
+        slot.velocities = velocities.into_boxed_slice();
+        slot.occupancy = occupancy.into_boxed_slice();
         slot.exhausted = exhausted;
     }
 
@@ -1088,5 +1189,39 @@ mod tests {
             "past the end of a one-slot bank"
         );
         assert_eq!(state.strips[1].meter, Some(0), "the master is still in it");
+    }
+
+    #[test]
+    fn the_velocities_line_up_with_the_note_ons() {
+        // ⛔⛔ **TWO PARALLEL LISTS ARE A PAIRING NOTHING CHECKS.**
+        //
+        // ▶ `fill_pulse` reads `velocities[index]` for `note_ons[index]`, so a
+        // list that was sorted differently, deduplicated differently or
+        // truncated at a different point gives every note somebody else's
+        // velocity — and the result still sounds like music, which is exactly
+        // why nobody would find it.
+        //
+        // ⚠ Walked over every track of a real index rather than a fixture, so
+        // a future edit to either list is measured against the other.
+        let (project, ids) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Midi, "Keys")]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let index = arrangement_index(&project, &projection, &mixer);
+        assert!(!ids.is_empty());
+        let mut walked = 0;
+        for track in index.tracks.iter() {
+            assert_eq!(
+                track.note_ons.len(),
+                track.velocities.len(),
+                "a track has {} note-ons and {} velocities",
+                track.note_ons.len(),
+                track.velocities.len()
+            );
+            walked += 1;
+        }
+        // ⛔ The presence half: an index with no tracks would pass the loop.
+        assert!(walked >= 2, "only {walked} tracks were walked");
     }
 }

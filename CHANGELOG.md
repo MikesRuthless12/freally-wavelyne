@@ -22,7 +22,67 @@ still untagged behind it.
 
 ### Added — Ronin's own devices (Phase 7)
 
-⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
+⛔⛔ **SIXTY-NINE OF THE SEVENTY-FIVE ARE BUILT**, including all twenty-eight
+core effects, every one of the sixteen note devices, and nine instruments.
+⚠ Six remain declared, and each is blocked on a seam rather than on DSP — they
+are listed by name under *What is not built* below, with what each one is
+waiting for.
+
+⛔ **The devices built since the roster last read fifty-four**, and the seams
+each one forced:
+
+- **`Filings`** — a grain cloud from one clip, sixty-four grains from a
+  preallocated pool. Its own gates found two defects before it shipped: the
+  summed grain envelopes were `Density × Grain Size` loud, so thickening a
+  cloud from forty grains a second to two hundred gained 14 dB; and a grain
+  sprayed past the end of its source fell silent at full envelope, measured
+  23 dB down.
+- **`Armory`** — eight zones of eight round-robins over a flat 128×128
+  key-by-velocity table built off the audio thread, so a note costs one index
+  and no arithmetic. Equal power at the seams, because two zones of a
+  multisample are different recordings and a linear crossfade between
+  uncorrelated sources dips 3 dB. The voice pool gained a real filter envelope
+  for it.
+- **`Sift`** — spectral noise removal at 4096/1024, which meant `Stft` had to
+  take its frame length at construction rather than from a crate constant.
+  Power-domain subtraction rather than magnitude: a tone 53 dB above the bed
+  loses 0.12 dB one way and less than a thousandth of a decibel the other.
+- **`Yield`** — keeps a part clear of another track's register. Needed a
+  cross-track pitch-occupancy seam: `Context` now carries a `&[PitchSet]`,
+  which is read-only and lock-free *by type* rather than by promise, plus three
+  lookahead horizons so its `Lookahead` control means something at 0, 1 and 2
+  beats.
+- **`Press`** — the MPE shaper, which needed `NoteMessage` to carry
+  `Pressure`, `Timbre` and `Bend`. Keyed by note rather than by channel,
+  because a member channel is a MIDI 1.0 transport detail. The sixteenth
+  simultaneous note is refused and counted, never stolen.
+- **`Ply`** — a harmoniser that follows the chord the arrangement actually
+  has. Three defects came out of its gates: the input pitch detector read the
+  loudest bin, which for a sung vowel is whichever partial the formants favour
+  — a voice on middle C was detected an octave and a fifth high; bin-rounding
+  left gaps when shifting up; and the dry path was not delayed to match the
+  wet, so at the default mix it was a comb filter whose declared latency the
+  graph would have compensated for by pulling the dry early.
+- **`Rein`** — an effect performed by a MIDI clip rather than an LFO. Needed
+  per-track velocity and note density in the arrangement index.
+- **`Muster`** — one part played by a section of up to twelve, every player's
+  timing, tuning, level and attack drawn once from the project seed and held.
+- **`Quiver`** — eight chains under one keyboard, half-open zones with an
+  equal-power fade.
+
+⛔⛔ **AND FOUR AUDIO-THREAD VIOLATIONS THE ALLOCATION GATE COULD NOT SEE.**
+It walked every built device with **no sample loaded and no note sounding**, so
+every sampler's read path and every instrument's voice loop had never once been
+under the counting allocator. It now loads a clip into every slot and strikes an
+eight-note chord twice, and it found four:
+
+- `Skin`, `Bronze` and `Sideband` each read `block.notes.to_owned()` — a `Vec`
+  allocated in the render callback on every block that carried a note.
+- `Crucible` loaded its engine from `process`, and the imported synth builds a
+  voice's modelled state the first time that voice is claimed — so the ninth
+  simultaneous note allocated in the callback.
+
+▶ **Previously:** all twenty-eight core effects, eleven of the sixteen note
 devices, four instruments and eleven of the seventeen signature devices —
 fifty-four of the seventy-five. ▶ The core 28 is the whole of what the
 specification calls "everything a producer needs to finish a record without
@@ -44,11 +104,169 @@ look authoritative.
 **Signature:** `Waypoint`, `Guard`, `Lantern`, `Feint`, `Wear`, `Gild`,
 `Skywave`, `Toll`, `Vault`, `Cleave`, `Strand`.
 
+### Fixed — three things only the shipped application could show
+
+⛔⛔ **`ronin-hostproc.exe` WAS IN NO INSTALLER, SO NO PLUGIN COULD EVER LOAD.**
+`tauri.conf.json` declared neither an `externalBin` nor a `bundle.resources`
+entry, and `target/release/` never contained the binary either — so every VST 3
+and every CLAP failed in the *release* application with
+
+```text
+…\target\release\ronin-hostproc.exe: The system cannot find the file specified. (os error 2)
+```
+
+▶ **This is the answer to "no plugin was ever loaded by it": none could be.**
+Phase 6's entire deliverable was dead in anything built with `tauri build`, and
+would have been dead in an installer a tester ran. It passed everywhere else
+because `cargo test`, `cargo run` and `scripts/host-conformance.mjs` all run out
+of `target/debug/`, where cargo had already put the binary beside them.
+⚠ Fixed with `scripts/build-hostproc.mjs`, an `externalBin` declaration, and
+`src-tauri/tests/the_bundle_carries_the_sandbox.rs` — which fails if the
+declaration, the path or the build step that produces the file ever come apart.
+Both installers were rebuilt and both grew by the compressed size of the binary.
+
+⛔⛔ **THE SIXTY-NINE STOCK DEVICES WERE STILL UNREACHABLE FROM THE BROWSER**, and
+this is the sixth instance of the same shape. `PluginScan::index()` correctly
+prepends the roster; `PluginScan::state()` cloned the raw scan **one layer
+below that fix** — and `plugins_state` is the only command the browser panel
+calls. So `device_rack`, `device_add` and `locate_for_load` all saw the roster,
+five gates called `index()` and passed, and a producer typing `vise` into the
+filter got nothing. ⚠ A pre-existing test asserted `state().index.plugins.len()
+== 1`, which had locked the defect in. The new gate goes through `state()`
+deliberately: **that is the function with a user on the other end.**
+
+⛔ **A control label and its status-bar hint were transposed in all eighteen
+catalogs.** `arrangement.metre` held the sentence and `hints.metre` held the
+word, so the arrangement toolbar drew a wrapped paragraph where a one-word label
+belongs. Both strings existed and both were translated, so the parity gate — which
+compares catalogs to each other — was green over eighteen identical mistakes.
+There is now a gate on the *shape*: every toolbar label must be shorter than the
+hint that explains it.
+
+### Fixed — `Rein` offered `Off` at index three
+
+⚠ `Params::on` answers `index >= 1`, so a control that offers `Off` anywhere but
+first reads as *on* to every device that asks. `Rein`'s `Target A` and
+`Target B` listed it last. ⛔ Caught by
+`every_switch_in_the_crate_reads_off_then_on`, which is a crate-wide invariant
+and not a naming preference — and which is exactly the kind of rule that only
+pays for itself when somebody adds the seventieth device at four in the morning.
+
+### Changed — three gates rebuilt a device for every setting, and one of them cost nineteen minutes
+
+⚠ **Sixty-nine devices cost more than fifty-four, and two of the new ones cost
+a great deal more.** `Sift` and `Ply` each run a 4 096-point transform per
+channel per hop; `Muster` hosts up to twelve synth engines and `Quiver` eight,
+and `SynthEngine::new` takes about a second. The gate suite went from three
+minutes to **over twenty-five, where it was killed rather than finishing** — and
+the first two attempts to make it affordable were aimed at the wrong thing.
+
+⛔⛔ **THE ACTUAL CAUSE WAS ONE SHAPE, IN THREE PLACES: A GATE THAT BUILT A
+FRESH DEVICE FOR EVERY SETTING IT TESTED.** None of the three properties has
+anything to do with construction — `set_param` reaches every setting, and
+`set_param`, `prepare` and `load_sample` all run **off** the audio thread. The
+constructions were pure overhead, and with engine-bearing instruments in the
+roster they became the whole runtime:
+
+| Gate | Constructions | Now |
+|---|---|---|
+| `no_device_makes_a_sound_out_of_silence` | 2 298 | **69** |
+| `every_device_survives_every_block_size_at_every_extreme` | 12 400 | **276** |
+| the audio-thread allocation gate | ~500 | **one per device** |
+
+⛔ **`silence_in_silence_out` was nineteen of those minutes on its own**, and it
+was the last test still running when the suite was killed — which is why the two
+earlier fixes below looked like they had achieved nothing.
+
+⚠ **Nothing asserted was weakened.** Every setting is still visited, in the
+same order, at every block size; each is `reset` before it renders; and each
+control is put back to its default before the next one moves, so every pass is
+still exactly one control away from the defaults — which is what building a
+fresh device used to give. ⚠ If anything the silence gate now checks *harder*:
+engines built lazily by an earlier setting stay built, so more of the device is
+running on nothing than before.
+
+⚠ **Two changes to the devices themselves, which were worth making anyway and
+which bought almost nothing on their own:**
+
+- **`Muster` builds only the players that will sound.** A section of four was
+  paying for twelve, in the product as well as in the suite; the rest are built
+  when `Players` rises, in `set_param`, which never runs on the audio thread.
+- **`Quiver` builds only the chains that can sound.** Seven of its eight open
+  silent with an empty zone, and a chain that cannot sound does not need an
+  engine.
+
+⚠ **A gate nobody can afford to run is a gate that gets skipped**, which is the
+same as not having it — and this project has seven defects on record that only a
+gate somebody actually ran would have caught.
+
+### Added — nothing in the suite had ever handed a device a short final block
+
+⛔⛔ **EVERY FRAME COUNT IN THE GATE SUITE WAS AN EXACT MULTIPLE OF ITS BLOCK
+SIZE.** 1 024 frames at a block of 64, 4 096 at 2 048, 8 192 at 64 in the silence
+gate — so across **seventy-five devices and four block sizes, not one device was
+ever asked to process a partial block.** A device that read `block` where it
+should have read `frames.min(block)` would have been green everywhere here.
+
+⚠ **The real engine produces short blocks constantly**: the end of a span, a
+loop boundary, a device's own latency compensation. This was found while cutting
+the suite's runtime, not by a failure — which is the uncomfortable part, because
+nothing was going to find it otherwise.
+
+⚠ `frames_for` now subtracts half a block, so **every block size ends on a
+partial one**, and `every_block_size_ends_on_a_short_block` asserts that property
+of the helper rather than trusting a comment — a block size added to `BLOCKS`
+that happened to divide evenly would otherwise put the suite back where it was,
+silently. ⚠ It is also about a fifth *cheaper*, which is the rare direction for
+a coverage fix.
+
+⚠ **The allocation gate is the third row of that table**, and it is the one
+that made the shape visible: teaching it to load a sample and strike a chord
+sent it from twenty seconds to over twenty minutes in a single commit. It is
+built once per device now, with every setting still visited in the same order
+and every warm-up block still in place — **64 seconds, and still red when a
+`Vec` is put back into `process`.**
+
+### Added — the seed can be re-rolled, and six devices woke up
+
+⛔⛔ **`ops::reroll_seed` HAD NO CALLER, AND THAT IS THE SEVENTH TIME.** The
+project's seed has been in the model since Phase 3; it rides with the
+arrangement index and reaches `Context::seed`; six devices draw every random
+decision from it. **Nothing in the interface could change it**, so each of those
+six had exactly one behaviour for the life of a project — and every gate that
+hand-made a `Context` was green over it, because a hand-made context can carry
+any seed it likes.
+
+⚠ There is now a **⚄ button on the arrangement toolbar**, beside the tempo,
+because a seed is a property of the song rather than of the machine. The new
+number is generated by the caller and passed into the operation, so a re-opened
+project sounds like the one that was saved: an operation that rolled its own
+randomness would not replay.
+
+### Changed — a modal blurs the session behind it
+
+⚠ Owner instruction: *"when any modal shows over the DAW, the background parts
+of the DAW should be blurred and only that modal should be visible."* A scrim
+alone leaves every fader and clip legible behind it. `backdrop-filter` on the
+scrim rather than a filter on the app root — a filter applies to a whole
+subtree and would have blurred the dialog too. ⚠ Measured on the shipped binary:
+the File Explorer's high-frequency energy falls from 7.18 to 3.94 with the
+dialog open.
+
 ### Added — every control, in every language (Phase 7)
 
-⛔⛔ **The panels speak all eighteen languages.** 319 distinct control labels
-across the 54 built devices, translated into every catalog Ronin ships — the
+⛔⛔ **The panels speak all eighteen languages.** 482 distinct control labels
+across the 69 built devices, translated into every catalog Ronin ships — the
 last thing in Phase 7 that was still English everywhere.
+
+⚠ **A label and its status-bar hint were transposed in all eighteen catalogs.**
+`arrangement.metre` held the sentence *"The project's time signature — how many
+beats a bar has, and what a beat is worth."* and `hints.metre` held the word
+*"Metre"*, so the arrangement toolbar drew a wrapped paragraph where a one-word
+label belongs. Nothing could have caught it: both strings existed, both were
+translated, and the parity gate compares catalogs to each other — every one of
+them was wrong in the same way. There is now a gate on the *shape*: a label is a
+word, a hint is a sentence.
 
 ▶ **Industry convention, which is not the same as translating everything.**
 `Gain`, `Attack`, `Release`, `Threshold`, `Ratio`, `Low Cut` stay as they are in
@@ -448,41 +666,52 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Twelve devices**: five instruments, five signature devices and two note
-  devices. ⚠ **Every core effect is built**, and every one of the twelve has a
-  written reason rather than a shrug. ⚠ It was twenty-one until the sample seam,
-  the note stream and the look-ahead were closed; what is left is blocked on
-  something a device genuinely cannot see.
-- **Five signature devices are blocked on things a device cannot see.** `Quarry`,
-  `Herald`, `Rein` and `Ply` read **other tracks'** audio or notes — the
-  look-ahead gives a device its own track's structure, not a neighbour's.
-  `Bevel` morphs between two full effect chains, and a device cannot contain a
-  device. ⚠ `Sift` is built: it needed a marked region of the timeline, which
-  is exactly what the look-ahead now carries.
+- **Six devices**: four audio effects, one instrument and one that plays
+  hardware. ⚠ **Every core effect and every note device is built.** It was
+  twenty-one before the sample seam, the note stream, the look-ahead, the
+  cross-track occupancy seam and the MPE seam were closed; what is left is
+  blocked on something a device genuinely cannot see, and each one says what.
+- **`Quarry`** compares this track's bands against **every other track's
+  audio**. The occupancy seam carries what other tracks are *playing* — their
+  notes — and not what they *sound like*: a per-track band-energy publication
+  is a different thing, and it has to be filled after each track renders rather
+  than before any of them do.
+- **`Herald`** builds its reverse tail from **audio that has not played yet**,
+  which means a worker thread rendering the next four bars of this track's
+  arrangement into a ring. Nothing in the graph renders ahead of the playhead;
+  the look-ahead carries structure, not sound.
+- **`Bevel`** morphs between **two full effect chains** at coefficient level.
+  A device can now contain another device's *engine* — `Quiver` holds eight and
+  `Muster` twelve — but a chain of arbitrary devices has nowhere to keep its
+  controls: a device's parameters are a flat `Vec<f64>`, and a nested chain's
+  would have to live inside it.
+- **`Ember`** *"plays back what this track just played"*, so it needs the
+  track's own **post-fader output** captured into a ring. The sample seam hands
+  a device a file; this needs a tap on the graph, which is the recording path's
+  shape and not the sample path's.
+- **`Salvage`** *"builds a drum kit from your own folders"*, which needs the
+  producer's library: it is blocked on the File Explorer, and Phase 8 is where
+  it comes off this list.
+- **`Outpost` plays external hardware** over a MIDI port with a measured audio
+  return. ⛔ **Ronin has no MIDI port I/O at all** — `ronin_audio::midi` exists
+  and nothing calls it — so this is blocked on a layer rather than on a device.
+- **`Rein` has no `Pressure Depth` control**, where § 2 lists one.
+  `ronin_project`'s stored note carries a pitch, a velocity, a release velocity
+  and a channel; poly pressure is not recorded, so the control would be a knob
+  with nothing behind it. ⚠ `NoteMessage::Pressure` exists as of `Press`, so
+  the DSP seam is there — what is missing is the stored note.
 - **`Strand` transposes by moving bins rather than with a phase vocoder**, where
   its specification asks for phase-continuous oscillators — so a transposed
-  partial lands on the nearest bin centre and is smeared rather than clean. It
-  runs at 1024 points where the specification asks for 4096, because the
-  transform is shared with `Cleave`, whose transient work needs the shorter
-  window and two window sizes would be two overlap-adds.
-- ✅ **The sample seam is built, and five of those seven instruments with it.**
-  `Flint`, `Armory`, `Bench`, `Hammer` and `Filings` play files through one
-  pooled voice. ⚠ **`Ember` and `Salvage` are still `Declared`, and neither for
-  want of the seam.** `Ember` *"plays back what this track just played"*, so it
-  needs the track's own recorded audio rather than a file — the seam hands a
-  device a sample, not a capture of its own input. `Salvage` *"builds a drum kit
-  from your own folders"*, which needs the producer's library: it is blocked on
-  the File Explorer, and Phase 8 is where it comes off this list.
-- **`Quiver` and `Muster` wrap other instruments**, and a device cannot contain a
-  device. **`Outpost` plays external hardware** and needs a MIDI port and an
-  audio return, neither of which reaches a device.
-- **Two note devices are blocked rather than unwritten, and for two different
-  reasons.** `Yield` *"keeps a part clear of another track's register"*, and a
-  device sees its own track and no other. `Press` rewrites pressure,
-  timbre and pitch bend, and the note message a device receives has no variant
-  for any of them; it is blocked on the message type, not on anybody's time.
-  ⚠ `Weave`, `Revoice` and `Tread` are built — they needed the arrangement's
-  structure, which the look-ahead now supplies.
+  partial lands on the nearest bin centre and is smeared rather than clean.
+  ⚠ It runs at 1024 points where the specification asks for 4096. `Stft` now
+  takes its frame length at construction — `Sift` and `Ply` both run at 4096 —
+  so this is a re-measurement rather than a limitation, and it has not been
+  done.
+- **`Sift`'s bottom octave comes down 8.4 dB of a set 12**, where every band
+  from 63 Hz to 16 kHz lands within half a decibel. At a 4096-point frame the
+  octave from 22 to 45 Hz is three bins, and § 2's own 64-frame average is 1.4
+  seconds — too short for the bottom of a real noise bed to repeat. The gate
+  asserts what it actually does and says why.
 - **`Hone` and `Stack` take their key from their own panel**, where the
   specification also offers the project key and the chord track as sources. Both
   need the project, so neither is offered rather than being offered and inert.

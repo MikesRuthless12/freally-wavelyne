@@ -109,6 +109,12 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "filings" => Box::new(instrument::Filings::new(spec)),
         "armory" => Box::new(instrument::Armory::new(spec)),
         "sift" => Box::new(spectral::Sift::new(spec)),
+        "yield" => Box::new(note::Yield::new(spec)),
+        "press" => Box::new(note::Press::new(spec)),
+        "ply" => Box::new(spectral::Ply::new(spec)),
+        "rein" => Box::new(timeline::Rein::new(spec)),
+        "muster" => Box::new(instrument::Muster::new(spec)),
+        "quiver" => Box::new(instrument::Quiver::new(spec)),
         _ => return None,
     })
 }

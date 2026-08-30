@@ -84,6 +84,9 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // somebody translates the key properly.
   'editor.keys.octaves': ['fr'],
   'editor.keys.range': ['fr'],
+  // ⚠ `Action` is the French word too — same Latin root, and it is what a
+  // French DAW panel says.
+  'controlLabels.action': ['fr'],
   'controlLabels.accent': ['fr', 'nl'],
   'controlLabels.detune': ['id'],
   'controlLabels.pad10Choke': ['de'],
@@ -118,6 +121,30 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.absorption': ['de', 'fr'],
   'controlLabels.air': ['fr'],
   'controlLabels.attack': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  // ⚠ **`Bend`, `Timbre` and `Zone` are MPE's own vocabulary**, and the MPE
+  // specification is in English. Cubase, Bitwig and Logic all say "Bend" on
+  // their German, Spanish and French panels, and a producer setting up an
+  // Expressive E or a Seaboard has read the word in every manual they own.
+  // ⛔ `Tonhöhenbeugung` is correct German and would leave them looking for
+  // the control they came for.
+  'controlLabels.bend1': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  'controlLabels.bend2': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  'controlLabels.bend3': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  'controlLabels.bend4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  // ⚠ `Timbre` came into English from French and went on into Spanish,
+  // Portuguese, Dutch and Indonesian unchanged.
+  'controlLabels.timbre1': ['es', 'fr', 'id', 'nl', 'pt-BR'],
+  'controlLabels.timbre2': ['es', 'fr', 'id', 'nl', 'pt-BR'],
+  'controlLabels.timbre3': ['es', 'fr', 'id', 'nl', 'pt-BR'],
+  'controlLabels.timbre4': ['es', 'fr', 'id', 'nl', 'pt-BR'],
+  'controlLabels.zone': ['de', 'fr', 'nl'],
+  // ⚠ `Formant` is the phonetics term, and phonetics wrote it in Latin. Every
+  // one of these languages uses it unchanged in an acoustics textbook.
+  'controlLabels.formant': ['de', 'fr', 'nl', 'pl', 'tr', 'vi'],
+  // ⚠ `Target` is the word Indonesian uses — an English loan that is standard
+  // in Indonesian technical writing.
+  'controlLabels.targetA': ['id'],
+  'controlLabels.targetB': ['id'],
   'controlLabels.balance': ['de', 'es', 'fr'],
   'controlLabels.band1Gain': ['de', 'id', 'nl', 'tr'],
   'controlLabels.band1Q': ['de', 'id', 'nl', 'tr'],
@@ -660,6 +687,55 @@ describe('catalog parity', () => {
       }
     });
   }
+});
+
+describe('a control label and its status-bar hint', () => {
+  // ⛔⛔ **THEY WERE TRANSPOSED, IN ALL EIGHTEEN CATALOGS, AND SHIPPED.**
+  //
+  // ▶ `arrangement.metre` held *"The project's time signature — how many beats
+  // a bar has, and what a beat is worth."* and `hints.metre` held *"Metre"*.
+  // So the arrangement toolbar drew a wrapped sentence where a one-word label
+  // belongs, and the status bar said "Metre" where the sentence belongs — the
+  // owner found it by looking at the running application.
+  //
+  // ⚠ **Nothing could have caught it before this.** Both strings existed, both
+  // were translated, the parity gate compared catalogs to each other and every
+  // one of them was wrong in the same way. What distinguishes them is not
+  // presence but SHAPE: a label is a word, a hint is a sentence.
+  //
+  // ⚠ **English only, on purpose.** The gate is about length, and length is
+  // not comparable across scripts — a Japanese hint is legitimately shorter
+  // than an English label. The other seventeen inherit the structure through
+  // `has exactly the same keys as English`.
+  it('gives every hint a longer string than the label it explains', () => {
+    const pairs = [...english.keys()]
+      .filter((key) => key.startsWith('hints.'))
+      .map((key) => key.slice('hints.'.length))
+      .filter((name) => english.has(`arrangement.${name}`));
+
+    // ⛔ The presence half: a gate over an empty list is green for ever.
+    expect(pairs.length).toBeGreaterThan(4);
+
+    for (const name of pairs) {
+      const label = english.get(`arrangement.${name}`) ?? '';
+      const hint = english.get(`hints.${name}`) ?? '';
+      expect(
+        hint.length,
+        `hints.${name} (${hint}) should explain arrangement.${name} (${label}), not the other way round`,
+      ).toBeGreaterThan(label.length);
+    }
+  });
+
+  it('keeps every toolbar label short enough to sit beside its control', () => {
+    // ⚠ **A label that wraps is the visible symptom**, and it is what the
+    // owner actually saw. Twenty characters is comfortably more than any real
+    // one — `Snap`, `Tempo`, `Metre` — and far less than a sentence.
+    for (const [key, value] of english) {
+      if (!key.startsWith('arrangement.')) continue;
+      if (!english.has(`hints.${key.slice('arrangement.'.length)}`)) continue;
+      expect(value.length, `${key} is a sentence, not a label: ${value}`).toBeLessThan(24);
+    }
+  });
 });
 
 describe('the registries', () => {

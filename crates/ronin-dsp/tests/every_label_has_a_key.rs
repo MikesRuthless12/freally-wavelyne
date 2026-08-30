@@ -97,9 +97,29 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
     // ▶ 397 → 402 on 2026-08-29: `Sift`, whose ten controls needed five —
     // `Learn`, `Reduction`, `Oversubtract`, `Spectral Floor` and `Smoothing`.
     // Translated in the same commit.
+    //
+    // ▶ 402 → 417 on 2026-08-29: `Yield`, whose seventeen controls needed
+    // fifteen — its eight watch slots and the seven that shape what it does
+    // with what they say. Translated in the same commit.
+    //
+    // ▶ 417 → 434 on 2026-08-29: `Press`, whose twenty controls needed
+    // seventeen — three four-point curves and the five that shape how they are
+    // sent. Translated in the same commit.
+    //
+    // ▶ 434 → 439 on 2026-08-29: `Ply`, whose ten controls needed five — its
+    // `Lookahead` is `Yield`'s, spelled the same way on purpose.
+    //
+    // ▶ 439 → 444 on 2026-08-29: `Rein`, whose ten controls needed five.
+    //
+    // ▶ 444 → 449 on 2026-08-30: `Muster`, whose eleven controls needed five —
+    // its `Engine` is `Crucible`'s and its `Timing Spread` was already there.
+    //
+    // ▶ 449 → 482 on 2026-08-30: `Quiver`, whose thirty-five controls needed
+    // thirty-three — eight chains of four, and the zone fade.
+    // Translated in the same commit.
     assert_eq!(
         labels().len(),
-        402,
+        482,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

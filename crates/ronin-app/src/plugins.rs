@@ -110,7 +110,21 @@ impl PluginScan {
         scan
     }
 
-    /// Everything the panel draws.
+    /// ⛔⛔ **EVERYTHING THE PANEL DRAWS — AND THE ROSTER IS PART OF IT.**
+    ///
+    /// ▶ **The sixth instance of this project's own defect, and the closest
+    /// one yet.** Phase Gate 7 found the seventy-five stock devices
+    /// unreachable and fixed [`Self::index`] to prepend them. This function
+    /// cloned `self.index` **directly**, one layer below that fix — and
+    /// `plugins_state` is the ONLY command the browser panel calls. So
+    /// `device_rack`, `device_add` and `locate_for_load` all saw the roster,
+    /// five gates in `plugins::browser` called `index()` and passed, and a
+    /// producer typing `vise` into the filter got nothing.
+    ///
+    /// ⚠ **The lesson is which door a gate knocks on.** Every gate that
+    /// existed asked `index()`, which was right; nothing asked the thing the
+    /// panel asks. `the_browser_panel_sees_the_stock_roster` now goes through
+    /// `state()`, because that is the function with a user on the other end.
     #[must_use]
     pub fn state(&self) -> PluginsState {
         let paths = self.paths.lock().ok();
@@ -125,11 +139,8 @@ impl PluginScan {
                 ronin_host::paths::MAX_USER_FOLDERS.saturating_sub(used),
             )
             .unwrap_or(0),
-            index: self
-                .index
-                .lock()
-                .map(|index| index.clone())
-                .unwrap_or_default(),
+            // ⛔ `index()`, not the raw field — see this function's note.
+            index: self.index(),
             scanning: self.progress.lock().ok().and_then(|slot| slot.clone()),
         }
     }
@@ -699,6 +710,44 @@ mod browser {
     use ronin_host::device::PluginFormat;
 
     #[test]
+    fn the_panel_sees_the_roster_through_the_command_it_actually_calls() {
+        // ⛔⛔ **THE SIXTH INSTANCE, AND THE GATE THAT WOULD HAVE CAUGHT IT.**
+        //
+        // ▶ Every gate below asks `PluginScan::index()`. That function was
+        // correct. `PluginsState`, which is what `plugins_state` returns and
+        // what the browser panel is drawn from, cloned the raw scan instead —
+        // so five green gates sat above a panel with nothing in it, and a
+        // producer typing `vise` into the filter got no result.
+        //
+        // ⚠ **This one goes through `state()` on purpose.** A gate that knocks
+        // on a different door than the user does is a gate that can be green
+        // over a broken product, which is the failure this whole module exists
+        // to record. ⛔ If a seventh layer is ever added between `state()` and
+        // the panel, this gate moves down to it rather than a new one being
+        // written above it.
+        let state = PluginScan::default().state();
+        for spec in ronin_dsp::registry::ALL {
+            assert!(
+                state
+                    .index
+                    .plugins
+                    .iter()
+                    .any(|plugin| plugin.descriptor.identity.uid == spec.type_id),
+                "{} is not in what the panel is handed",
+                spec.name
+            );
+        }
+        // ⚠ And the count, so a future merge that dropped the scan would show
+        // up here as well as in `the_roster_comes_first_and_the_scan_is_not_lost`.
+        assert_eq!(
+            state.index.plugins.len(),
+            ronin_dsp::registry::ALL.len(),
+            "a default scan has found nothing, so the panel should hold exactly \
+             the roster"
+        );
+    }
+
+    #[test]
     fn every_device_in_the_roster_is_in_the_browser() {
         // ⛔ **Including the twenty-one that are declared and not built.** The
         // specification says they appear *"named and greyed, with no controls at
@@ -1193,7 +1242,21 @@ mod tests {
         let index = index_of(vec![descriptor("Nova", "nova", PluginFormat::Clap)]);
         let scan = PluginScan::restored(paths, index);
         let state = scan.state();
-        assert_eq!(state.index.plugins.len(), 1);
+        // ⛔⛔ **THIS ASSERTION USED TO READ `1`, AND THAT IS THE WHOLE STORY.**
+        // It was written against `state()` cloning the raw scan, so it locked
+        // in the defect: the panel showing ONLY what was scanned looked correct
+        // to this gate for a whole phase. ⚠ The roster comes first and the
+        // scan is kept, so what the panel is handed is both.
+        assert_eq!(
+            state.index.plugins.len(),
+            ronin_dsp::registry::ALL.len() + 1,
+            "the panel should be handed the roster AND the one scanned plugin"
+        );
+        assert!(state
+            .index
+            .plugins
+            .iter()
+            .any(|plugin| plugin.descriptor.identity.uid == "nova"));
         assert!(state
             .folders
             .iter()

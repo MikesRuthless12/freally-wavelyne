@@ -62,4 +62,14 @@ reductionDb: number | null,
  * ⛔ **What it last measured the correlation to be**, `-1.0 ..= 1.0`, or
  * `None`. See `ronin_dsp::device::StockDevice::correlation`.
  */
-correlation: number | null, };
+correlation: number | null, 
+/**
+ * ⛔ **How many notes it has moved**, or `None`. See
+ * `ronin_dsp::device::StockDevice::moved_notes`.
+ */
+movedNotes: number | null, 
+/**
+ * ⛔ **How many notes it refused for want of a voice**, or `None`. See
+ * `ronin_dsp::device::StockDevice::voice_overflow`.
+ */
+voiceOverflow: number | null, };

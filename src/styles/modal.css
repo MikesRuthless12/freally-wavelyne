@@ -19,6 +19,35 @@
   /* ⚠ Not `--color-bg` at an opacity: the ground behind a modal has to darken
    * in **both** themes, and the light theme's background is nearly white. */
   background: rgb(0 0 0 / 45%);
+  /* ⛔⛔ **THE DAW BEHIND A MODAL IS BLURRED, NOT JUST DARKENED.**
+   *
+   * ▶ Owner instruction, 2026-08-29: *"when any modal shows over the DAW, the
+   * background parts of the DAW should be blurred and only that modal should be
+   * visible"*. A scrim alone leaves every fader, every clip and every knob
+   * legible behind it, so the eye keeps reading the arrangement instead of the
+   * dialog it is being asked to answer.
+   *
+   * ⚠ **On the scrim, not on the app root.** Blurring the root would blur the
+   * modal too — a filter applies to a whole subtree — and moving the modal out
+   * of that subtree would take it out of the theme. `backdrop-filter` filters
+   * what is BEHIND this element and leaves its own children alone, which is
+   * exactly the distinction.
+   *
+   * ⚠ The saturation drop goes with the blur: a blurred but fully saturated
+   * arrangement still pulls the eye with colour. */
+  backdrop-filter: blur(6px) saturate(0.7);
+  -webkit-backdrop-filter: blur(6px) saturate(0.7);
+}
+
+/* ⚠ **A viewer who has asked for less motion still gets the separation.**
+ * `backdrop-filter` is not motion, but it is a heavy compositing effect on a
+ * low-powered machine, and the scrim alone already says "this is modal". */
+@media (prefers-reduced-motion: reduce) {
+  .ronin-modal-scrim {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgb(0 0 0 / 62%);
+  }
 }
 
 .ronin-modal {

@@ -67,3 +67,4 @@ Thumbs.db
 # files here too. None of it is Ronin's to commit — and somebody else's `.vst3`
 # in a public repository is a redistribution nobody agreed to.
 /plugins/
+src-tauri/binaries/

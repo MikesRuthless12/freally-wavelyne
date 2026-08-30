@@ -933,19 +933,41 @@ fn no_stock_device_allocates_while_it_is_processing() {
         settings.push(spec.params.iter().map(|p| p.max).collect());
         settings.push(spec.params.iter().map(|p| p.min).collect());
 
+        // ⛔⛔ **BUILT ONCE PER DEVICE, NOT ONCE PER SETTING.**
+        //
+        // ▶ **The gate measures `process`, and only `process`.** `set_param`,
+        // `prepare` and `load_sample` all run off the audio thread and are all
+        // entitled to allocate — so rebuilding the device for every setting was
+        // paying full construction cost for something the counter never sees.
+        //
+        // ⚠ **It was not free.** `Muster` constructs and primes twelve synth
+        // engines in `prepare` and `Quiver` eight; at twenty-four settings each
+        // that is nearly five hundred engine constructions, and this test went
+        // from twenty seconds to over twenty minutes. ⛔ A gate nobody can
+        // afford to run is a gate that gets skipped, which is the same as not
+        // having it.
+        //
+        // ⚠ **Every setting is still visited, in the same order**, and each one
+        // still gets its own warm-up block before the counter arms — so a
+        // device that allocates on the first block after a parameter change is
+        // still caught.
+        let Some(mut device) = registry::build(spec.type_id, 48_000.0, BLOCK) else {
+            continue;
+        };
+        // ⛔ **Every slot filled.** A device with a slot and nothing in it takes
+        // an early return, which is exactly the path that was being measured
+        // before this gate learned to load one.
+        for slot in 0..spec.samples.len() {
+            device.load_sample(slot, Some(std::sync::Arc::clone(&clip)));
+        }
+
         for values in settings {
-            let Some(mut device) = registry::build(spec.type_id, 48_000.0, BLOCK) else {
-                continue;
-            };
             for (index, value) in values.iter().enumerate() {
                 device.set_param(index, *value);
             }
-            // ⛔ **Every slot filled.** A device with a slot and nothing in it
-            // takes an early return, which is exactly the path that was being
-            // measured before.
-            for slot in 0..spec.samples.len() {
-                device.load_sample(slot, Some(std::sync::Arc::clone(&clip)));
-            }
+            // ⚠ **Reset between settings**, so a voice left ringing by the
+            // previous pass is not what the next one measures.
+            device.reset();
             // ⚠ Built, set and WARMED before the counter is armed: a device is
             // entitled to allocate in `prepare` and on its first block, and a
             // smoother reaching its target is not an allocation either way.

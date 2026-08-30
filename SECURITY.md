@@ -47,6 +47,18 @@ sandbox that is not there. An escape from a *real* one is what we would have to
 build first for the phrase to mean anything more, and this section will say so
 when it does.
 
+⚠ **The installer carries a second executable, and you should know its
+name.** From Phase 7 `ronin-hostproc.exe` is packaged beside the application as
+a Tauri sidecar, so an installed copy contains **two** Ronin binaries rather
+than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
+plugin could load in a released build, and is why the packaging is now asserted
+by a test rather than assumed. If your endpoint protection flags a child process
+spawning from Ronin's install directory, that child is this binary; it is
+started only when you load a plugin, and it is the thing the paragraphs above
+describe. ⚠ It is signed and shipped by us on the same terms as the
+application — anything of that name found **outside** Ronin's install directory
+did not come from us, and is worth reporting.
+
 ⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can
 call is a command that must not be persuaded to do something the person at the
