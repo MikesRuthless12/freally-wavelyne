@@ -702,6 +702,7 @@
     "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
     "drumGrid": "Clique num passo para colocar um golpe; arraste para preencher uma linha. Uma passada é um desfazer.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
+    "foldersPick": "Abre um seletor. Só as pastas que você escolher são navegáveis.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
     "marker": "Coloca um marcador nomeado onde está o cursor de reprodução.",
@@ -712,6 +713,11 @@
     "panel": "Mostrar ou ocultar {{region}}. {{chord}}",
     "pianoRoll": "Desenhe e edite as notas deste clipe. Clique duas vezes em outro clipe para abri-lo.",
     "play": "Iniciar a reprodução.",
+    "previewForward": "Toca para frente, a partir do começo.",
+    "previewHear": "Ouve este dispositivo antes de adicioná-lo a uma faixa.",
+    "previewLoop": "Repete até você desligar isto.",
+    "previewPlay": "Toca o que está carregado, e para.",
+    "previewReverse": "Toca de trás para frente, a partir do fim.",
     "recentClear": "Esvaziar esta lista. Ela registra o que você vem fazendo.",
     "recentForget": "Tirar este projeto da lista. O arquivo não é tocado.",
     "recentOpen": "Abrir este projeto.",
@@ -1040,5 +1046,26 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "preview": {
+    "empty": "Escolha um dispositivo ou um sample para ouvi-lo.",
+    "forward": "Tocar para frente",
+    "hear": "Ouvir",
+    "loop": "Loop",
+    "needsSample": "Este instrumento fica mudo até você carregar um sample nele.",
+    "nothing": "Nada carregado",
+    "play": "Reproduzir",
+    "reverse": "Tocar de trás para frente",
+    "stop": "Parar",
+    "unreadable": "Não foi possível ler esse arquivo.",
+    "waveform": "Forma de onda"
+  },
+  "folders": {
+    "none": "Nenhuma pasta escolhida. Escolha uma para navegar pelos seus samples.",
+    "nothingHere": "Nenhum arquivo de áudio nesta pasta.",
+    "pick": "Escolher pasta",
+    "pickWhy": "Escolha uma pasta de samples para navegar.",
+    "title": "Pastas",
+    "up": "Acima"
   }
 }

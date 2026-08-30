@@ -524,7 +524,7 @@ pub struct DeviceSpec {
 /// one gets the pitch its voice is tuned around and just enough tail to hear it
 /// ring out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../src/bindings/")]
+#[ts(export, export_to = "../../../src/bindings/")]
 pub struct Audition {
     /// The MIDI note to sound. ⚠ 60 is middle C.
     pub note: u8,

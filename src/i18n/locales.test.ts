@@ -82,6 +82,12 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // exists to make impossible: the exemption is one line, it names the locale,
   // and `has no SAME_AS_ENGLISH entry that is no longer true` deletes it the day
   // somebody translates the key properly.
+  // ⚠ **`Loop` is the word Italian and Brazilian Portuguese producers use.**
+  // Both markets' own DAWs say it, and a `Ciclo` or a `Laço` button would be
+  // correct dictionary work and wrong for somebody who has looped a bar in
+  // every other program they own. ⛔ The other fifteen catalogues translate it,
+  // including Spanish and French, because those markets did not borrow it.
+  'preview.loop': ['it', 'pt-BR'],
   'editor.keys.octaves': ['fr'],
   'editor.keys.range': ['fr'],
   // ⚠ `Action` is the French word too — same Latin root, and it is what a

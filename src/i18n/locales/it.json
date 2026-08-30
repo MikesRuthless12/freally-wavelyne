@@ -702,6 +702,7 @@
     "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
     "drumGrid": "Clicca un passo per un colpo; trascina per riempire una riga. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
+    "foldersPick": "Apre un selettore. Si sfogliano solo le cartelle che scegli.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
     "marker": "Colloca un marcatore con un nome dove si trova la testina.",
@@ -712,6 +713,11 @@
     "panel": "Mostra o nascondi {{region}}. {{chord}}",
     "pianoRoll": "Disegna e modifica le note di questo clip. Fai doppio clic su un altro clip per aprirlo.",
     "play": "Avvia la riproduzione.",
+    "previewForward": "Lo riproduce in avanti, dall'inizio.",
+    "previewHear": "Ascolta questo dispositivo prima di aggiungerlo a una traccia.",
+    "previewLoop": "Lo ripete finché non lo disattivi.",
+    "previewPlay": "Riproduce ciò che è caricato, e lo ferma.",
+    "previewReverse": "Lo riproduce al contrario, dalla fine.",
     "recentClear": "Svuota questo elenco. È il registro di ciò su cui hai lavorato.",
     "recentForget": "Togli questo progetto dall'elenco. Il file resta intatto.",
     "recentOpen": "Apri questo progetto.",
@@ -1040,5 +1046,26 @@
     "maximize": "Ingrandisci",
     "minimize": "Riduci a icona",
     "restore": "Ripristina"
+  },
+  "preview": {
+    "empty": "Scegli un dispositivo o un sample per ascoltarlo.",
+    "forward": "Riproduci in avanti",
+    "hear": "Ascolta",
+    "loop": "Loop",
+    "needsSample": "Questo strumento resta muto finché non ci carichi un sample.",
+    "nothing": "Niente caricato",
+    "play": "Riproduci",
+    "reverse": "Riproduci al contrario",
+    "stop": "Ferma",
+    "unreadable": "Non è stato possibile leggere quel file.",
+    "waveform": "Forma d'onda"
+  },
+  "folders": {
+    "none": "Nessuna cartella scelta. Scegline una per sfogliare i tuoi sample.",
+    "nothingHere": "Nessun file audio in questa cartella.",
+    "pick": "Scegli cartella",
+    "pickWhy": "Scegli una cartella di sample da sfogliare.",
+    "title": "Cartelle",
+    "up": "Su"
   }
 }

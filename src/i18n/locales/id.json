@@ -702,6 +702,7 @@
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
+    "foldersPick": "Membuka pemilih folder. Hanya folder pilihanmu yang bisa dijelajahi.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
     "marker": "Letakkan penanda bernama di posisi playhead.",
@@ -712,6 +713,11 @@
     "panel": "Tampilkan atau sembunyikan {{region}}. {{chord}}",
     "pianoRoll": "Gambar dan sunting not di dalam klip ini. Klik dua kali klip lain untuk membukanya.",
     "play": "Mulai pemutaran.",
+    "previewForward": "Memutarnya maju, dari awal.",
+    "previewHear": "Mendengar perangkat ini sebelum kamu menambahkannya ke trek.",
+    "previewLoop": "Mengulanginya sampai kamu mematikan ini.",
+    "previewPlay": "Memutar yang dimuat, dan menghentikannya.",
+    "previewReverse": "Memutarnya mundur, dari akhir.",
     "recentClear": "Kosongkan daftar ini. Ini catatan apa yang sedang kamu kerjakan.",
     "recentForget": "Keluarkan proyek ini dari daftar. Berkasnya tidak disentuh.",
     "recentOpen": "Buka proyek ini.",
@@ -1040,5 +1046,26 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
+  },
+  "preview": {
+    "empty": "Pilih perangkat atau sampel untuk mendengarnya.",
+    "forward": "Putar maju",
+    "hear": "Dengarkan",
+    "loop": "Ulang",
+    "needsSample": "Instrumen ini diam sampai kamu memuat sampel ke dalamnya.",
+    "nothing": "Belum ada yang dimuat",
+    "play": "Putar",
+    "reverse": "Putar mundur",
+    "stop": "Hentikan",
+    "unreadable": "Berkas itu tidak bisa dibaca.",
+    "waveform": "Bentuk gelombang"
+  },
+  "folders": {
+    "none": "Belum ada folder dipilih. Pilih satu untuk menjelajahi sampelmu.",
+    "nothingHere": "Tidak ada berkas audio di folder ini.",
+    "pick": "Pilih folder",
+    "pickWhy": "Pilih folder sampel untuk dijelajahi.",
+    "title": "Folder",
+    "up": "Naik"
   }
 }

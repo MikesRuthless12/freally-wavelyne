@@ -702,6 +702,7 @@
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
+    "foldersPick": "Otwiera wybór folderu. Przeglądać można tylko wybrane foldery.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
     "marker": "Umieszcza nazwany znacznik w miejscu głowicy.",
@@ -712,6 +713,11 @@
     "panel": "Pokaż lub ukryj: {{region}}. {{chord}}",
     "pianoRoll": "Rysuj i edytuj nuty w tym klipie. Kliknij dwukrotnie inny klip, aby go otworzyć.",
     "play": "Rozpocznij odtwarzanie.",
+    "previewForward": "Odtwarza do przodu, od początku.",
+    "previewHear": "Słucha tego urządzenia, zanim dodasz je do ścieżki.",
+    "previewLoop": "Powtarza, dopóki tego nie wyłączysz.",
+    "previewPlay": "Odtwarza to, co wczytane, i zatrzymuje.",
+    "previewReverse": "Odtwarza wstecz, od końca.",
     "recentClear": "Opróżnij tę listę. To zapis tego, nad czym pracowałeś.",
     "recentForget": "Usuń ten projekt z listy. Sam plik pozostaje nietknięty.",
     "recentOpen": "Otwórz ten projekt.",
@@ -1040,5 +1046,26 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
+  },
+  "preview": {
+    "empty": "Wybierz urządzenie lub sampel, żeby go usłyszeć.",
+    "forward": "Odtwarzaj do przodu",
+    "hear": "Posłuchaj",
+    "loop": "Pętla",
+    "needsSample": "Ten instrument milczy, dopóki nie wczytasz do niego sampla.",
+    "nothing": "Nic nie wczytano",
+    "play": "Odtwórz",
+    "reverse": "Odtwarzaj wstecz",
+    "stop": "Zatrzymaj",
+    "unreadable": "Nie udało się odczytać tego pliku.",
+    "waveform": "Kształt fali"
+  },
+  "folders": {
+    "none": "Nie wybrano folderu. Wybierz jeden, aby przeglądać swoje sample.",
+    "nothingHere": "Brak plików dźwiękowych w tym folderze.",
+    "pick": "Wybierz folder",
+    "pickWhy": "Wybierz folder z samplami do przeglądania.",
+    "title": "Foldery",
+    "up": "W górę"
   }
 }

@@ -37,7 +37,10 @@ import {
   usePlugins,
   useRack,
 } from '../../state/plugins';
+import { previewDevice } from '../../state/preview';
 import { useMixer } from '../../state/seam';
+import { FolderBrowser } from './FolderBrowser';
+import { PreviewPlayer } from './PreviewPlayer';
 
 /**
  * ⛔ **What each format is called on a card**, and it is never translated —
@@ -194,6 +197,30 @@ export function PluginsTab() {
               </span>
               <span className="ronin-plugin-name">{plugin.descriptor.identity.name}</span>
               <span className="ronin-plugin-vendor">{plugin.descriptor.identity.vendor}</span>
+              {/* ⛔ **Hear it before adding it.** ▶ Only Ronin's own devices
+                  can demonstrate themselves — a hosted plugin would have to be
+                  instantiated in the sandbox and given a note, which is a
+                  process spawn per row and is not what a browser should do on a
+                  click. ⚠ Said by its absence rather than by a disabled button
+                  on every VST: a control that is never enabled is noise. */}
+              {plugin.descriptor.format === 'stock' ? (
+                <button
+                  type="button"
+                  className="ronin-plugin-preview"
+                  data-testid={`plugin-preview-${plugin.descriptor.identity.uid}`}
+                  title={t('preview.hear')}
+                  aria-label={t('preview.hear')}
+                  data-hint={t('hints.previewHear')}
+                  onClick={() => {
+                    void previewDevice(
+                      plugin.descriptor.identity.uid,
+                      plugin.descriptor.identity.name,
+                    );
+                  }}
+                >
+                  ▶
+                </button>
+              ) : null}
               <button
                 type="button"
                 data-testid={`plugin-add-${plugin.descriptor.identity.uid}`}
@@ -213,6 +240,12 @@ export function PluginsTab() {
           ))}
         </ul>
       )}
+
+      {/* ⛔ **Below the File Explorer**, as asked. ▶ One player for the whole
+          browser: the transport and the waveform have somewhere to live, and
+          only one sound can be auditioning at a time anyway. */}
+      <FolderBrowser />
+      <PreviewPlayer />
 
       {(state?.index.blocked.length ?? 0) > 0 ? (
         <section className="ronin-plugins-blocked" data-testid="plugins-blocked">

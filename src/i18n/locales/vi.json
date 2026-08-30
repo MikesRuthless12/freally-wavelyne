@@ -702,6 +702,7 @@
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
     "drumGrid": "Nhấp một bước để đặt tiếng gõ; kéo ngang để lấp đầy một hàng. Một lượt kéo là một lần hoàn tác.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
+    "foldersPick": "Mở hộp chọn thư mục. Chỉ duyệt được thư mục bạn đã chọn.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
     "marker": "Đặt một điểm đánh dấu có tên tại vị trí đầu phát.",
@@ -712,6 +713,11 @@
     "panel": "Hiện hoặc ẩn {{region}}. {{chord}}",
     "pianoRoll": "Vẽ và sửa các nốt trong clip này. Nhấp đúp clip khác để mở nó.",
     "play": "Bắt đầu phát.",
+    "previewForward": "Phát xuôi, từ đầu.",
+    "previewHear": "Nghe thiết bị này trước khi bạn thêm nó vào một track.",
+    "previewLoop": "Lặp lại cho tới khi bạn tắt cái này.",
+    "previewPlay": "Phát thứ đang nạp, và dừng nó.",
+    "previewReverse": "Phát ngược, từ cuối về đầu.",
     "recentClear": "Xoá danh sách này. Đây là ghi chép về những gì bạn đang làm.",
     "recentForget": "Bỏ dự án này khỏi danh sách. Tệp vẫn nguyên vẹn.",
     "recentOpen": "Mở dự án này.",
@@ -1040,5 +1046,26 @@
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
+  },
+  "preview": {
+    "empty": "Chọn một thiết bị hoặc một mẫu để nghe thử.",
+    "forward": "Phát xuôi",
+    "hear": "Nghe thử",
+    "loop": "Lặp",
+    "needsSample": "Nhạc cụ này im lặng cho tới khi bạn nạp một mẫu vào nó.",
+    "nothing": "Chưa nạp gì",
+    "play": "Phát",
+    "reverse": "Phát ngược",
+    "stop": "Dừng",
+    "unreadable": "Không đọc được tệp đó.",
+    "waveform": "Dạng sóng"
+  },
+  "folders": {
+    "none": "Chưa chọn thư mục. Hãy chọn một để duyệt các mẫu của bạn.",
+    "nothingHere": "Không có tệp âm thanh trong thư mục này.",
+    "pick": "Chọn thư mục",
+    "pickWhy": "Chọn một thư mục mẫu để duyệt.",
+    "title": "Thư mục",
+    "up": "Lên"
   }
 }

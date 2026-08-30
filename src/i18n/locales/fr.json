@@ -702,6 +702,7 @@
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
     "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
+    "foldersPick": "Ouvre un sélecteur. Seuls les dossiers choisis sont parcourables.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
     "marker": "Place un repère nommé à la position de la tête de lecture.",
@@ -712,6 +713,11 @@
     "panel": "Afficher ou masquer {{region}}. {{chord}}",
     "pianoRoll": "Dessinez et modifiez les notes de ce clip. Double-cliquez sur un autre clip pour l’ouvrir.",
     "play": "Démarrer la lecture.",
+    "previewForward": "Le lit à l'endroit, depuis le début.",
+    "previewHear": "Écoute cet appareil avant de l'ajouter à une piste.",
+    "previewLoop": "Le répète jusqu'à ce que tu désactives ceci.",
+    "previewPlay": "Lit ce qui est chargé, et l'arrête.",
+    "previewReverse": "Le lit à l'envers, depuis la fin.",
     "recentClear": "Vider cette liste. C'est le relevé de ce sur quoi tu as travaillé.",
     "recentForget": "Retirer ce projet de la liste. Le fichier n'est pas touché.",
     "recentOpen": "Ouvrir ce projet.",
@@ -1040,5 +1046,26 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
+  },
+  "preview": {
+    "empty": "Choisis un appareil ou un sample pour l'entendre.",
+    "forward": "Lire à l'endroit",
+    "hear": "Écouter",
+    "loop": "Boucle",
+    "needsSample": "Cet instrument reste muet tant que tu n'y charges pas un sample.",
+    "nothing": "Rien de chargé",
+    "play": "Lecture",
+    "reverse": "Lire à l'envers",
+    "stop": "Arrêt",
+    "unreadable": "Ce fichier n'a pas pu être lu.",
+    "waveform": "Forme d'onde"
+  },
+  "folders": {
+    "none": "Aucun dossier choisi. Choisis-en un pour parcourir tes samples.",
+    "nothingHere": "Aucun fichier audio dans ce dossier.",
+    "pick": "Choisir un dossier",
+    "pickWhy": "Choisis un dossier de samples à parcourir.",
+    "title": "Dossiers",
+    "up": "Remonter"
   }
 }

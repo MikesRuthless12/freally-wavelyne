@@ -68,6 +68,17 @@ row in the recent list, or the one just chosen in a native dialog. Anything else
 has to come through the file picker, because a page can pass any string and
 cannot pick a file for somebody.
 
+⚠ **Browsing your samples is a fourth kind of record, and it is the narrowest
+one.** From Phase 7 the File Explorer can walk a folder of samples, which means
+commands that accept a path *from the page* — that is what browsing is. ⛔ The
+record is a folder **you picked in a native dialog**, and nothing outside one is
+reachable: paths are canonicalised before they are compared, so `../` out of the
+tree, a symbolic link pointing out of it, and a sibling folder that merely
+shares a name prefix are all refused. Until you choose a folder, every path is
+refused. ⚠ A source-level gate holds it — a command that takes a path and
+reaches the disk must consult that record, and it is enforced by the call being
+there rather than by a list saying it should be.
+
 ⚠ **A save writes beside your project, never through something already there.**
 The temporary file carries a random name and is created with `O_EXCL`, so a
 symbolic link planted where it would go is refused rather than followed — which

@@ -20,6 +20,96 @@ your plugins *and* has its own — and the rung is **not tagged yet**: it wants
 `REL-0.3.0`, the end-to-end release build, first. `v0.2.0` and `v0.2.5` are
 still untagged behind it.
 
+### Added — you can hear a device before you use it
+
+⛔⛔ **NOTHING IN RONIN COULD SOUND A DEVICE THAT WAS NOT ALREADY ON A TRACK.**
+The browser listed seventy-five of them by an evocative name and a line of plain
+English, and choosing between `Crucible` and `Muster` meant adding one to a
+track, drawing a note, pressing play, listening, deleting it, and doing the same
+for the other.
+
+▶ **A preview player, below the File Explorer.** Click one of Ronin's own
+devices and it plays its own demonstration; choose a folder and click a sample
+and it plays that. One player rather than a transport per row: only one sound
+can be auditioning at a time, and the waveform has somewhere to live.
+
+- **A waveform, for instruments and samples alike** — min and max per column
+  rather than every Nth sample, so the transient in a drum hit survives being
+  drawn. **The ground behind the played part changes colour as it runs**, with a
+  playhead and an **elapsed / total seconds** readout.
+- **Play and stop, a loop that can be turned off again, and ← / → for backwards
+  and forwards.** Reverse is the direction the source index walks, not a second
+  buffer and not a second code path.
+- **Per-instrument note, velocity and length**, measured rather than guessed:
+  `Crucible` and `Muster` hold a C3 for over two seconds because a wavetable
+  patch and a twelve-player section are still moving at one; `Skin` is held for
+  40 ms because a kick is all tail; `Sideband` is struck, released and left to
+  ring.
+
+⚠ **Five of the eleven instruments say why they cannot.** `Flint`, `Armory`,
+`Bench`, `Hammer` and `Filings` are samplers and are silent until a file is
+loaded into them, so they show that sentence instead of a button that plays
+nothing. ⛔ A gate holds the line: every built instrument either declares an
+audition or declares sample slots.
+
+⚠ **The player is a voice mixed AFTER the graph**, following `click.rs`. It
+sounds with the transport stopped, needs no graph rebuild, and never allocates —
+the buffer is rendered up in the app and handed down, and the one it replaces is
+**parked for the app thread rather than dropped**, because freeing is
+allocating's twin. The audio-thread gate covers it, and was watched failing with
+`deallocations: 1`.
+
+### Fixed — a path from the page reached the disk, and the gate could not see it
+
+⛔⛔ **`preview_file` TOOK A PATH FROM THE WEBVIEW AND OPENED IT**, and
+`no_command_opens_a_path_from_the_page` stayed **green** over it. `Source::open(`
+was in that gate's marker list; the preview decodes at the session rate and so
+calls **`Source::open_at`**, which the entry did not match.
+
+▶ **That is precisely what the list's own comment predicts** happens when a call
+gets a new name and the list is not told — and it happened twice in one change,
+because `preview_browse` reaches `read_dir` through a private `listing_for` and
+contained no marker either. The same shape as `place_recording` before it.
+
+⚠ The gate now knows `Source::open_at(`, `read_dir(` and `listing_for(`, and
+asserts it selects **five** path-taking commands rather than three. Watched
+failing: removing the check makes it say *"the list is not the gate; the call
+is."*
+
+⛔ **The check itself is `ronin_app::preview::Roots`** — folders the producer
+picked in a **native dialog**, which a page can neither open nor choose for
+somebody. The same argument `Session::knows` makes about a project. It
+canonicalises before comparing, so `../` out of the tree, a symlink out of the
+tree, and a sibling folder sharing a name prefix are all refused, with a test
+each.
+
+### ⚠ Found, not fixed — the modelled percussion voices are not level-calibrated
+
+⛔ **Rendering a demonstration was the first thing in this project ever to
+measure an instrument's output LEVEL**, and three devices are badly out. At
+their defaults, at 48 kHz:
+
+| device | raw peak | dBFS |
+|---|---|---|
+| `Skin` | 52.85 | **+34** |
+| `Bronze` | 12.04 | **+21** |
+| `Crucible`, `Quiver`, `Muster` | ~0.31 | −10 |
+| `Sideband` | 0.05 | −26 |
+
+⚠ **The `Level` trims are applied and working** — `Skin` defaults to −6 dB and
+`Bronze` to −9. The modelled voices underneath them are simply not calibrated,
+against full scale or against each other. On a track `Skin` clips hard and
+`Sideband` is inaudible beside it.
+
+⛔ **Deliberately not fixed here.** Retuning three shipped devices changes every
+project that already uses them, so it is the owner's call rather than a silent
+change made while adding a browser feature. Previews are level-matched — which
+is right for a comparison anyway, and is what every sample library does — and
+`Rendered::raw_peak` keeps the true number so the defect stays measurable.
+`the_percussion_voices_are_not_level_calibrated_and_this_says_so` asserts the
+current state and fails the day somebody calibrates them, which is the reminder
+to update this table.
+
 ### Added — Ronin's own devices (Phase 7)
 
 ⛔⛔ **SIXTY-NINE OF THE SEVENTY-FIVE ARE BUILT**, including all twenty-eight

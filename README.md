@@ -97,6 +97,14 @@ settings copy as one line you can paste into a chat**, and a whole rack — stoc
 devices and hosted plugins together — saves as a file and recalls onto any track
 in one undo step.
 
+⚠ **You can hear one before you use it.** A preview player under the File
+Explorer plays a device's own demonstration — a note chosen and a length
+measured per instrument, so a wavetable patch gets the seconds it needs to open
+and a kick gets the tail it actually has — with a waveform, a playhead, a loop,
+and ← / → to run it backwards or forwards. Point it at a folder and it previews
+your samples the same way. ⚠ Five of the instruments are samplers and say so
+rather than playing silence; they cannot sound until you load a file.
+
 ⛔ **Six of them do something no plugin can**, because a plugin cannot see the
 arrangement it is inside or the seed the project was rolled from. Three read the
 structure, and three re-roll identically from the seed — so a stutter that

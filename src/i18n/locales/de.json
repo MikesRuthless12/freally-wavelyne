@@ -702,6 +702,7 @@
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
+    "foldersPick": "Öffnet eine Ordnerauswahl. Nur gewählte Ordner sind durchsuchbar.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
     "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
@@ -712,6 +713,11 @@
     "panel": "{{region}} ein- oder ausblenden. {{chord}}",
     "pianoRoll": "Zeichne und bearbeite die Noten in diesem Clip. Doppelklicke im Arrangement auf einen anderen Clip.",
     "play": "Wiedergabe starten.",
+    "previewForward": "Spielt es vorwärts, von vorne.",
+    "previewHear": "Hört dieses Gerät, bevor du es auf eine Spur legst.",
+    "previewLoop": "Wiederholt es, bis du dies ausschaltest.",
+    "previewPlay": "Spielt ab, was geladen ist, und stoppt es.",
+    "previewReverse": "Spielt es rückwärts, vom Ende her.",
     "recentClear": "Diese Liste leeren. Sie hält fest, woran du gearbeitet hast.",
     "recentForget": "Dieses Projekt aus der Liste nehmen. Die Datei bleibt unberührt.",
     "recentOpen": "Dieses Projekt öffnen.",
@@ -1040,5 +1046,26 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
+  },
+  "preview": {
+    "empty": "Wähle ein Gerät oder ein Sample, um es zu hören.",
+    "forward": "Vorwärts abspielen",
+    "hear": "Anhören",
+    "loop": "Schleife",
+    "needsSample": "Dieses Instrument bleibt stumm, bis du ein Sample hineinlädst.",
+    "nothing": "Nichts geladen",
+    "play": "Abspielen",
+    "reverse": "Rückwärts abspielen",
+    "stop": "Stopp",
+    "unreadable": "Diese Datei konnte nicht gelesen werden.",
+    "waveform": "Wellenform"
+  },
+  "folders": {
+    "none": "Noch kein Ordner gewählt. Wähle einen, um deine Samples zu durchsuchen.",
+    "nothingHere": "Keine Audiodateien in diesem Ordner.",
+    "pick": "Ordner wählen",
+    "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
+    "title": "Ordner",
+    "up": "Nach oben"
   }
 }

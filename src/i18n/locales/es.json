@@ -702,6 +702,7 @@
     "comp": "Arrastra sobre una toma para elegirla en esos compases. Nada se recorta y un deshacer revierte la elección.",
     "drumGrid": "Pulsa un paso para colocar un golpe; arrastra para rellenar una fila. Un barrido es un deshacer.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
+    "foldersPick": "Abre un selector. Solo se exploran las carpetas que elijas.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
     "marker": "Coloca un marcador con nombre donde está el cabezal.",
@@ -712,6 +713,11 @@
     "panel": "Mostrar u ocultar {{region}}. {{chord}}",
     "pianoRoll": "Dibuja y edita las notas de este clip. Haz doble clic en otro clip del arreglo para abrirlo.",
     "play": "Iniciar la reproducción.",
+    "previewForward": "Lo reproduce hacia delante, desde el principio.",
+    "previewHear": "Escucha este dispositivo antes de añadirlo a una pista.",
+    "previewLoop": "Lo repite hasta que apagues esto.",
+    "previewPlay": "Reproduce lo que está cargado, y lo detiene.",
+    "previewReverse": "Lo reproduce al revés, desde el final.",
     "recentClear": "Vaciar esta lista. Es un registro de lo que has estado haciendo.",
     "recentForget": "Quitar este proyecto de la lista. El archivo no se toca.",
     "recentOpen": "Abrir este proyecto.",
@@ -1040,5 +1046,26 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "preview": {
+    "empty": "Elige un dispositivo o un sample para escucharlo.",
+    "forward": "Reproducir hacia delante",
+    "hear": "Escuchar",
+    "loop": "Bucle",
+    "needsSample": "Este instrumento no suena hasta que le cargues un sample.",
+    "nothing": "Nada cargado",
+    "play": "Reproducir",
+    "reverse": "Reproducir al revés",
+    "stop": "Detener",
+    "unreadable": "No se pudo leer ese archivo.",
+    "waveform": "Forma de onda"
+  },
+  "folders": {
+    "none": "Aún no has elegido carpeta. Elige una para explorar tus samples.",
+    "nothingHere": "No hay archivos de audio en esta carpeta.",
+    "pick": "Elegir carpeta",
+    "pickWhy": "Elige una carpeta de samples para explorar.",
+    "title": "Carpetas",
+    "up": "Subir"
   }
 }
