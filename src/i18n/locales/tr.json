@@ -28,6 +28,12 @@
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır"
   },
+  "browser": {
+    "back": "Geri",
+    "categories": "Kategoriler",
+    "forward": "İleri",
+    "title": "Tarayıcı"
+  },
   "controlLabels": {
     "2nd": "2.",
     "3rd": "3.",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
     "title": "Lisans sözleşmesi"
   },
+  "folders": {
+    "filter": "Bu klasörü süz",
+    "noMatch": "Burada “{{filter}}” ile eşleşen bir şey yok.",
+    "none": "Henüz klasör seçilmedi. Örneklerine göz atmak için birini seç.",
+    "nothingHere": "Bu klasörde ses dosyası yok.",
+    "pick": "Klasör seç",
+    "pickWhy": "Göz atmak için bir örnek klasörü seç.",
+    "removeHow": "Göz atmayı bırakmak için bir klasöre sağ tıkla ya da Delete tuşuna bas.",
+    "title": "Klasörler",
+    "up": "Yukarı"
+  },
   "hints": {
     "addTrack": "Miksere bir parça ekler.",
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",
     "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
     "audioEditor": "Bir aralık seçmek için sürükle; kazanç zarfı çizmek için Alt ile sürükle. Kenarlar kırpar, geçiş tutamakları biçim verir. Burada hiçbir şey dosyaya dokunmaz.",
     "automation": "Klibin üzerine bir eğri çiz. Bir geçiş bir geri almadır ve çizdiğin şekil duyduğun şekildir.",
+    "browserBack": "Geri gider; bir klasörden sonunda kategorilere döner.",
+    "browserForward": "En son bulunduğun klasöre ilerler.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
     "drumGrid": "Bir vuruş koymak için adıma tıkla; bir satırı doldurmak için sürükle. Bir geçiş bir geri almadır.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
+    "foldersFilter": "Baktığın klasörü daraltır. Alt klasörlerde arama yapmaz.",
     "foldersPick": "Klasör seçici açar. Yalnızca seçtiğin klasörlere göz atılır.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
@@ -718,6 +738,7 @@
     "previewLoop": "Sen kapatana kadar tekrarlar.",
     "previewPlay": "Yüklü olanı çalar ve durdurur.",
     "previewReverse": "Sondan başlayarak geriye doğru çalar.",
+    "previewStop": "Durdurur ve oynatma kafasını başa döndürür.",
     "recentClear": "Bu listeyi boşalt. Neler üzerinde çalıştığının kaydıdır.",
     "recentForget": "Bu projeyi listeden çıkar. Dosyanın kendisine dokunulmaz.",
     "recentOpen": "Bu projeyi aç.",
@@ -819,6 +840,12 @@
     "settings": "Ayarlar",
     "tooNarrow": "Pencere {{region}} için fazla dar"
   },
+  "places": {
+    "audioEffects": "Ses Efektleri",
+    "instruments": "Enstrümanlar",
+    "midiEffects": "MIDI Efektleri",
+    "plugins": "Eklentiler"
+  },
   "plugins": {
     "add": "Ekle",
     "addFolder": "Klasör ekle…",
@@ -843,6 +870,22 @@
     "title": "Eklentiler",
     "tryAgain": "Yeniden dene",
     "walkThis": "{{path}} içinde ara"
+  },
+  "preview": {
+    "empty": "Duymak için bir cihaz ya da örnek seç.",
+    "forward": "İleriye doğru çal",
+    "hear": "Dinle",
+    "loop": "Döngü",
+    "needsSample": "Bu enstrüman, içine bir örnek yükleyene kadar sessiz kalır.",
+    "noVoice": "Bu cihazın kendi sesi yok — bir parçaya koy ve içinden bir şey geçir.",
+    "nothing": "Hiçbir şey yüklü değil",
+    "pause": "Duraklat",
+    "play": "Çal",
+    "reverse": "Geriye doğru çal",
+    "stop": "Durdur",
+    "unreadable": "Bu dosya okunamadı.",
+    "waveform": "Dalga biçimi",
+    "waveformOf": "{{name}} dalga biçimi"
   },
   "project": {
     "clearRecent": "Listeyi temizle",
@@ -1046,26 +1089,5 @@
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
-  },
-  "preview": {
-    "empty": "Duymak için bir cihaz ya da örnek seç.",
-    "forward": "İleriye doğru çal",
-    "hear": "Dinle",
-    "loop": "Döngü",
-    "needsSample": "Bu enstrüman, içine bir örnek yükleyene kadar sessiz kalır.",
-    "nothing": "Hiçbir şey yüklü değil",
-    "play": "Çal",
-    "reverse": "Geriye doğru çal",
-    "stop": "Durdur",
-    "unreadable": "Bu dosya okunamadı.",
-    "waveform": "Dalga biçimi"
-  },
-  "folders": {
-    "none": "Henüz klasör seçilmedi. Örneklerine göz atmak için birini seç.",
-    "nothingHere": "Bu klasörde ses dosyası yok.",
-    "pick": "Klasör seç",
-    "pickWhy": "Göz atmak için bir örnek klasörü seç.",
-    "title": "Klasörler",
-    "up": "Yukarı"
   }
 }

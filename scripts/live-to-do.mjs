@@ -324,9 +324,64 @@ async function main() {
       look: 'Open **Editor → Device rack**. The device you added is there with its own controls, and every knob shows a readout in the device’s own units. ⛔ Move one: the number under it must move with your hand, not jump.',
     });
 
+    // ⛔⛔ **THE PREVIEW PLAYER**, which is the thing that had no way at all to
+    // be seen before: a device that is on no track making a sound.
+    const hear = page.locator('[data-testid^="plugin-preview-"]').first();
+    if ((await hear.count()) === 0) {
+      throw new Error(
+        'no preview button on any row — the browser lists no stock device, or ' +
+          'the player did not mount',
+      );
+    }
+    steps.push({
+      title: 'Hear a device before you use it',
+      figure: await figure(page, '13-preview-button', '[data-testid^="plugin-preview-"]', {
+        optional: true,
+      }),
+      look: '⛔ **The boxed ▶ is on every one of Ronin’s own devices** and on none of your plugins — a hosted plugin would have to be spawned in the sandbox and given a note, which is not what a click in a browser should do. Press it.',
+    });
+
+    await hear.click();
+    // ⛔ **Wait for the WAVEFORM, not for a guessed number of seconds.**
+    //
+    // ⚠ Rendering an audition builds a synth engine and renders several
+    // seconds of audio; at 1 200 ms this screenshotted the panel mid-flight,
+    // with the device's name already set and the strip still showing "choose a
+    // device". A figure of a half-drawn panel is a figure that documents a bug
+    // that is not there.
+    await page
+      .locator('[data-testid="preview-wave"][data-seekable="true"]')
+      .waitFor({ state: 'visible', timeout: 30_000 })
+      .catch(() => {});
+    await page.waitForTimeout(400);
+
+    steps.push({
+      title: 'The preview player, below the File Explorer',
+      figure: await figure(page, '14-preview-player', '[data-testid="preview-player"]', {
+        optional: true,
+      }),
+      look: '⛔ **This is the whole feature, boxed.** A waveform of what you are hearing, the ground behind the played part in a different colour, a playhead crossing it, and **seconds / total seconds** counting up. ⚠ If the waveform is empty or the time reads `0.0s / 0.0s`, the device rendered silence and that is the report.',
+    });
+
+    steps.push({
+      title: 'The transport under the waveform',
+      figure: await figure(page, '15-preview-transport', '[data-testid="preview-playstop"]', {
+        optional: true,
+      }),
+      look: '▶ / ■, then ◀ and ▶ for backwards and forwards, then ⟳ for loop. ⛔ **Press ⟳ twice** — it must turn *off* again. A loop you cannot leave is the failure this control is watched for.',
+    });
+
+    steps.push({
+      title: 'Browsing to your own samples',
+      figure: await figure(page, '16-folder-browser', '[data-testid="folder-browser"]', {
+        optional: true,
+      }),
+      look: 'Press **Choose folder** and pick a folder of `.wav` files. Folders come first, then audio files; nothing else is listed, because nothing else can be decoded. ⛔ **Click a sample and it plays in the same player**, with its own waveform. ⚠ *Up* stops at the folder you picked — that boundary is deliberate, and it is the reason a page cannot ask Ronin to read anything else on your machine.',
+    });
+
     steps.push({
       title: 'A track header',
-      figure: await figure(page, '10-track', '[data-testid="arrangement-headers"]', {
+      figure: await figure(page, '12-track', '[data-testid="arrangement-headers"]', {
         optional: true,
       }),
       look: 'Click **R** to arm. The status region changes to **Records into …** and names the track.',
@@ -334,7 +389,7 @@ async function main() {
 
     steps.push({
       title: 'Settings',
-      figure: await figure(page, '11-settings-button', '[data-testid="panel-button-settings"]', {
+      figure: await figure(page, '17-settings-button', '[data-testid="panel-button-settings"]', {
         optional: true,
       }),
       look: 'Open it — the boxed button. ⛔ **The DAW behind the dialog must be blurred**, not merely darkened. If you can read the arrangement through it, the backdrop filter is not applied.',
@@ -346,7 +401,7 @@ async function main() {
       await page.waitForTimeout(600);
       steps.push({
         title: 'The settings dialog, over a blurred session',
-        figure: await figure(page, '12-settings-open', '[data-testid="settings"]', {
+        figure: await figure(page, '18-settings-open', '[data-testid="settings"]', {
           optional: true,
         }),
         look: 'Every section in the left column opens. **Audio** is the one to check first — it should let you choose a device and a buffer size.',

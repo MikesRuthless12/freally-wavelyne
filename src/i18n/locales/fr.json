@@ -28,6 +28,12 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière"
   },
+  "browser": {
+    "back": "Retour",
+    "categories": "Catégories",
+    "forward": "Avancer",
+    "title": "Navigateur"
+  },
   "controlLabels": {
     "2nd": "2e",
     "3rd": "3e",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
     "title": "Contrat de licence"
   },
+  "folders": {
+    "filter": "Filtrer ce dossier",
+    "noMatch": "Rien ici ne correspond à « {{filter}} ».",
+    "none": "Aucun dossier choisi. Choisis-en un pour parcourir tes samples.",
+    "nothingHere": "Aucun fichier audio dans ce dossier.",
+    "pick": "Choisir un dossier",
+    "pickWhy": "Choisis un dossier de samples à parcourir.",
+    "removeHow": "Clic droit sur un dossier, ou touche Suppr, pour cesser de le parcourir.",
+    "title": "Dossiers",
+    "up": "Remonter"
+  },
   "hints": {
     "addTrack": "Ajoute une piste à la console.",
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",
     "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
     "audioEditor": "Glissez pour sélectionner une plage ; Alt-glissez pour dessiner une enveloppe de gain. Les bords rognent, les poignées de fondu façonnent. Rien ici ne touche au fichier.",
     "automation": "Dessinez une courbe sur le clip. Un balayage, une annulation, et la forme dessinée est celle qu’on entend.",
+    "browserBack": "Revient en arrière, et depuis un dossier jusqu'aux catégories.",
+    "browserForward": "Avance dans le dernier dossier où tu étais.",
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
     "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
+    "foldersFilter": "Restreint le dossier affiché. Ne cherche pas dans les sous-dossiers.",
     "foldersPick": "Ouvre un sélecteur. Seuls les dossiers choisis sont parcourables.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
@@ -718,6 +738,7 @@
     "previewLoop": "Le répète jusqu'à ce que tu désactives ceci.",
     "previewPlay": "Lit ce qui est chargé, et l'arrête.",
     "previewReverse": "Le lit à l'envers, depuis la fin.",
+    "previewStop": "L'arrête et ramène la tête de lecture au début.",
     "recentClear": "Vider cette liste. C'est le relevé de ce sur quoi tu as travaillé.",
     "recentForget": "Retirer ce projet de la liste. Le fichier n'est pas touché.",
     "recentOpen": "Ouvrir ce projet.",
@@ -819,6 +840,12 @@
     "settings": "Réglages",
     "tooNarrow": "La fenêtre est trop étroite pour {{region}}"
   },
+  "places": {
+    "audioEffects": "Effets audio",
+    "instruments": "Instruments",
+    "midiEffects": "Effets MIDI",
+    "plugins": "Plug-ins"
+  },
   "plugins": {
     "add": "Ajouter",
     "addFolder": "Ajouter un dossier…",
@@ -843,6 +870,22 @@
     "title": "Modules externes",
     "tryAgain": "Réessayer",
     "walkThis": "Chercher dans {{path}}"
+  },
+  "preview": {
+    "empty": "Choisis un appareil ou un sample pour l'entendre.",
+    "forward": "Lire à l'endroit",
+    "hear": "Écouter",
+    "loop": "Boucle",
+    "needsSample": "Cet instrument reste muet tant que tu n'y charges pas un sample.",
+    "noVoice": "Cet appareil n'a pas de voix propre — mets-le sur une piste et fais passer quelque chose dedans.",
+    "nothing": "Rien de chargé",
+    "pause": "Pause",
+    "play": "Lecture",
+    "reverse": "Lire à l'envers",
+    "stop": "Arrêt",
+    "unreadable": "Ce fichier n'a pas pu être lu.",
+    "waveform": "Forme d'onde",
+    "waveformOf": "Forme d'onde de {{name}}"
   },
   "project": {
     "clearRecent": "Vider la liste",
@@ -1046,26 +1089,5 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
-  },
-  "preview": {
-    "empty": "Choisis un appareil ou un sample pour l'entendre.",
-    "forward": "Lire à l'endroit",
-    "hear": "Écouter",
-    "loop": "Boucle",
-    "needsSample": "Cet instrument reste muet tant que tu n'y charges pas un sample.",
-    "nothing": "Rien de chargé",
-    "play": "Lecture",
-    "reverse": "Lire à l'envers",
-    "stop": "Arrêt",
-    "unreadable": "Ce fichier n'a pas pu être lu.",
-    "waveform": "Forme d'onde"
-  },
-  "folders": {
-    "none": "Aucun dossier choisi. Choisis-en un pour parcourir tes samples.",
-    "nothingHere": "Aucun fichier audio dans ce dossier.",
-    "pick": "Choisir un dossier",
-    "pickWhy": "Choisis un dossier de samples à parcourir.",
-    "title": "Dossiers",
-    "up": "Remonter"
   }
 }

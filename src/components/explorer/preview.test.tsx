@@ -13,9 +13,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PreviewShape } from '../../bindings/PreviewShape';
 import type { PreviewState } from '../../bindings/PreviewState';
-import { formatSeconds, previewDevice, progressOf, usePreview } from '../../state/preview';
+import {
+  formatSeconds,
+  matching,
+  previewDevice,
+  progressOf,
+  usePreview,
+} from '../../state/preview';
 
 import { PreviewPlayer } from './PreviewPlayer';
+import { outlineOf } from './waveform';
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ `Promise.resolve` rather than an `async` arrow: the arrow awaits
@@ -57,6 +64,7 @@ beforeEach(() => {
     listing: { path: '', parent: null, entries: [], hasRoot: false },
     loaded: { label: 'Crucible', kind: 'device' },
     refusal: null,
+    auditionable: { plays: ['crucible'], needsSample: ['flint'] },
   });
 });
 
@@ -65,23 +73,32 @@ describe('the preview player', () => {
     usePreview.setState({ state: state({ position: 24_000 }) });
     render(<PreviewPlayer />);
     // ⚠ 24 000 frames at 48 kHz is half a second; 96 000 is two.
-    expect(screen.getByTestId('preview-time')).toHaveTextContent('0.5s / 2.0s');
+    // ⚠ Freally MIDI Master's format, which is what the owner asked Ronin's
+    // browser to look like.
+    expect(screen.getByTestId('preview-time')).toHaveTextContent('0:00.5 / 0:02.0');
   });
 
   it('⛔ moves the coloured background as it plays', () => {
     // ▶ Owner instruction: *"the background of the waveform should turn a
     // different color as the sample/one shot plays"*. A fill that never widens
     // is the whole feature not working, and it draws perfectly.
+    // ⚠ **The custom property, not a rectangle's width.** Ported from FMM, the
+    // played part is the same path clipped by `--preview-progress` — which is
+    // what keeps a 30 Hz playhead off the layout path.
     usePreview.setState({ state: state({ position: 0 }) });
     const { rerender } = render(<PreviewPlayer />);
-    const at_start = screen.getByTestId('preview-played').getAttribute('width');
+    const at_start = screen
+      .getByTestId('preview-wave')
+      .style.getPropertyValue('--preview-progress');
 
     usePreview.setState({ state: state({ position: 48_000 }) });
     rerender(<PreviewPlayer />);
-    const half_way = screen.getByTestId('preview-played').getAttribute('width');
+    const half_way = screen
+      .getByTestId('preview-wave')
+      .style.getPropertyValue('--preview-progress');
 
-    expect(Number(at_start)).toBe(0);
-    expect(Number(half_way)).toBeGreaterThan(Number(at_start));
+    expect(Number.parseFloat(at_start)).toBe(0);
+    expect(Number.parseFloat(half_way)).toBeCloseTo(50, 1);
   });
 
   it('⛔ never draws the playhead past the end of the waveform', () => {
@@ -90,9 +107,11 @@ describe('the preview player', () => {
     // invisible, which reads as "it stopped drawing".
     usePreview.setState({ state: state({ position: 999_999 }) });
     render(<PreviewPlayer />);
-    const head = Number(screen.getByTestId('preview-head').getAttribute('x1'));
-    expect(head).toBeLessThanOrEqual(1000);
-    expect(head).toBeGreaterThanOrEqual(0);
+    const at = Number.parseFloat(
+      screen.getByTestId('preview-wave').style.getPropertyValue('--preview-progress'),
+    );
+    expect(at).toBeLessThanOrEqual(100);
+    expect(at).toBeGreaterThanOrEqual(0);
   });
 
   it('play and stop are one control that says which it will do', async () => {
@@ -113,7 +132,8 @@ describe('the preview player', () => {
     act(() => {
       usePreview.setState({ state: state({ playing: true }) });
     });
-    expect(screen.getByTestId('preview-playstop')).toHaveAccessibleName('preview.stop');
+    // ⚠ Pause, not stop — they are two controls now, as they are in FMM.
+    expect(screen.getByTestId('preview-playstop')).toHaveAccessibleName('preview.pause');
   });
 
   it('⛔ the loop button can be turned off again', async () => {
@@ -162,7 +182,13 @@ describe('the preview player', () => {
   it('the transport is disabled while nothing is loaded', () => {
     usePreview.setState({ shape: { low: [], high: [], seconds: 0 }, loaded: null });
     render(<PreviewPlayer />);
-    for (const id of ['preview-playstop', 'preview-loop', 'preview-reverse', 'preview-forward']) {
+    for (const id of [
+      'preview-playstop',
+      'preview-stop',
+      'preview-loop',
+      'preview-reverse',
+      'preview-forward',
+    ]) {
       expect(screen.getByTestId(id)).toBeDisabled();
     }
   });
@@ -179,8 +205,8 @@ describe('the numbers behind the panel', () => {
     // ⚠ `NaN%` is a width the browser silently ignores, so the fill would just
     // never appear and nothing would say why.
     expect(progressOf(state({ frames: 0, position: 0 }))).toBe(0);
-    expect(formatSeconds(Number.NaN)).toBe('0.0s');
-    expect(formatSeconds(-1)).toBe('0.0s');
+    expect(formatSeconds(Number.NaN)).toBe('0:00.0');
+    expect(formatSeconds(-1)).toBe('0:00.0');
   });
 
   it('progress is clamped to the buffer', () => {
@@ -195,5 +221,76 @@ describe('the numbers behind the panel', () => {
     await previewDevice('flint', 'Flint');
     expect(usePreview.getState().refusal).toBe('needsSample');
     expect(usePreview.getState().loaded).toBeNull();
+  });
+
+  it('⛔ an effect is told it has no voice, not that it needs a sample', async () => {
+    // ▶ **This shipped wrong for one build.** Clicking `Whetstone`, a
+    // compressor, answered *"this instrument is silent until you load a sample
+    // into it"* — which is true of a sampler and nonsense about an effect.
+    vi.mocked(callBackend).mockResolvedValueOnce(false);
+    await previewDevice('whetstone', 'Whetstone');
+    expect(usePreview.getState().refusal).toBe('noVoice');
+  });
+});
+
+describe('the waveform outline', () => {
+  it('draws nothing for no peaks rather than an empty path element', () => {
+    expect(outlineOf([], [])).toBe('');
+  });
+
+  it('⛔ draws BOTH halves of the wave', () => {
+    // ⚠ A single amplitude per column draws a half-waveform that reads as a
+    // DC-offset recording rather than as audio.
+    const path = outlineOf([-0.5, -0.5], [0.5, 0.5]);
+    expect(path.startsWith('M')).toBe(true);
+    expect(path.endsWith('Z')).toBe(true);
+    // 50 is the centre line; a both-halves outline has points above and below.
+    const ys = [...path.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(ys.some((y) => y < 50)).toBe(true);
+    expect(ys.some((y) => y > 50)).toBe(true);
+  });
+
+  it('clamps past full scale so a clipped file is not cropped flat', () => {
+    const path = outlineOf([-9], [9]);
+    const ys = [...path.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(100);
+  });
+
+  it('formats seconds the way Freally MIDI Master does', () => {
+    expect(formatSeconds(0)).toBe('0:00.0');
+    expect(formatSeconds(1.5)).toBe('0:01.5');
+    expect(formatSeconds(75)).toBe('1:15.0');
+    expect(formatSeconds(Number.NaN)).toBe('0:00.0');
+    expect(formatSeconds(-1)).toBe('0:00.0');
+  });
+});
+
+describe('filtering the folder you are looking at', () => {
+  const rows = [
+    { name: 'Kicks', path: '/s/Kicks', isFolder: true },
+    { name: 'kick-808.wav', path: '/s/kick-808.wav', isFolder: false },
+    { name: 'clap-01.wav', path: '/s/clap-01.wav', isFolder: false },
+  ];
+
+  it('keeps everything when nothing is typed', () => {
+    expect(matching(rows, '')).toHaveLength(3);
+    expect(matching(rows, '   ')).toHaveLength(3);
+  });
+
+  it('matches case-insensitively, anywhere in the name', () => {
+    expect(matching(rows, 'KICK').map((r) => r.name)).toEqual(['Kicks', 'kick-808.wav']);
+    expect(matching(rows, '808').map((r) => r.name)).toEqual(['kick-808.wav']);
+  });
+
+  it('⛔ keeps a folder on its own name and does not search into it', () => {
+    // ⚠ A filter that silently descended would show a file from a folder the
+    // producer is not looking at, with nothing on the row to say where it came
+    // from. `Kicks` matches; its contents are not consulted.
+    expect(matching(rows, 'Kicks').map((r) => r.name)).toEqual(['Kicks']);
+  });
+
+  it('answers nothing rather than everything when there is no match', () => {
+    expect(matching(rows, 'zzz')).toEqual([]);
   });
 });

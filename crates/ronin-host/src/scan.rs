@@ -218,6 +218,35 @@ impl PluginIndex {
         }
     }
 
+    /// ⛔⛔ **FORGET BLOCKS THAT WERE NEVER THE PLUGIN'S FAULT.**
+    ///
+    /// ▶ **Phase 7 shipped an application whose sandbox binary was in no
+    /// installer.** Every plugin a producer owned failed with
+    /// `…ronin-hostproc.exe: The system cannot find the file specified. (os
+    /// error 2)`, twice each, and every one of them earned a place on the
+    /// blocklist. ⛔ **A blocked file is skipped by later scans** — that is what
+    /// a blocklist is for — so fixing the packaging fixed nothing a producer
+    /// could see: their whole collection stayed set aside, with an error beside
+    /// it, for ever.
+    ///
+    /// ⚠ **The distinction is whose fault it was.** A plugin that crashed the
+    /// scanner earned its block and keeps it. A plugin that could not be
+    /// scanned because *this application* could not start its own sandbox never
+    /// misbehaved at all, and the record of it is a record of our bug.
+    ///
+    /// ⚠ **Matched on the sandbox binary's name**, because that is what the
+    /// error carries. A reason that merely mentions a missing file is not
+    /// enough — a plugin whose own `.dll` is missing is a broken installation
+    /// and the producer should be told so.
+    ///
+    /// Answers how many were forgiven, so a caller can say so.
+    pub fn forgive_host_failures(&mut self) -> usize {
+        let before = self.blocked.len();
+        self.blocked
+            .retain(|entry| !entry.reason.contains(crate::sandbox::HOST_BINARY));
+        before - self.blocked.len()
+    }
+
     /// ⛔ **Let a blocked plugin be tried again** — the *Try again* the panel
     /// offers beside a blocked row.
     ///
@@ -462,6 +491,20 @@ pub fn scan(
         // twice yesterday is the same plugin today.
         blocked: previous.blocked.clone(),
     };
+    // ⛔⛔ **EXCEPT THE ONES THAT WERE OUR FAULT.**
+    //
+    // ▶ Phase 7 shipped an application whose sandbox binary was in no
+    // installer, so every plugin a producer owned failed twice and earned a
+    // block. ⚠ **A blocked file is skipped below**, so packaging the binary
+    // fixed nothing they could see — their whole collection stayed set aside
+    // with an error beside it. A rescan is the gesture that should clear that,
+    // and now it does.
+    let forgiven = index.forgive_host_failures();
+    if forgiven > 0 {
+        // ⚠ Said out loud rather than done silently: a producer whose blocked
+        // list just emptied should be able to find out why.
+        eprintln!("scan: forgave {forgiven} block(s) earned while the sandbox binary was missing");
+    }
 
     // ⚠ **Built once, not scanned per candidate.** `PluginIndex::fresh` walks
     // the whole previous index, so calling it inside the loop is quadratic — a
@@ -628,6 +671,44 @@ mod tests {
         let found = candidates(&[root.clone(), root.clone()]);
         assert_eq!(found.len(), 1, "{found:?}");
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_block_earned_because_our_own_sandbox_was_missing_is_forgiven() {
+        // ⛔⛔ **THE ONE A PRODUCER ACTUALLY HIT.** Phase 7 shipped an
+        // application whose sandbox binary was in no installer; every plugin
+        // they owned failed twice with `os error 2` and earned a block, and a
+        // blocked file is skipped by every later scan. Packaging the binary
+        // fixed the cause and left the whole collection set aside.
+        //
+        // ⚠ Forward slashes: this is about the reason string, not the path
+        // syntax, and a Windows literal here is four escapes of noise.
+        let mut index = PluginIndex {
+            plugins: Vec::new(),
+            blocked: Vec::new(),
+        };
+        let ours = "/VST3/Serum.vst3";
+        let theirs = "/VST3/Broken.vst3";
+        for _ in 0..FAILURES_BEFORE_BLOCK {
+            index.record_failure(
+                ours,
+                "plugin not found: /Ronin/ronin-hostproc.exe: The system cannot                  find the file specified. (os error 2)",
+            );
+            // ⚠ A plugin that genuinely crashed the scanner. It keeps its block.
+            index.record_failure(theirs, "the scanner exited with SIGSEGV");
+        }
+        assert!(index.is_blocked(ours));
+        assert!(index.is_blocked(theirs));
+
+        assert_eq!(index.forgive_host_failures(), 1);
+        assert!(
+            !index.is_blocked(ours),
+            "a plugin blocked because OUR sandbox binary was missing is still              set aside, so packaging it fixed nothing a producer can see"
+        );
+        assert!(
+            index.is_blocked(theirs),
+            "a plugin that crashed the scanner had its block forgiven too,              which makes the blocklist useless"
+        );
     }
 
     #[test]

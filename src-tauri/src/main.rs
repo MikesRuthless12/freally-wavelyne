@@ -1068,6 +1068,36 @@ fn load_preview(audio: &tauri::State<'_, Audio>, samples: Vec<f32>, rate: f64) -
     true
 }
 
+/// ⛔ **The browser's home screen** — the places, then the folders by name.
+#[tauri::command]
+fn browser_home(audio: tauri::State<'_, Audio>) -> ronin_app::preview::Home {
+    let roots = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .map(|roots| roots.all().to_vec())
+        .unwrap_or_default();
+    ronin_app::preview::home(&roots)
+}
+
+/// ⛔ **What is inside one place.**
+///
+/// ⚠ `Plugins` answers empty: that list comes from the scanner, and the panel
+/// already has it.
+#[tauri::command]
+fn browser_place(place: ronin_app::preview::Place) -> Vec<ronin_app::preview::DeviceRow> {
+    ronin_app::preview::devices_in(place)
+}
+
+/// ⛔ **Stop browsing a folder**, without touching anything on disk.
+#[tauri::command]
+fn browser_forget(audio: tauri::State<'_, Audio>, path: String) -> ronin_app::preview::Home {
+    if let Ok(mut roots) = audio.preview_roots.lock() {
+        roots.forget(&path);
+    }
+    browser_home(audio)
+}
+
 /// ⛔⛔ **CHOOSE A FOLDER TO BROWSE, IN A NATIVE DIALOG.**
 ///
 /// ▶ This is the command that creates the record everything else is checked
@@ -1078,16 +1108,16 @@ fn load_preview(audio: &tauri::State<'_, Audio>, samples: Vec<f32>, rate: f64) -
 fn preview_pick_root(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
-) -> ronin_app::preview::BrowseListing {
-    let Some(chosen) = pick_folder(&app) else {
-        return listing_for(&audio, None);
-    };
-    let remembered = audio
-        .preview_roots
-        .lock()
-        .ok()
-        .and_then(|mut roots| roots.remember(&chosen));
-    listing_for(&audio, remembered)
+) -> ronin_app::preview::Home {
+    if let Some(chosen) = pick_folder(&app) {
+        if let Ok(mut roots) = audio.preview_roots.lock() {
+            roots.remember(&chosen);
+        }
+    }
+    // ⚠ **The home screen, not a listing.** Adding a folder puts its NAME
+    // on the home screen; opening it is a separate click — which is what
+    // *"it adds just the name of the folder below that button"* describes.
+    browser_home(audio)
 }
 
 /// ⛔ **List a folder the producer has already reached.**
@@ -1200,10 +1230,36 @@ fn listing_for(
     }
 }
 
+/// ⛔ **Which devices the browser should offer a preview on**, and which of
+/// those need a file first. See `ronin_app::preview::auditionable`.
+#[tauri::command]
+fn preview_auditionable() -> ronin_app::preview::Auditionable {
+    ronin_app::preview::auditionable()
+}
+
 /// Start the preview, from wherever the playhead is.
 #[tauri::command]
 fn preview_play(audio: tauri::State<'_, Audio>) {
     audio.controls.preview.play();
+}
+
+/// ⚠ **Holds where it is** — distinct from stop, which rewinds.
+#[tauri::command]
+fn preview_pause(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.pause();
+}
+
+/// ⛔ **Play from a point on the waveform.** `fraction` is 0…1 across it.
+#[tauri::command]
+fn preview_seek(audio: tauri::State<'_, Audio>, fraction: f64) {
+    audio.controls.preview.seek(fraction);
+    audio.controls.preview.play();
+}
+
+/// The same without re-triggering, for a drag along the waveform.
+#[tauri::command]
+fn preview_scrub(audio: tauri::State<'_, Audio>, fraction: f64) {
+    audio.controls.preview.scrub(fraction);
 }
 
 /// Stop it and rewind.
@@ -5206,6 +5262,13 @@ fn main() {
             preview_pick_root,
             preview_browse,
             preview_roots,
+            preview_auditionable,
+            preview_pause,
+            preview_seek,
+            preview_scrub,
+            browser_home,
+            browser_place,
+            browser_forget,
             device_recipe,
             device_recipe_preview,
             device_apply_recipe,

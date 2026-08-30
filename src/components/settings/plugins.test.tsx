@@ -20,16 +20,45 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
 
 import type { PluginsState } from '../../bindings/PluginsState';
+import { resetBrowserForTest } from '../../state/browser';
+import { resetPreviewForTest } from '../../state/preview';
 import { resetPluginsForTest, usePlugins } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
 import { PluginsTab } from '../explorer/PluginsTab';
 
 import { PluginsSection } from './PluginsSection';
 
+/**
+ * ⛔ **What `browser_place` answers**, set per test.
+ *
+ * ⚠ Ronin's own devices reach the browser through this now, not through the
+ * scan index — they have their own places. A test about finding `Vise` by the
+ * word *compressor* has to go where that list is.
+ */
+let placeRows: unknown = [];
+
 const { callBackend, hasBackend } = vi.hoisted(() => ({
-  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
-    Promise.resolve(undefined as unknown),
-  ),
+  // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
+  // row to click and every test below selects nothing — which is the shape a
+  // gate takes when it silently stops checking. The four places are what
+  // `ronin_app::preview::home` answers.
+  callBackend: vi.fn((command: string, _args?: Record<string, unknown>) => {
+    if (command === 'browser_place') {
+      return Promise.resolve(placeRows);
+    }
+    if (command === 'browser_home') {
+      return Promise.resolve({
+        places: [
+          { place: 'instruments', labelKey: 'places.instruments', count: 11 },
+          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42 },
+          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16 },
+          { place: 'plugins', labelKey: 'places.plugins', count: 0 },
+        ],
+        roots: [],
+      } as unknown);
+    }
+    return Promise.resolve(undefined as unknown);
+  }),
   hasBackend: vi.fn(() => true),
 }));
 
@@ -71,6 +100,11 @@ describe('where a scan looks', () => {
   beforeEach(() => {
     callBackend.mockClear();
     resetPluginsForTest();
+    // ⚠ The browser is a module singleton; without this the second test
+    // in this file starts wherever the first one navigated to.
+    resetBrowserForTest();
+    resetPreviewForTest();
+    placeRows = [];
   });
 
   it('lists the standard folders as the folders they are', () => {
@@ -150,13 +184,31 @@ describe('the plugins tab', () => {
   beforeEach(() => {
     callBackend.mockClear();
     resetPluginsForTest();
+    // ⚠ The browser is a module singleton; without this the second test
+    // in this file starts wherever the first one navigated to.
+    resetBrowserForTest();
+    resetPreviewForTest();
     useMixer.setState({ selected: null });
   });
 
-  it('is honest when nothing has been found yet', () => {
+  /**
+   * ⛔ **The plugin list lives inside the browser's *Plugins* place now.**
+   *
+   * ▶ Owner instruction: the File Explorer is *"just like Ableton's browser"* —
+   * a home screen of places you navigate into, not one flat list. So a test
+   * about the plugin list has to go where the list is, exactly as a producer
+   * does. ⚠ That is a real part of the behaviour, not test scaffolding: a panel
+   * that showed the list without the click would not be the panel that shipped.
+   */
+  async function openPlugins(): Promise<void> {
+    fireEvent.click(await screen.findByTestId('browser-place-plugins'));
+  }
+
+  it('is honest when nothing has been found yet', async () => {
     show(state());
     render(<PluginsTab />);
-    expect(screen.getByTestId('plugins-none')).toBeInTheDocument();
+    await openPlugins();
+    expect(await screen.findByTestId('plugins-none')).toBeInTheDocument();
   });
 
   it('⛔ says which file a running scan is looking at, by name', () => {
@@ -197,7 +249,7 @@ describe('the plugins tab', () => {
     expect(screen.getByTestId('plugin-unblock-D:/Plugins/Bad.vst3')).toBeInTheDocument();
   });
 
-  it('⚠ cannot add a plugin with no track selected, and says why', () => {
+  it('⚠ cannot add a plugin with no track selected, and says why', async () => {
     show(
       state({
         index: {
@@ -224,7 +276,8 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
-    const add = screen.getByTestId('plugin-add-org.surge.xt');
+    await openPlugins();
+    const add = await screen.findByTestId('plugin-add-org.surge.xt');
     expect(add).toBeDisabled();
     expect(add.getAttribute('title') ?? '').not.toBe('');
   });
@@ -257,7 +310,8 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
-    fireEvent.click(screen.getByTestId('plugin-add-org.surge.xt'));
+    await openPlugins();
+    fireEvent.click(await screen.findByTestId('plugin-add-org.surge.xt'));
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('device_add', {
         track: TRACK,
@@ -267,7 +321,7 @@ describe('the plugins tab', () => {
     });
   });
 
-  it('filters by name and by maker', () => {
+  it('filters by name and by maker', async () => {
     const plugin = (uid: string, name: string, vendor: string) => ({
       descriptor: {
         identity: { uid, name, vendor, version: '1' },
@@ -290,48 +344,59 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
+    await openPlugins();
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'valhalla' } });
-    expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
+    expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
     expect(screen.queryByTestId('plugin-b')).toBeNull();
   });
 
-  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", () => {
+  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", async () => {
     // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
     // only thing making an evocative name usable, and shipping the names
     // without it makes the whole set worse than generic ones."* `Vise` is a
     // compressor and nothing about the word says so.
-    const stock = (uid: string, name: string, whatItIs: string) => ({
-      descriptor: {
-        identity: { uid, name, vendor: 'Ronin', version: '0.1.0' },
-        format: 'stock' as const,
-        path: '',
-        domain: 'audio' as const,
-        hasEditor: false,
-        whatItIs,
+    //
+    // ⚠ **Asked of a PLACE, not of the plugin list.** Ronin's own devices reach
+    // the browser through `browser_place` now — the scan index carries them for
+    // the rack's sake, but the browser draws them from the roster, under
+    // *Audio Effects*. The rule is the same; the list moved.
+    placeRows = [
+      {
+        typeId: 'vise',
+        name: 'Vise',
+        whatItIs: 'clean compressor, four modelled circuits',
+        canHear: false,
+        needsSample: false,
       },
-      key: { path: '', modified: 0, size: 0 },
-    });
-    show(
-      state({
-        index: {
-          plugins: [
-            stock('vise', 'Vise', 'clean compressor, four modelled circuits'),
-            stock('chamber', 'Chamber', 'the room reverb'),
-          ],
-          blocked: [],
-        },
-      }),
-    );
+      {
+        typeId: 'chamber',
+        name: 'Chamber',
+        whatItIs: 'the room reverb',
+        canHear: false,
+        needsSample: false,
+      },
+    ];
+    show(state());
     render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-audioEffects'));
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
-    expect(screen.getByTestId('plugin-vise')).toBeInTheDocument();
-    expect(screen.queryByTestId('plugin-chamber')).toBeNull();
+    expect(await screen.findByTestId('browser-device-vise')).toBeInTheDocument();
+    expect(screen.queryByTestId('browser-device-chamber')).toBeNull();
   });
 
-  it("⚠ labels Ronin's own as Ronin rather than as CLAP", () => {
-    // ⛔ The badge was `format === 'vst3' ? 'VST3' : 'CLAP'` — a two-branch
-    // expression over a three-variant type, which called every one of the
-    // seventy-five a CLAP the moment they reached this list.
+  it("⛔ keeps Ronin's own OUT of Plugins, and labels a real one by its format", async () => {
+    // ⛔⛔ **TWO RULES, AND THE SECOND IS WHY THE FIRST MATTERS.**
+    //
+    // ▶ *Plugins* means somebody else's plugins — Ableton draws the same line.
+    // The scan index carries Ronin's own seventy-five as well, because that is
+    // what made the roster reachable at all; leaving them in this list would
+    // show every one of them twice and make *Plugins* the only place anybody
+    // needed.
+    //
+    // ⚠ **And the format is drawn from a record, not a ternary.** A two-branch
+    // expression over a three-variant type labelled all seventy-five of Ronin's
+    // own "CLAP" the moment they reached a list — the defect this test was
+    // written for, kept here on the format that still appears.
     show(
       state({
         index: {
@@ -347,13 +412,29 @@ describe('the plugins tab', () => {
               },
               key: { path: '', modified: 0, size: 0 },
             },
+            {
+              descriptor: {
+                identity: { uid: 'org.surge.xt', name: 'Surge XT', vendor: 'Surge', version: '1' },
+                format: 'clap' as const,
+                path: 'D:/Plugins/Surge XT.clap',
+                domain: 'instrument' as const,
+                hasEditor: true,
+                whatItIs: '',
+              },
+              key: { path: 'D:/Plugins/Surge XT.clap', modified: 1, size: 1 },
+            },
           ],
           blocked: [],
         },
       }),
     );
     render(<PluginsTab />);
-    expect(screen.getByTestId('plugin-vise')).toHaveTextContent('Ronin');
-    expect(screen.getByTestId('plugin-vise')).not.toHaveTextContent('CLAP');
+    await openPlugins();
+
+    expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
+    expect(
+      screen.queryByTestId('plugin-vise'),
+      "Ronin's own device is listed under Plugins, where it would appear twice",
+    ).toBeNull();
   });
 });

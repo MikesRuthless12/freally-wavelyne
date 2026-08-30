@@ -130,12 +130,50 @@ impl Preview {
         self.playing.store(true, Ordering::Release);
     }
 
-    /// ⛔ **Stop and rewind.** A stopped preview is at zero, not paused: the
-    /// control is play/stop, and a producer who presses stop and then play
-    /// expects the sound from its start.
+    /// ⛔ **Hold where it is.**
+    ///
+    /// ⚠ **Pause and stop are two behaviours, not one control with two
+    /// labels** — which is how Freally MIDI Master names them, and it is right:
+    /// a producer comparing the tail of two samples pauses; one starting the
+    /// comparison again stops.
+    pub fn pause(&self) {
+        self.playing.store(false, Ordering::Release);
+    }
+
+    /// ⛔ **Stop and rewind.** Distinct from [`Self::pause`]: this one returns
+    /// the playhead to the start, so the next play is the sound from its
+    /// beginning.
     pub fn stop(&self) {
         self.playing.store(false, Ordering::Release);
         self.position.store(0, Ordering::Release);
+    }
+
+    /// ⛔⛔ **PLAY FROM HERE.** `fraction` is `0.0 ..= 1.0` across the buffer.
+    ///
+    /// ▶ *"Click anywhere in the sample and play from there"* — one gesture, so
+    /// this moves the playhead **and** starts it. Seeking silently and waiting
+    /// for a second press on play is not what that describes.
+    ///
+    /// ⚠ **A fraction rather than frames**, because the caller is a pointer on
+    /// a waveform whose width in pixels has nothing to do with the buffer's
+    /// length in frames. The one place the two meet is here.
+    pub fn seek(&self, fraction: f64) {
+        let frames = self.frames.load(Ordering::Acquire);
+        if frames == 0 {
+            return;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let at = ((fraction.clamp(0.0, 1.0)) * frames as f64) as usize;
+        self.position.store(at.min(frames), Ordering::Release);
+    }
+
+    /// The same, without starting it — for a drag along the waveform.
+    ///
+    /// ⚠ **A drag must not re-trigger.** The press that began it already
+    /// started playback, and calling play on every pointer move would retrigger
+    /// the voice sixty times a second: a stutter rather than a tape-rub.
+    pub fn scrub(&self, fraction: f64) {
+        self.seek(fraction);
     }
 
     /// Whether it is playing.

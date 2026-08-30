@@ -28,6 +28,12 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
   },
+  "browser": {
+    "back": "Back",
+    "categories": "Categories",
+    "forward": "Forward",
+    "title": "Browser"
+  },
   "controlLabels": {
     "2nd": "2nd",
     "3rd": "3rd",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Read to the end to continue.",
     "title": "Licence agreement"
   },
+  "folders": {
+    "filter": "Filter this folder",
+    "noMatch": "Nothing here matches “{{filter}}”.",
+    "none": "No folder chosen yet. Choose one to browse your samples.",
+    "nothingHere": "No audio files in this folder.",
+    "pick": "Choose folder",
+    "pickWhy": "Pick a folder of samples to browse.",
+    "removeHow": "Right-click a folder, or press Delete, to stop browsing it.",
+    "title": "Folders",
+    "up": "Up"
+  },
   "hints": {
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",
     "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
     "audioEditor": "Drag to select a span; Alt-drag to draw a gain envelope. The edges trim, the fade handles shape. Nothing here touches the file.",
     "automation": "Draw a curve across the clip. One sweep is one press of undo, and the shape you draw is the shape you hear.",
+    "browserBack": "Goes back, and from a folder eventually back to the categories.",
+    "browserForward": "Goes forward into the folder you were last in.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
     "drumGrid": "Click a step to place a hit; drag across to fill a row. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
+    "foldersFilter": "Narrows the folder you are looking at. It does not search into subfolders.",
     "foldersPick": "Opens a folder chooser. Only folders you pick can be browsed.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
@@ -718,6 +738,7 @@
     "previewLoop": "Repeats it until you turn this off.",
     "previewPlay": "Plays what is loaded, and stops it.",
     "previewReverse": "Plays it backwards, from the end.",
+    "previewStop": "Stops it and returns the playhead to the start.",
     "recentClear": "Empty this list. It is a record of what you have been working on.",
     "recentForget": "Take this project out of the list. The file itself is untouched.",
     "recentOpen": "Open this project.",
@@ -819,6 +840,12 @@
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
   },
+  "places": {
+    "audioEffects": "Audio Effects",
+    "instruments": "Instruments",
+    "midiEffects": "MIDI Effects",
+    "plugins": "Plugins"
+  },
   "plugins": {
     "add": "Add",
     "addFolder": "Add folder…",
@@ -843,6 +870,22 @@
     "title": "Plugins",
     "tryAgain": "Try again",
     "walkThis": "Look in {{path}}"
+  },
+  "preview": {
+    "empty": "Choose a device or a sample to hear it.",
+    "forward": "Play forwards",
+    "hear": "Hear it",
+    "loop": "Loop",
+    "needsSample": "This instrument is silent until you load a sample into it.",
+    "noVoice": "This device has no voice of its own — put it on a track and play something through it.",
+    "nothing": "Nothing loaded",
+    "pause": "Pause",
+    "play": "Play",
+    "reverse": "Play backwards",
+    "stop": "Stop",
+    "unreadable": "That file could not be read.",
+    "waveform": "Waveform",
+    "waveformOf": "Waveform of {{name}}"
   },
   "project": {
     "clearRecent": "Clear the list",
@@ -1046,26 +1089,5 @@
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
-  },
-  "preview": {
-    "empty": "Choose a device or a sample to hear it.",
-    "forward": "Play forwards",
-    "hear": "Hear it",
-    "loop": "Loop",
-    "needsSample": "This instrument is silent until you load a sample into it.",
-    "nothing": "Nothing loaded",
-    "play": "Play",
-    "reverse": "Play backwards",
-    "stop": "Stop",
-    "unreadable": "That file could not be read.",
-    "waveform": "Waveform"
-  },
-  "folders": {
-    "none": "No folder chosen yet. Choose one to browse your samples.",
-    "nothingHere": "No audio files in this folder.",
-    "pick": "Choose folder",
-    "pickWhy": "Pick a folder of samples to browse.",
-    "title": "Folders",
-    "up": "Up"
   }
 }

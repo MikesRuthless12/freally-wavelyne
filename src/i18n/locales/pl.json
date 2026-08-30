@@ -28,6 +28,12 @@
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz"
   },
+  "browser": {
+    "back": "Wstecz",
+    "categories": "Kategorie",
+    "forward": "Dalej",
+    "title": "Przeglądarka"
+  },
   "controlLabels": {
     "2nd": "2.",
     "3rd": "3.",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
     "title": "Umowa licencyjna"
   },
+  "folders": {
+    "filter": "Filtruj ten folder",
+    "noMatch": "Nic tutaj nie pasuje do „{{filter}}”.",
+    "none": "Nie wybrano folderu. Wybierz jeden, aby przeglądać swoje sample.",
+    "nothingHere": "Brak plików dźwiękowych w tym folderze.",
+    "pick": "Wybierz folder",
+    "pickWhy": "Wybierz folder z samplami do przeglądania.",
+    "removeHow": "Kliknij folder prawym przyciskiem lub naciśnij Delete, aby przestać go przeglądać.",
+    "title": "Foldery",
+    "up": "W górę"
+  },
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",
     "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
     "audioEditor": "Przeciągnij, aby zaznaczyć zakres; Alt-przeciągnij, aby narysować obwiednię wzmocnienia. Krawędzie przycinają, uchwyty przenikania kształtują. Nic tu nie rusza pliku.",
     "automation": "Narysuj krzywą na klipie. Jedno przeciągnięcie to jedno cofnięcie, a narysowany kształt jest tym, co słychać.",
+    "browserBack": "Cofa się, a z folderu ostatecznie do kategorii.",
+    "browserForward": "Przechodzi do folderu, w którym byłeś ostatnio.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
+    "foldersFilter": "Zawęża oglądany folder. Nie przeszukuje podfolderów.",
     "foldersPick": "Otwiera wybór folderu. Przeglądać można tylko wybrane foldery.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
@@ -718,6 +738,7 @@
     "previewLoop": "Powtarza, dopóki tego nie wyłączysz.",
     "previewPlay": "Odtwarza to, co wczytane, i zatrzymuje.",
     "previewReverse": "Odtwarza wstecz, od końca.",
+    "previewStop": "Zatrzymuje i cofa głowicę na początek.",
     "recentClear": "Opróżnij tę listę. To zapis tego, nad czym pracowałeś.",
     "recentForget": "Usuń ten projekt z listy. Sam plik pozostaje nietknięty.",
     "recentOpen": "Otwórz ten projekt.",
@@ -819,6 +840,12 @@
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
   },
+  "places": {
+    "audioEffects": "Efekty audio",
+    "instruments": "Instrumenty",
+    "midiEffects": "Efekty MIDI",
+    "plugins": "Wtyczki"
+  },
   "plugins": {
     "add": "Dodaj",
     "addFolder": "Dodaj folder…",
@@ -843,6 +870,22 @@
     "title": "Wtyczki",
     "tryAgain": "Spróbuj ponownie",
     "walkThis": "Szukaj w {{path}}"
+  },
+  "preview": {
+    "empty": "Wybierz urządzenie lub sampel, żeby go usłyszeć.",
+    "forward": "Odtwarzaj do przodu",
+    "hear": "Posłuchaj",
+    "loop": "Pętla",
+    "needsSample": "Ten instrument milczy, dopóki nie wczytasz do niego sampla.",
+    "noVoice": "To urządzenie nie ma własnego głosu — umieść je na ścieżce i przepuść przez nie dźwięk.",
+    "nothing": "Nic nie wczytano",
+    "pause": "Pauza",
+    "play": "Odtwórz",
+    "reverse": "Odtwarzaj wstecz",
+    "stop": "Zatrzymaj",
+    "unreadable": "Nie udało się odczytać tego pliku.",
+    "waveform": "Kształt fali",
+    "waveformOf": "Kształt fali: {{name}}"
   },
   "project": {
     "clearRecent": "Wyczyść listę",
@@ -1046,26 +1089,5 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
-  },
-  "preview": {
-    "empty": "Wybierz urządzenie lub sampel, żeby go usłyszeć.",
-    "forward": "Odtwarzaj do przodu",
-    "hear": "Posłuchaj",
-    "loop": "Pętla",
-    "needsSample": "Ten instrument milczy, dopóki nie wczytasz do niego sampla.",
-    "nothing": "Nic nie wczytano",
-    "play": "Odtwórz",
-    "reverse": "Odtwarzaj wstecz",
-    "stop": "Zatrzymaj",
-    "unreadable": "Nie udało się odczytać tego pliku.",
-    "waveform": "Kształt fali"
-  },
-  "folders": {
-    "none": "Nie wybrano folderu. Wybierz jeden, aby przeglądać swoje sample.",
-    "nothingHere": "Brak plików dźwiękowych w tym folderze.",
-    "pick": "Wybierz folder",
-    "pickWhy": "Wybierz folder z samplami do przeglądania.",
-    "title": "Foldery",
-    "up": "W górę"
   }
 }

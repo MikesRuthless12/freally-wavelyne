@@ -28,6 +28,12 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern"
   },
+  "browser": {
+    "back": "Zurück",
+    "categories": "Kategorien",
+    "forward": "Vorwärts",
+    "title": "Browser"
+  },
   "controlLabels": {
     "2nd": "2.",
     "3rd": "3.",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
     "title": "Lizenzvereinbarung"
   },
+  "folders": {
+    "filter": "Diesen Ordner filtern",
+    "noMatch": "Hier passt nichts zu „{{filter}}“.",
+    "none": "Noch kein Ordner gewählt. Wähle einen, um deine Samples zu durchsuchen.",
+    "nothingHere": "Keine Audiodateien in diesem Ordner.",
+    "pick": "Ordner wählen",
+    "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
+    "removeHow": "Rechtsklick auf einen Ordner oder Entf drücken, um ihn nicht mehr zu durchsuchen.",
+    "title": "Ordner",
+    "up": "Nach oben"
+  },
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",
     "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
     "audioEditor": "Ziehen wählt einen Bereich, Alt-Ziehen zeichnet eine Pegel-Hüllkurve. Die Ränder trimmen, die Fade-Griffe formen. Nichts hier fasst die Datei an.",
     "automation": "Zeichne eine Kurve über den Clip. Ein Zug ist ein Undo, und was du zeichnest, ist was du hörst.",
+    "browserBack": "Geht zurück, aus einem Ordner schließlich zu den Kategorien.",
+    "browserForward": "Geht vorwärts in den zuletzt geöffneten Ordner.",
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
+    "foldersFilter": "Grenzt den angezeigten Ordner ein. Es wird nicht in Unterordner gesucht.",
     "foldersPick": "Öffnet eine Ordnerauswahl. Nur gewählte Ordner sind durchsuchbar.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
@@ -718,6 +738,7 @@
     "previewLoop": "Wiederholt es, bis du dies ausschaltest.",
     "previewPlay": "Spielt ab, was geladen ist, und stoppt es.",
     "previewReverse": "Spielt es rückwärts, vom Ende her.",
+    "previewStop": "Stoppt und setzt den Abspielkopf an den Anfang zurück.",
     "recentClear": "Diese Liste leeren. Sie hält fest, woran du gearbeitet hast.",
     "recentForget": "Dieses Projekt aus der Liste nehmen. Die Datei bleibt unberührt.",
     "recentOpen": "Dieses Projekt öffnen.",
@@ -819,6 +840,12 @@
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
   },
+  "places": {
+    "audioEffects": "Audio-Effekte",
+    "instruments": "Instrumente",
+    "midiEffects": "MIDI-Effekte",
+    "plugins": "Plug-ins"
+  },
   "plugins": {
     "add": "Hinzufügen",
     "addFolder": "Ordner hinzufügen …",
@@ -843,6 +870,22 @@
     "title": "Plug-ins",
     "tryAgain": "Erneut versuchen",
     "walkThis": "In {{path}} suchen"
+  },
+  "preview": {
+    "empty": "Wähle ein Gerät oder ein Sample, um es zu hören.",
+    "forward": "Vorwärts abspielen",
+    "hear": "Anhören",
+    "loop": "Schleife",
+    "needsSample": "Dieses Instrument bleibt stumm, bis du ein Sample hineinlädst.",
+    "noVoice": "Dieses Gerät hat keine eigene Stimme — leg es auf eine Spur und schick etwas hindurch.",
+    "nothing": "Nichts geladen",
+    "pause": "Pause",
+    "play": "Abspielen",
+    "reverse": "Rückwärts abspielen",
+    "stop": "Stopp",
+    "unreadable": "Diese Datei konnte nicht gelesen werden.",
+    "waveform": "Wellenform",
+    "waveformOf": "Wellenform von {{name}}"
   },
   "project": {
     "clearRecent": "Liste leeren",
@@ -1046,26 +1089,5 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
-  },
-  "preview": {
-    "empty": "Wähle ein Gerät oder ein Sample, um es zu hören.",
-    "forward": "Vorwärts abspielen",
-    "hear": "Anhören",
-    "loop": "Schleife",
-    "needsSample": "Dieses Instrument bleibt stumm, bis du ein Sample hineinlädst.",
-    "nothing": "Nichts geladen",
-    "play": "Abspielen",
-    "reverse": "Rückwärts abspielen",
-    "stop": "Stopp",
-    "unreadable": "Diese Datei konnte nicht gelesen werden.",
-    "waveform": "Wellenform"
-  },
-  "folders": {
-    "none": "Noch kein Ordner gewählt. Wähle einen, um deine Samples zu durchsuchen.",
-    "nothingHere": "Keine Audiodateien in diesem Ordner.",
-    "pick": "Ordner wählen",
-    "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
-    "title": "Ordner",
-    "up": "Nach oben"
   }
 }

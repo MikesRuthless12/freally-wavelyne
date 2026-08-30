@@ -787,6 +787,14 @@ fn write_loop(mut sink: impl Write, queue: &Receiver<Outbound>, returns: &SyncSe
     }
 }
 
+/// ⛔ **The sandbox binary's name, without a platform's extension.**
+///
+/// ⚠ Public because `scan::Index::forgive_host_failures` matches a recorded
+/// failure against it — a block earned because *this application* could not
+/// start its own sandbox is a record of our bug, not the plugin's, and telling
+/// the two apart means naming the binary in one place rather than two.
+pub const HOST_BINARY: &str = "ronin-hostproc";
+
 /// ⛔ **The name of the sandbox binary on this platform.**
 const HOSTPROC_NAME: &str = if cfg!(windows) {
     "ronin-hostproc.exe"

@@ -12,7 +12,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// ⛔⛔ **THE FOLDERS THE PRODUCER HAS ACTUALLY CHOSEN.**
@@ -61,6 +61,25 @@ impl Roots {
         &self.roots
     }
 
+    /// ⛔ **Stop browsing a folder.**
+    ///
+    /// ▶ *"Right-click a folder, or press Delete, to stop browsing it."* ⚠ It
+    /// has to be possible: a producer who points Ronin at the wrong drive
+    /// should not have to live with the row. ⚠ It removes the **record**, not
+    /// the folder — nothing on disk is touched, and that distinction is why
+    /// this is not called `delete`.
+    pub fn forget(&mut self, path: &str) -> bool {
+        let before = self.roots.len();
+        // ⚠ Compared canonically, because the page sends back the string the
+        // listing gave it and a root was canonicalised on the way in.
+        let target = fs::canonicalize(path).ok();
+        self.roots.retain(|root| match &target {
+            Some(canonical) => root != canonical,
+            None => root.to_string_lossy() != path,
+        });
+        self.roots.len() != before
+    }
+
     /// ⛔⛔ **DOES RONIN HAVE A RECORD OF THIS PATH?**
     ///
     /// ▶ The same question `Session::knows` asks about a project, asked about a
@@ -99,13 +118,230 @@ pub fn render_audition(type_id: &str, sample_rate: f64) -> Option<(Vec<f32>, f64
     Some((rendered.samples, rendered.sample_rate))
 }
 
-/// Whether a device can demonstrate itself at all, without rendering one.
+/// ⛔⛔ **WHICH DEVICES HAVE ANYTHING TO PREVIEW, AND WHICH KIND OF NOTHING.**
 ///
-/// ⚠ The browser asks this per row to decide between a play button and the
-/// sentence explaining that a sampler needs a file first.
+/// ▶ **Three cases, and the browser has to tell them apart.** A device that
+/// plays; a sampler that would play once a file were in it; and the
+/// sixty-four effects and note devices that have no voice at all and never
+/// will. ⚠ Showing a play button on all seventy-five means sixty-four buttons
+/// that refuse, and a refusal message that has to guess which refusal it is —
+/// which is exactly what shipped for one build: clicking `Whetstone`, a
+/// compressor, answered *"this instrument is silent until you load a sample
+/// into it"*.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Auditionable {
+    /// Type ids that sound as they are.
+    pub plays: Vec<String>,
+    /// Type ids that are instruments but need a file loaded first.
+    pub needs_sample: Vec<String>,
+}
+
+/// ⛔ **The roster, split into those three cases.**
+///
+/// ⚠ Computed from the registry rather than listed, so a device added tomorrow
+/// is in the right bucket without anybody remembering this function.
 #[must_use]
-pub fn can_audition(type_id: &str) -> bool {
-    ronin_dsp::registry::find(type_id).is_some_and(|spec| spec.audition.is_some())
+pub fn auditionable() -> Auditionable {
+    let mut plays = Vec::new();
+    let mut needs_sample = Vec::new();
+    for spec in ronin_dsp::registry::ALL {
+        if spec.status != ronin_dsp::device::Status::Built {
+            continue;
+        }
+        if spec.audition.is_some() {
+            plays.push(spec.type_id.to_owned());
+        } else if spec.category == ronin_dsp::device::Category::Instrument
+            && !spec.samples.is_empty()
+        {
+            needs_sample.push(spec.type_id.to_owned());
+        }
+    }
+    Auditionable {
+        plays,
+        needs_sample,
+    }
+}
+
+/// ⛔⛔ **THE BROWSER'S HOME SCREEN, THE WAY ABLETON'S IS.**
+///
+/// ▶ Owner instruction: *"it should have a list like Plugins, Instruments, then
+/// a button to Add Folder … just like Ableton's browser is set up"*. So the
+/// browser is not one flat list of files: it is a small number of **places**
+/// you navigate into, and the folders a producer has added are places too.
+///
+/// ⚠ **These are Ronin's own four buckets, not invented ones.** `Instruments`
+/// is `Category::Instrument`; `Audio Effects` is the core effects and the
+/// signature ones together, because a producer reaching for a compressor does
+/// not care which list a spec put it in; `MIDI Effects` is `Category::NoteEffect`;
+/// `Plugins` is what the scanner found on disk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub enum Place {
+    /// Everything that makes a sound from notes.
+    Instruments,
+    /// Everything that changes audio — core and signature together.
+    AudioEffects,
+    /// Everything that changes notes.
+    MidiEffects,
+    /// What the scanner found: VST 3 and CLAP.
+    Plugins,
+}
+
+impl Place {
+    /// ⛔ **In the order the browser draws them**, which is the order Ableton
+    /// draws its own: what you play, then what you put after it, then what you
+    /// put before it, then somebody else's.
+    pub const ALL: &'static [Self] = &[
+        Self::Instruments,
+        Self::AudioEffects,
+        Self::MidiEffects,
+        Self::Plugins,
+    ];
+
+    /// The locale key for its name. ⚠ A key rather than a word: this is drawn
+    /// in eighteen languages.
+    #[must_use]
+    pub const fn label_key(self) -> &'static str {
+        match self {
+            Self::Instruments => "places.instruments",
+            Self::AudioEffects => "places.audioEffects",
+            Self::MidiEffects => "places.midiEffects",
+            Self::Plugins => "places.plugins",
+        }
+    }
+
+    /// Whether a device belongs in it.
+    #[must_use]
+    fn holds(self, category: ronin_dsp::device::Category) -> bool {
+        use ronin_dsp::device::Category;
+        match self {
+            Self::Instruments => category == Category::Instrument,
+            // ⚠ Two of Ronin's four categories, deliberately. A producer
+            // looking for a compressor does not know or care that `Vise` is
+            // "core" and `Feint` is "signature".
+            Self::AudioEffects => {
+                matches!(category, Category::CoreEffect | Category::Signature)
+            }
+            Self::MidiEffects => category == Category::NoteEffect,
+            // ⚠ Answered by the scanner, not by the registry.
+            Self::Plugins => false,
+        }
+    }
+}
+
+/// ⛔ **A folder the producer has added**, drawn by NAME.
+///
+/// ▶ *"it adds just the name of the folder below that button with the name of
+/// the folder only"*. ⚠ `C:\Users\mike\Documents\Splice\Packs\Soundlab — Orchid`
+/// is not a label; it is a string that pushes every row off a 280-pixel rail.
+/// The path rides along for the case where two folders share a name, and for
+/// the tooltip.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Root {
+    /// The last component — what is drawn.
+    pub name: String,
+    /// The whole thing — what is opened, and what disambiguates two `Samples`.
+    pub path: String,
+}
+
+/// ⛔ **What the browser's home screen holds.**
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Home {
+    /// The places, in order, with their locale keys.
+    pub places: Vec<PlaceRow>,
+    /// The folders added, by name.
+    pub roots: Vec<Root>,
+}
+
+/// One row on the home screen.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct PlaceRow {
+    /// Which place it is, for the click.
+    pub place: Place,
+    /// The locale key for its name.
+    pub label_key: String,
+    /// How many things are in it, so a producer can see an empty one is empty.
+    pub count: u32,
+}
+
+/// ⛔ **One device inside a place.**
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceRow {
+    /// What `DeviceKind::Stock` carries, and what a preview is asked for.
+    pub type_id: String,
+    /// What it is called.
+    pub name: String,
+    /// The line of plain English the browser indexes.
+    pub what_it_is: String,
+    /// Whether it can demonstrate itself right now.
+    pub can_hear: bool,
+    /// Whether it is an instrument that needs a file loaded first.
+    pub needs_sample: bool,
+}
+
+/// ⛔ **The home screen**, given the folders already added.
+#[must_use]
+pub fn home(roots: &[std::path::PathBuf]) -> Home {
+    let places = Place::ALL
+        .iter()
+        .map(|place| PlaceRow {
+            place: *place,
+            label_key: place.label_key().to_owned(),
+            count: u32::try_from(devices_in(*place).len()).unwrap_or(u32::MAX),
+        })
+        .collect();
+    Home {
+        places,
+        roots: roots
+            .iter()
+            .map(|path| Root {
+                // ⚠ The last component, or the whole thing when there is none —
+                // a drive root has no file name and would otherwise draw blank.
+                name: path.file_name().map_or_else(
+                    || path.to_string_lossy().into_owned(),
+                    |name| name.to_string_lossy().into_owned(),
+                ),
+                path: path.to_string_lossy().into_owned(),
+            })
+            .collect(),
+    }
+}
+
+/// ⛔ **What is in one place**, alphabetically.
+///
+/// ⚠ `Plugins` answers empty here: the scanner owns that list, and a second
+/// opinion about what is installed is how a browser comes to disagree with
+/// itself.
+#[must_use]
+pub fn devices_in(place: Place) -> Vec<DeviceRow> {
+    let audition = auditionable();
+    let mut rows: Vec<DeviceRow> = ronin_dsp::registry::ALL
+        .iter()
+        .filter(|spec| spec.status == ronin_dsp::device::Status::Built)
+        .filter(|spec| place.holds(spec.category))
+        .map(|spec| DeviceRow {
+            type_id: spec.type_id.to_owned(),
+            name: spec.name.to_owned(),
+            what_it_is: spec.what_it_is.to_owned(),
+            can_hear: audition.plays.iter().any(|id| id == spec.type_id),
+            needs_sample: audition.needs_sample.iter().any(|id| id == spec.type_id),
+        })
+        .collect();
+    // ⚠ By name, case-insensitively: a list sorted by byte value puts `Vise`
+    // before `armory`, which is not a list anybody can scan.
+    rows.sort_by_key(|row| row.name.to_lowercase());
+    rows
 }
 
 /// ⛔ **One row in the folder browser.**

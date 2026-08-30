@@ -16,10 +16,15 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
+import type { Auditionable } from '../bindings/Auditionable';
+import type { BrowseEntry } from '../bindings/BrowseEntry';
 import type { BrowseListing } from '../bindings/BrowseListing';
 import type { PreviewShape } from '../bindings/PreviewShape';
 import type { PreviewState } from '../bindings/PreviewState';
+import { formatSeconds } from '../components/explorer/waveform';
 import { callBackend } from '../lib/backend';
+
+export { formatSeconds };
 
 /** What the panel is showing, and what it is playing. */
 interface PreviewStore {
@@ -42,7 +47,23 @@ interface PreviewStore {
    * silence. ⚠ `'needsSample'` is the honest answer for the five samplers, not
    * a failure — they cannot sound until a file is in them.
    */
-  readonly refusal: 'needsSample' | 'unreadable' | null;
+  readonly refusal: 'needsSample' | 'noVoice' | 'unreadable' | null;
+  /**
+   * ⛔ **Which devices can be previewed, and which need a file first.**
+   *
+   * ⚠ Read from the roster rather than guessed from the row: an effect, a
+   * sampler with nothing in it and a synth are three different answers, and the
+   * panel used to give all of them the sampler's.
+   */
+  readonly auditionable: Auditionable;
+  /**
+   * ⛔ **What the producer has typed to narrow the folder.**
+   *
+   * ⚠ **Over the folder you are IN, not over the disk.** A search that walked
+   * every root would be a different feature with a different cost — this is the
+   * one the plugin list above already has, applied to the rows below it.
+   */
+  readonly filter: string;
 }
 
 const EMPTY_STATE: PreviewState = {
@@ -70,6 +91,8 @@ export const usePreview = create<PreviewStore>(() => ({
   listing: EMPTY_LISTING,
   loaded: null,
   refusal: null,
+  auditionable: { plays: [], needsSample: [] },
+  filter: '',
 }));
 
 /**
@@ -97,7 +120,15 @@ async function readShape(): Promise<void> {
 export async function previewDevice(typeId: string, label: string): Promise<void> {
   const sounded = await callBackend<boolean>('preview_device', { typeId });
   if (sounded !== true) {
-    usePreview.setState({ refusal: 'needsSample', loaded: null, shape: EMPTY_SHAPE });
+    // ⛔ **Which refusal it is, not a guess.** A sampler needs a file; an
+    // effect has no voice and never will. Saying the first about the second is
+    // what shipped for one build.
+    const { auditionable } = usePreview.getState();
+    usePreview.setState({
+      refusal: auditionable.needsSample.includes(typeId) ? 'needsSample' : 'noVoice',
+      loaded: null,
+      shape: EMPTY_SHAPE,
+    });
     return;
   }
   usePreview.setState({ loaded: { label, kind: 'device' }, refusal: null });
@@ -113,6 +144,35 @@ export async function previewFile(path: string, label: string): Promise<void> {
   }
   usePreview.setState({ loaded: { label, kind: 'file' }, refusal: null });
   await readShape();
+}
+
+/**
+ * ⛔ **Which devices to offer a preview on**, read once when the panel opens.
+ *
+ * ⚠ Without it the browser drew a play button on all seventy-five, sixty-four
+ * of which have no voice at all — and clicking `Whetstone`, a compressor,
+ * answered *"this instrument is silent until you load a sample into it"*.
+ */
+export async function previewRefreshAuditionable(): Promise<void> {
+  const answer = await callBackend<Auditionable>('preview_auditionable', {});
+  usePreview.setState({
+    auditionable: answer ?? { plays: [], needsSample: [] },
+  });
+}
+
+/** ⚠ Holds where it is — distinct from stop, which rewinds. */
+export async function previewPause(): Promise<void> {
+  await callBackend('preview_pause', {});
+}
+
+/** ⛔ **Play from a point on the waveform**, `0…1` across it. */
+export async function previewSeek(fraction: number): Promise<void> {
+  await callBackend('preview_seek', { fraction });
+}
+
+/** The same without re-triggering, for a drag along the waveform. */
+export async function previewScrub(fraction: number): Promise<void> {
+  await callBackend('preview_scrub', { fraction });
 }
 
 /** Start it again from wherever the playhead is. */
@@ -153,6 +213,28 @@ export async function previewPickRoot(): Promise<void> {
 export async function previewBrowse(path: string): Promise<void> {
   const listing = await callBackend<BrowseListing>('preview_browse', { path });
   usePreview.setState({ listing: listing ?? EMPTY_LISTING });
+}
+
+/** ⛔ **Narrow the folder to what matches.** */
+export function setPreviewFilter(filter: string): void {
+  usePreview.setState({ filter });
+}
+
+/**
+ * ⛔ **The rows that survive the filter.**
+ *
+ * ⚠ **Folders are kept when their own name matches**, and are not searched
+ * into: a filter that silently descended would show a `kick.wav` from a folder
+ * the producer is not looking at, with nothing on the row to say where it came
+ * from.
+ *
+ * ⚠ Case-insensitive and trimmed, because a producer typing into a box is not
+ * spelling a path.
+ */
+export function matching(entries: readonly BrowseEntry[], filter: string): BrowseEntry[] {
+  const needle = filter.trim().toLowerCase();
+  if (needle === '') return [...entries];
+  return entries.filter((entry) => entry.name.toLowerCase().includes(needle));
 }
 
 /** ⚠ The folders already chosen, read once when the panel opens. */
@@ -219,18 +301,6 @@ export function usePreviewPolling(): void {
   }, []);
 }
 
-/**
- * ⛔ **Seconds, as a producer reads them.**
- *
- * ⚠ Owner instruction: *"it should have a seconds / total seconds."* One
- * decimal: a preview is seconds long and a hundredth of a second is noise on a
- * number that moves thirty times a second.
- */
-export function formatSeconds(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0.0s';
-  return `${seconds.toFixed(1)}s`;
-}
-
 /** How far through, `0…1`. ⚠ Zero rather than `NaN` when nothing is loaded. */
 export function progressOf(state: PreviewState): number {
   if (state.frames <= 0) return 0;
@@ -247,4 +317,17 @@ export function elapsedOf(state: PreviewState): number {
 export function totalOf(state: PreviewState): number {
   if (state.sampleRate <= 0) return 0;
   return state.frames / state.sampleRate;
+}
+
+/**
+ * ⛔ **Clear what a test typed into the filter.**
+ *
+ * ⚠ **The filter is module state too.** A test that typed *compressor* leaves
+ * it there for the next one, which then cannot find a plugin for a reason that
+ * has nothing to do with what it is checking. `resetBrowserForTest` exists for
+ * the same reason, one module over, and this is the second store that needed
+ * it.
+ */
+export function resetPreviewForTest(): void {
+  usePreview.setState({ filter: '', loaded: null, refusal: null });
 }

@@ -330,6 +330,18 @@
   --ruler-height: 28px;
   --titlebar-height: 32px; /* the borderless custom titlebar */
 
+  /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**
+   *
+   * ▶ How far through the browser's preview is, `0%`–`100%`. It is written
+   * inline by React on every polled position and read by three rules in
+   * `preview.css` — the clipped waveform, the playhead and nothing else.
+   *
+   * ⚠ **Declared rather than exempted.** `tokens.defined` resolves every
+   * `var()` in `src/`, and a property that only ever arrives from JavaScript is
+   * one typo away from a fill that silently never moves — with the `var()`
+   * fallback hiding it. This is both the zero state and the gate's answer. */
+  --preview-progress: 0%;
+
   /* ⛔ **The status strip: thin, and still readable.**
    *
    * 22 px is one line of `--text-small` (13 px) with 4 px of air above and

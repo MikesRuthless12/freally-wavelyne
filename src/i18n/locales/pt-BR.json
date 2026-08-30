@@ -28,6 +28,12 @@
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir"
   },
+  "browser": {
+    "back": "Voltar",
+    "categories": "Categorias",
+    "forward": "Avançar",
+    "title": "Navegador"
+  },
   "controlLabels": {
     "2nd": "2º",
     "3rd": "3º",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Leia até o fim para continuar.",
     "title": "Contrato de licença"
   },
+  "folders": {
+    "filter": "Filtrar esta pasta",
+    "noMatch": "Nada aqui corresponde a “{{filter}}”.",
+    "none": "Nenhuma pasta escolhida. Escolha uma para navegar pelos seus samples.",
+    "nothingHere": "Nenhum arquivo de áudio nesta pasta.",
+    "pick": "Escolher pasta",
+    "pickWhy": "Escolha uma pasta de samples para navegar.",
+    "removeHow": "Clique com o botão direito numa pasta, ou pressione Delete, para parar de navegá-la.",
+    "title": "Pastas",
+    "up": "Acima"
+  },
   "hints": {
     "addTrack": "Adiciona uma faixa ao mixer.",
     "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",
     "arrangementCanvas": "Arraste clipes para movê-los, suas bordas para aparar, seus cantos superiores para fades. Delete remove a seleção.",
     "audioEditor": "Arraste para selecionar um trecho; Alt-arraste para desenhar um envelope de ganho. As bordas aparam e as alças de fade moldam. Nada aqui toca no arquivo.",
     "automation": "Desenhe uma curva sobre o clipe. Uma passada é um desfazer, e a forma que você desenha é a que se ouve.",
+    "browserBack": "Volta atrás, e de uma pasta até as categorias.",
+    "browserForward": "Avança para a última pasta em que você esteve.",
     "ccLane": "Desenhe uma curva de controlador sobre a frase. Uma passada é um desfazer.",
     "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
     "drumGrid": "Clique num passo para colocar um golpe; arraste para preencher uma linha. Uma passada é um desfazer.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
+    "foldersFilter": "Restringe a pasta que você está vendo. Não busca dentro de subpastas.",
     "foldersPick": "Abre um seletor. Só as pastas que você escolher são navegáveis.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
@@ -718,6 +738,7 @@
     "previewLoop": "Repete até você desligar isto.",
     "previewPlay": "Toca o que está carregado, e para.",
     "previewReverse": "Toca de trás para frente, a partir do fim.",
+    "previewStop": "Para e devolve o cursor ao começo.",
     "recentClear": "Esvaziar esta lista. Ela registra o que você vem fazendo.",
     "recentForget": "Tirar este projeto da lista. O arquivo não é tocado.",
     "recentOpen": "Abrir este projeto.",
@@ -819,6 +840,12 @@
     "settings": "Configurações",
     "tooNarrow": "A janela é estreita demais para {{region}}"
   },
+  "places": {
+    "audioEffects": "Efeitos de áudio",
+    "instruments": "Instrumentos",
+    "midiEffects": "Efeitos MIDI",
+    "plugins": "Plug-ins"
+  },
   "plugins": {
     "add": "Adicionar",
     "addFolder": "Adicionar pasta…",
@@ -843,6 +870,22 @@
     "title": "Plug-ins",
     "tryAgain": "Tentar de novo",
     "walkThis": "Procurar em {{path}}"
+  },
+  "preview": {
+    "empty": "Escolha um dispositivo ou um sample para ouvi-lo.",
+    "forward": "Tocar para frente",
+    "hear": "Ouvir",
+    "loop": "Loop",
+    "needsSample": "Este instrumento fica mudo até você carregar um sample nele.",
+    "noVoice": "Este dispositivo não tem voz própria — coloque-o numa faixa e passe algo por ele.",
+    "nothing": "Nada carregado",
+    "pause": "Pausar",
+    "play": "Reproduzir",
+    "reverse": "Tocar de trás para frente",
+    "stop": "Parar",
+    "unreadable": "Não foi possível ler esse arquivo.",
+    "waveform": "Forma de onda",
+    "waveformOf": "Forma de onda de {{name}}"
   },
   "project": {
     "clearRecent": "Limpar a lista",
@@ -1046,26 +1089,5 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
-  },
-  "preview": {
-    "empty": "Escolha um dispositivo ou um sample para ouvi-lo.",
-    "forward": "Tocar para frente",
-    "hear": "Ouvir",
-    "loop": "Loop",
-    "needsSample": "Este instrumento fica mudo até você carregar um sample nele.",
-    "nothing": "Nada carregado",
-    "play": "Reproduzir",
-    "reverse": "Tocar de trás para frente",
-    "stop": "Parar",
-    "unreadable": "Não foi possível ler esse arquivo.",
-    "waveform": "Forma de onda"
-  },
-  "folders": {
-    "none": "Nenhuma pasta escolhida. Escolha uma para navegar pelos seus samples.",
-    "nothingHere": "Nenhum arquivo de áudio nesta pasta.",
-    "pick": "Escolher pasta",
-    "pickWhy": "Escolha uma pasta de samples para navegar.",
-    "title": "Pastas",
-    "up": "Acima"
   }
 }

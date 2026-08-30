@@ -28,6 +28,12 @@
     "zoomIn": "Perbesar",
     "zoomOut": "Perkecil"
   },
+  "browser": {
+    "back": "Kembali",
+    "categories": "Kategori",
+    "forward": "Maju",
+    "title": "Peramban"
+  },
   "controlLabels": {
     "2nd": "ke-2",
     "3rd": "ke-3",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
     "title": "Perjanjian lisensi"
   },
+  "folders": {
+    "filter": "Saring folder ini",
+    "noMatch": "Tidak ada di sini yang cocok dengan “{{filter}}”.",
+    "none": "Belum ada folder dipilih. Pilih satu untuk menjelajahi sampelmu.",
+    "nothingHere": "Tidak ada berkas audio di folder ini.",
+    "pick": "Pilih folder",
+    "pickWhy": "Pilih folder sampel untuk dijelajahi.",
+    "removeHow": "Klik kanan folder, atau tekan Delete, untuk berhenti menjelajahinya.",
+    "title": "Folder",
+    "up": "Naik"
+  },
   "hints": {
     "addTrack": "Tambahkan trek ke mixer.",
     "arm": "Siapkan trek ini agar rekaman berikutnya menangkapnya. Satu trek pada satu waktu.",
     "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
     "audioEditor": "Seret untuk memilih rentang; Alt-seret untuk menggambar selubung gain. Tepinya memangkas, pegangan fade membentuk. Tak ada yang menyentuh berkasnya.",
     "automation": "Gambar kurva di sepanjang klip. Satu sapuan satu undo, dan bentuk yang digambar itulah yang terdengar.",
+    "browserBack": "Kembali, dan dari folder akhirnya ke kategori.",
+    "browserForward": "Maju ke folder terakhir yang kamu buka.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
+    "foldersFilter": "Mempersempit folder yang kamu lihat. Tidak mencari ke subfolder.",
     "foldersPick": "Membuka pemilih folder. Hanya folder pilihanmu yang bisa dijelajahi.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
@@ -718,6 +738,7 @@
     "previewLoop": "Mengulanginya sampai kamu mematikan ini.",
     "previewPlay": "Memutar yang dimuat, dan menghentikannya.",
     "previewReverse": "Memutarnya mundur, dari akhir.",
+    "previewStop": "Menghentikannya dan mengembalikan kepala putar ke awal.",
     "recentClear": "Kosongkan daftar ini. Ini catatan apa yang sedang kamu kerjakan.",
     "recentForget": "Keluarkan proyek ini dari daftar. Berkasnya tidak disentuh.",
     "recentOpen": "Buka proyek ini.",
@@ -819,6 +840,12 @@
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
   },
+  "places": {
+    "audioEffects": "Efek Audio",
+    "instruments": "Instrumen",
+    "midiEffects": "Efek MIDI",
+    "plugins": "Plugin"
+  },
   "plugins": {
     "add": "Tambah",
     "addFolder": "Tambah folder…",
@@ -843,6 +870,22 @@
     "title": "Plugin",
     "tryAgain": "Coba lagi",
     "walkThis": "Cari di {{path}}"
+  },
+  "preview": {
+    "empty": "Pilih perangkat atau sampel untuk mendengarnya.",
+    "forward": "Putar maju",
+    "hear": "Dengarkan",
+    "loop": "Ulang",
+    "needsSample": "Instrumen ini diam sampai kamu memuat sampel ke dalamnya.",
+    "noVoice": "Perangkat ini tidak punya suara sendiri — taruh di trek dan lewatkan sesuatu melaluinya.",
+    "nothing": "Belum ada yang dimuat",
+    "pause": "Jeda",
+    "play": "Putar",
+    "reverse": "Putar mundur",
+    "stop": "Hentikan",
+    "unreadable": "Berkas itu tidak bisa dibaca.",
+    "waveform": "Bentuk gelombang",
+    "waveformOf": "Bentuk gelombang {{name}}"
   },
   "project": {
     "clearRecent": "Kosongkan daftar",
@@ -1046,26 +1089,5 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
-  },
-  "preview": {
-    "empty": "Pilih perangkat atau sampel untuk mendengarnya.",
-    "forward": "Putar maju",
-    "hear": "Dengarkan",
-    "loop": "Ulang",
-    "needsSample": "Instrumen ini diam sampai kamu memuat sampel ke dalamnya.",
-    "nothing": "Belum ada yang dimuat",
-    "play": "Putar",
-    "reverse": "Putar mundur",
-    "stop": "Hentikan",
-    "unreadable": "Berkas itu tidak bisa dibaca.",
-    "waveform": "Bentuk gelombang"
-  },
-  "folders": {
-    "none": "Belum ada folder dipilih. Pilih satu untuk menjelajahi sampelmu.",
-    "nothingHere": "Tidak ada berkas audio di folder ini.",
-    "pick": "Pilih folder",
-    "pickWhy": "Pilih folder sampel untuk dijelajahi.",
-    "title": "Folder",
-    "up": "Naik"
   }
 }

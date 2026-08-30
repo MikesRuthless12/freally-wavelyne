@@ -28,6 +28,12 @@
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci"
   },
+  "browser": {
+    "back": "Indietro",
+    "categories": "Categorie",
+    "forward": "Avanti",
+    "title": "Browser"
+  },
   "controlLabels": {
     "2nd": "2º",
     "3rd": "3º",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Leggi fino in fondo per continuare.",
     "title": "Contratto di licenza"
   },
+  "folders": {
+    "filter": "Filtra questa cartella",
+    "noMatch": "Qui non c'è nulla che corrisponda a «{{filter}}».",
+    "none": "Nessuna cartella scelta. Scegline una per sfogliare i tuoi sample.",
+    "nothingHere": "Nessun file audio in questa cartella.",
+    "pick": "Scegli cartella",
+    "pickWhy": "Scegli una cartella di sample da sfogliare.",
+    "removeHow": "Clic destro su una cartella, o premi Canc, per smettere di sfogliarla.",
+    "title": "Cartelle",
+    "up": "Su"
+  },
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",
     "arrangementCanvas": "Trascina i clip per spostarli, i bordi per accorciarli, gli angoli superiori per le dissolvenze. Canc elimina la selezione.",
     "audioEditor": "Trascina per selezionare un intervallo; Alt-trascina per disegnare un inviluppo di guadagno. I bordi tagliano, le maniglie di dissolvenza modellano. Niente qui tocca il file.",
     "automation": "Disegna una curva sulla clip. Una passata è un annulla, e la forma che disegni è quella che senti.",
+    "browserBack": "Torna indietro, e da una cartella fino alle categorie.",
+    "browserForward": "Avanza nell'ultima cartella in cui eri.",
     "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
     "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
     "drumGrid": "Clicca un passo per un colpo; trascina per riempire una riga. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
+    "foldersFilter": "Restringe la cartella che stai guardando. Non cerca nelle sottocartelle.",
     "foldersPick": "Apre un selettore. Si sfogliano solo le cartelle che scegli.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
@@ -718,6 +738,7 @@
     "previewLoop": "Lo ripete finché non lo disattivi.",
     "previewPlay": "Riproduce ciò che è caricato, e lo ferma.",
     "previewReverse": "Lo riproduce al contrario, dalla fine.",
+    "previewStop": "Lo ferma e riporta la testina all'inizio.",
     "recentClear": "Svuota questo elenco. È il registro di ciò su cui hai lavorato.",
     "recentForget": "Togli questo progetto dall'elenco. Il file resta intatto.",
     "recentOpen": "Apri questo progetto.",
@@ -819,6 +840,12 @@
     "settings": "Impostazioni",
     "tooNarrow": "La finestra è troppo stretta per {{region}}"
   },
+  "places": {
+    "audioEffects": "Effetti audio",
+    "instruments": "Strumenti",
+    "midiEffects": "Effetti MIDI",
+    "plugins": "Plug-in"
+  },
   "plugins": {
     "add": "Aggiungi",
     "addFolder": "Aggiungi cartella…",
@@ -843,6 +870,22 @@
     "title": "Plug-in",
     "tryAgain": "Riprova",
     "walkThis": "Cerca in {{path}}"
+  },
+  "preview": {
+    "empty": "Scegli un dispositivo o un sample per ascoltarlo.",
+    "forward": "Riproduci in avanti",
+    "hear": "Ascolta",
+    "loop": "Loop",
+    "needsSample": "Questo strumento resta muto finché non ci carichi un sample.",
+    "noVoice": "Questo dispositivo non ha una voce propria: mettilo su una traccia e fai passare qualcosa.",
+    "nothing": "Niente caricato",
+    "pause": "Pausa",
+    "play": "Riproduci",
+    "reverse": "Riproduci al contrario",
+    "stop": "Ferma",
+    "unreadable": "Non è stato possibile leggere quel file.",
+    "waveform": "Forma d'onda",
+    "waveformOf": "Forma d'onda di {{name}}"
   },
   "project": {
     "clearRecent": "Svuota l'elenco",
@@ -1046,26 +1089,5 @@
     "maximize": "Ingrandisci",
     "minimize": "Riduci a icona",
     "restore": "Ripristina"
-  },
-  "preview": {
-    "empty": "Scegli un dispositivo o un sample per ascoltarlo.",
-    "forward": "Riproduci in avanti",
-    "hear": "Ascolta",
-    "loop": "Loop",
-    "needsSample": "Questo strumento resta muto finché non ci carichi un sample.",
-    "nothing": "Niente caricato",
-    "play": "Riproduci",
-    "reverse": "Riproduci al contrario",
-    "stop": "Ferma",
-    "unreadable": "Non è stato possibile leggere quel file.",
-    "waveform": "Forma d'onda"
-  },
-  "folders": {
-    "none": "Nessuna cartella scelta. Scegline una per sfogliare i tuoi sample.",
-    "nothingHere": "Nessun file audio in questa cartella.",
-    "pick": "Scegli cartella",
-    "pickWhy": "Scegli una cartella di sample da sfogliare.",
-    "title": "Cartelle",
-    "up": "Su"
   }
 }

@@ -28,6 +28,12 @@
     "zoomIn": "Inzoomen",
     "zoomOut": "Uitzoomen"
   },
+  "browser": {
+    "back": "Terug",
+    "categories": "Categorieën",
+    "forward": "Vooruit",
+    "title": "Browser"
+  },
   "controlLabels": {
     "2nd": "2e",
     "3rd": "3e",
@@ -692,16 +698,30 @@
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
     "title": "Licentieovereenkomst"
   },
+  "folders": {
+    "filter": "Deze map filteren",
+    "noMatch": "Hier komt niets overeen met “{{filter}}”.",
+    "none": "Nog geen map gekozen. Kies er een om je samples te doorbladeren.",
+    "nothingHere": "Geen audiobestanden in deze map.",
+    "pick": "Map kiezen",
+    "pickWhy": "Kies een map met samples om door te bladeren.",
+    "removeHow": "Rechtsklik op een map, of druk op Delete, om hem niet meer te doorbladeren.",
+    "title": "Mappen",
+    "up": "Omhoog"
+  },
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",
     "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
     "audioEditor": "Sleep om een bereik te kiezen; Alt-sleep om een gain-envelop te tekenen. De randen trimmen, de fadegrepen vormen. Niets hier raakt het bestand aan.",
     "automation": "Teken een curve over de clip. Eén veeg is één keer ongedaan maken, en wat je tekent hoor je ook.",
+    "browserBack": "Gaat terug, en vanuit een map uiteindelijk naar de categorieën.",
+    "browserForward": "Gaat vooruit naar de map waar je het laatst was.",
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
     "drumGrid": "Klik een stap voor een slag; sleep om een rij te vullen. Eén veeg is één keer ongedaan maken.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
+    "foldersFilter": "Beperkt de map die je bekijkt. Zoekt niet in submappen.",
     "foldersPick": "Opent een mapkiezer. Alleen gekozen mappen zijn doorbladerbaar.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
@@ -718,6 +738,7 @@
     "previewLoop": "Herhaalt het tot je dit uitzet.",
     "previewPlay": "Speelt af wat geladen is, en stopt het.",
     "previewReverse": "Speelt het achteruit, vanaf het eind.",
+    "previewStop": "Stopt het en zet de afspeelkop terug op het begin.",
     "recentClear": "Deze lijst legen. Het is een overzicht van waar je aan hebt gewerkt.",
     "recentForget": "Dit project uit de lijst halen. Het bestand blijft ongemoeid.",
     "recentOpen": "Dit project openen.",
@@ -819,6 +840,12 @@
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
   },
+  "places": {
+    "audioEffects": "Audio-effecten",
+    "instruments": "Instrumenten",
+    "midiEffects": "MIDI-effecten",
+    "plugins": "Plug-ins"
+  },
   "plugins": {
     "add": "Toevoegen",
     "addFolder": "Map toevoegen…",
@@ -843,6 +870,22 @@
     "title": "Plug-ins",
     "tryAgain": "Opnieuw proberen",
     "walkThis": "Zoeken in {{path}}"
+  },
+  "preview": {
+    "empty": "Kies een apparaat of een sample om het te horen.",
+    "forward": "Vooruit afspelen",
+    "hear": "Beluisteren",
+    "loop": "Herhalen",
+    "needsSample": "Dit instrument blijft stil tot je er een sample in laadt.",
+    "noVoice": "Dit apparaat heeft geen eigen stem — zet het op een spoor en stuur er iets doorheen.",
+    "nothing": "Niets geladen",
+    "pause": "Pauze",
+    "play": "Afspelen",
+    "reverse": "Achteruit afspelen",
+    "stop": "Stoppen",
+    "unreadable": "Dat bestand kon niet gelezen worden.",
+    "waveform": "Golfvorm",
+    "waveformOf": "Golfvorm van {{name}}"
   },
   "project": {
     "clearRecent": "Lijst wissen",
@@ -1046,26 +1089,5 @@
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
-  },
-  "preview": {
-    "empty": "Kies een apparaat of een sample om het te horen.",
-    "forward": "Vooruit afspelen",
-    "hear": "Beluisteren",
-    "loop": "Herhalen",
-    "needsSample": "Dit instrument blijft stil tot je er een sample in laadt.",
-    "nothing": "Niets geladen",
-    "play": "Afspelen",
-    "reverse": "Achteruit afspelen",
-    "stop": "Stoppen",
-    "unreadable": "Dat bestand kon niet gelezen worden.",
-    "waveform": "Golfvorm"
-  },
-  "folders": {
-    "none": "Nog geen map gekozen. Kies er een om je samples te doorbladeren.",
-    "nothingHere": "Geen audiobestanden in deze map.",
-    "pick": "Map kiezen",
-    "pickWhy": "Kies een map met samples om door te bladeren.",
-    "title": "Mappen",
-    "up": "Omhoog"
   }
 }

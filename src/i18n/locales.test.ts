@@ -87,6 +87,19 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // correct dictionary work and wrong for somebody who has looped a bar in
   // every other program they own. ⛔ The other fifteen catalogues translate it,
   // including Spanish and French, because those markets did not borrow it.
+  // ⚠ **`Pause` IS the German and the French word**, from the same Latin
+  // *pausa* English took it from. ⛔ Translating it to `Anhalten` or `Suspendre`
+  // would be inventing a word to satisfy a test — the failure this registry
+  // exists to make deliberate rather than silent.
+  // ⚠ **`Browser` is the loanword these three markets use**, and it is what
+  // Ableton's own German, Italian and Dutch builds say. ⛔ `Durchsuchen`,
+  // `Sfogliatore` and `Bladeraar` are dictionary answers to a question nobody
+  // asked — a producer reads `Browser` in every other DAW they own.
+  'browser.title': ['de', 'it', 'nl'],
+  // ⚠ **`Instruments` IS the French word**, spelled identically. Translating
+  // it to anything else would be inventing a word to satisfy a test.
+  'places.instruments': ['fr'],
+  'preview.pause': ['de', 'fr'],
   'preview.loop': ['it', 'pt-BR'],
   'editor.keys.octaves': ['fr'],
   'editor.keys.range': ['fr'],

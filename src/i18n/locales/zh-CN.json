@@ -28,6 +28,12 @@
     "zoomIn": "放大",
     "zoomOut": "缩小"
   },
+  "browser": {
+    "back": "后退",
+    "categories": "分类",
+    "forward": "前进",
+    "title": "浏览器"
+  },
   "controlLabels": {
     "2nd": "2次",
     "3rd": "3次",
@@ -692,16 +698,30 @@
     "scrollToEnd": "请读到最后再继续。",
     "title": "许可协议"
   },
+  "folders": {
+    "filter": "筛选此文件夹",
+    "noMatch": "这里没有与“{{filter}}”匹配的内容。",
+    "none": "尚未选择文件夹。选一个即可浏览你的采样。",
+    "nothingHere": "此文件夹中没有音频文件。",
+    "pick": "选择文件夹",
+    "pickWhy": "选择一个要浏览的采样文件夹。",
+    "removeHow": "右键点击文件夹，或按 Delete，停止浏览它。",
+    "title": "文件夹",
+    "up": "向上"
+  },
   "hints": {
     "addTrack": "在混音台中添加一条音轨。",
     "arm": "将此音轨设为录音待命，下一条录音就会录到它。一次只能有一条。",
     "arrangementCanvas": "拖动片段以移动，拖动边缘以修剪，拖动上角以淡入淡出。Delete 删除所选内容。",
     "audioEditor": "拖动可选择一段；按住 Alt 拖动可绘制增益包络。边缘用于裁剪，淡变手柄用于塑形。这里的一切都不会改动文件。",
     "automation": "在片段上绘制曲线。一次划动就是一次撤销，画出的形状就是听到的形状。",
+    "browserBack": "后退；从文件夹最终回到分类。",
+    "browserForward": "前进到你最后所在的文件夹。",
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
     "drumGrid": "点击步进放置一击；横向拖动可填满整行。一次划动就是一次撤销。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
+    "foldersFilter": "缩小你正在查看的文件夹。不会搜索子文件夹。",
     "foldersPick": "打开文件夹选择器。只能浏览你选择的文件夹。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
@@ -718,6 +738,7 @@
     "previewLoop": "重复播放，直到你关闭它。",
     "previewPlay": "播放已载入的内容，并停止它。",
     "previewReverse": "从结尾开始倒着播放。",
+    "previewStop": "停止并把播放头回到开头。",
     "recentClear": "清空这个列表。它记录着你都在做些什么。",
     "recentForget": "把这个项目从列表里移除。文件本身不受影响。",
     "recentOpen": "打开这个项目。",
@@ -819,6 +840,12 @@
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
   },
+  "places": {
+    "audioEffects": "音频效果",
+    "instruments": "乐器",
+    "midiEffects": "MIDI 效果",
+    "plugins": "插件"
+  },
   "plugins": {
     "add": "添加",
     "addFolder": "添加文件夹…",
@@ -843,6 +870,22 @@
     "title": "插件",
     "tryAgain": "再试一次",
     "walkThis": "在 {{path}} 中查找"
+  },
+  "preview": {
+    "empty": "选择一个设备或采样即可试听。",
+    "forward": "正放",
+    "hear": "试听",
+    "loop": "循环",
+    "needsSample": "这件乐器在载入采样之前不会发声。",
+    "noVoice": "这个设备没有自己的声音——把它放到轨道上，让声音通过它。",
+    "nothing": "未载入任何内容",
+    "pause": "暂停",
+    "play": "播放",
+    "reverse": "倒放",
+    "stop": "停止",
+    "unreadable": "无法读取该文件。",
+    "waveform": "波形",
+    "waveformOf": "{{name}} 的波形"
   },
   "project": {
     "clearRecent": "清空列表",
@@ -1046,26 +1089,5 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
-  },
-  "preview": {
-    "empty": "选择一个设备或采样即可试听。",
-    "forward": "正放",
-    "hear": "试听",
-    "loop": "循环",
-    "needsSample": "这件乐器在载入采样之前不会发声。",
-    "nothing": "未载入任何内容",
-    "play": "播放",
-    "reverse": "倒放",
-    "stop": "停止",
-    "unreadable": "无法读取该文件。",
-    "waveform": "波形"
-  },
-  "folders": {
-    "none": "尚未选择文件夹。选一个即可浏览你的采样。",
-    "nothingHere": "此文件夹中没有音频文件。",
-    "pick": "选择文件夹",
-    "pickWhy": "选择一个要浏览的采样文件夹。",
-    "title": "文件夹",
-    "up": "向上"
   }
 }

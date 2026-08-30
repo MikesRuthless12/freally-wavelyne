@@ -1,46 +1,35 @@
 /**
- * ⛔⛔ **THE PREVIEW PLAYER, BELOW THE FILE EXPLORER.**
+ * ⛔⛔ **THE AUDITION PLAYER, BELOW THE FILE EXPLORER.**
  *
- * ▶ Owner instruction: *"you should have a preview player of the samples from
- * folders as well with playhead, play/stop buttons, loop button that can be
- * enabled/disabled, Left arrow plays backwards, Right arrow plays forwards,
- * with a waveform for both instruments and one shots and samples"*, and *"the
- * preview player should be below the File Explorer"*.
+ * ▶ Owner instruction: *"the preview player should be below the File
+ * Explorer"*, and *"the File Explorer should be like Freally MIDI Master's"*.
+ * So this is FMM's `Explorer/PreviewPlayer.tsx` ported: the strip with
+ * click-to-seek and drag-to-scrub, play/pause and stop as two controls, reverse
+ * and loop as toggles that report their state, and the time as `0:01.5`.
  *
- * ⛔ **One player, not one per row.** A transport on every row would be seventy
- * five transports, only one of which could ever be playing, and the waveform
- * would have nowhere to go. Clicking a row loads this; this is where the
- * controls live.
- *
- * ⚠ **The waveform is an SVG, not a canvas.** It is redrawn when the sound
- * changes and never per frame — the playhead and the coloured fill are two
- * elements whose geometry moves, which the browser composites without touching
- * the several hundred bars behind them.
+ * ⛔ **Six of those are one number.** The marker, the fill, the readout,
+ * click-to-seek, reverse and loop all resolve to the read position — which is
+ * why this draws from `position` and nothing else, and why the position arrives
+ * as one polled value rather than six channels that could disagree.
  */
 
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  elapsedOf,
-  formatSeconds,
+  previewPause,
   previewPlay,
+  previewScrub,
+  previewSeek,
   previewSetLooping,
   previewSetReverse,
   previewStop,
-  progressOf,
-  totalOf,
   usePreview,
   usePreviewPolling,
 } from '../../state/preview';
 
-/**
- * ⛔ **The drawn height of the waveform**, in the SVG's own units.
- *
- * ⚠ The view box is a fixed grid and the element scales to whatever width the
- * panel has, so a resize costs no re-fetch and no re-layout of the bars.
- */
-const HEIGHT = 64;
-const WIDTH = 1000;
+import { PreviewStrip } from './PreviewStrip';
+import { formatSeconds, outlineOf } from './waveform';
 
 export function PreviewPlayer() {
   const { t } = useTranslation();
@@ -51,9 +40,12 @@ export function PreviewPlayer() {
 
   usePreviewPolling();
 
-  const progress = progressOf(state);
-  const columns = shape.high.length;
-  const hasSound = columns > 0;
+  const outline = useMemo(() => outlineOf(shape.low, shape.high), [shape]);
+
+  const total = state.sampleRate > 0 ? state.frames / state.sampleRate : 0;
+  const elapsed = state.sampleRate > 0 ? state.position / state.sampleRate : 0;
+  const progress = state.frames > 0 ? state.position / state.frames : 0;
+  const hasSound = outline !== '';
 
   return (
     <section className="ronin-preview" data-testid="preview-player">
@@ -61,113 +53,79 @@ export function PreviewPlayer() {
         <h3 className="ronin-preview-title" data-testid="preview-title">
           {loaded ? loaded.label : t('preview.nothing')}
         </h3>
-        <span className="ronin-region-fill" aria-hidden="true" />
-        {/* ⚠ Owner instruction: *"it should have a seconds / total seconds"*. */}
-        <span className="ronin-preview-time" data-testid="preview-time">
-          {formatSeconds(elapsedOf(state))} / {formatSeconds(totalOf(state))}
-        </span>
       </header>
 
-      {/* ⛔ **The refusal is a sentence, not a dead button.** Five of the eleven
-          instruments are samplers and cannot sound until a file is in them;
-          saying so is the difference between "this build is broken" and "load
-          something into it first". */}
+      {/* ⛔ **The refusal is a sentence, not a dead button**, and it says WHICH
+          refusal. A sampler needs a file; an effect has no voice and never
+          will. Saying the first about the second is what shipped for one
+          build, when clicking a compressor answered "load a sample into it". */}
       {refusal !== null ? (
         <p className="ronin-preview-refusal" data-testid="preview-refusal">
-          {refusal === 'needsSample' ? t('preview.needsSample') : t('preview.unreadable')}
+          {refusal === 'needsSample'
+            ? t('preview.needsSample')
+            : refusal === 'noVoice'
+              ? t('preview.noVoice')
+              : t('preview.unreadable')}
         </p>
       ) : null}
 
-      <div
-        className="ronin-preview-wave"
-        data-testid="preview-wave"
-        data-playing={state.playing ? 'yes' : 'no'}
-      >
-        {hasSound ? (
-          <svg
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={t('preview.waveform')}
-          >
-            {/* ⛔⛔ **THE BACKGROUND THAT CHANGES COLOUR AS IT PLAYS.**
+      <PreviewStrip
+        path={outline}
+        placeholder={t('preview.empty')}
+        label={loaded ? t('preview.waveformOf', { name: loaded.label }) : t('preview.waveform')}
+        progress={progress}
+        // ⛔ **Seek *and* play** — clicking the waveform is one gesture. Seeking
+        // silently and waiting for a second press on play is not what "click
+        // anywhere and play from there" describes.
+        onPress={(fraction) => void previewSeek(fraction)}
+        onDrag={(fraction) => void previewScrub(fraction)}
+      />
 
-                ▶ Owner instruction: *"the background of the waveform should turn
-                a different color as the sample/one shot plays"*. ⚠ **Behind the
-                bars, not over them** — a fill drawn on top would tint the
-                waveform itself, and the point is that the part already played
-                sits on a different ground. */}
-            <rect
-              className="ronin-preview-played"
-              data-testid="preview-played"
-              x={0}
-              y={0}
-              width={WIDTH * progress}
-              height={HEIGHT}
-            />
-            <g className="ronin-preview-bars">
-              {shape.high.map((high, index) => {
-                const low = shape.low[index] ?? 0;
-                // ⚠ **A minimum of one unit tall.** A column of pure silence
-                // would otherwise draw nothing at all, and a gap in a waveform
-                // reads as missing data rather than as quiet.
-                const top = ((1 - high) / 2) * HEIGHT;
-                const bottom = ((1 - low) / 2) * HEIGHT;
-                const height = Math.max(1, bottom - top);
-                return (
-                  <rect
-                    key={index}
-                    x={(index / columns) * WIDTH}
-                    y={top}
-                    width={WIDTH / columns}
-                    height={height}
-                  />
-                );
-              })}
-            </g>
-            {/* ⚠ The playhead, drawn last so it is never behind a bar. */}
-            <line
-              className="ronin-preview-head"
-              data-testid="preview-head"
-              x1={WIDTH * progress}
-              x2={WIDTH * progress}
-              y1={0}
-              y2={HEIGHT}
-            />
-          </svg>
-        ) : (
-          <p className="ronin-preview-empty">{t('preview.empty')}</p>
-        )}
-      </div>
-
-      <div className="ronin-preview-transport" data-fluid-row>
-        {/* ⛔ **One button, two states.** A separate play and stop would leave a
-            producer guessing which one is live; the label says what pressing it
-            will do. */}
+      <div className="ronin-preview-bar" data-fluid-row>
         <button
           type="button"
           className="ronin-preview-button"
           data-testid="preview-playstop"
           disabled={!hasSound}
-          aria-label={state.playing ? t('preview.stop') : t('preview.play')}
-          title={state.playing ? t('preview.stop') : t('preview.play')}
+          aria-label={state.playing ? t('preview.pause') : t('preview.play')}
+          title={state.playing ? t('preview.pause') : t('preview.play')}
           data-hint={t('hints.previewPlay')}
           onClick={() => {
-            void (state.playing ? previewStop() : previewPlay());
+            void (state.playing ? previewPause() : previewPlay());
           }}
         >
-          {state.playing ? '■' : '▶'}
+          {state.playing ? '❚❚' : '▶'}
+        </button>
+
+        {/* ⛔ **Stop rewinds; pause holds.** Two buttons because they are two
+            behaviours — which is how Freally MIDI Master names them, and it is
+            right: comparing the tail of two samples wants pause, starting the
+            comparison again wants stop. */}
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-stop"
+          disabled={!hasSound}
+          aria-label={t('preview.stop')}
+          title={t('preview.stop')}
+          data-hint={t('hints.previewStop')}
+          onClick={() => {
+            void previewStop();
+          }}
+        >
+          ■
         </button>
 
         {/* ⚠ Owner instruction: *"Left arrow plays backwards, Right arrow plays
-            forwards"*. `aria-pressed` because these are a direction, and a
-            producer using a screen reader needs to know which way it is set. */}
+            forwards"*. `aria-pressed` because these are a direction a producer
+            using a screen reader needs read back to them. */}
         <button
           type="button"
           className="ronin-preview-button"
           data-testid="preview-reverse"
           disabled={!hasSound}
           aria-pressed={state.reverse}
+          data-on={state.reverse}
           aria-label={t('preview.reverse')}
           title={t('preview.reverse')}
           data-hint={t('hints.previewReverse')}
@@ -183,6 +141,7 @@ export function PreviewPlayer() {
           data-testid="preview-forward"
           disabled={!hasSound}
           aria-pressed={!state.reverse}
+          data-on={!state.reverse}
           aria-label={t('preview.forward')}
           title={t('preview.forward')}
           data-hint={t('hints.previewForward')}
@@ -194,13 +153,14 @@ export function PreviewPlayer() {
         </button>
 
         {/* ⚠ Owner instruction: *"loop button that can be enabled/disabled"* —
-            so it is a toggle that reports its state, not a button that latches. */}
+            a toggle that reports its state, not a button that latches. */}
         <button
           type="button"
           className="ronin-preview-button"
           data-testid="preview-loop"
           disabled={!hasSound}
           aria-pressed={state.looping}
+          data-on={state.looping}
           aria-label={t('preview.loop')}
           title={t('preview.loop')}
           data-hint={t('hints.previewLoop')}
@@ -210,6 +170,13 @@ export function PreviewPlayer() {
         >
           ⟳
         </button>
+
+        <span className="ronin-region-fill" aria-hidden="true" />
+
+        {/* ⚠ Owner instruction: *"seconds / total seconds"*, in FMM's format. */}
+        <span className="ronin-preview-time" data-testid="preview-time">
+          {formatSeconds(elapsed)} / {formatSeconds(total)}
+        </span>
       </div>
     </section>
   );
