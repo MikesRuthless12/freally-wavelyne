@@ -135,6 +135,19 @@ impl Plugins {
 struct Audio {
     controls: Arc<Controls>,
     meters: Arc<Meters>,
+    /// ⛔ **A copy of what the preview is playing**, for the waveform.
+    ///
+    /// ⚠ Held here rather than read back off the audio thread: the voice
+    /// owns its buffer and the app must not reach into it while it is
+    /// being mixed. A second copy is a megabyte and a half; a lock shared
+    /// with the audio thread is a dropout.
+    preview_held: Mutex<PreviewHeld>,
+    /// ⛔ **The folders the producer chose in a native dialog.**
+    ///
+    /// ⚠ This is the record `preview_file` and `preview_browse` are checked
+    /// against — see `ronin_app::preview::Roots`. Nothing outside one of these
+    /// is reachable from the page.
+    preview_roots: Mutex<ronin_app::preview::Roots>,
     /// ⛔ **TASK-035.** Set by *Resume*; the device thread takes it and reopens.
     reopen: Arc<AtomicBool>,
     /// Which channel is armed, and where it punches. ⚠ One, at Phase 2 — see
@@ -750,6 +763,8 @@ fn start_audio() -> Audio {
     Audio {
         controls,
         meters,
+        preview_held: Mutex::default(),
+        preview_roots: Mutex::default(),
         mixer,
         scheduler,
         timing,
@@ -946,6 +961,309 @@ fn note_all_off(audio: tauri::State<'_, Audio>) {
             );
         }
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The browser's preview player
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **What the preview is holding**, kept so the panel can draw it without
+/// asking the audio thread to hand the samples back.
+#[derive(Default)]
+struct PreviewHeld {
+    /// The samples currently loaded, interleaved stereo.
+    samples: Vec<f32>,
+    /// What they are at.
+    sample_rate: f64,
+}
+
+/// ⛔⛔ **SOUND A STOCK DEVICE THAT IS ON NO TRACK.**
+///
+/// ▶ The whole point of the browser preview: hearing `Crucible` before deciding
+/// to use it. ⚠ Answers `false` when the device cannot demonstrate itself — a
+/// sampler with nothing loaded, or an effect, which has no note to play — and
+/// the panel says which rather than showing a button that does nothing.
+#[tauri::command]
+fn preview_device(audio: tauri::State<'_, Audio>, type_id: String) -> bool {
+    let rate = f64::from(session_rate(&audio));
+    let Some((samples, rendered_rate)) = ronin_app::preview::render_audition(&type_id, rate) else {
+        return false;
+    };
+    load_preview(&audio, samples, rendered_rate)
+}
+
+/// ⛔ **Sound a file from the machine.**
+///
+/// ⚠ Decoded at the session's rate through the same reader the arrangement
+/// uses, so a 44.1 kHz sample previewed in a 48 kHz session is at the pitch it
+/// will be when it is dropped on a track rather than a semitone off.
+#[tauri::command]
+fn preview_file(audio: tauri::State<'_, Audio>, path: String) -> bool {
+    // ⛔⛔ **THE PAGE HANDED US THIS STRING, SO IT IS NOT TRUSTED.**
+    //
+    // ▶ `SECURITY.md`: a path from the interface is accepted only if Ronin
+    // already has a record of it. The record here is a folder the producer
+    // picked in a **native dialog**, which a page can neither open nor choose
+    // for somebody — the same argument `Session::knows` makes about a project.
+    // ⚠ `knows` canonicalises, so `…/samples/../../etc/passwd` and a symlink
+    // pointing out of the tree both come back `None`.
+    let Some(known) = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path))
+    else {
+        return false;
+    };
+    let rate = session_rate(&audio);
+    let Ok(mut source) = ronin_explorer::stream::Source::open_at(&known, rate) else {
+        return false;
+    };
+    let frames = source.frames_out();
+    if frames == 0 {
+        return false;
+    }
+    // ⚠ **Bounded.** A producer clicking a ninety-minute recording should hear
+    // the start of it, not wait for the whole thing to decode into memory.
+    const MAX_SECONDS: u64 = 30;
+    let wanted = usize::try_from(frames.min(u64::from(rate) * MAX_SECONDS)).unwrap_or(0);
+    let channels = usize::from(source.channels().max(1));
+    let mut interleaved = vec![0.0_f32; wanted * channels];
+    let Ok(read) = source.read_at(0, &mut interleaved) else {
+        return false;
+    };
+
+    // ⚠ Widened to stereo, because that is the one shape the preview voice
+    // plays — see `PREVIEW_CHANNELS`. A mono file is heard on both sides rather
+    // than only on the left.
+    let mut samples = Vec::with_capacity(read * 2);
+    for frame in 0..read {
+        let base = frame * channels;
+        let left = interleaved.get(base).copied().unwrap_or(0.0);
+        let right = if channels > 1 {
+            interleaved.get(base + 1).copied().unwrap_or(left)
+        } else {
+            left
+        };
+        samples.push(left);
+        samples.push(right);
+    }
+    load_preview(&audio, samples, f64::from(rate))
+}
+
+/// Hand a buffer to the voice, and keep a copy for the waveform.
+fn load_preview(audio: &tauri::State<'_, Audio>, samples: Vec<f32>, rate: f64) -> bool {
+    if samples.is_empty() {
+        return false;
+    }
+    if let Ok(mut held) = audio.preview_held.lock() {
+        held.sample_rate = rate;
+        held.samples.clone_from(&samples);
+    }
+    audio.controls.preview.load(samples.into(), rate);
+    // ⛔ **Collected here, on the app thread.** The audio thread parks the
+    // buffer it finished with rather than freeing it, because freeing is
+    // allocating's twin — see `ronin_audio::preview`. This is the collection.
+    drop(audio.controls.preview.take_retired());
+    true
+}
+
+/// ⛔⛔ **CHOOSE A FOLDER TO BROWSE, IN A NATIVE DIALOG.**
+///
+/// ▶ This is the command that creates the record everything else is checked
+/// against. It **takes no path**: a page cannot pick a folder for somebody, and
+/// the whole security argument for `preview_browse` and `preview_file` rests on
+/// this being the only way a root gets in.
+#[tauri::command]
+fn preview_pick_root(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+) -> ronin_app::preview::BrowseListing {
+    let Some(chosen) = pick_folder(&app) else {
+        return listing_for(&audio, None);
+    };
+    let remembered = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|mut roots| roots.remember(&chosen));
+    listing_for(&audio, remembered)
+}
+
+/// ⛔ **List a folder the producer has already reached.**
+///
+/// ⚠ Gated on the recorded roots exactly as `preview_file` is: a path that does
+/// not resolve inside a chosen folder lists nothing.
+#[tauri::command]
+fn preview_browse(
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> ronin_app::preview::BrowseListing {
+    let known = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path));
+    listing_for(&audio, known)
+}
+
+/// ⛔ **The folders already chosen**, so the panel can show them on open.
+#[tauri::command]
+fn preview_roots(audio: tauri::State<'_, Audio>) -> ronin_app::preview::BrowseListing {
+    let first = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.all().first().cloned());
+    listing_for(&audio, first)
+}
+
+/// The file extensions the preview can actually decode.
+///
+/// ⚠ **What the decoder handles, not what a producer owns.** Listing an `.mp3`
+/// that cannot be played would be a row that does nothing, which is worse than
+/// not showing it — and `Live-To-Do.md` records that only WAVE is decoded.
+const AUDIBLE: &[&str] = &["wav", "wave"];
+
+/// Builds a listing for `folder`, or the empty one.
+fn listing_for(
+    audio: &tauri::State<'_, Audio>,
+    folder: Option<std::path::PathBuf>,
+) -> ronin_app::preview::BrowseListing {
+    let has_root = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .is_some_and(|roots| !roots.all().is_empty());
+    let Some(folder) = folder else {
+        return ronin_app::preview::BrowseListing {
+            has_root,
+            ..ronin_app::preview::BrowseListing::default()
+        };
+    };
+
+    let mut entries: Vec<ronin_app::preview::BrowseEntry> = Vec::new();
+    if let Ok(read) = std::fs::read_dir(&folder) {
+        for item in read.flatten() {
+            let path = item.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            // ⚠ Hidden entries stay hidden. A sample library is full of
+            // `.DS_Store` and `.git`, and none of it is a sound.
+            if name.starts_with('.') {
+                continue;
+            }
+            let is_folder = item.file_type().is_ok_and(|kind| kind.is_dir());
+            if !is_folder {
+                let audible = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| AUDIBLE.contains(&e.to_ascii_lowercase().as_str()));
+                if !audible {
+                    continue;
+                }
+            }
+            entries.push(ronin_app::preview::BrowseEntry {
+                name: name.to_owned(),
+                path: path.to_string_lossy().into_owned(),
+                is_folder,
+            });
+        }
+    }
+    // ⚠ Folders first, then files, each alphabetically and case-insensitively —
+    // a library sorted by byte value puts `Zap` before `apple`.
+    entries.sort_by(|a, b| {
+        b.is_folder
+            .cmp(&a.is_folder)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+
+    // ⚠ The parent is offered only while it is still inside a chosen root, so
+    // "up" can never walk out of what the producer picked.
+    let parent = folder
+        .parent()
+        .and_then(|up| {
+            audio
+                .preview_roots
+                .lock()
+                .ok()
+                .and_then(|roots| roots.knows(up))
+        })
+        .map(|up| up.to_string_lossy().into_owned());
+
+    ronin_app::preview::BrowseListing {
+        path: folder.to_string_lossy().into_owned(),
+        parent,
+        entries,
+        has_root,
+    }
+}
+
+/// Start the preview, from wherever the playhead is.
+#[tauri::command]
+fn preview_play(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.play();
+}
+
+/// Stop it and rewind.
+#[tauri::command]
+fn preview_stop(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.stop();
+}
+
+/// ⚠ Owner instruction: *"loop button that can be enabled/disabled"*.
+#[tauri::command]
+fn preview_set_looping(audio: tauri::State<'_, Audio>, looping: bool) {
+    audio.controls.preview.set_looping(looping);
+}
+
+/// ⚠ Owner instruction: *"Left arrow plays the instrument/sample backwards,
+/// Right arrow plays the instrument/sample forwards"*.
+#[tauri::command]
+fn preview_set_reverse(audio: tauri::State<'_, Audio>, reverse: bool) {
+    audio.controls.preview.set_direction(if reverse {
+        ronin_audio::preview::Direction::Reverse
+    } else {
+        ronin_audio::preview::Direction::Forward
+    });
+}
+
+/// ⛔ **What it is doing** — the playhead, the coloured fill and the seconds all
+/// come from here.
+#[tauri::command]
+fn preview_state(audio: tauri::State<'_, Audio>) -> ronin_app::preview::PreviewState {
+    let preview = &audio.controls.preview;
+    ronin_app::preview::PreviewState {
+        playing: preview.is_playing(),
+        looping: preview.is_looping(),
+        reverse: preview.direction() == ronin_audio::preview::Direction::Reverse,
+        position: preview.position() as u64,
+        frames: preview.frames() as u64,
+        sample_rate: preview.sample_rate(),
+        generation: preview.generation(),
+    }
+}
+
+/// ⛔ **The waveform**, at whatever width the panel has.
+///
+/// ⚠ Computed here rather than shipping the samples to the webview: a
+/// four-second stereo buffer is 1.5 MB and four hundred columns of min and max
+/// is three kilobytes, and the panel asks again on every resize.
+#[tauri::command]
+fn preview_shape(audio: tauri::State<'_, Audio>, columns: u32) -> ronin_app::preview::PreviewShape {
+    let Ok(held) = audio.preview_held.lock() else {
+        return ronin_app::preview::PreviewShape::default();
+    };
+    // ⚠ **One reducer, shared with its own tests.** A second copy of the
+    // min/max walk here is a second thing to get wrong, and the one with tests
+    // on it would not be the one the product used.
+    ronin_app::preview::PreviewShape::of(
+        &held.samples,
+        ronin_audio::preview::PREVIEW_CHANNELS,
+        held.sample_rate,
+        columns.clamp(1, 4_096) as usize,
+    )
 }
 
 /// Which mixer channel the armed track draws, if one is armed.
@@ -4877,6 +5195,17 @@ fn main() {
             note_play,
             note_release,
             note_all_off,
+            preview_device,
+            preview_file,
+            preview_play,
+            preview_stop,
+            preview_set_looping,
+            preview_set_reverse,
+            preview_state,
+            preview_shape,
+            preview_pick_root,
+            preview_browse,
+            preview_roots,
             device_recipe,
             device_recipe_preview,
             device_apply_recipe,
