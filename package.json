@@ -1,7 +1,7 @@
 {
   "name": "freally-ronin",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",
