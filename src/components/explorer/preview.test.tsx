@@ -217,8 +217,10 @@ describe('the numbers behind the panel', () => {
     // ⚠ `preview_device` answers `false` rather than throwing, so a caller that
     // ignored the answer would set a title and draw an empty waveform with no
     // explanation at all.
+    // ⚠ **The row says which it is.** `Flint` is a sampler, so the caller
+    // passes `needsSample` — see `DeviceRow`.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('flint', 'Flint');
+    await previewDevice('flint', 'Flint', true);
     expect(usePreview.getState().refusal).toBe('needsSample');
     expect(usePreview.getState().loaded).toBeNull();
   });
@@ -228,7 +230,7 @@ describe('the numbers behind the panel', () => {
     // compressor, answered *"this instrument is silent until you load a sample
     // into it"* — which is true of a sampler and nonsense about an effect.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('whetstone', 'Whetstone');
+    await previewDevice('whetstone', 'Whetstone', false);
     expect(usePreview.getState().refusal).toBe('noVoice');
   });
 });

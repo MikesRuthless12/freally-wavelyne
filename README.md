@@ -105,6 +105,15 @@ and ← / → to run it backwards or forwards. Point it at a folder and it previ
 your samples the same way. ⚠ Five of the instruments are samplers and say so
 rather than playing silence; they cannot sound until you load a file.
 
+⚠ **And the File Explorer is a browser, set up the way Ableton's is.** A home
+screen of places — *Instruments*, *Audio Effects*, *MIDI Effects*, *Plugins* —
+that you click into, a **Choose folder** button, and the folders you have added
+listed by name; click one and you get its tree. The ← and → above the list
+navigate: back to the categories, forward into the folder you were last in. The
+filter searches what a device *is* as well as what it is called, so `compressor`
+finds `Vise`. ⚠ *Plugins* means the plugins **you** installed — Ronin's own live
+in their own places, as they do in Ableton.
+
 ⛔ **Six of them do something no plugin can**, because a plugin cannot see the
 arrangement it is inside or the seed the project was rolled from. Three read the
 structure, and three re-roll identically from the seed — so a stutter that

@@ -29,17 +29,37 @@ export function PluginsTab() {
   const state = usePlugins((store) => store.state);
   const problem = usePlugins((store) => store.problem);
   const filter = usePreview((store) => store.filter);
+  const loaded = usePlugins((store) => store.loaded);
 
   useEffect(() => {
     void refreshPlugins();
   }, []);
+
+  // ⛔⛔ **NO ENGINE MEANS SAY SO, NOT DRAW AN EMPTY BROWSER.**
+  //
+  // ▶ Outside Tauri — a plain browser, which is where the whole e2e suite runs
+  // — there is no backend, so `browser_home` answers nothing and every place
+  // would render with a count of zero. ⚠ **That is a lie about the state of the
+  // application**, not an empty state: it says *you have no instruments* where
+  // the truth is *nothing asked*.
+  //
+  // ⛔ **The browser rewrite dropped this and the suite caught it.** It is the
+  // same argument `Settings.tsx` makes at length about a folder list with no
+  // engine behind it, and `says honestly that there is no engine` is the gate.
+  if (!loaded) {
+    return (
+      <p className="ronin-region-empty" data-testid="plugins-empty">
+        {t('plugins.noEngine')}
+      </p>
+    );
+  }
 
   const scanning = state?.scanning ?? null;
   const blocked = state?.index.blocked ?? [];
 
   return (
     <section className="ronin-plugins" data-testid="plugins-tab" aria-label={t('plugins.title')}>
-      <header className="ronin-plugins-head" data-fluid-row>
+      <header className="ronin-plugins-head" data-fluid-row aria-label={t('plugins.filter')}>
         {/* ⚠ Owner instruction: *"you should be able to filter the
             instruments/samples from the folders you are viewing"*. One box,
             over whichever list the browser is showing. */}

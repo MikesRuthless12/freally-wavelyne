@@ -117,15 +117,23 @@ async function readShape(): Promise<void> {
  * ⚠ Answers `false` when the device cannot demonstrate itself. The panel shows
  * the reason rather than a button that does nothing.
  */
-export async function previewDevice(typeId: string, label: string): Promise<void> {
+export async function previewDevice(
+  typeId: string,
+  label: string,
+  needsSample = false,
+): Promise<void> {
   const sounded = await callBackend<boolean>('preview_device', { typeId });
   if (sounded !== true) {
-    // ⛔ **Which refusal it is, not a guess.** A sampler needs a file; an
-    // effect has no voice and never will. Saying the first about the second is
-    // what shipped for one build.
-    const { auditionable } = usePreview.getState();
+    // ⛔⛔ **WHICH REFUSAL IT IS, FROM THE ROW THAT KNOWS.**
+    //
+    // ▶ A sampler needs a file; an effect has no voice and never will. ⚠ This
+    // used to consult a separate list fetched by the panel — and when the panel
+    // was rebuilt, nothing fetched it any more, so every sampler was told it
+    // had no voice. **Third time in this one feature that a mechanism outlived
+    // its only caller.** `DeviceRow` already carries the answer; it comes from
+    // the row now, and there is no second list to fall out of step.
     usePreview.setState({
-      refusal: auditionable.needsSample.includes(typeId) ? 'needsSample' : 'noVoice',
+      refusal: needsSample ? 'needsSample' : 'noVoice',
       loaded: null,
       shape: EMPTY_SHAPE,
     });

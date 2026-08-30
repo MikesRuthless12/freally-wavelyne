@@ -106,7 +106,7 @@ export function Browser() {
   return (
     <section className="ronin-browser" data-testid="browser" aria-label={t('browser.title')}>
       {/* ⛔ **The arrows, above everything.** */}
-      <header className="ronin-browser-nav" data-fluid-row>
+      <header className="ronin-browser-nav" data-fluid-row aria-label={t('browser.title')}>
         <button
           type="button"
           className="ronin-browser-arrow"
@@ -266,17 +266,25 @@ export function Browser() {
                 >
                   <span className="ronin-browser-name">{device.name}</span>
                 </span>
-                {/* ⚠ Only where there is something to hear — an effect has no
-                    voice, and a button that always refuses is noise. */}
+                {/* ⛔ **Only where there is something to hear** — an effect has
+                    no voice, and a button that always refuses is noise. ⚠ A
+                    sampler keeps its ▶ because the refusal it gives is a real
+                    answer (*load a sample*) rather than a dead end, but it says
+                    so in `data-can-hear`, so a walkthrough looking for a
+                    waveform picks one that has one. Six of the seventy-five
+                    sound unaided; the rest of the instruments want a file. */}
                 {device.canHear || device.needsSample ? (
                   <button
                     type="button"
                     className="ronin-browser-hear"
+                    data-can-hear={device.canHear ? 'true' : 'false'}
                     data-testid={`plugin-preview-${device.typeId}`}
                     aria-label={t('preview.hear')}
                     title={t('preview.hear')}
                     data-hint={t('hints.previewHear')}
-                    onClick={() => void previewDevice(device.typeId, device.name)}
+                    onClick={() =>
+                      void previewDevice(device.typeId, device.name, device.needsSample)
+                    }
                   >
                     ▶
                   </button>

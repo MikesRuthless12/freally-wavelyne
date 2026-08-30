@@ -324,31 +324,44 @@ async function main() {
       look: 'Open **Editor → Device rack**. The device you added is there with its own controls, and every knob shows a readout in the device’s own units. ⛔ Move one: the number under it must move with your hand, not jump.',
     });
 
-    // ⛔⛔ **THE PREVIEW PLAYER**, which is the thing that had no way at all to
-    // be seen before: a device that is on no track making a sound.
-    const hear = page.locator('[data-testid^="plugin-preview-"]').first();
-    if ((await hear.count()) === 0) {
-      throw new Error(
-        'no preview button on any row — the browser lists no stock device, or ' +
-          'the player did not mount',
-      );
+    // ⛔⛔ **THE BROWSER**, set up the way Ableton's is.
+    const places = page.locator('[data-testid="browser-places"]').first();
+    if ((await places.count()) === 0) {
+      throw new Error('the browser did not mount — no places list');
     }
     steps.push({
-      title: 'Hear a device before you use it',
-      figure: await figure(page, '13-preview-button', '[data-testid^="plugin-preview-"]', {
+      title: 'The File Explorer, and what is in it',
+      figure: await figure(page, '13-browser-home', '[data-testid="browser-places"]', {
         optional: true,
       }),
-      look: '⛔ **The boxed ▶ is on every one of Ronin’s own devices** and on none of your plugins — a hosted plugin would have to be spawned in the sandbox and given a note, which is not what a click in a browser should do. Press it.',
+      look: '⛔ **The boxed list is the home screen** — Instruments, Audio Effects, MIDI Effects, Plugins, each with a ›. Under it, **Add folder**, and under that the folders you have added **by name**. ⚠ The ← and → above go back to these categories and forward into the folder you were last in.',
     });
 
+    await page.locator('[data-testid="browser-place-instruments"]').first().click();
+    await page.waitForTimeout(500);
+    steps.push({
+      title: 'Inside a category',
+      figure: await figure(page, '14-browser-place', '[data-testid="browser-devices"]', {
+        optional: true,
+      }),
+      look: 'Every instrument Ronin has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.',
+    });
+
+    // ⛔ **One that can actually be heard**, not merely the first ▶.
+    //
+    // ⚠ Most of Ronin's instruments are samplers: their ▶ answers *"load a
+    // sample into it"*, which is a true answer and a useless screenshot under a
+    // caption promising a waveform. This step drove `Armory` for one build and
+    // pictured the refusal. Six devices sound unaided; take one of those.
+    const hear = page.locator('[data-testid^="plugin-preview-"][data-can-hear="true"]').first();
+    if ((await hear.count()) === 0) {
+      throw new Error('no instrument can demonstrate itself unaided');
+    }
     await hear.click();
     // ⛔ **Wait for the WAVEFORM, not for a guessed number of seconds.**
-    //
-    // ⚠ Rendering an audition builds a synth engine and renders several
-    // seconds of audio; at 1 200 ms this screenshotted the panel mid-flight,
-    // with the device's name already set and the strip still showing "choose a
-    // device". A figure of a half-drawn panel is a figure that documents a bug
-    // that is not there.
+    // Rendering an audition builds a synth engine and renders several seconds
+    // of audio; a fixed wait screenshotted the panel mid-flight, with the
+    // device's name set and the strip still saying "choose a device".
     await page
       .locator('[data-testid="preview-wave"][data-seekable="true"]')
       .waitFor({ state: 'visible', timeout: 30_000 })
@@ -357,26 +370,18 @@ async function main() {
 
     steps.push({
       title: 'The preview player, below the File Explorer',
-      figure: await figure(page, '14-preview-player', '[data-testid="preview-player"]', {
+      figure: await figure(page, '15-preview-player', '[data-testid="preview-player"]', {
         optional: true,
       }),
-      look: '⛔ **This is the whole feature, boxed.** A waveform of what you are hearing, the ground behind the played part in a different colour, a playhead crossing it, and **seconds / total seconds** counting up. ⚠ If the waveform is empty or the time reads `0.0s / 0.0s`, the device rendered silence and that is the report.',
+      look: '⛔ **A waveform of what you are hearing**, the played part on a different ground, a playhead crossing it, and **seconds / total seconds**. ⚠ **Click anywhere on the waveform** and it plays from there; drag along it to rub through the sound.',
     });
 
     steps.push({
       title: 'The transport under the waveform',
-      figure: await figure(page, '15-preview-transport', '[data-testid="preview-playstop"]', {
+      figure: await figure(page, '16-preview-transport', '[data-testid="preview-playstop"]', {
         optional: true,
       }),
-      look: '▶ / ■, then ◀ and ▶ for backwards and forwards, then ⟳ for loop. ⛔ **Press ⟳ twice** — it must turn *off* again. A loop you cannot leave is the failure this control is watched for.',
-    });
-
-    steps.push({
-      title: 'Browsing to your own samples',
-      figure: await figure(page, '16-folder-browser', '[data-testid="folder-browser"]', {
-        optional: true,
-      }),
-      look: 'Press **Choose folder** and pick a folder of `.wav` files. Folders come first, then audio files; nothing else is listed, because nothing else can be decoded. ⛔ **Click a sample and it plays in the same player**, with its own waveform. ⚠ *Up* stops at the folder you picked — that boundary is deliberate, and it is the reason a page cannot ask Ronin to read anything else on your machine.',
+      look: '▶ / ❚❚ then ■ (stop rewinds; pause holds), ◀ and ▶ for backwards and forwards, ⟳ for loop. ⛔ **Press ⟳ twice** — it must turn *off* again.',
     });
 
     steps.push({

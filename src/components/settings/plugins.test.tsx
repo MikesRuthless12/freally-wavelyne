@@ -37,12 +37,18 @@ import { PluginsSection } from './PluginsSection';
  */
 let placeRows: unknown = [];
 
+/** ⛔ **What `preview_browse` answers**, set per test. */
+let folderListing: unknown = { path: '', parent: null, entries: [], hasRoot: false };
+
 const { callBackend, hasBackend } = vi.hoisted(() => ({
   // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
   // row to click and every test below selects nothing — which is the shape a
   // gate takes when it silently stops checking. The four places are what
   // `ronin_app::preview::home` answers.
   callBackend: vi.fn((command: string, _args?: Record<string, unknown>) => {
+    if (command === 'preview_browse') {
+      return Promise.resolve(folderListing);
+    }
     if (command === 'browser_place') {
       return Promise.resolve(placeRows);
     }
@@ -105,6 +111,7 @@ describe('where a scan looks', () => {
     resetBrowserForTest();
     resetPreviewForTest();
     placeRows = [];
+    folderListing = { path: '', parent: null, entries: [], hasRoot: false };
   });
 
   it('lists the standard folders as the folders they are', () => {
@@ -436,5 +443,92 @@ describe('the plugins tab', () => {
       screen.queryByTestId('plugin-vise'),
       "Ronin's own device is listed under Plugins, where it would appear twice",
     ).toBeNull();
+  });
+
+  it('⛔ says on the ▶ itself whether the device can be heard unaided', async () => {
+    // ⛔⛔ **SIX OF THE SEVENTY-FIVE SOUND AS THEY ARE.**
+    //
+    // ▶ The rest of the instruments are samplers: their ▶ answers *"load a
+    // sample into it"*, which is a true answer, so the button stays. ⚠ But a
+    // caller that wants a device it can actually *hear* — the walkthrough, which
+    // screenshots a waveform — took the first ▶ it found, got `Armory`, and
+    // pictured the refusal under a caption promising a waveform. The button now
+    // says which it is, so that caller can choose.
+    placeRows = [
+      {
+        typeId: 'armory',
+        name: 'Armory',
+        whatItIs: 'the sampler',
+        canHear: false,
+        needsSample: true,
+      },
+      {
+        typeId: 'crucible',
+        name: 'Crucible',
+        whatItIs: 'the analogue-modelled synth',
+        canHear: true,
+        needsSample: false,
+      },
+      {
+        typeId: 'vise',
+        name: 'Vise',
+        whatItIs: 'clean compressor',
+        canHear: false,
+        needsSample: false,
+      },
+    ];
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-instruments'));
+
+    expect(await screen.findByTestId('plugin-preview-crucible')).toHaveAttribute(
+      'data-can-hear',
+      'true',
+    );
+    expect(screen.getByTestId('plugin-preview-armory')).toHaveAttribute('data-can-hear', 'false');
+    expect(
+      screen.queryByTestId('plugin-preview-vise'),
+      'a compressor has no voice at all, so a ▶ on it can only ever refuse',
+    ).toBeNull();
+  });
+
+  it('⛔ filters the samples inside a folder, not only the device lists', async () => {
+    // ⛔⛔ **THE OWNER ASKED FOR THIS HALF BY NAME.**
+    //
+    // ▶ *"you should be able to filter the instruments/samples from the folders
+    // you are viewing"* — **from the folders**. A filter that narrows the four
+    // device places and then goes inert the moment you open a sample folder is
+    // the half that matters least: a place holds tens of rows, a drum library
+    // holds thousands.
+    //
+    // ⚠ The device half was tested and this half was not, which is how a
+    // half-wired filter ships looking complete.
+    const home = {
+      places: [{ place: 'instruments', labelKey: 'places.instruments', count: 11 }],
+      roots: [{ name: 'Library', path: 'D:/Library' }],
+    };
+    vi.mocked(callBackend).mockImplementation((command: string) => {
+      if (command === 'browser_home') return Promise.resolve(home as unknown);
+      if (command === 'preview_browse') return Promise.resolve(folderListing);
+      return Promise.resolve(undefined as unknown);
+    });
+    folderListing = {
+      path: 'D:/Library',
+      parent: null,
+      hasRoot: true,
+      entries: [
+        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', isFolder: false },
+        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', isFolder: false },
+        { name: 'Kicks', path: 'D:/Library/Kicks', isFolder: true },
+      ],
+    };
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-root'));
+    expect(await screen.findAllByTestId(/^browser-(file|folder)$/)).toHaveLength(3);
+
+    fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'kick' } });
+    const shown = screen.getAllByTestId(/^browser-(file|folder)$/).map((n) => n.textContent);
+    expect(shown).toEqual(['Kick 909.wav', 'Kicks›']);
   });
 });

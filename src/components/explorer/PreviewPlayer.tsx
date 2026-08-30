@@ -49,7 +49,7 @@ export function PreviewPlayer() {
 
   return (
     <section className="ronin-preview" data-testid="preview-player">
-      <header className="ronin-preview-header" data-fluid-row>
+      <header className="ronin-preview-header" data-fluid-row aria-label={t('preview.waveform')}>
         <h3 className="ronin-preview-title" data-testid="preview-title">
           {loaded ? loaded.label : t('preview.nothing')}
         </h3>

@@ -102,6 +102,16 @@
 }
 
 .ronin-browser-where {
+  /*
+   * ⛔ **It takes the rest of the row.** ⚠ `§ F-35: the seamless stretch`
+   * measures the gap between a `data-fluid-row`'s LAST child and the row's
+   * trailing edge, at eight widths. A label that sits at its text width leaves
+   * that whole gap empty — 129 px at 1280, and more as the window grows.
+   * ⚠ `min-width: 0` with it, or `text-overflow: ellipsis` never triggers:
+   * a flex item will not shrink below its content without it.
+   */
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--color-text-2);
   font-size: var(--text-small, 0.8125rem);
   overflow: hidden;
@@ -230,6 +240,16 @@
 }
 
 .ronin-preview-title {
+  /*
+   * ⛔ **It takes the rest of the row.** ⚠ `§ F-35: the seamless stretch`
+   * measures the gap between a `data-fluid-row`'s LAST child and the row's
+   * trailing edge, at eight widths. A label that sits at its text width leaves
+   * that whole gap empty — 129 px at 1280, and more as the window grows.
+   * ⚠ `min-width: 0` with it, or `text-overflow: ellipsis` never triggers:
+   * a flex item will not shrink below its content without it.
+   */
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--text-small, 0.8125rem);
   font-weight: 600;
   margin: 0;

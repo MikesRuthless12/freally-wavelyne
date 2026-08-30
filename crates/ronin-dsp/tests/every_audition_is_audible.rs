@@ -147,3 +147,102 @@ fn the_percussion_voices_are_not_level_calibrated_and_this_says_so() {
         skin.raw_peak
     );
 }
+
+/// ⛔ **How loud the last tenth of a demonstration is**, against its own peak.
+///
+/// ⚠ Relative, because the six devices are decades apart in absolute level —
+/// see the table above. A ratio is the only thing comparable across them.
+fn tail_ratio(rendered: &audition::Rendered) -> f32 {
+    let peak = rendered
+        .samples
+        .iter()
+        .fold(0.0_f32, |peak, s| peak.max(s.abs()));
+    if peak <= 0.0 {
+        return 0.0;
+    }
+    let last_tenth = rendered.samples.len() - rendered.samples.len() / 10;
+    let tail = rendered.samples[last_tenth..]
+        .iter()
+        .fold(0.0_f32, |peak, s| peak.max(s.abs()));
+    tail / peak
+}
+
+#[test]
+fn no_instrument_is_cut_off_while_it_is_still_sounding() {
+    // ⛔⛔ **THE OWNER'S RULE, MEASURED INSTEAD OF ASSUMED.**
+    //
+    // ▶ *"ensure that if it calls for it that it plays a longer one shot like a
+    // violin or a brass ensemble or whatever, not just like a 1 second one
+    // shot, but like a 2-4 second one shot so that you can hear the ensemble or
+    // the violin playing"*.
+    //
+    // ⛔ **The band on `total_ms` cannot express that.** `400..=6_000` passes a
+    // sustaining instrument chopped at 400 ms — the exact thing being ruled
+    // out — because a number in the registry says nothing about whether the
+    // *sound* had finished. So this renders the audition and listens to the
+    // end of it: if the last tenth is still within 30 dB of the peak, the
+    // buffer ends mid-note and a producer hears a demonstration guillotined.
+    //
+    // ⚠ **It is deliberately a ratio, not a level.** Three of these six are
+    // decades apart in absolute output (see the table above), and an absolute
+    // threshold would only be re-measuring that defect.
+    const STILL_SOUNDING: f32 = 0.031_6; // −30 dB relative to the peak.
+    let mut checked = 0;
+    for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
+        let Some(audition) = spec.audition else {
+            continue;
+        };
+        let rendered = audition::render(spec.type_id, RATE).expect("declared");
+        let ratio = tail_ratio(&rendered);
+        assert!(
+            ratio < STILL_SOUNDING,
+            "⛔ {} is still sounding at {:.1} dB below its peak when its {} ms \
+             demonstration ends — it is cut off mid-note. Lengthen `tail_ms` \
+             until the sound has actually finished.",
+            spec.type_id,
+            20.0 * ratio.log10(),
+            audition.total_ms()
+        );
+        checked += 1;
+    }
+    assert!(checked >= 6, "only {checked} auditions were listened to");
+}
+
+#[test]
+fn an_instrument_that_holds_a_note_demonstrates_for_at_least_two_seconds() {
+    // ⛔ **The other half of the same instruction.** A device that *holds* the
+    // note is the violin-or-brass case the owner named: you cannot hear an
+    // ensemble in a second. A struck voice — a hi-hat, a clap — is not, and
+    // forcing four seconds of silence onto it would be worse.
+    //
+    // ⚠ **`hold_ms` is the checkable difference**, and it is not circular: it
+    // says how long the *key is down*, while the assertion is about how long
+    // the buffer is. A spec could hold a note for two seconds and render one,
+    // which is precisely the cut-off this forbids.
+    const HELD: u32 = 1_000;
+    let mut held = 0;
+    for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
+        let Some(audition) = spec.audition else {
+            continue;
+        };
+        if audition.hold_ms < HELD {
+            continue;
+        }
+        assert!(
+            (2_000..=4_000).contains(&audition.total_ms()),
+            "⛔ {} holds its note for {} ms and demonstrates for {} ms. A \
+             sustaining instrument gets two to four seconds — long enough to \
+             hear what it is, short enough to press twice.",
+            spec.type_id,
+            audition.hold_ms,
+            audition.total_ms()
+        );
+        held += 1;
+    }
+    assert!(
+        held >= 3,
+        "⛔ only {held} instruments hold a note at all — the sustaining case \
+         this rule exists for has stopped being represented, so the rule is \
+         no longer being tested by anything"
+    );
+}

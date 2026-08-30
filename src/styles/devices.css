@@ -252,6 +252,34 @@
 }
 
 /*
+ * ⛔⛔ **THE FILTER TAKES THE REST OF THE ROW.**
+ *
+ * ▶ Without this the box sits at its intrinsic width and the row ends 36 px
+ * short of the panel edge at *every* window size — which `§ F-35: the seamless
+ * stretch` measures and which shipped for one build, because a gutter that is
+ * the same at 1280 and at 1920 does not look like a bug in a screenshot.
+ *
+ * ⚠ `min-width: 0` with it: a flex item's default `min-width: auto` is its
+ * content, so an `input` refuses to shrink below its size attribute and pushes
+ * the button off the end in the narrow panel instead.
+ */
+.ronin-plugins-head input[type='search'] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/*
+ * ⛔ **Twenty-four pixels is the floor for anything you click**, and these two
+ * came in at 22.5. ⚠ The rule is checked at six widths by `keeps every hit
+ * target`, and it is about the pointer, not about looks — a 22 px target is one
+ * a trackpad misses.
+ */
+.ronin-plugins-head input[type='search'],
+.ronin-plugins-head button {
+  min-height: 24px;
+}
+
+/*
  * ⛔ **The scan's progress, by name.** `--color-info`, because it is what is
  * happening rather than what went wrong.
  */

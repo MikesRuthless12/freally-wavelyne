@@ -59,6 +59,65 @@ the buffer is rendered up in the app and handed down, and the one it replaces is
 allocating's twin. The audio-thread gate covers it, and was watched failing with
 `deallocations: 1`.
 
+### Added — the File Explorer is a browser now, set up the way Ableton's is
+
+⛔⛔ **IT WAS A FLAT LIST, AND A FLAT LIST OF SEVENTY-FIVE DEVICES IS A WALL.**
+Owner instruction: *"it should have a list like Plugins, Instruments, then a
+button to Add Folder … just like Ableton's browser is set up"*.
+
+▶ **A home screen of places**, each with a `›`: **Instruments**, **Audio
+Effects**, **MIDI Effects**, **Plugins**. Click one and it lists what is in it.
+Under them **Choose folder**, and under that the folders you have added, **by
+name only** — click a name and you get that folder's tree: root, subfolders,
+samples and MIDI.
+
+- **← and → above the list are NAVIGATION**, not playback. Back returns to the
+  categories a step at a time; forward retraces the trail, or — with nothing
+  ahead — opens the folder you were last in. ⚠ **A history, not a mode flag**: a
+  boolean `showingCategories` cannot answer *"forward into the last folder you
+  were in"*, which is the whole point of the arrow.
+- **The filter searches whatever you are looking at**, and searches what a
+  device *is* as well as what it is called — `compressor` finds `Vise`, whose
+  name says nothing about it.
+- **`Plugins` means somebody else's plugins**, as it does in Ableton. Ronin's
+  own seventy-five are in the scan index — that is what made the roster
+  reachable at all — and are filtered back out here, or every one of them would
+  appear twice and *Plugins* would be the only place anybody needed.
+- **The preview player stays pinned below the browser**, as asked.
+
+### Fixed — three defects the browser rewrite introduced, all found by driving the build
+
+⛔ **A sampler was told it had no voice.** `previewDevice` picked its refusal
+from a list the old panel fetched on mount; the rewritten panel did not fetch
+it, so the list stayed empty and every sampler fell through to *"this device has
+no voice of its own"*. ▶ **The fourth time in this project that a mechanism
+outlived its only caller**, and the third inside this one feature. The row
+already carries the answer, so the refusal comes from the row now and there is
+no second list to fall out of step with.
+
+⛔ **The walkthrough photographed a refusal under a caption promising a
+waveform.** It clicked the first ▶ in the list, which is `Armory` — a sampler.
+Six of the seventy-five sound unaided; the ▶ now says which it is in
+`data-can-hear`, and the walkthrough asks for one that does.
+
+⛔ **Nothing gated the owner's own rule about length.** *"Not just like a 1
+second one shot, but like a 2-4 second one shot so that you can hear the
+ensemble or the violin playing"* — and the only check was a `400..=6_000` band
+on a number in the registry, which happily passes a violin chopped at 400 ms,
+because a declared duration says nothing about whether the **sound** had
+finished. Two gates now listen instead:
+
+- `no_instrument_is_cut_off_while_it_is_still_sounding` renders each audition
+  and measures the last tenth against its own peak — a ratio, because three of
+  these six are decades apart in absolute level and an absolute threshold would
+  only re-measure *that* defect. Within 30 dB of the peak at the end means the
+  buffer ends mid-note.
+- `an_instrument_that_holds_a_note_demonstrates_for_at_least_two_seconds`
+  requires two to four seconds of any device that holds its note for a second —
+  the violin-and-brass case the owner named — while leaving a struck hi-hat
+  short. Both watched failing: `crucible` cut to 1.5 s reports *"still sounding
+  at −27.9 dB below its peak"*.
+
 ### Fixed — a path from the page reached the disk, and the gate could not see it
 
 ⛔⛔ **`preview_file` TOOK A PATH FROM THE WEBVIEW AND OPENED IT**, and
