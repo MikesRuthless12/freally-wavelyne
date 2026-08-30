@@ -496,6 +496,69 @@ pub struct DeviceSpec {
     /// [`StockDevice::load_sample`]. See [`crate::sample`].
     #[ts(as = "Vec<crate::sample::SampleSlot>")]
     pub samples: &'static [crate::sample::SampleSlot],
+    /// ⛔ **How to make this device SOUND, for a producer who has not added
+    /// it to anything yet.**
+    ///
+    /// ▶ **A name and a sentence are not a sound.** The browser lists
+    /// seventy-five devices by an evocative name and a line of plain English,
+    /// and a producer deciding between `Crucible` and `Muster` cannot hear
+    /// either without putting one on a track, drawing a note and pressing play.
+    /// This is the note to play, how hard, and for how long.
+    ///
+    /// ⚠ **`None` means "this device cannot demonstrate itself"**, and that
+    /// is a real answer rather than a gap: an effect has nothing to sound
+    /// without a source, and a sampler is silent until somebody loads a file
+    /// into it. `every_instrument_can_demonstrate_itself` holds the line
+    /// between the two.
+    pub audition: Option<Audition>,
+}
+
+/// ⛔⛔ **ONE NOTE THAT SHOWS WHAT A DEVICE SOUNDS LIKE.**
+///
+/// ▶ **The note and the length are per device, because a fixed pair flatters
+/// nothing.** A middle C for a third of a second is the wrong demonstration for
+/// almost everything: a kick has no pitch worth hearing at C4 and is over in a
+/// tenth of a second; a sustaining, evolving patch has not finished opening its
+/// filter by the time a short one-shot has stopped. ⚠ So a tonal instrument
+/// gets **two to four seconds** and a register that suits it, and a percussive
+/// one gets the pitch its voice is tuned around and just enough tail to hear it
+/// ring out.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../src/bindings/")]
+pub struct Audition {
+    /// The MIDI note to sound. ⚠ 60 is middle C.
+    pub note: u8,
+    /// How hard, 1–127. ⚠ Not 127: a velocity-sensitive instrument played at
+    /// full force demonstrates its loudest layer and nothing else.
+    pub velocity: u8,
+    /// ⛔ **How long the key is held down**, in milliseconds. The note-off
+    /// lands here.
+    pub hold_ms: u32,
+    /// ⛔ **How long to keep rendering AFTER the key is released**, in
+    /// milliseconds — the release tail, the reverb, the ring.
+    ///
+    /// ⚠ **Separate from the hold, because they are different things.** A
+    /// bell is struck and let go immediately and rings for three seconds; a pad
+    /// is held for three seconds and stops almost at once. One number could not
+    /// say both.
+    pub tail_ms: u32,
+}
+
+impl Audition {
+    /// The whole demonstration, hold plus tail, in milliseconds.
+    #[must_use]
+    pub const fn total_ms(self) -> u32 {
+        self.hold_ms.saturating_add(self.tail_ms)
+    }
+
+    /// How many frames that is at `sample_rate`.
+    #[must_use]
+    pub fn frames(self, sample_rate: f64) -> usize {
+        let seconds = f64::from(self.total_ms()) / 1_000.0;
+        // ⚠ `max(1)`: a zero-length demonstration is a bug in the table, and
+        // an empty buffer downstream would look like "the device is silent".
+        ((seconds * sample_rate).round() as usize).max(1)
+    }
 }
 
 impl DeviceSpec {

@@ -1,0 +1,149 @@
+//! ⛔⛔ **A PREVIEW BUTTON THAT PLAYS SILENCE IS WORSE THAN NO BUTTON.**
+//!
+//! ▶ A producer who presses play and hears nothing does not learn that the
+//! device is quiet — they learn that Ronin is broken, and they are half right.
+//! ⚠ The registry can declare an audition for any device; this is what says the
+//! declaration produces sound.
+
+use ronin_dsp::audition;
+use ronin_dsp::device::{Category, Status};
+use ronin_dsp::registry;
+
+// ⚠ An integration test binary links the whole crate's dependency list.
+use ronin_synth as _;
+use serde as _;
+use thiserror as _;
+use ts_rs as _;
+
+const RATE: f64 = 48_000.0;
+
+#[test]
+fn every_declared_audition_actually_makes_a_sound() {
+    let mut checked = 0;
+    for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
+        let Some(audition) = spec.audition else {
+            continue;
+        };
+        let rendered = audition::render(spec.type_id, RATE)
+            .unwrap_or_else(|| panic!("{} declares an audition and did not render", spec.type_id));
+
+        assert!(
+            rendered.is_audible(),
+            "⛔ {} renders its own demonstration as SILENCE — peak {:.6}. The \
+             browser would show a play button that does nothing.",
+            spec.type_id,
+            rendered.peak()
+        );
+        assert!(
+            rendered.samples.iter().all(|s| s.is_finite()),
+            "{} rendered something that is not a number",
+            spec.type_id
+        );
+        // ⛔ **Level-matched, so a producer comparing devices is comparing
+        // their sound and not their gain staging.** ⚠ This is the assertion
+        // that would catch `match_level` being dropped — three of the six
+        // devices are respectively 34 dB over full scale and 26 dB under it,
+        // and without the matching this list is unusable to compare with.
+        let peak = rendered.peak();
+        assert!(
+            (audition::AUDITION_PEAK - peak).abs() < 1e-3,
+            "{} demonstrates itself at {peak:.4}, not the common {:.4}",
+            spec.type_id,
+            audition::AUDITION_PEAK
+        );
+
+        let wanted = audition.frames(RATE);
+        assert_eq!(
+            rendered.frames(),
+            wanted,
+            "{} rendered {} frames for a {} ms audition",
+            spec.type_id,
+            rendered.frames(),
+            audition.total_ms()
+        );
+        checked += 1;
+    }
+    assert!(checked >= 6, "only {checked} auditions were rendered");
+}
+
+#[test]
+fn the_tail_is_where_the_sound_actually_is_for_a_struck_voice() {
+    // ⛔ **The reason `hold_ms` and `tail_ms` are two numbers.** `Sideband` is
+    // struck and released in 60 ms and rings for two and a half seconds; if the
+    // release cut the voice off, the demonstration would be a click. ⚠ This
+    // measures the second half of the buffer, which is entirely tail.
+    let rendered = audition::render("sideband", RATE).expect("built");
+    let half = rendered.samples.len() / 2;
+    let tail_peak = rendered.samples[half..]
+        .iter()
+        .fold(0.0_f32, |peak, s| peak.max(s.abs()));
+    assert!(
+        tail_peak > 1e-3,
+        "sideband is silent through the whole tail it asks for — peak {tail_peak:.6}"
+    );
+}
+
+#[test]
+fn a_sampler_with_nothing_loaded_declares_no_audition() {
+    // ⛔ **The honest half.** Five instruments cannot sound without a file, and
+    // the product says so rather than offering a button that plays nothing.
+    let mut samplers = 0;
+    for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
+        if spec.category != Category::Instrument || spec.samples.is_empty() {
+            continue;
+        }
+        assert!(
+            spec.audition.is_none(),
+            "{} needs a file loaded and yet claims it can demonstrate itself",
+            spec.type_id
+        );
+        assert!(
+            audition::render(spec.type_id, RATE).is_none(),
+            "{} rendered a demonstration it has no sample for",
+            spec.type_id
+        );
+        samplers += 1;
+    }
+    assert!(samplers >= 5, "only {samplers} samplers found");
+}
+
+#[test]
+fn the_percussion_voices_are_not_level_calibrated_and_this_says_so() {
+    // ⛔⛔ **A DEFECT THIS FEATURE FOUND, RECORDED RATHER THAN BURIED.**
+    //
+    // ▶ Nothing in this project had ever measured an instrument's output
+    // level. The gate suite checks silence-in-silence-out with no notes, and
+    // finiteness at every control extreme — neither of which listens. Rendering
+    // a demonstration was the first thing that did, and it found that at their
+    // defaults, at 48 kHz:
+    //
+    // | device     | raw peak | dBFS  |
+    // |------------|----------|-------|
+    // | `Skin`     |    52.85 |   +34 |
+    // | `Bronze`   |    12.04 |   +21 |
+    // | `Crucible` |     0.31 |   −10 |
+    // | `Muster`   |     0.32 |   −10 |
+    // | `Sideband` |     0.05 |   −26 |
+    //
+    // ⚠ **The `Level` trims are applied and working** — `Skin` defaults to
+    // −6 dB and `Bronze` to −9. The modelled voices underneath them are simply
+    // not calibrated, against full scale or against each other.
+    //
+    // ⛔ **This test asserts the CURRENT state, deliberately.** Retuning three
+    // shipped devices changes every project that already uses them, so it is
+    // the owner's call and not a silent fix. When they are calibrated this test
+    // fails, and the failure is the reminder to update the table above and the
+    // CHANGELOG entry that quotes it.
+    let skin = audition::render_device(
+        registry::build("skin", RATE, 512).expect("built").as_mut(),
+        registry::find("skin")
+            .and_then(|s| s.audition)
+            .expect("has one"),
+        RATE,
+    );
+    assert!(
+        skin.raw_peak > 4.0,
+        "skin now peaks at {:.2} rather than the 52.85 this table records — if          the percussion voices have been calibrated, update the table, the          CHANGELOG and delete this test",
+        skin.raw_peak
+    );
+}

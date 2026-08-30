@@ -1405,3 +1405,83 @@ fn the_budget_test_is_measuring_something() {
         "the budget test measured {cost} µs per block, which means it measured nothing"
     );
 }
+
+#[test]
+fn the_preview_does_not_allocate_while_it_mixes() {
+    // ⛔⛔ **THE PREVIEW RUNS ON THE AUDIO THREAD LIKE EVERYTHING ELSE HERE.**
+    //
+    // ▶ It is mixed after the graph on every block of every session, so it is
+    // under the same rule as `process`: no allocation, no free, no blocking
+    // lock. ⚠ **Freeing is the one that is easy to miss.** Handing the voice a
+    // new buffer replaces the old one, and dropping the last `Arc` to a
+    // four-second stereo buffer calls the allocator — which is why the outgoing
+    // buffer is parked for the app thread rather than dropped in `mix`.
+    //
+    // ⚠ Everything is built and warmed *before* the counter arms, exactly as
+    // the device gate above does it.
+    use ronin_audio::preview::{Direction, Preview, PREVIEW_CHANNELS};
+    use std::sync::Arc;
+
+    let preview = Preview::new();
+    // ⛔⛔ **MOVED IN, NOT CLONED IN — OR THIS GATE CANNOT FAIL.**
+    //
+    // ⚠ Dropping an `Arc` only calls the allocator when it is the **last**
+    // reference. If the test kept a clone alive, a `mix` that dropped the
+    // outgoing buffer would merely decrement a counter, the allocator would
+    // never be reached, and this would stay green over exactly the defect it
+    // exists to catch. The preview must hold the only reference.
+    let first: Arc<[f32]> = vec![0.25_f32; 4_096 * PREVIEW_CHANNELS].into();
+    let second: Arc<[f32]> = vec![0.5_f32; 4_096 * PREVIEW_CHANNELS].into();
+    const BLOCK: usize = 512;
+    let mut out = vec![0.0_f32; BLOCK * PREVIEW_CHANNELS];
+
+    // Warm it: the handover, a play and a wrap all happen once before anything
+    // is measured.
+    preview.load(first, 48_000.0);
+    preview.set_looping(true);
+    preview.mix(&mut out, PREVIEW_CHANNELS);
+    let _ = preview.take_retired();
+
+    let (_, counted) = armed(|| {
+        for _ in 0..8 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "the preview allocated while mixing: {counted:?}"
+    );
+
+    // ⛔ **And while a buffer is being swapped underneath it**, which is the
+    // path that frees.
+    preview.load(second, 48_000.0);
+    let (_, swapped) = armed(|| {
+        for _ in 0..4 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        swapped.is_clean(),
+        "the preview allocated or freed while taking a new buffer: {swapped:?}"
+    );
+
+    // ⚠ Reverse is a different index walk, so it is measured too.
+    preview.set_direction(Direction::Reverse);
+    let (_, reversed) = armed(|| {
+        for _ in 0..4 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        reversed.is_clean(),
+        "the preview allocated while playing backwards: {reversed:?}"
+    );
+
+    // ⚠ The parked buffer is collected here, off the measured window, which is
+    // the whole point of parking it.
+    assert!(
+        preview.take_retired().is_some(),
+        "the replaced buffer never reached the app thread, so it was freed on \
+         the audio thread or leaked"
+    );
+}

@@ -60,6 +60,13 @@ const NO_LOCATE: u64 = u64::MAX;
 /// pile of atomics rather than a struct behind a lock.
 #[derive(Debug, Default)]
 pub struct Controls {
+    /// ⛔ **The browser's preview voice**, mixed after the graph.
+    ///
+    /// ▶ It lives here because this is the one thing both threads already
+    /// hold: the app thread reaches it through [`Engine::controls`] to load a
+    /// buffer and press play, and the callback reaches it to mix. ⚠ Public
+    /// because it is its own little API — see [`crate::preview::Preview`].
+    pub preview: crate::preview::Preview,
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
@@ -545,6 +552,18 @@ pub fn render_block(
         timeline.clicks(),
         transport.sample_rate(),
     );
+
+    // ⛔⛔ **THE BROWSER'S PREVIEW, AFTER THE GRAPH AND AFTER THE CLICK.**
+    //
+    // ▶ Same argument as the metronome, for the same reason: a producer
+    // auditioning a device is doing it *instead of* listening to the session,
+    // and routing the preview through the mixer would mean muting the master
+    // to hear a headphone cue also silenced the thing being auditioned.
+    //
+    // ⚠ **Outside the transport's control entirely.** A preview sounds with
+    // the transport stopped — that is the whole point of it — so there is no
+    // `if rolling` here and there must never be one.
+    controls.preview.mix(output, output_channels as usize);
 
     controls.publish(transport);
 }
@@ -1476,6 +1495,47 @@ mod tests {
             harness.transport.state(),
             State::CountingIn,
             "the count-in was eaten by the locate that arrived with the record"
+        );
+    }
+
+    #[test]
+    fn the_browsers_preview_reaches_the_output_with_the_transport_stopped() {
+        // ⛔⛔ **THE HALF THAT IS EASY TO GET WRONG: NOTHING CALLING IT.**
+        //
+        // ▶ A preview voice with correct playback, correct looping and correct
+        // reverse is worth nothing if `render_block` never mixes it. That is
+        // this project's signature defect and it has shipped seven times, so
+        // this drives the **real** `render_block` rather than `Preview::mix`
+        // directly.
+        //
+        // ⚠ **Stopped, deliberately.** Auditioning happens with the transport
+        // parked; a preview that only sounded while rolling would be useless
+        // and would still pass a test that pressed play first.
+        let mut harness = harness();
+        assert_eq!(harness.transport.state(), State::Stopped);
+
+        let quiet = block(&mut harness, 64);
+        let before = quiet.iter().fold(0.0_f32, |peak, s| peak.max(s.abs()));
+
+        let tone: std::sync::Arc<[f32]> =
+            vec![0.5_f32; 4_096 * crate::preview::PREVIEW_CHANNELS].into();
+        harness.controls.preview.load(tone, 48_000.0);
+
+        let heard = block(&mut harness, 64);
+        let after = heard.iter().fold(0.0_f32, |peak, s| peak.max(s.abs()));
+        assert!(
+            after > before + 0.4,
+            "the preview did not reach the output: {before:.4} before,              {after:.4} after"
+        );
+
+        // ⚠ And it must stop reaching it when stopped, or a preview would be
+        // stuck under the session for the rest of the day.
+        harness.controls.preview.stop();
+        let silent = block(&mut harness, 64);
+        let stopped = silent.iter().fold(0.0_f32, |peak, s| peak.max(s.abs()));
+        assert!(
+            (stopped - before).abs() < 1e-6,
+            "the preview kept sounding after stop: {stopped:.4}"
         );
     }
 }

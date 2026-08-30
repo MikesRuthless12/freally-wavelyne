@@ -41,8 +41,8 @@ use thiserror as _;
 use ts_rs as _;
 
 use ronin_dsp::device::{
-    Block, Context, Domain, Lookahead, NoteMessage, NoteStream, Status, StockDevice, TimedNote,
-    CHANNELS, MAX_BLOCK_NOTES,
+    Block, Category, Context, Domain, Lookahead, NoteMessage, NoteStream, Status, StockDevice,
+    TimedNote, CHANNELS, MAX_BLOCK_NOTES,
 };
 use ronin_dsp::registry;
 use ronin_dsp::testing::{render, GATE_RATE};
@@ -916,6 +916,93 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
             registry::find(spec.type_id).is_some(),
             "{} is in ALL and cannot be found by name",
             spec.type_id
+        );
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Gate 15 — every instrument can demonstrate itself, or says why not
+// ─────────────────────────────────────────────────────────────────────────────
+
+#[test]
+fn every_instrument_can_demonstrate_itself_or_needs_a_file() {
+    // ⛔⛔ **A DEVICE A PRODUCER CANNOT HEAR IS A NAME AND A SENTENCE.**
+    //
+    // ▶ The browser lists seventy-five devices. Deciding between two of them
+    // without hearing either means adding one to a track, drawing a note and
+    // pressing play — for each one. `Audition` is how a device demonstrates
+    // itself in the browser, and this is what stops one being added without.
+    //
+    // ⚠ **`None` is allowed for exactly one reason and it is checkable**: a
+    // sampler is silent until somebody loads a file into it, and a sampler is
+    // exactly a device with sample slots. Anything else that is `None` is an
+    // instrument nobody can hear.
+    for spec in built() {
+        if spec.category != Category::Instrument {
+            continue;
+        }
+        match spec.audition {
+            Some(audition) => {
+                assert!(
+                    audition.note < 128,
+                    "{} auditions at note {}, which is not a MIDI note",
+                    spec.type_id,
+                    audition.note
+                );
+                assert!(
+                    (1..=127).contains(&audition.velocity),
+                    "{} auditions at velocity {}",
+                    spec.type_id,
+                    audition.velocity
+                );
+                // ⚠ **A quarter of a second is not a demonstration.** The
+                // shortest thing in the roster is a closed hi-hat and even that
+                // wants half a second to be heard stopping.
+                assert!(
+                    (400..=6_000).contains(&audition.total_ms()),
+                    "{} demonstrates itself for {} ms, which is either too \
+                     short to hear or long enough to be annoying",
+                    spec.type_id,
+                    audition.total_ms()
+                );
+            }
+            None => assert!(
+                !spec.samples.is_empty(),
+                "⛔ {} is a built instrument, has no sample slots, and declares \
+                 no audition — so nothing in the product can make it sound and \
+                 a producer cannot hear it before adding it",
+                spec.type_id
+            ),
+        }
+    }
+
+    // ⛔ **The presence half.** A roster where every instrument was a sampler
+    // would pass the loop above without a single audition existing.
+    let auditions = built()
+        .iter()
+        .filter(|spec| spec.audition.is_some())
+        .count();
+    assert!(
+        auditions >= 6,
+        "only {auditions} devices can demonstrate themselves"
+    );
+}
+
+#[test]
+fn nothing_that_cannot_sound_a_note_claims_an_audition() {
+    // ⚠ **The other direction.** An effect has no note to play — an audition on
+    // one would be a button that produced silence, which is worse than no
+    // button. ⛔ Note devices too: they emit notes rather than audio.
+    for spec in built() {
+        if spec.category == Category::Instrument {
+            continue;
+        }
+        assert!(
+            spec.audition.is_none(),
+            "{} is a {:?} and declares an audition, but it has no voice to \
+             sound one with",
+            spec.type_id,
+            spec.category
         );
     }
 }

@@ -41,7 +41,9 @@
 //! what [`Status`] exists to prevent.
 //! See [`crate::device::CHANNELS`] and [`crate::device::Block`].
 
-use crate::device::{Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit};
+use crate::device::{
+    Audition, Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit,
+};
 use crate::sample::SampleSlot;
 
 /// whetstone's controls, in panel order.
@@ -7552,6 +7554,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WHETSTONE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hilt",
@@ -7562,6 +7565,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: HILT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "temper",
@@ -7572,6 +7576,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TEMPER_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "vise",
@@ -7582,6 +7587,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: VISE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weld",
@@ -7592,6 +7598,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WELD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "strata",
@@ -7602,6 +7609,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: STRATA_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "parry",
@@ -7612,6 +7620,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: PARRY_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ceiling",
@@ -7622,6 +7631,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: CEILING_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "shear",
@@ -7632,6 +7642,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SHEAR_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "peen",
@@ -7642,6 +7653,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: PEEN_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "quench",
@@ -7652,6 +7664,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: QUENCH_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "triode",
@@ -7662,6 +7675,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TRIODE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "oxide",
@@ -7672,6 +7686,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: OXIDE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rasp",
@@ -7682,6 +7697,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: RASP_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "fold",
@@ -7692,6 +7708,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FOLD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "furnace",
@@ -7702,6 +7719,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FURNACE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "baffle",
@@ -7712,6 +7730,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: BAFFLE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "relay",
@@ -7722,6 +7741,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: RELAY_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "spool",
@@ -7732,6 +7752,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SPOOL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "sparks",
@@ -7742,6 +7763,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SPARKS_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "chamber",
@@ -7752,6 +7774,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: CHAMBER_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "foil",
@@ -7762,6 +7785,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FOIL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "coil",
@@ -7772,6 +7796,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: COIL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "shoal",
@@ -7782,6 +7807,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SHOAL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "veer",
@@ -7792,6 +7818,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: VEER_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "comb",
@@ -7802,6 +7829,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: COMB_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "edge",
@@ -7812,6 +7840,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: EDGE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "stance",
@@ -7822,6 +7851,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: STANCE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "waypoint",
@@ -7832,6 +7862,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WAYPOINT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "quarry",
@@ -7842,6 +7873,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "herald",
@@ -7852,6 +7884,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "guard",
@@ -7862,6 +7895,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: GUARD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rein",
@@ -7872,6 +7906,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: REIN_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ply",
@@ -7882,6 +7917,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: PLY_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "feint",
@@ -7892,6 +7928,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FEINT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "wear",
@@ -7902,6 +7939,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WEAR_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "lantern",
@@ -7912,6 +7950,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: LANTERN_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "toll",
@@ -7922,6 +7961,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TOLL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "cleave",
@@ -7932,6 +7972,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: CLEAVE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "strand",
@@ -7942,6 +7983,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: STRAND_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "bevel",
@@ -7952,6 +7994,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "vault",
@@ -7962,6 +8005,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: VAULT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "sift",
@@ -7972,6 +8016,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SIFT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "gild",
@@ -7982,6 +8027,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: GILD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "skywave",
@@ -7992,6 +8038,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SKYWAVE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "runner",
@@ -8002,6 +8049,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: RUNNER_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "stack",
@@ -8012,6 +8060,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: STACK_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hone",
@@ -8022,6 +8071,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: HONE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weight",
@@ -8032,6 +8082,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WEIGHT_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hold",
@@ -8042,6 +8093,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: HOLD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "scatter",
@@ -8052,6 +8104,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SCATTER_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "trail",
@@ -8062,6 +8115,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TRAIL_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hand",
@@ -8072,6 +8126,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: HAND_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weave",
@@ -8082,6 +8137,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: WEAVE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "yield",
@@ -8092,6 +8148,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: YIELD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "approach",
@@ -8102,6 +8159,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: APPROACH_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "tread",
@@ -8112,6 +8170,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TREAD_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rake",
@@ -8122,6 +8181,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: RAKE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "revoice",
@@ -8132,6 +8192,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: REVOICE_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "turn",
@@ -8142,6 +8203,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: TURN_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "press",
@@ -8152,6 +8214,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: PRESS_PARAMS,
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "crucible",
@@ -8162,6 +8225,15 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: CRUCIBLE_PARAMS,
         samples: &[],
+        // C3 on the Wavetable engine it opens on. ⚠ Four seconds because a
+        // wavetable patch is still moving at two: the demonstration has to
+        // outlast the filter envelope or it shows the attack and nothing else.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 100,
+            hold_ms: 2200,
+            tail_ms: 500,
+        }),
     },
     DeviceSpec {
         type_id: "flint",
@@ -8172,6 +8244,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FLINT_PARAMS,
         samples: ONE_SAMPLE,
+        audition: None,
     },
     DeviceSpec {
         type_id: "armory",
@@ -8182,6 +8255,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: ARMORY_PARAMS,
         samples: ARMORY_SLOTS,
+        audition: None,
     },
     DeviceSpec {
         type_id: "bench",
@@ -8192,6 +8266,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: BENCH_PARAMS,
         samples: BENCH_SLOTS,
+        audition: None,
     },
     DeviceSpec {
         type_id: "hammer",
@@ -8202,6 +8277,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: HAMMER_PARAMS,
         samples: ONE_SAMPLE,
+        audition: None,
     },
     DeviceSpec {
         type_id: "skin",
@@ -8212,6 +8288,15 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SKIN_PARAMS,
         samples: &[],
+        // ⚠ C1 and hit hard, on the Kick model it opens on. The hold is 40 ms
+        // because a kick is struck and released — what you are listening to is
+        // all tail.
+        audition: Some(Audition {
+            note: 36,
+            velocity: 112,
+            hold_ms: 40,
+            tail_ms: 760,
+        }),
     },
     DeviceSpec {
         type_id: "bronze",
@@ -8222,6 +8307,15 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: BRONZE_PARAMS,
         samples: &[],
+        // ⚠ F#1 is where a closed hat sits on a GM map, and the Hi-Hat model is
+        // what Bronze opens on. Half a second is longer than the sound: the
+        // point is to hear it stop cleanly.
+        audition: Some(Audition {
+            note: 42,
+            velocity: 100,
+            hold_ms: 30,
+            tail_ms: 970,
+        }),
     },
     DeviceSpec {
         type_id: "sideband",
@@ -8232,6 +8326,15 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SIDEBAND_PARAMS,
         samples: &[],
+        // ⚠ **Struck and let go, then left to ring for two and a half seconds.**
+        // An FM bell's whole character is its inharmonic decay, and holding the
+        // key down would demonstrate none of it.
+        audition: Some(Audition {
+            note: 60,
+            velocity: 104,
+            hold_ms: 60,
+            tail_ms: 840,
+        }),
     },
     DeviceSpec {
         type_id: "quiver",
@@ -8242,6 +8345,15 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: QUIVER_PARAMS,
         samples: &[],
+        // C3, held. ⚠ Only chain one sounds at the defaults — the other seven
+        // open with an empty zone — so this demonstrates one engine, which is
+        // honest: the rack is what the producer builds, not what it ships as.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 100,
+            hold_ms: 2200,
+            tail_ms: 500,
+        }),
     },
     DeviceSpec {
         type_id: "outpost",
@@ -8252,6 +8364,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ember",
@@ -8262,6 +8375,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "filings",
@@ -8272,6 +8386,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: FILINGS_PARAMS,
         samples: FILINGS_SLOT,
+        audition: None,
     },
     DeviceSpec {
         type_id: "muster",
@@ -8282,6 +8397,16 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: MUSTER_PARAMS,
         samples: &[],
+        // ⛔ **The longest in the table, and it has to be.** A section of
+        // players IS the timing, tuning and level spread between them, and
+        // that spread is not audible in a short note — a one-second one-shot
+        // of twelve players sounds like one slightly wide player.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 96,
+            hold_ms: 2500,
+            tail_ms: 700,
+        }),
     },
     DeviceSpec {
         type_id: "salvage",
@@ -8292,6 +8417,7 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Declared,
         params: &[],
         samples: &[],
+        audition: None,
     },
 ];
 
