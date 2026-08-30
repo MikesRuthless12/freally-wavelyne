@@ -128,3 +128,56 @@ fn the_build_that_produces_the_sidecar_runs_before_the_bundler() {
         );
     }
 }
+
+#[test]
+fn ci_stages_the_sandbox_before_anything_that_builds_this_crate() {
+    // ⛔⛔ **THE DECLARATION IS A BUILD INPUT, NOT ONLY A BUNDLE INPUT.**
+    //
+    // ▶ `externalBin` makes Tauri's build script refuse to build `src-tauri`
+    // unless the sidecar exists for the host triple. That is true of a plain
+    // `cargo clippy` and `cargo test`, not only of `tauri build` — and it is
+    // how PR #16 failed **all three** `quality` jobs at once with
+    //
+    //     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
+    //
+    // ⛔ **while `ci:local` was green**, because the machine that added the
+    // declaration had a sidecar left staged by an earlier manual run.
+    //
+    // ⚠ This asserts the ordering rather than the presence of a step: a
+    // staging step that ran *after* the gates is exactly what was already
+    // there, and it is what failed.
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map(|root| root.join(".github").join("workflows").join("ci.yml"))
+        .unwrap_or_else(|| PathBuf::from("ci.yml"));
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", path.display()),
+    };
+
+    let staged = text
+        .find("scripts/build-hostproc.mjs")
+        .unwrap_or_else(|| panic!("no workflow step stages the sidecar at all"));
+    let gates = text
+        .find("--only=fmt,")
+        .unwrap_or_else(|| panic!("the quality gates step is not where this test expects it"));
+    assert!(
+        staged < gates,
+        "the workflow stages the sidecar at byte {staged}, which is AFTER the          Rust gates at {gates} — `src-tauri` will not compile in that job"
+    );
+
+    // ⚠ And the local runner has to do the same thing, or step 7 of the
+    // Definition of Done goes green over a tree CI cannot build.
+    let runner = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map(|root| root.join("scripts").join("ci-local.mjs"))
+        .unwrap_or_else(|| PathBuf::from("ci-local.mjs"));
+    let local = match fs::read_to_string(&runner) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", runner.display()),
+    };
+    assert!(
+        local.contains("scripts/build-hostproc.mjs"),
+        "`ci:local` does not stage the sidecar, so it can pass on a file some          earlier command happened to leave behind"
+    );
+}

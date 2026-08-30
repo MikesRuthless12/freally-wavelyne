@@ -100,6 +100,30 @@ jobs:
 
       - run: npm ci
 
+      # ⛔⛔ **BEFORE THE RUST GATES, NOT AFTER THEM.**
+      #
+      # ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build
+      # script **refuse to build `src-tauri` at all** unless the sidecar exists
+      # for the host triple — a plain `cargo clippy` or `cargo test`, not only
+      # `tauri build`. ⚠ This step used to sit *below* the quality gates and
+      # only ran `cargo build -p ronin-hostproc`, which produces the binary but
+      # does not stage it under its triple; PR #16 failed on all three operating
+      # systems with
+      #
+      #     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
+      #
+      # ⛔ **And `ci:local` was green over it**, because the machine that wrote
+      # the declaration had a staged sidecar left behind by an earlier manual
+      # run. `ci-local.mjs` now stages one itself, as its first gate, so the two
+      # environments agree.
+      #
+      # ⚠ `--debug` because nothing is bundled here and the build script only
+      # checks that the path exists; `tauri:build` in the release job stages a
+      # release one. It also leaves `target/debug/ronin-hostproc` where the
+      # conformance harness below looks for it.
+      - name: Stage the plugin sandbox
+        run: node scripts/build-hostproc.mjs --debug
+
       # ⛔ One command, and the list of gates lives in the runner.
       # `--only=` is *selection*, not definition.
       - name: The quality gates
@@ -108,16 +132,12 @@ jobs:
       # ⛔ **The plugin-host conformance harness** — TASK-075, Phase 6.
       #
       # ⚠ It drives the SHIPPED `ronin-hostproc` binary over a real pipe, so
-      # the binary has to exist — `cargo test` above builds the workspace's
-      # tests and not its binaries. One `cargo build` for the one thing in this
-      # product that is a separate executable.
+      # the binary has to exist. The staging step above built it.
       #
       # ⚠ **Without `--require`**: no CI runner has a producer's plugins, and
       # this is the half of TASK-075 that needs none. The absent ones are
       # *listed* rather than skipped silently, and `Live-To-Do.md`'s plugin-host
       # matrix carries the part only a real collection can prove.
-      - name: Build the plugin sandbox
-        run: cargo build -p ronin-hostproc
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
 

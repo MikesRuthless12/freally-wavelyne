@@ -200,6 +200,36 @@ which bought almost nothing on their own:**
 same as not having it — and this project has seven defects on record that only a
 gate somebody actually ran would have caught.
 
+### Fixed — the sidecar declaration broke every `cargo` build, and `ci:local` was green over it
+
+⛔⛔ **AN `externalBin` DECLARATION IS A BUILD INPUT, NOT ONLY A BUNDLE INPUT.**
+Tauri's build script refuses to build `src-tauri` **at all** unless the sidecar
+exists for the host triple — a plain `cargo clippy` or `cargo test`, not only
+`tauri build`. So the fix for *"no installer carried the sandbox"* immediately
+broke all three `quality` jobs with
+
+```text
+resource path `binaries/ronin-hostproc-aarch64-apple-darwin` doesn't exist
+```
+
+⛔ **And `npm run ci:local -- --slow` was 18/18 while that was true.** The
+machine that added the declaration had a sidecar staged by an earlier manual
+run of the build script, so every local run since had been quietly depending on
+a file some *other* command left behind. ⚠ A runner that does that is not
+running CI's environment, which is the only thing it is for — and this is the
+second time in this project that a green local suite sat over a broken tree.
+
+⚠ The workflow now stages the sidecar **before** the Rust gates rather than
+after them; `ci-local.mjs` stages one itself as its first gate; and
+`ci_stages_the_sandbox_before_anything_that_builds_this_crate` asserts the
+**ordering**, because a staging step that ran after the gates is exactly what
+was already there and is exactly what failed. ⚠ `--debug`, because nothing is
+bundled in that job and the build script only checks that the path exists.
+
+⚠ **The `release` jobs passed throughout**, because `npm run tauri:build` runs
+the staging script first. Only the jobs that build the crate without bundling it
+were affected — which is why nothing local caught it.
+
 ### Added — nothing in the suite had ever handed a device a short final block
 
 ⛔⛔ **EVERY FRAME COUNT IN THE GATE SUITE WAS AN EXACT MULTIPLE OF ITS BLOCK

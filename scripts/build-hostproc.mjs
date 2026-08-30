@@ -53,15 +53,36 @@ const triple = hostTriple();
 const windows = triple.includes('windows');
 const extension = windows ? '.exe' : '';
 
-console.log(`▶ cargo build --release -p ${CRATE}`);
-execFileSync('cargo', ['build', '--release', '-p', CRATE], {
+// ⛔⛔ **`--debug` EXISTS BECAUSE THE SIDECAR IS A BUILD INPUT NOW, NOT JUST A
+// BUNDLE INPUT.**
+//
+// ▶ An `externalBin` declaration makes Tauri's build script **refuse to build
+// `src-tauri` at all** unless the file exists for the host triple — a plain
+// `cargo test` or `cargo clippy`, not only `tauri build`. ⚠ That is how PR #16
+// failed CI on macOS and Linux with
+//
+//     resource path `binaries/ronin-hostproc-aarch64-apple-darwin` doesn't exist
+//
+// while `ci:local` was green on the machine that wrote this: a previous manual
+// run had left the Windows sidecar staged, and every local run since had been
+// quietly depending on that leftover file.
+//
+// ⚠ **The quality gates do not care which profile it is** — nothing is bundled
+// there and the build script only checks that the path exists — so they stage a
+// debug build, which is minutes cheaper. `tauri:build` still stages release.
+const debug = process.argv.includes('--debug');
+const profile = debug ? 'debug' : 'release';
+const args = debug ? ['build', '-p', CRATE] : ['build', '--release', '-p', CRATE];
+
+console.log(`▶ cargo ${args.join(' ')}`);
+execFileSync('cargo', args, {
   cwd: root,
   stdio: 'inherit',
 });
 
-const built = join(root, 'target', 'release', `${CRATE}${extension}`);
+const built = join(root, 'target', profile, `${CRATE}${extension}`);
 if (!existsSync(built)) {
-  throw new Error(`the release build did not produce ${built}`);
+  throw new Error(`the ${profile} build did not produce ${built}`);
 }
 
 // ⚠ `src-tauri/binaries/`, because `externalBin` paths are relative to the

@@ -62,6 +62,24 @@ const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
  * a broken tree reports in seconds rather than after the e2e suite.
  */
 const GATES = [
+  // ⛔⛔ **FIRST, BECAUSE NOTHING IN `src-tauri` COMPILES WITHOUT IT.**
+  //
+  // ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build
+  // script refuse to build `src-tauri` unless the sidecar exists for the host
+  // triple — a plain `cargo clippy` or `cargo test`, not only `tauri build`.
+  //
+  // ⛔ **This gate exists because its absence made `ci:local` lie.** The
+  // machine that wrote the declaration had a sidecar staged by an earlier
+  // manual run, so eighteen gates went green locally while all three `quality`
+  // jobs on CI failed with `resource path ... doesn't exist`. A runner that
+  // depends on a file some *other* command left behind is not running CI's
+  // environment, which is the one thing this script is for.
+  {
+    id: 'hostproc',
+    title: 'Stage the plugin sandbox',
+    command: 'node',
+    args: ['scripts/build-hostproc.mjs', '--debug'],
+  },
   { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
