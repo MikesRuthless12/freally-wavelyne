@@ -1,7 +1,7 @@
 /**
  * The virtual keyboard's arithmetic and its typing bed.
  *
- * ⛔⛔ **PORTED FROM FREALLY MIDI MASTER**, on the owner's instruction,
+ * ⛔⛔ **PORTED FROM Freally MIDI Master**, on the owner's instruction,
  * 2026-08-29: *"do the same one as 'Freally MIDI Master' for the virtual
  * keyboard."* The source is that project's `src/components/Keyboard/keys.ts`.
  *

@@ -86,6 +86,52 @@ what the majority used and what modern limiters print. That is one fewer
 duplicate translation in eighteen languages, and a gate now refuses two labels
 that differ only in spacing or case.
 
+### Added — four mechanisms that were correct with nothing calling them (Phase 7)
+
+⛔⛔ **Ronin could not sound a note.** Not from a virtual keyboard, not from a
+hardware one. `ronin-audio`'s `midi` module — `ports()`, `Input::open()`,
+`EventQueue`, `Filter`, `decode()` — was built, tested, and **referenced by
+no crate outside its own**; `NoteBank` was filled only by the playback worker,
+from clips. So every instrument on the roster could be added to a track and
+none could be played. `live.rs` is the missing path, and it is **one** queue
+because a virtual keyboard and a MIDI port are the same event arriving by
+different doors — two paths would be two answers to what velocity means, two
+all-notes-off rules and two decisions about what happens while the transport
+rolls, and the one used less would be the one that was wrong.
+
+⛔⛔ **`Waypoint`, `Guard` and `Lantern` read `next_section_ticks: None` every
+block, for ever.** The look-ahead is this phase's headline claim — *a plugin is
+told where the playhead is and never what is ahead of it* — and `graph.rs`
+built its `Context` with `..Context::default()`. Three signature devices were
+an ordinary compressor, gate and delay with a dead Lookahead control. ⚠ **Every
+gate stayed green because every gate built its own `Lookahead` and passed it
+in.** They all asked whether a device *responds* to one; not one asked whether
+it ever *receives* one. Same shape as the roster being unreachable from the
+browser, and the same question finds it: *what would a producer actually press?*
+The arrangement's structure is now computed off the audio thread and handed
+down as relative ticks.
+
+⛔ **The sample seam, and one voice behind every device that plays a file.**
+Seven instruments were `Declared` for want of this and nothing else. A device
+is built from a `type_id` and a list of `f64`, and a path is neither —
+`ParamSpec` carries numbers because the audio thread may not see a `String` —
+so a sample could not arrive as a control. It arrives as an `Arc<SampleData>`
+swap instead, decoded on a worker. ⚠ **The drop is the trap**: releasing the
+last `Arc` frees on whichever thread let it go, so the audio thread hands the
+old one back rather than dropping it. ⚠ The read head has been in
+`delay::sinc_read` since AM-A1, documented as *"the sampler's"* — written,
+tested, and reachable by no sampler, because no sampler could be written. One
+voice serves all of them: pooled at `prepare`, never allocating after it,
+stolen quietest-then-oldest and **faded rather than cut**, because a hard cut
+at an arbitrary sample is a click at full level and it lands exactly when a
+producer is playing.
+
+▶ **The roster is 63 of 75, up from 54.** Nine devices came off the blocked
+list: `Sift`; the note devices `Weave`, `Tread` and `Revoice`; and the
+samplers `Flint`, `Armory`, `Bench`, `Hammer` and `Filings`. ⚠ **All 28 core
+effects were already built** — every one of these was blocked on a seam rather
+than on anybody's time, which is why closing three seams moved nine devices.
+
 ### Added — sharing what you made (Phase 7, TASK-084 and TASK-084A)
 
 ⛔⛔ **A device's settings go in one line you can paste into a chat.** No file,
@@ -402,34 +448,41 @@ that was not a limitation in a comment:
 
 ⚠ **What is not built, said plainly.**
 
-- **Twenty-one devices**: nine instruments, six signature devices, five note
-  devices and one wrapper. ⚠ **Every core effect is built**, and every one of the
-  twenty-one has a written reason rather than a shrug.
-- **Six signature devices are blocked on things a device cannot see.** `Quarry`,
-  `Herald`, `Rein`, `Ply` and `Sift` read other tracks' audio, another track's
-  notes or a marked region of the timeline. `Bevel` morphs between two full
-  effect chains, and a device cannot contain a device.
+- **Twelve devices**: five instruments, five signature devices and two note
+  devices. ⚠ **Every core effect is built**, and every one of the twelve has a
+  written reason rather than a shrug. ⚠ It was twenty-one until the sample seam,
+  the note stream and the look-ahead were closed; what is left is blocked on
+  something a device genuinely cannot see.
+- **Five signature devices are blocked on things a device cannot see.** `Quarry`,
+  `Herald`, `Rein` and `Ply` read **other tracks'** audio or notes — the
+  look-ahead gives a device its own track's structure, not a neighbour's.
+  `Bevel` morphs between two full effect chains, and a device cannot contain a
+  device. ⚠ `Sift` is built: it needed a marked region of the timeline, which
+  is exactly what the look-ahead now carries.
 - **`Strand` transposes by moving bins rather than with a phase vocoder**, where
   its specification asks for phase-continuous oscillators — so a transposed
   partial lands on the nearest bin centre and is smeared rather than clean. It
   runs at 1024 points where the specification asks for 4096, because the
   transform is shared with `Cleave`, whose transient work needs the shorter
   window and two window sizes would be two overlap-adds.
-- ⛔ **The seven sample-based instruments are blocked on a seam, not on time.**
-  `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings` and `Salvage` all play
-  a *file*, and there is no way to hand a stock device one: a device is built
-  from a name and a list of numbers. That is the same shape the note devices were
-  in before this phase gave them a note stream — and saying so is worth more than
-  seven greyed panels with a shrug behind them.
+- ✅ **The sample seam is built, and five of those seven instruments with it.**
+  `Flint`, `Armory`, `Bench`, `Hammer` and `Filings` play files through one
+  pooled voice. ⚠ **`Ember` and `Salvage` are still `Declared`, and neither for
+  want of the seam.** `Ember` *"plays back what this track just played"*, so it
+  needs the track's own recorded audio rather than a file — the seam hands a
+  device a sample, not a capture of its own input. `Salvage` *"builds a drum kit
+  from your own folders"*, which needs the producer's library: it is blocked on
+  the File Explorer, and Phase 8 is where it comes off this list.
 - **`Quiver` and `Muster` wrap other instruments**, and a device cannot contain a
   device. **`Outpost` plays external hardware** and needs a MIDI port and an
   audio return, neither of which reaches a device.
-- **Five note devices are blocked rather than unwritten, and for two different
-  reasons.** `Weave`, `Yield`, `Revoice` and `Tread` read the project's chord
-  track, the arrangement graph or another clip — none of which a device can see.
-  `Press` rewrites pressure, timbre and pitch bend, and the note message a device
-  receives has no variant for any of them; it is blocked on the message type, not
-  on anybody's time.
+- **Two note devices are blocked rather than unwritten, and for two different
+  reasons.** `Yield` *"keeps a part clear of another track's register"*, and a
+  device sees its own track and no other. `Press` rewrites pressure,
+  timbre and pitch bend, and the note message a device receives has no variant
+  for any of them; it is blocked on the message type, not on anybody's time.
+  ⚠ `Weave`, `Revoice` and `Tread` are built — they needed the arrangement's
+  structure, which the look-ahead now supplies.
 - **`Hone` and `Stack` take their key from their own panel**, where the
   specification also offers the project key and the chord track as sources. Both
   need the project, so neither is offered rather than being offered and inert.
