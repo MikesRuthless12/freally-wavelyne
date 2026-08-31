@@ -40,7 +40,7 @@
 
 use crate::id::DeviceId;
 use crate::ops::{replace_track, Gesture};
-use crate::track::{Device, DeviceChain, Domain, Track, MAX_CHAIN_LENGTH};
+use crate::track::{Device, DeviceChain, Domain, Track, TrackKind, MAX_CHAIN_LENGTH};
 
 /// Why a device may not go where it was dropped.
 ///
@@ -92,6 +92,19 @@ pub enum Refusal {
         /// How many are allowed.
         limit: usize,
     },
+    /// ⛔⛔ **An instrument or a note device on an AUDIO track.**
+    ///
+    /// ▶ Owner: *"you should only be able to add instruments to MIDI lanes,
+    /// right, not to audio lanes, like Vocals"*. Correct, and nothing enforced
+    /// it: every other variant here is about the **order** of a chain, and not
+    /// one of them looks at what kind of track it is.
+    ///
+    /// ⚠ **An instrument on an audio track is silent and looks broken.** A
+    /// recorded vocal is audio arriving from a clip; an instrument makes sound
+    /// from notes, and an audio track has no notes to give it. The producer
+    /// sees a device that renders nothing and no reason why.
+    #[error("an instrument or a note device needs a MIDI track, not an audio one")]
+    NeedsAMidiTrack,
 }
 
 /// ⛔ **Why a device of this domain may not be dropped at `index`** — or `None`
@@ -294,8 +307,52 @@ pub const MAX_DEVICE_PARAMS: usize = 256;
 /// # Errors
 /// [`Refusal`], so the drop target can say why.
 pub fn add_device(track: &Track, device: Device, index: usize) -> Result<Gesture, Refusal> {
+    // ⛔ **Before the ordering rules**, because "you cannot put that here at
+    // all" is a different sentence from "not in that position", and a producer
+    // told the second one about the first will keep trying other gaps.
+    if let Some(refusal) = wrong_kind_of_track(track, device.domain) {
+        return Err(refusal);
+    }
+    // ⛔⛔ **A SECOND INSTRUMENT REPLACES THE FIRST.**
+    //
+    // ▶ Owner: *"when you click add on one instrument, and then try to add
+    // another, the second instrument should replace the first as well"*. It is
+    // what Ableton does, and it is the only reading that makes sense: a track
+    // has exactly one instrument, so asking for a different one is a change of
+    // mind, not a mistake.
+    //
+    // ⚠ **One gesture, so one press of undo puts the old one back** — with its
+    // settings, because the whole `Device` goes into the log. Refusing instead
+    // (`Refusal::SecondInstrument`) made the producer remove the old one first,
+    // which is two undo steps for one decision.
+    if device.domain == Domain::Instrument {
+        if let Some(at) = track
+            .chain
+            .devices
+            .iter()
+            .position(|existing| existing.domain == Domain::Instrument)
+        {
+            let mut devices = track.chain.devices.clone();
+            devices[at] = device;
+            return Ok(with_chain(track, DeviceChain { devices }));
+        }
+    }
+
     let chain = inserted(&track.chain, device, index)?;
     Ok(with_chain(track, chain))
+}
+
+/// ⛔ **Whether this domain belongs on this kind of track at all.**
+///
+/// ⚠ Public so the rack can grey a drop target rather than accept it and then
+/// refuse — the shape `InstrumentBeforeNote` exists to prevent, one level up.
+#[must_use]
+pub fn wrong_kind_of_track(track: &Track, domain: Domain) -> Option<Refusal> {
+    let needs_notes = matches!(domain, Domain::Instrument | Domain::Note);
+    if needs_notes && track.kind == TrackKind::Audio {
+        return Some(Refusal::NeedsAMidiTrack);
+    }
+    None
 }
 
 /// ⛔ **Take a device out — one undo step, and it comes back with its state.**
@@ -421,6 +478,14 @@ fn with_chain(track: &Track, chain: DeviceChain) -> Gesture {
 mod tests {
     use super::*;
     use crate::track::{DeviceKind, PluginIdentity, TrackKind};
+
+    /// What a test device is called, out of its identity.
+    fn named(device: &Device) -> &str {
+        match &device.kind {
+            DeviceKind::Clap { identity } | DeviceKind::Vst3 { identity } => &identity.name,
+            DeviceKind::Stock { type_id } => type_id,
+        }
+    }
 
     fn device(domain: Domain, name: &str) -> Device {
         Device {
@@ -871,6 +936,70 @@ mod tests {
         assert_eq!(
             add_device(&track, device(Domain::Note, "arp"), 1),
             Err(Refusal::NoteAfterInstrument)
+        );
+    }
+
+    #[test]
+    fn an_instrument_needs_a_midi_track_and_says_so() {
+        // ⛔⛔ **OWNER RULE, AND NOTHING ENFORCED IT.**
+        //
+        // ▶ *"you should only be able to add instruments to MIDI lanes, right,
+        // not to audio lanes, like Vocals"*. Every other `Refusal` in this file
+        // is about the ORDER of a chain; not one of them looked at what kind of
+        // track it was, so a Violin went onto a vocal take and rendered
+        // silence — a device that looks broken with no reason given.
+        let vocals = Track::new(TrackKind::Audio, "Vocal");
+        let refusal =
+            add_device(&vocals, device(Domain::Instrument, "violin"), 0).expect_err("refused");
+        assert_eq!(refusal, Refusal::NeedsAMidiTrack);
+        assert!(
+            refusal.to_string().contains("MIDI track"),
+            "the sentence has to name the thing it wants: {refusal}"
+        );
+
+        // ⚠ A note device is refused for the same reason — an audio track has
+        // no notes for an arpeggiator to work on either.
+        assert_eq!(
+            add_device(&vocals, device(Domain::Note, "arp"), 0).expect_err("refused"),
+            Refusal::NeedsAMidiTrack
+        );
+
+        // ⛔ **And the audio effects still go on**, or this rule has broken the
+        // thing an audio track is FOR.
+        assert!(add_device(&vocals, device(Domain::Audio, "eq"), 0).is_ok());
+    }
+
+    #[test]
+    fn a_second_instrument_replaces_the_first_in_one_gesture() {
+        // ⛔ Owner: *"when you click add on one instrument, and then try to add
+        // another, the second instrument should replace the first as well"*.
+        // ⚠ A track has exactly one instrument, so asking for a different one
+        // is a change of mind. Refusing made the producer remove the old one
+        // first — two undo steps for one decision.
+        let mut lead = Track::new(TrackKind::Midi, "Lead");
+        let first = device(Domain::Instrument, "violin");
+        lead.chain = DeviceChain {
+            devices: vec![first, device(Domain::Audio, "eq")],
+        };
+
+        let second = device(Domain::Instrument, "tuba");
+        let (_kind, edits) = add_device(&lead, second, 0).expect("replaced, not refused");
+        assert_eq!(edits.len(), 1, "one edit, so one press of undo");
+        let after = match &edits[0].after {
+            crate::op::Value::Track(after) => after,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(
+            after.chain.devices.len(),
+            2,
+            "the replacement grew the chain instead of swapping"
+        );
+        // ⚠ Named through the identity, which is where a device's name lives.
+        assert_eq!(named(&after.chain.devices[0]), "tuba");
+        assert_eq!(
+            named(&after.chain.devices[1]),
+            "eq",
+            "the audio effects after it were disturbed"
         );
     }
 }

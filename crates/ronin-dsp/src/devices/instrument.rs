@@ -51,7 +51,7 @@ pub fn engine_count() -> usize {
 }
 
 /// `Crucible` — the panel for the modelled engines.
-pub(crate) struct Crucible {
+pub struct Crucible {
     /// Its controls.
     params: Params,
     /// ⛔ The imported crate. Every sound is its.
@@ -65,6 +65,19 @@ pub(crate) struct Crucible {
     /// Which engine is loaded, so a change is noticed once rather than per
     /// block.
     loaded: usize,
+    /// ⛔⛔ **WHICH SECRETARIUM INSTRUMENT THIS DEVICE *IS*, IF IT IS ONE.**
+    ///
+    /// ▶ `Crucible` selects an engine and gets that engine's **default** kind —
+    /// so every bowed instrument came out a `Violin` and the other 196 were
+    /// unreachable from a track. ⚠ A device added from the browser as `Cello`
+    /// pins `(Bowed, 2)` here, and `load_engine` writes the kind as well as the
+    /// engine.
+    ///
+    /// ⚠ **Cleared the moment the Engine control is turned**, because a `Cello`
+    /// kind index inside the `Wind` engine is a different instrument entirely —
+    /// pinning it there would be a number that means one thing in one engine
+    /// and something else in the next.
+    pinned: Option<(EngineKind, usize)>,
     /// ⛔⛔ **WHAT THE PATCH WAS AUTHORED WITH**, captured when an engine loads.
     ///
     /// ▶ **The macro row is an ADDITION, not a replacement, and the first
@@ -140,9 +153,26 @@ impl Crucible {
             right: Vec::new(),
             output: Smoothed::new(1.0, 4.0),
             loaded: usize::MAX,
+            pinned: None,
             authored: Authored::default(),
             sample_rate: 48_000.0,
         }
+    }
+
+    /// ⛔ **One of Secretarium's 197, by engine and index within it.**
+    ///
+    /// ⚠ The Engine control is set to match, so the panel opens showing the
+    /// engine this instrument belongs to rather than `Wavetable`.
+    pub fn secretarium(spec: &'static DeviceSpec, engine: EngineKind, index: usize) -> Self {
+        let mut device = Self::new(spec);
+        let at = EngineKind::ALL
+            .iter()
+            .position(|kind| *kind == engine)
+            .unwrap_or(0);
+        #[allow(clippy::cast_precision_loss)]
+        device.params.set(crucible::ENGINE, at as f64);
+        device.pinned = Some((engine, index));
+        device
     }
 }
 
@@ -176,6 +206,18 @@ impl Crucible {
         // editor read. Reaching past it would be a second opinion about which
         // engine is loaded.
         self.engine.patch_mut().engine = *kind;
+        // ⛔ **And WHICH one within that engine**, which is the whole difference
+        // between `Violin` and `Cello`. ⚠ Only while the Engine control still
+        // reads the engine this device was pinned to: turning it makes the
+        // pinned index meaningless, so the pin is dropped and the engine's own
+        // default stands.
+        match self.pinned {
+            Some((engine, index)) if engine == *kind => {
+                crate::secretarium::set_kind(self.engine.patch_mut(), engine, index)
+            }
+            Some(_) => self.pinned = None,
+            None => {}
+        }
         self.loaded = wanted;
         // ⛔ **Every voice in the pool, now**, rather than one per note in the
         // callback. See `SynthEngine::prime`.

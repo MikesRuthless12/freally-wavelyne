@@ -149,9 +149,29 @@ const fn engine_id(engine: EngineKind) -> &'static str {
     }
 }
 
+/// ⛔⛔ **BUILT ONCE.**
+///
+/// ⚠ `all()` walks twelve engines and allocates a `String` id for each of 197
+/// instruments. `find` used to call it, and `registry::build` calls `find` for
+/// **every device it constructs** — so building the roster was 197 × 197
+/// allocations, and a gate that renders all of them spent most of its time
+/// rebuilding this list rather than making sound. It is a property of the
+/// binary; it cannot change while the process runs.
+static CATALOGUE: std::sync::LazyLock<Vec<Instrument>> = std::sync::LazyLock::new(build_catalogue);
+
 /// ⛔ **Every instrument Secretarium has**, walked out of the engines themselves.
 #[must_use]
+pub fn catalogue() -> &'static [Instrument] {
+    &CATALOGUE
+}
+
+/// Every instrument Secretarium has, owned.
+#[must_use]
 pub fn all() -> Vec<Instrument> {
+    CATALOGUE.clone()
+}
+
+fn build_catalogue() -> Vec<Instrument> {
     use ronin_synth::bowed::BowedKind;
     use ronin_synth::drummachine::DrumMachineKind;
     use ronin_synth::impact::ImpactKind;
@@ -249,19 +269,23 @@ pub fn all() -> Vec<Instrument> {
     out
 }
 
-/// Look one up by id.
+/// Look one up by id. ⚠ Over the built-once [`catalogue`], not a fresh walk.
 #[must_use]
-pub fn find(id: &str) -> Option<Instrument> {
-    all().into_iter().find(|i| i.id == id)
+pub fn find(id: &str) -> Option<&'static Instrument> {
+    CATALOGUE.iter().find(|i| i.id == id)
 }
 
-/// ⛔ **A patch that plays this instrument and nothing else.**
+/// ⛔ **Select which instrument inside an engine.**
 ///
-/// ⚠ The engine is selected *and* the kind inside it — setting only
-/// `patch.engine` gives whichever kind is that engine's default, which is how
-/// every bowed instrument would come out a violin.
-#[must_use]
-pub fn patch_for(instrument: &Instrument) -> Patch {
+/// ⚠ **Setting only `patch.engine` gives that engine's DEFAULT kind**, which is
+/// how every bowed instrument came out a `Violin` and the other 196 were
+/// unreachable from a track. The kind lives in `patch.model.<engine>.kind` and
+/// has to be written too.
+///
+/// ⚠ An index past the end of that engine's list leaves the kind alone rather
+/// than wrapping: a stale number from a saved project should give the default,
+/// not a different instrument.
+pub fn set_kind(patch: &mut Patch, engine: EngineKind, index: usize) {
     use ronin_synth::bowed::BowedKind;
     use ronin_synth::drummachine::DrumMachineKind;
     use ronin_synth::impact::ImpactKind;
@@ -275,27 +299,80 @@ pub fn patch_for(instrument: &Instrument) -> Patch {
     use ronin_synth::wind::WindKind;
     use ronin_synth::worldperc::WorldPercKind;
 
+    match engine {
+        EngineKind::Bowed => {
+            if let Some(k) = BowedKind::ALL.get(index) {
+                patch.model.bowed.kind = *k;
+            }
+        }
+        EngineKind::String => {
+            if let Some(k) = StringKind::ALL.get(index) {
+                patch.model.string.kind = *k;
+            }
+        }
+        EngineKind::Wind => {
+            if let Some(k) = WindKind::ALL.get(index) {
+                patch.model.wind.kind = *k;
+            }
+        }
+        EngineKind::Piano => {
+            if let Some(k) = PianoKind::ALL.get(index) {
+                patch.model.piano.kind = *k;
+            }
+        }
+        EngineKind::Reed => {
+            if let Some(k) = ReedKind::ALL.get(index) {
+                patch.model.reed.kind = *k;
+            }
+        }
+        EngineKind::Vocal => {
+            if let Some(k) = VocalKind::ALL.get(index) {
+                patch.model.vocal.kind = *k;
+            }
+        }
+        EngineKind::Modal => {
+            if let Some(k) = ModalKind::ALL.get(index) {
+                patch.model.modal.kind = *k;
+            }
+        }
+        EngineKind::Percussion => {
+            if let Some(k) = PercKind::ALL.get(index) {
+                patch.model.percussion.kind = *k;
+            }
+        }
+        EngineKind::WorldPerc => {
+            if let Some(k) = WorldPercKind::ALL.get(index) {
+                patch.model.worldperc.kind = *k;
+            }
+        }
+        EngineKind::Impact => {
+            if let Some(k) = ImpactKind::ALL.get(index) {
+                patch.model.impact.kind = *k;
+            }
+        }
+        EngineKind::DrumMachine => {
+            if let Some(k) = DrumMachineKind::ALL.get(index) {
+                patch.model.drum_machine.kind = *k;
+            }
+        }
+        EngineKind::Signature => {
+            if let Some(k) = SignatureKind::ALL.get(index) {
+                patch.model.signature.kind = *k;
+            }
+        }
+        EngineKind::Wavetable => {}
+    }
+}
+
+/// ⛔ **A patch that plays this instrument and nothing else.**
+#[must_use]
+pub fn patch_for(instrument: &Instrument) -> Patch {
     let mut patch = Patch {
         name: instrument.name.to_owned(),
         instrument: instrument.name.to_owned(),
         engine: instrument.engine,
         ..Patch::default()
     };
-    let i = instrument.index;
-    match instrument.engine {
-        EngineKind::Bowed => patch.model.bowed.kind = BowedKind::ALL[i],
-        EngineKind::String => patch.model.string.kind = StringKind::ALL[i],
-        EngineKind::Wind => patch.model.wind.kind = WindKind::ALL[i],
-        EngineKind::Piano => patch.model.piano.kind = PianoKind::ALL[i],
-        EngineKind::Reed => patch.model.reed.kind = ReedKind::ALL[i],
-        EngineKind::Vocal => patch.model.vocal.kind = VocalKind::ALL[i],
-        EngineKind::Modal => patch.model.modal.kind = ModalKind::ALL[i],
-        EngineKind::Percussion => patch.model.percussion.kind = PercKind::ALL[i],
-        EngineKind::WorldPerc => patch.model.worldperc.kind = WorldPercKind::ALL[i],
-        EngineKind::Impact => patch.model.impact.kind = ImpactKind::ALL[i],
-        EngineKind::DrumMachine => patch.model.drum_machine.kind = DrumMachineKind::ALL[i],
-        EngineKind::Signature => patch.model.signature.kind = SignatureKind::ALL[i],
-        EngineKind::Wavetable => {}
-    }
+    set_kind(&mut patch, instrument.engine, instrument.index);
     patch
 }

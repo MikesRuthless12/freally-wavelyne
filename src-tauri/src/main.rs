@@ -3827,7 +3827,7 @@ fn device_rack(
 /// can say "an arpeggiator has to come before the instrument" rather than
 /// shrugging (§ F-34).
 #[tauri::command]
-fn device_add(
+async fn device_add(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     plugins: tauri::State<'_, Plugins>,
@@ -3835,6 +3835,27 @@ fn device_add(
     uid: String,
     at: u32,
 ) -> Result<ronin_app::SeamState, String> {
+    // ⛔⛔ **`async`, SO THE WINDOW DOES NOT FREEZE WHILE THIS RUNS.**
+    //
+    // ▶ Owner: *"when you add the instrument to the generator or drag it over,
+    // it should not take forever for it to load either or crash the app"*.
+    //
+    // ⛔ **Measured, in release**: constructing one Secretarium instrument costs
+    // a **mean of 1,390 ms**, worst 3,785 ms (`Toy Piano`). A synchronous
+    // `#[tauri::command]` runs on the **UI thread**, so every add froze the
+    // whole application for over a second — and a producer who clicked twice
+    // got two of them back to back. The same shape that made ▶ freeze it for
+    // nine seconds.
+    //
+    // ⚠ **The cost itself is `SynthEngine::prime`**, which builds all 32 voices
+    // of the pool so the audio thread never allocates. That is the right
+    // trade — but `note_on` can only ever claim `patch.voices`, which defaults
+    // to **16**, so half of it is unreachable work. Halving it means editing
+    // the vendored `synth/`, which would diverge Ronin's copy from
+    // Secretarium's, so it is recorded rather than done here.
+    //
+    // ⚠ Paired with the in-flight guard in `state/plugins.ts`, which drops the
+    // extra clicks rather than queueing a minute of them.
     let track_id = parse_track(&track)?;
     let index = plugins.scan.index();
     let found = index

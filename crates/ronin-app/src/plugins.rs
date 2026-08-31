@@ -605,6 +605,19 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
 /// no file: a stock device lives in this binary. Nothing reads either for a
 /// stock entry — `describe_one` refuses to scan one by name — and
 /// [`PluginScan::scanned`] keeps them out of the cache that would.
+/// ⛔ **How many devices Ronin itself offers.**
+///
+/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the 75 named
+/// devices; Secretarium's 197 instruments are a separate catalogue precisely so
+/// they do not go through the 75-device gate suite — see
+/// `ronin_dsp::secretarium`. A gate that counted only the first would go green
+/// the day the second stopped being merged, which is how the whole roster was
+/// unreachable once already.
+#[must_use]
+pub fn own_device_count() -> usize {
+    ronin_dsp::registry::ALL.len() + ronin_dsp::secretarium::catalogue().len()
+}
+
 #[must_use]
 fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
     ronin_dsp::registry::ALL
@@ -639,7 +652,47 @@ fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
                 size: 0,
             },
         })
+        .chain(secretarium_plugins())
         .collect()
+}
+
+/// ⛔⛔ **SECRETARIUM'S 197, SO THEY CAN BE PUT ON A TRACK.**
+///
+/// ▶ Owner: *"go ahead and finish wiring all 197 so i can play them"*. They
+/// were listed in the browser and **could not be added to anything**:
+/// `device_add` looks a uid up in this index, and they were not in it — so
+/// clicking *Add* on `Violin` answered *"no scanned plugin has the id bowed.0"*.
+///
+/// ⚠ **Not in `registry::ALL`, deliberately.** The gate suite builds every
+/// entry there at four block sizes; 197 more devices that differ by one integer
+/// would multiply that for nothing. They are one device — `Crucible`, the
+/// imported engine — with the engine *and the kind inside it* pinned, and
+/// `registry::build` dispatches their ids.
+fn secretarium_plugins() -> impl Iterator<Item = ronin_host::scan::ScannedPlugin> {
+    ronin_dsp::secretarium::all()
+        .into_iter()
+        .map(|instrument| ronin_host::scan::ScannedPlugin {
+            descriptor: ronin_host::device::DeviceDescriptor {
+                identity: ronin_project::track::PluginIdentity {
+                    uid: instrument.id,
+                    name: instrument.name.to_owned(),
+                    vendor: STOCK_VENDOR.to_owned(),
+                    version: env!("CARGO_PKG_VERSION").to_owned(),
+                },
+                format: PluginFormat::Stock,
+                path: String::new(),
+                domain: Domain::Instrument,
+                has_editor: false,
+                // ⚠ The family, so the browser's search finds `Cello` by
+                // typing *strings* as well as by its name.
+                what_it_is: instrument.family.name().to_owned(),
+            },
+            key: ronin_host::scan::CacheKey {
+                path: String::new(),
+                modified: 0,
+                size: 0,
+            },
+        })
 }
 
 /// ⛔ **The two `Domain`s, converted at the one place they meet.**
@@ -741,9 +794,9 @@ mod browser {
         // up here as well as in `the_roster_comes_first_and_the_scan_is_not_lost`.
         assert_eq!(
             state.index.plugins.len(),
-            ronin_dsp::registry::ALL.len(),
+            crate::plugins::own_device_count(),
             "a default scan has found nothing, so the panel should hold exactly \
-             the roster"
+             the roster: the 75 named devices AND Secretarium's 197 instruments"
         );
     }
 
@@ -797,7 +850,7 @@ mod browser {
         let index = scanner.index();
         assert_eq!(
             index.plugins.len(),
-            ronin_dsp::registry::ALL.len() + scanner.scanned().plugins.len()
+            crate::plugins::own_device_count() + scanner.scanned().plugins.len()
         );
         assert_eq!(
             index.plugins[0].descriptor.identity.uid,
@@ -1249,7 +1302,7 @@ mod tests {
         // scan is kept, so what the panel is handed is both.
         assert_eq!(
             state.index.plugins.len(),
-            ronin_dsp::registry::ALL.len() + 1,
+            own_device_count() + 1,
             "the panel should be handed the roster AND the one scanned plugin"
         );
         assert!(state
