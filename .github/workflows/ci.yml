@@ -135,7 +135,6 @@ jobs:
       - name: Bake the instrument one-shots
         run: cargo run --release -p ronin-dsp --bin bake-oneshots
 
-
       # ⛔ One command, and the list of gates lives in the runner.
       # `--only=` is *selection*, not definition.
       - name: The quality gates
