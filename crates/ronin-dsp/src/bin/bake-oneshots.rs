@@ -1,0 +1,175 @@
+//! ⛔⛔ **ONE AUDIO FILE PER INSTRUMENT, IN THE KEY IT SOUNDS BEST IN.**
+//!
+//! ▶ Owner instruction: *"it should just load an audio clip for the one shot,
+//! not the whole instrument unless it's added to the arrangement view"*, and
+//! *"each individual instrument should have their own audio file in the actual
+//! note/key that sounds best — if violin sounds best in c3 then it should be in
+//! c3, if tuba sounds good in c5 then it should be in c5"*.
+//!
+//! ⛔ **Why this exists at all.** Previewing used to build the whole modelled
+//! instrument and render it live, on the UI thread. Measured in release at
+//! 48 kHz: `Muster` **8,886 ms**, `Quiver` **5,238 ms**. Clicking ▶ froze the
+//! application for nine seconds and clicking again queued another nine — which
+//! is what the owner reported as *"the instruments load really slow"* and *"it
+//! eventually crashes the app"*. A baked clip is a file read: milliseconds, and
+//! no synthesis engine is constructed until the instrument is put on a track.
+//!
+//! ⚠ **Run at build time**, not on the producer's machine:
+//!
+//! ```text
+//! cargo run --release -p ronin-dsp --bin bake-oneshots
+//! ```
+
+// ⚠ A binary in this crate links the whole crate's dependency list.
+use serde as _;
+use thiserror as _;
+use ts_rs as _;
+
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::time::Instant;
+
+use ronin_dsp::secretarium::{self, Family, Instrument};
+use ronin_synth::engine::SynthEngine;
+
+/// ⚠ 44.1 kHz mono 16-bit: a demonstration clip, not a master. Stereo would
+/// double the bundle for a difference nobody can hear in a two-second one-shot,
+/// and the preview voice widens mono to both sides anyway.
+const RATE: f32 = 44_100.0;
+
+/// ⛔ **Every clip peaks at the same place**, so choosing between two
+/// instruments is choosing between their sounds and not their gain staging.
+/// ⚠ This is also what covers the uncalibrated percussion voices — `Skin` is
+/// +34 dBFS raw and `Sideband` −26, and a browser that loud is unusable.
+const PEAK: f32 = 0.891; // −1 dBFS.
+
+/// How long each family is held and left to ring.
+const fn shape(family: Family) -> (f32, f32) {
+    match family {
+        // ⚠ Sustaining: you cannot hear an ensemble or a bowed string in a
+        // second. Held two seconds, then a second to decay.
+        Family::Strings | Family::Winds | Family::Vocal | Family::Signature => (2.0, 1.0),
+        Family::Keys => (1.5, 1.5),
+        // Struck: the note-off means nothing, the tail is the sound.
+        Family::Mallets => (0.05, 2.95),
+        Family::Percussion | Family::World | Family::DrumMachines => (0.05, 1.45),
+        Family::Impacts => (0.05, 2.45),
+    }
+}
+
+fn main() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/oneshots");
+    if let Err(why) = fs::create_dir_all(&root) {
+        eprintln!("⛔ cannot create {}: {why}", root.display());
+        std::process::exit(1);
+    }
+
+    let all = secretarium::all();
+    let started = Instant::now();
+    let mut bytes = 0u64;
+    let mut slowest = (0.0f64, String::new());
+
+    for instrument in &all {
+        let t = Instant::now();
+        let samples = render(instrument);
+        let ms = t.elapsed().as_secs_f64() * 1000.0;
+        if ms > slowest.0 {
+            slowest = (ms, instrument.name.to_owned());
+        }
+        let path = root.join(format!("{}.wav", instrument.id));
+        match write_wav(&path, &samples) {
+            Ok(n) => bytes += n,
+            Err(why) => {
+                eprintln!("⛔ cannot write {}: {why}", path.display());
+                std::process::exit(1);
+            }
+        }
+    }
+
+    let secs = started.elapsed().as_secs_f64();
+    println!("baked {} one-shots in {secs:.1}s", all.len());
+    println!(
+        "  {:.1} MB total, {:.0} kB average",
+        bytes as f64 / 1_048_576.0,
+        bytes as f64 / all.len() as f64 / 1024.0
+    );
+    println!("  slowest to render: {} at {:.0} ms", slowest.1, slowest.0);
+}
+
+/// ⛔ **Rendered at the instrument's own note**, from `natural_note`.
+fn render(instrument: &Instrument) -> Vec<f32> {
+    let (gate, tail) = shape(instrument.family);
+    let mut engine = SynthEngine::new(RATE);
+    engine.set_patch(secretarium::patch_for(instrument));
+    engine.prime();
+    let (left, right) = engine.render_note(instrument.note, 0.85, gate, tail);
+
+    // ⚠ Summed to mono *before* normalising, or the peak would be measured on a
+    // signal that is not the one being written.
+    let mut mono: Vec<f32> = left
+        .iter()
+        .zip(&right)
+        .map(|(l, r)| (l + r) * 0.5)
+        .collect();
+
+    let peak = mono.iter().fold(0.0f32, |m, s| m.max(s.abs()));
+    if peak > 1e-9 {
+        let gain = PEAK / peak;
+        for s in &mut mono {
+            *s *= gain;
+        }
+    }
+    trim_tail(mono)
+}
+
+/// ⛔ **Cut the silence off the end.** ⚠ A tail budget is a guess about the
+/// longest case; writing the guess out for every instrument means a woodblock
+/// carries a second and a half of digital silence, and the bundle carries it
+/// once per instrument. Cut where the sound has genuinely gone — 60 dB down —
+/// and keep a short fade so the cut is not a click.
+fn trim_tail(mut samples: Vec<f32>) -> Vec<f32> {
+    const FLOOR: f32 = 0.001; // −60 dBFS.
+    let last = samples
+        .iter()
+        .rposition(|s| s.abs() > FLOOR)
+        .unwrap_or(samples.len().saturating_sub(1));
+    let end = (last + (RATE * 0.01) as usize).min(samples.len());
+    samples.truncate(end);
+    let fade = (RATE * 0.005) as usize;
+    let len = samples.len();
+    for (i, s) in samples
+        .iter_mut()
+        .skip(len.saturating_sub(fade))
+        .enumerate()
+    {
+        let t = 1.0 - (i as f32 / fade as f32);
+        *s *= t.clamp(0.0, 1.0);
+    }
+    samples
+}
+
+/// A 44-byte canonical header and 16-bit little-endian samples.
+fn write_wav(path: &std::path::Path, samples: &[f32]) -> std::io::Result<u64> {
+    let data_bytes = (samples.len() * 2) as u32;
+    let mut out = Vec::with_capacity(44 + data_bytes as usize);
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes()); // PCM chunk size
+    out.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    out.extend_from_slice(&1u16.to_le_bytes()); // mono
+    out.extend_from_slice(&(RATE as u32).to_le_bytes());
+    out.extend_from_slice(&(RATE as u32 * 2).to_le_bytes()); // byte rate
+    out.extend_from_slice(&2u16.to_le_bytes()); // block align
+    out.extend_from_slice(&16u16.to_le_bytes()); // bits
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&data_bytes.to_le_bytes());
+    for s in samples {
+        let v = (s.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16;
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    let mut file = fs::File::create(path)?;
+    file.write_all(&out)?;
+    Ok(out.len() as u64)
+}

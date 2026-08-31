@@ -132,6 +132,12 @@ impl Plugins {
 ///
 /// ⚠ What crosses the seam is only what is genuinely shareable: two atomics
 /// bundles and a status the audio thread never touches.
+/// ⛔ **A baked one-shot, by instrument id, with the rate it was baked at.**
+///
+/// ⚠ `Arc<[f32]>` so handing it to the preview voice is a pointer copy: the
+/// audio thread must not be waiting on an allocation, and a clip is ~250 kB.
+type OneShotCache = std::collections::HashMap<String, (Arc<[f32]>, f64)>;
+
 struct Audio {
     controls: Arc<Controls>,
     meters: Arc<Meters>,
@@ -148,6 +154,18 @@ struct Audio {
     /// against — see `ronin_app::preview::Roots`. Nothing outside one of these
     /// is reachable from the page.
     preview_roots: Mutex<ronin_app::preview::Roots>,
+    /// ⛔⛔ **RENDERED AUDITIONS, KEPT.**
+    ///
+    /// ▶ Rendering one is not cheap and the cost is wildly uneven — measured in
+    /// release, at 48 kHz: `Muster` **8,886 ms**, `Quiver` **5,238 ms**,
+    /// `Crucible` **1,006 ms**, while `Bronze`, `Skin` and `Sideband` are 5–8 ms.
+    /// A section of twelve players is twelve voices with their own detuning and
+    /// timing, so it costs what twelve instruments cost.
+    ///
+    /// ⚠ **Without this, every click pays that again.** A producer comparing
+    /// two instruments clicks back and forth, and the second hearing of a device
+    /// must be instant or the comparison is not one.
+    preview_cache: Mutex<OneShotCache>,
     /// ⛔ **TASK-035.** Set by *Resume*; the device thread takes it and reopens.
     reopen: Arc<AtomicBool>,
     /// Which channel is armed, and where it punches. ⚠ One, at Phase 2 — see
@@ -765,6 +783,7 @@ fn start_audio() -> Audio {
         meters,
         preview_held: Mutex::default(),
         preview_roots: Mutex::default(),
+        preview_cache: Mutex::default(),
         mixer,
         scheduler,
         timing,
@@ -983,13 +1002,122 @@ struct PreviewHeld {
 /// to use it. ⚠ Answers `false` when the device cannot demonstrate itself — a
 /// sampler with nothing loaded, or an effect, which has no note to play — and
 /// the panel says which rather than showing a button that does nothing.
+///
+/// ⛔⛔ **AND IT DOES NOT RENDER ON THE MAIN THREAD.**
+///
+/// ▶ A synchronous `#[tauri::command]` runs on the **UI thread**. Rendering an
+/// audition builds a whole synth engine and renders seconds of audio, and the
+/// cost is wildly uneven — measured in release at 48 kHz:
+///
+/// | device     | render |
+/// |------------|--------|
+/// | `Muster`   | **8,886 ms** |
+/// | `Quiver`   | **5,238 ms** |
+/// | `Crucible` | 1,006 ms |
+/// | `Bronze`, `Skin`, `Sideband` | 5–8 ms |
+///
+/// ⛔ **So clicking ▶ on `Muster` froze the entire application for nine
+/// seconds, and clicking again queued another nine.** That is what the owner
+/// reported as *"the instruments load really slow"* and *"I keep clicking the
+/// button to play it and it eventually crashes"* — one cause, not two: a
+/// starved message pump, repeatedly.
+///
+/// ⚠ **`async` is the fix, not an optimisation.** A Tauri async command runs on
+/// the runtime rather than the UI thread, and the render goes to a blocking
+/// worker so it does not tie up a runtime thread either. ⚠ The cache is the
+/// other half — the *second* hearing of a device has to be instant, or
+/// comparing two instruments is not a comparison.
 #[tauri::command]
-fn preview_device(audio: tauri::State<'_, Audio>, type_id: String) -> bool {
-    let rate = f64::from(session_rate(&audio));
-    let Some((samples, rendered_rate)) = ronin_app::preview::render_audition(&type_id, rate) else {
-        return false;
+async fn preview_device(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    type_id: String,
+) -> Result<bool, ()> {
+    // ⚠ Already read once? Then this is a memcpy.
+    let hit = audio
+        .preview_cache
+        .lock()
+        .ok()
+        .and_then(|cache| cache.get(&type_id).cloned());
+    if let Some((samples, rate)) = hit {
+        return Ok(load_preview(&audio, &samples, rate));
+    }
+
+    // ⛔ **Off the UI thread even so.** A file read is milliseconds, not
+    // seconds — but a disk that has gone to sleep is neither, and the UI thread
+    // is not the place to find out.
+    let id = type_id.clone();
+    let read = tauri::async_runtime::spawn_blocking(move || read_oneshot(&app, &id))
+        .await
+        .map_err(|_| ())?;
+
+    let Some((samples, rate)) = read else {
+        return Ok(false);
     };
-    load_preview(&audio, samples, rendered_rate)
+    let samples: Arc<[f32]> = Arc::from(samples);
+    if let Ok(mut cache) = audio.preview_cache.lock() {
+        cache.insert(type_id, (Arc::clone(&samples), rate));
+    }
+    Ok(load_preview(&audio, &samples, rate))
+}
+
+/// ⛔ **Read one baked clip**, widened to the stereo the preview voice plays.
+///
+/// ⚠ **Resolved through Tauri rather than from the working directory.** The
+/// installed application does not run from the workspace, and a path that only
+/// works in `cargo run` is the shape that made the browser show nothing in the
+/// shipped build once already.
+fn read_oneshot(app: &tauri::AppHandle, type_id: &str) -> Option<(Vec<f32>, f64)> {
+    use tauri::Manager;
+    let path = app
+        .path()
+        .resolve(
+            format!("assets/oneshots/{type_id}.wav"),
+            tauri::path::BaseDirectory::Resource,
+        )
+        .ok()
+        .filter(|p| p.exists())
+        // ⚠ The workspace copy, so `npm run tauri dev` works before a bundle
+        // has ever been made.
+        .or_else(|| {
+            let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../assets/oneshots")
+                .join(format!("{type_id}.wav"));
+            p.exists().then_some(p)
+        })?;
+
+    let bytes = std::fs::read(path).ok()?;
+    let (rate, mono) = decode_pcm16_mono(&bytes)?;
+    let mut stereo = Vec::with_capacity(mono.len() * 2);
+    for s in mono {
+        stereo.push(s);
+        stereo.push(s);
+    }
+    Some((stereo, f64::from(rate)))
+}
+
+/// ⛔ **The canonical 44-byte header this project's own baker writes.**
+///
+/// ⚠ Deliberately not a general WAV reader: these files are ours, written by
+/// `bake-oneshots`, and a parser that accepts anything is a parser that has to
+/// be defended. It refuses rather than guessing if the shape is not what was
+/// baked.
+fn decode_pcm16_mono(bytes: &[u8]) -> Option<(u32, Vec<f32>)> {
+    if bytes.len() < 44 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return None;
+    }
+    let channels = u16::from_le_bytes([bytes[22], bytes[23]]);
+    let rate = u32::from_le_bytes([bytes[24], bytes[25], bytes[26], bytes[27]]);
+    let bits = u16::from_le_bytes([bytes[34], bytes[35]]);
+    if channels != 1 || bits != 16 {
+        return None;
+    }
+    let data = &bytes[44..];
+    let samples = data
+        .chunks_exact(2)
+        .map(|c| f32::from(i16::from_le_bytes([c[0], c[1]])) / f32::from(i16::MAX))
+        .collect();
+    Some((rate, samples))
 }
 
 /// ⛔ **Sound a file from the machine.**
@@ -1048,19 +1176,20 @@ fn preview_file(audio: tauri::State<'_, Audio>, path: String) -> bool {
         samples.push(left);
         samples.push(right);
     }
-    load_preview(&audio, samples, f64::from(rate))
+    load_preview(&audio, &samples, f64::from(rate))
 }
 
 /// Hand a buffer to the voice, and keep a copy for the waveform.
-fn load_preview(audio: &tauri::State<'_, Audio>, samples: Vec<f32>, rate: f64) -> bool {
+fn load_preview(audio: &tauri::State<'_, Audio>, samples: &[f32], rate: f64) -> bool {
     if samples.is_empty() {
         return false;
     }
     if let Ok(mut held) = audio.preview_held.lock() {
         held.sample_rate = rate;
-        held.samples.clone_from(&samples);
+        held.samples.clear();
+        held.samples.extend_from_slice(samples);
     }
-    audio.controls.preview.load(samples.into(), rate);
+    audio.controls.preview.load(Arc::from(samples), rate);
     // ⛔ **Collected here, on the app thread.** The audio thread parks the
     // buffer it finished with rather than freeing it, because freeing is
     // allocating's twin — see `ronin_audio::preview`. This is the collection.

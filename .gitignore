@@ -68,3 +68,11 @@ Thumbs.db
 # in a public repository is a redistribution nobody agreed to.
 /plugins/
 src-tauri/binaries/
+
+# ⛔ Baked one-shots are a BUILD OUTPUT, not a source.
+#
+# ▶ `cargo run --release -p ronin-dsp --bin bake-oneshots` regenerates all 197
+# from Secretarium's engines in about two minutes. ⚠ Committing 22 MB of audio
+# that a command reproduces exactly would make every clone carry it and every
+# change to an engine leave the repository holding stale sound.
+/assets/oneshots/

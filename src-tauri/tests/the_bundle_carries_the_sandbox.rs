@@ -181,3 +181,73 @@ fn ci_stages_the_sandbox_before_anything_that_builds_this_crate() {
         "`ci:local` does not stage the sidecar, so it can pass on a file some          earlier command happened to leave behind"
     );
 }
+
+#[test]
+fn the_bundle_declares_the_instrument_one_shots_and_ci_bakes_them_first() {
+    // ⛔⛔ **THE SAME SHAPE, ONE FEATURE LATER.**
+    //
+    // ▶ `assets/oneshots/` holds 197 baked instrument clips and is **gitignored**
+    // — 22 MB that `bake-oneshots` reproduces exactly from Secretarium's
+    // engines. ⚠ So a fresh clone has none of them, and three things break at
+    // once: `tauri.conf.json` declares them under `bundle.resources`, two gates
+    // in `ronin-dsp` read them, and the browser's ▶ plays silence without them.
+    //
+    // ⛔ **This is the `externalBin` lesson repeated deliberately.** That one
+    // cost three red `quality` jobs while `ci:local` was green on a leftover
+    // file. A build input that a *previous run* happened to leave behind is not
+    // a build input this run has.
+    let conf = Path::new(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json");
+    let text = match fs::read_to_string(&conf) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", conf.display()),
+    };
+    assert!(
+        text.contains("assets/oneshots"),
+        "⛔ `tauri.conf.json` does not declare the one-shots under \
+         `bundle.resources`, so the installer carries no instrument sound and \
+         every ▶ in the shipped browser is silent"
+    );
+
+    let workflow = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map(|root| root.join(".github").join("workflows").join("ci.yml"))
+        .unwrap_or_else(|| PathBuf::from("ci.yml"));
+    let ci = match fs::read_to_string(&workflow) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", workflow.display()),
+    };
+    // ⚠ **Twice**: once before the quality gates, which run the tests that read
+    // the clips, and once before the release job builds the installers.
+    assert!(
+        ci.matches("bake-oneshots").count() >= 2,
+        "⛔ the workflow bakes the one-shots {} time(s). It needs one before the \
+         quality gates (whose `cargo-test` reads them) and one before the \
+         release job (whose bundle carries them).",
+        ci.matches("bake-oneshots").count()
+    );
+    let baked = ci
+        .find("bake-oneshots")
+        .unwrap_or_else(|| panic!("no workflow step bakes the one-shots"));
+    let gates = ci
+        .find("--only=fmt,")
+        .unwrap_or_else(|| panic!("the quality gates step is not where this test expects it"));
+    assert!(
+        baked < gates,
+        "the workflow bakes at byte {baked}, which is AFTER the quality gates at \
+         {gates} — the one-shot tests will fail on a fresh checkout"
+    );
+
+    let runner = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map(|root| root.join("scripts").join("ci-local.mjs"))
+        .unwrap_or_else(|| PathBuf::from("ci-local.mjs"));
+    let local = match fs::read_to_string(&runner) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", runner.display()),
+    };
+    assert!(
+        local.contains("bake-oneshots"),
+        "`ci:local` does not bake the one-shots, so it can pass on clips an \
+         earlier run happened to leave behind"
+    );
+}

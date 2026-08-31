@@ -325,6 +325,38 @@ pub fn home(roots: &[std::path::PathBuf]) -> Home {
 /// itself.
 #[must_use]
 pub fn devices_in(place: Place) -> Vec<DeviceRow> {
+    // ⛔⛔ **INSTRUMENTS ARE SECRETARIUM'S, NOT THE INVENTED ROSTER.**
+    //
+    // ▶ Owner instruction, said four times: *"i was supposed to have all the
+    // same instruments as Freally MIDI Master"*, *"and Freally Secretarium"*,
+    // *"those instruments, not made up ones"*.
+    //
+    // ⛔ **All one hundred and ninety-seven were already compiled in and nothing
+    // listed them.** `synth/` in this workspace *is* Secretarium's `havoc_dsp`;
+    // the browser showed eleven devices with invented names (`Quiver`,
+    // `Muster`, `Crucible`) and not one Violin, Tuba or Rhodes. ⚠ The sixth
+    // instance in this project of a mechanism that is correct with nothing
+    // calling it — see `ronin_dsp::secretarium`.
+    //
+    // ⚠ **Every one can be heard**, because each has a baked one-shot beside the
+    // application rather than a synthesis engine to construct — so `can_hear` is
+    // true without asking anything expensive, and no instrument here is ever a
+    // sampler waiting on a file.
+    if place == Place::Instruments {
+        let mut rows: Vec<DeviceRow> = ronin_dsp::secretarium::all()
+            .into_iter()
+            .map(|i| DeviceRow {
+                type_id: i.id,
+                name: i.name.to_owned(),
+                what_it_is: i.family.name().to_owned(),
+                can_hear: true,
+                needs_sample: false,
+            })
+            .collect();
+        rows.sort_by_key(|row| row.name.to_lowercase());
+        return rows;
+    }
+
     let audition = auditionable();
     let mut rows: Vec<DeviceRow> = ronin_dsp::registry::ALL
         .iter()

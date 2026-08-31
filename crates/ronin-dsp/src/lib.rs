@@ -60,6 +60,7 @@ pub mod registry;
 pub mod ring;
 pub mod rng;
 pub mod sample;
+pub mod secretarium;
 pub mod shaper;
 pub mod stft;
 pub mod testing;

@@ -59,6 +59,74 @@ the buffer is rendered up in the app and handed down, and the one it replaces is
 allocating's twin. The audio-thread gate covers it, and was watched failing with
 `deallocations: 1`.
 
+### Added — Freally Secretarium's instruments, and previews that are file reads
+
+⛔⛔ **THE BROWSER LISTED ELEVEN INVENTED INSTRUMENTS AND NONE OF THE REAL ONES.**
+Owner instruction, said four times: *"i was supposed to have all the same
+instruments as Freally MIDI Master"*, *"and Freally Secretarium"*, *"those
+instruments, not made up ones"*.
+
+▶ **`synth/` in this workspace *is* Secretarium's `havoc_dsp`** — module for
+module — and all **197** of its instruments were already compiled into Ronin.
+Nothing listed them. `Quiver`, `Muster` and `Crucible` were showing where
+`Violin`, `Tuba`, `Grand Piano`, `Rhodes EP`, `Accordion` and the 808/909/707/606
+kits should have been. ⚠ **The sixth instance in this project of a mechanism that
+is correct with nothing calling it**, and by far the largest.
+
+⚠ **The catalogue hard-codes no name.** `ronin_dsp::secretarium` walks each
+engine's own `Kind::ALL` and asks it its `name()`, so it *is* Secretarium's list
+by construction and cannot drift.
+
+### Fixed — clicking ▶ froze the application for nine seconds
+
+⛔⛔ **MEASURED, IN RELEASE, AT 48 kHz:**
+
+| device | main-thread block per click |
+|---|---|
+| `Muster` | **8,886 ms** |
+| `Quiver` | **5,238 ms** |
+| `Crucible` | 1,006 ms |
+
+▶ **Every `#[tauri::command]` in this application is synchronous, and a
+synchronous command runs on the UI thread.** `preview_device` built a whole
+modelled instrument and rendered seconds of audio there, on every click — so
+clicking `Muster` froze the app for nine seconds and clicking again queued
+another nine. That is one cause for two owner reports: *"the instruments load
+really slow"* and *"i keep clicking the button to play it and it eventually
+crashes"*.
+
+⛔ **The fix is the owner's own design**: *"it should just load an audio clip for
+the one shot, not the whole instrument unless it's added to the arrangement
+view"*. `bake-oneshots` renders all 197 at build time — **each at the note that
+instrument actually sounds in**, from its real tessitura: `Tuba` at C2, `Piccolo`
+at C6, `Violin` at G4, `Double Bass` at E2. Unpitched percussion is marked as
+such rather than given a fake key.
+
+- **197 clips, 22.6 MB, baked in 110 s** — mono 16-bit, level-matched to −1 dBFS
+  so comparing two instruments compares their sound and not their gain, and
+  trimmed where the sound actually stops rather than at a guessed budget.
+- **Previewing is now a file read: mean 0.19 ms, worst 0.5 ms.** In the shipped
+  binary over CDP: the list of 197 appears in **134 ms**, and `Violin`, `Tuba`
+  and `Grand Piano` preview in **75 / 45 / 51 ms**.
+- ⚠ Two gates hold it: every instrument has a clip and none is silent, and
+  reading one stays under 50 ms.
+
+### Fixed — hammering *Add* spawned a plugin process per click
+
+⛔ Owner report: *"if i add a plugin over and over again really fast it crashes
+the app, it shouldn't try to load it 15 times really fast into the same
+audio/midi track and then crash"*. Every add starts a `ronin-hostproc` sandbox
+and waits for it; fifteen clicks was fifteen process spawns racing on the UI
+thread. ⚠ **Dropped, not queued** — a producer leaning on the button wants one
+more device, not fifteen.
+
+### Added — select an instrument and play it with ← and →
+
+⚠ The list is a listbox: clicking a name selects it, **→ plays it forwards and ←
+backwards**. ⛔ The direction is set *before* the clip loads — the other order
+plays the first press forwards and only reverses on the second, which reads as a
+dropped keypress rather than a bug.
+
 ### Added — the File Explorer is a browser now, set up the way Ableton's is
 
 ⛔⛔ **IT WAS A FLAT LIST, AND A FLAT LIST OF SEVENTY-FIVE DEVICES IS A WALL.**

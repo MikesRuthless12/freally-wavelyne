@@ -124,6 +124,18 @@ jobs:
       - name: Stage the plugin sandbox
         run: node scripts/build-hostproc.mjs --debug
 
+      # ⛔⛔ **THE ONE-SHOTS ARE A BUILD INPUT, LIKE THE SIDECAR ABOVE.**
+      #
+      # ▶ `assets/oneshots/` is gitignored — 22 MB of audio that this command
+      # reproduces exactly from Secretarium's engines. ⚠ But `tauri.conf.json`
+      # declares it under `bundle.resources`, and two gates read the clips, so a
+      # runner without them fails the tests and ships an installer with no
+      # instrument sound in it. **This is the `externalBin` lesson**: a build
+      # that depends on a file some other command left behind is not this one.
+      - name: Bake the instrument one-shots
+        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+
+
       # ⛔ One command, and the list of gates lives in the runner.
       # `--only=` is *selection*, not definition.
       - name: The quality gates
@@ -282,6 +294,17 @@ jobs:
           key: release-${{ matrix.os }}
 
       - run: npm ci
+
+      # ⛔⛔ **THE ONE-SHOTS ARE A BUILD INPUT, LIKE THE SIDECAR ABOVE.**
+      #
+      # ▶ `assets/oneshots/` is gitignored — 22 MB of audio that this command
+      # reproduces exactly from Secretarium's engines. ⚠ But `tauri.conf.json`
+      # declares it under `bundle.resources`, and two gates read the clips, so a
+      # runner without them fails the tests and ships an installer with no
+      # instrument sound in it. **This is the `externalBin` lesson**: a build
+      # that depends on a file some other command left behind is not this one.
+      - name: Bake the instrument one-shots
+        run: cargo run --release -p ronin-dsp --bin bake-oneshots
 
       - name: Build the installers
         run: npm run tauri:build

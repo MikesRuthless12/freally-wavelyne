@@ -80,6 +80,21 @@ const GATES = [
     command: 'node',
     args: ['scripts/build-hostproc.mjs', '--debug'],
   },
+  // ⛔⛔ **SECOND, AND FOR THE SAME REASON AS THE SIDECAR.**
+  //
+  // ▶ `assets/oneshots/` is gitignored: 22 MB of audio this command reproduces
+  // from Secretarium's engines in about two minutes. ⚠ `tauri.conf.json`
+  // declares it under `bundle.resources` and two gates read the clips, so a
+  // tree without them fails `cargo-test` and builds an installer whose
+  // instruments are silent. A leftover from an earlier run is not this run's
+  // environment — that is exactly how `ci:local` went green while all three
+  // `quality` jobs failed on CI.
+  {
+    id: 'oneshots',
+    title: 'Bake the instrument one-shots',
+    command: 'cargo',
+    args: ['run', '--release', '-p', 'ronin-dsp', '--bin', 'bake-oneshots'],
+  },
   { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },

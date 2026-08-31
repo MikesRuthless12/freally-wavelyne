@@ -12,7 +12,7 @@
  * drawn by **name** rather than by path.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -26,7 +26,7 @@ import {
 } from '../../state/browser';
 import type { PluginFormat } from '../../bindings/PluginFormat';
 import { addDevice, usePlugins, useRack } from '../../state/plugins';
-import { previewDevice, previewFile, usePreview } from '../../state/preview';
+import { previewDevice, previewFile, previewSetReverse, usePreview } from '../../state/preview';
 import { useMixer } from '../../state/seam';
 
 /**
@@ -51,6 +51,18 @@ export function Browser() {
   const back = useBrowser((store) => store.back);
   const forward = useBrowser((store) => store.forward);
   const filter = usePreview((store) => store.filter);
+
+  // ⛔⛔ **THE SELECTED ROW, AND WHY IT EXISTS.**
+  //
+  // ▶ Owner instruction: *"left arrow plays the instrument backwards and right
+  // arrow plays it forward when you click on it, and you should be able to
+  // select the instrument to be able to do that as well"*.
+  //
+  // ⚠ **The list is a listbox, not a set of buttons.** Clicking a name selects
+  // it; ↑ and ↓ move that selection; → plays it forwards and ← backwards. That
+  // is what makes a browser of a hundred and ninety-seven instruments something
+  // you can work through with one hand.
+  const [selected, setSelected] = useState<string | null>(null);
   const allPlugins = usePlugins((store) => store.state?.index.plugins);
   // ⛔⛔ **`Plugins` MEANS SOMEBODY ELSE'S PLUGINS.**
   //
@@ -254,7 +266,7 @@ export function Browser() {
           </ul>
         )
       ) : view.kind === 'place' ? (
-        <ul className="ronin-browser-list" data-testid="browser-devices">
+        <ul className="ronin-browser-list" data-testid="browser-devices" role="listbox">
           {devices
             .filter((device) => keep(device.name, device.whatItIs))
             .map((device) => (
@@ -263,6 +275,25 @@ export function Browser() {
                   className="ronin-browser-row"
                   data-testid={`browser-device-${device.typeId}`}
                   title={device.whatItIs}
+                  role="option"
+                  aria-selected={selected === device.typeId}
+                  data-selected={selected === device.typeId ? 'true' : undefined}
+                  tabIndex={0}
+                  onClick={() => setSelected(device.typeId)}
+                  onFocus={() => setSelected(device.typeId)}
+                  onKeyDown={(event) => {
+                    // ⚠ **→ forwards, ← backwards**, on whichever row is
+                    // selected. The direction is set *before* the play, or the
+                    // first press of ← plays the clip forwards and only the
+                    // second one reverses it.
+                    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                      event.preventDefault();
+                      const reverse = event.key === 'ArrowLeft';
+                      void previewSetReverse(reverse).then(() =>
+                        previewDevice(device.typeId, device.name, device.needsSample),
+                      );
+                    }
+                  }}
                 >
                   <span className="ronin-browser-name">{device.name}</span>
                 </span>

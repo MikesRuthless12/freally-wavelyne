@@ -40,12 +40,12 @@ let placeRows: unknown = [];
 /** ⛔ **What `preview_browse` answers**, set per test. */
 let folderListing: unknown = { path: '', parent: null, entries: [], hasRoot: false };
 
-const { callBackend, hasBackend } = vi.hoisted(() => ({
-  // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
-  // row to click and every test below selects nothing — which is the shape a
-  // gate takes when it silently stops checking. The four places are what
-  // `ronin_app::preview::home` answers.
-  callBackend: vi.fn((command: string, _args?: Record<string, unknown>) => {
+const { callBackend, hasBackend, theDefaultBackend } = vi.hoisted(() => {
+  const theDefaultBackend = (command: string, _args?: Record<string, unknown>) => {
+    // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
+    // row to click and every test below selects nothing — which is the shape a
+    // gate takes when it silently stops checking. The four places are what
+    // `ronin_app::preview::home` answers.
     if (command === 'preview_browse') {
       return Promise.resolve(folderListing);
     }
@@ -64,9 +64,13 @@ const { callBackend, hasBackend } = vi.hoisted(() => ({
       } as unknown);
     }
     return Promise.resolve(undefined as unknown);
-  }),
-  hasBackend: vi.fn(() => true),
-}));
+  };
+  return {
+    theDefaultBackend,
+    callBackend: vi.fn(theDefaultBackend),
+    hasBackend: vi.fn(() => true),
+  };
+});
 
 vi.mock('../../lib/backend', () => ({
   callBackend,
@@ -104,7 +108,14 @@ function show(value: PluginsState): void {
 
 describe('where a scan looks', () => {
   beforeEach(() => {
-    callBackend.mockClear();
+    // ⛔⛔ **`mockClear` CLEARS THE CALLS, NOT THE IMPLEMENTATION.**
+    //
+    // ⚠ A test that installs its own `mockImplementation` keeps it for every
+    // test after it in the file, and the next one fails looking for a row that
+    // never rendered — for a reason that has nothing to do with what it checks.
+    // This is the `resetBrowserForTest` lesson again, one layer down.
+    callBackend.mockReset();
+    callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
     // ⚠ The browser is a module singleton; without this the second test
     // in this file starts wherever the first one navigated to.
@@ -189,7 +200,8 @@ describe('where a scan looks', () => {
 
 describe('the plugins tab', () => {
   beforeEach(() => {
-    callBackend.mockClear();
+    callBackend.mockReset();
+    callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
     // ⚠ The browser is a module singleton; without this the second test
     // in this file starts wherever the first one navigated to.
@@ -530,5 +542,53 @@ describe('the plugins tab', () => {
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'kick' } });
     const shown = screen.getAllByTestId(/^browser-(file|folder)$/).map((n) => n.textContent);
     expect(shown).toEqual(['Kick 909.wav', 'Kicks›']);
+  });
+
+  it('⛔ → plays the selected instrument forwards and ← plays it backwards', async () => {
+    // ⛔⛔ **THE DIRECTION IS SET BEFORE THE PLAY, NOT AFTER.**
+    //
+    // ▶ Owner instruction: *"left arrow plays the instrument backwards and
+    // right arrow plays it forward when you click on it, and you should be able
+    // to select the instrument to be able to do that as well"*.
+    //
+    // ⚠ **Order is the whole defect this guards.** Loading the clip and *then*
+    // setting the direction plays the first press forwards and only reverses on
+    // the second — which feels like a dropped keypress, not a bug, so nobody
+    // reports it.
+    placeRows = [
+      {
+        typeId: 'bowed.0',
+        name: 'Violin',
+        whatItIs: 'Strings',
+        canHear: true,
+        needsSample: false,
+      },
+    ];
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-instruments'));
+
+    const row = await screen.findByTestId('browser-device-bowed.0');
+    fireEvent.click(row);
+    expect(row, 'clicking a name does not select it').toHaveAttribute('aria-selected', 'true');
+
+    vi.mocked(callBackend).mockClear();
+    fireEvent.keyDown(row, { key: 'ArrowLeft' });
+    await waitFor(() => {
+      const order = vi.mocked(callBackend).mock.calls.map((c) => c[0]);
+      expect(order).toContain('preview_set_reverse');
+      expect(order).toContain('preview_device');
+      expect(
+        order.indexOf('preview_set_reverse'),
+        'the clip was loaded before the direction was set, so ← plays forwards once',
+      ).toBeLessThan(order.indexOf('preview_device'));
+    });
+    expect(vi.mocked(callBackend).mock.calls[0]?.[1]).toMatchObject({ reverse: true });
+
+    vi.mocked(callBackend).mockClear();
+    fireEvent.keyDown(row, { key: 'ArrowRight' });
+    await waitFor(() => {
+      expect(vi.mocked(callBackend).mock.calls[0]?.[1]).toMatchObject({ reverse: false });
+    });
   });
 });

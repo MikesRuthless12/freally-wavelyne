@@ -377,3 +377,14 @@
   cursor: default;
   opacity: 0.6;
 }
+
+/*
+ * ⛔ **The selected instrument.** ⚠ A browser you drive with ↑ ↓ → ← has to
+ * show which row the arrows will act on; without this the keyboard works and
+ * looks broken, which is worse than not having it.
+ */
+.ronin-browser-row[data-selected='true'] {
+  background: var(--color-surface-2);
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+}
