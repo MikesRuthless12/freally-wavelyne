@@ -14,6 +14,13 @@
 //! eventually crashes the app"*. A baked clip is a file read: milliseconds, and
 //! no synthesis engine is constructed until the instrument is put on a track.
 //!
+//! ⛔ **Written into `src-tauri/assets/oneshots/`, and the path matters.**
+//! Declaring them as `../assets/oneshots` put a literal **`_up_`** directory in
+//! the installed tree — `Freally Ronin\_up_\assets\oneshots\` — while the app
+//! resolved `assets/oneshots`, so every clip was missing in the *installed*
+//! build and present in every dev run. Found by extracting the MSI, not by
+//! reading the config.
+//!
 //! ⚠ **Run at build time**, not on the producer's machine:
 //!
 //! ```text
@@ -59,7 +66,7 @@ const fn shape(family: Family) -> (f32, f32) {
 }
 
 fn main() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/oneshots");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/assets/oneshots");
     if let Err(why) = fs::create_dir_all(&root) {
         eprintln!("⛔ cannot create {}: {why}", root.display());
         std::process::exit(1);

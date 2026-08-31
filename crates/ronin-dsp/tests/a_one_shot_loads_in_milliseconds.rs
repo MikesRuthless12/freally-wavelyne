@@ -27,7 +27,7 @@ use thiserror as _;
 use ts_rs as _;
 
 fn oneshots() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/oneshots")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/assets/oneshots")
 }
 
 /// The baker's own header shape — mono, 16-bit.

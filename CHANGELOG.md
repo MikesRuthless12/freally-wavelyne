@@ -111,6 +111,15 @@ such rather than given a fake key.
 - ⚠ Two gates hold it: every instrument has a clip and none is silent, and
   reading one stays under 50 ms.
 
+⛔ **And the clips very nearly shipped unreachable.** Declaring them as
+`../assets/oneshots` put a literal **`_up_`** directory in the installed tree —
+`Freally Ronin\_up_ssets\oneshots\` — while the application resolved
+`assets/oneshots`. Every dev run worked, because a workspace fallback answered;
+the *installed* build would have found nothing and played silence for all 197.
+⚠ **Found by extracting the MSI and running the extracted layout with the source
+copy hidden**, which is the only arrangement in which the fallback cannot rescue
+the bug. The baker now writes inside `src-tauri/`, so no `../` is involved.
+
 ### Fixed — hammering *Add* spawned a plugin process per click
 
 ⛔ Owner report: *"if i add a plugin over and over again really fast it crashes

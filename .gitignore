@@ -75,4 +75,4 @@ src-tauri/binaries/
 # from Secretarium's engines in about two minutes. ⚠ Committing 22 MB of audio
 # that a command reproduces exactly would make every clone carry it and every
 # change to an engine leave the repository holding stale sound.
-/assets/oneshots/
+/src-tauri/assets/oneshots/

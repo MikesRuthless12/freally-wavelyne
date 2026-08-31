@@ -1081,7 +1081,7 @@ fn read_oneshot(app: &tauri::AppHandle, type_id: &str) -> Option<(Vec<f32>, f64)
         // has ever been made.
         .or_else(|| {
             let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../assets/oneshots")
+                .join("assets/oneshots")
                 .join(format!("{type_id}.wav"));
             p.exists().then_some(p)
         })?;

@@ -34,7 +34,7 @@
     "active": true,
     "targets": ["msi", "nsis", "dmg", "appimage", "deb"],
     "externalBin": ["binaries/ronin-hostproc"],
-    "resources": ["../assets/oneshots/*.wav"],
+    "resources": ["assets/oneshots/*.wav"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
