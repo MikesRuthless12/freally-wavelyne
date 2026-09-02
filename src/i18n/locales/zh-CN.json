@@ -32,7 +32,11 @@
     "back": "后退",
     "categories": "分类",
     "forward": "前进",
-    "title": "浏览器"
+    "pitchModAny": "全部",
+    "pitchModLabel": "音高调制",
+    "title": "浏览器",
+    "withPitchMod": "有音高调制",
+    "withoutPitchMod": "无音高调制"
   },
   "controlLabels": {
     "2nd": "2次",

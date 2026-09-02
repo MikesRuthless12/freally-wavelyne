@@ -26,5 +26,12 @@ ts-rs.workspace = true
 # made in Freally MIDI Master sounds the same here.
 ronin-synth.workspace = true
 
+# ⛔ **The imported factory library** — TASK-195. The 248 instruments and the
+# patch each one builds. `secretarium.rs` is a thin roster over it and authors
+# no catalogue: a name, a note, a family or a decay written here would be a
+# second opinion about what a Cello is, and the two products would drift apart
+# under the same names.
+ronin-factory.workspace = true
+
 [lints]
 workspace = true

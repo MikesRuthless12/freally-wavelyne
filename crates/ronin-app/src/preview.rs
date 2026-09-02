@@ -288,6 +288,21 @@ pub struct DeviceRow {
     pub can_hear: bool,
     /// Whether it is an instrument that needs a file loaded first.
     pub needs_sample: bool,
+    /// ⛔⛔ **WHETHER ITS PITCH CAN BE MODULATED.**
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+    /// actually 'filters' the 'pitch modulateable' instruments by a pill just
+    /// like 'Freally MIDI Master' does, so that way you know exactly which
+    /// instruments you can modulate the pitch within"*.
+    ///
+    /// ⚠ **Narrowed server-side AND marked on the row.** A filter only helps
+    /// somebody who already knows to look for one; the mark is what tells a
+    /// producer who is just browsing. TASK-195 § 3 asks for both, and this one
+    /// field carries both.
+    ///
+    /// ⚠ `false` for every device that is not a factory instrument — an EQ has
+    /// no pitch to modulate, and the pill simply does not apply to it.
+    pub pitch_mod: bool,
 }
 
 /// ⛔ **The home screen**, given the folders already added.
@@ -351,6 +366,7 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
                 what_it_is: i.family.name().to_owned(),
                 can_hear: true,
                 needs_sample: false,
+                pitch_mod: i.pitch_mod,
             })
             .collect();
         rows.sort_by_key(|row| row.name.to_lowercase());
@@ -368,6 +384,9 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
             what_it_is: spec.what_it_is.to_owned(),
             can_hear: audition.plays.iter().any(|id| id == spec.type_id),
             needs_sample: audition.needs_sample.iter().any(|id| id == spec.type_id),
+            // ⚠ A stock effect has no pitch to modulate. Not "unknown" — false,
+            // because the pill's question genuinely does not apply to it.
+            pitch_mod: false,
         })
         .collect();
     // ⚠ By name, case-insensitively: a list sorted by byte value puts `Vise`

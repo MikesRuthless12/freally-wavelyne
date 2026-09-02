@@ -32,7 +32,11 @@
     "back": "Geri",
     "categories": "Kategoriler",
     "forward": "İleri",
-    "title": "Tarayıcı"
+    "pitchModAny": "Herhangi",
+    "pitchModLabel": "Perde modül.",
+    "title": "Tarayıcı",
+    "withPitchMod": "Perde modül. var",
+    "withoutPitchMod": "Perde modül. yok"
   },
   "controlLabels": {
     "2nd": "2.",

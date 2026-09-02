@@ -388,3 +388,71 @@
   outline: 1px solid var(--color-primary);
   outline-offset: -1px;
 }
+
+/* ⛔⛔ **THE PITCH-MODULATION PILL, AND THE MARK BESIDE EVERY ROW THAT HAS IT.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+ * actually 'filters' the 'pitch modulateable' instruments by a pill just like
+ * 'Freally MIDI Master' does, so that way you know exactly which instruments you
+ * can modulate the pitch within"*.
+ *
+ * ⚠ **Tokens, never hex** (§ 3.2). Every colour below resolves through
+ * `tokens.css`, so the pill and the mark follow the three-state theme without a
+ * second definition per theme — which is how a one-sided edit ships a control
+ * that is invisible in light mode. */
+.ronin-browser-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  margin-bottom: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.ronin-browser-pill {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  /* ⚠ Fully round, which is what makes it read as a *pill* rather than as
+     another of the square buttons in this rail. */
+  border-radius: 999px;
+  color: var(--color-text-2);
+  cursor: default;
+  font: inherit;
+  font-size: var(--text-micro, 0.75rem);
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+
+.ronin-browser-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* ⛔ **Pressed is a state, not a hover.** `aria-pressed` is the source of truth
+ * for both the screen reader and the paint, so the two cannot disagree — a
+ * `data-active` beside it would be a second answer to the same question. */
+.ronin-browser-pill[aria-pressed='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  /* ⚠ **`--color-bg`, which is the idiom this codebase already has** for text
+     on a filled primary — `.ronin-drums-mute[aria-pressed='true']` does exactly
+     this. There is deliberately no `--color-on-primary` token: adding one would
+     be a second answer to a question `--color-bg` already answers correctly in
+     both themes, and `tokens.defined.test.ts` refused the first draft of this
+     rule for referencing one that does not exist. */
+  color: var(--color-bg);
+}
+
+/* ⛔ **The mark is inline SVG and takes the row's colour** — `∿` (U+223F) is
+ * absent from Noto Sans and drew an empty box. ⚠ `flex: 0 0 auto` so it never
+ * competes with the name for width in a 280px rail. */
+.ronin-browser-pitchmod {
+  color: var(--color-text-3);
+  flex: 0 0 auto;
+  height: 0.5rem;
+  width: 1rem;
+}
+
+.ronin-browser-row:hover .ronin-browser-pitchmod,
+.ronin-browser-row[data-selected='true'] .ronin-browser-pitchmod {
+  color: var(--color-primary);
+}

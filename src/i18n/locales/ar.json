@@ -32,7 +32,11 @@
     "back": "رجوع",
     "categories": "الفئات",
     "forward": "تقدّم",
-    "title": "المتصفح"
+    "pitchModAny": "الكل",
+    "pitchModLabel": "تعديل الطبقة",
+    "title": "المتصفح",
+    "withPitchMod": "مع تعديل الطبقة",
+    "withoutPitchMod": "بدون تعديل الطبقة"
   },
   "controlLabels": {
     "2nd": "٢",

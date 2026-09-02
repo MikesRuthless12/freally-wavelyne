@@ -32,7 +32,11 @@
     "back": "Wstecz",
     "categories": "Kategorie",
     "forward": "Dalej",
-    "title": "Przeglądarka"
+    "pitchModAny": "Dowolny",
+    "pitchModLabel": "Modulacja wysokości",
+    "title": "Przeglądarka",
+    "withPitchMod": "Z modulacją wysokości",
+    "withoutPitchMod": "Bez modulacji wysokości"
   },
   "controlLabels": {
     "2nd": "2.",

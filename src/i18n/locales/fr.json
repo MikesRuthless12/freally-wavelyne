@@ -32,7 +32,11 @@
     "back": "Retour",
     "categories": "Catégories",
     "forward": "Avancer",
-    "title": "Navigateur"
+    "pitchModAny": "N'importe",
+    "pitchModLabel": "Mod. de hauteur",
+    "title": "Navigateur",
+    "withPitchMod": "Avec mod. de hauteur",
+    "withoutPitchMod": "Sans mod. de hauteur"
   },
   "controlLabels": {
     "2nd": "2e",

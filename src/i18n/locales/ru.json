@@ -32,7 +32,11 @@
     "back": "Назад",
     "categories": "Категории",
     "forward": "Вперёд",
-    "title": "Браузер"
+    "pitchModAny": "Любой",
+    "pitchModLabel": "Мод. высоты",
+    "title": "Браузер",
+    "withPitchMod": "С мод. высоты",
+    "withoutPitchMod": "Без мод. высоты"
   },
   "controlLabels": {
     "2nd": "2-я",

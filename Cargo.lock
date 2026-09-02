@@ -3242,6 +3242,7 @@ dependencies = [
 name = "ronin-dsp"
 version = "0.3.0"
 dependencies = [
+ "ronin-factory",
  "ronin-synth",
  "serde",
  "thiserror 2.0.20",
@@ -3259,6 +3260,14 @@ dependencies = [
  "serde",
  "sha2",
  "ts-rs",
+]
+
+[[package]]
+name = "ronin-factory"
+version = "0.3.0"
+dependencies = [
+ "ronin-synth",
+ "serde",
 ]
 
 [[package]]

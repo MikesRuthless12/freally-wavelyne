@@ -11,6 +11,7 @@ members = [
   "src-tauri",
   "engine",
   "synth",
+  "factory",
   "crates/ronin-app",
   "crates/ronin-project",
   "crates/ronin-audio",
@@ -69,6 +70,7 @@ ronin-link = { path = "crates/ronin-link" }
 ronin-ledger = { path = "crates/ronin-ledger" }
 ronin-engine = { path = "engine" }
 ronin-synth = { path = "synth" }
+ronin-factory = { path = "factory" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,

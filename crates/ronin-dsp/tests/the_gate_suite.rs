@@ -35,6 +35,7 @@
 // ⚠ The crate's own dependencies are not this test binary's. `-W
 // unused-crate-dependencies` is on workspace-wide and is worth keeping, so the
 // ones a gate suite has no use for are named rather than the lint weakened.
+use ronin_factory as _;
 use ronin_synth as _;
 use serde as _;
 use thiserror as _;

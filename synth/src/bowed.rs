@@ -395,6 +395,22 @@ struct KindSpec {
     beta_bias: f32,
     /// Per-kind vibrato width scale — lower instruments use wider cents.
     vib_scale: f32,
+    /// Depth of the **amplitude** tremolo carried on the vibrato LFO, 0..1.
+    ///
+    /// ⛔⛔ **A BOWED STRING'S VIBRATO IS NOT ONLY PITCH EITHER.** The voice
+    /// modulated pitch by `vibrato_depth` in cents and nothing else, and the
+    /// only amplitude movement in the whole engine was a fixed `1.0 + 0.045 *
+    /// trem` bow-hand tremble — ±4.5%, IDENTICAL FOR ALL EIGHT KINDS. Measured,
+    /// a held note came back between **1.2% and 5.3%** against a recorded
+    /// **15-22%**, and no vibrato width could fix it: the erhu carries the
+    /// widest pitch vibrato in the family, 46 cents, and measured **2.7%**.
+    ///
+    /// ▶ Pitch vibrato only becomes loudness through the body's slope, and a
+    /// real player's arm weight changes with the gesture. This is the same fix
+    /// `reed::Spec::tremolo_default` records for the free reeds, applied the
+    /// same way — a quarter turn behind the pitch, so it reads as a player
+    /// rather than as one effect.
+    vib_tremolo: f32,
     /// Release scale: bigger boxes ring longer after the bow lifts.
     release: f32,
     /// True for the layered ensemble kinds.
@@ -412,6 +428,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.30,
         beta_bias: 0.0,
         vib_scale: 1.0,
+        vib_tremolo: 0.28,
         release: 1.0,
         ensemble: false,
     },
@@ -425,6 +442,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.30,
         beta_bias: 0.005,
         vib_scale: 1.1,
+        vib_tremolo: 0.26,
         release: 1.1,
         ensemble: false,
     },
@@ -438,6 +456,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.28,
         beta_bias: 0.01,
         vib_scale: 1.3,
+        vib_tremolo: 0.26,
         release: 1.25,
         ensemble: false,
     },
@@ -451,6 +470,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.26,
         beta_bias: 0.02,
         vib_scale: 1.5,
+        vib_tremolo: 0.18,
         release: 1.4,
         ensemble: false,
     },
@@ -464,6 +484,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.30,
         beta_bias: -0.02,
         vib_scale: 1.6,
+        vib_tremolo: 0.31,
         release: 0.8,
         ensemble: false,
     },
@@ -477,6 +498,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.30,
         beta_bias: -0.01,
         vib_scale: 0.55,
+        vib_tremolo: 0.27,
         release: 0.85,
         ensemble: false,
     },
@@ -490,6 +512,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.28,
         beta_bias: 0.01,
         vib_scale: 1.0,
+        vib_tremolo: 0.24,
         release: 1.15,
         ensemble: true,
     },
@@ -503,6 +526,7 @@ static SPECS: [KindSpec; 8] = [
         gain: 0.26,
         beta_bias: 0.02,
         vib_scale: 0.8,
+        vib_tremolo: 0.19,
         release: 1.35,
         ensemble: true,
     },
@@ -623,6 +647,79 @@ impl Default for BowedParams {
     }
 }
 
+impl BowedParams {
+    /// Sensible starting points for each instrument, as a **player** would set
+    /// them up rather than as the box resonates.
+    ///
+    /// ⛔⛔ **THIS DID NOT EXIST, AND EIGHT INSTRUMENTS SHARED ONE PLAYER.**
+    /// Every violin, viola, cello, double bass, erhu, fiddle, solo-string and
+    /// section preset in the library was bowed with identical pressure, at an
+    /// identical point on the string, with an identical 22-cent vibrato starting
+    /// at an identical 0.35 s, and spoke in an identical 0.06 s. Only the body
+    /// differed.
+    ///
+    /// ▶ That is audible as a family that sounds like one synthesiser patch
+    /// filtered eight ways, and it is measurable: a recorded violin modulates
+    /// **22%** across a held note and a recorded section **15%**, while every
+    /// one of ours sat between **2.2% and 3.5%** — a spread so tight it could
+    /// only be one setting.
+    ///
+    /// ⚠ **These are the instruments own habits.** A fiddler starts vibrato
+    /// almost at once and digs in; an orchestral section starts late, wide and
+    /// slow because twelve players never agree. A double bass takes three times
+    /// as long to speak as a violin because the string is three times as heavy.
+    pub fn for_kind(kind: BowedKind) -> Self {
+        let (press, pos, noise, bright, rate, cents, delay, attack, release, size, detune, human) =
+            match kind {
+                BowedKind::Violin => (
+                    0.52, 0.30, 0.55, 0.58, 6.0, 28.0, 0.22, 0.050, 0.16, 1, 0.0, 0.65,
+                ),
+                BowedKind::Viola => (
+                    0.54, 0.32, 0.60, 0.48, 5.6, 26.0, 0.24, 0.062, 0.18, 1, 0.0, 0.65,
+                ),
+                BowedKind::Cello => (
+                    0.56, 0.33, 0.60, 0.42, 5.2, 30.0, 0.26, 0.074, 0.20, 1, 0.0, 0.65,
+                ),
+                // A heavy string is slow to start and is played with a narrower,
+                // slower vibrato.
+                BowedKind::DoubleBass => (
+                    0.60, 0.36, 0.70, 0.32, 4.6, 22.0, 0.30, 0.105, 0.26, 1, 0.0, 0.60,
+                ),
+                // No fingerboard, so the vibrato is wide and immediate — it is
+                // the instrument's whole voice.
+                BowedKind::Erhu => (
+                    0.48, 0.26, 0.45, 0.62, 6.4, 46.0, 0.14, 0.050, 0.15, 1, 0.0, 0.72,
+                ),
+                // Digs in, starts vibrato at once, and the bow is not clean.
+                BowedKind::Fiddle => (
+                    0.60, 0.27, 0.78, 0.62, 5.8, 21.0, 0.10, 0.034, 0.12, 1, 0.0, 0.78,
+                ),
+                BowedKind::SoloStrings => (
+                    0.50, 0.32, 0.50, 0.50, 5.8, 26.0, 0.24, 0.072, 0.20, 4, 6.0, 0.62,
+                ),
+                // Twelve players never agree: late, wide, slow, and detuned.
+                BowedKind::StringSection => (
+                    0.46, 0.34, 0.42, 0.42, 5.1, 19.0, 0.32, 0.115, 0.28, 12, 15.0, 0.55,
+                ),
+            };
+        BowedParams {
+            kind,
+            bow_pressure: press,
+            bow_position: pos,
+            bow_noise: noise,
+            brightness: bright,
+            vibrato_rate: rate,
+            vibrato_depth: cents,
+            vibrato_delay: delay,
+            attack,
+            release,
+            section_size: size,
+            detune,
+            humanize: human,
+        }
+    }
+}
+
 /// Quadrature ("magic circle") sine oscillator. The state matrix has
 /// determinant exactly 1, so it is area-preserving and cannot grow — safer than
 /// a phase accumulator plus `sin()` and about twenty times cheaper.
@@ -706,6 +803,10 @@ struct Player {
     beta_norm: f32,
     vib: Quad,
     vib_depth: f32,
+    /// Amplitude half of the vibrato — see [`KindSpec::vib_tremolo`].
+    vib_tremolo: f32,
+    /// The vibrato LFO a quarter turn back, which is what the swell rides.
+    last_vib_quarter: f32,
     trem: Quad,
     trem2: Quad,
     /// Samples still to wait before this player enters (ensemble stagger).
@@ -746,6 +847,13 @@ impl Player {
         let e = self.env * self.env * (3.0 - 2.0 * self.env);
 
         let v = self.vib.tick();
+        // ⚠ **`Quad` already carries the quarter turn.** It keeps both the sine
+        // and the cosine to step itself, and the cosine IS the vibrato a
+        // quarter cycle away — free, exact, and in the right units. The first
+        // cut approximated it as `(v - last) * 40`, which for a 5 Hz LFO at
+        // 48 kHz is a per-sample delta of 0.0007: the swell came out at half a
+        // per cent and measured as no change at all.
+        self.last_vib_quarter = self.vib.c.clamp(-1.0, 1.0);
         self.last_vib = v;
         // Two incommensurate slow oscillators stand in for bow-hand tremble,
         // which is irregular rather than periodic.
@@ -774,7 +882,13 @@ impl Player {
         };
         let raw = (saw(self.phase, inc) - BOW_REFLECT * saw(p2, inc)) * self.beta_norm;
 
-        self.damp.process(raw) * e * self.level * (1.0 + 0.045 * trem)
+        // ⚠ **A quarter turn behind the pitch**, for the reason the reed
+        // records: a tremolo locked exactly to the vibrato reads as one effect
+        // rather than as a bow arm. `v` is the vibrato LFO this sample, so a
+        // quarter turn is its derivative's sign — cheapest correct phase shift
+        // available without a second oscillator.
+        let swell = 1.0 + self.vib_tremolo * self.last_vib_quarter;
+        self.damp.process(raw) * e * self.level * (1.0 + 0.045 * trem) * swell
     }
 }
 
@@ -1094,6 +1208,7 @@ impl BowedVoice {
                 .sqrt();
             pl.beta_norm = (0.62 / g1).clamp(0.35, 1.5);
             pl.vib_depth = vib_depth * pl.vib_depth_jit;
+            pl.vib_tremolo = spec.vib_tremolo * pl.vib_depth_jit;
             pl.vib
                 .set_rate((vib_rate + pl.vib_rate_off).clamp(0.1, 12.0), sr);
             // Static per-player timbre variation — no two instruments or bow

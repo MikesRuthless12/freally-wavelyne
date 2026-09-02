@@ -13,6 +13,7 @@ use ronin_dsp::device::{key_for, Status};
 use ronin_dsp::registry;
 
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
+use ronin_factory as _;
 use ronin_synth as _;
 use serde as _;
 use thiserror as _;

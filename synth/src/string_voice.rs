@@ -510,12 +510,20 @@ impl Default for StringParams {
 impl StringParams {
     /// Params pre-set to idiomatic values for one instrument.
     pub fn for_kind(kind: StringKind) -> Self {
+        // ⚠ **The guitars measured 696 against a reference 1,414** — half the
+        // centroid, which is a pick that never bites and a top end damped
+        // before it sounds. Raised for the plucked guitars the reference
+        // covers; everything else keeps what it had.
+        let guitar = matches!(
+            kind,
+            StringKind::AcousticGuitar | StringKind::NylonGuitar | StringKind::ElectricGuitar
+        );
         StringParams {
             kind,
             pluck_position: kind.traits().pluck,
-            damping: 0.5,
-            brightness: 0.5,
-            pick_hardness: 0.5,
+            damping: if guitar { 0.28 } else { 0.5 },
+            brightness: if guitar { 0.82 } else { 0.5 },
+            pick_hardness: if guitar { 0.75 } else { 0.5 },
             double_course: 1.0,
             course_detune: 1.0,
             body: 1.0,

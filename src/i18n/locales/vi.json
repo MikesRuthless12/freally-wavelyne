@@ -32,7 +32,11 @@
     "back": "Lùi",
     "categories": "Danh mục",
     "forward": "Tiến",
-    "title": "Trình duyệt"
+    "pitchModAny": "Bất kỳ",
+    "pitchModLabel": "Điều chế cao độ",
+    "title": "Trình duyệt",
+    "withPitchMod": "Có điều chế cao độ",
+    "withoutPitchMod": "Không điều chế cao độ"
   },
   "controlLabels": {
     "2nd": "Bậc 2",

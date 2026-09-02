@@ -32,7 +32,11 @@
     "back": "Back",
     "categories": "Categories",
     "forward": "Forward",
-    "title": "Browser"
+    "pitchModAny": "Any",
+    "pitchModLabel": "Pitch mod",
+    "title": "Browser",
+    "withPitchMod": "Pitch mod",
+    "withoutPitchMod": "No pitch mod"
   },
   "controlLabels": {
     "2nd": "2nd",

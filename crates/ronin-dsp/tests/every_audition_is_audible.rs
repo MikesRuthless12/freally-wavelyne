@@ -10,6 +10,7 @@ use ronin_dsp::device::{Category, Status};
 use ronin_dsp::registry;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use ronin_factory as _;
 use ronin_synth as _;
 use serde as _;
 use thiserror as _;

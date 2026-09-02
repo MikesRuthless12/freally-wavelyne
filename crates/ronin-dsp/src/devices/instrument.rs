@@ -38,6 +38,7 @@ use crate::shaper::{Curve, Shaper};
 use ronin_synth::engine::SynthEngine;
 use ronin_synth::engine_kind::EngineKind;
 use ronin_synth::modulation::{ModDest, ModRoute, ModSource};
+use ronin_synth::patch::Patch;
 
 /// ⛔ **How many synthesis engines the imported crate has.**
 ///
@@ -65,19 +66,26 @@ pub struct Crucible {
     /// Which engine is loaded, so a change is noticed once rather than per
     /// block.
     loaded: usize,
-    /// ⛔⛔ **WHICH SECRETARIUM INSTRUMENT THIS DEVICE *IS*, IF IT IS ONE.**
+    /// ⛔⛔ **WHICH FACTORY INSTRUMENT THIS DEVICE *IS*, IF IT IS ONE — AS A
+    /// WHOLE PATCH.**
     ///
-    /// ▶ `Crucible` selects an engine and gets that engine's **default** kind —
-    /// so every bowed instrument came out a `Violin` and the other 196 were
-    /// unreachable from a track. ⚠ A device added from the browser as `Cello`
-    /// pins `(Bowed, 2)` here, and `load_engine` writes the kind as well as the
-    /// engine.
+    /// ▶ `Crucible` on its own selects an engine and gets that engine's
+    /// **default** kind, so every bowed instrument came out a `Violin`. Pinning
+    /// `(Bowed, 2)` fixed that and was still not the instrument: the *Cello* a
+    /// producer hears in `Freally MIDI Master` is `PresetId::build()` — the
+    /// engine, the kind, the filter, the envelopes, the modulation matrix and
+    /// the effect chain together. ⚠ And 51 of the 248 have no kind index at
+    /// all: a `SubBass` or a `WarmPad` **is** its patch, so a pin that could
+    /// only carry two integers could not represent one.
     ///
-    /// ⚠ **Cleared the moment the Engine control is turned**, because a `Cello`
-    /// kind index inside the `Wind` engine is a different instrument entirely —
-    /// pinning it there would be a number that means one thing in one engine
-    /// and something else in the next.
-    pinned: Option<(EngineKind, usize)>,
+    /// ⚠ **Boxed**, because a `Patch` is large and every `Crucible` would
+    /// otherwise carry one inline whether or not it is a factory instrument.
+    ///
+    /// ⚠ **Cleared the moment the Engine control is turned**, because a patch
+    /// authored for the bowed engine means nothing inside the wind engine —
+    /// turning the selector is a producer saying they want the engine, not the
+    /// instrument.
+    pinned: Option<Box<Patch>>,
     /// ⛔⛔ **WHAT THE PATCH WAS AUTHORED WITH**, captured when an engine loads.
     ///
     /// ▶ **The macro row is an ADDITION, not a replacement, and the first
@@ -159,19 +167,21 @@ impl Crucible {
         }
     }
 
-    /// ⛔ **One of Secretarium's 197, by engine and index within it.**
+    /// ⛔ **One of the factory library's 248, as the patch the import builds
+    /// for it.**
     ///
-    /// ⚠ The Engine control is set to match, so the panel opens showing the
-    /// engine this instrument belongs to rather than `Wavetable`.
-    pub fn secretarium(spec: &'static DeviceSpec, engine: EngineKind, index: usize) -> Self {
+    /// ⚠ The Engine control is set to match the patch's own engine, so the
+    /// panel opens showing the engine this instrument belongs to rather than
+    /// `Wavetable`.
+    pub fn factory(spec: &'static DeviceSpec, patch: Patch) -> Self {
         let mut device = Self::new(spec);
         let at = EngineKind::ALL
             .iter()
-            .position(|kind| *kind == engine)
+            .position(|kind| *kind == patch.engine)
             .unwrap_or(0);
         #[allow(clippy::cast_precision_loss)]
         device.params.set(crucible::ENGINE, at as f64);
-        device.pinned = Some((engine, index));
+        device.pinned = Some(Box::new(patch));
         device
     }
 }
@@ -201,22 +211,29 @@ impl Crucible {
         let Some(kind) = EngineKind::ALL.get(wanted) else {
             return;
         };
-        // ⚠ The engine is a field of the crate's own `Patch`, which is its
-        // single source of truth — the same one its preset system and its
-        // editor read. Reaching past it would be a second opinion about which
-        // engine is loaded.
-        self.engine.patch_mut().engine = *kind;
-        // ⛔ **And WHICH one within that engine**, which is the whole difference
-        // between `Violin` and `Cello`. ⚠ Only while the Engine control still
-        // reads the engine this device was pinned to: turning it makes the
-        // pinned index meaningless, so the pin is dropped and the engine's own
-        // default stands.
-        match self.pinned {
-            Some((engine, index)) if engine == *kind => {
-                crate::secretarium::set_kind(self.engine.patch_mut(), engine, index)
+        // ⛔ **The whole authored patch, while the selector still agrees with
+        // it.** That is the difference between `Violin` and `Cello`, and also
+        // the difference between a default wavetable and a `SubBass` — the
+        // latter has no kind index to set, so nothing short of the patch
+        // reproduces it.
+        //
+        // ⚠ Only while the Engine control still reads the engine this device
+        // was pinned to. Turning it is a producer asking for that engine, so the
+        // pin is dropped and the engine's own default stands.
+        match &self.pinned {
+            Some(patch) if patch.engine == *kind => {
+                let patch = (**patch).clone();
+                self.engine.set_patch(patch);
             }
-            Some(_) => self.pinned = None,
-            None => {}
+            Some(_) => {
+                self.pinned = None;
+                // ⚠ The engine is a field of the crate's own `Patch`, which is
+                // its single source of truth — the same one its preset system
+                // and its editor read. Reaching past it would be a second
+                // opinion about which engine is loaded.
+                self.engine.patch_mut().engine = *kind;
+            }
+            None => self.engine.patch_mut().engine = *kind,
         }
         self.loaded = wanted;
         // ⛔ **Every voice in the pool, now**, rather than one per note in the

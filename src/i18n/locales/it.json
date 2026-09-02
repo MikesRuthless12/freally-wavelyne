@@ -32,7 +32,11 @@
     "back": "Indietro",
     "categories": "Categorie",
     "forward": "Avanti",
-    "title": "Browser"
+    "pitchModAny": "Qualsiasi",
+    "pitchModLabel": "Mod. di intonazione",
+    "title": "Browser",
+    "withPitchMod": "Con mod. di intonazione",
+    "withoutPitchMod": "Senza mod. di intonazione"
   },
   "controlLabels": {
     "2nd": "2º",

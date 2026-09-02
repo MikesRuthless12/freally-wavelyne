@@ -32,7 +32,11 @@
     "back": "Atrás",
     "categories": "Categorías",
     "forward": "Adelante",
-    "title": "Navegador"
+    "pitchModAny": "Cualquiera",
+    "pitchModLabel": "Mod. de tono",
+    "title": "Navegador",
+    "withPitchMod": "Con mod. de tono",
+    "withoutPitchMod": "Sin mod. de tono"
   },
   "controlLabels": {
     "2nd": "2.º",

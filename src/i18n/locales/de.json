@@ -32,7 +32,11 @@
     "back": "Zurück",
     "categories": "Kategorien",
     "forward": "Vorwärts",
-    "title": "Browser"
+    "pitchModAny": "Beliebig",
+    "pitchModLabel": "Tonhöhenmod.",
+    "title": "Browser",
+    "withPitchMod": "Mit Tonhöhenmod.",
+    "withoutPitchMod": "Ohne Tonhöhenmod."
   },
   "controlLabels": {
     "2nd": "2.",

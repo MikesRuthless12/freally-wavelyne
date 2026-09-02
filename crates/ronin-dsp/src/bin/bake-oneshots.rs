@@ -28,6 +28,7 @@
 //! ```
 
 // ⚠ A binary in this crate links the whole crate's dependency list.
+use ronin_factory as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
@@ -37,7 +38,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use ronin_dsp::secretarium::{self, Family, Instrument};
+use ronin_dsp::secretarium::{self, Instrument};
 use ronin_synth::engine::SynthEngine;
 
 /// ⚠ 44.1 kHz mono 16-bit: a demonstration clip, not a master. Stereo would
@@ -51,18 +52,20 @@ const RATE: f32 = 44_100.0;
 /// +34 dBFS raw and `Sideband` −26, and a browser that loud is unusable.
 const PEAK: f32 = 0.891; // −1 dBFS.
 
-/// How long each family is held and left to ring.
-const fn shape(family: Family) -> (f32, f32) {
-    match family {
-        // ⚠ Sustaining: you cannot hear an ensemble or a bowed string in a
-        // second. Held two seconds, then a second to decay.
-        Family::Strings | Family::Winds | Family::Vocal | Family::Signature => (2.0, 1.0),
-        Family::Keys => (1.5, 1.5),
-        // Struck: the note-off means nothing, the tail is the sound.
-        Family::Mallets => (0.05, 2.95),
-        Family::Percussion | Family::World | Family::DrumMachines => (0.05, 1.45),
-        Family::Impacts => (0.05, 2.45),
-    }
+/// ⛔⛔ **HOW LONG EACH INSTRUMENT IS HELD AND LEFT TO RING — THE IMPORT'S
+/// ANSWER, NOT A PER-FAMILY ONE.**
+///
+/// ▶ This was a `match` over ten families: every mallet got the same 0.05/2.95
+/// and every string the same 2.0/1.0. The taxonomy carries `render_time()`
+/// **per instrument** — a riser gated for three seconds, a kick for fifty
+/// milliseconds, a drone for four — authored from the same owner instruction
+/// the family table was a first approximation of.
+///
+/// ⚠ **So the local table is gone rather than kept beside it.** Two answers to
+/// "how long is a one-shot" is how the browser's clips and the plugin's stop
+/// agreeing, and the family one is strictly the coarser of the two.
+fn shape(instrument: &Instrument) -> (f32, f32) {
+    instrument.instrument.render_time()
 }
 
 fn main() {
@@ -106,7 +109,7 @@ fn main() {
 
 /// ⛔ **Rendered at the instrument's own note**, from `natural_note`.
 fn render(instrument: &Instrument) -> Vec<f32> {
-    let (gate, tail) = shape(instrument.family);
+    let (gate, tail) = shape(instrument);
     let mut engine = SynthEngine::new(RATE);
     engine.set_patch(secretarium::patch_for(instrument));
     engine.prime();

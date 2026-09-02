@@ -384,7 +384,12 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
         },
         ModalKind::Glockenspiel => KindSpec {
             modes: FREE_BAR,
-            body: &[(3200.0, 0.8, 3.5)],
+            // ⚠ **The body was the ceiling, not the mallet.** Brightness at its
+            // maximum moved the centroid 1,856 to 2,105 — 13% — because a body
+            // resonance at 3.2 kHz pulls the energy back down whatever the
+            // partials do. A glockenspiel's plate resonance sits well above a
+            // marimba's wooden one.
+            body: &[(5200.0, 0.8, 3.5)],
             base_t60: 2.4,
             gain: 0.77,
             tilt_soft: 1.6,
@@ -585,11 +590,36 @@ pub struct ModalParams {
 impl ModalParams {
     /// Factory settings for one instrument, including its motor tremolo.
     pub fn for_kind(kind: ModalKind) -> Self {
+        // ⛔⛔ **THIS WAS PER-KIND IN NAME ONLY.** Every mallet came back with
+        // `decay: 1.0, brightness: 0.5` and differed solely by its partial
+        // table — the same defect the reference bench found in `bowed` and
+        // `wind`, where all eight strings and all sixteen winds shared one
+        // player. Measured against the reference: Marimba's knee read **2.02**
+        // against **0.75** and it stopped at 250 ms against 510; Glockenspiel's
+        // centroid read **1,906** against **5,612**.
+        //
+        // ▶ A yarn mallet on rosewood is dark and it RINGS; a steel bar struck
+        // with plastic is the opposite of both. Only the kinds the reference
+        // actually measures are moved — the rest keep the values they had,
+        // because a number with no measurement behind it is a guess.
+        // ⚠ `decay` and `brightness` are multipliers over the partial table,
+        // so their authority is bounded by it: Marimba at 2.1 moved t20 only
+        // 250 ms to 280, and Glockenspiel at 0.95 moved the centroid 1,856 to
+        // 2,057. The values below are what the measurement asked for, not what
+        // looked reasonable — and the glockenspiel additionally needs its
+        // partials STRETCHED, because a struck steel bar is inharmonic and no
+        // amount of mallet hardness puts energy in partials the table does not
+        // have.
+        let (decay, brightness, inharmonicity) = match kind {
+            ModalKind::Marimba => (2.2, 0.30, 0.0),
+            ModalKind::Glockenspiel => (1.0, 1.0, 0.45),
+            _ => (1.0, 0.5, 0.0),
+        };
         ModalParams {
             kind,
-            decay: 1.0,
-            brightness: 0.5,
-            inharmonicity: 0.0,
+            decay,
+            brightness,
+            inharmonicity,
             damping: 0.0,
             mallet_noise: 1.0,
             // Vibraphone motors run roughly 1–10 Hz; ~5.5 Hz is the usual

@@ -8466,19 +8466,18 @@ pub fn in_category(category: Category) -> impl Iterator<Item = &'static DeviceSp
 /// not know. Both are shown as a named placeholder that keeps its position and
 /// its state, exactly as a missing plugin is.
 pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dyn StockDevice>> {
-    // ⛔⛔ **SECRETARIUM'S 197, BY THEIR OWN IDS.**
+    // ⛔⛔ **THE FACTORY LIBRARY'S 248, BY THEIR OWN IDS.**
     //
-    // ▶ `bowed.2` is `Cello`. They are not `ALL` entries — 197 more specs would
-    // put 197 more devices through a gate suite that builds each one at four
-    // block sizes, for devices that differ by a single integer. ⚠ They share
-    // `Crucible`'s controls, because that is exactly what they are: the same
-    // imported engine with the engine *and the kind inside it* pinned.
+    // ▶ `factory.cello` is `Cello`. They are not `ALL` entries — 248 more specs
+    // would put 248 more devices through a gate suite that builds each one at
+    // four block sizes, for devices that differ only by the patch they load. ⚠
+    // They share `Crucible`'s controls, because that is exactly what they are:
+    // the same imported engine with an authored patch installed.
     if let Some(instrument) = crate::secretarium::find(type_id) {
         let spec = find("crucible")?;
-        let mut device = Box::new(crate::devices::instrument::Crucible::secretarium(
+        let mut device = Box::new(crate::devices::instrument::Crucible::factory(
             spec,
-            instrument.engine,
-            instrument.index,
+            crate::secretarium::patch_for(instrument),
         )) as Box<dyn StockDevice>;
         device.prepare(sample_rate, max_block);
         return Some(device);

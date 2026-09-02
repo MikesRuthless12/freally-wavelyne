@@ -32,7 +32,11 @@
     "back": "Voltar",
     "categories": "Categorias",
     "forward": "Avançar",
-    "title": "Navegador"
+    "pitchModAny": "Qualquer",
+    "pitchModLabel": "Mod. de afinação",
+    "title": "Navegador",
+    "withPitchMod": "Com mod. de afinação",
+    "withoutPitchMod": "Sem mod. de afinação"
   },
   "controlLabels": {
     "2nd": "2º",

@@ -26,7 +26,13 @@ import {
 } from '../../state/browser';
 import type { PluginFormat } from '../../bindings/PluginFormat';
 import { addDevice, usePlugins, useRack } from '../../state/plugins';
-import { previewDevice, previewFile, previewSetReverse, usePreview } from '../../state/preview';
+import {
+  previewDevice,
+  previewFile,
+  previewSetReverse,
+  setPitchModFilter,
+  usePreview,
+} from '../../state/preview';
 import { useMixer } from '../../state/seam';
 
 /**
@@ -42,6 +48,46 @@ const BADGE: Record<PluginFormat, string> = {
   clap: 'CLAP',
 };
 
+/**
+ * ⛔⛔ **THE MARK ON EVERY ROW THAT HAS PITCH MODULATION.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+ * actually 'filters' the 'pitch modulateable' instruments by a pill just like
+ * 'Freally MIDI Master' does, so that way you know exactly which instruments
+ * you can modulate the pitch within"*.
+ *
+ * ⚠ **The pill is half the answer and this is the other half.** A filter only
+ * helps a producer who already knows to look for one; the mark tells the
+ * producer who is just scrolling. Drawn on the 91 that **have** it rather than
+ * the 157 that do not, because a mark's job is to say what a control will do —
+ * and an absent mark beside an inert knob reads the same way.
+ *
+ * ⛔ **An inline SVG, not a text glyph.** `∿` (U+223F, the sine wave) is
+ * absent from Noto Sans and drew an empty box — the same defect, found the same
+ * way, in the other product. `currentColor` so it follows the row's own colour
+ * into both themes.
+ */
+function PitchModMark({ label }: { label: string }) {
+  return (
+    <svg
+      className="ronin-browser-pitchmod"
+      viewBox="0 0 16 8"
+      role="img"
+      aria-label={label}
+      focusable="false"
+    >
+      <title>{label}</title>
+      <path
+        d="M1 4c1.5-3 3.5-3 5 0s3.5 3 5 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Browser() {
   const { t } = useTranslation();
   const home = useBrowser((store) => store.home);
@@ -51,6 +97,7 @@ export function Browser() {
   const back = useBrowser((store) => store.back);
   const forward = useBrowser((store) => store.forward);
   const filter = usePreview((store) => store.filter);
+  const pitchMod = usePreview((store) => store.pitchMod);
 
   // ⛔⛔ **THE SELECTED ROW, AND WHY IT EXISTS.**
   //
@@ -108,6 +155,14 @@ export function Browser() {
    */
   const keep = (...fields: readonly (string | undefined)[]) =>
     needle === '' || fields.some((field) => (field ?? '').toLowerCase().includes(needle));
+
+  /**
+   * ⛔ **The pitch-mod pill, as a predicate.**
+   *
+   * ⚠ **`null` keeps everything**, which is the unfiltered roster rather than
+   * a third pill somebody has to press. See `state/preview.ts`.
+   */
+  const keepPitchMod = (has: boolean) => pitchMod === null || has === pitchMod;
 
   /** ⚠ *Add* is only possible with a track selected, and says so when not. */
   const add = (uid: string) => {
@@ -266,73 +321,132 @@ export function Browser() {
           </ul>
         )
       ) : view.kind === 'place' ? (
-        <ul className="ronin-browser-list" data-testid="browser-devices" role="listbox">
-          {devices
-            .filter((device) => keep(device.name, device.whatItIs))
-            .map((device) => (
-              <li key={device.typeId}>
-                <span
-                  className="ronin-browser-row"
-                  data-testid={`browser-device-${device.typeId}`}
-                  title={device.whatItIs}
-                  role="option"
-                  aria-selected={selected === device.typeId}
-                  data-selected={selected === device.typeId ? 'true' : undefined}
-                  tabIndex={0}
-                  onClick={() => setSelected(device.typeId)}
-                  onFocus={() => setSelected(device.typeId)}
-                  onKeyDown={(event) => {
-                    // ⚠ **→ forwards, ← backwards**, on whichever row is
-                    // selected. The direction is set *before* the play, or the
-                    // first press of ← plays the clip forwards and only the
-                    // second one reverses it.
-                    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                      event.preventDefault();
-                      const reverse = event.key === 'ArrowLeft';
-                      void previewSetReverse(reverse).then(() =>
-                        previewDevice(device.typeId, device.name, device.needsSample),
-                      );
-                    }
-                  }}
-                >
-                  <span className="ronin-browser-name">{device.name}</span>
-                </span>
-                {/* ⛔ **Only where there is something to hear** — an effect has
+        <>
+          {/* ⛔⛔ **THE PITCH-MOD PILL — A FILTER, NEVER A FOLDER.**
+
+              ▶ Owner, 2026-09-02: *"i also want to ensure that this app actually
+              'filters' the 'pitch modulateable' instruments by a pill just like
+              'Freally MIDI Master' does"*.
+
+              ⛔ **Why it cannot be a level of the tree.** The 91/157 split cuts
+              straight through the families — Percussion alone is 11 with and 82
+              without — so foldering it would duplicate most of the tree, and a
+              producer looking for a Marimba would have to know which of two
+              copies of *Percussion* to open.
+
+              ⚠ **Only where there are instruments to narrow.** The Plugins place
+              lists somebody else's plugins, which have no engine to ask, and the
+              effect places have no pitch to modulate — a pill that could only
+              ever say "none of these" is noise. */}
+          {devices.some((device) => device.pitchMod) ? (
+            <div
+              className="ronin-browser-pills"
+              role="group"
+              aria-label={t('browser.pitchModLabel')}
+              data-testid="browser-pitchmod-pills"
+            >
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-any"
+                aria-pressed={pitchMod === null}
+                onClick={() => setPitchModFilter(null)}
+              >
+                {t('browser.pitchModAny')}
+              </button>
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-with"
+                aria-pressed={pitchMod === true}
+                /* ⚠ Pressing the pill that is already down clears it. That is
+                   the other product's gesture, and a producer who has used it
+                   already has it in their hands. */
+                onClick={() => setPitchModFilter(pitchMod === true ? null : true)}
+              >
+                {t('browser.withPitchMod')}
+              </button>
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-without"
+                aria-pressed={pitchMod === false}
+                onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
+              >
+                {t('browser.withoutPitchMod')}
+              </button>
+            </div>
+          ) : null}
+          <ul className="ronin-browser-list" data-testid="browser-devices" role="listbox">
+            {devices
+              .filter((device) => keep(device.name, device.whatItIs))
+              .filter((device) => keepPitchMod(device.pitchMod))
+              .map((device) => (
+                <li key={device.typeId}>
+                  <span
+                    className="ronin-browser-row"
+                    data-testid={`browser-device-${device.typeId}`}
+                    title={device.whatItIs}
+                    role="option"
+                    aria-selected={selected === device.typeId}
+                    data-selected={selected === device.typeId ? 'true' : undefined}
+                    tabIndex={0}
+                    onClick={() => setSelected(device.typeId)}
+                    onFocus={() => setSelected(device.typeId)}
+                    onKeyDown={(event) => {
+                      // ⚠ **→ forwards, ← backwards**, on whichever row is
+                      // selected. The direction is set *before* the play, or the
+                      // first press of ← plays the clip forwards and only the
+                      // second one reverses it.
+                      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        const reverse = event.key === 'ArrowLeft';
+                        void previewSetReverse(reverse).then(() =>
+                          previewDevice(device.typeId, device.name, device.needsSample),
+                        );
+                      }
+                    }}
+                  >
+                    <span className="ronin-browser-name">{device.name}</span>
+                    {device.pitchMod ? <PitchModMark label={t('browser.withPitchMod')} /> : null}
+                  </span>
+                  {/* ⛔ **Only where there is something to hear** — an effect has
                     no voice, and a button that always refuses is noise. ⚠ A
                     sampler keeps its ▶ because the refusal it gives is a real
                     answer (*load a sample*) rather than a dead end, but it says
                     so in `data-can-hear`, so a walkthrough looking for a
                     waveform picks one that has one. Six of the seventy-five
                     sound unaided; the rest of the instruments want a file. */}
-                {device.canHear || device.needsSample ? (
+                  {device.canHear || device.needsSample ? (
+                    <button
+                      type="button"
+                      className="ronin-browser-hear"
+                      data-can-hear={device.canHear ? 'true' : 'false'}
+                      data-testid={`plugin-preview-${device.typeId}`}
+                      aria-label={t('preview.hear')}
+                      title={t('preview.hear')}
+                      data-hint={t('hints.previewHear')}
+                      onClick={() =>
+                        void previewDevice(device.typeId, device.name, device.needsSample)
+                      }
+                    >
+                      ▶
+                    </button>
+                  ) : null}
                   <button
                     type="button"
-                    className="ronin-browser-hear"
-                    data-can-hear={device.canHear ? 'true' : 'false'}
-                    data-testid={`plugin-preview-${device.typeId}`}
-                    aria-label={t('preview.hear')}
-                    title={t('preview.hear')}
-                    data-hint={t('hints.previewHear')}
-                    onClick={() =>
-                      void previewDevice(device.typeId, device.name, device.needsSample)
-                    }
+                    className="ronin-browser-add-device"
+                    data-testid={`plugin-add-${device.typeId}`}
+                    disabled={track === null}
+                    title={track === null ? t('plugins.noTrack') : t('plugins.add')}
+                    onClick={() => add(device.typeId)}
                   >
-                    ▶
+                    {t('plugins.add')}
                   </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="ronin-browser-add-device"
-                  data-testid={`plugin-add-${device.typeId}`}
-                  disabled={track === null}
-                  title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                  onClick={() => add(device.typeId)}
-                >
-                  {t('plugins.add')}
-                </button>
-              </li>
-            ))}
-        </ul>
+                </li>
+              ))}
+          </ul>
+        </>
       ) : (
         <ul className="ronin-browser-list" data-testid="browser-files">
           {listing.parent !== null ? (

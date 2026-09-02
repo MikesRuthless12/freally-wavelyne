@@ -163,6 +163,72 @@ impl Default for WindParams {
     }
 }
 
+impl WindParams {
+    /// Sensible starting points for each instrument, as a **player** would set
+    /// them up rather than as the body resonates.
+    ///
+    /// ⛔⛔ **THIS DID NOT EXIST, AND SIXTEEN INSTRUMENTS SHARED ONE PLAYER.**
+    /// `KindSpec` below already gives every kind its own bore, formants and
+    /// rolloff, so a flute and a tuba differ in *timbre*. Everything about how
+    /// they are **blown** — breath noise, vibrato rate, vibrato width, how long
+    /// a player waits before starting vibrato, how fast the note speaks — came
+    /// from one `Default::default()`, which is a flute. So our tuba vibrated
+    /// like a flute, our recorder vibrated like a flute, and every held note in
+    /// the family moved at exactly the same rate by exactly the same amount.
+    ///
+    /// Mike, 2026-09-01: *"the Flute's don't sound like they are humanly played
+    /// like they should"*. Measured across a held note, ours modulated **1.6% to
+    /// 5.7%** where the recorded references modulate **7.8% to 14.3%** — and all
+    /// of ours modulated by nearly the same amount as each other, which is the
+    /// part that gives it away as one instrument wearing different bodies.
+    ///
+    /// ⚠ **The figures are the instruments own, not copied from a reference.**
+    /// A recorder is played almost without vibrato and a shakuhachi is played
+    /// with muraiki — deliberate breath noise is the point of it. Those are
+    /// facts about the instruments, and they are what makes sixteen of them
+    /// sound like sixteen.
+    pub fn for_kind(kind: WindKind) -> Self {
+        let (breath, brightness, rate, depth, delay, attack, release, tremor) = match kind {
+            // Flutes: an air jet across an edge, so audible breath and a wide,
+            // slow vibrato the player leans into.
+            WindKind::Flute => (0.22, 0.50, 5.0, 0.55, 0.30, 0.050, 0.12, 0.45),
+            WindKind::Piccolo => (0.19, 0.64, 5.9, 0.42, 0.24, 0.032, 0.09, 0.38),
+            // Breathy by construction: an open pipe with no fipple.
+            WindKind::PanFlute => (0.36, 0.44, 4.6, 0.52, 0.34, 0.055, 0.14, 0.58),
+            // A fipple does the work, so the player adds very little.
+            WindKind::Recorder => (0.16, 0.46, 4.8, 0.26, 0.42, 0.038, 0.10, 0.28),
+            WindKind::Ocarina => (0.14, 0.40, 5.0, 0.34, 0.36, 0.044, 0.11, 0.32),
+            // Muraiki — over-blown breath noise is the instrument, not a defect.
+            WindKind::Shakuhachi => (0.44, 0.48, 4.2, 0.72, 0.20, 0.070, 0.16, 0.72),
+            WindKind::Whistle => (0.10, 0.58, 5.6, 0.38, 0.30, 0.028, 0.08, 0.24),
+            // Reeds. Classical clarinet is played nearly straight; oboe and
+            // bassoon carry a narrower, faster vibrato than a flute.
+            WindKind::Clarinet => (0.12, 0.44, 5.2, 0.20, 0.45, 0.048, 0.12, 0.34),
+            WindKind::Oboe => (0.14, 0.56, 5.5, 0.50, 0.28, 0.042, 0.11, 0.40),
+            WindKind::Bassoon => (0.16, 0.38, 4.9, 0.44, 0.32, 0.062, 0.15, 0.40),
+            WindKind::EnglishHorn => (0.15, 0.46, 5.2, 0.48, 0.30, 0.052, 0.13, 0.40),
+            WindKind::Saxophone => (0.21, 0.54, 5.7, 0.60, 0.20, 0.040, 0.12, 0.52),
+            // Brass. A lip reed is quiet at the onset and the big horns speak
+            // slowly — a tuba is nearly three times a piccolo.
+            WindKind::Trumpet => (0.10, 0.64, 6.0, 0.44, 0.26, 0.034, 0.10, 0.34),
+            WindKind::Trombone => (0.11, 0.50, 5.2, 0.34, 0.32, 0.058, 0.14, 0.34),
+            WindKind::FrenchHorn => (0.12, 0.42, 4.8, 0.30, 0.36, 0.078, 0.18, 0.34),
+            WindKind::Tuba => (0.13, 0.34, 4.6, 0.26, 0.38, 0.092, 0.20, 0.34),
+        };
+        WindParams {
+            kind,
+            breath,
+            brightness,
+            vibrato_rate: rate,
+            vibrato_depth: depth,
+            vibrato_delay: delay,
+            attack,
+            release,
+            tremor,
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Per-kind acoustic description
 // ---------------------------------------------------------------------------

@@ -958,6 +958,18 @@ impl DrumMachineVoice {
                 self.gain = 0.55;
             }
             // No noise generator anywhere in the 808 metal section: six squares.
+            // ⛔⛔ **THE HATS ALL STOPPED THREE TO FIVE TIMES TOO SOON**, and
+            // it took Mike's own corpus to see it. Measured against 931
+            // labelled drum-machine one-shots from his sample packs — the
+            // right reference, because Ableton's 52 rows are all ACOUSTIC and
+            // an 808 hat is not an acoustic hat — every closed hat read a t20
+            // of 20-30 ms against a reference 60-110, and every open hat 80-160
+            // against 210-430.
+            //
+            // ⚠ **And that is what the `bright = 0` reading was.** The bench
+            // reports a centroid at 400 ms; a hat that has stopped by 30 ms has
+            // nothing there, so the number came back zero and I first called it
+            // a measurement artefact. It was not. It was the symptom.
             ClosedHat808 => {
                 self.metal(
                     &METAL_808,
@@ -969,7 +981,7 @@ impl DrumMachineVoice {
                     6.0,
                     19000.0,
                     0.0,
-                    0.045 * d,
+                    0.135 * d,
                     0.0,
                     0.0,
                 );
@@ -987,7 +999,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.0,
                     0.09,
-                    0.55 * d,
+                    1.15 * d,
                     0.75,
                 );
                 self.gain = 0.53;
@@ -1087,7 +1099,7 @@ impl DrumMachineVoice {
                     5.0,
                     19000.0,
                     0.30 * ns,
-                    0.055 * d,
+                    0.165 * d,
                     0.0,
                     0.0,
                 );
@@ -1105,7 +1117,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.30 * ns,
                     0.12,
-                    0.50 * d,
+                    0.70 * d,
                     0.75,
                 );
                 self.gain = 0.80;
@@ -1186,7 +1198,7 @@ impl DrumMachineVoice {
                     5.0,
                     19000.0,
                     0.45 * ns,
-                    0.040 * d,
+                    0.220 * d,
                     0.0,
                     0.0,
                 );
@@ -1204,7 +1216,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.45 * ns,
                     0.10,
-                    0.32 * d,
+                    0.90 * d,
                     0.7,
                 );
                 self.gain = 0.74;
@@ -1263,7 +1275,7 @@ impl DrumMachineVoice {
                     7.0,
                     19000.0,
                     0.0,
-                    0.035 * d,
+                    0.160 * d,
                     0.0,
                     0.0,
                 );
@@ -1281,7 +1293,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.0,
                     0.09,
-                    0.30 * d,
+                    1.60 * d,
                     0.7,
                 );
                 self.gain = 0.44;

@@ -32,7 +32,11 @@
     "back": "Terug",
     "categories": "Categorieën",
     "forward": "Vooruit",
-    "title": "Browser"
+    "pitchModAny": "Alle",
+    "pitchModLabel": "Toonhoogtemod.",
+    "title": "Browser",
+    "withPitchMod": "Met toonhoogtemod.",
+    "withoutPitchMod": "Zonder toonhoogtemod."
   },
   "controlLabels": {
     "2nd": "2e",

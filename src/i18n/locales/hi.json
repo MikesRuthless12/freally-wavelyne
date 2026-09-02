@@ -32,7 +32,11 @@
     "back": "पीछे",
     "categories": "श्रेणियाँ",
     "forward": "आगे",
-    "title": "ब्राउज़र"
+    "pitchModAny": "कोई भी",
+    "pitchModLabel": "पिच मॉड",
+    "title": "ब्राउज़र",
+    "withPitchMod": "पिच मॉड सहित",
+    "withoutPitchMod": "पिच मॉड रहित"
   },
   "controlLabels": {
     "2nd": "2रा",

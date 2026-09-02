@@ -32,7 +32,11 @@
     "back": "Kembali",
     "categories": "Kategori",
     "forward": "Maju",
-    "title": "Peramban"
+    "pitchModAny": "Semua",
+    "pitchModLabel": "Mod. nada",
+    "title": "Peramban",
+    "withPitchMod": "Dengan mod. nada",
+    "withoutPitchMod": "Tanpa mod. nada"
   },
   "controlLabels": {
     "2nd": "ke-2",

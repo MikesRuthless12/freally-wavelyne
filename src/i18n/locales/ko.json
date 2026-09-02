@@ -32,7 +32,11 @@
     "back": "뒤로",
     "categories": "카테고리",
     "forward": "앞으로",
-    "title": "브라우저"
+    "pitchModAny": "전체",
+    "pitchModLabel": "피치 변조",
+    "title": "브라우저",
+    "withPitchMod": "피치 변조 있음",
+    "withoutPitchMod": "피치 변조 없음"
   },
   "controlLabels": {
     "2nd": "2차",

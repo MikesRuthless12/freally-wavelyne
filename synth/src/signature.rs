@@ -1240,6 +1240,11 @@ impl SignatureVoice {
             detune: 1.0 + 1.5 * drift,
             hammer_noise: 0.35,
             inharmonicity: 1.0,
+            // ⚠ The baseline knee: this kind is built on the grand's
+            // *sustained* prompt sound, not on a struck attack. See
+            // `PianoParams::prompt_decay`.
+            prompt_decay: 1.0,
+            damp: 1.0,
             release: 4.0,
             // Held pedal: the point of this kind is that nothing ever quite stops.
             sustain_pedal: true,
@@ -2314,6 +2319,11 @@ impl SignatureVoice {
             detune: 0.4,
             hammer_noise: 0.5,
             inharmonicity: 1.0,
+            // ⚠ The baseline knee: this kind is built on the grand's
+            // *sustained* prompt sound, not on a struck attack. See
+            // `PianoParams::prompt_decay`.
+            prompt_decay: 1.0,
+            damp: 1.0,
             release: 3.0,
             sustain_pedal: true,
             level: 1.0,

@@ -23,4 +23,21 @@ canHear: boolean,
 /**
  * Whether it is an instrument that needs a file loaded first.
  */
-needsSample: boolean, };
+needsSample: boolean, 
+/**
+ * ⛔⛔ **WHETHER ITS PITCH CAN BE MODULATED.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+ * actually 'filters' the 'pitch modulateable' instruments by a pill just
+ * like 'Freally MIDI Master' does, so that way you know exactly which
+ * instruments you can modulate the pitch within"*.
+ *
+ * ⚠ **Narrowed server-side AND marked on the row.** A filter only helps
+ * somebody who already knows to look for one; the mark is what tells a
+ * producer who is just browsing. TASK-195 § 3 asks for both, and this one
+ * field carries both.
+ *
+ * ⚠ `false` for every device that is not a factory instrument — an EQ has
+ * no pitch to modulate, and the pill simply does not apply to it.
+ */
+pitchMod: boolean, };

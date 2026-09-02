@@ -1,291 +1,229 @@
-//! ⛔⛔ **FREALLY SECRETARIUM'S INSTRUMENTS, NOT INVENTED ONES.**
+//! ⛔⛔ **THE FACTORY LIBRARY'S 248, NOT A ROSTER THIS REPOSITORY WALKED.**
 //!
-//! ▶ Owner instruction, said three times: *"i was supposed to have all the same
-//! instruments as Freally MIDI Master"*, *"and Freally Secretarium"*, *"those
-//! instruments, not made up ones"*.
+//! ▶ Owner instruction, said four times and then narrowed: *"i was supposed to
+//! have all the same instruments as Freally MIDI Master"*, *"and Freally
+//! Secretarium"*, *"those instruments, not made up ones"*, and on 2026-09-02
+//! *"i need you to update all 225 instruments that you should have right now
+//! with the instruments that i fixed today ... so there will be 248 total
+//! instruments"*.
 //!
-//! ⛔ **The whole catalogue was already compiled into Ronin and nothing showed
-//! it.** `synth/` in this workspace **is** Secretarium's `havoc_dsp`, module for
-//! module — twelve modelled engines carrying Violin, Cello, Tuba, Grand Piano,
-//! Rhodes, Accordion and a hundred and fifty more. The browser listed eleven
-//! devices with invented names (`Quiver`, `Muster`, `Crucible`) and not one of
-//! the real ones. ⚠ **The sixth instance in this project of a mechanism that is
-//! correct with nothing calling it**, and by far the largest.
+//! ## ⛔ What this file used to do, and why that was wrong
 //!
-//! ⚠ **Nothing here hard-codes a name.** The catalogue is built by walking each
-//! engine's own `Kind::ALL` and asking it its `name()`, so it *is* Secretarium's
-//! list by construction — a kind added there appears here without anybody
-//! editing this file, and a name cannot drift out of step.
+//! It **walked each engine's own `Kind::ALL`** and asked each kind its
+//! `name()`. That was a real improvement on the eleven invented names before it
+//! — it reached 197 instruments that were compiled in and unreachable — but it
+//! is not the catalogue. It has two defects that only a comparison shows:
+//!
+//! 1. ⛔ **It could only see instruments a modelled engine names.** `SubBass`,
+//!    `SawLead`, `WarmPad`, `Riser`, `VoxChop` and forty-six more are
+//!    *wavetable* instruments: they are defined by a **patch**, not by a kind
+//!    index, so no walk over `Kind::ALL` could ever produce one. That is the
+//!    whole of the gap between 197 and 248.
+//! 2. ⛔ **A kind index is not a sound.** Pinning `(Bowed, 2)` gives the bowed
+//!    engine's default patch with its kind set to `Cello` — not the *Cello* a
+//!    producer hears in `Freally MIDI Master`, which is
+//!    `generator::generate` → `articulation::apply` → `tone::apply` over that
+//!    kind. Two products, same name, different sound, and nothing failing.
+//!
+//! ## ▶ So the roster is the import's, and so is the patch
+//!
+//! [`ronin_factory`] is `Freally MIDI Master`'s own preset module, imported and
+//! gated byte for byte. Every row below is one of its `Instrument::ALL`, and
+//! [`patch_for`] is `PresetId::build()` — **the same pure function, so the same
+//! address renders the same audio in both products.** ⚠ Nothing here authors an
+//! instrument, a name, a note or a decay, and TASK-195 says it never may.
+//!
+//! ⚠ **`natural_note` and the baker's per-family `shape` are gone.** The import
+//! already carries `audition_note()` and `render_time()`, authored per
+//! instrument from the same owner instruction those two were written for — a
+//! tuba at C2 and a piccolo at C6 rather than a family average. Keeping local
+//! copies would be a second opinion about what a violin sounds like.
 
+use ronin_factory::{engine_map::EngineChoice, Genre, PresetId};
 use ronin_synth::engine_kind::EngineKind;
 use ronin_synth::patch::Patch;
 
-/// ⛔ **The family a producer looks under**, which is not the engine that
-/// renders it: `String Section` is bowed and `Harp` is plucked, and both belong
-/// under *Strings* in a browser.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Family {
-    /// Bowed and plucked: violin through bass guitar.
-    Strings,
-    /// Blown: flutes, reeds and brass.
-    Winds,
-    /// Struck-string keyboards, and the free reeds and organs beside them.
-    Keys,
-    /// Solo voices and choirs.
-    Vocal,
-    /// Struck bars, plates and bells.
-    Mallets,
-    /// The acoustic kit and hand percussion.
-    Percussion,
-    /// World and hand percussion.
-    World,
-    /// Layered cinematic hits.
-    Impacts,
-    /// TR-808, 909, 707 and 606 circuits.
-    DrumMachines,
-    /// Character instruments built from the effects toolkit.
-    Signature,
-}
+pub use ronin_factory::Family;
 
-impl Family {
-    #[must_use]
-    /// What the family is called in the browser.
-    pub const fn name(self) -> &'static str {
-        match self {
-            Family::Strings => "Strings",
-            Family::Winds => "Winds & Brass",
-            Family::Keys => "Keys & Organs",
-            Family::Vocal => "Voices",
-            Family::Mallets => "Mallets & Bells",
-            Family::Percussion => "Percussion",
-            Family::World => "World Percussion",
-            Family::Impacts => "Impacts",
-            Family::DrumMachines => "Drum Machines",
-            Family::Signature => "Signature",
-        }
-    }
-}
-
-/// One playable instrument out of Secretarium.
+/// One playable instrument out of the factory library.
 #[derive(Clone, Debug)]
 pub struct Instrument {
-    /// Stable id, `engine.index` — e.g. `bowed.0`.
+    /// ⛔ **Stable id**, `factory.<variant>` — e.g. `factory.cello`.
+    ///
+    /// ⚠ **It goes in a project file**, so it is the taxonomy's own variant
+    /// name rather than a position in a list: inserting an instrument must not
+    /// renumber the ones after it. [`find`] also answers the previous
+    /// `engine.index` ids so a project saved against the 197-roster still
+    /// opens — see its own note.
     pub id: String,
-    /// What Secretarium calls it. ⚠ Taken from the engine, never written here.
+    /// What the factory library calls it. ⚠ Taken from the taxonomy, never
+    /// written here.
     pub name: &'static str,
-    /// Which family a producer would look under.
+    /// Which family a producer would look under. ⚠ The import's eleven, which
+    /// are the ones `Freally MIDI Master`'s browser groups by.
     pub family: Family,
-    /// Which Secretarium engine renders it.
+    /// The taxonomy entry itself, so a caller can reach `audition_note` and the
+    /// rest without a second table.
+    pub instrument: ronin_factory::Instrument,
+    /// Which engine renders it. ⚠ `Wavetable` for the instruments the import
+    /// maps to no modelled engine, which is what they are.
     pub engine: EngineKind,
-    /// Index into that engine's `Kind::ALL`.
-    pub index: usize,
-    /// ⛔ **The note it is auditioned at** — see [`natural_note`].
+    /// ⛔ **The note it is auditioned at**, from the taxonomy's own
+    /// `audition_note`.
     pub note: u8,
     /// Whether pitch means anything for it. ⚠ A cabasa has no key.
     pub pitched: bool,
+    /// ⛔⛔ **WHETHER ITS PITCH CAN BE MODULATED**, from [`has_pitch_mod`].
+    ///
+    /// ▶ 91 of the 248 have it and 157 do not, and the split cuts straight
+    /// through the families — which is why the browser filters on it rather
+    /// than foldering by it.
+    pub pitch_mod: bool,
 }
 
-/// ⛔⛔ **THE KEY A ONE-SHOT WOULD NATURALLY BE IN.**
+/// ⛔⛔ **WHICH ENGINES CAN HAVE THEIR PITCH MODULATED.**
 ///
-/// ▶ Owner instruction: *"they were supposed to have the samples load in their
-/// right key and scale that they would normally be a one shot in"*. A tuba
-/// auditioned at C4 sounds like a kazoo; a piccolo at C2 is nothing at all.
+/// ▶ TASK-195 § 1, and it is `Freally MIDI Master`'s `part_fx::has_pitch_mod`
+/// answering the same question: **Bowed, Wind, Vocal, Reed and Wavetable
+/// only.**
 ///
-/// ⚠ **These are the instruments' real tessituras** — the centre of where each
-/// one actually lives, in MIDI note numbers (C4 = 60). Unpitched percussion is
-/// marked as such rather than given a fake key.
-fn natural_note(name: &str, family: Family) -> (u8, bool) {
-    let by_name = match name {
-        "Double Bass" | "Upright Bass" | "Bass" => Some(40),
-        "Cello" => Some(48),
-        "Viola" => Some(55),
-        "Violin" | "Fiddle" | "Solo Strings" => Some(67),
-        "String Section" => Some(60),
-        "Erhu" => Some(64),
-        "Harp" | "Koto" | "Dulcimer" => Some(60),
-        "Sitar" | "Banjo" | "Mandolin" | "Ukulele" => Some(62),
-        "Acoustic Guitar" | "Nylon Guitar" | "Electric Guitar" | "Muted Guitar" => Some(52),
-        "Tuba" => Some(36),
-        "Trombone" | "Bassoon" => Some(46),
-        "French Horn" | "English Horn" => Some(53),
-        "Saxophone" | "Clarinet" => Some(56),
-        "Trumpet" | "Oboe" => Some(65),
-        "Flute" | "Recorder" | "Pan Flute" | "Shakuhachi" | "Ocarina" => Some(72),
-        "Piccolo" | "Whistle" => Some(84),
-        "Solo Bass" => Some(45),
-        "Solo Tenor" | "Male Choir" | "Throat Singing" => Some(52),
-        "Solo Alto" | "Boys Choir" => Some(60),
-        "Solo Soprano" | "Female Choir" => Some(67),
-        _ => None,
-    };
-    if let Some(note) = by_name {
-        return (note, true);
-    }
-    match family {
-        Family::Strings => (55, true),
-        Family::Winds | Family::Keys | Family::Vocal | Family::Signature => (60, true),
-        Family::Mallets => (72, true),
-        Family::Percussion | Family::World | Family::DrumMachines => (48, false),
-        Family::Impacts => (36, false),
+/// ⚠ **The engine decides, not the family.** A struck or plucked instrument has
+/// no sustained tone to bend — a marimba's pitch is set the instant the bar is
+/// hit, and a modelled one behaves the same way. Offering the control there
+/// would either do nothing or, worse, be implemented as a global detune that
+/// un-models the instrument.
+#[must_use]
+pub const fn has_pitch_mod(engine: EngineKind) -> bool {
+    matches!(
+        engine,
+        EngineKind::Bowed
+            | EngineKind::Wind
+            | EngineKind::Vocal
+            | EngineKind::Reed
+            | EngineKind::Wavetable
+    )
+}
+
+/// ⛔ **The genre every browser row is built at.**
+///
+/// ⚠ A `PresetId` needs one, and the DAW's browser lists *instruments* rather
+/// than the 410,688 presets. `Genre::ALL[0]` is the neutral archetype —
+/// variation 0 of the first genre is the **signature** preset for the pair, per
+/// `PresetId::build`. A producer who wants the other 409,000 reaches the genre
+/// and variation on the device panel, not in a list this long.
+fn browser_genre() -> Genre {
+    Genre::ALL[0]
+}
+
+/// The short token used in an id, so `factory.cello` is readable in a project
+/// file. ⚠ The taxonomy's own variant name, lowercased — a `Debug` that is load
+/// bearing, which is why `the_ids_are_stable` pins a sample of them.
+fn slug(instrument: ronin_factory::Instrument) -> String {
+    format!("{instrument:?}").to_lowercase()
+}
+
+/// The engine an instrument renders on. ⚠ `None` from the import means "keep
+/// the wavetable archetype", which is an answer rather than a gap.
+fn engine_of(instrument: ronin_factory::Instrument) -> EngineKind {
+    match ronin_factory::engine_map::engine_for(instrument) {
+        Some(EngineChoice::Modal(_)) => EngineKind::Modal,
+        Some(EngineChoice::String(_)) => EngineKind::String,
+        Some(EngineChoice::Bowed(_)) => EngineKind::Bowed,
+        Some(EngineChoice::Wind(_)) => EngineKind::Wind,
+        Some(EngineChoice::Piano(_)) => EngineKind::Piano,
+        Some(EngineChoice::Reed(_)) => EngineKind::Reed,
+        Some(EngineChoice::Vocal(_)) => EngineKind::Vocal,
+        Some(EngineChoice::DrumMachine(_)) => EngineKind::DrumMachine,
+        Some(EngineChoice::Percussion(_)) => EngineKind::Percussion,
+        Some(EngineChoice::WorldPerc(_)) => EngineKind::WorldPerc,
+        Some(EngineChoice::Impact(_)) => EngineKind::Impact,
+        Some(EngineChoice::Signature(_)) => EngineKind::Signature,
+        None => EngineKind::Wavetable,
     }
 }
 
-/// The short token used in an id, so `bowed.0` is readable in a project file.
-const fn engine_id(engine: EngineKind) -> &'static str {
-    match engine {
-        EngineKind::Wavetable => "wavetable",
-        EngineKind::Modal => "modal",
-        EngineKind::String => "string",
-        EngineKind::Bowed => "bowed",
-        EngineKind::Wind => "wind",
-        EngineKind::Piano => "piano",
-        EngineKind::Reed => "reed",
-        EngineKind::Vocal => "vocal",
-        EngineKind::Percussion => "percussion",
-        EngineKind::WorldPerc => "worldperc",
-        EngineKind::Impact => "impact",
-        EngineKind::DrumMachine => "drummachine",
-        EngineKind::Signature => "signature",
-    }
+/// ⛔ **Whether a key means anything for this instrument.**
+///
+/// ⚠ **Read off the taxonomy's own role**, not off a family: `Role::None` is
+/// how the import already says *"no pitched generator wants this"* — percussion,
+/// risers and textures. A second table here would be a second opinion about
+/// whether a cabasa has a key.
+fn pitched(instrument: ronin_factory::Instrument) -> bool {
+    instrument.role() != ronin_factory::Role::None
 }
 
 /// ⛔⛔ **BUILT ONCE.**
 ///
-/// ⚠ `all()` walks twelve engines and allocates a `String` id for each of 197
-/// instruments. `find` used to call it, and `registry::build` calls `find` for
-/// **every device it constructs** — so building the roster was 197 × 197
-/// allocations, and a gate that renders all of them spent most of its time
-/// rebuilding this list rather than making sound. It is a property of the
-/// binary; it cannot change while the process runs.
+/// ⚠ `all()` allocates a `String` id for each of 248 instruments. `find` used to
+/// call a fresh walk, and `registry::build` calls `find` for **every device it
+/// constructs** — so building the roster was 197 × 197 allocations, and a gate
+/// that renders all of them spent most of its time rebuilding this list rather
+/// than making sound. It is a property of the binary; it cannot change while the
+/// process runs.
 static CATALOGUE: std::sync::LazyLock<Vec<Instrument>> = std::sync::LazyLock::new(build_catalogue);
 
-/// ⛔ **Every instrument Secretarium has**, walked out of the engines themselves.
+/// ⛔ **Every instrument the factory library has**, in its own order.
 #[must_use]
 pub fn catalogue() -> &'static [Instrument] {
     &CATALOGUE
 }
 
-/// Every instrument Secretarium has, owned.
+/// Every instrument the factory library has, owned.
 #[must_use]
 pub fn all() -> Vec<Instrument> {
     CATALOGUE.clone()
 }
 
 fn build_catalogue() -> Vec<Instrument> {
-    use ronin_synth::bowed::BowedKind;
-    use ronin_synth::drummachine::DrumMachineKind;
-    use ronin_synth::impact::ImpactKind;
-    use ronin_synth::modal::ModalKind;
-    use ronin_synth::percussion::PercKind;
-    use ronin_synth::piano::PianoKind;
-    use ronin_synth::reed::ReedKind;
-    use ronin_synth::signature::SignatureKind;
-    use ronin_synth::string_voice::StringKind;
-    use ronin_synth::vocal::VocalKind;
-    use ronin_synth::wind::WindKind;
-    use ronin_synth::worldperc::WorldPercKind;
-
-    let groups: Vec<(EngineKind, Family, Vec<&'static str>)> = vec![
-        (
-            EngineKind::Bowed,
-            Family::Strings,
-            BowedKind::ALL.iter().map(BowedKind::name).collect(),
-        ),
-        (
-            EngineKind::String,
-            Family::Strings,
-            StringKind::ALL.iter().map(StringKind::name).collect(),
-        ),
-        (
-            EngineKind::Wind,
-            Family::Winds,
-            WindKind::ALL.iter().map(WindKind::name).collect(),
-        ),
-        (
-            EngineKind::Piano,
-            Family::Keys,
-            PianoKind::ALL.iter().map(PianoKind::name).collect(),
-        ),
-        (
-            EngineKind::Reed,
-            Family::Keys,
-            ReedKind::ALL.iter().map(ReedKind::name).collect(),
-        ),
-        (
-            EngineKind::Vocal,
-            Family::Vocal,
-            VocalKind::ALL.iter().map(VocalKind::name).collect(),
-        ),
-        (
-            EngineKind::Modal,
-            Family::Mallets,
-            ModalKind::ALL.iter().map(ModalKind::name).collect(),
-        ),
-        (
-            EngineKind::Percussion,
-            Family::Percussion,
-            PercKind::ALL.iter().map(PercKind::name).collect(),
-        ),
-        (
-            EngineKind::WorldPerc,
-            Family::World,
-            WorldPercKind::ALL.iter().map(WorldPercKind::name).collect(),
-        ),
-        (
-            EngineKind::Impact,
-            Family::Impacts,
-            ImpactKind::ALL.iter().map(ImpactKind::name).collect(),
-        ),
-        (
-            EngineKind::DrumMachine,
-            Family::DrumMachines,
-            DrumMachineKind::ALL
-                .iter()
-                .map(DrumMachineKind::name)
-                .collect(),
-        ),
-        (
-            EngineKind::Signature,
-            Family::Signature,
-            SignatureKind::ALL.iter().map(SignatureKind::name).collect(),
-        ),
-    ];
-
-    let mut out = Vec::new();
-    for (engine, family, names) in groups {
-        for (index, name) in names.into_iter().enumerate() {
-            let (note, pitched) = natural_note(name, family);
-            out.push(Instrument {
-                id: format!("{}.{index}", engine_id(engine)),
-                name,
-                family,
+    ronin_factory::Instrument::ALL
+        .iter()
+        .map(|&instrument| {
+            let engine = engine_of(instrument);
+            Instrument {
+                id: format!("factory.{}", slug(instrument)),
+                name: instrument.name(),
+                family: instrument.family(),
+                instrument,
                 engine,
-                index,
-                note,
-                pitched,
-            });
-        }
-    }
-    out
+                note: instrument.audition_note(),
+                pitched: pitched(instrument),
+                pitch_mod: has_pitch_mod(engine),
+            }
+        })
+        .collect()
 }
 
 /// Look one up by id. ⚠ Over the built-once [`catalogue`], not a fresh walk.
+///
+/// ⛔ **It also answers the previous roster's `engine.index` ids.** A project
+/// saved before 2026-09-02 refers to a `Cello` as `bowed.2`, and a device that
+/// stops resolving takes its automation's meaning with it — FR-042's whole
+/// point. ⚠ The alias is a *read* path only: nothing writes an `engine.index` id
+/// any more, so it drains as projects are re-saved rather than living for ever.
 #[must_use]
 pub fn find(id: &str) -> Option<&'static Instrument> {
-    CATALOGUE.iter().find(|i| i.id == id)
+    if let Some(hit) = CATALOGUE.iter().find(|i| i.id == id) {
+        return Some(hit);
+    }
+    legacy(id)
 }
 
-/// ⛔ **Select which instrument inside an engine.**
+/// The previous roster's `engine.index` ids, resolved through the engine's own
+/// `Kind::ALL` to a name, and that name matched against the catalogue.
 ///
-/// ⚠ **Setting only `patch.engine` gives that engine's DEFAULT kind**, which is
-/// how every bowed instrument came out a `Violin` and the other 196 were
-/// unreachable from a track. The kind lives in `patch.model.<engine>.kind` and
-/// has to be written too.
-///
-/// ⚠ An index past the end of that engine's list leaves the kind alone rather
-/// than wrapping: a stale number from a saved project should give the default,
-/// not a different instrument.
-pub fn set_kind(patch: &mut Patch, engine: EngineKind, index: usize) {
+/// ⚠ **By name rather than by a stored table**, because the walk that produced
+/// those ids took its names from the same `Kind::ALL` the import's
+/// `engine_map` routes to — so the name is the one thing the two rosters
+/// provably share.
+fn legacy(id: &str) -> Option<&'static Instrument> {
+    let (engine, index) = id.split_once('.')?;
+    let index: usize = index.parse().ok()?;
+    let name = legacy_name(engine, index)?;
+    CATALOGUE.iter().find(|i| i.name == name)
+}
+
+/// What the previous roster called `<engine>.<index>`.
+fn legacy_name(engine: &str, index: usize) -> Option<&'static str> {
     use ronin_synth::bowed::BowedKind;
     use ronin_synth::drummachine::DrumMachineKind;
     use ronin_synth::impact::ImpactKind;
@@ -300,79 +238,168 @@ pub fn set_kind(patch: &mut Patch, engine: EngineKind, index: usize) {
     use ronin_synth::worldperc::WorldPercKind;
 
     match engine {
-        EngineKind::Bowed => {
-            if let Some(k) = BowedKind::ALL.get(index) {
-                patch.model.bowed.kind = *k;
-            }
-        }
-        EngineKind::String => {
-            if let Some(k) = StringKind::ALL.get(index) {
-                patch.model.string.kind = *k;
-            }
-        }
-        EngineKind::Wind => {
-            if let Some(k) = WindKind::ALL.get(index) {
-                patch.model.wind.kind = *k;
-            }
-        }
-        EngineKind::Piano => {
-            if let Some(k) = PianoKind::ALL.get(index) {
-                patch.model.piano.kind = *k;
-            }
-        }
-        EngineKind::Reed => {
-            if let Some(k) = ReedKind::ALL.get(index) {
-                patch.model.reed.kind = *k;
-            }
-        }
-        EngineKind::Vocal => {
-            if let Some(k) = VocalKind::ALL.get(index) {
-                patch.model.vocal.kind = *k;
-            }
-        }
-        EngineKind::Modal => {
-            if let Some(k) = ModalKind::ALL.get(index) {
-                patch.model.modal.kind = *k;
-            }
-        }
-        EngineKind::Percussion => {
-            if let Some(k) = PercKind::ALL.get(index) {
-                patch.model.percussion.kind = *k;
-            }
-        }
-        EngineKind::WorldPerc => {
-            if let Some(k) = WorldPercKind::ALL.get(index) {
-                patch.model.worldperc.kind = *k;
-            }
-        }
-        EngineKind::Impact => {
-            if let Some(k) = ImpactKind::ALL.get(index) {
-                patch.model.impact.kind = *k;
-            }
-        }
-        EngineKind::DrumMachine => {
-            if let Some(k) = DrumMachineKind::ALL.get(index) {
-                patch.model.drum_machine.kind = *k;
-            }
-        }
-        EngineKind::Signature => {
-            if let Some(k) = SignatureKind::ALL.get(index) {
-                patch.model.signature.kind = *k;
-            }
-        }
-        EngineKind::Wavetable => {}
+        "bowed" => BowedKind::ALL.get(index).map(|k| k.name()),
+        "string" => StringKind::ALL.get(index).map(|k| k.name()),
+        "wind" => WindKind::ALL.get(index).map(|k| k.name()),
+        "piano" => PianoKind::ALL.get(index).map(|k| k.name()),
+        "reed" => ReedKind::ALL.get(index).map(|k| k.name()),
+        "vocal" => VocalKind::ALL.get(index).map(|k| k.name()),
+        "modal" => ModalKind::ALL.get(index).map(|k| k.name()),
+        "percussion" => PercKind::ALL.get(index).map(|k| k.name()),
+        "worldperc" => WorldPercKind::ALL.get(index).map(|k| k.name()),
+        "impact" => ImpactKind::ALL.get(index).map(|k| k.name()),
+        "drummachine" => DrumMachineKind::ALL.get(index).map(|k| k.name()),
+        "signature" => SignatureKind::ALL.get(index).map(|k| k.name()),
+        _ => None,
     }
 }
 
-/// ⛔ **A patch that plays this instrument and nothing else.**
+/// ⛔⛔ **THE PATCH THAT PLAYS THIS INSTRUMENT — THE IMPORT'S, NOT ONE BUILT
+/// HERE.**
+///
+/// ▶ `PresetId::build()` is `generator::generate` → `articulation::apply` →
+/// `tone::apply`, and it is the *whole* sound: the engine, the kind inside it,
+/// the filter, the envelopes, the modulation matrix and the effect chain. ⚠ The
+/// version of this that set `patch.engine` and a kind index produced the bowed
+/// engine's **default** patch with `Cello` selected, which is a different sound
+/// from the Cello the plugin plays under the same name.
+///
+/// ⛔ **This is the guarantee TASK-195 asks to verify**: *"the same `PresetId`
+/// renders the same audio in both products"*. It holds because this is the same
+/// function, over the same imported code, gated byte for byte.
 #[must_use]
 pub fn patch_for(instrument: &Instrument) -> Patch {
-    let mut patch = Patch {
-        name: instrument.name.to_owned(),
-        instrument: instrument.name.to_owned(),
-        engine: instrument.engine,
-        ..Patch::default()
-    };
-    set_kind(&mut patch, instrument.engine, instrument.index);
-    patch
+    PresetId::new(instrument.instrument, browser_genre(), 0).build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn there_are_two_hundred_and_forty_eight_and_they_are_the_imports() {
+        assert_eq!(catalogue().len(), 248);
+        assert_eq!(catalogue().len(), ronin_factory::Instrument::ALL.len());
+        // ⛔ Names come from the taxonomy or they are invented. This is the
+        // assertion that made the difference the first time.
+        for (row, &imported) in catalogue().iter().zip(ronin_factory::Instrument::ALL) {
+            assert_eq!(row.name, imported.name(), "a name drifted from the import");
+        }
+    }
+
+    #[test]
+    fn every_id_is_unique_and_stable() {
+        // ⚠ An id goes in a project file, so a collision is two instruments that
+        // reopen as one — and a rename is a device that stops resolving.
+        let mut ids: Vec<&str> = catalogue().iter().map(|i| i.id.as_str()).collect();
+        ids.sort_unstable();
+        let before = ids.len();
+        ids.dedup();
+        assert_eq!(before, ids.len(), "two instruments share an id");
+
+        // A sample, pinned: `slug` is a `Debug` impl doing load-bearing work.
+        assert!(find("factory.cello").is_some());
+        assert!(find("factory.subbass").is_some());
+        assert!(find("factory.grandpiano").is_some());
+        assert!(find("factory.chaugong").is_some());
+    }
+
+    #[test]
+    fn a_project_saved_against_the_old_roster_still_opens() {
+        // ⛔ FR-042: a device that vanishes takes its automation's meaning with
+        // it. `bowed.2` was `Cello` before 2026-09-02.
+        let cello = find("bowed.2").expect("the old Cello id no longer resolves");
+        assert_eq!(cello.name, "Cello");
+        assert_eq!(cello.id, "factory.cello");
+        // ⚠ And an id from the old scheme that never named anything is still
+        // `None` rather than silently resolving to the first row.
+        assert!(find("bowed.9999").is_none());
+        assert!(find("nosuchengine.0").is_none());
+    }
+
+    #[test]
+    fn the_wavetable_instruments_are_the_ones_the_walk_could_not_see() {
+        // ⛔⛔ **THE WHOLE GAP BETWEEN 197 AND 248, AS AN ASSERTION.**
+        //
+        // A walk over each engine's `Kind::ALL` produces only instruments a
+        // modelled engine names. These are defined by a patch instead, so no
+        // walk could ever have reached them — and each one is a row a producer
+        // asked for by name.
+        for id in [
+            "factory.subbass",
+            "factory.sawlead",
+            "factory.warmpad",
+            "factory.riser",
+            "factory.voxchop",
+        ] {
+            let found = find(id).unwrap_or_else(|| panic!("{id} is missing"));
+            assert_eq!(
+                found.engine,
+                EngineKind::Wavetable,
+                "{id} should be a wavetable instrument"
+            );
+        }
+    }
+
+    #[test]
+    fn ninety_one_of_them_can_have_their_pitch_modulated() {
+        // ⛔ TASK-195 § 1: *"91 of 248 have it, 157 do not"*, and the split cuts
+        // through the families — which is why the browser filters rather than
+        // folders. ⚠ Counted here so a change to `engine_map` that moves an
+        // instrument between engines is visible rather than silent.
+        let with = catalogue().iter().filter(|i| i.pitch_mod).count();
+        assert_eq!(with, 91, "the pitch-modulation split moved");
+        assert_eq!(catalogue().len() - with, 157);
+
+        // And it follows the engine, never the family.
+        for row in catalogue() {
+            assert_eq!(row.pitch_mod, has_pitch_mod(row.engine), "{}", row.name);
+        }
+    }
+
+    #[test]
+    fn the_percussion_family_is_split_and_that_is_the_point() {
+        // ⛔ TASK-195 § 3: *"Percussion alone is 11 with, 82 without"* — a folder
+        // would have to duplicate most of the tree.
+        let perc: Vec<&Instrument> = catalogue()
+            .iter()
+            .filter(|i| i.family == Family::Percussion)
+            .collect();
+        let with = perc.iter().filter(|i| i.pitch_mod).count();
+        assert!(
+            with > 0 && with < perc.len(),
+            "Percussion is {with} with / {} without — if it ever becomes all or \
+             nothing, the filter could become a folder and this test should say so",
+            perc.len() - with
+        );
+    }
+
+    #[test]
+    fn a_patch_is_the_imports_own_and_names_itself() {
+        // ⛔ The guarantee: the same `PresetId` builds the same patch. Anything
+        // that made this a locally-assembled patch would break it silently.
+        for row in catalogue().iter().take(24) {
+            let patch = patch_for(row);
+            assert!(
+                !patch.name.is_empty(),
+                "{} builds an unnamed patch",
+                row.name
+            );
+            assert_eq!(
+                patch.engine, row.engine,
+                "{} claims one engine and builds another",
+                row.name
+            );
+        }
+    }
+
+    #[test]
+    fn an_unpitched_instrument_is_marked_as_one() {
+        // ⚠ A cabasa has no key. Read off the taxonomy's `Role::None`, not a
+        // family guess.
+        let cabasa = find("factory.cabasa").expect("Cabasa is missing");
+        assert!(!cabasa.pitched);
+        let cello = find("factory.cello").expect("Cello is missing");
+        assert!(cello.pitched);
+    }
 }

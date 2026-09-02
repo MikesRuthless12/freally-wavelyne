@@ -64,6 +64,26 @@ interface PreviewStore {
    * one the plugin list above already has, applied to the rows below it.
    */
   readonly filter: string;
+  /**
+   * ⛔⛔ **WHICH HALF OF THE ROSTER THE PITCH-MOD PILL IS SHOWING.**
+   *
+   * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+   * actually 'filters' the 'pitch modulateable' instruments by a pill just like
+   * 'Freally MIDI Master' does, so that way you know exactly which instruments
+   * you can modulate the pitch within"*.
+   *
+   * ⚠ **Three states, and `null` is the default rather than a fourth.** `null`
+   * is *both* — the unfiltered roster. `true` is the 91 that have it, `false`
+   * the 157 that do not. Pressing the pill that is already down returns to
+   * `null`, which is `Freally MIDI Master`'s own gesture and the one a producer
+   * already has in their hands.
+   *
+   * ⛔ **A filter, never a folder.** The split cuts straight through the
+   * families — Percussion alone is 11 with and 82 without — so a folder would
+   * have to duplicate most of the tree and a producer hunting a Marimba would
+   * have to know which of two copies to open.
+   */
+  readonly pitchMod: boolean | null;
 }
 
 const EMPTY_STATE: PreviewState = {
@@ -93,6 +113,7 @@ export const usePreview = create<PreviewStore>(() => ({
   refusal: null,
   auditionable: { plays: [], needsSample: [] },
   filter: '',
+  pitchMod: null,
 }));
 
 /**
@@ -229,6 +250,16 @@ export function setPreviewFilter(filter: string): void {
 }
 
 /**
+ * ⛔ **Narrow the instrument list to one half of the pitch-modulation split.**
+ *
+ * ⚠ **`null` clears it**, and pressing the pill that is already down is how a
+ * producer gets back there — see [`PreviewStore.pitchMod`].
+ */
+export function setPitchModFilter(pitchMod: boolean | null): void {
+  usePreview.setState({ pitchMod });
+}
+
+/**
  * ⛔ **The rows that survive the filter.**
  *
  * ⚠ **Folders are kept when their own name matches**, and are not searched
@@ -337,5 +368,5 @@ export function totalOf(state: PreviewState): number {
  * it.
  */
 export function resetPreviewForTest(): void {
-  usePreview.setState({ filter: '', loaded: null, refusal: null });
+  usePreview.setState({ filter: '', pitchMod: null, loaded: null, refusal: null });
 }

@@ -145,6 +145,57 @@ pub struct PianoParams {
     pub inharmonicity: f32,
     /// Multiplier on the kind's damper time (0.05..10).
     pub release: f32,
+    /// How fast the **prompt sound** dies, as a multiple of the kind's own
+    /// figure. 1.0 is the unison model's baseline; smaller is a sharper knee.
+    ///
+    /// ⛔⛔ **This exists because the right answer differs by caller** — Mike,
+    /// 2026-09-01: *"they start off with a guitar type of sound instead of the
+    /// sound you get when you press a key."* A factory piano wants the prompt
+    /// sound gone quickly: Weinreich measured coupled unison strings with the
+    /// in-phase motion dying five to ten times faster than the out-of-phase, and
+    /// that ratio is what puts the knee where a listener hears a hammer. Baking
+    /// it into `note_on` also applied it to `signature.rs`' **Pale Hymnal** and
+    /// **Parallax**, both of which are built on a soft-struck grand feeding a
+    /// sympathetic bank — shorten the piano under them and they lose what
+    /// distinguishes them from each other, which
+    /// `kinds_stay_distinct_across_the_parameter_space` caught immediately.
+    ///
+    /// ⚠ **So the default is the old behaviour** and only the preset library asks
+    /// for the sharper knee. A shared voice should not be re-voiced for one of
+    /// its callers.
+    #[serde(default = "one")]
+    pub prompt_decay: f32,
+    /// Multiplier on the kind's `partial_damp`, which sets how much faster high
+    /// partials die than low ones.
+    ///
+    /// ⛔⛔ **MEASURED AGAINST REAL PIANOS, NOT CHOSEN.** Mike, 2026-09-01:
+    /// *"the pianos were still sounding like a guitar string at the beginning."*
+    /// Rendering our grand and a recorded one through the same descriptor
+    /// settled what five rounds of listening could not — energy above 2 kHz,
+    /// from the strike to 300 ms later:
+    ///
+    /// | | fall |
+    /// |---|---|
+    /// | recorded grand, soft | +3.2 dB |
+    /// | recorded grand, hard | +5.6 dB |
+    /// | recorded upright | +0.5 dB |
+    /// | **ours** | **+10.8 dB** |
+    /// | **a plucked string, recorded** | **+13.5 dB** |
+    /// | **our own guitar** | **+14.9 dB** |
+    ///
+    /// Our piano was shedding its top end at the rate of a *plucked* string, and
+    /// landing within two decibels of our own guitar. A struck piano string is
+    /// long, heavy and coupled to a soundboard, so it holds its upper partials;
+    /// a plucked one dumps them in a third of a second. That difference is the
+    /// whole of what Mike was hearing, and it is one number.
+    ///
+    /// ⚠ **A parameter and not a change to the spec**, for the same reason
+    /// [`PianoParams::prompt_decay`] is: `signature.rs` builds Pale Hymnal and
+    /// Parallax on the same kind, and re-voicing the shared instrument to suit
+    /// the factory presets is what `kinds_stay_distinct_across_the_parameter_space`
+    /// exists to catch.
+    #[serde(default = "one")]
+    pub damp: f32,
     /// Damper pedal: while true, `note_off` does not engage the dampers.
     pub sustain_pedal: bool,
     /// Output level.
@@ -162,10 +213,18 @@ impl Default for PianoParams {
             hammer_noise: 1.0,
             inharmonicity: 1.0,
             release: 1.0,
+            prompt_decay: 1.0,
+            damp: 1.0,
             sustain_pedal: false,
             level: 1.0,
         }
     }
+}
+
+/// Serde's default for [`PianoParams::prompt_decay`], so a project saved before
+/// the field existed still loads with the behaviour it was saved under.
+fn one() -> f32 {
+    1.0
 }
 
 // ---------------------------------------------------------------------------
@@ -236,7 +295,15 @@ impl Default for Spec {
             detune_cents: 0.9,
             t60: 8.0,
             t60_slope: 0.8,
-            partial_damp: 0.75,
+            // ⛔ **`T60_n = T60_1 · n^-partial_damp`, and 0.75 is too slow to be a
+            // piano.** It put the 10th partial at 8 × 10^-0.75 = **1.4 s**, so in
+            // the first tenth of a second the top of the spectrum barely moved and
+            // the tone did not evolve at all — a static harmonic stack, which is
+            // what a plucked or bowed string sounds like. Measured piano strings
+            // lose their upper partials far faster than that; at 1.3 the 10th
+            // partial is ~0.4 s and the bright edge of the strike falls away
+            // within the attack, which is the "ping, then tone" of a real piano.
+            partial_damp: 1.3,
             amp_slope: 1.25,
             knee_min: 1.6,
             knee_range: 26.0,
@@ -246,6 +313,16 @@ impl Default for Spec {
             odd_bias: 0.0,
             strike_pos: 0.125,
             pickup: 0.0,
+            // ⚠ **Left at the instrument's own figure, and raised per preset
+            // instead.** Lifting it here to 0.24 also lifted it for every consumer
+            // of the grand — including `signature.rs`' Pale Hymnal and Parallax,
+            // which both build on `PianoKind::GrandPiano` and multiply this by
+            // their own `hammer_noise`. More broadband knock is *shared* content,
+            // so it pushed the two kinds together and
+            // `kinds_stay_distinct_across_the_parameter_space` caught it. A spec
+            // is the instrument's physics; how hard it is struck is the preset's
+            // business, so `generator.rs` sets `hammer_noise` for the factory
+            // pianos and this stays as measured.
             noise_level: 0.10,
             noise_decay: 0.006,
             noise_freq: 2200.0,
@@ -885,15 +962,43 @@ impl PianoVoice {
             2 => [-0.5 * dcents, 0.5 * dcents, 0.0],
             _ => [-dcents, 0.0, dcents],
         };
+        // ⚠ **The launch amplitudes the header states: 0 dB and −3 dB.** At 0.85
+        // and 0.70 the two slow copies together outweighed the fast one more than
+        // two to one, so the aftersound dominated the onset and the knee stayed
+        // shallow even once the prompt decay was corrected. −3 dB and −6 dB put
+        // the prompt sound in front, where a hammer strike is.
+        // ⚠ **The launch amplitudes the header states: 0 dB and −3 dB.** At 0.85
+        // and 0.70 the slow copies together outweighed the fast one more than two
+        // to one, so the aftersound dominated the onset and the knee stayed
+        // shallow even with the prompt decay corrected.
         let camp: [f32; 3] = match ncopies {
             1 => [1.0, 0.0, 0.0],
-            2 => [1.0, 0.72, 0.0],
-            _ => [1.0, 0.85, 0.70],
+            2 => [1.0, 0.71, 0.0],
+            _ => [1.0, 0.71, 0.50],
         };
+        // ⛔⛔ **THE PROMPT SOUND WAS NOT PROMPT, AND THAT IS THE MISSING
+        // ATTACK** — Mike, 2026-09-01: *"they start off with a guitar type of
+        // sound instead of the sound you get when you press a key."* Measured in
+        // 5 ms slices, a grand's first 120 ms was **flat**: 0.593, 0.527, 0.587,
+        // 0.593, 0.536 … no knock, no knee, just a tone arriving at full level.
+        //
+        // ▶ This array is what the header calls the piano's *double decay*, and
+        // at `0.40` the prompt copy's T60 was 0.40 × 8 s = **3.2 seconds**. A
+        // decay measured in seconds cannot put a knee in the first tenth of one.
+        // Weinreich's measurements of coupled unison strings put the prompt sound
+        // dying **five to ten times faster** than the aftersound, because in-phase
+        // motion couples strongly to the bridge and out-of-phase motion does not.
+        // At 0.15 the prompt copy is ~1.2 s and the knee lands where a listener
+        // hears the hammer.
+        // ⚠ **The prompt copies are scaled by `prompt_decay`; the aftersound is
+        // not.** The slowest copy *is* the aftersound, and shortening it would be
+        // shortening the note rather than sharpening its knee.
+        let prompt = p.prompt_decay.clamp(0.05, 4.0);
+        let damp = p.damp.clamp(0.05, 3.0);
         let ct60: [f32; 3] = match ncopies {
             1 => [1.0, 0.0, 0.0],
-            2 => [0.45, 1.0, 0.0],
-            _ => [0.40, 0.75, 1.0],
+            2 => [0.45 * prompt, 1.0, 0.0],
+            _ => [0.40 * prompt, 0.75 * prompt, 1.0],
         };
 
         let b = inharmonicity(s.b_ref, f0) * p.inharmonicity.clamp(0.0, 4.0);
@@ -952,7 +1057,7 @@ impl PianoVoice {
             if a < 1.0e-4 {
                 continue;
             }
-            let pt60 = (t60_0 * ratio.powf(-s.partial_damp)).clamp(0.01, t60_cap);
+            let pt60 = (t60_0 * ratio.powf(-s.partial_damp * damp)).clamp(0.01, t60_cap);
             for c in 0..ncopies {
                 if idx >= MAX_MODES {
                     break 'partials;
@@ -1191,6 +1296,10 @@ mod tests {
             hardness: 1.0,
             decay: 8.0,
             body: 1.0,
+            // ⚠ The sharpest knee the clamp allows, so this stays a test of the
+            // extremes rather than of the defaults.
+            prompt_decay: 0.05,
+            damp: 3.0,
             detune: 4.0,
             hammer_noise: 2.0,
             inharmonicity: 4.0,
@@ -1645,6 +1754,10 @@ mod tests {
                     hardness: rng.range(-1.0, 2.0),
                     decay: rng.range(-1.0, 20.0),
                     body: rng.range(-1.0, 2.0),
+                    // ⚠ Out of range on purpose, like everything else here: the
+                    // clamp in `note_on` is what this proves.
+                    prompt_decay: rng.range(-1.0, 8.0),
+                    damp: rng.range(-1.0, 8.0),
                     detune: rng.range(-1.0, 8.0),
                     hammer_noise: rng.range(-1.0, 4.0),
                     inharmonicity: rng.range(-1.0, 8.0),

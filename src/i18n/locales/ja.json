@@ -32,7 +32,11 @@
     "back": "戻る",
     "categories": "カテゴリー",
     "forward": "進む",
-    "title": "ブラウザー"
+    "pitchModAny": "すべて",
+    "pitchModLabel": "ピッチ変調",
+    "title": "ブラウザー",
+    "withPitchMod": "ピッチ変調あり",
+    "withoutPitchMod": "ピッチ変調なし"
   },
   "controlLabels": {
     "2nd": "第2",
