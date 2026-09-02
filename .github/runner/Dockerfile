@@ -60,6 +60,20 @@ ARG RUST_VERSION=1.97.1
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# ⛔⛔ **THE RECIPE'S OWN FINGERPRINT, SO A STALE IMAGE CANNOT BE USED SILENTLY.**
+#
+# ▶ `ci-linux.mjs` hashes this file and `entrypoint.sh`, passes the digest in
+# here, and refuses to run an image whose label does not match. ⚠ **This exists
+# because the absence of it already cost a run**: on 2026-09-02 `rsync` was added
+# to the `apt-get` line above, the image was two hours old, and the script only
+# checked whether an image *existed* — so the Linux gates ran against an
+# environment that predated the change and died with `rsync: command not found`.
+#
+# ⛔ That is the `externalBin` defect wearing a different hat: **a build that
+# depends on what some earlier command left behind is not this build.**
+ARG RECIPE_SHA=unknown
+LABEL ronin.recipe="${RECIPE_SHA}"
+
 # ⛔ The Tauri Linux build inputs, identical to the `apt-get` line in `ci.yml`'s
 # `gates · linux`. ⚠ If one list changes the other must, and the drift shows up
 # as a link error rather than a diff — so they are commented as a pair.
@@ -131,6 +145,51 @@ ENV CARGO_INCREMENTAL=0
 ENV CARGO_PROFILE_DEV_DEBUG=0
 ENV CARGO_TERM_COLOR=always
 ENV RUST_BACKTRACE=1
+
+# ⛔⛔ **`/work` MUST EXIST HERE, OWNED BY `runner`, BEFORE ANYTHING MOUNTS ON IT.**
+#
+# ▶ Docker seeds a **new, empty** named volume from whatever the image has at the
+# mount point — including its ownership. ⚠ If the directory does not exist in the
+# image, Docker creates it **root-owned**, and a container running as `runner`
+# then cannot write a single file into its own work tree:
+#
+#     rsync: [receiver] mkstemp "/work/.package.json.QN41ZH" failed: Permission denied (13)
+#
+# ⛔ That is what happened on 2026-09-02, first run. ⚠ This line fixes it only for
+# volumes created *after* it — an existing root-owned volume stays broken, which
+# is why `ci-linux.mjs`'s recipe also chowns the mount point on the way in.
+RUN sudo mkdir -p /work && sudo chown runner:runner /work
+
+# ⛔⛔ **PLAYWRIGHT'S BROWSER CACHE, FOR THE SAME REASON AS `/work` ABOVE.**
+#
+# ▶ The `e2e` and `sweep` gates launch Chromium. ⚠ **The container had no browser
+# on the first Linux run** and both gates failed with *"Executable doesn't exist
+# at /home/runner/.cache/ms-playwright/…"* — 17 of 19 green and two red for a
+# missing download.
+#
+# ⛔ **The browser is NOT baked into this image, deliberately.** Its version is
+# decided by `@playwright/test` in `package.json`, and an image that pinned one
+# would silently disagree the day that dependency moved — testing against a
+# browser the project no longer uses. ⚠ So the *directory* is declared here (so a
+# named volume mounted on it is owned by `runner`) and `ci-linux.mjs` runs
+# `playwright install` after `npm ci`, where the version is knowable. It is a
+# no-op once the volume is warm.
+RUN mkdir -p /home/runner/.cache/ms-playwright
+
+# ⛔⛔ **CARGO'S REGISTRY, WHICH `target/` IN THE WORK VOLUME DOES *NOT* COVER.**
+#
+# ▶ `/work` holds `target/` and `node_modules/`, so a second run compiles nothing
+# it already compiled. ⚠ But the **downloaded crate index and sources** live in
+# `$CARGO_HOME`, which is in this image's own filesystem — thrown away with the
+# container every single run. Every log said `Downloading crates ...` again.
+#
+# ⚠ Declared here so a named volume mounted on it is owned by `runner` rather
+# than root — **the same lesson as `/work`**, which has already cost one run.
+#
+# ⛔ Kept as a **separate volume** from `/work` on purpose: wiping the build tree
+# to force a genuinely cold checkout must not also discard a crate registry that
+# has nothing to do with this project's own code.
+RUN mkdir -p /home/runner/.cargo/registry /home/runner/.cargo/git
 
 COPY --chown=runner:runner entrypoint.sh /home/runner/entrypoint.sh
 RUN chmod +x /home/runner/entrypoint.sh

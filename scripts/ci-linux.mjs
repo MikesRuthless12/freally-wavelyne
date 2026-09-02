@@ -61,6 +61,8 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -71,6 +73,13 @@ const IMAGE = 'ronin-ci-linux:latest';
 /** ⛔ Where `target/` and `node_modules/` survive between runs. Deleting this
  *  volume is the "clean checkout" button, and costs a full cold build. */
 const VOLUME = 'ronin-ci-linux-work';
+/** ⚠ Playwright's Chromium, kept out of the image on purpose — see the
+ *  Dockerfile. Downloaded once into this volume, a no-op every run after. */
+const PW_VOLUME = 'ronin-ci-linux-playwright';
+/** ⚠ Cargo's downloaded crate index and sources. `target/` lives in the work
+ *  volume; THIS is the other half, and without it every run re-downloads the
+ *  registry. Separate so a cold-build wipe does not discard it. */
+const CARGO_VOLUME = 'ronin-ci-linux-cargo';
 /** ⚠ Named so `docker stats` can find it while it runs. */
 const CONTAINER = 'ronin-ci-linux-run';
 
@@ -104,12 +113,39 @@ function dockerIsUp() {
   return probe.status === 0;
 }
 
-function imageExists() {
-  return spawnSync('docker', ['image', 'inspect', IMAGE], { stdio: 'ignore' }).status === 0;
+/**
+ * ⛔⛔ **THE RECIPE'S FINGERPRINT — WHY "DOES THE IMAGE EXIST" IS NOT ENOUGH.**
+ *
+ * ▶ On 2026-09-02 `rsync` was added to the Dockerfile, the image on disk was two
+ * hours older than that, and this function used to ask only whether an image
+ * *existed*. It did, so nothing rebuilt, and the Linux gates ran inside an
+ * environment that predated the change — dying at `rsync: command not found`
+ * one second in.
+ *
+ * ⛔ **That is `externalBin` again**: a run that depends on what an earlier
+ * command left behind is not this run. ⚠ So the image carries a label with the
+ * digest of the two files that define it, and a mismatch is a rebuild.
+ */
+function recipeSha() {
+  const hash = createHash('sha256');
+  for (const file of ['Dockerfile', 'entrypoint.sh']) {
+    hash.update(readFileSync(path.join(ROOT, '.github', 'runner', file)));
+  }
+  return hash.digest('hex').slice(0, 16);
 }
 
-function volumeExists() {
-  return spawnSync('docker', ['volume', 'inspect', VOLUME], { stdio: 'ignore' }).status === 0;
+/** The digest baked into the image on disk, or `null` if there is no image. */
+function imageSha() {
+  const out = spawnSync(
+    'docker',
+    ['image', 'inspect', '--format', '{{index .Config.Labels "ronin.recipe"}}', IMAGE],
+    { encoding: 'utf8' },
+  );
+  return out.status === 0 ? out.stdout.trim() : null;
+}
+
+function volumeExists(name) {
+  return spawnSync('docker', ['volume', 'inspect', name], { stdio: 'ignore' }).status === 0;
 }
 
 /**
@@ -122,6 +158,17 @@ function volumeExists() {
  */
 const RECIPE = String.raw`
 set -euo pipefail
+
+# The mount point, not its contents. A named volume Docker created before the
+# image declared /work is owned by root, and this container runs as the runner
+# user — so rsync cannot write even one file into it. Non-recursive on purpose:
+# everything underneath is created by runner once the top is, and a recursive
+# chown over a warm target/ would walk a hundred thousand files every run for
+# nothing.
+#
+# NOTE: no backticks in this string. It is a String.raw template literal and a
+# backtick closes it — that cost a syntax error once already.
+sudo chown runner:runner /work
 
 echo "── syncing the working tree into the volume ─────────────────────────────"
 rsync -a --delete \
@@ -136,6 +183,12 @@ echo "── npm ci ────────────────────
 # ⚠ Linux's own node_modules. The host's are Windows binaries and are excluded
 # from the sync above for exactly that reason.
 npm ci --prefer-offline --no-audit --fund=false
+
+echo "── playwright's browser ───────────────────────────────────────"
+# The system libraries go in as root; the browser goes in as runner, so it lands
+# in the cache volume rather than root's home. Both are no-ops once warm.
+sudo npx playwright install-deps chromium
+npx playwright install chromium
 
 echo "── the gates ────────────────────────────────────────────────────────────"
 # ⛔ scripts/ci-local.mjs — the SAME FILE, not a second list. The gate set is
@@ -184,18 +237,44 @@ async function main() {
     process.exit(1);
   }
 
-  if (REBUILD || !imageExists()) {
-    say(`\n▶ building ${IMAGE} — first time is several minutes, then it is cached\n`);
-    const code = await run('docker', ['build', '-t', IMAGE, path.join(ROOT, '.github', 'runner')]);
+  const wanted = recipeSha();
+  const have = imageSha();
+  if (REBUILD || have !== wanted) {
+    // ⛔ Say WHICH of the three reasons it is, so a rebuild is never a mystery.
+    const why =
+      have === null
+        ? 'no image yet'
+        : REBUILD
+          ? '--rebuild asked for it'
+          : `⛔ THE RECIPE CHANGED — image has ${have}, files hash to ${wanted}`;
+    say(`\n▶ building ${IMAGE} — ${why}. First time is several minutes.\n`);
+    const code = await run('docker', [
+      'build',
+      '--build-arg',
+      `RECIPE_SHA=${wanted}`,
+      '-t',
+      IMAGE,
+      path.join(ROOT, '.github', 'runner'),
+    ]);
     if (code !== 0) {
       process.stderr.write('\n⛔ the image did not build. No gate ran.\n\n');
       process.exit(code);
     }
   }
 
-  if (!volumeExists()) {
+  if (!volumeExists(VOLUME)) {
     say(`▶ creating volume ${VOLUME} — the first run will be a cold build`);
     spawnSync('docker', ['volume', 'create', VOLUME], { stdio: 'ignore' });
+  }
+  if (!volumeExists(CARGO_VOLUME)) {
+    say(`▶ creating volume ${CARGO_VOLUME} — the crate registry, downloaded once`);
+    spawnSync('docker', ['volume', 'create', CARGO_VOLUME], { stdio: 'ignore' });
+  }
+  if (!volumeExists(PW_VOLUME)) {
+    // ⚠ Separate from the work volume on purpose: wiping the build tree to force
+    // a clean checkout should not also throw away a 130 MB browser download.
+    say(`▶ creating volume ${PW_VOLUME} — chromium downloads once into it`);
+    spawnSync('docker', ['volume', 'create', PW_VOLUME], { stdio: 'ignore' });
   }
 
   // ⚠ A container left behind by an interrupted run would take the name.
@@ -214,6 +293,13 @@ async function main() {
     `${ROOT}:/src:ro`,
     '-v',
     `${VOLUME}:/work`,
+    '-v',
+    `${PW_VOLUME}:/home/runner/.cache/ms-playwright`,
+    '-v',
+    // ⚠ `registry` and `git`, not all of `.cargo` — the toolchain and the
+    // binaries the image installed live there too, and mounting over them
+    // would hide rustup, cargo and every component from the container.
+    `${CARGO_VOLUME}:/home/runner/.cargo/registry`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.
