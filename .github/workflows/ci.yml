@@ -57,8 +57,15 @@
 # | Tier | Runs on | When | Billed |
 # |---|---|---|---:|
 # | `gates · windows` | ⛔ **self-hosted** | every push | **0** |
-# | `gates · linux` + `supply chain` | hosted `ubuntu-latest` (1×) | every push | ~20 |
-# | `sweep · macos` + `release · *` | hosted | ⛔ **tags and dispatch only** | ~280 |
+# | `gates · linux` + `supply chain` | hosted `ubuntu-latest` (1×) | every push | **~20** |
+# | `release · linux` | hosted (1×) | tags `v*`, dispatch | ~8 |
+# | `release · windows` | ⛔ **self-hosted** | tags `v*`, dispatch | **0** |
+# | `macos · deferred to v1.0.0` | hosted (**10×**) | ⛔ **manual dispatch only** | ~250 |
+#
+# ▶ **~20 billed minutes a push, from 381.** ⛔ **And macOS — 66% of the old
+# bill on 16% of the wall clock — now runs only when a human asks for it**,
+# deferred to v1.0.0 by the owner on 2026-09-02. The risk that defers with it is
+# written out in full on the `macos` job; read it before tagging.
 #
 # ⛔ **Self-hosted runners are free and do not consume the quota.** GitHub's
 # billing documentation: *"GitHub Actions usage is free for self-hosted runners
@@ -111,13 +118,17 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      full:
-        description: 'Also run macOS and build the installers on all three (~280 billed minutes)'
+      installers:
+        description: 'Build the Linux and Windows installers (~8 billed minutes)'
+        type: boolean
+        default: false
+      macos:
+        description: '⛔ macOS — DEFERRED TO v1.0.0. Gates + installer, ~250 billed minutes.'
         type: boolean
         default: false
 
-  # ⚠ Nothing is scheduled. A cron that runs a 280-minute sweep weekly spends
-  # 1,120 of the 2,000 on commits nobody pushed.
+  # ⚠ Nothing is scheduled. A cron that runs an expensive sweep weekly spends
+  # the allowance on commits nobody pushed.
 
 # ⛔ A second push to the same branch cancels the first run. Two runs of the
 # same branch racing to report a status is how a red commit shows a green tick —
@@ -339,25 +350,45 @@ jobs:
       - name: The supply-chain gates
         run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny
 
-  # ── sweep · macos ──────────────────────────────────────────────────────────
-  # ⛔⛔ **THE MOST EXPENSIVE JOB IN THE PROJECT, AND THE ONLY UNTESTABLE ONE.**
+  # ── macos ──────────────────────────────────────────────────────────────────
+  # ⛔⛔ **DEFERRED TO v1.0.0 BY THE OWNER, 2026-09-02, AND THIS JOB IS THE DEBT.**
   #
-  # ▶ 16 wall minutes × **10** = 160 billed. It was 42% of the old bill on its
-  # own, on every push, for an operating system no push had changed.
+  # ▶ *"i want to get rid of the macOS runner completely and save that for the
+  # last things to do for my app to go to a v1.0.0 release build"*.
   #
-  # ⚠ **It cannot be dropped, only rationed.** macOS is the one platform the
-  # owner has no machine for — there is no `ci:local` that says anything about
-  # it, and the three pure-Rust codec choices (`rusty_mp3`, `opus-pure`) were
-  # made specifically so this leg would build without a C toolchain. Something
-  # has to prove that, and only this job can.
+  # ⚠ It was 251 of 381 billed minutes — **66% of the bill on 16% of the wall
+  # clock** — and the 10× multiplier is the whole reason. It does not run on a
+  # push, it does not run on a tag; it runs when a human ticks `macos` on a
+  # **manual dispatch**, and that is meant to happen on the road to v1.0.0.
   #
-  # ⛔ **So it runs on tags and on demand, and nowhere else.** A release cannot
-  # be cut without it; a Tuesday afternoon does not need it.
-  sweep-macos:
-    name: sweep · macos
+  # ⛔⛔ **THE RISK THIS ACCEPTS, WRITTEN DOWN SO IT IS NOT REDISCOVERED LATE.**
+  #
+  # macOS is **the one platform with no local check whatsoever** — `ci:local`
+  # runs on Windows and says nothing about it, and there is no Apple hardware.
+  # ⚠ So from here to v1.0.0, macOS breakage **accumulates silently** and arrives
+  # all at once, at the worst possible moment. ▶ Precedent: the three pure-Rust
+  # codec choices (`rusty_mp3`, `opus-pure`, no `build.rs`, no C) were made
+  # *specifically* so this leg would build without a C toolchain — and **only
+  # this job ever proved it**. The next such decision has nothing checking it.
+  #
+  # ⚠ **What still covers most of the exposure:** `gates · linux` runs on every
+  # push and catches path separators, case-sensitive filesystems, and anything
+  # needing a C toolchain. What is left unwatched is genuinely macOS-only —
+  # Core Audio, `.dmg` bundling, notarization, and `cfg(target_os = "macos")`.
+  #
+  # ⛔ **Run it before tagging v1.0.0**, and expect the first run after a long
+  # gap to be red. That is this job working, not this job failing.
+  #
+  #     gh workflow run CI --ref main -f macos=true
+  #
+  # ⚠ **Gates AND the installer in one job**, unlike Linux and Windows, which
+  # split them. Two macOS jobs would pay the 10× multiplier twice for one
+  # `npm ci` and one dependency compile.
+  macos:
+    name: macos · deferred to v1.0.0
     runs-on: macos-latest
-    timeout-minutes: 60
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    timeout-minutes: 90
+    if: github.event_name == 'workflow_dispatch' && inputs.macos
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -376,10 +407,10 @@ jobs:
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
           workspaces: '. -> target'
-          key: sweep-macos
-          # ⚠ Saved unconditionally, unlike the Linux job: this one runs rarely
-          # enough that a cold cache on the next tag would cost far more than the
-          # upload does.
+          key: macos
+          # ⚠ Saved unconditionally, unlike the Linux job. ⛔ But do not count on
+          # it: GitHub evicts a cache untouched for **7 days**, and this job is
+          # deliberately run less often than that. Assume every run is cold.
 
       - run: npm ci --prefer-offline --no-audit --fund=false
 
@@ -394,6 +425,30 @@ jobs:
 
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
+
+      # ⛔ **The installer too, in this job** — see the header. A `.dmg` that has
+      # never been bundled is the half of macOS that the gates above cannot see,
+      # and it is the half a v1.0.0 release actually ships.
+      - name: Build the installer
+        run: npm run tauri:build
+
+      - name: Hash the bundles
+        run: |
+          set -euo pipefail
+          find target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -print0 2>/dev/null \
+            | while IFS= read -r -d '' file; do shasum -a 256 "$file"; done \
+            | tee bundle-sha256-macos.txt
+          test -s bundle-sha256-macos.txt || { echo "⛔ no bundles were produced"; exit 1; }
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installers-macos
+          path: |
+            target/release/bundle/**/*.dmg
+            bundle-sha256-macos.txt
+          retention-days: 7
+          if-no-files-found: error
 
   # ── release ────────────────────────────────────────────────────────────────
   # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
@@ -416,21 +471,23 @@ jobs:
     name: release · ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
     strategy:
       # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
-      # different diagnoses, and cancelling the other two runners hides which.
+      # different diagnoses, and cancelling the other runner hides which.
       fail-fast: false
       matrix:
         include:
           - os: linux
             runner: ubuntu-latest
-          - os: macos
-            runner: macos-latest
           # ⛔ **Free, like the gates job.** The installer this machine builds is
           # the one the owner installs by hand anyway.
           - os: windows
             runner: [self-hosted, windows, ronin]
+          # ⛔⛔ **macOS IS NOT IN THIS MATRIX** — deferred to v1.0.0, and it
+          # builds its `.dmg` inside the `macos` job above so that one dispatch
+          # pays the 10× multiplier once rather than twice. Do not re-add it
+          # here without deleting it there.
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
