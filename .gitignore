@@ -19,6 +19,22 @@
 /docs/daw-matrix.md
 /docs/competitor-*.md
 /docs/research*.md
+# ⛔⛔ **THE RESEARCH VOLUMES ARE NOT CALLED `research*.md`, AND THE LINE ABOVE
+# DOES NOT MATCH THEM.** They are `style-research-extended*.md` — ten files,
+# 5.2 MB — and `research*` is anchored at the start of the name, so `style-` in
+# front of it defeats the rule completely.
+#
+# ⚠ **Found untracked-and-unignored TWICE in one day**, 2026-09-02: once when
+# TASK-086 brought `engine/` across (its `admission.rs` reads the volumes, so
+# they had to be on disk), and again the moment that work was rebased onto a
+# branch whose `.gitignore` predates the fix. **The pattern travels with the
+# branch; the files on disk do not.**
+#
+# ⚠ Two lines, because the anchored one is the one that looks sufficient and is
+# not: a volume that lands anywhere but `/docs` still has to be caught — the
+# same reasoning as the middle-wildcard `*[Bb]uild-*[Pp]rompts*` line above.
+*[Ss]tyle-[Rr]esearch*
+/docs/style-research-extended*.md
 /docs/splash-spec.md
 /docs/docs-site-plan.md
 /vision.json
