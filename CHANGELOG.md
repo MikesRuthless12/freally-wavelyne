@@ -20,6 +20,89 @@ your plugins *and* has its own — and the rung is **not tagged yet**: it wants
 `REL-0.3.0`, the end-to-end release build, first. `v0.2.0` and `v0.2.5` are
 still untagged behind it.
 
+### Added — all 248 instruments, the drum packs, and Freally MixSir
+
+⛔⛔ **THE ROSTER WAS 197 AND THE REASON IS WORTH KNOWING.** It **walked** each
+engine's own `Kind::ALL`, so it could only ever see instruments a modelled engine
+*names*. `SubBass`, `SawLead`, `WarmPad`, `Riser`, `VoxChop` and forty-six more
+are defined by a **patch** rather than a kind index — no walk could reach one.
+That is the whole gap between 197 and 248.
+
+⛔ **And a kind index is not a sound.** Pinning `(Bowed, 2)` gave the bowed
+engine's *default* patch with `Cello` selected — not the Cello a producer hears
+in Freally MIDI Master, which is `generator::generate` → `articulation::apply` →
+`tone::apply`. Two products, same name, different sound, nothing failing.
+
+So `factory/` is the catalogue, **imported**: seven files byte for byte out of
+the plugin's own preset module, plus a `preset.rs` derived from the slice of its
+`mod.rs` that carries no module declarations. A fork gate re-derives that slice
+and fails naming the line. `style_sound`, `palette` and `user` stayed behind —
+the artists/producers half — and a fourth test fails if one ever appears.
+
+⚠ **Two local duplicates were deleted rather than kept beside the import.**
+`natural_note` and the one-shot baker's per-family `shape` were both coarser
+copies of `audition_note()` and `render_time()`, which the taxonomy already
+carries **per instrument**.
+
+**Pitch modulation, the keyboard and the sound rack.** 91 of the 248 can have
+their pitch modulated and 157 cannot, and the split cuts straight through the
+families — Percussion alone is 11 with and 82 without — so the browser **filters**
+with a pill and never folders. Both halves of the question are answered: the pill
+for hunting, an inline-SVG mark on every row for browsing. (Not `∿`, U+223F,
+which is absent from Noto Sans and draws an empty box.)
+
+The virtual keyboard's keys are labelled with a real piano's contrast — white
+keys take dark labels, black keys light — through `--color-text` rather than a
+literal, which is what makes it survive both themes. It is persisted and open by
+default.
+
+The sound rack above it carries the plugin's own words — **Room, Heat, Echo,
+Gain, Pan, Pitch Mod** — lifted out of its catalogues in all eighteen languages,
+because *"a DAW that calls it 'Drive' while the plugin calls it 'Heat' is two
+names for one control"*. ⛔ It is not drawn at all on an instrument whose pitch
+cannot be modulated. ⚠ Gain and Pan are the **track's**, not a second pair.
+
+**The drum packs.** Eleven kits and 407 CC0 one-shots, bundled and browsable.
+⛔ The audio was copied and the generator was not: `kitgen` draws every sample
+from a **ChaCha8** stream and Ronin's `rng` is **SplitMix64**, so a ported
+generator would ship a different drum library under the same eleven names.
+
+**Freally MixSir** — pair a phone by QR, send it the arranged project as stems,
+balance it with drawn knobs, and download the mix or any track as WAV or MP3.
+⛔ Everything after the stems arrive is local: the mixer and the export work with
+the network off, which is the whole point — *"a friend's house is a different
+network. A live stream dies at the front door. A file does not."*
+
+⛔ **The session secret is not optional.** One per pairing, nothing persisted,
+five failures and the pairing is dead, and a single refusal that says nothing
+about which part was wrong — because a message distinguishing "no secret" from
+"wrong secret" tells an attacker which of the two they achieved.
+
+### Fixed
+
+- ⛔ **Every stock device card was labelled with its ID.** A rack read
+  `whetstone`, `vise`, `factory.cello` — an internal identifier in the one place
+  a producer looks to see what is on their track.
+- ⛔ **The 248 instruments would have had no knobs on their cards at all.** They
+  are not `registry::ALL` entries and resolve through a second lookup that the
+  card path did not make.
+- ⛔ **A knob on a card moved the wrong parameter.** Card knobs skip choices, so
+  a knob's position on the card is not its index in the device's list — and on
+  any device whose panel opens with a mode selector, every card knob moved the
+  control above the one it was labelled with. Silently.
+- ⛔ **The "project → renderable mixer" recipe was split.** The loop wiring each
+  channel to its stream slot lived inside one Tauri command and nowhere else, so
+  anything building a mixer without going through it rendered **silence**.
+
+### Changed
+
+- **The arrangement view detaches into its own window.** ⚠ Detaching and hiding
+  are different things: hiding it would leave a DAW with nowhere to put a clip,
+  so it still has no titlebar button — but a producer with two screens wants the
+  timeline on the big one.
+- **`cargo test --workspace` went from 417 s to 166 s**, and the one-shot bake
+  from 168 s to 15 s, with nothing skipped and no sharding.
+
 ### Added — you can hear a device before you use it
 
 ⛔⛔ **NOTHING IN RONIN COULD SOUND A DEVICE THAT WAS NOT ALREADY ON A TRACK.**
