@@ -53,9 +53,24 @@
  * reports the peak it actually saw, so the second run is measured rather than
  * assumed.
  *
+ * ## ⛔⛔ IF YOU PASS `--only=` AND ANY RUST GATE IS IN IT, INCLUDE `hostproc`
+ *
+ * ⚠ `--only=fmt,clippy` looks harmless and **fails**:
+ *
+ *     resource path `binaries/ronin-hostproc-x86_64-unknown-linux-gnu` doesn't exist
+ *
+ * ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build script
+ * refuse to build `src-tauri` **at all** unless the sidecar is staged for the
+ * host triple — a plain `cargo clippy` or `cargo test`, not only `tauri build`.
+ * ⛔ A full run works because `hostproc` is gate one; a selection that omits it
+ * has removed a *build input*, not a check. `--only=hostproc,clippy`.
+ *
+ * ⚠ This is the same defect that made PR #16 fail on all three operating systems
+ * while `ci:local` stayed green — see `ronin-externalbin-is-a-build-input`.
+ *
  * Usage:
  *     npm run ci:linux
- *     npm run ci:linux -- --only=clippy,cargo-test
+ *     npm run ci:linux -- --only=hostproc,clippy,cargo-test
  *     npm run ci:linux -- --rebuild        # rebuild the image first
  *     npm run ci:linux -- --shell          # a prompt inside, for poking at it
  */
