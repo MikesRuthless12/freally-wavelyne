@@ -615,8 +615,10 @@
     "keys": {
       "board": "Clavier virtuel",
       "down": "Une octave plus bas",
+      "hide": "Masquer le clavier virtuel",
       "octaves": "Octaves",
       "range": "{{octaves}} octaves",
+      "show": "Afficher le clavier virtuel",
       "up": "Une octave plus haut"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Noire",
       "sixteenth": "Double croche",
       "triplet": "Triolet"
+    },
+    "sound": {
+      "delay": "Écho",
+      "drive": "Chaleur",
+      "gain": "Niveau",
+      "label": "Timbre",
+      "pan": "Panoramique",
+      "pitchMod": "Mod. hauteur",
+      "reverb": "Salle"
     },
     "step": "{{voice}}, pas {{step}}",
     "tabs": {

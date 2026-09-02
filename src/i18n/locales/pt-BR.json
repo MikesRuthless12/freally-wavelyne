@@ -615,8 +615,10 @@
     "keys": {
       "board": "Teclado virtual",
       "down": "Uma oitava abaixo",
+      "hide": "Ocultar o teclado virtual",
       "octaves": "Oitavas",
       "range": "{{octaves}} oitavas",
+      "show": "Mostrar o teclado virtual",
       "up": "Uma oitava acima"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Semínima",
       "sixteenth": "Semicolcheia",
       "triplet": "Tercina"
+    },
+    "sound": {
+      "delay": "Eco",
+      "drive": "Calor",
+      "gain": "Ganho",
+      "label": "Som",
+      "pan": "Panorâmica",
+      "pitchMod": "Mod. de altura",
+      "reverb": "Sala"
     },
     "step": "{{voice}}, passo {{step}}",
     "tabs": {

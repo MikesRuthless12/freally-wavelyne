@@ -40,6 +40,12 @@ const PRESERVED = new Set<string>([
   'settings.midi',
   // ⚠ The same word, as the kind of track a producer picks in the mixer.
   'mixer.kind.midi',
+  // ⚠ **"Echo" is the same word in German, Dutch and Polish**, and it is the
+  // sound rack's name for the delay — `Freally MIDI Master`'s own catalogues
+  // ship it identically in those three for the same reason. It is a Greek loan
+  // word that every one of them took whole; a translator asked to "translate"
+  // it would write `Echo`.
+  'editor.sound.delay',
   // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.
@@ -484,6 +490,16 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // resolves, and a missing one renders as its own key on the tab a producer is
   // pressing.
   'editor.tabs': ['clip', 'rack'],
+  // ⛔⛔ **THE SOUND RACK'S VOCABULARY** — TASK-195 § 4. `MacroRow` builds
+  // `` t(`editor.sound.${word}`) `` from its own `MACROS` table.
+  //
+  // ⚠ **A group of its own, deliberately separate from `controlLabels`.** These
+  // are `Freally MIDI Master`'s plain-language words for the rack — `reverb`
+  // reads *Room* and `drive` reads *Heat* — and renaming `controlLabels.reverb`
+  // to match would have renamed the Reverb control on all twenty-eight effect
+  // devices too. ⛔ All six listed, for the reason every group here lists all of
+  // its: a missing one renders as its own key on a knob above the keyboard.
+  'editor.sound': ['reverb', 'delay', 'drive', 'gain', 'pan', 'pitchMod'],
   'editor.tools': ['select', 'draw', 'erase'],
   'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   'editor.kinds': [

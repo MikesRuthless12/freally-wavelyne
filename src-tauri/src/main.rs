@@ -4028,15 +4028,10 @@ fn armed_instrument_panel(
         else {
             return Ok(None);
         };
-        Ok(
-            ronin_app::panel::device_panel(device, rate).map(|panel| {
-                ronin_app::panel::ArmedPanel {
-                    track: track_id.to_string(),
-                    device: device.id.to_string(),
-                    panel,
-                }
-            }),
-        )
+        // ⚠ **Assembled by `ronin-app`, not here.** Whether an instrument can be
+        // pitch-modulated is a question for the roster, and this binary does not
+        // depend on `ronin-dsp` — see `ArmedPanel::build`.
+        Ok(ronin_app::panel::ArmedPanel::build(found, device, rate))
     })?
 }
 

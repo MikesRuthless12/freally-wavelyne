@@ -615,8 +615,10 @@
     "keys": {
       "board": "Sanal klavye",
       "down": "Bir oktav aşağı",
+      "hide": "Sanal klavyeyi gizle",
       "octaves": "Oktav",
       "range": "{{octaves}} oktav",
+      "show": "Sanal klavyeyi göster",
       "up": "Bir oktav yukarı"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Dörtlük",
       "sixteenth": "Onaltılık",
       "triplet": "Triole"
+    },
+    "sound": {
+      "delay": "Eko",
+      "drive": "Sıcaklık",
+      "gain": "Kazanç",
+      "label": "Ses",
+      "pan": "Denge",
+      "pitchMod": "Perde mod.",
+      "reverb": "Oda"
     },
     "step": "{{voice}}, adım {{step}}",
     "tabs": {

@@ -615,8 +615,10 @@
     "keys": {
       "board": "Keyboard virtual",
       "down": "Turun satu oktaf",
+      "hide": "Sembunyikan keyboard virtual",
       "octaves": "Oktaf",
       "range": "{{octaves}} oktaf",
+      "show": "Tampilkan keyboard virtual",
       "up": "Naik satu oktaf"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Seperempat",
       "sixteenth": "Seperenambelas",
       "triplet": "Triol"
+    },
+    "sound": {
+      "delay": "Gema",
+      "drive": "Panas",
+      "gain": "Penguatan",
+      "label": "Suara",
+      "pan": "Panorama",
+      "pitchMod": "Mod. nada",
+      "reverb": "Ruang"
     },
     "step": "{{voice}}, langkah {{step}}",
     "tabs": {

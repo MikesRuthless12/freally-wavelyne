@@ -153,6 +153,23 @@ export interface Preferences {
    * somebody else's machine must not silently start counting them in.
    */
   readonly countIn: string;
+  /**
+   * ⛔⛔ **WHETHER THE VIRTUAL KEYBOARD IS SHOWING.**
+   *
+   * ▶ TASK-195 § 2 asks for it *"shown and hidden the same way — persisted,
+   * open by default"*, which is how `Freally MIDI Master` carries it.
+   *
+   * ⚠ **Open by default, and that is the point of the default.** A board that
+   * defaults to hidden is a feature most producers never find — the same
+   * reasoning `panels` above is written with. A producer who closes it means it,
+   * and it stays closed across restarts.
+   *
+   * ⚠ **Not in `panels`.** The board belongs to the roll rather than to the
+   * panel list: it closes when the roll closes and travels with the region when
+   * it is detached to a second window. Putting it in `panels` would give it a
+   * panel shortcut that toggled a thing the producer may not be looking at.
+   */
+  readonly keyboardOpen: boolean;
 }
 
 /**
@@ -179,6 +196,8 @@ export const DEFAULTS: Preferences = {
   skipSplash: false,
   // ⛔ Off. See the field.
   countIn: 'off',
+  // ⚠ **Open**, so the board is found. See the field's own note.
+  keyboardOpen: true,
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -303,6 +322,14 @@ export function parsePreferences(raw: unknown): Preferences {
     // ninety-seven-bar count-in, which the transport would bound but which
     // nothing in the interface could explain.
     countIn: isCountInId(source.countIn) ? source.countIn : DEFAULTS.countIn,
+    // ⛔ **`!== false`, not `=== true`, and the asymmetry with `skipSplash`
+    // above is deliberate.** The safe direction for the splash is to show it, so
+    // anything that is not exactly `true` means show. The safe direction here is
+    // the opposite: the board is open by default, so anything that is not
+    // exactly `false` — a missing key, a file written by an older build, a
+    // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
+    // feature the producer never chose to hide.
+    keyboardOpen: source.keyboardOpen !== false,
   };
 }
 

@@ -615,8 +615,10 @@
     "keys": {
       "board": "Bàn phím ảo",
       "down": "Xuống một quãng tám",
+      "hide": "Ẩn bàn phím ảo",
       "octaves": "Quãng tám",
       "range": "{{octaves}} quãng tám",
+      "show": "Hiện bàn phím ảo",
       "up": "Lên một quãng tám"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Nốt đen",
       "sixteenth": "Nốt móc kép",
       "triplet": "Chùm ba"
+    },
+    "sound": {
+      "delay": "Vọng",
+      "drive": "Nhiệt",
+      "gain": "Độ lợi",
+      "label": "Âm sắc",
+      "pan": "Cân bằng",
+      "pitchMod": "Điều biến cao độ",
+      "reverb": "Phòng"
     },
     "step": "{{voice}}, bước {{step}}",
     "tabs": {

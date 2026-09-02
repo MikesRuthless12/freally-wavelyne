@@ -615,8 +615,10 @@
     "keys": {
       "board": "Virtuelle Tastatur",
       "down": "Eine Oktave tiefer",
+      "hide": "Virtuelle Tastatur ausblenden",
       "octaves": "Oktaven",
       "range": "{{octaves}} Oktaven",
+      "show": "Virtuelle Tastatur einblenden",
       "up": "Eine Oktave höher"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Viertel",
       "sixteenth": "Sechzehntel",
       "triplet": "Triole"
+    },
+    "sound": {
+      "delay": "Echo",
+      "drive": "Hitze",
+      "gain": "Pegel",
+      "label": "Klang",
+      "pan": "Panorama",
+      "pitchMod": "Tonhöhenmod.",
+      "reverb": "Raum"
     },
     "step": "{{voice}}, Schritt {{step}}",
     "tabs": {

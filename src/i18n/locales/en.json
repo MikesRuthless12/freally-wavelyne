@@ -615,8 +615,10 @@
     "keys": {
       "board": "Virtual keyboard",
       "down": "Down an octave",
+      "hide": "Hide the virtual keyboard",
       "octaves": "Octaves",
       "range": "{{octaves}} octaves",
+      "show": "Show the virtual keyboard",
       "up": "Up an octave"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Quarter note",
       "sixteenth": "Sixteenth note",
       "triplet": "Triplet"
+    },
+    "sound": {
+      "delay": "Echo",
+      "drive": "Heat",
+      "gain": "Gain",
+      "label": "Sound",
+      "pan": "Pan",
+      "pitchMod": "Pitch Mod",
+      "reverb": "Room"
     },
     "step": "{{voice}}, step {{step}}",
     "tabs": {

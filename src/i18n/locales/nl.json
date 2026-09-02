@@ -615,8 +615,10 @@
     "keys": {
       "board": "Virtueel keyboard",
       "down": "Een octaaf omlaag",
+      "hide": "Virtueel keyboard verbergen",
       "octaves": "Octaven",
       "range": "{{octaves}} octaven",
+      "show": "Virtueel keyboard tonen",
       "up": "Een octaaf omhoog"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Kwart",
       "sixteenth": "Zestiende",
       "triplet": "Triool"
+    },
+    "sound": {
+      "delay": "Echo",
+      "drive": "Hitte",
+      "gain": "Versterking",
+      "label": "Klank",
+      "pan": "Balans",
+      "pitchMod": "Toonhoogtemod.",
+      "reverb": "Ruimte"
     },
     "step": "{{voice}}, stap {{step}}",
     "tabs": {

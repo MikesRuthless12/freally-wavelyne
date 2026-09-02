@@ -199,3 +199,17 @@ export function clampStart(startNote: number, octaves: number): number {
   const clamped = Math.min(Math.max(MIN_START, startNote), Math.max(MIN_START, highest));
   return Math.floor(clamped / 12) * 12;
 }
+
+/**
+ * ⛔ **`60` → `C4`, the naming a DAW shows.**
+ *
+ * ⚠ **Sharps, never flats.** A key is one physical thing and `C#`/`D♭` are two
+ * names for it; a board that showed both would be a board a player has to read
+ * twice. Every DAW picks one, and the sharp is the one Ronin's piano roll, its
+ * scale highlighting and `Freally MIDI Master`'s keyboard already use — which
+ * matters more than the choice itself.
+ */
+export function noteName(note: number): string {
+  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  return `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
+}

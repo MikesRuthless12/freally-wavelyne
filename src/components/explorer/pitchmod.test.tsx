@@ -74,8 +74,17 @@ beforeEach(() => {
     forward: [],
   });
   usePreview.setState({ filter: '', pitchMod: null });
-  usePlugins.setState({ state: null });
-  useRack.setState({ view: { cards: [] } });
+  usePlugins.setState({ state: undefined });
+  useRack.setState({
+    view: {
+      track: null,
+      cards: [],
+      totalLatencySamples: 0,
+      totalLatencyMs: 0,
+      collapsed: false,
+      drops: [],
+    },
+  });
   useMixer.setState({ selected: null });
 });
 

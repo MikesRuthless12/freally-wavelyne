@@ -615,8 +615,10 @@
     "keys": {
       "board": "バーチャルキーボード",
       "down": "1 オクターブ下げる",
+      "hide": "バーチャルキーボードを隠す",
       "octaves": "オクターブ",
       "range": "{{octaves}} オクターブ",
+      "show": "バーチャルキーボードを表示",
       "up": "1 オクターブ上げる"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "4分音符",
       "sixteenth": "16分音符",
       "triplet": "3連符"
+    },
+    "sound": {
+      "delay": "エコー",
+      "drive": "ヒート",
+      "gain": "ゲイン",
+      "label": "音色",
+      "pan": "パン",
+      "pitchMod": "ピッチ変調",
+      "reverb": "ルーム"
     },
     "step": "{{voice}}、ステップ {{step}}",
     "tabs": {

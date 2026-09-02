@@ -615,8 +615,10 @@
     "keys": {
       "board": "Klawiatura wirtualna",
       "down": "Oktawę w dół",
+      "hide": "Ukryj klawiaturę wirtualną",
       "octaves": "Oktawy",
       "range": "{{octaves}} oktawy",
+      "show": "Pokaż klawiaturę wirtualną",
       "up": "Oktawę w górę"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Ćwierćnuta",
       "sixteenth": "Szesnastka",
       "triplet": "Triola"
+    },
+    "sound": {
+      "delay": "Echo",
+      "drive": "Ciepło",
+      "gain": "Wzmocnienie",
+      "label": "Brzmienie",
+      "pan": "Panorama",
+      "pitchMod": "Mod. wysokości",
+      "reverb": "Pomieszczenie"
     },
     "step": "{{voice}}, krok {{step}}",
     "tabs": {

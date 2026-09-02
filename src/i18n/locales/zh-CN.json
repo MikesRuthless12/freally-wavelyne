@@ -615,8 +615,10 @@
     "keys": {
       "board": "虚拟键盘",
       "down": "降低一个八度",
+      "hide": "隐藏虚拟键盘",
       "octaves": "八度",
       "range": "{{octaves}} 个八度",
+      "show": "显示虚拟键盘",
       "up": "升高一个八度"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "四分音符",
       "sixteenth": "十六分音符",
       "triplet": "三连音"
+    },
+    "sound": {
+      "delay": "回声",
+      "drive": "热度",
+      "gain": "增益",
+      "label": "音色",
+      "pan": "声像",
+      "pitchMod": "音高调制",
+      "reverb": "空间感"
     },
     "step": "{{voice}}，第 {{step}} 步",
     "tabs": {

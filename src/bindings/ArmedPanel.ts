@@ -21,4 +21,36 @@ device: string,
 /**
  * Its controls.
  */
-panel: DevicePanelView, };
+panel: DevicePanelView, 
+/**
+ * ⛔⛔ **WHETHER THIS INSTRUMENT'S PITCH CAN BE MODULATED.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"the sound-knob rack above the
+ * keyboard only needs to be visible when there are instruments that are
+ * being used that can be pitch modulated, and at no other time"*.
+ *
+ * ⚠ **This SUPERSEDES TASK-195 § 4's `noPitchMod` wording**, which asked
+ * for the knob to explain itself in words on a struck instrument. The
+ * owner's later instruction is that the rack is not drawn at all there, and
+ * the roadmap entry records the change.
+ *
+ * ⚠ **Answered by the backend, from the engine.** `secretarium::has_pitch_mod`
+ * is the one function that decides this — the same one the browser's pill
+ * narrows on — so the rack and the pill cannot disagree about whether a
+ * Marimba can be bent.
+ */
+pitchMod: boolean, 
+/**
+ * ⛔ **The armed track's own level**, in decibels.
+ *
+ * ⚠ **The TRACK's, not a fifth device parameter.** `Freally MIDI Master`'s
+ * rack carries Gain and Pan because a generator there has no mixer strip;
+ * Ronin has one, and a second gain beside it would be two controls that do
+ * the same thing and drift. So the rack draws the strip's own values and
+ * moves them through `mixer_set_gain` / `mixer_set_pan`.
+ */
+gainDb: number, 
+/**
+ * The armed track's own pan, −1 to +1.
+ */
+pan: number, };

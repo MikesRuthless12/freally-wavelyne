@@ -57,7 +57,7 @@
 
 use ronin_dsp::device::{ParamSpec, Taper, Unit};
 use ronin_project::id::DeviceId;
-use ronin_project::track::{Device, DeviceKind};
+use ronin_project::track::{Device, DeviceKind, Track};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -263,6 +263,74 @@ pub struct ArmedPanel {
     pub device: String,
     /// Its controls.
     pub panel: DevicePanelView,
+    /// ⛔⛔ **WHETHER THIS INSTRUMENT'S PITCH CAN BE MODULATED.**
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"the sound-knob rack above the
+    /// keyboard only needs to be visible when there are instruments that are
+    /// being used that can be pitch modulated, and at no other time"*.
+    ///
+    /// ⚠ **This SUPERSEDES TASK-195 § 4's `noPitchMod` wording**, which asked
+    /// for the knob to explain itself in words on a struck instrument. The
+    /// owner's later instruction is that the rack is not drawn at all there, and
+    /// the roadmap entry records the change.
+    ///
+    /// ⚠ **Answered by the backend, from the engine.** `secretarium::has_pitch_mod`
+    /// is the one function that decides this — the same one the browser's pill
+    /// narrows on — so the rack and the pill cannot disagree about whether a
+    /// Marimba can be bent.
+    pub pitch_mod: bool,
+    /// ⛔ **The armed track's own level**, in decibels.
+    ///
+    /// ⚠ **The TRACK's, not a fifth device parameter.** `Freally MIDI Master`'s
+    /// rack carries Gain and Pan because a generator there has no mixer strip;
+    /// Ronin has one, and a second gain beside it would be two controls that do
+    /// the same thing and drift. So the rack draws the strip's own values and
+    /// moves them through `mixer_set_gain` / `mixer_set_pan`.
+    pub gain_db: f32,
+    /// The armed track's own pan, −1 to +1.
+    pub pan: f32,
+}
+
+impl ArmedPanel {
+    /// ⛔⛔ **THE ARMED INSTRUMENT'S PANEL, ASSEMBLED IN ONE PLACE.**
+    ///
+    /// ⚠ **Here rather than in `main.rs`.** The Tauri binary is a thin command
+    /// layer and does not depend on `ronin-dsp`; asking the roster whether an
+    /// instrument can be pitch-modulated is this crate's business, and keeping
+    /// it here means the rack's answer and the browser pill's answer come from
+    /// the same call to the same function.
+    ///
+    /// Returns `None` for a hosted plugin and for a stock device this build does
+    /// not have — both are states the row simply draws nothing for.
+    #[must_use]
+    pub fn build(track: &Track, device: &Device, sample_rate: u32) -> Option<Self> {
+        let panel = device_panel(device, sample_rate)?;
+        Some(Self {
+            track: track.id.to_string(),
+            device: device.id.to_string(),
+            panel,
+            pitch_mod: pitch_mod_of(device),
+            // ⚠ The TRACK's own level and pan, so the rack's Gain and Pan are a
+            // view over the mixer strip rather than a second pair that drifts.
+            gain_db: track.gain_db,
+            pan: track.pan,
+        })
+    }
+}
+
+/// ⛔ **Whether a device is a factory instrument whose pitch can be modulated.**
+///
+/// ⚠ **`false` for anything that is not one**, and that is an answer rather than
+/// a gap: a hosted plugin has no engine of ours to ask, and a sampler's pitch is
+/// its sample's.
+#[must_use]
+fn pitch_mod_of(device: &Device) -> bool {
+    match &device.kind {
+        DeviceKind::Stock { type_id } => {
+            ronin_dsp::secretarium::find(type_id).is_some_and(|found| found.pitch_mod)
+        }
+        _ => false,
+    }
 }
 
 /// ⛔ **The panel for one device in a chain**, or `None`.

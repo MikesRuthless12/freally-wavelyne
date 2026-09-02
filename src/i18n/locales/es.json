@@ -615,8 +615,10 @@
     "keys": {
       "board": "Teclado virtual",
       "down": "Una octava abajo",
+      "hide": "Ocultar el teclado virtual",
       "octaves": "Octavas",
       "range": "{{octaves}} octavas",
+      "show": "Mostrar el teclado virtual",
       "up": "Una octava arriba"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Negra",
       "sixteenth": "Semicorchea",
       "triplet": "Tresillo"
+    },
+    "sound": {
+      "delay": "Eco",
+      "drive": "Calor",
+      "gain": "Ganancia",
+      "label": "Sonido",
+      "pan": "Panorámica",
+      "pitchMod": "Mod. de tono",
+      "reverb": "Sala"
     },
     "step": "{{voice}}, paso {{step}}",
     "tabs": {

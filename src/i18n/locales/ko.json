@@ -615,8 +615,10 @@
     "keys": {
       "board": "가상 건반",
       "down": "한 옥타브 아래로",
+      "hide": "가상 건반 숨기기",
       "octaves": "옥타브",
       "range": "{{octaves}} 옥타브",
+      "show": "가상 건반 표시",
       "up": "한 옥타브 위로"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "4분음표",
       "sixteenth": "16분음표",
       "triplet": "셋잇단음표"
+    },
+    "sound": {
+      "delay": "에코",
+      "drive": "히트",
+      "gain": "게인",
+      "label": "음색",
+      "pan": "팬",
+      "pitchMod": "피치 모드",
+      "reverb": "룸"
     },
     "step": "{{voice}}, 스텝 {{step}}",
     "tabs": {

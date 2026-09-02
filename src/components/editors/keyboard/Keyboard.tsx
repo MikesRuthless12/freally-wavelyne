@@ -38,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
+import { usePreferences } from '../../../state/preferences';
 
 import { MacroRow } from './MacroRow';
 
@@ -49,6 +50,7 @@ import {
   clampStart,
   keyAt,
   layout,
+  noteName,
   typedNote,
   velocityAt,
   type KeyBox,
@@ -99,16 +101,54 @@ function panic(): void {
  * a closed board and a closed roll rather than three that can drift.
  */
 export function Keyboard() {
+  const { t } = useTranslation();
   const [start, setStart] = useState(DEFAULT_START);
   const [octaves, setOctaves] = useState<OctaveRange>(DEFAULT_OCTAVES);
+  /**
+   * ⛔⛔ **SHOWN AND HIDDEN THE SAME WAY — PERSISTED, OPEN BY DEFAULT.**
+   *
+   * ▶ TASK-195 § 2, and it is how `Freally MIDI Master` carries it.
+   *
+   * ⚠ **A preference rather than component state**, because "persisted" is the
+   * requirement: a producer who closes the board means it, and reopening the
+   * project should not put it back. See `preferences.keyboardOpen` for why the
+   * default is open and why the reader is `!== false`.
+   */
+  const open = usePreferences((state) => state.keyboardOpen);
+  const update = usePreferences((state) => state.update);
+
   return (
-    <Board
-      key={`${start}:${octaves}`}
-      start={start}
-      octaves={octaves}
-      onStart={setStart}
-      onOctaves={setOctaves}
-    />
+    <div className="ronin-keys-shell" data-testid="keyboard-shell">
+      {/* ⛔ **The toggle stays whether the board is open or not.** A control
+          that disappeared with the thing it controls would leave a closed
+          keyboard with no way back — which is how a persisted "off" becomes a
+          feature the producer has lost rather than one they put away. */}
+      <button
+        type="button"
+        className="ronin-keys-toggle"
+        data-testid="keys-toggle"
+        aria-expanded={open}
+        aria-controls="ronin-virtual-keyboard"
+        title={open ? t('editor.keys.hide') : t('editor.keys.show')}
+        onClick={() => {
+          update({ keyboardOpen: !open });
+        }}
+      >
+        {t('editor.keys.board')}
+      </button>
+      {/* ⚠ **Unmounted when closed, not merely hidden.** The board's unmount
+          cleanup sends the all-notes-off, and a `display: none` board would keep
+          any held note sounding with nothing on screen left to release it. */}
+      {open && (
+        <Board
+          key={`${start}:${octaves}`}
+          start={start}
+          octaves={octaves}
+          onStart={setStart}
+          onOctaves={setOctaves}
+        />
+      )}
+    </div>
   );
 }
 
@@ -253,25 +293,29 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
   const highest = clampStart(start + 12, octaves);
 
   return (
-    <div className="ronin-keys" data-testid="virtual-keyboard">
-      {/* ⛔⛔ **THE MACRO ROW, ABOVE THE BOARD** — owner instruction,
+    <div className="ronin-keys" id="ronin-virtual-keyboard" data-testid="virtual-keyboard">
+      {/* ⛔⛔ **THE SOUND RACK, ABOVE THE BOARD** — owner instruction,
           2026-08-29: *"it needs to be above the virtual piano, so that you can
           change the [reverb, delay and drive] separately as well as the pitch
-          modulation."* ⚠ It draws nothing when the armed track has no
-          instrument, rather than four knobs that go nowhere. */}
-      {armed !== null && (
-        <MacroRow
-          params={armed.panel.params}
-          onChange={(index, value) => {
-            void callBackend('device_set_param', {
-              track: armed.track,
-              device: armed.device,
-              index,
-              value,
-            }).then(refresh);
-          }}
-        />
-      )}
+          modulation"*, and 2026-09-01: *"i want the same 'Drive', 'Reverb' pitch
+          modulation type of knobs above the virtual keyboard that 'Freally MIDI
+          Master' has"*.
+
+          ⛔ **It draws nothing unless the armed instrument's pitch can be
+          modulated** — owner, 2026-09-02. `MacroRow` owns that decision so
+          there is one place it is made; see its header. */}
+      <MacroRow
+        armed={armed}
+        onChange={(index, value) => {
+          if (armed === null) return;
+          void callBackend('device_set_param', {
+            track: armed.track,
+            device: armed.device,
+            index,
+            value,
+          }).then(refresh);
+        }}
+      />
 
       <div data-fluid-row className="ronin-keys-bar">
         <button
@@ -351,7 +395,43 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
               width: `${key.w * 100}%`,
               height: key.black ? `${BLACK_HEIGHT * 100}%` : '100%',
             }}
-          />
+          >
+            {/*
+              ⛔⛔ **THE KEY'S NAME, WITH A REAL PIANO'S CONTRAST.**
+
+              ▶ Owner instruction: *"they need to have labels on those keys as
+              well"*, and *"the black keys need to have white labels and the
+              white keys need to have black labels"*. TASK-195 § 2 asks for
+              exactly that here.
+
+              ⛔ **At the FOOT of the key**, which is the part a pressed key does
+              not hide — a name near the top is swallowed by the held state's
+              fill the moment the key goes down.
+
+              ⚠ **Which keys show one is a WIDTH question, so the CSS decides
+              it.** Every C is labelled at any size because it is the landmark a
+              player navigates by — `C4` alone tells you where you are on a board
+              of any width — and the rest appear once a key is wide enough to
+              hold two characters. A component cannot know that without measuring
+              itself every frame, and this board redraws on every pointer move.
+
+              ⚠ `aria-hidden`, because the key's own `data-note` and the board's
+              application role already carry the note for a screen reader; a
+              second announcement per key would make the board unreadable.
+            */}
+            <span
+              className="ronin-key-name"
+              // ⚠ **A data attribute, not a second class name** — the house style
+              // the key itself uses, and the one `classes.defined.test.ts` can
+              // see. A ternary over two class strings hides both from that gate
+              // and they report as orphans; the comment on the key above says
+              // so, and the first draft of this line did it anyway.
+              data-landmark={key.note % 12 === 0}
+              aria-hidden="true"
+            >
+              {noteName(key.note)}
+            </span>
+          </span>
         ))}
       </div>
     </div>

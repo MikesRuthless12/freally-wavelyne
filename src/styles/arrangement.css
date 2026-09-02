@@ -849,13 +849,49 @@
  * its gate was an e2e run on **Linux**, because the attempt that failed passed
  * on Windows and differed only in font metrics.
  * ───────────────────────────────────────────────────────────────────────── */
+/* ⛔ **The shell holds the toggle and, when open, the board.** ⚠ `flex: none`
+   for the same reason the board is: a row that grows takes its pixels from the
+   editor above it, and the velocity lane is what loses them. */
+.ronin-keys-shell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ⛔ **The toggle stays whether the board is open or not**, so a persisted
+   "closed" is a thing the producer put away rather than a feature they lost.
+   ⚠ Full width and short: it is a disclosure header, not a button in a row. */
+.ronin-keys-toggle {
+  background: none;
+  border: 0;
+  color: var(--color-text-2);
+  cursor: default;
+  font: inherit;
+  font-size: var(--text-micro);
+  padding: 0.15rem var(--space-2);
+  text-align: start;
+  width: 100%;
+}
+
+.ronin-keys-toggle:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ Open reads as open without a glyph of its own — `aria-expanded` is the
+   source of truth for the screen reader and for the paint, so the two cannot
+   disagree. */
+.ronin-keys-toggle[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
 .ronin-keys {
   display: flex;
   flex: none;
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2) var(--space-2);
-  border-top: 1px solid var(--color-border);
 }
 
 /* ⛔ The macro row, above the board. ⚠ `flex: none` for the same reason the
@@ -917,4 +953,75 @@
    the same colour as its neighbour. */
 .ronin-key[data-held='true'] {
   background: var(--color-primary);
+}
+
+/* ⛔⛔ **THE KEY'S NAME, AT THE FOOT OF THE KEY.**
+
+   ▶ Owner instruction: *"they need to have labels on those keys as well"*.
+   TASK-195 § 2.
+
+   ⚠ **The foot is the part a pressed key does not hide.** `data-held` fills the
+   key with `--color-primary`; a name near the top would disappear into it.
+
+   ⚠ **Which keys show one is decided here, not in the component.** Readability
+   is a width question, and a component cannot know its own rendered width
+   without measuring itself every frame — on a surface that redraws on every
+   pointer move. A container query is the right tool and costs nothing. */
+.ronin-key {
+  container-type: inline-size;
+}
+
+.ronin-key-name {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  pointer-events: none;
+  font-size: 8px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  /* ⛔⛔ **A REAL PIANO'S CONTRAST**, and the owner asked for exactly it:
+     *"the black keys need to have white labels and the white keys need to have
+     black labels"*.
+
+     ⚠ **`--color-text` rather than a literal black, and that is what makes it
+     survive the themes.** A white key is painted `--color-surface-2`, and
+     `--color-text` is by definition the colour that reads against the surface —
+     so it is dark where the key is light and light where the key is dark. A
+     hard-coded `#000` would be correct in one theme and invisible in the other,
+     which is the one-sided edit `tokens.css`'s own header warns about. */
+  color: var(--color-text);
+  /* Not on a white key until the board is wide — see the container query below.
+     A C overrides this, because a C is always worth the pixels. */
+  display: none;
+}
+
+/* ⛔ The landmark. Always drawn, on white and black alike — `C4` on its own
+   tells a player where they are on a board of any size. */
+.ronin-key-name[data-landmark='true'] {
+  display: block;
+  font-weight: 700;
+}
+
+/* ⚠ A black key is a third the width of a white one, so its name sits a little
+   higher and smaller — the black key is shorter and its foot is further up the
+   board. */
+.ronin-key[data-black='true'] .ronin-key-name {
+  bottom: 4px;
+  font-size: 7px;
+}
+
+/* ⚠ Once a key is wide enough to hold two characters, every key is named. */
+@container (min-width: 18px) {
+  .ronin-key-name {
+    display: block;
+  }
+}
+
+/* ⛔ **A held key's name must survive the fill.** `--color-primary` is painted
+   under it, and `--color-bg` is the token this codebase already uses for text on
+   a filled primary. */
+.ronin-key[data-held='true'] .ronin-key-name {
+  color: var(--color-bg);
 }

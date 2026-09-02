@@ -615,8 +615,10 @@
     "keys": {
       "board": "Tastiera virtuale",
       "down": "Un'ottava più in basso",
+      "hide": "Nascondi la tastiera virtuale",
       "octaves": "Ottave",
       "range": "{{octaves}} ottave",
+      "show": "Mostra la tastiera virtuale",
       "up": "Un'ottava più in alto"
     },
     "kinds": {
@@ -663,6 +665,15 @@
       "quarter": "Semiminima",
       "sixteenth": "Semicroma",
       "triplet": "Terzina"
+    },
+    "sound": {
+      "delay": "Eco",
+      "drive": "Calore",
+      "gain": "Guadagno",
+      "label": "Suono",
+      "pan": "Panoramica",
+      "pitchMod": "Mod. altezza",
+      "reverb": "Sala"
     },
     "step": "{{voice}}, passo {{step}}",
     "tabs": {
