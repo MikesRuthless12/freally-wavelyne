@@ -1195,7 +1195,18 @@ impl BowedVoice {
         // never past ~0.35 (the bow would be off the end of the fingerboard).
         let beta_base =
             (0.03 + 0.24 * cl(p.bow_position, 0.0, 1.0, 0.35) + spec.beta_bias).clamp(0.02, 0.35);
-        let vib_depth = cl(p.vibrato_depth, 0.0, 120.0, 22.0) * spec.vib_scale * CENT;
+        let vib_cents = cl(p.vibrato_depth, 0.0, 120.0, 22.0);
+        let vib_depth = vib_cents * spec.vib_scale * CENT;
+        // ⚠ **The NORMALISED depth, not the pitch ratio.** `vib_depth` above is
+        // cents turned into a frequency multiplier via `CENT` (~0.0006), so it is
+        // a tiny number by construction — scaling the amplitude tremolo by it
+        // annihilated the tremolo instead of gating it, and the frozen reference
+        // caught it: Violin fell to 0.43× and Cello to 0.09× of their measured
+        // targets. This is "how much vibrato, as a fraction of nominal": 1.0 at
+        // the 22-cent default so the reference is preserved, 0.0 when the
+        // producer turns it off, and capped at 1.0 so a 120-cent patch does not
+        // get five times the tremolo its kind was measured with.
+        let vib_amount = (vib_cents / 22.0).clamp(0.0, 1.0);
         let vib_rate = cl(p.vibrato_rate, 0.1, 12.0, 5.5);
         let damp_base = self.cutoff_hz * 2.2;
         for pl in self.players[..self.n_players].iter_mut() {
@@ -1222,7 +1233,7 @@ impl BowedVoice {
             // amplitude wobble that survives it makes the promise false.
             // `reed.rs` gates its own tremolo on `p.vibrato` for the same reason;
             // this now matches.
-            pl.vib_tremolo = spec.vib_tremolo * pl.vib_depth_jit * vib_depth;
+            pl.vib_tremolo = spec.vib_tremolo * pl.vib_depth_jit * vib_amount;
             pl.vib
                 .set_rate((vib_rate + pl.vib_rate_off).clamp(0.1, 12.0), sr);
             // Static per-player timbre variation — no two instruments or bow
@@ -1998,8 +2009,14 @@ mod zz_tremolo_gate {
             (hi - lo) / hi
         };
 
+        // ⚠ **`vibrato_depth` is CENTS, not a 0..1 knob** — 0..120, and the
+        // kind's own default is 22. Asking for `1.0` here asks for one cent of
+        // vibrato, which is indistinguishable from off, and this assertion read
+        // as a bug in the fix rather than a bug in its own units. The honest
+        // "on" position is whatever the kind ships with.
+        let nominal = BowedParams::for_kind(BowedKind::Erhu).vibrato_depth;
         let quiet = render(0.0);
-        let loud = render(1.0);
+        let loud = render(nominal);
         assert!(
             quiet < 0.10,
             "vibrato_depth 0.0 still swells by {:.1}% of peak — the knob's left \
@@ -2008,7 +2025,7 @@ mod zz_tremolo_gate {
         );
         assert!(
             loud > quiet,
-            "vibrato_depth 1.0 ({:.3}) should swell more than 0.0 ({:.3})",
+            "vibrato_depth {nominal} ({:.3}) should swell more than 0.0 ({:.3})",
             loud,
             quiet
         );
