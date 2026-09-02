@@ -26,6 +26,29 @@ use ts_rs as _;
 
 const RATE: f64 = 48_000.0;
 
+/// ⛔⛔ **HOW MANY INSTRUMENTS ARE RENDERED AT ONCE.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my cargo
+/// tests for optimal runtime to ensure that my tests only take as long as they
+/// need to, and do it without sharding"*.
+///
+/// ⚠ **Measured before it was changed** (the roadmap's own rule): this file was
+/// **383 seconds** on a 32-core machine, and all of it was one test rendering
+/// 248 instruments one after another. libtest runs *tests* in parallel and there
+/// were two, so 31 cores sat idle for six minutes.
+///
+/// ⛔ **`std::thread::scope`, not a dependency.** The work is embarrassingly
+/// parallel — each instrument builds its own device and renders into its own
+/// buffer, sharing nothing — so a scoped thread per chunk needs no `rayon`, no
+/// new entry in the dependency graph and no `cargo deny` conversation.
+///
+/// ⚠ **This is not sharding.** Sharding splits a suite across *runs* and hides
+/// what any one run covers; this renders the same 248 instruments in the same
+/// test and asserts on all of them. Nothing is skipped and nothing is deferred.
+fn lanes() -> usize {
+    std::thread::available_parallelism().map_or(4, std::num::NonZeroUsize::get)
+}
+
 /// Render one of them the way the browser's preview would.
 fn render(type_id: &str, note: u8, hold_ms: u32, tail_ms: u32) -> audition::Rendered {
     let mut device = ronin_dsp::registry::build(type_id, RATE, 512)
@@ -51,15 +74,39 @@ fn every_one_of_them_builds_and_makes_a_sound() {
         all.len()
     );
 
-    let mut silent = Vec::new();
-    for instrument in &all {
-        // ⚠ Held briefly and left to ring: a struck voice says everything in
-        // its tail, and a bowed one needs the bow to have started.
-        let rendered = render(&instrument.id, instrument.note, 100, 150);
-        if rendered.raw_peak <= 1e-4 {
-            silent.push(format!("{} ({})", instrument.name, instrument.id));
-        }
-    }
+    // ⛔ **Rendered across every core**, in chunks, and the findings gathered
+    // afterwards — see [`lanes`] for why and for what this is not.
+    let lanes = lanes().min(all.len().max(1));
+    let per_lane = all.len().div_ceil(lanes);
+    let mut silent: Vec<String> = std::thread::scope(|scope| {
+        let handles: Vec<_> = all
+            .chunks(per_lane)
+            .map(|chunk| {
+                scope.spawn(move || {
+                    let mut found = Vec::new();
+                    for instrument in chunk {
+                        // ⚠ Held briefly and left to ring: a struck voice says
+                        // everything in its tail, and a bowed one needs the bow
+                        // to have started.
+                        let rendered = render(&instrument.id, instrument.note, 100, 150);
+                        if rendered.raw_peak <= 1e-4 {
+                            found.push(format!("{} ({})", instrument.name, instrument.id));
+                        }
+                    }
+                    found
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| handle.join().expect("a render lane panicked"))
+            .collect()
+    });
+    // ⚠ **Sorted, so the failure message is stable.** Without it the order
+    // depends on which lane finished first, and two runs of the same broken tree
+    // print two different lists.
+    silent.sort();
+
     assert!(
         silent.is_empty(),
         "⛔ {} of {} Secretarium instruments render SILENCE on a track:\n  {}",

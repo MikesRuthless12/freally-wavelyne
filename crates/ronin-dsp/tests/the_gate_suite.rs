@@ -167,8 +167,23 @@ fn every_device_survives_every_block_size_at_every_extreme() {
     // green against a device that does nothing: the output must be finite AND
     // the device must have been given a real signal to work on.
     let input = signal(LONGEST);
-    let mut checked = 0_usize;
-    for spec in built() {
+    // ⛔ **Across every core, one lane per group of devices** — see
+    // `testing::in_parallel` for why this is not sharding. ⚠ Each device builds
+    // its own instance and renders into its own buffer, so the lanes share
+    // nothing but the read-only input signal.
+    // ⚠ **One unit per (device, block size), not per device.** The roster is
+    // wildly uneven — a convolution reverb with twenty controls costs a hundred
+    // times what a gain stage does — and splitting each device's four block sizes
+    // into their own units gives the work-stealing cursor four times the
+    // granularity to even that out with.
+    let units: Vec<(&'static ronin_dsp::device::DeviceSpec, usize)> = built()
+        .into_iter()
+        .flat_map(|spec| BLOCKS.iter().map(move |block| (spec, *block)))
+        .collect();
+
+    let counts = ronin_dsp::testing::in_parallel(&units, |(spec, block)| {
+        let block = *block;
+        let mut checked = 0_usize;
         // ⛔⛔ **ONE DEVICE PER BLOCK SIZE, NOT ONE PER SETTING.**
         //
         // ▶ **Building a device is not what this gate is about.** It asserts a
@@ -183,34 +198,34 @@ fn every_device_survives_every_block_size_at_every_extreme() {
         // ⚠ **Every setting is still visited at every block size**, in the same
         // order, and each is still `reset` before it renders — so a device that
         // breaks on a control change is still caught.
-        for block in BLOCKS {
-            let Some(mut device) = registry::build(spec.type_id, GATE_RATE, block) else {
-                panic!("{} is built and did not build", spec.type_id);
-            };
-            let input = &input[..frames_for(block)];
-            for (index, param) in spec.params.iter().enumerate() {
-                for value in [param.min, param.default, param.max] {
-                    device.set_param(index, value);
-                    device.reset();
-                    let out = render(device.as_mut(), input, block);
-                    assert_eq!(out.len(), input.len(), "{} at {block}", spec.type_id);
-                    assert!(
-                        out.iter().all(|sample| sample.is_finite()),
-                        "{} produced something that is not a number with {} at {value}",
-                        spec.type_id,
-                        param.id
-                    );
-                    checked += 1;
-                }
-                // ⚠ **Put back to its default before the next control moves**,
-                // so each pass is one control away from the defaults — which is
-                // what `at_extreme` used to give by rebuilding.
-                device.set_param(index, param.default);
+        let Some(mut device) = registry::build(spec.type_id, GATE_RATE, block) else {
+            panic!("{} is built and did not build", spec.type_id);
+        };
+        let input = &input[..frames_for(block)];
+        for (index, param) in spec.params.iter().enumerate() {
+            for value in [param.min, param.default, param.max] {
+                device.set_param(index, value);
+                device.reset();
+                let out = render(device.as_mut(), input, block);
+                assert_eq!(out.len(), input.len(), "{} at {block}", spec.type_id);
+                assert!(
+                    out.iter().all(|sample| sample.is_finite()),
+                    "{} produced something that is not a number with {} at {value}",
+                    spec.type_id,
+                    param.id
+                );
+                checked += 1;
             }
+            // ⚠ **Put back to its default before the next control moves**, so
+            // each pass is one control away from the defaults — which is what
+            // `at_extreme` used to give by rebuilding.
+            device.set_param(index, param.default);
         }
-    }
+        Some(checked)
+    });
     // ⛔ **The presence half.** A suite that walked an empty roster would pass
     // every assertion above without running a single device.
+    let checked: usize = counts.iter().sum();
     assert!(
         checked > 1_000,
         "the suite only ran {checked} combinations, which is not the roster"
@@ -381,24 +396,20 @@ fn every_device_renders_the_same_thing_twice() {
     // would pass this trivially, so the output must differ from the input for
     // at least one device and must not be silent for any.
     let input = signal(LONGEST);
-    let mut changed = 0_usize;
-    for spec in built() {
+    // ⚠ Across every core — each device builds two of its own and compares them,
+    // sharing nothing but the read-only input. See `testing::in_parallel`.
+    let changed: usize = ronin_dsp::testing::in_parallel(&built(), |spec| {
         if spec.domain == Domain::Note {
-            continue;
+            return None;
         }
-        let Some(mut first) = registry::build(spec.type_id, GATE_RATE, 512) else {
-            continue;
-        };
-        let Some(mut second) = registry::build(spec.type_id, GATE_RATE, 512) else {
-            continue;
-        };
+        let mut first = registry::build(spec.type_id, GATE_RATE, 512)?;
+        let mut second = registry::build(spec.type_id, GATE_RATE, 512)?;
         let a = render(first.as_mut(), &input, 128);
         let b = render(second.as_mut(), &input, 128);
         assert_eq!(a, b, "{} rendered two different takes", spec.type_id);
-        if a != input {
-            changed += 1;
-        }
-    }
+        (a != input).then_some(())
+    })
+    .len();
     assert!(
         changed > 30,
         "only {changed} devices changed their input, which is not a roster of effects"

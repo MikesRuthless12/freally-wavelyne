@@ -77,25 +77,44 @@ fn main() {
 
     let all = secretarium::all();
     let started = Instant::now();
-    let mut bytes = 0u64;
-    let mut slowest = (0.0f64, String::new());
 
-    for instrument in &all {
+    // ⛔⛔ **ACROSS EVERY CORE**, because `ci:local` runs this on every pass.
+    //
+    // ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my
+    // cargo tests for optimal runtime"*. ⚠ Measured first: **168 seconds**
+    // serially for 248 instruments, on a machine with 32 cores — and it is a
+    // gate, so every `npm run ci:local` paid all of it.
+    //
+    // ⚠ **Each instrument renders into its own buffer and writes its own file.**
+    // Nothing is shared, so this is `testing::in_parallel` — the same
+    // work-stealing cursor the gate suite uses, for the same reason: the roster
+    // is uneven, and static chunks leave one lane holding the expensive voices
+    // while the rest idle.
+    let baked = ronin_dsp::testing::in_parallel(&all, |instrument| {
         let t = Instant::now();
         let samples = render(instrument);
         let ms = t.elapsed().as_secs_f64() * 1000.0;
-        if ms > slowest.0 {
-            slowest = (ms, instrument.name.to_owned());
-        }
         let path = root.join(format!("{}.wav", instrument.id));
         match write_wav(&path, &samples) {
-            Ok(n) => bytes += n,
+            Ok(n) => Some((n, ms, instrument.name)),
             Err(why) => {
                 eprintln!("⛔ cannot write {}: {why}", path.display());
                 std::process::exit(1);
             }
         }
-    }
+    });
+
+    let bytes: u64 = baked.iter().map(|(n, _, _)| n).sum();
+    // ⚠ The slowest is still reported — it is how a voice that has become
+    // expensive gets noticed — but it is now the slowest *render*, not the
+    // slowest position in a queue.
+    let slowest = baked.iter().fold((0.0f64, ""), |worst, (_, ms, name)| {
+        if *ms > worst.0 {
+            (*ms, name)
+        } else {
+            worst
+        }
+    });
 
     let secs = started.elapsed().as_secs_f64();
     println!("baked {} one-shots in {secs:.1}s", all.len());

@@ -124,7 +124,23 @@ const GATES = [
     command: 'cargo',
     args: ['clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
   },
-  { id: 'cargo-test', title: 'cargo test', command: 'cargo', args: ['test', '--workspace'] },
+  {
+    id: 'cargo-test',
+    title: 'cargo test',
+    command: 'node',
+    args: ['scripts/cargo-test-parallel.mjs'],
+    // ⛔⛔ **THE SAME TESTS, RUN CONCURRENTLY — NOT A SUBSET.**
+    //
+    // ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my
+    // cargo tests for optimal runtime ... without sharding"*. ⚠ `libtest`
+    // parallelises the tests *inside* one binary and cargo runs the **binaries
+    // one at a time**, so this workspace's sixty-nine of them left a 32-core
+    // machine mostly idle. **417 s → 166 s**, every binary, every test, one
+    // invocation, and a non-zero exit if any of them fails.
+    //
+    // ⚠ **Not sharding**, and the script's header says why at length: nothing
+    // is split across runs and nothing is skipped.
+  },
   {
     id: 'bindings',
     title: 'ts-rs bindings drift',
