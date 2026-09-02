@@ -255,8 +255,12 @@ mod tests {
         // *"produces valid-but-garbled frames at the top bitrate"*. Choosing a
         // bitrate its quality path is tuned for costs nothing, and this pins the
         // choice so a later "let's ship 320" is a decision rather than an edit.
+        // ⚠ The `assert_eq!` is the pin. A second `assert!(MIX_KBPS < 320)`
+        // beside it reads like a bound and is not one — both sides are
+        // constants, so it can never fail and clippy says so. The reason 320 is
+        // wrong lives in `MIX_KBPS`'s own doc comment, where somebody changing
+        // it will read it.
         assert_eq!(MIX_KBPS, 192);
-        assert!(MIX_KBPS < 320);
     }
 
     #[test]
