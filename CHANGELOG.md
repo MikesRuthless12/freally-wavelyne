@@ -329,6 +329,23 @@ is right for a comparison anyway, and is what every sample library does — and
 current state and fails the day somebody calibrates them, which is the reminder
 to update this table.
 
+### Changed — the generators are Freally MIDI Master's, not Ronin's (Phase 8)
+
+⛔ **Ronin carries no generation code, and the `engine` crate is gone.** It had
+been an empty placeholder in the workspace since the first commit, waiting to be
+filled in by an import that is no longer going to happen.
+
+▶ Freally MIDI Master ships as a **stock hosted plugin** instead, so its
+generators arrive through the plugin boundary Phase 6 already built — VST 3 and
+CLAP, out of process.
+
+⚠ **Why one source of truth beats a self-contained build here.** Vendoring the
+engine would have meant a byte-for-byte copy held in place by a fork gate, a
+re-sync whenever the upstream moved, and another product's source living in two
+repositories. The two products have to agree — the same seed and the same style
+must give the same arrangement in both — and a copy is the thing that eventually
+stops agreeing.
+
 ### Added — Ronin's own devices (Phase 7)
 
 ⛔⛔ **SIXTY-NINE OF THE SEVENTY-FIVE ARE BUILT**, including all twenty-eight
