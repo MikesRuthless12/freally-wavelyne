@@ -718,6 +718,12 @@
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
     "title": "Licentieovereenkomst"
   },
+  "explorer": {
+    "back": "Terug",
+    "forward": "Vooruit",
+    "categories": "Categorieën",
+    "location": "Locatie"
+  },
   "folders": {
     "filter": "Deze map filteren",
     "noMatch": "Hier komt niets overeen met “{{filter}}”.",

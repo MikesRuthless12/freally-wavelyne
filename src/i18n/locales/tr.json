@@ -718,6 +718,12 @@
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
     "title": "Lisans sözleşmesi"
   },
+  "explorer": {
+    "back": "Geri",
+    "forward": "İleri",
+    "categories": "Kategoriler",
+    "location": "Konum"
+  },
   "folders": {
     "filter": "Bu klasörü süz",
     "noMatch": "Burada “{{filter}}” ile eşleşen bir şey yok.",

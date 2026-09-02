@@ -718,6 +718,12 @@
     "scrollToEnd": "Read to the end to continue.",
     "title": "Licence agreement"
   },
+  "explorer": {
+    "back": "Back",
+    "forward": "Forward",
+    "categories": "Categories",
+    "location": "Location"
+  },
   "folders": {
     "filter": "Filter this folder",
     "noMatch": "Nothing here matches “{{filter}}”.",

@@ -1,0 +1,57 @@
+/*
+ * The File Explorer — EXP-02 onward.
+ *
+ * ⛔ **The bar is a location, not a toolbar.** `build-explorer-prompts.md` § 0:
+ * the two arrows and the name between them are how a producer moves between
+ * places. The name takes the middle because two arrows with nothing between them
+ * do not say where you are.
+ */
+
+.ronin-explorer-bar {
+  display: grid;
+  /* ⚠ The arrows take exactly what they need and the name takes the rest, so a
+     long folder name grows into the space instead of pushing an arrow off. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ronin-explorer-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ronin-explorer-arrow:hover:not(:disabled) {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+/* ⛔ **Disabled, not hidden** — § 2 rule 4. It stays in place and stays the same
+   size, so the name between the arrows never shifts when an end is reached. */
+.ronin-explorer-arrow:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+}
+
+.ronin-explorer-where {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+}

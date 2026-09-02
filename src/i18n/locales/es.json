@@ -718,6 +718,12 @@
     "scrollToEnd": "Lee hasta el final para continuar.",
     "title": "Acuerdo de licencia"
   },
+  "explorer": {
+    "back": "Atrás",
+    "forward": "Adelante",
+    "categories": "Categorías",
+    "location": "Ubicación"
+  },
   "folders": {
     "filter": "Filtrar esta carpeta",
     "noMatch": "Aquí no hay nada que coincida con «{{filter}}».",

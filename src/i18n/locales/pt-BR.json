@@ -718,6 +718,12 @@
     "scrollToEnd": "Leia até o fim para continuar.",
     "title": "Contrato de licença"
   },
+  "explorer": {
+    "back": "Voltar",
+    "forward": "Avançar",
+    "categories": "Categorias",
+    "location": "Local"
+  },
   "folders": {
     "filter": "Filtrar esta pasta",
     "noMatch": "Nada aqui corresponde a “{{filter}}”.",

@@ -718,6 +718,12 @@
     "scrollToEnd": "続けるには最後まで読んでください。",
     "title": "使用許諾契約"
   },
+  "explorer": {
+    "back": "戻る",
+    "forward": "進む",
+    "categories": "カテゴリ",
+    "location": "場所"
+  },
   "folders": {
     "filter": "このフォルダーを絞り込む",
     "noMatch": "「{{filter}}」に一致するものはここにありません。",

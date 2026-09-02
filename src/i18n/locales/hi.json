@@ -718,6 +718,12 @@
     "scrollToEnd": "जारी रखने के लिए अंत तक पढ़ें।",
     "title": "लाइसेंस अनुबंध"
   },
+  "explorer": {
+    "back": "पीछे",
+    "forward": "आगे",
+    "categories": "श्रेणियाँ",
+    "location": "स्थान"
+  },
   "folders": {
     "filter": "इस फ़ोल्डर को छानें",
     "noMatch": "यहाँ “{{filter}}” से कुछ मेल नहीं खाता।",

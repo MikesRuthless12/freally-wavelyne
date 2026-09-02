@@ -718,6 +718,12 @@
     "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
     "title": "Perjanjian lisensi"
   },
+  "explorer": {
+    "back": "Kembali",
+    "forward": "Maju",
+    "categories": "Kategori",
+    "location": "Lokasi"
+  },
   "folders": {
     "filter": "Saring folder ini",
     "noMatch": "Tidak ada di sini yang cocok dengan “{{filter}}”.",

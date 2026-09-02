@@ -718,6 +718,12 @@
     "scrollToEnd": "اقرأ حتى النهاية للمتابعة.",
     "title": "اتفاقية الترخيص"
   },
+  "explorer": {
+    "back": "رجوع",
+    "forward": "تقدّم",
+    "categories": "الفئات",
+    "location": "الموقع"
+  },
   "folders": {
     "filter": "تصفية هذا المجلد",
     "noMatch": "لا شيء هنا يطابق «{{filter}}».",

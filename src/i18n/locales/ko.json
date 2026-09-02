@@ -718,6 +718,12 @@
     "scrollToEnd": "계속하려면 끝까지 읽으세요.",
     "title": "라이선스 계약"
   },
+  "explorer": {
+    "back": "뒤로",
+    "forward": "앞으로",
+    "categories": "카테고리",
+    "location": "위치"
+  },
   "folders": {
     "filter": "이 폴더 걸러내기",
     "noMatch": "여기에 “{{filter}}”와 맞는 것이 없습니다.",

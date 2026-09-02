@@ -718,6 +718,12 @@
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
     "title": "Umowa licencyjna"
   },
+  "explorer": {
+    "back": "Wstecz",
+    "forward": "Dalej",
+    "categories": "Kategorie",
+    "location": "Lokalizacja"
+  },
   "folders": {
     "filter": "Filtruj ten folder",
     "noMatch": "Nic tutaj nie pasuje do „{{filter}}”.",

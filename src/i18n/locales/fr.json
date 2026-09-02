@@ -718,6 +718,12 @@
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
     "title": "Contrat de licence"
   },
+  "explorer": {
+    "back": "Retour",
+    "forward": "Suivant",
+    "categories": "Catégories",
+    "location": "Emplacement"
+  },
   "folders": {
     "filter": "Filtrer ce dossier",
     "noMatch": "Rien ici ne correspond à « {{filter}} ».",
