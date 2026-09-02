@@ -49,6 +49,25 @@ async function open(): Promise<void> {
   await waitFor(() => {
     expect(screen.getByTestId('rewind-slider')).toBeInTheDocument();
   });
+  // ⛔⛔ **AND THE MOMENTS, WHICH ARRIVE IN A LATER UPDATE THAN THE SLIDER.**
+  //
+  // ⚠ Waiting only for the slider made `draws a mark per moment in the session`
+  // **flaky**: it passed alone and failed inside the full 68-file run, because
+  // the panel opens before the log has been read and the marks are painted a
+  // tick after the control that scrubs them. Under load that gap widens.
+  //
+  // ⛔ **Wait for what the tests actually assert on.** A helper that settles on a
+  // different element than the assertions read is a race the assertions cannot
+  // see — and an intermittent red is worse than a steady one, because it teaches
+  // people to re-run rather than to look.
+  //
+  // ⚠ **The COUNT, not a mark**, because one test opens a session with no
+  // history at all and legitimately has no marks to wait for. The count is
+  // painted from the same update the marks are, and it is there either way — so
+  // it settles the race without assuming what is in the log.
+  await waitFor(() => {
+    expect(screen.getByTestId('rewind-count').textContent ?? '').not.toBe('');
+  });
 }
 
 describe('session rewind', () => {

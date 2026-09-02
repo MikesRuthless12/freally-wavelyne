@@ -21,12 +21,12 @@
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ArmedPanel } from '../../../bindings/ArmedPanel';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import '../../../i18n';
-import { DEFAULTS, usePreferences } from '../../../state/preferences';
+import { DEFAULTS, resetPreferencesForTest, usePreferences } from '../../../state/preferences';
 
 import { Keyboard } from './Keyboard';
 import { MacroRow } from './MacroRow';
@@ -41,6 +41,15 @@ vi.mock('../../../lib/backend', () => ({
   // did that: eight green tests beside five unhandled `TypeError`s that were
   // the mock's fault and not the component's.
   callBackendResult: vi.fn(() => Promise.resolve({})),
+  // ⛔⛔ **`hasBackend` TOO, AND LEAVING IT OUT FAILED CI WHILE EVERY TEST
+  // PASSED.** Writing a preference schedules a **debounced** write, and that
+  // timer fires after this file's environment is torn down. `write()` calls
+  // `hasBackend()`, which on a mocked module with no such export throws — so
+  // vitest reported *933 passed, 1 error* and exited **1**.
+  //
+  // ⚠ It was invisible locally because the error lands after the run's summary.
+  // `ci:local` caught it, which is the difference the runner exists for.
+  hasBackend: vi.fn(() => false),
 }));
 
 /** One of the instrument's own controls, with the fields the rack reads. */
@@ -96,6 +105,13 @@ function armed(pitchMod = true): ArmedPanel {
 
 beforeEach(() => {
   usePreferences.setState({ ...DEFAULTS, loaded: true, update: usePreferences.getState().update });
+});
+
+afterEach(() => {
+  // ⛔ **Cancels the debounced write**, which is the other half of the fix
+  // above: a timer still pending when the environment goes away is a task this
+  // file started and did not finish, and vitest is right to call that an error.
+  resetPreferencesForTest();
 });
 
 describe('the virtual keyboard', () => {
