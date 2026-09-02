@@ -20,6 +20,25 @@ your plugins *and* has its own — and the rung is **not tagged yet**: it wants
 `REL-0.3.0`, the end-to-end release build, first. `v0.2.0` and `v0.2.5` are
 still untagged behind it.
 
+### Changed — the generators are Freally MIDI Master's, not Ronin's (Phase 8)
+
+⛔ **Ronin carries no generation code.** Freally MIDI Master ships as a **stock
+hosted plugin**, and its generators arrive through the plugin boundary Phase 6
+already built — VST 3 and CLAP, out of process.
+
+▶ An earlier pass vendored that engine into this repository as a byte-for-byte
+copy — 2 739 files and 706 670 lines of source, dataset and golden snapshots,
+with a fork gate to keep the copy identical to its upstream. It was reverted the
+same day, together with the `engine` crate stub that had been a workspace member
+since the first commit.
+
+⚠ **The trade, on the record.** The copy bought a build that needed nothing
+beside it, and cost a re-sync ritual, a fork gate, and another product's source
+living in two places. One source of truth is worth more than a standalone build
+here, because the two products must agree: the same seed and the same style have
+to give the same arrangement in both, and a copy is the thing that eventually
+stops being one.
+
 ### Added — Ronin's own devices (Phase 7)
 
 ⛔⛔ **ALL TWENTY-EIGHT CORE EFFECTS ARE BUILT**, eleven of the sixteen note
