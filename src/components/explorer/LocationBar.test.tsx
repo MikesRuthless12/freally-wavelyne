@@ -54,7 +54,12 @@ const forwardButton = () => screen.getByRole('button', { name: /forward/i });
 describe('rule 4 — both arrows are always drawn, disabled at the ends', () => {
   it('draws both at home and disables both', () => {
     render(
-      <LocationBar history={initialHistory()} name="Categories" onBack={vi.fn()} onForward={vi.fn()} />,
+      <LocationBar
+        history={initialHistory()}
+        name="Categories"
+        onBack={vi.fn()}
+        onForward={vi.fn()}
+      />,
     );
     // ⛔ Present, not absent. A control that appears and disappears is one a
     // producer has to look for twice.
@@ -65,7 +70,12 @@ describe('rule 4 — both arrows are always drawn, disabled at the ends', () => 
   it('does not call its handler when disabled', () => {
     const onBack = vi.fn();
     render(
-      <LocationBar history={initialHistory()} name="Categories" onBack={onBack} onForward={vi.fn()} />,
+      <LocationBar
+        history={initialHistory()}
+        name="Categories"
+        onBack={onBack}
+        onForward={vi.fn()}
+      />,
     );
     fireEvent.click(backButton());
     expect(onBack).not.toHaveBeenCalled();
@@ -75,7 +85,12 @@ describe('rule 4 — both arrows are always drawn, disabled at the ends', () => 
 describe('rule 6 — the pane names where it is, between the two arrows', () => {
   it('shows the destination name and announces it', () => {
     render(
-      <LocationBar history={initialHistory()} name="Categories" onBack={vi.fn()} onForward={vi.fn()} />,
+      <LocationBar
+        history={initialHistory()}
+        name="Categories"
+        onBack={vi.fn()}
+        onForward={vi.fn()}
+      />,
     );
     const readout = screen.getByTestId('explorer-location');
     expect(readout).toHaveTextContent('Categories');

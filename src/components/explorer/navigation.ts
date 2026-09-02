@@ -23,7 +23,7 @@
  * list only ever grows: a producer clicking between two folders for an hour
  * would otherwise carry every visit.
  */
-export const HISTORY_LIMIT = 50
+export const HISTORY_LIMIT = 50;
 
 /**
  * The four categories of § 1, in the alphabetical order they are shown in.
@@ -34,17 +34,17 @@ export const HISTORY_LIMIT = 50
  * compressor — and `midi-effects` is `Category::NoteEffect`, because that is
  * what every DAW calls them.
  */
-export type DeviceCategoryId = 'audio-effects' | 'instruments' | 'midi-effects' | 'plug-ins'
+export type DeviceCategoryId = 'audio-effects' | 'instruments' | 'midi-effects' | 'plug-ins';
 
 /** One of three places the pane can be. */
 export type Destination =
   | { kind: 'categories' }
   | { kind: 'folder'; rootId: string }
-  | { kind: 'category'; category: DeviceCategoryId }
+  | { kind: 'category'; category: DeviceCategoryId };
 
 export interface History {
-  readonly entries: readonly Destination[]
-  readonly cursor: number
+  readonly entries: readonly Destination[];
+  readonly cursor: number;
 }
 
 /**
@@ -53,25 +53,33 @@ export interface History {
  * object said so.
  */
 export const sameDestination = (a: Destination, b: Destination): boolean => {
-  if (a.kind !== b.kind) return false
-  if (a.kind === 'folder' && b.kind === 'folder') return a.rootId === b.rootId
-  if (a.kind === 'category' && b.kind === 'category') return a.category === b.category
-  return true
-}
+  if (a.kind !== b.kind) return false;
+  if (a.kind === 'folder' && b.kind === 'folder') return a.rootId === b.rootId;
+  if (a.kind === 'category' && b.kind === 'category') return a.category === b.category;
+  return true;
+};
 
 export const initialHistory = (): History => ({
   entries: [{ kind: 'categories' }],
   cursor: 0,
-})
+});
 
-export const current = (h: History): Destination => h.entries[h.cursor]
+/**
+ * ⛔ **Falls back to home rather than to `undefined`.** `noUncheckedIndexedAccess`
+ * is on, and it is right to be: the cursor and the array are two values that
+ * must agree, and the bound in `navigate` is exactly where they could stop
+ * agreeing. ⚠ Home is the honest answer to "where am I?" when the history has
+ * been corrupted — `undefined` is how a missing value becomes a crash three
+ * components away, which `preferences.ts` already says at length.
+ */
+export const current = (h: History): Destination => h.entries[h.cursor] ?? { kind: 'categories' };
 
-export const atCategories = (h: History): boolean => current(h).kind === 'categories'
+export const atCategories = (h: History): boolean => current(h).kind === 'categories';
 
 /** Rule 4 — always answerable, so the arrow can be disabled rather than removed. */
-export const canGoBack = (h: History): boolean => h.cursor > 0
+export const canGoBack = (h: History): boolean => h.cursor > 0;
 
-export const canGoForward = (h: History): boolean => h.cursor < h.entries.length - 1
+export const canGoForward = (h: History): boolean => h.cursor < h.entries.length - 1;
 
 /**
  * Go somewhere.
@@ -86,20 +94,20 @@ export const canGoForward = (h: History): boolean => h.cursor < h.entries.length
  * right arrow sends the producer somewhere they have never been.
  */
 export const navigate = (h: History, to: Destination): History => {
-  if (sameDestination(current(h), to)) return h
+  if (sameDestination(current(h), to)) return h;
 
-  const kept = h.entries.slice(0, h.cursor + 1)
-  const entries = [...kept, to]
+  const kept = h.entries.slice(0, h.cursor + 1);
+  const entries = [...kept, to];
 
   // ⛔ **Rule 5, and the cursor moves with the window.** Dropping the oldest
   // without adjusting the cursor walks it off the end and Back stops working —
   // the bound is why `cursor` is stored rather than derived from the length.
-  const overflow = Math.max(0, entries.length - HISTORY_LIMIT)
+  const overflow = Math.max(0, entries.length - HISTORY_LIMIT);
   return {
     entries: overflow > 0 ? entries.slice(overflow) : entries,
     cursor: entries.length - 1 - overflow,
-  }
-}
+  };
+};
 
 /**
  * ⛔ **Rule 1 — the cursor moves and the entries do not.** This is the whole
@@ -108,7 +116,7 @@ export const navigate = (h: History, to: Destination): History => {
  * you were last."*
  */
 export const goBack = (h: History): History =>
-  canGoBack(h) ? { entries: h.entries, cursor: h.cursor - 1 } : h
+  canGoBack(h) ? { entries: h.entries, cursor: h.cursor - 1 } : h;
 
 export const forward = (h: History): History =>
-  canGoForward(h) ? { entries: h.entries, cursor: h.cursor + 1 } : h
+  canGoForward(h) ? { entries: h.entries, cursor: h.cursor + 1 } : h;
