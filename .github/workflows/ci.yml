@@ -21,20 +21,107 @@
 # "CI is green", which is the only thing step 7 of THE DEFINITION OF DONE is
 # for.
 #
-# ⚠ Step 7 is `npm run ci:local` on your machine. Step 11 is this file, green,
-# on all three operating systems. Same gates, different environments, and the
-# second one is what closes a phase.
+# ══════════════════════════════════════════════════════════════════════════════
+# ⛔⛔ THIS REPOSITORY IS PRIVATE, AND THAT IS WHAT SHAPES THE FILE BELOW.
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# ▶ Owner instruction, 2026-09-02: *"cut down the github ci to as little as
+# possible, but keep the essentials for testing because you only get 2,000
+# minutes for ci/month with a private repo"*.
+#
+# ⚠ **A public repository bills nothing.** GitHub's own `/timing` endpoint
+# returned `total_ms: 0` for UBUNTU, WINDOWS and MACOS on every run this project
+# ever made. The moment it went private that stopped being true, and the shape
+# that was free became a shape that buys **five runs a month**:
+#
+# | Job (measured, 5-run mean) | Wall | × | Billed |
+# |---|---:|---:|---:|
+# | quality · macos | 16.0 | **10** | **159.6** |
+# | release · macos | 9.2 | **10** | **91.8** |
+# | quality · windows | 25.4 | **2** | **50.8** |
+# | release · windows | 11.6 | **2** | **23.1** |
+# | quality · ubuntu | 19.6 | 1 | 19.6 |
+# | e2e · macos | 1.9 | **10** | **19.4** |
+# | release · ubuntu | 8.4 | 1 | 8.4 |
+# | e2e · windows | 2.6 | **2** | 5.2 |
+# | e2e · ubuntu | 2.3 | 1 | 2.3 |
+# | supply chain | 0.6 | 1 | 0.6 |
+# | **TOTAL** | **107 min real** | | **381 billed** |
+#
+# ⛔ **macOS was 71% of the bill and 15% of the wall clock.** The multiplier, not
+# the work, is the cost — which is why the fix is *where* jobs run rather than
+# *what* they check.
+#
+# ## The three tiers, and why each one sits where it does
+#
+# | Tier | Runs on | When | Billed |
+# |---|---|---|---:|
+# | `gates · windows` | ⛔ **self-hosted** | every push | **0** |
+# | `gates · linux` + `supply chain` | hosted `ubuntu-latest` (1×) | every push | ~20 |
+# | `sweep · macos` + `release · *` | hosted | ⛔ **tags and dispatch only** | ~280 |
+#
+# ⛔ **Self-hosted runners are free and do not consume the quota.** GitHub's
+# billing documentation: *"GitHub Actions usage is free for self-hosted runners
+# and for public repositories that use standard GitHub-hosted runners."* ⚠ A
+# $0.002/min platform charge for self-hosted usage on private repositories WAS
+# announced for 2026-03-01 and then **postponed** — *"we are postponing the
+# announced billing change for self-hosted GitHub Actions"*. Re-read the
+# changelog before assuming this line is still free; the announcement is only
+# withdrawn, not cancelled.
+#
+# ⛔⛔ **AND WHY LINUX IS *NOT* SELF-HOSTED, WHICH IS THE DELIBERATE PART.**
+#
+# ⚠ It would be free too, and it is still hosted, for two reasons:
+#
+# 1. **The clean room.** `externalBin` is this project's own scar — `ci:local`
+#    went green on all eighteen gates while all three `quality` jobs failed on
+#    CI, because the machine that wrote the declaration had a sidecar left
+#    behind by an earlier manual run. ⛔ **A self-hosted runner is that machine.**
+#    One environment per run that is not the owner's desk is what catches the
+#    class of bug this repository has been bitten by more than once, and Linux at
+#    1× is the cheapest place to buy it.
+# 2. **16 GB.** Docker's WSL2 VM already holds 8 GB of it. A Linux Rust build in
+#    that VM, concurrent with the native Windows build on the same machine,
+#    thrashes and links into OOM.
+#
+# ⚠ If the box ever gets more RAM, moving Linux to a second self-hosted runner is
+# a one-line `runs-on:` change and leaves the entire 2,000 for macOS. Reason 1
+# still argues against it.
+#
+# ## ⛔ THE PLAYWRIGHT SUITES DO NOT RUN HERE, AND THAT IS NOT AN OVERSIGHT
+#
+# ▶ Owner instruction: *"take out the e2e playwright tests just for the github
+# ci"*. **`e2e` and `sweep` are still gates in `scripts/ci-local.mjs` and still
+# run on `npm run ci:local`** — step 7 of THE DEFINITION OF DONE is unchanged.
+# ⚠ What is gone is the *hosted* copy of them, which cost 27 billed minutes a run
+# and was the only thing on CI producing the theme and language screenshots.
+#
+# ⛔⛔ **SO THE SCREENSHOTS ARE NOW A LOCAL DELIVERABLE.** DEFINITION OF DONE
+# step 5 says they are downloaded and eyeballed; there is nothing to download any
+# more. Run `npm run ci:local` and look in `playwright-report/`. A step that
+# quietly stopped producing its artefact is worse than one that was deleted.
 
 name: CI
 
 on:
   push:
     branches: [main]
+    # ⛔ Tags are the full-sweep trigger. See `sweep · macos` below.
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Also run macOS and build the installers on all three (~280 billed minutes)'
+        type: boolean
+        default: false
+
+  # ⚠ Nothing is scheduled. A cron that runs a 280-minute sweep weekly spends
+  # 1,120 of the 2,000 on commits nobody pushed.
 
 # ⛔ A second push to the same branch cancels the first run. Two runs of the
-# same branch racing to report a status is how a red commit shows a green tick.
+# same branch racing to report a status is how a red commit shows a green tick —
+# and on a metered plan it is also how one push bills twice.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -49,38 +136,38 @@ env:
   # ⚠ Debug info is the majority of the build output and CI never opens a
   # debugger. Turning it off roughly halves the cache and the link time.
   CARGO_PROFILE_DEV_DEBUG: 0
+  # ⛔ **Incremental compilation is a loss on CI, not a win.** It exists to make
+  # the *second* build in a working tree fast; every hosted job is a first build,
+  # so the incremental state is written, cached, restored and never read — while
+  # making the compiler slower and the cache several hundred MB bigger.
+  CARGO_INCREMENTAL: 0
   RUST_BACKTRACE: 1
 
 jobs:
-  # ── quality ────────────────────────────────────────────────────────────────
-  # Everything that can fail without a browser. Runs on all three OSes, because
-  # a path separator, a line ending and a case-insensitive filesystem each break
-  # exactly one of them.
-  quality:
-    name: quality · ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
-      # different diagnoses, and cancelling the other two runners hides which.
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+  # ── gates · windows ────────────────────────────────────────────────────────
+  # ⛔⛔ **THE FULL GATE SET, ON THE OWNER'S OWN MACHINE, FOR NOTHING.**
+  #
+  # ▶ 24 cores against a hosted runner's 2, and a `target/` directory that
+  # persists between runs instead of being restored from a tarball. ⚠ This is
+  # the same work `quality · windows-latest` used to do for 50.8 billed minutes.
+  #
+  # ⛔ **A self-hosted runner must never be attached to a public repository.** It
+  # executes whatever a fork's pull request tells it to, on the machine it is
+  # installed on. This repository is private; if it is ever made public again,
+  # **remove the runner first**.
+  gates-windows:
+    name: gates · windows
+    runs-on: [self-hosted, windows, ronin]
+    # ⛔ A hung job holds the *only* Windows runner and every later run queues
+    # behind it. There is no second machine to fall back to.
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-      - name: Install the Linux webview and audio libraries
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
-            libasound2-dev libgtk-3-dev
-
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: '.nvmrc'
-          cache: npm
 
       # ⛔ The toolchain comes from rust-toolchain.toml and nowhere else. Naming
       # a version here would give CI a second opinion about which compiler this
@@ -91,47 +178,41 @@ jobs:
           rustc --version
           cargo --version
 
-      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
-        with:
-          workspaces: '. -> target'
-          # The three runners must not share a cache: the artifacts are not
-          # portable and a poisoned cache is very hard to see.
-          key: ${{ matrix.os }}
+      # ⚠ **No `rust-cache` here, deliberately.** It exists to carry `target/`
+      # between ephemeral runners; this one keeps its own workspace on disk
+      # between runs, so the action would download a tarball over the top of
+      # artifacts that are already warmer than it is — and its `cargo clean` of
+      # the workspace crates would throw away the half that matters.
 
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --fund=false
 
       # ⛔⛔ **BEFORE THE RUST GATES, NOT AFTER THEM.**
       #
       # ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build
       # script **refuse to build `src-tauri` at all** unless the sidecar exists
       # for the host triple — a plain `cargo clippy` or `cargo test`, not only
-      # `tauri build`. ⚠ This step used to sit *below* the quality gates and
-      # only ran `cargo build -p ronin-hostproc`, which produces the binary but
-      # does not stage it under its triple; PR #16 failed on all three operating
-      # systems with
+      # `tauri build`. ⚠ PR #16 failed on all three operating systems with
       #
       #     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
       #
       # ⛔ **And `ci:local` was green over it**, because the machine that wrote
       # the declaration had a staged sidecar left behind by an earlier manual
-      # run. `ci-local.mjs` now stages one itself, as its first gate, so the two
-      # environments agree.
-      #
-      # ⚠ `--debug` because nothing is bundled here and the build script only
-      # checks that the path exists; `tauri:build` in the release job stages a
-      # release one. It also leaves `target/debug/ronin-hostproc` where the
-      # conformance harness below looks for it.
+      # run. ⚠⚠ **That machine is this runner.** Staging it explicitly is what
+      # stops this job from being the green-over-a-leftover it was named after.
       - name: Stage the plugin sandbox
         run: node scripts/build-hostproc.mjs --debug
 
       # ⛔⛔ **THE ONE-SHOTS ARE A BUILD INPUT, LIKE THE SIDECAR ABOVE.**
       #
       # ▶ `assets/oneshots/` is gitignored — 22 MB of audio that this command
-      # reproduces exactly from Secretarium's engines. ⚠ But `tauri.conf.json`
-      # declares it under `bundle.resources`, and two gates read the clips, so a
-      # runner without them fails the tests and ships an installer with no
-      # instrument sound in it. **This is the `externalBin` lesson**: a build
-      # that depends on a file some other command left behind is not this one.
+      # reproduces exactly from Secretarium's engines. ⚠ `tauri.conf.json`
+      # declares it under `bundle.resources` and two gates read the clips.
+      #
+      # ⛔ **Not cached, on purpose.** A content-keyed `actions/cache` would save
+      # a few minutes and would be, precisely, *"a file some other command left
+      # behind"* — the shape of the `externalBin` defect. If the key ever missed
+      # an input the run would test stale audio and stay green. It is 15 seconds
+      # once the crate is compiled.
       - name: Bake the instrument one-shots
         run: cargo run --release -p ronin-dsp --bin bake-oneshots
 
@@ -144,66 +225,85 @@ jobs:
       #
       # ⚠ It drives the SHIPPED `ronin-hostproc` binary over a real pipe, so
       # the binary has to exist. The staging step above built it.
-      #
-      # ⚠ **Without `--require`**: no CI runner has a producer's plugins, and
-      # this is the half of TASK-075 that needs none. The absent ones are
-      # *listed* rather than skipped silently, and `Live-To-Do.md`'s plugin-host
-      # matrix carries the part only a real collection can prove.
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
 
-  # ── e2e ────────────────────────────────────────────────────────────────────
-  # ⚠ The screenshots are the deliverable here, not the green tick. THE
-  # DEFINITION OF DONE step 5 says they are downloaded and eyeballed — a green
-  # sweep nobody looked at is the same as no sweep.
-  e2e:
-    name: e2e · ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+  # ── gates · linux ──────────────────────────────────────────────────────────
+  # ⛔⛔ **THE CLEAN ROOM.** The only environment in this file that is not the
+  # owner's desk, and the reason it is worth ~20 billed minutes a push.
+  #
+  # ⚠ Same gates as the Windows job above. A path separator, a line ending and a
+  # case-insensitive filesystem each break exactly one operating system, and this
+  # is the one that is not checked by `ci:local`.
+  gates-linux:
+    name: gates · linux
+    runs-on: ubuntu-latest
+    # ⛔ **A cost control, not a nicety.** A hung hosted job bills until GitHub's
+    # 6-hour default kills it — 360 of the 2,000, from one stuck step.
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Install the Linux webview and audio libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: '.nvmrc'
           cache: npm
 
-      - run: npm ci
+      - name: Rust toolchain
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
 
-      # ⚠ `--with-deps` on Linux only: it uses apt, and on Windows and macOS it
-      # is a no-op that prints a warning people learn to ignore.
-      - name: Install Playwright's browser
-        run: npx playwright install chromium ${{ matrix.os == 'ubuntu-latest' && '--with-deps' || '' }}
-
-      - name: The end-to-end gates
-        run: node scripts/ci-local.mjs --only=build,e2e,sweep
-
-      - name: Upload the theme and language screenshots
-        # ⛔ `always()`: the screenshots are most useful when the run failed.
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
-          name: screenshots-${{ matrix.os }}
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 14
-          if-no-files-found: warn
+          workspaces: '. -> target'
+          key: gates-linux
+          # ⛔⛔ **SAVE ONLY FROM `main`.** Writing the cache costs one to three
+          # minutes at the end of *every* run, and a pull request's cache is
+          # visible to nothing but that pull request — so the branch pays to
+          # compress and upload several hundred MB that only it can ever read,
+          # and which GitHub evicts when the branch is deleted. ⚠ Restoring is
+          # unaffected: every branch still reads `main`'s cache.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - run: npm ci --prefer-offline --no-audit --fund=false
+
+      # ⛔ See the Windows job — this staging step is why PR #16 went red.
+      - name: Stage the plugin sandbox
+        run: node scripts/build-hostproc.mjs --debug
+
+      # ⛔ A build input, reproduced rather than cached. See the Windows job.
+      - name: Bake the instrument one-shots
+        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+
+      - name: The quality gates
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
+
+      - name: Plugin-host conformance
+        run: node scripts/ci-local.mjs --only=conformance
 
   # ── supply-chain ───────────────────────────────────────────────────────────
   # ⛔ The charter, as a job. Rules 2, 3 and 4 are claims about the dependency
   # graph, and this is where they are checked rather than asserted.
   #
   # ⚠ One OS is enough and it is deliberate: every check here reads a lockfile
-  # or a manifest, both of which are identical on all three, and running it
-  # three times would triple the cost for three identical answers.
+  # or a manifest, both of which are identical on all three. ⚠ It is also 0.6
+  # billed minutes — the cheapest thing in this file — so it stays a separate
+  # job rather than being folded into `gates · linux`, where a red licence would
+  # be hidden behind a twenty-minute compile.
   supply-chain:
     name: supply chain
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -213,7 +313,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --fund=false
 
       # ⛔ Pinned to a release tag AND verified against a SHA256 before it runs.
       # A tag can be moved and a release asset can be replaced in place; the
@@ -239,41 +339,28 @@ jobs:
       - name: The supply-chain gates
         run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny
 
-  # ── release ────────────────────────────────────────────────────────────────
-  # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
+  # ── sweep · macos ──────────────────────────────────────────────────────────
+  # ⛔⛔ **THE MOST EXPENSIVE JOB IN THE PROJECT, AND THE ONLY UNTESTABLE ONE.**
   #
-  # ⛔ THIS IS THE ONLY JOB THAT BUILDS WHAT A USER WOULD INSTALL. Everything
-  # above compiles in debug and runs the front end from Vite's output. Phase
-  # Gate 2 found three defects that were green in every one of those gates and
-  # completely broken in the shipped application — one of them, a missing CORS
-  # header on the meter scheme, is INVISIBLE in `tauri dev` by construction,
-  # because the dev server and the page share an origin. A release build is the
-  # only gate that can see that class of bug.
+  # ▶ 16 wall minutes × **10** = 160 billed. It was 42% of the old bill on its
+  # own, on every push, for an operating system no push had changed.
   #
-  # ⚠ It is slow — release LTO with one codegen unit, three times over — and it
-  # is worth it for exactly that reason.
+  # ⚠ **It cannot be dropped, only rationed.** macOS is the one platform the
+  # owner has no machine for — there is no `ci:local` that says anything about
+  # it, and the three pure-Rust codec choices (`rusty_mp3`, `opus-pure`) were
+  # made specifically so this leg would build without a C toolchain. Something
+  # has to prove that, and only this job can.
   #
-  # ⛔ Artifacts are RETAINED, NEVER PUBLISHED (charter rule 5). Nothing here
-  # creates a release, pushes a tag, or uploads anywhere but the run's own
-  # artifact store.
-  release:
-    name: release · ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+  # ⛔ **So it runs on tags and on demand, and nowhere else.** A release cannot
+  # be cut without it; a Tuesday afternoon does not need it.
+  sweep-macos:
+    name: sweep · macos
+    runs-on: macos-latest
+    timeout-minutes: 60
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.full)
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-
-      - name: Install the Linux webview and audio libraries
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
-            libasound2-dev libgtk-3-dev xvfb
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
@@ -284,24 +371,100 @@ jobs:
         run: |
           rustup show active-toolchain
           rustc --version
+          cargo --version
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
           workspaces: '. -> target'
-          # ⚠ Keyed apart from the quality job: a release profile and a debug
+          key: sweep-macos
+          # ⚠ Saved unconditionally, unlike the Linux job: this one runs rarely
+          # enough that a cold cache on the next tag would cost far more than the
+          # upload does.
+
+      - run: npm ci --prefer-offline --no-audit --fund=false
+
+      - name: Stage the plugin sandbox
+        run: node scripts/build-hostproc.mjs --debug
+
+      - name: Bake the instrument one-shots
+        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+
+      - name: The quality gates
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
+
+      - name: Plugin-host conformance
+        run: node scripts/ci-local.mjs --only=conformance
+
+  # ── release ────────────────────────────────────────────────────────────────
+  # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
+  #
+  # ⛔ THIS IS THE ONLY JOB THAT BUILDS WHAT A USER WOULD INSTALL. Everything
+  # above compiles in debug and runs the front end from Vite's output. Phase
+  # Gate 2 found three defects that were green in every one of those gates and
+  # completely broken in the shipped application — one of them, a missing CORS
+  # header on the meter scheme, is INVISIBLE in `tauri dev` by construction,
+  # because the dev server and the page share an origin.
+  #
+  # ⚠ It is slow — release LTO with one codegen unit — and it is worth it for
+  # exactly that reason. ⛔ Which is also why it is now **tags and dispatch
+  # only**: 123 billed minutes is a release cost, not a per-push cost.
+  #
+  # ⛔ Artifacts are RETAINED, NEVER PUBLISHED (charter rule 5). Nothing here
+  # creates a release, pushes a tag, or uploads anywhere but the run's own
+  # artifact store.
+  release:
+    name: release · ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    strategy:
+      # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
+      # different diagnoses, and cancelling the other two runners hides which.
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-latest
+          - os: macos
+            runner: macos-latest
+          # ⛔ **Free, like the gates job.** The installer this machine builds is
+          # the one the owner installs by hand anyway.
+          - os: windows
+            runner: [self-hosted, windows, ronin]
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Install the Linux webview and audio libraries
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev xvfb
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Rust toolchain
+        run: |
+          rustup show active-toolchain
+          rustc --version
+
+      # ⚠ Hosted runners only — the self-hosted one keeps a warmer `target/` than
+      # any cache could restore. See the note in `gates · windows`.
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        if: matrix.os != 'windows'
+        with:
+          workspaces: '. -> target'
+          # ⚠ Keyed apart from the gates jobs: a release profile and a debug
           # profile share a target directory and poison each other's cache.
           key: release-${{ matrix.os }}
 
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --fund=false
 
-      # ⛔⛔ **THE ONE-SHOTS ARE A BUILD INPUT, LIKE THE SIDECAR ABOVE.**
-      #
-      # ▶ `assets/oneshots/` is gitignored — 22 MB of audio that this command
-      # reproduces exactly from Secretarium's engines. ⚠ But `tauri.conf.json`
-      # declares it under `bundle.resources`, and two gates read the clips, so a
-      # runner without them fails the tests and ships an installer with no
-      # instrument sound in it. **This is the `externalBin` lesson**: a build
-      # that depends on a file some other command left behind is not this one.
+      # ⛔ A build input, reproduced rather than cached. See `gates · windows`.
       - name: Bake the instrument one-shots
         run: cargo run --release -p ronin-dsp --bin bake-oneshots
 
@@ -317,7 +480,7 @@ jobs:
       # ⚠ Linux only: it is the one runner where a windowed application can be
       # started headlessly without a signing or permissions prompt.
       - name: The packaged binary starts and stays up
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'linux'
         run: |
           set -euo pipefail
           binary=target/release/freally-ronin
@@ -370,6 +533,13 @@ jobs:
             target/release/bundle/**/*.AppImage
             target/release/bundle/**/*.deb
             bundle-sha256-${{ matrix.os }}.txt
-          # ⚠ Retained, not published. Long enough to install and test by hand.
-          retention-days: 14
+          # ⛔⛔ **SEVEN DAYS, NOT FOURTEEN — STORAGE IS METERED TOO.**
+          #
+          # ⚠ A private repository gets **500 MB** of Actions storage free, and
+          # one full sweep uploads **377 MB** of installers. At fourteen days
+          # two sweeps overlapped and the second one was already over quota. ⚠ On
+          # 2026-09-02 this repository was holding **5.42 GB across 326
+          # artifacts** — ten times the allowance, accumulated while it was
+          # public and free. Long enough to install and test by hand is enough.
+          retention-days: 7
           if-no-files-found: error
