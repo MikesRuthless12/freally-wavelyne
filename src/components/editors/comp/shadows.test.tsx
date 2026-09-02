@@ -11,7 +11,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../../i18n';
 
 import type { ShadowTakes as Shadows } from '../../../bindings/ShadowTakes';
-import { ShadowTakes, megabytes } from './ShadowTakes';
+import { ShadowTakes } from './ShadowTakes';
+import { megabytes } from './megabytes';
 import { resetArrangementForTest } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
 

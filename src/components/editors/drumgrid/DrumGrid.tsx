@@ -46,6 +46,17 @@ export function DrumGrid() {
   /** ⛔ Which cells a drag has already acted on, so one sweep is one pass. */
   const [painting, setPainting] = useState<Set<string> | null>(null);
 
+  // ⛔⛔ **`snap` IS LOAD-BEARING AND ESLINT CANNOT SEE IT.**
+  //
+  // ▶ `react-hooks/exhaustive-deps` calls it an *unnecessary* dependency, because
+  // `snapTicks()` takes no arguments and the rule cannot look inside it. ⚠ But
+  // `snapTicks` reads `useEditor.getState().snap` itself (`state/editor.ts`), so
+  // the value this memo produces depends on `snap` without ever naming it.
+  //
+  // ⛔ **Taking the rule's advice is a bug**: `step` would stop recomputing when
+  // the producer changes the snap setting, and the grid would keep drawing at a
+  // stale step size with nothing to show why.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const step = useMemo(() => Math.max(1, snapTicks() || (view?.ppq ?? 960) / 4), [snap, view?.ppq]);
   const rows = useMemo(
     () => rowsOf(view?.notes ?? [], view?.drumLanes ?? [], folded),

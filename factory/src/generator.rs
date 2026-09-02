@@ -951,6 +951,18 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
         // same instrument, far enough to be ours.
         let (damp, decay) = match p.model.piano.kind {
             // Ableton +5.6 dB, ours +5.2.
+            //
+            // ⛔⛔ **THE `2.2` IS DEAD AND ONLY THIS COMMENT SAYS SO.** Both
+            // instruments that map to `PianoKind::GrandPiano` — `GrandPiano` and
+            // `AcousticPiano` — overwrite `piano.decay` in their own `match inst`
+            // arms below (1.45 and 0.95), so nothing this figure is set to can
+            // ever be heard. Tuning it is a sweep that changes nothing, which is
+            // a worse hour than the one spent reading this.
+            //
+            // ⚠ **`UprightPiano`'s `2.2` on the next line IS live** — its one
+            // instrument has no arm below. The two look identical and are not,
+            // which is exactly why this is written down rather than deleted:
+            // dropping `decay` from the tuple would take the live one with it.
             synth::piano::PianoKind::GrandPiano => (0.55, 2.2),
             // Ableton +0.5 dB, ours +5.0 — see the note on the floor below.
             synth::piano::PianoKind::UprightPiano => (0.30, 2.2),

@@ -11,7 +11,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
 
 import type { Moment } from '../../bindings/Moment';
-import { SessionRewind, hueOf } from './SessionRewind';
+import { SessionRewind } from './SessionRewind';
+import { hueOf } from './hueOf';
 import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
