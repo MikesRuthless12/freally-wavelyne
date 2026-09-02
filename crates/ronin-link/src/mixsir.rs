@@ -88,7 +88,7 @@ impl Manifest {
 /// ⚠ The five characters JSON cannot carry raw. A control character becomes a
 /// space rather than an escape, because a track name with a newline in it is a
 /// name somebody pasted and not one they meant.
-fn escape(name: &str) -> String {
+pub(crate) fn escape(name: &str) -> String {
     let mut out = String::with_capacity(name.len());
     for character in name.chars() {
         match character {

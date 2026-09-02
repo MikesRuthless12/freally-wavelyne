@@ -16,6 +16,7 @@
 //! emphatic that the encoder does not go in the process that loads somebody
 //! else's plugins.
 
+pub mod assign;
 pub mod encode;
 pub mod mixsir;
 pub mod page;
