@@ -993,8 +993,21 @@ impl PianoVoice {
         // ⚠ **The prompt copies are scaled by `prompt_decay`; the aftersound is
         // not.** The slowest copy *is* the aftersound, and shortening it would be
         // shortening the note rather than sharpening its knee.
-        let prompt = p.prompt_decay.clamp(0.05, 4.0);
-        let damp = p.damp.clamp(0.05, 3.0);
+        // ⚠ **NaN-safe, because bare `f32::clamp` passes NaN THROUGH.** Every
+        // other engine sanitises through a helper for exactly this reason
+        // (`bowed::cl`, `impact::san`, `reed::fin`). These two are new fields and
+        // went in with the bare form; today a NaN is only swallowed downstream by
+        // `resonator.rs`'s `f32::max`, which is luck rather than design, and the
+        // NaN sweep loops `0..8` so it never reaches them.
+        let sane = |x: f32, lo: f32, hi: f32, dflt: f32| {
+            if x.is_finite() {
+                x.clamp(lo, hi)
+            } else {
+                dflt
+            }
+        };
+        let prompt = sane(p.prompt_decay, 0.05, 4.0, 1.0);
+        let damp = sane(p.damp, 0.05, 3.0, 1.0);
         let ct60: [f32; 3] = match ncopies {
             1 => [1.0, 0.0, 0.0],
             2 => [0.45 * prompt, 1.0, 0.0],

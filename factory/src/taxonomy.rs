@@ -163,35 +163,6 @@ pub enum Instrument {
     Snare707,
     Kick606,
     Snare606,
-    // ⛔ **VOICES THE DSP ALREADY MAKES AND NOTHING COULD REACH.** Every kind
-    // below is a variant of an engine's own `Kind` enum that `engine_map` never
-    // named, so the synthesis existed and no `Instrument` exposed it — a
-    // producer could not select an 808 open hat, a 909 tom or a 707 cowbell
-    // however hard they looked. Found by diffing each engine's Kind enum against
-    // the map rather than by guessing at gaps.
-    OpenHat808,
-    Rimshot808,
-    Clave808,
-    Tom808,
-    Conga808,
-    Maraca808,
-    Cymbal808,
-    OpenHat909,
-    Rimshot909,
-    Tom909,
-    Crash909,
-    ClosedHat707,
-    OpenHat707,
-    Tom707,
-    Cowbell707,
-    Clap707,
-    ClosedHat606,
-    OpenHat606,
-    Tom606,
-    Cymbal606,
-    SoloStrings,
-    Whistle,
-    CelestaBar,
     GrandPiano,
     DarkStrings,
     DarkPad,
@@ -280,6 +251,51 @@ pub enum Instrument {
     BowedIron,
     Parallax,
     Undertow,
+    // ⛔⛔ **APPENDED, NEVER INSERTED — AN INDEX IS A SAVED PROJECT'S ONLY NAME
+    // FOR A SOUND.** These twenty-three first went in beside their own drum
+    // machines, which read better and was silently destructive: `GrandPiano`
+    // moved from index 140 to 163 and eighty-five instruments shifted with it.
+    //
+    // ⚠ **Two things break, and neither one says so.** `PartSound.preset` is
+    // `format_id`'s dotted string whose first field is `index_of_instrument`, so
+    // a project saved as `"140.3.0.0.0"` meaning Grand Piano reopens as an 808
+    // Open Hat. And `PresetId::seed()` is a function of that index, so shifting
+    // it re-rolls **85 × 69 × 24 = 140,760 presets** — exactly what `seed`'s own
+    // doc forbids: *"moves any sound a producer has already saved to a different
+    // patch under the same name — silently, on their next reopen."*
+    //
+    // ▶ **So this list is APPEND-ONLY**, the rule `ARTICULATIONS` already states
+    // for itself. Grouping is what `family()` and the browser are for; the order
+    // here is a wire format.
+    //
+    // ⚠ **What these are:** voices the DSP already made that nothing could reach
+    // — each is a variant of an engine's own `Kind` that `engine_map` never
+    // named, so a producer could not select an 808 open hat, a 909 tom or a 707
+    // cowbell however hard they looked. Found by diffing each engine's `Kind`
+    // against the map rather than by guessing at gaps.
+    OpenHat808,
+    Rimshot808,
+    Clave808,
+    Tom808,
+    Conga808,
+    Maraca808,
+    Cymbal808,
+    OpenHat909,
+    Rimshot909,
+    Tom909,
+    Crash909,
+    ClosedHat707,
+    OpenHat707,
+    Tom707,
+    Cowbell707,
+    Clap707,
+    ClosedHat606,
+    OpenHat606,
+    Tom606,
+    Cymbal606,
+    SoloStrings,
+    Whistle,
+    CelestaBar,
 }
 
 impl Instrument {
@@ -424,29 +440,6 @@ impl Instrument {
         Instrument::Snare707,
         Instrument::Kick606,
         Instrument::Snare606,
-        Instrument::OpenHat808,
-        Instrument::Rimshot808,
-        Instrument::Clave808,
-        Instrument::Tom808,
-        Instrument::Conga808,
-        Instrument::Maraca808,
-        Instrument::Cymbal808,
-        Instrument::OpenHat909,
-        Instrument::Rimshot909,
-        Instrument::Tom909,
-        Instrument::Crash909,
-        Instrument::ClosedHat707,
-        Instrument::OpenHat707,
-        Instrument::Tom707,
-        Instrument::Cowbell707,
-        Instrument::Clap707,
-        Instrument::ClosedHat606,
-        Instrument::OpenHat606,
-        Instrument::Tom606,
-        Instrument::Cymbal606,
-        Instrument::SoloStrings,
-        Instrument::Whistle,
-        Instrument::CelestaBar,
         Instrument::GrandPiano,
         Instrument::DarkStrings,
         Instrument::DarkPad,
@@ -532,6 +525,30 @@ impl Instrument {
         Instrument::BowedIron,
         Instrument::Parallax,
         Instrument::Undertow,
+        // ⚠ Appended, for the reason the enum states.
+        Instrument::OpenHat808,
+        Instrument::Rimshot808,
+        Instrument::Clave808,
+        Instrument::Tom808,
+        Instrument::Conga808,
+        Instrument::Maraca808,
+        Instrument::Cymbal808,
+        Instrument::OpenHat909,
+        Instrument::Rimshot909,
+        Instrument::Tom909,
+        Instrument::Crash909,
+        Instrument::ClosedHat707,
+        Instrument::OpenHat707,
+        Instrument::Tom707,
+        Instrument::Cowbell707,
+        Instrument::Clap707,
+        Instrument::ClosedHat606,
+        Instrument::OpenHat606,
+        Instrument::Tom606,
+        Instrument::Cymbal606,
+        Instrument::SoloStrings,
+        Instrument::Whistle,
+        Instrument::CelestaBar,
     ];
 
     pub fn name(&self) -> &'static str {
@@ -720,10 +737,21 @@ impl Instrument {
             CrashCymbal => "Crash Cymbal",
             HiHatClosed => "Hi Hat Closed",
             HiHatOpen => "Hi Hat Open",
-            AcCowbell => "Cowbell",
+            // ⛔⛔ **DISTINCT NAMES, BECAUSE THE BROWSER ADDRESSES BY NAME.**
+            // These read "Cowbell" and "Shaker", identical to the two rhythmic
+            // instruments above, and `packs.ts::filtersAt` walks its tree with
+            // `find(node => node.name === step)` — so the first match won every
+            // time and **`AcCowbell`'s and `AcShaker`'s 1,656 presets each were
+            // unreachable from the tree**, with a duplicate-React-key warning
+            // beside them.
+            //
+            // ⚠ It was also a plain UX bug: two rows reading "Cowbell" give a
+            // producer no way to tell which is the acoustic one either. `Ac` is
+            // what the variants have always meant — now it is what they say.
+            AcCowbell => "Acoustic Cowbell",
             Agogo => "Agogo",
             Guiro => "Guiro",
-            AcShaker => "Shaker",
+            AcShaker => "Acoustic Shaker",
             Cabasa => "Cabasa",
             Caxixi => "Caxixi",
             Castanets => "Castanets",

@@ -25,8 +25,11 @@ use ronin_audio as _;
 use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
+use ronin_project as _;
 use serde as _;
 use serde_json as _;
+use thiserror as _;
+use ts_rs as _;
 
 use std::path::{Path, PathBuf};
 

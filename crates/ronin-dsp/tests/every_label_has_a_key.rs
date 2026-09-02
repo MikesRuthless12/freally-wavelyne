@@ -16,6 +16,7 @@ use ronin_dsp::registry;
 use ronin_factory as _;
 use ronin_synth as _;
 use serde as _;
+use serde_json as _;
 use thiserror as _;
 use ts_rs as _;
 

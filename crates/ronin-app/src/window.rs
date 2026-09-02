@@ -823,13 +823,24 @@ mod tests {
     // ── ⛔ Detachable panels — TASK-063A, FR-008 ─────────────────────────────
 
     #[test]
-    fn only_the_five_regions_may_be_detached() {
+    fn every_listed_region_may_be_detached_and_the_arrangement_is_one() {
         for region in DETACHABLE {
             assert!(is_detachable(region), "{region} should be detachable");
         }
-        // ⛔ **The arrangement is not one of them**, and that is the point of
-        // having a list: it is what the window is FOR.
-        assert!(!is_detachable("arrangement"));
+
+        // ⛔⛔ **THE ARRANGEMENT DETACHES, SINCE 2026-09-02.** This test asserted
+        // the opposite, and the old reasoning was only half right: *hiding* the
+        // arrangement would leave a DAW with nowhere to put a clip, which is why
+        // it still has no titlebar button. **Detaching** moves it to another
+        // display, which is the first thing a producer with two screens wants.
+        // Owner: *"i want the arrangment view to be able to pop out ... i mean
+        // detach from the app"*.
+        assert!(is_detachable("arrangement"));
+
+        // ⚠ **And the list is still a list.** The point of having one is that a
+        // page cannot name a region nobody wrote.
+        assert!(!is_detachable("transport"));
+        assert!(!is_detachable("titlebar"));
     }
 
     #[test]
@@ -895,8 +906,13 @@ mod tests {
     fn a_label_naming_something_that_is_not_a_region_is_refused() {
         // ⚠ The same allowlist `panel_detach` checks, so a label that got past
         // one cannot get past the other.
-        assert_eq!(region_of_label("panel-arrangement"), None);
         assert_eq!(region_of_label("panel-"), None);
         assert_eq!(region_of_label("panel-../../etc"), None);
+        assert_eq!(region_of_label("panel-transport"), None);
+
+        // ⛔ **And the arrangement's own label now resolves**, because its window
+        // has to recognise itself — one that did not would draw the whole
+        // application inside the popped-out timeline.
+        assert_eq!(region_of_label("panel-arrangement"), Some("arrangement"));
     }
 }

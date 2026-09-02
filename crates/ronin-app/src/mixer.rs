@@ -164,21 +164,6 @@ impl Projection {
         }
     }
 
-    /// ⛔ **Fills every channel's automation curve for the span ahead** —
-    /// TASK-058, FR-021.
-    ///
-    /// ⛔ **Off the audio thread, always.** The curve is a fixed-size `Copy`
-    /// value that crosses with the plan; this is where its breakpoints are
-    /// worked out, from the project's own `automation::value_at` — so the
-    /// drawing and the engine read one answer and cannot disagree (§ 5).
-    ///
-    /// ⚠ **Only the fader**, for now: pan, mute, sends and device parameters
-    /// have lanes in the model and no node in the graph to move yet. Each is one
-    /// more arm here when its node exists — and the model, the editor and the
-    /// file already carry them, so nothing has to be redesigned for it.
-    ///
-    /// `from` and `to` are subticks, and `to` should be far enough ahead to
-    /// cover until the next call.
     /// ⛔⛔ **TELL EACH CHANNEL WHICH STREAM SLOT DRAWS IT.**
     ///
     /// ▶ **Without this the graph has no player node and a placed clip is
@@ -210,6 +195,21 @@ impl Projection {
         }
     }
 
+    /// ⛔ **Fills every channel's automation curve for the span ahead** —
+    /// TASK-058, FR-021.
+    ///
+    /// ⛔ **Off the audio thread, always.** The curve is a fixed-size `Copy`
+    /// value that crosses with the plan; this is where its breakpoints are
+    /// worked out, from the project's own `automation::value_at` — so the
+    /// drawing and the engine read one answer and cannot disagree (§ 5).
+    ///
+    /// ⚠ **Only the fader**, for now: pan, mute, sends and device parameters
+    /// have lanes in the model and no node in the graph to move yet. Each is one
+    /// more arm here when its node exists — and the model, the editor and the
+    /// file already carry them, so nothing has to be redesigned for it.
+    ///
+    /// `from` and `to` are subticks, and `to` should be far enough ahead to
+    /// cover until the next call.
     pub fn automate(&self, project: &Project, mixer: &mut Mixer, from: u64, to: u64) {
         use ronin_audio::automation::{Curve, MAX_BREAKPOINTS};
         use ronin_audio::transport::SUBTICKS_PER_TICK;

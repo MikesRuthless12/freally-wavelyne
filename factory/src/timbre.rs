@@ -268,7 +268,21 @@ const NOUNS: &[(&str, Instrument)] = &[
     ("acoustic_bass", Instrument::UprightBass),
     ("slap_bass", Instrument::SlapBass),
     ("reese_bass", Instrument::ReeseBass),
-    ("reese", Instrument::ReeseBass),
+    // ⛔⛔ **NO BARE `reese` OR `sub`, BECAUSE THE MATCHER IS A SUBSTRING SWEEP.**
+    // `resolve` asks `hint.contains(word)`, so a two-word noun matches inside a
+    // longer hint that means something else entirely. `("reese", ReeseBass)`
+    // caught **`melody.timbreHint = "reese_stab"`** on `neurofunk-1990s-175-reese-stab`,
+    // `uk-garage-1990s-127-reese-stab` and `jump-up-dnb` — a Reese-flavoured STAB, which is a lead
+    // sound — and put a bass instrument on the melody lane of all three. Before
+    // these bass nouns existed the hint matched nothing and fell through to the
+    // genre palette, which was right.
+    //
+    // ⚠ **`sub` was the same trap one hint away**: any future `subtle_pad` or
+    // `submarine_drone` would have resolved to a Sub Bass.
+    //
+    // ⚠ The explicit spellings stay — `reese_bass` and `sub_bass` say which
+    // instrument they mean, and `resolve` prefers the longest match anyway, so a
+    // real bass hint still lands.
     ("growl_bass", Instrument::GrowlBass),
     ("wobble_bass", Instrument::WobbleBass),
     ("wobble", Instrument::WobbleBass),
@@ -279,7 +293,6 @@ const NOUNS: &[(&str, Instrument)] = &[
     ("pluck_bass", Instrument::PluckBass),
     ("sub_bass", Instrument::SubBass),
     ("808_bass", Instrument::SubBass),
-    ("sub", Instrument::SubBass),
 ];
 
 /// The modifier in a hint, as a tone the preset space already models.

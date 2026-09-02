@@ -887,7 +887,9 @@ impl Player {
         // rather than as a bow arm. `v` is the vibrato LFO this sample, so a
         // quarter turn is its derivative's sign — cheapest correct phase shift
         // available without a second oscillator.
-        let swell = 1.0 + self.vib_tremolo * self.last_vib_quarter;
+        // ⚠ `vib_gain` too, exactly as the pitch half above uses it — the two
+        // halves of one gesture must be silenced by the same control.
+        let swell = 1.0 + self.vib_tremolo * vib_gain * self.last_vib_quarter;
         self.damp.process(raw) * e * self.level * (1.0 + 0.045 * trem) * swell
     }
 }
@@ -1208,7 +1210,19 @@ impl BowedVoice {
                 .sqrt();
             pl.beta_norm = (0.62 / g1).clamp(0.35, 1.5);
             pl.vib_depth = vib_depth * pl.vib_depth_jit;
-            pl.vib_tremolo = spec.vib_tremolo * pl.vib_depth_jit;
+            // ⛔⛔ **SCALED BY THE PLAYER'S OWN VIBRATO DEPTH, NOT ONLY BY THE
+            // KIND'S SPEC.** This read `spec.vib_tremolo * pl.vib_depth_jit`,
+            // which is the KIND's tremolo and a per-player jitter — the
+            // producer's `vibrato_depth` never entered it. So a patch authored
+            // at `vibrato_depth: 0.0` had its pitch vibrato correctly silent
+            // while the note still swelled ±36% at 6.4 Hz for its whole length.
+            //
+            // ⚠ **This is the Pitch Mod knob's left end.** `has_pitch_mod(Bowed)`
+            // is true, so the control promises "no vibrato" at zero — and an
+            // amplitude wobble that survives it makes the promise false.
+            // `reed.rs` gates its own tremolo on `p.vibrato` for the same reason;
+            // this now matches.
+            pl.vib_tremolo = spec.vib_tremolo * pl.vib_depth_jit * vib_depth;
             pl.vib
                 .set_rate((vib_rate + pl.vib_rate_off).clamp(0.1, 12.0), sr);
             // Static per-player timbre variation — no two instruments or bow
@@ -1936,5 +1950,67 @@ mod tests {
         let b: Vec<f32> = (0..8192).map(|_| v.render(&p)).collect();
         let diff: f32 = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum::<f32>() / 8192.0;
         assert!(diff > 1.0e-4, "two notes were bit-identical");
+    }
+}
+
+#[cfg(test)]
+mod zz_tremolo_gate {
+    use super::*;
+
+    /// ⛔⛔ **THE PITCH MOD KNOB'S LEFT END HAS TO BE SILENT, AND IT WAS NOT.**
+    ///
+    /// `vib_tremolo` derived from the *kind's* spec and a per-player jitter, so
+    /// `vibrato_depth: 0.0` killed the pitch wobble and left the amplitude one
+    /// running — a note that still swelled ±36% at 6.4 Hz for its whole length.
+    /// Five existing tests set `vibrato_depth = 0.0` and every one of them looks
+    /// at pitch, which is why nothing caught it.
+    ///
+    /// ⚠ **Measured as peak-to-peak of the ENVELOPE**, not of the waveform: a
+    /// bowed string oscillates by design, so the question is whether the loudness
+    /// drifts across cycles, and that is what a slow tremolo does.
+    #[test]
+    fn zero_vibrato_depth_silences_the_amplitude_swell_too() {
+        let render = |depth: f32| -> f32 {
+            let p = BowedParams {
+                vibrato_depth: depth,
+                ..BowedParams::for_kind(BowedKind::Erhu)
+            };
+            let mut rng = Rng::new(23);
+            let mut voice = BowedVoice::new(48_000.0);
+            voice.note_on(440.0, 0.9, &p, &mut rng);
+            // Past the attack and the vibrato delay, then measure for a second.
+            for _ in 0..24_000 {
+                voice.render(&p);
+            }
+            let mut peaks = Vec::new();
+            for _ in 0..40 {
+                let mut peak = 0.0_f32;
+                for _ in 0..1_200 {
+                    peak = peak.max(voice.render(&p).abs());
+                }
+                peaks.push(peak);
+            }
+            let hi = peaks.iter().cloned().fold(0.0_f32, f32::max);
+            let lo = peaks.iter().cloned().fold(f32::MAX, f32::min);
+            if hi <= 1.0e-6 {
+                return 0.0;
+            }
+            (hi - lo) / hi
+        };
+
+        let quiet = render(0.0);
+        let loud = render(1.0);
+        assert!(
+            quiet < 0.10,
+            "vibrato_depth 0.0 still swells by {:.1}% of peak — the knob's left \
+             end does not silence the tremolo",
+            quiet * 100.0
+        );
+        assert!(
+            loud > quiet,
+            "vibrato_depth 1.0 ({:.3}) should swell more than 0.0 ({:.3})",
+            loud,
+            quiet
+        );
     }
 }
