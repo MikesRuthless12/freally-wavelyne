@@ -796,6 +796,9 @@
     "sessionRewind": "Putar balik sesi",
     "undoToHere": "Urungkan sampai sini"
   },
+  "kits": {
+    "pads": "{{count}} pad"
+  },
   "language": {
     "label": "Bahasa"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Efek Audio",
+    "drumPacks": "Paket drum",
     "instruments": "Instrumen",
     "midiEffects": "Efek MIDI",
     "plugins": "Plugin"

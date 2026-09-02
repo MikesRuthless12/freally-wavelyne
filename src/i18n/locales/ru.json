@@ -796,6 +796,9 @@
     "sessionRewind": "Перемотка сессии",
     "undoToHere": "Отменить досюда"
   },
+  "kits": {
+    "pads": "{{count}} пэдов"
+  },
   "language": {
     "label": "Язык"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Аудиоэффекты",
+    "drumPacks": "Наборы ударных",
     "instruments": "Инструменты",
     "midiEffects": "MIDI-эффекты",
     "plugins": "Плагины"

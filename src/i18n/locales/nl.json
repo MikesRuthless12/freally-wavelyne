@@ -796,6 +796,9 @@
     "sessionRewind": "Sessie terugspoelen",
     "undoToHere": "Tot hier ongedaan maken"
   },
+  "kits": {
+    "pads": "{{count}} pads"
+  },
   "language": {
     "label": "Taal"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Audio-effecten",
+    "drumPacks": "Drumpacks",
     "instruments": "Instrumenten",
     "midiEffects": "MIDI-effecten",
     "plugins": "Plug-ins"

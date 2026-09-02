@@ -796,6 +796,9 @@
     "sessionRewind": "Перемотування сесії",
     "undoToHere": "Скасувати досюди"
   },
+  "kits": {
+    "pads": "{{count}} падів"
+  },
   "language": {
     "label": "Мова"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Аудіоефекти",
+    "drumPacks": "Набори ударних",
     "instruments": "Інструменти",
     "midiEffects": "MIDI-ефекти",
     "plugins": "Плагіни"

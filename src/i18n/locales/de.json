@@ -796,6 +796,9 @@
     "sessionRewind": "Session-Rücklauf",
     "undoToHere": "Bis hierher rückgängig"
   },
+  "kits": {
+    "pads": "{{count}} Pads"
+  },
   "language": {
     "label": "Sprache"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Audio-Effekte",
+    "drumPacks": "Drum-Packs",
     "instruments": "Instrumente",
     "midiEffects": "MIDI-Effekte",
     "plugins": "Plug-ins"

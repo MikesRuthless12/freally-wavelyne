@@ -1197,16 +1197,51 @@ fn load_preview(audio: &tauri::State<'_, Audio>, samples: &[f32], rate: f64) -> 
     true
 }
 
-/// ⛔ **The browser's home screen** — the places, then the folders by name.
+/// ⛔⛔ **WHERE THE DRUM PACKS ARE.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"don't forget the 'Drum Packs' and 'Drum
+/// One Shots' libraries"*. Eleven kits and 407 CC0 one-shots, bundled beside the
+/// application.
+///
+/// ⚠ **Resolved through Tauri, then the workspace — the same two steps
+/// `read_oneshot` takes, for the same reason.** The installed application does
+/// not run from the workspace, and a path that only works under `cargo run` is
+/// exactly the shape that made the browser show nothing in the shipped build
+/// once already. ⛔ And the resource is declared as `assets/kits/**` rather than
+/// `../something`: a `../` in `bundle.resources` puts a literal `_up_`
+/// directory in the installed tree, which is how the one-shots went missing.
+fn kits_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    use tauri::Manager;
+    app.path()
+        .resolve("assets/kits", tauri::path::BaseDirectory::Resource)
+        .ok()
+        .filter(|path| path.is_dir())
+        .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/kits"))
+}
+
+/// ⛔ **The browser's home screen** — the places, the packs, then the folders.
 #[tauri::command]
-fn browser_home(audio: tauri::State<'_, Audio>) -> ronin_app::preview::Home {
+fn browser_home(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> ronin_app::preview::Home {
+    let kits = kits_dir(&app);
+    // ⛔⛔ **THE SHIPPED ROOT IS RECORDED HERE, AND ONLY FROM OUR OWN PATH.**
+    //
+    // ▶ `preview_browse` accepts a path only if Ronin already has a record of
+    // it, and for a producer's folder that record is a native dialog the page
+    // cannot open. ⚠ **This does not weaken that**: the record below is the
+    // application's own resource directory, computed by the application from its
+    // own installation. The page cannot name it, add to it, or influence what is
+    // inside it — see `Roots::shipped`, which keeps it out of every other answer
+    // `Roots` gives so it is never listed, counted or removable.
+    if let Ok(mut roots) = audio.preview_roots.lock() {
+        roots.remember_shipped(&kits);
+    }
     let roots = audio
         .preview_roots
         .lock()
         .ok()
         .map(|roots| roots.all().to_vec())
         .unwrap_or_default();
-    ronin_app::preview::home(&roots)
+    ronin_app::preview::home(&roots, &kits)
 }
 
 /// ⛔ **What is inside one place.**
@@ -1220,11 +1255,15 @@ fn browser_place(place: ronin_app::preview::Place) -> Vec<ronin_app::preview::De
 
 /// ⛔ **Stop browsing a folder**, without touching anything on disk.
 #[tauri::command]
-fn browser_forget(audio: tauri::State<'_, Audio>, path: String) -> ronin_app::preview::Home {
+fn browser_forget(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> ronin_app::preview::Home {
     if let Ok(mut roots) = audio.preview_roots.lock() {
         roots.forget(&path);
     }
-    browser_home(audio)
+    browser_home(app, audio)
 }
 
 /// ⛔⛔ **CHOOSE A FOLDER TO BROWSE, IN A NATIVE DIALOG.**
@@ -1246,7 +1285,7 @@ fn preview_pick_root(
     // ⚠ **The home screen, not a listing.** Adding a folder puts its NAME
     // on the home screen; opening it is a separate click — which is what
     // *"it adds just the name of the folder below that button"* describes.
-    browser_home(audio)
+    browser_home(app, audio)
 }
 
 /// ⛔ **List a folder the producer has already reached.**

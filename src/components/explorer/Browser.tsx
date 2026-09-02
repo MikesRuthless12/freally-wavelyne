@@ -271,6 +271,43 @@ export function Browser() {
             {home.roots.length > 0 ? t('folders.removeHow') : t('folders.none')}
           </p>
         </>
+      ) : view.kind === 'place' && view.place === 'drumPacks' ? (
+        /* ⛔⛔ **THE DRUM PACKS** — owner instruction, 2026-09-02: *"don't forget
+           the 'Drum Packs' and 'Drum One Shots' libraries that 'Freally MIDI
+           Master' has, so that way i can have an actual good 'Drum' library for
+           my app"*.
+
+           ⚠ **One place, and the one-shots are what you get by opening a pack.**
+           A pack IS a folder of one-shots; a second flat list of all 407 would be
+           the same audio under another name, and a producer would have to know
+           which copy of `kick.wav` to reach for.
+
+           ⚠ **A folder row, so everything else is already built.** Clicking one
+           navigates with the same listing, preview, waveform and drag every other
+           folder uses — no second mechanism, and every sample is auditionable the
+           moment the pack opens. */
+        <ul className="ronin-browser-list" data-testid="browser-kits">
+          {home.kits
+            .filter((kit) => keep(kit.name, kit.id))
+            .map((kit) => (
+              <li key={kit.id}>
+                <button
+                  type="button"
+                  className="ronin-browser-row"
+                  data-kind="folder"
+                  data-testid={`browser-kit-${kit.id}`}
+                  title={kit.path}
+                  onClick={() => void go({ kind: 'folder', path: kit.path })}
+                >
+                  <span className="ronin-browser-name">{kit.name}</span>
+                  <span className="ronin-browser-count">{t('kits.pads', { count: kit.pads })}</span>
+                  <span className="ronin-browser-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+        </ul>
       ) : view.kind === 'place' && view.place === 'plugins' ? (
         /* ⛔ **The scanner owns this list**, not the registry — a second opinion
            about what is installed is how a browser disagrees with itself. */

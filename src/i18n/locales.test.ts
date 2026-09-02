@@ -51,6 +51,13 @@ const PRESERVED = new Set<string>([
   // same Latin root and spell it identically; a translator asked to render it
   // would write `Instrument`.
   'devices.groups.instrument',
+  // ⚠ **"pads" is the word producers use in Spanish, French, Dutch and
+  // Portuguese too.** It arrived with the MPC and the hardware it names, and it
+  // stayed in English the way "sampler" and "loop" did — a translator asked to
+  // render it would write `pads`. ⛔ Not a convenience: the four locales that
+  // DO translate it (German `Pads` is capitalised, Polish inflects, and the
+  // non-Latin scripts all have their own) are translated.
+  'kits.pads',
   // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.

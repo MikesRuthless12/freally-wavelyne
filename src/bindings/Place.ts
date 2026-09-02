@@ -14,4 +14,4 @@
  * not care which list a spec put it in; `MIDI Effects` is `Category::NoteEffect`;
  * `Plugins` is what the scanner found on disk.
  */
-export type Place = "instruments" | "audioEffects" | "midiEffects" | "plugins";
+export type Place = "instruments" | "audioEffects" | "midiEffects" | "plugins" | "drumPacks";

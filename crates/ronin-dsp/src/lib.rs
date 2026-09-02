@@ -52,6 +52,7 @@ pub mod envelope;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+pub mod kits;
 pub mod level;
 pub mod modal;
 pub mod oversample;

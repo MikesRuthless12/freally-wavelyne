@@ -796,6 +796,9 @@
     "sessionRewind": "세션 되감기",
     "undoToHere": "여기까지 실행 취소"
   },
+  "kits": {
+    "pads": "패드 {{count}}개"
+  },
   "language": {
     "label": "언어"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "오디오 효과",
+    "drumPacks": "드럼 팩",
     "instruments": "악기",
     "midiEffects": "MIDI 효과",
     "plugins": "플러그인"

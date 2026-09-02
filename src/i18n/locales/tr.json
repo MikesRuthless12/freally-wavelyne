@@ -796,6 +796,9 @@
     "sessionRewind": "Oturumu geri sar",
     "undoToHere": "Buraya kadar geri al"
   },
+  "kits": {
+    "pads": "{{count}} pad"
+  },
   "language": {
     "label": "Dil"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Ses Efektleri",
+    "drumPacks": "Davul paketleri",
     "instruments": "Enstrümanlar",
     "midiEffects": "MIDI Efektleri",
     "plugins": "Eklentiler"

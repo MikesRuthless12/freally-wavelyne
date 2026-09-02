@@ -796,6 +796,9 @@
     "sessionRewind": "إرجاع الجلسة",
     "undoToHere": "تراجع إلى هنا"
   },
+  "kits": {
+    "pads": "{{count}} وسادة"
+  },
   "language": {
     "label": "اللغة"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "مؤثرات صوتية",
+    "drumPacks": "حزم الإيقاع",
     "instruments": "الآلات",
     "midiEffects": "مؤثرات MIDI",
     "plugins": "الإضافات"

@@ -796,6 +796,9 @@
     "sessionRewind": "Tua lại phiên",
     "undoToHere": "Hoàn tác đến đây"
   },
+  "kits": {
+    "pads": "{{count}} pad"
+  },
   "language": {
     "label": "Ngôn ngữ"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "Hiệu ứng âm thanh",
+    "drumPacks": "Gói trống",
     "instruments": "Nhạc cụ",
     "midiEffects": "Hiệu ứng MIDI",
     "plugins": "Plugin"

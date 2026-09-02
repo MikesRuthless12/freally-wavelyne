@@ -30,6 +30,21 @@ use ts_rs::TS;
 #[derive(Debug, Default)]
 pub struct Roots {
     roots: Vec<PathBuf>,
+    /// ⛔⛔ **THE FOLDERS RONIN SHIPS, WHICH ARE NOT FOLDERS A PRODUCER CHOSE.**
+    ///
+    /// ▶ The drum packs live beside the application. [`knows`](Self::knows)
+    /// has to answer for them or none of the 407 samples can be previewed — but
+    /// they must not appear in the *Add folder* list, count against its limit,
+    /// or be removable, because none of those is a thing a producer did.
+    ///
+    /// ⚠ **This does NOT weaken the rule `preview_browse` rests on.** That rule
+    /// is *"a path from the interface is accepted only if Ronin already has a
+    /// record of it"*, and the record for a user folder is a native dialog the
+    /// page cannot open. The record here is **Ronin's own resource directory**,
+    /// computed by the application from its own installation — the page cannot
+    /// name it, add to it, or influence what is in it. A second kind of record,
+    /// with the same property, stated rather than smuggled in.
+    shipped: Vec<PathBuf>,
 }
 
 impl Roots {
@@ -55,7 +70,22 @@ impl Roots {
         Some(canonical)
     }
 
-    /// What has been chosen.
+    /// ⛔ **Record a folder Ronin ships**, such as the drum packs.
+    ///
+    /// ⚠ Kept apart from [`all`](Self::all) on purpose — see [`Self::shipped`].
+    /// A shipped root is browsable and is not listed, counted or removable.
+    pub fn remember_shipped(&mut self, path: impl AsRef<Path>) -> Option<PathBuf> {
+        let canonical = fs::canonicalize(path.as_ref()).ok()?;
+        if !canonical.is_dir() {
+            return None;
+        }
+        if !self.shipped.contains(&canonical) {
+            self.shipped.push(canonical.clone());
+        }
+        Some(canonical)
+    }
+
+    /// What has been chosen. ⚠ The producer's own only — see [`Self::shipped`].
     #[must_use]
     pub fn all(&self) -> &[PathBuf] {
         &self.roots
@@ -94,6 +124,10 @@ impl Roots {
         let canonical = fs::canonicalize(path.as_ref()).ok()?;
         self.roots
             .iter()
+            // ⚠ **Shipped roots answer here too**, or none of the drum packs'
+            // 407 samples could be previewed. They are deliberately absent from
+            // every *other* answer this type gives.
+            .chain(self.shipped.iter())
             .any(|root| canonical.starts_with(root))
             .then_some(canonical)
     }
@@ -188,6 +222,17 @@ pub enum Place {
     MidiEffects,
     /// What the scanner found: VST 3 and CLAP.
     Plugins,
+    /// ⛔⛔ **THE DRUM PACKS** — eleven kits, 407 one-shots.
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"don't forget the 'Drum Packs' and
+    /// 'Drum One Shots' libraries that 'Freally MIDI Master' has, so that way i
+    /// can have an actual good 'Drum' library for my app"*.
+    ///
+    /// ⚠ **One place, not two, and the second is what you get by opening the
+    /// first.** A pack IS a folder of one-shots; a separate flat list of all 407
+    /// would be the same audio under a second name, and a producer would have to
+    /// know which of the two copies of `trap kick.wav` to reach for.
+    DrumPacks,
 }
 
 impl Place {
@@ -196,6 +241,7 @@ impl Place {
     /// put before it, then somebody else's.
     pub const ALL: &'static [Self] = &[
         Self::Instruments,
+        Self::DrumPacks,
         Self::AudioEffects,
         Self::MidiEffects,
         Self::Plugins,
@@ -210,6 +256,7 @@ impl Place {
             Self::AudioEffects => "places.audioEffects",
             Self::MidiEffects => "places.midiEffects",
             Self::Plugins => "places.plugins",
+            Self::DrumPacks => "places.drumPacks",
         }
     }
 
@@ -228,6 +275,9 @@ impl Place {
             Self::MidiEffects => category == Category::NoteEffect,
             // ⚠ Answered by the scanner, not by the registry.
             Self::Plugins => false,
+            // ⚠ Answered by the kit library on disk, not by the registry — a
+            // pack is a folder of samples, not a device.
+            Self::DrumPacks => false,
         }
     }
 }
@@ -258,6 +308,30 @@ pub struct Home {
     pub places: Vec<PlaceRow>,
     /// The folders added, by name.
     pub roots: Vec<Root>,
+    /// ⛔ **The drum packs Ronin ships**, in name order.
+    ///
+    /// ⚠ **Answered here rather than by `browser_place`**, because a pack is a
+    /// *folder* and that command answers devices. Clicking one navigates into
+    /// it with the same listing, preview and drag every other folder uses — so
+    /// all 407 one-shots are auditionable without a second mechanism.
+    pub kits: Vec<KitRow>,
+}
+
+/// ⛔ **One drum pack on the home screen.**
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct KitRow {
+    /// Stable id — `trap-default`.
+    pub id: String,
+    /// What a producer sees — `Trap Default`.
+    pub name: String,
+    /// ⛔ The folder, to navigate into. ⚠ Checked again on the way back in:
+    /// this string came *out* of here, which proves nothing about the one that
+    /// comes back — see [`Roots::knows`].
+    pub path: String,
+    /// How many pads it has, so an empty pack is visibly empty.
+    pub pads: u32,
 }
 
 /// One row on the home screen.
@@ -307,17 +381,34 @@ pub struct DeviceRow {
 
 /// ⛔ **The home screen**, given the folders already added.
 #[must_use]
-pub fn home(roots: &[std::path::PathBuf]) -> Home {
+pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
+    let kits: Vec<KitRow> = ronin_dsp::kits::read_all(kits)
+        .into_iter()
+        .map(|kit| KitRow {
+            pads: u32::try_from(kit.pads.len()).unwrap_or(u32::MAX),
+            path: kit.folder.to_string_lossy().into_owned(),
+            id: kit.id,
+            name: kit.name,
+        })
+        .collect();
     let places = Place::ALL
         .iter()
         .map(|place| PlaceRow {
             place: *place,
             label_key: place.label_key().to_owned(),
-            count: u32::try_from(devices_in(*place).len()).unwrap_or(u32::MAX),
+            // ⚠ **The packs count themselves.** `devices_in` answers zero for
+            // this place because a pack is not a device, and a place that said
+            // "0" beside eleven kits would read as an empty library.
+            count: if *place == Place::DrumPacks {
+                u32::try_from(kits.len()).unwrap_or(u32::MAX)
+            } else {
+                u32::try_from(devices_in(*place).len()).unwrap_or(u32::MAX)
+            },
         })
         .collect();
     Home {
         places,
+        kits,
         roots: roots
             .iter()
             .map(|path| Root {

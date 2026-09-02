@@ -47,7 +47,7 @@ interface BrowserStore {
   readonly forward: readonly View[];
 }
 
-const HOME: Home = { places: [], roots: [] };
+const HOME: Home = { places: [], roots: [], kits: [] };
 const EMPTY_LISTING: BrowseListing = { path: '', parent: null, entries: [], hasRoot: false };
 
 export const useBrowser = create<BrowserStore>(() => ({

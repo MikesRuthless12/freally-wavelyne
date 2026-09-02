@@ -76,3 +76,21 @@ src-tauri/binaries/
 # that a command reproduces exactly would make every clone carry it and every
 # change to an engine leave the repository holding stale sound.
 /src-tauri/assets/oneshots/
+
+# ⛔⛔ **THE DRUM PACKS ARE COMMITTED, AND THAT IS THE OPPOSITE OF THE RULE ABOVE.**
+#
+# ▶ The one-shots are ignored because `bake-oneshots` reproduces them exactly.
+# The eleven kits under `src-tauri/assets/kits/` are NOT reproducible here:
+# `Freally MIDI Master` generates them with `tools/kitgen`, which draws every
+# sample from a **ChaCha8** stream, and Ronin's own `rng::stream` is
+# **SplitMix64**. The same recipe through the two makes entirely different noise
+# — so a ported generator would ship a different drum library under the same
+# eleven names, which is the fork this workspace imports to avoid.
+#
+# ⚠ So the audio itself is the import, exactly as `synth/` and `factory/` are:
+# 38 MB, 407 samples, CC0-1.0 by construction (each `kit.json` carries the
+# generator's own notice that nothing in them is recorded material).
+#
+# ⛔ **Nothing to add here.** This block is a note, not a rule — the kits are
+# tracked on purpose. It sits beside the one-shots' entry so the next person to
+# wonder why one is ignored and the other is not finds the answer here.

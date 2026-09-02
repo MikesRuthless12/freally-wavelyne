@@ -796,6 +796,9 @@
     "sessionRewind": "सेशन रिवाइंड",
     "undoToHere": "यहाँ तक अनडू"
   },
+  "kits": {
+    "pads": "{{count}} पैड"
+  },
   "language": {
     "label": "भाषा"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "ऑडियो प्रभाव",
+    "drumPacks": "ड्रम पैक",
     "instruments": "वाद्य",
     "midiEffects": "MIDI प्रभाव",
     "plugins": "प्लगइन"

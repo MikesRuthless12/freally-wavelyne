@@ -796,6 +796,9 @@
     "sessionRewind": "セッション巻き戻し",
     "undoToHere": "ここまで取り消す"
   },
+  "kits": {
+    "pads": "{{count}} パッド"
+  },
   "language": {
     "label": "言語"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "オーディオエフェクト",
+    "drumPacks": "ドラムパック",
     "instruments": "インストゥルメント",
     "midiEffects": "MIDI エフェクト",
     "plugins": "プラグイン"

@@ -66,7 +66,7 @@ const DEVICES: readonly DeviceRow[] = [
 
 beforeEach(() => {
   useBrowser.setState({
-    home: { places: [], roots: [] },
+    home: { places: [], roots: [], kits: [] },
     view: { kind: 'place', place: 'instruments' },
     devices: [...DEVICES],
     listing: { path: '', parent: null, entries: [], hasRoot: false },

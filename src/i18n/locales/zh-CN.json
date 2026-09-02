@@ -796,6 +796,9 @@
     "sessionRewind": "会话回溯",
     "undoToHere": "撤销到此处"
   },
+  "kits": {
+    "pads": "{{count}} 个打击垫"
+  },
   "language": {
     "label": "语言"
   },
@@ -862,6 +865,7 @@
   },
   "places": {
     "audioEffects": "音频效果",
+    "drumPacks": "鼓组包",
     "instruments": "乐器",
     "midiEffects": "MIDI 效果",
     "plugins": "插件"
