@@ -22,16 +22,18 @@ import type { ShortcutId } from '../lib/shortcuts';
 import { detachPanel, usePanels } from './panels';
 
 import {
+  DETACHABLE_IDS,
   PANEL_IDS,
   SPLIT_MAX,
   SPLIT_MIN,
   usePreferences,
+  type DetachableId,
   type PanelId,
   type SplitId,
 } from './preferences';
 
-export type { PanelId, SplitId };
-export { PANEL_IDS };
+export type { DetachableId, PanelId, SplitId };
+export { DETACHABLE_IDS, PANEL_IDS };
 
 /** Everything the titlebar needs to draw one region's button. */
 export interface PanelDescriptor {
@@ -104,6 +106,40 @@ export const PANELS: readonly PanelDescriptor[] = [
     shortcut: 'panel.room',
   },
 ];
+
+/**
+ * ⛔⛔ **THE ARRANGEMENT AS A WINDOW, WITHOUT MAKING IT A PANEL.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i want the arrangment view to be able to
+ * pop out ... by pop out, i mean detach from the app"*.
+ *
+ * ⚠ **Deliberately NOT in [`PANELS`]**, which is the titlebar's show/hide row.
+ * Hiding the arrangement would leave a DAW with nowhere to put a clip, so it has
+ * no button there and never will — and that reasoning says nothing about
+ * *detaching*, which moves it to another display rather than taking it away.
+ *
+ * ⚠ It carries no `shortcut`, for the same reason: there is nothing to toggle.
+ */
+export const ARRANGEMENT_REGION = {
+  id: 'arrangement',
+  glyph: 'arrangement',
+  labelKey: 'regions.arrangement',
+  hintKey: 'regions.arrangementHint',
+} as const;
+
+/**
+ * ⛔ **Every region that can be a window**, for the two places that draw one:
+ * the detached window's own header, and the region header's detach button.
+ *
+ * ⚠ `PANELS` plus the arrangement — see [`ARRANGEMENT_REGION`] for why the two
+ * lists are different.
+ */
+export function regionMeta(
+  id: DetachableId,
+): { glyph: GlyphName; labelKey: string; hintKey: string } | undefined {
+  if (id === 'arrangement') return ARRANGEMENT_REGION;
+  return PANELS.find((entry) => entry.id === id);
+}
 
 /** Shows or hides a region, and remembers it. */
 export function togglePanel(id: PanelId): void {

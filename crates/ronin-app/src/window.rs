@@ -336,7 +336,7 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
     }
 }
 
-/// ⛔ **The five regions that may be detached into a window of their own** —
+/// ⛔ **The six regions that may be detached into a window of their own** —
 /// TASK-063A, FR-008.
 ///
 /// ⛔ **A LIST, not "any string the page sends".** A window label is a Tauri
@@ -345,10 +345,31 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// rule `no_command_opens_a_path_from_the_page` enforces for the filesystem,
 /// applied to windows.
 ///
-/// ⚠ **The arrangement is deliberately absent.** It is what the application
-/// window is *for*, and detaching it would leave a DAW with nowhere to put a
-/// clip. It also has no panel button, for the same reason.
-pub const DETACHABLE: [&str; 5] = ["explorer", "generators", "editor", "mixer", "room"];
+/// ⛔⛔ **THE ARRANGEMENT IS DETACHABLE AND STILL NOT HIDEABLE, AND THOSE ARE
+/// TWO DIFFERENT THINGS.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"i want the arrangment view to be able to
+/// pop out ... by pop out, i mean detach from the app"*.
+///
+/// ⚠ **It was absent from this list because it has no panel button**, and the
+/// reason it has no panel button is that hiding it would leave a DAW with
+/// nowhere to put a clip. That reasoning is still right — and it says nothing
+/// about *detaching*, which moves the arrangement to another display rather than
+/// taking it away. A producer with two screens wants the timeline on the big one.
+///
+/// ⛔ **So `PANEL_IDS` (what the titlebar can hide) and this list (what can be
+/// moved to its own window) are deliberately different lengths**, and the front
+/// end's `DETACHABLE_IDS` is this list. ⚠ **In the same order**, because
+/// `broadcast_panels` builds the detached-region bitmask by position in it — a
+/// list that disagreed would light the wrong region's bit in every window.
+pub const DETACHABLE: [&str; 6] = [
+    "explorer",
+    "generators",
+    "editor",
+    "mixer",
+    "room",
+    "arrangement",
+];
 
 /// ⛔ **The window label prefix every detached panel carries.**
 ///

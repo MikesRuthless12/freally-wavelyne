@@ -34,18 +34,21 @@ import { callBackend } from '../../lib/backend';
 import { isInteractive } from '../../lib/dragRegion';
 import { StatusBar } from '../status/StatusBar';
 import { useStatusHints } from '../status/hints';
-import { PANELS } from '../../state/layout';
+import { regionMeta } from '../../state/layout';
 import { attachPanel } from '../../state/panels';
-import type { PanelId } from '../../state/preferences';
+import type { DetachableId } from '../../state/preferences';
 import { useEulaAccepted } from '../../state/eula';
 import { useShortcuts } from '../../lib/useShortcuts';
 
 import { Region } from './Region';
 import { contentFor } from './regionContent';
 
-export function PanelWindow({ region }: { region: PanelId }) {
+export function PanelWindow({ region }: { region: DetachableId }) {
   const { t } = useTranslation();
-  const panel = PANELS.find((entry) => entry.id === region);
+  // ⚠ **`regionMeta`, not `PANELS`.** The arrangement is detachable and is
+  // deliberately not a panel, so a lookup in the titlebar's list would leave its
+  // own window with no name and no glyph. See `ARRANGEMENT_REGION`.
+  const panel = regionMeta(region);
 
   // ⛔ **The status bar answers here too**, and it is delegated exactly as it is
   // in the main window. See `components/status/hints.ts`.

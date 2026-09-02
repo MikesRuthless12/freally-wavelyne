@@ -19,7 +19,12 @@ import '../../i18n';
 import { AppFrame } from './AppFrame';
 import { PanelWindow } from './PanelWindow';
 import { resetPanelsForTest, takePanelMask, usePanels } from '../../state/panels';
-import { PANEL_IDS, resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import {
+  DETACHABLE_IDS,
+  PANEL_IDS,
+  resetPreferencesForTest,
+  usePreferences,
+} from '../../state/preferences';
 import { useViewport } from '../../state/layout';
 import { resetMixerForTest } from '../../state/mixer';
 import { resetArrangementForTest } from '../../state/arrangement';
@@ -74,16 +79,41 @@ describe('detachable panels', () => {
     everythingOpen();
   });
 
-  it('⛔ offers every togglable region a way out, and the arrangement none', () => {
+  it('⛔ offers every detachable region a way out, the arrangement included', () => {
     // ⛔ FR-008 names editors, mixer and room; the five panel buttons are the
-    // five regions, so all five get it. ⚠ **The arrangement does not**, and
-    // that is not an oversight: it is what the window is *for*, and a DAW whose
-    // arrangement is somewhere else has nowhere to put a clip.
+    // five togglable regions, so all five get it.
+    //
+    // ⛔⛔ **AND THE ARRANGEMENT, SINCE 2026-09-02** — owner: *"i want the
+    // arrangment view to be able to pop out ... i mean detach from the app"*.
+    // ⚠ This test used to assert the opposite, and the old reasoning was only
+    // half right: hiding the arrangement would leave a DAW with nowhere to put a
+    // clip, which is why it still has **no titlebar button**. Detaching moves it
+    // to another display rather than taking it away, which is the first thing a
+    // producer with two screens wants.
     frameAtFullWidth();
-    for (const id of PANEL_IDS) {
+    for (const id of DETACHABLE_IDS) {
       expect(screen.getByTestId(`detach-${id}`)).toBeInTheDocument();
     }
-    expect(screen.queryByTestId('detach-arrangement')).toBeNull();
+  });
+
+  it('⛔ the arrangement detaches but still cannot be HIDDEN', () => {
+    // ⛔⛔ **THE HALF OF THE OLD RULE THAT SURVIVED, AND IT MATTERS.** The two
+    // lists are different lengths on purpose: a titlebar button for the
+    // arrangement would let a producer hide the one region a DAW cannot do
+    // without. `PANEL_IDS` is what draws that row.
+    frameAtFullWidth();
+    expect(screen.getByTestId('detach-arrangement')).toBeInTheDocument();
+    expect((PANEL_IDS as readonly string[]).includes('arrangement')).toBe(false);
+  });
+
+  it('⛔ asks for the arrangement by name when its button is pressed', () => {
+    // ⚠ The same failure the mixer's test names: a button that detached
+    // whichever region happens to be first would look right until somebody
+    // pressed this one.
+    frameAtFullWidth();
+    fireEvent.click(screen.getByTestId('detach-arrangement'));
+    const call = asked.find((entry) => entry.name === 'panel_detach');
+    expect(call?.args.region).toBe('arrangement');
   });
 
   it('⛔ asks for the region the button belongs to', () => {

@@ -31,7 +31,7 @@
 import { create } from 'zustand';
 
 import { callBackend } from '../lib/backend';
-import { PANEL_IDS, type PanelId } from './preferences';
+import { DETACHABLE_IDS, type DetachableId } from './preferences';
 
 interface PanelState {
   /**
@@ -54,12 +54,15 @@ interface PanelState {
    * hides a region that is elsewhere, so a detached mixer is not also a mixer
    * inside the application window.
    */
-  readonly away: Readonly<Record<PanelId, boolean>>;
+  readonly away: Readonly<Record<DetachableId, boolean>>;
 }
 
 /** Nothing is detached until a producer detaches something. */
-function noneAway(): Record<PanelId, boolean> {
-  return Object.fromEntries(PANEL_IDS.map((id) => [id, false])) as Record<PanelId, boolean>;
+function noneAway(): Record<DetachableId, boolean> {
+  return Object.fromEntries(DETACHABLE_IDS.map((id) => [id, false])) as Record<
+    DetachableId,
+    boolean
+  >;
 }
 
 export const usePanels = create<PanelState>(() => ({
@@ -83,12 +86,16 @@ export const usePanels = create<PanelState>(() => ({
  * ⚠ `undefined` with no backend, which is right: `vite dev` and Playwright
  * have one window and no way to open another.
  */
-export async function panelRegion(): Promise<PanelId | undefined> {
+export async function panelRegion(): Promise<DetachableId | undefined> {
   const answer = await callBackend<string | null>('panel_region');
+  // ⚠ **Checked against `DETACHABLE_IDS`, not `PANEL_IDS`.** The arrangement can
+  // be a window of its own and is not a togglable panel — a check against the
+  // shorter list would make its own window fail to recognise itself and draw the
+  // application frame instead.
   return answer !== undefined &&
     answer !== null &&
-    (PANEL_IDS as readonly string[]).includes(answer)
-    ? (answer as PanelId)
+    (DETACHABLE_IDS as readonly string[]).includes(answer)
+    ? (answer as DetachableId)
     : undefined;
 }
 
@@ -123,25 +130,28 @@ export function watchPanelVisibility(): () => void {
 }
 
 /** ⛔ Opens one region in its own window, or shows the one it already has. */
-export async function detachPanel(region: PanelId): Promise<void> {
+export async function detachPanel(region: DetachableId): Promise<void> {
   await callBackend('panel_detach', { region });
 }
 
 /** ⛔ Hides a detached panel. ⚠ It is never destroyed — see the module header. */
-export async function attachPanel(region: PanelId): Promise<void> {
+export async function attachPanel(region: DetachableId): Promise<void> {
   await callBackend('panel_attach', { region });
 }
 
 /**
  * ⛔ **Which regions are out, from the meter snapshot's panel mask.**
  *
- * ⛔ **A bit per region, in `PANEL_IDS` order**, on a channel every window
+ * ⛔ **A bit per region, in `DETACHABLE_IDS` order**, on a channel every window
  * already reads. ⚠ An event would need `core:event:allow-listen` — this
  * product's first capability grant — see `state/across.ts`.
  */
-export function awayFromMask(mask: number): Record<PanelId, boolean> {
+export function awayFromMask(mask: number): Record<DetachableId, boolean> {
   const away = noneAway();
-  PANEL_IDS.forEach((id, at) => {
+  // ⚠ **`DETACHABLE_IDS`, in the same order as `window.rs`'s `DETACHABLE`** —
+  // the backend sets bit `n` for the nth entry of that list, so reading it with
+  // a shorter or differently-ordered list lights the wrong region.
+  DETACHABLE_IDS.forEach((id, at) => {
     away[id] = (mask & (1 << at)) !== 0;
   });
   return away;
@@ -157,7 +167,7 @@ export function awayFromMask(mask: number): Record<PanelId, boolean> {
 export function takePanelMask(mask: number): void {
   const away = awayFromMask(mask);
   const held = usePanels.getState().away;
-  if (PANEL_IDS.every((id) => held[id] === away[id])) return;
+  if (DETACHABLE_IDS.every((id) => held[id] === away[id])) return;
   usePanels.setState({ away });
 }
 

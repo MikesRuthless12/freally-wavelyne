@@ -50,6 +50,29 @@ export const PANEL_IDS = ['explorer', 'generators', 'editor', 'mixer', 'room'] a
 export type PanelId = (typeof PANEL_IDS)[number];
 
 /**
+ * ⛔⛔ **THE REGIONS THAT CAN BE MOVED INTO A WINDOW OF THEIR OWN, WHICH IS NOT
+ * THE SAME LIST.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i want the arrangment view to be able to
+ * pop out ... by pop out, i mean detach from the app"*.
+ *
+ * ⚠ **The arrangement is here and deliberately NOT in `PANEL_IDS`**, and the
+ * distinction is the whole point: hiding it would leave a DAW with nowhere to
+ * put a clip, so it has no titlebar button and never will. *Detaching* takes it
+ * to another display instead of taking it away — which is what a producer with
+ * two screens wants for the timeline above everything else.
+ *
+ * ⛔ **In the same order as `window.rs`'s `DETACHABLE`**, because the backend
+ * builds the detached-region bitmask by position in that list. A list that
+ * disagreed would light the wrong region's bit in every window — and
+ * `awayFromMask` reads this one.
+ */
+export const DETACHABLE_IDS = [...PANEL_IDS, 'arrangement'] as const;
+
+/** One of Ronin's regions that can live in its own window. */
+export type DetachableId = (typeof DETACHABLE_IDS)[number];
+
+/**
  * The four resizable boundaries, and the region each one sizes.
  *
  * ⚠ Explorer and Generators share the left column and there is deliberately no

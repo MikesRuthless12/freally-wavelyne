@@ -163,14 +163,19 @@ export function AppFrame() {
               Play with it. */}
           <TransportBar />
 
-          {/* ⚠ The arrangement is not a togglable region and has no button: it
-              is what the window is *for*. Hiding it would leave a DAW with
-              nowhere to put a clip. */}
+          {/* ⚠ **The arrangement has no SHOW/HIDE button and it does detach**,
+              and those are two different things. Hiding it would leave a DAW
+              with nowhere to put a clip, so it stays out of the titlebar's row
+              — but *"i want the arrangment view to be able to pop out ... i mean
+              detach from the app"* (owner, 2026-09-02) is about moving it to
+              another display, which is what a producer with two screens wants
+              for the timeline before anything else. See `ARRANGEMENT_REGION`. */}
           <Region
             glyph="arrangement"
             title={t('regions.arrangement')}
             hint={t('regions.arrangementHint')}
             testId="region-arrangement"
+            detach="arrangement"
           >
             <Arrangement />
             {/* ⛔ **A second timeline — of the SESSION, not the song.** It sits
