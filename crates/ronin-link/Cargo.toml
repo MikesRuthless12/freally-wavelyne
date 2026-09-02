@@ -28,6 +28,19 @@ thiserror.workspace = true
 # list.
 rusty_mp3 = "0.7"
 
+# ⛔⛔ **THE OPUS CODEC — MixSir prompt 10, and pure Rust for the same reason.**
+#
+# ⚠ The spec assumes `audiopus`, which builds libopus from C — the exact
+# dependency § 3.1 warns about. `opus-pure` is a pure-Rust Opus (RFC 6716) with
+# Ogg encapsulation (RFC 7845) and no `build.rs`. **BSD-3-Clause**, already on
+# `deny.toml`'s allow list.
+#
+# ⛔ **The Ogg half is not a detail.** A raw Opus packet stream is not something
+# a phone's `<audio>` can play; `audio/ogg` with an `OpusHead` is. A codec crate
+# that already writes the container is the difference between one module and a
+# second one nobody wrote.
+opus-pure = "0.2"
+
 # ⚠ **The WAV header this project already writes**, rather than a second one.
 # Two WAV headers in one product is two chances to disagree about a chunk size
 # and a player that opens one and refuses the other.

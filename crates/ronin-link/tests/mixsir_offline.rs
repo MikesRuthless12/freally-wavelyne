@@ -37,6 +37,7 @@ use ronin_link::pair::{Pairing, SECRET_BYTES};
 use ronin_link::serve::Format;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use opus_pure as _;
 use ronin_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
@@ -205,4 +206,57 @@ fn the_page_carries_its_own_offline_half() {
         !drag[..drag.len().min(600)].contains("fetch"),
         "a fader move reaches the network"
     );
+}
+
+#[test]
+fn everything_still_works_when_the_stream_is_never_started() {
+    // ⛔⛔ **PROMPT 10'S OWN VERIFICATION, VERBATIM:** *"Verify: everything in 1
+    // to 9 still works when the stream is not running."*
+    //
+    // ▶ § 0 is why this matters: *"the download is the product and the stream is
+    // the bonus — not the other way round, which is how this feature is usually
+    // built and why the usual version disappoints."* A delivery path that had
+    // quietly grown a dependency on the stream would invert exactly that, and
+    // nothing else in this suite would notice.
+    //
+    // ⚠ **No `Stream` is constructed anywhere in this test.** That is the
+    // assertion: if the encode-and-serve path needed one, this would not
+    // compile.
+    let delivery = delivered();
+
+    // Prompt 7 — the stems are there.
+    assert_eq!(delivery.len(), 3);
+    // Prompt 2 — the mix is among them and is first.
+    let manifest = delivery.manifest();
+    assert!(manifest.parts[0].mix);
+    // Prompts 3 and 9 — both formats, for every part.
+    for index in 0..delivery.len() {
+        assert!(delivery.bytes(index, Format::Wav).is_some());
+        assert!(delivery.bytes(index, Format::Mp3).is_some());
+    }
+    // Prompts 4 and 5 — the token still gates, with no stream in sight.
+    let mut pairing = Pairing::open([5_u8; SECRET_BYTES]);
+    let secret = pairing.as_hex();
+    assert!(pairing.check(Some(&secret)).is_ok());
+    assert!(pairing.check(Some("wrong")).is_err());
+    // Prompt 6 — the page is servable.
+    assert!(ronin_link::page::html().contains("MixSir"));
+}
+
+#[test]
+fn the_stream_is_optional_and_its_absence_is_not_an_error() {
+    // ⚠ **The other direction of the same rule.** A session at 44.1 kHz cannot
+    // stream — Opus is defined at 48 — and that must not stop a producer sending
+    // stems to their phone. § 0: the file is the product.
+    use ronin_link::stream::{Stream, StreamError};
+
+    assert!(matches!(
+        Stream::open(44_100, 2),
+        Err(StreamError::Rate { rate: 44_100 })
+    ));
+
+    // ⛔ And the delivery path is entirely unaffected by that refusal.
+    let delivery = delivered();
+    assert_eq!(delivery.len(), 3);
+    assert!(delivery.bytes(0, Format::Mp3).is_some());
 }

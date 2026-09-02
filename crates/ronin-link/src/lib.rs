@@ -21,6 +21,7 @@ pub mod mixsir;
 pub mod page;
 pub mod pair;
 pub mod serve;
+pub mod stream;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.
