@@ -611,6 +611,12 @@
     "scrollToEnd": "Đọc đến hết để tiếp tục.",
     "title": "Thoả thuận cấp phép"
   },
+  "explorer": {
+    "back": "Quay lại",
+    "forward": "Tiến",
+    "categories": "Danh mục",
+    "location": "Vị trí"
+  },
   "hints": {
     "addTrack": "Thêm một track vào bàn trộn.",
     "arm": "Bật sẵn sàng thu cho rãnh này để lần thu tới ghi lại nó. Mỗi lần một rãnh.",

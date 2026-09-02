@@ -611,6 +611,12 @@
     "scrollToEnd": "Leggi fino in fondo per continuare.",
     "title": "Contratto di licenza"
   },
+  "explorer": {
+    "back": "Indietro",
+    "forward": "Avanti",
+    "categories": "Categorie",
+    "location": "Posizione"
+  },
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
     "arm": "Abilita questa traccia perché la prossima ripresa la registri. Una traccia alla volta.",

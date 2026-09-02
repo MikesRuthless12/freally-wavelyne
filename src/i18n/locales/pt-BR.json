@@ -611,6 +611,12 @@
     "scrollToEnd": "Leia até o fim para continuar.",
     "title": "Contrato de licença"
   },
+  "explorer": {
+    "back": "Voltar",
+    "forward": "Avançar",
+    "categories": "Categorias",
+    "location": "Local"
+  },
   "hints": {
     "addTrack": "Adiciona uma faixa ao mixer.",
     "arm": "Arme esta faixa para que a próxima tomada a grave. Uma faixa por vez.",

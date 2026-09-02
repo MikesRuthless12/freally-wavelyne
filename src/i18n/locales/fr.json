@@ -611,6 +611,12 @@
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
     "title": "Contrat de licence"
   },
+  "explorer": {
+    "back": "Retour",
+    "forward": "Suivant",
+    "categories": "Catégories",
+    "location": "Emplacement"
+  },
   "hints": {
     "addTrack": "Ajoute une piste à la console.",
     "arm": "Armer cette piste pour que la prochaine prise l’enregistre. Une piste à la fois.",

@@ -611,6 +611,12 @@
     "scrollToEnd": "Read to the end to continue.",
     "title": "Licence agreement"
   },
+  "explorer": {
+    "back": "Back",
+    "forward": "Forward",
+    "categories": "Categories",
+    "location": "Location"
+  },
   "hints": {
     "addTrack": "Add a track to the mixer.",
     "arm": "Arm this track so the next take records it. One track at a time.",

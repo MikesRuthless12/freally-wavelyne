@@ -611,6 +611,12 @@
     "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
     "title": "Lizenzvereinbarung"
   },
+  "explorer": {
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "categories": "Kategorien",
+    "location": "Ort"
+  },
   "hints": {
     "addTrack": "Dem Mischpult eine Spur hinzufügen.",
     "arm": "Diese Spur aufnahmebereit schalten, damit die nächste Aufnahme sie erfasst. Immer nur eine Spur.",

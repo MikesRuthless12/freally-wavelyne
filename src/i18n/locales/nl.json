@@ -611,6 +611,12 @@
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
     "title": "Licentieovereenkomst"
   },
+  "explorer": {
+    "back": "Terug",
+    "forward": "Vooruit",
+    "categories": "Categorieën",
+    "location": "Locatie"
+  },
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
     "arm": "Maak dit spoor opnameklaar zodat de volgende opname het vastlegt. Eén spoor tegelijk.",

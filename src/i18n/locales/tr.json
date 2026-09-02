@@ -611,6 +611,12 @@
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
     "title": "Lisans sözleşmesi"
   },
+  "explorer": {
+    "back": "Geri",
+    "forward": "İleri",
+    "categories": "Kategoriler",
+    "location": "Konum"
+  },
   "hints": {
     "addTrack": "Miksere bir parça ekler.",
     "arm": "Bu parçayı kayda hazırla ki sonraki alım onu kaydetsin. Aynı anda tek parça.",

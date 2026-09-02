@@ -611,6 +611,12 @@
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
     "title": "Umowa licencyjna"
   },
+  "explorer": {
+    "back": "Wstecz",
+    "forward": "Dalej",
+    "categories": "Kategorie",
+    "location": "Lokalizacja"
+  },
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
     "arm": "Uzbrój tę ścieżkę, aby następne nagranie ją zarejestrowało. Jedna ścieżka naraz.",

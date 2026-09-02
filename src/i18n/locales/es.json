@@ -611,6 +611,12 @@
     "scrollToEnd": "Lee hasta el final para continuar.",
     "title": "Acuerdo de licencia"
   },
+  "explorer": {
+    "back": "Atrás",
+    "forward": "Adelante",
+    "categories": "Categorías",
+    "location": "Ubicación"
+  },
   "hints": {
     "addTrack": "Añade una pista al mezclador.",
     "arm": "Arma esta pista para que la próxima toma la grabe. Una pista cada vez.",
