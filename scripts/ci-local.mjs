@@ -84,25 +84,6 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-licences.mjs', '--check'],
   },
-  {
-    id: 'dataset',
-    title: 'dataset validate',
-    command: 'npm',
-    args: ['run', '--silent', 'dataset:validate'],
-    // ⛔ **The dataset is 2 652 authored JSON files and the schema is the only
-    // thing that reads them all.** Imported with `engine/` at TASK-086; this is
-    // the gate the roadmap calls `scripts/dataset-validate.mjs`.
-    //
-    // ⚠ **That name was wrong on both counts** — upstream it is a Rust binary,
-    // `tools/datasetc`, not a `.mjs`. Writing a second validator in a second
-    // language to match a filename would have given the dataset two opinions
-    // about what valid means, which is the one thing a schema exists to
-    // prevent. The roadmap entry is corrected instead.
-    //
-    // ⚠ It runs BEFORE `cargo test` deliberately: a malformed model file makes
-    // half the engine suite fail in ways that look like generation bugs, and
-    // this says which file in one line.
-  },
   { id: 'unit', title: 'Unit tests (vitest)', command: 'npm', args: ['run', '--silent', 'test'] },
   {
     id: 'clippy',

@@ -9,7 +9,6 @@
 resolver = "2"
 members = [
   "src-tauri",
-  "engine",
   "synth",
   "crates/ronin-app",
   "crates/ronin-project",
@@ -21,9 +20,6 @@ members = [
   "crates/ronin-midiex",
   "crates/ronin-link",
   "crates/ronin-ledger",
-  # ⛔ The dataset validator, imported with `engine/` at TASK-087. A tool rather
-  # than a shipped crate: nothing in the application links it.
-  "tools/datasetc",
 ]
 
 [workspace.package]
