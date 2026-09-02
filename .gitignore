@@ -19,6 +19,24 @@
 /docs/daw-matrix.md
 /docs/competitor-*.md
 /docs/research*.md
+# ⛔⛔ **THE RESEARCH VOLUMES ARE NOT CALLED `research*.md`, AND THE LINE ABOVE
+# DOES NOT MATCH THEM.** They are `style-research-extended*.md` — ten files,
+# 5.2 MB — and `research*` is anchored at the start of the name, so `style-` in
+# front of it defeats the rule completely. Added 2026-08-29, when TASK-086
+# brought `engine/` across: its `admission.rs` reads the volumes to check that
+# every model's citation carries all nine research fields, so they have to be on
+# disk here — and the moment they are, they are one `git add -A` away from a
+# PUBLIC repository.
+#
+# ⚠ **This is the same miss this file already warns about, still open.** The
+# comment at the top names it by name: *"Same class of miss as Freally MIDI
+# Master's style-research glob."* That was written about the build-prompts
+# near-miss, and it turned out to describe a hole in this very file.
+#
+# ⚠ Two lines, because the anchored one is the one that looks sufficient and is
+# not: a volume that lands anywhere but `/docs` still has to be caught.
+*[Ss]tyle-[Rr]esearch*
+/docs/style-research-extended*.md
 /docs/splash-spec.md
 /docs/docs-site-plan.md
 /vision.json
