@@ -77,7 +77,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -159,6 +159,36 @@ function imageSha() {
   return out.status === 0 ? out.stdout.trim() : null;
 }
 
+/**
+ * ⛔⛔ **A WORKTREE'S `.git` IS A POINTER FILE, AND IT POINTS AT A WINDOWS PATH.**
+ *
+ * In an ordinary clone `.git` is a directory and rsyncing the tree carries the
+ * whole repository with it. In a **worktree** it is an 89-byte file holding
+ * `gitdir: C:/Users/.../.git/worktrees/<name>` — an absolute host path that
+ * means nothing at `/work`. The container then has no repository at all, and
+ * `check-product-names.mjs` dies on `git check-ignore --stdin` with
+ * *"fatal: not a git repository"*. ⚠ 18 gates green, one dead, run RED.
+ *
+ * ⚠ **The main checkout never shows this**, which is why the Linux leg was
+ * built without noticing — and this project lives in worktrees.
+ *
+ * ▶ **What this returns** is the *common* directory (`<main>/.git`), because it
+ * already contains `worktrees/<name>`: one mount and one rsync carry both the
+ * object store and the worktree's own HEAD, index and refs.
+ *
+ * ⛔ **Not fixed by letting the gate swallow the error.** `check-product-names`
+ * uses `check-ignore` to decide which files are PUBLIC; a silent fallback would
+ * walk the private planning documents.
+ */
+function worktree() {
+  if (statSync(path.join(ROOT, '.git')).isDirectory()) return null;
+  const ask = (flag) =>
+    spawnSync('git', ['-C', ROOT, 'rev-parse', flag], { encoding: 'utf8' }).stdout.trim();
+  const common = path.resolve(ROOT, ask('--git-common-dir'));
+  const own = path.resolve(ROOT, ask('--git-dir'));
+  return { common, name: path.basename(own) };
+}
+
 function volumeExists(name) {
   return spawnSync('docker', ['volume', 'inspect', name], { stdio: 'ignore' }).status === 0;
 }
@@ -192,7 +222,38 @@ rsync -a --delete \
   --exclude '/test-results' --exclude '/dist' \
   /src/ /work/
 
+# ⛔⛔ **REBUILD A REAL REPOSITORY WHEN THE SOURCE IS A WORKTREE.**
+#
+# The rsync above copied .git faithfully - and in a worktree that is a pointer
+# file naming a Windows path, so /work has no repository and check-ignore dies.
+# check-product-names needs it to know which files are public.
+#
+# NOTE: no backticks in this comment. This is the String.raw literal the header
+# warns about, and a backtick closes it - that is now twice.
+#
+# ⚠ Three files, and all three are paths that only make sense on the host:
+#   .git                        -> where the repository lives
+#   <common>/worktrees/<wt>/commondir -> where the object store lives
+#   <common>/worktrees/<wt>/gitdir    -> back-reference, for git worktree list
+# NOTE: no dollar-brace in this string either - String.raw still interpolates
+# it, which is why RONIN_WT is always passed (empty for an ordinary clone)
+# rather than defaulted here under set -u.
+if [ -n "$RONIN_WT" ]; then
+  echo "── rebuilding the repository (source is a worktree) ─────────────────────"
+  rsync -a --delete /srcgit/ /work/.gitcommon/
+  printf 'gitdir: /work/.gitcommon/worktrees/%s
+' "$RONIN_WT" > /work/.git
+  printf '/work/.gitcommon
+' > "/work/.gitcommon/worktrees/$RONIN_WT/commondir"
+  printf '/work/.git
+' > "/work/.gitcommon/worktrees/$RONIN_WT/gitdir"
+fi
+
 cd /work
+
+# ⚠ Proves the repository is real before a gate depends on it, and says so in
+# one line rather than as a stack trace 200 lines later.
+git rev-parse --is-inside-work-tree > /dev/null
 
 echo "── npm ci ───────────────────────────────────────────────────────────────"
 # ⚠ Linux's own node_modules. The host's are Windows binaries and are excluded
@@ -295,6 +356,9 @@ async function main() {
   // ⚠ A container left behind by an interrupted run would take the name.
   spawnSync('docker', ['rm', '-f', CONTAINER], { stdio: 'ignore' });
 
+  // ⚠ Computed before the argument list because it decides two of its entries.
+  const WT = worktree();
+
   const args = [
     'run',
     '--rm',
@@ -315,6 +379,15 @@ async function main() {
     // binaries the image installed live there too, and mounting over them
     // would hide rustup, cargo and every component from the container.
     `${CARGO_VOLUME}:/home/runner/.cargo/registry`,
+    // ⛔ **A worktree's repository, when this IS one.** See `worktree()`: the
+    // common dir already contains `worktrees/<name>`, so one read-only mount
+    // carries the object store and this worktree's HEAD, index and refs alike.
+    // ⚠ Absent for an ordinary clone, where `.git` rsyncs with the tree.
+    ...(WT ? ['-v', `${WT.common}:/srcgit:ro`] : []),
+    // ⚠ Always passed, empty for an ordinary clone: the recipe runs under
+    // `set -u`, where reading an unset variable is a fatal error.
+    '-e',
+    `RONIN_WT=${WT ? WT.name : ''}`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.
