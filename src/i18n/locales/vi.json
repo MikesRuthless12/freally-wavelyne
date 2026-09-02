@@ -550,6 +550,11 @@
     "empty": "Chưa có gì trên track này. Thêm plugin từ trình duyệt tệp.",
     "expand": "Mở rộng",
     "foundByName": "Khớp theo tên và nhà sản xuất thay vì theo mã định danh.",
+    "groups": {
+      "audio": "Hiệu ứng",
+      "instrument": "Nhạc cụ",
+      "note": "Thiết bị nốt"
+    },
     "latency": "{{samples}} mẫu · {{ms}} ms",
     "locate": "Tìm…",
     "missing": "{{name}} không có trên máy này. Mọi thiết lập của bạn vẫn còn.",

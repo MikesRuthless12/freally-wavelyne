@@ -550,6 +550,11 @@
     "empty": "Na tej ścieżce nie ma jeszcze niczego. Dodaj wtyczkę z eksploratora plików.",
     "expand": "Rozwiń",
     "foundByName": "Dopasowano po nazwie i producencie, nie po identyfikatorze.",
+    "groups": {
+      "audio": "Efekty",
+      "instrument": "Instrument",
+      "note": "Urządzenia nutowe"
+    },
     "latency": "{{samples}} próbek · {{ms}} ms",
     "locate": "Znajdź…",
     "missing": "Nie ma {{name}} na tym komputerze. Wszystkie twoje ustawienia nadal tu są.",

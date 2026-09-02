@@ -550,6 +550,11 @@
     "empty": "Ainda não há nada nesta faixa. Adicione um plug-in pelo explorador de arquivos.",
     "expand": "Expandir",
     "foundByName": "Correspondido por nome e fabricante, não pelo identificador.",
+    "groups": {
+      "audio": "Efeitos",
+      "instrument": "Instrumento",
+      "note": "Dispositivos de notas"
+    },
     "latency": "{{samples}} amostras · {{ms}} ms",
     "locate": "Localizar…",
     "missing": "{{name}} não está nesta máquina. Tudo o que você ajustou continua aqui.",

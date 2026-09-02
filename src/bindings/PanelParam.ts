@@ -2,6 +2,12 @@
 
 /**
  * One control, as its knob needs it.
+ *
+ * ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
+ * carries a few of these now and derives both.** The card is a view type that
+ * goes out to the front end; nothing reads one back today, and the derive is
+ * here to satisfy the one that contains it rather than because a round trip
+ * exists.
  */
 export type PanelParam = { 
 /**

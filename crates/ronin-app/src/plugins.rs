@@ -334,7 +334,61 @@ pub struct DeviceCard {
     pub found_by_name: bool,
     /// Whether it can show a window of its own.
     pub has_editor: bool,
+    /// ⛔⛔ **THE CONTROLS THE CARD ITSELF CARRIES.**
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs'
+    /// that they need for the plugin itself on the cards"*.
+    ///
+    /// ⚠ **A few, not all of them.** A card holding a compressor's twenty
+    /// controls is the panel, and the panel already exists one click away — the
+    /// point of a knob on the card is the tweak a producer makes without
+    /// stopping to open anything. See [`CARD_KNOBS`].
+    ///
+    /// ⚠ **Empty for a hosted plugin**, and that is an answer rather than a
+    /// gap: a VST3's parameters are the vendor's, its window is the vendor's,
+    /// and drawing our own knobs over them would be a second opinion about the
+    /// plugin's state — the same reason `Open` sends a hosted plugin to its own
+    /// window instead of a panel of ours.
+    pub knobs: Vec<CardKnob>,
 }
+
+/// ⛔⛔ **ONE KNOB ON A CARD, WITH THE INDEX THAT ADDRESSES IT.**
+///
+/// ⚠ **The index is the point of this type, and leaving it out was a real
+/// bug.** The first draft sent a bare `Vec<PanelParam>` and the card used each
+/// knob's *position in that list* as the parameter index. That is only correct
+/// while every control before it is also a knob — and [`card_knobs`] skips
+/// choices, so on any device whose panel opens with a mode selector (`Whetstone`
+/// opens with one) every knob on the card moved the wrong parameter.
+///
+/// ▶ Caught by `a_knob_reads_the_value_the_device_actually_has`, which was
+/// written to check something else entirely.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct CardKnob {
+    /// ⛔ **Where this control sits in the DEVICE's own parameter list**, which
+    /// is what `device_set_param` addresses — not where it sits on the card.
+    pub at: u32,
+    /// The control itself.
+    pub param: crate::panel::PanelParam,
+}
+
+/// ⛔ **How many controls a card carries.**
+///
+/// ▶ Four, which is the number of knobs that fit on a card in a 280px rail
+/// without the name above them wrapping — and the same number the sound rack
+/// above the keyboard carries, so the two read as one idea.
+///
+/// ⚠ **The FIRST four continuous controls in panel order, and that order is
+/// authored.** Every `DeviceSpec` in the registry lists its controls the way its
+/// panel lays them out, headline first — `cutoff` before `keytrack`, `threshold`
+/// before `knee`. So "the first four" is not arbitrary; it is the specification's
+/// own opinion about which controls matter, already written down 75 times.
+///
+/// ⚠ **Choices are skipped.** A dropdown is not a knob, and a card with a mode
+/// selector on it is a card that has become a panel.
+const CARD_KNOBS: usize = 4;
 
 /// ⛔ **One gap in the chain, and whether a device may be dropped into it.**
 ///
@@ -450,6 +504,7 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         None => (false, false, true),
     };
     DeviceCard {
+        knobs: card_knobs(device),
         id: device.id,
         name: device_name(&device.kind),
         vendor: device_vendor(&device.kind),
@@ -463,6 +518,51 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         found_by_name,
         has_editor,
     }
+}
+
+/// ⛔ **The handful of controls a card draws**, or nothing.
+///
+/// ⚠ **The spec's parameters and the device's stored values — no device is
+/// built.** `panel::device_panel` constructs the device to ask it for its
+/// response curve, which costs microseconds and is fine for one open panel; a
+/// rack of twelve cards would pay it twelve times on every refresh. A knob needs
+/// only its range, its taper and its value, and all three are already here.
+fn card_knobs(device: &Device) -> Vec<CardKnob> {
+    let DeviceKind::Stock { type_id } = &device.kind else {
+        return Vec::new();
+    };
+    // ⛔⛔ **A FACTORY INSTRUMENT IS NOT ITS OWN SPEC, AND THAT COST 248 CARDS
+    // THEIR KNOBS.**
+    //
+    // ▶ `registry::find` knows the 75 device specs. The 248 instruments are not
+    // among them — `registry::build` resolves `factory.cello` through
+    // `secretarium::find` and hands it **`Crucible`'s** spec with a patch
+    // installed. A lookup that only asked `find` came back empty for every one
+    // of them, so every instrument card drew a name and nothing to turn.
+    //
+    // ⚠ Caught by `a_factory_instrument_gets_one_too`. The same two-step is
+    // written out in `registry::build`; this is the read-only half of it.
+    let spec = ronin_dsp::registry::find(type_id).or_else(|| {
+        ronin_dsp::secretarium::find(type_id).and_then(|_| ronin_dsp::registry::find("crucible"))
+    });
+    let Some(spec) = spec else {
+        return Vec::new();
+    };
+    spec.params
+        .iter()
+        .enumerate()
+        .filter(|(_, param)| param.choices.is_empty())
+        .take(CARD_KNOBS)
+        .map(|(index, param)| {
+            // ⚠ A device whose parameters were never written reads its defaults,
+            // which is what a device a producer has not touched actually is.
+            let value = device.params.get(index).copied().unwrap_or(param.default);
+            CardKnob {
+                at: u32::try_from(index).unwrap_or(u32::MAX),
+                param: crate::panel::panel_param(param, value),
+            }
+        })
+        .collect()
 }
 
 /// ⛔ **Which gaps a device of this domain may be dropped into, and why not.**
@@ -507,7 +607,23 @@ pub fn milliseconds(frames: u32, sample_rate: u32) -> f64 {
 #[must_use]
 pub fn device_name(kind: &DeviceKind) -> String {
     match kind {
-        DeviceKind::Stock { type_id } => type_id.clone(),
+        // ⛔⛔ **THE DEVICE'S NAME, NOT ITS ID.**
+        //
+        // ▶ This returned the `type_id`, so every card in every rack was
+        // labelled `whetstone`, `vise`, `factory.cello` — an internal identifier
+        // in the one place a producer reads to know what is on their track. A
+        // hosted plugin beside it showed `Example Reverb` from its own
+        // descriptor, so the rack disagreed with itself about what a name is.
+        //
+        // ⚠ **Two lookups, in the order `registry::build` uses**: the roster of
+        // 75 first, then the 248 factory instruments, which are not `ALL`
+        // entries and resolve through `secretarium`. Falling back to the id is
+        // what a device this build does not have already draws as — a named
+        // placeholder that keeps its position and its state.
+        DeviceKind::Stock { type_id } => ronin_dsp::registry::find(type_id)
+            .map(|spec| spec.name.to_owned())
+            .or_else(|| ronin_dsp::secretarium::find(type_id).map(|found| found.name.to_owned()))
+            .unwrap_or_else(|| type_id.clone()),
         DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => identity.name.clone(),
     }
 }

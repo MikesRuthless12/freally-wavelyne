@@ -550,6 +550,11 @@
     "empty": "Nog niets op dit spoor. Voeg een plug-in toe vanuit de bestandsverkenner.",
     "expand": "Uitklappen",
     "foundByName": "Gekoppeld op naam en maker in plaats van op id.",
+    "groups": {
+      "audio": "Effecten",
+      "instrument": "Instrument",
+      "note": "Notenapparaten"
+    },
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Zoeken…",
     "missing": "{{name}} staat niet op deze machine. Al je instellingen zijn er nog.",

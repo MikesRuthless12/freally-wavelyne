@@ -456,3 +456,35 @@
 .ronin-browser-row[data-selected='true'] .ronin-browser-pitchmod {
   color: var(--color-primary);
 }
+
+/* ⛔⛔ **A BROWSER ROW IS A CARD YOU ADD TO A LANE.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"ensure that i have UI cards for my plugins
+ * and stock plugins that you can add to lanes for my app"*.
+ *
+ * ⚠ **The rows already carried everything a card needs** — the format badge,
+ * the name, the maker, the audition button and *Add* — and read as a flat list
+ * because nothing separated one from the next. This gives each row the card's
+ * own surface and border, so a producer sees a thing they can pick up rather
+ * than a line of text.
+ *
+ * ⚠ **Not a grid of tiles.** The rail is 280px and the roster is 248 rows long;
+ * a tile grid would show four instruments per screen instead of twenty, and the
+ * thing a producer does here is *scan a list*. Card, not tile. */
+.ronin-browser-list li:has(.ronin-browser-add-device) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-bottom: var(--space-1);
+  padding: 0.15rem 0.25rem;
+}
+
+.ronin-browser-list li:has(.ronin-browser-add-device):hover {
+  border-color: var(--color-primary);
+}
+
+/* ⚠ The row inside a card must not repeat the card's own hover fill — two
+   surfaces reacting to one pointer reads as a rendering fault. */
+.ronin-browser-list li:has(.ronin-browser-add-device) .ronin-browser-row:hover {
+  background: none;
+}

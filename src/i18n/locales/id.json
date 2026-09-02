@@ -550,6 +550,11 @@
     "empty": "Belum ada apa pun di trek ini. Tambahkan plugin dari penjelajah berkas.",
     "expand": "Bentangkan",
     "foundByName": "Dicocokkan berdasarkan nama dan pembuat, bukan berdasarkan id.",
+    "groups": {
+      "audio": "Efek",
+      "instrument": "Instrumen",
+      "note": "Perangkat not"
+    },
     "latency": "{{samples}} sampel · {{ms}} ms",
     "locate": "Cari…",
     "missing": "{{name}} tidak ada di mesin ini. Semua pengaturanmu masih tersimpan.",

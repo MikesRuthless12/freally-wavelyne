@@ -550,6 +550,11 @@
     "empty": "Auf dieser Spur ist noch nichts. Füge ein Plug-in aus dem Dateibrowser hinzu.",
     "expand": "Ausklappen",
     "foundByName": "Über Name und Hersteller zugeordnet, nicht über die Kennung.",
+    "groups": {
+      "audio": "Effekte",
+      "instrument": "Instrument",
+      "note": "Note-Geräte"
+    },
     "latency": "{{samples}} Samples · {{ms}} ms",
     "locate": "Suchen …",
     "missing": "{{name}} ist auf diesem Rechner nicht vorhanden. Alle deine Einstellungen sind weiterhin da.",

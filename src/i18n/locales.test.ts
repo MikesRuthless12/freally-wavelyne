@@ -46,6 +46,11 @@ const PRESERVED = new Set<string>([
   // word that every one of them took whole; a translator asked to "translate"
   // it would write `Echo`.
   'editor.sound.delay',
+  // ⚠ **"Instrument" is the same word in German, French, Dutch and Polish**,
+  // as the name of the middle group in a device rack. All four took it from the
+  // same Latin root and spell it identically; a translator asked to render it
+  // would write `Instrument`.
+  'devices.groups.instrument',
   // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.
@@ -500,6 +505,12 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // devices too. ⛔ All six listed, for the reason every group here lists all of
   // its: a missing one renders as its own key on a knob above the keyboard.
   'editor.sound': ['reverb', 'delay', 'drive', 'gain', 'pan', 'pitchMod'],
+  // ⛔ **The device rack's group headings.** `DeviceRack` builds
+  // `` t(`devices.groups.${card.domain}`) `` from the domain the BACKEND
+  // computed, which is § 2.4a's own three. ⚠ All three listed, for the reason
+  // every group here lists all of its: a missing one renders as its own key as
+  // the heading over a producer's effects.
+  'devices.groups': ['note', 'instrument', 'audio'],
   'editor.tools': ['select', 'draw', 'erase'],
   'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
   'editor.kinds': [

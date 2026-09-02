@@ -550,6 +550,11 @@
     "empty": "Nothing on this track yet. Add a plugin from the File Explorer.",
     "expand": "Expand",
     "foundByName": "Matched by name and maker rather than by id.",
+    "groups": {
+      "audio": "Effects",
+      "instrument": "Instrument",
+      "note": "Note devices"
+    },
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Locate…",
     "missing": "{{name}} is not on this machine. Everything you set is still here.",

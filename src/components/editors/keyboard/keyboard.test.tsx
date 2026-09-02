@@ -73,7 +73,12 @@ function armed(pitchMod = true): ArmedPanel {
     gainDb: 0,
     pan: 0,
     panel: {
+      id: 'device-1',
+      typeId: 'crucible',
       name: 'Crucible',
+      whatItIs: 'The panel for the modelled engines',
+      latencySamples: 0,
+      latencyMs: 0,
       params: [
         param('macro_reverb', 'Reverb'),
         param('macro_delay', 'Delay'),

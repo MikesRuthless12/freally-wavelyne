@@ -550,6 +550,11 @@
     "empty": "Todavía no hay nada en esta pista. Añade un complemento desde el explorador de archivos.",
     "expand": "Expandir",
     "foundByName": "Emparejado por nombre y fabricante, no por identificador.",
+    "groups": {
+      "audio": "Efectos",
+      "instrument": "Instrumento",
+      "note": "Dispositivos de notas"
+    },
     "latency": "{{samples}} muestras · {{ms}} ms",
     "locate": "Localizar…",
     "missing": "{{name}} no está en este equipo. Todo lo que ajustaste sigue aquí.",

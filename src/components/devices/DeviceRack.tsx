@@ -190,6 +190,30 @@ export function DeviceRack() {
         </li>
         {view.cards.map((card, index) => (
           <li className="ronin-chain-slot" key={card.id}>
+            {/* ⛔⛔ **THE GROUP HEADING, WHERE THE DOMAIN CHANGES.**
+
+                ▶ Owner instruction, 2026-09-02: the cards *"be grouped"*.
+
+                ⛔ **By DOMAIN, because that is the grouping the chain already
+                has.** § 2.4a says a chain reads `Note* Instrument? Audio*` and
+                `gapRefusal` enforces it — so the rack was already three groups
+                and only the drop refusals said so, *after* a producer tried
+                something. A heading says it before.
+
+                ⚠ **Derived from the order, not stored.** The cards arrive in
+                render order and the domains cannot interleave, so "did the
+                domain change since the card above?" is the whole rule. A stored
+                grouping would be a second opinion about a structure the chain
+                already guarantees — and one that could disagree with it. */}
+            {view.cards[index - 1]?.domain !== card.domain ? (
+              <h4
+                className="ronin-device-group"
+                data-testid={`device-group-${card.domain}`}
+                data-domain={card.domain}
+              >
+                {t(`devices.groups.${card.domain}`)}
+              </h4>
+            ) : null}
             <DeviceCardView
               card={card}
               index={index}
@@ -215,6 +239,11 @@ export function DeviceRack() {
               }}
               onReload={(id) => void reloadDevice(track, id)}
               onLocate={(id) => void locateDevice(track, id)}
+              // ⚠ **The same call the open panel makes.** A knob on the card and
+              // the same knob on the panel move one value through one door —
+              // `setDeviceParam` — rather than two paths that could clamp or
+              // undo differently.
+              onParam={(id, at, value) => void setDeviceParam(track, id, at, value)}
             />
             {/* ⛔ **The panel, under the card it belongs to.** One at a time —
                 see `RackStore.panel` for why. */}

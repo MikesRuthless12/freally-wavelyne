@@ -550,6 +550,11 @@
     "empty": "Bu parçada henüz bir şey yok. Dosya gezgininden bir eklenti ekleyin.",
     "expand": "Genişlet",
     "foundByName": "Kimlik yerine ad ve üreticiye göre eşleştirildi.",
+    "groups": {
+      "audio": "Efektler",
+      "instrument": "Enstrüman",
+      "note": "Nota aygıtları"
+    },
     "latency": "{{samples}} örnek · {{ms}} ms",
     "locate": "Bul…",
     "missing": "{{name}} bu makinede yok. Ayarladığınız her şey hâlâ burada.",

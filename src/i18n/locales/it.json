@@ -550,6 +550,11 @@
     "empty": "Ancora niente su questa traccia. Aggiungi un plug-in dall’esploratore file.",
     "expand": "Espandi",
     "foundByName": "Abbinato per nome e produttore anziché per identificativo.",
+    "groups": {
+      "audio": "Effetti",
+      "instrument": "Strumento",
+      "note": "Dispositivi di note"
+    },
     "latency": "{{samples}} campioni · {{ms}} ms",
     "locate": "Individua…",
     "missing": "{{name}} non è su questa macchina. Tutte le tue impostazioni sono ancora qui.",

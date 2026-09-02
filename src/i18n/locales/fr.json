@@ -550,6 +550,11 @@
     "empty": "Rien sur cette piste pour l’instant. Ajoutez un module depuis l’explorateur de fichiers.",
     "expand": "Déplier",
     "foundByName": "Associé par nom et fabricant plutôt que par identifiant.",
+    "groups": {
+      "audio": "Effets",
+      "instrument": "Instrument",
+      "note": "Appareils de notes"
+    },
     "latency": "{{samples}} échantillons · {{ms}} ms",
     "locate": "Localiser…",
     "missing": "{{name}} n’est pas sur cette machine. Tous vos réglages sont toujours là.",

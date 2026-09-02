@@ -58,7 +58,7 @@
 use ronin_dsp::device::{ParamSpec, Taper, Unit};
 use ronin_project::id::DeviceId;
 use ronin_project::track::{Device, DeviceKind, Track};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// ⛔ **The curve a device applies, on the drawn axis.**
@@ -84,7 +84,13 @@ pub struct CurvePoint {
 }
 
 /// One control, as its knob needs it.
-#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+///
+/// ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
+/// carries a few of these now and derives both.** The card is a view type that
+/// goes out to the front end; nothing reads one back today, and the derive is
+/// here to satisfy the one that contains it rather than because a round trip
+/// exists.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct PanelParam {
@@ -205,7 +211,7 @@ const fn taper_name(taper: Taper) -> &'static str {
 }
 
 /// One control, with the value this device currently has for it.
-fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
+pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
     let value = spec.clamp(value);
     let mut readout = String::new();
     let mut readout_fine = String::new();
