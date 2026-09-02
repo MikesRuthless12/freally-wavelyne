@@ -21,6 +21,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "ci:local": "node scripts/ci-local.mjs",
+    "ci:linux": "node scripts/ci-linux.mjs",
+    "ci:all": "node scripts/ci-all.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "check:names": "node scripts/check-product-names.mjs",
