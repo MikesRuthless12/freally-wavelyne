@@ -21,6 +21,7 @@
 //! meters read a shared-memory ring instead, from Phase 2.
 
 pub mod arrangement;
+pub mod bounce;
 pub mod crash;
 pub mod editor;
 pub mod mixer;

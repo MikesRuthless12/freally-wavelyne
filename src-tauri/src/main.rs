@@ -2033,20 +2033,12 @@ fn reproject(
         // Phase 4. See `ronin_app::playback`.
         if let Ok(mut playback) = audio.playback.lock() {
             playback.reproject(session.project());
-            for track in session.project().tracks() {
-                let slot = playback.slot_of(track.id);
-                if let Some(channel) = projection
-                    .channel_of(track.id)
-                    .and_then(|channel| mixer.get_mut(channel))
-                {
-                    channel.player = slot;
-                    // ⛔ **The same slot carries the notes** — TASK-053A's other
-                    // half. ⚠ One stream index per track, for both, so a track
-                    // cannot have its audio on one slot and its notes on
-                    // another.
-                    channel.notes = slot;
-                }
-            }
+            // ⚠ **Through `Projection::wire_streams`, not written out here.**
+            // This loop lived in this function and nowhere else, so anything that
+            // built a mixer from a project without going through this command got
+            // channels with no streams and rendered silence. `bounce` was the
+            // first such caller and found it; the recipe now has one copy.
+            projection.wire_streams(session.project(), &mut mixer, &playback);
             // ⚠ **Grown, never shrunk while a session is open.** The bank is
             // shared with a plan the audio thread may still be rendering, so a
             // smaller one would pull streams out from under it; and a track

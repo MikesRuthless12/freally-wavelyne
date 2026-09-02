@@ -52,6 +52,7 @@ use ronin_project::ops;
 use ronin_project::track::{DeviceKind, Domain, TrackKind};
 use ronin_project::Project;
 
+use crate::playback::Playback;
 use crate::{ChannelStrip, MixerState};
 
 /// ⛔ **Which mixer channel draws which project track.**
@@ -178,6 +179,37 @@ impl Projection {
     ///
     /// `from` and `to` are subticks, and `to` should be far enough ahead to
     /// cover until the next call.
+    /// ⛔⛔ **TELL EACH CHANNEL WHICH STREAM SLOT DRAWS IT.**
+    ///
+    /// ▶ **Without this the graph has no player node and a placed clip is
+    /// silent** — which is exactly what shipped through Phase 4.
+    ///
+    /// ⛔ **It lives here, beside [`apply`](Self::apply), because it is the
+    /// other half of the same recipe.** It was written inside `main.rs`'s
+    /// `reproject` and nowhere else, so anything that built a mixer from a
+    /// project *without going through that command* got channels with no
+    /// streams — and rendered silence. `bounce` is the first such caller, and it
+    /// found this by rendering a song that measured zero.
+    ///
+    /// ⚠ That is the shape `publish_plan` already exists to prevent: a recipe
+    /// written twice, where the second copy is missing a step. One function, two
+    /// callers.
+    pub fn wire_streams(&self, project: &Project, mixer: &mut Mixer, playback: &Playback) {
+        for track in project.tracks() {
+            let slot = playback.slot_of(track.id);
+            if let Some(channel) = self
+                .channel_of(track.id)
+                .and_then(|channel| mixer.get_mut(channel))
+            {
+                channel.player = slot;
+                // ⛔ **The same slot carries the notes** — TASK-053A's other
+                // half. ⚠ One stream index per track, for both, so a track
+                // cannot have its audio on one slot and its notes on another.
+                channel.notes = slot;
+            }
+        }
+    }
+
     pub fn automate(&self, project: &Project, mixer: &mut Mixer, from: u64, to: u64) {
         use ronin_audio::automation::{Curve, MAX_BREAKPOINTS};
         use ronin_audio::transport::SUBTICKS_PER_TICK;
