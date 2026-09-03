@@ -88,6 +88,27 @@ export default tseslint.config(
   },
 
   {
+    // ⛔ **The AudioWorklet's globals** — TASK-098A's spike. `sampleRate`,
+    // `currentTime`, `AudioWorkletProcessor` and `registerProcessor` exist only
+    // inside a worklet's scope, which is neither the browser's nor Node's.
+    //
+    // ⚠ **Named rather than the file being ignored.** An ignored file is one
+    // nobody lints; naming the four globals leaves every other rule in force,
+    // which is what caught the unused constant next to it.
+    files: ['web/spike/worklet.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        AudioWorkletProcessor: 'readonly',
+        registerProcessor: 'readonly',
+        sampleRate: 'readonly',
+        currentTime: 'readonly',
+        currentFrame: 'readonly',
+      },
+    },
+  },
+
+  {
     files: ['*.config.ts', 'e2e/**/*.ts'],
     languageOptions: {
       globals: globals.node,

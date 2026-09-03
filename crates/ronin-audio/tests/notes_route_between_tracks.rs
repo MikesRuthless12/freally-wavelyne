@@ -29,9 +29,7 @@
 use ronin_audio::capture::NoteCapture;
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{
-    ChainSlot, ChannelId, ChannelKind, HostedSlot, Mixer, StockSlot, Voices,
-};
+use ronin_audio::mixer::{ChainSlot, ChannelId, ChannelKind, HostedSlot, Mixer, StockSlot, Voices};
 use ronin_audio::rack::ForeignDevice;
 use ronin_dsp::device::{Context, NoteMessage, TimedNote};
 

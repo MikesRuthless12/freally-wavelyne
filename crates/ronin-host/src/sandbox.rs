@@ -195,7 +195,8 @@ impl SandboxState {
     /// see the module header.
     #[must_use]
     pub fn total_latency(&self) -> u32 {
-        self.latency().saturating_add(self.block.load(Ordering::Relaxed))
+        self.latency()
+            .saturating_add(self.block.load(Ordering::Relaxed))
     }
 
     /// The latency the plugin last reported, in samples.

@@ -1,14 +1,14 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 917,
+    "total": 926,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
       "Unlicense": 12,
       "BSD-3-Clause": 10,
-      "Apache-2.0": 99,
-      "MIT": 697,
+      "Apache-2.0": 101,
+      "MIT": 704,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
@@ -456,6 +456,17 @@
     },
     {
       "kind": "crate",
+      "name": "built",
+      "version": "0.7.7",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Lukas Lueg <lukas.lueg@gmail.com>"
+      ],
+      "url": "https://github.com/lukaslueg/built"
+    },
+    {
+      "kind": "crate",
       "name": "bumpalo",
       "version": "3.20.3",
       "licence": "MIT OR Apache-2.0",
@@ -853,6 +864,29 @@
         "RustCrypto Developers"
       ],
       "url": "https://github.com/RustCrypto/utils"
+    },
+    {
+      "kind": "crate",
+      "name": "crc",
+      "version": "3.4.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Rui Hu <code@mrhooray.com>",
+        "Akhil Velagapudi <4@4khil.com>"
+      ],
+      "url": "https://github.com/mrhooray/crc-rs.git"
+    },
+    {
+      "kind": "crate",
+      "name": "crc-catalog",
+      "version": "2.5.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Akhil Velagapudi <akhilvelagapudi@gmail.com>"
+      ],
+      "url": "https://github.com/akhilles/crc-catalog.git"
     },
     {
       "kind": "crate",
@@ -1445,6 +1479,17 @@
     },
     {
       "kind": "crate",
+      "name": "flacenc",
+      "version": "0.5.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Yotaro Kubo <yotaro@ieee.org>"
+      ],
+      "url": "https://github.com/yotarok/flacenc-rs/"
+    },
+    {
+      "kind": "crate",
       "name": "flate2",
       "version": "1.1.9",
       "licence": "MIT OR Apache-2.0",
@@ -1839,6 +1884,17 @@
     },
     {
       "kind": "crate",
+      "name": "hash32",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Jorge Aparicio <jorge@japaric.io>"
+      ],
+      "url": "https://github.com/japaric/hash32"
+    },
+    {
+      "kind": "crate",
       "name": "hashbrown",
       "version": "0.12.3",
       "licence": "MIT OR Apache-2.0",
@@ -1856,6 +1912,19 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "kind": "crate",
+      "name": "heapless",
+      "version": "0.8.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Jorge Aparicio <jorge@japaric.io>",
+        "Per Lindgren <per.lindgren@ltu.se>",
+        "Emil Fresk <emil.fresk@gmail.com>"
+      ],
+      "url": "https://github.com/rust-embedded/heapless"
     },
     {
       "kind": "crate",
@@ -2499,6 +2568,17 @@
         "The html5ever Project Developers"
       ],
       "url": "https://github.com/servo/html5ever"
+    },
+    {
+      "kind": "crate",
+      "name": "md-5",
+      "version": "0.10.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "RustCrypto Developers"
+      ],
+      "url": "https://github.com/RustCrypto/hashes"
     },
     {
       "kind": "crate",
@@ -3536,6 +3616,17 @@
     },
     {
       "kind": "crate",
+      "name": "rusty_vorbis",
+      "version": "0.1.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
+    },
+    {
+      "kind": "crate",
       "name": "same-file",
       "version": "1.0.6",
       "licence": "Unlicense/MIT",
@@ -3632,6 +3723,17 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/semver"
+    },
+    {
+      "kind": "crate",
+      "name": "seq-macro",
+      "version": "0.3.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "David Tolnay <dtolnay@gmail.com>"
+      ],
+      "url": "https://github.com/dtolnay/seq-macro"
     },
     {
       "kind": "crate",

@@ -13,9 +13,9 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**917 components** — 0BSD: 1 · Apache-2.0: 99 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 10 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 697 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
+**926 components** — 0BSD: 1 · Apache-2.0: 101 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 10 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 704 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
 
-## Rust crates (541)
+## Rust crates (550)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -55,6 +55,7 @@ Ronin's licence restricts any right you have under theirs.
 | brotli | 8.0.4 | BSD-3-Clause AND MIT |
 | brotli-decompressor | 5.0.3 | BSD-3-Clause/MIT |
 | bs58 | 0.5.1 | MIT/Apache-2.0 |
+| built | 0.7.7 | MIT |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT |
 | byteorder | 1.5.0 | Unlicense OR MIT |
@@ -91,6 +92,8 @@ Ronin's licence restricts any right you have under theirs.
 | coremidi-sys | 3.2.1 | MIT |
 | cpal | 0.15.3 | Apache-2.0 |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 |
+| crc | 3.4.0 | MIT OR Apache-2.0 |
+| crc-catalog | 2.5.0 | MIT OR Apache-2.0 |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 |
@@ -142,6 +145,7 @@ Ronin's licence restricts any right you have under theirs.
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
 | field-offset | 0.3.6 | MIT OR Apache-2.0 |
 | find-msvc-tools | 0.1.11 | MIT OR Apache-2.0 |
+| flacenc | 0.5.1 | Apache-2.0 |
 | flate2 | 1.1.9 | MIT OR Apache-2.0 |
 | fnv | 1.0.7 | Apache-2.0 / MIT |
 | foldhash | 0.2.0 | Zlib |
@@ -179,8 +183,10 @@ Ronin's licence restricts any right you have under theirs.
 | gtk | 0.18.2 | MIT |
 | gtk-sys | 0.18.2 | MIT |
 | gtk3-macros | 0.18.2 | MIT |
+| hash32 | 0.3.1 | MIT OR Apache-2.0 |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 |
 | hashbrown | 0.17.1 | MIT OR Apache-2.0 |
+| heapless | 0.8.0 | MIT OR Apache-2.0 |
 | heck | 0.4.1 | MIT OR Apache-2.0 |
 | heck | 0.5.0 | MIT OR Apache-2.0 |
 | hermit-abi | 0.5.2 | MIT OR Apache-2.0 |
@@ -240,6 +246,7 @@ Ronin's licence restricts any right you have under theirs.
 | log | 0.4.34 | MIT OR Apache-2.0 |
 | mach2 | 0.4.3 | BSD-2-Clause OR MIT OR Apache-2.0 |
 | markup5ever | 0.38.0 | MIT OR Apache-2.0 |
+| md-5 | 0.10.6 | MIT OR Apache-2.0 |
 | memchr | 2.8.3 | Unlicense OR MIT |
 | memoffset | 0.9.1 | MIT |
 | midir | 0.10.4 | MIT |
@@ -336,6 +343,7 @@ Ronin's licence restricts any right you have under theirs.
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | rustversion | 1.0.23 | MIT OR Apache-2.0 |
 | rusty_mp3 | 0.7.0 | Apache-2.0 |
+| rusty_vorbis | 0.1.1 | Apache-2.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
 | schemars | 0.8.22 | MIT |
 | schemars | 0.9.0 | MIT |
@@ -345,6 +353,7 @@ Ronin's licence restricts any right you have under theirs.
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 |
 | selectors | 0.36.1 | MPL-2.0 |
 | semver | 1.0.28 | MIT OR Apache-2.0 |
+| seq-macro | 0.3.6 | MIT OR Apache-2.0 |
 | serde | 1.0.229 | MIT OR Apache-2.0 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 |

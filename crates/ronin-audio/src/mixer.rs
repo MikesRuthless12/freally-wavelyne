@@ -1301,8 +1301,7 @@ impl Mixer {
                         // is the ONE place the placeholder's delay is counted —
                         // see `HostedSlot::latency` for why it is not also
                         // counted in `device_latency`.
-                        stock_latency =
-                            stock_latency.saturating_add(slot.placeholder_latency());
+                        stock_latency = stock_latency.saturating_add(slot.placeholder_latency());
                         continue;
                     }
                 };

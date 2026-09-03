@@ -143,9 +143,9 @@ fn releasing_a_plugin_removes_its_voice_before_it_closes_the_pipe() {
     let removes = release
         .find("voices.remove(")
         .unwrap_or_else(|| panic!("`release_sandbox` never removes the voice:\n{release}"));
-    let shuts = release
-        .find("shutdown()")
-        .unwrap_or_else(|| panic!("`release_sandbox` no longer shuts down, so this checks nothing"));
+    let shuts = release.find("shutdown()").unwrap_or_else(|| {
+        panic!("`release_sandbox` no longer shuts down, so this checks nothing")
+    });
     assert!(
         removes < shuts,
         "the voice is removed after the pipe is closed — between the two, a plan built by any \
@@ -200,7 +200,6 @@ fn the_engine_did_not_gain_a_dependency_on_the_host() {
          exists to avoid"
     );
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ⛔⛔ TASK-089 — the notes reach the arrangement

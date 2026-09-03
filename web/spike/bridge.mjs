@@ -125,7 +125,7 @@ const late = times.filter((ms) => ms > BUDGET_MS).length;
 console.log(`over budget     ${late} of ${ROUNDS} (${((late / ROUNDS) * 100).toFixed(2)}%)`);
 console.log('');
 console.log('⚠ ONE HOP. The full path is page → bridge → plugin → bridge → page,');
-console.log('  and the plugin hop is ronin-host\'s pipe, which runs one block');
+console.log("  and the plugin hop is ronin-host's pipe, which runs one block");
 console.log(`  behind by design — so the total is this + ${BUDGET_MS.toFixed(2)} ms.`);
 console.log('⚠ TCP, not WebSocket: framing adds bytes, not syscalls. A floor.');
 console.log('');

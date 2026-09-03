@@ -89,10 +89,16 @@ for (const voices of [1, 2, 4, 8, 12, 16, 24, 32, 48, 64]) {
       `${share.toFixed(1).padStart(8)}%   ${peak.toFixed(4)}`,
   );
 
-  // ⚠ **The presence half.** A silent render is an early return, and would
-  // report a wonderful figure for an instrument doing nothing.
-  if (peak <= 0) {
-    console.error(`\n⛔ ${voices} voices rendered silence, so this row measures nothing`);
+  // ⛔⛔ **THE PRESENCE HALF, AND IT HAS TEETH NOW.** `peak <= 0` let a decayed
+  // instrument through: a piano at block 2500 reads `0.0000` on the display with
+  // some tiny non-zero underneath, so the check passed while the timing was of
+  // silence. ⚠ The threshold is what makes this row mean anything.
+  if (peak < AUDIBLE) {
+    console.error(
+      `
+⛔ ${voices} voices had decayed to ${peak.toExponential(2)} by the end of the run, ` +
+        'so this row timed an instrument that was no longer playing',
+    );
     process.exit(1);
   }
 

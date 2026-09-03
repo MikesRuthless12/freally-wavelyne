@@ -202,8 +202,10 @@ fn code_only(text: &str) -> String {
             !trimmed.starts_with("//")
         })
         .collect::<Vec<_>>()
-        .join("
-")
+        .join(
+            "
+",
+        )
 }
 
 #[test]

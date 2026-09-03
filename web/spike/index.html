@@ -8,11 +8,15 @@
   <script type="module">
     const state = document.getElementById('state');
     const out = document.getElementById('out');
-    const say = (line) => { out.textContent += line + '\n'; };
+    const say = (line) => {
+      out.textContent += line + '\n';
+    };
 
     async function run() {
       // ⛔ Compiled on the MAIN thread — a worklet cannot fetch.
-      const bytes = await (await fetch('./target/wasm32-unknown-unknown/release/ronin_web_spike.wasm')).arrayBuffer();
+      const bytes = await (
+        await fetch('./target/wasm32-unknown-unknown/release/ronin_web_spike.wasm')
+      ).arrayBuffer();
       const module = await WebAssembly.compile(bytes);
       say(`module         ${bytes.byteLength} bytes`);
 
@@ -34,8 +38,14 @@
           const blocks = event.data.blocks;
           say(`blocks         ${blocks}`);
           say(`peak           ${event.data.peak.toFixed(4)}`);
-          say(`wall clock     ${elapsed.toFixed(0)} ms for ${((blocks * 128) / 48000 * 1000).toFixed(0)} ms of audio`);
-          say(event.data.peak > 1e-3 ? 'VERDICT: the DSP renders audible sound in an AudioWorklet.' : 'VERDICT: it ran and produced silence.');
+          say(
+            `wall clock     ${elapsed.toFixed(0)} ms for ${(((blocks * 128) / 48000) * 1000).toFixed(0)} ms of audio`,
+          );
+          say(
+            event.data.peak > 1e-3
+              ? 'VERDICT: the DSP renders audible sound in an AudioWorklet.'
+              : 'VERDICT: it ran and produced silence.',
+          );
           state.textContent = 'done';
           window.__roninSpike = { blocks, peak: event.data.peak, elapsed };
         }
@@ -45,7 +55,13 @@
       state.textContent = 'running';
     }
 
-    document.body.addEventListener('click', () => { void run(); }, { once: true });
+    document.body.addEventListener(
+      'click',
+      () => {
+        void run();
+      },
+      { once: true },
+    );
     // ⚠ Autoplay policy needs a gesture; automation clicks the body.
     window.__roninStart = run;
   </script>

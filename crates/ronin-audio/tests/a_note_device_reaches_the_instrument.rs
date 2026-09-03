@@ -49,10 +49,13 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
         panic!("the strip was not made");
     };
     strip.notes = Some(0);
-    strip.instrument = Some(StockSlot {
-        type_id: "crucible".to_owned(),
-        params: Vec::new(),
-    }.into());
+    strip.instrument = Some(
+        StockSlot {
+            type_id: "crucible".to_owned(),
+            params: Vec::new(),
+        }
+        .into(),
+    );
     strip.notes_chain = note_chain;
 
     let Ok(mut plan) = mixer.to_graph(MAX_BLOCK_FRAMES) else {
@@ -85,7 +88,8 @@ fn an_arpeggiator_in_front_of_an_instrument_changes_what_it_plays() {
     let arpeggiated = render(vec![StockSlot {
         type_id: "runner".to_owned(),
         params: Vec::new(),
-    }.into()]);
+    }
+    .into()]);
 
     assert!(plain > 1e-4, "the instrument made no sound at all: {plain}");
     assert!(
@@ -110,7 +114,8 @@ fn a_note_device_this_build_does_not_have_is_not_a_broken_chain() {
     let played = render(vec![StockSlot {
         type_id: "a-note-device-from-2027".to_owned(),
         params: Vec::new(),
-    }.into()]);
+    }
+    .into()]);
     assert!(played > 1e-4, "an unknown note device silenced the track");
 }
 
@@ -133,6 +138,7 @@ fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
     let played = render(vec![StockSlot {
         type_id: type_id.to_owned(),
         params: Vec::new(),
-    }.into()]);
+    }
+    .into()]);
     assert!(played > 1e-4, "{type_id} silenced the track");
 }

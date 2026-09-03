@@ -986,7 +986,11 @@ mod tests {
     /// ⛔ Puts `devices` on `track`, through the project's own gesture — so the
     /// gate exercises the same path a producer's drag does rather than a
     /// hand-built model the real code would never see.
-    fn with_chain(project: &mut Project, track: TrackId, devices: Vec<ronin_project::track::Device>) {
+    fn with_chain(
+        project: &mut Project,
+        track: TrackId,
+        devices: Vec<ronin_project::track::Device>,
+    ) {
         for (at, device) in devices.into_iter().enumerate() {
             let found = project.track(track).expect("the track is there");
             let gesture =
@@ -1133,10 +1137,8 @@ mod tests {
     /// ⛔⛔ **"MIDI FROM" REACHES THE STRIP** — TASK-088C.
     #[test]
     fn a_note_route_reaches_the_strip() {
-        let (mut project, tracks) = project_with(&[
-            (TrackKind::Midi, "Arp"),
-            (TrackKind::Midi, "Piano"),
-        ]);
+        let (mut project, tracks) =
+            project_with(&[(TrackKind::Midi, "Arp"), (TrackKind::Midi, "Piano")]);
         let (arp, piano) = (tracks[0], tracks[1]);
         route_notes(&mut project, piano, Some(arp));
 
@@ -1175,10 +1177,8 @@ mod tests {
     #[test]
     fn a_note_route_to_a_track_further_down_the_list_still_works() {
         // ⛔ The READER first, so the route points forwards.
-        let (mut project, tracks) = project_with(&[
-            (TrackKind::Midi, "Piano"),
-            (TrackKind::Midi, "Arp"),
-        ]);
+        let (mut project, tracks) =
+            project_with(&[(TrackKind::Midi, "Piano"), (TrackKind::Midi, "Arp")]);
         let (piano, arp) = (tracks[0], tracks[1]);
         route_notes(&mut project, piano, Some(arp));
 

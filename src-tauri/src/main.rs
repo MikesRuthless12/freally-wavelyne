@@ -522,7 +522,7 @@ fn start_playback(app: tauri::AppHandle) {
                                 &audio.notes,
                                 &audio.arrangement,
                                 &audio.live,
-            &audio.note_capture,
+                                &audio.note_capture,
                                 scheduler,
                                 plan,
                             );
@@ -605,9 +605,8 @@ fn start_audio() -> Audio {
     // Audio existed there was nowhere to choose one. ⚠ A name rather than an
     // index: indices move when something is plugged in, and a session that
     // opened the wrong interface after a reboot is a bug nobody can reproduce.
-    let chosen_device: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(
-        ronin_app::audio::read().device,
-    ));
+    let chosen_device: Arc<Mutex<Option<String>>> =
+        Arc::new(Mutex::new(ronin_app::audio::read().device));
     let chosen_for_thread = Arc::clone(&chosen_device);
     let arm = Arc::new(Arm::default());
     // ⚠ Half a second of eight channels at 48 kHz. Big enough that a disk

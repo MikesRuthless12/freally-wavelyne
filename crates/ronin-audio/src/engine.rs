@@ -708,9 +708,7 @@ impl Engine {
         let device = wanted
             .and_then(|wanted| {
                 host.output_devices().ok().and_then(|mut devices| {
-                    devices.find(|device| {
-                        device.name().is_ok_and(|name| name == wanted)
-                    })
+                    devices.find(|device| device.name().is_ok_and(|name| name == wanted))
                 })
             })
             .or_else(|| host.default_output_device())

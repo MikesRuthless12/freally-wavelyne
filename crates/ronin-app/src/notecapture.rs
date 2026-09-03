@@ -15,13 +15,13 @@
 //! captured notes and answers a gesture, so the pairing rules below are tested
 //! without a device, a plugin or a window.
 
+use ronin_audio::capture::CapturedNote;
+use ronin_audio::midi::Message;
+use ronin_audio::transport::SUBTICKS_PER_TICK;
 use ronin_project::clip::{Clip, ClipContent};
 use ronin_project::id::{AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use ronin_project::ops::Gesture;
 use ronin_project::source::{MidiSource, Note};
-use ronin_audio::capture::CapturedNote;
-use ronin_audio::midi::Message;
-use ronin_audio::transport::SUBTICKS_PER_TICK;
 
 /// ⛔ **The shortest note a take can produce**, in ticks.
 ///
@@ -67,10 +67,10 @@ pub fn notes_from(captured: &[CapturedNote], from_subtick: u64, author: AuthorId
     let mut out: Vec<Note> = Vec::new();
 
     let close = |sounding: &mut Vec<(u8, u64, u8, usize)>,
-                     out: &mut Vec<Note>,
-                     pitch: u8,
-                     at: u64,
-                     release: u8| {
+                 out: &mut Vec<Note>,
+                 pitch: u8,
+                 at: u64,
+                 release: u8| {
         let Some(position) = sounding.iter().rposition(|(held, _, _, _)| *held == pitch) else {
             // ⚠ A note-off for something that was not sounding belongs to a note
             // that started before recording did.

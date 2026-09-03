@@ -258,7 +258,10 @@ fn the_two_kinds_render_in_the_order_they_were_given() {
     // ⚠ Both orders are asserted to produce *sound*, so a test that passed
     // because everything was silence would fail instead — HANDOFF trap 15.
     assert!(settled_peak(&one) > 0.0, "the first order rendered silence");
-    assert!(settled_peak(&two) > 0.0, "the second order rendered silence");
+    assert!(
+        settled_peak(&two) > 0.0,
+        "the second order rendered silence"
+    );
     assert!(
         one.len() == two.len(),
         "the two orders rendered different lengths"
@@ -303,11 +306,13 @@ fn a_plugin_this_machine_does_not_have_is_a_hole_the_signal_passes_through() {
 #[test]
 fn a_missing_plugins_recorded_delay_still_reaches_the_plan() {
     // The same session twice: once with the plugin, once without.
-    let with = match session(vec![hosted(512)])
-        .to_graph_hosting(MAX_BLOCK_FRAMES, &mut OnePlugin {
+    let with = match session(vec![hosted(512)]).to_graph_hosting(
+        MAX_BLOCK_FRAMES,
+        &mut OnePlugin {
             gain: 1.0,
             latency: 512,
-        }) {
+        },
+    ) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };

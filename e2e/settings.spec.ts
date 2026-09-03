@@ -90,9 +90,28 @@ test.describe('the Settings modal', () => {
     // ⛔ Honest rather than decorative. A sample-rate picker for a device Ronin
     // cannot open looks like a bug the first time somebody changes it and
     // nothing happens.
+    //
+    // ⚠ **This used to point at `audio`, and TASK-097B gave that section a real
+    // panel.** Repointed rather than deleted: the rule is about *any* section
+    // with nothing behind it, and MIDI is one.
+    await open(page);
+    await page.getByTestId('settings-tab-midi').click();
+    await expect(page.getByTestId('settings-pending')).toBeVisible();
+  });
+
+  test('⛔ Settings ▸ Audio is a real panel now, and names what was granted', async ({ page }) => {
+    // ⛔⛔ **The other half of the test above, and the reason it moved.** For
+    // eight phases this tab drew an empty body while `device::enumerate`,
+    // `device::resolve` and `negotiate` sat in the engine with no caller
+    // anywhere — the ninth instance of this project's signature defect.
     await open(page);
     await page.getByTestId('settings-tab-audio').click();
-    await expect(page.getByTestId('settings-pending')).toBeVisible();
+    await expect(page.getByTestId('settings-pending')).toHaveCount(0);
+    // ⚠ **The pickers, not the values.** A browser has no audio device, so the
+    // list is empty and the granted line is absent — what this asserts is that
+    // the panel RENDERS, which is what was missing.
+    await expect(page.getByTestId('audio-device')).toBeVisible();
+    await expect(page.getByTestId('audio-mode')).toBeVisible();
   });
 
   test('traps focus, and gives it back on close', async ({ page }) => {

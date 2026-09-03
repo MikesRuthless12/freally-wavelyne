@@ -539,21 +539,6 @@ pub struct Granted {
     pub shares_the_device: bool,
 }
 
-/// ⛔⛔ **WALK THE LADDER — TASK-097B.**
-///
-/// ▶ *"Prefer `IAudioClient3` when the driver offers a small enough period,
-/// fall back to exclusive, fall back to ordinary shared."*
-///
-/// ⛔⛔ **THIS EXISTS BECAUSE `resolve` USED TO LIE.** It took a `ShareMode` and
-/// echoed it straight back into `OpenStream::share_mode`, whose own comment
-/// said *"as granted, which may not be as asked"* — so a caller asking for
-/// exclusive was told exclusive was granted **without anything having asked the
-/// hardware**. ⚠ Nothing outside `device.rs` ever set it, so the lie was never
-/// told to anybody; the fix is here before it could be.
-///
-/// ⚠ **`wanted` is a CEILING, not a floor.** Asking for shared gets shared;
-/// asking for low latency gets the best rung the device will actually give.
-#[must_use]
 /// ⛔⛔ **CAN THIS BUILD ACTUALLY OPEN A LOW-LATENCY SHARED STREAM?**
 ///
 /// ▶ **`false`, and it is a fact rather than a setting.** The rung is decided by
@@ -572,12 +557,25 @@ pub struct Granted {
 /// this project's signature defect, shown to the producer as a feature.
 pub const LOW_LATENCY_STREAM_IS_BUILT: bool = false;
 
-/// ⛔ **WHAT THE HARDWARE OFFERS** — the ladder's decision, on its own.
+/// ⛔⛔ **WALK THE LADDER — TASK-097B.** What the HARDWARE offers.
+///
+/// ▶ *"Prefer `IAudioClient3` when the driver offers a small enough period,
+/// fall back to exclusive, fall back to ordinary shared."*
 ///
 /// ⚠ **Not what a producer will get.** [`negotiate`] is that, and the two differ
 /// by one unbuilt COM call — see [`LOW_LATENCY_STREAM_IS_BUILT`]. Keeping the
 /// decision in a function of its own is what lets it stay under test while the
 /// stream that honours it does not exist.
+///
+/// ⛔⛔ **THIS EXISTS BECAUSE `resolve` USED TO LIE.** It took a `ShareMode` and
+/// echoed it straight back into `OpenStream::share_mode`, whose own comment
+/// said *"as granted, which may not be as asked"* — so a caller asking for
+/// exclusive was told exclusive was granted **without anything having asked the
+/// hardware**. ⚠ Nothing outside `device.rs` ever set it, so the lie was never
+/// told to anybody; the fix is here before it could be.
+///
+/// ⚠ **`wanted` is a CEILING, not a floor.** Asking for shared gets shared;
+/// asking for low latency gets the best rung the device will actually give.
 #[must_use]
 pub fn offered(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
     let granted = |mode: ShareMode, reason: ModeReason| Granted {

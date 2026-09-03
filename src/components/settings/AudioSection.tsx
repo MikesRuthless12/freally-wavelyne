@@ -45,13 +45,38 @@ function period(frames: number | null, rate: number): string | null {
   return `${((frames / rate) * 1000).toFixed(1)} ms`;
 }
 
+/**
+ * ⛔ **What the panel draws when there is nothing to ask.**
+ *
+ * ⚠ No devices, no failures, nothing running, and the polite default mode — see
+ * `ronin_app::audio::AudioSettings`, which says the same thing from the other
+ * side. The controls still render, because a panel that renders nothing is
+ * indistinguishable from one that is broken.
+ */
+const EMPTY: AudioDevices = {
+  outputs: [],
+  inputs: [],
+  failures: [],
+  running: null,
+  settings: { device: null, mode: 'lowLatencyShared' },
+  granted: null,
+};
+
 export function AudioSection() {
   const { t } = useTranslation();
   const [state, setState] = useState<AudioDevices | undefined>(undefined);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
-    void callBackend<AudioDevices>('audio_devices').then(setState);
+    void callBackend<AudioDevices>('audio_devices').then((answer) => {
+      // ⛔⛔ **NO BACKEND IS AN ANSWER, NOT A WAIT.** `callBackend` resolves to
+      // `undefined` when there is no Tauri underneath — in a browser, in an e2e
+      // run, or while the seam is down — and the first draft of this panel left
+      // `state` undefined and rendered *"Reading the audio devices…"* for ever.
+      // ⚠ A spinner that never resolves is the one failure that looks like a
+      // hang, and a producer's next move is to force-quit.
+      setState(answer ?? EMPTY);
+    });
   }, []);
 
   useEffect(refresh, [refresh]);
@@ -70,6 +95,8 @@ export function AudioSection() {
     [refresh],
   );
 
+  // ⚠ **Only the very first frame**, before the answer arrives. It cannot
+  // stick: every path through `refresh` sets state — see the note there.
   if (!state) {
     return (
       <div className="ronin-settings-group">

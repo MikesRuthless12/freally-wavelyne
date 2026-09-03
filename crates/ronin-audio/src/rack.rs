@@ -502,7 +502,10 @@ mod tests {
         let mut events = vec![a_note(60)];
         rack.process_notes_out(slot, &mut samples, &[], &mut events, Context::default());
 
-        assert!(events.is_empty(), "a stock device left somebody else's notes");
+        assert!(
+            events.is_empty(),
+            "a stock device left somebody else's notes"
+        );
     }
 
     #[test]
