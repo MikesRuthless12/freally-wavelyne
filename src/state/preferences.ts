@@ -39,6 +39,7 @@ import { callBackend, hasBackend } from '../lib/backend';
 
 import { LOCALE_CODES } from '../i18n/locales';
 import type { ShortcutId } from '../lib/shortcuts';
+import type { ExportSettings } from '../bindings/ExportSettings';
 
 import type { EulaAcceptance } from './eula';
 import type { ThemeChoice } from './theme';
@@ -120,6 +121,20 @@ export interface Preferences {
   /** Which regions are showing. */
   readonly panels: Readonly<Record<PanelId, boolean>>;
   /**
+   * ⛔ **The defaults a bounce starts from** — TASK-097A.
+   *
+   * ⚠ **Per machine, like every other preference.** Where somebody's bounces
+   * go is a fact about their disk, not about the song — a session opened on a
+   * collaborator's computer must not try to write into a folder that is on
+   * yours.
+   *
+   * ⚠ **Sanitised on the way in by `ExportSettings::sanitised` in Rust**, not
+   * here: a rate of zero is a division and a format token nothing knows is a
+   * picker with nothing selected, and the encoder is the one that knows which
+   * values are real.
+   */
+  readonly export: ExportSettings;
+  /**
    * Remapped keyboard shortcuts — **only the ones the user changed**.
    *
    * ⚠ Sparse on purpose. Storing every default alongside them would freeze this
@@ -200,12 +215,65 @@ export interface Preferences {
  * § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
  * feature most users never find.
  */
+/**
+ * ⛔ **An export block from a stored document, shape-checked.**
+ *
+ * ⚠ **Field by field with a default each**, rather than accepting the object
+ * whole. A settings file written by a later version carries fields this one has
+ * never heard of, and one written by a hand carries whatever was typed —
+ * neither should stop the section opening.
+ */
+function readExport(source: unknown): ExportSettings {
+  if (typeof source !== 'object' || source === null) return DEFAULTS.export;
+  const from = source as Partial<ExportSettings>;
+  const writes = (from.writes ?? {}) as Partial<ExportSettings['writes']>;
+  return {
+    format: typeof from.format === 'string' ? from.format : DEFAULTS.export.format,
+    sampleRate: typeof from.sampleRate === 'number' ? from.sampleRate : DEFAULTS.export.sampleRate,
+    depth: typeof from.depth === 'number' ? from.depth : DEFAULTS.export.depth,
+    dither: from.dither === true,
+    writes: {
+      // ⚠ `!== false` rather than `=== true` for the master: a document missing
+      // the field entirely should still bounce a mix, which is what somebody
+      // means by "export" when they have not said otherwise.
+      master: writes.master !== false,
+      stems: writes.stems === true,
+      midi: writes.midi === true,
+    },
+    stemPattern:
+      typeof from.stemPattern === 'string' && from.stemPattern.trim() !== ''
+        ? from.stemPattern
+        : DEFAULTS.export.stemPattern,
+    folder: typeof from.folder === 'string' ? from.folder : '',
+    normalise: from.normalise === true,
+    tailSeconds:
+      typeof from.tailSeconds === 'number' && Number.isFinite(from.tailSeconds)
+        ? Math.min(Math.max(from.tailSeconds, 0), 30)
+        : DEFAULTS.export.tailSeconds,
+  };
+}
+
 export const DEFAULTS: Preferences = {
   // ⚠ `system` is the default and it is a real choice: it follows the machine,
   // which is what somebody who has never opened Settings expects.
   theme: 'system',
   locale: null,
   panels: { explorer: true, generators: true, editor: true, mixer: true, room: true },
+  // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
+  // written once on each side rather than shared, because this side needs a
+  // value before the backend has been asked — and `an export default the
+  // sanitiser would reject` is the gate that keeps the two in step.
+  export: {
+    format: 'wav',
+    sampleRate: 48_000,
+    depth: 24,
+    dither: false,
+    writes: { master: true, stems: false, midi: false },
+    stemPattern: '{project} - {track}',
+    folder: '',
+    normalise: false,
+    tailSeconds: 2,
+  },
   shortcuts: {},
   eula: null,
   dismissedCrash: null,
@@ -330,6 +398,13 @@ export function parsePreferences(raw: unknown): Preferences {
     // application is not in.
     locale: typeof locale === 'string' && LOCALE_CODES.includes(locale) ? locale : null,
     panels: readFlags(source.panels, PANEL_IDS, DEFAULTS.panels),
+    // ⛔ **Shape-checked here, VALUE-checked in Rust.** This side only has to
+    // know it is an object with the right fields; whether 12 345 Hz is a rate
+    // the engine will open is the encoder's question, and
+    // `ExportSettings::sanitised` is where it is asked. ⚠ Splitting it the
+    // other way — validating rates here — would be a second list of rates,
+    // which is the thing TASK-097A exists to prevent.
+    export: readExport(source.export),
     shortcuts: readShortcuts(source.shortcuts),
     eula: readEula(source.eula),
     dismissedCrash:

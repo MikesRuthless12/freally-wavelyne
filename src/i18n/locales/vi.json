@@ -31,6 +31,7 @@
   "browser": {
     "back": "Lùi",
     "categories": "Danh mục",
+    "files": "Tệp",
     "forward": "Tiến",
     "pitchModAny": "Bất kỳ",
     "pitchModLabel": "Điều chế cao độ",
@@ -724,6 +725,33 @@
     "categories": "Danh mục",
     "location": "Vị trí"
   },
+  "export": {
+    "bits": "{{bits}} bit",
+    "depth": "Độ sâu bit",
+    "depthLossy": "Định dạng nén không có độ sâu bit riêng.",
+    "dither": "Dither",
+    "ditherDescription": "Chỉ áp dụng khi giảm độ sâu bit.",
+    "float32": "Số thực 32-bit",
+    "folder": "Thư mục",
+    "folderAsk": "Hỏi mỗi lần",
+    "folderDescription": "Nơi ghi các bản bounce.",
+    "format": "Định dạng",
+    "formatDescription": "Bản bounce được ghi ở dạng nào.",
+    "normalise": "Chuẩn hoá",
+    "notBuilt": "không có trong bản dựng này",
+    "sampleRate": "Tần số lấy mẫu",
+    "stemPattern": "Tên stem",
+    "stemPatternHint": "{{project}} và {{track}} sẽ được thay.",
+    "tail": "Đuôi",
+    "tailDescription": "Để vang ngân bao lâu sau khi kết thúc.",
+    "write": {
+      "master": "Master",
+      "stems": "Stem",
+      "midi": "MIDI"
+    },
+    "writes": "Ghi những gì",
+    "writesNothing": "Chưa chọn gì — sẽ không ghi tệp nào."
+  },
   "folders": {
     "filter": "Lọc thư mục này",
     "noMatch": "Không có gì ở đây khớp với “{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Tối đa năm thư mục của bạn — mỗi plugin tìm thấy sẽ chạy trong một tiến trình riêng.",
     "folderMissing": "Hiện không có",
     "foldersRemaining": "Còn {{left}} thư mục của bạn.",
+    "indexing": "Đang lập chỉ mục {{done}} trên {{total}} — {{name}}",
     "noEngine": "Ronin không chạy bộ máy âm thanh, nên không có gì để quét.",
     "noTrack": "Hãy chọn một track trước.",
     "none": "Chưa tìm thấy plugin nào. Kiểm tra các thư mục trong Cài đặt rồi quét lại.",
@@ -973,6 +1002,13 @@
     "save": "Lưu một bản",
     "title": "Có gì đó sai trong giao diện"
   },
+  "roles": {
+    "bassline": "Đường bass",
+    "chords": "Hợp âm",
+    "counter": "Giai điệu đối",
+    "melody": "Giai điệu",
+    "percussion": "Bộ gõ"
+  },
   "settings": {
     "about": "Giới thiệu",
     "action": "Hành động",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} thành phần, tất cả đều miễn phí và có giấy phép thoáng.",
     "creditsFailed": "Không đọc được danh sách thành phần.",
     "creditsLoading": "Đang đọc danh sách thành phần…",
+    "export": "Xuất",
     "general": "Chung",
     "language": "Ngôn ngữ",
     "languageDescription": "Ngôn ngữ giao diện. Tiếng Anh trước, phần còn lại theo bảng chữ cái.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Thiết bị âm thanh",
     "xruns": "{{count}} lần rớt"
+  },
+  "tags": {
+    "clear": "Xoá bộ lọc",
+    "familyAxis": "Họ",
+    "roleAxis": "Bè"
   },
   "theme": {
     "dark": "Tối",

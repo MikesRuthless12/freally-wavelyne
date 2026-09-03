@@ -47,6 +47,11 @@ function device(name: string, pitchMod: boolean): DeviceRow {
     canHear: true,
     needsSample: false,
     pitchMod,
+    // ⚠ The tag axes. These tests are about the pitch-mod pill, so the values
+    // only have to be present and consistent — a pitched instrument holds a
+    // line, a struck one is percussion.
+    family: pitchMod ? 'Orchestral' : 'Percussion',
+    roles: pitchMod ? ['melody'] : ['percussion'],
   };
 }
 

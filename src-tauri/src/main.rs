@@ -312,11 +312,7 @@ struct Audio {
     /// by source, not by clip and not by zoom — thirty-two placements of one
     /// take share one entry, and a cache keyed by zoom is a cache that is thrown
     /// away on every scroll wheel notch.
-    peaks: Arc<
-        Mutex<
-            std::collections::BTreeMap<ronin_project::AudioSourceId, ronin_explorer::peaks::Peaks>,
-        >,
-    >,
+    peaks: Arc<Mutex<ronin_explorer::index::PeakCache>>,
 }
 
 /// How often the playback worker tops the streams up.
@@ -530,7 +526,7 @@ fn start_audio() -> Audio {
     let health = Arc::new(Mutex::new(Health::default()));
     let mixer = Arc::new(Mutex::new(Mixer::new()));
     let projection = Arc::new(Mutex::new(ronin_app::mixer::Projection::new()));
-    let peaks = Arc::new(Mutex::new(std::collections::BTreeMap::new()));
+    let peaks = Arc::new(Mutex::new(ronin_explorer::index::PeakCache::new()));
     let scheduler: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::graph::RenderPlan>>>> =
         Arc::new(Mutex::new(None));
     let timing: Arc<Mutex<Option<schedule::Scheduler<ronin_audio::transport::Timing>>>> =
@@ -1200,7 +1196,10 @@ fn preview_file(audio: tauri::State<'_, Audio>, path: String) -> bool {
 /// buffer** by the release tail — see `MIDI_TAIL_SECONDS`. `None` when the file
 /// is not readable as MIDI.
 #[tauri::command]
-async fn preview_midi(audio: tauri::State<'_, Audio>, path: String) -> Result<Option<f64>, ()> {
+async fn preview_midi(
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> Result<Option<ronin_app::preview::MidiPreview>, ()> {
     // ⛔ The same untrusted-path rule as `preview_file`: a string from the page
     // is accepted only if Ronin already has a record of the folder it is in.
     let Some(known) = audio
@@ -1224,13 +1223,13 @@ async fn preview_midi(audio: tauri::State<'_, Audio>, path: String) -> Result<Op
     .await
     .map_err(|_| ())?;
 
-    let Some((samples, sample_rate, seconds)) = rendered else {
+    let Some((samples, sample_rate, seconds, shape)) = rendered else {
         return Ok(None);
     };
     if !load_preview(&audio, &samples, sample_rate) {
         return Ok(None);
     }
-    Ok(Some(seconds))
+    Ok(Some(ronin_app::preview::MidiPreview { seconds, shape }))
 }
 
 /// Hand a buffer to the voice, and keep a copy for the waveform.
@@ -1296,6 +1295,30 @@ fn browser_home(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> ronin_
         .map(|roots| roots.all().to_vec())
         .unwrap_or_default();
     ronin_app::preview::home(&roots, &kits)
+}
+
+/// ⛔⛔ **THE TWO TAG AXES, FOR DRAWING THE FILTER.**
+///
+/// ▶ TASK-091B. The families that have something in them, and every role.
+///
+/// ⚠ **Answered once when the panel opens, not per keystroke.** The narrowing
+/// itself happens on the page against tags already on each row — see
+/// `DeviceRow::family` and `DeviceRow::roles`. This command only says which
+/// pills to draw.
+#[tauri::command]
+fn browser_axes() -> ronin_app::tags::Axes {
+    ronin_app::tags::axes()
+}
+
+/// ⛔⛔ **WHAT SETTINGS ▸ EXPORT OFFERS — TASK-097A.**
+///
+/// ⚠ **The formats, the rates and the depths, from the one place each already
+/// lives.** A picker with its own copy of the rate list will offer a rate the
+/// engine refuses, and the failure lands at the end of a bounce rather than in
+/// the menu.
+#[tauri::command]
+fn export_options() -> ronin_app::exporting::Options {
+    ronin_app::exporting::options()
 }
 
 /// ⛔ **What is inside one place.**
@@ -1366,6 +1389,93 @@ fn preview_browse(
         .ok()
         .and_then(|roots| roots.knows(&path));
     listing_for(&audio, known)
+}
+
+/// ⛔⛔ **INDEX A FOLDER'S WAVEFORMS, WITH A BAR THAT IS A NUMBER.**
+///
+/// ▶ TASK-092: *"a determinate indexing bar with a file count — **never** an
+/// indeterminate spinner."* This is the driver for
+/// [`ronin_explorer::index::Indexing`], and it is what makes the peak cache
+/// worth having: without it every waveform is read the first time a producer
+/// happens to look at that file, which is the moment they are least willing to
+/// wait.
+///
+/// ⛔⛔ **THE TOTAL IS COUNTED BEFORE ANY FILE IS READ**, which is the whole of
+/// the progress rule. The walk that finds the files is a directory listing —
+/// microseconds — and the reads that follow are the slow part. Counting first
+/// is what makes the bar honest from its first frame instead of growing its own
+/// denominator as it goes, which reads as a bar going backwards.
+///
+/// ⚠ **`async`, so the window does not freeze.** Reading four hundred one-shots
+/// is seconds of work, and a synchronous `#[tauri::command]` runs on the UI
+/// thread — the same defect that made `device_add` freeze the application for
+/// over a second per press.
+///
+/// ⚠ **Only files Ronin already has a record of.** The folder is checked
+/// through `Roots::knows` exactly as `preview_browse` is: a path from the page
+/// is not a permission.
+#[tauri::command(async)]
+fn preview_index(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> ronin_explorer::index::Indexing {
+    use tauri::Emitter;
+
+    let Some(folder) = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path))
+    else {
+        return ronin_explorer::index::Indexing::start(0);
+    };
+
+    // ⛔ **The count first.** See the note above.
+    let files: Vec<std::path::PathBuf> = std::fs::read_dir(&folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| AUDIBLE.contains(&e.to_ascii_lowercase().as_str()))
+        })
+        .collect();
+
+    let mut progress = ronin_explorer::index::Indexing::start(files.len());
+    for file in files {
+        let name = file
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+
+        // ⚠ **A file already cached is still a step.** Skipping it silently
+        // would make the bar jump, and the producer cannot tell a fast file
+        // from a skipped one — the bar is about the walk, not about the work.
+        let cached = audio
+            .peaks
+            .lock()
+            .ok()
+            .is_some_and(|mut cache| cache.get(&file).is_some());
+        if !cached {
+            if let Ok(peaks) = ronin_explorer::peaks::scan(&file) {
+                if let Ok(mut cache) = audio.peaks.lock() {
+                    cache.insert(&file, peaks);
+                }
+            }
+            // ⚠ A file that will not decode is counted and passed over. It is
+            // not an error the producer caused, and stopping the whole pass on
+            // one bad file would be the worst possible answer to it.
+        }
+
+        progress.advance(&name);
+        // ⚠ Emitted per file so the bar moves. The page throttles its own
+        // redraw; this is the truth, at the rate it changes.
+        let _ = app.emit("preview://indexing", &progress);
+    }
+    progress
 }
 
 /// ⛔ **The folders already chosen**, so the panel can show them on open.
@@ -2950,12 +3060,21 @@ fn arrangement_peaks(
     let id = ronin_project::AudioSourceId::parse(&source)
         .ok_or_else(|| "that is not a source id".to_owned())?;
 
-    if let Ok(cache) = audio.peaks.lock() {
-        if let Some(held) = cache.get(&id) {
-            return Ok(held.clone());
-        }
-    }
-
+    // ⛔⛔ **THE PATH IS RESOLVED BEFORE THE CACHE IS ASKED, AND THAT IS THE
+    // FIX — TASK-092.**
+    //
+    // ▶ This used to key an unbounded `BTreeMap` on the **source id**, which
+    // has two defects the id cannot see past:
+    //
+    // 1. ⛔ **A file edited on disk kept its old waveform for the whole
+    //    session.** A producer who normalises or trims a take in an editor and
+    //    comes back gets the clip drawn from the audio it *used* to hold — and
+    //    nothing ever invalidates it, because the id did not change.
+    // 2. ⚠ **Nothing bounded it.** Every source scanned in a long session was
+    //    held for the length of that session.
+    //
+    // `PeakCache` keys on **path + mtime + size**, so an edited file is a miss
+    // and re-scans, and it evicts least-used past `MAX_CACHED`.
     let path = with_session(&project, |session| {
         session
             .project()
@@ -2966,9 +3085,15 @@ fn arrangement_peaks(
     // the project still opens — the clip draws as missing. See `AudioSource`.
     .ok_or_else(|| "that recording is not where it was".to_owned())?;
 
+    if let Ok(mut cache) = audio.peaks.lock() {
+        if let Some(held) = cache.get(&path) {
+            return Ok(held.clone());
+        }
+    }
+
     let peaks = ronin_explorer::peaks::scan(&path).map_err(|error| error.to_string())?;
     if let Ok(mut cache) = audio.peaks.lock() {
-        cache.insert(id, peaks.clone());
+        cache.insert(&path, peaks.clone());
     }
     Ok(peaks)
 }
@@ -3053,7 +3178,6 @@ fn place_recording(
         peaks_chunk: None,
         sha256,
     };
-    let source_id = source.id;
 
     // ⚠ How long the file is, on the project's grid. Seconds are derived from
     // the tempo map — `ronin_project::timeline` — and then turned back into
@@ -3137,7 +3261,11 @@ fn place_recording(
     if let Ok(mut cache) = audio.peaks.lock() {
         // ⚠ Held straight away, so the clip draws its waveform on the frame it
         // appears rather than after a second read of the same file.
-        cache.insert(source_id, peaks);
+        //
+        // ⚠ **Keyed by the FILE, not the source id** — TASK-092. The take was
+        // written a moment ago, so its mtime and size are the ones the cache
+        // will compare against on the next read.
+        cache.insert(file, peaks);
     }
     Ok(())
 }
@@ -5518,12 +5646,15 @@ fn main() {
             preview_shape,
             preview_pick_root,
             preview_browse,
+            preview_index,
             preview_roots,
             preview_auditionable,
             preview_pause,
             preview_seek,
             preview_scrub,
             browser_home,
+            browser_axes,
+            export_options,
             browser_place,
             browser_forget,
             device_recipe,

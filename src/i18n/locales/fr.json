@@ -31,6 +31,7 @@
   "browser": {
     "back": "Retour",
     "categories": "Catégories",
+    "files": "Fichiers",
     "forward": "Avancer",
     "pitchModAny": "N'importe",
     "pitchModLabel": "Mod. de hauteur",
@@ -724,6 +725,33 @@
     "categories": "Catégories",
     "location": "Emplacement"
   },
+  "export": {
+    "bits": "{{bits}} bits",
+    "depth": "Résolution",
+    "depthLossy": "Un format compressé n’a pas de résolution propre.",
+    "dither": "Dithering",
+    "ditherDescription": "Ne s’applique qu’en réduisant la résolution.",
+    "float32": "32 bits flottant",
+    "folder": "Dossier",
+    "folderAsk": "Demander à chaque fois",
+    "folderDescription": "Où les bounces sont écrits.",
+    "format": "Format",
+    "formatDescription": "Le format dans lequel un bounce est écrit.",
+    "normalise": "Normaliser",
+    "notBuilt": "absent de cette version",
+    "sampleRate": "Fréquence d’échantillonnage",
+    "stemPattern": "Noms des stems",
+    "stemPatternHint": "{{project}} et {{track}} sont remplacés.",
+    "tail": "Queue",
+    "tailDescription": "Durée pendant laquelle la réverbération continue après la fin.",
+    "write": {
+      "master": "Master",
+      "stems": "Stems",
+      "midi": "MIDI"
+    },
+    "writes": "Ce qui est écrit",
+    "writesNothing": "Rien n’est sélectionné : un bounce n’écrirait aucun fichier."
+  },
   "folders": {
     "filter": "Filtrer ce dossier",
     "noMatch": "Rien ici ne correspond à « {{filter}} ».",
@@ -888,6 +916,7 @@
     "folderLimit": "Cinq dossiers à vous est la limite — une analyse lance un processus pour chaque module trouvé.",
     "folderMissing": "Absent pour le moment",
     "foldersRemaining": "Il vous reste {{left}} dossiers à vous.",
+    "indexing": "Indexation {{done}} sur {{total}} — {{name}}",
     "noEngine": "Ronin n’exécute pas son moteur audio, il n’y a donc rien à analyser.",
     "noTrack": "Sélectionnez d’abord une piste.",
     "none": "Aucun module trouvé pour l’instant. Vérifiez les dossiers dans les Réglages, puis relancez l’analyse.",
@@ -973,6 +1002,13 @@
     "save": "Enregistrer une copie",
     "title": "Un problème est survenu dans l’interface"
   },
+  "roles": {
+    "bassline": "Ligne de basse",
+    "chords": "Accords",
+    "counter": "Contre-chant",
+    "melody": "Mélodie",
+    "percussion": "Percussions"
+  },
   "settings": {
     "about": "À propos",
     "action": "Action",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} composants, tous gratuits et sous licence permissive.",
     "creditsFailed": "Impossible de lire la liste des composants.",
     "creditsLoading": "Lecture de la liste des composants…",
+    "export": "Exportation",
     "general": "Général",
     "language": "Langue",
     "languageDescription": "La langue de l'interface. L'anglais d'abord, le reste par ordre alphabétique.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Le périphérique audio",
     "xruns": "{{count}} coupures"
+  },
+  "tags": {
+    "clear": "Effacer les filtres",
+    "familyAxis": "Famille",
+    "roleAxis": "Partie"
   },
   "theme": {
     "dark": "Sombre",

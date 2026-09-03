@@ -26,6 +26,21 @@ name: string,
  */
 host: string, 
 /**
+ * ⛔⛔ **THE SMALLEST PERIOD THIS DEVICE WILL ACTUALLY RUN**, in frames, or
+ * `None` when nothing asked it.
+ *
+ * ▶ TASK-097B. On Windows this is `IAudioClient3`'s
+ * `GetSharedModeEnginePeriod`; elsewhere it is the low end of the driver's
+ * own buffer range.
+ *
+ * ⛔ **`None` is not zero and not "as small as you like".** A device that
+ * has not been asked, or a platform that will not say, must not be treated
+ * as offering a 2.7 ms period — the ladder would then choose a rung the
+ * hardware cannot deliver, and the failure arrives as a stream that will
+ * not open rather than as a picker that says so.
+ */
+minPeriodFrames: number | null, 
+/**
  * Capture or playback.
  */
 direction: Direction, 

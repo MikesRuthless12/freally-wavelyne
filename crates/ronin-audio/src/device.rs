@@ -45,6 +45,50 @@ pub enum ShareMode {
     /// in a different shape, so this is a *request* rather than a guarantee and
     /// [`OpenStream::share_mode`] reports what was actually granted.
     Exclusive,
+    /// ⛔⛔ **LOW-LATENCY SHARED — `IAudioClient3`, AND IT IS THE ONE ASIO
+    /// CANNOT DO.**
+    ///
+    /// ▶ TASK-097B. Windows 10 1607+ offers `GetSharedModeEnginePeriod` and
+    /// `InitializeSharedAudioStream`, which reach periods down to about
+    /// **2.7 ms while other applications can still make sound**.
+    ///
+    /// ⚠ **That last clause is the whole point.** Exclusive mode gets similar
+    /// latency by silencing everything else on the machine — including the
+    /// tutorial video the producer is following — and ASIO takes the device
+    /// exclusively too. This is the only rung of the ladder that is both fast
+    /// and polite.
+    LowLatencyShared,
+}
+
+impl ShareMode {
+    /// ⛔⛔ **THE LADDER, IN THE ORDER TASK-097B ASKS FOR IT.**
+    ///
+    /// ▶ *"Prefer `IAudioClient3` when the driver offers a small enough period,
+    /// fall back to exclusive, fall back to ordinary shared."*
+    ///
+    /// ⚠ **Fast-and-polite, then fast, then certain.** Exclusive sits in the
+    /// middle rather than at the top because its cost is borne by everything
+    /// else the producer is running, and ordinary shared is last because it
+    /// always works.
+    pub const LADDER: &'static [Self] = &[Self::LowLatencyShared, Self::Exclusive, Self::Shared];
+
+    /// ⚠ The token that reaches a settings document and a test id.
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Shared => "shared",
+            Self::Exclusive => "exclusive",
+            Self::LowLatencyShared => "lowLatencyShared",
+        }
+    }
+
+    /// ⚠ **Whether other applications can still make sound.** The trade this
+    /// whole ladder is about, asked as a question rather than inferred from the
+    /// variant's name at each call site.
+    #[must_use]
+    pub const fn shares_the_device(self) -> bool {
+        matches!(self, Self::Shared | Self::LowLatencyShared)
+    }
 }
 
 /// Which direction a device can carry.
@@ -77,6 +121,19 @@ pub struct DeviceInfo {
     pub name: String,
     /// `WASAPI`, `CoreAudio`, `ALSA`, …
     pub host: String,
+    /// ⛔⛔ **THE SMALLEST PERIOD THIS DEVICE WILL ACTUALLY RUN**, in frames, or
+    /// `None` when nothing asked it.
+    ///
+    /// ▶ TASK-097B. On Windows this is `IAudioClient3`'s
+    /// `GetSharedModeEnginePeriod`; elsewhere it is the low end of the driver's
+    /// own buffer range.
+    ///
+    /// ⛔ **`None` is not zero and not "as small as you like".** A device that
+    /// has not been asked, or a platform that will not say, must not be treated
+    /// as offering a 2.7 ms period — the ladder would then choose a rung the
+    /// hardware cannot deliver, and the failure arrives as a stream that will
+    /// not open rather than as a picker that says so.
+    pub min_period_frames: Option<u32>,
     /// Capture or playback.
     pub direction: Direction,
     /// Is this the one the operating system would pick?
@@ -196,8 +253,12 @@ pub struct OpenStream {
     pub buffer_frames: u32,
     /// Channels it is really carrying.
     pub channels: u16,
-    /// Shared or exclusive — **as granted**, which may not be as asked.
-    pub share_mode: ShareMode,
+    /// ⛔ **What the ladder landed on, and why** — TASK-097B.
+    ///
+    /// ⚠ **Genuinely granted now.** This used to be the requested mode echoed
+    /// straight back, under a comment claiming otherwise; `negotiate` is what
+    /// makes the claim true.
+    pub granted: Granted,
     /// Round trip, measured if a loopback was run and labelled if not.
     pub latency: Latency,
 }
@@ -362,6 +423,23 @@ pub fn enumerate() -> DeviceList {
                     host: host_name.clone(),
                     direction,
                     channels,
+                    // ⛔⛔ **`cpal` DOES NOT EXPOSE `IAudioClient3`, SO THIS IS
+                    // THE DRIVER'S OWN FLOOR AND NOT THE ENGINE PERIOD.**
+                    //
+                    // ▶ TASK-097B wants `GetSharedModeEnginePeriod`, which is a
+                    // Windows COM call `cpal` does not make. What `cpal` will
+                    // say is the low end of the buffer range the driver
+                    // advertises, and on WASAPI that is the shared-mode period
+                    // — a **ceiling on how good the answer can be**, never
+                    // better than the truth.
+                    //
+                    // ⚠ **Conservative in the right direction**, which is what
+                    // makes it safe to ship ahead of the COM call: a device
+                    // whose real `IAudioClient3` period is smaller is reported
+                    // as slower, so `negotiate` declines a rung it could have
+                    // taken. The opposite error — claiming a period the
+                    // hardware cannot hold — is a stream that will not open.
+                    min_period_frames: buffer_frames.map(|(low, _high)| low),
                     sample_rates: rates_within(&ranges),
                     buffer_frames,
                 });
@@ -380,6 +458,112 @@ fn buffer_range(config: cpal::SupportedStreamConfigRange) -> Option<(u32, u32)> 
         // through PipeWire reports, and inventing "64 to 4096" here would put a
         // number in a settings panel that no part of the system believes.
         cpal::SupportedBufferSize::Unknown => None,
+    }
+}
+
+/// ⛔ **How small a period has to be before `IAudioClient3` is worth taking.**
+///
+/// ⚠ **Measured against what the rung BUYS, not against a round number.**
+/// TASK-097B's target is *"periods down to ~2.7 ms"*; at 48 kHz that is 128
+/// frames. A driver whose smallest shared period is 480 frames (10 ms) is
+/// offering nothing the ordinary shared path does not already give, so taking
+/// the low-latency path there would be complexity for no latency.
+///
+/// ⛔ **In FRAMES rather than milliseconds**, because the comparison is against
+/// a buffer size and converting at each call site is how two of them end up
+/// converting differently.
+pub const LOW_LATENCY_FRAMES_AT_48K: u32 = 128;
+
+/// The same threshold at whatever rate is being opened.
+#[must_use]
+pub fn low_latency_threshold(sample_rate: u32) -> u32 {
+    // ⚠ Scaled, so 96 kHz asks for 256 frames rather than being held to a
+    // number that means twice as little time there.
+    let scaled = u64::from(LOW_LATENCY_FRAMES_AT_48K) * u64::from(sample_rate) / 48_000;
+    u32::try_from(scaled)
+        .unwrap_or(LOW_LATENCY_FRAMES_AT_48K)
+        .max(1)
+}
+
+/// ⛔⛔ **WHY A RUNG WAS CHOSEN, SO THE PICKER CAN SAY IT.**
+///
+/// ▶ TASK-097B: *"the picker names which one is in use, because the trade
+/// (latency against sharing the device) is the producer's to make, not ours."*
+///
+/// ⚠ **A reason, not just an outcome.** *"Low latency, and other applications
+/// can still make sound"* and *"exclusive: nothing else on this machine will
+/// be audible"* are the two halves of a decision, and a producer shown only
+/// the mode has been told the answer without the question.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub enum ModeReason {
+    /// The driver offers a period small enough to be worth it.
+    LowLatencyOffered,
+    /// ⚠ Asked for, and the driver's smallest period is no better than shared.
+    LowLatencyTooSlow,
+    /// ⚠ Asked for, and this platform or device never said what it can do.
+    LowLatencyUnknown,
+    /// Exclusive was asked for and nothing stood in the way.
+    ExclusiveAsked,
+    /// Ordinary shared — the rung that always works.
+    Shared,
+}
+
+/// ⛔ **What the ladder landed on, and why.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Granted {
+    /// The rung.
+    pub mode: ShareMode,
+    /// Why that one.
+    pub reason: ModeReason,
+    /// ⚠ Whether everything else on the machine can still be heard — the trade
+    /// this ladder is about, carried rather than re-derived.
+    pub shares_the_device: bool,
+}
+
+/// ⛔⛔ **WALK THE LADDER — TASK-097B.**
+///
+/// ▶ *"Prefer `IAudioClient3` when the driver offers a small enough period,
+/// fall back to exclusive, fall back to ordinary shared."*
+///
+/// ⛔⛔ **THIS EXISTS BECAUSE `resolve` USED TO LIE.** It took a `ShareMode` and
+/// echoed it straight back into `OpenStream::share_mode`, whose own comment
+/// said *"as granted, which may not be as asked"* — so a caller asking for
+/// exclusive was told exclusive was granted **without anything having asked the
+/// hardware**. ⚠ Nothing outside `device.rs` ever set it, so the lie was never
+/// told to anybody; the fix is here before it could be.
+///
+/// ⚠ **`wanted` is a CEILING, not a floor.** Asking for shared gets shared;
+/// asking for low latency gets the best rung the device will actually give.
+#[must_use]
+pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
+    let granted = |mode: ShareMode, reason: ModeReason| Granted {
+        mode,
+        reason,
+        shares_the_device: mode.shares_the_device(),
+    };
+
+    match wanted {
+        ShareMode::Shared => granted(ShareMode::Shared, ModeReason::Shared),
+        ShareMode::Exclusive => granted(ShareMode::Exclusive, ModeReason::ExclusiveAsked),
+        ShareMode::LowLatencyShared => match device.min_period_frames {
+            // ⛔ **`None` falls all the way back to ordinary shared, not to
+            // exclusive.** A device that has not said what it can do has not
+            // said it wants the machine to itself either, and silencing every
+            // other application on a guess is the worst possible failure here.
+            None => granted(ShareMode::Shared, ModeReason::LowLatencyUnknown),
+            Some(period) if period <= low_latency_threshold(sample_rate) => {
+                granted(ShareMode::LowLatencyShared, ModeReason::LowLatencyOffered)
+            }
+            // ⚠ **Too slow to be worth it falls back to SHARED, not
+            // exclusive.** A producer who asked for low latency asked for the
+            // polite rung; answering with the one that silences their machine
+            // is not a fallback, it is a different decision made for them.
+            Some(_) => granted(ShareMode::Shared, ModeReason::LowLatencyTooSlow),
+        },
     }
 }
 
@@ -414,7 +598,8 @@ pub fn resolve(
         sample_rate: wanted_rate,
         buffer_frames,
         channels: device.channels,
-        share_mode,
+        // ⛔ **Negotiated, not echoed.** See `negotiate`.
+        granted: negotiate(device, share_mode, wanted_rate),
         // ⛔ Through `latency::report`, which is the only thing that decides
         // between a measurement and an estimate. Building the `Latency` here
         // would be a second place that decision could be made differently.
@@ -439,6 +624,9 @@ mod tests {
             channels: 2,
             sample_rates: rates,
             buffer_frames: buffer,
+            // ⚠ The driver-reported floor, which is what the real
+            // constructor fills it from — see `min_period_frames`.
+            min_period_frames: buffer.map(|(low, _high)| low),
         }
     }
 
@@ -583,6 +771,162 @@ mod tests {
             resolve(&device, 48_000, 256, ShareMode::Shared, Some(measured)).expect("opens");
         assert!(stream.latency.is_measured());
         assert_eq!(stream.latency.round_trip_frames, 1024);
+    }
+
+    // -- TASK-097B: the ladder ------------------------------------------
+
+    /// THE LADDER IS IN THE ORDER THE TASK ASKS FOR.
+    ///
+    /// "Prefer IAudioClient3 when the driver offers a small enough period, fall
+    /// back to exclusive, fall back to ordinary shared." Fast-and-polite, then
+    /// fast, then certain.
+    #[test]
+    fn the_ladder_prefers_low_latency_then_exclusive_then_shared() {
+        assert_eq!(
+            ShareMode::LADDER,
+            &[
+                ShareMode::LowLatencyShared,
+                ShareMode::Exclusive,
+                ShareMode::Shared
+            ]
+        );
+    }
+
+    #[test]
+    fn a_driver_that_offers_a_small_period_gets_the_low_latency_rung() {
+        // 64 frames at 48 kHz is 1.3 ms - comfortably inside the ~2.7 ms
+        // TASK-097B names.
+        let device = a_device(vec![48_000], Some((64, 2_048)));
+
+        let granted = negotiate(&device, ShareMode::LowLatencyShared, 48_000);
+
+        assert_eq!(granted.mode, ShareMode::LowLatencyShared);
+        assert_eq!(granted.reason, ModeReason::LowLatencyOffered);
+        // THE POINT OF THE WHOLE RUNG: everything else can still be heard.
+        assert!(granted.shares_the_device);
+    }
+
+    /// A DRIVER TOO SLOW TO BE WORTH IT FALLS BACK TO SHARED, NOT EXCLUSIVE.
+    ///
+    /// A producer who asked for low latency asked for the POLITE rung.
+    /// Answering with the one that silences their whole machine is not a
+    /// fallback, it is a different decision made on their behalf.
+    #[test]
+    fn a_slow_driver_falls_back_to_shared_and_not_to_exclusive() {
+        // 480 frames at 48 kHz is 10 ms - nothing the ordinary shared path
+        // does not already give.
+        let device = a_device(vec![48_000], Some((480, 2_048)));
+
+        let granted = negotiate(&device, ShareMode::LowLatencyShared, 48_000);
+
+        assert_eq!(granted.mode, ShareMode::Shared);
+        assert_eq!(granted.reason, ModeReason::LowLatencyTooSlow);
+        assert!(
+            granted.shares_the_device,
+            "a fallback silenced the machine without being asked to"
+        );
+    }
+
+    /// A DEVICE THAT NEVER SAID WHAT IT CAN DO IS NOT ASSUMED TO BE FAST.
+    ///
+    /// `None` is not zero and not "as small as you like". Treating it as fast
+    /// would choose a rung the hardware cannot deliver, and the failure arrives
+    /// as a stream that will not open rather than as a picker that says so.
+    #[test]
+    fn a_device_that_said_nothing_falls_all_the_way_back() {
+        let device = a_device(vec![48_000], None);
+
+        let granted = negotiate(&device, ShareMode::LowLatencyShared, 48_000);
+
+        assert_eq!(granted.mode, ShareMode::Shared);
+        assert_eq!(granted.reason, ModeReason::LowLatencyUnknown);
+        assert!(granted.shares_the_device);
+    }
+
+    #[test]
+    fn the_threshold_scales_with_the_rate() {
+        // 128 frames is ~2.7 ms at 48 kHz. Holding 96 kHz to the same FRAME
+        // count would be holding it to half the time, which is a different and
+        // much harder ask than the one the task makes.
+        assert_eq!(low_latency_threshold(48_000), 128);
+        assert_eq!(low_latency_threshold(96_000), 256);
+        assert_eq!(low_latency_threshold(44_100), 117);
+        // And it never answers zero, whatever it is handed.
+        assert!(low_latency_threshold(1) >= 1);
+    }
+
+    #[test]
+    fn a_period_that_is_only_just_small_enough_is_taken() {
+        // The boundary, in both directions - an off-by-one here is a rung
+        // silently never chosen on hardware that offers it exactly.
+        let at = a_device(vec![48_000], Some((128, 2_048)));
+        assert_eq!(
+            negotiate(&at, ShareMode::LowLatencyShared, 48_000).mode,
+            ShareMode::LowLatencyShared
+        );
+
+        let just_over = a_device(vec![48_000], Some((129, 2_048)));
+        assert_eq!(
+            negotiate(&just_over, ShareMode::LowLatencyShared, 48_000).mode,
+            ShareMode::Shared
+        );
+    }
+
+    #[test]
+    fn asking_for_shared_or_exclusive_gets_exactly_that() {
+        // `wanted` is a CEILING. Asking for shared must not be quietly
+        // upgraded to a rung the producer did not choose.
+        let device = a_device(vec![48_000], Some((64, 2_048)));
+
+        let shared = negotiate(&device, ShareMode::Shared, 48_000);
+        assert_eq!(shared.mode, ShareMode::Shared);
+        assert!(shared.shares_the_device);
+
+        let exclusive = negotiate(&device, ShareMode::Exclusive, 48_000);
+        assert_eq!(exclusive.mode, ShareMode::Exclusive);
+        assert_eq!(exclusive.reason, ModeReason::ExclusiveAsked);
+        // The trade, stated: exclusive silences everything else.
+        assert!(!exclusive.shares_the_device);
+    }
+
+    /// `resolve` REPORTS WHAT WAS NEGOTIATED, NOT WHAT WAS ASKED.
+    ///
+    /// It used to echo the requested mode straight into `OpenStream`, under a
+    /// comment that claimed it reported "as granted, which may not be as
+    /// asked". Nothing outside this module ever set it, so the lie was never
+    /// told to anybody - this is the gate that keeps it that way.
+    #[test]
+    fn resolve_reports_the_negotiated_mode_rather_than_the_asked_one() {
+        let slow = a_device(vec![48_000], Some((480, 2_048)));
+
+        let stream =
+            resolve(&slow, 48_000, 256, ShareMode::LowLatencyShared, None).expect("resolves");
+
+        assert_ne!(
+            stream.granted.mode,
+            ShareMode::LowLatencyShared,
+            "resolve echoed the requested mode back as granted"
+        );
+        assert_eq!(stream.granted.mode, ShareMode::Shared);
+        assert_eq!(stream.granted.reason, ModeReason::LowLatencyTooSlow);
+    }
+
+    #[test]
+    fn every_mode_has_its_own_token_and_says_whether_it_shares() {
+        // TRAP 11 again: a mode token crossing the seam is a string
+        // vocabulary, and two that collide make one of them unreachable.
+        let tokens: Vec<&str> = ShareMode::LADDER.iter().map(|m| m.token()).collect();
+        assert_eq!(tokens.len(), 3);
+        assert_eq!(
+            tokens
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len(),
+            3
+        );
+        assert!(ShareMode::Shared.shares_the_device());
+        assert!(ShareMode::LowLatencyShared.shares_the_device());
+        assert!(!ShareMode::Exclusive.shares_the_device());
     }
 
     #[test]

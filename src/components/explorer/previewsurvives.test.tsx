@@ -126,11 +126,18 @@ const settle = async (): Promise<void> => {
   });
 };
 
-/** A row in the file listing, by its visible name. */
+/**
+ * A row in the file listing, by its visible name.
+ *
+ * ⚠ **`option`, not `button`.** TASK-091A made the file list a listbox so it
+ * could be walked with the arrows; the rows are still `<button>` elements, and
+ * asking for the ROLE rather than the tag is what keeps this helper honest
+ * about which of the two it means.
+ */
 function fileRow(name: string): HTMLElement {
   const row = within(screen.getByTestId('browser-files'))
-    .getAllByRole('button')
-    .find((button) => button.textContent?.includes(name));
+    .getAllByRole('option')
+    .find((option) => option.textContent?.includes(name));
   if (row === undefined) throw new Error(`no row named ${name}`);
   return row;
 }
@@ -341,6 +348,8 @@ describe('gate 17 — selecting a device loads nothing into the preview player',
           canHear: true,
           needsSample: false,
           pitchMod: true,
+          family: 'Keys',
+          roles: ['chords', 'melody'],
         },
       ],
       history: {

@@ -31,6 +31,7 @@
   "browser": {
     "back": "Indietro",
     "categories": "Categorie",
+    "files": "File",
     "forward": "Avanti",
     "pitchModAny": "Qualsiasi",
     "pitchModLabel": "Mod. di intonazione",
@@ -724,6 +725,33 @@
     "categories": "Categorie",
     "location": "Posizione"
   },
+  "export": {
+    "bits": "{{bits}} bit",
+    "depth": "Profondità di bit",
+    "depthLossy": "Un formato compresso non ha una propria profondità di bit.",
+    "dither": "Dither",
+    "ditherDescription": "Si applica solo riducendo la profondità di bit.",
+    "float32": "32 bit in virgola mobile",
+    "folder": "Cartella",
+    "folderAsk": "Chiedi ogni volta",
+    "folderDescription": "Dove vengono scritti i bounce.",
+    "format": "Formato",
+    "formatDescription": "Come viene scritto un bounce.",
+    "normalise": "Normalizza",
+    "notBuilt": "non presente in questa build",
+    "sampleRate": "Frequenza di campionamento",
+    "stemPattern": "Nomi degli stem",
+    "stemPatternHint": "{{project}} e {{track}} vengono sostituiti.",
+    "tail": "Coda",
+    "tailDescription": "Per quanto lasciare risuonare il riverbero dopo la fine.",
+    "write": {
+      "master": "Master",
+      "stems": "Stem",
+      "midi": "MIDI"
+    },
+    "writes": "Cosa scrivere",
+    "writesNothing": "Non è selezionato nulla: non verrebbe scritto alcun file."
+  },
   "folders": {
     "filter": "Filtra questa cartella",
     "noMatch": "Qui non c'è nulla che corrisponda a «{{filter}}».",
@@ -888,6 +916,7 @@
     "folderLimit": "Cinque cartelle tue sono il limite: un’analisi avvia un processo per ogni plug-in trovato.",
     "folderMissing": "Al momento non c’è",
     "foldersRemaining": "Ti restano {{left}} cartelle tue.",
+    "indexing": "Indicizzazione {{done}} di {{total}} — {{name}}",
     "noEngine": "Ronin non sta eseguendo il suo motore audio, quindi non c’è nulla da analizzare.",
     "noTrack": "Seleziona prima una traccia.",
     "none": "Nessun plug-in trovato finora. Controlla le cartelle nelle Impostazioni e rianalizza.",
@@ -973,6 +1002,13 @@
     "save": "Salva una copia",
     "title": "Qualcosa è andato storto nell’interfaccia"
   },
+  "roles": {
+    "bassline": "Linea di basso",
+    "chords": "Accordi",
+    "counter": "Controcanto",
+    "melody": "Melodia",
+    "percussion": "Percussioni"
+  },
   "settings": {
     "about": "Informazioni",
     "action": "Azione",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} componenti, tutti gratuiti e con licenza permissiva.",
     "creditsFailed": "Non è stato possibile leggere l'elenco dei componenti.",
     "creditsLoading": "Lettura dell'elenco dei componenti…",
+    "export": "Esportazione",
     "general": "Generale",
     "language": "Lingua",
     "languageDescription": "La lingua dell'interfaccia. Prima l'inglese, il resto in ordine alfabetico.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Il dispositivo audio",
     "xruns": "{{count}} interruzioni"
+  },
+  "tags": {
+    "clear": "Cancella filtri",
+    "familyAxis": "Famiglia",
+    "roleAxis": "Parte"
   },
   "theme": {
     "dark": "Scuro",

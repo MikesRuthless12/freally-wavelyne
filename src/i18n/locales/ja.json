@@ -31,6 +31,7 @@
   "browser": {
     "back": "戻る",
     "categories": "カテゴリー",
+    "files": "ファイル",
     "forward": "進む",
     "pitchModAny": "すべて",
     "pitchModLabel": "ピッチ変調",
@@ -724,6 +725,33 @@
     "categories": "カテゴリ",
     "location": "場所"
   },
+  "export": {
+    "bits": "{{bits}}ビット",
+    "depth": "ビット深度",
+    "depthLossy": "圧縮フォーマットに固有のビット深度はありません。",
+    "dither": "ディザ",
+    "ditherDescription": "ビット深度を下げるときにのみ適用されます。",
+    "float32": "32ビット浮動小数点",
+    "folder": "フォルダー",
+    "folderAsk": "毎回たずねる",
+    "folderDescription": "バウンスの書き出し先。",
+    "format": "フォーマット",
+    "formatDescription": "バウンスを何で書き出すか。",
+    "normalise": "ノーマライズ",
+    "notBuilt": "このビルドには含まれていません",
+    "sampleRate": "サンプルレート",
+    "stemPattern": "ステム名",
+    "stemPatternHint": "{{project}} と {{track}} が置き換えられます。",
+    "tail": "テール",
+    "tailDescription": "終端の後にリバーブを鳴らす長さ。",
+    "write": {
+      "master": "マスター",
+      "stems": "ステム",
+      "midi": "MIDI"
+    },
+    "writes": "書き出す対象",
+    "writesNothing": "何も選択されていません — ファイルは書き出されません。"
+  },
   "folders": {
     "filter": "このフォルダーを絞り込む",
     "noMatch": "「{{filter}}」に一致するものはここにありません。",
@@ -888,6 +916,7 @@
     "folderLimit": "自分のフォルダーは五つまでです。スキャンは見つけたプラグインごとにプロセスを起動します。",
     "folderMissing": "現在は見つかりません",
     "foldersRemaining": "自分のフォルダーはあと {{left}} 個追加できます。",
+    "indexing": "{{total}} 件中 {{done}} 件をインデックス中 — {{name}}",
     "noEngine": "Ronin はオーディオエンジンを動かしていないため、スキャンするものがありません。",
     "noTrack": "先にトラックを選択してください。",
     "none": "まだプラグインは見つかっていません。設定でフォルダーを確認してから再スキャンしてください。",
@@ -973,6 +1002,13 @@
     "save": "コピーを保存",
     "title": "画面で問題が起きました"
   },
+  "roles": {
+    "bassline": "ベースライン",
+    "chords": "コード",
+    "counter": "オブリガート",
+    "melody": "メロディ",
+    "percussion": "パーカッション"
+  },
   "settings": {
     "about": "このアプリについて",
     "action": "操作",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} 個のコンポーネント。すべて無料で寛容なライセンスです。",
     "creditsFailed": "コンポーネント一覧を読み込めませんでした。",
     "creditsLoading": "コンポーネント一覧を読み込み中…",
+    "export": "書き出し",
     "general": "一般",
     "language": "言語",
     "languageDescription": "インターフェースの言語。英語が先、残りはアルファベット順。",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "オーディオデバイス",
     "xruns": "ドロップアウト {{count}}"
+  },
+  "tags": {
+    "clear": "フィルターをクリア",
+    "familyAxis": "ファミリー",
+    "roleAxis": "パート"
   },
   "theme": {
     "dark": "ダーク",

@@ -31,6 +31,7 @@
   "browser": {
     "back": "Voltar",
     "categories": "Categorias",
+    "files": "Arquivos",
     "forward": "Avançar",
     "pitchModAny": "Qualquer",
     "pitchModLabel": "Mod. de afinação",
@@ -724,6 +725,33 @@
     "categories": "Categorias",
     "location": "Local"
   },
+  "export": {
+    "bits": "{{bits}} bits",
+    "depth": "Profundidade de bits",
+    "depthLossy": "Um formato comprimido não tem profundidade de bits própria.",
+    "dither": "Dither",
+    "ditherDescription": "Só se aplica ao reduzir a profundidade de bits.",
+    "float32": "32 bits de ponto flutuante",
+    "folder": "Pasta",
+    "folderAsk": "Perguntar sempre",
+    "folderDescription": "Onde as mixagens são gravadas.",
+    "format": "Formato",
+    "formatDescription": "Como uma mixagem é gravada.",
+    "normalise": "Normalizar",
+    "notBuilt": "não está nesta versão",
+    "sampleRate": "Taxa de amostragem",
+    "stemPattern": "Nomes das faixas",
+    "stemPatternHint": "{{project}} e {{track}} são substituídos.",
+    "tail": "Cauda",
+    "tailDescription": "Por quanto tempo deixar o reverb soar após o fim.",
+    "write": {
+      "master": "Master",
+      "stems": "Faixas",
+      "midi": "MIDI"
+    },
+    "writes": "O que gravar",
+    "writesNothing": "Nada selecionado — nenhuma arquivo seria gravado."
+  },
   "folders": {
     "filter": "Filtrar esta pasta",
     "noMatch": "Nada aqui corresponde a “{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Cinco pastas suas é o limite — uma varredura inicia um processo para cada plug-in que encontra.",
     "folderMissing": "Não está lá no momento",
     "foldersRemaining": "Restam {{left}} pastas suas.",
+    "indexing": "Indexando {{done}} de {{total}} — {{name}}",
     "noEngine": "O Ronin não está executando seu motor de áudio, então não há nada para varrer.",
     "noTrack": "Selecione uma faixa primeiro.",
     "none": "Nenhum plug-in encontrado ainda. Confira as pastas nas Configurações e varra de novo.",
@@ -973,6 +1002,13 @@
     "save": "Salvar uma cópia",
     "title": "Algo deu errado na interface"
   },
+  "roles": {
+    "bassline": "Linha de baixo",
+    "chords": "Acordes",
+    "counter": "Contramelodia",
+    "melody": "Melodia",
+    "percussion": "Percussão"
+  },
   "settings": {
     "about": "Sobre",
     "action": "Ação",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} componentes, todos gratuitos e com licença permissiva.",
     "creditsFailed": "Não foi possível ler a lista de componentes.",
     "creditsLoading": "Lendo a lista de componentes…",
+    "export": "Exportar",
     "general": "Geral",
     "language": "Idioma",
     "languageDescription": "O idioma da interface. Inglês primeiro, o resto em ordem alfabética.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "O dispositivo de áudio",
     "xruns": "{{count}} falhas"
+  },
+  "tags": {
+    "clear": "Limpar filtros",
+    "familyAxis": "Família",
+    "roleAxis": "Parte"
   },
   "theme": {
     "dark": "Escuro",

@@ -12,7 +12,7 @@
  * drawn by **name** rather than by path.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -24,17 +24,24 @@ import {
   refreshHome,
   useBrowser,
 } from '../../state/browser';
+import type { BrowseEntry } from '../../bindings/BrowseEntry';
 import type { PluginFormat } from '../../bindings/PluginFormat';
 import { addDevice, usePlugins, useRack } from '../../state/plugins';
 import {
+  clearTagFilter,
+  keepTagged,
   previewDevice,
   previewEntry,
   previewSetReverse,
+  refreshAxes,
   setPitchModFilter,
+  toggleTagFamily,
+  toggleTagRole,
   usePreview,
 } from '../../state/preview';
 import { useMixer } from '../../state/seam';
 import { LocationBar } from './LocationBar';
+import { TagFilter } from './TagFilter';
 import { current } from './navigation';
 
 /**
@@ -101,6 +108,14 @@ export function Browser() {
   const view = current(history);
   const filter = usePreview((store) => store.filter);
   const pitchMod = usePreview((store) => store.pitchMod);
+  const tagFamilies = usePreview((store) => store.families);
+  const tagRoles = usePreview((store) => store.roles);
+  const axes = usePreview((store) => store.axes);
+
+  // ⛔ **Asked for once**, not per navigation. The taxonomy is compiled in.
+  useEffect(() => {
+    void refreshAxes();
+  }, []);
 
   // ⛔⛔ **THE SELECTED ROW, AND WHY IT EXISTS.**
   //
@@ -113,6 +128,16 @@ export function Browser() {
   // is what makes a browser of a hundred and ninety-seven instruments something
   // you can work through with one hand.
   const [selected, setSelected] = useState<string | null>(null);
+
+  /**
+   * ⛔ **The selected FILE, which is a different selection from the device
+   * one above.** ⚠ One piece of state for both would make walking a folder
+   * change which device the device list thinks is selected, and the two lists
+   * are never on screen together — so a shared field could only ever be a
+   * source of stale values, never of shared meaning.
+   */
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
+
   const allPlugins = usePlugins((store) => store.state?.index.plugins);
   // ⛔⛔ **`Plugins` MEANS SOMEBODY ELSE'S PLUGINS.**
   //
@@ -189,10 +214,87 @@ export function Browser() {
    */
   const keepPitchMod = (has: boolean) => pitchMod === null || has === pitchMod;
 
+  /**
+   * ⛔⛔ **THE ROWS ACTUALLY ON SCREEN, AND BOTH THE WALK AND THE DRAWING READ
+   * THIS ONE LIST.**
+   *
+   * ⚠ A `↓` that stepped through `listing.entries` while the screen drew a
+   * filtered subset would skip rows the producer cannot see and stop on ones
+   * that are not there — the arrows and the eyes disagreeing about what "next"
+   * means. It is the same rule § 2 states for the navigation: one source of
+   * truth, never a second field beside it.
+   */
+  const shownFiles = useMemo(
+    () => listing.entries.filter((entry) => keep(entry.name)),
+    // ⚠ **`keep` is deliberately NOT in here.** It is a closure rebuilt on
+    // every render, so listing it would make this memo recompute every time and
+    // memoise nothing. What it actually depends on is `filter`, which IS here —
+    // the lint rule cannot see through the closure to know that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [listing.entries, filter],
+  );
+
+  /**
+   * ⚠ **The row elements, so focus can follow the selection.** A `querySelector`
+   * over a path would need CSS escaping for the backslashes and spaces every
+   * Windows sample path is full of; a map keyed by the path needs none.
+   */
+  const fileRows = useRef(new Map<string, HTMLElement>());
+
   /** ⚠ *Add* is only possible with a track selected, and says so when not. */
   const add = (uid: string) => {
     if (track === null) return;
     void addDevice(track, uid, cards.length);
+  };
+
+  /**
+   * ⛔⛔ **THE KEYBOARD WALK OVER A FOLDER — TASK-091A.**
+   *
+   * ▶ Owner's bindings, 2026-08-25: *"→ plays the selection forwards and ←
+   * plays it backwards"*, and *"selecting anything plays it at once"* — with
+   * `↑`/`↓`, or by clicking.
+   *
+   * ⛔⛔ **ONE PLACE DECIDES WHAT A KEY DOES, AND THAT IS THE WHOLE POINT.**
+   * ▶ TASK-091 records *"every `.wav` playing twice per arrow press"* from the
+   * other product, and § 4A diagnoses it as **two things deciding what is
+   * playing** — a preview fired from both the key handler and a
+   * selection-change effect. So there is no effect: the handler moves the
+   * selection and starts the preview itself, and nothing watches the selection.
+   *
+   * ⚠ **The direction is set BEFORE the play**, or the first press of `←`
+   * plays forwards and only the second one reverses — the same ordering the
+   * device rows already get right.
+   */
+  const walkFiles = (event: React.KeyboardEvent<HTMLElement>, entry: BrowseEntry) => {
+    const { key } = event;
+    if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
+      return;
+    }
+    event.preventDefault();
+
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      // ⚠ A folder has no direction and nothing to play.
+      if (entry.kind === 'folder') return;
+      setSelectedFile(entry.path);
+      void previewSetReverse(key === 'ArrowLeft').then(() => previewEntry(entry));
+      return;
+    }
+
+    // ⛔ **↑/↓ move AND play.** *"Selecting anything plays it at once."*
+    const rows = shownFiles;
+    const at = rows.findIndex((row) => row.path === entry.path);
+    if (at === -1) return;
+    const next = rows[at + (key === 'ArrowDown' ? 1 : -1)];
+    // ⚠ **It stops at the ends rather than wrapping.** A producer holding ↓
+    // through a folder of four hundred samples should arrive at the last one
+    // and stay there, not start again at the top without noticing.
+    if (next === undefined) return;
+
+    setSelectedFile(next.path);
+    // ⚠ Focus follows the selection, or the next arrow press goes to the row
+    // the producer has already left.
+    fileRows.current.get(next.path)?.focus();
+    void previewEntry(next);
   };
 
   return (
@@ -517,6 +619,24 @@ export function Browser() {
               </button>
             </div>
           ) : null}
+          {/*
+            ⛔⛔ **THE TWO-AXIS FILTER — TASK-091B, AND IT HAS A CALLER.**
+
+            ⚠ Drawn only in the **Instruments** place. The other categories are
+            effects and note devices, which have no family and serve no part —
+            two empty rows of pills above them would be a control that can only
+            ever do nothing, which is the shape § 3 rules against.
+          */}
+          {view.kind === 'place' && view.place === 'instruments' ? (
+            <TagFilter
+              axes={axes}
+              families={tagFamilies}
+              roles={tagRoles}
+              onToggleFamily={toggleTagFamily}
+              onToggleRole={toggleTagRole}
+              onClear={clearTagFilter}
+            />
+          ) : null}
           <ul
             className="ronin-browser-list"
             data-composite-rows
@@ -526,6 +646,10 @@ export function Browser() {
             {devices
               .filter((device) => keep(device.name, device.whatItIs))
               .filter((device) => keepPitchMod(device.pitchMod))
+              // ⛔ **TASK-091B's intersection.** The tags travel on the row, so
+              // this is a predicate over an array already in memory — never a
+              // round trip, and never a re-scan of the taxonomy.
+              .filter((device) => keepTagged(device, tagFamilies, tagRoles))
               .map((device) => (
                 <li key={device.typeId}>
                   <span
@@ -593,7 +717,22 @@ export function Browser() {
           </ul>
         </>
       ) : (
-        <ul className="ronin-browser-list" data-composite-rows data-testid="browser-files">
+        <ul
+          className="ronin-browser-list"
+          data-composite-rows
+          data-testid="browser-files"
+          // ⛔⛔ **A LISTBOX, BECAUSE TASK-091A DRIVES IT FROM THE KEYBOARD.**
+          //
+          // ▶ *"Keyboard walk with ↑/↓ and ←/→ audition"*, and the owner's
+          // bindings of 2026-08-25 said what the horizontal pair does: **↑/↓
+          // move the selection AND play it, → plays forwards, ← plays
+          // backwards.** ⚠ The device list next door has been a listbox since
+          // the roster landed; the file list was a set of plain buttons with no
+          // selection at all, so a producer could click a sample but never walk
+          // a folder of them.
+          role="listbox"
+          aria-label={t('browser.files')}
+        >
           {listing.parent !== null ? (
             <li>
               <button
@@ -606,42 +745,51 @@ export function Browser() {
               </button>
             </li>
           ) : null}
-          {listing.entries
-            .filter((entry) => keep(entry.name))
-            .map((entry) => (
-              <li key={entry.path}>
-                <button
-                  type="button"
-                  className="ronin-browser-row"
-                  // ⚠ **The row says what it is**, and a `.mid` is its own kind
-                  // rather than "not a folder" — see `BrowseEntry.kind`.
-                  data-kind={entry.kind}
-                  data-testid={
-                    entry.kind === 'folder'
-                      ? 'browser-folder'
-                      : entry.kind === 'midi'
-                        ? 'browser-midi'
-                        : 'browser-file'
-                  }
-                  title={entry.path}
-                  onClick={() => {
-                    // ⛔ **The KIND decides, and it came with the row.** Sniffing
-                    // the path here would be the second place that knows what a
-                    // `.mid` is, and the first one to be wrong about it.
-                    void (entry.kind === 'folder'
-                      ? go({ kind: 'folder', path: entry.path })
-                      : previewEntry(entry));
-                  }}
-                >
-                  <span className="ronin-browser-name">{entry.name}</span>
-                  {entry.kind === 'folder' ? (
-                    <span className="ronin-browser-chevron" aria-hidden="true">
-                      ›
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            ))}
+          {shownFiles.map((entry) => (
+            <li key={entry.path}>
+              <button
+                type="button"
+                className="ronin-browser-row"
+                role="option"
+                aria-selected={selectedFile === entry.path}
+                data-selected={selectedFile === entry.path ? 'true' : undefined}
+                // ⚠ **The row says what it is**, and a `.mid` is its own kind
+                // rather than "not a folder" — see `BrowseEntry.kind`.
+                data-kind={entry.kind}
+                ref={(node) => {
+                  if (node === null) fileRows.current.delete(entry.path);
+                  else fileRows.current.set(entry.path, node);
+                }}
+                onFocus={() => {
+                  setSelectedFile(entry.path);
+                }}
+                onKeyDown={(event) => walkFiles(event, entry)}
+                data-testid={
+                  entry.kind === 'folder'
+                    ? 'browser-folder'
+                    : entry.kind === 'midi'
+                      ? 'browser-midi'
+                      : 'browser-file'
+                }
+                title={entry.path}
+                onClick={() => {
+                  // ⛔ **The KIND decides, and it came with the row.** Sniffing
+                  // the path here would be the second place that knows what a
+                  // `.mid` is, and the first one to be wrong about it.
+                  void (entry.kind === 'folder'
+                    ? go({ kind: 'folder', path: entry.path })
+                    : previewEntry(entry));
+                }}
+              >
+                <span className="ronin-browser-name">{entry.name}</span>
+                {entry.kind === 'folder' ? (
+                  <span className="ronin-browser-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                ) : null}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </section>

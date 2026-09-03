@@ -44,6 +44,14 @@ use ronin_synth::engine_kind::EngineKind;
 use ronin_synth::patch::Patch;
 
 pub use ronin_factory::Family;
+// ⛔ **Re-exported so `ronin-app` need not depend on `ronin-factory`.**
+//
+// ⚠ **The dependency list is an argument, not a convenience.**
+// `the_app_cannot_load_a_plugin` reasons about what the application crate can
+// reach, and widening that list for one enum is how such an argument quietly
+// stops being true. ▶ `ronin_app::tags` maps this into Ronin's own role
+// vocabulary — see that module on why `Percussion` exists here and not there.
+pub use ronin_factory::{Instrument as FactoryInstrument, Role};
 
 /// One playable instrument out of the factory library.
 #[derive(Clone, Debug)]

@@ -31,6 +31,7 @@
   "browser": {
     "back": "Atrás",
     "categories": "Categorías",
+    "files": "Archivos",
     "forward": "Adelante",
     "pitchModAny": "Cualquiera",
     "pitchModLabel": "Mod. de tono",
@@ -724,6 +725,33 @@
     "categories": "Categorías",
     "location": "Ubicación"
   },
+  "export": {
+    "bits": "{{bits}} bits",
+    "depth": "Profundidad de bits",
+    "depthLossy": "Un formato comprimido no tiene profundidad de bits propia.",
+    "dither": "Dither",
+    "ditherDescription": "Solo se aplica al reducir la profundidad de bits.",
+    "float32": "32 bits en coma flotante",
+    "folder": "Carpeta",
+    "folderAsk": "Preguntar cada vez",
+    "folderDescription": "Dónde se escriben las mezclas.",
+    "format": "Formato",
+    "formatDescription": "Cómo se escribe una mezcla.",
+    "normalise": "Normalizar",
+    "notBuilt": "no está en esta versión",
+    "sampleRate": "Frecuencia de muestreo",
+    "stemPattern": "Nombres de pistas",
+    "stemPatternHint": "{{project}} y {{track}} se sustituyen.",
+    "tail": "Cola",
+    "tailDescription": "Cuánto tiempo dejar sonar la reverberación tras el final.",
+    "write": {
+      "master": "Máster",
+      "stems": "Pistas",
+      "midi": "MIDI"
+    },
+    "writes": "Qué escribir",
+    "writesNothing": "No hay nada seleccionado: no se escribiría ningún archivo."
+  },
   "folders": {
     "filter": "Filtrar esta carpeta",
     "noMatch": "Aquí no hay nada que coincida con «{{filter}}».",
@@ -888,6 +916,7 @@
     "folderLimit": "Cinco carpetas propias es el máximo: un análisis inicia un proceso por cada complemento que encuentra.",
     "folderMissing": "Ahora mismo no está",
     "foldersRemaining": "Te quedan {{left}} carpetas propias.",
+    "indexing": "Indexando {{done}} de {{total}} — {{name}}",
     "noEngine": "Ronin no está ejecutando su motor de audio, así que no hay nada que analizar.",
     "noTrack": "Selecciona primero una pista.",
     "none": "Todavía no se han encontrado complementos. Revisa las carpetas en Ajustes y vuelve a analizar.",
@@ -973,6 +1002,13 @@
     "save": "Guardar una copia",
     "title": "Algo salió mal en la interfaz"
   },
+  "roles": {
+    "bassline": "Línea de bajo",
+    "chords": "Acordes",
+    "counter": "Contramelodía",
+    "melody": "Melodía",
+    "percussion": "Percusión"
+  },
   "settings": {
     "about": "Acerca de",
     "action": "Acción",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} componentes, todos gratuitos y con licencia permisiva.",
     "creditsFailed": "No se pudo leer la lista de componentes.",
     "creditsLoading": "Leyendo la lista de componentes…",
+    "export": "Exportar",
     "general": "General",
     "language": "Idioma",
     "languageDescription": "El idioma de la interfaz. Inglés primero, el resto alfabéticamente.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "El dispositivo de audio",
     "xruns": "{{count}} cortes"
+  },
+  "tags": {
+    "clear": "Borrar filtros",
+    "familyAxis": "Familia",
+    "roleAxis": "Parte"
   },
   "theme": {
     "dark": "Oscuro",

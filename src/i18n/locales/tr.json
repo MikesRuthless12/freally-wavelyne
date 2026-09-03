@@ -31,6 +31,7 @@
   "browser": {
     "back": "Geri",
     "categories": "Kategoriler",
+    "files": "Dosyalar",
     "forward": "İleri",
     "pitchModAny": "Herhangi",
     "pitchModLabel": "Perde modül.",
@@ -724,6 +725,33 @@
     "categories": "Kategoriler",
     "location": "Konum"
   },
+  "export": {
+    "bits": "{{bits}} bit",
+    "depth": "Bit derinliği",
+    "depthLossy": "Sıkıştırılmış bir biçimin kendi bit derinliği yoktur.",
+    "dither": "Dither",
+    "ditherDescription": "Yalnızca bit derinliği düşürülürken geçerlidir.",
+    "float32": "32 bit kayan nokta",
+    "folder": "Klasör",
+    "folderAsk": "Her seferinde sor",
+    "folderDescription": "Bounce dosyalarının yazılacağı yer.",
+    "format": "Biçim",
+    "formatDescription": "Bir bounce neyle yazılır.",
+    "normalise": "Normalleştir",
+    "notBuilt": "bu sürümde yok",
+    "sampleRate": "Örnekleme hızı",
+    "stemPattern": "Stem adları",
+    "stemPatternHint": "{{project}} ve {{track}} yerine konur.",
+    "tail": "Kuyruk",
+    "tailDescription": "Reverb’in sondan sonra ne kadar süreceği.",
+    "write": {
+      "master": "Master",
+      "stems": "Stemler",
+      "midi": "MIDI"
+    },
+    "writes": "Ne yazılacak",
+    "writesNothing": "Hiçbir şey seçilmedi — hiçbir dosya yazılmaz."
+  },
   "folders": {
     "filter": "Bu klasörü süz",
     "noMatch": "Burada “{{filter}}” ile eşleşen bir şey yok.",
@@ -888,6 +916,7 @@
     "folderLimit": "Kendinize ait beş klasör sınırdır — tarama, bulduğu her eklenti için bir süreç başlatır.",
     "folderMissing": "Şu anda yok",
     "foldersRemaining": "Kendinize ait {{left}} klasör hakkınız kaldı.",
+    "indexing": "{{total}} dosyadan {{done}} dizinleniyor — {{name}}",
     "noEngine": "Ronin ses motorunu çalıştırmıyor, bu yüzden taranacak bir şey yok.",
     "noTrack": "Önce bir parça seçin.",
     "none": "Henüz eklenti bulunamadı. Ayarlar’daki klasörleri denetleyip yeniden tarayın.",
@@ -973,6 +1002,13 @@
     "save": "Bir kopya kaydet",
     "title": "Arayüzde bir şeyler ters gitti"
   },
+  "roles": {
+    "bassline": "Bas hattı",
+    "chords": "Akorlar",
+    "counter": "Karşı melodi",
+    "melody": "Melodi",
+    "percussion": "Perküsyon"
+  },
   "settings": {
     "about": "Hakkında",
     "action": "Eylem",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} bileşen; hepsi ücretsiz ve serbest lisanslı.",
     "creditsFailed": "Bileşen listesi okunamadı.",
     "creditsLoading": "Bileşen listesi okunuyor…",
+    "export": "Dışa aktarma",
     "general": "Genel",
     "language": "Dil",
     "languageDescription": "Arayüz dili. Önce İngilizce, kalanı alfabetik.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Ses aygıtı",
     "xruns": "{{count}} kesinti"
+  },
+  "tags": {
+    "clear": "Filtreleri temizle",
+    "familyAxis": "Aile",
+    "roleAxis": "Parti"
   },
   "theme": {
     "dark": "Koyu",

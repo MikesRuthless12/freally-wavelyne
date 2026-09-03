@@ -16,6 +16,7 @@ pub mod automation;
 pub mod click;
 pub mod device;
 pub mod engine;
+pub mod export;
 pub mod freeze;
 pub mod graph;
 pub mod latency;

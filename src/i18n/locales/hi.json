@@ -31,6 +31,7 @@
   "browser": {
     "back": "पीछे",
     "categories": "श्रेणियाँ",
+    "files": "फ़ाइलें",
     "forward": "आगे",
     "pitchModAny": "कोई भी",
     "pitchModLabel": "पिच मॉड",
@@ -724,6 +725,33 @@
     "categories": "श्रेणियाँ",
     "location": "स्थान"
   },
+  "export": {
+    "bits": "{{bits}}-बिट",
+    "depth": "बिट गहराई",
+    "depthLossy": "संपीड़ित फ़ॉर्मैट की अपनी बिट गहराई नहीं होती।",
+    "dither": "डिदर",
+    "ditherDescription": "केवल बिट गहराई घटाते समय लागू होता है।",
+    "float32": "32-बिट फ़्लोट",
+    "folder": "फ़ोल्डर",
+    "folderAsk": "हर बार पूछें",
+    "folderDescription": "बाउंस कहाँ लिखे जाते हैं।",
+    "format": "फ़ॉर्मैट",
+    "formatDescription": "बाउंस किस रूप में लिखा जाता है।",
+    "normalise": "सामान्य करें",
+    "notBuilt": "इस बिल्ड में नहीं",
+    "sampleRate": "सैंपल दर",
+    "stemPattern": "स्टेम नाम",
+    "stemPatternHint": "{{project}} और {{track}} भरे जाते हैं।",
+    "tail": "टेल",
+    "tailDescription": "अंत के बाद रिवर्ब कितनी देर बजने दें।",
+    "write": {
+      "master": "मास्टर",
+      "stems": "स्टेम",
+      "midi": "MIDI"
+    },
+    "writes": "क्या लिखना है",
+    "writesNothing": "कुछ भी चयनित नहीं — कोई फ़ाइल नहीं लिखी जाएगी।"
+  },
   "folders": {
     "filter": "इस फ़ोल्डर को छानें",
     "noMatch": "यहाँ “{{filter}}” से कुछ मेल नहीं खाता।",
@@ -888,6 +916,7 @@
     "folderLimit": "अपने पाँच फ़ोल्डर तक ही सीमा है — स्कैन हर मिले प्लगइन के लिए एक प्रक्रिया चलाता है।",
     "folderMissing": "अभी मौजूद नहीं",
     "foldersRemaining": "आपके {{left}} फ़ोल्डर और बचे हैं।",
+    "indexing": "{{total}} में से {{done}} अनुक्रमित — {{name}}",
     "noEngine": "Ronin अपना ऑडियो इंजन नहीं चला रहा, इसलिए स्कैन करने को कुछ नहीं है।",
     "noTrack": "पहले एक ट्रैक चुनें।",
     "none": "अभी तक कोई प्लगइन नहीं मिला। सेटिंग में फ़ोल्डर देखें, फिर दोबारा स्कैन करें।",
@@ -973,6 +1002,13 @@
     "save": "एक प्रति सहेजें",
     "title": "इंटरफ़ेस में कुछ गड़बड़ हुई"
   },
+  "roles": {
+    "bassline": "बासलाइन",
+    "chords": "कॉर्ड",
+    "counter": "प्रतिधुन",
+    "melody": "धुन",
+    "percussion": "ताल-वाद्य"
+  },
   "settings": {
     "about": "परिचय",
     "action": "क्रिया",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} घटक, सभी निःशुल्क और उदार लाइसेंस वाले।",
     "creditsFailed": "घटक सूची पढ़ी नहीं जा सकी।",
     "creditsLoading": "घटक सूची पढ़ी जा रही है…",
+    "export": "निर्यात",
     "general": "सामान्य",
     "language": "भाषा",
     "languageDescription": "इंटरफ़ेस की भाषा। अंग्रेज़ी पहले, बाकी वर्णानुक्रम में।",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} किलोहर्ट्ज़",
     "unknownDevice": "ऑडियो डिवाइस",
     "xruns": "{{count}} व्यवधान"
+  },
+  "tags": {
+    "clear": "फ़िल्टर हटाएँ",
+    "familyAxis": "परिवार",
+    "roleAxis": "भाग"
   },
   "theme": {
     "dark": "गहरा",

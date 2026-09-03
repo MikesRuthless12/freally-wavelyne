@@ -24,6 +24,7 @@ pub mod arrangement;
 pub mod bounce;
 pub mod crash;
 pub mod editor;
+pub mod exporting;
 pub mod mixer;
 pub mod panel;
 pub mod playback;
@@ -33,6 +34,7 @@ pub mod preview;
 pub mod recipe;
 pub mod session;
 pub mod store;
+pub mod tags;
 pub mod timing;
 pub mod window;
 

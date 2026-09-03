@@ -298,6 +298,23 @@ pub const MIDI_MAX_SECONDS: f64 = 30.0;
 /// of the two ways Freally MIDI Master got the preview playhead wrong.
 pub const MIDI_TAIL_SECONDS: f64 = 2.0;
 
+/// ⛔ **What the page gets back for a `.mid`** — TASK-093.
+///
+/// ⚠ **Two fields and neither is the buffer's length.** `seconds` is the
+/// music's, and it is what the playhead divides by; `shape` is what to draw.
+/// The rendered buffer is longer than both, by the release tail, and nothing on
+/// the page is ever told that number — which makes the second of the two
+/// recorded playhead bugs unreachable rather than merely fixed.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct MidiPreview {
+    /// The music's own length in seconds.
+    pub seconds: f64,
+    /// The clip to draw.
+    pub shape: ronin_explorer::midi_preview::MidiShape,
+}
+
 /// ⛔⛔ **RENDER A `.mid` THROUGH THE DEFAULT INSTRUMENT.**
 ///
 /// Answers the interleaved stereo buffer, the rate, and **the music's own
@@ -306,11 +323,18 @@ pub const MIDI_TAIL_SECONDS: f64 = 2.0;
 /// ⚠ `None` when the file will not read or the default instrument is not in
 /// this build. Both are answers the caller has to be able to say out loud.
 #[must_use]
-pub fn render_midi(bytes: &[u8], sample_rate: f64) -> Option<(Vec<f32>, f64, f64)> {
+pub fn render_midi(
+    bytes: &[u8],
+    sample_rate: f64,
+) -> Option<(Vec<f32>, f64, f64, ronin_explorer::midi_preview::MidiShape)> {
     let midi = ronin_explorer::smf::read(bytes).ok()?;
     if midi.notes.is_empty() {
         return None;
     }
+    // ⚠ **The clip is shaped from the SAME read** — TASK-093. Reading the file
+    // twice would be two answers about one `.mid`, and the drawing is the thing
+    // a producer checks the playhead against.
+    let shape = ronin_explorer::midi_preview::shape_from(&midi);
 
     let seconds = midi.seconds.min(MIDI_MAX_SECONDS);
     let frames_at = |time: f64| -> usize {
@@ -351,7 +375,7 @@ pub fn render_midi(bytes: &[u8], sample_rate: f64) -> Option<(Vec<f32>, f64, f64
     // of `.mid` and `.wav` is not a volume ride.
     rendered.match_level(ronin_dsp::audition::AUDITION_PEAK);
 
-    Some((rendered.samples, sample_rate, seconds))
+    Some((rendered.samples, sample_rate, seconds, shape))
 }
 
 /// ⛔⛔ **RENDER A STOCK DEVICE'S OWN DEMONSTRATION.**
@@ -612,6 +636,19 @@ pub struct DeviceRow {
     /// ⚠ `false` for every device that is not a factory instrument — an EQ has
     /// no pitch to modulate, and the pill simply does not apply to it.
     pub pitch_mod: bool,
+    /// ⛔ **The family axis** — what the instrument *is*. Empty for a device
+    /// that is not a factory instrument.
+    ///
+    /// ⚠ **On the row rather than fetched per keystroke.** TASK-091B's whole
+    /// scaling argument is that the filter reads an index; sending the tags with
+    /// the rows is what lets the page narrow 975 of them without a round trip.
+    pub family: String,
+    /// ⛔ **The role axis** — what a *part* needs. Empty for a non-instrument.
+    ///
+    /// ⚠ **A set, because the relation is many-to-many.** A pluck serves Melody
+    /// *or* Chords; treating it as one value is the trap TASK-091B names, and
+    /// the reason the two axes are not the same information.
+    pub roles: Vec<crate::tags::Role>,
 }
 
 /// ⛔ **The home screen**, given the folders already added.
@@ -691,6 +728,9 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         let mut rows: Vec<DeviceRow> = ronin_dsp::secretarium::all()
             .into_iter()
             .map(|i| DeviceRow {
+                // ⚠ Read before `i.id` is moved out of the instrument.
+                family: i.family.name().to_owned(),
+                roles: crate::tags::roles_of(i.instrument),
                 type_id: i.id,
                 name: i.name.to_owned(),
                 what_it_is: i.family.name().to_owned(),
@@ -714,6 +754,11 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
             what_it_is: spec.what_it_is.to_owned(),
             can_hear: audition.plays.iter().any(|id| id == spec.type_id),
             needs_sample: audition.needs_sample.iter().any(|id| id == spec.type_id),
+            // ⚠ **Empty rather than invented.** A compressor has no family and
+            // serves no part; giving it one so the field is never blank would
+            // put an EQ in front of somebody filtering for a bassline.
+            family: String::new(),
+            roles: Vec::new(),
             // ⚠ A stock effect has no pitch to modulate. Not "unknown" — false,
             // because the pill's question genuinely does not apply to it.
             pitch_mod: false,
@@ -1135,7 +1180,8 @@ mod tests {
     fn a_midi_file_renders_audible_sound_through_the_named_default() {
         let bytes = one_note_midi(60, 480);
 
-        let (samples, rate, seconds) = render_midi(&bytes, 48_000.0).expect("the default rendered");
+        let (samples, rate, seconds, _) =
+            render_midi(&bytes, 48_000.0).expect("the default rendered");
 
         assert!((rate - 48_000.0).abs() < 1e-9);
         // Half a second of music at 120 BPM, 480 ticks per quarter.
@@ -1158,7 +1204,7 @@ mod tests {
     fn the_music_is_shorter_than_the_rendered_buffer_by_the_tail() {
         let bytes = one_note_midi(60, 480);
 
-        let (samples, rate, seconds) = render_midi(&bytes, 48_000.0).expect("rendered");
+        let (samples, rate, seconds, _) = render_midi(&bytes, 48_000.0).expect("rendered");
 
         #[allow(clippy::cast_precision_loss)]
         let buffer_seconds = (samples.len() / 2) as f64 / rate;
@@ -1214,7 +1260,7 @@ mod tests {
         // learn two numbers.
         let bytes = one_note_midi(60, 480 * 400);
 
-        let (_, _, seconds) = render_midi(&bytes, 48_000.0).expect("rendered");
+        let (_, _, seconds, _) = render_midi(&bytes, 48_000.0).expect("rendered");
 
         assert!(
             (seconds - MIDI_MAX_SECONDS).abs() < 1e-6,
@@ -1399,6 +1445,99 @@ mod tests {
         assert!(
             roots.all().len() > MAX_ROOTS_ADDED,
             "a library read from disk cannot hold more than the interface adds, so a producer who reaches the ceiling loses folders on the next save"
+        );
+    }
+
+    // -------------------------------------------------------------------
+    // EXP-05 - section 9 gate 13, the browser and the roster cannot drift
+    // -------------------------------------------------------------------
+
+    /// GATE 13 - A CATEGORY'S COUNT IS WHAT THE ROSTER REPORTS.
+    ///
+    /// `PlaceRow.count` is `devices_in(place).len()`, so it holds by
+    /// construction - and that is exactly why it is asserted rather than
+    /// assumed. The value of this gate is the day somebody makes the count
+    /// cheap by caching it, or types a number into the row because the list is
+    /// slow to build.
+    #[test]
+    fn every_places_count_is_the_length_of_what_it_lists() {
+        for row in home(&[], std::path::Path::new("")).places {
+            let listed = devices_in(row.place).len();
+            assert_eq!(
+                usize::try_from(row.count).unwrap_or(usize::MAX),
+                listed,
+                "{:?} says it holds {} devices and lists {listed}",
+                row.place,
+                row.count
+            );
+        }
+    }
+
+    /// The categories that are not empty are not empty.
+    ///
+    /// A drift gate over counts passes perfectly when every count is zero,
+    /// which is what a browser showing nothing looks like. This is the presence
+    /// half, and it names the numbers the explorer spec states.
+    #[test]
+    fn the_device_categories_are_not_empty() {
+        let instruments = devices_in(Place::Instruments).len();
+        let audio = devices_in(Place::AudioEffects).len();
+        let notes = devices_in(Place::MidiEffects).len();
+
+        assert!(
+            instruments > 200,
+            "Instruments lists {instruments} - the factory library is not reaching the browser"
+        );
+        assert!(audio > 0, "Audio Effects lists nothing");
+        assert!(notes > 0, "MIDI Effects lists nothing");
+    }
+
+    /// AUDIO EFFECTS IS TWO REGISTRY CATEGORIES UNDER ONE PRODUCER-FACING NAME.
+    ///
+    /// Section 1: it holds `Category::CoreEffect` AND `Category::Signature`,
+    /// because *"signature is a claim this project makes about a device, not a
+    /// place a producer looks for a compressor"*.
+    ///
+    /// Asserted by NAMING a signature device, not by filtering with the same
+    /// `Place::holds` the screen uses. A gate that asks the product's own
+    /// predicate on both sides is an identity, and it goes green the day
+    /// `holds` stops returning true for `Signature` - which is the only thing
+    /// it was written to catch.
+    #[test]
+    fn audio_effects_carries_the_signature_devices_too() {
+        let listed: Vec<String> = devices_in(Place::AudioEffects)
+            .into_iter()
+            .map(|row| row.type_id)
+            .collect();
+
+        // Signature devices that are BUILT, by their own ids. If a rename moves
+        // one, this fails loudly and is corrected - which is cheaper than a
+        // predicate that quietly agrees with itself.
+        for signature in ["waypoint", "guard"] {
+            assert!(
+                listed.iter().any(|id| id == signature),
+                "{signature} is a signature device and Audio Effects does not list it, so a producer looking for it has nowhere to look"
+            );
+        }
+
+        // A DECLARED DEVICE IS DELIBERATELY ABSENT, AND THAT IS ALSO THE GATE.
+        //
+        // `quarry` and `herald` are signature devices this build cannot make.
+        // Listing them would be a row whose Add button refuses - which is
+        // exactly the shape of section 9 gate 14, arriving from the other
+        // direction. Written down because it looks like the bug above.
+        for declared in ["quarry", "herald"] {
+            assert!(
+                !listed.iter().any(|id| id == declared),
+                "{declared} is declared rather than built, and the browser is offering it"
+            );
+        }
+
+        // And the core effects are still there beside them - the two categories
+        // share the name rather than one replacing the other.
+        assert!(
+            listed.iter().any(|id| id == "vise"),
+            "Audio Effects lost the core effects while gaining the signature ones"
         );
     }
 }

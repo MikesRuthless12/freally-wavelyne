@@ -31,6 +31,7 @@
   "browser": {
     "back": "Kembali",
     "categories": "Kategori",
+    "files": "Berkas",
     "forward": "Maju",
     "pitchModAny": "Semua",
     "pitchModLabel": "Mod. nada",
@@ -724,6 +725,33 @@
     "categories": "Kategori",
     "location": "Lokasi"
   },
+  "export": {
+    "bits": "{{bits}} bit",
+    "depth": "Kedalaman bit",
+    "depthLossy": "Format terkompresi tidak punya kedalaman bit sendiri.",
+    "dither": "Dither",
+    "ditherDescription": "Hanya berlaku saat menurunkan kedalaman bit.",
+    "float32": "Float 32-bit",
+    "folder": "Folder",
+    "folderAsk": "Tanya setiap kali",
+    "folderDescription": "Tempat bounce ditulis.",
+    "format": "Format",
+    "formatDescription": "Bounce ditulis sebagai apa.",
+    "normalise": "Normalisasi",
+    "notBuilt": "tidak ada di build ini",
+    "sampleRate": "Laju sampel",
+    "stemPattern": "Nama stem",
+    "stemPatternHint": "{{project}} dan {{track}} diisikan.",
+    "tail": "Ekor",
+    "tailDescription": "Berapa lama reverb dibiarkan berbunyi setelah akhir.",
+    "write": {
+      "master": "Master",
+      "stems": "Stem",
+      "midi": "MIDI"
+    },
+    "writes": "Apa yang ditulis",
+    "writesNothing": "Tidak ada yang dipilih — tidak ada berkas yang ditulis."
+  },
   "folders": {
     "filter": "Saring folder ini",
     "noMatch": "Tidak ada di sini yang cocok dengan “{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Lima folder milikmu adalah batasnya — pemindaian menjalankan satu proses untuk tiap plugin yang ditemukan.",
     "folderMissing": "Sedang tidak ada",
     "foldersRemaining": "Tersisa {{left}} folder milikmu.",
+    "indexing": "Mengindeks {{done}} dari {{total}} — {{name}}",
     "noEngine": "Ronin tidak menjalankan mesin audionya, jadi tidak ada yang bisa dipindai.",
     "noTrack": "Pilih trek dulu.",
     "none": "Belum ada plugin yang ditemukan. Periksa folder di Pengaturan, lalu pindai ulang.",
@@ -973,6 +1002,13 @@
     "save": "Simpan salinan",
     "title": "Ada yang salah pada antarmuka"
   },
+  "roles": {
+    "bassline": "Garis bas",
+    "chords": "Akor",
+    "counter": "Kontramelodi",
+    "melody": "Melodi",
+    "percussion": "Perkusi"
+  },
   "settings": {
     "about": "Tentang",
     "action": "Tindakan",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} komponen, semuanya gratis dan berlisensi permisif.",
     "creditsFailed": "Daftar komponen tidak dapat dibaca.",
     "creditsLoading": "Membaca daftar komponen…",
+    "export": "Ekspor",
     "general": "Umum",
     "language": "Bahasa",
     "languageDescription": "Bahasa antarmuka. Inggris dulu, sisanya menurut abjad.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Perangkat audio",
     "xruns": "{{count}} putus"
+  },
+  "tags": {
+    "clear": "Hapus filter",
+    "familyAxis": "Keluarga",
+    "roleAxis": "Bagian"
   },
   "theme": {
     "dark": "Gelap",

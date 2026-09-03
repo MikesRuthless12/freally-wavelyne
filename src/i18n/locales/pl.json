@@ -31,6 +31,7 @@
   "browser": {
     "back": "Wstecz",
     "categories": "Kategorie",
+    "files": "Pliki",
     "forward": "Dalej",
     "pitchModAny": "Dowolny",
     "pitchModLabel": "Modulacja wysokości",
@@ -724,6 +725,33 @@
     "categories": "Kategorie",
     "location": "Lokalizacja"
   },
+  "export": {
+    "bits": "{{bits}} bitów",
+    "depth": "Rozdzielczość bitowa",
+    "depthLossy": "Format stratny nie ma własnej rozdzielczości bitowej.",
+    "dither": "Dithering",
+    "ditherDescription": "Działa tylko przy zmniejszaniu rozdzielczości.",
+    "float32": "32-bitowy zmiennoprzecinkowy",
+    "folder": "Folder",
+    "folderAsk": "Pytaj za każdym razem",
+    "folderDescription": "Gdzie zapisywane są zrzuty.",
+    "format": "Format",
+    "formatDescription": "W jakim formacie zapisywany jest zrzut.",
+    "normalise": "Normalizuj",
+    "notBuilt": "brak w tej kompilacji",
+    "sampleRate": "Częstotliwość próbkowania",
+    "stemPattern": "Nazwy śladów",
+    "stemPatternHint": "{{project}} i {{track}} są podstawiane.",
+    "tail": "Wybrzmienie",
+    "tailDescription": "Jak długo pogłos ma wybrzmiewać po końcu.",
+    "write": {
+      "master": "Master",
+      "stems": "Ślady",
+      "midi": "MIDI"
+    },
+    "writes": "Co zapisać",
+    "writesNothing": "Nic nie wybrano — zrzut nie zapisałby żadnych plików."
+  },
   "folders": {
     "filter": "Filtruj ten folder",
     "noMatch": "Nic tutaj nie pasuje do „{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Pięć własnych folderów to maksimum — przeszukiwanie uruchamia proces dla każdej znalezionej wtyczki.",
     "folderMissing": "W tej chwili niedostępny",
     "foldersRemaining": "Pozostało {{left}} własnych folderów.",
+    "indexing": "Indeksowanie {{done}} z {{total}} — {{name}}",
     "noEngine": "Ronin nie uruchomił swojego silnika dźwięku, więc nie ma czego przeszukiwać.",
     "noTrack": "Najpierw wybierz ścieżkę.",
     "none": "Nie znaleziono jeszcze żadnych wtyczek. Sprawdź foldery w Ustawieniach i przeszukaj ponownie.",
@@ -973,6 +1002,13 @@
     "save": "Zapisz kopię",
     "title": "Coś poszło nie tak w interfejsie"
   },
+  "roles": {
+    "bassline": "Linia basu",
+    "chords": "Akordy",
+    "counter": "Kontrmelodia",
+    "melody": "Melodia",
+    "percussion": "Perkusja"
+  },
   "settings": {
     "about": "O programie",
     "action": "Czynność",
@@ -985,6 +1021,7 @@
     "creditsCount": "Składników: {{count}} — wszystkie darmowe i na liberalnych licencjach.",
     "creditsFailed": "Nie udało się wczytać listy składników.",
     "creditsLoading": "Wczytywanie listy składników…",
+    "export": "Eksport",
     "general": "Ogólne",
     "language": "Język",
     "languageDescription": "Język interfejsu. Angielski pierwszy, reszta alfabetycznie.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Urządzenie audio",
     "xruns": "{{count}} przerw"
+  },
+  "tags": {
+    "clear": "Wyczyść filtry",
+    "familyAxis": "Rodzina",
+    "roleAxis": "Partia"
   },
   "theme": {
     "dark": "Ciemny",

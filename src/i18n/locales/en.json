@@ -31,6 +31,7 @@
   "browser": {
     "back": "Back",
     "categories": "Categories",
+    "files": "Files",
     "forward": "Forward",
     "pitchModAny": "Any",
     "pitchModLabel": "Pitch mod",
@@ -724,6 +725,33 @@
     "categories": "Categories",
     "location": "Location"
   },
+  "export": {
+    "bits": "{{bits}}-bit",
+    "depth": "Bit depth",
+    "depthLossy": "A compressed format has no bit depth of its own.",
+    "dither": "Dither",
+    "ditherDescription": "Applies only when reducing bit depth.",
+    "float32": "32-bit float",
+    "folder": "Folder",
+    "folderAsk": "Ask each time",
+    "folderDescription": "Where bounces are written.",
+    "format": "Format",
+    "formatDescription": "What a bounce is written as.",
+    "normalise": "Normalise",
+    "notBuilt": "not in this build",
+    "sampleRate": "Sample rate",
+    "stemPattern": "Stem names",
+    "stemPatternHint": "{{project}} and {{track}} are filled in.",
+    "tail": "Tail",
+    "tailDescription": "How long to let reverb ring past the end.",
+    "write": {
+      "master": "Master",
+      "stems": "Stems",
+      "midi": "MIDI"
+    },
+    "writes": "What to write",
+    "writesNothing": "Nothing is selected, so a bounce would write no files."
+  },
   "folders": {
     "filter": "Filter this folder",
     "noMatch": "Nothing here matches “{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Five folders of your own is the limit — a scan starts a process for every plugin it finds.",
     "folderMissing": "Not there right now",
     "foldersRemaining": "{{left}} of your own folders left.",
+    "indexing": "Indexing {{done}} of {{total}} — {{name}}",
     "noEngine": "Ronin is not running its audio engine, so there is nothing to scan.",
     "noTrack": "Select a track first.",
     "none": "No plugins found yet. Check the folders in Settings, then rescan.",
@@ -973,6 +1002,13 @@
     "save": "Save a copy",
     "title": "Something went wrong in the interface"
   },
+  "roles": {
+    "bassline": "Bassline",
+    "chords": "Chords",
+    "counter": "Countermelody",
+    "melody": "Melody",
+    "percussion": "Percussion"
+  },
   "settings": {
     "about": "About",
     "action": "Action",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} components, every one of them free and permissively licensed.",
     "creditsFailed": "The component list could not be read.",
     "creditsLoading": "Reading the component list…",
+    "export": "Export",
     "general": "General",
     "language": "Language",
     "languageDescription": "The interface language. English first, the rest alphabetically.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "The audio device",
     "xruns": "{{count}} dropouts"
+  },
+  "tags": {
+    "clear": "Clear filters",
+    "familyAxis": "Family",
+    "roleAxis": "Part"
   },
   "theme": {
     "dark": "Dark",

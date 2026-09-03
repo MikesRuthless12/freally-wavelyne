@@ -31,6 +31,7 @@
   "browser": {
     "back": "뒤로",
     "categories": "카테고리",
+    "files": "파일",
     "forward": "앞으로",
     "pitchModAny": "전체",
     "pitchModLabel": "피치 변조",
@@ -724,6 +725,33 @@
     "categories": "카테고리",
     "location": "위치"
   },
+  "export": {
+    "bits": "{{bits}}비트",
+    "depth": "비트 심도",
+    "depthLossy": "압축 형식에는 고유한 비트 심도가 없습니다.",
+    "dither": "디더",
+    "ditherDescription": "비트 심도를 낮출 때만 적용됩니다.",
+    "float32": "32비트 부동소수점",
+    "folder": "폴더",
+    "folderAsk": "매번 묻기",
+    "folderDescription": "바운스를 저장할 위치.",
+    "format": "형식",
+    "formatDescription": "바운스를 무엇으로 저장할지.",
+    "normalise": "노멀라이즈",
+    "notBuilt": "이 빌드에 없음",
+    "sampleRate": "샘플 레이트",
+    "stemPattern": "스템 이름",
+    "stemPatternHint": "{{project}}와 {{track}}이 채워집니다.",
+    "tail": "테일",
+    "tailDescription": "끝난 뒤 리버브를 얼마나 울리게 할지.",
+    "write": {
+      "master": "마스터",
+      "stems": "스템",
+      "midi": "MIDI"
+    },
+    "writes": "무엇을 저장할지",
+    "writesNothing": "선택된 항목이 없어 파일이 저장되지 않습니다."
+  },
   "folders": {
     "filter": "이 폴더 걸러내기",
     "noMatch": "여기에 “{{filter}}”와 맞는 것이 없습니다.",
@@ -888,6 +916,7 @@
     "folderLimit": "직접 추가하는 폴더는 다섯 개까지입니다 — 검색은 찾은 플러그인마다 프로세스를 띄웁니다.",
     "folderMissing": "지금은 없습니다",
     "foldersRemaining": "직접 추가할 수 있는 폴더가 {{left}}개 남았습니다.",
+    "indexing": "{{total}}개 중 {{done}}개 색인 중 — {{name}}",
     "noEngine": "Ronin이 오디오 엔진을 실행하고 있지 않아 검색할 것이 없습니다.",
     "noTrack": "먼저 트랙을 선택하세요.",
     "none": "아직 플러그인을 찾지 못했습니다. 설정에서 폴더를 확인한 뒤 다시 검색하세요.",
@@ -973,6 +1002,13 @@
     "save": "사본 저장",
     "title": "인터페이스에서 문제가 발생했습니다"
   },
+  "roles": {
+    "bassline": "베이스라인",
+    "chords": "코드",
+    "counter": "대선율",
+    "melody": "멜로디",
+    "percussion": "퍼커션"
+  },
   "settings": {
     "about": "정보",
     "action": "동작",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} 개의 구성 요소, 모두 무료이며 관대한 라이선스입니다.",
     "creditsFailed": "구성 요소 목록을 읽지 못했습니다.",
     "creditsLoading": "구성 요소 목록을 읽는 중…",
+    "export": "내보내기",
     "general": "일반",
     "language": "언어",
     "languageDescription": "인터페이스 언어. 영어가 먼저, 나머지는 가나다순.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "오디오 장치",
     "xruns": "끊김 {{count}}"
+  },
+  "tags": {
+    "clear": "필터 지우기",
+    "familyAxis": "패밀리",
+    "roleAxis": "파트"
   },
   "theme": {
     "dark": "다크",

@@ -31,6 +31,7 @@
   "browser": {
     "back": "رجوع",
     "categories": "الفئات",
+    "files": "الملفات",
     "forward": "تقدّم",
     "pitchModAny": "الكل",
     "pitchModLabel": "تعديل الطبقة",
@@ -724,6 +725,33 @@
     "categories": "الفئات",
     "location": "الموقع"
   },
+  "export": {
+    "bits": "{{bits}} بت",
+    "depth": "عمق البِت",
+    "depthLossy": "الصيغة المضغوطة ليس لها عمق بِت خاص.",
+    "dither": "تشويش مقصود",
+    "ditherDescription": "يُطبَّق فقط عند خفض عمق البِت.",
+    "float32": "32 بت عشري",
+    "folder": "المجلد",
+    "folderAsk": "اسأل في كل مرة",
+    "folderDescription": "أين تُكتب ملفات المزج.",
+    "format": "الصيغة",
+    "formatDescription": "الصيغة التي يُكتب بها المزج.",
+    "normalise": "توحيد المستوى",
+    "notBuilt": "غير متوفر في هذه النسخة",
+    "sampleRate": "معدل العينات",
+    "stemPattern": "أسماء المسارات",
+    "stemPatternHint": "يُستبدل {{project}} و{{track}}.",
+    "tail": "الذيل",
+    "tailDescription": "كم يُترك الصدى يرن بعد النهاية.",
+    "write": {
+      "master": "الماستر",
+      "stems": "المسارات",
+      "midi": "MIDI"
+    },
+    "writes": "ما الذي يُكتب",
+    "writesNothing": "لم يُحدَّد شيء — لن تُكتب أي ملفات."
+  },
   "folders": {
     "filter": "تصفية هذا المجلد",
     "noMatch": "لا شيء هنا يطابق «{{filter}}».",
@@ -888,6 +916,7 @@
     "folderLimit": "خمسة مجلدات خاصة بك هي الحد — يشغّل الفحص عملية لكل إضافة يجدها.",
     "folderMissing": "غير موجود حاليًا",
     "foldersRemaining": "بقي لديك {{left}} من مجلداتك.",
+    "indexing": "فهرسة {{done}} من {{total}} — {{name}}",
     "noEngine": "لا يشغّل Ronin محرك الصوت، لذا لا يوجد ما يمكن فحصه.",
     "noTrack": "اختر مسارًا أولًا.",
     "none": "لم يُعثر على أي إضافة بعد. راجع المجلدات في الإعدادات ثم أعد الفحص.",
@@ -973,6 +1002,13 @@
     "save": "حفظ نسخة",
     "title": "حدث خطأ في الواجهة"
   },
+  "roles": {
+    "bassline": "خط الباس",
+    "chords": "الأوتار",
+    "counter": "اللحن المضاد",
+    "melody": "اللحن",
+    "percussion": "الإيقاع"
+  },
   "settings": {
     "about": "حول",
     "action": "الإجراء",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} مكوّنًا، جميعها مجانية وبرخص متساهلة.",
     "creditsFailed": "تعذّرت قراءة قائمة المكوّنات.",
     "creditsLoading": "جارٍ قراءة قائمة المكوّنات…",
+    "export": "التصدير",
     "general": "عام",
     "language": "اللغة",
     "languageDescription": "لغة الواجهة. الإنجليزية أولًا ثم البقية أبجديًا.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} كيلوهرتز",
     "unknownDevice": "جهاز الصوت",
     "xruns": "{{count}} انقطاعات"
+  },
+  "tags": {
+    "clear": "مسح عوامل التصفية",
+    "familyAxis": "العائلة",
+    "roleAxis": "الدور"
   },
   "theme": {
     "dark": "داكن",

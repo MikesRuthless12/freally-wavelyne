@@ -3,4 +3,4 @@
 /**
  * How a stream asks the operating system for the hardware.
  */
-export type ShareMode = "shared" | "exclusive";
+export type ShareMode = "shared" | "exclusive" | "lowLatencyShared";

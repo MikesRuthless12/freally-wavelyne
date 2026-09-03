@@ -31,6 +31,7 @@
   "browser": {
     "back": "Zurück",
     "categories": "Kategorien",
+    "files": "Dateien",
     "forward": "Vorwärts",
     "pitchModAny": "Beliebig",
     "pitchModLabel": "Tonhöhenmod.",
@@ -724,6 +725,33 @@
     "categories": "Kategorien",
     "location": "Ort"
   },
+  "export": {
+    "bits": "{{bits}} Bit",
+    "depth": "Bittiefe",
+    "depthLossy": "Ein komprimiertes Format hat keine eigene Bittiefe.",
+    "dither": "Dither",
+    "ditherDescription": "Gilt nur beim Verringern der Bittiefe.",
+    "float32": "32-Bit-Gleitkomma",
+    "folder": "Ordner",
+    "folderAsk": "Jedes Mal fragen",
+    "folderDescription": "Wohin Bounces geschrieben werden.",
+    "format": "Format",
+    "formatDescription": "Als was ein Bounce geschrieben wird.",
+    "normalise": "Normalisieren",
+    "notBuilt": "nicht in diesem Build",
+    "sampleRate": "Abtastrate",
+    "stemPattern": "Stem-Namen",
+    "stemPatternHint": "{{project}} und {{track}} werden eingesetzt.",
+    "tail": "Ausklang",
+    "tailDescription": "Wie lange der Hall über das Ende hinaus klingen darf.",
+    "write": {
+      "master": "Master",
+      "stems": "Stems",
+      "midi": "MIDI"
+    },
+    "writes": "Was geschrieben wird",
+    "writesNothing": "Nichts ausgewählt — ein Bounce würde keine Dateien schreiben."
+  },
   "folders": {
     "filter": "Diesen Ordner filtern",
     "noMatch": "Hier passt nichts zu „{{filter}}“.",
@@ -888,6 +916,7 @@
     "folderLimit": "Fünf eigene Ordner sind das Maximum — eine Suche startet für jedes gefundene Plug-in einen Prozess.",
     "folderMissing": "Zurzeit nicht vorhanden",
     "foldersRemaining": "Noch {{left}} eigene Ordner möglich.",
+    "indexing": "Indiziere {{done}} von {{total}} — {{name}}",
     "noEngine": "Ronin betreibt keine Audio-Engine, also gibt es nichts zu durchsuchen.",
     "noTrack": "Wähle zuerst eine Spur.",
     "none": "Noch keine Plug-ins gefunden. Prüfe die Ordner in den Einstellungen und suche erneut.",
@@ -973,6 +1002,13 @@
     "save": "Kopie speichern",
     "title": "In der Oberfläche ist etwas schiefgegangen"
   },
+  "roles": {
+    "bassline": "Basslinie",
+    "chords": "Akkorde",
+    "counter": "Gegenmelodie",
+    "melody": "Melodie",
+    "percussion": "Perkussion"
+  },
   "settings": {
     "about": "Über",
     "action": "Aktion",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} Komponenten, alle kostenlos und freizügig lizenziert.",
     "creditsFailed": "Die Komponentenliste konnte nicht gelesen werden.",
     "creditsLoading": "Komponentenliste wird gelesen…",
+    "export": "Export",
     "general": "Allgemein",
     "language": "Sprache",
     "languageDescription": "Die Sprache der Oberfläche. Englisch zuerst, der Rest alphabetisch.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Das Audiogerät",
     "xruns": "{{count}} Aussetzer"
+  },
+  "tags": {
+    "clear": "Filter zurücksetzen",
+    "familyAxis": "Familie",
+    "roleAxis": "Stimme"
   },
   "theme": {
     "dark": "Dunkel",

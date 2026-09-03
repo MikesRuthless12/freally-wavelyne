@@ -36,6 +36,9 @@ ts-rs.workspace = true
 # which node it should not, because "the graph is wrong" is not something
 # anybody can act on at three in the morning.
 thiserror.workspace = true
+flacenc = "0.5.1"
+rusty_vorbis = "0.1.1"
+rusty_mp3 = "0.7.0"
 
 [lints]
 workspace = true

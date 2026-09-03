@@ -34,6 +34,30 @@ const SRC_DIR = join(__dirname, '..');
  * is how a locale gate stops finding anything.
  */
 const PRESERVED = new Set<string>([
+  // ── TASK-097A's export section ──────────────────────────────────────────
+  // ⚠ **MIDI is an acronym and a standard's name**, exactly as `settings.midi`
+  // and `mixer.kind.midi` already record. It is "MIDI" in all eighteen.
+  'export.write.midi',
+  // ⚠ **"Master" and "Stems" are the studio's own words**, taken whole into
+  // every language a DAW ships in — a German engineer says *Master* and
+  // *Stems*, and a translation would be a word nobody uses for the thing.
+  'export.write.master',
+  'export.write.stems',
+  // ⚠ **"Dither" is the audio term, untranslated** in German, Spanish,
+  // Italian, Dutch, Turkish and Vietnamese. The concept arrived with the
+  // English word and every one of those languages took it.
+  'export.dither',
+  // ⚠ **"Format" is a Latin loan every European language already had.** It is
+  // identical in French, German, Dutch, Turkish and Indonesian, and
+  // translating it would mean inventing a synonym.
+  'export.format',
+  // ⚠ **"Folder" in Polish is "Folder"** — the computing sense was borrowed
+  // whole, and *"katalog"* means something narrower.
+  'export.folder',
+  // ⚠ **"Export" is a German noun** — *der Export* — and it is what every
+  // German DAW puts on this menu. A translation would be a word nobody uses.
+  'settings.export',
+
   'app.name', // "Freally Ronin" — the product's name, in every language.
   // ⚠ MIDI is an acronym and a standard's name. It is "MIDI" in all eighteen,
   // and `build-prompts-guide.md` names it as the example of what belongs here.
@@ -456,6 +480,14 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **What a bounce writes** — TASK-097A. `ExportSection` builds
+  // `` t(`export.write.${what}`) `` from a tuple of three, so a missing member
+  // is a checkbox labelled `export.write.stems` in the middle of Settings.
+  //
+  // ⚠ **All three listed**, and `midi` is the one worth naming: it is the
+  // member a reader skims past, and it is also in `PRESERVED` — so without
+  // this entry it would be unchecked from both directions at once.
+  'export.write': ['master', 'stems', 'midi'],
   // ⛔ **Every stock device's control label** — `DevicePanel` builds
   // `` t(`controlLabels.${param.labelKey}`) `` from a key the BACKEND computed,
   // so a typo here is a panel reading `controlLabels.lowMidRatioUp` in the

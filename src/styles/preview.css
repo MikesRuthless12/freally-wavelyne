@@ -218,10 +218,21 @@
   white-space: nowrap;
 }
 
-/* ⚠ Tabular figures, so the number does not jitter sideways thirty times a
- * second as its digits change. */
+/* ⛔ **`0:04 / 0:11`, IN --font-mono, AND IT IS NOT DECORATION.**
+ *
+ * ▶ TASK-091A: *"a counting readout in a proportional face changes width as the
+ * digits change and the whole line dances."* ⚠ `tabular-nums` was already here
+ * and solves exactly that — but it only reaches the DIGITS. The colon and the
+ * slash between them are proportional, and this string is more separator than
+ * number. Both are kept: the face for the line, the figures for the digits
+ * inside it, and neither is redundant.
+ *
+ * ⚠ It also answers the question the owner actually asked — *"so you can see
+ * how long the clip is"* — which the waveform's width alone cannot, because the
+ * strip is the same width for a half-second hit and a four-minute stem. */
 .ronin-preview-time {
   color: var(--color-text-2);
+  font-family: var(--font-mono);
   font-size: var(--text-small, 0.8125rem);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -281,6 +292,34 @@
   clip-path: inset(0 calc(100% - var(--preview-progress, 0%)) 0 0);
 }
 
+/* ⛔⛔ **THE PLAYED REGION IS SHADED, NOT JUST MARKED — TASK-091A.**
+ *
+ * ▶ *"A tracking playhead is a LINE; what the owner asked for is the region
+ * behind it filled, so the proportion played is readable at a glance rather
+ * than by judging where a hairline sits."*
+ *
+ * ⛔ **NOT `--color-signal`.** That token is reserved for the playhead and
+ * generation FX and nothing else — its own declaration says so — so this is a
+ * translucent surface tint and the playhead below stays the one cyan thing on
+ * the strip.
+ *
+ * ⚠ **An ADDITION to the playhead, never a replacement.** § 9 forbids
+ * colour-only meaning, and a shaded region on its own is exactly that: the line
+ * is what says *here*, and the tint is what says *how far*.
+ *
+ * ⚠ Drawn UNDER the waveform (`z-index: 0` against the SVGs' auto stacking) so
+ * it tints the ground rather than washing out the wave drawn on it. */
+.ronin-preview-played-region {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--preview-progress, 0%);
+  background: var(--color-surface-2);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .ronin-preview-outline {
   fill: var(--color-text-3);
 }
@@ -289,14 +328,23 @@
   fill: var(--color-primary);
 }
 
-/* The playhead marker, on the same one variable. */
+/* ⛔ **The playhead, on the same one variable, and it is `--color-signal`.**
+ *
+ * ▶ TASK-091A: *"the playhead stays the one cyan thing on screen."* The token's
+ * own declaration reserves it for **the playhead and generation FX**, and this
+ * is a playhead — it was `--color-text` and therefore the same colour as every
+ * label around it, which is precisely what the reservation exists to prevent.
+ *
+ * ⚠ **Two pixels, not one.** A one-pixel line at a non-integer offset is
+ * antialiased across two columns and reads as a smudge on a scaled strip. */
 .ronin-preview-head {
   position: absolute;
   inset-block: 0;
   left: var(--preview-progress, 0%);
-  width: 1px;
-  background: var(--color-text);
+  width: 2px;
+  background: var(--color-signal);
   pointer-events: none;
+  z-index: 2;
 }
 
 .ronin-preview-bar {
@@ -540,3 +588,79 @@
   deleted — a declared class nothing uses is the CSS half of this project's
   signature defect, and the gate says so within one run.
 */
+
+/* ⛔⛔ **THE TWO-AXIS TAG FILTER — TASK-091B.**
+ *
+ * ▶ *"Brass, Woodwind, etc., to filter them all, but I also need stuff like
+ * 'Melody', 'Chords', etc. to filter them further."*
+ *
+ * ⚠ **Two rows, and the gap between them is the feature.** Eleven family pills
+ * and five role pills flowing into one wrapped block would read as sixteen of
+ * the same thing — and the whole point is that pressing one from each row means
+ * something different from pressing two from either. */
+.ronin-tagfilter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  padding-block: var(--space-1, 0.25rem);
+}
+
+.ronin-tagfilter-axis {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+}
+
+/* ⚠ The axis name sits with its pills rather than above them, so a narrow
+ * panel wraps the pills under their own label instead of under the other
+ * axis's. */
+.ronin-tagfilter-label {
+  color: var(--color-text-3);
+  font-size: var(--text-small, 0.8125rem);
+  /* ⚠ Logical, so it is the leading edge in RTL too. */
+  margin-inline-end: var(--space-1, 0.25rem);
+}
+
+/* ⚠ **Only drawn while there is something to clear** — see `TagFilter`. It is
+ * a link rather than a fifth pill, because it is not a filter and must not
+ * read as one. */
+.ronin-tagfilter-clear {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+  font-size: var(--text-small, 0.8125rem);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.ronin-tagfilter-clear:hover {
+  color: var(--color-text);
+}
+
+/* ⛔ **The indexing bar — TASK-092, and it is DETERMINATE.**
+ *
+ * ⚠ A real `<progress>` with `value` and `max`, so it can never accidentally
+ * become the indeterminate one: a `<progress>` with no `value` is exactly the
+ * spinner this task forbids, and giving it one here is what rules that out. */
+.ronin-index-bar {
+  block-size: 0.375rem;
+  inline-size: 100%;
+  margin-block-end: var(--space-1, 0.25rem);
+}
+
+/* ⛔ **A note in a `.mid` clip — TASK-093.**
+ *
+ * ⚠ **`--color-primary`, not `--color-signal`.** The signal token is the
+ * playhead's and the generation FX's, and a clip drawn in it would put the one
+ * cyan thing on screen behind the playhead rather than under it.
+ *
+ * ⚠ Opacity carries velocity and is set per note, so it is deliberately not
+ * declared here — a rule with an `opacity` in it would win against the
+ * attribute and flatten every performance to one weight. */
+.ronin-preview-note {
+  fill: var(--color-primary);
+  rx: 1;
+}

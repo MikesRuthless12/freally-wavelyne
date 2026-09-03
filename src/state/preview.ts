@@ -21,6 +21,11 @@ import type { BrowseEntry } from '../bindings/BrowseEntry';
 import type { BrowseListing } from '../bindings/BrowseListing';
 import type { PreviewShape } from '../bindings/PreviewShape';
 import type { PreviewState } from '../bindings/PreviewState';
+import type { Axes } from '../bindings/Axes';
+import type { Role } from '../bindings/Role';
+import type { Indexing } from '../bindings/Indexing';
+import type { MidiPreview } from '../bindings/MidiPreview';
+import type { MidiShape } from '../bindings/MidiShape';
 import { formatSeconds } from '../components/explorer/waveform';
 import { callBackend } from '../lib/backend';
 
@@ -45,11 +50,17 @@ interface PreviewStore {
     readonly label: string;
     readonly kind: 'device' | 'file' | 'midi';
     /**
-     * ⛔ **How long the MUSIC is**, for a `.mid` — which is shorter than the
-     * rendered buffer by the release tail. ⚠ `undefined` for everything else,
-     * where the buffer and the sound are the same length.
+     * ⛔⛔ **HOW LONG THE MUSIC IS**, for a `.mid` — shorter than the rendered
+     * buffer by the release tail.
+     *
+     * ⚠ **This is the number the playhead and the readout divide by**, and it
+     * is the fix for TASK-093's second recorded bug: *"rendering a longer
+     * buffer than the clip"*. `undefined` for everything else, where the buffer
+     * and the sound are the same length.
      */
     readonly music?: number;
+    /** ⛔ The clip to draw, for a `.mid` — TASK-093. */
+    readonly clip?: MidiShape;
   } | null;
   /**
    * ⛔ **Why nothing is loaded**, when a producer clicked something and got
@@ -93,6 +104,27 @@ interface PreviewStore {
    * have to know which of two copies to open.
    */
   readonly pitchMod: boolean | null;
+  /**
+   * ⛔⛔ **THE TWO TAG AXES — TASK-091B.**
+   *
+   * ⚠ **Two arrays, not one.** *Within* an axis the pills are an OR (pressing a
+   * second family widens the answer, which is what a set of pills means);
+   * *between* the axes they are an AND (Plucked + Chords is a plucked
+   * instrument that serves chords). One array could not express the difference,
+   * and the intersection is the whole feature.
+   */
+  readonly families: readonly string[];
+  readonly roles: readonly Role[];
+  /** What there is to draw, fetched once when the panel opens. */
+  readonly axes: Axes;
+  /**
+   * ⛔⛔ **THE INDEXING PASS, AND IT IS ALWAYS A NUMBER — TASK-092.**
+   *
+   * ▶ *"A determinate indexing bar with a file count — never an indeterminate
+   * spinner."* ⚠ `null` when nothing is indexing, which is **not** the same as
+   * a pass at zero: one draws nothing, the other draws an empty bar.
+   */
+  readonly indexing: Indexing | null;
 }
 
 const EMPTY_STATE: PreviewState = {
@@ -123,6 +155,10 @@ export const usePreview = create<PreviewStore>(() => ({
   auditionable: { plays: [], needsSample: [] },
   filter: '',
   pitchMod: null,
+  families: [],
+  roles: [],
+  axes: { families: [], roles: [] },
+  indexing: null,
 }));
 
 /**
@@ -135,9 +171,53 @@ export const usePreview = create<PreviewStore>(() => ({
  */
 const COLUMNS = 480;
 
+/**
+ * ⛔⛔ **WHICH PREVIEW THE PRODUCER ACTUALLY ASKED FOR LAST.**
+ *
+ * ▶ TASK-091A: *"every press must cut the previous preview dead first. Walking
+ * a folder quickly is the normal way to use this, and a preview that overlaps
+ * its predecessor turns a sample browser into a drone."* And: *"the decode has
+ * to be cancellable, not merely fast — a two-minute stem selected by accident
+ * must stop the instant the next arrow press arrives."*
+ *
+ * ⛔⛔ **THIS IS ALSO TASK-091's FIRST RECORDED BUG.** *"A `.mid` sounding the
+ * previously selected `.wav`"* has a second cause besides the kind not
+ * travelling with the row (fixed at EXP-06): **a slow preview resolving after a
+ * fast later one.** Hold `↓` down a folder and three requests are in flight;
+ * whichever the backend finishes LAST used to win the panel, so the label, the
+ * waveform and the sound could each belong to a different file.
+ *
+ * ⚠ **A ticket, not an `AbortController`.** The work is in Rust behind a Tauri
+ * command that has already been dispatched; the honest thing this side can do
+ * is refuse to *apply* a stale answer. The backend replaces the voice's buffer
+ * on each load, so the sound is already cut — what was not cut was the state
+ * update trailing behind it.
+ */
+let requested = 0;
+
+/** Claims the next ticket. The caller applies its result only if it still holds it. */
+function claim(): number {
+  requested += 1;
+  return requested;
+}
+
+/** Is this ticket still the one the producer is waiting on? */
+function current(ticket: number): boolean {
+  return ticket === requested;
+}
+
+/** ⚠ For a test that needs the counter not to leak between cases. */
+export function resetPreviewTicketForTest(): void {
+  requested = 0;
+}
+
 /** ⚠ Refreshes the waveform for whatever is now loaded. */
-async function readShape(): Promise<void> {
+async function readShape(ticket?: number): Promise<void> {
   const shape = await callBackend<PreviewShape>('preview_shape', { columns: COLUMNS });
+  // ⛔ **A waveform belongs to the sound it was fetched for.** Without this the
+  // panel can draw the shape of a file that is no longer playing — the visible
+  // half of the same race.
+  if (ticket !== undefined && !current(ticket)) return;
   usePreview.setState({ shape: shape ?? EMPTY_SHAPE });
 }
 
@@ -175,13 +255,16 @@ export async function previewDevice(
 
 /** ⛔ **Sound a file the producer browsed to.** */
 export async function previewFile(path: string, label: string): Promise<void> {
+  const ticket = claim();
   const sounded = await callBackend<boolean>('preview_file', { path });
+  // ⛔ **A newer press has already happened — say nothing.** See `requested`.
+  if (!current(ticket)) return;
   if (sounded !== true) {
     usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
     return;
   }
   usePreview.setState({ loaded: { label, kind: 'file' }, refusal: null });
-  await readShape();
+  await readShape(ticket);
 }
 
 /**
@@ -204,13 +287,22 @@ export async function previewFile(path: string, label: string): Promise<void> {
  * this playhead wrong.
  */
 export async function previewMidi(path: string, label: string): Promise<void> {
-  const music = await callBackend<number | null>('preview_midi', { path });
-  if (typeof music !== 'number') {
+  const ticket = claim();
+  const answer = await callBackend<MidiPreview | null>('preview_midi', { path });
+  if (!current(ticket)) return;
+  if (answer === undefined || answer === null) {
     usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
     return;
   }
-  usePreview.setState({ loaded: { label, kind: 'midi', music }, refusal: null });
-  await readShape();
+  usePreview.setState({
+    loaded: { label, kind: 'midi', music: answer.seconds, clip: answer.shape },
+    refusal: null,
+  });
+  // ⛔ **No waveform is fetched for a `.mid`** — TASK-093. It draws as a CLIP,
+  // and the waveform of the render is a picture of the piano rather than of the
+  // music. ⚠ The strip is cleared so a `.wav` selected before it does not leave
+  // its outline under the notes.
+  usePreview.setState({ shape: EMPTY_SHAPE });
 }
 
 /**
@@ -246,6 +338,86 @@ export async function previewRefreshAuditionable(): Promise<void> {
   usePreview.setState({
     auditionable: answer ?? { plays: [], needsSample: [] },
   });
+}
+
+/**
+ * ⛔ **Fetch the axes once**, when the panel opens.
+ *
+ * ⚠ Not per keystroke and not per navigation: the taxonomy is compiled in and
+ * cannot change while the application runs.
+ */
+export async function refreshAxes(): Promise<void> {
+  const axes = await callBackend<Axes>('browser_axes', {});
+  if (axes !== undefined) usePreview.setState({ axes });
+}
+
+/**
+ * ⛔ **Press a family pill, or press it again to lift it.**
+ *
+ * ⚠ **Toggling rather than a radio**, because the axis is an OR — a producer
+ * looking for a plucked *or* a keyed instrument presses both.
+ */
+export function toggleTagFamily(family: string): void {
+  const { families } = usePreview.getState();
+  usePreview.setState({
+    families: families.includes(family)
+      ? families.filter((had) => had !== family)
+      : [...families, family],
+  });
+}
+
+/** The same, on the role axis. */
+export function toggleTagRole(role: Role): void {
+  const { roles } = usePreview.getState();
+  usePreview.setState({
+    roles: roles.includes(role) ? roles.filter((had) => had !== role) : [...roles, role],
+  });
+}
+
+/** ⚠ Both axes at once — see `TagFilter`'s note on why Clear exists. */
+export function clearTagFilter(): void {
+  usePreview.setState({ families: [], roles: [] });
+}
+
+/**
+ * ⛔⛔ **THE INTERSECTION, ON THE ROWS THE PAGE ALREADY HAS.**
+ *
+ * ▶ TASK-091B: *"the filter is an INDEX, built once and cached, never a scan
+ * per keystroke."* The tags travel on each `DeviceRow`, so narrowing is a
+ * predicate over an array already in memory rather than a round trip — which is
+ * what has to stay true when `synth/`'s Phase 4.8 takes the roster from 248
+ * instruments to 975.
+ *
+ * **OR within an axis, AND between them**, and an empty axis is not a filter.
+ * ⚠ The same rule as `tags::matching` in Rust, stated in both places because
+ * both narrow — and asserted in `tagfilter.test.tsx` so they cannot drift.
+ */
+export function keepTagged(
+  row: { readonly family: string; readonly roles: readonly Role[] },
+  families: readonly string[],
+  roles: readonly Role[],
+): boolean {
+  if (families.length > 0 && !families.includes(row.family)) return false;
+  if (roles.length > 0 && !roles.some((role) => row.roles.includes(role))) return false;
+  return true;
+}
+
+/**
+ * ⛔ **Index a folder's waveforms**, so the first look at each one is instant.
+ *
+ * ⚠ **The bar is cleared when the pass finishes**, not left at 100 %: a full
+ * bar that never goes away is a control saying *something happened once*.
+ */
+export async function indexFolder(path: string): Promise<void> {
+  usePreview.setState({ indexing: { done: 0, total: 0, current: '' } });
+  const finished = await callBackend<Indexing>('preview_index', { path });
+  usePreview.setState({ indexing: null });
+  void finished;
+}
+
+/** ⚠ Progress arrives per file from the backend — see `preview://indexing`. */
+export function absorbIndexing(progress: Indexing): void {
+  usePreview.setState({ indexing: progress });
 }
 
 /** ⚠ Holds where it is — distinct from stop, which rewinds. */
@@ -427,5 +599,13 @@ export function totalOf(state: PreviewState): number {
  * it.
  */
 export function resetPreviewForTest(): void {
-  usePreview.setState({ filter: '', pitchMod: null, loaded: null, refusal: null });
+  usePreview.setState({
+    indexing: null,
+    families: [],
+    roles: [],
+    filter: '',
+    pitchMod: null,
+    loaded: null,
+    refusal: null,
+  });
 }

@@ -3,6 +3,17 @@ import { useRef, type PointerEvent } from 'react';
 import { VIEW_H, VIEW_W } from './waveform';
 
 /**
+ * ⛔ **How tall one note is drawn**, in the strip's own units.
+ *
+ * ⚠ **Fixed rather than a share of the range.** A clip spanning three octaves
+ * would otherwise draw hairlines, and one spanning a fifth would draw bars so
+ * tall they touch — the range already moves the notes apart vertically, and
+ * their height should not move with it too.
+ */
+const NOTE_H = VIEW_H / 16;
+import type { MidiShape } from '../../bindings/MidiShape';
+
+/**
  * ⛔⛔ **THE BAND THAT DRAWS WHAT IS SELECTED, WITH THE PLAYHEAD OVER IT.**
  *
  * ▶ **Ported from Freally MIDI Master's `Explorer/PreviewStrip.tsx`.** The owner
@@ -16,6 +27,7 @@ import { VIEW_H, VIEW_W } from './waveform';
  * attribute.
  */
 export function PreviewStrip({
+  clip,
   path,
   placeholder,
   label,
@@ -23,6 +35,14 @@ export function PreviewStrip({
   onPress,
   onDrag,
 }: {
+  /**
+   * ⛔ **A `.mid` draws as a CLIP, not a waveform** — TASK-093.
+   *
+   * ⚠ **Two bars of block chords and two bars of a busy hi-hat line have nearly
+   * the same waveform envelope and completely different clips**, and telling
+   * them apart before listening is the whole reason to look.
+   */
+  clip?: MidiShape | undefined;
   /** The `d` of what is drawn, or `''` while there is nothing yet. */
   path: string;
   /** What to say in place of the drawing while `path` is empty. */
@@ -112,10 +132,56 @@ export function PreviewStrip({
       role="presentation"
       aria-label={label}
     >
-      {path === '' ? (
+      {clip !== undefined && clip.notes.length > 0 ? (
+        <>
+          {/* ⛔ The played region and the playhead are the strip's, whatever it
+              is drawing — a clip gets the same transport as a waveform. */}
+          <span
+            className="ronin-preview-played-region"
+            data-testid="preview-played-region"
+            aria-hidden="true"
+          />
+          <svg
+            className="ronin-preview-svg"
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            preserveAspectRatio="none"
+            data-testid="preview-clip"
+            aria-hidden="true"
+          >
+            {clip.notes.map((note, at) => (
+              <rect
+                key={`${note.at}-${note.row}-${at}`}
+                className="ronin-preview-note"
+                x={note.at * VIEW_W}
+                width={note.width * VIEW_W}
+                /* ⛔ **`row` is 0 at the BOTTOM and an SVG's y is 0 at the
+                   top**, so it is flipped here — once, at the one place that
+                   knows about pixels. The shape stays the way a piano roll
+                   reads. */
+                y={(1 - note.row) * (VIEW_H - NOTE_H)}
+                height={NOTE_H}
+                /* ⚠ **Velocity as opacity**, so a performance's dynamics are
+                   visible. A clip drawn at one weight hides the thing a
+                   producer most often wants to see. */
+                opacity={0.35 + note.velocity * 0.65}
+              />
+            ))}
+          </svg>
+          <span className="ronin-preview-head" data-testid="preview-head" aria-hidden="true" />
+        </>
+      ) : path === '' ? (
         <span className="ronin-preview-empty">{placeholder}</span>
       ) : (
         <>
+          {/* ⛔ **The played region, shaded** — TASK-091A. It is drawn FIRST so
+              it sits under the wave, and it is an addition to the playhead
+              rather than a replacement: § 9 forbids colour-only meaning, so the
+              line says *here* and the tint says *how far*. */}
+          <span
+            className="ronin-preview-played-region"
+            data-testid="preview-played-region"
+            aria-hidden="true"
+          />
           <svg
             className="ronin-preview-svg"
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}

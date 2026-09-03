@@ -28,6 +28,7 @@ import { GeneralSection } from './GeneralSection';
 import { LanguageSection } from './LanguageSection';
 import { PendingSection } from './PendingSection';
 import { PluginsSection } from './PluginsSection';
+import { ExportSection } from './ExportSection';
 import { RecordingSection } from './RecordingSection';
 import { ShortcutsSection } from './ShortcutsSection';
 
@@ -65,6 +66,10 @@ const SECTIONS = [
   // File Explorer's Plugins tab; this section is only the folders.
   { id: 'plugins', labelKey: 'settings.plugins', Panel: PluginsSection },
   { id: 'recording', labelKey: 'settings.recording', Panel: RecordingSection },
+  // ⛔ **The twelfth section — TASK-097A.** ⚠ Beside Recording rather than
+  // beside Audio: both are about files leaving this machine, and a producer
+  // looking for "where do my bounces go" looks near "where do my takes go".
+  { id: 'export', labelKey: 'settings.export', Panel: ExportSection },
   { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
   { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },
   { id: 'collaboration', labelKey: 'settings.collaboration' },

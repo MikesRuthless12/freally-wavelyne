@@ -11,8 +11,11 @@ use ronin_audio::preview::{Direction, Preview, PREVIEW_CHANNELS};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use cpal as _;
+use flacenc as _;
 use midir as _;
 use ronin_dsp as _;
+use rusty_mp3 as _;
+use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;

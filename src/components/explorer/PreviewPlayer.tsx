@@ -42,10 +42,29 @@ export function PreviewPlayer() {
 
   const outline = useMemo(() => outlineOf(shape.low, shape.high), [shape]);
 
-  const total = state.sampleRate > 0 ? state.frames / state.sampleRate : 0;
   const elapsed = state.sampleRate > 0 ? state.position / state.sampleRate : 0;
-  const progress = state.frames > 0 ? state.position / state.frames : 0;
-  const hasSound = outline !== '';
+
+  /**
+   * ⛔⛔ **HOW LONG THE THING BEING HEARD IS — AND FOR A `.mid` THAT IS NOT THE
+   * BUFFER.**
+   *
+   * ▶ TASK-093: *"the playhead marker must sit over the note being heard, all
+   * the way to the end — Freally MIDI Master got this wrong twice, once by
+   * drawing to the bar line and once by **rendering a longer buffer than the
+   * clip**."*
+   *
+   * ⚠ **The second bug was live here.** A `.mid` is rendered with a release
+   * tail (`MIDI_TAIL_SECONDS`, because a piano's last chord rings), so
+   * `state.frames` is genuinely longer than the music — and dividing by it put
+   * the playhead four fifths of the way along as the final note ended, then
+   * crawled it through two seconds of decay.
+   *
+   * ⛔ `loaded.music` is the music's own length, and it is what both the
+   * readout and the playhead use.
+   */
+  const total = loaded?.music ?? (state.sampleRate > 0 ? state.frames / state.sampleRate : 0);
+  const progress = total > 0 ? Math.min(1, elapsed / total) : 0;
+  const hasSound = outline !== '' || (loaded?.clip?.notes.length ?? 0) > 0;
 
   return (
     <section className="ronin-preview" data-testid="preview-player">
@@ -70,6 +89,7 @@ export function PreviewPlayer() {
       ) : null}
 
       <PreviewStrip
+        clip={loaded?.clip}
         path={outline}
         placeholder={t('preview.empty')}
         label={loaded ? t('preview.waveformOf', { name: loaded.label }) : t('preview.waveform')}
@@ -125,7 +145,6 @@ export function PreviewPlayer() {
           data-testid="preview-reverse"
           disabled={!hasSound}
           aria-pressed={state.reverse}
-          data-on={state.reverse}
           aria-label={t('preview.reverse')}
           title={t('preview.reverse')}
           data-hint={t('hints.previewReverse')}
@@ -141,7 +160,6 @@ export function PreviewPlayer() {
           data-testid="preview-forward"
           disabled={!hasSound}
           aria-pressed={!state.reverse}
-          data-on={!state.reverse}
           aria-label={t('preview.forward')}
           title={t('preview.forward')}
           data-hint={t('hints.previewForward')}
@@ -160,7 +178,6 @@ export function PreviewPlayer() {
           data-testid="preview-loop"
           disabled={!hasSound}
           aria-pressed={state.looping}
-          data-on={state.looping}
           aria-label={t('preview.loop')}
           title={t('preview.loop')}
           data-hint={t('hints.previewLoop')}

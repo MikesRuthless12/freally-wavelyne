@@ -30,6 +30,7 @@ export function ExplorerPanel() {
   const problem = usePlugins((store) => store.problem);
   const filter = usePreview((store) => store.filter);
   const loaded = usePlugins((store) => store.loaded);
+  const indexing = usePreview((store) => store.indexing);
 
   useEffect(() => {
     void refreshPlugins();
@@ -92,6 +93,35 @@ export function ExplorerPanel() {
             done: scanning.done,
             total: scanning.total,
             name: scanning.current,
+          })}
+        </p>
+      ) : null}
+
+      {/*
+        ⛔⛔ **THE INDEXING BAR — TASK-092, AND IT IS A NUMBER.**
+
+        ▶ *"A determinate indexing bar with a file count — **never** an
+        indeterminate spinner."* An indexer knows exactly how many files it has
+        to look at, because finding them is the first thing it does; a spinner
+        in front of a number the program is holding is a decision to withhold
+        one.
+
+        ⚠ **A real `<progress>`**, not a styled `<div>`: it carries `value` and
+        `max` to a screen reader without being told to, and a producer using one
+        hears *"four thousand of eleven thousand"* rather than *"busy"*.
+      */}
+      {indexing !== null ? (
+        <p className="ronin-plugins-progress" role="status" data-testid="index-progress">
+          <progress
+            className="ronin-index-bar"
+            data-testid="index-bar"
+            value={indexing.done}
+            max={Math.max(indexing.total, 1)}
+          />
+          {t('plugins.indexing', {
+            done: indexing.done,
+            total: indexing.total,
+            name: indexing.current,
           })}
         </p>
       ) : null}

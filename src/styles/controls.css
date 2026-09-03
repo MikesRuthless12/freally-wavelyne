@@ -446,3 +446,27 @@
   font-family: var(--font-mono);
   font-size: calc(var(--text-micro) * var(--ui-type-scale));
 }
+
+/* ⛔ **A checkbox and its word, on one line** — TASK-097A's *what to write*.
+ *
+ * ⚠ Three of these sit inside one fieldset, so they wrap as a group rather
+ * than each taking a row of its own in a narrow Settings panel. */
+.ronin-field-inline {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1, 0.25rem);
+  margin-inline-end: var(--space-2, 0.5rem);
+  white-space: nowrap;
+}
+
+/* ⛔ **A refusal stated before it can bite**, not an error after the fact.
+ *
+ * ⚠ `--color-warning` rather than `--color-error`: nothing has gone wrong yet.
+ * A bounce with nothing selected is a setting that would produce no files, and
+ * saying so now is cheaper than saying it after forty minutes. */
+.ronin-field-warning {
+  color: var(--color-warning);
+  display: block;
+  font-size: var(--text-small, 0.8125rem);
+  margin-block-start: var(--space-1, 0.25rem);
+}

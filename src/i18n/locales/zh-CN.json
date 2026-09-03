@@ -31,6 +31,7 @@
   "browser": {
     "back": "后退",
     "categories": "分类",
+    "files": "文件",
     "forward": "前进",
     "pitchModAny": "全部",
     "pitchModLabel": "音高调制",
@@ -724,6 +725,33 @@
     "categories": "类别",
     "location": "位置"
   },
+  "export": {
+    "bits": "{{bits}} 位",
+    "depth": "位深度",
+    "depthLossy": "有损格式没有自己的位深度。",
+    "dither": "抖动",
+    "ditherDescription": "仅在降低位深度时生效。",
+    "float32": "32 位浮点",
+    "folder": "文件夹",
+    "folderAsk": "每次询问",
+    "folderDescription": "导出文件的写入位置。",
+    "format": "格式",
+    "formatDescription": "导出文件的格式。",
+    "normalise": "标准化",
+    "notBuilt": "此版本未包含",
+    "sampleRate": "采样率",
+    "stemPattern": "分轨命名",
+    "stemPatternHint": "{{project}} 与 {{track}} 会被替换。",
+    "tail": "尾音",
+    "tailDescription": "结束后让混响延续多久。",
+    "write": {
+      "master": "主输出",
+      "stems": "分轨",
+      "midi": "MIDI"
+    },
+    "writes": "导出内容",
+    "writesNothing": "未选择任何内容，不会写入文件。"
+  },
   "folders": {
     "filter": "筛选此文件夹",
     "noMatch": "这里没有与“{{filter}}”匹配的内容。",
@@ -888,6 +916,7 @@
     "folderLimit": "你自己的文件夹最多五个——扫描会为找到的每个插件启动一个进程。",
     "folderMissing": "当前不存在",
     "foldersRemaining": "你还可以添加 {{left}} 个自己的文件夹。",
+    "indexing": "正在索引 {{total}} 个中的 {{done}} 个 — {{name}}",
     "noEngine": "Ronin 没有在运行音频引擎，所以没有可扫描的内容。",
     "noTrack": "请先选择一条轨道。",
     "none": "还没有找到插件。请在设置中检查文件夹，然后重新扫描。",
@@ -973,6 +1002,13 @@
     "save": "保存一份副本",
     "title": "界面出了点问题"
   },
+  "roles": {
+    "bassline": "低音线",
+    "chords": "和弦",
+    "counter": "副旋律",
+    "melody": "主旋律",
+    "percussion": "打击乐"
+  },
   "settings": {
     "about": "关于",
     "action": "操作",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} 个组件，全部免费且采用宽松许可。",
     "creditsFailed": "无法读取组件列表。",
     "creditsLoading": "正在读取组件列表…",
+    "export": "导出",
     "general": "常规",
     "language": "语言",
     "languageDescription": "界面语言。英语在前，其余按字母顺序。",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "音频设备",
     "xruns": "{{count}} 次断音"
+  },
+  "tags": {
+    "clear": "清除筛选",
+    "familyAxis": "族群",
+    "roleAxis": "声部"
   },
   "theme": {
     "dark": "深色",

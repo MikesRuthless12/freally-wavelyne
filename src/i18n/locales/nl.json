@@ -31,6 +31,7 @@
   "browser": {
     "back": "Terug",
     "categories": "Categorieën",
+    "files": "Bestanden",
     "forward": "Vooruit",
     "pitchModAny": "Alle",
     "pitchModLabel": "Toonhoogtemod.",
@@ -724,6 +725,33 @@
     "categories": "Categorieën",
     "location": "Locatie"
   },
+  "export": {
+    "bits": "{{bits}}-bits",
+    "depth": "Bitdiepte",
+    "depthLossy": "Een gecomprimeerd formaat heeft geen eigen bitdiepte.",
+    "dither": "Dither",
+    "ditherDescription": "Geldt alleen bij het verlagen van de bitdiepte.",
+    "float32": "32-bits drijvende komma",
+    "folder": "Map",
+    "folderAsk": "Elke keer vragen",
+    "folderDescription": "Waar bounces worden weggeschreven.",
+    "format": "Formaat",
+    "formatDescription": "Hoe een bounce wordt weggeschreven.",
+    "normalise": "Normaliseren",
+    "notBuilt": "niet in deze build",
+    "sampleRate": "Samplefrequentie",
+    "stemPattern": "Stemnamen",
+    "stemPatternHint": "{{project}} en {{track}} worden ingevuld.",
+    "tail": "Naklank",
+    "tailDescription": "Hoe lang de galm na het einde mag doorklinken.",
+    "write": {
+      "master": "Master",
+      "stems": "Stems",
+      "midi": "MIDI"
+    },
+    "writes": "Wat er wordt geschreven",
+    "writesNothing": "Niets geselecteerd — een bounce zou geen bestanden schrijven."
+  },
   "folders": {
     "filter": "Deze map filteren",
     "noMatch": "Hier komt niets overeen met “{{filter}}”.",
@@ -888,6 +916,7 @@
     "folderLimit": "Vijf eigen mappen is het maximum — een zoekopdracht start een proces voor elke gevonden plug-in.",
     "folderMissing": "Op dit moment niet aanwezig",
     "foldersRemaining": "Nog {{left}} eigen mappen over.",
+    "indexing": "Indexeren {{done}} van {{total}} — {{name}}",
     "noEngine": "Ronin draait zijn audiomotor niet, dus er valt niets te doorzoeken.",
     "noTrack": "Selecteer eerst een spoor.",
     "none": "Nog geen plug-ins gevonden. Controleer de mappen in Instellingen en doorzoek opnieuw.",
@@ -973,6 +1002,13 @@
     "save": "Een kopie opslaan",
     "title": "Er ging iets mis in de interface"
   },
+  "roles": {
+    "bassline": "Baslijn",
+    "chords": "Akkoorden",
+    "counter": "Tegenmelodie",
+    "melody": "Melodie",
+    "percussion": "Percussie"
+  },
   "settings": {
     "about": "Over",
     "action": "Actie",
@@ -985,6 +1021,7 @@
     "creditsCount": "{{count}} componenten, allemaal gratis en met een permissieve licentie.",
     "creditsFailed": "De componentenlijst kon niet worden gelezen.",
     "creditsLoading": "Componentenlijst wordt gelezen…",
+    "export": "Exporteren",
     "general": "Algemeen",
     "language": "Taal",
     "languageDescription": "De taal van de interface. Engels eerst, de rest alfabetisch.",
@@ -1083,6 +1120,11 @@
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Het audioapparaat",
     "xruns": "{{count}} onderbrekingen"
+  },
+  "tags": {
+    "clear": "Filters wissen",
+    "familyAxis": "Familie",
+    "roleAxis": "Partij"
   },
   "theme": {
     "dark": "Donker",

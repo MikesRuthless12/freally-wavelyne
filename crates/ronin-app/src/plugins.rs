@@ -1431,6 +1431,107 @@ mod tests {
             .iter()
             .any(|folder| folder.path.contains("mine")));
     }
+
+    // -------------------------------------------------------------------
+    // EXP-05 - section 9 gate 14, and it is Phase Gate 7's defect
+    // -------------------------------------------------------------------
+
+    /// EVERY DEVICE A CATEGORY LISTS CAN BE ADDED TO A TRACK FROM IT.
+    ///
+    /// `build-explorer-prompts.md` section 9 gate 14, written out in full
+    /// because the count is the argument:
+    ///
+    /// > *"This is Phase Gate 7's defect written as a gate: fifty-four devices,
+    /// > their panels and their curves, all built and all tested, and a producer
+    /// > could not add one - because every gate asked whether a device WORKED
+    /// > and none asked whether anybody could REACH one. A category that lists a
+    /// > device nothing can add is that defect with a new screen on it."*
+    ///
+    /// `device_add` resolves a row by looking its `uid` up in the scan index.
+    /// So "listed" and "addable" are two different lists, and this is the
+    /// assertion that they are the same one.
+    #[test]
+    fn every_device_the_browser_lists_is_in_the_index_that_adds_it() {
+        use std::collections::HashSet;
+
+        let addable: HashSet<String> = crate::plugins::stock_plugins()
+            .into_iter()
+            .map(|plugin| plugin.descriptor.identity.uid)
+            .collect();
+
+        let mut unreachable: Vec<String> = Vec::new();
+        for place in crate::preview::Place::ALL {
+            for row in crate::preview::devices_in(*place) {
+                if !addable.contains(&row.type_id) {
+                    unreachable.push(format!("{} ({})", row.name, row.type_id));
+                }
+            }
+        }
+        unreachable.sort();
+
+        assert!(
+            unreachable.is_empty(),
+            "{} device(s) are listed in the browser and cannot be added to a track. The first \
+             few: {:?}",
+            unreachable.len(),
+            &unreachable[..unreachable.len().min(5)]
+        );
+    }
+
+    /// The 248 are the ones this is really about, so they are counted by name.
+    ///
+    /// A gate over the whole roster passes if the instruments are merely absent
+    /// from the browser as well as from the index - which would be a different
+    /// bug wearing this one's clothes.
+    #[test]
+    fn the_factory_instruments_are_both_listed_and_addable() {
+        use std::collections::HashSet;
+
+        let listed = crate::preview::devices_in(crate::preview::Place::Instruments);
+        assert!(
+            listed.len() > 200,
+            "the Instruments category lists {} devices - the factory library is not reaching the \
+             browser at all, which is a different defect from this gate's",
+            listed.len()
+        );
+
+        let addable: HashSet<String> = crate::plugins::stock_plugins()
+            .into_iter()
+            .map(|plugin| plugin.descriptor.identity.uid)
+            .collect();
+
+        let missing = listed
+            .iter()
+            .filter(|row| !addable.contains(&row.type_id))
+            .count();
+        assert_eq!(
+            missing,
+            0,
+            "{missing} of the {} instruments a producer can see cannot be added to a track",
+            listed.len()
+        );
+    }
+
+    /// An instrument arrives on the INSTRUMENT domain, not as an audio effect.
+    ///
+    /// Being in the index is not enough: `chain::add_device` refuses by domain,
+    /// so a factory instrument entered as `Audio` would be listed, found, and
+    /// then refused by the rule that orders a rack - which reads to a producer
+    /// exactly like the button being broken.
+    #[test]
+    fn a_factory_instrument_is_entered_as_an_instrument() {
+        let plugins = crate::plugins::stock_plugins();
+        let cello = plugins
+            .iter()
+            .find(|plugin| plugin.descriptor.identity.uid == "factory.cello")
+            .expect("factory.cello is in the index");
+
+        assert_eq!(cello.descriptor.domain, Domain::Instrument);
+        assert_eq!(cello.descriptor.format, PluginFormat::Stock);
+        // The producer-facing name, never the id: `factory.cello` in a browser
+        // row is an internal identifier leaking onto a screen.
+        assert_eq!(cello.descriptor.identity.name, "Cello");
+    }
 }
 
 /// ⛔ **What a recalled chain preset came back with** — TASK-084A.
