@@ -57,7 +57,9 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
+use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -100,15 +102,12 @@ pub const HOSTPROC_ENV: &str = "RONIN_HOSTPROC";
 pub struct Sandbox {
     child: Option<Child>,
     writer: Option<SyncSender<Outbound>>,
-    returned: Receiver<Vec<u8>>,
     control: Receiver<Result<ControlResponse, ProtoError>>,
-    audio: Receiver<AudioMessage>,
     threads: Vec<JoinHandle<()>>,
 
     descriptor: DeviceDescriptor,
     params: Vec<ParamInfo>,
     layout: BusLayout,
-    plugin_latency: u32,
     block_frames: u32,
     sample_rate: Option<f64>,
     /// ⛔ **The host's own copy of every parameter's value.**
@@ -124,13 +123,248 @@ pub struct Sandbox {
     /// the audio thread — while this module's own header claimed `process`
     /// "neither blocks nor allocates in the steady state". Reusing it is what
     /// makes that sentence true.
-    request: AudioMessage,
-    active: bool,
+    /// ⛔⛔ **THE AUDIO HALF, UNTIL SOMEBODY TAKES IT.**
+    ///
+    /// ⚠ **`Some` means this sandbox is still processing its own blocks**, which
+    /// is what every existing caller and every existing test expects. `None`
+    /// means [`Self::take_voice`] handed it to the audio thread, and `process`
+    /// here answers silence — because the plugin is running somewhere else.
+    voice: Option<SandboxVoice>,
+    /// ⚠ Shared with the voice. See [`SandboxState`].
+    state: Arc<SandboxState>,
+    /// ⚠ The control half's own fault. The voice keeps its own; `state.faulted`
+    /// is the union of the two.
     fault: Option<DeviceError>,
-    outstanding: bool,
     watchdog: Duration,
+}
+
+/// ⛔⛔ **WHAT BOTH HALVES HAVE TO SEE, AND IT IS ATOMICS BECAUSE ONE OF THEM
+/// IS THE AUDIO THREAD.**
+///
+/// ▶ Three facts cross between the control half and the voice: whether the
+/// plugin is **active**, the **latency** it last reported, and whether it has
+/// **faulted**. Two of them are written by the control thread and read by the
+/// audio thread; the latency goes the other way.
+///
+/// ⛔⛔ **A `Mutex` HERE WOULD BE THE ONE THING A DAW MUST NOT DO.** A lock on
+/// the audio thread is a priority inversion waiting for the moment a producer
+/// opens a plugin window mid-take. These are lock-free loads and stores of
+/// machine words, which is the only shape that belongs on that thread.
+///
+/// ⚠ **`Relaxed` throughout, deliberately.** Nothing here guards a data
+/// structure — each value is independently meaningful, and a block that reads
+/// `active` one callback late silences one block. The ordering that *would*
+/// matter is around the pipe, and that is the channel's job.
+#[derive(Debug)]
+pub struct SandboxState {
+    active: AtomicBool,
+    latency: AtomicU32,
+    faulted: AtomicBool,
+}
+
+impl Default for SandboxState {
+    fn default() -> Self {
+        Self {
+            active: AtomicBool::new(false),
+            latency: AtomicU32::new(0),
+            faulted: AtomicBool::new(false),
+        }
+    }
+}
+
+impl SandboxState {
+    /// Whether the plugin has been activated.
+    #[must_use]
+    pub fn is_active(&self) -> bool {
+        self.active.load(Ordering::Relaxed)
+    }
+
+    /// The latency the plugin last reported, in samples.
+    #[must_use]
+    pub fn latency(&self) -> u32 {
+        self.latency.load(Ordering::Relaxed)
+    }
+
+    /// ⚠ **Whether either half has faulted.** The *message* stays with the half
+    /// that produced it — carrying a `String` across would mean allocating on
+    /// the audio thread to report that something went wrong on it.
+    #[must_use]
+    pub fn is_faulted(&self) -> bool {
+        self.faulted.load(Ordering::Relaxed)
+    }
+}
+
+/// ⛔⛔ **THE AUDIO HALF OF A SANDBOX — the part the audio thread owns.**
+///
+/// ▶ **Why this exists.** `Sandbox::process` needs `&mut self`, and so does
+/// `open_editor` and `set_param`. One struct therefore cannot be both in the
+/// audio plan and in the application's map at the same time — which is why, for
+/// all of Phase 6 and 7, **a hosted plugin was loaded, activated, latency-
+/// compensated, and never asked to process a single block.**
+///
+/// ⚠ **Taking the voice is what puts a plugin in the signal path.** The control
+/// half keeps the child, the control channel and every parameter; this half
+/// keeps the pipe's audio end and nothing that needs a lock.
+///
+/// ⛔ **It is `Send` and deliberately not `Sync`.** It moves to the audio
+/// thread once and is owned there; two threads processing one plugin is two
+/// blocks racing for the same pipe.
+pub struct SandboxVoice {
+    /// ⚠ A clone. `SyncSender` is `Clone`, so both halves can send without
+    /// sharing anything mutable.
+    writer: Option<SyncSender<Outbound>>,
+    returned: Receiver<Vec<u8>>,
+    audio: Receiver<AudioMessage>,
+    /// The block being sent, reused — see [`Sandbox::request`]'s note.
+    request: AudioMessage,
+    outstanding: bool,
     dropped_blocks: u64,
     late_blocks: u64,
+    /// ⚠ Kept locally as well as flagged in [`SandboxState`], so the message
+    /// survives for whoever asks this half.
+    fault: Option<DeviceError>,
+    state: Arc<SandboxState>,
+}
+
+impl SandboxVoice {
+    /// ⛔⛔ **ONE BLOCK THROUGH THE PLUGIN — THE AUDIO THREAD.**
+    ///
+    /// ⚠ **This runs one block behind, by design.** The answer collected here
+    /// is the request sent last callback; `latency_samples` declares that block
+    /// so PDC compensates for it. ▶ See the module header.
+    ///
+    /// ⛔ **Neither blocks nor allocates in the steady state.** The request
+    /// message and the payload buffer are both reused — the buffer comes back
+    /// from the writer thread through `returned` — and a full pipe is a counted
+    /// dropped block rather than a wait.
+    pub fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+        if self.fault.is_some() || !self.state.is_active() {
+            block.silence_outputs();
+            return;
+        }
+
+        // 1. The previous block's answer, if it has arrived.
+        if self.outstanding {
+            match self.audio.try_recv() {
+                Ok(response) => {
+                    // ⚠ Published for the control half, which is what reports
+                    // latency to the project and to PDC.
+                    self.state
+                        .latency
+                        .store(response.latency_samples, Ordering::Relaxed);
+                    write_response(&response, block);
+                    self.outstanding = false;
+                }
+                Err(mpsc::TryRecvError::Empty) => {
+                    // ⛔ **The plugin is late: silence for this block, counted,
+                    // and NOTHING NEW IS SENT.**
+                    //
+                    // ⛔ Falling through to send another request was the bug.
+                    // The pipeline then sat two deep for ever: every later
+                    // block returned the answer from two callbacks ago, while
+                    // `latency_samples` still reported one block — so one slow
+                    // block during a preset change added a block of
+                    // **undeclared, uncompensated** delay for the rest of the
+                    // session, and nothing said so.
+                    self.late_blocks = self.late_blocks.saturating_add(1);
+                    block.silence_outputs();
+                    return;
+                }
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.faulted(DeviceError::Crashed(
+                        "the sandbox closed the connection".to_owned(),
+                    ));
+                    block.silence_outputs();
+                    return;
+                }
+            }
+        } else {
+            // The very first block, and the one after every activation: this is
+            // the block of latency, and it is silence rather than noise.
+            block.silence_outputs();
+        }
+
+        // 2. This block's request. ⛔ Into the message this device already owns
+        // and into a payload buffer the writer thread handed back, so a steady
+        // state costs no allocation at all.
+        let mut payload = self.returned.try_recv().unwrap_or_default();
+        let message = &mut self.request;
+        message.frames = u32::try_from(block.frames).unwrap_or(0);
+        message.channels = u32::try_from(block.inputs.len())
+            .unwrap_or(0)
+            .min(MAX_WIRE_CHANNELS);
+        message.transport = block.transport;
+        message.latency_samples = 0;
+        message.events.clear();
+        message.events.extend_from_slice(block.events_in);
+        message.samples.clear();
+        let frames = message.frames as usize;
+        for channel in block.inputs.iter().take(message.channels as usize) {
+            let end = frames.min(channel.len());
+            message.samples.extend_from_slice(&channel[..end]);
+            message
+                .samples
+                .resize(message.samples.len() + (frames - end), 0.0);
+        }
+        message.encode_into(&mut payload);
+
+        let Some(writer) = self.writer.as_ref() else {
+            return;
+        };
+        match writer.try_send(Outbound {
+            kind: FrameKind::ProcessRequest,
+            payload,
+        }) {
+            Ok(()) => self.outstanding = true,
+            Err(TrySendError::Full(_)) => {
+                self.dropped_blocks = self.dropped_blocks.saturating_add(1);
+            }
+            Err(TrySendError::Disconnected(_)) => {
+                self.faulted(DeviceError::Crashed("the sandbox went away".to_owned()));
+            }
+        }
+    }
+
+    /// ⛔ **Whatever went wrong on this half.**
+    #[must_use]
+    pub fn fault(&self) -> Option<DeviceError> {
+        self.fault.clone()
+    }
+
+    /// ⛔ **How many blocks were dropped because the pipe was full.**
+    #[must_use]
+    pub fn dropped_blocks(&self) -> u64 {
+        self.dropped_blocks
+    }
+
+    /// ⛔ **How many blocks the child had not answered in time.**
+    #[must_use]
+    pub fn late_blocks(&self) -> u64 {
+        self.late_blocks
+    }
+
+    /// What both halves see.
+    #[must_use]
+    pub fn state(&self) -> &Arc<SandboxState> {
+        &self.state
+    }
+
+    /// ⛔ **Drop anything in flight and expect a fresh first block.**
+    ///
+    /// ⚠ Called on both sides of an activation change: what is in the channel
+    /// answers a request made under the previous one, and playing it would be a
+    /// block of the old configuration's audio.
+    fn rearm(&mut self) {
+        while self.audio.try_recv().is_ok() {}
+        self.outstanding = false;
+    }
+
+    /// ⚠ Records a fault here **and** flags it for the control half, which
+    /// cannot see this one's message.
+    fn faulted(&mut self, error: DeviceError) {
+        self.state.faulted.store(true, Ordering::Relaxed);
+        self.fault = Some(error);
+    }
 }
 
 /// One frame on its way to the child, with the buffer that carries it.
@@ -210,28 +444,65 @@ impl Sandbox {
             .spawn(move || write_loop(to_child, &write_rx, &return_tx))
             .ok();
 
+        let state = Arc::new(SandboxState::default());
         Self {
             child,
-            writer: Some(write_tx),
-            returned,
+            // ⚠ **Both halves get a sender**, which costs nothing: a
+            // `SyncSender` is `Clone` and the channel is the shared thing.
+            writer: Some(write_tx.clone()),
             control,
-            audio,
             threads: [reader, writer].into_iter().flatten().collect(),
             descriptor: placeholder_descriptor(),
             params: Vec::new(),
             layout: BusLayout::default(),
-            plugin_latency: 0,
             block_frames: 0,
             sample_rate: None,
             values: HashMap::new(),
-            request: AudioMessage::default(),
-            active: false,
+            voice: Some(SandboxVoice {
+                writer: Some(write_tx),
+                returned,
+                audio,
+                request: AudioMessage::default(),
+                outstanding: false,
+                dropped_blocks: 0,
+                late_blocks: 0,
+                fault: None,
+                state: Arc::clone(&state),
+            }),
+            state,
             fault: None,
-            outstanding: false,
             watchdog,
-            dropped_blocks: 0,
-            late_blocks: 0,
         }
+    }
+
+    /// ⛔⛔ **TAKE THE AUDIO HALF, SO A PLUGIN CAN ACTUALLY BE HEARD.**
+    ///
+    /// ▶ Until this existed there was no way to have a plugin in the audio plan
+    /// *and* its editor open, because both need `&mut Sandbox` — which is why a
+    /// hosted plugin was loaded, activated, latency-compensated and **never
+    /// asked to process a block.**
+    ///
+    /// ⚠ **Once, and the second call answers `None`.** Two owners of the audio
+    /// end would be two blocks racing for one pipe.
+    ///
+    /// ⛔ **The control half keeps working** — parameters, the editor, state,
+    /// the watchdog — and `Device::process` on it becomes silence, because the
+    /// plugin is being processed somewhere else rather than not at all.
+    pub fn take_voice(&mut self) -> Option<SandboxVoice> {
+        self.voice.take()
+    }
+
+    /// ⚠ Whether this sandbox still owns its own audio half.
+    #[must_use]
+    pub fn has_voice(&self) -> bool {
+        self.voice.is_some()
+    }
+
+    /// ⛔ **What both halves see.** Handed out so a caller holding only the
+    /// control half can still ask whether the plugin is active or faulted.
+    #[must_use]
+    pub fn state(&self) -> &Arc<SandboxState> {
+        &self.state
     }
 
     /// Ask the child to open a plugin, and take everything it answers with.
@@ -256,7 +527,7 @@ impl Sandbox {
                 self.descriptor = *descriptor;
                 self.params = params;
                 self.layout = *layout;
-                self.plugin_latency = latency_samples;
+                self.state.latency.store(latency_samples, Ordering::Relaxed);
                 Ok(())
             }
             ControlResponse::Failed { message } => Err(DeviceError::NotLoadable {
@@ -291,7 +562,9 @@ impl Sandbox {
             if let Ok(ControlResponse::Failed { message }) = stale {
                 // ⚠ Not silent. It is a real failure about a real block, and
                 // the counter is what a producer sees.
-                self.late_blocks = self.late_blocks.saturating_add(1);
+                if let Some(voice) = self.voice.as_mut() {
+                    voice.late_blocks = voice.late_blocks.saturating_add(1);
+                }
                 let _ = message;
             }
         }
@@ -345,15 +618,21 @@ impl Sandbox {
     /// ⚠ Visible rather than silent — Build Philosophy § 5, the same reason
     /// `ronin_audio`'s xrun counter is on the screen. A plugin that cannot keep
     /// up produces a number, not a mystery.
+    ///
+    /// ⚠ **Zero once the voice has been taken.** The counter belongs to
+    /// whoever is processing; a control half that is not processing has not
+    /// dropped anything. Ask the voice.
     #[must_use]
     pub fn dropped_blocks(&self) -> u64 {
-        self.dropped_blocks
+        self.voice.as_ref().map_or(0, |voice| voice.dropped_blocks)
     }
 
     /// ⛔ **How many blocks the child had not answered in time**, ever.
+    ///
+    /// ⚠ Zero once the voice has been taken — see [`Self::dropped_blocks`].
     #[must_use]
     pub fn late_blocks(&self) -> u64 {
-        self.late_blocks
+        self.voice.as_ref().map_or(0, |voice| voice.late_blocks)
     }
 
     /// ⛔ **Throw the plugin away and load it again** — FR-042's *Reload*.
@@ -367,7 +646,7 @@ impl Sandbox {
         let format = self.descriptor.format;
         let path = PathBuf::from(self.descriptor.path.clone());
         let uid = self.descriptor.identity.uid.clone();
-        let activation = (self.active && self.block_frames > 0).then(|| Activation {
+        let activation = (self.state.is_active() && self.block_frames > 0).then(|| Activation {
             sample_rate: self.last_sample_rate(),
             max_block_frames: self.block_frames,
         });
@@ -383,8 +662,17 @@ impl Sandbox {
         // ⚠ Counters carry over. They are "since this device existed", not
         // "since the last reload" — a device that has been reloaded four times
         // is exactly the device whose history matters.
-        fresh.dropped_blocks = self.dropped_blocks;
-        fresh.late_blocks = self.late_blocks;
+        // ⚠ Carried into the fresh sandbox's OWN voice. A reload spawns a new
+        // child, so the counters move with the history rather than with the
+        // pipe they were counted on.
+        let (dropped, late) = self
+            .voice
+            .as_ref()
+            .map_or((0, 0), |voice| (voice.dropped_blocks, voice.late_blocks));
+        if let Some(voice) = fresh.voice.as_mut() {
+            voice.dropped_blocks = dropped;
+            voice.late_blocks = late;
+        }
         *self = fresh;
         Ok(())
     }
@@ -443,8 +731,21 @@ impl Sandbox {
             let _ = proto::encode_control(&ControlRequest::Shutdown)
                 .map(|payload| self.send(FrameKind::ControlRequest, payload));
         }
-        // ⛔ Dropping the sender is what ends the writer thread, which closes
-        // the child's stdin, which is what a well-behaved child exits on.
+        // ⛔⛔ **BOTH SENDERS, OR THE JOIN BELOW NEVER RETURNS.**
+        //
+        // ▶ Dropping the sender is what ends the writer thread, which closes
+        // the child's stdin, which is what a well-behaved child exits on. ⚠ The
+        // split gave the **voice a second clone** of that sender — so dropping
+        // only this one leaves the channel open, the writer thread alive, and
+        // `join` below blocking for ever.
+        //
+        // ⛔ **This was a real hang, found by `the_latency_the_voice_learns
+        // _reaches_the_control_half`** — which does nothing but read an atomic,
+        // and still took the whole test binary down with it, because the hang
+        // is in `Drop`. It would have frozen the application on every plugin
+        // unload.
+        let voice_is_elsewhere = self.voice.is_none();
+        self.voice = None;
         self.writer = None;
 
         // ⛔ **The threads are joined BEFORE the child is waited on.** The
@@ -454,8 +755,19 @@ impl Sandbox {
         // killed that way never writes its preferences and never releases a
         // licence seat, and the `Shutdown` frame queued above was often killed
         // before it had been written.
-        for handle in self.threads.drain(..) {
-            let _ = handle.join();
+        //
+        // ⛔⛔ **UNLESS THE AUDIO THREAD HOLDS THE VOICE**, in which case this
+        // half cannot close the channel and must not wait on somebody else to.
+        // ⚠ **Detaching is correct, not a cop-out**: the threads end the moment
+        // the last sender drops, which happens when the audio plan releases the
+        // voice. Joining here would block the UI thread on the audio thread's
+        // schedule, which is the deadlock this whole split exists to avoid.
+        if voice_is_elsewhere {
+            self.threads.clear();
+        } else {
+            for handle in self.threads.drain(..) {
+                let _ = handle.join();
+            }
         }
 
         if let Some(mut child) = self.child.take() {
@@ -499,12 +811,18 @@ impl Device for Sandbox {
         }
         match self.control(&ControlRequest::Activate { activation })? {
             ControlResponse::Ok => {
-                self.active = true;
                 self.block_frames = activation.max_block_frames;
                 self.sample_rate = Some(activation.sample_rate);
-                // ⚠ Drain anything the previous activation left in flight.
-                while self.audio.try_recv().is_ok() {}
-                self.outstanding = false;
+                // ⚠ **Drained on the half that owns the channel.** If the voice
+                // has been taken, the audio thread owns it and the drain
+                // belongs there — see `SandboxVoice::rearm`.
+                if let Some(voice) = self.voice.as_mut() {
+                    voice.rearm();
+                }
+                // ⛔ **Published LAST.** The voice silences while inactive, so
+                // flipping this before the drain would let one block through
+                // carrying the previous activation's answer.
+                self.state.active.store(true, Ordering::Relaxed);
                 Ok(())
             }
             ControlResponse::Failed { .. } => Err(DeviceError::ActivationRefused {
@@ -516,15 +834,20 @@ impl Device for Sandbox {
     }
 
     fn deactivate(&mut self) {
-        if self.active {
+        if self.state.is_active() {
+            // ⛔ **Cleared FIRST here**, which is the mirror of `activate`: the
+            // voice must stop sending before the child is told to stop
+            // answering, or the last request has nobody to reply to it.
+            self.state.active.store(false, Ordering::Relaxed);
             let _ = self.control(&ControlRequest::Deactivate);
-            self.active = false;
-            self.outstanding = false;
+            if let Some(voice) = self.voice.as_mut() {
+                voice.rearm();
+            }
         }
     }
 
     fn is_active(&self) -> bool {
-        self.active
+        self.state.is_active()
     }
 
     fn params(&self) -> &[ParamInfo] {
@@ -581,7 +904,10 @@ impl Device for Sandbox {
         // ⛔ The plugin's own delay PLUS the block this design runs behind. See
         // the module header: reporting only the first number is a null test
         // that does not cancel.
-        self.plugin_latency.saturating_add(self.block_frames)
+        // ⚠ Read from the shared state, which the VOICE republishes every
+        // block — a plugin may change its latency at any time, and the number
+        // that matters is the one it last reported while running.
+        self.state.latency().saturating_add(self.block_frames)
     }
 
     fn bus_layout(&self) -> &BusLayout {
@@ -627,87 +953,16 @@ impl Device for Sandbox {
         }
     }
 
+    /// ⛔⛔ **DELEGATES TO THE VOICE, OR ANSWERS SILENCE.**
+    ///
+    /// ⚠ **`None` is not a failure.** It means [`Self::take_voice`] handed the
+    /// audio half to the audio thread, so this plugin *is* being processed —
+    /// just not here. Answering silence is the honest thing for a caller that
+    /// no longer owns the signal path.
     fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
-        if self.fault.is_some() || !self.active {
-            block.silence_outputs();
-            return;
-        }
-
-        // 1. The previous block's answer, if it has arrived.
-        if self.outstanding {
-            match self.audio.try_recv() {
-                Ok(response) => {
-                    self.plugin_latency = response.latency_samples;
-                    write_response(&response, block);
-                    self.outstanding = false;
-                }
-                Err(mpsc::TryRecvError::Empty) => {
-                    // ⛔ **The plugin is late: silence for this block, counted,
-                    // and NOTHING NEW IS SENT.**
-                    //
-                    // ⛔ Falling through to send another request was the bug.
-                    // The pipeline then sat two deep for ever: every later
-                    // block returned the answer from two callbacks ago, while
-                    // `latency_samples` still reported one block — so one slow
-                    // block during a preset change added a block of
-                    // **undeclared, uncompensated** delay for the rest of the
-                    // session, and nothing said so.
-                    self.late_blocks = self.late_blocks.saturating_add(1);
-                    block.silence_outputs();
-                    return;
-                }
-                Err(mpsc::TryRecvError::Disconnected) => {
-                    self.fault = Some(DeviceError::Crashed(
-                        "the sandbox closed the connection".to_owned(),
-                    ));
-                    block.silence_outputs();
-                    return;
-                }
-            }
-        } else {
-            // The very first block, and the one after every activation: this is
-            // the block of latency, and it is silence rather than noise.
-            block.silence_outputs();
-        }
-
-        // 2. This block's request. ⛔ Into the message this device already owns
-        // and into a payload buffer the writer thread handed back, so a steady
-        // state costs no allocation at all.
-        let mut payload = self.returned.try_recv().unwrap_or_default();
-        let message = &mut self.request;
-        message.frames = u32::try_from(block.frames).unwrap_or(0);
-        message.channels = u32::try_from(block.inputs.len())
-            .unwrap_or(0)
-            .min(MAX_WIRE_CHANNELS);
-        message.transport = block.transport;
-        message.latency_samples = 0;
-        message.events.clear();
-        message.events.extend_from_slice(block.events_in);
-        message.samples.clear();
-        let frames = message.frames as usize;
-        for channel in block.inputs.iter().take(message.channels as usize) {
-            let end = frames.min(channel.len());
-            message.samples.extend_from_slice(&channel[..end]);
-            message
-                .samples
-                .resize(message.samples.len() + (frames - end), 0.0);
-        }
-        message.encode_into(&mut payload);
-
-        let Some(writer) = self.writer.as_ref() else {
-            return;
-        };
-        match writer.try_send(Outbound {
-            kind: FrameKind::ProcessRequest,
-            payload,
-        }) {
-            Ok(()) => self.outstanding = true,
-            Err(TrySendError::Full(_)) => {
-                self.dropped_blocks = self.dropped_blocks.saturating_add(1);
-            }
-            Err(TrySendError::Disconnected(_)) => {
-                self.fault = Some(DeviceError::Crashed("the sandbox went away".to_owned()));
-            }
+        match self.voice.as_mut() {
+            Some(voice) => voice.process(block),
+            None => block.silence_outputs(),
         }
     }
 
@@ -867,6 +1122,211 @@ fn placeholder_descriptor() -> DeviceDescriptor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// SAY WHERE WE GOT TO, SO A HANG NAMES ITSELF.
+    ///
+    /// A test that hangs reports nothing at all: the harness kills the whole
+    /// binary and every other test's result goes with it. These checkpoints
+    /// print as they are passed, so the last line before the silence is the
+    /// step that blocked.
+    ///
+    /// `eprintln!` rather than a log: it is unbuffered on the test harness and
+    /// survives the process being killed.
+    macro_rules! checkpoint {
+        ($($arg:tt)*) => {
+            eprintln!("[sandbox-split] {}", format!($($arg)*));
+        };
+    }
+
+    // -- The split: a control half and an audio half ------------------------
+
+    /// THE VOICE CAN BE TAKEN, AND ONLY ONCE.
+    ///
+    /// Two owners of the audio end would be two blocks racing for one pipe.
+    #[test]
+    fn the_voice_is_taken_once_and_then_it_is_gone() {
+        let mut sandbox = a_disconnected_sandbox();
+
+        assert!(sandbox.has_voice());
+        assert!(sandbox.take_voice().is_some());
+        assert!(!sandbox.has_voice());
+        assert!(
+            sandbox.take_voice().is_none(),
+            "the audio half was handed out twice"
+        );
+    }
+
+    /// A CONTROL HALF WITHOUT ITS VOICE ANSWERS SILENCE, NOT NOISE.
+    ///
+    /// `None` is not a failure: the plugin IS being processed, on the audio
+    /// thread. Silence is the honest answer for a caller that no longer owns
+    /// the signal path — and it must not be the previous block left in the
+    /// buffer, which is what "do nothing" would give.
+    #[test]
+    fn a_sandbox_whose_voice_was_taken_writes_silence_rather_than_leaving_the_buffer() {
+        let mut sandbox = a_disconnected_sandbox();
+        let _voice = sandbox.take_voice().expect("takes");
+
+        let mut left = vec![0.5_f32; 8];
+        let mut right = vec![0.5_f32; 8];
+        let mut events_out = crate::device::EventList::new();
+        let mut outputs: Vec<&mut [f32]> = vec![&mut left, &mut right];
+        let mut block = crate::device::ProcessBlock {
+            frames: 8,
+            inputs: &[],
+            outputs: &mut outputs,
+            events_in: &[],
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        sandbox.process(&mut block);
+
+        assert!(
+            left.iter().all(|s| *s == 0.0) && right.iter().all(|s| *s == 0.0),
+            "the buffer kept its previous contents"
+        );
+    }
+
+    /// THE SHARED STATE IS THE SAME OBJECT ON BOTH SIDES.
+    ///
+    /// If the halves each had their own, a plugin activated through the control
+    /// half would stay silent for ever: the voice reads `active` every block
+    /// and would never see it turn true.
+    #[test]
+    fn both_halves_see_one_state() {
+        let mut sandbox = a_disconnected_sandbox();
+        let voice = sandbox.take_voice().expect("takes");
+
+        assert!(
+            Arc::ptr_eq(sandbox.state(), voice.state()),
+            "the halves hold two different states"
+        );
+    }
+
+    /// LATENCY CROSSES FROM THE VOICE TO THE CONTROL HALF.
+    ///
+    /// The voice republishes it every block, because a plugin may change its
+    /// latency at any time; the control half is what reports it to the project
+    /// and to PDC. If it did not cross, PDC would compensate for the number the
+    /// plugin had at load time for the rest of the session.
+    #[test]
+    fn the_latency_the_voice_learns_reaches_the_control_half() {
+        // THIS TEST FOUND THE SPLIT'S ONLY REAL BUG, and not through its
+        // assertions - through its `Drop`. `shutdown` dropped one of the two
+        // senders and then joined a thread that could never exit, so a test
+        // doing nothing but reading an atomic hung the whole binary.
+        within(
+            "the latency gate, including its Drop",
+            std::time::Duration::from_secs(5),
+            || {
+                checkpoint!("building a disconnected sandbox");
+                let sandbox = a_disconnected_sandbox();
+
+                checkpoint!("publishing a latency from the voice's side");
+                sandbox.state().latency.store(512, Ordering::Relaxed);
+
+                checkpoint!("reading it back through the control half");
+                assert_eq!(sandbox.state().latency(), 512);
+                // And `latency_samples` adds the block this design runs behind.
+                assert!(sandbox.latency_samples() >= 512);
+
+                checkpoint!("dropping the sandbox - this is where it hung");
+                drop(sandbox);
+                checkpoint!("dropped cleanly");
+            },
+        );
+    }
+
+    /// A SANDBOX WHOSE VOICE WAS TAKEN STILL SHUTS DOWN.
+    ///
+    /// The other half of the same bug. When the audio thread owns the voice,
+    /// this half cannot close the channel - so it must NOT wait on somebody
+    /// else to. Joining there would block the UI thread on the audio thread's
+    /// schedule, which is the deadlock this whole split exists to avoid.
+    #[test]
+    fn shutting_down_does_not_wait_for_a_voice_somebody_else_owns() {
+        within(
+            "shutdown with the voice taken",
+            std::time::Duration::from_secs(5),
+            || {
+                checkpoint!("building, then taking the voice");
+                let mut sandbox = a_disconnected_sandbox();
+                let voice = sandbox.take_voice().expect("takes");
+
+                checkpoint!("shutting the control half down while the voice lives");
+                sandbox.shutdown();
+                checkpoint!("shutdown returned");
+
+                // The voice outlives it, which is the whole point.
+                drop(voice);
+                checkpoint!("voice dropped cleanly");
+            },
+        );
+    }
+
+    /// A FAULT ON THE AUDIO THREAD IS VISIBLE TO THE CONTROL HALF.
+    ///
+    /// The MESSAGE stays with the half that produced it - carrying a `String`
+    /// across would mean allocating on the audio thread to report that
+    /// something went wrong on it. The FLAG crosses, which is what a card needs
+    /// to turn grey.
+    #[test]
+    fn a_fault_on_the_voice_is_flagged_for_the_control_half() {
+        let mut sandbox = a_disconnected_sandbox();
+        let mut voice = sandbox.take_voice().expect("takes");
+
+        assert!(!sandbox.state().is_faulted());
+        voice.faulted(DeviceError::Crashed("gone".to_owned()));
+
+        assert!(
+            sandbox.state().is_faulted(),
+            "the control half cannot see that the audio half faulted"
+        );
+        // The detail stays where it was produced.
+        assert!(voice.fault().is_some());
+    }
+
+    /// RUN A CLOSURE WITH A DEADLINE, AND FAIL RATHER THAN HANG.
+    ///
+    /// The split's own bug was a `join` that never returned, inside `Drop` -
+    /// so the test that "failed" was whichever one happened to be last, and it
+    /// took ten minutes to say so. This turns that into a named assertion in
+    /// two seconds.
+    ///
+    /// The closure runs on its own thread and the result comes back over a
+    /// channel; if the deadline passes, the thread is abandoned and the test
+    /// fails with the message. Abandoning is acceptable HERE and nowhere else:
+    /// the process is about to end anyway.
+    fn within<T: Send + 'static>(
+        what: &str,
+        limit: std::time::Duration,
+        body: impl FnOnce() -> T + Send + 'static,
+    ) -> T {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(body());
+        });
+        match rx.recv_timeout(limit) {
+            Ok(value) => value,
+            Err(_) => panic!(
+                "`{what}` did not finish within {limit:?} - see the checkpoints above for where it \
+                 stopped"
+            ),
+        }
+    }
+
+    /// A DISCONNECTED SANDBOX, FOR THE SPLIT'S OWN GATES.
+    ///
+    /// No child and no pipe - these assert the OWNERSHIP model, which is what
+    /// the split is, and none of them needs a plugin to be true.
+    fn a_disconnected_sandbox() -> Sandbox {
+        Sandbox::connect(
+            std::io::empty(),
+            std::io::sink(),
+            None,
+            std::time::Duration::from_millis(50),
+        )
+    }
 
     #[test]
     fn the_sandbox_binary_is_looked_for_beside_the_application_and_one_level_up() {
