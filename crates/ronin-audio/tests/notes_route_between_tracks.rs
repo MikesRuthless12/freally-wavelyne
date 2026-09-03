@@ -524,3 +524,64 @@ fn a_rolling_transport_that_is_not_writing_keeps_nothing() {
         "the transport was rolling and not recording, and it recorded anyway"
     );
 }
+
+/// ⛔⛔ **A FILE WITH TWO ARMED TRACKS STILL RECORDS ONE TAKE.**
+///
+/// ▶ **`arm_gesture` disarms every other track, so a producer cannot make
+/// this** — but a `.ronin` file is untrusted input (§ 2.7) and can carry it. ⚠
+/// Every armed instrument node pushed into the one `NoteCapture` while
+/// `stop_take` wrote the result to `armed_track()`, which is *the first*. Two
+/// performances merged into one clip on somebody else's track.
+///
+/// ⛔ Found by `/code-review`.
+#[test]
+fn two_armed_tracks_do_not_merge_their_takes() {
+    let (mut mixer, source, target) = two_tracks(true);
+    // ⚠ Both armed, which only a file can do.
+    for id in [source, target] {
+        match mixer.get_mut(id) {
+            Some(strip) => strip.armed = true,
+            None => panic!("the strip is not there"),
+        }
+    }
+
+    let mut studio = Studio {
+        keys: vec![60, 64, 67],
+        heard: Arc::new(Mutex::new(Vec::new())),
+        blocks: Arc::new(AtomicU32::new(0)),
+    };
+    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+
+    // ⛔ **The claim, structurally.** Asserting on the captured notes cannot
+    // separate "one track captured" from "two captured and one had nothing" —
+    // the emitter's own input is empty, so a merge looks identical. The number
+    // of capturing nodes cannot be confused with either.
+    assert_eq!(
+        plan.capturing_nodes(),
+        1,
+        "two armed tracks both capture, so their performances merge into one clip on whichever          track the seam happens to pick first"
+    );
+}
+
+/// ⚠ **And the presence half**: one armed track does capture.
+#[test]
+fn one_armed_track_captures() {
+    let (mut mixer, _, target) = two_tracks(true);
+    match mixer.get_mut(target) {
+        Some(strip) => strip.armed = true,
+        None => panic!("the target strip is not there"),
+    }
+    let mut studio = Studio {
+        keys: vec![60],
+        heard: Arc::new(Mutex::new(Vec::new())),
+        blocks: Arc::new(AtomicU32::new(0)),
+    };
+    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    assert_eq!(plan.capturing_nodes(), 1);
+}

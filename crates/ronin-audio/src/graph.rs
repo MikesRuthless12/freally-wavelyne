@@ -475,6 +475,84 @@ pub struct GraphBuilder {
     note_buses: usize,
 }
 
+/// ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE, IN ONE PLACE.**
+///
+/// ▶ **The conversion was written twice, in opposite directions, 145 lines
+/// apart** — subtick→frame where the arrangement's notes arrive, frame→subtick
+/// where a take is captured — each with its own `as f64` casts and its own
+/// `#[allow(clippy::cast_*)]`. ⚠ One arithmetic identity, two spellings, and a
+/// change to the span convention would have had to be made twice with the
+/// divide inverted. ⛔ Found by `/simplify`.
+///
+/// ⚠ **Built once per block**, from values the block already holds.
+#[derive(Clone, Copy, Debug)]
+struct Span {
+    /// Where the block starts, in subticks.
+    from: u64,
+    /// How many subticks it covers. ⚠ Zero when the transport is stopped.
+    width: f64,
+    /// How many frames it covers.
+    length: f64,
+}
+
+impl Span {
+    /// The span this block covers.
+    fn new(from: u64, to: u64, frames: usize) -> Self {
+        #[allow(clippy::cast_precision_loss)]
+        Self {
+            from,
+            width: to.saturating_sub(from) as f64,
+            length: frames as f64,
+        }
+    }
+
+    /// ⛔ **Where a subtick falls in this block**, as a frame.
+    ///
+    /// ⚠ Clamped to the block: a note whose position rounds past the end would
+    /// otherwise be written one sample outside it.
+    fn frame_of(self, at_subtick: u64) -> u32 {
+        if self.width <= 0.0 || self.length <= 0.0 {
+            return 0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let into = at_subtick.saturating_sub(self.from) as f64;
+        let frame = (into / self.width * self.length).clamp(0.0, self.length - 1.0);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            frame as u32
+        }
+    }
+
+    /// ⛔ **Where a frame falls on the timeline**, as a subtick. The inverse.
+    fn subtick_of(self, frame: u32) -> u64 {
+        if self.length <= 0.0 {
+            return self.from;
+        }
+        let into = f64::from(frame) / self.length * self.width;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            self.from.saturating_add(into as u64)
+        }
+    }
+}
+
+/// ⛔ **A velocity as every engine in `ronin-dsp` wants it**: `0.0 ..= 1.0`.
+///
+/// ⚠ The wire and the file both carry 0–127. Converted at each seam, exactly
+/// once — and this is the seam.
+fn velocity_of(wire: u8) -> f32 {
+    f32::from(wire) / 127.0
+}
+
+/// ⛔ **The inverse**, for a take on its way into a clip. ⚠ Clamped, because a
+/// device may answer outside the range and a `u8` cast would wrap.
+fn wire_velocity(unit: f32) -> u8 {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        (unit * 127.0).clamp(0.0, 127.0) as u8
+    }
+}
+
 /// ⛔ **One device to put in the rack**, of either kind.
 ///
 /// ▶ **Why an argument type and not two functions.** A strip's chain is an
@@ -1486,6 +1564,21 @@ impl RenderPlan {
         (0..self.rack.len()).any(|slot| self.rack.is_foreign(slot))
     }
 
+    /// ⛔ **How many instrument nodes are capturing** — TASK-089.
+    ///
+    /// ⚠ **For the gate, and the claim is exactly one.** `arm_gesture` disarms
+    /// every other track so a producer cannot arm two — but a `.ronin` file is
+    /// untrusted input and can carry it, and every armed node pushing into the
+    /// one `NoteCapture` merges two performances into one clip on the wrong
+    /// track.
+    #[must_use]
+    pub fn capturing_nodes(&self) -> usize {
+        self.steps
+            .iter()
+            .filter(|step| matches!(step.kind, NodeKind::Instrument { capture: true, .. }))
+            .count()
+    }
+
     /// ⛔ **How many note buses this plan carries** — TASK-088C.
     ///
     /// ⚠ **For the gate**, and the claim it makes is about cost: a bus is
@@ -1749,6 +1842,13 @@ impl RenderPlan {
                             self.scratch[base + frame] = 0.0;
                         }
                     }
+                    // ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE**, built once
+                    // and used in both directions — the arrangement's notes come
+                    // in through `frame_of` and a take goes out through
+                    // `subtick_of`. ⚠ See `Span`: the two used to be separate
+                    // arithmetic 145 lines apart.
+                    let span = Span::new(self.span_from, self.span_to, frames);
+
                     // ⛔ **Only while the transport is rolling**, exactly as a
                     // player is: a stopped transport that drained its notes
                     // would play a pattern the playhead is not moving through.
@@ -1790,21 +1890,12 @@ impl RenderPlan {
                     // the conversion is one line — and doing it in the device
                     // would make every instrument re-derive it, with the eighth
                     // one getting it wrong.
-                    #[allow(clippy::cast_precision_loss)]
-                    let span = self.span_to.saturating_sub(self.span_from) as f64;
-                    #[allow(clippy::cast_precision_loss)]
-                    let length = frames as f64;
+                    //
+                    // ⚠ Built above, where the block's own span is first
+                    // needed — see `Span`.
                     for index in 0..taken.min(self.timed_scratch.len()) {
                         let event = self.note_scratch[index];
-                        #[allow(clippy::cast_precision_loss)]
-                        let into = event.at_subtick.saturating_sub(self.span_from) as f64;
-                        let frame = if span > 0.0 {
-                            (into / span * length).clamp(0.0, length - 1.0)
-                        } else {
-                            0.0
-                        };
-                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                        let frame = frame as u32;
+                        let frame = span.frame_of(event.at_subtick);
                         self.timed_scratch[index] = ronin_dsp::device::TimedNote {
                             frame,
                             message: match event.message {
@@ -1814,7 +1905,7 @@ impl RenderPlan {
                                 crate::midi::Message::NoteOn { note, velocity } => {
                                     ronin_dsp::device::NoteMessage::On {
                                         note,
-                                        velocity: f32::from(velocity) / 127.0,
+                                        velocity: velocity_of(velocity),
                                     }
                                 }
                                 crate::midi::Message::NoteOff { note, .. } => {
@@ -1867,12 +1958,11 @@ impl RenderPlan {
                         }
                         let message = match self.live_scratch[index] {
                             crate::midi::Message::NoteOn { note, velocity } => {
-                                // ⚠ Velocity is 0–127 on the wire and 0.0..=1.0
-                                // in every engine in `ronin-dsp` — the same one
-                                // conversion the scheduled notes make above.
+                                // ⚠ The same one conversion the scheduled notes
+                                // make above — see `velocity_of`.
                                 ronin_dsp::device::NoteMessage::On {
                                     note,
-                                    velocity: f32::from(velocity) / 127.0,
+                                    velocity: velocity_of(velocity),
                                 }
                             }
                             crate::midi::Message::NoteOff { note, .. } => {
@@ -1947,42 +2037,19 @@ impl RenderPlan {
                             // conversion below — done here rather than in the
                             // seam because only this block knows the span it
                             // covers.
-                            #[allow(clippy::cast_precision_loss)]
-                            let width = self.span_to.saturating_sub(self.span_from) as f64;
-                            #[allow(clippy::cast_precision_loss)]
-                            let length = frames as f64;
                             // ⛔ **From `from_input`, not from zero** — see the
                             // note where it is computed. A DAW records what
                             // arrives, and this track's own clips are not
                             // arriving, they are already in the arrangement.
                             for index in from_input..merged {
                                 let note = self.timed_scratch[index];
-                                let offset = if length > 0.0 {
-                                    #[allow(clippy::cast_precision_loss)]
-                                    let into = f64::from(note.frame) / length * width;
-                                    #[allow(
-                                        clippy::cast_possible_truncation,
-                                        clippy::cast_sign_loss
-                                    )]
-                                    {
-                                        into as u64
-                                    }
-                                } else {
-                                    0
-                                };
                                 let message = match note.message {
                                     ronin_dsp::device::NoteMessage::On { note, velocity } => {
-                                        #[allow(
-                                            clippy::cast_possible_truncation,
-                                            clippy::cast_sign_loss
-                                        )]
                                         crate::midi::Message::NoteOn {
                                             note,
                                             // ⚠ Back to 0–127, which is what a
-                                            // clip stores. The engine works in
-                                            // 0.0..=1.0 and converts at each
-                                            // seam, exactly once.
-                                            velocity: (velocity * 127.0).clamp(0.0, 127.0) as u8,
+                                            // clip stores — see `wire_velocity`.
+                                            velocity: wire_velocity(velocity),
                                         }
                                     }
                                     ronin_dsp::device::NoteMessage::Off { note } => {
@@ -1997,7 +2064,10 @@ impl RenderPlan {
                                     _ => continue,
                                 };
                                 keep.push(crate::capture::CapturedNote {
-                                    at_subtick: self.span_from.saturating_add(offset),
+                                    // ⚠ The inverse of the conversion the
+                                    // arrangement's notes made on the way in —
+                                    // one identity, one place. See `Span`.
+                                    at_subtick: span.subtick_of(note.frame),
                                     message,
                                 });
                             }
@@ -2392,6 +2462,63 @@ impl RenderPlan {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔⛔ **A SUBTICK SURVIVES THE ROUND TRIP TO A FRAME AND BACK.**
+    ///
+    /// ▶ **The two directions used to be separate arithmetic 145 lines apart** —
+    /// notes in through one, a take out through the other — and nothing checked
+    /// that they were inverses. ⚠ A take whose notes came back a fraction of a
+    /// beat off would look like sloppy playing, not like a bug.
+    #[test]
+    fn a_frame_and_a_subtick_are_the_same_place() {
+        // A 128-frame block covering one beat at 960 ppq × 32 subticks.
+        let span = Span::new(100_000, 100_000 + 960 * 32, 128);
+
+        for frame in [0_u32, 1, 63, 127] {
+            let back = span.frame_of(span.subtick_of(frame));
+            assert_eq!(
+                back,
+                frame,
+                "frame {frame} became subtick {} and came back as {back}",
+                span.subtick_of(frame)
+            );
+        }
+    }
+
+    /// ⛔ **A STOPPED TRANSPORT HAS NO WIDTH, AND THAT IS NOT A DIVISION BY
+    /// ZERO.** ⚠ `span_to == span_from` whenever the transport is stopped, which
+    /// is most of the time a producer has the application open.
+    #[test]
+    fn a_stopped_transport_puts_everything_at_the_top_of_the_block() {
+        let span = Span::new(100_000, 100_000, 128);
+        assert_eq!(span.frame_of(100_000), 0);
+        assert_eq!(span.frame_of(999_999), 0);
+        assert_eq!(span.subtick_of(64), 100_000);
+    }
+
+    /// ⛔ **A note past the end of the block lands INSIDE it.**
+    ///
+    /// ⚠ One sample outside the block is a write past the end of the scratch.
+    #[test]
+    fn a_position_past_the_block_is_clamped_into_it() {
+        let span = Span::new(0, 1_000, 128);
+        assert_eq!(span.frame_of(1_000), 127);
+        assert_eq!(span.frame_of(u64::MAX), 127);
+        // ⚠ And before it, which a seek backwards can produce.
+        assert_eq!(span.frame_of(0), 0);
+    }
+
+    /// ⛔ **Velocity converts once at each seam, and comes back.**
+    #[test]
+    fn a_velocity_survives_the_round_trip() {
+        for wire in [1_u8, 64, 100, 127] {
+            assert_eq!(wire_velocity(velocity_of(wire)), wire);
+        }
+        // ⚠ A device answering outside the range is clamped, not wrapped — a
+        // `u8` cast of 2.0 × 127 would be 254, which is not a velocity.
+        assert_eq!(wire_velocity(2.0), 127);
+        assert_eq!(wire_velocity(-1.0), 0);
+    }
 
     /// Capture ch0 → gain → emit ch0. The smallest graph that carries a signal.
     fn passthrough(gain: f32) -> GraphBuilder {

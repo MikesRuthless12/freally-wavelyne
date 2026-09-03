@@ -5113,9 +5113,12 @@ fn load_device(
         // replacing it would cut the sound to reconnect the same pipe.
         if let Some(voice) = sandbox.take_voice() {
             if let Ok(mut voices) = plugins.voices.lock() {
+                // ⚠ **The scratch is allocated HERE, once per plugin**, not per
+                // plan — see `hosting::Hosted`.
                 voices
                     .entry(device)
-                    .or_insert_with(|| Arc::new(ronin_host::sandbox::VoiceCell::new()))
+                    .or_insert_with(|| Arc::new(hosting::Hosted::new(format!("hosted {device}"))))
+                    .cell
                     .install(voice);
             }
         }
@@ -5147,8 +5150,8 @@ fn release_sandbox(plugins: &tauri::State<'_, Plugins>, device: ronin_project::i
     // report no fault. ⚠ Dropping it here also ends the child process's audio
     // side, which is what lets `shutdown` join its threads.
     if let Ok(mut voices) = plugins.voices.lock() {
-        if let Some(cell) = voices.remove(&device) {
-            drop(cell.remove());
+        if let Some(shared) = voices.remove(&device) {
+            drop(shared.cell.remove());
         }
     }
     if let Ok(mut hosted) = plugins.hosted.lock() {

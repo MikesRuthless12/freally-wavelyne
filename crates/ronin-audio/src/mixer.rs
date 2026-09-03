@@ -1047,6 +1047,27 @@ impl Mixer {
         }
         builder.reserve_note_buses(buses as usize);
 
+        // ⛔⛔ **EXACTLY ONE CHANNEL CAPTURES, AND THE ENGINE PICKS THE SAME ONE
+        // THE SEAM WILL** — TASK-089.
+        //
+        // ▶ **`arm_gesture` already disarms every other track**, so a producer
+        // cannot arm two. ⚠ **But a `.ronin` file is untrusted input (§ 2.7)**
+        // and can carry two armed tracks — and then every armed instrument node
+        // pushed into the one `NoteCapture` while `stop_take` wrote the result
+        // to `armed_track()`, which is *the first*. Two performances would have
+        // merged into one clip on somebody else's track.
+        //
+        // ⛔ **`self.channels` order, not `build_order`.** The projection adds
+        // channels in the project's track order, which is the order
+        // `armed_track()` scans — so picking the first here is picking the same
+        // one, by construction rather than by both happening to agree.
+        //
+        // ⚠ **When many-armed-tracks arrives** (TASK-059's territory) this
+        // becomes a slot per armed channel and `NoteCapture` becomes a bank, as
+        // `LiveNotes` already is. Until then the invariant is enforced rather
+        // than assumed.
+        let capturing = self.channels.iter().position(|channel| channel.armed);
+
         let Some(order) = self.build_order() else {
             return Err(BuildError::Cycle(
                 self.channels.iter().map(|c| NodeId(c.id.0)).collect(),
@@ -1222,10 +1243,11 @@ impl Mixer {
                         .and_then(|source| bus_of[source]),
                     // ⛔⛔ **AND WHETHER TO KEEP WHAT IT HEARS** — TASK-089.
                     //
-                    // ⚠ **`armed` and nothing else.** Whether the transport is
-                    // actually writing is asked per block by the plan, because
-                    // arming rebuilds the plan and pressing Record does not.
-                    channel.armed,
+                    // ⚠ **`armed` AND the one the seam will read**, not `armed`
+                    // alone — see `capturing`. Whether the transport is actually
+                    // writing is asked per block by the plan, because arming
+                    // rebuilds the plan and pressing Record does not.
+                    capturing == Some(index),
                 );
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than

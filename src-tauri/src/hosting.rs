@@ -42,7 +42,80 @@ use ronin_project::id::DeviceId;
 /// ⚠ **`Arc<VoiceCell>` rather than the voice**, because a render plan is
 /// rebuilt on every fader move and the plugin must survive that — see
 /// [`VoiceCell`], which is where that argument is written down.
-pub type VoiceMap = Mutex<HashMap<DeviceId, Arc<VoiceCell>>>;
+pub type VoiceMap = Mutex<HashMap<DeviceId, Arc<Hosted>>>;
+
+/// ⛔⛔ **ONE PLUGIN'S SHARED STATE — THE CELL AND ITS SCRATCH TOGETHER.**
+///
+/// ▶ **The scratch used to be built per plan, and that broke `VoiceCell`'s whole
+/// promise.** `VoiceCell` exists so that "rebuilding a plan clones a pointer" —
+/// and then `HostedVoices::take` constructed a fresh `HostedVoice` on every
+/// `to_graph`, allocating **two 64 kB f32 buffers** plus two 512-entry event
+/// lists, and dropping the previous set. ⚠ The automation sweep republishes
+/// **fifty times a second while the transport rolls**, so ten hosted plugins was
+/// roughly 64 MB/s of allocate-and-free on the worker thread. ⛔ Found by
+/// `/simplify`'s efficiency pass and `/code-review`'s altitude pass, separately.
+///
+/// ⚠ **The name is carried here too**, so a rebuild does not `format!` a fresh
+/// `String` per plugin either.
+pub struct Hosted {
+    /// The plugin's audio half.
+    pub cell: Arc<VoiceCell>,
+    /// ⛔ **Its per-block scratch**, allocated once when the plugin loads.
+    ///
+    /// ⚠ **`try_lock` on the audio thread, never `lock`** — the same argument
+    /// `VoiceCell::with` makes. Two plans can hold this at once (the retiring
+    /// one and the live one) and only one is ever rendering, so contention is
+    /// the install/remove window and nothing else.
+    scratch: Mutex<Scratch>,
+    /// What to call it in a `Debug` of the rack.
+    name: String,
+}
+
+impl Hosted {
+    /// ⛔ A plugin's shared state. Off the audio thread: this allocates.
+    #[must_use]
+    pub fn new(name: String) -> Self {
+        Self {
+            cell: Arc::new(VoiceCell::new()),
+            scratch: Mutex::new(Scratch::new()),
+            name,
+        }
+    }
+}
+
+impl std::fmt::Debug for Hosted {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Hosted")
+            .field("name", &self.name)
+            .field("cell", &self.cell)
+            .finish()
+    }
+}
+
+/// ⛔ **Everything one block needs, allocated once.**
+struct Scratch {
+    /// Per-channel f32 in, because the plugin wants `&[&[f32]]` and the rack
+    /// speaks planar `f64`.
+    inputs: Vec<Vec<f32>>,
+    /// Where the plugin writes. Same shape.
+    outputs: Vec<Vec<f32>>,
+    /// Notes going in, converted from the engine's own note type.
+    events_in: Vec<Event>,
+    /// Notes coming out.
+    events_out: EventList,
+}
+
+impl Scratch {
+    fn new() -> Self {
+        Self {
+            inputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
+            outputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
+            events_in: Vec::with_capacity(ronin_host::device::MAX_BLOCK_EVENTS),
+            events_out: EventList::new(),
+        }
+    }
+}
 
 /// ⛔⛔ **A HOSTED PLUGIN, AS THE RENDER GRAPH SEES IT.**
 ///
@@ -51,10 +124,9 @@ pub type VoiceMap = Mutex<HashMap<DeviceId, Arc<VoiceCell>>>;
 /// a 2.6 ms budget, and it is the failure that only shows up on the machine with
 /// the slowest allocator.
 struct HostedVoice {
-    /// The shared cell. ⚠ Never owned — see [`VoiceCell`].
-    cell: Arc<VoiceCell>,
-    /// What to call it in a `Debug` of the rack.
-    name: String,
+    /// ⛔ **The plugin's shared state — cell, scratch and name.** ⚠ Never
+    /// owned, and never rebuilt: see [`Hosted`].
+    shared: Arc<Hosted>,
     /// ⛔ **The delay the plugin declared**, read once when the plan was built.
     ///
     /// ⚠ Not re-read per block: `latency_samples` is asked while the plan is
@@ -62,33 +134,13 @@ struct HostedVoice {
     /// fresh plan on the next republish. Asking inside the callback would mean
     /// taking the cell to answer a question the graph has already used.
     latency: u32,
-    /// ⛔ **Per-channel f32 scratch**, because the plugin wants `&[&[f32]]` and
-    /// the rack speaks planar `f64`.
-    ///
-    /// ⚠ `CHANNELS` rows, each `MAX_BLOCK_FRAMES` long. Allocated once and
-    /// never grown.
-    inputs: Vec<Vec<f32>>,
-    /// Where the plugin writes. Same shape.
-    outputs: Vec<Vec<f32>>,
-    /// ⛔ Notes going in, converted from the engine's own note type.
-    events_in: Vec<Event>,
-    /// ⛔ Notes coming out — an arpeggiator, a chord device, Freally MIDI
-    /// Master. `EventList::new` allocates its whole capacity up front.
-    events_out: EventList,
 }
 
 impl HostedVoice {
-    /// ⛔ Off the audio thread: this allocates everything the callback needs.
-    fn new(cell: Arc<VoiceCell>, name: String, latency: u32) -> Self {
-        Self {
-            cell,
-            name,
-            latency,
-            inputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
-            outputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
-            events_in: Vec::with_capacity(ronin_host::device::MAX_BLOCK_EVENTS),
-            events_out: EventList::new(),
-        }
+    /// ⛔ **Two pointer clones and a `u32`.** Everything a block needs was
+    /// allocated when the plugin loaded — see [`Hosted`].
+    const fn new(shared: Arc<Hosted>, latency: u32) -> Self {
+        Self { shared, latency }
     }
 }
 
@@ -124,8 +176,23 @@ fn as_event(note: &ronin_dsp::device::TimedNote) -> Option<Event> {
     }
 }
 
+/// ⛔ **The highest note MIDI has.** Anything above it is not a pitch.
+const MAX_KEY: u8 = 127;
+
 /// ⛔ A plugin's event, as the engine's note — the direction TASK-089 records
 /// into a clip.
+///
+/// ⛔⛔ **A KEY ABOVE 127 IS REFUSED, NOT WRAPPED.** ▶ A plugin is untrusted
+/// code and `Event::NoteOn::key` is a `u8`, so it can be 200. `capture::pack`
+/// stores a note in seven bits and `unpack` masks with `& 0x7F` — so 200 came
+/// back as **72** and landed in the producer's clip as a wrong note, silently.
+/// ⚠ `notes::NoteEvent::on` has clamped to `MAX_PITCH` since it was written;
+/// this seam did not. Found by `/simplify`'s reuse pass, which noticed the two
+/// types were identical *except* for the clamp.
+///
+/// ⛔ **Dropped rather than clamped**, because a note nobody asked for at pitch
+/// 127 is as wrong as one at 72 — and out-of-range is a plugin misbehaving,
+/// which is a thing to ignore rather than to guess at.
 fn as_note(event: &Event) -> Option<ronin_dsp::device::TimedNote> {
     #[allow(clippy::cast_possible_truncation)]
     match *event {
@@ -134,7 +201,7 @@ fn as_note(event: &Event) -> Option<ronin_dsp::device::TimedNote> {
             key,
             velocity,
             ..
-        } => Some(ronin_dsp::device::TimedNote {
+        } if key <= MAX_KEY => Some(ronin_dsp::device::TimedNote {
             frame: sample_offset,
             message: ronin_dsp::device::NoteMessage::On {
                 note: key,
@@ -143,7 +210,7 @@ fn as_note(event: &Event) -> Option<ronin_dsp::device::TimedNote> {
         }),
         Event::NoteOff {
             sample_offset, key, ..
-        } => Some(ronin_dsp::device::TimedNote {
+        } if key <= MAX_KEY => Some(ronin_dsp::device::TimedNote {
             frame: sample_offset,
             // ⚠ The release velocity is dropped, because there is nowhere in
             // Ronin's note type to keep it. See `as_event` for the other end.
@@ -191,11 +258,22 @@ impl ForeignDevice for HostedVoice {
             return;
         }
 
+        // ⛔ **`try_lock`, never `lock`** — the same argument `VoiceCell::with`
+        // makes, and for the same reason. ⚠ Two plans can hold this at once (the
+        // retiring one and the live one) and only one is ever rendering, so the
+        // only contention is the install/remove window. A block of silence there
+        // is the honest answer; waiting is not.
+        let Ok(mut scratch) = self.shared.scratch.try_lock() else {
+            samples.fill(0.0);
+            return;
+        };
+        let scratch = &mut *scratch;
+
         // ── The engine's planar f64 becomes the plugin's per-channel f32 ────
         //
         // ⚠ A no-op at zero frames, which is exactly right: a note device is
         // given no audio and the loop below runs no iterations.
-        for (lane, row) in self.inputs.iter_mut().enumerate() {
+        for (lane, row) in scratch.inputs.iter_mut().enumerate() {
             for frame in 0..frames {
                 #[allow(clippy::cast_possible_truncation)]
                 {
@@ -204,15 +282,15 @@ impl ForeignDevice for HostedVoice {
             }
         }
 
-        self.events_in.clear();
-        self.events_in.extend(notes.iter().filter_map(as_event));
-        self.events_out.clear();
+        scratch.events_in.clear();
+        scratch.events_in.extend(notes.iter().filter_map(as_event));
+        scratch.events_out.clear();
 
         // ⚠ **Stack arrays, not `Vec`s.** `CHANNELS` is a constant, so the
         // slice-of-slices a `ProcessBlock` wants is built on the stack — which
         // is what keeps this function allocation-free.
-        let (first_in, rest_in) = self.inputs.split_at_mut(1);
-        let (first_out, rest_out) = self.outputs.split_at_mut(1);
+        let (first_in, rest_in) = scratch.inputs.split_at_mut(1);
+        let (first_out, rest_out) = scratch.outputs.split_at_mut(1);
         let inputs: [&[f32]; CHANNELS] = [&first_in[0][..frames], &rest_in[0][..frames]];
         let mut outputs: [&mut [f32]; CHANNELS] =
             [&mut first_out[0][..frames], &mut rest_out[0][..frames]];
@@ -221,8 +299,8 @@ impl ForeignDevice for HostedVoice {
             frames,
             inputs: &inputs,
             outputs: &mut outputs,
-            events_in: &self.events_in,
-            events_out: &mut self.events_out,
+            events_in: &scratch.events_in,
+            events_out: &mut scratch.events_out,
             transport: TransportInfo {
                 playing: context.rolling,
                 recording: false,
@@ -249,7 +327,11 @@ impl ForeignDevice for HostedVoice {
 
         // ⛔ **`with`, so a UI thread loading a plugin cannot stall the audio
         // callback** — see `VoiceCell::with`.
-        let rendered = self.cell.with(|voice| voice.process(&mut block)).is_some();
+        let rendered = self
+            .shared
+            .cell
+            .with(|voice| voice.process(&mut block))
+            .is_some();
 
         if !rendered {
             samples.fill(0.0);
@@ -257,7 +339,7 @@ impl ForeignDevice for HostedVoice {
         }
 
         // ⚠ Also a no-op at zero frames — see the guard above.
-        for (lane, row) in self.outputs.iter().enumerate() {
+        for (lane, row) in scratch.outputs.iter().enumerate() {
             for frame in 0..frames {
                 samples[lane * frames + frame] = f64::from(row[frame]);
             }
@@ -280,7 +362,8 @@ impl ForeignDevice for HostedVoice {
         // nobody can explain.
         let room = events_out.capacity().saturating_sub(events_out.len());
         events_out.extend(
-            self.events_out
+            scratch
+                .events_out
                 .as_slice()
                 .iter()
                 .filter_map(as_note)
@@ -293,7 +376,7 @@ impl ForeignDevice for HostedVoice {
     }
 
     fn name(&self) -> &str {
-        &self.name
+        &self.shared.name
     }
 }
 
@@ -310,7 +393,7 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
     fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn ForeignDevice>> {
         let id = DeviceId::from_bytes(key);
         let map = self.voices.lock().ok()?;
-        let cell = map.get(&id)?;
+        let shared = map.get(&id)?;
         // ⛔ **Not loaded is a real answer**, not a failure: a `.ronin` file
         // opened on a machine without this plugin plays with that device silent
         // and its recorded latency still keeping the track aligned. See
@@ -321,15 +404,11 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
         // which this function turns into a missing-plugin placeholder: a plugin
         // flickering out of the mix on the 50 Hz automation rebuild, with no
         // fault reported anywhere. ⚠ Found by `/simplify`.
-        let latency = cell.latency_samples()?;
-        Some(Box::new(HostedVoice::new(
-            Arc::clone(cell),
-            // ⚠ The plan does not carry the plugin's name, and asking the
-            // project for it here would mean holding two locks at once. The
-            // device id is enough to find it in a crash report.
-            format!("hosted {id}"),
-            latency,
-        )))
+        let latency = shared.cell.latency_samples()?;
+        // ⛔ **Two pointer clones and a `u32`.** This used to allocate ~128 kB of
+        // scratch and `format!` a name **per plugin, per plan rebuild** — fifty
+        // times a second while the transport rolls. See `Hosted`.
+        Some(Box::new(HostedVoice::new(Arc::clone(shared), latency)))
     }
 }
 
@@ -341,9 +420,9 @@ mod tests {
 
     use super::*;
 
-    /// A cell with nothing in it — the missing-plugin state.
+    /// A plugin whose cell is empty — the missing-plugin state.
     fn empty() -> HostedVoice {
-        HostedVoice::new(Arc::new(VoiceCell::new()), "Stub".to_owned(), 0)
+        HostedVoice::new(Arc::new(Hosted::new("Stub".to_owned())), 0)
     }
 
     /// ⛔⛔ **A NOTE DEVICE IS GIVEN NO AUDIO, AND THAT IS NOT AN ERROR.**
@@ -418,6 +497,84 @@ mod tests {
             "the adapter refuses a block with no audio again — `process_note_chain` passes an \
              empty sample slice, so every hosted MIDI effect would pass its notes through \
              unchanged"
+        );
+    }
+
+    /// ⛔⛔ **A KEY A PLUGIN INVENTED DOES NOT BECOME A DIFFERENT NOTE.**
+    ///
+    /// ▶ **`Event::NoteOn::key` is a `u8` and a plugin is untrusted code.**
+    /// `capture::pack` stores a note in seven bits and `unpack` masks with
+    /// `& 0x7F`, so **200 came back as 72** and landed in the producer's clip as
+    /// a wrong note with nothing said. ⚠ Found by `/simplify`'s reuse pass,
+    /// which noticed `notes::NoteEvent::on` clamps and this seam did not.
+    #[test]
+    fn a_key_above_127_is_refused_rather_than_wrapped() {
+        // ⚠ The presence half: a legal key comes through.
+        assert!(as_note(&Event::NoteOn {
+            sample_offset: 0,
+            channel: 0,
+            key: 127,
+            velocity: 1.0,
+        })
+        .is_some());
+
+        for key in [128_u8, 200, 255] {
+            assert!(
+                as_note(&Event::NoteOn {
+                    sample_offset: 0,
+                    channel: 0,
+                    key,
+                    velocity: 1.0,
+                })
+                .is_none(),
+                "key {key} was accepted, and it would be recorded as {} instead",
+                key & 0x7F
+            );
+            assert!(
+                as_note(&Event::NoteOff {
+                    sample_offset: 0,
+                    channel: 0,
+                    key,
+                    velocity: 0.0,
+                })
+                .is_none(),
+                "a note-off for key {key} was accepted"
+            );
+        }
+    }
+
+    /// ⛔⛔ **REBUILDING A PLAN CLONES POINTERS AND ALLOCATES NOTHING.**
+    ///
+    /// ▶ **`VoiceCell` exists for exactly this promise** — *"a render plan is
+    /// rebuilt on every fader move and the plugin must survive that"* — and
+    /// `HostedVoices::take` broke it by building a fresh `HostedVoice` each
+    /// time: two 64 kB f32 buffers, two 512-entry event lists and a `format!`,
+    /// per plugin. ⚠ The automation sweep republishes **fifty times a second
+    /// while the transport rolls**; ten plugins was ~64 MB/s of churn. ⛔ Found
+    /// by `/simplify` and `/code-review`, independently.
+    ///
+    /// ⚠ **`Arc::strong_count` is the observable**: a `take` that allocated a
+    /// new scratch would not raise it.
+    #[test]
+    fn taking_a_voice_for_a_new_plan_shares_the_scratch() {
+        let shared = Arc::new(Hosted::new("Stub".to_owned()));
+        let before = Arc::strong_count(&shared);
+
+        // Three plans, as three fader moves would build.
+        let plans: Vec<HostedVoice> = (0..3)
+            .map(|_| HostedVoice::new(Arc::clone(&shared), 0))
+            .collect();
+
+        assert_eq!(
+            Arc::strong_count(&shared),
+            before + 3,
+            "each plan built its own scratch instead of sharing one"
+        );
+        drop(plans);
+        assert_eq!(
+            Arc::strong_count(&shared),
+            before,
+            "a retired plan did not let go of the plugin"
         );
     }
 

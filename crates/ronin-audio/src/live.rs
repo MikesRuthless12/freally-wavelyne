@@ -57,7 +57,7 @@ pub const MAX_PENDING: usize = 256;
 ///
 /// ⚠ **Zero is "nothing", not "note 0 off"**, so an untouched slot cannot be
 /// mistaken for an event. The tag starts at one.
-const fn pack(message: Message) -> u32 {
+pub(crate) const fn pack(message: Message) -> u32 {
     match message {
         Message::NoteOn { note, velocity } => 1 | ((note as u32) << 8) | ((velocity as u32) << 16),
         Message::NoteOff { note, velocity } => 2 | ((note as u32) << 8) | ((velocity as u32) << 16),
@@ -69,7 +69,7 @@ const fn pack(message: Message) -> u32 {
 }
 
 /// The inverse of [`pack`], or `None` for an empty slot.
-const fn unpack(word: u32) -> Option<Message> {
+pub(crate) const fn unpack(word: u32) -> Option<Message> {
     let note = ((word >> 8) & 0x7F) as u8;
     let velocity = ((word >> 16) & 0x7F) as u8;
     match word & 0xFF {

@@ -49,31 +49,14 @@ pub struct CapturedNote {
     pub message: Message,
 }
 
-/// The message as one word, or `0` for something that is not a note.
+/// ⛔⛔ **THE ENCODING IS `live`'s, NOT A SECOND COPY.**
 ///
-/// ⚠ The same packing [`crate::live`] uses, and for the same reason: an
-/// `AtomicU32` slot needs no `unsafe` and no lock.
-const fn pack(message: Message) -> u32 {
-    match message {
-        Message::NoteOn { note, velocity } => 1 | ((note as u32) << 8) | ((velocity as u32) << 16),
-        Message::NoteOff { note, velocity } => 2 | ((note as u32) << 8) | ((velocity as u32) << 16),
-        // ⚠ Control changes and pitch bend are not notes and do not belong in a
-        // note capture. ⛔ Refused at `push` rather than packed to a tag nothing
-        // reads — the same decision `live::pack` makes.
-        _ => 0,
-    }
-}
-
-/// The inverse of [`pack`], or `None` for an empty slot.
-const fn unpack(word: u32) -> Option<Message> {
-    let note = ((word >> 8) & 0x7F) as u8;
-    let velocity = ((word >> 16) & 0x7F) as u8;
-    match word & 0xFF {
-        1 => Some(Message::NoteOn { note, velocity }),
-        2 => Some(Message::NoteOff { note, velocity }),
-        _ => None,
-    }
-}
+/// ▶ **This file arrived with a character-for-character duplicate** of
+/// `live::pack` and `live::unpack` — 21 lines, same tags, same shifts — which
+/// would have been the **third** encoding of `Message` in one crate. `midi.rs`
+/// already says why that is wrong: *"one encoding, so an instrument has one
+/// input rather than two that can disagree."* ⚠ Found by `/simplify`.
+use crate::live::{pack, unpack};
 
 /// One slot: a position and a packed message.
 #[derive(Debug)]
