@@ -15,7 +15,7 @@
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{ChainSlot, ChannelKind, Mixer, NoVoices, StockSlot};
 use ronin_audio::notes::{NoteBank, NoteEvent};
 
 // ⚠ Workspace dependencies this test does not use.
@@ -58,7 +58,7 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
     );
     strip.notes_chain = note_chain;
 
-    let Ok(mut plan) = mixer.to_graph(MAX_BLOCK_FRAMES) else {
+    let Ok(mut plan) = mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
 

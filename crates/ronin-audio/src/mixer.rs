@@ -221,15 +221,6 @@ impl From<HostedSlot> for ChainSlot {
 }
 
 impl ChainSlot {
-    /// The hosted device's key, if this is one.
-    #[must_use]
-    pub fn hosted_key(&self) -> Option<[u8; 16]> {
-        match self {
-            Self::Stock(_) => None,
-            Self::Hosted(slot) => Some(slot.key),
-        }
-    }
-
     /// ⛔ **What this slot costs when it is NOT rendered**, in frames.
     ///
     /// ⚠ Zero for a stock device: one this build does not have is not delayed
@@ -996,49 +987,34 @@ impl Mixer {
         }
     }
 
-    /// Builds a render plan from the current routing, **with no hosted
-    /// plugins in it**.
+    /// ⛔⛔ **THE RENDER PLAN — AND THE VOICES ARE NOT OPTIONAL.**
     ///
     /// ⛔ **Every channel reaches its parent exactly once**, so the tree shape
     /// is what prevents double-summing rather than a rule this function has to
     /// remember. A **send** is the only other way a signal reaches a second
     /// place, and it is explicit, gain-controlled and cycle-checked.
     ///
-    /// ⛔⛔ **EVERY HOSTED PLUGIN BECOMES A MISSING-PLUGIN PLACEHOLDER**, with
-    /// its recorded latency still counted. ⚠ That is the right answer for a
-    /// bounce, an offline render, or a test — callers that own no plugins — and
-    /// it is **silently wrong for the shipped application**, which does.
+    /// ⛔⛔ **THERE WAS A SECOND DOOR HERE FOR ABOUT SIX HOURS, AND IT HAD
+    /// ALREADY CLAIMED A VICTIM.** `to_graph(max_frames)` defaulted the supplier
+    /// to [`NoVoices`], which renders every hosted plugin as a missing-plugin
+    /// placeholder — documented as "right for a bounce, an offline render, or a
+    /// test". ▶ **`ronin_app::bounce::render` called it**, so every export and
+    /// every stem a producer bounced came out **without the plugins they mixed
+    /// with**. That is the exact defect TASK-088D exists to fix, relocated to
+    /// the export path, and the gate could not see it: it read `main.rs` of one
+    /// crate and counted substrings.
     ///
-    /// ▶ **The application calls [`Self::to_graph_hosting`]**, and
-    /// `src-tauri/tests/the_app_hosts_its_plugins.rs` refuses to let this
-    /// function appear in that binary at all. Without that gate the two form a
-    /// mechanism and a caller that quietly picked the wrong half, which is the
-    /// defect TASK-088D was written to fix.
+    /// ⚠ **So the parameter is required.** A caller that genuinely owns no
+    /// plugins writes `&mut NoVoices` and says so **at the call site**, where a
+    /// reviewer reads it — which is the whole difference between a default and a
+    /// decision. ⛔ Found by `/simplify`.
     ///
     /// # Errors
     /// Anything [`GraphBuilder::build`] can raise, plus [`BuildError::Cycle`]
     /// when the routing itself is circular — which only a corrupt file can be,
-    /// because both gestures refuse it.
-    pub fn to_graph(&self, max_frames: usize) -> Result<RenderPlan, BuildError> {
-        self.to_graph_hosting(max_frames, &mut NoVoices)
-    }
-
-    /// ⛔⛔ **THE SAME PLAN, WITH THE HOSTED PLUGINS IN IT.**
-    ///
-    /// ▶ **This is the function the shipped application must call**, and
-    /// [`Self::to_graph`] is the one every test and every bounce calls. ⚠ The
-    /// difference is not cosmetic: `to_graph` renders a hosted plugin as a
-    /// missing-plugin placeholder, which is correct for a caller that owns no
-    /// plugins and **silently wrong** for one that does.
-    ///
-    /// ⛔ **`src-tauri/tests/the_app_hosts_its_plugins.rs` asserts the
-    /// application calls THIS one.** Without that gate the pair is a mechanism
-    /// and a caller that quietly picked the wrong half — which is the defect
-    /// this whole task exists to fix, reintroduced one level up.
-    ///
-    /// # Errors
-    /// The same as [`Self::to_graph`].
-    pub fn to_graph_hosting(
+    /// because both gestures refuse it. ⚠ A **note** routing cycle is refused by
+    /// the same pass; see [`Channel::notes_from`].
+    pub fn to_graph(
         &self,
         max_frames: usize,
         voices: &mut dyn Voices,
@@ -1477,7 +1453,7 @@ mod tests {
         mixer.get_mut(kick).expect("kick").device_latency = 512;
         let _ = bass;
 
-        let plan = mixer.to_graph(128).expect("builds");
+        let plan = mixer.to_graph(128, &mut NoVoices).expect("builds");
         let delays: Vec<u32> = plan
             .steps()
             .iter()
@@ -1498,7 +1474,7 @@ mod tests {
         // node per input per channel would be paid for in every ordinary
         // session, which is nearly all of them.
         let (mixer, _drums, _kick, _snare, _bass) = session();
-        let plan = mixer.to_graph(128).expect("builds");
+        let plan = mixer.to_graph(128, &mut NoVoices).expect("builds");
         assert!(
             !plan
                 .steps()
@@ -1528,7 +1504,7 @@ mod tests {
             .expect("the send routes");
         mixer.add_send(drums, send(reverb)).expect("routes");
 
-        let plan = mixer.to_graph(128).expect("builds");
+        let plan = mixer.to_graph(128, &mut NoVoices).expect("builds");
         assert!(
             plan.steps()
                 .iter()
@@ -1754,7 +1730,7 @@ mod tests {
         // master through the group and not also directly. Counting the paths in
         // the built plan is what proves the tree shape held.
         let (mixer, _drums, kick, _snare, _bass) = session();
-        let plan = mixer.to_graph(64).expect("builds");
+        let plan = mixer.to_graph(64, &mut NoVoices).expect("builds");
 
         // Every fader node has exactly one consumer, so the total number of
         // edges is one less than the node count for the tree part.
@@ -1770,7 +1746,7 @@ mod tests {
         mixer2.get_mut(track).expect("exists").input = Some(0);
         mixer2.get_mut(track).expect("exists").monitor = true;
 
-        let mut plan2 = mixer2.to_graph(4).expect("builds");
+        let mut plan2 = mixer2.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
         plan2.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -1793,7 +1769,7 @@ mod tests {
         mixer.get_mut(track).expect("exists").monitor = true;
         mixer.get_mut(track).expect("exists").gain_db = -6.0206;
 
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -1817,7 +1793,7 @@ mod tests {
         mixer.get_mut(track).expect("exists").monitor = true;
         mixer.get_mut(track).expect("exists").mute = true;
 
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [9.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -1846,7 +1822,7 @@ mod tests {
 
     /// What comes out of the left channel for a block of ones.
     fn render_left(mixer: &Mixer) -> f32 {
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -2073,7 +2049,7 @@ mod tests {
             pre_fader: false,
         });
         assert!(
-            matches!(mixer.to_graph(64), Err(BuildError::Cycle(_))),
+            matches!(mixer.to_graph(64, &mut NoVoices), Err(BuildError::Cycle(_))),
             "a forged send loop must be an error, not a hang"
         );
     }
@@ -2100,7 +2076,7 @@ mod tests {
         }
 
         let started = std::time::Instant::now();
-        let plan = mixer.to_graph(512).expect("builds");
+        let plan = mixer.to_graph(512, &mut NoVoices).expect("builds");
         let elapsed = started.elapsed();
 
         println!(
@@ -2168,7 +2144,7 @@ mod tests {
         let track = mixer.add(ChannelKind::Track, "Vocal");
         mixer.get_mut(track).expect("exists").player = Some(0);
 
-        let mut plan = mixer.to_graph(64).expect("builds");
+        let mut plan = mixer.to_graph(64, &mut NoVoices).expect("builds");
         plan.set_players(Arc::clone(&bank));
         // ⚠ Rolling: a stopped transport plays no clips, deliberately.
         plan.set_rolling(true);
@@ -2200,7 +2176,7 @@ mod tests {
         let track = mixer.add(ChannelKind::Track, "Vocal");
         mixer.get_mut(track).expect("exists").player = Some(0);
 
-        let mut plan = mixer.to_graph(64).expect("builds");
+        let mut plan = mixer.to_graph(64, &mut NoVoices).expect("builds");
         plan.set_players(Arc::clone(&bank));
         // ⚠ Never told, which is the default and the safe direction.
         let input = [0.0_f32; 64];
@@ -2228,7 +2204,7 @@ mod tests {
         // not a panic and not the previous block.
         let mut mixer = Mixer::new();
         let _ = mixer.add(ChannelKind::Track, "Empty");
-        let mut plan = mixer.to_graph(16).expect("builds");
+        let mut plan = mixer.to_graph(16, &mut NoVoices).expect("builds");
 
         let input = [1.0_f32; 16];
         let mut output = [7.0_f32; 32];
@@ -2256,7 +2232,7 @@ mod tests {
             channel.mute = true;
         }
 
-        let mut plan = mixer.to_graph(32).expect("builds");
+        let mut plan = mixer.to_graph(32, &mut NoVoices).expect("builds");
         plan.set_players(bank);
         plan.set_rolling(true);
         let input = [0.0_f32; 32];
@@ -2276,7 +2252,7 @@ mod tests {
         let track = mixer.add(ChannelKind::Track, "Vocal");
         mixer.get_mut(track).expect("exists").player = Some(0);
 
-        let mut plan = mixer.to_graph(16).expect("builds");
+        let mut plan = mixer.to_graph(16, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 16];
         let mut output = [3.0_f32; 32];
         plan.process(&input, 1, &mut output, 2, 16, &crate::meter::Meters::new(4));
@@ -2297,7 +2273,7 @@ mod tests {
             "monitoring was on by default"
         );
 
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -2314,7 +2290,7 @@ mod tests {
         mixer.get_mut(track).expect("exists").input = Some(0);
         mixer.get_mut(track).expect("exists").monitor = true;
 
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
@@ -2342,7 +2318,7 @@ mod tests {
         }
 
         let meters = crate::meter::Meters::new(4);
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [0.75_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &meters);
@@ -2370,7 +2346,7 @@ mod tests {
             channel.armed = true;
         }
 
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(4));
@@ -2396,7 +2372,7 @@ mod tests {
         }
 
         let meters = crate::meter::Meters::new(4);
-        let mut plan = mixer.to_graph(4).expect("builds");
+        let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
         plan.process(&input, 1, &mut output, 2, 4, &meters);

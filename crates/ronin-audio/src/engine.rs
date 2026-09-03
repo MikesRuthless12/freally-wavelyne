@@ -1402,7 +1402,11 @@ mod tests {
         let track = mixer.add(crate::mixer::ChannelKind::Track, "Guitar");
         mixer.get_mut(track).expect("exists").input = Some(0);
         mixer.get_mut(track).expect("exists").monitor = true;
-        scheduler.publish(Box::new(mixer.to_graph(64).expect("builds")));
+        scheduler.publish(Box::new(
+            mixer
+                .to_graph(64, &mut crate::mixer::NoVoices)
+                .expect("builds"),
+        ));
 
         let meters = Arc::new(Meters::new(8));
         let (timing_scheduler, timing) = schedule::channel();

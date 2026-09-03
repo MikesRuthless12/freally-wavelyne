@@ -83,6 +83,24 @@ voices and the timings were of an instrument with nothing left to render. The
 presence check said `peak <= 0`, which a decayed note passes. It now times 200
 blocks and refuses any row that has fallen below −60 dBFS.
 
+### 4. Does `simd128` help, and does it change the sound?
+
+`RUSTFLAGS="-C target-feature=+simd128"`:
+
+| voices | plain | simd128 | |
+|---|---|---|---|
+| 4 | 0.123 | 0.093 | −25% |
+| 8 | 0.238 | 0.160 | −33% |
+| 12 | 0.304 | 0.219 | −28% |
+
+✅ **A quarter to a third faster, and the module is slightly smaller.**
+
+⛔⛔ **AND IT DOES NOT CHANGE THE OUTPUT AT ALL.** The parity run against a
+`simd128` build is **bit-for-bit identical to the plain one** — 90/256 exact,
+worst gap 2.409e-5 at sample 73, the same sample. ▶ So SIMD is **not** a second
+source of divergence: the `libm` difference above is the whole of it, which
+makes the remedy a single change rather than two.
+
 ## ⛔ What is NOT measured, and it needs a browser
 
 `index.html` + `worklet.js` + `serve.mjs` are written and ready. They compile the
@@ -102,9 +120,6 @@ quantum. ▶ **Expect the browser figure to be worse, not different in kind.**
 
 ## What is still open
 
-- ⛔ **The `simd128` measurement.** § 3 asks for it and these numbers are without
-  it — `-C target-feature=+simd128`. It should improve the voice count and it
-  cannot fix the parity difference.
 - ⛔ **Safari.** Measured on V8 only.
 - ⛔ **The AudioWorklet run**, above.
 

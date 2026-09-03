@@ -177,20 +177,6 @@ impl NoteCapture {
         out
     }
 
-    /// How many notes are waiting.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.head
-            .load(Ordering::Acquire)
-            .wrapping_sub(self.tail.load(Ordering::Acquire))
-    }
-
-    /// Whether none are.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-
     /// ⛔ How many have been lost for want of room, ever.
     ///
     /// ⚠ **Never reset by [`Self::clear`].** A counter that resets each take can
@@ -296,7 +282,7 @@ mod tests {
             at_subtick: 0,
             message: Message::PitchBend { semitones: 0.0 },
         }));
-        assert!(capture.is_empty());
+        assert!(capture.drain().is_empty());
     }
 
     /// ⛔ **CLEARING IS FOR THE START OF A TAKE.**

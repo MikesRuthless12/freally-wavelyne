@@ -54,7 +54,7 @@ use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::live::LiveNotes;
 use ronin_audio::meter::Meters;
 use ronin_audio::midi::Message;
-use ronin_audio::mixer::{ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{ChannelKind, Mixer, NoVoices, StockSlot};
 use ronin_audio::notes::{NoteBank, NoteEvent};
 
 /// The rate everything here runs at.
@@ -107,7 +107,7 @@ fn render(
     rolling: bool,
     blocks: usize,
 ) -> Vec<f32> {
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -274,7 +274,7 @@ fn a_plan_with_no_live_queue_still_renders() {
     // panicked here would take the audio thread with it on the first block of
     // every session.
     let (mixer, _channel) = session();
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };

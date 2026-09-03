@@ -43,44 +43,63 @@
 // whole file's subject.
 #![allow(unsafe_code)]
 
-/// ⛔ **The smallest period this output will really run**, in frames.
+/// ⛔⛔ **EVERY OUTPUT'S SMALLEST PERIOD, IN ONE SWEEP.**
 ///
-/// `None` when the platform will not say, the device is not there, or COM
-/// refuses — every one of which the ladder treats as "unknown" rather than as
-/// "fast".
+/// ▶ **This was `smallest_period(name)`, called once per enumerated device, and
+/// it was O(devices × endpoints).** Each call did its own `CoInitializeEx`,
+/// `CoCreateInstance`, `EnumAudioEndpoints` and property-store walk — so a
+/// machine with eight devices opened the property store up to sixty-four times
+/// to read eight numbers, on the path Settings ▸ Audio hits every time it is
+/// opened.
+///
+/// ⛔ **And it enumerated `eRender` ONLY**, so every *input* device paid a
+/// complete failed sweep that structurally could not match — or, worse, matched
+/// a render endpoint that happened to share its name and was handed **the
+/// output's period**. ⚠ Found by `/simplify`.
+///
+/// ⛔ **It also leaked.** `GetMixFormat` returns a `CoTaskMemAlloc`'d
+/// `WAVEFORMATEX` that was never freed — one leak per output per `enumerate()`.
+///
+/// ⚠ **Keyed by friendly name**, because that is the only identity `cpal` gives
+/// us: its `Device::name()` is this same property.
 #[cfg(target_os = "windows")]
 #[must_use]
-pub fn smallest_period(device_name: &str) -> Option<u32> {
-    windows_impl::smallest_period(device_name)
+pub fn output_periods() -> std::collections::HashMap<String, u32> {
+    windows_impl::output_periods()
 }
 
 /// ⛔ **Nothing to ask, off Windows.** See the module header.
 #[cfg(not(target_os = "windows"))]
 #[must_use]
-pub fn smallest_period(_device_name: &str) -> Option<u32> {
-    None
+pub fn output_periods() -> std::collections::HashMap<String, u32> {
+    std::collections::HashMap::new()
 }
 
 #[cfg(target_os = "windows")]
 mod windows_impl {
+    use std::collections::HashMap;
     use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
     use windows::Win32::Media::Audio::{
         eRender, IAudioClient3, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
     };
+
     use windows::Win32::System::Com::{
-        CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ,
+        CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_MULTITHREADED,
+        STGM_READ,
     };
 
-    /// ⛔ **Ask Windows what the engine period really is.**
+    /// ⛔ **Ask Windows what every render endpoint's engine period really is.**
     ///
-    /// ⚠ **Every failure answers `None`**, and that is the whole error policy:
-    /// this is a question whose unknown answer the ladder already handles well.
-    /// A `Result` here would push five COM failure modes into `device.rs`, which
-    /// would do the same thing with all of them.
-    pub fn smallest_period(device_name: &str) -> Option<u32> {
+    /// ⚠ **Every failure answers an empty map or skips one endpoint**, and that
+    /// is the whole error policy: this is a question whose unknown answer the
+    /// ladder already handles well. A `Result` here would push five COM failure
+    /// modes into `device.rs`, which would do the same thing with all of them.
+    pub fn output_periods() -> HashMap<String, u32> {
+        let mut found = HashMap::new();
+
         // ⚠ **`unsafe` because COM is.** Every call below is a C ABI call
         // through a vtable; the safety argument is that each pointer comes from
-        // the call above it and is checked by `ok()?` before use.
+        // the call above it and is checked before use.
         unsafe {
             // ⛔ **Initialising COM here is safe to do more than once.** A
             // second call on an already-initialised thread answers
@@ -89,21 +108,26 @@ mod windows_impl {
             // thread the host already initialised must not make this fail.
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
 
-            let enumerator: IMMDeviceEnumerator =
-                CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()?;
-            let endpoints = enumerator
-                .EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)
-                .ok()?;
-            let count = endpoints.GetCount().ok()?;
+            let Ok(enumerator) =
+                CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            else {
+                return found;
+            };
+            // ⛔ **Render endpoints only**, and the caller asks only about
+            // outputs. An input device has no shared-mode engine period to
+            // report here, and matching one against a render endpoint by name
+            // would hand it somebody else's number.
+            let Ok(endpoints) = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE) else {
+                return found;
+            };
+            let Ok(count) = endpoints.GetCount() else {
+                return found;
+            };
 
             for index in 0..count {
                 let Ok(endpoint) = endpoints.Item(index) else {
                     continue;
                 };
-                // ⚠ **Matched by FRIENDLY NAME**, because that is the only
-                // identity `cpal` gives us — its `Device::name()` is this same
-                // property. Matching by endpoint id would be sturdier and there
-                // is nothing to match it against.
                 let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
                     continue;
                 };
@@ -111,42 +135,54 @@ mod windows_impl {
                     continue;
                 };
                 let name = value.to_string();
-                if name != device_name {
-                    continue;
-                }
 
                 // ⛔⛔ **`IAudioClient3` — Windows 10 1607 and later.** An older
                 // Windows has `IAudioClient` and not this, so `Activate` fails
-                // and the answer is `None`: unknown, which the ladder handles.
-                let client: IAudioClient3 = endpoint.Activate(CLSCTX_ALL, None).ok()?;
-                let format = client.GetMixFormat().ok()?;
+                // and this endpoint is simply absent from the map: unknown,
+                // which the ladder handles.
+                let Ok(client) = endpoint.Activate::<IAudioClient3>(CLSCTX_ALL, None) else {
+                    continue;
+                };
+                let Ok(format) = client.GetMixFormat() else {
+                    continue;
+                };
 
                 let mut default_period = 0_u32;
                 let mut fundamental = 0_u32;
                 let mut minimum = 0_u32;
                 let mut maximum = 0_u32;
-                client
-                    .GetSharedModeEnginePeriod(
-                        format,
-                        &mut default_period,
-                        &mut fundamental,
-                        &mut minimum,
-                        &mut maximum,
-                    )
-                    .ok()?;
+                let asked = client.GetSharedModeEnginePeriod(
+                    format,
+                    &mut default_period,
+                    &mut fundamental,
+                    &mut minimum,
+                    &mut maximum,
+                );
+                // ⛔ **`GetMixFormat` allocates with `CoTaskMemAlloc` and the
+                // caller frees it.** Not freeing it leaked a `WAVEFORMATEX` per
+                // output per call, and this runs every time Settings ▸ Audio is
+                // opened. ⚠ Freed before the `?`-shaped early exit, not after.
+                CoTaskMemFree(Some(format.cast()));
+
+                if asked.is_err() {
+                    continue;
+                }
 
                 // ⚠ **The MINIMUM, which is the question the ladder asks.**
                 // `default_period` is what the engine runs at today and would
                 // report a device as slower than it is; `fundamental` is the
                 // granularity, not a period at all.
                 //
-                // ⛔ **Zero is not an answer.** A driver that reported zero would
+                // ⛔ **Zero is not an answer.** A driver reporting zero would
                 // make `low_latency_threshold` pass trivially and the ladder
                 // would grant a rung nothing can deliver.
-                return (minimum > 0).then_some(minimum);
+                if minimum > 0 {
+                    found.insert(name, minimum);
+                }
             }
-            None
         }
+
+        found
     }
 }
 
@@ -154,44 +190,40 @@ mod windows_impl {
 mod tests {
     use super::*;
 
-    /// ⛔ **A DEVICE THAT IS NOT THERE ANSWERS "UNKNOWN", NOT "FAST".**
+    /// ⛔ **ASKING IS SAFE, AND ANSWERS SOMETHING SHAPED RIGHT.**
     ///
-    /// ▶ **The claim that matters on every platform.** `None` is what the ladder
-    /// treats as *the driver did not say*, and it falls all the way back to
-    /// shared. A name nobody has must never come back as a small period, because
-    /// the failure then arrives as a stream that will not open.
+    /// ⚠ **Not a claim that this machine HAS a device** — CI has none, and a
+    /// gate that needed one would be a gate that only runs here.
     #[test]
-    fn a_device_that_is_not_here_is_unknown() {
-        assert_eq!(
-            smallest_period("no such device, and nobody has one called this"),
-            None
-        );
+    fn every_period_that_is_reported_is_one_that_could_be_run() {
+        for (name, frames) in output_periods() {
+            assert!(frames > 0, "{name} reported a zero period");
+            // ⚠ One second at 192 kHz. Anything past that is not a period, it
+            // is a misread.
+            assert!(frames < 192_000, "{name} reported {frames} frames");
+        }
     }
 
     /// ⚠ Asking twice must answer the same thing, and must not leave COM in a
-    /// state the second call cannot use — `CoInitializeEx` is called per query.
+    /// state the second call cannot use — `CoInitializeEx` runs per sweep.
     #[test]
     fn asking_twice_is_the_same_as_asking_once() {
-        let first = smallest_period("Speakers");
-        let second = smallest_period("Speakers");
+        let first = output_periods();
+        let second = output_periods();
         assert_eq!(first, second);
     }
 
-    /// ⛔ **On a real Windows machine, whatever comes back is USABLE.**
+    /// ⛔ **A DEVICE THAT IS NOT THERE IS ABSENT, NOT FAST.**
     ///
-    /// ⚠ **Not a fixed number** — this runs on whatever hardware the machine
-    /// has, and a gate that expected 128 would fail on a perfectly good
-    /// interface. The claim is the one the ladder depends on: a period that is
-    /// reported is a period that could be run.
+    /// ▶ **The claim that matters on every platform.** A missing entry is what
+    /// the ladder treats as *the driver did not say*, and it falls all the way
+    /// back to shared. A name nobody has must never come back as a small period,
+    /// because the failure then arrives as a stream that will not open.
     #[test]
-    fn a_period_that_is_reported_is_a_period_that_could_be_run() {
-        for device in ["Speakers", "Headphones"] {
-            if let Some(frames) = smallest_period(device) {
-                assert!(frames > 0, "{device} reported a zero period");
-                // ⚠ One second at 192 kHz. Anything past that is not a period,
-                // it is a misread.
-                assert!(frames < 192_000, "{device} reported {frames} frames");
-            }
-        }
+    fn a_device_that_is_not_here_is_absent() {
+        assert_eq!(
+            output_periods().get("no such device, and nobody has one called this"),
+            None
+        );
     }
 }

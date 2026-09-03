@@ -206,7 +206,7 @@ fn run(mixer: &Mixer, keys: Vec<u8>) -> (Vec<u8>, u32) {
         heard: Arc::clone(&heard),
         blocks: Arc::clone(&blocks),
     };
-    let mut plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -322,7 +322,7 @@ fn a_note_routing_cycle_is_refused() {
         heard: Arc::new(Mutex::new(Vec::new())),
         blocks: Arc::new(AtomicU32::new(0)),
     };
-    let built = mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio);
+    let built = mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio);
     assert!(
         built.is_err(),
         "two tracks each taking the other's notes built a plan, which has no order to run in"
@@ -342,14 +342,14 @@ fn a_session_with_no_routing_carries_no_buses() {
         heard: Arc::new(Mutex::new(Vec::new())),
         blocks: Arc::new(AtomicU32::new(0)),
     };
-    let plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
     assert_eq!(plan.note_bus_count(), 0, "an unused route paid for a bus");
 
     let (routed, _, _) = two_tracks(true);
-    let plan = match routed.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let plan = match routed.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -371,7 +371,7 @@ fn a_route_to_a_track_that_is_gone_is_silence() {
         heard: Arc::new(Mutex::new(Vec::new())),
         blocks: Arc::new(AtomicU32::new(0)),
     };
-    let mut plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("a route to a deleted track refused to build: {error:?}"),
     };
@@ -423,7 +423,7 @@ fn what_leaves_the_note_chain_is_published_too() {
         heard: Arc::new(Mutex::new(Vec::new())),
         blocks: Arc::new(AtomicU32::new(0)),
     };
-    let plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -451,7 +451,7 @@ fn record(mixer: &Mixer, writing: bool) -> Vec<u8> {
         heard: Arc::new(Mutex::new(Vec::new())),
         blocks: Arc::new(AtomicU32::new(0)),
     };
-    let mut plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut studio) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };

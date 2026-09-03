@@ -60,6 +60,7 @@ use std::time::Instant;
 use ronin_audio::engine::{render_block, Block, Controls, RecordTap};
 use ronin_audio::graph::{GraphBuilder, NodeKind, PanLaw, RenderPlan};
 use ronin_audio::meter::Meters;
+use ronin_audio::mixer::NoVoices;
 use ronin_audio::record::{Arm, SampleRing};
 use ronin_audio::schedule::{self, AudioSide};
 use ronin_audio::transport::{LoopRegion, Timing, Transport};
@@ -1257,7 +1258,7 @@ fn delivering_notes_allocates_nothing() {
     if let Some(strip) = mixer.get_mut(channel) {
         strip.notes = Some(0);
     }
-    let Ok(mut plan) = mixer.to_graph(512) else {
+    let Ok(mut plan) = mixer.to_graph(512, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
 

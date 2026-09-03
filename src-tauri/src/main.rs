@@ -497,7 +497,7 @@ fn start_playback(app: tauri::AppHandle) {
                             // that rebuilt without the plugins would drop them
                             // out of the mix fifty times a second.
                             mixer
-                                .to_graph_hosting(
+                                .to_graph(
                                     ronin_audio::graph::MAX_BLOCK_FRAMES,
                                     &mut hosting::HostedVoices {
                                         voices: &audio.voices,
@@ -663,7 +663,7 @@ fn start_audio() -> Audio {
                 // stream, so reopening makes a new pair.
                 let (fresh, audio_side) = schedule::channel();
                 if let Ok(mixer) = mixer_for_thread.lock() {
-                    if let Ok(plan) = mixer.to_graph_hosting(
+                    if let Ok(plan) = mixer.to_graph(
                         ronin_audio::graph::MAX_BLOCK_FRAMES,
                         &mut hosting::HostedVoices {
                             voices: &voices_for_thread,
@@ -760,7 +760,7 @@ fn start_audio() -> Audio {
                             mixer.set_sample_rate(f64::from(engine.sample_rate()));
                             if let Ok(slot) = scheduler_for_thread.lock() {
                                 if let Some(scheduler) = slot.as_ref() {
-                                    if let Ok(plan) = mixer.to_graph_hosting(
+                                    if let Ok(plan) = mixer.to_graph(
                                         ronin_audio::graph::MAX_BLOCK_FRAMES,
                                         &mut hosting::HostedVoices {
                                             voices: &voices_for_thread,
@@ -2358,7 +2358,7 @@ fn republish(audio: &Audio) {
         return;
     };
     scheduler.collect();
-    if let Ok(plan) = mixer.to_graph_hosting(
+    if let Ok(plan) = mixer.to_graph(
         ronin_audio::graph::MAX_BLOCK_FRAMES,
         &mut hosting::HostedVoices {
             voices: &audio.voices,

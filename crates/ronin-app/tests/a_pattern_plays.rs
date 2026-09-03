@@ -27,7 +27,7 @@
 //! Phase 7 arrives and finds it empty.
 
 use ronin_app::playback::Playback;
-use ronin_audio::mixer::{ChannelKind, Mixer};
+use ronin_audio::mixer::{ChannelKind, Mixer, NoVoices};
 use ronin_audio::notes::NoteBank;
 use ronin_audio::player::PlayerBank;
 use ronin_audio::transport::SUBTICKS_PER_TICK;
@@ -135,7 +135,7 @@ fn deliver(
     worker.plan_notes(project, &notes, at_subtick, at_subtick + span * 4);
     let _ = players.starved();
 
-    let Ok(mut plan) = mixer.to_graph(256) else {
+    let Ok(mut plan) = mixer.to_graph(256, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
     plan.set_players(std::sync::Arc::new(players));
@@ -410,7 +410,7 @@ fn a_stopped_transport_delivers_nothing() {
     if let Some(strip) = mixer.get_mut(channel) {
         strip.notes = Some(slot);
     }
-    let Ok(mut plan) = mixer.to_graph(256) else {
+    let Ok(mut plan) = mixer.to_graph(256, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
     plan.set_notes(std::sync::Arc::clone(&notes));

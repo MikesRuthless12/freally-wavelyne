@@ -29,7 +29,7 @@
  * why `Channel::monitor` defaults to false in the engine as well.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
@@ -129,8 +129,14 @@ export function ChannelStripView({
   // renders again. React stops it with "Maximum update depth exceeded", which
   // names the symptom and not the cause.
   const strips = useMixer((state) => state.strips);
-  const sources = strips.filter(
-    (other) => other.trackId !== null && other.trackId !== strip.trackId,
+  // ⛔⛔ **MEMOISED, AND IT IS AN O(N²) FIX RATHER THAN A TIDY-UP.** The filter
+  // was in the render body, so every strip filtered the whole roster on every
+  // render: one meter tick over a 200-track session is 40 000 element visits and
+  // 200 new arrays. ⚠ `strips` is reference-stable between store updates, so
+  // this re-runs only when the roster actually changes. Found by `/simplify`.
+  const sources = useMemo(
+    () => strips.filter((other) => other.trackId !== null && other.trackId !== strip.trackId),
+    [strips, strip.trackId],
   );
 
   useEffect(() => {

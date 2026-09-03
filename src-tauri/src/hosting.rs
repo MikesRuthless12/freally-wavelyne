@@ -246,7 +246,25 @@ impl ForeignDevice for HostedVoice {
         // missing consumer: `events_out` was drained from the plugin, carried
         // across the pipe, and dropped because nothing in the engine had
         // anywhere to put it.
-        events_out.extend(self.events_out.as_slice().iter().filter_map(as_note));
+        //
+        // ⛔⛔ **BOUNDED BY THE CALLER'S CAPACITY, AND THAT IS A REAL-TIME
+        // RULE.** ▶ This line was an unbounded `extend`, and the two buffers it
+        // writes into are reserved to 64 (`graph.rs`) and 256 (`rack.rs`) while
+        // `EventList` is bounded at **512** — so a hosted arpeggiator emitting a
+        // dense bar reallocated a `Vec` inside the audio callback. ⚠ Found by
+        // `/simplify`; see `ForeignDevice::process_foreign`, which now says so.
+        //
+        // ⚠ **The remainder is DROPPED, not grown into.** A dropped note is a
+        // thing a producer can be told about; a `malloc` at 2.6 ms is a click
+        // nobody can explain.
+        let room = events_out.capacity().saturating_sub(events_out.len());
+        events_out.extend(
+            self.events_out
+                .as_slice()
+                .iter()
+                .filter_map(as_note)
+                .take(room),
+        );
     }
 
     fn latency_samples(&self) -> u32 {
@@ -276,7 +294,13 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
         // opened on a machine without this plugin plays with that device silent
         // and its recorded latency still keeping the track aligned. See
         // `HostedSlot::latency`.
-        let latency = cell.with(|voice| voice.latency_samples())?;
+        // ⛔ **`latency_samples`, not `with`.** `VoiceCell::with` is the audio
+        // thread's primitive — it drops on contention — and this is the UI
+        // thread. Using it here made a momentarily busy cell answer "no plugin",
+        // which this function turns into a missing-plugin placeholder: a plugin
+        // flickering out of the mix on the 50 Hz automation rebuild, with no
+        // fault reported anywhere. ⚠ Found by `/simplify`.
+        let latency = cell.latency_samples()?;
         Some(Box::new(HostedVoice::new(
             Arc::clone(cell),
             // ⚠ The plan does not carry the plugin's name, and asking the

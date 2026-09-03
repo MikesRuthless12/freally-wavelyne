@@ -311,6 +311,31 @@ impl VoiceCell {
         }
     }
 
+    /// ⛔⛔ **WHAT THIS PLUGIN'S LATENCY IS — FROM OFF THE AUDIO THREAD.**
+    ///
+    /// ▶ **A blocking `lock`, deliberately, and that is the whole point.**
+    /// [`Self::with`] is the audio thread's primitive: it `try_lock`s and
+    /// answers `None` on contention, because a callback must never wait. ⚠ A
+    /// *UI* thread that used it to read a number would silently answer "no
+    /// plugin" the one time the cell happened to be busy — and the caller,
+    /// `HostedVoices::take`, turns `None` into a **missing-plugin
+    /// placeholder**. On a path that rebuilds the plan fifty times a second
+    /// while the transport rolls, that is a plugin flickering out of the mix
+    /// with no fault reported anywhere.
+    ///
+    /// ⛔ **Blocking here is correct**: this thread may wait, and dropping the
+    /// answer is what it must not do. Found by `/simplify`.
+    #[must_use]
+    pub fn latency_samples(&self) -> Option<u32> {
+        match self.voice.lock() {
+            Ok(held) => held.as_ref().map(SandboxVoice::latency_samples),
+            Err(poisoned) => poisoned
+                .into_inner()
+                .as_ref()
+                .map(SandboxVoice::latency_samples),
+        }
+    }
+
     /// Whether there is a voice in it.
     #[must_use]
     pub fn is_loaded(&self) -> bool {

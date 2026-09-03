@@ -955,7 +955,7 @@ impl GraphBuilder {
             // goes through — see `set_capture`.
             capture: None,
             writing: false,
-            emitted: Vec::with_capacity(MAX_BLOCK_NOTES),
+            emitted: Vec::with_capacity(ronin_dsp::device::MAX_BLOCK_NOTES),
             note_chain: core::mem::take(&mut self.note_chain).into_boxed_slice(),
             note_pair: vec![
                 ronin_dsp::device::TimedNote {
@@ -1200,9 +1200,18 @@ pub struct RenderPlan {
     /// ⛔ **Where an instrument's own emitted notes land**, before they are
     /// published to a bus.
     ///
-    /// ⚠ Reserved to `MAX_BLOCK_NOTES` here, off the audio thread — the same
-    /// rule `rack::Slot::Foreign::events` is written under, and for the same
-    /// reason.
+    /// ⛔⛔ **Reserved to `ronin_dsp::device::MAX_BLOCK_NOTES`, which is 256 —
+    /// NOT this module's `MAX_BLOCK_NOTES`, which is 64.**
+    ///
+    /// ▶ **Two constants with one name, and the wrong one was used.** This
+    /// module's is how many events a block drains *from the ring* — what the
+    /// arrangement holds. `ronin_dsp`'s is how many a **device** can be handed
+    /// or can produce. A buffer sized by the first and filled by the second
+    /// reallocates on the audio thread, and `graph.rs:345` already spells the
+    /// distinction out three lines under the constant.
+    ///
+    /// ⚠ Found by `/simplify`. The gate could not have caught it: the stub in
+    /// `rack.rs` emits exactly `MAX_BLOCK_NOTES` and never 512.
     emitted: Vec<ronin_dsp::device::TimedNote>,
     /// ⛔ **The same events, converted for the instrument.** Allocated here for
     /// the same reason, and separate because the two types are deliberately not

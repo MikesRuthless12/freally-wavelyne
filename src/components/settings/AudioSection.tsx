@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { AudioDevices } from '../../bindings/AudioDevices';
 import { callBackend } from '../../lib/backend';
+import { Selector } from '../controls/Selector';
 
 /** ⛔ The three rungs, in the order the ladder tries them. */
 const MODES = ['lowLatencyShared', 'exclusive', 'shared'] as const;
@@ -105,62 +106,48 @@ export function AudioSection() {
     );
   }
 
-  const rate =
-    state.outputs.find((device) => device.name === state.running)?.sampleRates[0] ?? 48000;
+  // ⚠ **Looked up once.** It was found here and again inside the "running" line
+  // below — a small thing, and `/simplify` was right that one lookup reads
+  // better than two that can drift.
+  const open = state.outputs.find((device) => device.name === state.running);
+  const rate = open?.sampleRates[0] ?? 48000;
+  const shown = open ? period(open.minPeriodFrames, rate) : null;
 
   return (
     <div className="ronin-settings-group">
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="audio-device">
-            {t('audio.output')}
-          </label>
-          <span className="ronin-field-description">{t('audio.outputDescription')}</span>
-        </span>
-        <select
-          id="audio-device"
-          value={state.settings.device ?? ''}
-          disabled={busy}
-          data-testid="audio-device"
-          onChange={(event) => {
-            const raw = event.target.value;
-            choose(raw === '' ? null : raw, state.settings.mode);
-          }}
-        >
-          {/* ⚠ Always offered, so a producer can go back to letting the system
-              decide. A picker you cannot back out of is a trap. */}
-          <option value="">{t('audio.systemDefault')}</option>
-          {state.outputs.map((device) => (
-            <option key={device.id} value={device.name}>
-              {device.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* ⛔ **`Selector`, not a hand-rolled `<select>`.** The first draft typed
+          the markup out twice and neither picker carried `className="ronin-select"`
+          — so both skipped the `.ronin-select` rules (hit target, border, radius,
+          surface, disabled opacity) and did not match the theme picker one panel
+          over. ⚠ A visual defect found by `/simplify`'s reuse pass. */}
+      <Selector
+        label={t('audio.output')}
+        description={t('audio.outputDescription')}
+        value={state.settings.device ?? ''}
+        disabled={busy}
+        testId="audio-device"
+        options={[
+          // ⚠ Always offered, so a producer can go back to letting the system
+          // decide. A picker you cannot back out of is a trap.
+          { value: '', label: t('audio.systemDefault') },
+          ...state.outputs.map((device) => ({ value: device.name, label: device.name })),
+        ]}
+        onChange={(chosen) => {
+          choose(chosen === '' ? null : chosen, state.settings.mode);
+        }}
+      />
 
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="audio-mode">
-            {t('audio.mode')}
-          </label>
-          <span className="ronin-field-description">{t('audio.modeDescription')}</span>
-        </span>
-        <select
-          id="audio-mode"
-          value={state.settings.mode}
-          disabled={busy}
-          data-testid="audio-mode"
-          onChange={(event) => {
-            choose(state.settings.device ?? null, event.target.value);
-          }}
-        >
-          {MODES.map((mode) => (
-            <option key={mode} value={mode}>
-              {t(`audio.modes.${mode}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Selector
+        label={t('audio.mode')}
+        description={t('audio.modeDescription')}
+        value={state.settings.mode}
+        disabled={busy}
+        testId="audio-mode"
+        options={MODES.map((mode) => ({ value: mode, label: t(`audio.modes.${mode}`) }))}
+        onChange={(chosen) => {
+          choose(state.settings.device ?? null, chosen);
+        }}
+      />
 
       {/* ⛔ **What was actually GRANTED, and why.** Not what was asked for —
           see the file header. */}
@@ -178,11 +165,7 @@ export function AudioSection() {
       {state.running && (
         <p className="ronin-field-description" data-testid="audio-running">
           {t('audio.running', { device: state.running })}
-          {(() => {
-            const smallest = state.outputs.find((device) => device.name === state.running);
-            const shown = smallest ? period(smallest.minPeriodFrames, rate) : null;
-            return shown === null ? '' : ` · ${t('audio.smallestPeriod', { period: shown })}`;
-          })()}
+          {shown === null ? '' : ` · ${t('audio.smallestPeriod', { period: shown })}`}
         </p>
       )}
 

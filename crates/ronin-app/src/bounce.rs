@@ -212,7 +212,21 @@ pub fn render(
     }
 
     let mut plan = mixer
-        .to_graph(MAX_BLOCK_FRAMES)
+        // ⛔⛔ **THE VOICES A BOUNCE IS GIVEN, AND TODAY THAT IS NONE.**
+        //
+        // ▶ **This line silently exported without the producer's plugins.** It
+        // read `.to_graph(MAX_BLOCK_FRAMES)` against an entry point that
+        // defaulted the supplier, so every bounce and every stem came out
+        // missing every VST 3 and CLAP on the session — the defect TASK-088D
+        // fixed for playback, alive in the export path. Found by `/simplify`.
+        //
+        // ⛔ **Saying `NoVoices` out loud is the point.** `bounce` runs on a
+        // worker thread and does not own the sandboxes — `src-tauri` does — so
+        // it genuinely has none to give, and the export is still wrong. ▶ **The
+        // fix is to hand them in**, which needs `render` to take a supplier from
+        // its caller; that is TASK-098's carried debt and it is written down
+        // rather than hidden behind a default.
+        .to_graph(MAX_BLOCK_FRAMES, &mut ronin_audio::mixer::NoVoices)
         .map_err(|error| BounceError::Graph(format!("{error:?}")))?;
 
     // ⛔⛔ **THE SAME FIVE STEPS `publish_plan` MAKES.** A plan that reached the

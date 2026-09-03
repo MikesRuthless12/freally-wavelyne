@@ -339,6 +339,14 @@ pub fn device_id(host: &str, direction: Direction, name: &str, ordinal: usize) -
 pub fn enumerate() -> DeviceList {
     let mut list = DeviceList::default();
 
+    // ⛔⛔ **ONE COM SWEEP FOR THE WHOLE ENUMERATION** — TASK-097B.
+    //
+    // ▶ **This was one sweep PER DEVICE.** `smallest_period(&name)` did its own
+    // `CoCreateInstance` and property-store walk inside the per-device loop, so
+    // reading eight numbers cost up to sixty-four property-store opens — on the
+    // path Settings ▸ Audio hits every time it opens. ⚠ Found by `/simplify`.
+    let periods = crate::engineperiod::output_periods();
+
     for host_id in cpal::available_hosts() {
         let host_name = host_id.name().to_owned();
         let host = match cpal::host_from_id(host_id) {
@@ -416,8 +424,13 @@ pub fn enumerate() -> DeviceList {
                         .and_then(|configs| configs.into_iter().next().and_then(buffer_range)),
                 };
 
-                // ⛔ Asked BEFORE `name` moves into the struct.
-                let engine_period = crate::engineperiod::smallest_period(&name);
+                // ⛔ Looked up rather than asked — see `engineperiod`. ⚠ Only
+                // for outputs: an input has no shared-mode engine period, and
+                // matching one by name would hand it an output's number.
+                let engine_period = match direction {
+                    Direction::Output => periods.get(&name).copied(),
+                    Direction::Input => None,
+                };
 
                 list.devices.push(DeviceInfo {
                     id: device_id(&host_name, direction, &name, ordinal),

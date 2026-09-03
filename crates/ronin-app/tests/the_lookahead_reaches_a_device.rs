@@ -38,7 +38,7 @@
 //! is the failure this whole file exists to make impossible to ship again.
 
 use ronin_app::mixer::{arrangement_index, Projection};
-use ronin_audio::mixer::Mixer;
+use ronin_audio::mixer::{Mixer, NoVoices};
 use ronin_audio::transport::SUBTICKS_PER_TICK;
 use ronin_project::id::DeviceId;
 use ronin_project::project::{Marker, Project};
@@ -139,7 +139,7 @@ fn render(project: &Project, at_tick: u64, with_index: bool) -> Vec<f32> {
     projection.apply(project, &mut mixer);
     mixer.set_sample_rate(f64::from(RATE));
 
-    let Ok(mut plan) = mixer.to_graph(FRAMES) else {
+    let Ok(mut plan) = mixer.to_graph(FRAMES, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
     if with_index {

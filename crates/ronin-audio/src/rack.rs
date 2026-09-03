@@ -56,6 +56,20 @@ pub trait ForeignDevice: Send {
     /// caller routes or records it. ⛔ It is **cleared by the caller**, not
     /// here — a device that cleared it would silently drop whatever an earlier
     /// device in the same chain had emitted.
+    ///
+    /// ⛔⛔ **AND AN IMPLEMENTATION MUST NOT PUSH PAST `events_out.capacity()`.**
+    /// ▶ **This is a real-time rule, not a style note.** The caller reserved
+    /// that capacity off the audio thread; a `push` past it calls the allocator
+    /// **inside the callback**, which is the one thing this crate may never do.
+    ///
+    /// ⚠ **Found by `/simplify`'s efficiency pass**, and it was live: the only
+    /// implementation extended `events_out` from an `EventList` bounded at
+    /// `ronin_host`'s 512, into a `Vec` the graph had reserved to 64. A hosted
+    /// arpeggiator emitting a dense bar would have reallocated mid-block.
+    ///
+    /// ⛔ **What to do instead of growing it**: stop at the capacity and count
+    /// what would not fit, exactly as `NoteStream::emit` and `EventList::push`
+    /// already do. A dropped note is reportable; a `malloc` at 2.6 ms is not.
     fn process_foreign(
         &mut self,
         samples: &mut [f64],

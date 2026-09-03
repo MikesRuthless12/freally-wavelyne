@@ -24,8 +24,10 @@
 //!
 //! # The rule, stated so a machine can check it
 //!
-//! 1. ⛔ **No `to_graph(` call in `src/`.** Every plan the application builds is
-//!    built hosting.
+//! 1. ⛔ **No plan is built without naming whose plugins.** `to_graph` requires
+//!    a `&mut dyn Voices`; a caller with none writes `&mut NoVoices` where a
+//!    reviewer can see it. ⚠ This rule used to be "no `to_graph(` in
+//!    `src/main.rs`", and it missed `ronin_app::bounce` entirely.
 //! 2. ⛔ **`load_device` installs the loaded plugin's voice** where the graph
 //!    can find it. Loading without installing is a plugin that is running and
 //!    inaudible — the original defect exactly.
@@ -84,28 +86,116 @@ fn body(source: &str, name: &str) -> String {
     rest[..end].to_owned()
 }
 
-/// ⛔⛔ **RULE 1 — EVERY PLAN THIS BINARY BUILDS IS BUILT HOSTING.**
+/// ⛔⛔ **RULE 1 — THE SIGNATURE ENFORCES THIS NOW, NOT A GREP.**
+///
+/// ▶ **This test used to count substrings in `main.rs`, and it MISSED ONE.**
+/// `Mixer::to_graph` had a second, defaulting form that rendered every hosted
+/// plugin as a missing-plugin placeholder, and `ronin_app::bounce::render`
+/// called it — so every export and every stem a producer bounced came out
+/// **without the plugins they mixed with**. That is the defect TASK-088D exists
+/// to fix, alive in the export path, and the gate could not see it: it read one
+/// file of one crate and counted `.to_graph_hosting(`. ⚠ Found by `/simplify`.
+///
+/// ⛔ **`to_graph` now REQUIRES a `&mut dyn Voices`.** A caller that owns no
+/// plugins writes `&mut NoVoices` and says so **at the call site**, where a
+/// reviewer reads it — which is the whole difference between a default and a
+/// decision.
 #[test]
-fn the_application_never_builds_a_plan_without_its_plugins() {
-    let main = production_half(&source("main.rs")).to_owned();
+fn a_plan_cannot_be_built_without_saying_whose_plugins() {
+    let mixer = match fs::read_to_string("../crates/ronin-audio/src/mixer.rs") {
+        Ok(text) => text,
+        Err(error) => panic!("ronin-audio's mixer is where it was: {error}"),
+    };
 
-    // ⚠ **Proves it found something first.** A rename that made every call
-    // vanish would otherwise read as a pass.
-    let hosting = main.matches(".to_graph_hosting(").count();
+    // ⚠ **Proves it found something first.**
     assert!(
-        hosting >= 4,
-        "only {hosting} plan builds host their plugins — there were four, so one has been \
-         lost or renamed"
+        mixer.contains("pub fn to_graph("),
+        "`to_graph` is gone or renamed, so this gate checks nothing"
     );
 
-    // ⛔ The claim. `to_graph_hosting(` contains `to_graph`, so the bare form is
-    // counted by subtracting.
-    let bare = main.matches(".to_graph(").count();
+    // ⛔ The claim: one door, and it takes the supplier.
+    assert!(
+        mixer.contains("voices: &mut dyn Voices,"),
+        "`to_graph` no longer requires a voice supplier — a caller can default it again, and \
+         the last time that was possible every bounce silently exported without the \
+         producer's plugins"
+    );
     assert_eq!(
-        bare, 0,
-        "the application builds {bare} plan(s) with `to_graph`, which renders every hosted \
-         plugin as a missing-plugin placeholder — the producer would see their plugin's window \
-         open and hear the track without it"
+        mixer.matches("pub fn to_graph").count(),
+        1,
+        "there is more than one way to build a render plan again"
+    );
+}
+
+/// ⛔⛔ **AND NO CRATE BUILDS A PLAN WITHOUT NAMING ITS VOICES.**
+///
+/// ⚠ **Every crate, not just this binary.** The defect above lived in
+/// `ronin-app`, which the old gate never opened.
+#[test]
+fn every_plan_built_anywhere_names_its_voices() {
+    let mut checked = 0;
+    let mut bare = Vec::new();
+    let mut stack = vec![
+        std::path::PathBuf::from("../crates"),
+        std::path::PathBuf::from("src"),
+    ];
+
+    while let Some(at) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&at) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            if path.extension().and_then(|extension| extension.to_str()) != Some("rs") {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(&path) else {
+                continue;
+            };
+            let lines: Vec<&str> = text.lines().collect();
+            for (number, line) in lines.iter().enumerate() {
+                // ⚠ **Comments do not build plans.** This gate reported
+                // `bounce.rs` a second time for the comment explaining the very
+                // defect it had just been fixed for.
+                if !line.contains(".to_graph(") || line.trim_start().starts_with("//") {
+                    continue;
+                }
+                checked += 1;
+                // ⚠ **The whole call, not the one line.** rustfmt wraps a long
+                // call across six lines, and a gate that read only the first
+                // would report every wrapped call as bare.
+                let joined = lines[number..lines.len().min(number + 6)].join("");
+                let Some(at) = joined.find(".to_graph(") else {
+                    continue;
+                };
+                // ⛔ **The rule is "a supplier is passed", not "a variable is
+                // called voices".** The first draft of this gate looked for the
+                // word and reported ten false positives that all pass
+                // `&mut studio` — a `Voices` impl with an honest name.
+                let call = &joined[at + ".to_graph(".len()..];
+                let end = call.find(')').unwrap_or(call.len());
+                // ⛔ **A second argument is the rule.** Not "the word voices" —
+                // that reported ten call sites passing `&mut studio`; and not
+                // "`&mut `" either, which reported a helper forwarding a
+                // `&mut dyn Voices` it already holds.
+                if !call[..end].contains(',') {
+                    bare.push(format!("{}:{}", path.display(), number + 1));
+                }
+            }
+        }
+    }
+
+    assert!(
+        checked > 0,
+        "no plan build was found anywhere, so this gate checks nothing"
+    );
+    assert!(
+        bare.is_empty(),
+        "these build a render plan without naming a voice supplier: {bare:?}"
     );
 }
 

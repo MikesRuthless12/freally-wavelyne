@@ -35,7 +35,7 @@ use windows as _;
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{ChannelKind, Mixer, NoVoices, StockSlot};
 use ronin_audio::notes::{NoteBank, NoteEvent};
 
 /// The rate everything here runs at.
@@ -76,7 +76,7 @@ fn bank_with_a_note() -> Arc<NoteBank> {
 
 /// Render `blocks` blocks and answer the master's left output.
 fn render(mixer: &Mixer, bank: &Arc<NoteBank>, blocks: usize) -> Vec<f32> {
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -150,7 +150,7 @@ fn a_stopped_transport_makes_no_sound_from_a_pattern() {
     // transport that drained its notes would play a pattern the playhead is not
     // moving through.
     let mixer = session(Some("crucible"));
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -172,7 +172,7 @@ fn an_instrument_this_build_does_not_have_is_silent_rather_than_broken() {
     // ⚠ A `.ronin` file naming an instrument from a later version, or one of
     // the thirteen that are declared and not written.
     let mixer = session(Some("armory"));
-    let plan = mixer.to_graph(MAX_BLOCK_FRAMES);
+    let plan = mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices);
     assert!(plan.is_ok(), "a missing instrument broke the plan");
     let heard = render(&mixer, &bank_with_a_note(), 20);
     assert_eq!(peak(&heard), 0.0);
@@ -199,7 +199,7 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
         }
         None => panic!("the track went missing"),
     }
-    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };

@@ -22,7 +22,7 @@
 //! ⚠ And it asserts on the **samples**, not on any of the joins.
 
 use ronin_app::playback::Playback;
-use ronin_audio::mixer::{ChannelKind, Mixer};
+use ronin_audio::mixer::{ChannelKind, Mixer, NoVoices};
 use ronin_audio::player::PlayerBank;
 use ronin_project::project::Project;
 use ronin_project::track::{Track, TrackKind};
@@ -183,7 +183,7 @@ fn render_from(project: &Project, track: TrackId, frames: usize, at: u64) -> Vec
         worker.render(&wanted, &bank);
     }
 
-    let Ok(mut plan) = mixer.to_graph(frames) else {
+    let Ok(mut plan) = mixer.to_graph(frames, &mut NoVoices) else {
         panic!("the render plan does not build");
     };
     plan.set_players(std::sync::Arc::new(bank));

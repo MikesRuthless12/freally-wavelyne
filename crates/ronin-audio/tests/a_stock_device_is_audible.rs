@@ -43,7 +43,7 @@ use windows as _;
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{ChainSlot, ChannelKind, Mixer, NoVoices, StockSlot};
 
 /// The rate everything here runs at.
 const RATE: f64 = 48_000.0;
@@ -65,7 +65,7 @@ fn session(chain: Vec<ChainSlot>) -> Mixer {
 
 /// Renders `frames` of `signal` through `mixer` and answers the left output.
 fn render(mixer: &Mixer, signal: &[f32]) -> Vec<f32> {
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -166,7 +166,9 @@ fn the_plan_reports_what_is_in_its_rack() {
         }
         .into(),
     ]);
-    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    let plan = mixer
+        .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
+        .expect("builds");
     assert_eq!(plan.device_type_ids(), ["hilt", "vise"]);
     assert!((plan.sample_rate() - RATE).abs() < f64::EPSILON);
 }
@@ -193,7 +195,9 @@ fn a_declared_device_leaves_the_audio_path_alone_rather_than_silencing_it() {
         params: Vec::new(),
     }
     .into()]);
-    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    let plan = mixer
+        .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
+        .expect("builds");
     assert!(
         plan.device_type_ids().is_empty(),
         "{type_id} is declared and reached the rack"
@@ -208,7 +212,7 @@ fn a_device_name_this_build_does_not_have_is_not_a_broken_plan() {
         params: Vec::new(),
     }
     .into()]);
-    assert!(mixer.to_graph(MAX_BLOCK_FRAMES).is_ok());
+    assert!(mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices).is_ok());
 }
 
 #[test]
@@ -233,7 +237,9 @@ fn a_devices_declared_latency_reaches_the_compensation() {
         .latency_samples();
     assert!(declared > 0, "the fixture device is not latent");
 
-    let plan = mixer.to_graph(MAX_BLOCK_FRAMES).expect("builds");
+    let plan = mixer
+        .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
+        .expect("builds");
     let lines: Vec<u32> = plan
         .steps()
         .iter()
@@ -251,7 +257,7 @@ fn a_devices_declared_latency_reaches_the_compensation() {
 /// Renders `blocks` blocks of a constant `level` and answers the last frame's
 /// left and right output.
 fn steady(mixer: &Mixer, level: f32, blocks: usize) -> (f32, f32) {
-    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };

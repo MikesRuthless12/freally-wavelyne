@@ -35,7 +35,7 @@
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{ChainSlot, ChannelKind, HostedSlot, Mixer, StockSlot, Voices};
+use ronin_audio::mixer::{ChainSlot, ChannelKind, HostedSlot, Mixer, NoVoices, StockSlot, Voices};
 use ronin_audio::rack::ForeignDevice;
 
 // ⚠ An integration test binary links the whole crate's dependency list — see
@@ -150,7 +150,7 @@ fn hosted(latency: u32) -> ChainSlot {
 /// Renders `signal` through `mixer`, with `voices` supplying the plugins, and
 /// answers the left output.
 fn render(mixer: &Mixer, voices: &mut dyn Voices, signal: &[f32]) -> Vec<f32> {
-    let mut plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, voices) {
+    let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, voices) {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
@@ -306,7 +306,7 @@ fn a_plugin_this_machine_does_not_have_is_a_hole_the_signal_passes_through() {
 #[test]
 fn a_missing_plugins_recorded_delay_still_reaches_the_plan() {
     // The same session twice: once with the plugin, once without.
-    let with = match session(vec![hosted(512)]).to_graph_hosting(
+    let with = match session(vec![hosted(512)]).to_graph(
         MAX_BLOCK_FRAMES,
         &mut OnePlugin {
             gain: 1.0,
@@ -316,11 +316,10 @@ fn a_missing_plugins_recorded_delay_still_reaches_the_plan() {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
-    let without =
-        match session(vec![hosted(512)]).to_graph_hosting(MAX_BLOCK_FRAMES, &mut NoPlugins) {
-            Ok(plan) => plan,
-            Err(error) => panic!("the plan did not build: {error:?}"),
-        };
+    let without = match session(vec![hosted(512)]).to_graph(MAX_BLOCK_FRAMES, &mut NoPlugins) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
 
     // ⛔ The claim: the compensation is the same either way. A `Delay` node is
     // what levels this track against the others, and its size is the only
@@ -342,7 +341,7 @@ fn a_missing_plugins_recorded_delay_still_reaches_the_plan() {
 /// come out right for some other reason still fails here.
 #[test]
 fn the_plan_holds_a_foreign_slot() {
-    let plan = match session(vec![hosted(0)]).to_graph_hosting(
+    let plan = match session(vec![hosted(0)]).to_graph(
         MAX_BLOCK_FRAMES,
         &mut OnePlugin {
             gain: 1.0,
@@ -362,7 +361,7 @@ fn the_plan_holds_a_foreign_slot() {
         params: Vec::new(),
     }
     .into()])
-    .to_graph(MAX_BLOCK_FRAMES)
+    .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)
     {
         Ok(plan) => plan,
         Err(error) => panic!("the plan did not build: {error:?}"),
