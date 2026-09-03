@@ -110,3 +110,8 @@ src-tauri/binaries/
 # ⛔ **Nothing to add here.** This block is a note, not a rule — the kits are
 # tracked on purpose. It sits beside the one-shots' entry so the next person to
 # wonder why one is ignored and the other is not finds the answer here.
+
+# ⛔ The web go/no-go spike's build output — TASK-098A. The harness is committed;
+# a 1.2 MB WASM artefact and a `target/` are not.
+web/spike/target/
+web/spike/*.wasm
