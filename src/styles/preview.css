@@ -1,0 +1,490 @@
+/* ⛔⛔ **THE BROWSER'S PREVIEW PLAYER AND FOLDER LIST.**
+ *
+ * ▶ Owner instruction: *"the preview player should be below the File
+ * Explorer"*, with *"a waveform for both instruments and one shots and
+ * samples"*, and *"the background of the waveform should turn a different color
+ * as the sample/one shot plays"*.
+ *
+ * ⚠ **Every colour is a token.** `tokens.contrast.test.ts` walks the tokens and
+ * a literal here would not be walked — which is how a panel ends up unreadable
+ * in one theme and nobody notices until a screenshot sweep. */
+
+/* ⛔⛔ **THE LIST SCROLLS; THE PLAYER IS PINNED.**
+ *
+ * ▶ `.ronin-plugins` was `overflow-y: auto`, so the whole panel scrolled and
+ * the player sat under seventy-five rows. ⚠ **Found by driving the shipped
+ * binary**, not by a test: every unit test renders the component into a jsdom
+ * box with no height, where nothing overflows and everything is "visible". */
+/* ⛔ **THE EXPLORER TAKES MORE OF ITS COLUMN THAN ITS NEIGHBOUR.**
+ *
+ * ▶ `.ronin-column > .ronin-region { flex: 1 }` splits the left column evenly,
+ * which was right when the File Explorer was one list. It now carries a list, a
+ * folder browser and a player, while Generators is still an empty placeholder
+ * — measured on the shipped binary, an even split left the player's waveform
+ * behind the Generators header.
+ *
+ * ⚠ Scoped to this one region rather than changed in `layout.css`, so every
+ * other column keeps the even split it was designed with. */
+.ronin-column > .ronin-region[data-testid='region-explorer'] {
+  flex: 3;
+}
+
+.ronin-plugins {
+  /* ⛔⛔ **`height: 100%` IS THE WHOLE FIX, AND IT TOOK A MEASUREMENT.**
+   *
+   * ▶ `.ronin-region-body` is `flex: 1; overflow: auto` and is a **block**
+   * container, so a flex child inside it is sized by its own content. With
+   * seventy-five rows this panel measured **10 727 px tall in a 1 019 px
+   * window** — the body scrolled it, the panel's own `overflow: hidden` never
+   * engaged, and the player sat nine thousand pixels below the fold.
+   *
+   * ⚠ **Two rebuilds of the shipped binary said "still not there" before I
+   * stopped guessing and asked the DOM for the number.** Reading the CSS was
+   * not enough; the height came from three rules in two files.
+   *
+   * ⚠ Scoped to this panel rather than fixing `.ronin-region-body`, because
+   * every other region is content-scrolled on purpose. */
+  height: 100%;
+  /* ⚠ **`auto`, not `hidden`.** With the list floored below (see
+   * `min-height`) the three parts can add up to more than a short panel, and
+   * `hidden` would put the player out of reach again — the very bug this rule
+   * exists to fix. `auto` scrolls the last few pixels instead. */
+  overflow-y: auto;
+}
+
+.ronin-plugins-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  /* ⛔ **A FLOOR, because the fix for one bug made another.** With the player
+   * pinned, `flex: 1 1 auto` let the list be squeezed to whatever was left —
+   * measured at **32 pixels** in the shipped binary, a sliver showing part of
+   * one row out of seventy-five. ⚠ Below this the panel scrolls instead of the
+   * list shrinking further. */
+  min-height: 7rem;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.ronin-browser,
+.ronin-preview {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  padding: var(--space-2, 0.5rem);
+}
+
+/* ⛔ **The arrows, above everything.** */
+.ronin-browser-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+}
+
+.ronin-browser-arrow {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--text-small, 0.8125rem);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0;
+}
+
+.ronin-browser-arrow:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.ronin-browser-where {
+  /*
+   * ⛔ **It takes the rest of the row.** ⚠ `§ F-35: the seamless stretch`
+   * measures the gap between a `data-fluid-row`'s LAST child and the row's
+   * trailing edge, at eight widths. A label that sits at its text width leaves
+   * that whole gap empty — 129 px at 1280, and more as the window grows.
+   * ⚠ `min-width: 0` with it, or `text-overflow: ellipsis` never triggers:
+   * a flex item will not shrink below its content without it.
+   */
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small, 0.8125rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-browser-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.ronin-browser-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+/* ⛔⛔ **THE ORDINARY ARROW, NOT A CROSSHAIR AND NOT A HAND.**
+ *
+ * ▶ Owner instruction: *"it should let me have the regular mouse to click the
+ * names, not the crossbeam to pick the category i want to go to"*. ⚠ Ableton's
+ * browser rows do the same — a list you navigate is not a hyperlink, and the
+ * crosshair belongs to the waveform below, where a click means a POSITION. */
+.ronin-browser-row {
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  cursor: default;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: var(--text-small, 0.8125rem);
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+  padding: 0.2rem 0.3rem;
+  text-align: left;
+  width: 100%;
+}
+
+.ronin-browser-row:hover {
+  background: var(--color-surface-2);
+}
+
+.ronin-browser-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-browser-count {
+  color: var(--color-text-3);
+  font-size: var(--text-micro, 0.75rem);
+  white-space: nowrap;
+}
+
+.ronin-browser-chevron {
+  color: var(--color-text-3);
+}
+
+/* ⚠ A folder reads as a folder before you click it. */
+.ronin-browser-row[data-kind='folder'] .ronin-browser-name {
+  font-weight: 600;
+}
+
+.ronin-browser-row[data-kind='file'] {
+  color: var(--color-text-2);
+}
+
+.ronin-browser-add {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text);
+  cursor: default;
+  font-size: var(--text-small, 0.8125rem);
+  margin-top: var(--space-1, 0.25rem);
+  padding: 0.2rem 0.4rem;
+}
+
+.ronin-browser-add:hover {
+  border-color: var(--color-primary);
+}
+
+.ronin-browser-add-device,
+.ronin-browser-hear {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text-2);
+  cursor: default;
+  flex: 0 0 auto;
+  font-size: var(--text-micro, 0.75rem);
+  padding: 0.1rem 0.3rem;
+}
+
+.ronin-browser-add-device:hover:not(:disabled),
+.ronin-browser-hear:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.ronin-browser-add-device:disabled {
+  color: var(--color-text-3);
+  opacity: 0.5;
+}
+
+.ronin-browser-note {
+  color: var(--color-text-3);
+  font-size: var(--text-micro, 0.75rem);
+  margin: 0;
+}
+
+.ronin-preview-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+}
+
+.ronin-preview-title {
+  /*
+   * ⛔ **It takes the rest of the row.** ⚠ `§ F-35: the seamless stretch`
+   * measures the gap between a `data-fluid-row`'s LAST child and the row's
+   * trailing edge, at eight widths. A label that sits at its text width leaves
+   * that whole gap empty — 129 px at 1280, and more as the window grows.
+   * ⚠ `min-width: 0` with it, or `text-overflow: ellipsis` never triggers:
+   * a flex item will not shrink below its content without it.
+   */
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-small, 0.8125rem);
+  font-weight: 600;
+  margin: 0;
+  /* ⚠ A device name or a file name, either of which can be long. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⚠ Tabular figures, so the number does not jitter sideways thirty times a
+ * second as its digits change. */
+.ronin-preview-time {
+  color: var(--color-text-2);
+  font-size: var(--text-small, 0.8125rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ⛔ The five samplers cannot sound until a file is in them, and an effect
+ * never can. That is a sentence, toned as a notice rather than a failure. */
+.ronin-preview-refusal {
+  color: var(--color-warning);
+  font-size: var(--text-small, 0.8125rem);
+  margin: 0;
+}
+
+/* ⚠ Inside the strip, centred — where FMM puts its "decoding" note. */
+.ronin-preview-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-3);
+  font-size: var(--text-small, 0.8125rem);
+}
+
+.ronin-preview-wave {
+  position: relative;
+  height: 56px;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+  /* ⚠ The crosshair is the only thing that says "click anywhere to play from
+   * there" before a producer tries it. */
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ronin-preview-wave[data-seekable='false'] {
+  cursor: default;
+}
+
+.ronin-preview-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* ⚠ Pointer events belong to the container, which is what maps a click to a
+   * position; letting the path take them would make the hit depend on whether
+   * the click landed on a loud part of the sample. */
+  pointer-events: none;
+}
+
+/* ⛔ **The played part, clipped rather than redrawn.** `--preview-progress` is
+ * written by React on each polled position, and only this one declaration
+ * changes. */
+.ronin-preview-svg-played {
+  clip-path: inset(0 calc(100% - var(--preview-progress, 0%)) 0 0);
+}
+
+.ronin-preview-outline {
+  fill: var(--color-text-3);
+}
+
+.ronin-preview-outline-played {
+  fill: var(--color-primary);
+}
+
+/* The playhead marker, on the same one variable. */
+.ronin-preview-head {
+  position: absolute;
+  inset-block: 0;
+  left: var(--preview-progress, 0%);
+  width: 1px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+.ronin-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+}
+
+.ronin-preview-button {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--text-small, 0.8125rem);
+  /* ⚠ A square that is at least the pointer target the shell uses everywhere
+   * else. Four of these sit in a row in a narrow panel. */
+  min-height: 1.75rem;
+  min-width: 1.75rem;
+}
+
+.ronin-preview-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+/* ⛔ **A pressed toggle has to look pressed.** The loop button and the two
+ * direction buttons all report state through `aria-pressed`, and a sighted
+ * producer needs the same information the screen reader gets. */
+.ronin-preview-button[aria-pressed='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary-hot);
+  color: var(--color-bg);
+}
+
+.ronin-preview-button:disabled {
+  color: var(--color-text-3);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/*
+ * ⛔ **The selected instrument.** ⚠ A browser you drive with ↑ ↓ → ← has to
+ * show which row the arrows will act on; without this the keyboard works and
+ * looks broken, which is worse than not having it.
+ */
+.ronin-browser-row[data-selected='true'] {
+  background: var(--color-surface-2);
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+/* ⛔⛔ **THE PITCH-MODULATION PILL, AND THE MARK BESIDE EVERY ROW THAT HAS IT.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+ * actually 'filters' the 'pitch modulateable' instruments by a pill just like
+ * 'Freally MIDI Master' does, so that way you know exactly which instruments you
+ * can modulate the pitch within"*.
+ *
+ * ⚠ **Tokens, never hex** (§ 3.2). Every colour below resolves through
+ * `tokens.css`, so the pill and the mark follow the three-state theme without a
+ * second definition per theme — which is how a one-sided edit ships a control
+ * that is invisible in light mode. */
+.ronin-browser-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  margin-bottom: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.ronin-browser-pill {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  /* ⚠ Fully round, which is what makes it read as a *pill* rather than as
+     another of the square buttons in this rail. */
+  border-radius: 999px;
+  color: var(--color-text-2);
+  cursor: default;
+  font: inherit;
+  font-size: var(--text-micro, 0.75rem);
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+
+.ronin-browser-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* ⛔ **Pressed is a state, not a hover.** `aria-pressed` is the source of truth
+ * for both the screen reader and the paint, so the two cannot disagree — a
+ * `data-active` beside it would be a second answer to the same question. */
+.ronin-browser-pill[aria-pressed='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  /* ⚠ **`--color-bg`, which is the idiom this codebase already has** for text
+     on a filled primary — `.ronin-drums-mute[aria-pressed='true']` does exactly
+     this. There is deliberately no `--color-on-primary` token: adding one would
+     be a second answer to a question `--color-bg` already answers correctly in
+     both themes, and `tokens.defined.test.ts` refused the first draft of this
+     rule for referencing one that does not exist. */
+  color: var(--color-bg);
+}
+
+/* ⛔ **The mark is inline SVG and takes the row's colour** — `∿` (U+223F) is
+ * absent from Noto Sans and drew an empty box. ⚠ `flex: 0 0 auto` so it never
+ * competes with the name for width in a 280px rail. */
+.ronin-browser-pitchmod {
+  color: var(--color-text-3);
+  flex: 0 0 auto;
+  height: 0.5rem;
+  width: 1rem;
+}
+
+.ronin-browser-row:hover .ronin-browser-pitchmod,
+.ronin-browser-row[data-selected='true'] .ronin-browser-pitchmod {
+  color: var(--color-primary);
+}
+
+/* ⛔⛔ **A BROWSER ROW IS A CARD YOU ADD TO A LANE.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"ensure that i have UI cards for my plugins
+ * and stock plugins that you can add to lanes for my app"*.
+ *
+ * ⚠ **The rows already carried everything a card needs** — the format badge,
+ * the name, the maker, the audition button and *Add* — and read as a flat list
+ * because nothing separated one from the next. This gives each row the card's
+ * own surface and border, so a producer sees a thing they can pick up rather
+ * than a line of text.
+ *
+ * ⚠ **Not a grid of tiles.** The rail is 280px and the roster is 248 rows long;
+ * a tile grid would show four instruments per screen instead of twenty, and the
+ * thing a producer does here is *scan a list*. Card, not tile. */
+.ronin-browser-list li:has(.ronin-browser-add-device) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin-bottom: var(--space-1);
+  padding: 0.15rem 0.25rem;
+}
+
+.ronin-browser-list li:has(.ronin-browser-add-device):hover {
+  border-color: var(--color-primary);
+}
+
+/* ⚠ The row inside a card must not repeat the card's own hover fill — two
+   surfaces reacting to one pointer reads as a rendering fault. */
+.ronin-browser-list li:has(.ronin-browser-add-device) .ronin-browser-row:hover {
+  background: none;
+}

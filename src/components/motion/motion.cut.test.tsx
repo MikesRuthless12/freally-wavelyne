@@ -100,16 +100,47 @@ describe('§ F-22: one wipe, and only one', () => {
     expect(declaring).toEqual(['styles/motion.css']);
   });
 
-  it('lets no stylesheet but motion.css reach for a wipe', () => {
-    // ⛔ `clip-path` and `mask-image` are how a second wipe gets written. Both
-    // are legitimate elsewhere one day — a waveform clip, a meter mask — and
-    // when that day comes this list grows *with a reason beside it*, which is
-    // the point.
-    const offenders = stylesheets
-      .filter((file) => !file.endsWith(join('styles', 'motion.css')))
+  /**
+   * ⛔ **The stylesheets allowed to clip, and why each one is.**
+   *
+   * ▶ `clip-path` and `mask-image` are how a second wipe gets written. This
+   * list is what the rule here always said would happen — *"legitimate
+   * elsewhere one day — a waveform clip, a meter mask — and when that day comes
+   * this list grows **with a reason beside it**"*. That day came for the
+   * browser's preview player.
+   *
+   * ⚠ **A reason, not a name.** An entry with no sentence beside it is a
+   * suppression, and the next person cannot tell a considered exception from
+   * somebody making a red test go quiet.
+   */
+  const MAY_CLIP: Readonly<Record<string, string>> = {
+    'styles/motion.css': 'the wipe itself',
+    // ⛔ **Not a wipe: a static clip that never animates.** The preview
+    // waveform draws its outline twice and clips the second copy to
+    // `--preview-progress`, so the part already played sits on a different
+    // ground. It changes when the playhead moves and at no other time — no
+    // transition, no keyframe, no duration on it. ⚠ Ported from Freally MIDI
+    // Master, where the same rule and the same clip coexist.
+    'styles/preview.css': 'the played part of the preview waveform',
+  };
+
+  const clipping = (): string[] =>
+    stylesheets
       .filter((file) => /clip-path|mask-image/.test(codeOf(file)))
       .map((file) => relative(SRC, file).replaceAll('\\', '/'));
+
+  it('lets no stylesheet but the listed ones reach for a wipe', () => {
+    const offenders = clipping().filter((name) => MAY_CLIP[name] === undefined);
     expect(offenders, `a second wipe lives here:\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('⛔ every stylesheet allowed to clip still exists and still clips', () => {
+    // ⚠ **A list that outlives its entries is a list nobody trusts.** An
+    // allowance for a file that has since stopped clipping is a hole left open
+    // for whatever lands in it next.
+    const live = new Set(clipping());
+    const stale = Object.keys(MAY_CLIP).filter((name) => !live.has(name));
+    expect(stale, `allowed to clip and no longer does:\n${stale.join('\n')}`).toEqual([]);
   });
 
   it('lets no component animate a wipe inline', () => {

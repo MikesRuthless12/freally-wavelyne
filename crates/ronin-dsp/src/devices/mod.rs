@@ -36,6 +36,7 @@ mod note;
 mod percussion;
 mod resonant;
 mod reverb;
+pub mod sampler;
 mod space;
 mod spectral;
 mod stereo;
@@ -84,6 +85,9 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "rake" => Box::new(note::Rake::new(spec)),
         "turn" => Box::new(note::Turn::new(spec)),
         "approach" => Box::new(note::Approach::new(spec)),
+        "weave" => Box::new(note::Weave::new(spec)),
+        "tread" => Box::new(note::Tread::new(spec)),
+        "revoice" => Box::new(note::Revoice::new(spec)),
         "skin" => Box::new(percussion::Skin::new(spec)),
         "bronze" => Box::new(percussion::Bronze::new(spec)),
         "sideband" => Box::new(percussion::Sideband::new(spec)),
@@ -99,6 +103,18 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "cleave" => Box::new(spectral::Cleave::new(spec)),
         "strand" => Box::new(spectral::Strand::new(spec)),
         "crucible" => Box::new(instrument::Crucible::new(spec)),
+        "flint" => Box::new(instrument::Flint::new(spec)),
+        "hammer" => Box::new(instrument::Hammer::new(spec)),
+        "bench" => Box::new(instrument::Bench::new(spec)),
+        "filings" => Box::new(instrument::Filings::new(spec)),
+        "armory" => Box::new(instrument::Armory::new(spec)),
+        "sift" => Box::new(spectral::Sift::new(spec)),
+        "yield" => Box::new(note::Yield::new(spec)),
+        "press" => Box::new(note::Press::new(spec)),
+        "ply" => Box::new(spectral::Ply::new(spec)),
+        "rein" => Box::new(timeline::Rein::new(spec)),
+        "muster" => Box::new(instrument::Muster::new(spec)),
+        "quiver" => Box::new(instrument::Quiver::new(spec)),
         _ => return None,
     })
 }

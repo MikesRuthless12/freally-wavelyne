@@ -1,0 +1,530 @@
+/**
+ * ⛔⛔ **THE FILE EXPLORER, THE WAY ABLETON'S BROWSER IS SET UP.**
+ *
+ * ▶ Owner instruction: *"it should have a list like Plugins, Instruments, then
+ * a button to Add Folder … you click that folder's name, and it shows only
+ * what's in that folder in the file browser (root folder, subfolders, samples,
+ * midi) … just like Ableton's browser is set up"*, with the arrows above it —
+ * forward into the selected or last folder, back to the categories.
+ *
+ * ⛔ **Places, not one flat list.** The home screen is a short list of things
+ * you navigate *into*, and the folders a producer has added are places too,
+ * drawn by **name** rather than by path.
+ */
+
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  addFolder,
+  forgetFolder,
+  go,
+  goBack,
+  goForward,
+  refreshHome,
+  useBrowser,
+} from '../../state/browser';
+import type { PluginFormat } from '../../bindings/PluginFormat';
+import { addDevice, usePlugins, useRack } from '../../state/plugins';
+import {
+  previewDevice,
+  previewFile,
+  previewSetReverse,
+  setPitchModFilter,
+  usePreview,
+} from '../../state/preview';
+import { useMixer } from '../../state/seam';
+
+/**
+ * ⛔ **What each format is called**, never translated — `VST3` and `CLAP` are
+ * the formats' own names.
+ *
+ * ⚠ **A record rather than a ternary**, so a fourth format is a TypeScript
+ * error here instead of silently rendering as whichever branch loses.
+ */
+const BADGE: Record<PluginFormat, string> = {
+  stock: 'Ronin',
+  vst3: 'VST3',
+  clap: 'CLAP',
+};
+
+/**
+ * ⛔⛔ **THE MARK ON EVERY ROW THAT HAS PITCH MODULATION.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
+ * actually 'filters' the 'pitch modulateable' instruments by a pill just like
+ * 'Freally MIDI Master' does, so that way you know exactly which instruments
+ * you can modulate the pitch within"*.
+ *
+ * ⚠ **The pill is half the answer and this is the other half.** A filter only
+ * helps a producer who already knows to look for one; the mark tells the
+ * producer who is just scrolling. Drawn on the 91 that **have** it rather than
+ * the 157 that do not, because a mark's job is to say what a control will do —
+ * and an absent mark beside an inert knob reads the same way.
+ *
+ * ⛔ **An inline SVG, not a text glyph.** `∿` (U+223F, the sine wave) is
+ * absent from Noto Sans and drew an empty box — the same defect, found the same
+ * way, in the other product. `currentColor` so it follows the row's own colour
+ * into both themes.
+ */
+function PitchModMark({ label }: { label: string }) {
+  return (
+    <svg
+      className="ronin-browser-pitchmod"
+      viewBox="0 0 16 8"
+      role="img"
+      aria-label={label}
+      focusable="false"
+    >
+      <title>{label}</title>
+      <path
+        d="M1 4c1.5-3 3.5-3 5 0s3.5 3 5 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function Browser() {
+  const { t } = useTranslation();
+  const home = useBrowser((store) => store.home);
+  const view = useBrowser((store) => store.view);
+  const devices = useBrowser((store) => store.devices);
+  const listing = useBrowser((store) => store.listing);
+  const back = useBrowser((store) => store.back);
+  const forward = useBrowser((store) => store.forward);
+  const filter = usePreview((store) => store.filter);
+  const pitchMod = usePreview((store) => store.pitchMod);
+
+  // ⛔⛔ **THE SELECTED ROW, AND WHY IT EXISTS.**
+  //
+  // ▶ Owner instruction: *"left arrow plays the instrument backwards and right
+  // arrow plays it forward when you click on it, and you should be able to
+  // select the instrument to be able to do that as well"*.
+  //
+  // ⚠ **The list is a listbox, not a set of buttons.** Clicking a name selects
+  // it; ↑ and ↓ move that selection; → plays it forwards and ← backwards. That
+  // is what makes a browser of a hundred and ninety-seven instruments something
+  // you can work through with one hand.
+  const [selected, setSelected] = useState<string | null>(null);
+  const allPlugins = usePlugins((store) => store.state?.index.plugins);
+  // ⛔⛔ **`Plugins` MEANS SOMEBODY ELSE'S PLUGINS.**
+  //
+  // ▶ The scan index carries Ronin's own seventy-five too — that is the fix
+  // that made the roster reachable at all. Now that they have their own places,
+  // leaving them here would list every one of them twice and make *Plugins* the
+  // only place a producer ever needed. ⚠ Ableton draws the same line.
+  //
+  // ⚠ **Filtered in a memo, not inside the selector.** A selector that builds a
+  // new array on every call returns a different reference each time, and
+  // zustand compares by reference — that is a re-render on every store read.
+  const scanned = useMemo(
+    () => (allPlugins ?? []).filter((plugin) => plugin.descriptor.format !== 'stock'),
+    [allPlugins],
+  );
+  const track = useMixer((store) => store.selected);
+  const cards = useRack((store) => store.view.cards);
+
+  useEffect(() => {
+    void refreshHome();
+  }, []);
+
+  const canBack = back.length > 0;
+  const canForward = forward.length > 0 || (view.kind === 'home' && home.roots.length > 0);
+
+  const where =
+    view.kind === 'home'
+      ? t('browser.categories')
+      : view.kind === 'place'
+        ? t(home.places.find((row) => row.place === view.place)?.labelKey ?? 'browser.categories')
+        : (listing.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '');
+
+  const needle = filter.trim().toLowerCase();
+  /**
+   * ⛔ **Matched against every column a producer might type.**
+   *
+   * ▶ § 1: *"the search index over that column is not optional — it is the only
+   * thing making an evocative name usable, and shipping the names without it
+   * makes the whole set worse than generic ones."* `Vise` is a compressor and
+   * nothing about the word says so, so the line of plain English is searched
+   * too — and so is a plugin's maker, because *"the Valhalla one"* is how a
+   * producer remembers a reverb.
+   */
+  const keep = (...fields: readonly (string | undefined)[]) =>
+    needle === '' || fields.some((field) => (field ?? '').toLowerCase().includes(needle));
+
+  /**
+   * ⛔ **The pitch-mod pill, as a predicate.**
+   *
+   * ⚠ **`null` keeps everything**, which is the unfiltered roster rather than
+   * a third pill somebody has to press. See `state/preview.ts`.
+   */
+  const keepPitchMod = (has: boolean) => pitchMod === null || has === pitchMod;
+
+  /** ⚠ *Add* is only possible with a track selected, and says so when not. */
+  const add = (uid: string) => {
+    if (track === null) return;
+    void addDevice(track, uid, cards.length);
+  };
+
+  return (
+    <section className="ronin-browser" data-testid="browser" aria-label={t('browser.title')}>
+      {/* ⛔ **The arrows, above everything.** */}
+      <header className="ronin-browser-nav" data-fluid-row aria-label={t('browser.title')}>
+        <button
+          type="button"
+          className="ronin-browser-arrow"
+          data-testid="browser-back"
+          disabled={!canBack}
+          aria-label={t('browser.back')}
+          title={t('browser.back')}
+          data-hint={t('hints.browserBack')}
+          onClick={() => void goBack()}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className="ronin-browser-arrow"
+          data-testid="browser-forward"
+          disabled={!canForward}
+          aria-label={t('browser.forward')}
+          title={t('browser.forward')}
+          data-hint={t('hints.browserForward')}
+          onClick={() => void goForward()}
+        >
+          →
+        </button>
+        <span className="ronin-browser-where" data-testid="browser-where">
+          {where}
+        </span>
+      </header>
+
+      {view.kind === 'home' ? (
+        <>
+          <ul className="ronin-browser-list" data-testid="browser-places">
+            {home.places.map((row) => (
+              <li key={row.place}>
+                <button
+                  type="button"
+                  className="ronin-browser-row"
+                  data-testid={`browser-place-${row.place}`}
+                  onClick={() => void go({ kind: 'place', place: row.place })}
+                >
+                  <span className="ronin-browser-name">{t(row.labelKey)}</span>
+                  <span className="ronin-browser-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {/* ⛔ **Add folder, then the folders by NAME below it.** */}
+          <button
+            type="button"
+            className="ronin-browser-add"
+            data-testid="browser-add-folder"
+            data-hint={t('hints.foldersPick')}
+            onClick={() => void addFolder()}
+          >
+            {t('folders.pick')}
+          </button>
+
+          <ul className="ronin-browser-list" data-testid="browser-roots">
+            {home.roots.map((root) => (
+              <li key={root.path}>
+                <button
+                  type="button"
+                  className="ronin-browser-row"
+                  data-testid="browser-root"
+                  // ⚠ The path on the tooltip, for two folders sharing a name.
+                  // The row itself shows the name only.
+                  title={root.path}
+                  onClick={() => void go({ kind: 'folder', path: root.path })}
+                  // ⛔ *"Right-click a folder, or press Delete, to stop browsing
+                  //    it."* Both, because a producer reaches for whichever is
+                  //    nearer.
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    void forgetFolder(root.path);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Delete') {
+                      event.preventDefault();
+                      void forgetFolder(root.path);
+                    }
+                  }}
+                >
+                  <span className="ronin-browser-name">{root.name}</span>
+                  <span className="ronin-browser-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="ronin-browser-note">
+            {home.roots.length > 0 ? t('folders.removeHow') : t('folders.none')}
+          </p>
+        </>
+      ) : view.kind === 'place' && view.place === 'drumPacks' ? (
+        /* ⛔⛔ **THE DRUM PACKS** — owner instruction, 2026-09-02: *"don't forget
+           the 'Drum Packs' and 'Drum One Shots' libraries that 'Freally MIDI
+           Master' has, so that way i can have an actual good 'Drum' library for
+           my app"*.
+
+           ⚠ **One place, and the one-shots are what you get by opening a pack.**
+           A pack IS a folder of one-shots; a second flat list of all 407 would be
+           the same audio under another name, and a producer would have to know
+           which copy of `kick.wav` to reach for.
+
+           ⚠ **A folder row, so everything else is already built.** Clicking one
+           navigates with the same listing, preview, waveform and drag every other
+           folder uses — no second mechanism, and every sample is auditionable the
+           moment the pack opens. */
+        <ul className="ronin-browser-list" data-testid="browser-kits">
+          {home.kits
+            .filter((kit) => keep(kit.name, kit.id))
+            .map((kit) => (
+              <li key={kit.id}>
+                <button
+                  type="button"
+                  className="ronin-browser-row"
+                  data-kind="folder"
+                  data-testid={`browser-kit-${kit.id}`}
+                  title={kit.path}
+                  onClick={() => void go({ kind: 'folder', path: kit.path })}
+                >
+                  <span className="ronin-browser-name">{kit.name}</span>
+                  <span className="ronin-browser-count">{t('kits.pads', { count: kit.pads })}</span>
+                  <span className="ronin-browser-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+        </ul>
+      ) : view.kind === 'place' && view.place === 'plugins' ? (
+        /* ⛔ **The scanner owns this list**, not the registry — a second opinion
+           about what is installed is how a browser disagrees with itself. */
+        scanned.length === 0 ? (
+          /* ⚠ **"Nothing found yet" belongs where the list is**, which is
+             now inside this place rather than at the top of the panel. */
+          <p className="ronin-region-empty" data-testid="plugins-none">
+            {t('plugins.none')}
+          </p>
+        ) : (
+          <ul className="ronin-browser-list" data-testid="browser-plugins">
+            {scanned
+              .filter((plugin) =>
+                keep(
+                  plugin.descriptor.identity.name,
+                  plugin.descriptor.identity.vendor,
+                  plugin.descriptor.whatItIs,
+                ),
+              )
+              .map((plugin) => (
+                <li key={`${plugin.descriptor.format}:${plugin.descriptor.identity.uid}`}>
+                  <span
+                    className="ronin-browser-row"
+                    data-testid={`plugin-${plugin.descriptor.identity.uid}`}
+                  >
+                    {/* ⛔ **The format's own name, from a record rather than a
+                        ternary.** A two-branch expression over a three-variant
+                        type labelled all seventy-five of Ronin's own "CLAP" the
+                        moment they reached a list. */}
+                    <span className="ronin-device-badge" data-format={plugin.descriptor.format}>
+                      {BADGE[plugin.descriptor.format]}
+                    </span>
+                    <span className="ronin-browser-name">{plugin.descriptor.identity.name}</span>
+                    <span className="ronin-browser-count">{plugin.descriptor.identity.vendor}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="ronin-browser-add-device"
+                    data-testid={`plugin-add-${plugin.descriptor.identity.uid}`}
+                    disabled={track === null}
+                    title={track === null ? t('plugins.noTrack') : t('plugins.add')}
+                    onClick={() => add(plugin.descriptor.identity.uid)}
+                  >
+                    {t('plugins.add')}
+                  </button>
+                </li>
+              ))}
+          </ul>
+        )
+      ) : view.kind === 'place' ? (
+        <>
+          {/* ⛔⛔ **THE PITCH-MOD PILL — A FILTER, NEVER A FOLDER.**
+
+              ▶ Owner, 2026-09-02: *"i also want to ensure that this app actually
+              'filters' the 'pitch modulateable' instruments by a pill just like
+              'Freally MIDI Master' does"*.
+
+              ⛔ **Why it cannot be a level of the tree.** The 91/157 split cuts
+              straight through the families — Percussion alone is 11 with and 82
+              without — so foldering it would duplicate most of the tree, and a
+              producer looking for a Marimba would have to know which of two
+              copies of *Percussion* to open.
+
+              ⚠ **Only where there are instruments to narrow.** The Plugins place
+              lists somebody else's plugins, which have no engine to ask, and the
+              effect places have no pitch to modulate — a pill that could only
+              ever say "none of these" is noise. */}
+          {devices.some((device) => device.pitchMod) ? (
+            <div
+              className="ronin-browser-pills"
+              role="group"
+              aria-label={t('browser.pitchModLabel')}
+              data-testid="browser-pitchmod-pills"
+            >
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-any"
+                aria-pressed={pitchMod === null}
+                onClick={() => setPitchModFilter(null)}
+              >
+                {t('browser.pitchModAny')}
+              </button>
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-with"
+                aria-pressed={pitchMod === true}
+                /* ⚠ Pressing the pill that is already down clears it. That is
+                   the other product's gesture, and a producer who has used it
+                   already has it in their hands. */
+                onClick={() => setPitchModFilter(pitchMod === true ? null : true)}
+              >
+                {t('browser.withPitchMod')}
+              </button>
+              <button
+                type="button"
+                className="ronin-browser-pill"
+                data-testid="browser-pitchmod-without"
+                aria-pressed={pitchMod === false}
+                onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
+              >
+                {t('browser.withoutPitchMod')}
+              </button>
+            </div>
+          ) : null}
+          <ul className="ronin-browser-list" data-testid="browser-devices" role="listbox">
+            {devices
+              .filter((device) => keep(device.name, device.whatItIs))
+              .filter((device) => keepPitchMod(device.pitchMod))
+              .map((device) => (
+                <li key={device.typeId}>
+                  <span
+                    className="ronin-browser-row"
+                    data-testid={`browser-device-${device.typeId}`}
+                    title={device.whatItIs}
+                    role="option"
+                    aria-selected={selected === device.typeId}
+                    data-selected={selected === device.typeId ? 'true' : undefined}
+                    tabIndex={0}
+                    onClick={() => setSelected(device.typeId)}
+                    onFocus={() => setSelected(device.typeId)}
+                    onKeyDown={(event) => {
+                      // ⚠ **→ forwards, ← backwards**, on whichever row is
+                      // selected. The direction is set *before* the play, or the
+                      // first press of ← plays the clip forwards and only the
+                      // second one reverses it.
+                      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        const reverse = event.key === 'ArrowLeft';
+                        void previewSetReverse(reverse).then(() =>
+                          previewDevice(device.typeId, device.name, device.needsSample),
+                        );
+                      }
+                    }}
+                  >
+                    <span className="ronin-browser-name">{device.name}</span>
+                    {device.pitchMod ? <PitchModMark label={t('browser.withPitchMod')} /> : null}
+                  </span>
+                  {/* ⛔ **Only where there is something to hear** — an effect has
+                    no voice, and a button that always refuses is noise. ⚠ A
+                    sampler keeps its ▶ because the refusal it gives is a real
+                    answer (*load a sample*) rather than a dead end, but it says
+                    so in `data-can-hear`, so a walkthrough looking for a
+                    waveform picks one that has one. Six of the seventy-five
+                    sound unaided; the rest of the instruments want a file. */}
+                  {device.canHear || device.needsSample ? (
+                    <button
+                      type="button"
+                      className="ronin-browser-hear"
+                      data-can-hear={device.canHear ? 'true' : 'false'}
+                      data-testid={`plugin-preview-${device.typeId}`}
+                      aria-label={t('preview.hear')}
+                      title={t('preview.hear')}
+                      data-hint={t('hints.previewHear')}
+                      onClick={() =>
+                        void previewDevice(device.typeId, device.name, device.needsSample)
+                      }
+                    >
+                      ▶
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="ronin-browser-add-device"
+                    data-testid={`plugin-add-${device.typeId}`}
+                    disabled={track === null}
+                    title={track === null ? t('plugins.noTrack') : t('plugins.add')}
+                    onClick={() => add(device.typeId)}
+                  >
+                    {t('plugins.add')}
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </>
+      ) : (
+        <ul className="ronin-browser-list" data-testid="browser-files">
+          {listing.parent !== null ? (
+            <li>
+              <button
+                type="button"
+                className="ronin-browser-row"
+                data-testid="browser-up"
+                onClick={() => void go({ kind: 'folder', path: listing.parent ?? '' })}
+              >
+                <span className="ronin-browser-name">{t('folders.up')}</span>
+              </button>
+            </li>
+          ) : null}
+          {listing.entries
+            .filter((entry) => keep(entry.name))
+            .map((entry) => (
+              <li key={entry.path}>
+                <button
+                  type="button"
+                  className="ronin-browser-row"
+                  data-kind={entry.isFolder ? 'folder' : 'file'}
+                  data-testid={entry.isFolder ? 'browser-folder' : 'browser-file'}
+                  title={entry.path}
+                  onClick={() => {
+                    void (entry.isFolder
+                      ? go({ kind: 'folder', path: entry.path })
+                      : previewFile(entry.path, entry.name));
+                  }}
+                >
+                  <span className="ronin-browser-name">{entry.name}</span>
+                  {entry.isFolder ? (
+                    <span className="ronin-browser-chevron" aria-hidden="true">
+                      ›
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+        </ul>
+      )}
+    </section>
+  );
+}

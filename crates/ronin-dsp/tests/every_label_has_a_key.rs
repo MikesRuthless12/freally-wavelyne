@@ -1,0 +1,177 @@
+//! ⛔⛔ **The control labels' locale keys** — the half of the localisation that
+//! lives in Rust, and the half that has to be right before a single string is
+//! translated.
+//!
+//! ▶ **Every panel in every language showed English control names**, and the
+//! reason was structural rather than lazy: nothing gave a label a key, so there
+//! was nothing for a catalog to answer. `ParamSpec::label_key` is that key, and
+//! these are the properties a translator is entitled to rely on.
+
+use std::collections::BTreeMap;
+
+use ronin_dsp::device::{key_for, Status};
+use ronin_dsp::registry;
+
+// ⚠ Named rather than the lint weakened — a gate binary has no use for these.
+use ronin_factory as _;
+use ronin_synth as _;
+use serde as _;
+use serde_json as _;
+use thiserror as _;
+use ts_rs as _;
+
+/// Every control label in the roster, with the key it resolves to.
+fn labels() -> BTreeMap<String, Vec<&'static str>> {
+    let mut found: BTreeMap<String, Vec<&'static str>> = BTreeMap::new();
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built)
+    {
+        for param in spec.params {
+            found.entry(param.label_key()).or_default().push(param.name);
+        }
+    }
+    found
+}
+
+#[test]
+fn no_two_different_labels_share_a_key() {
+    // ⛔⛔ **THE ONE THAT WOULD RUIN A TRANSLATION SILENTLY.** Two labels
+    // collapsing to one key means one of them gets the other's translation on
+    // every panel, in every language — and English still reads correctly, so
+    // nothing else in this tree would ever notice.
+    for (key, names) in labels() {
+        let mut distinct: Vec<&str> = names.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        assert_eq!(
+            distinct.len(),
+            1,
+            "{key} is the key for {distinct:?} — two labels, one translation"
+        );
+    }
+}
+
+#[test]
+fn every_label_produces_a_usable_key() {
+    // ⚠ An empty key would resolve to `controls.` and render as that string in
+    // the middle of a panel. A key with a dot in it would split the catalog's
+    // namespace and land somewhere nobody put a string.
+    for (key, names) in labels() {
+        assert!(!key.is_empty(), "{names:?} has no key");
+        assert!(
+            key.chars().all(|c| c.is_ascii_alphanumeric()),
+            "{key} (from {names:?}) is not a plain key"
+        );
+    }
+}
+
+#[test]
+fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
+    // ⛔ **The count the 18 catalogs were authored against.** A device added
+    // with a new label makes this fail rather than shipping one panel control
+    // in English on seventeen translated panels — which is exactly the drift
+    // the catalogs' own parity gate cannot see, because it only compares the
+    // catalogs to each other.
+    //
+    // ⚠ Raise it deliberately, and translate the new label in the same commit.
+    //
+    // ⛔ **This one stays HARD-CODED on purpose, and its sibling does not.**
+    // `the_catalogs_name_every_control`'s count was derived, because there the
+    // number only ever said "eighteen files were read". Here the number IS the
+    // tripwire: its whole job is to stop a session adding a control and shipping
+    // it in English on seventeen translated panels. A derived count would pass
+    // silently and the drift would reach a producer.
+    //
+    // ▶ 319 → 381 on 2026-08-29: `Weave`, `Tread`, `Revoice`, `Flint`, `Hammer`
+    // and `Bench`, whose sixteen pads carry two controls each. All 62 were
+    // translated into all 17 catalogs in the same commit.
+    //
+    // ▶ 383 → 387 on 2026-08-29: `Filings`, whose twelve controls needed four
+    // labels the roster did not already have — `Position`, `Pitch Spray`,
+    // `Pan Spray` and `Window Shape`. Translated in the same commit.
+    //
+    // ▶ 387 → 397 on 2026-08-29: `Armory`, whose nineteen controls needed ten
+    // — the zone map, its two ranges, the round robin, the crossfade, the two
+    // sample-start controls and the filter envelope. Translated in the same
+    // commit.
+    //
+    // ▶ 397 → 402 on 2026-08-29: `Sift`, whose ten controls needed five —
+    // `Learn`, `Reduction`, `Oversubtract`, `Spectral Floor` and `Smoothing`.
+    // Translated in the same commit.
+    //
+    // ▶ 402 → 417 on 2026-08-29: `Yield`, whose seventeen controls needed
+    // fifteen — its eight watch slots and the seven that shape what it does
+    // with what they say. Translated in the same commit.
+    //
+    // ▶ 417 → 434 on 2026-08-29: `Press`, whose twenty controls needed
+    // seventeen — three four-point curves and the five that shape how they are
+    // sent. Translated in the same commit.
+    //
+    // ▶ 434 → 439 on 2026-08-29: `Ply`, whose ten controls needed five — its
+    // `Lookahead` is `Yield`'s, spelled the same way on purpose.
+    //
+    // ▶ 439 → 444 on 2026-08-29: `Rein`, whose ten controls needed five.
+    //
+    // ▶ 444 → 449 on 2026-08-30: `Muster`, whose eleven controls needed five —
+    // its `Engine` is `Crucible`'s and its `Timing Spread` was already there.
+    //
+    // ▶ 449 → 482 on 2026-08-30: `Quiver`, whose thirty-five controls needed
+    // thirty-three — eight chains of four, and the zone fade.
+    // Translated in the same commit.
+    assert_eq!(
+        labels().len(),
+        482,
+        "the roster's control labels changed — translate the new ones and move this number"
+    );
+}
+
+#[test]
+fn the_slug_handles_the_shapes_the_roster_actually_contains() {
+    // ⚠ Every one of these is a real label or option from `registry.rs`, and
+    // each is a different way the slug could have gone wrong.
+    assert_eq!(key_for("Gain"), "gain");
+    assert_eq!(key_for("Low Cut"), "lowCut");
+    assert_eq!(key_for("Band 1 Frequency"), "band1Frequency");
+    assert_eq!(key_for("Pre-Delay"), "preDelay");
+    assert_eq!(key_for("Swap L/R"), "swapLR");
+    assert_eq!(key_for("Odd / Even"), "oddEven");
+    assert_eq!(key_for("Early / Late"), "earlyLate");
+    assert_eq!(key_for("HF Loss"), "hFLoss");
+    // ⚠ `dB` keeps its own capital: the `d` starts a word and the `B` was
+    // already upper, so the key is `12DBOct`. Written out because the first
+    // guess at this assertion was wrong and the slug was right.
+    assert_eq!(key_for("12 dB/oct"), "12DBOct");
+    assert_eq!(key_for("2nd"), "2nd");
+    // ⛔ A leading separator must not capitalise the first letter, and a
+    // trailing one must not leave a word boundary dangling.
+    assert_eq!(key_for("/ mix /"), "mix");
+    assert_eq!(key_for(""), "");
+}
+
+#[test]
+fn two_labels_that_mean_the_same_thing_are_spelled_the_same() {
+    // ⚠ **Not a translation problem — a product one, and it is worth seeing.**
+    // A producer meeting `Look Ahead` on one device and `Lookahead` on the next
+    // learns that Ronin is inconsistent, and each spelling costs a separate
+    // translation in eighteen languages.
+    //
+    // ⛔ Recorded rather than enforced: renaming a control changes what a panel
+    // says, which is a decision with a person behind it. These are the pairs as
+    // they stand.
+    let keys: Vec<String> = labels().into_keys().collect();
+    let flattened: Vec<String> = keys.iter().map(|key| key.to_lowercase()).collect();
+    let mut seen: BTreeMap<&String, usize> = BTreeMap::new();
+    for key in &flattened {
+        *seen.entry(key).or_insert(0) += 1;
+    }
+    let clashes: Vec<&&String> = seen
+        .iter()
+        .filter(|(_, count)| **count > 1)
+        .map(|(key, _)| key)
+        .collect();
+    assert!(
+        clashes.is_empty(),
+        "these differ only in spacing or case: {clashes:?}"
+    );
+}

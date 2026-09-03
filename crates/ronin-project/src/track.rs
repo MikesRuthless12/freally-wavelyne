@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::id::{DeviceId, TrackId};
+use crate::id::{AudioSourceId, DeviceId, TrackId};
 
 /// What a track carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -116,6 +116,23 @@ pub struct Device {
     /// added and did not touch actually is.
     #[serde(default)]
     pub params: Vec<f64>,
+    /// ⛔ **The samples this device is playing**, by
+    /// `ronin_dsp::device::DeviceSpec::samples` slot index.
+    ///
+    /// ▶ **An [`AudioSourceId`], not a path, and that choice carries a lot.**
+    /// The project already knows how to hold audio somebody points at: a source
+    /// carries its content hash, its channel count, its rate, its waveform
+    /// peaks, whether it is embedded in the `.ronin` file — and, ⛔ crucially,
+    /// what to do when the file has MOVED, which is to keep the reference and
+    /// draw it as missing rather than refuse to open the project. A raw path
+    /// here would be a second way to own audio, with none of that, and the
+    /// second one would be the one that loses a producer's kit.
+    ///
+    /// ⚠ **`serde(default)` and short lists are ordinary.** A slot nobody has
+    /// filled is `None` or simply past the end, which is what a sampler a
+    /// producer has just added actually is.
+    #[serde(default)]
+    pub samples: Vec<Option<AudioSourceId>>,
     /// Which preset it is showing, when it knows.
     pub preset_name: Option<String>,
     /// How much delay it introduces, for graph-wide compensation.
@@ -488,6 +505,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }
@@ -515,6 +533,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         };

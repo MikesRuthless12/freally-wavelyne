@@ -31,7 +31,7 @@ import { useMixer } from './mixer';
 import { refreshMixer } from './mixer';
 import { refreshRack } from './plugins';
 import { detachPanel, takePanelMask, usePanels, watchPanelVisibility } from './panels';
-import type { PanelId } from './preferences';
+import type { DetachableId } from './preferences';
 import { refreshArrangement } from './arrangement';
 import { seamSerial } from './seam';
 
@@ -41,7 +41,7 @@ import { seamSerial } from './seam';
  * `region` is which panel this window is, or `undefined` for the application
  * window. Returns a function that disconnects everything it started.
  */
-export function connectWindows(region: PanelId | undefined): () => void {
+export function connectWindows(region: DetachableId | undefined): () => void {
   // ⛔ **A hidden window must stop doing frame-rate work.** A hidden webview is
   // not an idle one — see `state/panels.ts`, where the trap is written out.
   const stopVisibility = watchPanelVisibility();
@@ -114,7 +114,7 @@ export function connectWindows(region: PanelId | undefined): () => void {
  * ⚠ Nothing here may write the attention again: this window learned it from the
  * counter, and re-sharing it would put two windows in a round with no end.
  */
-function apply(attention: Attention, region: PanelId | undefined): void {
+function apply(attention: Attention, region: DetachableId | undefined): void {
   // ⚠ The store directly, never `selectStrip` — that shares, and a listener
   // that shared would be the loop above.
   useMixer.setState({ selected: attention.selected });

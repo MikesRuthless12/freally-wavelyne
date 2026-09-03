@@ -132,9 +132,40 @@ impl Plugins {
 ///
 /// ⚠ What crosses the seam is only what is genuinely shareable: two atomics
 /// bundles and a status the audio thread never touches.
+/// ⛔ **A baked one-shot, by instrument id, with the rate it was baked at.**
+///
+/// ⚠ `Arc<[f32]>` so handing it to the preview voice is a pointer copy: the
+/// audio thread must not be waiting on an allocation, and a clip is ~250 kB.
+type OneShotCache = std::collections::HashMap<String, (Arc<[f32]>, f64)>;
+
 struct Audio {
     controls: Arc<Controls>,
     meters: Arc<Meters>,
+    /// ⛔ **A copy of what the preview is playing**, for the waveform.
+    ///
+    /// ⚠ Held here rather than read back off the audio thread: the voice
+    /// owns its buffer and the app must not reach into it while it is
+    /// being mixed. A second copy is a megabyte and a half; a lock shared
+    /// with the audio thread is a dropout.
+    preview_held: Mutex<PreviewHeld>,
+    /// ⛔ **The folders the producer chose in a native dialog.**
+    ///
+    /// ⚠ This is the record `preview_file` and `preview_browse` are checked
+    /// against — see `ronin_app::preview::Roots`. Nothing outside one of these
+    /// is reachable from the page.
+    preview_roots: Mutex<ronin_app::preview::Roots>,
+    /// ⛔⛔ **RENDERED AUDITIONS, KEPT.**
+    ///
+    /// ▶ Rendering one is not cheap and the cost is wildly uneven — measured in
+    /// release, at 48 kHz: `Muster` **8,886 ms**, `Quiver` **5,238 ms**,
+    /// `Crucible` **1,006 ms**, while `Bronze`, `Skin` and `Sideband` are 5–8 ms.
+    /// A section of twelve players is twelve voices with their own detuning and
+    /// timing, so it costs what twelve instruments cost.
+    ///
+    /// ⚠ **Without this, every click pays that again.** A producer comparing
+    /// two instruments clicks back and forth, and the second hearing of a device
+    /// must be instant or the comparison is not one.
+    preview_cache: Mutex<OneShotCache>,
     /// ⛔ **TASK-035.** Set by *Resume*; the device thread takes it and reopens.
     reopen: Arc<AtomicBool>,
     /// Which channel is armed, and where it punches. ⚠ One, at Phase 2 — see
@@ -223,6 +254,29 @@ struct Audio {
     /// other half. ⚠ Beside the players and grown the same way, because a track
     /// has one of each.
     notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>>,
+    /// ⛔⛔ **WHAT IS AHEAD OF THE PLAYHEAD, PER TRACK** — the other half of
+    /// Phase 7's structural advantage.
+    ///
+    /// ▶ `ronin_dsp::device::Lookahead` existed from the start of the phase and
+    /// **nothing ever filled one in**, so `Waypoint`, `Guard` and `Lantern`
+    /// read all-`None` every block. ⚠ Beside the players and the notes because
+    /// it is the same kind of thing: rebuilt when the project changes, shared
+    /// with a plan the audio thread may still be rendering, never shrunk under
+    /// one.
+    arrangement: Arc<Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>>,
+    /// ⛔⛔ **NOTES PLAYED BY HAND** — the virtual keyboard and every MIDI port.
+    ///
+    /// ▶ **Ronin could not sound a note before this.** `ronin_audio::midi` was
+    /// built, tested and referenced by no crate outside `ronin-audio`, so
+    /// nothing ever opened a port; `NoteBank` is filled only by the playback
+    /// worker, from clips. ⚠ Eighth instance of a mechanism correct with nothing
+    /// calling it.
+    ///
+    /// ⛔ **One queue for both doors.** A key on screen and a key on a
+    /// controller are the same event arriving differently; two paths would be
+    /// two answers to what velocity means and two all-notes-off rules. See
+    /// `ronin_audio::live`.
+    live: Arc<ronin_audio::live::LiveNotes>,
     /// ⛔ **The worker that fills them**, off the audio thread.
     ///
     /// ⚠ It plans under the project's lock and reads files without it — see
@@ -420,7 +474,14 @@ fn start_playback(app: tauri::AppHandle) {
                             // fifty times a second, while rolling. See
                             // `publish_plan`.
                             scheduler.collect();
-                            publish_plan(&audio.players, &audio.notes, scheduler, plan);
+                            publish_plan(
+                                &audio.players,
+                                &audio.notes,
+                                &audio.arrangement,
+                                &audio.live,
+                                scheduler,
+                                plan,
+                            );
                         }
                     }
                 }
@@ -481,6 +542,18 @@ fn start_audio() -> Audio {
     )));
     let notes: Arc<Mutex<Arc<ronin_audio::notes::NoteBank>>> =
         Arc::new(Mutex::new(Arc::new(ronin_audio::notes::NoteBank::new(0))));
+    // ⛔ **What is ahead of the playhead**, rebuilt on every reproject. ⚠ An
+    // empty one is the honest starting state: before a project is open there is
+    // no future to read, which is exactly what `Lookahead::default()` says.
+    let arrangement: Arc<Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>> =
+        Arc::new(Mutex::new(Arc::new(
+            ronin_audio::arrangement::ArrangementIndex::default(),
+        )));
+    // ⛔ **Sized to the meter bank**, which is the same ceiling every other
+    // per-channel table in the seam uses. ⚠ Never re-sized while a session is
+    // open: it is shared with a plan the audio thread may still be rendering,
+    // exactly as the player and note banks are.
+    let live = Arc::new(ronin_audio::live::LiveNotes::new(METER_CHANNELS));
     let playback: Arc<Mutex<ronin_app::playback::Playback>> =
         Arc::new(Mutex::new(ronin_app::playback::Playback::new(48_000)));
     let reopen = Arc::new(AtomicBool::new(false));
@@ -505,6 +578,15 @@ fn start_audio() -> Audio {
     // see `publish_plan`.
     let players_for_thread = Arc::clone(&players);
     let notes_for_thread = Arc::clone(&notes);
+    // ⚠ **And the arrangement, for the same reason.** A device that comes back
+    // after an unplug republishes its plan from this thread, and a plan without
+    // the index is one whose look-ahead devices go inert until some unrelated
+    // gesture happens to republish.
+    let arrangement_for_thread = Arc::clone(&arrangement);
+    // ⚠ And the live notes, for the same reason: a device that comes back after
+    // an unplug republishes its plan from this thread, and a plan without the
+    // queue is one whose keyboard has gone silent.
+    let live_for_thread = Arc::clone(&live);
 
     let handle = std::thread::Builder::new()
         .name("ronin-audio-device".to_owned())
@@ -523,7 +605,14 @@ fn start_audio() -> Audio {
                         // — no players, no notes — so a device that came back
                         // after an unplug played nothing at all until some
                         // unrelated gesture happened to republish.
-                        publish_plan(&players_for_thread, &notes_for_thread, &fresh, plan);
+                        publish_plan(
+                            &players_for_thread,
+                            &notes_for_thread,
+                            &arrangement_for_thread,
+                            &live_for_thread,
+                            &fresh,
+                            plan,
+                        );
                     }
                 }
 
@@ -602,6 +691,8 @@ fn start_audio() -> Audio {
                                         publish_plan(
                                             &players_for_thread,
                                             &notes_for_thread,
+                                            &arrangement_for_thread,
+                                            &live_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -690,11 +781,16 @@ fn start_audio() -> Audio {
     Audio {
         controls,
         meters,
+        preview_held: Mutex::default(),
+        preview_roots: Mutex::default(),
+        preview_cache: Mutex::default(),
         mixer,
         scheduler,
         timing,
         players,
         notes,
+        arrangement,
+        live,
         playback,
         last_timing,
         health,
@@ -762,6 +858,7 @@ fn sync_arm(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>
         // stay in step rather than being two separate settings.
         audio.arm.set_input(input as usize);
     }
+    sync_punch(audio, project);
     if let Ok(mut slot) = audio.armed_channel.lock() {
         *slot = with_session(project, |session| {
             ronin_app::mixer::armed_track(session.project())
@@ -777,6 +874,629 @@ fn sync_arm(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>
         })
         .map(|channel| channel.0);
     }
+}
+
+/// ⛔⛔ **Puts the recorder's punch range where the producer DREW it.**
+///
+/// ▶ **Owner instruction, 2026-08-29:** *"draw in a blank audio clip that i can
+/// use to fill with a recording in a loop so that you don't go over that loop
+/// point or the end of the audio clip when recording."*
+///
+/// ⛔ **`Arm::set_punch` had no callers.** The range, the atomics and
+/// `should_write`'s refusal of every frame outside it have been in
+/// `ronin_audio::record` since Phase 2, with tests — and nothing in the product
+/// could set one, so no recording has ever been bounded by anything. ⚠ Sixth
+/// instance of the defect this project keeps finding.
+///
+/// ⚠ **Derived from the project, beside the arm, and for the same reason.**
+/// Undoing the drawn clip has to move the punch too, and a second copy of
+/// "where the recording stops" is a second answer that can disagree with the
+/// rectangle a producer is looking at.
+fn sync_punch(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+    let span = with_session(project, |session| {
+        let armed = ronin_app::mixer::armed_track(session.project())?;
+        // ⚠ From the start of the timeline rather than from the playhead: this
+        // runs on an arm, which is a gesture a producer makes *before* they
+        // locate. `punch_span` skips spans that have already finished.
+        ronin_app::mixer::punch_span(session.project(), armed, 0)
+    })
+    .ok()
+    .flatten();
+
+    // ⛔ **Subticks, because the transport counts in subticks.** A punch stored
+    // in ticks would be up to half a millisecond out at the top of the tempo
+    // range, which is the drift `transport.rs` is arranged to make impossible.
+    let punch = span.map(|(start, end)| ronin_audio::record::Punch {
+        start: start * ronin_audio::transport::SUBTICKS_PER_TICK,
+        end: end * ronin_audio::transport::SUBTICKS_PER_TICK,
+    });
+    // ⚠ The answer is discarded on purpose: `set_punch` refuses a range whose
+    // end is at or before its start, and `punch_span` cannot produce one — a
+    // clip's length is what makes the end, and a zero-length clip is not a
+    // thing the model holds. Nothing here can act on a refusal anyway.
+    let _ = audio.arm.set_punch(punch);
+}
+
+/// ⛔⛔ **PLAY A NOTE BY HAND** — the virtual keyboard's door, and the one
+/// every MIDI port will share.
+///
+/// ▶ **It goes to the ARMED track**, because that is the track a producer is
+/// working on and the one whose instrument they are choosing a sound from. ⚠ A
+/// note with nothing armed is not an error and not a silent failure: it answers
+/// `false`, and the keyboard draws itself as having nowhere to play.
+///
+/// ⚠ **Velocity is 1–127.** A note-on of velocity zero is a note-*off* in MIDI,
+/// and letting one in here would make a keyboard that could hang a note by
+/// pressing very gently. `decode` says the same thing about the wire.
+#[tauri::command]
+fn note_play(audio: tauri::State<'_, Audio>, note: u8, velocity: u8) -> bool {
+    let Some(channel) = armed_channel(&audio) else {
+        return false;
+    };
+    audio.live.push(
+        channel as usize,
+        ronin_audio::midi::Message::NoteOn {
+            note: note.min(127),
+            velocity: velocity.clamp(1, 127),
+        },
+    )
+}
+
+/// ⛔ **Let a note up.**
+///
+/// ⚠ It goes to the same channel the press did, which is why it is derived the
+/// same way rather than remembered: a producer who re-armed a track mid-note
+/// would otherwise leave one sounding on the track they left.
+#[tauri::command]
+fn note_release(audio: tauri::State<'_, Audio>, note: u8) -> bool {
+    let Some(channel) = armed_channel(&audio) else {
+        return false;
+    };
+    audio.live.push(
+        channel as usize,
+        ronin_audio::midi::Message::NoteOff {
+            note: note.min(127),
+            velocity: 0,
+        },
+    )
+}
+
+/// ⛔ **Everything the keyboard is holding, released.**
+///
+/// ⚠ For a closed panel, a moved octave range or a changed arm. ⛔ It clears the
+/// QUEUE as well as sounding the release: notes still waiting are gestures the
+/// producer has since abandoned, and sounding them afterwards is the stuck note
+/// this whole path exists to avoid.
+#[tauri::command]
+fn note_all_off(audio: tauri::State<'_, Audio>) {
+    audio.live.clear();
+    if let Some(channel) = armed_channel(&audio) {
+        // ⚠ A real all-notes-off rather than a release per held pitch: the seam
+        // does not track what is down, and the instrument does.
+        for note in 0..=127_u8 {
+            audio.live.push(
+                channel as usize,
+                ronin_audio::midi::Message::NoteOff { note, velocity: 0 },
+            );
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The browser's preview player
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **What the preview is holding**, kept so the panel can draw it without
+/// asking the audio thread to hand the samples back.
+#[derive(Default)]
+struct PreviewHeld {
+    /// The samples currently loaded, interleaved stereo.
+    samples: Vec<f32>,
+    /// What they are at.
+    sample_rate: f64,
+}
+
+/// ⛔⛔ **SOUND A STOCK DEVICE THAT IS ON NO TRACK.**
+///
+/// ▶ The whole point of the browser preview: hearing `Crucible` before deciding
+/// to use it. ⚠ Answers `false` when the device cannot demonstrate itself — a
+/// sampler with nothing loaded, or an effect, which has no note to play — and
+/// the panel says which rather than showing a button that does nothing.
+///
+/// ⛔⛔ **AND IT DOES NOT RENDER ON THE MAIN THREAD.**
+///
+/// ▶ A synchronous `#[tauri::command]` runs on the **UI thread**. Rendering an
+/// audition builds a whole synth engine and renders seconds of audio, and the
+/// cost is wildly uneven — measured in release at 48 kHz:
+///
+/// | device     | render |
+/// |------------|--------|
+/// | `Muster`   | **8,886 ms** |
+/// | `Quiver`   | **5,238 ms** |
+/// | `Crucible` | 1,006 ms |
+/// | `Bronze`, `Skin`, `Sideband` | 5–8 ms |
+///
+/// ⛔ **So clicking ▶ on `Muster` froze the entire application for nine
+/// seconds, and clicking again queued another nine.** That is what the owner
+/// reported as *"the instruments load really slow"* and *"I keep clicking the
+/// button to play it and it eventually crashes"* — one cause, not two: a
+/// starved message pump, repeatedly.
+///
+/// ⚠ **`async` is the fix, not an optimisation.** A Tauri async command runs on
+/// the runtime rather than the UI thread, and the render goes to a blocking
+/// worker so it does not tie up a runtime thread either. ⚠ The cache is the
+/// other half — the *second* hearing of a device has to be instant, or
+/// comparing two instruments is not a comparison.
+#[tauri::command]
+async fn preview_device(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    type_id: String,
+) -> Result<bool, ()> {
+    // ⚠ Already read once? Then this is a memcpy.
+    let hit = audio
+        .preview_cache
+        .lock()
+        .ok()
+        .and_then(|cache| cache.get(&type_id).cloned());
+    if let Some((samples, rate)) = hit {
+        return Ok(load_preview(&audio, &samples, rate));
+    }
+
+    // ⛔ **Off the UI thread even so.** A file read is milliseconds, not
+    // seconds — but a disk that has gone to sleep is neither, and the UI thread
+    // is not the place to find out.
+    let id = type_id.clone();
+    let read = tauri::async_runtime::spawn_blocking(move || read_oneshot(&app, &id))
+        .await
+        .map_err(|_| ())?;
+
+    let Some((samples, rate)) = read else {
+        return Ok(false);
+    };
+    let samples: Arc<[f32]> = Arc::from(samples);
+    if let Ok(mut cache) = audio.preview_cache.lock() {
+        cache.insert(type_id, (Arc::clone(&samples), rate));
+    }
+    Ok(load_preview(&audio, &samples, rate))
+}
+
+/// ⛔ **Read one baked clip**, widened to the stereo the preview voice plays.
+///
+/// ⚠ **Resolved through Tauri rather than from the working directory.** The
+/// installed application does not run from the workspace, and a path that only
+/// works in `cargo run` is the shape that made the browser show nothing in the
+/// shipped build once already.
+fn read_oneshot(app: &tauri::AppHandle, type_id: &str) -> Option<(Vec<f32>, f64)> {
+    use tauri::Manager;
+    let path = app
+        .path()
+        .resolve(
+            format!("assets/oneshots/{type_id}.wav"),
+            tauri::path::BaseDirectory::Resource,
+        )
+        .ok()
+        .filter(|p| p.exists())
+        // ⚠ The workspace copy, so `npm run tauri dev` works before a bundle
+        // has ever been made.
+        .or_else(|| {
+            let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("assets/oneshots")
+                .join(format!("{type_id}.wav"));
+            p.exists().then_some(p)
+        })?;
+
+    let bytes = std::fs::read(path).ok()?;
+    let (rate, mono) = decode_pcm16_mono(&bytes)?;
+    let mut stereo = Vec::with_capacity(mono.len() * 2);
+    for s in mono {
+        stereo.push(s);
+        stereo.push(s);
+    }
+    Some((stereo, f64::from(rate)))
+}
+
+/// ⛔ **The canonical 44-byte header this project's own baker writes.**
+///
+/// ⚠ Deliberately not a general WAV reader: these files are ours, written by
+/// `bake-oneshots`, and a parser that accepts anything is a parser that has to
+/// be defended. It refuses rather than guessing if the shape is not what was
+/// baked.
+fn decode_pcm16_mono(bytes: &[u8]) -> Option<(u32, Vec<f32>)> {
+    if bytes.len() < 44 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return None;
+    }
+    let channels = u16::from_le_bytes([bytes[22], bytes[23]]);
+    let rate = u32::from_le_bytes([bytes[24], bytes[25], bytes[26], bytes[27]]);
+    let bits = u16::from_le_bytes([bytes[34], bytes[35]]);
+    if channels != 1 || bits != 16 {
+        return None;
+    }
+    let data = &bytes[44..];
+    let samples = data
+        .chunks_exact(2)
+        .map(|c| f32::from(i16::from_le_bytes([c[0], c[1]])) / f32::from(i16::MAX))
+        .collect();
+    Some((rate, samples))
+}
+
+/// ⛔ **Sound a file from the machine.**
+///
+/// ⚠ Decoded at the session's rate through the same reader the arrangement
+/// uses, so a 44.1 kHz sample previewed in a 48 kHz session is at the pitch it
+/// will be when it is dropped on a track rather than a semitone off.
+#[tauri::command]
+fn preview_file(audio: tauri::State<'_, Audio>, path: String) -> bool {
+    // ⛔⛔ **THE PAGE HANDED US THIS STRING, SO IT IS NOT TRUSTED.**
+    //
+    // ▶ `SECURITY.md`: a path from the interface is accepted only if Ronin
+    // already has a record of it. The record here is a folder the producer
+    // picked in a **native dialog**, which a page can neither open nor choose
+    // for somebody — the same argument `Session::knows` makes about a project.
+    // ⚠ `knows` canonicalises, so `…/samples/../../etc/passwd` and a symlink
+    // pointing out of the tree both come back `None`.
+    let Some(known) = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path))
+    else {
+        return false;
+    };
+    let rate = session_rate(&audio);
+    let Ok(mut source) = ronin_explorer::stream::Source::open_at(&known, rate) else {
+        return false;
+    };
+    let frames = source.frames_out();
+    if frames == 0 {
+        return false;
+    }
+    // ⚠ **Bounded.** A producer clicking a ninety-minute recording should hear
+    // the start of it, not wait for the whole thing to decode into memory.
+    const MAX_SECONDS: u64 = 30;
+    let wanted = usize::try_from(frames.min(u64::from(rate) * MAX_SECONDS)).unwrap_or(0);
+    let channels = usize::from(source.channels().max(1));
+    let mut interleaved = vec![0.0_f32; wanted * channels];
+    let Ok(read) = source.read_at(0, &mut interleaved) else {
+        return false;
+    };
+
+    // ⚠ Widened to stereo, because that is the one shape the preview voice
+    // plays — see `PREVIEW_CHANNELS`. A mono file is heard on both sides rather
+    // than only on the left.
+    let mut samples = Vec::with_capacity(read * 2);
+    for frame in 0..read {
+        let base = frame * channels;
+        let left = interleaved.get(base).copied().unwrap_or(0.0);
+        let right = if channels > 1 {
+            interleaved.get(base + 1).copied().unwrap_or(left)
+        } else {
+            left
+        };
+        samples.push(left);
+        samples.push(right);
+    }
+    load_preview(&audio, &samples, f64::from(rate))
+}
+
+/// Hand a buffer to the voice, and keep a copy for the waveform.
+fn load_preview(audio: &tauri::State<'_, Audio>, samples: &[f32], rate: f64) -> bool {
+    if samples.is_empty() {
+        return false;
+    }
+    if let Ok(mut held) = audio.preview_held.lock() {
+        held.sample_rate = rate;
+        held.samples.clear();
+        held.samples.extend_from_slice(samples);
+    }
+    audio.controls.preview.load(Arc::from(samples), rate);
+    // ⛔ **Collected here, on the app thread.** The audio thread parks the
+    // buffer it finished with rather than freeing it, because freeing is
+    // allocating's twin — see `ronin_audio::preview`. This is the collection.
+    drop(audio.controls.preview.take_retired());
+    true
+}
+
+/// ⛔⛔ **WHERE THE DRUM PACKS ARE.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"don't forget the 'Drum Packs' and 'Drum
+/// One Shots' libraries"*. Eleven kits and 407 CC0 one-shots, bundled beside the
+/// application.
+///
+/// ⚠ **Resolved through Tauri, then the workspace — the same two steps
+/// `read_oneshot` takes, for the same reason.** The installed application does
+/// not run from the workspace, and a path that only works under `cargo run` is
+/// exactly the shape that made the browser show nothing in the shipped build
+/// once already. ⛔ And the resource is declared as `assets/kits/**` rather than
+/// `../something`: a `../` in `bundle.resources` puts a literal `_up_`
+/// directory in the installed tree, which is how the one-shots went missing.
+fn kits_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
+    use tauri::Manager;
+    app.path()
+        .resolve("assets/kits", tauri::path::BaseDirectory::Resource)
+        .ok()
+        .filter(|path| path.is_dir())
+        .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/kits"))
+}
+
+/// ⛔ **The browser's home screen** — the places, the packs, then the folders.
+#[tauri::command]
+fn browser_home(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> ronin_app::preview::Home {
+    let kits = kits_dir(&app);
+    // ⛔⛔ **THE SHIPPED ROOT IS RECORDED HERE, AND ONLY FROM OUR OWN PATH.**
+    //
+    // ▶ `preview_browse` accepts a path only if Ronin already has a record of
+    // it, and for a producer's folder that record is a native dialog the page
+    // cannot open. ⚠ **This does not weaken that**: the record below is the
+    // application's own resource directory, computed by the application from its
+    // own installation. The page cannot name it, add to it, or influence what is
+    // inside it — see `Roots::shipped`, which keeps it out of every other answer
+    // `Roots` gives so it is never listed, counted or removable.
+    if let Ok(mut roots) = audio.preview_roots.lock() {
+        roots.remember_shipped(&kits);
+    }
+    let roots = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .map(|roots| roots.all().to_vec())
+        .unwrap_or_default();
+    ronin_app::preview::home(&roots, &kits)
+}
+
+/// ⛔ **What is inside one place.**
+///
+/// ⚠ `Plugins` answers empty: that list comes from the scanner, and the panel
+/// already has it.
+#[tauri::command]
+fn browser_place(place: ronin_app::preview::Place) -> Vec<ronin_app::preview::DeviceRow> {
+    ronin_app::preview::devices_in(place)
+}
+
+/// ⛔ **Stop browsing a folder**, without touching anything on disk.
+#[tauri::command]
+fn browser_forget(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> ronin_app::preview::Home {
+    if let Ok(mut roots) = audio.preview_roots.lock() {
+        roots.forget(&path);
+    }
+    browser_home(app, audio)
+}
+
+/// ⛔⛔ **CHOOSE A FOLDER TO BROWSE, IN A NATIVE DIALOG.**
+///
+/// ▶ This is the command that creates the record everything else is checked
+/// against. It **takes no path**: a page cannot pick a folder for somebody, and
+/// the whole security argument for `preview_browse` and `preview_file` rests on
+/// this being the only way a root gets in.
+#[tauri::command]
+fn preview_pick_root(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+) -> ronin_app::preview::Home {
+    if let Some(chosen) = pick_folder(&app) {
+        if let Ok(mut roots) = audio.preview_roots.lock() {
+            roots.remember(&chosen);
+        }
+    }
+    // ⚠ **The home screen, not a listing.** Adding a folder puts its NAME
+    // on the home screen; opening it is a separate click — which is what
+    // *"it adds just the name of the folder below that button"* describes.
+    browser_home(app, audio)
+}
+
+/// ⛔ **List a folder the producer has already reached.**
+///
+/// ⚠ Gated on the recorded roots exactly as `preview_file` is: a path that does
+/// not resolve inside a chosen folder lists nothing.
+#[tauri::command]
+fn preview_browse(
+    audio: tauri::State<'_, Audio>,
+    path: String,
+) -> ronin_app::preview::BrowseListing {
+    let known = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path));
+    listing_for(&audio, known)
+}
+
+/// ⛔ **The folders already chosen**, so the panel can show them on open.
+#[tauri::command]
+fn preview_roots(audio: tauri::State<'_, Audio>) -> ronin_app::preview::BrowseListing {
+    let first = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.all().first().cloned());
+    listing_for(&audio, first)
+}
+
+/// The file extensions the preview can actually decode.
+///
+/// ⚠ **What the decoder handles, not what a producer owns.** Listing an `.mp3`
+/// that cannot be played would be a row that does nothing, which is worse than
+/// not showing it — and `Live-To-Do.md` records that only WAVE is decoded.
+const AUDIBLE: &[&str] = &["wav", "wave"];
+
+/// Builds a listing for `folder`, or the empty one.
+fn listing_for(
+    audio: &tauri::State<'_, Audio>,
+    folder: Option<std::path::PathBuf>,
+) -> ronin_app::preview::BrowseListing {
+    let has_root = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .is_some_and(|roots| !roots.all().is_empty());
+    let Some(folder) = folder else {
+        return ronin_app::preview::BrowseListing {
+            has_root,
+            ..ronin_app::preview::BrowseListing::default()
+        };
+    };
+
+    let mut entries: Vec<ronin_app::preview::BrowseEntry> = Vec::new();
+    if let Ok(read) = std::fs::read_dir(&folder) {
+        for item in read.flatten() {
+            let path = item.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            // ⚠ Hidden entries stay hidden. A sample library is full of
+            // `.DS_Store` and `.git`, and none of it is a sound.
+            if name.starts_with('.') {
+                continue;
+            }
+            let is_folder = item.file_type().is_ok_and(|kind| kind.is_dir());
+            if !is_folder {
+                let audible = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| AUDIBLE.contains(&e.to_ascii_lowercase().as_str()));
+                if !audible {
+                    continue;
+                }
+            }
+            entries.push(ronin_app::preview::BrowseEntry {
+                name: name.to_owned(),
+                path: path.to_string_lossy().into_owned(),
+                is_folder,
+            });
+        }
+    }
+    // ⚠ Folders first, then files, each alphabetically and case-insensitively —
+    // a library sorted by byte value puts `Zap` before `apple`.
+    entries.sort_by(|a, b| {
+        b.is_folder
+            .cmp(&a.is_folder)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+
+    // ⚠ The parent is offered only while it is still inside a chosen root, so
+    // "up" can never walk out of what the producer picked.
+    let parent = folder
+        .parent()
+        .and_then(|up| {
+            audio
+                .preview_roots
+                .lock()
+                .ok()
+                .and_then(|roots| roots.knows(up))
+        })
+        .map(|up| up.to_string_lossy().into_owned());
+
+    ronin_app::preview::BrowseListing {
+        path: folder.to_string_lossy().into_owned(),
+        parent,
+        entries,
+        has_root,
+    }
+}
+
+/// ⛔ **Which devices the browser should offer a preview on**, and which of
+/// those need a file first. See `ronin_app::preview::auditionable`.
+#[tauri::command]
+fn preview_auditionable() -> ronin_app::preview::Auditionable {
+    ronin_app::preview::auditionable()
+}
+
+/// Start the preview, from wherever the playhead is.
+#[tauri::command]
+fn preview_play(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.play();
+}
+
+/// ⚠ **Holds where it is** — distinct from stop, which rewinds.
+#[tauri::command]
+fn preview_pause(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.pause();
+}
+
+/// ⛔ **Play from a point on the waveform.** `fraction` is 0…1 across it.
+#[tauri::command]
+fn preview_seek(audio: tauri::State<'_, Audio>, fraction: f64) {
+    audio.controls.preview.seek(fraction);
+    audio.controls.preview.play();
+}
+
+/// The same without re-triggering, for a drag along the waveform.
+#[tauri::command]
+fn preview_scrub(audio: tauri::State<'_, Audio>, fraction: f64) {
+    audio.controls.preview.scrub(fraction);
+}
+
+/// Stop it and rewind.
+#[tauri::command]
+fn preview_stop(audio: tauri::State<'_, Audio>) {
+    audio.controls.preview.stop();
+}
+
+/// ⚠ Owner instruction: *"loop button that can be enabled/disabled"*.
+#[tauri::command]
+fn preview_set_looping(audio: tauri::State<'_, Audio>, looping: bool) {
+    audio.controls.preview.set_looping(looping);
+}
+
+/// ⚠ Owner instruction: *"Left arrow plays the instrument/sample backwards,
+/// Right arrow plays the instrument/sample forwards"*.
+#[tauri::command]
+fn preview_set_reverse(audio: tauri::State<'_, Audio>, reverse: bool) {
+    audio.controls.preview.set_direction(if reverse {
+        ronin_audio::preview::Direction::Reverse
+    } else {
+        ronin_audio::preview::Direction::Forward
+    });
+}
+
+/// ⛔ **What it is doing** — the playhead, the coloured fill and the seconds all
+/// come from here.
+#[tauri::command]
+fn preview_state(audio: tauri::State<'_, Audio>) -> ronin_app::preview::PreviewState {
+    let preview = &audio.controls.preview;
+    ronin_app::preview::PreviewState {
+        playing: preview.is_playing(),
+        looping: preview.is_looping(),
+        reverse: preview.direction() == ronin_audio::preview::Direction::Reverse,
+        position: preview.position() as u64,
+        frames: preview.frames() as u64,
+        sample_rate: preview.sample_rate(),
+        generation: preview.generation(),
+    }
+}
+
+/// ⛔ **The waveform**, at whatever width the panel has.
+///
+/// ⚠ Computed here rather than shipping the samples to the webview: a
+/// four-second stereo buffer is 1.5 MB and four hundred columns of min and max
+/// is three kilobytes, and the panel asks again on every resize.
+#[tauri::command]
+fn preview_shape(audio: tauri::State<'_, Audio>, columns: u32) -> ronin_app::preview::PreviewShape {
+    let Ok(held) = audio.preview_held.lock() else {
+        return ronin_app::preview::PreviewShape::default();
+    };
+    // ⚠ **One reducer, shared with its own tests.** A second copy of the
+    // min/max walk here is a second thing to get wrong, and the one with tests
+    // on it would not be the one the product used.
+    ronin_app::preview::PreviewShape::of(
+        &held.samples,
+        ronin_audio::preview::PREVIEW_CHANNELS,
+        held.sample_rate,
+        columns.clamp(1, 4_096) as usize,
+    )
+}
+
+/// Which mixer channel the armed track draws, if one is armed.
+///
+/// ⚠ Read from the projection rather than remembered, so arming a different
+/// track moves it with no second copy to keep in step — the same rule
+/// `sync_arm` follows.
+fn armed_channel(audio: &tauri::State<'_, Audio>) -> Option<u32> {
+    audio.armed_channel.lock().ok().and_then(|slot| *slot)
 }
 
 /// Turns monitoring on or off for a track.
@@ -969,7 +1689,21 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     // count-in rolled backwards, and not where it stopped. ⚠ And read before
     // the worker runs, because a producer who presses Record again straight away
     // moves it: owner's requirement, each take is its own clip.
-    let start_tick = audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK;
+    //
+    // ⛔⛔ **A PUNCH MOVES THE START, and getting this wrong silently
+    // misaligns the take.** `record::should_write` refuses every frame outside
+    // the punch, so the FILE begins at the punch-in — not at `record_from`. A
+    // clip placed at `record_from` would put the first sample of the take
+    // wherever Record was pressed and slide the whole performance late by the
+    // distance between the two.
+    //
+    // ⚠ **The later of the two**, because a producer who presses Record inside
+    // a drawn span starts writing there rather than at its beginning.
+    let punch_start = audio.arm.punch().map_or(0, |range| {
+        range.start / ronin_audio::transport::SUBTICKS_PER_TICK
+    });
+    let start_tick =
+        (audio.controls.record_from() / ronin_audio::transport::SUBTICKS_PER_TICK).max(punch_start);
     let track = with_session(&app.state::<Project>(), |session| {
         ronin_app::mixer::armed_track(session.project())
     })
@@ -1146,7 +1880,14 @@ fn republish(audio: &Audio) {
     };
     scheduler.collect();
     if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
-        publish_plan(&audio.players, &audio.notes, scheduler, plan);
+        publish_plan(
+            &audio.players,
+            &audio.notes,
+            &audio.arrangement,
+            &audio.live,
+            scheduler,
+            plan,
+        );
     }
 }
 
@@ -1167,6 +1908,8 @@ fn republish(audio: &Audio) {
 fn publish_plan(
     players: &Mutex<Arc<ronin_audio::player::PlayerBank>>,
     notes: &Mutex<Arc<ronin_audio::notes::NoteBank>>,
+    arrangement: &Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>,
+    live: &Arc<ronin_audio::live::LiveNotes>,
     scheduler: &ronin_audio::schedule::Scheduler<ronin_audio::graph::RenderPlan>,
     mut plan: ronin_audio::graph::RenderPlan,
 ) {
@@ -1176,6 +1919,19 @@ fn publish_plan(
     if let Ok(notes) = notes.lock() {
         plan.set_notes(Arc::clone(&notes));
     }
+    // ⛔⛔ **AND THE ARRANGEMENT, which is the line that makes three devices
+    // real.** Without it every plan carried `arrangement: None`, so
+    // `Context::lookahead` was `Lookahead::default()` and `Waypoint`, `Guard`
+    // and `Lantern` were an ordinary compressor, gate and delay. ⚠ It belongs
+    // in this function for precisely the reason the function exists: the recipe
+    // was written twice once already and the copy was missing three of its five
+    // steps.
+    if let Ok(arrangement) = arrangement.lock() {
+        plan.set_arrangement(Arc::clone(&arrangement));
+    }
+    // ⛔⛔ **AND THE LIVE NOTES.** Without this line a producer's keyboard is
+    // silent — which is what shipped, because there was no queue to attach.
+    plan.set_live(Arc::clone(live));
     scheduler.publish(Box::new(plan));
 }
 
@@ -1277,20 +2033,12 @@ fn reproject(
         // Phase 4. See `ronin_app::playback`.
         if let Ok(mut playback) = audio.playback.lock() {
             playback.reproject(session.project());
-            for track in session.project().tracks() {
-                let slot = playback.slot_of(track.id);
-                if let Some(channel) = projection
-                    .channel_of(track.id)
-                    .and_then(|channel| mixer.get_mut(channel))
-                {
-                    channel.player = slot;
-                    // ⛔ **The same slot carries the notes** — TASK-053A's other
-                    // half. ⚠ One stream index per track, for both, so a track
-                    // cannot have its audio on one slot and its notes on
-                    // another.
-                    channel.notes = slot;
-                }
-            }
+            // ⚠ **Through `Projection::wire_streams`, not written out here.**
+            // This loop lived in this function and nowhere else, so anything that
+            // built a mixer from a project without going through this command got
+            // channels with no streams and rendered silence. `bounce` was the
+            // first such caller and found it; the recipe now has one copy.
+            projection.wire_streams(session.project(), &mut mixer, &playback);
             // ⚠ **Grown, never shrunk while a session is open.** The bank is
             // shared with a plan the audio thread may still be rendering, so a
             // smaller one would pull streams out from under it; and a track
@@ -1320,6 +2068,26 @@ fn reproject(
                     playback.seek_notes(&bank, 0);
                 }
             }
+        }
+
+        // ⛔⛔ **THE INDEX IS REBUILT HERE, and this line is the whole fix.**
+        //
+        // ▶ Everything above this — the `Lookahead` type, the three devices
+        // that read it, their gates — existed for the whole of Phase 7 and
+        // **nothing ever built one**. ⚠ It is rebuilt on every reproject rather
+        // than on a narrower signal for exactly the reason `retime` and
+        // `sync_arm` are: anything that reprojects has committed an operation,
+        // and adding a marker, moving a clip and re-rolling the seed are all
+        // operations. A narrower list is the kind that goes stale.
+        //
+        // ⚠ **After `projection.apply`**, because the index is in the mixer's
+        // channel order and that call is what settles it.
+        if let Ok(mut slot) = audio.arrangement.lock() {
+            *slot = Arc::new(ronin_app::mixer::arrangement_index(
+                session.project(),
+                &projection,
+                &mixer,
+            ));
         }
 
         Some(projection.state(session.project(), &mixer, METER_CHANNELS))
@@ -2244,7 +3012,7 @@ fn place_recording(
     //
     // ⚠ Nothing is destroyed either way; this destroys less.
     with_session(project, |session| {
-        let gesture = ronin_project::ops::record_take(
+        let (kind, mut edits) = ronin_project::ops::record_take(
             session.project(),
             source,
             track_id,
@@ -2252,8 +3020,37 @@ fn place_recording(
             length_ticks,
             name,
         );
+
+        // ⛔⛔ **THE TAKE CONSUMES THE SPAN IT WAS DRAWN INTO** — owner
+        // instruction, 2026-08-29.
+        //
+        // ▶ A blank clip is *"somewhere a take is going to go"*, so once the
+        // take is there the blank has done its job. Leaving it would put a
+        // dashed empty rectangle underneath every recording, and — worse —
+        // `punch_span` would still find it and punch the NEXT take into the
+        // same bars.
+        //
+        // ⛔ **In the SAME gesture, so it is one press of undo.** Two
+        // operations would mean undoing a take left an empty span behind, and
+        // undoing twice removed a span the producer drew by hand.
+        let consumed: Vec<ronin_project::ClipId> = session
+            .project()
+            .clips_on(track_id)
+            .into_iter()
+            .filter(|clip| clip.content.is_blank())
+            // ⚠ Overlap, not containment: a take that stopped early still
+            // fills the span it was recorded into, and one that began mid-span
+            // still belongs to it.
+            .filter(|clip| {
+                clip.start_tick < start_tick.saturating_add(length_ticks)
+                    && clip.start_tick.saturating_add(clip.length_ticks) > start_tick
+            })
+            .map(|clip| clip.id)
+            .collect();
+        edits.extend(ronin_project::ops::remove_clips(&consumed).1);
+
         session
-            .commit(gesture, now_ms())
+            .commit((kind, edits), now_ms())
             .map_err(|error| error.to_string())
     })??;
 
@@ -3061,7 +3858,7 @@ fn device_rack(
 /// can say "an arpeggiator has to come before the instrument" rather than
 /// shrugging (§ F-34).
 #[tauri::command]
-fn device_add(
+async fn device_add(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     plugins: tauri::State<'_, Plugins>,
@@ -3069,6 +3866,27 @@ fn device_add(
     uid: String,
     at: u32,
 ) -> Result<ronin_app::SeamState, String> {
+    // ⛔⛔ **`async`, SO THE WINDOW DOES NOT FREEZE WHILE THIS RUNS.**
+    //
+    // ▶ Owner: *"when you add the instrument to the generator or drag it over,
+    // it should not take forever for it to load either or crash the app"*.
+    //
+    // ⛔ **Measured, in release**: constructing one Secretarium instrument costs
+    // a **mean of 1,390 ms**, worst 3,785 ms (`Toy Piano`). A synchronous
+    // `#[tauri::command]` runs on the **UI thread**, so every add froze the
+    // whole application for over a second — and a producer who clicked twice
+    // got two of them back to back. The same shape that made ▶ freeze it for
+    // nine seconds.
+    //
+    // ⚠ **The cost itself is `SynthEngine::prime`**, which builds all 32 voices
+    // of the pool so the audio thread never allocates. That is the right
+    // trade — but `note_on` can only ever claim `patch.voices`, which defaults
+    // to **16**, so half of it is unreachable work. Halving it means editing
+    // the vendored `synth/`, which would diverge Ronin's copy from
+    // Secretarium's, so it is recorded rather than done here.
+    //
+    // ⚠ Paired with the in-flight guard in `state/plugins.ts`, which drops the
+    // extra clicks rather than queueing a minute of them.
     let track_id = parse_track(&track)?;
     let index = plugins.scan.index();
     let found = index
@@ -3201,6 +4019,53 @@ fn device_panel(
     })?
 }
 
+/// ⛔⛔ **THE ARMED TRACK'S INSTRUMENT, FOR THE MACRO ROW** — owner
+/// instruction, 2026-08-29.
+///
+/// ▶ **A command of its own rather than store gymnastics.** The row above the
+/// virtual keyboard is about **the instrument a producer is playing**, and the
+/// rack shows one open panel for whichever device was clicked. Deriving "the
+/// armed instrument" from the rack would mean the row went blank whenever
+/// somebody opened a different device's panel, which is not what the row is
+/// about.
+///
+/// ⚠ **It answers the whole panel, not four controls.** `MacroRow` picks the
+/// macros out by id, so "which of these is a macro" is decided in one place —
+/// and this command stays useful if the row ever grows.
+///
+/// ⚠ `None` when nothing is armed, when the armed track has no instrument, or
+/// when the instrument is a hosted plugin (which has no panel of ours). All
+/// three are ordinary states and the row simply draws nothing.
+#[tauri::command]
+fn armed_instrument_panel(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<ronin_app::panel::ArmedPanel>, String> {
+    let rate = session_rate(&audio);
+    with_session(&project, |session| {
+        let Some(track_id) = ronin_app::mixer::armed_track(session.project()) else {
+            return Ok(None);
+        };
+        let Some(found) = session.project().track(track_id) else {
+            return Ok(None);
+        };
+        // ⛔ **The INSTRUMENT of the chain**, which § 2.4a guarantees is at most
+        // one: a chain reads `Note* Instrument? Audio*`.
+        let Some(device) = found
+            .chain
+            .devices
+            .iter()
+            .find(|device| device.domain == ronin_project::track::Domain::Instrument)
+        else {
+            return Ok(None);
+        };
+        // ⚠ **Assembled by `ronin-app`, not here.** Whether an instrument can be
+        // pitch-modulated is a question for the roster, and this binary does not
+        // depend on `ronin-dsp` — see `ArmedPanel::build`.
+        Ok(ronin_app::panel::ArmedPanel::build(found, device, rate))
+    })?
+}
+
 /// ⛔ **Move one of a stock device's controls** — Phase 7.
 ///
 /// ⛔ **One operation, so one undo step**, like every other gesture in the
@@ -3252,7 +4117,20 @@ fn chain_preset_save(
             .project()
             .track(track_id)
             .ok_or_else(|| "that track is not in this project".to_owned())?;
-        Ok::<Vec<u8>, String>(ronin_project::chain_preset::save(&name, &found.chain))
+        // ⛔ **A sample slot travels as a PATH.** An `AudioSourceId` names a
+        // source inside THIS project and would name nothing on the machine
+        // that opened the preset, so a drum rack would have arrived with
+        // sixteen empty pads and no explanation. ⚠ An embedded source has no
+        // path and writes an empty slot, which is honest: a preset cannot
+        // carry audio that lives inside a project file nobody else has.
+        let resolve = |id: ronin_project::id::AudioSourceId| -> Option<String> {
+            session.project().audio_source(id)?.path.clone()
+        };
+        Ok::<Vec<u8>, String>(ronin_project::chain_preset::save(
+            &name,
+            &found.chain,
+            &resolve,
+        ))
     })??;
     let Some(chosen) = pick_preset_save(&app, &name) else {
         return Ok(false);
@@ -4544,7 +5422,29 @@ fn main() {
             device_rack,
             device_add,
             device_panel,
+            armed_instrument_panel,
             device_set_param,
+            note_play,
+            note_release,
+            note_all_off,
+            preview_device,
+            preview_file,
+            preview_play,
+            preview_stop,
+            preview_set_looping,
+            preview_set_reverse,
+            preview_state,
+            preview_shape,
+            preview_pick_root,
+            preview_browse,
+            preview_roots,
+            preview_auditionable,
+            preview_pause,
+            preview_seek,
+            preview_scrub,
+            browser_home,
+            browser_place,
+            browser_forget,
             device_recipe,
             device_recipe_preview,
             device_apply_recipe,

@@ -15,17 +15,34 @@
  * empty state away from every region that has not been built yet.
  */
 
+import { Arrangement } from '../arrangement/Arrangement';
 import { Editor } from '../editors/Editor';
 import { PluginsTab } from '../explorer/PluginsTab';
 import { MixerRack } from '../mixer/MixerRack';
+import { SessionRewind } from '../history/SessionRewind';
 
-import type { PanelId } from '../../state/preferences';
+import type { DetachableId } from '../../state/preferences';
 
-export function contentFor(id: PanelId): React.ReactNode {
-  // ⚠ A switch rather than a lookup table, so a `PanelId` added without
+export function contentFor(id: DetachableId): React.ReactNode {
+  // ⚠ A switch rather than a lookup table, so a `DetachableId` added without
   // contents is a compile error at the `default` rather than a silent
   // `undefined` — the same reason the locale gate exists.
   switch (id) {
+    // ⛔⛔ **THE ARRANGEMENT, IN A WINDOW OF ITS OWN** — owner instruction,
+    // 2026-09-02: *"i want the arrangment view to be able to pop out ... i mean
+    // detach from the app"*.
+    //
+    // ⛔ **The same two components `AppFrame` puts in the region**, in the same
+    // order, because *"this is the same region, not a copy of it"* — a second
+    // arrangement would be the real timeline in one window and a stale near-copy
+    // in the other, which is the worst failure a detached view can have.
+    case 'arrangement':
+      return (
+        <>
+          <Arrangement />
+          <SessionRewind />
+        </>
+      );
     case 'editor':
       // ⛔ **The piano roll, the drum grid and the audio editor** — whichever
       // the selected clip routes to. See `editors/routing.ts`.

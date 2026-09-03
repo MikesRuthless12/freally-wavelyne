@@ -1,0 +1,183 @@
+/**
+ * ⛔⛔ **THE AUDITION PLAYER, BELOW THE FILE EXPLORER.**
+ *
+ * ▶ Owner instruction: *"the preview player should be below the File
+ * Explorer"*, and *"the File Explorer should be like Freally MIDI Master's"*.
+ * So this is FMM's `Explorer/PreviewPlayer.tsx` ported: the strip with
+ * click-to-seek and drag-to-scrub, play/pause and stop as two controls, reverse
+ * and loop as toggles that report their state, and the time as `0:01.5`.
+ *
+ * ⛔ **Six of those are one number.** The marker, the fill, the readout,
+ * click-to-seek, reverse and loop all resolve to the read position — which is
+ * why this draws from `position` and nothing else, and why the position arrives
+ * as one polled value rather than six channels that could disagree.
+ */
+
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  previewPause,
+  previewPlay,
+  previewScrub,
+  previewSeek,
+  previewSetLooping,
+  previewSetReverse,
+  previewStop,
+  usePreview,
+  usePreviewPolling,
+} from '../../state/preview';
+
+import { PreviewStrip } from './PreviewStrip';
+import { formatSeconds, outlineOf } from './waveform';
+
+export function PreviewPlayer() {
+  const { t } = useTranslation();
+  const state = usePreview((store) => store.state);
+  const shape = usePreview((store) => store.shape);
+  const loaded = usePreview((store) => store.loaded);
+  const refusal = usePreview((store) => store.refusal);
+
+  usePreviewPolling();
+
+  const outline = useMemo(() => outlineOf(shape.low, shape.high), [shape]);
+
+  const total = state.sampleRate > 0 ? state.frames / state.sampleRate : 0;
+  const elapsed = state.sampleRate > 0 ? state.position / state.sampleRate : 0;
+  const progress = state.frames > 0 ? state.position / state.frames : 0;
+  const hasSound = outline !== '';
+
+  return (
+    <section className="ronin-preview" data-testid="preview-player">
+      <header className="ronin-preview-header" data-fluid-row aria-label={t('preview.waveform')}>
+        <h3 className="ronin-preview-title" data-testid="preview-title">
+          {loaded ? loaded.label : t('preview.nothing')}
+        </h3>
+      </header>
+
+      {/* ⛔ **The refusal is a sentence, not a dead button**, and it says WHICH
+          refusal. A sampler needs a file; an effect has no voice and never
+          will. Saying the first about the second is what shipped for one
+          build, when clicking a compressor answered "load a sample into it". */}
+      {refusal !== null ? (
+        <p className="ronin-preview-refusal" data-testid="preview-refusal">
+          {refusal === 'needsSample'
+            ? t('preview.needsSample')
+            : refusal === 'noVoice'
+              ? t('preview.noVoice')
+              : t('preview.unreadable')}
+        </p>
+      ) : null}
+
+      <PreviewStrip
+        path={outline}
+        placeholder={t('preview.empty')}
+        label={loaded ? t('preview.waveformOf', { name: loaded.label }) : t('preview.waveform')}
+        progress={progress}
+        // ⛔ **Seek *and* play** — clicking the waveform is one gesture. Seeking
+        // silently and waiting for a second press on play is not what "click
+        // anywhere and play from there" describes.
+        onPress={(fraction) => void previewSeek(fraction)}
+        onDrag={(fraction) => void previewScrub(fraction)}
+      />
+
+      <div className="ronin-preview-bar" data-fluid-row>
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-playstop"
+          disabled={!hasSound}
+          aria-label={state.playing ? t('preview.pause') : t('preview.play')}
+          title={state.playing ? t('preview.pause') : t('preview.play')}
+          data-hint={t('hints.previewPlay')}
+          onClick={() => {
+            void (state.playing ? previewPause() : previewPlay());
+          }}
+        >
+          {state.playing ? '❚❚' : '▶'}
+        </button>
+
+        {/* ⛔ **Stop rewinds; pause holds.** Two buttons because they are two
+            behaviours — which is how Freally MIDI Master names them, and it is
+            right: comparing the tail of two samples wants pause, starting the
+            comparison again wants stop. */}
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-stop"
+          disabled={!hasSound}
+          aria-label={t('preview.stop')}
+          title={t('preview.stop')}
+          data-hint={t('hints.previewStop')}
+          onClick={() => {
+            void previewStop();
+          }}
+        >
+          ■
+        </button>
+
+        {/* ⚠ Owner instruction: *"Left arrow plays backwards, Right arrow plays
+            forwards"*. `aria-pressed` because these are a direction a producer
+            using a screen reader needs read back to them. */}
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-reverse"
+          disabled={!hasSound}
+          aria-pressed={state.reverse}
+          data-on={state.reverse}
+          aria-label={t('preview.reverse')}
+          title={t('preview.reverse')}
+          data-hint={t('hints.previewReverse')}
+          onClick={() => {
+            void previewSetReverse(true);
+          }}
+        >
+          ◀
+        </button>
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-forward"
+          disabled={!hasSound}
+          aria-pressed={!state.reverse}
+          data-on={!state.reverse}
+          aria-label={t('preview.forward')}
+          title={t('preview.forward')}
+          data-hint={t('hints.previewForward')}
+          onClick={() => {
+            void previewSetReverse(false);
+          }}
+        >
+          ▶
+        </button>
+
+        {/* ⚠ Owner instruction: *"loop button that can be enabled/disabled"* —
+            a toggle that reports its state, not a button that latches. */}
+        <button
+          type="button"
+          className="ronin-preview-button"
+          data-testid="preview-loop"
+          disabled={!hasSound}
+          aria-pressed={state.looping}
+          data-on={state.looping}
+          aria-label={t('preview.loop')}
+          title={t('preview.loop')}
+          data-hint={t('hints.previewLoop')}
+          onClick={() => {
+            void previewSetLooping(!state.looping);
+          }}
+        >
+          ⟳
+        </button>
+
+        <span className="ronin-region-fill" aria-hidden="true" />
+
+        {/* ⚠ Owner instruction: *"seconds / total seconds"*, in FMM's format. */}
+        <span className="ronin-preview-time" data-testid="preview-time">
+          {formatSeconds(elapsed)} / {formatSeconds(total)}
+        </span>
+      </div>
+    </section>
+  );
+}

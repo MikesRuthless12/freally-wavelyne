@@ -21,6 +21,7 @@
 //! meters read a shared-memory ring instead, from Phase 2.
 
 pub mod arrangement;
+pub mod bounce;
 pub mod crash;
 pub mod editor;
 pub mod mixer;
@@ -28,6 +29,7 @@ pub mod panel;
 pub mod playback;
 pub mod plugins;
 pub mod prefs;
+pub mod preview;
 pub mod recipe;
 pub mod session;
 pub mod store;

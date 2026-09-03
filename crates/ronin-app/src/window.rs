@@ -336,7 +336,7 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
     }
 }
 
-/// ⛔ **The five regions that may be detached into a window of their own** —
+/// ⛔ **The six regions that may be detached into a window of their own** —
 /// TASK-063A, FR-008.
 ///
 /// ⛔ **A LIST, not "any string the page sends".** A window label is a Tauri
@@ -345,10 +345,31 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// rule `no_command_opens_a_path_from_the_page` enforces for the filesystem,
 /// applied to windows.
 ///
-/// ⚠ **The arrangement is deliberately absent.** It is what the application
-/// window is *for*, and detaching it would leave a DAW with nowhere to put a
-/// clip. It also has no panel button, for the same reason.
-pub const DETACHABLE: [&str; 5] = ["explorer", "generators", "editor", "mixer", "room"];
+/// ⛔⛔ **THE ARRANGEMENT IS DETACHABLE AND STILL NOT HIDEABLE, AND THOSE ARE
+/// TWO DIFFERENT THINGS.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"i want the arrangment view to be able to
+/// pop out ... by pop out, i mean detach from the app"*.
+///
+/// ⚠ **It was absent from this list because it has no panel button**, and the
+/// reason it has no panel button is that hiding it would leave a DAW with
+/// nowhere to put a clip. That reasoning is still right — and it says nothing
+/// about *detaching*, which moves the arrangement to another display rather than
+/// taking it away. A producer with two screens wants the timeline on the big one.
+///
+/// ⛔ **So `PANEL_IDS` (what the titlebar can hide) and this list (what can be
+/// moved to its own window) are deliberately different lengths**, and the front
+/// end's `DETACHABLE_IDS` is this list. ⚠ **In the same order**, because
+/// `broadcast_panels` builds the detached-region bitmask by position in it — a
+/// list that disagreed would light the wrong region's bit in every window.
+pub const DETACHABLE: [&str; 6] = [
+    "explorer",
+    "generators",
+    "editor",
+    "mixer",
+    "room",
+    "arrangement",
+];
 
 /// ⛔ **The window label prefix every detached panel carries.**
 ///
@@ -802,13 +823,24 @@ mod tests {
     // ── ⛔ Detachable panels — TASK-063A, FR-008 ─────────────────────────────
 
     #[test]
-    fn only_the_five_regions_may_be_detached() {
+    fn every_listed_region_may_be_detached_and_the_arrangement_is_one() {
         for region in DETACHABLE {
             assert!(is_detachable(region), "{region} should be detachable");
         }
-        // ⛔ **The arrangement is not one of them**, and that is the point of
-        // having a list: it is what the window is FOR.
-        assert!(!is_detachable("arrangement"));
+
+        // ⛔⛔ **THE ARRANGEMENT DETACHES, SINCE 2026-09-02.** This test asserted
+        // the opposite, and the old reasoning was only half right: *hiding* the
+        // arrangement would leave a DAW with nowhere to put a clip, which is why
+        // it still has no titlebar button. **Detaching** moves it to another
+        // display, which is the first thing a producer with two screens wants.
+        // Owner: *"i want the arrangment view to be able to pop out ... i mean
+        // detach from the app"*.
+        assert!(is_detachable("arrangement"));
+
+        // ⚠ **And the list is still a list.** The point of having one is that a
+        // page cannot name a region nobody wrote.
+        assert!(!is_detachable("transport"));
+        assert!(!is_detachable("titlebar"));
     }
 
     #[test]
@@ -874,8 +906,13 @@ mod tests {
     fn a_label_naming_something_that_is_not_a_region_is_refused() {
         // ⚠ The same allowlist `panel_detach` checks, so a label that got past
         // one cannot get past the other.
-        assert_eq!(region_of_label("panel-arrangement"), None);
         assert_eq!(region_of_label("panel-"), None);
         assert_eq!(region_of_label("panel-../../etc"), None);
+        assert_eq!(region_of_label("panel-transport"), None);
+
+        // ⛔ **And the arrangement's own label now resolves**, because its window
+        // has to recognise itself — one that did not would draw the whole
+        // application inside the popped-out timeline.
+        assert_eq!(region_of_label("panel-arrangement"), Some("arrangement"));
     }
 }

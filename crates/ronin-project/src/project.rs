@@ -291,6 +291,38 @@ pub struct ProjectSettings {
     /// a refusal.
     #[serde(default)]
     pub scale: Scale,
+    /// ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
+    ///
+    /// ▶ **`ronin_dsp::device::Context::seed` is documented as *"the project's
+    /// seed. Every device that draws noise takes its stream from this and its
+    /// own domain"*, and there was nothing to take it from.** Six note devices —
+    /// `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — call
+    /// `rng::stream(context.seed, …)`, the graph built its `Context` with
+    /// `..Context::default()`, and the field is zero there. Every project
+    /// humanised identically, on every machine, for ever.
+    ///
+    /// ⛔ **It is what makes a re-roll one undoable operation.** *"A re-roll is
+    /// a seed change, which is one undoable operation rather than a render you
+    /// cannot get back."* Changing this number is an edit in the log like any
+    /// other, so `Ctrl+Z` puts the take back exactly.
+    ///
+    /// ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.ronin`
+    /// written before this field opens at seed 0 and sounds exactly as it did,
+    /// which is the only behaviour that does not change somebody's finished mix
+    /// when they update.
+    ///
+    /// ⛔ **It crosses the seam as a `number`, and the RE-ROLL is what keeps
+    /// that honest.** ts-rs sends a `u64` as a `bigint` by default, which every
+    /// other 64-bit field here overrides to `number` — and for a tick that is
+    /// safe because a two-hour timeline is nowhere near 2⁵³. A seed could
+    /// legitimately use the whole range, and a value above 2⁵³ would come back
+    /// from JavaScript changed, so a project saved from the interface would
+    /// render differently from the one that was open. ⚠ **So the re-roll draws
+    /// below 2⁵³** — see `ops::reroll_seed` — and the type is exact on both
+    /// sides rather than merely convenient on one.
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub seed: u64,
 }
 
 /// Why an operation could not be applied.
@@ -1817,6 +1849,13 @@ impl<'a> Staged<'a> {
         let present = match &clip.content {
             ClipContent::Audio { source_id, .. } => self.audio_source_exists(*source_id),
             ClipContent::Midi { source_id, .. } => self.midi_source_exists(*source_id),
+            // ⛔ **A blank clip points at nothing, and that is not dangling.**
+            // This check exists so a reference to a source the project does not
+            // have cannot survive a save; a clip that deliberately holds no
+            // reference has nothing to dangle. ⚠ The two states are told apart
+            // by the variant rather than by a `None`, which is exactly why
+            // `Blank` is a variant.
+            ClipContent::Blank => true,
         };
         if present {
             Ok(())
@@ -2860,6 +2899,10 @@ fn write_clip_field(clip: &mut Clip, field: ClipField, after: &Value) -> Value {
                     | ClipContent::Midi {
                         transpose_semis, ..
                     } => *transpose_semis = semis,
+                    // ⚠ Nothing to transpose yet. Ignored rather than refused,
+                    // for the same reason `set_param` ignores an index it does
+                    // not have: it can arrive from a file another version wrote.
+                    ClipContent::Blank => {}
                 }
             }
             Value::Int(i64::from(previous))

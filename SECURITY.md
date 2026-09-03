@@ -47,6 +47,18 @@ sandbox that is not there. An escape from a *real* one is what we would have to
 build first for the phrase to mean anything more, and this section will say so
 when it does.
 
+⚠ **The installer carries a second executable, and you should know its
+name.** From Phase 7 `ronin-hostproc.exe` is packaged beside the application as
+a Tauri sidecar, so an installed copy contains **two** Ronin binaries rather
+than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
+plugin could load in a released build, and is why the packaging is now asserted
+by a test rather than assumed. If your endpoint protection flags a child process
+spawning from Ronin's install directory, that child is this binary; it is
+started only when you load a plugin, and it is the thing the paragraphs above
+describe. ⚠ It is signed and shipped by us on the same terms as the
+application — anything of that name found **outside** Ronin's install directory
+did not come from us, and is worth reporting.
+
 ⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can
 call is a command that must not be persuaded to do something the person at the
@@ -55,6 +67,17 @@ only ever accepted if Ronin already has a record of it** — the open project, a
 row in the recent list, or the one just chosen in a native dialog. Anything else
 has to come through the file picker, because a page can pass any string and
 cannot pick a file for somebody.
+
+⚠ **Browsing your samples is a fourth kind of record, and it is the narrowest
+one.** From Phase 7 the File Explorer can walk a folder of samples, which means
+commands that accept a path *from the page* — that is what browsing is. ⛔ The
+record is a folder **you picked in a native dialog**, and nothing outside one is
+reachable: paths are canonicalised before they are compared, so `../` out of the
+tree, a symbolic link pointing out of it, and a sibling folder that merely
+shares a name prefix are all refused. Until you choose a folder, every path is
+refused. ⚠ A source-level gate holds it — a command that takes a path and
+reaches the disk must consult that record, and it is enforced by the call being
+there rather than by a list saying it should be.
 
 ⚠ **A save writes beside your project, never through something already there.**
 The temporary file carries a random name and is created with `O_EXCL`, so a

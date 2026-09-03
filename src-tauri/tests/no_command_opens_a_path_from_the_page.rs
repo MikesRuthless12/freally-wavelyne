@@ -71,6 +71,15 @@ const GATED: &[&str] = &[
     "project_open_read_only",
     // Hands the path to the OS shell to show the containing folder.
     "project_reveal",
+    // ⛔ **The browser's preview player**, Phase 7. Both consult
+    // `preview::Roots::knows`, whose record is a folder the producer chose in a
+    // NATIVE dialog — the same argument `Session::knows` makes about a project,
+    // and for the same reason: a page cannot open a picker or choose a folder
+    // for somebody. ⚠ `Roots::knows` canonicalises before comparing, so `..`
+    // and a symlink out of the tree are both refused; the tests for that are in
+    // `ronin_app::preview`.
+    "preview_file",
+    "preview_browse",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -109,6 +118,26 @@ const REACHES_THE_DISK: &[&str] = &[
     "describe_one(",
     "Sandbox::spawn(",
     "Command::new(",
+    // ⛔⛔ **PHASE 7 ADDED TWO MORE, AND ONE OF THEM NEARLY SLIPPED THROUGH.**
+    //
+    // ▶ `Source::open(` was already listed; the browser preview decodes at the
+    // session rate and so calls **`Source::open_at`**, which the old entry did
+    // not match. `preview_file` took a `path` straight from the page, opened
+    // it, and this gate stayed green — which is precisely what the comment
+    // above predicts happens when a call gets a new name and the list is not
+    // told. Caught while writing the command, not by the gate.
+    "Source::open_at(",
+    // ⚠ Browsing a folder reaches the disk just as opening a file does. A
+    // listing is a directory read, and a directory read of a path from the page
+    // is a directory listing of anywhere on the machine.
+    "read_dir(",
+    // ⛔ **The `place_recording` shape again, immediately.** `preview_browse`
+    // does not call `read_dir` itself — it calls `listing_for`, which does. The
+    // command therefore contained no marker and this gate selected four
+    // commands while claiming to check five. ⚠ This is the second time a
+    // private helper has hidden a disk call from this list, which is the
+    // argument for the list rather than against it.
+    "listing_for(",
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.
@@ -177,8 +206,8 @@ fn no_command_opens_a_path_the_page_supplied() {
         );
     }
     assert!(
-        acted >= 3,
-        "only {acted} path-taking commands were found to reach the disk, and there are three \
+        acted >= 5,
+        "only {acted} path-taking commands were found to reach the disk, and there are five \
          — the classifier has stopped matching and this gate is passing by selecting nothing"
     );
 }

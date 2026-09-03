@@ -1,13 +1,13 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 915,
+    "total": 917,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
       "0BSD": 1,
       "Unlicense": 12,
-      "BSD-3-Clause": 9,
-      "Apache-2.0": 98,
+      "BSD-3-Clause": 10,
+      "Apache-2.0": 99,
       "MIT": 697,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
@@ -2933,6 +2933,15 @@
     },
     {
       "kind": "crate",
+      "name": "opus-pure",
+      "version": "0.2.1",
+      "licence": "BSD-3-Clause",
+      "taken": "BSD-3-Clause",
+      "authors": [],
+      "url": "https://github.com/stephenberry/opus-pure"
+    },
+    {
+      "kind": "crate",
       "name": "ordered-stream",
       "version": "0.2.0",
       "licence": "MIT OR Apache-2.0",
@@ -3513,6 +3522,17 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/rustversion"
+    },
+    {
+      "kind": "crate",
+      "name": "rusty_mp3",
+      "version": "0.7.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
     },
     {
       "kind": "crate",

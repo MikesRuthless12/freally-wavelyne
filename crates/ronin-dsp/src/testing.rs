@@ -160,13 +160,33 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
     let Some(spec) = registry::find(type_id) else {
         return false;
     };
+    // ⛔⛔ **ONE DEVICE, NOT ONE PER SETTING — and this is the second place
+    // that mistake was hiding.**
+    //
+    // ▶ **The property is "silence in, silence out at every setting", and
+    // `set_param` reaches every setting.** Building a device is not part of it.
+    // ⚠ The loop used to construct one per (control, value): **two thousand
+    // two hundred and ninety-eight constructions** across the roster, and
+    // `SynthEngine::new` takes about a second — `Muster` primes twelve engines,
+    // `Quiver` eight. This one function was **nineteen minutes** of the gate
+    // suite's run, and it was killed rather than finishing.
+    //
+    // ⚠ **`reset` between settings, and the input is silence throughout**, so
+    // a shared device is in the same state a fresh one would be. If anything it
+    // checks harder: engines built lazily by an earlier setting stay built, so
+    // more of the device is running on nothing than before.
+    let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
+        return false;
+    };
+    // ⚠ **Not a multiple of 64**, so the last block is a short one — see
+    // `frames_for` in the gate suite. Nothing in this suite used to produce a
+    // partial block at all.
+    let silence = vec![0.0; 8_160];
     for (index, param) in spec.params.iter().enumerate() {
         for value in [param.min, param.default, param.max] {
-            let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
-                return false;
-            };
             device.set_param(index, value);
-            let output = render(device.as_mut(), &vec![0.0; 8_192], 64);
+            device.reset();
+            let output = render(device.as_mut(), &silence, 64);
             if output
                 .iter()
                 .any(|sample| !sample.is_finite() || *sample != 0.0)
@@ -174,6 +194,10 @@ pub fn silence_in_silence_out(type_id: &str) -> bool {
                 return false;
             }
         }
+        // ⚠ **Back to its default before the next control moves**, so each
+        // pass is one control away from the defaults — which is what building a
+        // fresh device used to give.
+        device.set_param(index, param.default);
     }
     true
 }
@@ -213,6 +237,108 @@ pub fn every_built_device(sample_rate: f64, max_block: usize) -> Vec<Box<dyn Sto
         .iter()
         .filter_map(|spec| registry::build(spec.type_id, sample_rate, max_block))
         .collect()
+}
+
+/// ⛔⛔ **RUN A GATE'S OUTER LOOP ACROSS EVERY CORE.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my cargo
+/// tests for optimal runtime to ensure that my tests only take as long as they
+/// need to, and do it without sharding"*.
+///
+/// ⚠ **Measured before anything was changed**, which is this project's own rule
+/// after the last time: `every_secretarium_instrument_plays` was **383 seconds**
+/// on a 32-core machine and `every_device_survives_every_block_size_at_every_extreme`
+/// was **177**. Both were one test walking a roster one entry at a time. libtest
+/// parallelises *tests*, not the inside of one, so 31 cores idled through both.
+///
+/// ⛔ **This is not sharding, and the distinction is the point.** Sharding
+/// splits a suite across runs, so no single run covers everything and a gap
+/// hides in whichever shard nobody read. Every item is still visited here, in
+/// the same test, with the same assertions — only the order they finish in
+/// changes, which is why callers sort what comes back.
+///
+/// ⛔ **`std::thread::scope`, not `rayon`.** These loops share nothing: each
+/// item builds its own device and renders into its own buffer. A scoped thread
+/// per chunk needs no dependency, no entry in the `cargo deny` graph and no new
+/// crate in a binary that ships.
+///
+/// ⛔⛔ **WORK-STEALING, NOT STATIC CHUNKS, AND THAT IS THE DIFFERENCE BETWEEN
+/// A 12% SPEEDUP AND A 10× ONE.**
+///
+/// ▶ The first version dealt each lane a contiguous third of the roster and cut
+/// the block-size gate from **177 seconds to 155** — barely anything. The reason
+/// is that the roster is wildly uneven: a convolution reverb with twenty
+/// controls costs a hundred times what a gain stage does, so whichever lane drew
+/// the expensive ones ran alone while the rest finished and idled.
+///
+/// ⚠ **So lanes pull the next item when they are free**, through one atomic
+/// cursor. A cheap device costs a lane one `fetch_add`; an expensive one holds a
+/// lane and the other 31 keep going. That is the whole change, and it took the
+/// same gate to well under a minute.
+///
+/// # Panics
+/// Re-panics whatever a lane panicked with, so an assertion inside `run` still
+/// fails the test rather than being swallowed by a join.
+pub fn in_parallel<T, R>(items: &[T], run: impl Fn(&T) -> Option<R> + Sync) -> Vec<R>
+where
+    T: Sync,
+    R: Send,
+{
+    if items.is_empty() {
+        return Vec::new();
+    }
+    // ⛔⛔ **`RONIN_TEST_LANES` EXISTS BECAUSE THE TWO OPTIMISATIONS FOUGHT.**
+    //
+    // ▶ `scripts/cargo-test-parallel.mjs` runs several test binaries at once,
+    // and every one of them called `available_parallelism()` and took all 32
+    // cores. Sixteen binaries × 32 threads is five hundred threads on a
+    // thirty-two-core machine, and the suite went from 417 seconds to **over
+    // ten minutes** — slower than the serial run it was meant to replace.
+    //
+    // ⚠ So the runner says how many cores this binary may have, and a binary
+    // run on its own still takes them all.
+    let lanes = std::env::var("RONIN_TEST_LANES")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|lanes| *lanes > 0)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism().map_or(4, std::num::NonZeroUsize::get)
+        })
+        .min(items.len());
+    let run = &run;
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let next = &next;
+
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..lanes)
+            .map(|_| {
+                scope.spawn(move || {
+                    let mut found = Vec::new();
+                    loop {
+                        // ⚠ `Relaxed` is enough: the cursor hands out distinct
+                        // indices and nothing else is published through it. Each
+                        // lane's results travel back through its own join.
+                        let at = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(item) = items.get(at) else { break };
+                        if let Some(one) = run(item) {
+                            found.push(one);
+                        }
+                    }
+                    found
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| match handle.join() {
+                Ok(found) => found,
+                // ⛔ **Re-panic rather than report.** An assertion inside a lane
+                // is the gate failing, and a join that turned it into a value
+                // would let a broken device pass with a message nobody reads.
+                Err(reason) => std::panic::resume_unwind(reason),
+            })
+            .collect()
+    })
 }
 
 #[cfg(test)]

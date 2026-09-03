@@ -110,7 +110,21 @@ impl PluginScan {
         scan
     }
 
-    /// Everything the panel draws.
+    /// ⛔⛔ **EVERYTHING THE PANEL DRAWS — AND THE ROSTER IS PART OF IT.**
+    ///
+    /// ▶ **The sixth instance of this project's own defect, and the closest
+    /// one yet.** Phase Gate 7 found the seventy-five stock devices
+    /// unreachable and fixed [`Self::index`] to prepend them. This function
+    /// cloned `self.index` **directly**, one layer below that fix — and
+    /// `plugins_state` is the ONLY command the browser panel calls. So
+    /// `device_rack`, `device_add` and `locate_for_load` all saw the roster,
+    /// five gates in `plugins::browser` called `index()` and passed, and a
+    /// producer typing `vise` into the filter got nothing.
+    ///
+    /// ⚠ **The lesson is which door a gate knocks on.** Every gate that
+    /// existed asked `index()`, which was right; nothing asked the thing the
+    /// panel asks. `the_browser_panel_sees_the_stock_roster` now goes through
+    /// `state()`, because that is the function with a user on the other end.
     #[must_use]
     pub fn state(&self) -> PluginsState {
         let paths = self.paths.lock().ok();
@@ -125,11 +139,8 @@ impl PluginScan {
                 ronin_host::paths::MAX_USER_FOLDERS.saturating_sub(used),
             )
             .unwrap_or(0),
-            index: self
-                .index
-                .lock()
-                .map(|index| index.clone())
-                .unwrap_or_default(),
+            // ⛔ `index()`, not the raw field — see this function's note.
+            index: self.index(),
             scanning: self.progress.lock().ok().and_then(|slot| slot.clone()),
         }
     }
@@ -323,7 +334,61 @@ pub struct DeviceCard {
     pub found_by_name: bool,
     /// Whether it can show a window of its own.
     pub has_editor: bool,
+    /// ⛔⛔ **THE CONTROLS THE CARD ITSELF CARRIES.**
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs'
+    /// that they need for the plugin itself on the cards"*.
+    ///
+    /// ⚠ **A few, not all of them.** A card holding a compressor's twenty
+    /// controls is the panel, and the panel already exists one click away — the
+    /// point of a knob on the card is the tweak a producer makes without
+    /// stopping to open anything. See [`CARD_KNOBS`].
+    ///
+    /// ⚠ **Empty for a hosted plugin**, and that is an answer rather than a
+    /// gap: a VST3's parameters are the vendor's, its window is the vendor's,
+    /// and drawing our own knobs over them would be a second opinion about the
+    /// plugin's state — the same reason `Open` sends a hosted plugin to its own
+    /// window instead of a panel of ours.
+    pub knobs: Vec<CardKnob>,
 }
+
+/// ⛔⛔ **ONE KNOB ON A CARD, WITH THE INDEX THAT ADDRESSES IT.**
+///
+/// ⚠ **The index is the point of this type, and leaving it out was a real
+/// bug.** The first draft sent a bare `Vec<PanelParam>` and the card used each
+/// knob's *position in that list* as the parameter index. That is only correct
+/// while every control before it is also a knob — and [`card_knobs`] skips
+/// choices, so on any device whose panel opens with a mode selector (`Whetstone`
+/// opens with one) every knob on the card moved the wrong parameter.
+///
+/// ▶ Caught by `a_knob_reads_the_value_the_device_actually_has`, which was
+/// written to check something else entirely.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct CardKnob {
+    /// ⛔ **Where this control sits in the DEVICE's own parameter list**, which
+    /// is what `device_set_param` addresses — not where it sits on the card.
+    pub at: u32,
+    /// The control itself.
+    pub param: crate::panel::PanelParam,
+}
+
+/// ⛔ **How many controls a card carries.**
+///
+/// ▶ Four, which is the number of knobs that fit on a card in a 280px rail
+/// without the name above them wrapping — and the same number the sound rack
+/// above the keyboard carries, so the two read as one idea.
+///
+/// ⚠ **The FIRST four continuous controls in panel order, and that order is
+/// authored.** Every `DeviceSpec` in the registry lists its controls the way its
+/// panel lays them out, headline first — `cutoff` before `keytrack`, `threshold`
+/// before `knee`. So "the first four" is not arbitrary; it is the specification's
+/// own opinion about which controls matter, already written down 75 times.
+///
+/// ⚠ **Choices are skipped.** A dropdown is not a knob, and a card with a mode
+/// selector on it is a card that has become a panel.
+const CARD_KNOBS: usize = 4;
 
 /// ⛔ **One gap in the chain, and whether a device may be dropped into it.**
 ///
@@ -439,6 +504,7 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         None => (false, false, true),
     };
     DeviceCard {
+        knobs: card_knobs(device),
         id: device.id,
         name: device_name(&device.kind),
         vendor: device_vendor(&device.kind),
@@ -452,6 +518,51 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         found_by_name,
         has_editor,
     }
+}
+
+/// ⛔ **The handful of controls a card draws**, or nothing.
+///
+/// ⚠ **The spec's parameters and the device's stored values — no device is
+/// built.** `panel::device_panel` constructs the device to ask it for its
+/// response curve, which costs microseconds and is fine for one open panel; a
+/// rack of twelve cards would pay it twelve times on every refresh. A knob needs
+/// only its range, its taper and its value, and all three are already here.
+fn card_knobs(device: &Device) -> Vec<CardKnob> {
+    let DeviceKind::Stock { type_id } = &device.kind else {
+        return Vec::new();
+    };
+    // ⛔⛔ **A FACTORY INSTRUMENT IS NOT ITS OWN SPEC, AND THAT COST 248 CARDS
+    // THEIR KNOBS.**
+    //
+    // ▶ `registry::find` knows the 75 device specs. The 248 instruments are not
+    // among them — `registry::build` resolves `factory.cello` through
+    // `secretarium::find` and hands it **`Crucible`'s** spec with a patch
+    // installed. A lookup that only asked `find` came back empty for every one
+    // of them, so every instrument card drew a name and nothing to turn.
+    //
+    // ⚠ Caught by `a_factory_instrument_gets_one_too`. The same two-step is
+    // written out in `registry::build`; this is the read-only half of it.
+    let spec = ronin_dsp::registry::find(type_id).or_else(|| {
+        ronin_dsp::secretarium::find(type_id).and_then(|_| ronin_dsp::registry::find("crucible"))
+    });
+    let Some(spec) = spec else {
+        return Vec::new();
+    };
+    spec.params
+        .iter()
+        .enumerate()
+        .filter(|(_, param)| param.choices.is_empty())
+        .take(CARD_KNOBS)
+        .map(|(index, param)| {
+            // ⚠ A device whose parameters were never written reads its defaults,
+            // which is what a device a producer has not touched actually is.
+            let value = device.params.get(index).copied().unwrap_or(param.default);
+            CardKnob {
+                at: u32::try_from(index).unwrap_or(u32::MAX),
+                param: crate::panel::panel_param(param, value),
+            }
+        })
+        .collect()
 }
 
 /// ⛔ **Which gaps a device of this domain may be dropped into, and why not.**
@@ -496,7 +607,23 @@ pub fn milliseconds(frames: u32, sample_rate: u32) -> f64 {
 #[must_use]
 pub fn device_name(kind: &DeviceKind) -> String {
     match kind {
-        DeviceKind::Stock { type_id } => type_id.clone(),
+        // ⛔⛔ **THE DEVICE'S NAME, NOT ITS ID.**
+        //
+        // ▶ This returned the `type_id`, so every card in every rack was
+        // labelled `whetstone`, `vise`, `factory.cello` — an internal identifier
+        // in the one place a producer reads to know what is on their track. A
+        // hosted plugin beside it showed `Example Reverb` from its own
+        // descriptor, so the rack disagreed with itself about what a name is.
+        //
+        // ⚠ **Two lookups, in the order `registry::build` uses**: the roster of
+        // 75 first, then the 248 factory instruments, which are not `ALL`
+        // entries and resolve through `secretarium`. Falling back to the id is
+        // what a device this build does not have already draws as — a named
+        // placeholder that keeps its position and its state.
+        DeviceKind::Stock { type_id } => ronin_dsp::registry::find(type_id)
+            .map(|spec| spec.name.to_owned())
+            .or_else(|| ronin_dsp::secretarium::find(type_id).map(|found| found.name.to_owned()))
+            .unwrap_or_else(|| type_id.clone()),
         DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => identity.name.clone(),
     }
 }
@@ -565,6 +692,12 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
         // hear, and leaving them empty would make the first parameter move
         // look like a change from zero.
         params: stock_defaults(descriptor),
+        // ⛔ **Sized to the device's slots and every one empty**, so a sampler
+        // added to a track has somewhere to put a sound before it has one. ⚠ A
+        // list sized here rather than grown on the first drop means the panel
+        // can draw sixteen pads on a `Bench` a producer has not touched, which
+        // is what a pad grid IS.
+        samples: stock_sample_slots(descriptor),
         preset_name: None,
         // ⛔ **A STOCK device's latency is known NOW, and Phase Gate 6 is why
         // this line exists.** `chain::set_latency` was the write-back for a
@@ -588,6 +721,19 @@ pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device 
 /// no file: a stock device lives in this binary. Nothing reads either for a
 /// stock entry — `describe_one` refuses to scan one by name — and
 /// [`PluginScan::scanned`] keeps them out of the cache that would.
+/// ⛔ **How many devices Ronin itself offers.**
+///
+/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the 75 named
+/// devices; Secretarium's 197 instruments are a separate catalogue precisely so
+/// they do not go through the 75-device gate suite — see
+/// `ronin_dsp::secretarium`. A gate that counted only the first would go green
+/// the day the second stopped being merged, which is how the whole roster was
+/// unreachable once already.
+#[must_use]
+pub fn own_device_count() -> usize {
+    ronin_dsp::registry::ALL.len() + ronin_dsp::secretarium::catalogue().len()
+}
+
 #[must_use]
 fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
     ronin_dsp::registry::ALL
@@ -622,7 +768,47 @@ fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
                 size: 0,
             },
         })
+        .chain(secretarium_plugins())
         .collect()
+}
+
+/// ⛔⛔ **SECRETARIUM'S 197, SO THEY CAN BE PUT ON A TRACK.**
+///
+/// ▶ Owner: *"go ahead and finish wiring all 197 so i can play them"*. They
+/// were listed in the browser and **could not be added to anything**:
+/// `device_add` looks a uid up in this index, and they were not in it — so
+/// clicking *Add* on `Violin` answered *"no scanned plugin has the id bowed.0"*.
+///
+/// ⚠ **Not in `registry::ALL`, deliberately.** The gate suite builds every
+/// entry there at four block sizes; 197 more devices that differ by one integer
+/// would multiply that for nothing. They are one device — `Crucible`, the
+/// imported engine — with the engine *and the kind inside it* pinned, and
+/// `registry::build` dispatches their ids.
+fn secretarium_plugins() -> impl Iterator<Item = ronin_host::scan::ScannedPlugin> {
+    ronin_dsp::secretarium::all()
+        .into_iter()
+        .map(|instrument| ronin_host::scan::ScannedPlugin {
+            descriptor: ronin_host::device::DeviceDescriptor {
+                identity: ronin_project::track::PluginIdentity {
+                    uid: instrument.id,
+                    name: instrument.name.to_owned(),
+                    vendor: STOCK_VENDOR.to_owned(),
+                    version: env!("CARGO_PKG_VERSION").to_owned(),
+                },
+                format: PluginFormat::Stock,
+                path: String::new(),
+                domain: Domain::Instrument,
+                has_editor: false,
+                // ⚠ The family, so the browser's search finds `Cello` by
+                // typing *strings* as well as by its name.
+                what_it_is: instrument.family.name().to_owned(),
+            },
+            key: ronin_host::scan::CacheKey {
+                path: String::new(),
+                modified: 0,
+                size: 0,
+            },
+        })
 }
 
 /// ⛔ **The two `Domain`s, converted at the one place they meet.**
@@ -651,6 +837,20 @@ fn stock_defaults(descriptor: &ronin_host::device::DeviceDescriptor) -> Vec<f64>
         .unwrap_or_default()
 }
 
+/// ⛔ **One empty place per sample slot**, and none for a hosted plugin.
+///
+/// ⚠ A hosted plugin keeps its samples inside its own opaque state, which is
+/// the plugin's business and not something this seam can or should reach into.
+fn stock_sample_slots(
+    descriptor: &ronin_host::device::DeviceDescriptor,
+) -> Vec<Option<ronin_project::id::AudioSourceId>> {
+    if descriptor.format != PluginFormat::Stock {
+        return Vec::new();
+    }
+    ronin_dsp::registry::find(&descriptor.identity.uid)
+        .map_or_else(Vec::new, |spec| vec![None; spec.samples.len()])
+}
+
 /// The declared latency of a stock device, or zero for a hosted plugin.
 ///
 /// ⚠ Built and dropped: constructing one is the only honest way to ask, and
@@ -677,6 +877,44 @@ mod browser {
 
     use super::{PluginScan, STOCK_VENDOR};
     use ronin_host::device::PluginFormat;
+
+    #[test]
+    fn the_panel_sees_the_roster_through_the_command_it_actually_calls() {
+        // ⛔⛔ **THE SIXTH INSTANCE, AND THE GATE THAT WOULD HAVE CAUGHT IT.**
+        //
+        // ▶ Every gate below asks `PluginScan::index()`. That function was
+        // correct. `PluginsState`, which is what `plugins_state` returns and
+        // what the browser panel is drawn from, cloned the raw scan instead —
+        // so five green gates sat above a panel with nothing in it, and a
+        // producer typing `vise` into the filter got no result.
+        //
+        // ⚠ **This one goes through `state()` on purpose.** A gate that knocks
+        // on a different door than the user does is a gate that can be green
+        // over a broken product, which is the failure this whole module exists
+        // to record. ⛔ If a seventh layer is ever added between `state()` and
+        // the panel, this gate moves down to it rather than a new one being
+        // written above it.
+        let state = PluginScan::default().state();
+        for spec in ronin_dsp::registry::ALL {
+            assert!(
+                state
+                    .index
+                    .plugins
+                    .iter()
+                    .any(|plugin| plugin.descriptor.identity.uid == spec.type_id),
+                "{} is not in what the panel is handed",
+                spec.name
+            );
+        }
+        // ⚠ And the count, so a future merge that dropped the scan would show
+        // up here as well as in `the_roster_comes_first_and_the_scan_is_not_lost`.
+        assert_eq!(
+            state.index.plugins.len(),
+            crate::plugins::own_device_count(),
+            "a default scan has found nothing, so the panel should hold exactly \
+             the roster: the 75 named devices AND Secretarium's 197 instruments"
+        );
+    }
 
     #[test]
     fn every_device_in_the_roster_is_in_the_browser() {
@@ -728,7 +966,7 @@ mod browser {
         let index = scanner.index();
         assert_eq!(
             index.plugins.len(),
-            ronin_dsp::registry::ALL.len() + scanner.scanned().plugins.len()
+            crate::plugins::own_device_count() + scanner.scanned().plugins.len()
         );
         assert_eq!(
             index.plugins[0].descriptor.identity.uid,
@@ -883,6 +1121,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: latency,
         }
@@ -1172,7 +1411,21 @@ mod tests {
         let index = index_of(vec![descriptor("Nova", "nova", PluginFormat::Clap)]);
         let scan = PluginScan::restored(paths, index);
         let state = scan.state();
-        assert_eq!(state.index.plugins.len(), 1);
+        // ⛔⛔ **THIS ASSERTION USED TO READ `1`, AND THAT IS THE WHOLE STORY.**
+        // It was written against `state()` cloning the raw scan, so it locked
+        // in the defect: the panel showing ONLY what was scanned looked correct
+        // to this gate for a whole phase. ⚠ The roster comes first and the
+        // scan is kept, so what the panel is handed is both.
+        assert_eq!(
+            state.index.plugins.len(),
+            own_device_count() + 1,
+            "the panel should be handed the roster AND the one scanned plugin"
+        );
+        assert!(state
+            .index
+            .plugins
+            .iter()
+            .any(|plugin| plugin.descriptor.identity.uid == "nova"));
         assert!(state
             .folders
             .iter()

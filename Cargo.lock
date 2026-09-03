@@ -1270,7 +1270,7 @@ dependencies = [
 
 [[package]]
 name = "freally-ronin"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "ronin-app",
  "ronin-audio",
@@ -2708,6 +2708,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
+name = "opus-pure"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de6a3cef053e1fdea38a5e50edb0789590a31184c5a59f6cd5e462fe844793e7"
+
+[[package]]
 name = "ordered-stream"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3213,7 +3219,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-app"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "ronin-audio",
  "ronin-dsp",
@@ -3228,7 +3234,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-audio"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "cpal",
  "midir",
@@ -3240,21 +3246,23 @@ dependencies = [
 
 [[package]]
 name = "ronin-dsp"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
+ "ronin-factory",
  "ronin-synth",
  "serde",
+ "serde_json",
  "thiserror 2.0.20",
  "ts-rs",
 ]
 
 [[package]]
 name = "ronin-engine"
-version = "0.1.0"
+version = "0.3.0"
 
 [[package]]
 name = "ronin-explorer"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "sha2",
@@ -3262,8 +3270,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ronin-factory"
+version = "0.3.0"
+dependencies = [
+ "ronin-synth",
+ "serde",
+]
+
+[[package]]
 name = "ronin-host"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "clack-extensions",
  "clack-host",
@@ -3278,26 +3294,32 @@ dependencies = [
 
 [[package]]
 name = "ronin-hostproc"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "ronin-host",
 ]
 
 [[package]]
 name = "ronin-ledger"
-version = "0.1.0"
+version = "0.3.0"
 
 [[package]]
 name = "ronin-link"
-version = "0.1.0"
+version = "0.3.0"
+dependencies = [
+ "opus-pure",
+ "ronin-audio",
+ "rusty_mp3",
+ "thiserror 2.0.20",
+]
 
 [[package]]
 name = "ronin-midiex"
-version = "0.1.0"
+version = "0.3.0"
 
 [[package]]
 name = "ronin-project"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3309,7 +3331,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-synth"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3348,6 +3370,12 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "rusty_mp3"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3fd89ed8a368cceb87ffcc9f3f128fff535ff1cd3ad27e4e64406c29d307a956"
 
 [[package]]
 name = "same-file"

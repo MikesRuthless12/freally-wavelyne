@@ -44,7 +44,19 @@ clips: Array<string>,
 /**
  * Where the cut falls.
  */
-atTick: number, } | { "do": "removeClips", 
+atTick: number, } | { "do": "drawBlankClip", 
+/**
+ * Which track it goes on. ⛔ Audio only — see the refusal in `apply`.
+ */
+track: string, 
+/**
+ * Where it starts.
+ */
+startTick: number, 
+/**
+ * How long it is.
+ */
+lengthTicks: number, } | { "do": "removeClips", 
 /**
  * Which clips.
  */
@@ -216,7 +228,11 @@ map: Array<TempoMark>, } | { "do": "setTimeSigMap",
 /**
  * The map.
  */
-map: Array<TimeSigMark>, } | { "do": "setSnap", 
+map: Array<TimeSigMark>, } | { "do": "rerollSeed", 
+/**
+ * The seed to move to. ⚠ Below 2⁵³ — see `ops::reroll_seed`.
+ */
+seed: number, } | { "do": "setSnap", 
 /**
  * The grid, in ticks.
  */

@@ -24,7 +24,7 @@ import { Glyph } from '../glyphs/Glyph';
 import type { GlyphName } from '../glyphs/geometry';
 import { useCut } from '../motion/useCut';
 import { detachPanel } from '../../state/panels';
-import type { PanelId } from '../../state/preferences';
+import type { DetachableId } from '../../state/preferences';
 
 export function Region({
   glyph,
@@ -45,7 +45,7 @@ export function Region({
    * window is *for*, and a detached one would leave a DAW with nowhere to put
    * a clip.
    */
-  detach?: PanelId;
+  detach?: DetachableId;
   /**
    * One sentence saying what this panel is **for**.
    *

@@ -22,6 +22,7 @@
 @import './devices.css';
 @import './modal.css';
 @import './menus.css';
+@import './preview.css';
 
 /*
  * ⛔ `@theme inline` rather than `@theme`.

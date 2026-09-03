@@ -126,9 +126,19 @@ describe('a hidden window', () => {
     answer = 'mixer';
     await expect(panelRegion()).resolves.toBe('mixer');
 
-    // ⚠ And a region that is not one is `undefined`, so the window draws the
-    // whole application rather than an empty rectangle with no way out of it.
+    // ⛔ **The arrangement is a region of its own since 2026-09-02.** It was
+    // asserted here as the example of something that is *not* one, because it
+    // has no titlebar button — but *"i want the arrangment view to be able to
+    // pop out"* made it detachable without making it hideable, and a window
+    // that did not recognise its own label would draw the whole application
+    // inside the popped-out timeline.
     answer = 'arrangement';
+    await expect(panelRegion()).resolves.toBe('arrangement');
+
+    // ⚠ And something that is genuinely not a region is `undefined`, so the
+    // window draws the whole application rather than an empty rectangle with no
+    // way out of it.
+    answer = 'transport';
     await expect(panelRegion()).resolves.toBeUndefined();
     answer = null;
     await expect(panelRegion()).resolves.toBeUndefined();

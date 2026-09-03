@@ -10,9 +10,19 @@
 //! ⛔ Every message from a peer is untrusted input: length-prefixed, and
 //! bounds-checked **before** the length reaches an allocator.
 //!
-//! ⚠ **Phase 0 stub.** This crate is a member of the workspace from the first
-//! commit so the module boundaries are decided rather than discovered. It is
-//! filled in at the phase named in `docs/product-roadmap.md`.
+//! ⚠ **No longer a stub.** [`encode`] is MixSir prompt 3 — the MP3 and WAV
+//! encoders, here rather than in the application for the reason this crate's own
+//! description gives: it is the *media encode* sidecar, and the spec's § 3.1 is
+//! emphatic that the encoder does not go in the process that loads somebody
+//! else's plugins.
+
+pub mod assign;
+pub mod encode;
+pub mod mixsir;
+pub mod page;
+pub mod pair;
+pub mod serve;
+pub mod stream;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

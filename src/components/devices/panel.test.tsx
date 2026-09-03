@@ -26,6 +26,9 @@ function param(over: Partial<PanelParam>): PanelParam {
   return {
     id: 'gain',
     name: 'Gain',
+    // ⚠ The locale key the backend computes from the name. The panel looks up
+    // `controlLabels.gain` and falls back to `name` when no catalog has it.
+    labelKey: 'gain',
     unit: 'dB',
     min: -60,
     max: 12,
@@ -57,6 +60,10 @@ function panelOf(params: readonly PanelParam[]): DevicePanelView {
     curve: [],
     reductionDb: 0,
     correlation: null,
+    // ⚠ A compressor moves no notes — `Yield` is the one device that does.
+    movedNotes: null,
+    // ⚠ And it refuses none — `Press` is the one that can.
+    voiceOverflow: null,
   };
 }
 

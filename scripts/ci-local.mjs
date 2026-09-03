@@ -62,6 +62,39 @@ const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
  * a broken tree reports in seconds rather than after the e2e suite.
  */
 const GATES = [
+  // ⛔⛔ **FIRST, BECAUSE NOTHING IN `src-tauri` COMPILES WITHOUT IT.**
+  //
+  // ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build
+  // script refuse to build `src-tauri` unless the sidecar exists for the host
+  // triple — a plain `cargo clippy` or `cargo test`, not only `tauri build`.
+  //
+  // ⛔ **This gate exists because its absence made `ci:local` lie.** The
+  // machine that wrote the declaration had a sidecar staged by an earlier
+  // manual run, so eighteen gates went green locally while all three `quality`
+  // jobs on CI failed with `resource path ... doesn't exist`. A runner that
+  // depends on a file some *other* command left behind is not running CI's
+  // environment, which is the one thing this script is for.
+  {
+    id: 'hostproc',
+    title: 'Stage the plugin sandbox',
+    command: 'node',
+    args: ['scripts/build-hostproc.mjs', '--debug'],
+  },
+  // ⛔⛔ **SECOND, AND FOR THE SAME REASON AS THE SIDECAR.**
+  //
+  // ▶ `assets/oneshots/` is gitignored: 22 MB of audio this command reproduces
+  // from Secretarium's engines in about two minutes. ⚠ `tauri.conf.json`
+  // declares it under `bundle.resources` and two gates read the clips, so a
+  // tree without them fails `cargo-test` and builds an installer whose
+  // instruments are silent. A leftover from an earlier run is not this run's
+  // environment — that is exactly how `ci:local` went green while all three
+  // `quality` jobs failed on CI.
+  {
+    id: 'oneshots',
+    title: 'Bake the instrument one-shots',
+    command: 'cargo',
+    args: ['run', '--release', '-p', 'ronin-dsp', '--bin', 'bake-oneshots'],
+  },
   { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
@@ -91,7 +124,23 @@ const GATES = [
     command: 'cargo',
     args: ['clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
   },
-  { id: 'cargo-test', title: 'cargo test', command: 'cargo', args: ['test', '--workspace'] },
+  {
+    id: 'cargo-test',
+    title: 'cargo test',
+    command: 'node',
+    args: ['scripts/cargo-test-parallel.mjs'],
+    // ⛔⛔ **THE SAME TESTS, RUN CONCURRENTLY — NOT A SUBSET.**
+    //
+    // ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my
+    // cargo tests for optimal runtime ... without sharding"*. ⚠ `libtest`
+    // parallelises the tests *inside* one binary and cargo runs the **binaries
+    // one at a time**, so this workspace's sixty-nine of them left a 32-core
+    // machine mostly idle. **417 s → 166 s**, every binary, every test, one
+    // invocation, and a non-zero exit if any of them fails.
+    //
+    // ⚠ **Not sharding**, and the script's header says why at length: nothing
+    // is split across runs and nothing is skipped.
+  },
   {
     id: 'bindings',
     title: 'ts-rs bindings drift',

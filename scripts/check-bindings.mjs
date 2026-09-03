@@ -219,9 +219,65 @@ if (collisions.length > 0) {
 // bits must not cross this seam as a number at all — it needs a string, and this
 // gate is where that conversation starts.
 // -----------------------------------------------------------------------------
+// ⚠ **Comments are stripped before the scan, and that is not a weakening.**
+// This gate is about what a generated type *declares*; a doc comment is prose
+// that ts-rs copies through from the Rust. `ProjectSettings`' seed field
+// explains this very rule — *"ts-rs sends a `u64` as a `bigint` by default,
+// which every other 64-bit field here overrides to `number`"* — and a
+// line-wise scan flagged **the gate's own explanation** as the violation it
+// describes. ⛔ The wrong fix is to reword the comment: that contorts the
+// source to satisfy the tool, and the next person to explain the rule trips it
+// again. ⚠ A field whose *type* is `bigint` is still caught, and the sabotage
+// in `scripts/lib/bindings-bigint.test.mjs` is what proves it rather than this
+// comment claiming it.
+//
+// ⚠ A block comment is blanked rather than deleted so a reported line number
+// still points at the line a reader will open.
+export function withoutComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ' '))
+    .replace(/\/\/[^\n]*/g, '');
+}
+
+// ⛔ **The stripper checks itself, every run.** `HANDOFF.md` trap 15: a gate
+// that selects nothing must never look like a pass — and a `withoutComments`
+// that returned `''` would make this gate green for ever while checking
+// nothing. ⚠ Vitest's `include` is `src/**`, so a test file beside this script
+// would not run; the self-check lives inside the gate instead, where it cannot
+// be forgotten and costs microseconds.
+{
+  // ⚠ **The block comment is MULTI-LINE on purpose.** A one-line fixture makes
+  // the line-count assertion below un-failable — deleting a single-line comment
+  // leaves a blank line behind and the count never moves. `HANDOFF.md` trap 17
+  // is exactly this shape: an assertion that looks right and cannot fail.
+  const fixture = [
+    '/**',
+    ' * ts-rs sends a u64 as a bigint by default, which every other',
+    ' * 64-bit field here overrides to number.',
+    ' */',
+    'x: bigint;',
+    '// a bigint in a line comment',
+  ].join('\n');
+  const stripped = withoutComments(fixture);
+  const survived = stripped.split('\n').filter((line) => /\bbigint\b/.test(line));
+  if (survived.length !== 1 || !survived[0].includes('x: bigint;')) {
+    process.stderr.write(
+      '\n⛔ THE COMMENT STRIPPER IS BROKEN, SO THIS GATE PROVES NOTHING\n' +
+        `  · expected exactly the declaration to survive, got ${JSON.stringify(survived)}\n`,
+    );
+    process.exit(1);
+  }
+  if (stripped.split('\n').length !== fixture.split('\n').length) {
+    process.stderr.write(
+      '\n⛔ THE STRIPPER MOVED A LINE NUMBER — a report would point at the wrong line\n',
+    );
+    process.exit(1);
+  }
+}
+
 const bigints = [];
 for (const [name, contents] of after) {
-  for (const [index, line] of contents.split('\n').entries()) {
+  for (const [index, line] of withoutComments(contents).split('\n').entries()) {
     if (/\bbigint\b/.test(line)) bigints.push(`${name}:${index + 1} ${line.trim()}`);
   }
 }

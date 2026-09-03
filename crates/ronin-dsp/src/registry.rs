@@ -41,7 +41,10 @@
 //! what [`Status`] exists to prevent.
 //! See [`crate::device::CHANNELS`] and [`crate::device::Block`].
 
-use crate::device::{Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit};
+use crate::device::{
+    Audition, Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit,
+};
+use crate::sample::SampleSlot;
 
 /// whetstone's controls, in panel order.
 const WHETSTONE_PARAMS: &[ParamSpec] = &[
@@ -1436,27 +1439,113 @@ const EDGE_PARAMS: &[ParamSpec] = &[
 ];
 
 /// crucible's controls, in panel order.
-const CRUCIBLE_PARAMS: &[ParamSpec] = &[
-    ParamSpec::choice(
-        "engine",
-        "Engine",
+/// ⛔⛔ **THE MACRO ROW** — four knobs above the virtual keyboard.
+///
+/// ▶ **Owner's design, 2026-08-29:** *"one Pitch Mod knob in the row that
+/// scales depth, driving the mod matrix for wavetable sounds and vibrato_depth
+/// for modelled ones — so a violin gets more violin vibrato and a synth gets
+/// more LFO. That honours both your 'any instrument' requirement and the
+/// realism lock."* The other three are `Reverb`, `Delay` and `Drive`, named
+/// plainly at the owner's instruction after Scorch's words were ruled out by
+/// § 1's own *"no name shipped by another product"*.
+///
+/// ⛔ **They are MACROS: one control surface over each engine's OWN
+/// parameters**, not four effects bolted after the instrument.
+/// `synth/src/bowed.rs` makes the argument itself — *"real vibrato sounds alive
+/// and LFO-on-pitch does [not]"* — so `Pitch Mod` widens a violin's own vibrato
+/// rather than wobbling its output.
+///
+/// ## ⚠ Why this is a macro and not a shared `const`
+///
+/// Rust cannot concatenate two `const` slices, and an instrument's own controls
+/// have to come **before** the row so the panel draws them in that order. ⛔ The
+/// alternative — writing the four out again per instrument — is four devices'
+/// worth of duplication and four places for a range to drift. This expands the
+/// one definition into each array, and [`MACRO_PARAMS`] is that same expansion
+/// with no owner controls in front of it.
+macro_rules! with_macro_row {
+    ($($own:expr),* $(,)?) => {
         &[
-            "Wavetable",
-            "Modal",
-            "String",
-            "Bowed",
-            "Wind",
-            "Piano",
-            "Reed",
-            "Vocal",
-            "Percussion",
-            "World Perc",
-            "Impact",
-            "Drum Machine",
-            "Signature",
-        ],
-        0.0,
-    ),
+            $($own,)*
+            ParamSpec::new(
+                "macro_reverb",
+                "Reverb",
+                Unit::Percent,
+                0.0,
+                100.0,
+                0.0,
+                Taper::Linear,
+                0,
+            ),
+            ParamSpec::new(
+                "macro_delay",
+                "Delay",
+                Unit::Percent,
+                0.0,
+                100.0,
+                0.0,
+                Taper::Linear,
+                0,
+            ),
+            ParamSpec::new(
+                "macro_drive",
+                "Drive",
+                Unit::Percent,
+                0.0,
+                100.0,
+                0.0,
+                Taper::Linear,
+                0,
+            ),
+            ParamSpec::new(
+                "macro_pitch",
+                "Pitch Mod",
+                Unit::Percent,
+                0.0,
+                100.0,
+                0.0,
+                Taper::Linear,
+                0,
+            ),
+        ]
+    };
+}
+
+/// ⛔ **The row on its own** — what the panel above the keyboard draws.
+///
+/// ⚠ The same expansion every instrument gets, with nothing in front of it, so
+/// the row and the devices cannot disagree about a range or a name.
+pub const MACRO_PARAMS: &[ParamSpec] = with_macro_row![];
+
+/// ⛔ **How many controls the row adds**, so a device's index constants cannot
+/// drift from its length.
+pub const MACRO_COUNT: usize = MACRO_PARAMS.len();
+
+/// ⛔ **The thirteen engines the imported synth has**, in `EngineKind::ALL`'s
+/// order.
+///
+/// ⚠ **One list, two devices.** `Crucible` and `Muster` both select an engine,
+/// and two copies of these names would be two chances for the selectors to
+/// disagree about what index `9` is — which is a device that plays the wrong
+/// instrument and no test that could tell.
+const ENGINE_NAMES: &[&str] = &[
+    "Wavetable",
+    "Modal",
+    "String",
+    "Bowed",
+    "Wind",
+    "Piano",
+    "Reed",
+    "Vocal",
+    "Percussion",
+    "World Perc",
+    "Impact",
+    "Drum Machine",
+    "Signature",
+];
+
+const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
+    ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
         "glide",
         "Glide",
@@ -2755,6 +2844,2433 @@ const APPROACH_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// `Weave`'s controls, in panel order.
+///
+/// ⛔ **No `Lookahead` control, and the spec asks for one.** § 2.3 gives `Weave`
+/// *"Lookahead (1-4 chords)"*, which reads the project's **chord track** two
+/// changes ahead. [`crate::device::Context`] carries the tempo, the playhead and
+/// four look-ahead figures; it does not carry a chord track, and a knob that
+/// moved a number reaching nothing is the control-less feature this project has
+/// now found five of. ⚠ It arrives with the chord track, not before it.
+const WEAVE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        2.0,
+        8.0,
+        4.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("rules", "Rules", &["Strict", "Loose", "Free"], 0.0),
+    ParamSpec::choice(
+        "parallels",
+        "Parallel Check",
+        &["Off", "Fifths", "Octaves", "Both"],
+        3.0,
+    ),
+    ParamSpec::choice("leading", "Leading Tone", &["Resolve", "Free"], 0.0),
+    ParamSpec::new(
+        "range_low",
+        "Range Low",
+        Unit::None,
+        0.0,
+        127.0,
+        36.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "range_high",
+        "Range High",
+        Unit::None,
+        0.0,
+        127.0,
+        84.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "motion",
+        "Motion Cost",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "common_tone",
+        "Common Tone Hold",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("doubling", "Doubling", &["Root", "Third", "Fifth"], 0.0),
+    ParamSpec::choice("bass", "Bass Independent", &["Off", "On"], 1.0),
+];
+
+/// `Tread`'s controls, in panel order.
+///
+/// ⛔ **No `Source Clip` picker, and the spec asks for one.** § 2.3 has `Tread`
+/// measure a take *"in a source clip on any track"*; a device is handed a note
+/// stream and a [`crate::device::Context`], neither of which can reach another
+/// track's clip. ⚠ **`Capture` is what survives, and it is the better half
+/// anyway**: the spec lists it as a control in its own right, and capturing what
+/// is actually playing through the device needs no picker at all.
+const TREAD_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "grid",
+        "Grid",
+        &["1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T"],
+        2.0,
+    ),
+    ParamSpec::choice("capture", "Capture", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "timing",
+        "Timing Amount",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "velocity",
+        "Velocity Amount",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "length",
+        "Length Amount",
+        Unit::Percent,
+        0.0,
+        200.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "quantise",
+        "Quantise First",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "slots",
+        "Slots",
+        Unit::Count,
+        8.0,
+        32.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "max_shift",
+        "Max Shift",
+        Unit::Milliseconds,
+        0.0,
+        250.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("invert", "Invert", &["Off", "On"], 0.0),
+];
+
+/// `Revoice`'s controls, in panel order.
+///
+/// ⛔ **No `Follow Chord Track`, and the spec asks for one** — the same absence
+/// `Weave` has and for the same reason. ⚠ What `Revoice` needs to do its job is
+/// **the chord that is held**, which it is given; following a written chord
+/// track is the part that waits.
+const REVOICE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "family",
+        "Family",
+        &["Guitar", "Piano", "Strings", "Organ", "Harp", "Mallet"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "pattern",
+        "Pattern",
+        Unit::Count,
+        1.0,
+        24.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "shape",
+        "Shape",
+        &["Open", "Closed", "Drop 2", "Barre"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "density",
+        "Density",
+        Unit::Percent,
+        0.0,
+        100.0,
+        60.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "swing",
+        "Swing",
+        Unit::Percent,
+        -75.0,
+        75.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "register",
+        "Register",
+        Unit::None,
+        24.0,
+        96.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        2.0,
+        8.0,
+        4.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "humanise",
+        "Humanise",
+        Unit::Milliseconds,
+        0.0,
+        60.0,
+        8.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "accent",
+        "Accent",
+        Unit::None,
+        -64.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("sustain", "Sustain Pedal", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+];
+
+/// ⛔ **The sample slot every one-sample player declares**, shared so the panel
+/// draws one drop target the same way everywhere.
+const ONE_SAMPLE: &[SampleSlot] = &[SampleSlot::new("sample", "Sample")];
+
+/// `Flint`'s controls, in panel order.
+///
+/// ⛔ **Start and End are PERCENTAGES, and § 2 says milliseconds.** A control's
+/// range is fixed when the device is compiled and a sample's length is not known
+/// until one is dropped on it — so a millisecond control would need a maximum
+/// that fits the longest sample anybody ever loads, and nine tenths of its
+/// travel would be past the end of a one-shot. ⚠ Percent is the control a
+/// producer can actually use, and it is what the readout converts *from* when a
+/// sample is loaded.
+///
+/// ⚠ **No `Warp Mode` and no `Slice to Pads`, and both are absences rather than
+/// omissions.** Warp is § 2's *"preallocated phase vocoder"* — real work, and a
+/// two-entry selector whose second entry did nothing would be the control-less
+/// feature this project has found five of. Slice to Pads is a gesture that
+/// writes into `Bench`, not a number this device holds.
+const FLINT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "start",
+        "Start",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "end",
+        "End",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice(
+        "loop_mode",
+        "Loop Mode",
+        &["Off", "Forward", "Ping-Pong"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "transpose",
+        "Transpose",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "detune",
+        "Detune",
+        Unit::Cents,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "cutoff",
+        "Filter",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "resonance",
+        "Resonance",
+        Unit::Percent,
+        0.0,
+        100.0,
+        10.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        1.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        1.0,
+        10_000.0,
+        200.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        16.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// `Hammer`'s controls, in panel order.
+///
+/// ⚠ **One sample, one voice, retriggered** — § 2. Everything here is about the
+/// single hit rather than about polyphony, which is what makes it a drum
+/// sampler rather than a small `Flint`.
+const HAMMER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "start",
+        "Start",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch",
+        "Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch_env",
+        "Pitch Env",
+        Unit::Semitones,
+        -48.0,
+        48.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch_time",
+        "Pitch Env Time",
+        Unit::Milliseconds,
+        1.0,
+        500.0,
+        30.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice(
+        "filter_type",
+        "Filter Type",
+        &["Low cut", "Low pass", "Band pass", "High pass"],
+        1.0,
+    ),
+    ParamSpec::new(
+        "cutoff",
+        "Cutoff",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "resonance",
+        "Resonance",
+        Unit::Percent,
+        0.0,
+        100.0,
+        10.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "drive",
+        "Drive",
+        Unit::Decibels,
+        0.0,
+        36.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        0.5,
+        Taper::Squared,
+        1,
+    ),
+    // ⛔ **Squared, not logarithmic, and the registry's own gate said so.** A
+    // hold of ZERO is meaningful — a drum with no plateau, straight from the
+    // attack into the decay — and a logarithmic taper has no value at zero.
+    // ⚠ `Attack` above takes the same shape for the same reason: resolution at
+    // the bottom, without the ratio law's need for a positive minimum.
+    ParamSpec::new(
+        "hold",
+        "Hold",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        50.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::new(
+        "decay",
+        "Decay",
+        Unit::Milliseconds,
+        1.0,
+        8_000.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "pan",
+        "Pan",
+        Unit::Percent,
+        -100.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// ⛔ **`Bench`'s sixteen pads**, one drop target each.
+const BENCH_SLOTS: &[SampleSlot] = &[
+    SampleSlot::new("pad1", "Pad 1"),
+    SampleSlot::new("pad2", "Pad 2"),
+    SampleSlot::new("pad3", "Pad 3"),
+    SampleSlot::new("pad4", "Pad 4"),
+    SampleSlot::new("pad5", "Pad 5"),
+    SampleSlot::new("pad6", "Pad 6"),
+    SampleSlot::new("pad7", "Pad 7"),
+    SampleSlot::new("pad8", "Pad 8"),
+    SampleSlot::new("pad9", "Pad 9"),
+    SampleSlot::new("pad10", "Pad 10"),
+    SampleSlot::new("pad11", "Pad 11"),
+    SampleSlot::new("pad12", "Pad 12"),
+    SampleSlot::new("pad13", "Pad 13"),
+    SampleSlot::new("pad14", "Pad 14"),
+    SampleSlot::new("pad15", "Pad 15"),
+    SampleSlot::new("pad16", "Pad 16"),
+];
+
+/// `Bench`'s controls, in panel order.
+///
+/// ⛔⛔ **THE PER-PAD CONTROLS ARE REAL PARAMETERS, AND THAT IS FORCED.**
+///
+/// ▶ A selected-pad panel — one row of knobs editing whichever pad is lit — is
+/// what a drum rack looks like, and it cannot work here: `Device::params` is a
+/// flat `Vec<f64>` and it is **what gets saved**, what a chain preset carries
+/// and what [`crate::preset`] turns into a pasteable recipe string. Per-pad
+/// state kept anywhere else would not survive a save, and the failure would be
+/// a producer's kit levels resetting when they reopened the project.
+///
+/// ⚠ **So thirty-two of these are sixteen pads by two controls**, and the panel
+/// draws them as a grid rather than as a row. § 3.4 says the Controls column is
+/// the layout; a 4x4 grid is what that means here.
+///
+/// ⚠ **What is NOT per-pad, and it is a real loss rather than an oversight:**
+/// § 2 also lists Pad Pan, Send A, Send B, Voices per Pad, Mute and Solo per
+/// pad. Sixteen more of each is ninety-six further controls, which makes the
+/// gate suite's every-parameter-at-every-extreme sweep minutes longer for one
+/// device. ⛔ Pan and the sends belong on a pad's own mixer strip once a pad can
+/// have one; they are named here rather than quietly dropped.
+const BENCH_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "root",
+        "Root Note",
+        Unit::None,
+        0.0,
+        112.0,
+        36.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke_fade",
+        "Choke Fade",
+        Unit::Milliseconds,
+        1.0,
+        200.0,
+        5.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level1",
+        "Pad 1 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level2",
+        "Pad 2 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level3",
+        "Pad 3 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level4",
+        "Pad 4 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level5",
+        "Pad 5 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level6",
+        "Pad 6 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level7",
+        "Pad 7 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level8",
+        "Pad 8 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level9",
+        "Pad 9 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level10",
+        "Pad 10 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level11",
+        "Pad 11 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level12",
+        "Pad 12 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level13",
+        "Pad 13 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level14",
+        "Pad 14 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level15",
+        "Pad 15 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "level16",
+        "Pad 16 Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "choke1",
+        "Pad 1 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke2",
+        "Pad 2 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke3",
+        "Pad 3 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke4",
+        "Pad 4 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke5",
+        "Pad 5 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke6",
+        "Pad 6 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke7",
+        "Pad 7 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke8",
+        "Pad 8 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke9",
+        "Pad 9 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke10",
+        "Pad 10 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke11",
+        "Pad 11 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke12",
+        "Pad 12 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke13",
+        "Pad 13 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke14",
+        "Pad 14 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke15",
+        "Pad 15 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "choke16",
+        "Pad 16 Choke",
+        Unit::Count,
+        0.0,
+        15.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+];
+
+/// `Rein`'s controls, in panel order.
+///
+/// ⛔⛔ **§ 2 LISTS A `Pressure Depth %` AND THIS DOES NOT HAVE ONE.**
+///
+/// ▶ **There is no per-note pressure in a Ronin project to read.**
+/// `ronin_project::source::Note` carries a pitch, a velocity, a release
+/// velocity and a channel — poly pressure is not recorded, so a `Pressure
+/// Depth` control would be a knob with nothing behind it. That is this
+/// project's most-found defect and shipping a seventh instance of it
+/// deliberately would be worse than shipping one control fewer.
+///
+/// ⚠ **It comes back when the model does.** `NoteMessage::Pressure` exists as
+/// of `Press`, so the DSP seam is there; what is missing is the *stored* note.
+/// When the project model records pressure, this control is one entry and one
+/// term in `Rein::asked_for`.
+const REIN_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "source",
+        "Source Track",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Count,
+        0.0,
+        2.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "velocity_depth",
+        "Velocity Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch_track",
+        "Pitch Track",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "density_depth",
+        "Density Depth",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "glide",
+        "Glide",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        10.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "curve",
+        "Curve",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **`Off` first**, which `Params::on` requires of every control that
+    // offers it — see `ReinTarget::of`. ⛔ The defaults move with it: `Target A`
+    // is the cutoff, `Target B` is off.
+    ParamSpec::choice(
+        "target_a",
+        "Target A",
+        &["Off", "Cutoff", "Drive", "Delay Time"],
+        1.0,
+    ),
+    ParamSpec::choice(
+        "target_b",
+        "Target B",
+        &["Off", "Cutoff", "Drive", "Delay Time"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Ply`'s controls, in panel order.
+///
+/// ⚠ **`Source Track` is a channel number, not a picker.** Same reason
+/// `Yield`'s watch slots are: a device's parameters are a flat `Vec<f64>` and a
+/// track reference has to survive being saved, pasted into a chain preset and
+/// automated. `0` is "no track", which is the setting a producer starts from.
+const PLY_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "source",
+        "Source Track",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        4.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "intervals",
+        "Interval Set",
+        &["Chord Tones", "Octaves", "Thirds"],
+        0.0,
+    ),
+    // ⚠ **`Lookahead`, one word**, because `Yield` already spells it that way
+    // and `two_labels_that_mean_the_same_thing_are_spelled_the_same` is right
+    // to refuse two spellings of one idea — they would be two catalog keys and
+    // a translator would have no way to know they were the same control.
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::Count,
+        0.0,
+        2.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "formant",
+        "Formant",
+        Unit::Cents,
+        -1_200.0,
+        1_200.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Cents,
+        0.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "humanize",
+        "Humanize",
+        Unit::Milliseconds,
+        0.0,
+        50.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "low_cut",
+        "Low Cut",
+        Unit::Hertz,
+        20.0,
+        2_000.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "voice_pan",
+        "Voice Pan",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Press`'s controls, in panel order.
+///
+/// ⛔⛔ **A "BREAKPOINT CURVE" IS FOUR NUMBERED CONTROLS.**
+///
+/// ▶ § 2 lists *"Pressure Curve (breakpoints)"*, and a device's parameters are
+/// a flat `Vec<f64>` — which is what a `.ronin` file saves, what a chain preset
+/// carries and what an automation lane addresses by index. A list of dragged
+/// points has no place in it. ⚠ Four numbered levels do, they draw every shape
+/// a producer reaches for — a swell, a fall, a hump, a dip — and each one can
+/// be automated on its own, which a dragged curve could not be.
+///
+/// ⚠ **The defaults are flat**, so a `Press` dropped into a chain passes the
+/// performance through at the level the curve names rather than shaping it
+/// before anybody has touched it.
+const PRESS_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "pressure1",
+        "Pressure 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure2",
+        "Pressure 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure3",
+        "Pressure 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "pressure4",
+        "Pressure 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre1",
+        "Timbre 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre2",
+        "Timbre 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre3",
+        "Timbre 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "timbre4",
+        "Timbre 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend1",
+        "Bend 1",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend2",
+        "Bend 2",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend3",
+        "Bend 3",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend4",
+        "Bend 4",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "bend_range",
+        "Bend Range",
+        Unit::Semitones,
+        1.0,
+        96.0,
+        48.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "slide_quantise",
+        "Slide Quantise",
+        &["Off", "Chromatic", "Scale"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "rate",
+        "Rate",
+        Unit::Hertz,
+        20.0,
+        400.0,
+        200.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "smoothing",
+        "Smoothing",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("zone", "Zone", &["Lower", "Upper"], 0.0),
+    // ⚠ **Fifteen, and the maximum is not a coincidence.** An MPE zone has a
+    // master channel and fifteen members; a control that went to sixteen would
+    // be offering the zone master, which § 2 forbids by name.
+    ParamSpec::new(
+        "members",
+        "Member Channels",
+        Unit::Count,
+        1.0,
+        15.0,
+        15.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release Shape",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        500.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "amount",
+        "Amount",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// `Yield`'s controls, in panel order.
+///
+/// ⛔⛔ **`Watch Tracks` IS EIGHT SLOTS, NOT A MULTI-SELECT.**
+///
+/// ▶ § 2 lists *"Watch Tracks (multi-select)"*, and a device's parameters are a
+/// flat `Vec<f64>` — that vector is what a `.ronin` file saves, what a chain
+/// preset carries and what an automation lane addresses by index. A set of
+/// track ids has no place in it. ⚠ Eight numbered slots do: each holds a
+/// channel number, `0` means empty, and a panel renders them as eight pickers
+/// which is what a producer sees anyway.
+///
+/// ⚠ **Eight, because that is a full arrangement's worth of things to dodge.**
+/// A part that has to stay clear of nine other tracks has a mix problem no
+/// note device can solve.
+const YIELD_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "watch1",
+        "Watch 1",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch2",
+        "Watch 2",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch3",
+        "Watch 3",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch4",
+        "Watch 4",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch5",
+        "Watch 5",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch6",
+        "Watch 6",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch7",
+        "Watch 7",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "watch8",
+        "Watch 8",
+        Unit::Count,
+        0.0,
+        64.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "margin",
+        "Band Margin",
+        Unit::Semitones,
+        0.0,
+        12.0,
+        2.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice(
+        "action",
+        "Action",
+        &["Octave Up", "Octave Down", "Nearest", "Drop"],
+        2.0,
+    ),
+    ParamSpec::choice("priority", "Priority", &["Yield", "Hold"], 0.0),
+    // ⚠ **`All` by default**, because it is the setting that does what the
+    // device is for. See `Yield::process_notes` for what the three mean.
+    ParamSpec::choice(
+        "protected",
+        "Voices Protected",
+        &["Root", "Top", "All"],
+        2.0,
+    ),
+    ParamSpec::new(
+        "lookahead",
+        "Lookahead",
+        Unit::None,
+        0.0,
+        2.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::choice("update", "Update Rate", &["Per Block", "Per Bar"], 0.0),
+    ParamSpec::new(
+        "hysteresis",
+        "Hysteresis",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        120.0,
+        Taper::Linear,
+        0,
+    ),
+    // ⚠ **A pitch, and the default is the top of the keyboard** — nothing is
+    // exempt until a producer says so, which is the setting that does what the
+    // device is for.
+    ParamSpec::new(
+        "bypass",
+        "Bypass Above",
+        Unit::None,
+        0.0,
+        127.0,
+        127.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::choice("report", "Report", &["Off", "On"], 0.0),
+];
+
+/// `Sift`'s controls, in panel order.
+///
+/// ⚠ **`Learn` is a toggle, not a button.** § 2 describes it as *"marks
+/// region"*, and in a DAW the region a producer marks is the one that plays
+/// while the control is armed: arm it, run the transport over the silence
+/// between takes, disarm it. A momentary button would have to name a region in
+/// a parameter list that is a flat `Vec<f64>`, and a region is not a number.
+const SIFT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("learn", "Learn", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "reduction",
+        "Reduction",
+        Unit::Decibels,
+        0.0,
+        48.0,
+        12.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "oversubtract",
+        "Oversubtract",
+        Unit::None,
+        1.0,
+        4.0,
+        1.5,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::new(
+        "floor",
+        "Spectral Floor",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -20.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "smoothing",
+        "Smoothing",
+        Unit::Count,
+        1.0,
+        7.0,
+        3.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⛔ **Neutral at its minimum**, which is where it starts: a denoiser
+    // should subtract what it measured until a producer tells it not to. See
+    // `Sift::process` for why a control with no off position was wrong.
+    ParamSpec::new(
+        "bias",
+        "Bias",
+        Unit::Hertz,
+        20.0,
+        2_000.0,
+        20.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        1.0,
+        200.0,
+        5.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        1.0,
+        500.0,
+        50.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::choice("delta", "Delta Listen", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+];
+
+/// ⛔⛔ **`Armory`'s SIXTY-FOUR SLOTS** — eight zones of eight alternates.
+///
+/// ▶ **Eight, because `Round Robin` goes to eight.** A control whose top value
+/// has no slot behind it is a control that does nothing at its own maximum,
+/// which is this project's most-found defect wearing a different hat.
+///
+/// ⚠ **A producer fills what they have.** Eight zones of eight is what a real
+/// multisample library looks like, and a kit with one sample in `Zone 1 RR 1`
+/// and nothing else still plays — every empty slot is silent rather than an
+/// error, because `SampleRack` answers `None` and `strike` declines.
+const ARMORY_SLOTS: &[SampleSlot] = &[
+    SampleSlot::new("z1r1", "Zone 1 RR 1"),
+    SampleSlot::new("z1r2", "Zone 1 RR 2"),
+    SampleSlot::new("z1r3", "Zone 1 RR 3"),
+    SampleSlot::new("z1r4", "Zone 1 RR 4"),
+    SampleSlot::new("z1r5", "Zone 1 RR 5"),
+    SampleSlot::new("z1r6", "Zone 1 RR 6"),
+    SampleSlot::new("z1r7", "Zone 1 RR 7"),
+    SampleSlot::new("z1r8", "Zone 1 RR 8"),
+    SampleSlot::new("z2r1", "Zone 2 RR 1"),
+    SampleSlot::new("z2r2", "Zone 2 RR 2"),
+    SampleSlot::new("z2r3", "Zone 2 RR 3"),
+    SampleSlot::new("z2r4", "Zone 2 RR 4"),
+    SampleSlot::new("z2r5", "Zone 2 RR 5"),
+    SampleSlot::new("z2r6", "Zone 2 RR 6"),
+    SampleSlot::new("z2r7", "Zone 2 RR 7"),
+    SampleSlot::new("z2r8", "Zone 2 RR 8"),
+    SampleSlot::new("z3r1", "Zone 3 RR 1"),
+    SampleSlot::new("z3r2", "Zone 3 RR 2"),
+    SampleSlot::new("z3r3", "Zone 3 RR 3"),
+    SampleSlot::new("z3r4", "Zone 3 RR 4"),
+    SampleSlot::new("z3r5", "Zone 3 RR 5"),
+    SampleSlot::new("z3r6", "Zone 3 RR 6"),
+    SampleSlot::new("z3r7", "Zone 3 RR 7"),
+    SampleSlot::new("z3r8", "Zone 3 RR 8"),
+    SampleSlot::new("z4r1", "Zone 4 RR 1"),
+    SampleSlot::new("z4r2", "Zone 4 RR 2"),
+    SampleSlot::new("z4r3", "Zone 4 RR 3"),
+    SampleSlot::new("z4r4", "Zone 4 RR 4"),
+    SampleSlot::new("z4r5", "Zone 4 RR 5"),
+    SampleSlot::new("z4r6", "Zone 4 RR 6"),
+    SampleSlot::new("z4r7", "Zone 4 RR 7"),
+    SampleSlot::new("z4r8", "Zone 4 RR 8"),
+    SampleSlot::new("z5r1", "Zone 5 RR 1"),
+    SampleSlot::new("z5r2", "Zone 5 RR 2"),
+    SampleSlot::new("z5r3", "Zone 5 RR 3"),
+    SampleSlot::new("z5r4", "Zone 5 RR 4"),
+    SampleSlot::new("z5r5", "Zone 5 RR 5"),
+    SampleSlot::new("z5r6", "Zone 5 RR 6"),
+    SampleSlot::new("z5r7", "Zone 5 RR 7"),
+    SampleSlot::new("z5r8", "Zone 5 RR 8"),
+    SampleSlot::new("z6r1", "Zone 6 RR 1"),
+    SampleSlot::new("z6r2", "Zone 6 RR 2"),
+    SampleSlot::new("z6r3", "Zone 6 RR 3"),
+    SampleSlot::new("z6r4", "Zone 6 RR 4"),
+    SampleSlot::new("z6r5", "Zone 6 RR 5"),
+    SampleSlot::new("z6r6", "Zone 6 RR 6"),
+    SampleSlot::new("z6r7", "Zone 6 RR 7"),
+    SampleSlot::new("z6r8", "Zone 6 RR 8"),
+    SampleSlot::new("z7r1", "Zone 7 RR 1"),
+    SampleSlot::new("z7r2", "Zone 7 RR 2"),
+    SampleSlot::new("z7r3", "Zone 7 RR 3"),
+    SampleSlot::new("z7r4", "Zone 7 RR 4"),
+    SampleSlot::new("z7r5", "Zone 7 RR 5"),
+    SampleSlot::new("z7r6", "Zone 7 RR 6"),
+    SampleSlot::new("z7r7", "Zone 7 RR 7"),
+    SampleSlot::new("z7r8", "Zone 7 RR 8"),
+    SampleSlot::new("z8r1", "Zone 8 RR 1"),
+    SampleSlot::new("z8r2", "Zone 8 RR 2"),
+    SampleSlot::new("z8r3", "Zone 8 RR 3"),
+    SampleSlot::new("z8r4", "Zone 8 RR 4"),
+    SampleSlot::new("z8r5", "Zone 8 RR 5"),
+    SampleSlot::new("z8r6", "Zone 8 RR 6"),
+    SampleSlot::new("z8r7", "Zone 8 RR 7"),
+    SampleSlot::new("z8r8", "Zone 8 RR 8"),
+];
+
+/// `Armory`'s controls, in panel order.
+///
+/// ⚠ **`Zone Map`, `Key Range` and `Velocity Range` are three controls, not
+/// twenty-four.** § 2 names them in the singular, and that is the right shape
+/// for a `Vec<f64>` of parameters: a per-zone editor would need four numbers a
+/// zone, they would be what a preset carried, and reordering the zones would
+/// silently repoint every one of them. The layout picks how the eight zones
+/// divide the range; the range says how far they reach.
+const ARMORY_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "zone_map",
+        "Zone Map",
+        &["Keys", "Velocity", "Keys \u{d7} Velocity"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "key_low",
+        "Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "key_high",
+        "Key High",
+        Unit::None,
+        0.0,
+        127.0,
+        127.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "vel_low",
+        "Velocity Low",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "vel_high",
+        "Velocity High",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "round_robin",
+        "Round Robin",
+        Unit::Count,
+        1.0,
+        8.0,
+        1.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "zone_xfade",
+        "Zone Crossfade",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "sample_start",
+        "Sample Start",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        0.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "start_mod",
+        "Start Mod",
+        Unit::Milliseconds,
+        -200.0,
+        200.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "cutoff",
+        "Cutoff",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "resonance",
+        "Resonance",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "filter_env",
+        "Filter Env",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        1.0,
+        Taper::Squared,
+        1,
+    ),
+    ParamSpec::new(
+        "decay",
+        "Decay",
+        Unit::Milliseconds,
+        1.0,
+        10_000.0,
+        400.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "sustain",
+        "Sustain",
+        Unit::Percent,
+        0.0,
+        100.0,
+        100.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        1.0,
+        10_000.0,
+        200.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch_env",
+        "Pitch Env",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        64.0,
+        32.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// `Quiver`'s controls, in panel order.
+///
+/// ⛔⛔ **A CHAIN HOSTS AN ENGINE, NOT AN ARBITRARY DEVICE.**
+///
+/// ▶ § 2 asks for *"instruments in one rack"*, and a chain that could hold any
+/// device on the roster brings two problems this shape does not have: a rack
+/// that can hold a rack recurses, and a device's parameters are a flat
+/// `Vec<f64>` — a nested chain's controls would have to live somewhere, and
+/// there is nowhere. ⚠ A chain holds one of the thirteen engines the imported
+/// synth has, which is what `Crucible` and `Muster` also mean by "instrument".
+///
+/// ⚠ **Only chain 1 is audible at its defaults**, spanning the whole keyboard
+/// at unity; the other seven are at −60 dB with an empty zone. A rack that
+/// opened with eight instruments stacked would be a device nobody could hear
+/// their way out of.
+const QUIVER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("chain1_engine", "Chain 1 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain1_key_low",
+        "Chain 1 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain1_key_high",
+        "Chain 1 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        128.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain1_gain",
+        "Chain 1 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain2_engine", "Chain 2 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain2_key_low",
+        "Chain 2 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain2_key_high",
+        "Chain 2 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain2_gain",
+        "Chain 2 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain3_engine", "Chain 3 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain3_key_low",
+        "Chain 3 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain3_key_high",
+        "Chain 3 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain3_gain",
+        "Chain 3 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain4_engine", "Chain 4 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain4_key_low",
+        "Chain 4 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain4_key_high",
+        "Chain 4 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain4_gain",
+        "Chain 4 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain5_engine", "Chain 5 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain5_key_low",
+        "Chain 5 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain5_key_high",
+        "Chain 5 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain5_gain",
+        "Chain 5 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain6_engine", "Chain 6 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain6_key_low",
+        "Chain 6 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain6_key_high",
+        "Chain 6 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain6_gain",
+        "Chain 6 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain7_engine", "Chain 7 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain7_key_low",
+        "Chain 7 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain7_key_high",
+        "Chain 7 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain7_gain",
+        "Chain 7 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::choice("chain8_engine", "Chain 8 Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "chain8_key_low",
+        "Chain 8 Key Low",
+        Unit::None,
+        0.0,
+        127.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    // ⚠ **128, not 127, and that is the half-open interval.** A zone is
+    // `[low, high)`, so the only way to include note 127 is an upper bound one
+    // past it. A maximum of 127 would make the top key unreachable on every
+    // chain, which is the off-by-one every split ships once.
+    ParamSpec::new(
+        "chain8_key_high",
+        "Chain 8 Key High",
+        Unit::None,
+        0.0,
+        128.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "chain8_gain",
+        "Chain 8 Gain",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        -60.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "zone_fade",
+        "Zone Fade",
+        Unit::Semitones,
+        0.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        64.0,
+        16.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// `Muster`'s controls, in panel order.
+///
+/// ⚠ **No `Re-roll` button**, for the reason `Filings` gives: a re-roll is a
+/// seed change, `Seed` is that control, and moving it is the re-roll — which is
+/// also what makes it one undoable operation rather than a render nobody can
+/// get back.
+const MUSTER_PARAMS: &[ParamSpec] = &[
+    // ⚠ The same selector `Crucible` has, over the same thirteen engines.
+    ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
+    ParamSpec::new(
+        "players",
+        "Players",
+        Unit::Count,
+        2.0,
+        12.0,
+        4.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "timing",
+        "Timing Spread",
+        Unit::Milliseconds,
+        0.0,
+        60.0,
+        12.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "tune",
+        "Tune Spread",
+        Unit::Cents,
+        0.0,
+        50.0,
+        8.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "level_spread",
+        "Level Spread",
+        Unit::Decibels,
+        0.0,
+        12.0,
+        2.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "attack_spread",
+        "Attack Spread",
+        Unit::Milliseconds,
+        0.0,
+        200.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "width",
+        "Width",
+        Unit::Percent,
+        0.0,
+        100.0,
+        70.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "spread_curve",
+        "Spread Curve",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "voices",
+        "Voices",
+        Unit::Count,
+        1.0,
+        64.0,
+        8.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
+/// ⛔ **`Filings`'s source** — one clip, rate-converted by the read head.
+const FILINGS_SLOT: &[SampleSlot] = &[SampleSlot::new("source", "Source")];
+
+/// `Filings`'s controls, in panel order.
+///
+/// ⚠ **No `Re-roll` button.** § 2 lists one, and a re-roll is a *seed change* —
+/// `Seed` is the control and moving it is the re-roll, which is also what makes
+/// it one undoable operation rather than a render nobody can get back. A button
+/// that set a random seed would need a generator this crate deliberately does
+/// not have.
+const FILINGS_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "position",
+        "Position",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "spray",
+        "Spray",
+        Unit::Milliseconds,
+        0.0,
+        2_000.0,
+        50.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::new(
+        "size",
+        "Grain Size",
+        Unit::Milliseconds,
+        5.0,
+        500.0,
+        80.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "density",
+        "Density",
+        Unit::Count,
+        1.0,
+        200.0,
+        40.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "pitch",
+        "Pitch",
+        Unit::Semitones,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "pitch_spray",
+        "Pitch Spray",
+        Unit::Cents,
+        0.0,
+        1_200.0,
+        0.0,
+        Taper::Squared,
+        0,
+    ),
+    ParamSpec::new(
+        "pan_spray",
+        "Pan Spray",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice(
+        "window",
+        "Window Shape",
+        &["Hann", "Triangle", "Tukey"],
+        0.0,
+    ),
+    ParamSpec::new(
+        "cutoff",
+        "Cutoff",
+        Unit::Hertz,
+        20.0,
+        20_000.0,
+        20_000.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::choice("freeze", "Freeze", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+    ParamSpec::new(
+        "level",
+        "Level",
+        Unit::Decibels,
+        -60.0,
+        12.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
 /// `Skin`'s controls, in panel order.
 ///
 /// ⚠ **One device, four voices**, because a kick and a tom are the same
@@ -3205,7 +5721,7 @@ const WAYPOINT_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::new(
         "look_ahead",
-        "Look Ahead",
+        "Lookahead",
         Unit::None,
         0.25,
         8.0,
@@ -3328,7 +5844,7 @@ const GUARD_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::new(
         "look_ahead",
-        "Look Ahead",
+        "Lookahead",
         Unit::None,
         0.25,
         4.0,
@@ -5037,6 +7553,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: WHETSTONE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hilt",
@@ -5046,6 +7564,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: HILT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "temper",
@@ -5055,6 +7575,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: TEMPER_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "vise",
@@ -5064,6 +7586,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: VISE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weld",
@@ -5073,6 +7597,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: WELD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "strata",
@@ -5082,6 +7608,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: STRATA_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "parry",
@@ -5091,6 +7619,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: PARRY_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ceiling",
@@ -5100,6 +7630,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: CEILING_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "shear",
@@ -5109,6 +7641,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SHEAR_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "peen",
@@ -5118,6 +7652,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: PEEN_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "quench",
@@ -5127,6 +7663,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: QUENCH_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "triode",
@@ -5136,6 +7674,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: TRIODE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "oxide",
@@ -5145,6 +7685,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: OXIDE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rasp",
@@ -5154,6 +7696,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: RASP_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "fold",
@@ -5163,6 +7707,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FOLD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "furnace",
@@ -5172,6 +7718,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FURNACE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "baffle",
@@ -5181,6 +7729,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: BAFFLE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "relay",
@@ -5190,6 +7740,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: RELAY_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "spool",
@@ -5199,6 +7751,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SPOOL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "sparks",
@@ -5208,6 +7762,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SPARKS_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "chamber",
@@ -5217,6 +7773,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: CHAMBER_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "foil",
@@ -5226,6 +7784,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FOIL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "coil",
@@ -5235,6 +7795,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: COIL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "shoal",
@@ -5244,6 +7806,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SHOAL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "veer",
@@ -5253,6 +7817,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: VEER_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "comb",
@@ -5262,6 +7828,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: COMB_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "edge",
@@ -5271,6 +7839,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: EDGE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "stance",
@@ -5280,6 +7850,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: STANCE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "waypoint",
@@ -5289,6 +7861,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: WAYPOINT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "quarry",
@@ -5298,6 +7872,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "herald",
@@ -5307,6 +7883,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "guard",
@@ -5316,6 +7894,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: GUARD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rein",
@@ -5323,8 +7903,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "effect performed by a MIDI clip, not an LFO",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: REIN_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ply",
@@ -5332,8 +7914,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "harmonizer that follows the song's actual chords",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: PLY_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "feint",
@@ -5343,6 +7927,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: FEINT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "wear",
@@ -5352,6 +7938,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: WEAR_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "lantern",
@@ -5361,6 +7949,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: LANTERN_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "toll",
@@ -5370,6 +7960,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: TOLL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "cleave",
@@ -5379,6 +7971,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: CLEAVE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "strand",
@@ -5388,6 +7982,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: STRAND_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "bevel",
@@ -5397,6 +7993,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "vault",
@@ -5406,6 +8004,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: VAULT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "sift",
@@ -5413,8 +8013,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "broadband noise removal profiled from your own timeline",
         domain: Domain::Audio,
         category: Category::Signature,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: SIFT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "gild",
@@ -5424,6 +8026,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: GILD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "skywave",
@@ -5433,6 +8037,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: SKYWAVE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "runner",
@@ -5442,6 +8048,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: RUNNER_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "stack",
@@ -5451,6 +8059,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: STACK_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hone",
@@ -5460,6 +8070,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HONE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weight",
@@ -5469,6 +8081,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: WEIGHT_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hold",
@@ -5478,6 +8092,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HOLD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "scatter",
@@ -5487,6 +8103,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: SCATTER_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "trail",
@@ -5496,6 +8114,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: TRAIL_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "hand",
@@ -5505,6 +8125,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HAND_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "weave",
@@ -5512,8 +8134,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "voice leading between chords by part-writing rules",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: WEAVE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "yield",
@@ -5521,8 +8145,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "keeps a part clear of another track's register",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: YIELD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "approach",
@@ -5532,6 +8158,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: APPROACH_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "tread",
@@ -5539,8 +8167,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "extracts groove from a played take, applies it",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: TREAD_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "rake",
@@ -5550,6 +8180,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: RAKE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "revoice",
@@ -5557,8 +8189,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "turns a held chord into an instrument's comping pattern",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: REVOICE_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "turn",
@@ -5568,6 +8202,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: TURN_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "press",
@@ -5575,8 +8211,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "MPE shaper for pressure, slide and glide",
         domain: Domain::Note,
         category: Category::NoteEffect,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: PRESS_PARAMS,
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "crucible",
@@ -5586,6 +8224,16 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: CRUCIBLE_PARAMS,
+        samples: &[],
+        // C3 on the Wavetable engine it opens on. ⚠ Four seconds because a
+        // wavetable patch is still moving at two: the demonstration has to
+        // outlast the filter envelope or it shows the attack and nothing else.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 100,
+            hold_ms: 2200,
+            tail_ms: 500,
+        }),
     },
     DeviceSpec {
         type_id: "flint",
@@ -5593,8 +8241,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "fast one-shot and loop sampler for one sample",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: FLINT_PARAMS,
+        samples: ONE_SAMPLE,
+        audition: None,
     },
     DeviceSpec {
         type_id: "armory",
@@ -5602,8 +8252,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "multisample instrument with key and velocity zones",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: ARMORY_PARAMS,
+        samples: ARMORY_SLOTS,
+        audition: None,
     },
     DeviceSpec {
         type_id: "bench",
@@ -5611,8 +8263,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "drum pad grid, one chain per pad",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: BENCH_PARAMS,
+        samples: BENCH_SLOTS,
+        audition: None,
     },
     DeviceSpec {
         type_id: "hammer",
@@ -5620,8 +8274,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "single-pad drum sampler with pitch, drive and envelopes",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: HAMMER_PARAMS,
+        samples: ONE_SAMPLE,
+        audition: None,
     },
     DeviceSpec {
         type_id: "skin",
@@ -5631,6 +8287,16 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: SKIN_PARAMS,
+        samples: &[],
+        // ⚠ C1 and hit hard, on the Kick model it opens on. The hold is 40 ms
+        // because a kick is struck and released — what you are listening to is
+        // all tail.
+        audition: Some(Audition {
+            note: 36,
+            velocity: 112,
+            hold_ms: 40,
+            tail_ms: 760,
+        }),
     },
     DeviceSpec {
         type_id: "bronze",
@@ -5640,6 +8306,16 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: BRONZE_PARAMS,
+        samples: &[],
+        // ⚠ F#1 is where a closed hat sits on a GM map, and the Hi-Hat model is
+        // what Bronze opens on. Half a second is longer than the sound: the
+        // point is to hear it stop cleanly.
+        audition: Some(Audition {
+            note: 42,
+            velocity: 100,
+            hold_ms: 30,
+            tail_ms: 970,
+        }),
     },
     DeviceSpec {
         type_id: "sideband",
@@ -5649,6 +8325,16 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: SIDEBAND_PARAMS,
+        samples: &[],
+        // ⚠ **Struck and let go, then left to ring for two and a half seconds.**
+        // An FM bell's whole character is its inharmonic decay, and holding the
+        // key down would demonstrate none of it.
+        audition: Some(Audition {
+            note: 60,
+            velocity: 104,
+            hold_ms: 60,
+            tail_ms: 840,
+        }),
     },
     DeviceSpec {
         type_id: "quiver",
@@ -5656,8 +8342,18 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "layer, split and macro-map instruments in one rack",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: QUIVER_PARAMS,
+        samples: &[],
+        // C3, held. ⚠ Only chain one sounds at the defaults — the other seven
+        // open with an empty zone — so this demonstrates one engine, which is
+        // honest: the rack is what the producer builds, not what it ships as.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 100,
+            hold_ms: 2200,
+            tail_ms: 500,
+        }),
     },
     DeviceSpec {
         type_id: "outpost",
@@ -5667,6 +8363,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "ember",
@@ -5676,6 +8374,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
     DeviceSpec {
         type_id: "filings",
@@ -5683,8 +8383,10 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "granular player fed by any timeline clip",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: FILINGS_PARAMS,
+        samples: FILINGS_SLOT,
+        audition: None,
     },
     DeviceSpec {
         type_id: "muster",
@@ -5692,8 +8394,19 @@ pub const ALL: &[DeviceSpec] = &[
         what_it_is: "turns one part into a section of players",
         domain: Domain::Instrument,
         category: Category::Instrument,
-        status: Status::Declared,
-        params: &[],
+        status: Status::Built,
+        params: MUSTER_PARAMS,
+        samples: &[],
+        // ⛔ **The longest in the table, and it has to be.** A section of
+        // players IS the timing, tuning and level spread between them, and
+        // that spread is not audible in a short note — a one-second one-shot
+        // of twelve players sounds like one slightly wide player.
+        audition: Some(Audition {
+            note: 48,
+            velocity: 96,
+            hold_ms: 2500,
+            tail_ms: 700,
+        }),
     },
     DeviceSpec {
         type_id: "salvage",
@@ -5703,6 +8416,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        samples: &[],
+        audition: None,
     },
 ];
 
@@ -5751,6 +8466,22 @@ pub fn in_category(category: Category) -> impl Iterator<Item = &'static DeviceSp
 /// not know. Both are shown as a named placeholder that keeps its position and
 /// its state, exactly as a missing plugin is.
 pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dyn StockDevice>> {
+    // ⛔⛔ **THE FACTORY LIBRARY'S 248, BY THEIR OWN IDS.**
+    //
+    // ▶ `factory.cello` is `Cello`. They are not `ALL` entries — 248 more specs
+    // would put 248 more devices through a gate suite that builds each one at
+    // four block sizes, for devices that differ only by the patch they load. ⚠
+    // They share `Crucible`'s controls, because that is exactly what they are:
+    // the same imported engine with an authored patch installed.
+    if let Some(instrument) = crate::secretarium::find(type_id) {
+        let spec = find("crucible")?;
+        let mut device = Box::new(crate::devices::instrument::Crucible::factory(
+            spec,
+            crate::secretarium::patch_for(instrument),
+        )) as Box<dyn StockDevice>;
+        device.prepare(sample_rate, max_block);
+        return Some(device);
+    }
     let spec = find(type_id)?;
     if spec.status != Status::Built {
         return None;

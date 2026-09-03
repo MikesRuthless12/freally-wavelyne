@@ -95,6 +95,32 @@ impl Voice {
         self.lfo2.set_sample_rate(sr);
     }
 
+    /// ⛔⛔ **MAKE THIS VOICE READY FOR `patch`'s ENGINE WITHOUT SOUNDING IT.**
+    ///
+    /// ▶ `note_on` builds the modelled voice on demand, and on demand means
+    /// *in the render callback*. A pool of sixteen voices allocates the first
+    /// time each one is claimed, so a producer playing a ninth note allocates
+    /// on the audio thread — invisible in a test that only ever plays one.
+    ///
+    /// ⚠ Call it whenever the engine is selected, from wherever selecting
+    /// happens; in Ronin that is `Crucible::set_param`, which runs on the
+    /// thread that builds the render graph.
+    pub fn prime(&mut self, patch: &Patch) {
+        if !patch.engine.is_modelled() {
+            return;
+        }
+        let needs_build = self
+            .model
+            .as_ref()
+            .map_or(true, |m| m.engine() != patch.engine);
+        if needs_build {
+            self.model = crate::model_voice::ModelVoice::new(patch.engine, self.sample_rate);
+        }
+        if let Some(model) = &mut self.model {
+            model.prime(&patch.model, &mut self.rng);
+        }
+    }
+
     pub fn note_on(&mut self, note: u8, velocity: f32, patch: &Patch, age: u64, glide: bool) {
         self.note = note;
         self.velocity = velocity;

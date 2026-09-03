@@ -23,14 +23,7 @@ import type { ShadowTakes as Shadows } from '../../../bindings/ShadowTakes';
 import { callBackend } from '../../../lib/backend';
 import { edit as arrangementEdit, useArrangement } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
-
-/** Bytes in a megabyte, as a producer's file manager counts them. */
-const MEGABYTE = 1024 * 1024;
-
-/** What a size reads as. ⚠ One decimal — a shadow strip is not a disk utility. */
-export function megabytes(bytes: number): string {
-  return (bytes / MEGABYTE).toFixed(1);
-}
+import { megabytes } from './megabytes';
 
 export function ShadowTakes() {
   const { t } = useTranslation();

@@ -180,6 +180,34 @@ pub fn set_settings(settings: ProjectSettings) -> Gesture {
     )
 }
 
+/// ⛔⛔ **RE-ROLL THE PROJECT'S SEED — one operation, one undo press.**
+///
+/// ▶ **This is what makes a re-roll addressable.** `build-audio-midi-prompts.md`
+/// § 2.2: *"a re-roll is a seed change, which is one undoable Operation rather
+/// than a render you cannot get back."* Every seeded device — `Runner`,
+/// `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — draws from
+/// `rng::stream(context.seed, …)`, so moving this number moves all of them
+/// together and `Ctrl+Z` puts the take back exactly.
+///
+/// ⛔ **Below 2⁵³, and that is not arbitrary.** The seed crosses the Tauri seam
+/// as a JavaScript `number`, which is an `f64`: a value above 2⁵³ would come
+/// back from the interface changed, and a project saved from the panel would
+/// render differently from the one that was open. ⚠ 2⁵³ is still nine thousand
+/// million million seeds, which is not a limit anybody reaches.
+///
+/// ⚠ **The caller supplies the number.** This crate holds no clock and no
+/// generator — a model that drew its own randomness would make `apply` produce
+/// a different project each time it ran, which is the whole thing the operation
+/// log exists to prevent.
+#[must_use]
+pub fn reroll_seed(settings: &ProjectSettings, seed: u64) -> Gesture {
+    /// The most a JavaScript `number` holds exactly.
+    const SAFE: u64 = (1_u64 << 53) - 1;
+    let mut next = settings.clone();
+    next.seed = seed & SAFE;
+    set_settings(next)
+}
+
 /// Moves the master fader. ⚠ [`OpKind::Mix`], so a drag is one undo press.
 #[must_use]
 pub fn set_master_gain(gain_db: f32) -> Gesture {
@@ -579,6 +607,44 @@ pub fn place_pattern(
             transpose_semis: 0,
         },
     })
+}
+
+/// ⛔ **A blank audio clip — the span a take is going to be recorded into.**
+///
+/// ▶ **Owner instruction, 2026-08-29:** *"draw in a blank audio clip that i can
+/// use to fill with a recording in a loop so that you don't go over that loop
+/// point or the end of the audio clip when recording."* The producer draws the
+/// span first; [`crate::clip::ClipContent::Blank`] holds it until a take lands,
+/// and `ronin_audio::record::Punch` is set from it so the recorder physically
+/// cannot write past either end.
+///
+/// ⚠ **It does not loop**, for the same reason an audio clip does not: a blank
+/// span that repeated to fill itself would be a punch range that moved.
+#[must_use]
+pub fn blank_clip(
+    track_id: TrackId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Clip {
+    Clip {
+        id: ClipId::new(),
+        track_id,
+        start_tick,
+        length_ticks,
+        content_offset_ticks: 0,
+        loop_enabled: false,
+        fade_in: Fade::default(),
+        fade_out: Fade::default(),
+        gain_db: 0.0,
+        color: None,
+        name: name.into(),
+        muted: false,
+        gain_points: Vec::new(),
+        dc_offset: 0.0,
+        take_lane: 0,
+        content: ClipContent::Blank,
+    }
 }
 
 /// ⛔ **An audio clip with Ronin's defaults**, playing a source from its start.

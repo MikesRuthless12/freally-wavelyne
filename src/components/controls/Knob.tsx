@@ -89,8 +89,25 @@ export function Knob({
     detent,
   });
 
-  const [tipX, tipY] = pointAt(fraction, 15);
-  const [baseX, baseY] = pointAt(fraction, 7);
+  const [tipX, tipY] = pointAt(fraction, 13);
+  const [baseX, baseY] = pointAt(fraction, 5);
+
+  /** A tick's inner end, just outside the cap. */
+  const tickInner = (at: number): readonly [number, number] => pointAt(at, 16.5);
+  /** Its outer end, just inside the track. */
+  const tickOuter = (at: number): readonly [number, number] => pointAt(at, 18.5);
+
+  /**
+   * ⚠ **Where the detent tick goes**, or `null` for a control that has none.
+   *
+   * ⛔ **From the `detent` PROP, not re-derived from `defaultValue`.** The panel
+   * already decides where a detent is — `ronin_app::panel::panel_param`, which
+   * answers `None` for a selector and for a control whose default sits at an
+   * end — and the gesture layer already snaps to it. Working it out again here
+   * would be a second answer to one question, and the tick would be the one
+   * drawn while the snap went somewhere else.
+   */
+  const detentFraction = detent === undefined || max <= min ? null : (detent - min) / (max - min);
 
   return (
     <div className="ronin-knob-wrap">
@@ -112,19 +129,75 @@ export function Knob({
         style={{ width: size, height: size }}
       >
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          {/* The bearing: a filled body with a rim, so it reads as a physical
-              object rather than as a circle. Controls are the one place the
-              design is allowed to be physical. */}
-          <circle cx="24" cy="24" r="17" className="ronin-knob-body" />
-          <circle cx="24" cy="24" r="17" className="ronin-knob-rim" />
+          <defs>
+            {/* ⛔ **The cap's cylinder.** Light from above: the top face is
+                lifted and the lower edge falls away, which is what makes a
+                circle read as something a hand could grip. */}
+            <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--knob-cap-top)" />
+              <stop offset="55%" stopColor="var(--knob-cap-mid)" />
+              <stop offset="100%" stopColor="var(--knob-cap-bottom)" />
+            </linearGradient>
+            {/* The rim the cap sits in — darker at the TOP, the opposite of the
+                cap's own ramp, so the cap appears to stand proud of it. */}
+            <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--knob-rim-top)" />
+              <stop offset="100%" stopColor="var(--knob-rim-bottom)" />
+            </linearGradient>
+          </defs>
 
           {/* The track, and the filled part of it. */}
           <path d={arc(0, 1, 21)} className="ronin-knob-track" />
           {fraction > 0 && <path d={arc(0, fraction, 21)} className="ronin-knob-fill" />}
 
+          {/* ⚠ **Ticks at the ends of travel, and at the detent.** The two
+              settings a producer actually aims for, findable without reading
+              the number. */}
+          <line
+            x1={tickInner(0)[0]}
+            y1={tickInner(0)[1]}
+            x2={tickOuter(0)[0]}
+            y2={tickOuter(0)[1]}
+            className="ronin-knob-tick"
+          />
+          <line
+            x1={tickInner(1)[0]}
+            y1={tickInner(1)[1]}
+            x2={tickOuter(1)[0]}
+            y2={tickOuter(1)[1]}
+            className="ronin-knob-tick"
+          />
+          {detentFraction !== null && (
+            <line
+              x1={tickInner(detentFraction)[0]}
+              y1={tickInner(detentFraction)[1]}
+              x2={tickOuter(detentFraction)[0]}
+              y2={tickOuter(detentFraction)[1]}
+              className="ronin-knob-tick ronin-knob-tick-centre"
+            />
+          )}
+
+          {/* ⛔ **The body, drawn bottom-up: shadow, rim, cap, gloss.** One
+              light direction for the whole product, and it is from above — two
+              light sources on one panel is what makes a UI look assembled from
+              parts rather than built. */}
+          <ellipse cx="24" cy="25.5" rx="15" ry="14.4" className="ronin-knob-shadow" />
+          <circle cx="24" cy="24" r="15" fill={`url(#${id}-rim)`} className="ronin-knob-rim" />
+          <circle cx="24" cy="24" r="13.2" fill={`url(#${id}-cap)`} className="ronin-knob-cap" />
+          {/* A specular sliver on the upper edge. Subtle: it says "there is a
+              light" without turning the cap into glass. */}
+          <ellipse cx="24" cy="17.7" rx="7.8" ry="3.6" className="ronin-knob-gloss" />
+
           {/* ⛔ The indicator is a stroke to the rim. A dot near the centre is
               two pixels at 28 px and its angle is a guess. */}
-          <line x1={baseX} y1={baseY} x2={tipX} y2={tipY} className="ronin-knob-pointer" />
+          <line
+            x1={baseX}
+            y1={baseY}
+            x2={tipX}
+            y2={tipY}
+            className="ronin-knob-pointer"
+            data-angle={(fraction * SWEEP).toFixed(2)}
+          />
         </svg>
       </div>
 

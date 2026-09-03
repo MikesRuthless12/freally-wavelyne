@@ -241,6 +241,13 @@ pub enum NodeKind {
         /// It renders silence and still DRAINS, so the stream stays alive and
         /// the notes are not replayed the moment an instrument is added.
         device: Option<u32>,
+        /// ⛔ **Which channel's future the note chain and the instrument are
+        /// told about** — see [`NodeKind::Device::channel`].
+        ///
+        /// ⚠ It matters here as much as on an effect: `Guard`'s key source is a
+        /// note-on read ahead, and a note device that will one day follow the
+        /// chord track needs to know whose chord track.
+        channel: u32,
     },
     /// ⛔ **Holds its input back by a whole number of frames** — TASK-072.
     ///
@@ -281,6 +288,18 @@ pub enum NodeKind {
     Device {
         /// Which of the plan's [`crate::rack::DeviceRack`] slots to run.
         slot: u32,
+        /// ⛔ **Which channel's future this device is told about**, as an index
+        /// into [`crate::arrangement::ArrangementIndex::tracks`].
+        ///
+        /// ▶ **This field is what makes `Waypoint`, `Guard` and `Lantern`
+        /// real.** They read `Context::lookahead`, and the graph filled it with
+        /// `Lookahead::default()` — all `None` — because a node knew its rack
+        /// slot and nothing else. A device cannot be told what is coming on its
+        /// track without knowing which track it is on.
+        ///
+        /// ⚠ [`u32::MAX`] for a node the projection could not place, which
+        /// sees an empty lookahead rather than channel zero's.
+        channel: u32,
     },
 }
 
@@ -474,9 +493,13 @@ impl GraphBuilder {
         params: &[f64],
         sample_rate: f64,
         max_block: usize,
+        channel: u32,
     ) -> Option<(NodeId, u32)> {
         let (slot, latency) = self.rack_device(type_id, params, sample_rate, max_block)?;
-        Some((self.add(NodeKind::Device { slot }, &[input]), latency))
+        Some((
+            self.add(NodeKind::Device { slot, channel }, &[input]),
+            latency,
+        ))
     }
 
     /// ⛔⛔ **THE ONE PLACE A STOCK DEVICE IS CONSTRUCTED.**
@@ -519,8 +542,9 @@ impl GraphBuilder {
         params: &[f64],
         sample_rate: f64,
         max_block: usize,
+        channel: u32,
     ) -> (NodeId, u32) {
-        self.add_instrument_with_notes(slot, type_id, params, &[], sample_rate, max_block)
+        self.add_instrument_with_notes(slot, type_id, params, &[], sample_rate, max_block, channel)
     }
 
     /// ⛔ **An instrument with a chain of NOTE devices in front of it.**
@@ -546,6 +570,7 @@ impl GraphBuilder {
         notes: &[(&str, &[f64])],
         sample_rate: f64,
         max_block: usize,
+        channel: u32,
     ) -> (NodeId, u32) {
         #[allow(clippy::cast_possible_truncation)]
         let start = self.note_chain.len() as u32;
@@ -573,6 +598,7 @@ impl GraphBuilder {
                     slot,
                     device,
                     note_chain: (start, length),
+                    channel,
                 },
                 &[],
             ),
@@ -738,6 +764,23 @@ impl GraphBuilder {
             // not started actually sounds like.
             players: None,
             notes: None,
+            live: None,
+            // ⚠ One block's worth. A chord larger than this waits for the next
+            // block rather than being lost — `LiveNotes::drain` says so.
+            live_scratch: vec![
+                crate::midi::Message::NoteOff {
+                    note: 0,
+                    velocity: 0
+                };
+                MAX_BLOCK_NOTES
+            ],
+            arrangement: None,
+            // ⚠ Empty until an arrangement is published, which is what a
+            // device should read when there is no project: nothing sounding.
+            sounding_scratch: Vec::new(),
+            soon_scratch: Vec::new(),
+            ahead_scratch: Vec::new(),
+            pulse_scratch: Vec::new(),
             // ⚠ One block of a busy pattern is a handful of events; this is
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
@@ -957,6 +1000,52 @@ pub struct RenderPlan {
     /// the same reason, and separate because the two types are deliberately not
     /// shared — see `ronin_dsp::device::NoteMessage`.
     timed_scratch: Vec<ronin_dsp::device::TimedNote>,
+    /// ⛔⛔ **NOTES PLAYED BY HAND**, or `None` before anything can send one.
+    ///
+    /// ▶ **This is what lets Ronin sound a note at all.** The virtual keyboard
+    /// and a hardware MIDI port both push into it — see [`crate::live`] for why
+    /// it is one queue rather than two. ⚠ Drained **whether or not the transport
+    /// is rolling**, which is the whole difference between it and
+    /// [`Self::notes`]: pressing a key is how a producer auditions a sound
+    /// before they record anything.
+    live: Option<std::sync::Arc<crate::live::LiveNotes>>,
+    /// ⛔ **Where the drained live notes go.** Allocated with the plan, because
+    /// the audio thread allocates nothing.
+    live_scratch: Vec<crate::midi::Message>,
+    /// ⛔⛔ **WHAT IS AHEAD OF THE PLAYHEAD**, or `None` before the worker has
+    /// built one.
+    ///
+    /// ▶ **Phase 7's headline advantage, finally connected.** `Context` was
+    /// built with `..Context::default()` here, so every device that reads
+    /// `Lookahead` read all-`None` for ever and the three that exist to read it
+    /// were an ordinary compressor, gate and delay. See
+    /// [`crate::arrangement`].
+    ///
+    /// ⚠ **`Arc`, like [`Self::players`] and [`Self::notes`]**, and for the
+    /// same reason: it outlives the plan, so a fader move does not throw the
+    /// arrangement away — and the audio thread never drops one.
+    arrangement: Option<crate::arrangement::SharedArrangement>,
+    /// ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, THIS BLOCK.**
+    ///
+    /// ▶ **A per-block answer needs somewhere to live that is not the `Arc`.**
+    /// The index is shared and immutable; which pitches are sounding depends on
+    /// the playhead, so it is recomputed once at the top of every span and
+    /// every device on every channel reads the same slice.
+    ///
+    /// ⚠ **Sized in `set_arrangement`, off the audio thread.** `fill_sounding`
+    /// only ever writes into what is already there.
+    ///
+    /// ⚠ **Once per span, not once per device.** Seventy-five devices asking
+    /// the index the same question would be seventy-five binary searches for
+    /// one answer.
+    sounding_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ The same, across the next beat. See `Context::sounding_soon`.
+    soon_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ And across the next two. See `Context::sounding_ahead`.
+    ahead_scratch: Vec<ronin_dsp::device::PitchSet>,
+    /// ⛔ How hard and how busy each track is. See `Context::pulse`.
+    pulse_scratch: Vec<ronin_dsp::device::TrackPulse>,
+
     /// ⛔ The stock devices [`NodeKind::Device`] runs — Phase 7.
     rack: crate::rack::DeviceRack,
     /// ⛔ **What the devices are told about the session.**
@@ -1012,6 +1101,104 @@ impl RenderPlan {
     /// forgotten by the rebuild.
     pub fn set_notes(&mut self, notes: std::sync::Arc<crate::notes::NoteBank>) {
         self.notes = Some(notes);
+    }
+
+    /// ⛔⛔ **WHAT A DEVICE ON `channel` IS TOLD ABOUT THE SESSION.**
+    ///
+    /// ▶ **One place, and it was two.** The instrument arm and the device arm
+    /// each built a `Context` with `..Context::default()` — so both filled
+    /// `lookahead` with all-`None` and both passed **subticks** into a field
+    /// documented as ticks. Two copies of a thing that is wrong is two places
+    /// to fix it and one to forget.
+    ///
+    /// ⚠ Allocation-free: three binary searches over sorted slices.
+    ///
+    /// ⚠ **`sounding` is an argument rather than read from `self`**, and it has
+    /// to be: a `Context` that borrowed `self` would be alive across every
+    /// `&mut self.rack` in the render loop. Passing the slice ties the returned
+    /// context to the scratch buffer alone, which is a different field.
+    fn context_for<'a>(
+        &self,
+        channel: u32,
+        sounding: &'a [ronin_dsp::device::PitchSet],
+        soon: &'a [ronin_dsp::device::PitchSet],
+        ahead: &'a [ronin_dsp::device::PitchSet],
+        pulse: &'a [ronin_dsp::device::TrackPulse],
+    ) -> ronin_dsp::device::Context<'a> {
+        ronin_dsp::device::Context {
+            sounding,
+            sounding_soon: soon,
+            sounding_ahead: ahead,
+            pulse,
+            sample_rate: self.sample_rate,
+            tempo_bpm: self.tempo_bpm,
+            // ⛔ **TICKS, and `span_from` is in SUBTICKS.** The field is
+            // documented as *"where the playhead is, in the project's ticks"*
+            // and was handed the raw span, which is 65 536 times too large.
+            // ⚠ Nothing read it yet, which is exactly why it survived: a unit
+            // error in a field with no consumers is invisible until the first
+            // device indexes a bar by it.
+            playhead_ticks: self.span_from / crate::transport::SUBTICKS_PER_TICK,
+            // ⚠ The project's, so a device that syncs does not carry a second
+            // constant — see `Context::ppq`.
+            ppq: crate::transport::PPQ,
+            rolling: self.rolling,
+            // ⛔ **The project's seed, from the same `Arc` as the lookahead.**
+            // Zero when no index has been published, which is what a seeded
+            // device saw for the whole of Phase 7.
+            seed: self.arrangement.as_ref().map_or(0, |index| index.seed),
+            // ⛔ **The arrangement, or nothing at all.** A plan whose worker has
+            // not built an index yet answers `Lookahead::default()`, which is
+            // what a device should see when the future is genuinely unknown —
+            // and is exactly what EVERY plan answered before this existed.
+            lookahead: self.arrangement.as_ref().map_or_else(
+                ronin_dsp::device::Lookahead::default,
+                |index| {
+                    index.lookahead_at(
+                        channel as usize,
+                        self.span_from / crate::transport::SUBTICKS_PER_TICK,
+                    )
+                },
+            ),
+        }
+    }
+
+    /// ⛔⛔ **GIVES THE PLAN THE NOTES A PRODUCER IS PLAYING BY HAND.**
+    ///
+    /// ▶ Without a call to this, `Ronin` cannot sound a note from the virtual
+    /// keyboard or from a MIDI port — which is exactly what shipped, because
+    /// `ronin_audio::midi` had no caller anywhere in the product.
+    ///
+    /// ⚠ Shared and outliving the plan, exactly as the players, the notes and
+    /// the arrangement are: a fader move rebuilds the plan, and a key that is
+    /// down must not be forgotten by the rebuild.
+    pub fn set_live(&mut self, live: std::sync::Arc<crate::live::LiveNotes>) {
+        self.live = Some(live);
+    }
+
+    /// ⛔⛔ **GIVES THE PLAN WHAT IS AHEAD OF THE PLAYHEAD** — the other half of
+    /// Phase 7's structural advantage.
+    ///
+    /// ▶ Without a call to this, `Context::lookahead` is `Lookahead::default()`
+    /// and `Waypoint`, `Guard` and `Lantern` are ordinary devices with a dead
+    /// control. `tests/the_lookahead_reaches_a_device.rs` drives the built plan
+    /// rather than a hand-made `Context`, because every gate that hand-made one
+    /// was green while this was never called.
+    ///
+    /// ⚠ Shared and outliving the plan, exactly as the players and the notes
+    /// are: an arrangement edit rebuilds the index, a fader move does not.
+    pub fn set_arrangement(&mut self, arrangement: crate::arrangement::SharedArrangement) {
+        // ⛔ **Sized HERE, off the audio thread.** `fill_sounding` only writes;
+        // growing the buffer in the render callback would be an allocation on
+        // the audio thread, which is the rule this crate breaks first.
+        let tracks = arrangement.tracks_len();
+        let empty = ronin_dsp::device::PitchSet::new();
+        self.sounding_scratch.resize(tracks, empty);
+        self.soon_scratch.resize(tracks, empty);
+        self.ahead_scratch.resize(tracks, empty);
+        self.pulse_scratch
+            .resize(tracks, ronin_dsp::device::TrackPulse::default());
+        self.arrangement = Some(arrangement);
     }
 
     /// ⛔ **Tell the devices what rate they are running at.**
@@ -1093,6 +1280,28 @@ impl RenderPlan {
         }
         self.span_from = from;
         self.span_to = to.max(from);
+
+        // ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, ONCE PER SPAN.**
+        //
+        // ▶ **Here rather than in `context_for`**, because `context_for` runs
+        // once per device per channel and the answer is the same for all of
+        // them — seventy-five binary searches for one result. ⚠ And here rather
+        // than in `render`, because this is where the playhead is decided; a
+        // fill that ran anywhere else would be answering about the previous
+        // span, which is the class of bug that made `playhead_ticks` 65 536
+        // times too large and went unnoticed for a phase.
+        //
+        // ⚠ Writes only — `sounding_scratch` was sized in `set_arrangement`.
+        if let Some(index) = &self.arrangement {
+            let playhead = self.span_from / crate::transport::SUBTICKS_PER_TICK;
+            index.fill_sounding(playhead, &mut self.sounding_scratch);
+            // ⚠ A beat is `PPQ` ticks by definition — the same constant
+            // `Context::ppq` hands the devices, so nothing derives it twice.
+            let beat = u64::from(crate::transport::PPQ);
+            index.fill_window(playhead, playhead + beat, &mut self.soon_scratch);
+            index.fill_window(playhead, playhead + beat * 2, &mut self.ahead_scratch);
+            index.fill_pulse(playhead, beat, &mut self.pulse_scratch);
+        }
     }
 
     /// Renders one block. ⛔ **The audio thread. Allocates nothing.**
@@ -1221,6 +1430,7 @@ impl RenderPlan {
                     slot,
                     device,
                     note_chain,
+                    channel,
                 } => {
                     // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
                     // and the half of TASK-053A that was carried.
@@ -1246,6 +1456,24 @@ impl RenderPlan {
                                 taken = ring.drain_until(self.span_to, &mut self.note_scratch);
                             }
                         }
+                    }
+
+                    // ⛔⛔ **AND THE NOTES A PRODUCER IS PLAYING BY HAND**,
+                    // whether or not the transport is rolling.
+                    //
+                    // ▶ **That condition is the whole difference.** A stopped
+                    // transport must not drain its CLIPS — it would play a
+                    // pattern the playhead is not moving through — but it must
+                    // sound a key, because pressing one is how a producer
+                    // auditions a sound before recording anything.
+                    //
+                    // ⚠ **At frame zero**, because a live note has no scheduled
+                    // position: it happened *now*. That is up to one block of
+                    // latency, which is what every DAW's soft-thru costs.
+                    let mut live_taken = 0;
+                    if let Some(live) = self.live.as_deref() {
+                        let room = self.live_scratch.len();
+                        live_taken = live.drain(channel as usize, &mut self.live_scratch[..room]);
                     }
 
                     // ⛔ **A subtick becomes a frame HERE, once.** The span the
@@ -1302,12 +1530,53 @@ impl RenderPlan {
                         };
                     }
 
-                    let context = ronin_dsp::device::Context {
-                        sample_rate: self.sample_rate,
-                        tempo_bpm: self.tempo_bpm,
-                        playhead_ticks: self.span_from,
-                        rolling: self.rolling,
-                        ..ronin_dsp::device::Context::default()
+                    // ⛔⛔ **THE LIVE NOTES JOIN THE SCHEDULED ONES HERE**, at
+                    // frame zero, after them.
+                    //
+                    // ⚠ **Appended rather than merged in time order**, and that
+                    // is correct: a live note happened *now*, so frame zero is
+                    // the earliest this block can put it, and everything
+                    // scheduled is at or after that. ⛔ A note device may still
+                    // re-order what it emits — `NoteStream::sort` is what the
+                    // trait asks of one — so nothing downstream depends on the
+                    // order this loop wrote.
+                    let mut merged = taken.min(self.timed_scratch.len());
+                    for index in 0..live_taken {
+                        if merged >= self.timed_scratch.len() {
+                            break;
+                        }
+                        let message = match self.live_scratch[index] {
+                            crate::midi::Message::NoteOn { note, velocity } => {
+                                // ⚠ Velocity is 0–127 on the wire and 0.0..=1.0
+                                // in every engine in `ronin-dsp` — the same one
+                                // conversion the scheduled notes make above.
+                                ronin_dsp::device::NoteMessage::On {
+                                    note,
+                                    velocity: f32::from(velocity) / 127.0,
+                                }
+                            }
+                            crate::midi::Message::NoteOff { note, .. } => {
+                                ronin_dsp::device::NoteMessage::Off { note }
+                            }
+                            // ⚠ `LiveNotes` refuses anything that is not a note
+                            // at `push`, so nothing else can arrive here.
+                            _ => continue,
+                        };
+                        self.timed_scratch[merged] =
+                            ronin_dsp::device::TimedNote { frame: 0, message };
+                        merged += 1;
+                    }
+                    taken = merged;
+
+                    // ⚠ Borrowed from the scratch field directly, so the
+                    // context does not hold a borrow of the whole plan — see
+                    // `context_for`.
+                    let context = {
+                        let sounding: &[ronin_dsp::device::PitchSet] = &self.sounding_scratch;
+                        let soon: &[ronin_dsp::device::PitchSet] = &self.soon_scratch;
+                        let ahead: &[ronin_dsp::device::PitchSet] = &self.ahead_scratch;
+                        let pulse: &[ronin_dsp::device::TrackPulse] = &self.pulse_scratch;
+                        self.context_for(channel, sounding, soon, ahead, pulse)
                     };
 
                     // ⛔⛔ **THE NOTE CHAIN RUNS HERE** — Phase 7, and the seam
@@ -1433,7 +1702,7 @@ impl RenderPlan {
                         }
                     }
                 }
-                NodeKind::Device { slot } => {
+                NodeKind::Device { slot, channel } => {
                     // ⛔⛔ **THIS IS WHERE A STOCK DEVICE MAKES A SOUND.**
                     //
                     // ⚠ The input is copied into the plan's own scratch first,
@@ -1442,12 +1711,12 @@ impl RenderPlan {
                     // device two ranges of it would be borrowing one field
                     // twice. Here the copy also does the `f32` to `f64`
                     // widening the devices need, so it costs nothing extra.
-                    let context = ronin_dsp::device::Context {
-                        sample_rate: self.sample_rate,
-                        tempo_bpm: self.tempo_bpm,
-                        playhead_ticks: self.span_from,
-                        rolling: self.rolling,
-                        ..ronin_dsp::device::Context::default()
+                    let context = {
+                        let sounding: &[ronin_dsp::device::PitchSet] = &self.sounding_scratch;
+                        let soon: &[ronin_dsp::device::PitchSet] = &self.soon_scratch;
+                        let ahead: &[ronin_dsp::device::PitchSet] = &self.ahead_scratch;
+                        let pulse: &[ronin_dsp::device::TrackPulse] = &self.pulse_scratch;
+                        self.context_for(channel, sounding, soon, ahead, pulse)
                     };
                     let in_base = self.steps[index]
                         .inputs

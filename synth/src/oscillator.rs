@@ -36,6 +36,23 @@ impl WarpMode {
         WarpMode::Pwm,
         WarpMode::Mirror,
     ];
+
+    /// The warps a *random* patch may draw — [`ALL`](Self::ALL) without `Mirror`.
+    ///
+    /// ⛔ **Mirror is removed from the DICE, not from the engine.** An authored
+    /// patch may still ask for it: a rectifier fold is a real effect on the right
+    /// source. What it may not be is one of twenty-four rolls applied to a wave
+    /// nobody chose, which is how it reached twelve presets across two families
+    /// with nothing to say it had.
+    ///
+    /// ⚠ **A const beside `ALL` rather than a filter at the draw site.** The
+    /// exclusion is a library-wide rule, so it belongs where the next person
+    /// drawing a warp will see it — and the caller ran `WarpMode::ALL.iter()
+    /// .filter(...).collect::<Vec<_>>()` on every randomised preset, which is a
+    /// heap allocation on the path `pack.rs`'s gate walks 410,688 times.
+    pub const RANDOMIZABLE: [WarpMode; 4] =
+        [WarpMode::Off, WarpMode::Bend, WarpMode::Sync, WarpMode::Pwm];
+
     pub fn name(&self) -> &'static str {
         match self {
             WarpMode::Off => "Off",

@@ -252,6 +252,34 @@
 }
 
 /*
+ * ⛔⛔ **THE FILTER TAKES THE REST OF THE ROW.**
+ *
+ * ▶ Without this the box sits at its intrinsic width and the row ends 36 px
+ * short of the panel edge at *every* window size — which `§ F-35: the seamless
+ * stretch` measures and which shipped for one build, because a gutter that is
+ * the same at 1280 and at 1920 does not look like a bug in a screenshot.
+ *
+ * ⚠ `min-width: 0` with it: a flex item's default `min-width: auto` is its
+ * content, so an `input` refuses to shrink below its size attribute and pushes
+ * the button off the end in the narrow panel instead.
+ */
+.ronin-plugins-head input[type='search'] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/*
+ * ⛔ **Twenty-four pixels is the floor for anything you click**, and these two
+ * came in at 22.5. ⚠ The rule is checked at six widths by `keeps every hit
+ * target`, and it is about the pointer, not about looks — a 22 px target is one
+ * a trackpad misses.
+ */
+.ronin-plugins-head input[type='search'],
+.ronin-plugins-head button {
+  min-height: 24px;
+}
+
+/*
  * ⛔ **The scan's progress, by name.** `--color-info`, because it is what is
  * happening rather than what went wrong.
  */
@@ -271,7 +299,6 @@
   margin: 0;
 }
 
-.ronin-plugins-list,
 .ronin-plugins-blocked ul {
   display: flex;
   flex-direction: column;
@@ -282,7 +309,6 @@
   min-width: 0;
 }
 
-.ronin-plugins-list li,
 .ronin-plugins-blocked li {
   display: flex;
   align-items: baseline;
@@ -317,12 +343,6 @@
   min-width: 0;
   border-top: 1px solid var(--color-border);
   padding-top: var(--space-2);
-}
-
-.ronin-plugin-reason {
-  color: var(--color-warning);
-  font-size: var(--text-small);
-  min-width: 0;
 }
 
 /* ── Where a scan looks ─────────────────────────────────────────────────── */
@@ -714,4 +734,47 @@
   gap: var(--space-1);
   font-size: var(--text-small);
   color: var(--color-warning);
+}
+
+/* ⛔⛔ **THE DEVICE'S OWN KNOBS, ON THE CARD.**
+ *
+ * ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs' that they
+ * need for the plugin itself on the cards"*.
+ *
+ * ⚠ **A row that wraps rather than one that scrolls.** The rack is a narrow
+ * rail, and a horizontal scroller inside a vertical list is two scroll
+ * directions competing for the same drag — which on a touchpad means neither
+ * works. Four knobs fit on one line at the rail's normal width and fall to two
+ * lines when it is dragged narrow. */
+.ronin-device-card-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+/* ⛔⛔ **THE GROUP HEADING** — owner, 2026-09-02: the cards *"be grouped"*.
+ *
+ * ⚠ **By domain, which is the grouping the chain already enforces** (§ 2.4a:
+ * `Note* Instrument? Audio*`). Until now only the drop refusals said so, and
+ * only after a producer had already tried the wrong gap.
+ *
+ * ⚠ Quiet: it is a divider that happens to have a word on it, not a title
+ * competing with the device names under it. */
+.ronin-device-group {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: var(--space-2) 0 var(--space-1);
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--color-border);
+  text-transform: uppercase;
+}
+
+/* ⚠ Not above the first group — a divider at the very top of the list is a line
+   under the rack's own header, which already has one. */
+.ronin-chain-slot:first-of-type .ronin-device-group {
+  margin-top: 0;
 }

@@ -918,6 +918,12 @@ impl Mixer {
             // ⚠ When it exists it takes the channel's meter slot and the fader
             // gives it up — one strip has one meter, and an armed track showing
             // its input is what that meter is *for* while a take is open.
+            // ⛔ **The strip's own index, as a `u32`** — the same number the
+            // meter slot is, so "channel 3" means one thing across the meter,
+            // the arrangement index and the devices. ⚠ `u32::MAX` for a rack
+            // wider than four billion, which is not a rack: the device then
+            // sees an empty lookahead rather than channel zero's.
+            let channel_index = u32::try_from(index).unwrap_or(u32::MAX);
             let input_meter = match (channel.armed, channel.monitor, channel.input) {
                 (true, false, Some(lane)) => Some(builder.add_metered(
                     NodeKind::Capture { channel: lane },
@@ -964,6 +970,10 @@ impl Mixer {
                     &note_chain,
                     self.sample_rate,
                     max_frames,
+                    // ⛔ **Which channel's future this instrument is told
+                    // about.** The index is the channel's own, exactly as the
+                    // meter slot is — one number meaning one strip everywhere.
+                    channel_index,
                 );
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than
@@ -1033,6 +1043,10 @@ impl Mixer {
                     &slot.params,
                     self.sample_rate,
                     max_frames,
+                    // ⛔ **The strip this device is on**, so `Waypoint` can be
+                    // told what is coming on THIS track rather than on track
+                    // zero's. See `NodeKind::Device::channel`.
+                    channel_index,
                 ) {
                     pre_node = node;
                     stock_latency = stock_latency.saturating_add(latency);

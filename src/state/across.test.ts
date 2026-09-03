@@ -26,7 +26,7 @@ import type { MeterSnapshot } from '../lib/meterBridge';
 import type { SeamState } from '../bindings/SeamState';
 import { absorb, resetSeamForTest, seamSerial, useArrangement, useMixer, useProject } from './seam';
 import { awayFromMask, resetPanelsForTest, takePanelMask, usePanels } from './panels';
-import { PANEL_IDS } from './preferences';
+import { DETACHABLE_IDS } from './preferences';
 import { publishSnapshot, resetMetersForTest } from './meters';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
@@ -153,20 +153,30 @@ describe('two windows agreeing', () => {
   });
 
   it('⛔ the panel mask says which regions are out', () => {
-    // ⛔ A bit per region, in `PANEL_IDS` order. The frame must not draw a second
-    // copy of a panel that is already on the other display.
+    // ⛔ A bit per region, in `DETACHABLE_IDS` order. The frame must not draw a
+    // second copy of a panel that is already on the other display.
     const away = awayFromMask(0b0000_0100);
-    PANEL_IDS.forEach((id, at) => {
+    DETACHABLE_IDS.forEach((id, at) => {
       expect(away[id]).toBe(at === 2);
     });
+
+    // ⚠ **And the arrangement's own bit**, which is the last one and the one a
+    // list that stopped at five would silently never read.
+    const timeline = awayFromMask(1 << (DETACHABLE_IDS.length - 1));
+    expect(timeline.arrangement).toBe(true);
+    expect(timeline.mixer).toBe(false);
   });
 
   it('⛔ the mask bit order is the same on both sides', () => {
     // ⛔ **Mirrored by hand, so mirrored under test.** The bit for a region is
-    // its index in `DETACHABLE` on the Rust side and in `PANEL_IDS` here; there
-    // is no generator holding them together, so a region inserted in one order
-    // and not the other would put the mixer's bit on the editor — and the
+    // its index in `DETACHABLE` on the Rust side and in `DETACHABLE_IDS` here;
+    // there is no generator holding them together, so a region inserted in one
+    // order and not the other would put the mixer's bit on the editor — and the
     // symptom is a panel that vanishes from the wrong place.
+    //
+    // ⚠ **`DETACHABLE_IDS`, not `PANEL_IDS`, since 2026-09-02.** The arrangement
+    // detaches and cannot be hidden, so the two lists are different lengths on
+    // purpose — and this gate reads the one the mask is actually built from.
     const source = readFileSync(join(__dirname, '../../crates/ronin-app/src/window.rs'), 'utf8');
     const listed = /pub const DETACHABLE: \[&str; \d+\] = \[([^\]]*)\]/.exec(source);
     expect(listed, 'DETACHABLE is gone from window.rs').not.toBeNull();
@@ -174,7 +184,7 @@ describe('two windows agreeing', () => {
       .split(',')
       .map((one) => one.trim().replace(/"/g, ''))
       .filter((one) => one.length > 0);
-    expect(order).toEqual([...PANEL_IDS]);
+    expect(order).toEqual([...DETACHABLE_IDS]);
   });
 
   it('⚠ an unchanged mask does not touch the store', () => {

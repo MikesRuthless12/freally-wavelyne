@@ -28,6 +28,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
+import { Knob } from '../controls/Knob';
+
+import { travelFromValue, valueFromTravel } from './taper';
 
 interface DeviceCardProps {
   readonly card: DeviceCardData;
@@ -38,6 +41,17 @@ interface DeviceCardProps {
   readonly onOpenEditor: (id: string) => void;
   readonly onReload: (id: string) => void;
   readonly onLocate: (id: string) => void;
+  /**
+   * ⛔ **Moves one of the device's own controls, from the card.**
+   *
+   * ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs' that
+   * they need for the plugin itself on the cards"*.
+   *
+   * ⚠ **The same index the panel uses** — `device_set_param` addresses a
+   * control by its position in the device's own list, so a knob on the card and
+   * the same knob on the open panel move one value, not two.
+   */
+  readonly onParam: (id: string, at: number, value: number) => void;
   /** ⛔ Pointer-event reorder — see `lib/pointerDrag.ts`. */
   readonly reorder: PointerDrag;
   /** True while this card is the one being dragged. */
@@ -52,6 +66,7 @@ export function DeviceCardView({
   onOpenEditor,
   onReload,
   onLocate,
+  onParam,
   reorder,
   dragging,
 }: DeviceCardProps) {
@@ -99,6 +114,59 @@ export function DeviceCardView({
         <p className="ronin-device-guess" data-testid={`device-guess-${card.id}`}>
           {t('devices.foundByName')}
         </p>
+      ) : null}
+
+      {/* ⛔⛔ **THE DEVICE'S OWN KNOBS, ON THE CARD.**
+
+          ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs'
+          that they need for the plugin itself on the cards"*.
+
+          ⚠ **A few, not all of them.** A card holding a compressor's twenty
+          controls IS the panel, and the panel is one click away — the point of a
+          knob here is the tweak a producer makes without stopping to open
+          anything. The backend picks which few and says why; see `CARD_KNOBS`.
+
+          ⚠ **Nothing at all for a hosted plugin**, and that is an answer rather
+          than a gap: a VST3's parameters and its window are the vendor's, and
+          our own knobs drawn over them would be a second opinion about the
+          plugin's state — the same reason `Open` sends it to its own window.
+
+          ⛔ **And nothing while the device is missing.** A knob that moves a
+          parameter on a plugin that is not on this machine is a control that can
+          only fail, which is what this project refuses everywhere. */}
+      {card.knobs.length > 0 && !card.missing ? (
+        <div className="ronin-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
+          {card.knobs.map(({ at, param }) => (
+            <Knob
+              key={param.id}
+              label={t(`controlLabels.${param.labelKey}`, { defaultValue: param.name })}
+              // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` and the sound rack do
+              //     it.** A knob's value is 0..1 and the taper turns it back into
+              //     the parameter's own units. ⚠ Any other way would be a second
+              //     opinion about what a knob's position means, and the two would
+              //     part company the first time a logarithmic control appeared.
+              value={param.travel}
+              min={0}
+              max={1}
+              defaultValue={travelFromValue(param, param.default)}
+              step={0.01}
+              testId={`device-knob-${card.id}-${param.id}`}
+              // ⛔ The readouts the BACKEND made, so the card and the panel
+              //    cannot format the same number differently.
+              format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+              detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
+              onChange={(travel) => {
+                // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
+                //     knob's position on the card. The first draft used the map
+                //     index, and on any device whose panel opens with a mode
+                //     selector (`Whetstone` does) every knob moved the parameter
+                //     above the one it was labelled with. The backend carries the
+                //     index for exactly this reason; see `CardKnob`.
+                onParam(card.id, at, valueFromTravel(param, travel));
+              }}
+            />
+          ))}
+        </div>
       ) : null}
 
       {/* ⛔ **The delay this device costs, and nobody else shows it well.**

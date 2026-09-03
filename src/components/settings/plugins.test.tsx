@@ -20,18 +20,57 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
 
 import type { PluginsState } from '../../bindings/PluginsState';
+import { resetBrowserForTest } from '../../state/browser';
+import { resetPreviewForTest } from '../../state/preview';
 import { resetPluginsForTest, usePlugins } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
 import { PluginsTab } from '../explorer/PluginsTab';
 
 import { PluginsSection } from './PluginsSection';
 
-const { callBackend, hasBackend } = vi.hoisted(() => ({
-  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
-    Promise.resolve(undefined as unknown),
-  ),
-  hasBackend: vi.fn(() => true),
-}));
+/**
+ * ⛔ **What `browser_place` answers**, set per test.
+ *
+ * ⚠ Ronin's own devices reach the browser through this now, not through the
+ * scan index — they have their own places. A test about finding `Vise` by the
+ * word *compressor* has to go where that list is.
+ */
+let placeRows: unknown = [];
+
+/** ⛔ **What `preview_browse` answers**, set per test. */
+let folderListing: unknown = { path: '', parent: null, entries: [], hasRoot: false };
+
+const { callBackend, hasBackend, theDefaultBackend } = vi.hoisted(() => {
+  const theDefaultBackend = (command: string, _args?: Record<string, unknown>) => {
+    // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
+    // row to click and every test below selects nothing — which is the shape a
+    // gate takes when it silently stops checking. The four places are what
+    // `ronin_app::preview::home` answers.
+    if (command === 'preview_browse') {
+      return Promise.resolve(folderListing);
+    }
+    if (command === 'browser_place') {
+      return Promise.resolve(placeRows);
+    }
+    if (command === 'browser_home') {
+      return Promise.resolve({
+        places: [
+          { place: 'instruments', labelKey: 'places.instruments', count: 11 },
+          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42 },
+          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16 },
+          { place: 'plugins', labelKey: 'places.plugins', count: 0 },
+        ],
+        roots: [],
+      } as unknown);
+    }
+    return Promise.resolve(undefined as unknown);
+  };
+  return {
+    theDefaultBackend,
+    callBackend: vi.fn(theDefaultBackend),
+    hasBackend: vi.fn(() => true),
+  };
+});
 
 vi.mock('../../lib/backend', () => ({
   callBackend,
@@ -69,8 +108,21 @@ function show(value: PluginsState): void {
 
 describe('where a scan looks', () => {
   beforeEach(() => {
-    callBackend.mockClear();
+    // ⛔⛔ **`mockClear` CLEARS THE CALLS, NOT THE IMPLEMENTATION.**
+    //
+    // ⚠ A test that installs its own `mockImplementation` keeps it for every
+    // test after it in the file, and the next one fails looking for a row that
+    // never rendered — for a reason that has nothing to do with what it checks.
+    // This is the `resetBrowserForTest` lesson again, one layer down.
+    callBackend.mockReset();
+    callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
+    // ⚠ The browser is a module singleton; without this the second test
+    // in this file starts wherever the first one navigated to.
+    resetBrowserForTest();
+    resetPreviewForTest();
+    placeRows = [];
+    folderListing = { path: '', parent: null, entries: [], hasRoot: false };
   });
 
   it('lists the standard folders as the folders they are', () => {
@@ -148,15 +200,34 @@ describe('where a scan looks', () => {
 
 describe('the plugins tab', () => {
   beforeEach(() => {
-    callBackend.mockClear();
+    callBackend.mockReset();
+    callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
+    // ⚠ The browser is a module singleton; without this the second test
+    // in this file starts wherever the first one navigated to.
+    resetBrowserForTest();
+    resetPreviewForTest();
     useMixer.setState({ selected: null });
   });
 
-  it('is honest when nothing has been found yet', () => {
+  /**
+   * ⛔ **The plugin list lives inside the browser's *Plugins* place now.**
+   *
+   * ▶ Owner instruction: the File Explorer is *"just like Ableton's browser"* —
+   * a home screen of places you navigate into, not one flat list. So a test
+   * about the plugin list has to go where the list is, exactly as a producer
+   * does. ⚠ That is a real part of the behaviour, not test scaffolding: a panel
+   * that showed the list without the click would not be the panel that shipped.
+   */
+  async function openPlugins(): Promise<void> {
+    fireEvent.click(await screen.findByTestId('browser-place-plugins'));
+  }
+
+  it('is honest when nothing has been found yet', async () => {
     show(state());
     render(<PluginsTab />);
-    expect(screen.getByTestId('plugins-none')).toBeInTheDocument();
+    await openPlugins();
+    expect(await screen.findByTestId('plugins-none')).toBeInTheDocument();
   });
 
   it('⛔ says which file a running scan is looking at, by name', () => {
@@ -197,7 +268,7 @@ describe('the plugins tab', () => {
     expect(screen.getByTestId('plugin-unblock-D:/Plugins/Bad.vst3')).toBeInTheDocument();
   });
 
-  it('⚠ cannot add a plugin with no track selected, and says why', () => {
+  it('⚠ cannot add a plugin with no track selected, and says why', async () => {
     show(
       state({
         index: {
@@ -224,7 +295,8 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
-    const add = screen.getByTestId('plugin-add-org.surge.xt');
+    await openPlugins();
+    const add = await screen.findByTestId('plugin-add-org.surge.xt');
     expect(add).toBeDisabled();
     expect(add.getAttribute('title') ?? '').not.toBe('');
   });
@@ -257,7 +329,8 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
-    fireEvent.click(screen.getByTestId('plugin-add-org.surge.xt'));
+    await openPlugins();
+    fireEvent.click(await screen.findByTestId('plugin-add-org.surge.xt'));
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('device_add', {
         track: TRACK,
@@ -267,7 +340,7 @@ describe('the plugins tab', () => {
     });
   });
 
-  it('filters by name and by maker', () => {
+  it('filters by name and by maker', async () => {
     const plugin = (uid: string, name: string, vendor: string) => ({
       descriptor: {
         identity: { uid, name, vendor, version: '1' },
@@ -290,48 +363,59 @@ describe('the plugins tab', () => {
       }),
     );
     render(<PluginsTab />);
+    await openPlugins();
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'valhalla' } });
-    expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
+    expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
     expect(screen.queryByTestId('plugin-b')).toBeNull();
   });
 
-  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", () => {
+  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", async () => {
     // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
     // only thing making an evocative name usable, and shipping the names
     // without it makes the whole set worse than generic ones."* `Vise` is a
     // compressor and nothing about the word says so.
-    const stock = (uid: string, name: string, whatItIs: string) => ({
-      descriptor: {
-        identity: { uid, name, vendor: 'Ronin', version: '0.1.0' },
-        format: 'stock' as const,
-        path: '',
-        domain: 'audio' as const,
-        hasEditor: false,
-        whatItIs,
+    //
+    // ⚠ **Asked of a PLACE, not of the plugin list.** Ronin's own devices reach
+    // the browser through `browser_place` now — the scan index carries them for
+    // the rack's sake, but the browser draws them from the roster, under
+    // *Audio Effects*. The rule is the same; the list moved.
+    placeRows = [
+      {
+        typeId: 'vise',
+        name: 'Vise',
+        whatItIs: 'clean compressor, four modelled circuits',
+        canHear: false,
+        needsSample: false,
       },
-      key: { path: '', modified: 0, size: 0 },
-    });
-    show(
-      state({
-        index: {
-          plugins: [
-            stock('vise', 'Vise', 'clean compressor, four modelled circuits'),
-            stock('chamber', 'Chamber', 'the room reverb'),
-          ],
-          blocked: [],
-        },
-      }),
-    );
+      {
+        typeId: 'chamber',
+        name: 'Chamber',
+        whatItIs: 'the room reverb',
+        canHear: false,
+        needsSample: false,
+      },
+    ];
+    show(state());
     render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-audioEffects'));
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
-    expect(screen.getByTestId('plugin-vise')).toBeInTheDocument();
-    expect(screen.queryByTestId('plugin-chamber')).toBeNull();
+    expect(await screen.findByTestId('browser-device-vise')).toBeInTheDocument();
+    expect(screen.queryByTestId('browser-device-chamber')).toBeNull();
   });
 
-  it("⚠ labels Ronin's own as Ronin rather than as CLAP", () => {
-    // ⛔ The badge was `format === 'vst3' ? 'VST3' : 'CLAP'` — a two-branch
-    // expression over a three-variant type, which called every one of the
-    // seventy-five a CLAP the moment they reached this list.
+  it("⛔ keeps Ronin's own OUT of Plugins, and labels a real one by its format", async () => {
+    // ⛔⛔ **TWO RULES, AND THE SECOND IS WHY THE FIRST MATTERS.**
+    //
+    // ▶ *Plugins* means somebody else's plugins — Ableton draws the same line.
+    // The scan index carries Ronin's own seventy-five as well, because that is
+    // what made the roster reachable at all; leaving them in this list would
+    // show every one of them twice and make *Plugins* the only place anybody
+    // needed.
+    //
+    // ⚠ **And the format is drawn from a record, not a ternary.** A two-branch
+    // expression over a three-variant type labelled all seventy-five of Ronin's
+    // own "CLAP" the moment they reached a list — the defect this test was
+    // written for, kept here on the format that still appears.
     show(
       state({
         index: {
@@ -347,13 +431,164 @@ describe('the plugins tab', () => {
               },
               key: { path: '', modified: 0, size: 0 },
             },
+            {
+              descriptor: {
+                identity: { uid: 'org.surge.xt', name: 'Surge XT', vendor: 'Surge', version: '1' },
+                format: 'clap' as const,
+                path: 'D:/Plugins/Surge XT.clap',
+                domain: 'instrument' as const,
+                hasEditor: true,
+                whatItIs: '',
+              },
+              key: { path: 'D:/Plugins/Surge XT.clap', modified: 1, size: 1 },
+            },
           ],
           blocked: [],
         },
       }),
     );
     render(<PluginsTab />);
-    expect(screen.getByTestId('plugin-vise')).toHaveTextContent('Ronin');
-    expect(screen.getByTestId('plugin-vise')).not.toHaveTextContent('CLAP');
+    await openPlugins();
+
+    expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
+    expect(
+      screen.queryByTestId('plugin-vise'),
+      "Ronin's own device is listed under Plugins, where it would appear twice",
+    ).toBeNull();
+  });
+
+  it('⛔ says on the ▶ itself whether the device can be heard unaided', async () => {
+    // ⛔⛔ **SIX OF THE SEVENTY-FIVE SOUND AS THEY ARE.**
+    //
+    // ▶ The rest of the instruments are samplers: their ▶ answers *"load a
+    // sample into it"*, which is a true answer, so the button stays. ⚠ But a
+    // caller that wants a device it can actually *hear* — the walkthrough, which
+    // screenshots a waveform — took the first ▶ it found, got `Armory`, and
+    // pictured the refusal under a caption promising a waveform. The button now
+    // says which it is, so that caller can choose.
+    placeRows = [
+      {
+        typeId: 'armory',
+        name: 'Armory',
+        whatItIs: 'the sampler',
+        canHear: false,
+        needsSample: true,
+      },
+      {
+        typeId: 'crucible',
+        name: 'Crucible',
+        whatItIs: 'the analogue-modelled synth',
+        canHear: true,
+        needsSample: false,
+      },
+      {
+        typeId: 'vise',
+        name: 'Vise',
+        whatItIs: 'clean compressor',
+        canHear: false,
+        needsSample: false,
+      },
+    ];
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-instruments'));
+
+    expect(await screen.findByTestId('plugin-preview-crucible')).toHaveAttribute(
+      'data-can-hear',
+      'true',
+    );
+    expect(screen.getByTestId('plugin-preview-armory')).toHaveAttribute('data-can-hear', 'false');
+    expect(
+      screen.queryByTestId('plugin-preview-vise'),
+      'a compressor has no voice at all, so a ▶ on it can only ever refuse',
+    ).toBeNull();
+  });
+
+  it('⛔ filters the samples inside a folder, not only the device lists', async () => {
+    // ⛔⛔ **THE OWNER ASKED FOR THIS HALF BY NAME.**
+    //
+    // ▶ *"you should be able to filter the instruments/samples from the folders
+    // you are viewing"* — **from the folders**. A filter that narrows the four
+    // device places and then goes inert the moment you open a sample folder is
+    // the half that matters least: a place holds tens of rows, a drum library
+    // holds thousands.
+    //
+    // ⚠ The device half was tested and this half was not, which is how a
+    // half-wired filter ships looking complete.
+    const home = {
+      places: [{ place: 'instruments', labelKey: 'places.instruments', count: 11 }],
+      roots: [{ name: 'Library', path: 'D:/Library' }],
+    };
+    vi.mocked(callBackend).mockImplementation((command: string) => {
+      if (command === 'browser_home') return Promise.resolve(home as unknown);
+      if (command === 'preview_browse') return Promise.resolve(folderListing);
+      return Promise.resolve(undefined as unknown);
+    });
+    folderListing = {
+      path: 'D:/Library',
+      parent: null,
+      hasRoot: true,
+      entries: [
+        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', isFolder: false },
+        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', isFolder: false },
+        { name: 'Kicks', path: 'D:/Library/Kicks', isFolder: true },
+      ],
+    };
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-root'));
+    expect(await screen.findAllByTestId(/^browser-(file|folder)$/)).toHaveLength(3);
+
+    fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'kick' } });
+    const shown = screen.getAllByTestId(/^browser-(file|folder)$/).map((n) => n.textContent);
+    expect(shown).toEqual(['Kick 909.wav', 'Kicks›']);
+  });
+
+  it('⛔ → plays the selected instrument forwards and ← plays it backwards', async () => {
+    // ⛔⛔ **THE DIRECTION IS SET BEFORE THE PLAY, NOT AFTER.**
+    //
+    // ▶ Owner instruction: *"left arrow plays the instrument backwards and
+    // right arrow plays it forward when you click on it, and you should be able
+    // to select the instrument to be able to do that as well"*.
+    //
+    // ⚠ **Order is the whole defect this guards.** Loading the clip and *then*
+    // setting the direction plays the first press forwards and only reverses on
+    // the second — which feels like a dropped keypress, not a bug, so nobody
+    // reports it.
+    placeRows = [
+      {
+        typeId: 'bowed.0',
+        name: 'Violin',
+        whatItIs: 'Strings',
+        canHear: true,
+        needsSample: false,
+      },
+    ];
+    show(state());
+    render(<PluginsTab />);
+    fireEvent.click(await screen.findByTestId('browser-place-instruments'));
+
+    const row = await screen.findByTestId('browser-device-bowed.0');
+    fireEvent.click(row);
+    expect(row, 'clicking a name does not select it').toHaveAttribute('aria-selected', 'true');
+
+    vi.mocked(callBackend).mockClear();
+    fireEvent.keyDown(row, { key: 'ArrowLeft' });
+    await waitFor(() => {
+      const order = vi.mocked(callBackend).mock.calls.map((c) => c[0]);
+      expect(order).toContain('preview_set_reverse');
+      expect(order).toContain('preview_device');
+      expect(
+        order.indexOf('preview_set_reverse'),
+        'the clip was loaded before the direction was set, so ← plays forwards once',
+      ).toBeLessThan(order.indexOf('preview_device'));
+    });
+    expect(vi.mocked(callBackend).mock.calls[0]?.[1]).toMatchObject({ reverse: true });
+
+    vi.mocked(callBackend).mockClear();
+    fireEvent.keyDown(row, { key: 'ArrowRight' });
+    await waitFor(() => {
+      expect(vi.mocked(callBackend).mock.calls[0]?.[1]).toMatchObject({ reverse: false });
+    });
   });
 });

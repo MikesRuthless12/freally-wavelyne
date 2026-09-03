@@ -134,6 +134,29 @@
   --fader-grip: #14161c;
   --fader-groove: #05060a;
 
+  /* ⛔⛔ **THE KNOB'S METAL, DESCRIBED ONCE** — ported from Freally MIDI
+   * Master's knob so the two products' controls are the same object.
+   *
+   * ▶ **Owner's finding, 2026-08-29:** Ronin's knob was FLAT — a solid fill and
+   * a `drop-shadow` — against a gradient cap, a bevelled rim, a shaped shadow, a
+   * specular sliver and tick marks in the other product. *"Yours are the more
+   * realistic ones. Ronin's are flat."* ⚠ A gap against this project's own
+   * recorded instruction: *"ensure that they are detailed and with
+   * ULTRA-REALISTIC knobs and devices."*
+   *
+   * ⛔ **Derived from `--color-surface-2` with `color-mix`, not written as
+   * hexes**, so the cap recolours with the theme rather than needing a light
+   * twin per stop. That is half the reason the knob is SVG and not a
+   * knob-film PNG. ⚠ They live HERE rather than on `.ronin-knob` because this
+   * file is the one place a token is declared and `tokens.defined.test.ts`
+   * enforces it — a component-local token would be a second place tokens live,
+   * invisible to the gate. */
+  --knob-cap-top: color-mix(in srgb, var(--color-surface-2) 74%, #fff 26%);
+  --knob-cap-mid: var(--color-surface-2);
+  --knob-cap-bottom: color-mix(in srgb, var(--color-surface-2) 72%, #000 28%);
+  --knob-rim-top: color-mix(in srgb, var(--color-surface-2) 60%, #000 40%);
+  --knob-rim-bottom: color-mix(in srgb, var(--color-surface-2) 78%, #fff 22%);
+
   /* ⛔ **Session Rewind's per-author hue** — TASK-063, FR-024.
      ⚠ A DEFAULT, not a palette entry: the strip sets it per moment from the
      author's own id, so two peers get two colours with no table to keep in
@@ -306,6 +329,18 @@
   --lane-height: 40px; /* automation lanes */
   --ruler-height: 28px;
   --titlebar-height: 32px; /* the borderless custom titlebar */
+
+  /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**
+   *
+   * ▶ How far through the browser's preview is, `0%`–`100%`. It is written
+   * inline by React on every polled position and read by three rules in
+   * `preview.css` — the clipped waveform, the playhead and nothing else.
+   *
+   * ⚠ **Declared rather than exempted.** `tokens.defined` resolves every
+   * `var()` in `src/`, and a property that only ever arrives from JavaScript is
+   * one typo away from a fill that silently never moves — with the `var()`
+   * fallback hiding it. This is both the zero state and the gate's answer. */
+  --preview-progress: 0%;
 
   /* ⛔ **The status strip: thin, and still readable.**
    *

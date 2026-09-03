@@ -130,6 +130,31 @@ pub enum ClipContent {
         /// them, which is the bug this design exists to make unrepresentable.
         transpose_semis: i8,
     },
+    /// ⛔ **A blank audio clip — somewhere a take is going to go.**
+    ///
+    /// ▶ **Owner instruction, 2026-08-29:** *"it can also allow me to draw in a
+    /// blank audio clip that i can use to fill with a recording in a loop so
+    /// that you don't go over that loop point or the end of the audio clip when
+    /// recording."* A producer draws the span first and records into it; the
+    /// take is bounded by the clip rather than the clip being whatever the take
+    /// happened to be.
+    ///
+    /// ⛔ **It is a THIRD state and not a missing source, and that distinction
+    /// is load-bearing.** [`crate::source::AudioSource`] already models *"the
+    /// file has moved"* — `path: None`, drawn as missing, offering to relocate.
+    /// Reusing that for *"nothing has been recorded here yet"* would make an
+    /// empty clip a producer deliberately drew look identical to a clip whose
+    /// audio they had lost, and the interface would have to guess which
+    /// sentence to show.
+    ///
+    /// ⚠ **It carries no id at all**, because there is nothing yet to point at.
+    /// Its start and its length are [`Clip`]'s, like every other clip's, which
+    /// is what makes it drag, trim, snap and undo with no new code.
+    ///
+    /// ⚠ **Recording into it replaces the content with [`Self::Audio`]**, so a
+    /// blank clip is a state a clip passes through rather than a kind of clip
+    /// that persists after a take lands.
+    Blank,
 }
 
 impl ClipContent {
@@ -138,7 +163,7 @@ impl ClipContent {
     pub const fn audio_source(&self) -> Option<AudioSourceId> {
         match self {
             Self::Audio { source_id, .. } => Some(*source_id),
-            Self::Midi { .. } => None,
+            Self::Midi { .. } | Self::Blank => None,
         }
     }
 
@@ -147,11 +172,14 @@ impl ClipContent {
     pub const fn midi_source(&self) -> Option<MidiSourceId> {
         match self {
             Self::Midi { source_id, .. } => Some(*source_id),
-            Self::Audio { .. } => None,
+            Self::Audio { .. } | Self::Blank => None,
         }
     }
 
     /// The per-placement transposition.
+    ///
+    /// ⚠ Zero for a blank clip: there is nothing to transpose, and answering
+    /// zero is what every caller already does with a clip that is not pitched.
     #[must_use]
     pub const fn transpose_semis(&self) -> i8 {
         match self {
@@ -161,7 +189,29 @@ impl ClipContent {
             | Self::Midi {
                 transpose_semis, ..
             } => *transpose_semis,
+            Self::Blank => 0,
         }
+    }
+
+    /// ⛔ **Whether this clip is waiting for a take.**
+    ///
+    /// ⚠ Named rather than matched at each call site: *"is it blank"* is asked
+    /// by the renderer, the arrangement view, the recorder and the editor
+    /// router, and four `matches!` are four places to get it wrong when a fifth
+    /// variant arrives.
+    #[must_use]
+    pub const fn is_blank(&self) -> bool {
+        matches!(self, Self::Blank)
+    }
+
+    /// ⛔ **Whether this clip occupies an AUDIO track**, source or not.
+    ///
+    /// ⚠ A blank clip is audio-shaped even with nothing in it — it is drawn on
+    /// an audio track and a take fills it — so anything asking *"does this
+    /// belong on an audio track"* has to answer yes.
+    #[must_use]
+    pub const fn is_audio(&self) -> bool {
+        matches!(self, Self::Audio { .. } | Self::Blank)
     }
 }
 

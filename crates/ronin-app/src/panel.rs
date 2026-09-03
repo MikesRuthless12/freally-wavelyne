@@ -37,21 +37,28 @@
 //! into a lock-free ring, which is real work and is not done. ⛔ Said here
 //! rather than left for somebody to wonder why the needle never moves.
 //!
-//! ## ⚠ The honest limit: these labels are not localised yet
+//! ## ⛔ The control labels ARE localised, and the key comes from here
 //!
-//! § 3.4 of the device standard requires every control label in all eighteen
-//! catalogs, with `locales.test.ts` enforcing exact key parity and **no
-//! untranslated English copies**. Fifteen devices is about a hundred and fifty
-//! keys, and eighteen locales of them is a translation pass rather than a code
-//! change — so the panel shows the spec's English name and no key is added at
-//! all. ⛔ Adding them to `en.json` alone would break parity; adding English
-//! text to the other seventeen is precisely what that gate forbids. It is
-//! recorded in `Live-To-Do.md` rather than half-done here.
+//! [`PanelParam::label_key`] is `ParamSpec::label_key` — **319 keys, one per
+//! distinct label across the whole roster**, so `Gain` is one string rather
+//! than the eleven it would be if the key were `device.<type_id>.<id>`. The
+//! panel looks up `controlLabels.<key>` and falls back to [`PanelParam::name`],
+//! which is the DSP's own English.
+//!
+//! ▶ **The key is computed here rather than slugged in TypeScript** so that a
+//! renamed control produces a key the locale gate reports as missing, instead
+//! of a panel that quietly reverts to English while every test stays green.
+//!
+//! ⚠ **Three gates carry it and each is worthless alone**: `ronin-dsp`'s
+//! `every_label_has_a_key` (unique keys, and 319 of them), `ronin-app`'s
+//! `the_catalogs_name_every_control` (English is *exactly* the registry), and
+//! `locales.test.ts` (the other seventeen match English and none is silently
+//! still English). The middle one is what stops the chain being a circle.
 
 use ronin_dsp::device::{ParamSpec, Taper, Unit};
 use ronin_project::id::DeviceId;
-use ronin_project::track::{Device, DeviceKind};
-use serde::Serialize;
+use ronin_project::track::{Device, DeviceKind, Track};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// ⛔ **The curve a device applies, on the drawn axis.**
@@ -77,14 +84,30 @@ pub struct CurvePoint {
 }
 
 /// One control, as its knob needs it.
-#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+///
+/// ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
+/// carries a few of these now and derives both.** The card is a view type that
+/// goes out to the front end; nothing reads one back today, and the derive is
+/// here to satisfy the one that contains it rather than because a round trip
+/// exists.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct PanelParam {
     /// Stable across versions — it is what a recipe string names.
     pub id: String,
-    /// What to show beside the control. ⚠ English; see the module note.
+    /// ⛔ **What to show beside the control, in English.** ⚠ The FALLBACK: the
+    /// panel shows [`Self::label_key`]'s translation and drops back to this
+    /// only for a key no catalog has yet.
     pub name: String,
+    /// ⛔ **The locale key's leaf** — the panel looks up `controls.<this>`.
+    ///
+    /// ▶ **It comes from here rather than being slugged in TypeScript**, so a
+    /// renamed control produces a key the locale gate reports as missing
+    /// instead of a panel that quietly reverts to English. ⚠ Shared across
+    /// devices: `Gain` is one string for the whole roster, which is what § 3's
+    /// control standard means.
+    pub label_key: String,
     /// The suffix, and it is **never translated** — § 3.4.
     pub unit: String,
     /// The smallest value the DSP will act on.
@@ -167,6 +190,14 @@ pub struct DevicePanelView {
     /// ⛔ **What it last measured the correlation to be**, `-1.0 ..= 1.0`, or
     /// `None`. See `ronin_dsp::device::StockDevice::correlation`.
     pub correlation: Option<f64>,
+    /// ⛔ **How many notes it has moved**, or `None`. See
+    /// `ronin_dsp::device::StockDevice::moved_notes`.
+    #[ts(type = "number | null")]
+    pub moved_notes: Option<u32>,
+    /// ⛔ **How many notes it refused for want of a voice**, or `None`. See
+    /// `ronin_dsp::device::StockDevice::voice_overflow`.
+    #[ts(type = "number | null")]
+    pub voice_overflow: Option<u32>,
 }
 
 /// The name a taper goes by across the seam.
@@ -180,7 +211,7 @@ const fn taper_name(taper: Taper) -> &'static str {
 }
 
 /// One control, with the value this device currently has for it.
-fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
+pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
     let value = spec.clamp(value);
     let mut readout = String::new();
     let mut readout_fine = String::new();
@@ -198,6 +229,7 @@ fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
     PanelParam {
         id: spec.id.to_owned(),
         name: spec.name.to_owned(),
+        label_key: spec.label_key(),
         unit: if spec.unit == Unit::Choice {
             String::new()
         } else {
@@ -218,6 +250,92 @@ fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
         readout,
         readout_fine,
         detent,
+    }
+}
+
+/// ⛔ **The armed track's instrument, and where it is.**
+///
+/// ▶ The macro row needs the panel to draw the knobs and the two ids to move
+/// one: `device_set_param` addresses a control by track, device and index.
+/// ⚠ Carrying them together means the row cannot send a parameter to a device
+/// that is no longer the one it drew.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ArmedPanel {
+    /// Which track it is on.
+    pub track: String,
+    /// Which device it is.
+    pub device: String,
+    /// Its controls.
+    pub panel: DevicePanelView,
+    /// ⛔⛔ **WHETHER THIS INSTRUMENT'S PITCH CAN BE MODULATED.**
+    ///
+    /// ▶ Owner instruction, 2026-09-02: *"the sound-knob rack above the
+    /// keyboard only needs to be visible when there are instruments that are
+    /// being used that can be pitch modulated, and at no other time"*.
+    ///
+    /// ⚠ **This SUPERSEDES TASK-195 § 4's `noPitchMod` wording**, which asked
+    /// for the knob to explain itself in words on a struck instrument. The
+    /// owner's later instruction is that the rack is not drawn at all there, and
+    /// the roadmap entry records the change.
+    ///
+    /// ⚠ **Answered by the backend, from the engine.** `secretarium::has_pitch_mod`
+    /// is the one function that decides this — the same one the browser's pill
+    /// narrows on — so the rack and the pill cannot disagree about whether a
+    /// Marimba can be bent.
+    pub pitch_mod: bool,
+    /// ⛔ **The armed track's own level**, in decibels.
+    ///
+    /// ⚠ **The TRACK's, not a fifth device parameter.** `Freally MIDI Master`'s
+    /// rack carries Gain and Pan because a generator there has no mixer strip;
+    /// Ronin has one, and a second gain beside it would be two controls that do
+    /// the same thing and drift. So the rack draws the strip's own values and
+    /// moves them through `mixer_set_gain` / `mixer_set_pan`.
+    pub gain_db: f32,
+    /// The armed track's own pan, −1 to +1.
+    pub pan: f32,
+}
+
+impl ArmedPanel {
+    /// ⛔⛔ **THE ARMED INSTRUMENT'S PANEL, ASSEMBLED IN ONE PLACE.**
+    ///
+    /// ⚠ **Here rather than in `main.rs`.** The Tauri binary is a thin command
+    /// layer and does not depend on `ronin-dsp`; asking the roster whether an
+    /// instrument can be pitch-modulated is this crate's business, and keeping
+    /// it here means the rack's answer and the browser pill's answer come from
+    /// the same call to the same function.
+    ///
+    /// Returns `None` for a hosted plugin and for a stock device this build does
+    /// not have — both are states the row simply draws nothing for.
+    #[must_use]
+    pub fn build(track: &Track, device: &Device, sample_rate: u32) -> Option<Self> {
+        let panel = device_panel(device, sample_rate)?;
+        Some(Self {
+            track: track.id.to_string(),
+            device: device.id.to_string(),
+            panel,
+            pitch_mod: pitch_mod_of(device),
+            // ⚠ The TRACK's own level and pan, so the rack's Gain and Pan are a
+            // view over the mixer strip rather than a second pair that drifts.
+            gain_db: track.gain_db,
+            pan: track.pan,
+        })
+    }
+}
+
+/// ⛔ **Whether a device is a factory instrument whose pitch can be modulated.**
+///
+/// ⚠ **`false` for anything that is not one**, and that is an answer rather than
+/// a gap: a hosted plugin has no engine of ours to ask, and a sampler's pitch is
+/// its sample's.
+#[must_use]
+fn pitch_mod_of(device: &Device) -> bool {
+    match &device.kind {
+        DeviceKind::Stock { type_id } => {
+            ronin_dsp::secretarium::find(type_id).is_some_and(|found| found.pitch_mod)
+        }
+        _ => false,
     }
 }
 
@@ -268,6 +386,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     let mut curve = Vec::new();
     let mut reduction_db = None;
     let mut correlation = None;
+    let mut moved_notes = None;
+    let mut voice_overflow = None;
     if let Some(mut built) = ronin_dsp::registry::build(type_id, rate, 512) {
         for (index, value) in device.params.iter().enumerate() {
             built.set_param(index, *value);
@@ -286,6 +406,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         // the module note.
         reduction_db = built.reduction_db();
         correlation = built.correlation();
+        moved_notes = built.moved_notes();
+        voice_overflow = built.voice_overflow();
     }
 
     Some(DevicePanelView {
@@ -302,6 +424,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         params,
         curve,
         reduction_db,
+        moved_notes,
+        voice_overflow,
         correlation,
     })
 }
@@ -327,6 +451,7 @@ mod tests {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }
@@ -590,6 +715,7 @@ mod milliseconds {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: samples,
         }

@@ -37,6 +37,7 @@ import {
   refreshArrangement,
   setSnap,
   setTempo,
+  rerollSeed,
   setTimeSignature,
   setTool,
   setTrackParent,
@@ -312,6 +313,33 @@ export function Arrangement() {
             ))}
           </select>
         </label>
+
+        {/* ⛔⛔ **THE RE-ROLL, AND IT IS ON THE TIMELINE FOR A REASON.**
+
+            ▶ `ops::reroll_seed` has existed since Phase 3 and **had no
+            caller** — the seventh time this project has shipped a mechanism
+            nothing calls. Six devices draw every random decision from the
+            project's seed, and with no way to change it each of them had
+            exactly one behaviour. ⚠ Every gate that hand-made a `Context` was
+            green over it, because a hand-made context can carry any seed it
+            likes.
+
+            ⚠ **Beside the tempo, not in a dialog**, for the reason § 6 gives
+            about tempo and metre: it is a property of the song a producer
+            reaches for while listening, and one undoable step. */}
+        <button
+          type="button"
+          className="ronin-strip-button"
+          aria-label={t('arrangement.reroll')}
+          title={t('arrangement.reroll')}
+          data-hint={t('hints.reroll')}
+          data-testid="arrangement-reroll"
+          onClick={() => {
+            void rerollSeed();
+          }}
+        >
+          ⚄
+        </button>
 
         <button
           type="button"

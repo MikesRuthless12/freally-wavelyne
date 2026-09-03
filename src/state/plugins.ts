@@ -217,7 +217,41 @@ export function setRackCollapsed(collapsed: boolean): void {
  * ⚠ A refusal is kept rather than thrown: § 2.4a's rule produces a *sentence*,
  * and the drop target's whole job is to show it.
  */
+/**
+ * ⛔⛔ **ONE ADD AT A TIME, AND THIS IS NOT A NICETY.**
+ *
+ * ▶ Owner report: *"if i add a plugin over and over again really fast it
+ * crashes the app, it shouldn't try to load it 15 times really fast into the
+ * same audio/midi track and then crash"*.
+ *
+ * ⛔ **Every add spawns a sandbox process.** `device_add` puts the device in the
+ * project and then calls `load_device`, which starts `ronin-hostproc` and waits
+ * for it to hand back a descriptor. Fifteen clicks in a second is fifteen
+ * process spawns racing each other, on a command that runs on the **UI
+ * thread** — the same shape that made ▶ freeze the app for nine seconds.
+ *
+ * ⚠ **Dropped, not queued.** A producer hammering the button wants *one* more
+ * device, not fifteen; queueing them would honour a gesture nobody made and
+ * still take a minute to drain.
+ */
+let adding = false;
+
 export async function addDevice(track: string, uid: string, at: number): Promise<void> {
+  if (adding) return;
+  adding = true;
+  try {
+    await addDeviceOnce(track, uid, at);
+  } finally {
+    adding = false;
+  }
+}
+
+/** ⚠ For a test that needs the guard not to leak between cases. */
+export function resetAddGuardForTest(): void {
+  adding = false;
+}
+
+async function addDeviceOnce(track: string, uid: string, at: number): Promise<void> {
   const answer = await callBackendResult<SeamState>('device_add', { track, uid, at });
   if (answer.error !== undefined) {
     useRack.setState({ refusal: answer.error });

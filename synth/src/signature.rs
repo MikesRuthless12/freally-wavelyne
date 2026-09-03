@@ -931,6 +931,45 @@ impl SignatureVoice {
         self.follow = 1.0;
     }
 
+    /// ⛔⛔ **BUILD EVERY BLOCK THIS KIND NEEDS, WITHOUT SOUNDING.**
+    ///
+    /// ▶ The `need_*` helpers are `get_or_insert_with`, so a kind's source
+    /// voices and character blocks are built **the first time a note asks for
+    /// them** — which, in a DAW, is on the audio thread. Ronin measured it:
+    /// the ninth simultaneous note on the Signature engine allocated twenty
+    /// times in the render callback, because voices 8..15 had never been used.
+    ///
+    /// ⚠ Call this off the audio thread — Ronin does, from `Crucible`'s
+    /// `set_param`, which runs while the graph is being built.
+    ///
+    /// ⚠ It runs the kind's own set-up and then leaves the voice **silent and
+    /// inactive**: `render` answers 0.0 while `active` is false, so a primed
+    /// voice is indistinguishable from a fresh one until it is struck.
+    pub fn prime(&mut self, p: &SignatureParams) {
+        self.kind = p.kind;
+        match p.kind {
+            SignatureKind::PaleHymnal => self.on_pale_hymnal(p),
+            SignatureKind::Augury => self.on_augury(p),
+            SignatureKind::Glasswake => self.on_glasswake(p),
+            SignatureKind::WoundMechanism => self.on_wound_mechanism(p),
+            SignatureKind::NextRoom => self.on_next_room(p),
+            SignatureKind::OxideBloom => self.on_oxide_bloom(p),
+            SignatureKind::Leviathan => self.on_leviathan(p),
+            SignatureKind::Shatterpeal => self.on_shatterpeal(p),
+            SignatureKind::Filament => self.on_filament(p),
+            SignatureKind::NaveInhale => self.on_nave_inhale(p),
+            SignatureKind::DrownedLyre => self.on_drowned_lyre(p),
+            SignatureKind::Loom => self.on_loom(p),
+            SignatureKind::HeldBreath => self.on_held_breath(p),
+            SignatureKind::BowedIron => self.on_bowed_iron(p),
+            SignatureKind::Parallax => self.on_parallax(p),
+            SignatureKind::Undertow => self.on_undertow(p),
+        }
+        self.gate = false;
+        self.env.gate = false;
+        self.active = false;
+    }
+
     pub fn note_off(&mut self) {
         if !self.active || !self.gate {
             return;
@@ -1201,6 +1240,11 @@ impl SignatureVoice {
             detune: 1.0 + 1.5 * drift,
             hammer_noise: 0.35,
             inharmonicity: 1.0,
+            // ⚠ The baseline knee: this kind is built on the grand's
+            // *sustained* prompt sound, not on a struck attack. See
+            // `PianoParams::prompt_decay`.
+            prompt_decay: 1.0,
+            damp: 1.0,
             release: 4.0,
             // Held pedal: the point of this kind is that nothing ever quite stops.
             sustain_pedal: true,
@@ -2275,6 +2319,11 @@ impl SignatureVoice {
             detune: 0.4,
             hammer_noise: 0.5,
             inharmonicity: 1.0,
+            // ⚠ The baseline knee: this kind is built on the grand's
+            // *sustained* prompt sound, not on a struck attack. See
+            // `PianoParams::prompt_decay`.
+            prompt_decay: 1.0,
+            damp: 1.0,
             release: 3.0,
             sustain_pedal: true,
             level: 1.0,

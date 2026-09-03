@@ -10,6 +10,21 @@
 //!   `NodeKind::Player` renders **silence** — the whole arrangement goes quiet.
 //! - `set_notes`, the note streams. Without it every `NodeKind::Instrument`
 //!   drains nothing, so a note that is sounding never gets its *off*.
+//! - ⛔ `set_arrangement`, what is ahead of the playhead. Without it
+//!   `Context::lookahead` is `Lookahead::default()` — all `None` — and
+//!   `Waypoint`, `Guard` and `Lantern` are an ordinary compressor, gate and
+//!   delay with a dead Look Ahead control. **That is exactly what shipped for
+//!   the whole of Phase 7**, because the setter did not exist and nothing
+//!   noticed: every gate on those three hand-built its own `Lookahead` and
+//!   asked whether the device *responds* to one, never whether it *receives*
+//!   one. It carries the project's seed too, so six note devices stop
+//!   humanising every project identically.
+//! - ⛔ `set_live`, the notes a producer plays by hand. Without it the virtual
+//!   keyboard and every MIDI port are **silent** — which is what shipped, and
+//!   for a starker reason than the others: `ronin_audio::midi` was built,
+//!   tested, and referenced by no crate outside `ronin-audio`, so nothing in
+//!   the product ever opened a port. There was no path at all from a gesture to
+//!   an instrument.
 //!
 //! ⛔ **Nothing in the type system requires either.** A plan with neither is a
 //! perfectly good `RenderPlan`; it simply plays nothing. So the rule is enforced
@@ -48,7 +63,7 @@ use tauri_plugin_single_instance as _;
 const DOOR: &str = "fn publish_plan(";
 
 /// What a plan must be given before it is published.
-const REQUIRED: [&str; 2] = ["set_players", "set_notes"];
+const REQUIRED: [&str; 4] = ["set_players", "set_notes", "set_arrangement", "set_live"];
 
 fn main_rs() -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/main.rs");

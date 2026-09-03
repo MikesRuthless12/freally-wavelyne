@@ -162,7 +162,26 @@ impl ReedParams {
             rotary_depth: 0.4,
             musette_detune: s.musette_default,
             breath: s.breath_default,
-            brightness: 0.5,
+            // ⛔⛔ **0.5 FOR EVERY KIND IS WHY A HARMONICA AND A MELODICA
+            // MEASURED ONE PER CENT APART.** Mike, 2026-09-01: *"the Melodica
+            // and the Harmonica for all genres all sound pretty much the
+            // same"* — and after `apply()` was fixed to call this function at
+            // all, they still did: **2,193 Hz against 2,173 Hz**.
+            //
+            // Their specs plainly differ — `saw_mix` 0.35 against 0.55,
+            // `pulse_width` 0.47 against 0.30, body peaks at 700/1900 Hz
+            // against 550/1500. Probing what actually reached the output
+            // settled which of those mattered: dropping `breath` from 0.55 to
+            // 0.05 moved the harmonica only 2,197 → 2,024 and the melodica
+            // 2,392 → 2,060, and **the gap between them never opened** at any
+            // setting. `brightness` is what drives the tone stage, it was the
+            // same 0.5 for all eleven kinds, and the spec differences were
+            // being swamped underneath it.
+            //
+            // ▶ So it is per kind now, from how the instrument is actually
+            // voiced: a harmonica is nasal and mid-forward, a melodica softer
+            // and thinner, a harmonium darker still.
+            brightness: s.brightness_default,
             drive: 0.0,
             vibrato: s.vibrato_default,
             attack: s.attack,
@@ -476,6 +495,26 @@ struct Spec {
     musette_default: f32,
     breath_default: f32,
     vibrato_default: f32,
+    /// Depth of the **amplitude** tremolo carried on the vibrato LFO, 0..1.
+    ///
+    /// ⛔⛔ **A FREE REED'S VIBRATO IS NOT ONLY PITCH.** Mike, 2026-09-01: *"The
+    /// harmonica still doesn't sound real."* The voice modulated pitch by
+    /// `vibrato_cents` and nothing else, so a held harmonica note measured
+    /// **0.2% amplitude modulation** — a flat, dead tone. What a player actually
+    /// does is cup and open their hands around the instrument, which is a
+    /// *loudness* wobble; the throat vibrato that goes with it is likewise
+    /// mostly amplitude. Pitch alone cannot make either sound played.
+    ///
+    /// ⚠ **Per kind, because the gesture belongs to the instrument.** Hand
+    /// tremolo is the harmonica's signature and a melodica has no hands free to
+    /// do it — it is blown through a mouthpiece while both hands hold the keys.
+    tremolo_default: f32,
+    /// How bright the instrument is voiced, 0..1 — the tone stage reads this.
+    ///
+    /// ⛔ **Per kind, and it was not.** `for_kind` set 0.5 for all eleven, which
+    /// pinned every free reed to the same spectral centroid however different
+    /// their bodies and waveshapes were. See the header on `for_kind`.
+    brightness_default: f32,
 }
 
 const fn spec(kind: ReedKind) -> Spec {
@@ -506,6 +545,8 @@ const fn spec(kind: ReedKind) -> Spec {
         musette_default: 0.0,
         breath_default: 0.2,
         vibrato_default: 0.0,
+        tremolo_default: 0.0,
+        brightness_default: 0.5,
     };
     match kind {
         ReedKind::DrawbarOrgan => Spec {
@@ -525,6 +566,7 @@ const fn spec(kind: ReedKind) -> Spec {
             attack: 0.003,
             release: 0.012,
             breath_default: 0.0,
+            brightness_default: 0.50,
             ..BASE
         },
         ReedKind::RockOrgan => Spec {
@@ -542,6 +584,7 @@ const fn spec(kind: ReedKind) -> Spec {
             attack: 0.002,
             release: 0.010,
             breath_default: 0.0,
+            brightness_default: 0.62,
             ..BASE
         },
         ReedKind::ChurchOrgan => Spec {
@@ -559,6 +602,7 @@ const fn spec(kind: ReedKind) -> Spec {
             attack: 0.055,
             release: 0.09,
             breath_default: 0.5,
+            brightness_default: 0.40,
             ..BASE
         },
         // Three reed banks (M-M-H): two 8' banks beating against each other plus
@@ -580,6 +624,9 @@ const fn spec(kind: ReedKind) -> Spec {
             release: 0.055,
             musette_default: 16.0,
             breath_default: 0.15,
+            brightness_default: 0.52,
+            vibrato_default: 0.22,
+            tremolo_default: 0.22,
             ..BASE
         },
         ReedKind::Bandoneon => Spec {
@@ -601,6 +648,9 @@ const fn spec(kind: ReedKind) -> Spec {
             release: 0.075,
             musette_default: 7.0,
             breath_default: 0.18,
+            brightness_default: 0.46,
+            vibrato_default: 0.16,
+            tremolo_default: 0.16,
             ..BASE
         },
         // Pumped by foot bellows: slow to speak, dark, and effectively a drone.
@@ -621,6 +671,9 @@ const fn spec(kind: ReedKind) -> Spec {
             release: 0.10,
             musette_default: 4.0,
             breath_default: 0.22,
+            brightness_default: 0.32,
+            vibrato_default: 0.06,
+            tremolo_default: 0.04,
             ..BASE
         },
         // Single reed, but the player's breath is a huge part of the sound and
@@ -642,7 +695,9 @@ const fn spec(kind: ReedKind) -> Spec {
             attack: 0.028,
             release: 0.05,
             breath_default: 0.55,
-            vibrato_default: 0.35,
+            vibrato_default: 0.45,
+            brightness_default: 0.64,
+            tremolo_default: 0.45,
             ..BASE
         },
         ReedKind::Melodica => Spec {
@@ -661,6 +716,9 @@ const fn spec(kind: ReedKind) -> Spec {
             attack: 0.022,
             release: 0.045,
             breath_default: 0.35,
+            brightness_default: 0.38,
+            vibrato_default: 0.08,
+            tremolo_default: 0.05,
             ..BASE
         },
     }
@@ -1266,6 +1324,28 @@ impl ReedVoice {
             Family::Pipe => self.render_pipe(vib),
             Family::FreeReed => self.render_reed(p, env, vib),
         } * env;
+
+        // ⛔ **The amplitude half of a free reed's vibrato.** See
+        // `Spec::tremolo_default`: a harmonica is played by cupping and opening
+        // the hands, which modulates *loudness*, and modulating only pitch left
+        // a held note measuring 0.2% AM where a recorded wind instrument sits
+        // between 8% and 14%.
+        //
+        // ⚠ **A quarter turn behind the pitch, not in phase with it.** The hand
+        // closes as the pitch bends and opens after it, and a tremolo locked
+        // exactly to the pitch reads as one effect rather than as a player.
+        // ⚠ Bounded to ±`depth`, so the peak is `1 + depth` and the voice cannot
+        // exceed the headroom `out_gain` was measured against.
+        if matches!(s.family, Family::FreeReed) && s.tremolo_default > 0.0 {
+            let depth = s.tremolo_default * fin(p.vibrato, 0.0).clamp(0.0, 1.0) * env;
+            let quarter = self.vib_phase + 0.25;
+            let quarter = if quarter >= 1.0 {
+                quarter - 1.0
+            } else {
+                quarter
+            };
+            x *= 1.0 + depth * fast_sin(quarter);
+        }
 
         // Attack transients sit outside the amplitude envelope: a key click is a
         // contact arc, not a note, and it is audible before the note speaks.

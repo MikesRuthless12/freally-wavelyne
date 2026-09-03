@@ -62,6 +62,10 @@ function card(id: string, name: string, extra: Partial<DeviceCard> = {}): Device
     missing: false,
     foundByName: false,
     hasEditor: true,
+    // ⚠ **Empty unless a test says otherwise.** These fixtures are hosted
+    // plugins (`badge: 'CLAP'`), and a hosted plugin genuinely carries no knobs
+    // of ours — so the default here is the real default, not a convenience.
+    knobs: [],
     ...extra,
   };
 }
@@ -324,5 +328,27 @@ describe('the device rack', () => {
         device: EQ,
       });
     });
+  });
+
+  it('groups the rack by domain, and heads each group once', () => {
+    // ⛔⛔ **THE GROUPING** — owner, 2026-09-02: the cards *"be grouped"*.
+    //
+    // ⚠ **Derived from the order, not stored.** § 2.4a guarantees the domains
+    // cannot interleave, so "did the domain change since the card above?" is the
+    // whole rule — and a stored grouping would be a second opinion about a
+    // structure the chain already enforces.
+    show([
+      card(EQ, 'Hone', { domain: 'note' }),
+      card(REVERB, 'Crucible', { domain: 'instrument' }),
+      card('44444444-4444-4444-8444-444444444444', 'Whetstone', { domain: 'audio' }),
+      card('55555555-5555-4555-8555-555555555555', 'Chamber', { domain: 'audio' }),
+    ]);
+    render(<DeviceRack />);
+
+    expect(screen.getByTestId('device-group-note')).toBeInTheDocument();
+    expect(screen.getByTestId('device-group-instrument')).toBeInTheDocument();
+    // ⚠ **One heading for two effects, not two.** A heading per card would be
+    // a label, not a group.
+    expect(screen.getAllByTestId('device-group-audio')).toHaveLength(1);
   });
 });

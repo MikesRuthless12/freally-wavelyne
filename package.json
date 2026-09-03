@@ -1,7 +1,7 @@
 {
   "name": "freally-ronin",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",
@@ -21,14 +21,17 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "ci:local": "node scripts/ci-local.mjs",
+    "ci:linux": "node scripts/ci-linux.mjs",
+    "ci:all": "node scripts/ci-all.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "check:names": "node scripts/check-product-names.mjs",
     "check:bindings": "node scripts/check-bindings.mjs",
     "check:licence": "node scripts/check-licence.mjs",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "hostproc": "node scripts/build-hostproc.mjs",
+    "tauri:dev": "npm run hostproc && tauri dev",
+    "tauri:build": "npm run hostproc && tauri build"
   },
   "dependencies": {
     "i18next": "^25.0.0",

@@ -86,6 +86,23 @@ impl SynthEngine {
         self.voices.iter().filter(|v| v.active).count()
     }
 
+    /// ⛔⛔ **BUILD EVERY VOICE'S MODEL FOR THE PATCH'S CURRENT ENGINE.**
+    ///
+    /// ▶ Without this the pool builds itself one voice at a time, each on the
+    /// note that first claims it — which is an allocation in the render
+    /// callback on the ninth simultaneous note. ⚠ Ronin calls it from
+    /// `Crucible::set_param`, off the audio thread;
+    /// `no_stock_device_allocates_while_it_is_processing` strikes an
+    /// eight-note chord twice and holds it to zero allocations.
+    ///
+    /// ⚠ Idempotent: a voice that already has the right model is left alone.
+    pub fn prime(&mut self) {
+        let patch = &self.patch;
+        for voice in &mut self.voices {
+            voice.prime(patch);
+        }
+    }
+
     pub fn note_on(&mut self, note: u8, velocity: f32) {
         self.age_counter += 1;
         let max_voices = self.patch.voices.clamp(1, VOICE_POOL);

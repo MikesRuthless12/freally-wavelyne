@@ -21,6 +21,9 @@
 }
 
 .ronin-knob {
+  /* ⛔ The cap's gradient stops live in `tokens.css`, where every token in
+   * this product is declared and where `tokens.defined.test.ts` can see them.
+   * See `--knob-cap-top` there for why the knob looks the way it does. */
   display: block;
   /* ⛔ 28 px is the floor `product-vision.md` names: below it a knob cannot be
    * gripped, and the indicator's angle stops being readable. */
@@ -37,19 +40,44 @@
   height: 100%;
 }
 
-/* The bearing. A light from above, which is what makes it read as an object
- * rather than as a circle. */
-.ronin-knob-body {
-  fill: var(--color-surface-2);
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 55%));
+/* ⛔ **Lifts the cap off the panel.** Offset DOWNWARDS only — one light, from
+ * above, the same direction every other lit thing in the product uses. ⚠ A
+ * shaped ellipse rather than a `drop-shadow` filter: a filter blurs the shape
+ * it is given, and the shape it was given was a flat disc. */
+.ronin-knob-shadow {
+  fill: rgb(0 0 0 / 34%);
 }
 
-/* ⚠ The bearing's edge, darkened rather than merely bordered — a rim the same
- * value as the panel is a circle, not an object. */
+/* ⚠ A hairline of the panel's own colour, so the rim reads as a machined edge
+ * rather than as an outline drawn round a circle. The FILL is the bevel
+ * gradient; this is only its edge. */
 .ronin-knob-rim {
-  fill: none;
-  stroke: var(--color-bg);
-  stroke-width: 1.5;
+  stroke: color-mix(in srgb, var(--color-border) 70%, transparent);
+  stroke-width: 0.6;
+}
+
+.ronin-knob-cap {
+  stroke: rgb(0 0 0 / 22%);
+  stroke-width: 0.5;
+}
+
+/* The specular sliver. Subtle on purpose: enough to say there is a light, not
+ * enough to make the cap look like glass. */
+.ronin-knob-gloss {
+  fill: rgb(255 255 255 / 12%);
+}
+
+/* ⚠ The ends of travel, so a producer can find them without reading a number. */
+.ronin-knob-tick {
+  stroke: var(--color-text-3);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* The detent, drawn brighter: it is a destination rather than a boundary. */
+.ronin-knob-tick-centre {
+  stroke: var(--color-text-2);
+  stroke-width: 1.6;
 }
 
 .ronin-knob-track {

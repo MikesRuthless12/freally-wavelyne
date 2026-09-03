@@ -25,6 +25,7 @@ import { refreshArrangement, useArrangement } from '../../state/arrangement';
 import { absorb } from '../../state/seam';
 import { undo } from '../../state/project';
 import { stop } from '../../state/transport';
+import { hueOf } from './hueOf';
 
 /** What a release is waiting for a producer to choose. */
 type Choice = 'none' | 'chosen';
@@ -202,18 +203,4 @@ export function SessionRewind() {
       </div>
     </div>
   );
-}
-
-/**
- * A stable hue for one author.
- *
- * ⚠ **From the id**, so the same person is the same colour in every session and
- * on every machine — with no table to keep in step and no round trip to ask.
- */
-export function hueOf(author: string): string {
-  let hash = 0;
-  for (const character of author) {
-    hash = (hash * 31 + character.charCodeAt(0)) % 360;
-  }
-  return `${hash}`;
 }

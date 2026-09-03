@@ -60,7 +60,9 @@ export type ShortcutId =
   | 'editor.moveUp'
   | 'editor.moveDown'
   | 'editor.octaveUp'
-  | 'editor.octaveDown';
+  | 'editor.octaveDown'
+  // ⛔ **Draw mode, the way Ableton has it** — owner instruction, 2026-08-29.
+  | 'editor.pencil';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -190,6 +192,12 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'editor.moveDown', chord: 'ArrowDown', group: 'editor' },
   { id: 'editor.octaveUp', chord: 'Shift+ArrowUp', group: 'editor' },
   { id: 'editor.octaveDown', chord: 'Shift+ArrowDown', group: 'editor' },
+  // ⛔ **`P`, and NOT `B`.** Ableton toggles draw mode with `B`, and this
+  // product already spends `B` on the arrangement's blade — which is a tool a
+  // producer reaches for far more often and has been bound since TASK-061.
+  // ⚠ Rebinding it is one line in Settings → Shortcuts for anybody whose hands
+  // expect Ableton's; silently moving the blade would not be.
+  { id: 'editor.pencil', chord: 'P', group: 'editor' },
 ];
 
 /** The chord this action ships with, before any remapping. */

@@ -131,6 +131,11 @@ impl Template {
                 //  C major, which is what a producer who has not chosen has
                 // asked for: nothing greyed out. See `Scale`.
                 scale: Scale::default(),
+                // ⛔ **Zero, and it is a real seed rather than "unset".** Every
+                // factory project starting at the same seed is the correct
+                // default: two producers who have chosen nothing get the same
+                // sound, and a re-roll is the deliberate act that changes it.
+                seed: 0,
             },
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
@@ -456,6 +461,7 @@ mod tests {
                 root: 9,
                 kind: crate::project::ScaleKind::Minor,
             },
+            seed: 0xDEAD_BEEF,
         };
         template.master_chain = DeviceChain {
             devices: vec![crate::track::Device {
@@ -467,6 +473,7 @@ mod tests {
                 enabled: true,
                 state: Vec::new(),
                 params: Vec::new(),
+                samples: Vec::new(),
                 preset_name: None,
                 latency_samples: 0,
             }],
@@ -590,6 +597,7 @@ mod tests {
                 enabled: true,
                 state: vec![1, 2, 3],
                 params: Vec::new(),
+                samples: Vec::new(),
                 preset_name: Some("Vocal bus".to_owned()),
                 latency_samples: 64,
             }],

@@ -863,10 +863,46 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
 fn no_stock_device_allocates_while_it_is_processing() {
     // ⚠ Aliased: this file already has an `engine::Block`, and two things
     // called Block in one function is a reader tripping over a name.
-    use ronin_dsp::device::{Block as DeviceBlock, Context, Domain, Status, CHANNELS};
+    use ronin_dsp::device::{
+        Block as DeviceBlock, Context, Domain, NoteMessage, Status, TimedNote, CHANNELS,
+    };
     use ronin_dsp::registry;
+    use ronin_dsp::sample::SampleData;
 
     const BLOCK: usize = 512;
+
+    // ⛔⛔ **A CLIP AND A CHORD, BECAUSE THE GATE USED TO MEASURE NEITHER.**
+    //
+    // ▶ Until Phase 7's samplers this walked every built device with **no
+    // sample loaded and no note sounding** — so a sampler's read head, a
+    // grain cloud's pool and every instrument's voice loop were never once
+    // under the counting allocator. The gate was green over the code that
+    // could not run. ⚠ That is this project's own signature defect, found for
+    // the fifth time; § 4 names it.
+    //
+    // ⚠ Two seconds is longer than the longest grain (500 ms) so a read that
+    // runs off the end is the device's own business rather than the fixture's.
+    let clip = std::sync::Arc::new(SampleData::from_lanes(
+        (0..96_000)
+            .map(|n| ((n % 480) as f32 / 240.0) - 1.0)
+            .collect(),
+        (0..96_000)
+            .map(|n| ((n % 331) as f32 / 165.0) - 1.0)
+            .collect(),
+        48_000.0,
+    ));
+    // ⚠ A chord rather than one note: a voice pool that allocates when it runs
+    // out of voices needs more than one voice claimed to show it.
+    let chord: Vec<TimedNote> = [36_u8, 48, 55, 60, 64, 67, 72, 79]
+        .iter()
+        .map(|note| TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: *note,
+                velocity: 0.8,
+            },
+        })
+        .collect();
     let context = Context {
         sample_rate: 48_000.0,
         tempo_bpm: 120.0,
@@ -897,13 +933,41 @@ fn no_stock_device_allocates_while_it_is_processing() {
         settings.push(spec.params.iter().map(|p| p.max).collect());
         settings.push(spec.params.iter().map(|p| p.min).collect());
 
+        // ⛔⛔ **BUILT ONCE PER DEVICE, NOT ONCE PER SETTING.**
+        //
+        // ▶ **The gate measures `process`, and only `process`.** `set_param`,
+        // `prepare` and `load_sample` all run off the audio thread and are all
+        // entitled to allocate — so rebuilding the device for every setting was
+        // paying full construction cost for something the counter never sees.
+        //
+        // ⚠ **It was not free.** `Muster` constructs and primes twelve synth
+        // engines in `prepare` and `Quiver` eight; at twenty-four settings each
+        // that is nearly five hundred engine constructions, and this test went
+        // from twenty seconds to over twenty minutes. ⛔ A gate nobody can
+        // afford to run is a gate that gets skipped, which is the same as not
+        // having it.
+        //
+        // ⚠ **Every setting is still visited, in the same order**, and each one
+        // still gets its own warm-up block before the counter arms — so a
+        // device that allocates on the first block after a parameter change is
+        // still caught.
+        let Some(mut device) = registry::build(spec.type_id, 48_000.0, BLOCK) else {
+            continue;
+        };
+        // ⛔ **Every slot filled.** A device with a slot and nothing in it takes
+        // an early return, which is exactly the path that was being measured
+        // before this gate learned to load one.
+        for slot in 0..spec.samples.len() {
+            device.load_sample(slot, Some(std::sync::Arc::clone(&clip)));
+        }
+
         for values in settings {
-            let Some(mut device) = registry::build(spec.type_id, 48_000.0, BLOCK) else {
-                continue;
-            };
             for (index, value) in values.iter().enumerate() {
                 device.set_param(index, *value);
             }
+            // ⚠ **Reset between settings**, so a voice left ringing by the
+            // previous pass is not what the next one measures.
+            device.reset();
             // ⚠ Built, set and WARMED before the counter is armed: a device is
             // entitled to allocate in `prepare` and on its first block, and a
             // smoother reaching its target is not an allocation either way.
@@ -918,7 +982,10 @@ fn no_stock_device_allocates_while_it_is_processing() {
                 let (head, rest) = warm.split_at_mut(BLOCK);
                 let mut block = DeviceBlock {
                     lanes: [head, rest],
-                    notes: &[],
+                    // ⛔ **Struck in the WARM-UP block**, so the voices are
+                    // ringing when the counter arms — and a device is still
+                    // entitled to allocate on its first block.
+                    notes: &chord,
                     context,
                 };
                 device.process(&mut block);
@@ -928,15 +995,23 @@ fn no_stock_device_allocates_while_it_is_processing() {
                 let (head, rest) = lanes.split_at_mut(BLOCK);
                 let mut block = DeviceBlock {
                     lanes: [head, rest],
-                    notes: &[],
+                    // ⛔ **And struck again while the counter is armed**, so
+                    // claiming a voice — and stealing one, with eight already
+                    // ringing — is measured rather than warmed past.
+                    notes: &chord,
                     context,
                 };
                 device.process(&mut block);
             });
             checked += 1;
             if !counted.is_clean() {
+                // ⚠ **The settings are named in the message.** Four of these
+                // were found at once when the gate learned to load a sample
+                // and strike a chord, and three of them only appeared at one
+                // end of one control — a failure that does not say WHICH
+                // setting is a failure nobody can act on.
                 dirty.push(format!(
-                    "{} allocated {} and freed {}",
+                    "{} allocated {} and freed {} at {values:?}",
                     spec.type_id, counted.allocations, counted.deallocations
                 ));
             }
@@ -1328,5 +1403,85 @@ fn the_budget_test_is_measuring_something() {
     assert!(
         cost > 0.0,
         "the budget test measured {cost} µs per block, which means it measured nothing"
+    );
+}
+
+#[test]
+fn the_preview_does_not_allocate_while_it_mixes() {
+    // ⛔⛔ **THE PREVIEW RUNS ON THE AUDIO THREAD LIKE EVERYTHING ELSE HERE.**
+    //
+    // ▶ It is mixed after the graph on every block of every session, so it is
+    // under the same rule as `process`: no allocation, no free, no blocking
+    // lock. ⚠ **Freeing is the one that is easy to miss.** Handing the voice a
+    // new buffer replaces the old one, and dropping the last `Arc` to a
+    // four-second stereo buffer calls the allocator — which is why the outgoing
+    // buffer is parked for the app thread rather than dropped in `mix`.
+    //
+    // ⚠ Everything is built and warmed *before* the counter arms, exactly as
+    // the device gate above does it.
+    use ronin_audio::preview::{Direction, Preview, PREVIEW_CHANNELS};
+    use std::sync::Arc;
+
+    let preview = Preview::new();
+    // ⛔⛔ **MOVED IN, NOT CLONED IN — OR THIS GATE CANNOT FAIL.**
+    //
+    // ⚠ Dropping an `Arc` only calls the allocator when it is the **last**
+    // reference. If the test kept a clone alive, a `mix` that dropped the
+    // outgoing buffer would merely decrement a counter, the allocator would
+    // never be reached, and this would stay green over exactly the defect it
+    // exists to catch. The preview must hold the only reference.
+    let first: Arc<[f32]> = vec![0.25_f32; 4_096 * PREVIEW_CHANNELS].into();
+    let second: Arc<[f32]> = vec![0.5_f32; 4_096 * PREVIEW_CHANNELS].into();
+    const BLOCK: usize = 512;
+    let mut out = vec![0.0_f32; BLOCK * PREVIEW_CHANNELS];
+
+    // Warm it: the handover, a play and a wrap all happen once before anything
+    // is measured.
+    preview.load(first, 48_000.0);
+    preview.set_looping(true);
+    preview.mix(&mut out, PREVIEW_CHANNELS);
+    let _ = preview.take_retired();
+
+    let (_, counted) = armed(|| {
+        for _ in 0..8 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "the preview allocated while mixing: {counted:?}"
+    );
+
+    // ⛔ **And while a buffer is being swapped underneath it**, which is the
+    // path that frees.
+    preview.load(second, 48_000.0);
+    let (_, swapped) = armed(|| {
+        for _ in 0..4 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        swapped.is_clean(),
+        "the preview allocated or freed while taking a new buffer: {swapped:?}"
+    );
+
+    // ⚠ Reverse is a different index walk, so it is measured too.
+    preview.set_direction(Direction::Reverse);
+    let (_, reversed) = armed(|| {
+        for _ in 0..4 {
+            preview.mix(&mut out, PREVIEW_CHANNELS);
+        }
+    });
+    assert!(
+        reversed.is_clean(),
+        "the preview allocated while playing backwards: {reversed:?}"
+    );
+
+    // ⚠ The parked buffer is collected here, off the measured window, which is
+    // the whole point of parking it.
+    assert!(
+        preview.take_retired().is_some(),
+        "the replaced buffer never reached the app thread, so it was freed on \
+         the audio thread or leaked"
     );
 }

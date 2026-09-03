@@ -2,6 +2,12 @@
 
 /**
  * One control, as its knob needs it.
+ *
+ * ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
+ * carries a few of these now and derives both.** The card is a view type that
+ * goes out to the front end; nothing reads one back today, and the derive is
+ * here to satisfy the one that contains it rather than because a round trip
+ * exists.
  */
 export type PanelParam = { 
 /**
@@ -9,9 +15,21 @@ export type PanelParam = {
  */
 id: string, 
 /**
- * What to show beside the control. ⚠ English; see the module note.
+ * ⛔ **What to show beside the control, in English.** ⚠ The FALLBACK: the
+ * panel shows [`Self::label_key`]'s translation and drops back to this
+ * only for a key no catalog has yet.
  */
 name: string, 
+/**
+ * ⛔ **The locale key's leaf** — the panel looks up `controls.<this>`.
+ *
+ * ▶ **It comes from here rather than being slugged in TypeScript**, so a
+ * renamed control produces a key the locale gate reports as missing
+ * instead of a panel that quietly reverts to English. ⚠ Shared across
+ * devices: `Gain` is one string for the whole roster, which is what § 3's
+ * control standard means.
+ */
+labelKey: string, 
 /**
  * The suffix, and it is **never translated** — § 3.4.
  */

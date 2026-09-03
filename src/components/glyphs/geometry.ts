@@ -87,6 +87,12 @@ export type Primitive = Line | Polyline | Rect | Circle | Quad;
  *
  * ⚠ The order is the documented order, not the order the toolbar happens to
  * use. `PanelButtons` picks the regions it shows; this is the catalogue.
+ *
+ * ⛔ **Twelve panel glyphs and then the tool glyphs.** `pencil` is not one of
+ * § F-34's twelve and is deliberately in the same map: every gate over this
+ * file — the 16 px silhouette, the pairwise distinctness, the no-colour rule —
+ * walks the map, so a glyph kept somewhere else would be a glyph none of them
+ * checks.
  */
 export const GLYPHS = {
   /** Three stacked bars of differing length, left-aligned — clips on a timeline. */
@@ -294,6 +300,47 @@ export const GLYPHS = {
       closed: true,
     },
     { kind: 'circle', cx: 12, cy: 12, r: 3.2 },
+  ],
+
+  /**
+   * ⛔ **The TOOL glyph, and the thirteenth** — a pencil lying at 45°, its
+   * barrel a parallelogram, its tip a filled triangle and a rule under it.
+   *
+   * ⚠ **Not one of § F-34's twelve panel glyphs**, and it is here anyway
+   * rather than in a set of its own. The reason is the gates: the silhouette
+   * test rasterises everything in this map and asserts every pair is distinct
+   * at 16 px, and the tokens test asserts no primitive names a colour. A
+   * second map would be a second set of glyphs those two gates do not see —
+   * which is the shape this project keeps finding.
+   */
+  pencil: [
+    // The barrel.
+    {
+      kind: 'polyline',
+      points: [
+        [8.5, 15.5],
+        [16.5, 7.5],
+        [19, 10],
+        [11, 18],
+      ],
+      closed: true,
+    },
+    // ⚠ Filled, because a pencil whose tip is an outline reads as an arrow at
+    // 16 px — § F-34 allows a fill exactly where the shape genuinely is one.
+    {
+      kind: 'polyline',
+      points: [
+        [8.5, 15.5],
+        [11, 18],
+        [7, 19],
+      ],
+      closed: true,
+      fill: true,
+    },
+    // The ferrule, so the barrel is not a bare bar.
+    { kind: 'line', x1: 14.5, y1: 9.5, x2: 17, y2: 12 },
+    // The rule it is drawing on.
+    { kind: 'line', x1: 4, y1: 21.5, x2: 20, y2: 21.5 },
   ],
 } as const satisfies Record<string, readonly Primitive[]>;
 

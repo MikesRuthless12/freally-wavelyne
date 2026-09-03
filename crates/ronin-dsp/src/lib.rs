@@ -43,6 +43,7 @@
 //! `#[cfg(test)]` because `tests/` is a separate crate and twenty-three checks
 //! written twice would be twenty-three chances to disagree.
 
+pub mod audition;
 pub mod complex;
 pub mod delay;
 pub mod device;
@@ -51,6 +52,7 @@ pub mod envelope;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+pub mod kits;
 pub mod level;
 pub mod modal;
 pub mod oversample;
@@ -58,6 +60,8 @@ pub mod preset;
 pub mod registry;
 pub mod ring;
 pub mod rng;
+pub mod sample;
+pub mod secretarium;
 pub mod shaper;
 pub mod stft;
 pub mod testing;

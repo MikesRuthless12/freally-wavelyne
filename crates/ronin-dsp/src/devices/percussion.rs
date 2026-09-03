@@ -30,7 +30,7 @@
 //! moves; here a loud strike pulls the partials sharp and they settle back,
 //! which is the audible half of it.
 
-use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice};
+use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice, TimedNote};
 use crate::devices::{Params, Smoothed};
 use crate::filter::{Band, DcBlocker, OnePole, Svf};
 use crate::level;
@@ -351,7 +351,20 @@ impl StockDevice for Skin {
         );
 
         let frames = block.frames();
-        let notes = block.notes.to_owned();
+        // ⛔⛔ **THE SLICE, NOT A COPY OF IT.**
+        //
+        // ▶ This read `block.notes.to_owned()` until Phase 7 — a **`Vec`
+        // allocated on the audio thread on every block that carried a note**,
+        // in three shipped devices. `Block::notes` is already a shared
+        // reference with the block'''s own lifetime, so binding it copies a
+        // pointer and borrows nothing from `block` that `block.lanes` would
+        // later fight over.
+        //
+        // ⚠ **Nothing caught it for a whole phase**, because the allocation
+        // gate walked every built device with `notes: &[]` — and
+        // `[].to_owned()` allocates nothing at all. The gate now strikes a
+        // chord; see `no_stock_device_allocates_while_it_is_processing`.
+        let notes: &[TimedNote] = block.notes;
         let [left, right] = &mut block.lanes;
         let mut next_note = 0;
 
@@ -396,6 +409,20 @@ impl StockDevice for Skin {
                         self.noise.reset();
                         self.claps = [-1.0; CLAP_BURSTS];
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
@@ -644,7 +671,20 @@ impl StockDevice for Bronze {
         let contact = (4.0 - hardness * 3.7) / 1_000.0 * self.sample_rate;
 
         let frames = block.frames();
-        let notes = block.notes.to_owned();
+        // ⛔⛔ **THE SLICE, NOT A COPY OF IT.**
+        //
+        // ▶ This read `block.notes.to_owned()` until Phase 7 — a **`Vec`
+        // allocated on the audio thread on every block that carried a note**,
+        // in three shipped devices. `Block::notes` is already a shared
+        // reference with the block'''s own lifetime, so binding it copies a
+        // pointer and borrows nothing from `block` that `block.lanes` would
+        // later fight over.
+        //
+        // ⚠ **Nothing caught it for a whole phase**, because the allocation
+        // gate walked every built device with `notes: &[]` — and
+        // `[].to_owned()` allocates nothing at all. The gate now strikes a
+        // chord; see `no_stock_device_allocates_while_it_is_processing`.
+        let notes: &[TimedNote] = block.notes;
         let [left, right] = &mut block.lanes;
         let mut next_note = 0;
         let mut moving = (pedal - self.pedal).abs() > 1e-6;
@@ -665,6 +705,20 @@ impl StockDevice for Bronze {
                         self.plate.reset();
                         self.wash.reset();
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
@@ -890,7 +944,20 @@ impl StockDevice for Sideband {
         let attack_step = 1.0 / (attack_s * self.sample_rate).max(1.0);
 
         let frames = block.frames();
-        let notes = block.notes.to_owned();
+        // ⛔⛔ **THE SLICE, NOT A COPY OF IT.**
+        //
+        // ▶ This read `block.notes.to_owned()` until Phase 7 — a **`Vec`
+        // allocated on the audio thread on every block that carried a note**,
+        // in three shipped devices. `Block::notes` is already a shared
+        // reference with the block'''s own lifetime, so binding it copies a
+        // pointer and borrows nothing from `block` that `block.lanes` would
+        // later fight over.
+        //
+        // ⚠ **Nothing caught it for a whole phase**, because the allocation
+        // gate walked every built device with `notes: &[]` — and
+        // `[].to_owned()` allocates nothing at all. The gate now strikes a
+        // chord; see `no_stock_device_allocates_while_it_is_processing`.
+        let notes: &[TimedNote] = block.notes;
         let taken = frames.min(self.scratch.len());
         for sample in &mut self.scratch[..taken] {
             *sample = 0.0;
@@ -923,6 +990,20 @@ impl StockDevice for Sideband {
                     NoteMessage::AllOff => {
                         self.envelope.reset();
                     }
+                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
+                    //
+                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
+                    // hundreds of times a second. Mistaking one for a note-on would fire
+                    // two hundred notes a second; mistaking one for a note-off would cut
+                    // the note the moment a finger moved.
+                    //
+                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
+                    // this stops compiling instead of quietly swallowing it.
+                    // ⚠ **Ignored.** This engine has no per-note expression input; what
+                    // matters is only that it does not mistake one for a note.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 

@@ -204,6 +204,9 @@ fn every_project_builder_reaches_the_project() {
             root: 2,
             kind: ronin_project::project::ScaleKind::Dorian,
         },
+        // ⛔ The seed rides in the same whole-entity write, so a re-roll cannot
+        // turn snapping off on its way past.
+        seed: 0x0BAD_C0DE,
     };
     commit(&mut f.project, ops::set_settings(settings.clone()), 16);
     assert_eq!(f.project.settings(), &settings);
@@ -218,6 +221,7 @@ fn every_project_builder_reaches_the_project() {
             enabled: true,
             state: Vec::new(),
             params: Vec::new(),
+            samples: Vec::new(),
             preset_name: None,
             latency_samples: 0,
         }],

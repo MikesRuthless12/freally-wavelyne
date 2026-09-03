@@ -663,6 +663,28 @@ export async function setTimeSignature(numerator: number, denominator: number): 
 }
 
 /**
+ * ⛔⛔ **RE-ROLL THE PROJECT'S SEED — the door six devices were waiting for.**
+ *
+ * ▶ `Feint`, `Wear`, `Filings`, `Muster` and the others draw every random
+ * decision from `rng::stream(project seed ^ their own, domain)`. The seed has
+ * been in the model since Phase 3 and **nothing in the interface could change
+ * it**, so all six had exactly one behaviour each and no test could see it.
+ *
+ * ⚠ **The number is generated HERE and passed in.** An operation that rolled
+ * its own would not replay: the log is what makes undo exact, and an operation
+ * that answered differently on every application would make a re-opened project
+ * sound different from the one that was saved.
+ *
+ * ⚠ **Below 2⁵³**, because a seed crosses to Rust as a JSON number and a `u64`
+ * larger than that is not exactly representable — the round trip would change
+ * it, and a seed that changed on save is worse than no seed.
+ */
+export async function rerollSeed(): Promise<void> {
+  const seed = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+  await edit({ do: 'rerollSeed', seed });
+}
+
+/**
  * ⛔ **Folds a track into a group, or takes it out of one** — TASK-050.
  *
  * ⚠ Refused with a sentence when it would make a track its own ancestor. A

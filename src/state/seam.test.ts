@@ -81,7 +81,7 @@ function view(name: string): ArrangementView {
     timeSigMap: [],
     loopSpan: { start: 0, end: 0, enabled: false },
     markers: [],
-    settings: { snapTicks: 240, metronome: false, scale: { root: 0, kind: 'major' } },
+    settings: { snapTicks: 240, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
     lengthSeconds: 20,
   };
 }

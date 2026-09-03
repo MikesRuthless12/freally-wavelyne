@@ -271,6 +271,23 @@ pub enum ArrangementEdit {
         #[ts(type = "number")]
         at_tick: u64,
     },
+    /// ⛔ **Draws a blank audio clip — the span a take will be recorded into.**
+    ///
+    /// ▶ **Owner instruction, 2026-08-29:** *"draw in a blank audio clip that i
+    /// can use to fill with a recording in a loop so that you don't go over
+    /// that loop point or the end of the audio clip when recording."* Arming
+    /// the track then sets `ronin_audio::record::Punch` from it, and the
+    /// recorder physically cannot write outside it.
+    DrawBlankClip {
+        /// Which track it goes on. ⛔ Audio only — see the refusal in `apply`.
+        track: String,
+        /// Where it starts.
+        #[ts(type = "number")]
+        start_tick: u64,
+        /// How long it is.
+        #[ts(type = "number")]
+        length_ticks: u64,
+    },
     /// Deletes clips.
     RemoveClips {
         /// Which clips.
@@ -450,6 +467,25 @@ pub enum ArrangementEdit {
         /// The map.
         map: Vec<TimeSigMark>,
     },
+    /// ⛔⛔ **RE-ROLL THE PROJECT'S SEED.**
+    ///
+    /// ▶ **`ops::reroll_seed` had no caller, and that is the seventh time.**
+    /// The seed is in the model, it rides with the arrangement index, it
+    /// reaches `Context::seed`, and six devices read it — `Feint`, `Wear`,
+    /// `Filings`, `Muster` and the rest. **Nothing could change it.** A seeded
+    /// device whose seed is always zero is a device with one behaviour, and
+    /// every gate that hand-made a `Context` was green over it.
+    ///
+    /// ⚠ **The new seed comes from the CALLER, not from here.** A gesture that
+    /// generated its own randomness would not replay: the operation log is
+    /// what makes an undo exact, and an operation that answered differently
+    /// each time it was applied would make a re-opened project sound different
+    /// from the one that was saved.
+    RerollSeed {
+        /// The seed to move to. ⚠ Below 2⁵³ — see `ops::reroll_seed`.
+        #[ts(type = "number")]
+        seed: u64,
+    },
     /// Changes the snap grid, or turns it off with a zero.
     SetSnap {
         /// The grid, in ticks.
@@ -527,6 +563,44 @@ pub fn gesture(
                 return Err("the cut did not fall inside any of those clips".to_owned());
             }
             Ok((OpKind::TrimClip, edits))
+        }
+        ArrangementEdit::DrawBlankClip {
+            track,
+            start_tick,
+            length_ticks,
+        } => {
+            let id = track_id(track)?;
+            let found = project
+                .track(id)
+                .ok_or_else(|| "there is no such track".to_owned())?;
+            // ⛔ **Audio tracks only, and refused rather than ignored.** A
+            // blank span is a place a microphone's take goes; drawing one on a
+            // MIDI track would be a clip that can never be filled, and drawing
+            // one on the master would be a punch on a bus nothing records.
+            // ⚠ An empty pattern clip is a reasonable thing to want and it is
+            // NOT this — it needs a `MidiSource` to point at, and inventing one
+            // silently here would be a second way to make a pattern.
+            if found.kind != TrackKind::Audio {
+                return Err(
+                    "a blank clip is recorded into, so it goes on an audio track".to_owned(),
+                );
+            }
+            // ⚠ **A zero-length drag is not a clip.** A press with no travel is
+            // how a producer cancels, and a span with no length would be a
+            // punch whose end is its start — which `Arm::set_punch` refuses
+            // anyway, one layer further down.
+            if *length_ticks == 0 {
+                return Err("that span has no length".to_owned());
+            }
+            Ok(ops::add_clip(ops::blank_clip(
+                id,
+                *start_tick,
+                *length_ticks,
+                // ⚠ Its own word rather than the track's name: a producer
+                // looking at four drawn spans wants to know they are empty, and
+                // the take renames it when it lands.
+                "Take",
+            )))
         }
         ArrangementEdit::RemoveClips { clips } => {
             let ids: Result<Vec<ClipId>, EditError> =
@@ -647,6 +721,7 @@ pub fn gesture(
         ArrangementEdit::SetMarkers { markers } => Ok(ops::set_markers(markers.clone())),
         ArrangementEdit::SetTempoMap { map } => Ok(ops::set_tempo_map(map.clone())),
         ArrangementEdit::SetTimeSigMap { map } => Ok(ops::set_time_sig_map(map.clone())),
+        ArrangementEdit::RerollSeed { seed } => Ok(ops::reroll_seed(project.settings(), *seed)),
         ArrangementEdit::SetSnap { ticks } => Ok(ops::set_settings(ProjectSettings {
             snap_ticks: *ticks,
             ..project.settings().clone()
@@ -785,6 +860,13 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
                     source_id,
                     transpose_semis,
                 } => ("midi", source_id.to_string(), *transpose_semis),
+                // ⛔ **Its own word, not "audio" with an empty id.** The
+                // arrangement draws a blank clip as an outline waiting for a
+                // take and the editor router must not open a waveform on it,
+                // and both of those ask this string. ⚠ An empty `source` is
+                // what "nothing yet" looks like on the wire; the *word* is what
+                // tells it from a clip whose file went missing.
+                ronin_project::ClipContent::Blank => ("blank", String::new(), 0),
             };
             found.push(ArrangementClip {
                 id: clip.id.to_string(),
@@ -988,6 +1070,83 @@ mod tests {
             .commit(gesture, at)
             .expect("and the gesture applies")
             .expect("and it changed something");
+    }
+
+    // ───────────────────────────────────────────────────────────────────
+    // ⛔ The pencil's blank clip — owner instruction, 2026-08-29
+    // ───────────────────────────────────────────────────────────────────
+
+    #[test]
+    fn drawing_a_blank_span_puts_an_empty_clip_on_an_audio_track() {
+        // ⛔ *"Draw in a blank audio clip that i can use to fill with a
+        // recording."* The span is the clip; `mixer::punch_span` turns it into
+        // the range the recorder may write into.
+        let (mut project, _, _, _) = session();
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let audio = track.id;
+        project.commit(ops::add_track(track), 4).unwrap().unwrap();
+
+        run(
+            &mut project,
+            &ArrangementEdit::DrawBlankClip {
+                track: audio.to_string(),
+                start_tick: BAR,
+                length_ticks: BAR * 2,
+            },
+            5,
+        );
+
+        let clips = project.clips_on(audio);
+        assert_eq!(clips.len(), 1);
+        assert!(clips[0].content.is_blank(), "it holds nothing yet");
+        assert_eq!(clips[0].start_tick, BAR);
+        assert_eq!(clips[0].length_ticks, BAR * 2);
+        // ⚠ It does not loop. A span that repeated to fill itself would be a
+        // punch range that moved.
+        assert!(!clips[0].loop_enabled);
+    }
+
+    #[test]
+    fn a_blank_span_is_refused_on_a_midi_track_rather_than_drawn() {
+        // ⛔ A blank clip is recorded into, and nothing records into a MIDI
+        // track. ⚠ Refused with a sentence rather than ignored, because a
+        // gesture that silently did nothing would look like a broken pencil.
+        let (project, midi, _, _) = session();
+        let refusal = gesture(
+            &project,
+            &ArrangementEdit::DrawBlankClip {
+                track: midi.to_string(),
+                start_tick: 0,
+                length_ticks: BAR,
+            },
+        )
+        .expect_err("a MIDI track is refused");
+        assert!(refusal.contains("audio track"), "{refusal}");
+        assert!(project
+            .clips_on(midi)
+            .iter()
+            .all(|clip| !clip.content.is_blank()));
+    }
+
+    #[test]
+    fn a_span_with_no_length_is_refused() {
+        // ⚠ A press with no travel is how a producer cancels. It is refused
+        // here as well as in the gesture, because a command can arrive from
+        // anywhere — the front end is not the only caller.
+        let (mut project, _, _, _) = session();
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let audio = track.id;
+        project.commit(ops::add_track(track), 4).unwrap().unwrap();
+
+        assert!(gesture(
+            &project,
+            &ArrangementEdit::DrawBlankClip {
+                track: audio.to_string(),
+                start_tick: BAR,
+                length_ticks: 0,
+            },
+        )
+        .is_err());
     }
 
     #[test]
@@ -1343,5 +1502,38 @@ mod tests {
             },
         );
         assert!(refused.is_err());
+    }
+
+    #[test]
+    fn the_seed_can_actually_be_re_rolled() {
+        // ⛔⛔ **THE SEVENTH INSTANCE, AND THE GATE THAT CLOSES IT.**
+        //
+        // ▶ `ops::reroll_seed` was written in Phase 3 and **had no caller until
+        // 2026-08-30**. Six devices draw every random decision from
+        // `rng::stream(project seed ^ their own, domain)` — `Feint`, `Wear`,
+        // `Filings`, `Muster` among them — so with nothing able to change the
+        // seed each of them had exactly one behaviour for the life of a
+        // project. ⚠ Every gate that hand-made a `Context` was green over it,
+        // because a hand-made context can carry any seed it likes.
+        //
+        // ⚠ **This one goes through `gesture`**, which is the function the
+        // command calls, rather than through `ops::reroll_seed` — the door with
+        // a user behind it. That is the lesson `plugins::state` taught the same
+        // week.
+        let mut project =
+            ronin_project::Project::new(ronin_project::id::AuthorId::new(), "Seeded", 0);
+        let was = project.settings().seed;
+
+        let change = gesture(&project, &ArrangementEdit::RerollSeed { seed: 424_242 })
+            .expect("a re-roll is a legal gesture");
+        project.commit(change, 1).expect("committed");
+        assert_eq!(project.settings().seed, 424_242);
+        assert_ne!(project.settings().seed, was, "the seed did not move");
+
+        // ⚠ **Undo is not asserted here and that is deliberate.** A re-roll is
+        // an ordinary operation in the log, and `session.rs`'s
+        // `undo_and_redo_reach_the_project_through_the_seam` already proves the
+        // log undoes what it is given — asserting it again here would be a
+        // second opinion about the log rather than a fact about the seed.
     }
 }
