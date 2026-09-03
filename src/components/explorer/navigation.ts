@@ -16,7 +16,18 @@
  * bar and EXP-03's Categories screen are both drawn from, and § 2's closing rule
  * is that the current destination is the *single* source of truth for what the
  * pane draws — a second "active root" beside it is two values that can disagree.
+ *
+ * ⛔⛔ **IT SHIPPED WITH NOTHING CALLING IT, AND THAT IS INSTANCE SEVEN.**
+ * EXP-01 landed this module and EXP-02 landed `LocationBar`, both green, both
+ * ticked — and the only importers either had were their own tests. The product
+ * meanwhile ran `state/browser.ts`, whose Back was **the two-array `pop` shape
+ * the header above warns about**, so the shipped browser had exactly the defect
+ * this module was written to replace while this module sat beside it passing.
+ * ⚠ **A test is not a caller.** Wired up 2026-09-02; do not let it come loose
+ * again — `grep` for the importers before ticking a box that says "built".
  */
+
+import type { Place } from '../../bindings/Place';
 
 /**
  * ⚠ Fifty is what Freally MIDI Master ships, and the bound exists because the
@@ -26,21 +37,29 @@
 export const HISTORY_LIMIT = 50;
 
 /**
- * The four categories of § 1, in the alphabetical order they are shown in.
+ * One of three places the pane can be.
  *
- * ⚠ **These are producer-facing names, not the registry's.** `audio-effects`
- * covers `Category::CoreEffect` *and* `Category::Signature` — "signature" is a
- * claim this project makes about a device, not a place anyone looks for a
- * compressor — and `midi-effects` is `Category::NoteEffect`, because that is
- * what every DAW calls them.
+ * ⛔⛔ **`Place` COMES FROM THE BINDINGS, AND THAT IS THE WHOLE POINT.** This
+ * module first declared its own `DeviceCategoryId` —
+ * `'audio-effects' | 'instruments' | 'midi-effects' | 'plug-ins'` — written from
+ * § 1 of the spec, while the product had been shipping `Place`
+ * (`'audioEffects' | 'instruments' | 'midiEffects' | 'plugins' | 'drumPacks'`)
+ * generated from Rust all along. **Two vocabularies for one idea, differing in
+ * spelling AND in count**, and neither one knew about the other.
+ *
+ * ⚠ **The generated type wins, always.** `Place::ALL` in
+ * `crates/ronin-app/src/preview.rs` is the roster's own answer to *"what places
+ * are there"*; anything hand-written here is a copy that can only drift from
+ * it, and the copy was already wrong — it had four entries against the
+ * product's five, so a history built on it could not represent Drum Packs at
+ * all. ▶ Same rule the synth crate follows: author once, adapt the wrapper.
+ *
+ * ⚠ **A folder is keyed by PATH, not by an invented `rootId`.** The backend
+ * opens folders by path (`preview_browse`), so an id would only have to be
+ * mapped back into one — a second identity for a folder that already has one.
  */
-export type DeviceCategoryId = 'audio-effects' | 'instruments' | 'midi-effects' | 'plug-ins';
-
-/** One of three places the pane can be. */
 export type Destination =
-  | { kind: 'categories' }
-  | { kind: 'folder'; rootId: string }
-  | { kind: 'category'; category: DeviceCategoryId };
+  { kind: 'categories' } | { kind: 'folder'; path: string } | { kind: 'place'; place: Place };
 
 export interface History {
   readonly entries: readonly Destination[];
@@ -54,8 +73,8 @@ export interface History {
  */
 export const sameDestination = (a: Destination, b: Destination): boolean => {
   if (a.kind !== b.kind) return false;
-  if (a.kind === 'folder' && b.kind === 'folder') return a.rootId === b.rootId;
-  if (a.kind === 'category' && b.kind === 'category') return a.category === b.category;
+  if (a.kind === 'folder' && b.kind === 'folder') return a.path === b.path;
+  if (a.kind === 'place' && b.kind === 'place') return a.place === b.place;
   return true;
 };
 

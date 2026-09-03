@@ -733,6 +733,7 @@
     "pickWhy": "Elige una carpeta de samples para explorar.",
     "removeHow": "Clic derecho en una carpeta, o pulsa Supr, para dejar de explorarla.",
     "title": "Carpetas",
+    "unavailable": "No disponible",
     "up": "Subir"
   },
   "hints": {

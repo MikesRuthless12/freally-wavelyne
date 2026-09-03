@@ -733,6 +733,7 @@
     "pickWhy": "둘러볼 샘플 폴더를 고릅니다.",
     "removeHow": "폴더를 오른쪽 클릭하거나 Delete를 눌러 둘러보기를 그만둡니다.",
     "title": "폴더",
+    "unavailable": "사용할 수 없음",
     "up": "위로"
   },
   "hints": {

@@ -733,6 +733,7 @@
     "pickWhy": "选择一个要浏览的采样文件夹。",
     "removeHow": "右键点击文件夹，或按 Delete，停止浏览它。",
     "title": "文件夹",
+    "unavailable": "不可用",
     "up": "向上"
   },
   "hints": {

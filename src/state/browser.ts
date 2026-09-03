@@ -17,34 +17,51 @@ import { create } from 'zustand';
 import type { BrowseListing } from '../bindings/BrowseListing';
 import type { DeviceRow } from '../bindings/DeviceRow';
 import type { Home } from '../bindings/Home';
-import type { Place } from '../bindings/Place';
 import { callBackend } from '../lib/backend';
+import {
+  atCategories,
+  canGoBack as navCanGoBack,
+  canGoForward as navCanGoForward,
+  current,
+  forward as navForward,
+  goBack as navBack,
+  initialHistory,
+  navigate,
+  type Destination,
+  type History,
+} from '../components/explorer/navigation';
 
-/** Where the browser can be. */
-export type View =
-  | { readonly kind: 'home' }
-  | { readonly kind: 'place'; readonly place: Place }
-  | { readonly kind: 'folder'; readonly path: string };
+/**
+ * Where the browser can be.
+ *
+ * ⚠ **An alias, kept so the rest of the app did not have to be renamed in the
+ * same change that fixed the history.** `Destination` is the real type and it
+ * lives in `components/explorer/navigation.ts` — see the note on the store.
+ */
+export type View = Destination;
 
 interface BrowserStore {
   /** The home screen: the places and the folders added, by name. */
   readonly home: Home;
-  /** Where it is now. */
-  readonly view: View;
   /** The devices in the place being shown, when one is. */
   readonly devices: readonly DeviceRow[];
   /** The folder being shown, when one is. */
   readonly listing: BrowseListing;
   /**
-   * ⛔ **The trail behind and the trail ahead.**
+   * ⛔⛔ **THE HISTORY IS A CURSOR OVER LOCATIONS — EXP-01's MODULE, WIRED UP.**
    *
-   * ⚠ Forward is not cleared by going back — that is what makes the forward
-   * arrow able to return you to where you were. It *is* cleared by navigating
-   * somewhere new, because a trail ahead that no longer connects to where you
-   * are is a button that teleports.
+   * ▶ This store used to keep `back: View[]` and `forward: View[]`, and that
+   * shape is **the defect `navigation.ts` was written to replace**: a `pop`
+   * -shaped Back that passes four of § 2's six rules. ⛔ It failed rule 2 in
+   * particular — going back and then somewhere *new* left the old branch
+   * reachable through Forward, so the right arrow could send a producer to a
+   * folder they had never opened on the branch they were actually on.
+   *
+   * ⚠ **`navigation.ts` and `LocationBar.tsx` shipped green and unreferenced**
+   * — their only importers were their own tests — while this two-array stack ran
+   * the real browser. Wired up 2026-09-02. **A test is not a caller.**
    */
-  readonly back: readonly View[];
-  readonly forward: readonly View[];
+  readonly history: History;
 }
 
 const HOME: Home = { places: [], roots: [], kits: [] };
@@ -52,12 +69,19 @@ const EMPTY_LISTING: BrowseListing = { path: '', parent: null, entries: [], hasR
 
 export const useBrowser = create<BrowserStore>(() => ({
   home: HOME,
-  view: { kind: 'home' },
   devices: [],
   listing: EMPTY_LISTING,
-  back: [],
-  forward: [],
+  history: initialHistory(),
 }));
+
+/**
+ * Where it is now.
+ *
+ * ⚠ **Derived from the cursor, never stored beside it.** § 2's closing rule: the
+ * current destination is the single source of truth for what the pane draws, and
+ * a `view` field kept alongside `history` is the second value that can disagree.
+ */
+export const viewOf = (store: { readonly history: History }): View => current(store.history);
 
 /** Read the home screen. ⚠ Also after adding or forgetting a folder. */
 export async function refreshHome(): Promise<void> {
@@ -81,16 +105,17 @@ async function load(view: View): Promise<void> {
 }
 
 /**
- * ⛔ **Go somewhere new.** Pushes where you were onto the back trail and drops
- * the forward one.
+ * ⛔ **Go somewhere new.**
+ *
+ * ⚠ **Rule 3 is `navigate`'s, not this function's.** Arriving where you already
+ * are returns the same history by value, so the reload below is skipped too —
+ * clicking one folder twice must not re-read it off disk.
  */
 export async function go(view: View): Promise<void> {
-  const { view: from } = useBrowser.getState();
-  useBrowser.setState((store) => ({
-    view,
-    back: [...store.back, from],
-    forward: [],
-  }));
+  const before = useBrowser.getState().history;
+  const history = navigate(before, view);
+  if (history === before) return;
+  useBrowser.setState({ history });
   await load(view);
 }
 
@@ -101,15 +126,9 @@ export async function go(view: View): Promise<void> {
  * home — that is what a trail is, and it is what lets forward retrace it.
  */
 export async function goBack(): Promise<void> {
-  const { back, view } = useBrowser.getState();
-  const to = back.at(-1);
-  if (to === undefined) return;
-  useBrowser.setState((store) => ({
-    view: to,
-    back: store.back.slice(0, -1),
-    forward: [view, ...store.forward],
-  }));
-  await load(to);
+  const history = navBack(useBrowser.getState().history);
+  useBrowser.setState({ history });
+  await load(current(history));
 }
 
 /**
@@ -117,20 +136,16 @@ export async function goBack(): Promise<void> {
  * last folder that you were in."*
  *
  * ⚠ **Two answers, in that order.** If there is a trail ahead, retrace it. If
- * there is not, but a folder is selected on the home screen, open that — which
- * is the case a producer means when they have just come back and want to return
- * without hunting for the row again.
+ * there is not, but a folder has been added, open the first — the case a
+ * producer means when they have just come back and want to return without
+ * hunting for the row again.
  */
 export async function goForward(): Promise<void> {
-  const { forward, view, home } = useBrowser.getState();
-  const ahead = forward[0];
-  if (ahead !== undefined) {
-    useBrowser.setState((store) => ({
-      view: ahead,
-      back: [...store.back, view],
-      forward: store.forward.slice(1),
-    }));
-    await load(ahead);
+  const { history, home } = useBrowser.getState();
+  if (navCanGoForward(history)) {
+    const next = navForward(history);
+    useBrowser.setState({ history: next });
+    await load(current(next));
     return;
   }
   // ⚠ Nothing ahead: the first folder added is the one to open. A browser with
@@ -142,13 +157,16 @@ export async function goForward(): Promise<void> {
 
 /** Whether each arrow can do anything, so the panel can grey them. */
 export function canGoBack(): boolean {
-  return useBrowser.getState().back.length > 0;
+  return navCanGoBack(useBrowser.getState().history);
 }
 
 export function canGoForward(): boolean {
-  const { forward, home, view } = useBrowser.getState();
-  if (forward.length > 0) return true;
-  return view.kind === 'home' && home.roots.length > 0;
+  const { history, home } = useBrowser.getState();
+  if (navCanGoForward(history)) return true;
+  // ⚠ The one addition to the cursor's own answer, and it is § 2's "or the last
+  // folder you were in": at Categories with folders added, Forward opens the
+  // first rather than sitting dead.
+  return atCategories(history) && home.roots.length > 0;
 }
 
 /** ⛔ **Add a folder, in a native dialog.** Its name lands on the home screen. */
@@ -166,13 +184,30 @@ export async function addFolder(): Promise<void> {
  */
 export async function forgetFolder(path: string): Promise<void> {
   const home = await callBackend<Home>('browser_forget', { path });
-  const { view } = useBrowser.getState();
-  const inside = view.kind === 'folder' && view.path.startsWith(path);
+  const { history } = useBrowser.getState();
+  const inside = (d: Destination): boolean => d.kind === 'folder' && d.path.startsWith(path);
+  const wasInside = inside(current(history));
+
+  // ⛔⛔ **EVERY ENTRY INTO THAT FOLDER GOES, NOT JUST THE CURRENT ONE.**
+  //
+  // ▶ The two-array version this replaces cleared the trails only when the
+  // browser was *inside* the folder as it was removed. A folder three steps
+  // back stayed in the trail, so Back walked into a location the producer had
+  // just said to forget — and it would try to list a drive that may be gone.
+  //
+  // ⚠ **Filtering entries means the cursor must be re-found, not kept.** It is
+  // an index into the array, so dropping anything before it shifts what it
+  // points at — the same arithmetic `navigate`'s bound gets wrong when it is
+  // got wrong.
+  const kept = history.entries.filter((d) => !inside(d));
+  const entries = kept.length > 0 ? kept : [{ kind: 'categories' } as Destination];
+  const before = history.entries.slice(0, history.cursor + 1).filter((d) => !inside(d)).length;
+  const cursor = Math.min(Math.max(before - 1, 0), entries.length - 1);
+
   useBrowser.setState({
     home: home ?? HOME,
-    ...(inside
-      ? { view: { kind: 'home' } as View, listing: EMPTY_LISTING, back: [], forward: [] }
-      : {}),
+    history: { entries, cursor },
+    ...(wasInside ? { listing: EMPTY_LISTING } : {}),
   });
 }
 
@@ -188,10 +223,8 @@ export async function forgetFolder(path: string): Promise<void> {
 export function resetBrowserForTest(): void {
   useBrowser.setState({
     home: HOME,
-    view: { kind: 'home' },
     devices: [],
     listing: EMPTY_LISTING,
-    back: [],
-    forward: [],
+    history: initialHistory(),
   });
 }

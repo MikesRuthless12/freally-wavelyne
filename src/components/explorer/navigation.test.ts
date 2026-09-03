@@ -22,12 +22,12 @@ import {
   navigate,
   sameDestination,
   type Destination,
-  type DeviceCategoryId,
 } from './navigation';
+import type { Place } from '../../bindings/Place';
 
 const CATEGORIES: Destination = { kind: 'categories' };
-const folder = (rootId: string): Destination => ({ kind: 'folder', rootId });
-const category = (id: DeviceCategoryId): Destination => ({ kind: 'category', category: id });
+const folder = (path: string): Destination => ({ kind: 'folder', path });
+const category = (place: Place): Destination => ({ kind: 'place', place });
 
 describe('rule 2 — a new destination truncates everything after the cursor', () => {
   it('drops the branch the user is no longer on', () => {
@@ -71,10 +71,10 @@ describe('rule 3 — navigating to where you already are is not a new entry', ()
   it('is by value, not by identity — a rebuilt destination is the same place', () => {
     let h = initialHistory();
     h = navigate(h, folder('alpha'));
-    h = navigate(h, { kind: 'folder', rootId: 'alpha' });
+    h = navigate(h, { kind: 'folder', path: 'alpha' });
 
     expect(h.entries.length).toBe(2);
-    expect(sameDestination(folder('alpha'), { kind: 'folder', rootId: 'alpha' })).toBe(true);
+    expect(sameDestination(folder('alpha'), { kind: 'folder', path: 'alpha' })).toBe(true);
     expect(sameDestination(folder('alpha'), folder('beta'))).toBe(false);
   });
 });

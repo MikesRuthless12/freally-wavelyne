@@ -733,6 +733,7 @@
     "pickWhy": "Pick a folder of samples to browse.",
     "removeHow": "Right-click a folder, or press Delete, to stop browsing it.",
     "title": "Folders",
+    "unavailable": "Unavailable",
     "up": "Up"
   },
   "hints": {

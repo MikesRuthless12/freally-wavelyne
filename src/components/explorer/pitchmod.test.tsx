@@ -67,11 +67,14 @@ const DEVICES: readonly DeviceRow[] = [
 beforeEach(() => {
   useBrowser.setState({
     home: { places: [], roots: [], kits: [] },
-    view: { kind: 'place', place: 'instruments' },
+    // ⚠ **A history whose cursor sits on the place**, rather than a `view`
+    // field — where the browser is is derived from the cursor now.
+    history: {
+      entries: [{ kind: 'categories' }, { kind: 'place', place: 'instruments' }],
+      cursor: 1,
+    },
     devices: [...DEVICES],
     listing: { path: '', parent: null, entries: [], hasRoot: false },
-    back: [],
-    forward: [],
   });
   usePreview.setState({ filter: '', pitchMod: null });
   usePlugins.setState({ state: undefined });

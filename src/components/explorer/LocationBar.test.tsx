@@ -25,7 +25,7 @@ import {
 } from './navigation';
 
 const nameOf = (d: Destination): string =>
-  d.kind === 'categories' ? 'Categories' : d.kind === 'folder' ? d.rootId : d.category;
+  d.kind === 'categories' ? 'Categories' : d.kind === 'folder' ? d.path : d.place;
 
 /** A harness that owns the history the way the pane will. */
 function Harness() {
@@ -38,10 +38,10 @@ function Harness() {
         onBack={() => setHistory((h) => goBack(h))}
         onForward={() => setHistory((h) => forward(h))}
       />
-      <button onClick={() => setHistory((h) => navigate(h, { kind: 'folder', rootId: 'alpha' }))}>
+      <button onClick={() => setHistory((h) => navigate(h, { kind: 'folder', path: 'alpha' }))}>
         open alpha
       </button>
-      <button onClick={() => setHistory((h) => navigate(h, { kind: 'folder', rootId: 'beta' }))}>
+      <button onClick={() => setHistory((h) => navigate(h, { kind: 'folder', path: 'beta' }))}>
         open beta
       </button>
     </div>

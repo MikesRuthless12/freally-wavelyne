@@ -733,6 +733,7 @@
     "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
     "removeHow": "Rechtsklick auf einen Ordner oder Entf drücken, um ihn nicht mehr zu durchsuchen.",
     "title": "Ordner",
+    "unavailable": "Nicht verfügbar",
     "up": "Nach oben"
   },
   "hints": {

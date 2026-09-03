@@ -17,4 +17,20 @@ name: string,
 /**
  * The whole thing — what is opened, and what disambiguates two `Samples`.
  */
-path: string, };
+path: string, 
+/**
+ * ⛔⛔ **WHETHER THE FOLDER IS THERE RIGHT NOW.**
+ *
+ * ▶ `docs/build-explorer-prompts.md` § 3: *"A folder whose drive is
+ * unplugged keeps its place and is marked, never removed."*
+ *
+ * ⚠ **Marked, not dropped, and the distinction is the whole point.** A
+ * producer who unplugged their sample disk has not left the library — a
+ * browser that quietly removed the row would make them add the folder again
+ * every time, and would look identical to having lost it.
+ *
+ * ⚠ **Answered when the home screen is read, not cached.** The drive can
+ * come back between two reads, and a stale `false` is a folder a producer
+ * is told they no longer have while it sits mounted.
+ */
+available: boolean, };
