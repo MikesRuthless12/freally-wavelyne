@@ -1054,6 +1054,9 @@
       "save": "Zapisz",
       "saveAs": "Zapisz jako",
       "undo": "Cofnij"
+    },
+    "transport": {
+      "playPause": "Odtwórz lub wstrzymaj"
     }
   },
   "snap": {

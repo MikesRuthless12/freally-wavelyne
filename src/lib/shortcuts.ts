@@ -62,7 +62,15 @@ export type ShortcutId =
   | 'editor.octaveUp'
   | 'editor.octaveDown'
   // ⛔ **Draw mode, the way Ableton has it** — owner instruction, 2026-08-29.
-  | 'editor.pencil';
+  | 'editor.pencil'
+  // ⛔⛔ **THE TRANSPORT'S OWN KEY, AND IT ARRIVES AT EXP-04.**
+  //
+  // ▶ `build-explorer-prompts.md` § 7: *"`Space` belongs to the transport, not
+  // to a row."* ⚠ It joins the table here rather than at TASK-030 for the
+  // reason every other entry does — an entry with no handler behind it is a
+  // shortcut the Settings list promises and nothing delivers — and the handler
+  // in `useShortcuts` lands in the same commit.
+  | 'transport.playPause';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -73,7 +81,8 @@ export type ShortcutId =
  * reads. `editor` joined at TASK-054, when the gesture layer behind it started
  * existing.
  */
-export type ShortcutGroup = 'panels' | 'application' | 'project' | 'arrangement' | 'editor';
+export type ShortcutGroup =
+  'panels' | 'application' | 'project' | 'transport' | 'arrangement' | 'editor';
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -198,6 +207,21 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // ⚠ Rebinding it is one line in Settings → Shortcuts for anybody whose hands
   // expect Ableton's; silently moving the blade would not be.
   { id: 'editor.pencil', chord: 'P', group: 'editor' },
+
+  // ⛔⛔ **`Space` IS PLAY/PAUSE, AND EVERY DAW AGREES.**
+  //
+  // ⚠ **In THIS table rather than as a listener on the transport bar**, for the
+  // reason Home and End are: a local listener would be a second place that
+  // knows a chord, and Settings ▸ Shortcuts would then list a binding it does
+  // not actually control.
+  //
+  // ⛔ **Written `Space`, matched against `event.key === ' '`.** A chord stored
+  // as a literal space renders as an EMPTY ROW in the shortcut list — one a
+  // producer cannot read, cannot search for and would rebind by accident. The
+  // reconciliation happens once, in `matchesChord`, rather than in every
+  // reader. ⚠ Same class of defect as the `Mod++` chord that was storable,
+  // displayable and dead.
+  { id: 'transport.playPause', chord: 'Space', group: 'transport' },
 ];
 
 /** The chord this action ships with, before any remapping. */
@@ -357,6 +381,11 @@ export function matchesChord(event: KeyboardEvent, chord: string): boolean {
   if ((IS_APPLE ? event.ctrlKey : event.metaKey) && wants.mod) return false;
 
   if (/^[0-9]$/.test(key)) return event.code === `Digit${key}`;
+  // ⚠ **The space bar's `key` is a single space**, which is unreadable in a
+  // settings list and unwritable in a chord string — `'Mod+ '` is indexable by
+  // nobody. The table spells it `Space` and the two are reconciled HERE, once,
+  // rather than in every reader.
+  if (key === 'Space') return event.key === ' ' || event.code === 'Space';
   return event.key.toLowerCase() === key.toLowerCase();
 }
 

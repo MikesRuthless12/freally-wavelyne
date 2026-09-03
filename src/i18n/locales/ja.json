@@ -1054,6 +1054,9 @@
       "save": "保存",
       "saveAs": "名前を付けて保存",
       "undo": "元に戻す"
+    },
+    "transport": {
+      "playPause": "再生または一時停止"
     }
   },
   "snap": {

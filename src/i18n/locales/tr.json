@@ -1054,6 +1054,9 @@
       "save": "Kaydet",
       "saveAs": "Farklı kaydet",
       "undo": "Geri al"
+    },
+    "transport": {
+      "playPause": "Oynat veya duraklat"
     }
   },
   "snap": {

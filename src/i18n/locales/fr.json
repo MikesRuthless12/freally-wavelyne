@@ -1054,6 +1054,9 @@
       "save": "Enregistrer",
       "saveAs": "Enregistrer sous",
       "undo": "Annuler"
+    },
+    "transport": {
+      "playPause": "Lecture ou pause"
     }
   },
   "snap": {

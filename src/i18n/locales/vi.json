@@ -1054,6 +1054,9 @@
       "save": "Lưu",
       "saveAs": "Lưu thành",
       "undo": "Hoàn tác"
+    },
+    "transport": {
+      "playPause": "Phát hoặc tạm dừng"
     }
   },
   "snap": {

@@ -782,7 +782,11 @@ fn start_audio() -> Audio {
         controls,
         meters,
         preview_held: Mutex::default(),
-        preview_roots: Mutex::default(),
+        // ⛔ **The library is READ from disk, not started empty.** A folder a
+        // producer added and found gone on the next launch is not a library.
+        // ⚠ Clamped at `MAX_ROOTS_CARRIED` on the way in and NOT written back
+        // — see `Roots::from_stored`.
+        preview_roots: Mutex::new(ronin_app::preview::read_roots()),
         preview_cache: Mutex::default(),
         mixer,
         scheduler,
@@ -1261,7 +1265,11 @@ fn browser_forget(
     path: String,
 ) -> ronin_app::preview::Home {
     if let Ok(mut roots) = audio.preview_roots.lock() {
-        roots.forget(&path);
+        // ⚠ Written back only when a row actually left, so a right-click on
+        // something already gone does not rewrite the document.
+        if roots.forget(&path) {
+            ronin_app::preview::write_roots(&roots);
+        }
     }
     browser_home(app, audio)
 }
@@ -1279,7 +1287,12 @@ fn preview_pick_root(
 ) -> ronin_app::preview::Home {
     if let Some(chosen) = pick_folder(&app) {
         if let Ok(mut roots) = audio.preview_roots.lock() {
-            roots.remember(&chosen);
+            // ⚠ **`remember` refuses past `MAX_ROOTS_ADDED`**, and answers
+            // `None` for that and for a path that is not a directory alike.
+            // Nothing is written when nothing was added.
+            if roots.remember(&chosen).is_some() {
+                ronin_app::preview::write_roots(&roots);
+            }
         }
     }
     // ⚠ **The home screen, not a listing.** Adding a folder puts its NAME

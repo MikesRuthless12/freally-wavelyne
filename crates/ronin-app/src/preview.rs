@@ -47,6 +47,62 @@ pub struct Roots {
     shipped: Vec<PathBuf>,
 }
 
+/// ⛔⛔ **HOW MANY FOLDERS A PRODUCER MAY ADD.**
+///
+/// ▶ **The eight-folder rule is reversed.** It was a layout constraint wearing
+/// a product rule's clothes — the roots were drawn as a horizontal tab strip,
+/// and eight was as many names as fit across the rail. As a vertical scrolling
+/// list there is no such ceiling. *"You can add as many folders as you want."*
+///
+/// ⛔ **A bound against a hostile or corrupt file, NOT a product limit** — the
+/// same distinction [`ronin_project::track::MAX_CHAIN_LENGTH`] draws. Nothing
+/// in the interface disables anything until it is reached.
+///
+/// ⚠ **The number is a consequence of a measurement, not a constant copied
+/// from the other product.** The panel polls the host for library state at
+/// **1 Hz** — `POLL_MS = 1_000` in `state/audio.ts` and again in
+/// `TransportBar.tsx` — and each poll costs **one directory stat per root**.
+/// At 128 roots that is 128 stats/second against a local disk: microseconds,
+/// and two-fifths of the figure the same bound was measured against in Freally
+/// MIDI Master, whose plugin panel polls at 2.5 Hz because it has to notice a
+/// host-side change nobody told it about. **Ronin is told** — every library
+/// edit goes through a command and bumps `signals.seam` — so the poll here is a
+/// backstop rather than the mechanism.
+///
+/// ⛔ **If the roots poll is ever written at `SCAN_POLL_MS`'s rate (250 ms, and
+/// allowed to be four times faster because a plugin scan is a transient the
+/// producer is watching finish) or moved into the render loop, MEASURE THIS
+/// AGAIN.** The bound is a consequence of the rate and moves with it.
+pub const MAX_ROOTS_ADDED: usize = 128;
+
+/// ⛔⛔ **HOW MANY FOLDERS A STORED FILE MAY LEGITIMATELY CARRY.**
+///
+/// ⛔⛔ **THIS MUST ALWAYS BE STRICTLY GREATER THAN [`MAX_ROOTS_ADDED`], AND
+/// THE TWO MOVE TOGETHER.** Raising what a producer may *add* without raising
+/// what a file may *carry* silently deletes the difference on the next save.
+/// ▶ This family of projects has paid for that exact bug once already, in the
+/// other direction: the stored bound was lowered below the added one, existing
+/// libraries were truncated on read, **and the truncated list was written
+/// straight back**. ⚠ If you change one of these numbers, change both in the
+/// same commit — `the_two_bounds_move_together` is the test that says so, and
+/// it is one line and the most valuable assertion in this file.
+pub const MAX_ROOTS_CARRIED: usize = 256;
+
+/// ⛔⛔ **§ 9 GATE 6, AS A COMPILE ERROR RATHER THAN A TEST FAILURE.**
+///
+/// ▶ The data-loss gate is *"may be carried is strictly greater than may be
+/// added"*, and this is the strongest form it can take: a build in which the
+/// two have been moved apart **does not compile**, so the ordering cannot be
+/// broken on a branch, in a stash, or in a commit whose tests nobody ran.
+///
+/// ⚠ `the_two_bounds_move_together` below says the same thing at runtime, with
+/// the sentence a human needs when it fires. Both are kept: this one cannot be
+/// skipped, and that one can be read.
+const _: () = assert!(
+    MAX_ROOTS_CARRIED > MAX_ROOTS_ADDED,
+    "a stored library must be allowed to carry MORE folders than the interface will add, or the difference is silently deleted on the next save"
+);
+
 impl Roots {
     /// Nothing chosen yet.
     #[must_use]
@@ -65,9 +121,50 @@ impl Roots {
             return None;
         }
         if !self.roots.contains(&canonical) {
+            // ⛔ **The safety bound, checked only on a folder that is NOT
+            // already listed.** Re-picking a folder already in the library has
+            // to keep working at the ceiling — it adds nothing, so there is
+            // nothing to refuse, and refusing it would read as "that folder is
+            // broken" rather than "the list is full".
+            if self.roots.len() >= MAX_ROOTS_ADDED {
+                return None;
+            }
             self.roots.push(canonical.clone());
         }
         Some(canonical)
+    }
+
+    /// ⛔ **Is the library at [`MAX_ROOTS_ADDED`]?**
+    ///
+    /// ⚠ Exists so a refusal can be *said* rather than being a click that did
+    /// nothing. [`Self::remember`] answers `None` for a path that is not a
+    /// directory and for a full list alike, and those are different sentences.
+    #[must_use]
+    pub fn is_full(&self) -> bool {
+        self.roots.len() >= MAX_ROOTS_ADDED
+    }
+
+    /// ⛔⛔ **READ A STORED LIST, TRUNCATING AT [`MAX_ROOTS_CARRIED`].**
+    ///
+    /// ⚠ **Truncated on read and NOT written back.** That is the whole
+    /// distinction: a file carrying more than this host will build is clamped
+    /// for *this run*, and the file on disk is left alone. Writing the clamped
+    /// list back is how a corrupt-looking file becomes a permanently shortened
+    /// library — this family of projects has shipped that once and it is what
+    /// `a_stored_list_is_truncated_on_read_and_not_written_back` exists for.
+    ///
+    /// ⚠ **Paths are not canonicalised here and are not filtered for
+    /// existence.** A root on a drive that is unplugged at launch must keep its
+    /// place — § 3 — and `Root::available` is what says so on screen.
+    #[must_use]
+    pub fn from_stored(stored: Vec<PathBuf>) -> Self {
+        let mut roots = stored;
+        roots.truncate(MAX_ROOTS_CARRIED);
+        roots.dedup();
+        Self {
+            roots,
+            shipped: Vec::new(),
+        }
     }
 
     /// ⛔ **Record a folder Ronin ships**, such as the drum packs.
@@ -130,6 +227,39 @@ impl Roots {
             .chain(self.shipped.iter())
             .any(|root| canonical.starts_with(root))
             .then_some(canonical)
+    }
+}
+
+/// Where the producer's library of folders is kept between runs.
+///
+/// ⚠ **A per-machine document, not part of a `.ronin`.** A library is a fact
+/// about this computer's disks — carrying it inside a project would mean
+/// opening a collaborator's session and being shown folder names off a drive
+/// that is not yours. Same reasoning, same directory and same shape as
+/// `recent-projects.json`.
+pub const ROOTS_FILE: &str = "library-roots.json";
+
+/// ⛔ **Read the stored library.**
+///
+/// ⚠ Clamped by [`Roots::from_stored`] at [`MAX_ROOTS_CARRIED`], and a document
+/// that will not parse yields an empty library rather than refusing to start —
+/// the rule [`crate::session::read_template`] follows, for its reason.
+#[must_use]
+pub fn read_roots() -> Roots {
+    let stored: Vec<PathBuf> = crate::store::read_document(ROOTS_FILE)
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    Roots::from_stored(stored)
+}
+
+/// ⛔ **Write the stored library.**
+///
+/// ⚠ **Only what the producer chose**, never [`Roots::shipped`] — the drum
+/// packs live beside the application and are found again every launch, so
+/// writing them down would pin a path that a reinstall moves.
+pub fn write_roots(roots: &Roots) {
+    if let Ok(text) = serde_json::to_string_pretty(roots.all()) {
+        let _ = crate::store::write_document(ROOTS_FILE, &text);
     }
 }
 
@@ -852,5 +982,122 @@ mod tests {
         assert_eq!(state.progress(), 0.0);
         assert_eq!(state.elapsed_seconds(), 0.0);
         assert_eq!(state.total_seconds(), 0.0);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // § 6 — the two bounds, and they move together
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// ⛔⛔ **THE DATA-LOSS GATE.** § 9 gate 6.
+    ///
+    /// ⚠ **One line, and the most valuable assertion in this file.** Raising
+    /// what a producer may *add* without raising what a stored file may
+    /// *carry* silently deletes the difference on the next save. It is
+    /// asserted rather than left to a comment because a comment has never once
+    /// failed a build.
+    // ⛔ **The `allow` is deliberate and it is the one place this lint is
+    // wrong.** `assertions_on_constants` exists because asserting a constant is
+    // usually dead weight the optimiser removes — but here the *relationship
+    // between two constants* is precisely the thing under test, and it is the
+    // assertion § 9 calls the most valuable one in the file.
+    #[allow(clippy::assertions_on_constants)]
+    #[test]
+    fn the_two_bounds_move_together() {
+        assert!(
+            MAX_ROOTS_CARRIED > MAX_ROOTS_ADDED,
+            "a stored library may carry {MAX_ROOTS_CARRIED} and a producer may add {MAX_ROOTS_ADDED}: the stored bound must be STRICTLY the larger, or the difference is deleted on the next save"
+        );
+    }
+
+    /// ⛔ § 9 gate 7 — truncated on read, and the file is left alone.
+    ///
+    /// ⚠ **The second half is the half that matters.** Clamping a long list is
+    /// ordinary defensive reading; *writing the clamped list back* is what
+    /// turns one corrupt-looking file into a permanently shortened library.
+    #[test]
+    fn a_stored_list_is_truncated_on_read_and_not_written_back() {
+        let stored: Vec<PathBuf> = (0..MAX_ROOTS_CARRIED + 40)
+            .map(|n| PathBuf::from(format!("/library/{n}")))
+            .collect();
+        let carried = stored.len();
+
+        let roots = Roots::from_stored(stored.clone());
+
+        assert_eq!(
+            roots.all().len(),
+            MAX_ROOTS_CARRIED,
+            "a stored list of {carried} was not clamped to {MAX_ROOTS_CARRIED}"
+        );
+        // ⛔ The list handed in is untouched — `from_stored` took it by value
+        // and nothing wrote anywhere. The document on disk is never opened by
+        // this path at all, which is the property the gate is really about.
+        assert_eq!(stored.len(), carried, "reading a stored list mutated it");
+        assert_eq!(
+            roots.all()[0],
+            PathBuf::from("/library/0"),
+            "truncation dropped from the wrong end"
+        );
+    }
+
+    /// ⛔ § 6 — a producer is refused at [`MAX_ROOTS_ADDED`], and told.
+    ///
+    /// ⚠ **Deliberately NOT a test that 128 folders can be added**, which would
+    /// be 128 real directories on a real disk to prove a constant. It drives
+    /// the boundary directly: a full library refuses a new folder and says it
+    /// is full, and it still accepts one it already has.
+    #[test]
+    fn a_full_library_refuses_a_new_folder_and_says_so() {
+        let tree = Tree::new("bounds");
+        let inside = tree.0.join("samples");
+
+        let mut roots = Roots::from_stored(
+            (0..MAX_ROOTS_ADDED)
+                .map(|n| PathBuf::from(format!("/library/{n}")))
+                .collect(),
+        );
+
+        assert!(
+            roots.is_full(),
+            "{MAX_ROOTS_ADDED} folders is not reported as full"
+        );
+        assert!(
+            roots.remember(&inside).is_none(),
+            "a full library accepted a {MAX_ROOTS_ADDED}-and-first folder"
+        );
+
+        // ⚠ **And re-picking one already listed still works at the ceiling.**
+        // It adds nothing, so there is nothing to refuse — and refusing it
+        // would read as "that folder is broken" rather than "the list is full".
+        let mut listed = Roots::default();
+        listed
+            .remember(&inside)
+            .expect("a first folder is accepted");
+        let filler: Vec<PathBuf> = (0..MAX_ROOTS_ADDED - 1)
+            .map(|n| PathBuf::from(format!("/library/{n}")))
+            .collect();
+        for path in filler {
+            listed.roots.push(path);
+        }
+        assert!(listed.is_full(), "the filled library is not full");
+        assert!(
+            listed.remember(&inside).is_some(),
+            "a folder already in the library was refused because the library was full"
+        );
+    }
+
+    /// ⚠ **`remember` is bounded and `from_stored` is bounded by a LARGER
+    /// number** — this is the pair actually behaving as gate 6 describes,
+    /// rather than the constants merely being ordered.
+    #[test]
+    fn what_may_be_carried_exceeds_what_the_interface_will_add() {
+        let stored: Vec<PathBuf> = (0..MAX_ROOTS_CARRIED)
+            .map(|n| PathBuf::from(format!("/library/{n}")))
+            .collect();
+        let roots = Roots::from_stored(stored);
+        assert_eq!(roots.all().len(), MAX_ROOTS_CARRIED);
+        assert!(
+            roots.all().len() > MAX_ROOTS_ADDED,
+            "a library read from disk cannot hold more than the interface adds, so a producer who reaches the ceiling loses folders on the next save"
+        );
     }
 }

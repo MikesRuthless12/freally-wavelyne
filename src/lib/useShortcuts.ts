@@ -23,6 +23,8 @@ import { useEffect } from 'react';
 import { actionFor, isTyping } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
+import { play, stop } from '../state/transport';
+import { useAudioStatus } from '../state/audio';
 import { runRollCommand, togglePencil } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, togglePanel, useSettingsOpen } from '../state/layout';
@@ -43,6 +45,32 @@ const PROJECT_ACTIONS: Partial<Record<string, () => Promise<void>>> = {
   'project.undo': undo,
   'project.redo': redo,
 };
+
+/**
+ * ⛔⛔ **DOES THIS ELEMENT LEGITIMATELY OWN THE SPACE BAR?**
+ *
+ * ▶ `build-explorer-prompts.md` § 7's last sentence, as a function: *"a global
+ * handler that stands down for 'any button' will swallow this fix — it must
+ * stand down for buttons that are NOT rows of a composite widget."*
+ *
+ * ⚠ **`true` for an ordinary button** (Play, Stop, a toolbar toggle), because
+ * every platform activates one with the space bar and stealing that would break
+ * the Play button in the course of fixing the browser.
+ *
+ * ⛔ **`false` for a row**, even though a row is *implemented* as a `<button>`.
+ * An `option` and a `treeitem` are chosen with `Enter` and the arrows; `Space`
+ * was never theirs, so handing it to the transport takes nothing away.
+ */
+function ownsSpace(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest('button, [role="button"], a[href], summary');
+  if (control === null) return false;
+  // ⚠ Checked on the control itself AND on what it sits in, because a row may
+  // carry the role or may be an item inside a listbox that does.
+  const role = control.getAttribute('role');
+  if (role === 'option' || role === 'treeitem') return false;
+  return control.closest('[role="listbox"], [role="tree"], [data-composite-rows]') === null;
+}
 
 export function useShortcuts(accepted: boolean, ownsChrome = true): void {
   // ⛔ **One dispatcher, reading the one table.** Every shortcut in Ronin
@@ -77,6 +105,45 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         if (isTyping(event.target)) return;
         event.preventDefault();
         void run();
+        return;
+      }
+
+      // ⛔⛔ **`Space` IS THE TRANSPORT'S, AND A BROWSER ROW MUST NOT EAT IT.**
+      //
+      // ▶ `build-explorer-prompts.md` § 7: *"a browser row implemented as a
+      // `<button>` activates on `Space`, which silently takes play/pause away
+      // from a user whose focus is in the browser — the place they are most
+      // likely to be when they want to hear something."*
+      //
+      // ⛔⛔ **THIS IS WHY THERE IS NO `defaultPrevented` GUARD HERE, and it is
+      // the whole subtlety of the gate.** The row calls `preventDefault` on
+      // `Space` to stop itself activating; React's listener runs on the way up,
+      // before this window listener does. A `defaultPrevented` check would
+      // therefore see the row's own suppression and stand down — which is
+      // exactly the bug, wearing the clothes of the guard that prevents it.
+      //
+      // ⚠ **What stands in for it instead: the target must not be a control
+      // that legitimately owns `Space`.** An ordinary button — Play, Stop, a
+      // toolbar toggle — is activated with the space bar by every platform's
+      // convention, and taking that away to feed the transport would break the
+      // Play button itself. ⛔ **But a row of a composite widget is NOT such a
+      // control**: ARIA agrees rather than being worked around, because an
+      // `option` and a `treeitem` are chosen with `Enter` and the arrows and
+      // never with `Space`. So the stand-down is for buttons that are *not*
+      // rows, which is the distinction § 7 spells out in its last sentence.
+      if (action === 'transport.playPause') {
+        if (isTyping(event.target)) return;
+        if (ownsSpace(event.target)) return;
+        event.preventDefault();
+        // ⚠ **A toggle, and it reads the ENGINE's state rather than a local
+        // flag** — the same source `TransportBar` draws `aria-pressed` from, so
+        // the key and the button cannot come apart about what is rolling.
+        // ⛔ Recording is deliberately NOT stopped by `Space`: a producer
+        // reaching for pause mid-take would lose the take, and Stop is the
+        // gesture that closes one.
+        const rolling = useAudioStatus.getState().status?.transport ?? 'stopped';
+        if (rolling === 'playing') void stop();
+        else if (rolling !== 'recording' && rolling !== 'countingIn') void play();
         return;
       }
 

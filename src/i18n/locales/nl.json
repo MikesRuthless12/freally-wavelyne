@@ -1054,6 +1054,9 @@
       "save": "Opslaan",
       "saveAs": "Opslaan als",
       "undo": "Ongedaan maken"
+    },
+    "transport": {
+      "playPause": "Afspelen of pauzeren"
     }
   },
   "snap": {

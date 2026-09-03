@@ -1054,6 +1054,9 @@
       "save": "Salva",
       "saveAs": "Salva con nome",
       "undo": "Annulla"
+    },
+    "transport": {
+      "playPause": "Riproduci o metti in pausa"
     }
   },
   "snap": {

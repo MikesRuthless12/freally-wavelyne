@@ -196,7 +196,35 @@ export function Browser() {
   };
 
   return (
-    <section className="ronin-browser" data-testid="browser" aria-label={t('browser.title')}>
+    <section
+      className="ronin-browser"
+      data-testid="browser"
+      aria-label={t('browser.title')}
+      // ⛔⛔ **`Space` BELONGS TO THE TRANSPORT, NOT TO A ROW** — § 7.
+      //
+      // ▶ Every row in this pane is a `<button>`, and a button activates on
+      // `Space`. That silently takes play/pause from a producer whose focus is
+      // in the browser — **the place they are most likely to be when they want
+      // to hear something.** Suppressing the row's default is what lets the key
+      // reach the window listener in `useShortcuts`.
+      //
+      // ⚠ **One handler on the pane, not six on the lists.** The rows are drawn
+      // in six places and a rule copied six times is a rule that will be right
+      // in five of them. This sits where the event passes through on its way up.
+      //
+      // ⛔ **Scoped to `[data-composite-rows]` on purpose.** The pane also holds
+      // real buttons — `+ Add Folder`, the pitch-mod pills, the preview's play
+      // — and those DO own the space bar by every platform's convention.
+      // `ownsSpace` in `useShortcuts` draws the same line from the other side.
+      onKeyDown={(event) => {
+        if (event.key !== ' ' && event.code !== 'Space') return;
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest('[data-composite-rows]') === null) return;
+        // ⚠ `preventDefault` only — NOT `stopPropagation`. The key has to keep
+        // going: the whole point is that the transport hears it.
+        event.preventDefault();
+      }}
+    >
       {/*
         ⛔⛔ **EXP-02's LOCATION BAR, FINALLY RENDERED.**
 
@@ -232,7 +260,7 @@ export function Browser() {
             categories.
           */}
           <h3 className="ronin-browser-heading">{t('explorer.categories')}</h3>
-          <ul className="ronin-browser-list" data-testid="browser-places">
+          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-places">
             {places.map((row) => (
               <li key={row.place}>
                 <button
@@ -280,7 +308,7 @@ export function Browser() {
             {t('folders.pick')}
           </button>
 
-          <ul className="ronin-browser-list" data-testid="browser-roots">
+          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-roots">
             {home.roots.map((root) => (
               <li key={root.path}>
                 <button
@@ -311,7 +339,14 @@ export function Browser() {
                     void forgetFolder(root.path);
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === 'Delete') {
+                    // ⛔ **BOTH keys, and `Backspace` is not a nicety.** A
+                    // MacBook has no `Delete` key — the one labelled *delete*
+                    // sends `Backspace` — so binding `Delete` alone leaves every
+                    // Apple laptop unable to remove a folder at all, and it
+                    // cannot be fixed by rebinding because the key does not
+                    // exist to bind. ⚠ Same pair, same reason, as
+                    // `Shortcut.also` on `editor.delete`.
+                    if (event.key === 'Delete' || event.key === 'Backspace') {
                       event.preventDefault();
                       void forgetFolder(root.path);
                     }
@@ -354,7 +389,7 @@ export function Browser() {
            navigates with the same listing, preview, waveform and drag every other
            folder uses — no second mechanism, and every sample is auditionable the
            moment the pack opens. */
-        <ul className="ronin-browser-list" data-testid="browser-kits">
+        <ul className="ronin-browser-list" data-composite-rows data-testid="browser-kits">
           {home.kits
             .filter((kit) => keep(kit.name, kit.id))
             .map((kit) => (
@@ -386,7 +421,7 @@ export function Browser() {
             {t('plugins.none')}
           </p>
         ) : (
-          <ul className="ronin-browser-list" data-testid="browser-plugins">
+          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-plugins">
             {scanned
               .filter((plugin) =>
                 keep(
@@ -482,7 +517,12 @@ export function Browser() {
               </button>
             </div>
           ) : null}
-          <ul className="ronin-browser-list" data-testid="browser-devices" role="listbox">
+          <ul
+            className="ronin-browser-list"
+            data-composite-rows
+            data-testid="browser-devices"
+            role="listbox"
+          >
             {devices
               .filter((device) => keep(device.name, device.whatItIs))
               .filter((device) => keepPitchMod(device.pitchMod))
@@ -553,7 +593,7 @@ export function Browser() {
           </ul>
         </>
       ) : (
-        <ul className="ronin-browser-list" data-testid="browser-files">
+        <ul className="ronin-browser-list" data-composite-rows data-testid="browser-files">
           {listing.parent !== null ? (
             <li>
               <button

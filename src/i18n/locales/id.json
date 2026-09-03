@@ -1054,6 +1054,9 @@
       "save": "Simpan",
       "saveAs": "Simpan sebagai",
       "undo": "Batalkan"
+    },
+    "transport": {
+      "playPause": "Putar atau jeda"
     }
   },
   "snap": {

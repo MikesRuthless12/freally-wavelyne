@@ -171,3 +171,43 @@ describe('a chord whose key is a plus sign', () => {
     expect(formatChord('Mod++')).toContain('+');
   });
 });
+
+describe('⛔ Space, and the reason the table spells it as a word', () => {
+  // ⛔⛔ **§ 9 gate 10's other half.** `removal.test.tsx` proves the browser row
+  // lets the key go; this proves there is something for it to reach. Ronin had
+  // NO `Space` binding at all before EXP-04 — the space bar did nothing
+  // anywhere in the product — so a gate that only watched the row would have
+  // been green over a transport that still could not hear it.
+
+  it('the space bar matches the chord written `Space`', () => {
+    // ⚠ **The two spellings a browser uses**, and both have to work: `key` is a
+    // single space and `code` is `Space`.
+    expect(matchesChord(keydown({ key: ' ', code: 'Space' }), 'Space')).toBe(true);
+  });
+
+  it('dispatches to the transport', () => {
+    expect(actionFor(keydown({ key: ' ', code: 'Space' }))).toBe('transport.playPause');
+  });
+
+  it('⛔ a modified space is NOT play/pause', () => {
+    // ⚠ `Ctrl+Space` is an input-method switcher on several platforms and a
+    // chord somebody may yet bind. Matching it here would take it silently.
+    expect(actionFor(keydown({ key: ' ', code: 'Space', ...primary(true) }))).toBeUndefined();
+    expect(actionFor(keydown({ key: ' ', code: 'Space', shiftKey: true }))).toBeUndefined();
+  });
+
+  it('⛔ the chord reads as a WORD in the settings list, not as a blank', () => {
+    // ⛔ **The reason `Space` is reconciled in `matchesChord` rather than
+    // stored as `' '`.** A chord whose key is a literal space renders as
+    // nothing in Settings ▸ Shortcuts — an empty row a producer cannot read,
+    // cannot search for, and would rebind by accident. Same class of defect as
+    // the `Mod++` chord that was storable, displayable and dead.
+    expect(formatChord('Space')).toContain('Space');
+    expect(formatChord('Space').trim()).not.toBe('');
+  });
+
+  it('is not a chord some other action already owns', () => {
+    const owners = SHORTCUTS.filter((shortcut) => shortcut.chord === 'Space');
+    expect(owners.map((shortcut) => shortcut.id)).toEqual(['transport.playPause']);
+  });
+});

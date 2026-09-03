@@ -1054,6 +1054,9 @@
       "save": "저장",
       "saveAs": "다른 이름으로 저장",
       "undo": "실행 취소"
+    },
+    "transport": {
+      "playPause": "재생 또는 일시정지"
     }
   },
   "snap": {

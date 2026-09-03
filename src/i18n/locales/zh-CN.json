@@ -1054,6 +1054,9 @@
       "save": "保存",
       "saveAs": "另存为",
       "undo": "撤销"
+    },
+    "transport": {
+      "playPause": "播放或暂停"
     }
   },
   "snap": {
