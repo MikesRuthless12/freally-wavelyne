@@ -15,7 +15,7 @@
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
-use ronin_audio::mixer::{ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
 use ronin_audio::notes::{NoteBank, NoteEvent};
 
 // ⚠ Workspace dependencies this test does not use.
@@ -39,7 +39,7 @@ const SPAN: u64 = 164;
 
 /// ⛔ **A session with one MIDI track, one instrument and an optional note
 /// chain**, rendered for one block, answering the peak it produced.
-fn render(note_chain: Vec<StockSlot>) -> f32 {
+fn render(note_chain: Vec<ChainSlot>) -> f32 {
     let mut mixer = Mixer::new();
     mixer.set_sample_rate(48_000.0);
     let channel = mixer.add(ChannelKind::Track, "Keys");
@@ -50,7 +50,7 @@ fn render(note_chain: Vec<StockSlot>) -> f32 {
     strip.instrument = Some(StockSlot {
         type_id: "crucible".to_owned(),
         params: Vec::new(),
-    });
+    }.into());
     strip.notes_chain = note_chain;
 
     let Ok(mut plan) = mixer.to_graph(MAX_BLOCK_FRAMES) else {
@@ -83,7 +83,7 @@ fn an_arpeggiator_in_front_of_an_instrument_changes_what_it_plays() {
     let arpeggiated = render(vec![StockSlot {
         type_id: "runner".to_owned(),
         params: Vec::new(),
-    }]);
+    }.into()]);
 
     assert!(plain > 1e-4, "the instrument made no sound at all: {plain}");
     assert!(
@@ -108,7 +108,7 @@ fn a_note_device_this_build_does_not_have_is_not_a_broken_chain() {
     let played = render(vec![StockSlot {
         type_id: "a-note-device-from-2027".to_owned(),
         params: Vec::new(),
-    }]);
+    }.into()]);
     assert!(played > 1e-4, "an unknown note device silenced the track");
 }
 
@@ -131,6 +131,6 @@ fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
     let played = render(vec![StockSlot {
         type_id: type_id.to_owned(),
         params: Vec::new(),
-    }]);
+    }.into()]);
     assert!(played > 1e-4, "{type_id} silenced the track");
 }

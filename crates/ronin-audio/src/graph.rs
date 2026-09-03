@@ -431,6 +431,31 @@ pub struct GraphBuilder {
     note_chain: Vec<u32>,
 }
 
+/// ⛔ **One device to put in the rack**, of either kind.
+///
+/// ▶ **Why an argument type and not two functions.** A strip's chain is an
+/// ORDERED list and a hosted plugin can sit anywhere in it — a hosted reverb
+/// before a stock EQ is not the same sound as after it. Two parallel lists, or
+/// two builder functions the caller chooses between, lose that order, which is
+/// the shape of defect this project keeps finding: every piece correct and the
+/// arrangement of them wrong.
+///
+/// ⚠ **The stock arm borrows and the foreign arm owns**, because a stock device
+/// is *named* (the registry builds it here) and a foreign one *is* a device
+/// somebody else already built and is handing over. That asymmetry is the truth
+/// about where each comes from, so it is in the type rather than hidden.
+pub enum Built<'a> {
+    /// One of Ronin's own, by `ronin_dsp::registry` id and its controls.
+    Stock {
+        /// Which device.
+        type_id: &'a str,
+        /// Its controls, in `DeviceSpec::params` order.
+        params: &'a [f64],
+    },
+    /// ⛔ Something this crate cannot build — see [`crate::rack::ForeignDevice`].
+    Foreign(Box<dyn crate::rack::ForeignDevice>),
+}
+
 impl GraphBuilder {
     /// A builder with nothing in it.
     #[must_use]
@@ -502,6 +527,55 @@ impl GraphBuilder {
         ))
     }
 
+    /// ⛔⛔ **A HOSTED PLUGIN, IN THE SIGNAL PATH.**
+    ///
+    /// ▶ **The line whose absence meant no hosted plugin had ever processed a
+    /// block of audio in this product.** A VST 3 or a CLAP loaded, activated,
+    /// reported its latency and opened its editor, and `DeviceRack` could hold
+    /// nothing but one of Ronin's own seventy-five — so the signal went past it.
+    /// `tests/a_hosted_plugin_is_audible.rs` is what stops that quietly coming
+    /// back.
+    ///
+    /// ⚠ **The same shape as [`Self::add_stock_device`]**: the node AND the
+    /// latency together, so a caller cannot take the device without being handed
+    /// the number it has to compensate for. That is the rule
+    /// `tests/one_door_to_a_stock_device.rs` states, and it is the fix that
+    /// generalises past the defect it was written for.
+    pub fn add_foreign_device(
+        &mut self,
+        input: NodeId,
+        device: Box<dyn crate::rack::ForeignDevice>,
+        channel: u32,
+    ) -> (NodeId, u32) {
+        let latency = device.latency_samples();
+        let slot = self.rack.push_foreign(device);
+        (
+            self.add(NodeKind::Device { slot, channel }, &[input]),
+            latency,
+        )
+    }
+
+    /// ⛔ **Either kind, into the rack, with the latency it declared.**
+    ///
+    /// ⚠ The stock arm goes through [`Self::rack_device`] — the one door — so
+    /// `registry::build` still appears exactly once in this crate.
+    fn rack_built(
+        &mut self,
+        built: Built<'_>,
+        sample_rate: f64,
+        max_block: usize,
+    ) -> Option<(u32, u32)> {
+        match built {
+            Built::Stock { type_id, params } => {
+                self.rack_device(type_id, params, sample_rate, max_block)
+            }
+            Built::Foreign(device) => {
+                let latency = device.latency_samples();
+                Some((self.rack.push_foreign(device), latency))
+            }
+        }
+    }
+
     /// ⛔⛔ **THE ONE PLACE A STOCK DEVICE IS CONSTRUCTED.**
     ///
     /// ▶ **There are two node SHAPES and one door.** An audio effect becomes a
@@ -544,7 +618,14 @@ impl GraphBuilder {
         max_block: usize,
         channel: u32,
     ) -> (NodeId, u32) {
-        self.add_instrument_with_notes(slot, type_id, params, &[], sample_rate, max_block, channel)
+        self.add_instrument_with_notes(
+            slot,
+            type_id.map(|type_id| Built::Stock { type_id, params }),
+            Vec::new(),
+            sample_rate,
+            max_block,
+            channel,
+        )
     }
 
     /// ⛔ **An instrument with a chain of NOTE devices in front of it.**
@@ -565,29 +646,28 @@ impl GraphBuilder {
     pub fn add_instrument_with_notes(
         &mut self,
         slot: u32,
-        type_id: Option<&str>,
-        params: &[f64],
-        notes: &[(&str, &[f64])],
+        instrument: Option<Built<'_>>,
+        notes: Vec<Built<'_>>,
         sample_rate: f64,
         max_block: usize,
         channel: u32,
     ) -> (NodeId, u32) {
         #[allow(clippy::cast_possible_truncation)]
         let start = self.note_chain.len() as u32;
-        for (note_id, note_params) in notes {
-            // ⛔ The same door again.
-            if let Some((device, _)) =
-                self.rack_device(note_id, note_params, sample_rate, max_block)
-            {
+        for note in notes {
+            // ⛔ The same door again, and it takes a hosted arpeggiator now.
+            if let Some((device, _)) = self.rack_built(note, sample_rate, max_block) {
                 self.note_chain.push(device);
             }
         }
         #[allow(clippy::cast_possible_truncation)]
         let length = self.note_chain.len() as u32 - start;
 
-        // ⛔ Through the same door — see `rack_device`.
+        // ⛔ Through the same door — see `rack_device`. ⚠ A hosted INSTRUMENT
+        // arrives here too: a VSTi is the commonest hosted plugin there is, and
+        // before this it was the one thing a producer could load and never hear.
         let built =
-            type_id.and_then(|type_id| self.rack_device(type_id, params, sample_rate, max_block));
+            instrument.and_then(|instrument| self.rack_built(instrument, sample_rate, max_block));
         let (device, latency) = match built {
             Some((slot, latency)) => (Some(slot), latency),
             None => (None, 0),
@@ -1227,6 +1307,30 @@ impl RenderPlan {
     #[must_use]
     pub fn device_type_ids(&self) -> Vec<&'static str> {
         self.rack.type_ids()
+    }
+
+    /// ⛔⛔ **Whether this plan runs a device the engine could not have built.**
+    ///
+    /// ⚠ **For the gate, and it is a structural claim on purpose.**
+    /// `a_hosted_plugin_is_audible.rs` asserts the *sound* changes; this says
+    /// the change came through a hosted plugin rather than through something
+    /// that happened to produce the same numbers.
+    #[must_use]
+    pub fn has_foreign_device(&self) -> bool {
+        (0..self.rack.len()).any(|slot| self.rack.is_foreign(slot))
+    }
+
+    /// ⛔ **The total delay this plan compensates with**, in frames.
+    ///
+    /// ⚠ The sum of every `Delay` line rather than the count: a missing plugin
+    /// and a present one must produce the same *amount* of compensation, and a
+    /// count would be equal while the alignment silently changed.
+    #[must_use]
+    pub fn total_delay_frames(&self) -> u64 {
+        self.delays
+            .iter()
+            .map(|line| line.delay_frames() as u64)
+            .sum()
     }
 
     /// ⛔ **How many times a note chain has run out of room**, ever.

@@ -41,7 +41,7 @@
 //! explicit. [`Mixer::to_graph`] builds from `parent`, so the tree shape is what
 //! makes this true rather than a rule the graph-builder follows.
 
-use crate::graph::{BuildError, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
+use crate::graph::{BuildError, Built, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
 
 /// A channel, stable across graph rebuilds.
 ///
@@ -145,15 +145,136 @@ pub enum ChannelKind {
 
 /// ⛔ **One of Ronin's own devices on a strip**, as the graph needs it.
 ///
-/// ⚠ **Stock only.** A hosted plugin renders in its own process through
-/// `ronin-host` and reaches the mix another way; what it contributes here is
-/// its declared latency, which is what [`Channel::device_latency`] carries.
+/// ⚠ **Stock only, and a hosted plugin is [`HostedSlot`]** — both live in a
+/// [`ChainSlot`], which is what a strip actually holds.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StockSlot {
     /// Which device — a `ronin_dsp::registry` `type_id`.
     pub type_id: String,
     /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
     pub params: Vec<f64>,
+}
+
+/// ⛔⛔ **A HOSTED PLUGIN ON A STRIP.**
+///
+/// ▶ **This type is the correction of a comment that was false for two
+/// phases.** `StockSlot`'s note used to read *"a hosted plugin … reaches the
+/// mix another way"*. It did not reach the mix at all: `Channel::chain` was
+/// `Vec<StockSlot>`, `ronin_app::mixer` hit `let DeviceKind::Stock { .. } else
+/// { continue }` and dropped every hosted device on the floor, and what the
+/// producer heard was the track without their plugin on it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HostedSlot {
+    /// ⛔ **The project's `DeviceId`, as its sixteen bytes.**
+    ///
+    /// ⚠ **Bytes rather than the type**, because `ronin-audio` must not depend
+    /// on `ronin-project` — the same reason [`crate::rack::ForeignDevice`] is a
+    /// trait rather than an import of `ronin-host`. `DeviceId::to_bytes` and
+    /// `from_bytes` are the two ends, and the engine never has to know what the
+    /// bytes mean.
+    ///
+    /// ⛔ **Per INSTANCE, not per plugin.** The same reverb twice on one track
+    /// is two devices with two states; keying by plugin would make them one.
+    pub key: [u8; 16],
+    /// What to call it in a `Debug` of the plan. ⚠ A rack printed into a crash
+    /// report is read by a person.
+    pub name: String,
+    /// ⛔ **The delay the PROJECT recorded**, used only when the plugin is not
+    /// loaded on this machine.
+    ///
+    /// ▶ **Why it lives here rather than in `Channel::device_latency`.** The
+    /// two numbers have to agree — count both and the track drags late by its
+    /// own chain, count neither and it arrives early — and the only way to make
+    /// two functions agree about a plugin is to have one of them decide.
+    /// [`Mixer::to_graph_hosting`] decides: it asks a loaded plugin what its
+    /// latency really is, and falls back to this when there is nothing to ask.
+    ///
+    /// ⚠ **A missing plugin still costs its samples**, which is what keeps a
+    /// mix aligned on a machine that does not have it — `prd.md` § 2.6's named
+    /// placeholder, in the one place it can actually be honoured.
+    pub latency: u32,
+}
+
+/// ⛔ **One device on a strip, of either kind, IN ORDER.**
+///
+/// ⚠ **One list rather than two.** A hosted reverb before a stock EQ is not the
+/// same sound as after it, so the order is the data — and two parallel lists
+/// would throw it away while every individual piece stayed correct.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ChainSlot {
+    /// One of Ronin's own.
+    Stock(StockSlot),
+    /// A hosted VST 3 or CLAP.
+    Hosted(HostedSlot),
+}
+
+impl From<StockSlot> for ChainSlot {
+    fn from(slot: StockSlot) -> Self {
+        Self::Stock(slot)
+    }
+}
+
+impl From<HostedSlot> for ChainSlot {
+    fn from(slot: HostedSlot) -> Self {
+        Self::Hosted(slot)
+    }
+}
+
+impl ChainSlot {
+    /// The hosted device's key, if this is one.
+    #[must_use]
+    pub fn hosted_key(&self) -> Option<[u8; 16]> {
+        match self {
+            Self::Stock(_) => None,
+            Self::Hosted(slot) => Some(slot.key),
+        }
+    }
+
+    /// ⛔ **What this slot costs when it is NOT rendered**, in frames.
+    ///
+    /// ⚠ Zero for a stock device: one this build does not have is not delayed
+    /// by anything, because it is not there. A hosted one is a *named
+    /// placeholder* whose delay the file remembers — see [`HostedSlot::latency`].
+    #[must_use]
+    pub const fn placeholder_latency(&self) -> u32 {
+        match self {
+            Self::Stock(_) => 0,
+            Self::Hosted(slot) => slot.latency,
+        }
+    }
+}
+
+/// ⛔⛔ **WHERE A HOSTED PLUGIN'S AUDIO HALF COMES FROM.**
+///
+/// ▶ **The engine cannot make one and must not learn how.** `ronin-audio` has
+/// no dependency on `ronin-host` on purpose — `the_app_cannot_load_a_plugin`
+/// reasons about exactly that — so building a plan that runs hosted plugins
+/// means somebody who owns them hands them over. That somebody is `src-tauri`,
+/// which owns the `Sandbox` map.
+///
+/// ⚠ **`take`, not `get`.** A [`crate::rack::ForeignDevice`] is *moved* into the
+/// plan and owned by the audio thread while it renders. Two plans holding one
+/// plugin is two blocks racing for one pipe.
+///
+/// ⛔ **`None` is the missing-plugin placeholder** and it is a real answer, not
+/// a failure: a `.ronin` file opened on a machine without the plugin must still
+/// play, with that device's slot left out of the audio path and its recorded
+/// latency still counted. See [`Channel::device_latency`].
+pub trait Voices {
+    /// Hand over the audio half of the device with this key, if there is one.
+    fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn crate::rack::ForeignDevice>>;
+}
+
+/// ⛔ **Nobody's plugins** — what [`Mixer::to_graph`] uses.
+///
+/// ⚠ Every hosted slot becomes a missing-plugin placeholder, which is the right
+/// answer for a bounce, a test, or any caller that has no host to ask.
+pub struct NoVoices;
+
+impl Voices for NoVoices {
+    fn take(&mut self, _key: [u8; 16]) -> Option<Box<dyn crate::rack::ForeignDevice>> {
+        None
+    }
 }
 
 /// One mixer channel.
@@ -250,7 +371,7 @@ pub struct Channel {
     /// sound *starts*, so it belongs on the node that drains the notes rather
     /// than in the list of inserts after the sum. One instrument, at most, and
     /// the project model already enforces that.
-    pub instrument: Option<StockSlot>,
+    pub instrument: Option<ChainSlot>,
     /// ⛔ **The stock NOTE devices on this strip, in order** — Phase 7.
     ///
     /// ⚠ **Before the instrument, on the notes rather than on the audio.** § 2.4a
@@ -258,14 +379,14 @@ pub struct Channel {
     /// list would be an effect on the sound it was supposed to produce. They run
     /// in `NodeKind::Instrument`, between the arrangement's notes and the
     /// instrument that voices them.
-    pub notes_chain: Vec<StockSlot>,
+    pub notes_chain: Vec<ChainSlot>,
     /// ⛔ **The stock AUDIO devices on this strip, in render order** — Phase 7.
     ///
     /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
     /// loaded and keeps its latency in the compensation, and the project side
     /// filters here so a bypassed device costs no CPU while still costing its
     /// samples. See [`Self::device_latency`].
-    pub chain: Vec<StockSlot>,
+    pub chain: Vec<ChainSlot>,
     /// ⛔ **The sum of every device on the strip, including the block a
     /// sandboxed plugin runs behind.** `ronin_host::sandbox::Sandbox::
     /// latency_samples` already adds that block, so what arrives here is the
@@ -817,18 +938,75 @@ impl Mixer {
         }
     }
 
-    /// Builds a render plan from the current routing.
+    /// ⛔ **A strip's slot, as something the builder can put in the rack.**
+    ///
+    /// ⚠ **`None` means "leave the audio path alone".** For a hosted plugin
+    /// that is the missing-plugin placeholder — this machine does not have it
+    /// installed, or the caller owns no host at all — and for a stock device it
+    /// is `add_stock_device`'s own answer a moment later. Both are the same
+    /// promise: a `.ronin` file still opens and still plays, with that one
+    /// device silent and its recorded latency still keeping the track aligned.
+    fn built<'a>(slot: &'a ChainSlot, voices: &mut dyn Voices) -> Option<Built<'a>> {
+        match slot {
+            ChainSlot::Stock(stock) => Some(Built::Stock {
+                type_id: stock.type_id.as_str(),
+                params: stock.params.as_slice(),
+            }),
+            // ⚠ **The host decides what handing one over means.** The
+            // application's answer shares a cell rather than moving the voice,
+            // because a plan is rebuilt on every fader move — see
+            // `ronin_host::sandbox::VoiceCell`, where that argument lives.
+            ChainSlot::Hosted(hosted) => voices.take(hosted.key).map(Built::Foreign),
+        }
+    }
+
+    /// Builds a render plan from the current routing, **with no hosted
+    /// plugins in it**.
     ///
     /// ⛔ **Every channel reaches its parent exactly once**, so the tree shape
     /// is what prevents double-summing rather than a rule this function has to
     /// remember. A **send** is the only other way a signal reaches a second
     /// place, and it is explicit, gain-controlled and cycle-checked.
     ///
+    /// ⛔⛔ **EVERY HOSTED PLUGIN BECOMES A MISSING-PLUGIN PLACEHOLDER**, with
+    /// its recorded latency still counted. ⚠ That is the right answer for a
+    /// bounce, an offline render, or a test — callers that own no plugins — and
+    /// it is **silently wrong for the shipped application**, which does.
+    ///
+    /// ▶ **The application calls [`Self::to_graph_hosting`]**, and
+    /// `src-tauri/tests/the_app_hosts_its_plugins.rs` refuses to let this
+    /// function appear in that binary at all. Without that gate the two form a
+    /// mechanism and a caller that quietly picked the wrong half, which is the
+    /// defect TASK-088D was written to fix.
+    ///
     /// # Errors
     /// Anything [`GraphBuilder::build`] can raise, plus [`BuildError::Cycle`]
     /// when the routing itself is circular — which only a corrupt file can be,
     /// because both gestures refuse it.
     pub fn to_graph(&self, max_frames: usize) -> Result<RenderPlan, BuildError> {
+        self.to_graph_hosting(max_frames, &mut NoVoices)
+    }
+
+    /// ⛔⛔ **THE SAME PLAN, WITH THE HOSTED PLUGINS IN IT.**
+    ///
+    /// ▶ **This is the function the shipped application must call**, and
+    /// [`Self::to_graph`] is the one every test and every bounce calls. ⚠ The
+    /// difference is not cosmetic: `to_graph` renders a hosted plugin as a
+    /// missing-plugin placeholder, which is correct for a caller that owns no
+    /// plugins and **silently wrong** for one that does.
+    ///
+    /// ⛔ **`src-tauri/tests/the_app_hosts_its_plugins.rs` asserts the
+    /// application calls THIS one.** Without that gate the pair is a mechanism
+    /// and a caller that quietly picked the wrong half — which is the defect
+    /// this whole task exists to fix, reintroduced one level up.
+    ///
+    /// # Errors
+    /// The same as [`Self::to_graph`].
+    pub fn to_graph_hosting(
+        &self,
+        max_frames: usize,
+        voices: &mut dyn Voices,
+    ) -> Result<RenderPlan, BuildError> {
         let mut builder = GraphBuilder::new();
 
         let Some(order) = self.build_order() else {
@@ -952,22 +1130,22 @@ impl Mixer {
                 // ⛔ **The note chain, handed over as (id, params) pairs.** The
                 // builder puts each one through the same one door every other
                 // stock device goes through — see `rack_device`.
-                let note_chain: Vec<(&str, &[f64])> = channel
+                //
+                // ⛔ **And a hosted arpeggiator runs here too.** `Built` carries
+                // either kind, so § 2.4a's `Note*` is one ordered list rather
+                // than "the stock ones, then the hosted ones somewhere else".
+                let note_chain: Vec<Built<'_>> = channel
                     .notes_chain
                     .iter()
-                    .map(|slot| (slot.type_id.as_str(), slot.params.as_slice()))
+                    .filter_map(|slot| Self::built(slot, voices))
                     .collect();
                 let (node, latency) = builder.add_instrument_with_notes(
                     slot,
                     channel
                         .instrument
                         .as_ref()
-                        .map(|slot| slot.type_id.as_str()),
-                    channel
-                        .instrument
-                        .as_ref()
-                        .map_or(&[][..], |slot| slot.params.as_slice()),
-                    &note_chain,
+                        .and_then(|slot| Self::built(slot, voices)),
+                    note_chain,
                     self.sample_rate,
                     max_frames,
                     // ⛔ **Which channel's future this instrument is told
@@ -1034,20 +1212,40 @@ impl Mixer {
             let mut stock_latency = 0_u32;
             for slot in &channel.chain {
                 // ⚠ A device this build does not have leaves the audio path
-                // alone — the missing-device placeholder behaviour a hosted
-                // plugin already has, and the honest answer for one of the 60
-                // that are declared and not written.
-                if let Some((node, latency)) = builder.add_stock_device(
-                    pre_node,
-                    &slot.type_id,
-                    &slot.params,
-                    self.sample_rate,
-                    max_frames,
-                    // ⛔ **The strip this device is on**, so `Waypoint` can be
-                    // told what is coming on THIS track rather than on track
-                    // zero's. See `NodeKind::Device::channel`.
-                    channel_index,
-                ) {
+                // alone — the honest answer for one of the 60 that are declared
+                // and not written, and for a hosted plugin this machine does not
+                // have installed. Its recorded latency still counts, so the
+                // track stays aligned with every other one.
+                let built = match Self::built(slot, voices) {
+                    Some(built) => built,
+                    None => {
+                        // ⛔ **A missing plugin still costs its samples.** This
+                        // is the ONE place the placeholder's delay is counted —
+                        // see `HostedSlot::latency` for why it is not also
+                        // counted in `device_latency`.
+                        stock_latency =
+                            stock_latency.saturating_add(slot.placeholder_latency());
+                        continue;
+                    }
+                };
+                // ⛔ **The strip this device is on**, so `Waypoint` can be told
+                // what is coming on THIS track rather than on track zero's. See
+                // `NodeKind::Device::channel`.
+                let placed = match built {
+                    Built::Stock { type_id, params } => builder.add_stock_device(
+                        pre_node,
+                        type_id,
+                        params,
+                        self.sample_rate,
+                        max_frames,
+                        channel_index,
+                    ),
+                    // ⛔⛔ **A HOSTED PLUGIN, IN THE SIGNAL PATH AT LAST.**
+                    Built::Foreign(device) => {
+                        Some(builder.add_foreign_device(pre_node, device, channel_index))
+                    }
+                };
+                if let Some((node, latency)) = placed {
                     pre_node = node;
                     stock_latency = stock_latency.saturating_add(latency);
                 }

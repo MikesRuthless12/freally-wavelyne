@@ -53,7 +53,7 @@ fn session(instrument: Option<&str>) -> Mixer {
             strip.instrument = instrument.map(|type_id| StockSlot {
                 type_id: type_id.to_owned(),
                 params: Vec::new(),
-            });
+            }.into());
         }
         None => panic!("the channel that was just added is not there"),
     }
@@ -189,7 +189,7 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
             strip.chain = vec![StockSlot {
                 type_id: "hilt".to_owned(),
                 params: Vec::new(),
-            }];
+            }.into()];
         }
         None => panic!("the track went missing"),
     }

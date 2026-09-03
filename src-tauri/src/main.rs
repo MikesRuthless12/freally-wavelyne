@@ -24,6 +24,8 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod hosting;
+
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -73,6 +75,17 @@ struct Plugins {
     /// would silently make them one.
     hosted:
         Mutex<std::collections::HashMap<ronin_project::id::DeviceId, ronin_host::sandbox::Sandbox>>,
+    /// ⛔⛔ **THE AUDIO HALF OF EVERY LOADED PLUGIN — WHAT THE GRAPH RUNS.**
+    ///
+    /// ▶ **Separate from `hosted`, and the separation is the point.** That map
+    /// is the CONTROL half: editors, parameters, state, shutdown, all on the UI
+    /// thread. This one is what `Mixer::to_graph_hosting` reaches for, and it is
+    /// an `Arc` because the audio-device thread rebuilds the plan on its own
+    /// after a reopen and cannot borrow Tauri state to do it.
+    ///
+    /// ⚠ See `hosting::VoiceMap` for why the value is a cell rather than the
+    /// voice itself.
+    voices: Arc<hosting::VoiceMap>,
     /// ⛔ **Where each plugin's own window was left** — TASK-071.
     ///
     /// ⚠ **For the life of the session, not of the project**, and the
@@ -87,7 +100,10 @@ struct Plugins {
 
 impl Plugins {
     /// The scan restored from what was written last time.
-    fn restored() -> Self {
+    ///
+    /// ⚠ **`voices` is handed in rather than made here**, because the audio
+    /// side made it first and both must be the same map — see `Self::voices`.
+    fn restored(voices: Arc<hosting::VoiceMap>) -> Self {
         let paths = ronin_app::store::read_document(ronin_app::plugins::PATHS_FILE)
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
@@ -100,6 +116,7 @@ impl Plugins {
         Self {
             scan: Arc::new(ronin_app::plugins::PluginScan::restored(paths, index)),
             hosted: Mutex::new(std::collections::HashMap::new()),
+            voices,
             editors: Mutex::new(ronin_host::editor::EditorLayout::default()),
         }
     }
@@ -277,6 +294,15 @@ struct Audio {
     /// two answers to what velocity means and two all-notes-off rules. See
     /// `ronin_audio::live`.
     live: Arc<ronin_audio::live::LiveNotes>,
+    /// ⛔⛔ **THE LOADED PLUGINS' AUDIO HALVES.**
+    ///
+    /// ▶ **Here as well as in `Plugins` because both threads build plans.** The
+    /// audio-device thread republishes on its own after a reopen and cannot
+    /// borrow Tauri state to do it; a plan it built without these would drop
+    /// every hosted plugin out of the mix the first time an interface was
+    /// unplugged and put back. ⚠ Both fields are clones of one `Arc` — see
+    /// `Plugins::voices`.
+    voices: Arc<hosting::VoiceMap>,
     /// ⛔ **The worker that fills them**, off the audio thread.
     ///
     /// ⚠ It plans under the project's lock and reads files without it — see
@@ -456,7 +482,18 @@ fn start_playback(app: tauri::AppHandle) {
                                     * ronin_audio::transport::SUBTICKS_PER_TICK,
                             );
                             bridge.automate(session.project(), &mut mixer, position, ahead);
-                            mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES).ok()
+                            // ⛔ **Hosting**, like every other plan build — see
+                            // `Mixer::to_graph_hosting`. An automation sweep
+                            // that rebuilt without the plugins would drop them
+                            // out of the mix fifty times a second.
+                            mixer
+                                .to_graph_hosting(
+                                    ronin_audio::graph::MAX_BLOCK_FRAMES,
+                                    &mut hosting::HostedVoices {
+                                        voices: &audio.voices,
+                                    },
+                                )
+                                .ok()
                         }
                         _ => None,
                     }
@@ -583,6 +620,12 @@ fn start_audio() -> Audio {
     // an unplug republishes its plan from this thread, and a plan without the
     // queue is one whose keyboard has gone silent.
     let live_for_thread = Arc::clone(&live);
+    // ⛔⛔ **AND THE HOSTED PLUGINS.** A plan this thread rebuilds without them
+    // is a mix with every VST 3 and CLAP silently dropped out of it — which is
+    // exactly the defect `hosting.rs` exists to have fixed, coming back through
+    // the one code path that builds a plan out of sight of the UI.
+    let voices: Arc<hosting::VoiceMap> = Arc::new(Mutex::new(std::collections::HashMap::new()));
+    let voices_for_thread = Arc::clone(&voices);
 
     let handle = std::thread::Builder::new()
         .name("ronin-audio-device".to_owned())
@@ -596,7 +639,12 @@ fn start_audio() -> Audio {
                 // stream, so reopening makes a new pair.
                 let (fresh, audio_side) = schedule::channel();
                 if let Ok(mixer) = mixer_for_thread.lock() {
-                    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+                    if let Ok(plan) = mixer.to_graph_hosting(
+                        ronin_audio::graph::MAX_BLOCK_FRAMES,
+                        &mut hosting::HostedVoices {
+                            voices: &voices_for_thread,
+                        },
+                    ) {
                         // ⛔ **Through the one door.** This published a bare plan
                         // — no players, no notes — so a device that came back
                         // after an unplug played nothing at all until some
@@ -680,9 +728,12 @@ fn start_audio() -> Audio {
                             mixer.set_sample_rate(f64::from(engine.sample_rate()));
                             if let Ok(slot) = scheduler_for_thread.lock() {
                                 if let Some(scheduler) = slot.as_ref() {
-                                    if let Ok(plan) =
-                                        mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES)
-                                    {
+                                    if let Ok(plan) = mixer.to_graph_hosting(
+                                        ronin_audio::graph::MAX_BLOCK_FRAMES,
+                                        &mut hosting::HostedVoices {
+                                            voices: &voices_for_thread,
+                                        },
+                                    ) {
                                         // ⛔ The same door, for the same reason.
                                         publish_plan(
                                             &players_for_thread,
@@ -791,6 +842,7 @@ fn start_audio() -> Audio {
         notes,
         arrangement,
         live,
+        voices,
         playback,
         last_timing,
         health,
@@ -2069,7 +2121,12 @@ fn republish(audio: &Audio) {
         return;
     };
     scheduler.collect();
-    if let Ok(plan) = mixer.to_graph(ronin_audio::graph::MAX_BLOCK_FRAMES) {
+    if let Ok(plan) = mixer.to_graph_hosting(
+        ronin_audio::graph::MAX_BLOCK_FRAMES,
+        &mut hosting::HostedVoices {
+            voices: &audio.voices,
+        },
+    ) {
         publish_plan(
             &audio.players,
             &audio.notes,
@@ -4748,6 +4805,23 @@ fn load_device(
                 entry.insert(fresh)
             }
         };
+        // ⛔⛔ **AND ITS AUDIO HALF GOES WHERE THE GRAPH CAN FIND IT.**
+        //
+        // ▶ **These four lines are what make a hosted plugin audible.**
+        // Everything above them — spawn, activate, ask the latency, write it
+        // back — was already here and already green, and the plugin still never
+        // processed a block, because nothing ever handed its voice to the
+        // engine. ⚠ `take_voice` answers `None` the second time, which is
+        // correct: a plugin already published keeps the cell it has, and
+        // replacing it would cut the sound to reconnect the same pipe.
+        if let Some(voice) = sandbox.take_voice() {
+            if let Ok(mut voices) = plugins.voices.lock() {
+                voices
+                    .entry(device)
+                    .or_insert_with(|| Arc::new(ronin_host::sandbox::VoiceCell::new()))
+                    .install(voice);
+            }
+        }
         sandbox.latency_samples()
     };
 
@@ -4770,6 +4844,16 @@ fn load_device(
 
 /// Take a sandbox down, if there is one.
 fn release_sandbox(plugins: &tauri::State<'_, Plugins>, device: ronin_project::id::DeviceId) {
+    // ⛔ **The voice goes FIRST**, and the order matters. `shutdown` closes the
+    // pipe; a voice still in the map after that is one the next plan would
+    // happily put in the graph, where it would render silence for ever and
+    // report no fault. ⚠ Dropping it here also ends the child process's audio
+    // side, which is what lets `shutdown` join its threads.
+    if let Ok(mut voices) = plugins.voices.lock() {
+        if let Some(cell) = voices.remove(&device) {
+            drop(cell.remove());
+        }
+    }
     if let Ok(mut hosted) = plugins.hosted.lock() {
         if let Some(mut sandbox) = hosted.remove(&device) {
             sandbox.shutdown();
@@ -5445,6 +5529,8 @@ fn main() {
     // there is no window to show an error in, and a process with no UI and no
     // exit is worse than a crash somebody can report.
     let audio = start_audio();
+    // ⛔ **One map, two owners.** See `Plugins::voices`.
+    let voices_for_plugins = Arc::clone(&audio.voices);
     let meters_for_protocol = Arc::clone(&audio.meters);
     // ⛔ **One fanout for the process**, beside the handler rather than inside
     // `Meters`: the bank the audio thread writes stays lock-free by construction
@@ -5514,7 +5600,7 @@ fn main() {
         // ⛔ **The plugin scan, restored from disk.** A producer who scanned
         // four hundred plugins last week must not wait for it again on launch —
         // that is what the path + mtime + size cache is for.
-        .manage(Plugins::restored())
+        .manage(Plugins::restored(Arc::clone(&voices_for_plugins)))
         .setup(|app| {
             // ⛔ **The seam's way out to every window** — TASK-063A, FR-008.
             // Set once, here, because a command cannot reach the app handle

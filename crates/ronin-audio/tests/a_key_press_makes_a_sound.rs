@@ -81,7 +81,7 @@ fn session() -> (Mixer, usize) {
             strip.instrument = Some(StockSlot {
                 type_id: "crucible".to_owned(),
                 params: Vec::new(),
-            });
+            }.into());
         }
         None => panic!("the channel that was just added is not there"),
     }

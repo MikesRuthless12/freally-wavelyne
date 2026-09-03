@@ -43,6 +43,7 @@ use std::fs;
 // the note in `ronin-audio`'s `audio_thread.rs`.
 use ronin_app as _;
 use ronin_audio as _;
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_project as _;

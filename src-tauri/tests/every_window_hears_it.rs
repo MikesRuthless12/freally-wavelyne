@@ -25,6 +25,7 @@ use std::path::Path;
 // ⚠ Workspace dependencies this test does not use — it reads `main.rs` as text.
 use ronin_app as _;
 use ronin_audio as _;
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_project as _;

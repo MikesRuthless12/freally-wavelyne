@@ -51,6 +51,7 @@ use std::fs;
 // unused by the binary is still a build failure.
 use ronin_app as _;
 use ronin_audio as _;
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_project as _;
@@ -80,6 +81,12 @@ const GATED: &[&str] = &[
     // `ronin_app::preview`.
     "preview_file",
     "preview_browse",
+    // ⛔ **TASK-092's indexer**, and it is registered here LATE. It shipped in
+    // `3a8e2db` calling `Roots::knows` correctly and never being added to this
+    // list, so this gate was red for a commit — which is the gate doing its job
+    // and nobody reading it. ⚠ Recorded rather than quietly fixed: a list that
+    // grows without anyone noticing is the list this file exists to prevent.
+    "preview_index",
 ];
 
 /// What "acting on a path" looks like in this file.

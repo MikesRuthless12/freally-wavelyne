@@ -44,7 +44,9 @@
 use std::collections::BTreeMap;
 
 use ronin_audio::arrangement::{ArrangementIndex, TrackAhead, MAX_POSITIONS};
-use ronin_audio::mixer::{Channel, ChannelId, ChannelKind, Mixer, StockSlot};
+use ronin_audio::mixer::{
+    ChainSlot, Channel, ChannelId, ChannelKind, HostedSlot, Mixer, StockSlot,
+};
 use ronin_dsp::device::PitchSet;
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
@@ -421,7 +423,7 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
             .chain
             .devices
             .iter()
-            .filter(|device| !is_rendered_stock(device))
+            .filter(|device| !is_rendered(device))
             .map(|device| u64::from(device.latency_samples))
             .sum::<u64>(),
     )
@@ -440,16 +442,39 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     // the sound starts, and only the audio effects are inserts after the sum.
     // Putting the instrument in the insert list would have made it an effect
     // fed by silence.
+    //
+    // ⛔⛔ **AND THE HOSTED ONES, WHICH THIS LOOP USED TO `continue` PAST.**
+    //
+    // ▶ **That one `continue` is why no VST 3 or CLAP had ever processed a
+    // block of audio in this product.** The plugin loaded, activated, reported
+    // its latency and opened its editor; then the strip was projected, its
+    // hosted devices were skipped here, and what the producer heard was the
+    // track without their plugin on it. The mechanism was complete and nothing
+    // called it — the eighth time this project has found that exact shape.
     let mut instrument = None;
     let mut notes = Vec::new();
     let mut audio = Vec::new();
     for device in track.chain.devices.iter().filter(|device| device.enabled) {
-        let DeviceKind::Stock { type_id } = &device.kind else {
-            continue;
-        };
-        let slot = StockSlot {
-            type_id: type_id.clone(),
-            params: device.params.clone(),
+        let slot: ChainSlot = match &device.kind {
+            DeviceKind::Stock { type_id } => StockSlot {
+                type_id: type_id.clone(),
+                params: device.params.clone(),
+            }
+            .into(),
+            // ⚠ **Keyed by the DEVICE's id, not the plugin's.** The same reverb
+            // twice on one track is two instances with two states, and
+            // `Plugins::hosted` in `src-tauri` is keyed the same way for the
+            // same reason. ⛔ The name is carried so a plan printed into a crash
+            // report says "Pro-Q 3" rather than a UUID.
+            DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => HostedSlot {
+                key: device.id.to_bytes(),
+                name: identity.name.clone(),
+                // ⛔ **What the FILE remembers**, which is what a machine
+                // without this plugin has to compensate by. A loaded one is
+                // asked directly — see `HostedSlot::latency`.
+                latency: device.latency_samples,
+            }
+            .into(),
         };
         match device.domain {
             Domain::Instrument => instrument = Some(slot),
@@ -474,11 +499,30 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
 /// declared, or a name from a later version — is NOT rendered, so its recorded
 /// latency still counts. That is the missing-device placeholder keeping its
 /// place in the compensation, exactly as a missing plugin does.
-fn is_rendered_stock(device: &ronin_project::track::Device) -> bool {
-    let DeviceKind::Stock { type_id } = &device.kind else {
+///
+/// ⛔⛔ **A HOSTED PLUGIN IS ACCOUNTED FOR BY THE GRAPH NOW, EITHER WAY.**
+/// `Mixer::to_graph_hosting` asks a loaded plugin what its latency really is,
+/// and falls back to `HostedSlot::latency` — the figure this file remembers —
+/// when the plugin is not on this machine. So a hosted device counts as
+/// *rendered* here whether or not it loaded, and adding the project's figure to
+/// `device_latency` as well would compensate the same plugin twice and drag the
+/// track late by its own chain.
+///
+/// ⚠ **One function decides, rather than two that have to agree.** Whether a
+/// sandbox is loaded is known only to `src-tauri`, and threading that answer
+/// into the projection would mean this function and `to_graph_hosting` could
+/// disagree about one plugin — which is a mix that drifts for a reason nothing
+/// on screen can show.
+fn is_rendered(device: &ronin_project::track::Device) -> bool {
+    if !device.enabled {
         return false;
-    };
-    device.enabled && ronin_dsp::registry::build(type_id, 48_000.0, 512).is_some()
+    }
+    match &device.kind {
+        DeviceKind::Stock { type_id } => {
+            ronin_dsp::registry::build(type_id, 48_000.0, 512).is_some()
+        }
+        DeviceKind::Vst3 { .. } | DeviceKind::Clap { .. } => true,
+    }
 }
 
 /// What a project track becomes in the engine's rack.
@@ -879,6 +923,172 @@ mod tests {
                 .expect("and it changed something");
         }
         (project, ids)
+    }
+
+    // ───────────────────────────────────────────────────────────────────
+    // ⛔⛔ THE HOSTED DEVICES THIS LOOP USED TO DROP — TASK-088D
+    // ───────────────────────────────────────────────────────────────────
+
+    /// One device on a chain, of either kind.
+    fn a_device(kind: DeviceKind, domain: Domain, latency: u32) -> ronin_project::track::Device {
+        ronin_project::track::Device {
+            id: ronin_project::id::DeviceId::new(),
+            kind,
+            domain,
+            enabled: true,
+            state: Vec::new(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            preset_name: None,
+            latency_samples: latency,
+        }
+    }
+
+    /// ⛔ Puts `devices` on `track`, through the project's own gesture — so the
+    /// gate exercises the same path a producer's drag does rather than a
+    /// hand-built model the real code would never see.
+    fn with_chain(project: &mut Project, track: TrackId, devices: Vec<ronin_project::track::Device>) {
+        for (at, device) in devices.into_iter().enumerate() {
+            let found = project.track(track).expect("the track is there");
+            let gesture =
+                ronin_project::chain::add_device(found, device, at).expect("the chain accepts it");
+            project
+                .commit(gesture, at as i64)
+                .expect("the gesture is valid")
+                .expect("and it changed something");
+        }
+    }
+
+    /// A VST 3 that calls itself `name`.
+    fn a_plugin(name: &str, latency: u32) -> ronin_project::track::Device {
+        a_device(
+            DeviceKind::Vst3 {
+                identity: ronin_project::track::PluginIdentity {
+                    uid: "com.example.nova".to_owned(),
+                    name: name.to_owned(),
+                    vendor: "Example".to_owned(),
+                    version: "1.0".to_owned(),
+                },
+            },
+            Domain::Audio,
+            latency,
+        )
+    }
+
+    /// ⛔⛔ **A HOSTED PLUGIN ON A TRACK REACHES THE ENGINE'S STRIP.**
+    ///
+    /// ▶ **The single `continue` this gate exists for.** `write_strip` opened
+    /// its projection loop with `let DeviceKind::Stock { type_id } =
+    /// &device.kind else { continue };`, so every VST 3 and CLAP a producer put
+    /// on a track was dropped here without a word — and no hosted plugin had
+    /// ever processed one block of audio in this product. Everything upstream
+    /// was green: it scanned, loaded, activated, reported its latency and opened
+    /// its editor.
+    #[test]
+    fn a_hosted_plugin_on_a_track_reaches_the_strip() {
+        let (mut project, tracks) = project_with(&[(TrackKind::Audio, "Vox")]);
+        let track = tracks[0];
+        with_chain(&mut project, track, vec![a_plugin("Nova", 512)]);
+
+        let mut mixer = Mixer::new();
+        let mut bridge = Projection::default();
+        bridge.apply(&project, &mut mixer);
+
+        let strip = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Vox")
+            .expect("the track has a strip");
+        assert_eq!(
+            strip.chain.len(),
+            1,
+            "the hosted plugin was dropped out of the strip"
+        );
+        match &strip.chain[0] {
+            ChainSlot::Hosted(hosted) => {
+                assert_eq!(hosted.name, "Nova", "the plugin lost its name on the way");
+                assert_eq!(
+                    hosted.latency, 512,
+                    "the delay the file remembers did not reach the strip, so a machine                      without this plugin would let the track drift"
+                );
+            }
+            ChainSlot::Stock(stock) => {
+                panic!("a VST 3 was projected as one of Ronin's own: {stock:?}");
+            }
+        }
+    }
+
+    /// ⛔ **Both kinds, in the order the producer put them in.**
+    ///
+    /// ⚠ A hosted reverb before a stock EQ is not the same sound as after it.
+    /// Two parallel lists would keep every device and lose the only thing that
+    /// makes a chain a chain.
+    #[test]
+    fn the_two_kinds_keep_their_order_on_the_strip() {
+        let (mut project, tracks) = project_with(&[(TrackKind::Audio, "Gtr")]);
+        with_chain(
+            &mut project,
+            tracks[0],
+            vec![
+                a_plugin("First", 0),
+                a_device(
+                    DeviceKind::Stock {
+                        type_id: "hilt".to_owned(),
+                    },
+                    Domain::Audio,
+                    0,
+                ),
+                a_plugin("Last", 0),
+            ],
+        );
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+
+        let strip = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Gtr")
+            .expect("the track has a strip");
+        let shape: Vec<String> = strip
+            .chain
+            .iter()
+            .map(|slot| match slot {
+                ChainSlot::Hosted(hosted) => hosted.name.clone(),
+                ChainSlot::Stock(stock) => stock.type_id.clone(),
+            })
+            .collect();
+        assert_eq!(shape, vec!["First", "hilt", "Last"]);
+    }
+
+    /// ⛔⛔ **A HOSTED PLUGIN'S DELAY IS NOT COUNTED TWICE.**
+    ///
+    /// ▶ **The regression this whole change could have caused.**
+    /// `device_latency` carries what the graph does **not** run, and now the
+    /// graph runs hosted plugins — so leaving them in that sum would compensate
+    /// each one twice and drag its track late by its own chain. ⚠ The plan
+    /// accounts for it in exactly one place; see
+    /// `ronin_audio::mixer::HostedSlot::latency`.
+    #[test]
+    fn a_hosted_plugins_delay_is_not_also_in_the_declared_latency() {
+        let (mut project, tracks) = project_with(&[(TrackKind::Audio, "Bus")]);
+        with_chain(&mut project, tracks[0], vec![a_plugin("Linear", 1_024)]);
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+
+        let strip = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Bus")
+            .expect("the track has a strip");
+        // ⚠ The presence half first: a strip with no chain would pass the claim
+        // by being empty — HANDOFF trap 15.
+        assert_eq!(strip.chain.len(), 1, "the plugin is not on the strip");
+        assert_eq!(
+            strip.device_latency, 0,
+            "the plugin's delay is in `device_latency` AND in the plan, so the track would be              compensated twice and arrive late against every other one"
+        );
     }
 
     // ───────────────────────────────────────────────────────────────────

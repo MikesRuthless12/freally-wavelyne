@@ -26,6 +26,89 @@ use core::fmt;
 
 use ronin_dsp::device::{Block, Context, StockDevice};
 
+/// ⛔⛔ **A DEVICE THIS CRATE CANNOT BUILD AND MUST NOT KNOW THE SHAPE OF.**
+///
+/// ▶ **This trait is the whole reason a hosted plugin can be heard.** For all
+/// of Phase 6 and 7 a VST 3 or a CLAP was loaded, activated, latency-
+/// compensated and **never asked to process a block** — because the rack held
+/// `Box<dyn StockDevice>` and `GraphBuilder::device` could only ever call
+/// `registry::build`, so nothing that was not one of Ronin's own seventy-five
+/// could reach the signal path at all.
+///
+/// ⛔⛔ **AND THE DEPENDENCY POINTS THIS WAY ON PURPOSE.** `ronin-audio` must
+/// **not** depend on `ronin-host`: `the_app_cannot_load_a_plugin` reasons about
+/// what this side of the product can reach, and widening it would make that
+/// argument stop being true. So the engine declares the *shape* of a foreign
+/// device and something that depends on both — `src-tauri` — supplies one.
+/// ▶ **The engine still cannot open a shared library, and now it can run what
+/// something else opened.**
+///
+/// ⚠ **`Send`, and deliberately not `Sync`.** A foreign device moves into the
+/// plan and is owned by the audio thread while it renders, exactly as a stock
+/// device is; two threads processing one plugin is two blocks racing for one
+/// pipe.
+pub trait ForeignDevice: Send {
+    /// ⛔ **One block, planar, `CHANNELS · frames`** — the same shape
+    /// [`DeviceRack::process`] hands a stock device.
+    ///
+    /// ⚠ **`events_out` is what makes a note-emitting plugin useful.** An
+    /// arpeggiator, a chord device or Freally MIDI Master writes here; the
+    /// caller routes or records it. ⛔ It is **cleared by the caller**, not
+    /// here — a device that cleared it would silently drop whatever an earlier
+    /// device in the same chain had emitted.
+    fn process_foreign(
+        &mut self,
+        samples: &mut [f64],
+        notes: &[ronin_dsp::device::TimedNote],
+        events_out: &mut Vec<ronin_dsp::device::TimedNote>,
+        context: Context,
+    );
+
+    /// ⛔ **Its declared delay, re-read every block.**
+    ///
+    /// ⚠ A hosted plugin may change its latency at any time — a linear-phase
+    /// mode is the ordinary case — so this is asked rather than remembered.
+    fn latency_samples(&self) -> u32;
+
+    /// ⚠ What to call it in a `Debug` of the rack. ⛔ Never an internal id: a
+    /// rack printed in a crash report is read by a person.
+    fn name(&self) -> &str;
+
+    /// Empty whatever state it holds. For a transport stop.
+    fn reset_foreign(&mut self) {}
+}
+
+/// ⛔ **One thing the rack can run.**
+///
+/// ⚠ **An enum rather than one trait both kinds implement.** A stock device is
+/// `ronin-dsp`'s trait and this crate does not own it; a foreign device is this
+/// crate's. Forcing them into one would mean either a blanket impl in the wrong
+/// crate or a wrapper allocation per stock device, and there are seventy-five of
+/// those to one of these.
+enum Slot {
+    /// One of Ronin's own.
+    Stock(Box<dyn StockDevice>),
+    /// Something `src-tauri` handed over — see [`ForeignDevice`].
+    Foreign {
+        /// The device itself.
+        device: Box<dyn ForeignDevice>,
+        /// ⛔⛔ **ITS NOTES, IN A BUFFER SIZED BEFORE THE AUDIO THREAD SEES
+        /// IT.**
+        ///
+        /// ▶ **This field is a real-time rule, not a convenience.** A foreign
+        /// device emits into a `Vec`, and a `Vec` that has to grow calls the
+        /// allocator — on the audio thread, under a lock, in a callback with a
+        /// 2.6 ms budget. ⚠ The first draft of this file wrote
+        /// `let mut events = Vec::new()` per block and would have allocated the
+        /// moment a hosted arpeggiator emitted its first note.
+        ///
+        /// ⛔ Reserved to [`ronin_dsp::device::MAX_BLOCK_NOTES`] at
+        /// [`DeviceRack::push_foreign`] time, which is off the audio thread,
+        /// and **cleared** rather than reallocated per block.
+        events: Vec<ronin_dsp::device::TimedNote>,
+    },
+}
+
 /// ⛔ **The stock devices this plan runs**, indexed by
 /// [`crate::graph::NodeKind::Device`]'s slot.
 ///
@@ -42,7 +125,7 @@ use ronin_dsp::device::{Block, Context, StockDevice};
 #[derive(Default)]
 pub struct DeviceRack {
     /// One per `Device` node, in slot order.
-    devices: Vec<Box<dyn StockDevice>>,
+    devices: Vec<Slot>,
 }
 
 impl fmt::Debug for DeviceRack {
@@ -52,7 +135,10 @@ impl fmt::Debug for DeviceRack {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_list()
-            .entries(self.devices.iter().map(|device| device.spec().type_id))
+            .entries(self.devices.iter().map(|slot| match slot {
+                Slot::Stock(device) => device.spec().type_id,
+                Slot::Foreign { device, .. } => device.name(),
+            }))
             .finish()
     }
 }
@@ -84,23 +170,53 @@ impl DeviceRack {
     pub fn type_ids(&self) -> Vec<&'static str> {
         self.devices
             .iter()
-            .map(|device| device.spec().type_id)
+            .map(|slot| match slot {
+                Slot::Stock(device) => device.spec().type_id,
+                // ⚠ A foreign device has no registry id, and inventing one
+                // would put a string in a list every reader takes for a
+                // `type_id`.
+                Slot::Foreign { .. } => "",
+            })
             .collect()
     }
 
     /// ⛔ **Add a device and answer its slot.** Off the audio thread.
     pub fn push(&mut self, device: Box<dyn StockDevice>) -> u32 {
-        let slot = u32::try_from(self.devices.len()).unwrap_or(u32::MAX);
-        self.devices.push(device);
-        slot
+        self.push_slot(Slot::Stock(device))
+    }
+
+    /// ⛔ **Add a device this crate did not build** — see [`ForeignDevice`].
+    /// Off the audio thread.
+    pub fn push_foreign(&mut self, device: Box<dyn ForeignDevice>) -> u32 {
+        // ⛔ **The reservation happens HERE**, where allocating is allowed.
+        // See `Slot::Foreign::events`.
+        self.push_slot(Slot::Foreign {
+            device,
+            events: Vec::with_capacity(ronin_dsp::device::MAX_BLOCK_NOTES),
+        })
+    }
+
+    fn push_slot(&mut self, slot: Slot) -> u32 {
+        let at = u32::try_from(self.devices.len()).unwrap_or(u32::MAX);
+        self.devices.push(slot);
+        at
+    }
+
+    /// ⚠ Whether the device in `slot` is a hosted one. ⛔ For a gate that has
+    /// to assert the wiring reached the plan, which is the claim no existing
+    /// plugin test makes.
+    #[must_use]
+    pub fn is_foreign(&self, slot: usize) -> bool {
+        matches!(self.devices.get(slot), Some(Slot::Foreign { .. }))
     }
 
     /// The declared latency of the device in `slot`, or zero.
     #[must_use]
     pub fn latency_samples(&self, slot: usize) -> u32 {
-        self.devices
-            .get(slot)
-            .map_or(0, |device| device.latency_samples())
+        self.devices.get(slot).map_or(0, |slot| match slot {
+            Slot::Stock(device) => device.latency_samples(),
+            Slot::Foreign { device, .. } => device.latency_samples(),
+        })
     }
 
     /// ⛔ **Run one block through the device in `slot`.** The audio thread.
@@ -111,9 +227,21 @@ impl DeviceRack {
     /// ⚠ `samples` is planar: `CHANNELS · frames`, the left channel then the
     /// right. See `ronin_dsp::device::Block`.
     pub fn process(&mut self, slot: usize, samples: &mut [f64], context: Context) {
-        if let Some(device) = self.devices.get_mut(slot) {
-            let mut block = Block::split(samples, context);
-            device.process(&mut block);
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(device)) => {
+                let mut block = Block::split(samples, context);
+                device.process(&mut block);
+            }
+            // ⚠ A foreign device with no notes still gets an events list: it
+            // may emit without being sent anything, which is exactly what an
+            // arpeggiator following a chord device does. ⛔ Its OWN buffer,
+            // because a fresh `Vec` here would allocate on the audio thread —
+            // see `Slot::Foreign::events`.
+            Some(Slot::Foreign { device, events }) => {
+                events.clear();
+                device.process_foreign(samples, &[], events, context);
+            }
+            None => {}
         }
     }
 
@@ -130,9 +258,50 @@ impl DeviceRack {
         notes: &[ronin_dsp::device::TimedNote],
         context: Context,
     ) {
-        if let Some(device) = self.devices.get_mut(slot) {
-            let mut block = Block::split_with_notes(samples, notes, context);
-            device.process(&mut block);
+        // ⛔ **Not `process_notes_out` with a scratch `Vec`.** That is what this
+        // line used to be, and it allocated on the audio thread the moment a
+        // hosted device emitted anything — see `Slot::Foreign::events`.
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(device)) => {
+                let mut block = Block::split_with_notes(samples, notes, context);
+                device.process(&mut block);
+            }
+            Some(Slot::Foreign { device, events }) => {
+                events.clear();
+                device.process_foreign(samples, notes, events, context);
+            }
+            None => {}
+        }
+    }
+
+    /// ⛔⛔ **THE SAME, KEEPING WHAT THE DEVICE EMITTED.**
+    ///
+    /// ▶ **This is what a note-emitting plugin needs and nothing had.** A
+    /// hosted arpeggiator, a chord device or Freally MIDI Master writes notes
+    /// during `process`; until there was somewhere to put them they were
+    /// drained from the plugin, carried across the pipe and dropped.
+    ///
+    /// ⚠ **`events_out` is cleared here, once**, so a caller reusing one buffer
+    /// down a chain gets each device's own output rather than an accumulation
+    /// nobody asked for.
+    pub fn process_notes_out(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        notes: &[ronin_dsp::device::TimedNote],
+        events_out: &mut Vec<ronin_dsp::device::TimedNote>,
+        context: Context,
+    ) {
+        events_out.clear();
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(device)) => {
+                let mut block = Block::split_with_notes(samples, notes, context);
+                device.process(&mut block);
+            }
+            Some(Slot::Foreign { device, .. }) => {
+                device.process_foreign(samples, notes, events_out, context);
+            }
+            None => {}
         }
     }
 
@@ -148,17 +317,39 @@ impl DeviceRack {
         slot: usize,
         stream: &mut ronin_dsp::device::NoteStream<'_>,
     ) {
-        if let Some(device) = self.devices.get_mut(slot) {
-            device.process_notes(stream);
-        } else {
-            stream.pass_through();
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(device)) => device.process_notes(stream),
+            // ⛔⛔ **A HOSTED ARPEGGIATOR, CHORD DEVICE OR HUMANISER RUNS
+            // HERE.** ⚠ **No audio at all** — an empty slice: a `Domain::Note`
+            // device is between the arrangement and the instrument, so there is
+            // no sound yet for it to be an effect on. § 2.4a's `Note*
+            // Instrument? Audio*` is the same statement from the other side.
+            Some(Slot::Foreign { device, events }) => {
+                events.clear();
+                device.process_foreign(&mut [], stream.input(), events, stream.context);
+                for note in events.iter() {
+                    // ⚠ `emit` answering false is an overflow the stream
+                    // records; stopping is what every stock note device does
+                    // with the same answer.
+                    if !stream.emit(*note) {
+                        break;
+                    }
+                }
+            }
+            // ⚠ A slot the rack does not have passes its notes through rather
+            // than swallowing them: a producer whose plugin failed to load
+            // still hears the part.
+            None => stream.pass_through(),
         }
     }
 
     /// Empty every device's state. For a transport stop.
     pub fn reset(&mut self) {
-        for device in &mut self.devices {
-            device.reset();
+        for slot in &mut self.devices {
+            match slot {
+                Slot::Stock(device) => device.reset(),
+                Slot::Foreign { device, .. } => device.reset_foreign(),
+            }
         }
     }
 }
@@ -166,6 +357,282 @@ impl DeviceRack {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A FOREIGN DEVICE THAT COUNTS WHAT IT WAS ASKED TO DO.
+    ///
+    /// Stands in for a hosted plugin. Everything these gates assert is about
+    /// the WIRING - that the rack reaches a device it did not build - and none
+    /// of it needs a real VST 3.
+    struct Stub {
+        blocks: std::sync::Arc<std::sync::atomic::AtomicU32>,
+        latency: u32,
+        /// Notes it emits on every block, so `events_out` can be asserted.
+        emits: Vec<ronin_dsp::device::TimedNote>,
+        /// Multiplies the audio, so "it processed" is a claim about samples.
+        gain: f64,
+    }
+
+    impl ForeignDevice for Stub {
+        fn process_foreign(
+            &mut self,
+            samples: &mut [f64],
+            _notes: &[ronin_dsp::device::TimedNote],
+            events_out: &mut Vec<ronin_dsp::device::TimedNote>,
+            _context: Context,
+        ) {
+            self.blocks
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            for sample in samples.iter_mut() {
+                *sample *= self.gain;
+            }
+            events_out.extend_from_slice(&self.emits);
+        }
+
+        fn latency_samples(&self) -> u32 {
+            self.latency
+        }
+
+        fn name(&self) -> &str {
+            "Stub"
+        }
+    }
+
+    fn a_note(key: u8) -> ronin_dsp::device::TimedNote {
+        ronin_dsp::device::TimedNote {
+            frame: 0,
+            message: ronin_dsp::device::NoteMessage::On {
+                note: key,
+                velocity: 1.0,
+            },
+        }
+    }
+
+    /// A DEVICE THIS CRATE DID NOT BUILD ACTUALLY PROCESSES.
+    ///
+    /// THE GATE THE WHOLE DEFECT NEEDED. For all of Phase 6 and 7 a hosted
+    /// plugin was loaded, activated and latency-compensated, and the rack could
+    /// only ever hold one of Ronin's own seventy-five - so the signal went
+    /// straight past it. Audio in, changed audio out, through something
+    /// `registry::build` cannot make.
+    #[test]
+    fn a_foreign_device_in_the_rack_actually_processes() {
+        let blocks = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::clone(&blocks),
+            latency: 0,
+            emits: Vec::new(),
+            gain: 0.5,
+        })) as usize;
+
+        let mut samples = [1.0_f64; 8];
+        rack.process(slot, &mut samples, Context::default());
+
+        assert_eq!(blocks.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(
+            samples.iter().all(|s| (*s - 0.5).abs() < 1e-12),
+            "the block reached the rack and came back unchanged: {samples:?}"
+        );
+    }
+
+    /// WHAT A FOREIGN DEVICE EMITS COMES BACK OUT.
+    ///
+    /// This is what an arpeggiator, a chord device or Freally MIDI Master is
+    /// FOR, and until `process_notes_out` existed there was nowhere to put it -
+    /// so the notes were drained from the plugin, carried across the pipe, and
+    /// dropped on the floor.
+    #[test]
+    fn the_notes_a_foreign_device_emits_reach_the_caller() {
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: vec![a_note(60), a_note(64)],
+            gain: 1.0,
+        })) as usize;
+
+        let mut samples = [0.0_f64; 8];
+        let mut events = Vec::new();
+        rack.process_notes_out(slot, &mut samples, &[], &mut events, Context::default());
+
+        assert_eq!(events.len(), 2, "the device's notes were dropped");
+    }
+
+    /// THE EVENT LIST IS CLEARED PER DEVICE, NOT ACCUMULATED.
+    ///
+    /// A caller reusing one buffer down a chain must get each device's own
+    /// output. Accumulating would make the second device in a rack appear to
+    /// emit the first one's notes as well as its own.
+    #[test]
+    fn a_reused_event_list_carries_only_this_devices_notes() {
+        let mut rack = DeviceRack::new();
+        let first = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: vec![a_note(60)],
+            gain: 1.0,
+        })) as usize;
+        let second = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: vec![a_note(67)],
+            gain: 1.0,
+        })) as usize;
+
+        let mut samples = [0.0_f64; 8];
+        let mut events = Vec::new();
+        rack.process_notes_out(first, &mut samples, &[], &mut events, Context::default());
+        rack.process_notes_out(second, &mut samples, &[], &mut events, Context::default());
+
+        assert_eq!(events.len(), 1, "the list accumulated across two devices");
+    }
+
+    /// A STOCK DEVICE EMITS NOTHING, AND THE LIST SAYS SO.
+    ///
+    /// The regression this could have caused: `process_notes` now delegates to
+    /// `process_notes_out`, so a stock device must still leave the caller's
+    /// list empty rather than whatever was in it.
+    #[test]
+    fn a_stock_device_leaves_the_event_list_empty() {
+        let mut rack = DeviceRack::new();
+        let device = ronin_dsp::registry::build("hilt", 48_000.0, 128).expect("built");
+        let slot = rack.push(device) as usize;
+
+        let mut samples = [0.0_f64; 8];
+        let mut events = vec![a_note(60)];
+        rack.process_notes_out(slot, &mut samples, &[], &mut events, Context::default());
+
+        assert!(events.is_empty(), "a stock device left somebody else's notes");
+    }
+
+    #[test]
+    fn a_foreign_devices_latency_is_asked_for_rather_than_remembered() {
+        // A hosted plugin may change its latency at any time - a linear-phase
+        // mode is the ordinary case.
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 512,
+            emits: Vec::new(),
+            gain: 1.0,
+        })) as usize;
+
+        assert_eq!(rack.latency_samples(slot), 512);
+        assert!(rack.is_foreign(slot));
+    }
+
+    #[test]
+    fn the_two_kinds_share_one_slot_numbering() {
+        // `NodeKind::Device { slot }` does not know which kind it points at,
+        // so a mixed rack must number them in one sequence.
+        let mut rack = DeviceRack::new();
+        let stock = rack.push(ronin_dsp::registry::build("hilt", 48_000.0, 128).expect("built"));
+        let foreign = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: Vec::new(),
+            gain: 1.0,
+        }));
+
+        assert_eq!((stock, foreign), (0, 1));
+        assert!(!rack.is_foreign(0));
+        assert!(rack.is_foreign(1));
+        assert_eq!(rack.len(), 2);
+    }
+
+    /// A HOSTED NOTE DEVICE IN A NOTE CHAIN ACTUALLY RUNS.
+    ///
+    /// The `Domain::Note` half of the same defect. Sixteen of Ronin's own
+    /// devices once had no seam to run in; a hosted arpeggiator had one and was
+    /// still passed straight through, so the notes reaching the instrument were
+    /// the ones the arrangement sent rather than the ones the plugin made.
+    #[test]
+    fn a_foreign_note_device_in_a_chain_rewrites_the_notes() {
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: vec![a_note(72), a_note(76), a_note(79)],
+            gain: 1.0,
+        })) as usize;
+
+        let arrived = [a_note(60)];
+        let mut written = [a_note(0); ronin_dsp::device::MAX_BLOCK_NOTES];
+        let mut stream =
+            ronin_dsp::device::NoteStream::new(&arrived, &mut written, 128, Context::default());
+        rack.process_note_chain(slot, &mut stream);
+
+        let out: Vec<u8> = stream
+            .written()
+            .iter()
+            .filter_map(|note| match note.message {
+                ronin_dsp::device::NoteMessage::On { note, .. } => Some(note),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            out,
+            vec![72, 76, 79],
+            "the chain passed the arrangement's notes through instead of the plugin's"
+        );
+    }
+
+    /// ⛔ NOTHING ON THE AUDIO THREAD ALLOCATES.
+    ///
+    /// THE RULE THIS FILE EXISTS UNDER. The first draft of the foreign path
+    /// wrote `let mut events = Vec::new()` per block, which allocates the
+    /// instant a hosted device emits its first note - inside a callback with a
+    /// 2.6 ms budget. Capacity is the observable proxy: a `Vec` that never grows
+    /// never called the allocator.
+    #[test]
+    fn a_foreign_devices_note_buffer_never_grows_while_rendering() {
+        let full: Vec<_> = (0..ronin_dsp::device::MAX_BLOCK_NOTES)
+            .map(|index| a_note((index % 128) as u8))
+            .collect();
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            latency: 0,
+            emits: full,
+            gain: 1.0,
+        })) as usize;
+
+        let capacity = |rack: &DeviceRack| match &rack.devices[slot] {
+            Slot::Foreign { events, .. } => events.capacity(),
+            Slot::Stock(_) => unreachable!("pushed as foreign"),
+        };
+        let reserved = capacity(&rack);
+        assert!(
+            reserved >= ronin_dsp::device::MAX_BLOCK_NOTES,
+            "the buffer was not sized for a full block: {reserved}"
+        );
+
+        // Every path that can reach a foreign device from the audio thread.
+        let mut samples = [0.0_f64; 8];
+        rack.process(slot, &mut samples, Context::default());
+        rack.process_notes(slot, &mut samples, &[a_note(60)], Context::default());
+        let arrived = [a_note(60)];
+        let mut written = [a_note(0); ronin_dsp::device::MAX_BLOCK_NOTES];
+        let mut stream =
+            ronin_dsp::device::NoteStream::new(&arrived, &mut written, 128, Context::default());
+        rack.process_note_chain(slot, &mut stream);
+
+        assert_eq!(
+            capacity(&rack),
+            reserved,
+            "the note buffer grew, which means the audio thread called the allocator"
+        );
+    }
+
+    #[test]
+    fn a_slot_the_rack_does_not_have_emits_nothing_and_does_not_panic() {
+        let mut rack = DeviceRack::new();
+        let mut samples = [0.25_f64; 8];
+        let mut events = vec![a_note(60)];
+        rack.process_notes_out(9, &mut samples, &[], &mut events, Context::default());
+        assert_eq!(samples, [0.25_f64; 8]);
+        assert!(events.is_empty());
+    }
 
     #[test]
     fn a_rack_reports_what_is_in_it_in_order() {

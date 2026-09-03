@@ -59,7 +59,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -160,6 +160,14 @@ pub struct SandboxState {
     active: AtomicBool,
     latency: AtomicU32,
     faulted: AtomicBool,
+    /// ⛔ **The block this design runs behind**, republished on activation.
+    ///
+    /// ⚠ **Shared rather than held by the control half alone**, because both
+    /// halves now have to answer the same latency question: the control half for
+    /// the project write-back, and the VOICE for the render plan that runs it.
+    /// Two copies of one number is two answers that drift, and the drift here is
+    /// a null test that does not cancel.
+    block: AtomicU32,
 }
 
 impl Default for SandboxState {
@@ -168,6 +176,7 @@ impl Default for SandboxState {
             active: AtomicBool::new(false),
             latency: AtomicU32::new(0),
             faulted: AtomicBool::new(false),
+            block: AtomicU32::new(0),
         }
     }
 }
@@ -177,6 +186,16 @@ impl SandboxState {
     #[must_use]
     pub fn is_active(&self) -> bool {
         self.active.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **What the signal really experiences**: the plugin's own delay PLUS
+    /// the block this design runs behind.
+    ///
+    /// ⚠ Reporting only the first number is a null test that does not cancel —
+    /// see the module header.
+    #[must_use]
+    pub fn total_latency(&self) -> u32 {
+        self.latency().saturating_add(self.block.load(Ordering::Relaxed))
     }
 
     /// The latency the plugin last reported, in samples.
@@ -224,6 +243,101 @@ pub struct SandboxVoice {
     /// survives for whoever asks this half.
     fault: Option<DeviceError>,
     state: Arc<SandboxState>,
+}
+
+/// ⛔⛔ **A VOICE THE RENDER PLAN CAN HOLD WITHOUT OWNING.**
+///
+/// ▶ **This cell exists because a plan is rebuilt on every fader move.** The
+/// obvious design — move the [`SandboxVoice`] into the plan — works exactly
+/// once: the next `Mixer::to_graph_hosting` finds the voice already taken by the
+/// plan that is currently rendering, renders the plugin as a missing-plugin
+/// placeholder, and the producer's reverb disappears the first time they touch a
+/// fader. ⚠ Handing it back when the old plan is dropped does not fix it either:
+/// the old plan is retired **after** the new one is built, so the gap is
+/// structural rather than a matter of ordering.
+///
+/// ⛔ **So every plan holds an `Arc` of this and none of them owns the voice.**
+/// Rebuilding a plan clones a pointer.
+///
+/// ⚠ **`try_lock`, never `lock`, on the audio thread** — see [`Self::with`].
+/// This is the codebase's usual shape for shared engine state (`PlayerBank`,
+/// `NoteBank`) with the one difference that a plugin needs `&mut`, which a
+/// lock-free ring does not give.
+#[derive(Default)]
+pub struct VoiceCell {
+    /// ⚠ `None` before the plugin is loaded and after it is released.
+    voice: Mutex<Option<SandboxVoice>>,
+}
+
+/// ⚠ Hand-written because a `SandboxVoice` holds channel endpoints that have no
+/// useful `Debug`, and a cell printed into a crash report wants to say whether
+/// there is a plugin in it — which is the only thing a reader can act on.
+impl std::fmt::Debug for VoiceCell {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("VoiceCell")
+            .field("loaded", &self.is_loaded())
+            .finish()
+    }
+}
+
+impl VoiceCell {
+    /// An empty cell. ⛔ Off the audio thread.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            voice: Mutex::new(None),
+        }
+    }
+
+    /// ⛔ **Put a voice in.** Off the audio thread. Answers whatever was there.
+    pub fn install(&self, voice: SandboxVoice) -> Option<SandboxVoice> {
+        match self.voice.lock() {
+            Ok(mut held) => held.replace(voice),
+            // ⚠ A poisoned cell means a render panicked while holding it. The
+            // voice is not recoverable, and refusing the new one would leave the
+            // plugin permanently silent with no way back.
+            Err(poisoned) => poisoned.into_inner().replace(voice),
+        }
+    }
+
+    /// ⛔ **Take the voice out**, for a plugin being unloaded. Off the audio
+    /// thread.
+    pub fn remove(&self) -> Option<SandboxVoice> {
+        match self.voice.lock() {
+            Ok(mut held) => held.take(),
+            Err(poisoned) => poisoned.into_inner().take(),
+        }
+    }
+
+    /// Whether there is a voice in it.
+    #[must_use]
+    pub fn is_loaded(&self) -> bool {
+        match self.voice.try_lock() {
+            Ok(held) => held.is_some(),
+            // ⚠ Contended means somebody holds it, which means it is loaded.
+            Err(std::sync::TryLockError::WouldBlock) => true,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner().is_some(),
+        }
+    }
+
+    /// ⛔⛔ **RENDER THROUGH THE VOICE — THE AUDIO THREAD.**
+    ///
+    /// ⛔ **`try_lock`, and that is the whole real-time argument.** A `lock`
+    /// here would let a UI thread loading a plugin stall the audio callback,
+    /// which is a priority inversion and an audible dropout. `try_lock` cannot
+    /// block; ⚠ **`None` means "somebody is loading or unloading right now"**
+    /// and the caller answers with silence for that one block.
+    ///
+    /// ▶ **Contention is close to impossible in the steady state**: only the
+    /// audio thread renders, and the other side takes the lock only when a
+    /// plugin is being installed or removed. Two plans can hold this cell at
+    /// once — the retiring one and the live one — but only one of them is ever
+    /// rendering.
+    pub fn with<R>(&self, body: impl FnOnce(&mut SandboxVoice) -> R) -> Option<R> {
+        let mut held = self.voice.try_lock().ok()?;
+        held.as_mut().map(body)
+    }
 }
 
 impl SandboxVoice {
@@ -341,6 +455,18 @@ impl SandboxVoice {
     #[must_use]
     pub fn late_blocks(&self) -> u64 {
         self.late_blocks
+    }
+
+    /// ⛔ **What the signal really experiences through this plugin**, in frames
+    /// — the same number [`Sandbox::latency_samples`] reports, from the same
+    /// atomics.
+    ///
+    /// ⚠ **Asked while a plan is being BUILT**, not per block: the graph uses it
+    /// to size a `Delay` node, and a plugin that changes its latency gets a
+    /// fresh plan on the next republish.
+    #[must_use]
+    pub fn latency_samples(&self) -> u32 {
+        self.state.total_latency()
     }
 
     /// What both halves see.
@@ -812,6 +938,11 @@ impl Device for Sandbox {
         match self.control(&ControlRequest::Activate { activation })? {
             ControlResponse::Ok => {
                 self.block_frames = activation.max_block_frames;
+                // ⛔ Published where the VOICE can read it too — see
+                // `SandboxState::block`.
+                self.state
+                    .block
+                    .store(activation.max_block_frames, Ordering::Relaxed);
                 self.sample_rate = Some(activation.sample_rate);
                 // ⚠ **Drained on the half that owns the channel.** If the voice
                 // has been taken, the audio thread owns it and the drain
@@ -907,7 +1038,7 @@ impl Device for Sandbox {
         // ⚠ Read from the shared state, which the VOICE republishes every
         // block — a plugin may change its latency at any time, and the number
         // that matters is the one it last reported while running.
-        self.state.latency().saturating_add(self.block_frames)
+        self.state.total_latency()
     }
 
     fn bus_layout(&self) -> &BusLayout {

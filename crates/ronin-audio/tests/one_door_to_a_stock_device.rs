@@ -184,20 +184,42 @@ fn what_the_door_reported_reaches_the_compensation() {
     );
 }
 
+/// ⛔ **A file's production half with its PROSE removed.**
+///
+/// ⚠ **Doc comments describe the rule and must not break it.** The registry gate
+/// below counts how often the crate reaches for `ronin_dsp::registry`, and it
+/// once failed because a new type's doc comment said the words "by
+/// `ronin_dsp::registry` id" — which is the rule being explained, not the rule
+/// being broken. ⛔ The counting got sharper rather than the prose getting
+/// vaguer: a gate that makes people write worse comments to stay green is a gate
+/// that will be worked around.
+fn code_only(text: &str) -> String {
+    text.lines()
+        .filter(|line| {
+            let trimmed = line.trim_start();
+            !trimmed.starts_with("//")
+        })
+        .collect::<Vec<_>>()
+        .join("
+")
+}
+
 #[test]
 fn nothing_else_in_the_crate_reaches_into_the_registry() {
     // ⚠ A softer companion to the first: `find` is harmless and `build` is the
     // one that makes a thing with state. This asserts the crate does not grow a
     // habit of asking the registry questions from all over.
+    //
+    // ⛔ **Code, not comments** — see `code_only`.
     let mut mentions = 0;
     for (_, text) in every_source() {
-        mentions += production_half(&text)
+        mentions += code_only(production_half(&text))
             .matches("ronin_dsp::registry")
             .count();
     }
     assert!(mentions > 0, "the gate found no mention at all");
     assert!(
-        mentions <= 3,
+        mentions <= 1,
         "the registry is reached from {mentions} places in this crate"
     );
 }

@@ -1313,6 +1313,7 @@ version = "0.3.0"
 dependencies = [
  "ronin-app",
  "ronin-audio",
+ "ronin-dsp",
  "ronin-explorer",
  "ronin-host",
  "ronin-project",

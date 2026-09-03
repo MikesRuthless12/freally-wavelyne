@@ -33,6 +33,12 @@ ronin-app.workspace = true
 # ⚠ The engine, for the meter protocol and the transport commands.
 ronin-audio.workspace = true
 
+# ⛔ **The note and block types a hosted plugin has to be translated into and
+# out of** — see `src/hosting.rs`. ⚠ Already in the tree through `ronin-audio`;
+# naming it here is what makes `hosting.rs` able to say `ronin_dsp::device::
+# TimedNote` rather than reaching for a re-export that does not exist.
+ronin-dsp.workspace = true
+
 # The project model, for the file commands and the `.ronin` extension.
 ronin-project.workspace = true
 

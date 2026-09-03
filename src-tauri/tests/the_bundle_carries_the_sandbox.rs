@@ -30,6 +30,7 @@
 // are named rather than the lint weakened.
 use ronin_app as _;
 use ronin_audio as _;
+use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_project as _;
