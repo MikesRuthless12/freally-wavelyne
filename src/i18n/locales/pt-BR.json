@@ -718,6 +718,12 @@
     "scrollToEnd": "Leia até o fim para continuar.",
     "title": "Contrato de licença"
   },
+  "explorer": {
+    "back": "Voltar",
+    "forward": "Avançar",
+    "categories": "Categorias",
+    "location": "Local"
+  },
   "folders": {
     "filter": "Filtrar esta pasta",
     "noMatch": "Nada aqui corresponde a “{{filter}}”.",
@@ -727,6 +733,7 @@
     "pickWhy": "Escolha uma pasta de samples para navegar.",
     "removeHow": "Clique com o botão direito numa pasta, ou pressione Delete, para parar de navegá-la.",
     "title": "Pastas",
+    "unavailable": "Indisponível",
     "up": "Acima"
   },
   "hints": {

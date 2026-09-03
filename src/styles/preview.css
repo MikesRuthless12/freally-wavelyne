@@ -77,47 +77,6 @@
 }
 
 /* ⛔ **The arrows, above everything.** */
-.ronin-browser-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1, 0.25rem);
-}
-
-.ronin-browser-arrow {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: var(--text-small, 0.8125rem);
-  min-height: 1.5rem;
-  min-width: 1.5rem;
-  padding: 0;
-}
-
-.ronin-browser-arrow:disabled {
-  color: var(--color-text-3);
-  cursor: default;
-  opacity: 0.5;
-}
-
-.ronin-browser-where {
-  /*
-   * ⛔ **It takes the rest of the row.** ⚠ `§ F-35: the seamless stretch`
-   * measures the gap between a `data-fluid-row`'s LAST child and the row's
-   * trailing edge, at eight widths. A label that sits at its text width leaves
-   * that whole gap empty — 129 px at 1280, and more as the window grows.
-   * ⚠ `min-width: 0` with it, or `text-overflow: ellipsis` never triggers:
-   * a flex item will not shrink below its content without it.
-   */
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--color-text-2);
-  font-size: var(--text-small, 0.8125rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .ronin-browser-list {
   display: flex;
@@ -488,3 +447,96 @@
 .ronin-browser-list li:has(.ronin-browser-add-device) .ronin-browser-row:hover {
   background: none;
 }
+
+/*
+  ⛔⛔ **EXP-03 — ONE SCROLLER, CATEGORIES THEN FOLDERS.**
+
+  `docs/build-explorer-prompts.md` § 3: *"Deliberately not two panes with their
+  own scrollbars. Two would each take half the rail, which caps the category
+  list at a height that cannot show its own names."*
+*/
+.ronin-browser-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
+  ⚠ **Sticky, because two lists share one scroller.** An unlabelled row of
+  folder names halfway down otherwise reads as more categories.
+
+  ⚠ The background is opaque on purpose — a translucent sticky heading lets the
+  rows it is pinned over show through it as it scrolls.
+*/
+.ronin-browser-heading {
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--text-micro, 0.6875rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 0;
+  padding: 0.35rem 0.3rem 0.2rem;
+  position: sticky;
+  text-transform: uppercase;
+  top: 0;
+  z-index: 1;
+}
+
+/*
+  ⛔ **A category name is NEVER clipped** — § 3, *"I want to ensure that you can
+  always read the Instrument categories."*
+
+  ⚠ This overrides `.ronin-browser-name`'s ellipsis, which is right for a file
+  in a folder of thousands and wrong for one of five permanent destinations. The
+  name wraps and the row grows; the count and chevron give way, never the name.
+*/
+.ronin-browser-name-full {
+  flex: 1 1 auto;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/*
+  ⚠ **The count, and it never squeezes the name.** `flex: 0 0 auto` so a long
+  category name takes the room instead.
+*/
+.ronin-browser-count {
+  color: var(--color-text-2);
+  flex: 0 0 auto;
+  font-size: var(--text-micro, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  ⛔ **A folder whose drive is unplugged** — § 3, *"keeps its place and is
+  marked, never removed."*
+
+  ⚠ **The mark is a word; this only tints it.** Colour alone would say
+  "unavailable" to everyone who can see the colour and to nobody else.
+*/
+.ronin-browser-unavailable {
+  color: var(--color-text-2);
+  flex: 0 0 auto;
+  font-size: var(--text-micro, 0.6875rem);
+  font-style: italic;
+}
+.ronin-browser-row[data-available='false'] .ronin-browser-name {
+  color: var(--color-text-2);
+}
+
+/*
+  ⛔⛔ **THE BROWSER'S OWN NAV BAR IS GONE — `.ronin-browser-nav`,
+  `-arrow`, `-arrow:disabled` and `-where` were deleted 2026-09-02.**
+
+  ▶ They styled three hand-rolled controls that stood where EXP-02's
+  `LocationBar` belonged. That component had shipped with no importer but its own
+  test, so the product drew an older second copy of the same idea. The real one
+  is styled by `.ronin-explorer-*` in `explorer.css`.
+
+  ⚠ **`classes.defined` is what found them**, on the run after the JSX was
+  deleted — a declared class nothing uses is the CSS half of this project's
+  signature defect, and the gate says so within one run.
+*/

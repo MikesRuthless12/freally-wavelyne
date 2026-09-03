@@ -34,6 +34,8 @@ import {
   usePreview,
 } from '../../state/preview';
 import { useMixer } from '../../state/seam';
+import { LocationBar } from './LocationBar';
+import { current } from './navigation';
 
 /**
  * ⛔ **What each format is called**, never translated — `VST3` and `CLAP` are
@@ -89,13 +91,14 @@ function PitchModMark({ label }: { label: string }) {
 }
 
 export function Browser() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const home = useBrowser((store) => store.home);
-  const view = useBrowser((store) => store.view);
+  const history = useBrowser((store) => store.history);
   const devices = useBrowser((store) => store.devices);
   const listing = useBrowser((store) => store.listing);
-  const back = useBrowser((store) => store.back);
-  const forward = useBrowser((store) => store.forward);
+  // ⚠ **Derived, never a second field.** § 2's closing rule — a `view` stored
+  // beside the cursor is the value that can disagree with it.
+  const view = current(history);
   const filter = usePreview((store) => store.filter);
   const pitchMod = usePreview((store) => store.pitchMod);
 
@@ -132,11 +135,33 @@ export function Browser() {
     void refreshHome();
   }, []);
 
-  const canBack = back.length > 0;
-  const canForward = forward.length > 0 || (view.kind === 'home' && home.roots.length > 0);
+  /**
+   * ⛔⛔ **ALPHABETICAL, AND SORTED ON THE NAME A PRODUCER ACTUALLY READS.**
+   *
+   * ▶ Owner instruction, 2026-08-29: the categories go *"in alphabetical
+   * order"*. ⚠ `Place::ALL` in `preview.rs` is **not** that order — its own
+   * comment says it is *"the order Ableton draws them"*, instruments first. The
+   * roster owns which places exist; the screen owns how they are arranged.
+   *
+   * ⛔ **Sorted by the LOCALISED label, not by the key.** This ships in eighteen
+   * languages, and `audioEffects` sorting before `instruments` is meaningless in
+   * a catalogue where they are called *Effets audio* and *Instruments*. § 9
+   * gate 11 wants a category to land *in its alphabetical place* — and whose
+   * alphabet is only answerable after translation.
+   *
+   * ⚠ **`localeCompare` with the active language**, so Swedish puts *Ö* where
+   * Swedish puts it. A raw `<` comparison is ASCII order wearing a disguise.
+   */
+  const places = useMemo(
+    () =>
+      [...home.places].sort((a, b) =>
+        t(a.labelKey).localeCompare(t(b.labelKey), i18n.language, { sensitivity: 'base' }),
+      ),
+    [home.places, t, i18n.language],
+  );
 
   const where =
-    view.kind === 'home'
+    view.kind === 'categories'
       ? t('browser.categories')
       : view.kind === 'place'
         ? t(home.places.find((row) => row.place === view.place)?.labelKey ?? 'browser.categories')
@@ -172,41 +197,43 @@ export function Browser() {
 
   return (
     <section className="ronin-browser" data-testid="browser" aria-label={t('browser.title')}>
-      {/* ⛔ **The arrows, above everything.** */}
-      <header className="ronin-browser-nav" data-fluid-row aria-label={t('browser.title')}>
-        <button
-          type="button"
-          className="ronin-browser-arrow"
-          data-testid="browser-back"
-          disabled={!canBack}
-          aria-label={t('browser.back')}
-          title={t('browser.back')}
-          data-hint={t('hints.browserBack')}
-          onClick={() => void goBack()}
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          className="ronin-browser-arrow"
-          data-testid="browser-forward"
-          disabled={!canForward}
-          aria-label={t('browser.forward')}
-          title={t('browser.forward')}
-          data-hint={t('hints.browserForward')}
-          onClick={() => void goForward()}
-        >
-          →
-        </button>
-        <span className="ronin-browser-where" data-testid="browser-where">
-          {where}
-        </span>
-      </header>
+      {/*
+        ⛔⛔ **EXP-02's LOCATION BAR, FINALLY RENDERED.**
 
-      {view.kind === 'home' ? (
-        <>
+        ▶ This was three hand-rolled controls — two arrows and a `<span>` — sitting
+        exactly where `LocationBar` belonged. That component shipped green with no
+        importer but its own test, so the product drew a second, older copy of the
+        same idea: except this copy put **both arrows first and the name last**,
+        against § 2 rule 6, and its readout was **not a live region** — so every
+        navigation was silent to a screen reader.
+
+        ⚠ **Deleting the copy is the fix.** Keeping both and syncing them by hand
+        is how the two came to disagree in the first place.
+      */}
+      <LocationBar
+        history={history}
+        name={where}
+        onBack={() => void goBack()}
+        onForward={() => void goForward()}
+      />
+
+      {view.kind === 'categories' ? (
+        /*
+          ⛔⛔ **ONE SCROLLER, CATEGORIES FIRST — § 3, and it is deliberate.**
+          Two panes with their own scrollbars would each take half the rail, which
+          caps the category list at a height that cannot show its own names — the
+          exact thing the owner asked to be sure of. One scroller lets the
+          categories take the room they need and puts the folders below them.
+        */
+        <div className="ronin-browser-scroll" data-testid="browser-categories">
+          {/*
+            ⚠ **Sticky headings, because two lists share one scroller.** Without
+            them an unlabelled row of folder names halfway down reads as more
+            categories.
+          */}
+          <h3 className="ronin-browser-heading">{t('explorer.categories')}</h3>
           <ul className="ronin-browser-list" data-testid="browser-places">
-            {home.places.map((row) => (
+            {places.map((row) => (
               <li key={row.place}>
                 <button
                   type="button"
@@ -214,7 +241,24 @@ export function Browser() {
                   data-testid={`browser-place-${row.place}`}
                   onClick={() => void go({ kind: 'place', place: row.place })}
                 >
-                  <span className="ronin-browser-name">{t(row.labelKey)}</span>
+                  {/*
+                    ⛔ **`-full` does not clip.** *"I want to ensure that you can
+                    always read the Instrument categories."* The name takes the
+                    width it needs and the decoration gives way — the plain
+                    `ronin-browser-name` ellipses, which is right for a file and
+                    wrong for one of five permanent destinations.
+                  */}
+                  <span className="ronin-browser-name ronin-browser-name-full">
+                    {t(row.labelKey)}
+                  </span>
+                  {/*
+                    ⚠ **Counted, never a constant.** `PlaceRow.count` is
+                    `devices_in(place).len()` in `preview.rs` — a browser count
+                    that drifts from the roster is the 132,192-preset claim again.
+                  */}
+                  <span className="ronin-browser-count" data-testid="browser-place-count">
+                    {row.count}
+                  </span>
                   <span className="ronin-browser-chevron" aria-hidden="true">
                     ›
                   </span>
@@ -222,6 +266,8 @@ export function Browser() {
               </li>
             ))}
           </ul>
+
+          <h3 className="ronin-browser-heading">{t('folders.title')}</h3>
 
           {/* ⛔ **Add folder, then the folders by NAME below it.** */}
           <button
@@ -241,6 +287,18 @@ export function Browser() {
                   type="button"
                   className="ronin-browser-row"
                   data-testid="browser-root"
+                  // ⛔⛔ **MARKED WHEN THE DRIVE IS GONE, NEVER REMOVED.**
+                  //
+                  // ▶ § 3: *"A folder whose drive is unplugged keeps its place
+                  // and is marked, never removed."* ⚠ A producer who unplugged
+                  // their sample disk has not left the library, and a row that
+                  // silently vanished would look exactly like one that was lost.
+                  //
+                  // ⚠ **`data-available`, not a disabled button.** The row still
+                  // takes Delete and right-click, because *forgetting* an
+                  // unplugged folder is a thing a producer legitimately wants to
+                  // do — and a disabled control cannot be right-clicked.
+                  data-available={root.available}
                   // ⚠ The path on the tooltip, for two folders sharing a name.
                   // The row itself shows the name only.
                   title={root.path}
@@ -260,6 +318,16 @@ export function Browser() {
                   }}
                 >
                   <span className="ronin-browser-name">{root.name}</span>
+                  {/*
+                    ⚠ **A word, not only a colour.** Greying the row would say
+                    "unavailable" to everyone who can see the grey and to nobody
+                    else — and the folder's own name is the thing next to it.
+                  */}
+                  {root.available ? null : (
+                    <span className="ronin-browser-unavailable" data-testid="browser-root-gone">
+                      {t('folders.unavailable')}
+                    </span>
+                  )}
                   <span className="ronin-browser-chevron" aria-hidden="true">
                     ›
                   </span>
@@ -270,7 +338,7 @@ export function Browser() {
           <p className="ronin-browser-note">
             {home.roots.length > 0 ? t('folders.removeHow') : t('folders.none')}
           </p>
-        </>
+        </div>
       ) : view.kind === 'place' && view.place === 'drumPacks' ? (
         /* ⛔⛔ **THE DRUM PACKS** — owner instruction, 2026-09-02: *"don't forget
            the 'Drum Packs' and 'Drum One Shots' libraries that 'Freally MIDI

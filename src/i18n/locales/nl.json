@@ -718,6 +718,12 @@
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
     "title": "Licentieovereenkomst"
   },
+  "explorer": {
+    "back": "Terug",
+    "forward": "Vooruit",
+    "categories": "Categorieën",
+    "location": "Locatie"
+  },
   "folders": {
     "filter": "Deze map filteren",
     "noMatch": "Hier komt niets overeen met “{{filter}}”.",
@@ -727,6 +733,7 @@
     "pickWhy": "Kies een map met samples om door te bladeren.",
     "removeHow": "Rechtsklik op een map, of druk op Delete, om hem niet meer te doorbladeren.",
     "title": "Mappen",
+    "unavailable": "Niet beschikbaar",
     "up": "Omhoog"
   },
   "hints": {

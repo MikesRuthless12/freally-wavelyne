@@ -718,6 +718,12 @@
     "scrollToEnd": "Lee hasta el final para continuar.",
     "title": "Acuerdo de licencia"
   },
+  "explorer": {
+    "back": "Atrás",
+    "forward": "Adelante",
+    "categories": "Categorías",
+    "location": "Ubicación"
+  },
   "folders": {
     "filter": "Filtrar esta carpeta",
     "noMatch": "Aquí no hay nada que coincida con «{{filter}}».",
@@ -727,6 +733,7 @@
     "pickWhy": "Elige una carpeta de samples para explorar.",
     "removeHow": "Clic derecho en una carpeta, o pulsa Supr, para dejar de explorarla.",
     "title": "Carpetas",
+    "unavailable": "No disponible",
     "up": "Subir"
   },
   "hints": {

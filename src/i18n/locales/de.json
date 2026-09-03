@@ -718,6 +718,12 @@
     "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
     "title": "Lizenzvereinbarung"
   },
+  "explorer": {
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "categories": "Kategorien",
+    "location": "Ort"
+  },
   "folders": {
     "filter": "Diesen Ordner filtern",
     "noMatch": "Hier passt nichts zu „{{filter}}“.",
@@ -727,6 +733,7 @@
     "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
     "removeHow": "Rechtsklick auf einen Ordner oder Entf drücken, um ihn nicht mehr zu durchsuchen.",
     "title": "Ordner",
+    "unavailable": "Nicht verfügbar",
     "up": "Nach oben"
   },
   "hints": {

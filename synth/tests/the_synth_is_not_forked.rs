@@ -89,11 +89,38 @@ fn this_crate_is_the_upstream_byte_for_byte() {
         "the module list has diverged from the upstream"
     );
 
+    // ⛔⛔ **COMPARED WITHOUT CARRIAGE RETURNS, AND THAT IS NOT A LOOPHOLE.**
+    //
+    // ▶ This gate reads **raw bytes out of two working trees**, and a working
+    // tree's line endings are not a fact about the source — they are a fact
+    // about how that particular checkout happened. Both repositories set
+    // `* text=auto eol=lf`, so a fresh checkout of either is LF; but a file that
+    // was *copied* into place rather than checked out keeps whatever the copy
+    // had, and stays that way until something touches it.
+    //
+    // ⚠ **It cost a whole red `ci:local` to find that out.** The gate reported
+    // `drummachine.rs`, `modal.rs` and `wind.rs` as FORKED; all three were
+    // byte-identical after normalisation, `git diff` was empty, and `git add`
+    // staged nothing. The "fork" was three files that had been CRLF in this
+    // working tree since they were imported. ⛔ Worse than the wasted time: the
+    // gate would have **passed on a CI runner**, where both trees are fresh
+    // checkouts — so it failed only on the one machine that could act on it,
+    // which is the wrong way round for a gate to be wrong.
+    //
+    // ⚠ **What this still catches is everything it was written for**: a
+    // changed constant, an added branch, a deleted function. What it no longer
+    // reports is a difference no compiler and no listener could ever hear.
+    fn normalised(path: &Path) -> Vec<u8> {
+        fs::read(path)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|b| *b != b'\r')
+            .collect()
+    }
+
     let mut differing = Vec::new();
     for name in &mine {
-        let here = fs::read(ours.join(name)).unwrap_or_default();
-        let there = fs::read(upstream.join(name)).unwrap_or_default();
-        if here != there {
+        if normalised(&ours.join(name)) != normalised(&upstream.join(name)) {
             differing.push(name.clone());
         }
     }

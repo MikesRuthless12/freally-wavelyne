@@ -718,6 +718,12 @@
     "scrollToEnd": "Read to the end to continue.",
     "title": "Licence agreement"
   },
+  "explorer": {
+    "back": "Back",
+    "forward": "Forward",
+    "categories": "Categories",
+    "location": "Location"
+  },
   "folders": {
     "filter": "Filter this folder",
     "noMatch": "Nothing here matches “{{filter}}”.",
@@ -727,6 +733,7 @@
     "pickWhy": "Pick a folder of samples to browse.",
     "removeHow": "Right-click a folder, or press Delete, to stop browsing it.",
     "title": "Folders",
+    "unavailable": "Unavailable",
     "up": "Up"
   },
   "hints": {

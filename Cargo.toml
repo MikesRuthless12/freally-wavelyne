@@ -9,7 +9,6 @@
 resolver = "2"
 members = [
   "src-tauri",
-  "engine",
   "synth",
   "factory",
   "crates/ronin-app",

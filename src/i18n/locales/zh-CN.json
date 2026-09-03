@@ -718,6 +718,12 @@
     "scrollToEnd": "请读到最后再继续。",
     "title": "许可协议"
   },
+  "explorer": {
+    "back": "后退",
+    "forward": "前进",
+    "categories": "类别",
+    "location": "位置"
+  },
   "folders": {
     "filter": "筛选此文件夹",
     "noMatch": "这里没有与“{{filter}}”匹配的内容。",
@@ -727,6 +733,7 @@
     "pickWhy": "选择一个要浏览的采样文件夹。",
     "removeHow": "右键点击文件夹，或按 Delete，停止浏览它。",
     "title": "文件夹",
+    "unavailable": "不可用",
     "up": "向上"
   },
   "hints": {

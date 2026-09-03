@@ -718,6 +718,12 @@
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
     "title": "Umowa licencyjna"
   },
+  "explorer": {
+    "back": "Wstecz",
+    "forward": "Dalej",
+    "categories": "Kategorie",
+    "location": "Lokalizacja"
+  },
   "folders": {
     "filter": "Filtruj ten folder",
     "noMatch": "Nic tutaj nie pasuje do „{{filter}}”.",
@@ -727,6 +733,7 @@
     "pickWhy": "Wybierz folder z samplami do przeglądania.",
     "removeHow": "Kliknij folder prawym przyciskiem lub naciśnij Delete, aby przestać go przeglądać.",
     "title": "Foldery",
+    "unavailable": "Niedostępny",
     "up": "W górę"
   },
   "hints": {
