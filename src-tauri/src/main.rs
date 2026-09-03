@@ -1784,6 +1784,62 @@ fn mixer_set_input(
     Ok(state)
 }
 
+/// ⛔⛔ **POINTS A TRACK AT ANOTHER TRACK'S PLUGIN OUTPUT** — TASK-088C.
+///
+/// What Live draws as **"MIDI From → track → Plug-in Output"**. ▶ A plugin that
+/// generates notes — an arpeggiator, a chord device, Freally MIDI Master — had
+/// its output drained, encoded, sent across the process boundary and decoded,
+/// and then dropped, because nothing could name a destination for it.
+///
+/// ⚠ **A whole-track replace**, exactly as `mixer_set_input` is and for the same
+/// reason: the routing is a compound field and `TrackField` is deliberately only
+/// the scalars that get dragged.
+///
+/// ⛔ **A cycle is refused by the ENGINE**, not here. `Mixer::to_graph_hosting`
+/// runs one topological sort over audio routing and note routing together, and
+/// a second check in this command is how the two would one day disagree about
+/// the same session. ⚠ What a producer sees is the plan failing to build, which
+/// `commit_and_reproject` already reports.
+///
+/// # Errors
+/// When either track is not in the project.
+#[tauri::command]
+fn mixer_set_notes_from(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    source: Option<String>,
+) -> Result<ronin_app::SeamState, String> {
+    let id = parse_track(&track)?;
+    // ⚠ Parsed before the session is borrowed, so a malformed id is a message
+    // rather than a half-applied gesture.
+    let source = match source {
+        Some(source) => Some(parse_track(&source)?),
+        None => None,
+    };
+    // ⛔ **A track cannot take its own notes.** The engine would refuse it as a
+    // cycle, but the refusal a producer would see is "the plan did not build",
+    // which says nothing about what they just did.
+    if source == Some(id) {
+        return Err("a track cannot take its notes from itself".to_owned());
+    }
+    let gesture = with_session(&project, |session| {
+        // ⚠ Both must exist. A route to a track that is gone is silence in the
+        // engine — which is right for a FILE, and wrong for a gesture somebody
+        // just made.
+        if let Some(source) = source {
+            session.project().track(source)?;
+        }
+        session.project().track(id).map(|found| {
+            let mut replacement = found.clone();
+            replacement.input.notes_from = source;
+            ronin_project::ops::replace_track(replacement)
+        })
+    })?
+    .ok_or_else(|| "there is no such track".to_owned())?;
+    commit_and_reproject(&audio, &project, gesture)
+}
+
 /// Opens a take and starts draining the ring into it.
 ///
 /// ⛔ **It fails HERE if the folder is unwritable**, before a note is played —
@@ -5789,6 +5845,7 @@ fn main() {
             mixer_press_solo,
             mixer_set_monitor,
             mixer_set_input,
+            mixer_set_notes_from,
             arrangement_state,
             arrangement_clips,
             arrangement_edit,

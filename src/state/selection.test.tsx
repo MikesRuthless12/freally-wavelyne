@@ -70,6 +70,7 @@ function strip(overrides: Partial<Strip> = {}): Strip {
     armed: false,
     monitor: false,
     input: null,
+    notesFrom: null,
     meter: 0,
     ...overrides,
   };

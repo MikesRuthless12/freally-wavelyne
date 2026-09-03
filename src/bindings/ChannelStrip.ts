@@ -92,4 +92,13 @@ monitor: boolean,
  * many armed tracks needs the taps carried in the render plan, which is
  * TASK-059's territory. Arming a second strip disarms the first.
  */
-armed: boolean, };
+armed: boolean, 
+/**
+ * ⛔⛔ **WHICH TRACK'S PLUGIN OUTPUT THIS ONE ALSO PLAYS** — TASK-088C,
+ * and what Live draws as **"MIDI From"**.
+ *
+ * ⚠ **A `TrackId` as a string**, like [`Self::parent_id`], because the
+ * front end names tracks that way everywhere. `None` is the ordinary case:
+ * the track plays its own clips and nobody else's.
+ */
+notesFrom: string | null, };

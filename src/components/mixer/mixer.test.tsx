@@ -83,6 +83,7 @@ function strip(overrides: Partial<Strip> = {}): Strip {
     audible: true,
     meter: null,
     input: null,
+    notesFrom: null,
     monitor: false,
     armed: false,
     ...overrides,
@@ -470,6 +471,71 @@ describe('the recording controls on a strip', () => {
     expect(callBackend).toHaveBeenCalledWith('mixer_set_input', { track: TRACK_A, input: null });
   });
 
+  // ── ⛔⛔ "MIDI From" — TASK-088C ──────────────────────────────────────────
+
+  it('offers every other track as a note source, and never itself', () => {
+    // ⛔ **A track taking its own notes is a CYCLE.** The engine refuses it,
+    // but the refusal a producer would see is "the plan did not build", which
+    // says nothing about what they just did — so the picker never offers it.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Arp' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Piano' }),
+    ]);
+
+    const picker = screen.getByTestId<HTMLSelectElement>('strip-notes-from-2');
+    const offered = Array.from(picker.options).map((option) => option.textContent);
+    expect(offered).toContain('Arp');
+    expect(offered).not.toContain('Piano');
+  });
+
+  it('routes a track to the plugin output of another track', async () => {
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Arp' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Piano' }),
+    ]);
+
+    fireEvent.change(screen.getByTestId('strip-notes-from-2'), {
+      target: { value: TRACK_A },
+    });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_set_notes_from', {
+        track: TRACK_B,
+        source: TRACK_A,
+      });
+    });
+  });
+
+  it('lets a route be undone', async () => {
+    // ⚠ A picker you cannot back out of is a trap.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Arp' }),
+      strip({ id: 2, trackId: TRACK_B, name: 'Piano', notesFrom: TRACK_A }),
+    ]);
+
+    const picker = screen.getByTestId<HTMLSelectElement>('strip-notes-from-2');
+    // ⛔ The presence half: it shows the route that exists before it clears it.
+    expect(picker.value).toBe(TRACK_A);
+
+    fireEvent.change(picker, { target: { value: '' } });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_set_notes_from', {
+        track: TRACK_B,
+        source: null,
+      });
+    });
+  });
+
+  it('hides the picker when there is nowhere to route from', () => {
+    // ⚠ A rack with one track has no other track to take notes from, and a
+    // picker whose only entry is "None" is a control that does nothing.
+    render(<MixerRack />);
+    seed([strip({ id: 1, trackId: TRACK_A, name: 'Arp' })]);
+    expect(screen.queryByTestId('strip-notes-from-1')).toBeNull();
+  });
+
   it('gives the master no arm, no monitor and no input', () => {
     // ⛔ Everything reaches the master through the rack. Patching a device
     // input straight to it would bypass every strip and fader above it.
@@ -478,5 +544,8 @@ describe('the recording controls on a strip', () => {
     expect(screen.queryByTestId('strip-arm-9')).toBeNull();
     expect(screen.queryByTestId('strip-monitor-9')).toBeNull();
     expect(screen.queryByTestId('strip-input-9')).toBeNull();
+    // ⛔ And no note routing: the master has no `Track` behind it and takes
+    // nobody's notes.
+    expect(screen.queryByTestId('strip-notes-from-9')).toBeNull();
   });
 });

@@ -311,6 +311,21 @@ pub struct Channel {
     pub mute: bool,
     /// Lit by its own button. ⚠ Whether it is *heard* is [`Mixer::audible`].
     pub solo: bool,
+    /// ⛔⛔ **TAKE THIS CHANNEL'S NOTES FROM ANOTHER CHANNEL'S PLUGIN OUTPUT**
+    /// — TASK-088C, and what Live calls **"MIDI From → track → Plug-in
+    /// Output"**.
+    ///
+    /// ▶ **This is the consumer a whole four-stage pipeline was missing.** A
+    /// note-emitting plugin's output was drained, encoded, sent across the pipe
+    /// and decoded, and then dropped, because nothing in the engine had anywhere
+    /// to put it.
+    ///
+    /// ⚠ **Additive.** The channel still plays its own clips; the routed notes
+    /// arrive alongside them. See [`crate::project`]'s field of the same name.
+    ///
+    /// ⛔ **A cycle is refused** by [`Mixer::build_order`], exactly as an audio
+    /// routing cycle is and in the same pass.
+    pub notes_from: Option<ChannelId>,
     /// Which device-input channel this track captures, if any.
     ///
     /// ⚠ **Choosing an input is not the same as hearing it.** This is the
@@ -414,6 +429,7 @@ impl Channel {
             pan: 0.0,
             mute: false,
             solo: false,
+            notes_from: None,
             input: None,
             monitor: false,
             armed: false,
@@ -524,6 +540,7 @@ impl Mixer {
                 pan: 0.0,
                 mute: false,
                 solo: false,
+                notes_from: None,
                 input: None,
                 monitor: false,
                 armed: false,
@@ -581,6 +598,7 @@ impl Mixer {
             pan: 0.0,
             mute: false,
             solo: false,
+            notes_from: None,
             input: None,
             monitor: false,
             armed: false,
@@ -908,6 +926,24 @@ impl Mixer {
             for send in &channel.sends {
                 feed(send.to);
             }
+            // ⛔⛔ **AND A NOTE ROUTE IS AN ORDERING CONSTRAINT TOO** —
+            // TASK-088C. A channel reading another's plugin output must be
+            // built after it, or the bus it reads is last block's.
+            //
+            // ⚠ **The edge points the other way round**, because the *reader*
+            // names the source rather than the source naming its readers: this
+            // channel depends on `notes_from`, so `notes_from` must come first.
+            //
+            // ▶ **The cycle check comes free.** Two tracks each taking the
+            // other's notes leaves both with a non-zero in-degree, and
+            // `to_graph` reports `BuildError::Cycle` rather than choosing an
+            // order and rendering one of them a block late for ever.
+            if let Some(source) = channel.notes_from {
+                if let Some(source) = self.index_of(source) {
+                    consumers[source].push(index);
+                    indegree[index] += 1;
+                }
+            }
         }
 
         let mut ready: std::collections::VecDeque<usize> =
@@ -1008,6 +1044,32 @@ impl Mixer {
         voices: &mut dyn Voices,
     ) -> Result<RenderPlan, BuildError> {
         let mut builder = GraphBuilder::new();
+
+        // ⛔⛔ **A NOTE BUS PER CHANNEL SOMEBODY ACTUALLY READS** — TASK-088C.
+        //
+        // ⚠ **Assigned before the walk**, because a bus index has to be known
+        // when the READER's node is built, and the reader may come first in the
+        // channel list even though `build_order` puts it second.
+        //
+        // ⛔ **Only sources get one.** A bus is `MAX_BLOCK_NOTES` notes, the
+        // mixer is deliberately unbounded (FR-013), and in nearly every session
+        // this map is empty — so a bus per channel would be an allocation per
+        // strip to serve a feature almost nobody has switched on.
+        let mut bus_of: Vec<Option<u32>> = vec![None; self.channels.len()];
+        let mut buses = 0_u32;
+        for channel in &self.channels {
+            let Some(source) = channel.notes_from else {
+                continue;
+            };
+            let Some(source) = self.index_of(source) else {
+                continue;
+            };
+            if bus_of[source].is_none() {
+                bus_of[source] = Some(buses);
+                buses += 1;
+            }
+        }
+        builder.reserve_note_buses(buses as usize);
 
         let Some(order) = self.build_order() else {
             return Err(BuildError::Cycle(
@@ -1139,7 +1201,7 @@ impl Mixer {
                     .iter()
                     .filter_map(|slot| Self::built(slot, voices))
                     .collect();
-                let (node, latency) = builder.add_instrument_with_notes(
+                let (node, latency) = builder.add_instrument_routed(
                     slot,
                     channel
                         .instrument
@@ -1152,6 +1214,16 @@ impl Mixer {
                     // about.** The index is the channel's own, exactly as the
                     // meter slot is — one number meaning one strip everywhere.
                     channel_index,
+                    // ⛔ **Where this track publishes its plugin output**, if
+                    // anybody is listening — TASK-088C.
+                    bus_of[index],
+                    // ⛔ **And whose it plays.** ⚠ `and_then` rather than
+                    // `map`: a route to a channel that has been deleted is a
+                    // route to nothing, which is silence rather than a panic.
+                    channel
+                        .notes_from
+                        .and_then(|source| self.index_of(source))
+                        .and_then(|source| bus_of[source]),
                 );
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than

@@ -248,6 +248,24 @@ pub enum NodeKind {
         /// note-on read ahead, and a note device that will one day follow the
         /// chord track needs to know whose chord track.
         channel: u32,
+        /// ⛔⛔ **WHERE THIS TRACK'S PLUGIN OUTPUT IS PUBLISHED** — TASK-088C.
+        ///
+        /// ⚠ **`None` for nearly every track**, because a bus costs
+        /// `MAX_BLOCK_NOTES` notes and is only worth having when somebody is
+        /// listening. `Mixer::to_graph_hosting` allocates one only for a channel
+        /// another channel names.
+        ///
+        /// ▶ What is published is what leaves the note chain **and** what the
+        /// instrument emitted — which together are what a producer means by
+        /// "that track's output", and what Live's *"Plug-in Output"* gives them.
+        emits_to: Option<u32>,
+        /// ⛔⛔ **WHOSE PLUGIN OUTPUT THIS TRACK ALSO PLAYS** — TASK-088C.
+        ///
+        /// ⚠ **Additive**: these notes arrive alongside the track's own clips,
+        /// not instead of them. ⛔ The source channel is guaranteed to have
+        /// rendered already — `Mixer::build_order` makes the route an ordering
+        /// edge — so the bus holds THIS block's notes rather than last one's.
+        notes_from: Option<u32>,
     },
     /// ⛔ **Holds its input back by a whole number of frames** — TASK-072.
     ///
@@ -429,6 +447,12 @@ pub struct GraphBuilder {
     /// ⛔ **Every note device, flat**, with each instrument naming a range —
     /// see `NodeKind::Instrument::note_chain`.
     note_chain: Vec<u32>,
+    /// ⛔⛔ **HOW MANY NOTE BUSES THIS PLAN CARRIES** — TASK-088C.
+    ///
+    /// ⚠ **One per channel that another channel actually reads**, not one per
+    /// channel. A bus is `MAX_BLOCK_NOTES` notes, the mixer is deliberately
+    /// unbounded (FR-013), and in nearly every session the answer here is zero.
+    note_buses: usize,
 }
 
 /// ⛔ **One device to put in the rack**, of either kind.
@@ -490,6 +514,15 @@ impl GraphBuilder {
     #[must_use]
     pub fn delay_count(&self) -> usize {
         self.delays.len()
+    }
+
+    /// ⛔ **Reserve `count` note buses** — TASK-088C. Off the audio thread.
+    ///
+    /// ⚠ Called once, before the channels are walked, because a bus index has to
+    /// be known when the *reader* is built and the reader may come first in the
+    /// source order even though it comes second in the render order.
+    pub const fn reserve_note_buses(&mut self, count: usize) {
+        self.note_buses = count;
     }
 
     /// ⛔⛔ **THE ONE DOOR TO A STOCK DEVICE IN THE GRAPH.**
@@ -652,6 +685,34 @@ impl GraphBuilder {
         max_block: usize,
         channel: u32,
     ) -> (NodeId, u32) {
+        self.add_instrument_routed(
+            slot,
+            instrument,
+            notes,
+            sample_rate,
+            max_block,
+            channel,
+            None,
+            None,
+        )
+    }
+
+    /// ⛔⛔ **THE SAME, WITH NOTE ROUTING** — TASK-088C.
+    ///
+    /// `emits_to` publishes this track's plugin output on a bus; `notes_from`
+    /// plays another track's. ▶ See [`NodeKind::Instrument::emits_to`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_instrument_routed(
+        &mut self,
+        slot: u32,
+        instrument: Option<Built<'_>>,
+        notes: Vec<Built<'_>>,
+        sample_rate: f64,
+        max_block: usize,
+        channel: u32,
+        emits_to: Option<u32>,
+        notes_from: Option<u32>,
+    ) -> (NodeId, u32) {
         #[allow(clippy::cast_possible_truncation)]
         let start = self.note_chain.len() as u32;
         for note in notes {
@@ -679,6 +740,8 @@ impl GraphBuilder {
                     device,
                     note_chain: (start, length),
                     channel,
+                    emits_to,
+                    notes_from,
                 },
                 &[],
             ),
@@ -865,6 +928,16 @@ impl GraphBuilder {
             // what a drain can take at once, and the rest waits for the next
             // span rather than being dropped.
             note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            // ⛔ **Both sized here**, on the thread that is allowed to allocate.
+            note_bus: vec![
+                ronin_dsp::device::TimedNote {
+                    frame: 0,
+                    message: ronin_dsp::device::NoteMessage::AllOff,
+                };
+                self.note_buses * MAX_BLOCK_NOTES
+            ],
+            note_bus_len: vec![0; self.note_buses],
+            emitted: Vec::with_capacity(MAX_BLOCK_NOTES),
             note_chain: core::mem::take(&mut self.note_chain).into_boxed_slice(),
             note_pair: vec![
                 ronin_dsp::device::TimedNote {
@@ -1076,6 +1149,29 @@ pub struct RenderPlan {
     /// ⚠ Counted rather than hidden, exactly as an underrun is: an arpeggiator
     /// that quietly loses a chord is a defect a producer finds a week later.
     note_overflows: std::sync::atomic::AtomicU64,
+    /// ⛔⛔ **THE NOTE BUSES — one track's plugin output, for another to
+    /// play.** TASK-088C.
+    ///
+    /// ▶ **The consumer a four-stage pipeline was missing.** A note-emitting
+    /// plugin's output was drained, encoded, sent across the pipe and decoded,
+    /// and then dropped, because there was nowhere in the engine for it to go.
+    /// This is that somewhere.
+    ///
+    /// ⚠ **Flat**, `MAX_BLOCK_NOTES` per bus, one allocation. ⛔ **One bus per
+    /// channel somebody actually READS**, never one per channel: the mixer is
+    /// deliberately unbounded and in nearly every session this is empty.
+    note_bus: Vec<ronin_dsp::device::TimedNote>,
+    /// How much of each bus is filled this block. ⛔ Zeroed at the top of every
+    /// [`Self::process`], so a route that stopped feeding goes quiet rather than
+    /// repeating its last block for ever.
+    note_bus_len: Vec<usize>,
+    /// ⛔ **Where an instrument's own emitted notes land**, before they are
+    /// published to a bus.
+    ///
+    /// ⚠ Reserved to `MAX_BLOCK_NOTES` here, off the audio thread — the same
+    /// rule `rack::Slot::Foreign::events` is written under, and for the same
+    /// reason.
+    emitted: Vec<ronin_dsp::device::TimedNote>,
     /// ⛔ **The same events, converted for the instrument.** Allocated here for
     /// the same reason, and separate because the two types are deliberately not
     /// shared — see `ronin_dsp::device::NoteMessage`.
@@ -1320,6 +1416,15 @@ impl RenderPlan {
         (0..self.rack.len()).any(|slot| self.rack.is_foreign(slot))
     }
 
+    /// ⛔ **How many note buses this plan carries** — TASK-088C.
+    ///
+    /// ⚠ **For the gate**, and the claim it makes is about cost: a bus is
+    /// `MAX_BLOCK_NOTES` notes, so a session nobody has routed must carry none.
+    #[must_use]
+    pub fn note_bus_count(&self) -> usize {
+        self.note_bus_len.len()
+    }
+
     /// ⛔ **The total delay this plan compensates with**, in frames.
     ///
     /// ⚠ The sum of every `Delay` line rather than the count: a missing plugin
@@ -1437,6 +1542,17 @@ impl RenderPlan {
             return 0;
         }
 
+        // ⛔ **The note buses start empty every block** — TASK-088C. A bus that
+        // kept last block's notes would make a route that stopped feeding
+        // repeat its final chord for ever, which is the stuck-note failure
+        // `NoteMessage::AllOff` exists to prevent, arriving by another door.
+        //
+        // ⚠ Lengths only; the notes themselves are overwritten in place, so
+        // this is a memset of one `usize` per bus and usually of nothing.
+        for length in &mut self.note_bus_len {
+            *length = 0;
+        }
+
         // ⛔ **One buffer is `CHANNELS` lanes of `max_frames`**, planar. The
         // base of buffer `b`'s lane `c` is `b * stride + c * self.max_frames`.
         let stride = self.max_frames * CHANNELS;
@@ -1535,6 +1651,8 @@ impl RenderPlan {
                     device,
                     note_chain,
                     channel,
+                    emits_to,
+                    notes_from,
                 } => {
                     // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
                     // and the half of TASK-053A that was carried.
@@ -1670,6 +1788,45 @@ impl RenderPlan {
                             ronin_dsp::device::TimedNote { frame: 0, message };
                         merged += 1;
                     }
+
+                    // ⛔⛔ **AND ANOTHER TRACK'S PLUGIN OUTPUT** — TASK-088C,
+                    // and what Live calls *"MIDI From → track → Plug-in
+                    // Output"*.
+                    //
+                    // ▶ **This is the line that gives a hosted note plugin
+                    // somewhere to send its notes.** Before it, they were
+                    // drained from the plugin, encoded, sent across the pipe,
+                    // decoded, pushed into `events_out` — and dropped, because
+                    // nothing in the engine read them.
+                    //
+                    // ⛔ **The source has ALREADY RENDERED**, because
+                    // `Mixer::build_order` makes a note route an ordering edge
+                    // — so this bus holds THIS block's notes rather than the
+                    // previous block's. ⚠ Without that edge the whole feature
+                    // would still work and be one block late for ever, which is
+                    // the kind of wrong nobody can hear and everybody can feel.
+                    //
+                    // ⚠ **Appended, not substituted.** The track still plays
+                    // its own clips: a producer layering an arpeggio over a
+                    // written part is the ordinary case, and a routing choice
+                    // that silently muted a part would be a bug report nobody
+                    // could describe.
+                    if let Some(bus) = notes_from {
+                        let bus = bus as usize;
+                        let filled = self.note_bus_len.get(bus).copied().unwrap_or(0);
+                        let base = bus * MAX_BLOCK_NOTES;
+                        for index in 0..filled {
+                            if merged >= self.timed_scratch.len() {
+                                // ⛔ Counted, never hidden — the same rule a
+                                // note chain's overflow follows.
+                                self.note_overflows
+                                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                break;
+                            }
+                            self.timed_scratch[merged] = self.note_bus[base + index];
+                            merged += 1;
+                        }
+                    }
                     taken = merged;
 
                     // ⚠ Borrowed from the scratch field directly, so the
@@ -1731,6 +1888,28 @@ impl RenderPlan {
                         self.timed_scratch[..note_count].copy_from_slice(&carried[..note_count]);
                     }
 
+                    // ⛔⛔ **PUBLISH WHAT LEFT THE NOTE CHAIN** — TASK-088C,
+                    // the first half of this track's plugin output.
+                    //
+                    // ▶ **Written BEFORE the instrument runs**, so an
+                    // arpeggiator's notes reach the other track even when this
+                    // one has no instrument on it at all — which is exactly how
+                    // a producer uses a MIDI-effect track in Live: a chord
+                    // device with nothing to voice it, pointed at three tracks
+                    // that do the voicing.
+                    //
+                    // ⚠ The instrument's own emissions are appended below.
+                    if let Some(bus) = emits_to {
+                        let bus = bus as usize;
+                        if bus < self.note_bus_len.len() {
+                            let base = bus * MAX_BLOCK_NOTES;
+                            let room = note_count.min(MAX_BLOCK_NOTES);
+                            self.note_bus[base..base + room]
+                                .copy_from_slice(&self.timed_scratch[..room]);
+                            self.note_bus_len[bus] = room;
+                        }
+                    }
+
                     if let Some(device) = device {
                         // ⚠ **Planar and both lanes**, because an instrument
                         // generates a stereo pair — see `devices::instrument`.
@@ -1741,12 +1920,45 @@ impl RenderPlan {
                         for sample in &mut self.device_scratch[..wanted] {
                             *sample = 0.0;
                         }
-                        self.rack.process_notes(
+                        // ⛔⛔ **AND WHAT THE INSTRUMENT ITSELF EMITTED.**
+                        //
+                        // ▶ **`process_notes_out`, not `process_notes`.** A
+                        // hosted plugin that generates notes — Freally MIDI
+                        // Master is the one this product ships, but any of them
+                        // works — writes them during `process`, and until this
+                        // call took a buffer they went straight into a
+                        // discarded `Vec`.
+                        //
+                        // ⚠ `self.emitted` is reserved at build; the audio
+                        // thread does not allocate.
+                        self.rack.process_notes_out(
                             device as usize,
                             &mut self.device_scratch[..wanted],
                             &self.timed_scratch[..note_count],
+                            &mut self.emitted,
                             context,
                         );
+                        // ⛔ Appended to the bus AFTER the chain's own output —
+                        // see `emits_to`. ⚠ A device that emitted more than a
+                        // block can hold is truncated and counted, never
+                        // silently dropped.
+                        if let Some(bus) = emits_to {
+                            let bus = bus as usize;
+                            if bus < self.note_bus_len.len() {
+                                let base = bus * MAX_BLOCK_NOTES;
+                                let mut at = self.note_bus_len[bus];
+                                for note in &self.emitted {
+                                    if at >= MAX_BLOCK_NOTES {
+                                        self.note_overflows
+                                            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                        break;
+                                    }
+                                    self.note_bus[base + at] = *note;
+                                    at += 1;
+                                }
+                                self.note_bus_len[bus] = at;
+                            }
+                        }
                         for lane in 0..CHANNELS {
                             for frame in 0..frames {
                                 #[allow(clippy::cast_possible_truncation)]

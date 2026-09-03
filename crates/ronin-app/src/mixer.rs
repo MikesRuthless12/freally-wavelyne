@@ -156,6 +156,28 @@ impl Projection {
             if mixer.route(child, parent).is_err() {
                 let _ = mixer.route(child, mixer.master());
             }
+
+            // ⛔⛔ **AND WHERE ITS NOTES COME FROM** — TASK-088C, Live's
+            // "MIDI From → track → Plug-in Output".
+            //
+            // ⛔ **In THIS pass, for the same reason the parent is**: a track
+            // can name a source that comes after it in the draw order, and
+            // resolving in the first pass would silently drop every route that
+            // pointed forwards — a producer's arpeggiator working or not
+            // depending on which track they happened to make first.
+            //
+            // ⚠ **`None` for a source that is gone**, which is silence rather
+            // than a channel id meaning nothing. ⛔ A CYCLE is refused by
+            // `Mixer::to_graph_hosting`, in the same topological pass that
+            // refuses an audio one; checking it here as well is how the two
+            // would one day disagree about the same session.
+            let source = track
+                .input
+                .notes_from
+                .and_then(|source| self.channels.get(&source).copied());
+            if let Some(strip) = mixer.get_mut(child) {
+                strip.notes_from = source;
+            }
         }
 
         // ── The master ─────────────────────────────────────────────────────
@@ -343,6 +365,7 @@ impl Projection {
                     input: track.input.device_input,
                     monitor: track.monitor,
                     armed: track.armed,
+                    notes_from: track.input.notes_from.map(|source| source.to_string()),
                 })
             })
             .collect();
@@ -367,6 +390,8 @@ impl Projection {
             input: None,
             monitor: false,
             armed: false,
+            // ⛔ The master has no `Track` behind it and takes nobody's notes.
+            notes_from: None,
         });
         MixerState { strips }
     }
@@ -395,6 +420,10 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     strip.mute = track.muted;
     strip.solo = track.soloed;
     strip.input = track.input.device_input;
+    // ⚠ **`notes_from` is NOT written here** — TASK-088C. It names another
+    // track, and a track can name one that comes after it in the draw order, so
+    // it belongs in `apply`'s second pass beside the parent routing. Writing it
+    // in this pass would silently drop every route that pointed forwards.
     strip.monitor = track.monitor;
     // ⛔ **So the engine can meter what an armed track is capturing.** See
     // `ronin_audio::mixer::Channel::armed`: it changes the meter and nothing
@@ -944,6 +973,16 @@ mod tests {
         }
     }
 
+    /// ⛔ Points `track`'s notes at `source`, through the project's own gesture.
+    fn route_notes(project: &mut Project, track: TrackId, source: Option<TrackId>) {
+        let mut replacement = project.track(track).expect("the track is there").clone();
+        replacement.input.notes_from = source;
+        project
+            .commit(ops::replace_track(replacement), 99)
+            .expect("the gesture is valid")
+            .expect("and it changed something");
+    }
+
     /// ⛔ Puts `devices` on `track`, through the project's own gesture — so the
     /// gate exercises the same path a producer's drag does rather than a
     /// hand-built model the real code would never see.
@@ -1089,6 +1128,104 @@ mod tests {
             strip.device_latency, 0,
             "the plugin's delay is in `device_latency` AND in the plan, so the track would be              compensated twice and arrive late against every other one"
         );
+    }
+
+    /// ⛔⛔ **"MIDI FROM" REACHES THE STRIP** — TASK-088C.
+    #[test]
+    fn a_note_route_reaches_the_strip() {
+        let (mut project, tracks) = project_with(&[
+            (TrackKind::Midi, "Arp"),
+            (TrackKind::Midi, "Piano"),
+        ]);
+        let (arp, piano) = (tracks[0], tracks[1]);
+        route_notes(&mut project, piano, Some(arp));
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+
+        let of = |name: &str| {
+            mixer
+                .channels()
+                .iter()
+                .find(|channel| channel.name == name)
+                .map(|channel| (channel.id, channel.notes_from))
+                .expect("the track has a strip")
+        };
+        let (arp_id, arp_source) = of("Arp");
+        let (_, piano_source) = of("Piano");
+        assert_eq!(
+            piano_source,
+            Some(arp_id),
+            "the note route never reached the engine"
+        );
+        // ⚠ The negative half, so a projection that routed everything to
+        // everything could not pass.
+        assert_eq!(arp_source, None, "a track nobody routed gained a source");
+    }
+
+    /// ⛔⛔ **A ROUTE THAT POINTS FORWARDS WORKS.**
+    ///
+    /// ▶ **The bug this caught while it was being written.** `notes_from` was
+    /// first resolved in `write_strip`, in the pass that CREATES the channels —
+    /// so a track naming a source further down the list looked it up before that
+    /// source had a channel, got `None`, and the route silently did not exist.
+    /// ⚠ A producer's arpeggiator would have worked or not depending on which
+    /// of the two tracks they happened to make first, which is a bug report
+    /// nobody could write.
+    #[test]
+    fn a_note_route_to_a_track_further_down_the_list_still_works() {
+        // ⛔ The READER first, so the route points forwards.
+        let (mut project, tracks) = project_with(&[
+            (TrackKind::Midi, "Piano"),
+            (TrackKind::Midi, "Arp"),
+        ]);
+        let (piano, arp) = (tracks[0], tracks[1]);
+        route_notes(&mut project, piano, Some(arp));
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+
+        let arp_id = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Arp")
+            .map(|channel| channel.id)
+            .expect("the source has a strip");
+        let piano_source = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Piano")
+            .and_then(|channel| channel.notes_from)
+            .expect("the reader has a strip");
+        assert_eq!(
+            piano_source, arp_id,
+            "a route pointing forwards was dropped, so it would work or not depending on which              track the producer made first"
+        );
+    }
+
+    /// ⛔ **A route to a track that has been deleted becomes nothing.**
+    ///
+    /// ⚠ A `.ronin` file is untrusted input (§ 2.7), and a project edited by a
+    /// newer build can name a track this one does not have.
+    #[test]
+    fn a_note_route_to_a_missing_track_is_dropped() {
+        let (mut project, tracks) = project_with(&[(TrackKind::Midi, "Piano")]);
+        // ⚠ An id that was never in this project at all.
+        route_notes(
+            &mut project,
+            tracks[0],
+            Some(ronin_project::id::TrackId::new()),
+        );
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+
+        let strip = mixer
+            .channels()
+            .iter()
+            .find(|channel| channel.name == "Piano")
+            .expect("the track has a strip");
+        assert_eq!(strip.notes_from, None);
     }
 
     // ───────────────────────────────────────────────────────────────────

@@ -232,6 +232,31 @@ pub struct InputRouting {
     pub device_input: Option<u16>,
     /// Which MIDI channel to accept, or all of them.
     pub midi_channel: Option<u8>,
+    /// ⛔⛔ **TAKE THIS TRACK'S NOTES FROM ANOTHER TRACK'S PLUGIN OUTPUT** —
+    /// TASK-088C. Live spells it **"MIDI From → track → Plug-in Output"**.
+    ///
+    /// ▶ **The field Live has and this model did not.** A plugin that generates
+    /// notes — an arpeggiator, a chord device, Freally MIDI Master — writes them
+    /// to its event output port during `process`, and every commercial DAW lets
+    /// a producer point another track at that stream. Ronin drained those notes
+    /// from the plugin, encoded them, sent them across the pipe and decoded
+    /// them, and then **had nowhere to put them**: a four-stage pipeline with no
+    /// consumer.
+    ///
+    /// ⚠ **A whole track, not a device.** Live routes from the track's plugin
+    /// output rather than from one plugin in the chain, and so does this: what
+    /// arrives is what leaves that track's note chain and instrument together,
+    /// which is what a producer means by "that track's output".
+    ///
+    /// ⛔ **A cycle is refused**, by the same topological sort that refuses an
+    /// audio routing cycle — see `ronin_audio::mixer::Mixer::to_graph`. Two
+    /// tracks each taking the other's notes has no order to render in.
+    ///
+    /// ⚠ **Additive, not exclusive.** The track still plays its own clips. A
+    /// producer layering an arpeggio over a written part is the ordinary case,
+    /// and making this replace the clips would be a routing choice silently
+    /// muting a part.
+    pub notes_from: Option<TrackId>,
 }
 
 /// Where a track sends its output.

@@ -151,6 +151,26 @@ export async function setInput(track: string, input: number | null): Promise<voi
 }
 
 /**
+ * ⛔⛔ **Points a strip at another track's plugin output, or stops** —
+ * TASK-088C, and what Live draws as **"MIDI From"**.
+ *
+ * ▶ **The gesture a whole pipeline was missing.** A plugin that generates notes
+ * had its output drained, encoded, sent across the process boundary and
+ * decoded — and dropped, because nothing could name a destination for it.
+ *
+ * ⚠ **Additive**: the track still plays its own clips. A producer layering an
+ * arpeggio over a written part is the ordinary case, and a routing choice that
+ * silently muted a part would be a bug report nobody could write.
+ *
+ * ⛔ **A cycle is refused by the ENGINE**, in the same topological pass that
+ * refuses an audio routing cycle. This function does not check, because a second
+ * opinion about one session is how the two would one day disagree.
+ */
+export async function setNotesFrom(track: string, source: string | null): Promise<void> {
+  await change('mixer_set_notes_from', { track, source });
+}
+
+/**
  * Passes a strip's input through to the output, or stops.
  *
  * ⛔ **Off by default and it must stay that way.** A strip that monitored the

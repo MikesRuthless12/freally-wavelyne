@@ -46,6 +46,7 @@ import {
   setInput,
   setMonitor,
   setMute,
+  setNotesFrom,
   setPan,
 } from '../../state/mixer';
 import { useMixer } from '../../state/seam';
@@ -110,6 +111,27 @@ export function ChannelStripView({
   // to silence and gives no reason. `0` when nothing is open, which correctly
   // leaves the picker with nothing but "none".
   const inputChannels = useAudioStatus((state) => state.status?.inputChannels ?? 0);
+
+  // ⛔ **Every OTHER track, as a note source** — TASK-088C, Live's "MIDI From".
+  //
+  // ⚠ **This track is excluded**, because a track taking its own notes is a
+  // cycle: the engine refuses it and the refusal a producer would see is "the
+  // plan did not build", which says nothing about what they just did. ⛔ The
+  // master is excluded too — it has no `trackId` and nothing to emit.
+  //
+  // ⚠ **Not filtered to MIDI tracks.** An audio track can carry a hosted
+  // plugin that emits notes, and deciding here which tracks are allowed to be
+  // sources would be a second opinion about what a plugin can do.
+  // ⛔⛔ **THE SELECTOR RETURNS `strips`, AND THE FILTER HAPPENS AFTER IT.**
+  // Written the obvious way — `useMixer((state) => state.strips.filter(...))` —
+  // this made every strip in the rack re-render for ever: the selector builds a
+  // NEW array on every call, the store compares by reference, sees a change, and
+  // renders again. React stops it with "Maximum update depth exceeded", which
+  // names the symptom and not the cause.
+  const strips = useMixer((state) => state.strips);
+  const sources = strips.filter(
+    (other) => other.trackId !== null && other.trackId !== strip.trackId,
+  );
 
   useEffect(() => {
     if (renaming) nameField.current?.select();
@@ -299,6 +321,34 @@ export function ChannelStripView({
             I
           </button>
         </div>
+      )}
+
+      {/* ⛔ **Where this track's notes come from** — TASK-088C, and what Live
+          draws as "MIDI From". ⚠ Additive: the track still plays its own
+          clips, so a producer layering an arpeggio over a written part gets
+          both. */}
+      {!isMaster && track !== null && sources.length > 0 && (
+        <label className="ronin-strip-input">
+          <span className="ronin-strip-input-label">{t('mixer.notesFrom')}</span>
+          <select
+            value={strip.notesFrom ?? ''}
+            aria-label={t('mixer.notesFromFor', { channel: strip.name })}
+            data-testid={`strip-notes-from-${strip.id}`}
+            onChange={(event) => {
+              const raw = event.target.value;
+              void setNotesFrom(track, raw === '' ? null : raw);
+            }}
+          >
+            {/* ⚠ Always offered, so a route can be undone. A picker you cannot
+                back out of is a trap. */}
+            <option value="">{t('mixer.notesFromNone')}</option>
+            {sources.map((other) => (
+              <option key={other.id} value={other.trackId ?? ''}>
+                {other.name}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
       {/* ⚠ **The master has no input.** Everything reaches it through the

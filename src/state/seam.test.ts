@@ -136,6 +136,7 @@ function answer(overrides: Partial<ProjectSummary> = {}, name = 'Kick'): SeamSta
           audible: true,
           meter: 0,
           input: null,
+          notesFrom: null,
         },
       ],
     },
