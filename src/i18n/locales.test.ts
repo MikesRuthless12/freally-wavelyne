@@ -495,6 +495,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // eighteen languages.
   'audio.reasons': [
     'lowLatencyOffered',
+    'lowLatencyOpened',
     'lowLatencyTooSlow',
     'lowLatencyUnknown',
     // ⛔ **The sixth, added the same day the gate was** — TASK-097B. Ronin can

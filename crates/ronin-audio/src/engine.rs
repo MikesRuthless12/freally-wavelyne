@@ -629,6 +629,20 @@ pub struct Engine {
     /// `InitializeSharedAudioStream` actually took, so a settings panel can say
     /// what the producer got rather than what the ladder decided.
     low_latency_period: Option<u32>,
+    /// ⛔⛔ **THE RUNG THIS ENGINE IS ACTUALLY ON — THE SINGLE SOURCE OF TRUTH.**
+    ///
+    /// ▶ **`device::negotiate` predicts; this records.** They can disagree in
+    /// both directions, and on the development machine they do: both endpoints
+    /// advertise a 480-frame minimum against a 128-frame threshold, so the
+    /// ladder predicts `Shared / LowLatencyTooSlow` — and
+    /// `InitializeSharedAudioStream` opens anyway.
+    ///
+    /// ⛔ **A settings panel that CORRECTED the prediction could only ever
+    /// subtract from it**, so it reported *"Shared — the driver's smallest
+    /// period is no better than shared"* over a running low-latency stream. The
+    /// fix is not a better correction: it is to stop predicting about a device
+    /// that is open and ask it instead.
+    granted: crate::device::Granted,
     /// What the output device is called.
     ///
     /// ⛔ **Kept so a banner can name it.** TASK-035: an interface that is
@@ -684,6 +698,14 @@ impl Engine {
     #[must_use]
     pub const fn low_latency_period(&self) -> Option<u32> {
         self.low_latency_period
+    }
+
+    /// ⛔⛔ **THE RUNG THIS ENGINE IS ON.** ⚠ What happened, not what was
+    /// predicted — see the field. A caller with an open device should read this
+    /// and never re-run the ladder over it.
+    #[must_use]
+    pub const fn granted(&self) -> crate::device::Granted {
+        self.granted
     }
 
     /// What the output device is called. ⚠ For the banner, so it can name it.
@@ -814,8 +836,14 @@ impl Engine {
         // rather than a failure: a driver too slow, a Windows older than 10
         // 1607, a mix format that is not float, or simply a rung the ladder did
         // not grant.
+        // ⛔⛔ **THE ERROR IS KEPT.** `LowLatencyError`'s own doc says every
+        // variant names something somebody can act on; `.ok()` collapsed a
+        // driver that will not run that fast and a Windows too old for
+        // `IAudioClient3` into one blank answer, and the panel then labelled
+        // both *"not built"*. `ModeReason::from` narrows it in one reviewable
+        // place instead.
         let acquired = if mode == crate::device::ShareMode::LowLatencyShared {
-            crate::wasapi::acquire(&device_name, channels).ok()
+            Some(crate::wasapi::acquire(&device_name, channels))
         } else {
             None
         };
@@ -880,14 +908,35 @@ impl Engine {
 
         // ⛔⛔ **THE LOW-LATENCY RUNG, WHEN THE DRIVER TOOK IT.**
         //
-        // ▶ **`negotiate` decides and this honours it.** Until TASK-097C the two
-        // were separate: the ladder could grant `LowLatencyShared` and nothing
-        // could open one, so `ModeReason::LowLatencyNotBuilt` was the only honest
-        // answer. ⚠ That reason still exists, for the machines where `acquire`
-        // above answered `None`.
-        if let Some(acquired) = acquired {
+        // ▶ **The ladder decides what to ATTEMPT; this records what HAPPENED.**
+        // The two are allowed to disagree — see `Engine::granted` — and this is
+        // the half that is a fact.
+        //
+        // ⛔ **Every failure falls through to `cpal`**, carrying the reason the
+        // driver actually gave rather than a blank one.
+        let refused = match &acquired {
+            Some(Err(why)) => Some(crate::device::ModeReason::from(why)),
+            // ⚠ Nothing refused a rung the producer never asked for.
+            Some(Ok(_)) | None => None,
+        };
+        if let Some(Ok(acquired)) = acquired {
             let period = acquired.period_frames();
-            let low = acquired.start(Box::new(move |out, _frames| body(out)));
+            // ⛔⛔ **THE SAME THING `cpal`'S ERROR CALLBACK DOES.** Without this a
+            // render thread that lost its device just returned: the application
+            // went silent, no banner named the interface, no *Resume* was
+            // offered (TASK-035), and `Engine::granted` went on reporting a
+            // low-latency stream that had stopped. ⚠ Found by `/code-review`.
+            let for_lost = Arc::clone(&controls);
+            let low = acquired.start(
+                Box::new(move |out, _frames| body(out)),
+                Box::new(move || {
+                    for_lost.xruns.fetch_add(1, Ordering::Relaxed);
+                    for_lost.stopped.store(true, Ordering::Release);
+                    // ⚠ Posted, not applied — the transport belongs to the render
+                    // callback, and that thread is the one that just died.
+                    for_lost.device_stop.store(true, Ordering::Release);
+                }),
+            );
             return Ok(Self {
                 _output: Output::LowLatency(low),
                 _input: input_stream,
@@ -899,6 +948,21 @@ impl Engine {
                 _arm: arm,
                 _take_ring: take_ring,
                 low_latency_period: Some(period),
+                // ⛔⛔ **A FACT, AND ONLY THE FACT.**
+                //
+                // ⚠ **This said `LowLatencyOffered`, whose words are *"the driver
+                // offers a small enough period"* — a comparison against
+                // `low_latency_threshold` that the engine never performs.** On
+                // the development machine the driver advertises 480 against a
+                // 128-frame threshold and the stream opens anyway, so the rung
+                // was real and the explanation beside it was invented. ▶ Found by
+                // `/code-review`. `LowLatencyOpened` says what happened and
+                // claims nothing else.
+                granted: crate::device::Granted {
+                    mode: crate::device::ShareMode::LowLatencyShared,
+                    reason: crate::device::ModeReason::LowLatencyOpened,
+                    shares_the_device: true,
+                },
             });
         }
 
@@ -938,6 +1002,34 @@ impl Engine {
             _output: Output::Shared(stream),
             // ⚠ `None`: the ordinary path is playing.
             low_latency_period: None,
+            // ⛔ **Shared — and when the rung was asked for and refused, the
+            // reason is the DRIVER'S**, not a blanket "not built". When it was
+            // never asked for there is nothing to explain.
+            // ⛔⛔ **AND THE REASON NAMES WHAT THE PRODUCER ASKED FOR.**
+            //
+            // ⚠ **This said `refused.unwrap_or(Shared)` and swallowed EXCLUSIVE
+            // whole.** A producer on `Exclusive` takes the `cpal` path, so
+            // nothing refused anything and the reason read as plain *"shared"* —
+            // re-opening the defect `ModeReason::ExclusiveNotBuilt` was added by
+            // an earlier `/code-review` to close, one layer up. ▶ Found by
+            // `/code-review` again, which is fair.
+            granted: crate::device::Granted {
+                mode: crate::device::ShareMode::Shared,
+                reason: match (mode, refused) {
+                    // ⛔ The driver was asked and said no; its reason wins.
+                    (_, Some(why)) => why,
+                    // ⚠ Asked for, and this build has no backend for it.
+                    (crate::device::ShareMode::Exclusive, None) => {
+                        crate::device::ModeReason::ExclusiveNotBuilt
+                    }
+                    (crate::device::ShareMode::LowLatencyShared, None) => {
+                        crate::device::ModeReason::LowLatencyNotBuilt
+                    }
+                    // ▶ Nothing was asked for, so there is nothing to explain.
+                    (crate::device::ShareMode::Shared, None) => crate::device::ModeReason::Shared,
+                },
+                shares_the_device: true,
+            },
             _input: input_stream,
             controls,
             meters,

@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "siz istediniz, ancak Ronin henüz özel bir akış açamıyor",
       "lowLatencyNotBuilt": "bu makine düşük gecikmeli bir akış açmadı, aygıt paylaşımlı kalıyor",
       "lowLatencyOffered": "sürücü yeterince küçük bir periyot sunuyor",
+      "lowLatencyOpened": "akış bu periyotla açıldı",
       "lowLatencyTooSlow": "sürücü düşük gecikme için fazla yavaş, aygıt paylaşımlı kalıyor",
       "lowLatencyUnknown": "sürücü ne yapabileceğini söylemedi",
       "shared": "diğer uygulamalar hâlâ ses çıkarabilir"
     },
     "running": "{{device}} üzerinden çalıyor",
     "smallestPeriod": "en küçük periyot {{period}}",
+    "runningPeriod": "{{period}} ile çalışıyor",
     "systemDefault": "Sistem varsayılanı"
   },
   "browser": {

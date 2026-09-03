@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "직접 요청했지만 Ronin이 아직 독점 스트림을 열지 못합니다",
       "lowLatencyNotBuilt": "이 컴퓨터에서 저지연 스트림을 열지 못해 장치는 공유로 남습니다",
       "lowLatencyOffered": "드라이버가 충분히 짧은 주기를 제공합니다",
+      "lowLatencyOpened": "이 주기로 스트림이 열렸습니다",
       "lowLatencyTooSlow": "드라이버가 저지연에는 너무 느려 장치는 공유로 남습니다",
       "lowLatencyUnknown": "드라이버가 성능을 알리지 않았습니다",
       "shared": "다른 앱도 계속 소리를 낼 수 있습니다"
     },
     "running": "{{device}}(으)로 재생 중",
     "smallestPeriod": "최소 주기 {{period}}",
+    "runningPeriod": "{{period}}(으)로 실행 중",
     "systemDefault": "시스템 기본값"
   },
   "browser": {

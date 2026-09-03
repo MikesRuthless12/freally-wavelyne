@@ -271,8 +271,19 @@ pub struct AudioDevices {
     /// What the producer chose.
     pub settings: crate::audio::AudioSettings,
     /// ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
-    /// no device to ask.
+    /// no device to ask. ⚠ **For a device that is OPEN this is what the engine
+    /// took**, not what the ladder predicted — the two can differ in both
+    /// directions, so a running device is asked rather than guessed about.
     pub granted: Option<ronin_audio::device::Granted>,
+    /// ⛔⛔ **THE PERIOD THE OPEN STREAM IS ACTUALLY RUNNING AT**, in frames —
+    /// `None` unless a low-latency stream is playing.
+    ///
+    /// ⚠ **A measurement, and the panel prefers it.** `DeviceInfo::min_period_frames`
+    /// is what the driver *advertises*; this is what
+    /// `InitializeSharedAudioStream` granted. ▶ Showing the advertised figure
+    /// beside a running stream is the project's own *“a declared number is not a
+    /// measurement”* rule, on the one screen this task exists to make honest.
+    pub granted_period_frames: Option<u32>,
     /// ⛔ **The rate `granted` was decided against**, so the panel's millisecond
     /// figure is about the same stream. ⚠ The panel used to divide by the
     /// device's first *advertised* rate, which put 2.9 ms beside a decision made

@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "vous l'avez demandé, mais Ronin ne peut pas encore ouvrir un flux exclusif",
       "lowLatencyNotBuilt": "cette machine n'a pas ouvert de flux à faible latence, le périphérique reste partagé",
       "lowLatencyOffered": "le pilote offre une période assez courte",
+      "lowLatencyOpened": "le flux s'est ouvert à cette période",
       "lowLatencyTooSlow": "le pilote est trop lent pour la faible latence, le périphérique reste partagé",
       "lowLatencyUnknown": "le pilote n'a pas dit ce qu'il sait faire",
       "shared": "les autres applications peuvent toujours produire du son"
     },
     "running": "Lecture via {{device}}",
     "smallestPeriod": "période minimale {{period}}",
+    "runningPeriod": "fonctionne à {{period}}",
     "systemDefault": "Par défaut du système"
   },
   "browser": {

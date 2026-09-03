@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "poprosiłeś o to, ale Ronin nie potrafi jeszcze otworzyć wyłącznego strumienia",
       "lowLatencyNotBuilt": "ta maszyna nie otworzyła strumienia o niskim opóźnieniu, urządzenie pozostaje współdzielone",
       "lowLatencyOffered": "sterownik oferuje dostatecznie krótki okres",
+      "lowLatencyOpened": "strumień otworzył się z tym okresem",
       "lowLatencyTooSlow": "sterownik jest za wolny dla niskiego opóźnienia, urządzenie pozostaje współdzielone",
       "lowLatencyUnknown": "sterownik nie powiedział, co potrafi",
       "shared": "inne programy nadal mogą wydawać dźwięk"
     },
     "running": "Odtwarzanie przez {{device}}",
     "smallestPeriod": "najmniejszy okres {{period}}",
+    "runningPeriod": "działa z {{period}}",
     "systemDefault": "Domyślne systemu"
   },
   "browser": {

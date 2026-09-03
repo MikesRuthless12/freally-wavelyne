@@ -35,6 +35,32 @@ will not take the period, a mix format that is not 32-bit float.
 languages.** `lowLatencyNotBuilt` used to mean *Ronin cannot do this*. It now
 means *this machine would not*, which is where the blame belongs.
 
+### Fixed — the audio panel reported a prediction instead of a fact
+
+⛔⛔ **SETTINGS ▸ AUDIO CALLED THE DEVICE “SHARED” WHILE A LOW-LATENCY STREAM WAS
+PLAYING THROUGH IT.** The ladder decides from what a driver *advertises*: a
+minimum period of 128 frames or better at 48 kHz. The development machine's
+endpoints advertise 480 — and `InitializeSharedAudioStream` opens them anyway.
+
+▶ **The panel no longer predicts about a device that is open.** The engine
+records the rung it actually took and that wins outright; the ladder keeps one
+honest job, which is saying what a device that is **not** open would probably
+give. ⚠ An earlier fix corrected the prediction from the engine instead, and a
+correction can only ever *subtract* from a prediction it did not make — so it
+caught one direction and was blind to the other.
+
+⛔ **And the period on screen is now the measured one.** It was
+`min_period_frames`, which is what the driver claims, shown beside a stream
+running at whatever `InitializeSharedAudioStream` granted. For a device that is
+not open the advertised figure remains, where it is a prediction rather than a
+claim about something running.
+
+⛔ **A refusal keeps its reason.** A driver that will not run that fast, a
+Windows too old for `IAudioClient3` and a device that vanished were collapsed
+into one blank answer, and the panel labelled all three *"this machine would not
+open a low-latency stream"* — which sends somebody to update Windows over a
+driver setting.
+
 ### Fixed — the audio panel reported a decision instead of a fact
 
 ⛔⛔ **Building the backend re-opened the same lie one storey up.** With the

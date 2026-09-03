@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "आपने माँगा, पर Ronin अभी विशेष स्ट्रीम नहीं खोल सकता",
       "lowLatencyNotBuilt": "यह मशीन कम-लेटेंसी स्ट्रीम नहीं खोल सकी, इसलिए डिवाइस साझा ही है",
       "lowLatencyOffered": "ड्राइवर पर्याप्त छोटा पीरियड देता है",
+      "lowLatencyOpened": "स्ट्रीम इस अवधि पर खुली",
       "lowLatencyTooSlow": "ड्राइवर कम लेटेंसी के लिए बहुत धीमा है, डिवाइस साझा ही रहेगा",
       "lowLatencyUnknown": "ड्राइवर ने अपनी क्षमता नहीं बताई",
       "shared": "दूसरे ऐप्स अब भी आवाज़ निकाल सकते हैं"
     },
     "running": "{{device}} से बज रहा है",
     "smallestPeriod": "सबसे छोटा पीरियड {{period}}",
+    "runningPeriod": "{{period}} पर चल रहा है",
     "systemDefault": "सिस्टम डिफ़ॉल्ट"
   },
   "browser": {

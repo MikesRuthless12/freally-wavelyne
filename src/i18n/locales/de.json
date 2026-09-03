@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "du hast es verlangt, aber Ronin kann noch keinen exklusiven Stream öffnen",
       "lowLatencyNotBuilt": "dieser Rechner ließ keinen Stream mit geringer Latenz zu, das Gerät bleibt geteilt",
       "lowLatencyOffered": "der Treiber bietet eine ausreichend kleine Periode",
+      "lowLatencyOpened": "der Stream wurde mit dieser Periode geöffnet",
       "lowLatencyTooSlow": "der Treiber ist zu langsam für geringe Latenz, das Gerät bleibt geteilt",
       "lowLatencyUnknown": "der Treiber hat nicht gesagt, was er kann",
       "shared": "andere Programme können weiterhin Ton ausgeben"
     },
     "running": "Wiedergabe über {{device}}",
     "smallestPeriod": "kleinste Periode {{period}}",
+    "runningPeriod": "läuft mit {{period}}",
     "systemDefault": "Systemstandard"
   },
   "browser": {

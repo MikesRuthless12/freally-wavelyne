@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "l'hai chiesto, ma Ronin non può ancora aprire un flusso esclusivo",
       "lowLatencyNotBuilt": "questo computer non ha aperto un flusso a bassa latenza, il dispositivo resta condiviso",
       "lowLatencyOffered": "il driver offre un periodo abbastanza breve",
+      "lowLatencyOpened": "il flusso si è aperto con questo periodo",
       "lowLatencyTooSlow": "il driver è troppo lento per la bassa latenza, il dispositivo resta condiviso",
       "lowLatencyUnknown": "il driver non ha detto di cosa è capace",
       "shared": "le altre applicazioni possono ancora emettere suono"
     },
     "running": "Riproduzione tramite {{device}}",
     "smallestPeriod": "periodo minimo {{period}}",
+    "runningPeriod": "in esecuzione a {{period}}",
     "systemDefault": "Predefinito di sistema"
   },
   "browser": {

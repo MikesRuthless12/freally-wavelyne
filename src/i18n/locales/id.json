@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "Anda memintanya, tetapi Ronin belum bisa membuka aliran eksklusif",
       "lowLatencyNotBuilt": "mesin ini tidak membuka aliran latensi rendah, jadi perangkat tetap dibagi",
       "lowLatencyOffered": "driver menawarkan periode yang cukup kecil",
+      "lowLatencyOpened": "aliran terbuka pada periode ini",
       "lowLatencyTooSlow": "driver terlalu lambat untuk latensi rendah, perangkat tetap dibagi",
       "lowLatencyUnknown": "driver tidak menyebutkan kemampuannya",
       "shared": "aplikasi lain masih bisa berbunyi"
     },
     "running": "Memutar melalui {{device}}",
     "smallestPeriod": "periode terkecil {{period}}",
+    "runningPeriod": "berjalan pada {{period}}",
     "systemDefault": "Bawaan sistem"
   },
   "browser": {

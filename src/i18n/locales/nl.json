@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "je vroeg erom, maar Ronin kan nog geen exclusieve stream openen",
       "lowLatencyNotBuilt": "deze machine opende geen stream met lage latentie, het apparaat blijft gedeeld",
       "lowLatencyOffered": "het stuurprogramma biedt een korte genoeg periode",
+      "lowLatencyOpened": "de stream is met deze periode geopend",
       "lowLatencyTooSlow": "het stuurprogramma is te traag voor lage latentie, het apparaat blijft gedeeld",
       "lowLatencyUnknown": "het stuurprogramma zei niet wat het kan",
       "shared": "andere programma’s kunnen nog geluid maken"
     },
     "running": "Afspelen via {{device}}",
     "smallestPeriod": "kleinste periode {{period}}",
+    "runningPeriod": "draait op {{period}}",
     "systemDefault": "Systeemstandaard"
   },
   "browser": {

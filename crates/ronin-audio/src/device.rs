@@ -515,6 +515,19 @@ pub fn low_latency_threshold(sample_rate: u32) -> u32 {
 pub enum ModeReason {
     /// The driver offers a period small enough to be worth it.
     LowLatencyOffered,
+    /// ⛔⛔ **OPENED — THOUGH WIDER THAN THE THRESHOLD WOULD HAVE PREDICTED.**
+    ///
+    /// ▶ **The engine does not consult `low_latency_threshold`; it opens the
+    /// stream and reports what it got.** Where the driver's *advertised* minimum
+    /// is above that threshold and `InitializeSharedAudioStream` succeeds
+    /// anyway — which is the case on the development machine, 480 frames against
+    /// a 128-frame threshold — the rung is real but
+    /// [`Self::LowLatencyOffered`]'s words are not: it claims the driver offered
+    /// a period *small enough*, a comparison nothing performed.
+    ///
+    /// ⚠ **Found by `/code-review`.** A true rung under a false explanation is
+    /// still the panel telling a producer something that is not so.
+    LowLatencyOpened,
     /// ⚠ Asked for, and the driver's smallest period is no better than shared.
     LowLatencyTooSlow,
     /// ⚠ Asked for, and this platform or device never said what it can do.
@@ -569,6 +582,31 @@ pub struct Granted {
     /// ⚠ Whether everything else on the machine can still be heard — the trade
     /// this ladder is about, carried rather than re-derived.
     pub shares_the_device: bool,
+}
+
+/// ⛔⛔ **WHY THE DRIVER REFUSED, IN THE LADDER'S OWN VOCABULARY.**
+///
+/// ▶ **`LowLatencyError` names something a producer or a developer can act on**
+/// — its own doc says so — and collapsing every variant into a bare *"not
+/// built"* sends somebody to the wrong shop. A driver that will not run that
+/// fast and a Windows too old for `IAudioClient3` are different problems with
+/// different answers.
+///
+/// ⛔ **This is the ONE place the narrowing happens**, so it is reviewable.
+impl From<&crate::wasapi::LowLatencyError> for ModeReason {
+    fn from(error: &crate::wasapi::LowLatencyError) -> Self {
+        use crate::wasapi::LowLatencyError as Why;
+        match error {
+            // ⚠ The machine is fast enough in principle; this driver is not.
+            Why::PeriodRefused { .. } => Self::LowLatencyTooSlow,
+            // ⛔ The backend is not present, or the OS predates it — which is
+            // what this reason has always meant.
+            Why::NotWindows | Why::NoAudioClient3 => Self::LowLatencyNotBuilt,
+            // ⚠ A name that is gone, or COM refusing for a reason only its text
+            // records: the honest answer is that we do not know.
+            Why::NoSuchDevice(_) | Why::Refused(_) => Self::LowLatencyUnknown,
+        }
+    }
 }
 
 /// ⛔⛔ **CAN THIS BUILD ACTUALLY OPEN A LOW-LATENCY SHARED STREAM?**
@@ -1031,6 +1069,47 @@ mod tests {
         assert_eq!(low_latency_threshold(44_100), 117);
         // And it never answers zero, whatever it is handed.
         assert!(low_latency_threshold(1) >= 1);
+    }
+
+    /// ⛔⛔ **A REFUSAL KEEPS ITS REASON — "not built" IS NOT A CATCH-ALL.**
+    ///
+    /// ▶ **`Engine::start` used to `.ok()` the acquire**, which collapsed a
+    /// driver that will not run that fast, a Windows too old for
+    /// `IAudioClient3`, and a device that vanished into one blank `None` — and
+    /// the panel then labelled all three *"this machine would not open a
+    /// low-latency stream"*.
+    #[test]
+    fn a_refused_rung_keeps_the_reason_the_driver_gave() {
+        use crate::wasapi::LowLatencyError as Why;
+
+        // ⚠ **The machine is capable; this driver is not.** That is NOT
+        // `LowLatencyNotBuilt`, which would send somebody to update Windows over
+        // a driver setting.
+        assert_eq!(
+            ModeReason::from(&Why::PeriodRefused {
+                wanted: 128,
+                offered: 480
+            }),
+            ModeReason::LowLatencyTooSlow
+        );
+        assert_eq!(
+            ModeReason::from(&Why::NoAudioClient3),
+            ModeReason::LowLatencyNotBuilt
+        );
+        assert_eq!(
+            ModeReason::from(&Why::NotWindows),
+            ModeReason::LowLatencyNotBuilt
+        );
+        // ⚠ **We do not know**, and saying so beats picking one of the two
+        // explanations above at random.
+        assert_eq!(
+            ModeReason::from(&Why::Refused("E_FAIL".to_owned())),
+            ModeReason::LowLatencyUnknown
+        );
+        assert_eq!(
+            ModeReason::from(&Why::NoSuchDevice("gone".to_owned())),
+            ModeReason::LowLatencyUnknown
+        );
     }
 
     /// ⛔⛔ **A RUNG RONIN CANNOT OPEN IS NOT GRANTED.**

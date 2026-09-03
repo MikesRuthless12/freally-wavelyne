@@ -1575,8 +1575,12 @@ fn the_unsafe_registry_is_complete() {
         .filter(|site| {
             // ⚠ Matched on the file name as written in the registry, which wraps
             // long paths across comment lines.
+            // ⚠ **Matched on the file NAME**, which is how the registry writes
+            // the longer paths — it wraps them across comment lines. Testing the
+            // full path as well could never change the verdict: a registry
+            // containing the path contains the name.
             let file = site.rsplit('/').next().unwrap_or(site);
-            !registry.contains(site.as_str()) && !registry.contains(file)
+            !registry.contains(file)
         })
         .collect();
 

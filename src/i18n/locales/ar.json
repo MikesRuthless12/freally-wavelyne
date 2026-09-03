@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "أنت طلبت ذلك، لكن Ronin لا يستطيع بعد فتح تدفّق حصري",
       "lowLatencyNotBuilt": "لم يفتح هذا الجهاز تدفّقًا بزمن استجابة منخفض، لذا يبقى الجهاز مشتركًا",
       "lowLatencyOffered": "يوفّر المشغّل دورة صغيرة بما يكفي",
+      "lowLatencyOpened": "فُتح التدفّق عند هذه الفترة",
       "lowLatencyTooSlow": "المشغّل أبطأ من أن يعطي زمن استجابة منخفضًا، يبقى الجهاز مشتركًا",
       "lowLatencyUnknown": "لم يذكر المشغّل ما يستطيع",
       "shared": "ما زال بإمكان التطبيقات الأخرى إصدار الصوت"
     },
     "running": "التشغيل عبر {{device}}",
     "smallestPeriod": "أصغر دورة {{period}}",
+    "runningPeriod": "يعمل عند {{period}}",
     "systemDefault": "افتراضي النظام"
   },
   "browser": {

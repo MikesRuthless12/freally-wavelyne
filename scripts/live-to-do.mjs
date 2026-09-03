@@ -28,6 +28,16 @@ import { decodePng, encodePng } from './lib/png.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
+
+// ⛔⛔ **THE VERSION IS READ, NOT TYPED.**
+//
+// ▶ **It was spelled out in three places here and bumped in two other files.**
+// Worse, the heading this script searches for carried the version too — so a
+// bump made the search miss the previous walkthrough, prepend a new one, and
+// leave the old section in the document. ⚠ The reader was then given two
+// contradictory walkthroughs, the stale one insisting the correct build is
+// stale. Found by `/code-review` on the v0.3.0 → v0.4.0 bump.
+const VERSION = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const shots = join(root, 'private', 'live-to-do');
 
 /** ⛔ The port WebView2 is told to listen on. */
@@ -181,7 +191,7 @@ async function main() {
     steps.push({
       title: 'The window opens',
       figure: await figure(page, '01-window', '[data-testid="app-identity"]'),
-      look: 'The title bar reads **Freally Ronin v0.3.0**. If it says any other version, the build is stale.',
+      look: `The title bar reads **Freally Ronin v${VERSION}**. If it says any other version, the build is stale.`,
     });
 
     steps.push({
@@ -421,7 +431,7 @@ async function main() {
   }
 
   const lines = [
-    '## ▶▶▶ HOW TO TEST `v0.3.0` BY HAND — driven, boxed and captioned',
+    `## ▶▶▶ HOW TO TEST \`v${VERSION}\` BY HAND — driven, boxed and captioned`,
     '',
     `⚠ Written by \`scripts/live-to-do.mjs\` on ${new Date().toISOString()}, by`,
     'launching `target/release/freally-ronin.exe` and driving it. Every figure is a',
@@ -442,9 +452,12 @@ async function main() {
 
   const doc = join(root, 'Live-To-Do.md');
   const existing = readFileSync(doc, 'utf8');
-  const marker = '## ▶▶▶ HOW TO TEST `v0.3.0` BY HAND';
-  const at = existing.indexOf(marker);
-  const next = at === -1 ? -1 : existing.indexOf('\n## ', at + marker.length);
+  // ⛔ **Matches ANY previous walkthrough, whatever version it names**, so the
+  // section is replaced rather than accumulated. A version-specific search is
+  // how the v0.3.0 section would have survived the bump.
+  const previous = /^## ▶▶▶ HOW TO TEST `v[^`]+` BY HAND/m.exec(existing);
+  const at = previous === null ? -1 : previous.index;
+  const next = at === -1 ? -1 : existing.indexOf('\n## ', at + previous[0].length);
   const section = `${lines.join('\n')}\n`;
   const updated =
     at === -1

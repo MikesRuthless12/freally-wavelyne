@@ -37,13 +37,19 @@ function output(name: string, extra: Record<string, unknown> = {}) {
     name,
     host: 'WASAPI',
     minPeriodFrames: 128,
-    direction: 'Output',
+    // ⚠ **Lower case, because `Direction` is `"input" | "output"`.** The
+    // fixture said `'Output'` and only ever compiled under the blanket cast on
+    // `answer` — a fixture that does not match the binding is a test agreeing
+    // with itself.
+    direction: 'output',
     isDefault: name === 'Speakers',
     channels: 2,
     sampleRates: [48000],
     bufferFrames: [128, 2048],
     ...extra,
-  };
+    // ⚠ `direction` widens to `string` through the spread, and `Partial<AudioDevices>`
+    // is strict about it — so the fixture states the type it is standing in for.
+  } as AudioDevices['outputs'][number];
 }
 
 function answer(extra: Partial<AudioDevices> = {}): AudioDevices {
@@ -56,11 +62,15 @@ function answer(extra: Partial<AudioDevices> = {}): AudioDevices {
     settings: { device: null, mode: 'lowLatencyShared' },
     granted: {
       mode: 'lowLatencyShared',
-      reason: 'lowLatencyOffered',
+      reason: 'lowLatencyOpened',
       sharesTheDevice: true,
     },
+    // ⚠ **Stated, not left to the cast.** The backend always sends this field;
+    // a fixture that omits it leans on `as AudioDevices` to compile and then
+    // agrees with itself — which is what the note on `output()` above says.
+    grantedPeriodFrames: null,
     ...extra,
-  } as AudioDevices;
+  } satisfies AudioDevices;
 }
 
 beforeEach(() => {
@@ -71,6 +81,57 @@ beforeEach(() => {
 });
 
 describe('Settings ▸ Audio', () => {
+  // ⛔⛔ **THE MEASURED PERIOD BEATS THE ADVERTISED ONE.**
+  //
+  // ▶ **`minPeriodFrames` is what the driver CLAIMS.** When a low-latency
+  // stream is open, `grantedPeriodFrames` is what
+  // `InitializeSharedAudioStream` actually took, and the two can differ — the
+  // development machine advertises 480 against a 128-frame threshold and opens
+  // anyway. ⚠ Showing the claim beside a running stream is this project's own
+  // *“a declared number is not a measurement”* rule, broken on the one screen
+  // TASK-097C exists to make honest.
+  it('shows the period the stream is running at, not the one the driver advertises', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'audio_devices'
+          ? answer({
+              // 128 frames at 48 kHz is 2.7 ms; 480 is 10.0 ms. Two numbers far
+              // enough apart that no rounding can confuse them.
+              outputs: [output('Speakers', { minPeriodFrames: 128 })],
+              grantedPeriodFrames: 480,
+            })
+          : undefined,
+      ),
+    );
+    render(<AudioSection />);
+
+    // ⛔ **The label moves with the number.** ⚠ `smallest period 10.0 ms` on a
+    // device advertising 2.7 ms would be a true figure under a false name.
+    expect(await screen.findByText(/running at 10\.0 ms/)).toBeInTheDocument();
+    expect(screen.queryByText(/smallest period/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/2\.7 ms/)).not.toBeInTheDocument();
+  });
+
+  // ⚠ **And the advertised figure is still shown when nothing is open at a
+  // measured period** — for a closed device it is all there is, and it is a
+  // prediction rather than a lie.
+  it('falls back to the advertised period when no low-latency stream is open', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'audio_devices'
+          ? answer({
+              outputs: [output('Speakers', { minPeriodFrames: 128 })],
+              grantedPeriodFrames: null,
+            })
+          : undefined,
+      ),
+    );
+    render(<AudioSection />);
+
+    // ⚠ A closed device has only the advertised figure, and it keeps its name.
+    expect(await screen.findByText(/smallest period 2\.7 ms/)).toBeInTheDocument();
+  });
+
   it('lists every output this machine has', async () => {
     render(<AudioSection />);
     const picker = await screen.findByTestId<HTMLSelectElement>('audio-device');
@@ -91,7 +152,11 @@ describe('Settings ▸ Audio', () => {
     render(<AudioSection />);
     const granted = await screen.findByTestId('audio-granted');
     expect(granted.textContent).toContain('Low latency, shared');
-    expect(granted.textContent).toContain('the driver offers a small enough period');
+    // ⚠ **`lowLatencyOpened`, not `lowLatencyOffered`.** The engine opens the
+    // stream and reports what it got; it never compares against
+    // `low_latency_threshold`, so a panel saying the driver *"offers a small
+    // enough period"* would be describing a comparison nobody made.
+    expect(granted.textContent).toContain('the stream opened at this period');
   });
 
   /**

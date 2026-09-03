@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "freally-ronin"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ronin-app",
  "ronin-audio",
@@ -3289,7 +3289,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-app"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ronin-audio",
  "ronin-dsp",
@@ -3304,7 +3304,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-audio"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cpal",
  "flacenc",
@@ -3320,7 +3320,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-dsp"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ronin-factory",
  "ronin-synth",
@@ -3332,7 +3332,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-explorer"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "sha2",
@@ -3341,7 +3341,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-factory"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ronin-synth",
  "serde",
@@ -3349,7 +3349,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-host"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clack-extensions",
  "clack-host",
@@ -3364,18 +3364,18 @@ dependencies = [
 
 [[package]]
 name = "ronin-hostproc"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ronin-host",
 ]
 
 [[package]]
 name = "ronin-ledger"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "ronin-link"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "opus-pure",
  "ronin-audio",
@@ -3385,11 +3385,11 @@ dependencies = [
 
 [[package]]
 name = "ronin-midiex"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "ronin-project"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3401,7 +3401,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-synth"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",

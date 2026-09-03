@@ -47,6 +47,18 @@ pub use windows_impl::{acquire, Acquired, LowLatencyStream};
 /// whatever it captures must outlive the stream too.
 pub type Render = Box<dyn FnMut(&mut [f32], usize) + Send>;
 
+/// ⛔⛔ **CALLED WHEN THE DEVICE STOPS DRIVING THE STREAM — AND ONLY THEN.**
+///
+/// ▶ **`cpal` has an error callback and this backend had nothing.** A render
+/// thread that lost its device just returned: no banner, no *Resume*, and
+/// `Engine::granted` went on reporting a low-latency stream that was not
+/// running. ⚠ Unplug the interface on this rung and the application went silent
+/// and said nothing. Found by `/code-review`.
+///
+/// ⚠ **Not called on an ordinary `drop`.** A clean stop is not a lost device,
+/// and a banner on every device change would be worse than none.
+pub type DeviceLost = Box<dyn FnOnce() + Send>;
+
 /// ⛔ **Why a low-latency stream could not be opened.**
 ///
 /// ⚠ Every variant names something a producer or a developer can act on. A
@@ -119,7 +131,7 @@ impl Acquired {
 
     /// Start rendering. ⚠ Unreachable off Windows.
     #[must_use]
-    pub fn start(self, _render: Render) -> LowLatencyStream {
+    pub fn start(self, _render: Render, _lost: DeviceLost) -> LowLatencyStream {
         LowLatencyStream { _private: () }
     }
 }
@@ -164,9 +176,11 @@ mod windows_impl {
     use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
     use windows::Win32::Media::Audio::{
         eRender, IAudioClient3, IAudioRenderClient, IMMDeviceEnumerator, MMDeviceEnumerator,
-        AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE, WAVEFORMATEX,
+        AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE, WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
     };
-    use windows::Win32::Media::Multimedia::WAVE_FORMAT_IEEE_FLOAT;
+    use windows::Win32::Media::Multimedia::{
+        KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, WAVE_FORMAT_IEEE_FLOAT,
+    };
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_MULTITHREADED,
         STGM_READ,
@@ -176,7 +190,27 @@ mod windows_impl {
         WaitForSingleObject, INFINITE,
     };
 
-    use super::{LowLatencyError, Render};
+    /// ⛔ **`WAVE_FORMAT_EXTENSIBLE`** — what the WASAPI shared mix format
+    /// actually reports, measured as `0xFFFE` on this machine's endpoints.
+    ///
+    /// ⚠ **Spelled out rather than imported.** The `windows` crate keeps this
+    /// one constant in `Win32_Media_KernelStreaming`, and enabling a whole
+    /// feature for a single `u16` is a heavier dependency than the number is
+    /// worth. It is fixed by the format of a `.wav` file and cannot change.
+    const WAVE_FORMAT_EXTENSIBLE: u16 = 0xFFFE;
+
+    use super::{DeviceLost, LowLatencyError, Render};
+
+    /// ⛔ **COM said no, and the text is the only actionable thing there is.**
+    ///
+    /// ⚠ **One conversion instead of eight `map_err`s.** Every COM call in this
+    /// module failed the same way and said so in the same words; spelling it out
+    /// at each site was noise that pushed most of them onto a wrapped line.
+    impl From<windows::core::Error> for LowLatencyError {
+        fn from(error: windows::core::Error) -> Self {
+            Self::Refused(error.to_string())
+        }
+    }
 
     /// ⛔ **A running low-latency shared stream.**
     ///
@@ -222,6 +256,51 @@ mod windows_impl {
         event: SendHandle,
         buffer_frames: u32,
         channels: u16,
+        /// ⛔⛔ **THE PERIOD THE STREAM WAS INITIALISED WITH.**
+        ///
+        /// ⚠ **Not `minimum`.** `InitializeSharedAudioStream` is called with
+        /// `minimum` rounded up to a multiple of `fundamental`, and asking the
+        /// driver again afterwards answers the bare `minimum` — a different
+        /// number whenever the two are not already aligned. This travels out to
+        /// `Health::low_latency_period` and the Settings panel, which is the one
+        /// place a wrong period would be read as a fact.
+        period: u32,
+        /// The rate the mix format carried, read once while it was open.
+        rate: u32,
+        /// ⛔⛔ **WHETHER DROPPING THIS CLOSES THE EVENT HANDLE.**
+        ///
+        /// ▶ **`true` until the stream starts.** An `Acquired` that is dropped
+        /// without ever rendering — which
+        /// `the_prediction_is_not_the_same_thing_as_the_stream` does once per
+        /// output on every run — used to leak a kernel handle and leave an
+        /// initialised `IAudioClient3` on the endpoint. ⚠ Found by
+        /// `/code-review`.
+        ///
+        /// ⛔ **`start` clears it**, because from that moment the render thread
+        /// is waiting on the handle and `LowLatencyStream::drop` closes it after
+        /// the join. Exactly one owner either way.
+        closes_the_event: bool,
+    }
+
+    // ⛔⛔ **AN `Owned` THAT IS NEVER STARTED STILL CLOSES ITS HANDLE.**
+    //
+    // ▶ **`Acquired` is a device held open and not yet rendering, and dropping
+    // one was a kernel handle leaked** — plus an initialised `IAudioClient3` left
+    // on the endpoint. ⚠ `the_prediction_is_not_the_same_thing_as_the_stream`
+    // does exactly that, once per output, on every run. Found by `/code-review`.
+    //
+    // ⛔ **`start` takes the handle out of `Owned` before the thread runs**, so
+    // this and `LowLatencyStream::drop` can never both close it.
+    impl Drop for Owned {
+        fn drop(&mut self) {
+            if self.closes_the_event && !self.event.0.is_invalid() {
+                // SAFETY: created by `CreateEventW` in `start_at_the_smallest_period`
+                // and never started, so nothing is waiting on it.
+                unsafe {
+                    let _ = CloseHandle(self.event.0);
+                }
+            }
+        }
     }
 
     // ⛔ **Safety**: these interfaces are created here and used only by the
@@ -273,8 +352,15 @@ mod windows_impl {
         // ⚠ **`unsafe` because COM is.** Each pointer comes from the call above
         // it and is checked before use — the same argument `engineperiod` makes.
         let owned = unsafe { activate(device_name, channels)? };
-        let period = unsafe { engine_period(&owned.client)? };
-        let rate = unsafe { rate_of(&owned.client)? };
+        // ⛔⛔ **WHAT THE STREAM TOOK, NOT WHAT THE DRIVER OFFERS.**
+        //
+        // ⚠ **This used to ask the driver again**, through `engine_period`, and
+        // that call answers the bare `minimum` — while the stream was
+        // initialised at `minimum` rounded up to a multiple of `fundamental`.
+        // On a device where those differ, the panel would have reported a
+        // period no stream was running at, which is the exact defect this task
+        // fixed one layer up.
+        let (period, rate) = (owned.period, owned.rate);
         Ok(Acquired {
             owned,
             period,
@@ -284,7 +370,7 @@ mod windows_impl {
 
     /// ⛔ **Start rendering.** Consumes the body; cannot fail.
     #[must_use]
-    pub fn start(acquired: Acquired, mut render: Render) -> LowLatencyStream {
+    pub fn start(acquired: Acquired, mut render: Render, lost: DeviceLost) -> LowLatencyStream {
         let Acquired {
             owned,
             period,
@@ -293,7 +379,13 @@ mod windows_impl {
         let channels = owned.channels;
 
         let stop = Arc::new(AtomicBool::new(false));
+        // ⛔⛔ **THE STREAM TAKES OVER CLOSING THE HANDLE.** `SendHandle` is
+        // `Copy`, and the render thread must keep waiting on this one — so it
+        // cannot be invalidated here. Instead `Owned` stops being responsible
+        // for it, and `LowLatencyStream::drop` closes it after the join.
+        let mut owned = owned;
         let waker = owned.event;
+        owned.closes_the_event = false;
         let for_thread = Arc::clone(&stop);
 
         let thread = std::thread::Builder::new()
@@ -327,8 +419,19 @@ mod windows_impl {
                 let mut block =
                     vec![0.0_f32; owned.buffer_frames as usize * owned.channels as usize];
 
+                // ⛔⛔ **EVERY ABNORMAL EXIT SAYS SO.** `lost` fires unless the
+                // loop ended because `stop` was set — an ordinary `drop`. ⚠ It is
+                // taken by value so it can only fire once.
+                let mut lost = Some(lost);
+                let tell = |lost: &mut Option<DeviceLost>| {
+                    if let Some(say) = lost.take() {
+                        say();
+                    }
+                };
+
                 unsafe {
                     if owned.client.Start().is_err() {
+                        tell(&mut lost);
                         return;
                     }
                 }
@@ -337,7 +440,12 @@ mod windows_impl {
                     // ⛔ **Sleep until the engine wants a block.** A poll would
                     // burn a core and still be late.
                     let woken = unsafe { WaitForSingleObject(owned.event.0, INFINITE) };
-                    if woken != WAIT_OBJECT_0 || for_thread.load(Ordering::Acquire) {
+                    if for_thread.load(Ordering::Acquire) {
+                        // ⚠ **A clean stop**, which is not a lost device.
+                        break;
+                    }
+                    if woken != WAIT_OBJECT_0 {
+                        tell(&mut lost);
                         break;
                     }
 
@@ -346,6 +454,7 @@ mod windows_impl {
                     // into a buffer with more room leaves a gap that plays as
                     // whatever was there before.
                     let Ok(padding) = (unsafe { owned.client.GetCurrentPadding() }) else {
+                        tell(&mut lost);
                         break;
                     };
                     let wanted = owned.buffer_frames.saturating_sub(padding);
@@ -358,6 +467,7 @@ mod windows_impl {
                     render(&mut block[..frames * lanes], frames);
 
                     let Ok(into) = (unsafe { owned.render.GetBuffer(wanted) }) else {
+                        tell(&mut lost);
                         break;
                     };
                     // ⛔ **Safety**: `GetBuffer` answered a pointer to exactly
@@ -370,6 +480,7 @@ mod windows_impl {
                             frames * lanes,
                         );
                         if owned.render.ReleaseBuffer(wanted, 0).is_err() {
+                            tell(&mut lost);
                             break;
                         }
                     }
@@ -402,8 +513,8 @@ mod windows_impl {
         /// ⛔ **Start rendering.** See [`start`]. ⚠ Cannot fail, which is the
         /// whole reason the acquire is separate.
         #[must_use]
-        pub fn start(self, render: Render) -> LowLatencyStream {
-            start(self, render)
+        pub fn start(self, render: Render, lost: DeviceLost) -> LowLatencyStream {
+            start(self, render, lost)
         }
     }
 
@@ -412,14 +523,9 @@ mod windows_impl {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
 
         let enumerator: IMMDeviceEnumerator =
-            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
-                .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
-        let endpoints = enumerator
-            .EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
-        let count = endpoints
-            .GetCount()
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
+            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let endpoints = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+        let count = endpoints.GetCount()?;
 
         for index in 0..count {
             let Ok(endpoint) = endpoints.Item(index) else {
@@ -440,9 +546,7 @@ mod windows_impl {
                 .Activate(CLSCTX_ALL, None)
                 .map_err(|_| LowLatencyError::NoAudioClient3)?;
 
-            let format = client
-                .GetMixFormat()
-                .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
+            let format = client.GetMixFormat()?;
 
             // ⛔⛔ **THE MIX FORMAT'S CHANNEL COUNT IS THE TRUTH, NOT THE
             // CALLER'S.** ▶ `Engine` builds its render body against `cpal`'s
@@ -459,15 +563,24 @@ mod windows_impl {
                 )));
             }
 
-            let (period, buffer_frames, event) = start_at_the_smallest_period(&client, format)?;
-            // ⚠ Freed once the format has been used — `GetMixFormat` allocates
-            // with `CoTaskMemAlloc` and the caller frees.
-            CoTaskMemFree(Some(format.cast()));
-            let _ = period;
+            // ⚠ **Read beside the channel count, while the format is open.** A
+            // second `GetMixFormat` for this one field was a third COM round
+            // trip and a fourth allocation to keep balanced.
+            let rate = (*format).nSamplesPerSec;
 
-            let render: IAudioRenderClient = client
-                .GetService()
-                .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
+            // ⛔⛔ **THE FORMAT IS FREED ON EVERY EXIT, INCLUDING THE FAILING
+            // ONES.** ⚠ This was `start_at_the_smallest_period(..)?`, and the `?`
+            // returned past the free — so all seven of that function's failure
+            // modes leaked one `CoTaskMemAlloc`'d `WAVEFORMATEX`, once per
+            // refusing device per acquire. Found by `/code-review`, next to a
+            // comment congratulating itself on keeping the allocations balanced.
+            let opened = start_at_the_smallest_period(&client, format);
+            // ⚠ Freed once the format has been used — `GetMixFormat` allocates
+            // with `CoTaskMemAlloc` and the caller frees — and before any `?`.
+            CoTaskMemFree(Some(format.cast()));
+            let (period, buffer_frames, event) = opened?;
+
+            let render: IAudioRenderClient = client.GetService()?;
 
             return Ok(Owned {
                 client,
@@ -475,6 +588,10 @@ mod windows_impl {
                 event,
                 buffer_frames,
                 channels,
+                period,
+                rate,
+                // ⚠ Nothing is rendering yet, so this owns the handle.
+                closes_the_event: true,
             });
         }
 
@@ -517,14 +634,49 @@ mod windows_impl {
             minimum.div_ceil(fundamental) * fundamental
         };
 
-        // ⛔ **IEEE float only.** Every rate in this engine is `f32`, and asking
-        // for a format the mixer would have to convert is asking for latency
-        // back. ⚠ The mix format is already float on every machine Windows 10
-        // ships on; refusing rather than converting keeps that true out loud.
-        if (*format).wFormatTag != WAVE_FORMAT_IEEE_FLOAT as u16 && (*format).wBitsPerSample != 32 {
-            return Err(LowLatencyError::Refused(
-                "the engine's mix format is not 32-bit float".to_owned(),
-            ));
+        // ⛔⛔ **IEEE FLOAT ONLY — AND THE TAG DOES NOT SAY SO.**
+        //
+        // ▶ **This guard establishes the invariant `copy_nonoverlapping` relies
+        // on**: that a frame is `channels × 4` bytes, so the block written into
+        // `GetBuffer`'s buffer fits it exactly.
+        //
+        // ⛔ **It was `&&`, which refused a format only when it was BOTH not
+        // float AND not 32-bit** — so 32-bit *integer* PCM passed and float
+        // samples were handed to the mixer to read as `i32`, which is full-scale
+        // noise on a monitoring path. ⚠ Found by `/security-review` and
+        // `/code-review` independently.
+        //
+        // ⚠ **And `||` alone would have been just as wrong, in the other
+        // direction.** Measured on the development machine: both endpoints report
+        // `wFormatTag = 0xFFFE` (`WAVE_FORMAT_EXTENSIBLE`), never `3`. A plain
+        // `wFormatTag != WAVE_FORMAT_IEEE_FLOAT` refusal would have turned the
+        // whole feature off on every ordinary Windows machine. ▶ The subtype GUID
+        // is the only thing that answers the question, so it is read.
+        let float = {
+            let tag = core::ptr::addr_of!((*format).wFormatTag).read_unaligned();
+            let extra = core::ptr::addr_of!((*format).cbSize).read_unaligned();
+            if tag == WAVE_FORMAT_EXTENSIBLE {
+                // ⚠ **`cbSize` is checked first.** It is the format's own
+                // statement of how many bytes follow, and reading `SubFormat`
+                // without it would be reading past what the driver allocated.
+                extra >= 22
+                    && core::ptr::addr_of!((*format.cast::<WAVEFORMATEXTENSIBLE>()).SubFormat)
+                        .read_unaligned()
+                        == KSDATAFORMAT_SUBTYPE_IEEE_FLOAT
+            } else {
+                tag == WAVE_FORMAT_IEEE_FLOAT as u16
+            }
+        };
+        let bits = core::ptr::addr_of!((*format).wBitsPerSample).read_unaligned();
+        let align = core::ptr::addr_of!((*format).nBlockAlign).read_unaligned();
+        let lanes = core::ptr::addr_of!((*format).nChannels).read_unaligned();
+        // ⛔ **`nBlockAlign` is what WASAPI actually strides by**, so the bound
+        // the copy depends on is taken from the driver's own number rather than
+        // inferred from the two fields above.
+        if !float || bits != 32 || usize::from(align) != usize::from(lanes) * 4 {
+            return Err(LowLatencyError::Refused(format!(
+                "the engine's mix format is not 32-bit float                  (float={float}, bits={bits}, block align={align} for {lanes} channels)"
+            )));
         }
 
         client
@@ -536,48 +688,12 @@ mod windows_impl {
 
         // ⛔ **Auto-reset, unsignalled**, which is what an event-driven stream
         // wants: the engine sets it, we wake once, it clears.
-        let event = CreateEventW(None, false, false, None)
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
-        client
-            .SetEventHandle(event)
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
+        let event = CreateEventW(None, false, false, None)?;
+        client.SetEventHandle(event)?;
 
-        let buffer_frames = client
-            .GetBufferSize()
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
+        let buffer_frames = client.GetBufferSize()?;
 
         Ok((period, buffer_frames, SendHandle(event)))
-    }
-
-    /// ⛔ What the engine period really is, after the stream is initialised.
-    unsafe fn engine_period(client: &IAudioClient3) -> Result<u32, LowLatencyError> {
-        let mut default_period = 0_u32;
-        let mut fundamental = 0_u32;
-        let mut minimum = 0_u32;
-        let mut maximum = 0_u32;
-        let format = client
-            .GetMixFormat()
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
-        let asked = client.GetSharedModeEnginePeriod(
-            format,
-            &mut default_period,
-            &mut fundamental,
-            &mut minimum,
-            &mut maximum,
-        );
-        CoTaskMemFree(Some(format.cast()));
-        asked.map_err(|_| LowLatencyError::NoAudioClient3)?;
-        Ok(minimum)
-    }
-
-    /// ⛔ The rate the stream opened at.
-    unsafe fn rate_of(client: &IAudioClient3) -> Result<u32, LowLatencyError> {
-        let format = client
-            .GetMixFormat()
-            .map_err(|error| LowLatencyError::Refused(error.to_string()))?;
-        let rate = (*format).nSamplesPerSec;
-        CoTaskMemFree(Some(format.cast()));
-        Ok(rate)
     }
 
     impl LowLatencyStream {

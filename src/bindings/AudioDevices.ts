@@ -39,9 +39,22 @@ running: string | null,
 settings: AudioSettings, 
 /**
  * ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
- * no device to ask.
+ * no device to ask. ⚠ **For a device that is OPEN this is what the engine
+ * took**, not what the ladder predicted — the two can differ in both
+ * directions, so a running device is asked rather than guessed about.
  */
 granted: Granted | null, 
+/**
+ * ⛔⛔ **THE PERIOD THE OPEN STREAM IS ACTUALLY RUNNING AT**, in frames —
+ * `None` unless a low-latency stream is playing.
+ *
+ * ⚠ **A measurement, and the panel prefers it.** `DeviceInfo::min_period_frames`
+ * is what the driver *advertises*; this is what
+ * `InitializeSharedAudioStream` granted. ▶ Showing the advertised figure
+ * beside a running stream is the project's own *“a declared number is not a
+ * measurement”* rule, on the one screen this task exists to make honest.
+ */
+grantedPeriodFrames: number | null, 
 /**
  * ⛔ **The rate `granted` was decided against**, so the panel's millisecond
  * figure is about the same stream. ⚠ The panel used to divide by the

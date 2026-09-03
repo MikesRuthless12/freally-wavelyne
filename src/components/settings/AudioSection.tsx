@@ -60,6 +60,8 @@ const EMPTY: AudioDevices = {
   failures: [],
   running: null,
   settings: { device: null, mode: 'lowLatencyShared' },
+  // ⚠ Nothing is open, so there is no measurement — only the advertised figure.
+  grantedPeriodFrames: null,
   granted: null,
   // ⚠ The rate a fresh session opens at, so the millisecond figure has a
   // divisor even before a device answers.
@@ -129,7 +131,27 @@ export function AudioSection() {
   // device on screen that could not both be right — 2.9 ms beside a decision
   // made at 48 kHz. ⚠ Found by `/code-review`.
   const rate = state.sampleRate;
-  const shown = open ? period(open.minPeriodFrames, rate) : null;
+  // ⛔⛔ **THE MEASURED PERIOD WINS OVER THE ADVERTISED ONE.**
+  //
+  // ▶ **`minPeriodFrames` is what the driver CLAIMS it can do**; when a
+  // low-latency stream is open, `grantedPeriodFrames` is what
+  // `InitializeSharedAudioStream` actually took. ⚠ On the development machine
+  // the driver advertises 480 and the stream runs at 480, so they agree — but a
+  // panel that showed the claim beside a running stream would be the project's
+  // own *“a declared number is not a measurement”* rule broken on the one screen
+  // this task exists to make honest. ⚠ For a device that is not open the
+  // advertised figure is all there is, and it is a prediction.
+  const measured = open ? state.grantedPeriodFrames : null;
+  const frames = measured ?? (open ? open.minPeriodFrames : null);
+  const shown = frames === null ? null : period(frames, rate);
+  // ⛔⛔ **THE LABEL HAS TO MOVE WITH THE NUMBER.**
+  //
+  // ⚠ **Making the number honest and leaving the label was a defect of its
+  // own** — `audio.smallestPeriod` reads *"smallest period 10.0 ms"* on a device
+  // whose smallest advertised period is 2.7 ms. ▶ A measured period is not the
+  // smallest anything; it is what the stream is running at. Found by
+  // `/code-review`.
+  const periodLabel = measured === null ? 'audio.smallestPeriod' : 'audio.runningPeriod';
 
   return (
     <div className="ronin-settings-group">
@@ -183,7 +205,7 @@ export function AudioSection() {
       {state.running && (
         <p className="ronin-field-description" data-testid="audio-running">
           {t('audio.running', { device: state.running })}
-          {shown === null ? '' : ` · ${t('audio.smallestPeriod', { period: shown })}`}
+          {shown === null ? '' : ` · ${t(periodLabel, { period: shown })}`}
         </p>
       )}
 

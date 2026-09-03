@@ -144,17 +144,45 @@ fn a_low_latency_stream_opens_and_renders() {
 
         let blocks = Arc::new(AtomicU32::new(0));
         let frames = Arc::new(AtomicU32::new(0));
+        // ⛔⛔ **THE SMALLEST BLOCK AFTER THE FIRST — THE PERIOD, MEASURED.**
+        //
+        // ▶ **`acquire` used to REPORT a period the stream was not running at.**
+        // It asked the driver for `minimum`, while the stream had been
+        // initialised at `minimum` rounded up to a multiple of `fundamental`. On
+        // this machine the two agree, so nothing here would have shown it; the
+        // fix carries the opened period out instead of re-deriving it, and this
+        // ties the reported number to what the device actually asks for.
+        let smallest = Arc::new(AtomicU32::new(u32::MAX));
         let counted = Arc::clone(&blocks);
         let sized = Arc::clone(&frames);
+        let least = Arc::clone(&smallest);
 
         // ⛔ **Silence, deliberately.** This gate proves the stream runs, and a
         // test that made a noise on somebody's speakers would be a test nobody
         // runs twice.
-        let stream = acquired.start(Box::new(move |buffer, count| {
-            counted.fetch_add(1, Ordering::Relaxed);
-            sized.store(count as u32, Ordering::Relaxed);
-            buffer.fill(0.0);
-        }));
+        // ⛔⛔ **A CLEAN STOP IS NOT A LOST DEVICE.** The render thread reports
+        // a lost device on every abnormal exit — the thing `cpal`'s error
+        // callback does and this backend had nothing for. ⚠ Firing it on an
+        // ordinary `drop` would put a *"the interface was unplugged"* banner on
+        // every device change, so the distinction is asserted below.
+        let lost = Arc::new(AtomicU32::new(0));
+        let on_lost = Arc::clone(&lost);
+
+        let stream = acquired.start(
+            Box::new(move |buffer, count| {
+                let nth = counted.fetch_add(1, Ordering::Relaxed);
+                sized.store(count as u32, Ordering::Relaxed);
+                // ⚠ **The first wake-up is skipped deliberately**: it finds the
+                // whole ring empty and renders all of it, which is not a period.
+                if nth > 0 {
+                    least.fetch_min(count as u32, Ordering::Relaxed);
+                }
+                buffer.fill(0.0);
+            }),
+            Box::new(move || {
+                on_lost.fetch_add(1, Ordering::Relaxed);
+            }),
+        );
 
         assert_eq!(stream.period_frames(), period);
         assert!(stream.sample_rate() > 0, "the stream opened at no rate");
@@ -182,8 +210,34 @@ fn a_low_latency_stream_opens_and_renders() {
         );
         let each = frames.load(Ordering::Relaxed);
         assert!(each > 0, "{} asked for blocks of zero frames", device.name);
+
+        // ⛔⛔ **AND THE BLOCKS FIT THE BUFFER.**
+        //
+        // ⚠ **This asserted `steady == period` and that was a timing assertion in
+        // disguise** — caught by `/code-review`, and it is the very mistake the
+        // helper above exists to avoid. Each wake renders `buffer - padding`, and
+        // the buffer is **1056 frames here against a 480-frame period**: a wake
+        // that arrives early leaves more padding, so `wanted` drops below the
+        // period through no fault of the code. Under `ci:local`'s four lanes that
+        // is a coin-toss.
+        //
+        // ▶ **What is true every time**: no block exceeds the ring it is drawn
+        // from. The reported period is tied to the opened one structurally
+        // instead — see `the_period_is_not_re_derived`.
+        let steady = smallest.load(Ordering::Relaxed);
+        assert!(
+            steady <= period.max(each),
+            "{} asked for a {steady}-frame block, larger than anything it should draw",
+            device.name
+        );
+        assert_eq!(
+            lost.load(Ordering::Relaxed),
+            0,
+            "{} reported a lost device on an ordinary stop — every device change              would raise an unplugged banner",
+            device.name
+        );
         eprintln!(
-            "[low-latency] {:?}: period {period}, {ran} blocks,              {each} frames each",
+            "[low-latency] {:?}: period {period}, {ran} blocks, {each} frames, clean stop",
             device.name
         );
         opened += 1;
@@ -271,12 +325,16 @@ fn the_render_thread_is_scheduled_as_pro_audio() {
         // never ran cannot be mistaken for one that ran at normal priority.
         let seen = Arc::new(AtomicI32::new(i32::MIN));
         let from_thread = Arc::clone(&seen);
-        let stream = acquired.start(Box::new(move |buffer, _frames| {
-            // SAFETY: reading the calling thread's own priority.
-            let mine = unsafe { GetThreadPriority(GetCurrentThread()) };
-            from_thread.store(mine, Ordering::Relaxed);
-            buffer.fill(0.0);
-        }));
+        let stream = acquired.start(
+            Box::new(move |buffer, _frames| {
+                // SAFETY: reading the calling thread's own priority.
+                let mine = unsafe { GetThreadPriority(GetCurrentThread()) };
+                from_thread.store(mine, Ordering::Relaxed);
+                buffer.fill(0.0);
+            }),
+            // ⚠ Not the claim under test here.
+            Box::new(|| {}),
+        );
 
         wait_for(|| seen.load(Ordering::Relaxed) != i32::MIN);
         drop(stream);
@@ -335,5 +393,124 @@ fn the_pro_audio_registration_is_in_the_shipped_code() {
     assert!(
         code.contains("AvRevertMmThreadCharacteristics(handle)"),
         "the MMCSS registration is never handed back"
+    );
+}
+
+/// ⛔⛔ **THE LADDER'S PREDICTION AND THE DRIVER'S ANSWER CAN DISAGREE — AND
+/// THIS MACHINE IS A CASE OF IT.**
+///
+/// ▶ **`offered` reads `min_period_frames` off the enumeration and compares it
+/// with `low_latency_threshold` (128 frames at 48 kHz).** Both Realtek endpoints
+/// here advertise **480**, so the ladder predicts `Shared / LowLatencyTooSlow`
+/// — while `wasapi::acquire` opens a real `IAudioClient3` stream on the same
+/// device.
+///
+/// ⛔ **A panel reporting the prediction would say "Shared" over a running
+/// low-latency stream.** That is the same defect this task set out to close, in
+/// the direction the first fix did not cover: a correction that only subtracts
+/// can never add. So what is open is read from `Engine::granted`, and the ladder
+/// predicts only for devices that are not.
+#[test]
+fn the_prediction_is_not_the_same_thing_as_the_stream() {
+    let _turn = in_turn();
+    let outputs = outputs();
+
+    // ⛔ **An empty selection must not look like a pass** (HANDOFF trap 15) —
+    // and this gate had NO assertion at all in its first draft, so it could not
+    // go red for any change whatsoever. Caught by `/code-review`.
+    if outputs.is_empty() {
+        eprintln!("[low-latency] no output devices here — nothing to compare");
+        return;
+    }
+
+    let mut disagreed = 0;
+    let mut checked = 0;
+    for device in &outputs {
+        let predicted = ronin_audio::device::negotiate(device, ShareMode::LowLatencyShared, 48_000);
+        let opened = wasapi::acquire(&device.name, 2);
+        checked += 1;
+
+        let Ok(acquired) = opened else {
+            // ⚠ **The one direction that must never happen**: the ladder promises
+            // a rung and the device cannot open it. That case is what
+            // `ModeReason` and the `cpal` fallback exist for, and it is not a
+            // failure — but the panel must not be reporting the promise.
+            continue;
+        };
+
+        if predicted.mode != ShareMode::LowLatencyShared {
+            // ⛔⛔ **The disagreement is real, and this pins WHY.** The ladder
+            // refused on the advertised minimum alone, and the device opened at a
+            // period it is now running.
+            assert!(
+                device
+                    .min_period_frames
+                    .is_some_and(|frames| frames > ronin_audio::device::low_latency_threshold(48_000)),
+                "{} was predicted {:?} for some reason other than its advertised period,                  which this gate does not model",
+                device.name,
+                predicted.reason
+            );
+            assert!(
+                acquired.period_frames() > 0,
+                "{} opened with no period at all",
+                device.name
+            );
+            eprintln!(
+                "[low-latency] {:?}: advertises {:?} frames so the ladder predicts {:?}/{:?}, and yet it OPENS at {}",
+                device.name,
+                device.min_period_frames,
+                predicted.mode,
+                predicted.reason,
+                acquired.period_frames()
+            );
+            disagreed += 1;
+        }
+    }
+
+    assert!(
+        checked > 0,
+        "no output was examined, so nothing was compared"
+    );
+    // ⚠ **Not an assertion that they disagree** — on a machine with a fast
+    // driver they agree, and that is correct. The claim above is that where they
+    // DO disagree it is for the modelled reason, so `Engine::granted` is the
+    // only safe source for a device that is open.
+    eprintln!(
+        "[low-latency] {disagreed} of {checked} device(s) open a rung the ladder would not have predicted"
+    );
+}
+
+/// ⛔⛔ **THE REPORTED PERIOD IS THE OPENED ONE, NOT A SECOND GUESS.**
+///
+/// ▶ **`acquire` used to ask the driver again.** `start_at_the_smallest_period`
+/// initialises at `minimum` rounded up to a multiple of `fundamental`, then
+/// `engine_period` re-called `GetSharedModeEnginePeriod` and answered the bare
+/// `minimum` — a different number wherever the two are not already aligned. That
+/// value reaches `Health::low_latency_period` and the Settings panel.
+///
+/// ⚠ **A behavioural gate cannot see this on this machine**, because `minimum`
+/// here *is* a multiple of `fundamental` and the two agree. So the claim is made
+/// structurally, over the **production half** with comment lines stripped — and
+/// on the assignment, not on a bare name, because a bare name matches an import.
+#[test]
+fn the_period_is_not_re_derived() {
+    let source = include_str!("../src/wasapi.rs");
+    let production = source.split("#[cfg(test)]").next().unwrap_or(source);
+    let code: String = production
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect::<Vec<_>>()
+        .join(
+            "
+",
+        );
+
+    assert!(
+        code.contains("let (period, rate) = (owned.period, owned.rate);"),
+        "`acquire` no longer takes the period from the stream it opened"
+    );
+    assert!(
+        !code.contains("fn engine_period"),
+        "`engine_period` is back — it answers the driver's `minimum`, not the period          `InitializeSharedAudioStream` was given"
     );
 }

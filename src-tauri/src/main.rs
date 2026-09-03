@@ -566,6 +566,12 @@ struct Health {
     /// ⚠ **What the driver TOOK.** `negotiate` says what the ladder decided;
     /// this says what happened, and Settings ▸ Audio reports this one.
     low_latency_period: Option<u32>,
+    /// ⛔⛔ **THE RUNG THE RUNNING ENGINE IS ACTUALLY ON.**
+    ///
+    /// ⚠ **`None` when nothing is playing.** For a device that IS open this is
+    /// the answer; `device::negotiate` is a prediction, used only for devices
+    /// that are not.
+    granted: Option<ronin_audio::device::Granted>,
     running: bool,
     failure: Option<String>,
     /// What the device is called, for the banner.
@@ -761,6 +767,9 @@ fn start_audio() -> Audio {
                             // is `None` unless a low-latency stream is really
                             // playing.
                             guard.low_latency_period = engine.low_latency_period();
+                            // ⛔ **What it took**, for the panel to report
+                            // rather than re-derive.
+                            guard.granted = Some(engine.granted());
                             guard.sample_rate = engine.sample_rate();
                         }
                         // ⚠ The seam can publish again only now that a live
@@ -851,6 +860,7 @@ fn start_audio() -> Audio {
                             // ⚠ Cleared with it: a period from a stream that is
                             // gone is a readout that can lie.
                             guard.low_latency_period = None;
+                            guard.granted = None;
                         }
 
                         // ⛔ **Wait to be asked, exactly like the failed-open
@@ -878,6 +888,7 @@ fn start_audio() -> Audio {
                             // ⚠ Cleared with it: a period from a stream that is
                             // gone is a readout that can lie.
                             guard.low_latency_period = None;
+                            guard.granted = None;
                             guard.failure = Some(error.to_string());
                             guard.device = None;
                             guard.sample_rate = 0;
@@ -1850,9 +1861,14 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
 
     // ⚠ The device that is actually open, which is not always the one that was
     // asked for — see `Engine::start`.
-    let (running, playing_low_latency) = audio.health.lock().map_or((None, false), |health| {
-        (health.device.clone(), health.low_latency_period.is_some())
-    });
+    let (running, playing, playing_period) =
+        audio.health.lock().map_or((None, None, None), |health| {
+            (
+                health.device.clone(),
+                health.granted,
+                health.low_latency_period,
+            )
+        });
 
     // ⚠ One list, split by direction here — `DeviceList` carries both because a
     // failure to enumerate is a failure for both.
@@ -1878,25 +1894,40 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
         })
         .map(|stream| stream.granted);
 
-    // ⛔⛔ **AND WHAT IS ACTUALLY PLAYING OVERRULES WHAT WAS DECIDED.**
+    // ⛔⛔ **A DEVICE THAT IS OPEN IS ASKED; ONLY A CLOSED ONE IS PREDICTED.**
     //
-    // ▶ **The ladder can grant a rung the driver then refuses**, and `Engine`
-    // falls back to `cpal` without telling it. ⚠ A panel that reported the
-    // decision would say *"Low latency, shared — the driver offers a small
-    // enough period"* over an ordinary shared stream, which is the exact defect
-    // `ModeReason::LowLatencyNotBuilt` was added to prevent, arriving one layer
-    // up. ⛔ So the granted mode is corrected here, from the running engine.
-    let granted = granted.map(|decided| {
-        if decided.mode == ronin_audio::device::ShareMode::LowLatencyShared && !playing_low_latency
-        {
-            ronin_audio::device::Granted {
-                mode: ronin_audio::device::ShareMode::Shared,
-                reason: ronin_audio::device::ModeReason::LowLatencyNotBuilt,
-                shares_the_device: true,
+    // ▶ **The first fix here corrected the ladder's answer from the engine, and
+    // a correction can only ever SUBTRACT from a prediction it did not make.**
+    // It caught *"Low latency, shared"* over an ordinary stream and missed the
+    // opposite — which is the case on the development machine: both endpoints
+    // advertise a 480-frame minimum against a 128-frame threshold, so
+    // `negotiate` predicts `Shared / LowLatencyTooSlow`, and
+    // `InitializeSharedAudioStream` opens anyway. The panel called the device
+    // shared while a low-latency stream was playing through it.
+    //
+    // ⛔ **So there is no correction any more.** `Engine::granted` records what
+    // happened and wins outright for the running device; `negotiate` keeps
+    // exactly one honest job — saying what a device that is **not** open would
+    // probably give.
+    //
+    // ⚠ **And when nothing is playing, the prediction is labelled as one.** With
+    // no engine running — the device failed to open, or a reopen is in flight —
+    // `negotiate` can still answer `LowLatencyShared / LowLatencyOffered`, and
+    // rendering that beside a failure banner reads as *"a low-latency stream is
+    // running"* when nothing is. ▶ `LowLatencyUnknown` is the honest reason for
+    // a rung nothing has taken. Found by `/code-review`.
+    let granted = playing.or_else(|| {
+        granted.map(|predicted| {
+            if predicted.mode == ronin_audio::device::ShareMode::LowLatencyShared {
+                ronin_audio::device::Granted {
+                    mode: ronin_audio::device::ShareMode::Shared,
+                    reason: ronin_audio::device::ModeReason::LowLatencyUnknown,
+                    shares_the_device: true,
+                }
+            } else {
+                predicted
             }
-        } else {
-            decided
-        }
+        })
     });
 
     ronin_app::AudioDevices {
@@ -1908,6 +1939,9 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
         running,
         settings,
         granted,
+        // ⚠ **The measured period, for the panel to prefer over the advertised
+        // one** whenever a stream is really open at it.
+        granted_period_frames: playing_period,
         sample_rate: rate,
     }
 }

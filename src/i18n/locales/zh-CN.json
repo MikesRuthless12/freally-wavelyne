@@ -50,12 +50,14 @@
       "exclusiveNotBuilt": "你要求了，但 Ronin 还无法打开独占音频流",
       "lowLatencyNotBuilt": "这台机器无法打开低延迟音频流，设备仍为共享",
       "lowLatencyOffered": "驱动提供了足够小的周期",
+      "lowLatencyOpened": "音频流以此周期打开",
       "lowLatencyTooSlow": "驱动对低延迟来说太慢，设备仍为共享",
       "lowLatencyUnknown": "驱动没有说明它的能力",
       "shared": "其他应用仍然可以发声"
     },
     "running": "正在通过 {{device}} 播放",
     "smallestPeriod": "最小周期 {{period}}",
+    "runningPeriod": "正以 {{period}} 运行",
     "systemDefault": "系统默认"
   },
   "browser": {
