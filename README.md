@@ -125,6 +125,28 @@ instead of being cut. ▶ Reading two bars of *audio* ahead is latency and every
 producer pays for it; reading the arrangement's *structure* costs nothing, and
 all three declare **zero**.
 
+**Done — your plugins are actually in the signal path.** ⛔⛔ **And until Phase 8
+they were not.** A VST 3 or a CLAP would scan, load, activate, report its latency
+and open its own window, and the audio went straight past it — what you heard was
+the track without your plugin on it, with the plugin's window open in front of
+you. That is fixed: a hosted plugin sits anywhere in a strip's chain, in the
+order you put it, with its delay compensated like everything else. ⚠ A plugin
+this machine does not have is a **named placeholder that still costs its
+samples**, so a project opened somewhere else stays in time.
+
+**Done — one track can play another track's plugin output.** What Ableton calls
+*MIDI From*. Put an arpeggiator or a chord device on one track, point another
+track at it, and you hear the second instrument playing the first plugin's notes
+— **in the same block**, not one behind. Arm the second track and press record
+and you **keep** them, as one undoable step: a pattern and the clip that places
+it, in a single press of undo.
+
+**Done — Settings ▸ Audio.** Choose your output, choose how much of the device to
+take, and see **which mode you actually got and why** — because trading latency
+against sharing the device with your browser is your decision, not ours. On
+Windows the choice is made against the audio engine's real period, asked of
+`IAudioClient3` directly.
+
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
@@ -133,7 +155,10 @@ that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
 (`Ember`). One needs the producer's sample library, which is the File Explorer's
 job (`Salvage`). One plays external hardware over a MIDI port, and Ronin has no
-MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
+MIDI port yet (`Outpost`). ⛔ **Windows low-latency shared mode decides
+correctly and cannot yet be opened** — `IAudioClient3::InitializeSharedAudio
+Stream` is a second audio backend and is not built, so Settings ▸ Audio says so
+rather than reporting a mode you did not get. The analyser and the gain-reduction trace are not
 live — the curve is real and calibrated, the moving needle is not built. And
 nothing collaborative exists yet: no room, no split sheet, no peers. The ladder
 is in the changelog.

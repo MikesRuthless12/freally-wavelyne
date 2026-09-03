@@ -10,9 +10,102 @@ verified but not published.
 
 ## [Unreleased]
 
-**Ronin's own devices** (Phase 7) is at the top, then **plugin hosting**
+**The writing tools** (Phase 8) is at the top, then **Ronin's own devices**
+(Phase 7), then **plugin hosting**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — a hosted plugin makes a sound, for the first time
+
+⛔⛔ **NO VST 3 OR CLAP HAD EVER PROCESSED A BLOCK OF AUDIO IN THIS PRODUCT.**
+For the whole of Phase 6 and Phase 7 a plugin would scan, load, activate, report
+its latency, write that latency back into the project and open its own editor
+window — every step of it gated and green — and the signal went **straight
+past it**. What a producer heard was the track without their plugin on it, with
+the plugin's window open in front of them.
+
+▶ **Four things had to be true at once**: `DeviceRack` held
+`Vec<Box<dyn StockDevice>>`; `GraphBuilder`'s only door was `registry::build`;
+`Channel::chain` was keyed by a registry `type_id` a plugin does not have; and
+`ronin_app::mixer` opened its projection loop with
+`let DeviceKind::Stock { .. } else { continue }`. ⚠ **The eighth time this
+project has found a complete mechanism with nothing calling it.**
+
+⚠ **`ronin-audio` still does not depend on `ronin-host`, and must not.** The
+engine declares a *shape* — `rack::ForeignDevice` — and `src-tauri`, which
+already depends on both, supplies one. The engine still cannot open a shared
+library, and now it can run what something else opened.
+
+### Added — a track can play another track's plugin output
+
+What Live spells **"MIDI From → track → Plug-in Output"**, and `InputRouting`
+gains `notes_from`. ⛔ **This was the signature defect in its purest form:** a
+note-emitting plugin's output was drained by CLAP, drained by VST 3, carried
+back across the pipe by `AudioMessage::events` and pushed into the caller's
+list — five correct stages — and then **dropped**, because nothing in the engine
+had anywhere to put it.
+
+⚠ A route is an **ordering edge** in the same topological pass that orders audio
+routing, so the notes are this block's rather than the previous one's, and two
+tracks pointing at each other are refused rather than rendered one block late
+for ever.
+
+### Added — recording MIDI, which Ronin has never done
+
+`capture::NoteCapture` — lock-free, allocation-free, sixteen thousand notes, and
+**each one carries where it was in subticks**, because a ring of bare messages
+would put every note of a take on beat one. ⛔ Captured **after** the routed
+notes join and **before** the track's own note chain, which is what every DAW
+records: the input, not the post-effect result. Capturing after the chain would
+bake the arpeggiator in, and playing the clip back through it would arpeggiate
+the arpeggio.
+
+⚠ A take lands as **one** `Operation` carrying two edits — the pattern and the
+clip that places it — so undo does not leave a pattern behind with nothing
+playing it.
+
+### Added — Settings ▸ Audio, and the ladder decides on the truth
+
+⛔ **That tab drew an empty body for eight phases**, while `device::enumerate`,
+`device::resolve`, `negotiate`, `Granted` and `ModeReason` sat in the engine with
+**no caller anywhere outside `device.rs`** — the ninth instance of the same
+defect. The panel lists the outputs, chooses one, chooses how much of the device
+to take, and **names what was granted with its reason**, because the trade
+between latency and sharing the device is the producer's to make.
+
+`engineperiod::smallest_period` asks `IAudioClient3::GetSharedModeEnginePeriod`
+through `windows-rs`, so the ladder decides on the real engine period rather than
+the driver's advertised buffer floor. ⛔ **That found two real defects**: this
+machine's onboard advertises a floor of **zero**, which `negotiate` read as
+`0 <= 128` and granted the low-latency rung over; and the panel would have
+reported *"Low latency, shared"* over an ordinary shared stream, because
+`InitializeSharedAudioStream` is not built. Both are fixed, and the second is now
+`ModeReason::LowLatencyNotBuilt` — an honest answer rather than a lie on the
+producer's own settings screen.
+
+### Added — the explorer, five export formats, and the browser's preview
+
+The File Explorer with its preview transport, MIDI clip previews, instrument tags
+on two axes, waveform caching and indexing; export to WAV, AIFF, FLAC, Ogg and
+MP3, master and stems and MIDI, with a Settings panel and honest progress.
+
+### Measured — the web app go/no-go, four rungs early
+
+⛔ **Moved forward from `v2.0.0` on the owner's argument**, which was correct:
+finding out at `v2.0.0` means finding out after every feature has been designed
+twice. Both questions are answered in `web/spike/`.
+
+- ✅ **The DSP compiles to `wasm32-unknown-unknown` first try**, with no source
+  changes — `ronin-synth` and the 248-instrument factory included — and one
+  modelled grand piano at full polyphony costs about **11% of a 128-frame
+  block**.
+- ✅ **A VST 3 can reach a browser tab through the native bridge**: a loopback
+  round trip is **p99 0.049 ms**, about 2% of a block.
+- ⛔ **But it does not sound the same.** WASM and native disagree in the first
+  block by 2.4e-5 and settle around **−60 dBFS**, because 551 transcendental
+  calls per block are computed by Rust's own `libm` port on wasm and by the MSVC
+  CRT natively. ▶ The remedy is bounded — the `libm` crate on both sides — and it
+  moves the desktop's output too, so it is a decision rather than a patch.
 
 ⚠ **Phases 6 and 7 both landed on `main` on 2026-08-29**, as merge commits
 `43785ad` and `7bb1ea1`. Together they are the `v0.3.0` rung — a DAW that hosts
