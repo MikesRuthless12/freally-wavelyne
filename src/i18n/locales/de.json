@@ -28,6 +28,35 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Geringe Latenz, geteilt",
+      "exclusive": "Exklusiv",
+      "shared": "Geteilt"
+    },
+    "hostFailed": "Diese Audiosysteme haben nicht geantwortet: {{hosts}}",
+    "mode": "Wie viel vom Gerät belegt wird",
+    "modeDescription": "Weniger Latenz kostet die Möglichkeit, das Gerät mit anderen Programmen zu teilen.",
+    "modes": {
+      "lowLatencyShared": "Geringe Latenz, geteilt",
+      "exclusive": "Exklusiv",
+      "shared": "Geteilt"
+    },
+    "output": "Ausgabegerät",
+    "outputDescription": "Über welches Interface Ronin abspielt. Eine Änderung öffnet den Stream neu.",
+    "reading": "Audiogeräte werden gelesen …",
+    "reasons": {
+      "exclusiveAsked": "du hast es verlangt — andere Programme sind stumm",
+      "lowLatencyNotBuilt": "der Treiber bietet es an, aber Ronin kann noch keinen Stream mit geringer Latenz öffnen",
+      "lowLatencyOffered": "der Treiber bietet eine ausreichend kleine Periode",
+      "lowLatencyTooSlow": "der Treiber ist zu langsam für geringe Latenz, das Gerät bleibt geteilt",
+      "lowLatencyUnknown": "der Treiber hat nicht gesagt, was er kann",
+      "shared": "andere Programme können weiterhin Ton ausgeben"
+    },
+    "running": "Wiedergabe über {{device}}",
+    "smallestPeriod": "kleinste Periode {{period}}",
+    "systemDefault": "Systemstandard"
+  },
   "browser": {
     "back": "Zurück",
     "categories": "Kategorien",

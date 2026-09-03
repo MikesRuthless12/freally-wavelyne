@@ -28,6 +28,35 @@
     "zoomIn": "ज़ूम इन",
     "zoomOut": "ज़ूम आउट"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "कम लेटेंसी, साझा",
+      "exclusive": "विशेष",
+      "shared": "साझा"
+    },
+    "hostFailed": "इन ऑडियो सिस्टम ने उत्तर नहीं दिया: {{hosts}}",
+    "mode": "डिवाइस का कितना हिस्सा लेना है",
+    "modeDescription": "कम लेटेंसी की कीमत यह है कि डिवाइस दूसरे ऐप्स के साथ साझा नहीं रहेगा।",
+    "modes": {
+      "lowLatencyShared": "कम लेटेंसी, साझा",
+      "exclusive": "विशेष",
+      "shared": "साझा"
+    },
+    "output": "आउटपुट डिवाइस",
+    "outputDescription": "Ronin किस इंटरफ़ेस से बजाता है। बदलने पर स्ट्रीम फिर से खुलती है।",
+    "reading": "ऑडियो डिवाइस पढ़े जा रहे हैं…",
+    "reasons": {
+      "exclusiveAsked": "आपने माँगा — बाकी ऐप्स चुप हो जाएँगे",
+      "lowLatencyNotBuilt": "ड्राइवर यह देता है, पर Ronin अभी कम-लेटेंसी स्ट्रीम नहीं खोल सकता",
+      "lowLatencyOffered": "ड्राइवर पर्याप्त छोटा पीरियड देता है",
+      "lowLatencyTooSlow": "ड्राइवर कम लेटेंसी के लिए बहुत धीमा है, डिवाइस साझा ही रहेगा",
+      "lowLatencyUnknown": "ड्राइवर ने अपनी क्षमता नहीं बताई",
+      "shared": "दूसरे ऐप्स अब भी आवाज़ निकाल सकते हैं"
+    },
+    "running": "{{device}} से बज रहा है",
+    "smallestPeriod": "सबसे छोटा पीरियड {{period}}",
+    "systemDefault": "सिस्टम डिफ़ॉल्ट"
+  },
   "browser": {
     "back": "पीछे",
     "categories": "श्रेणियाँ",

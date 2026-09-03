@@ -40,5 +40,26 @@ flacenc = "0.5.1"
 rusty_vorbis = "0.1.1"
 rusty_mp3 = "0.7.0"
 
+# ⛔⛔ **`IAudioClient3`, which `cpal` does not expose** — TASK-097B.
+#
+# ⚠ **Windows only**, and it READS: `engineperiod::smallest_period` asks the
+# audio engine what period it will really run, and the audio path stays entirely
+# `cpal`'s. There is no second backend to keep in step.
+#
+# ⚠ **Already in the tree** through the toolchain below us, so this adds no new
+# licence surface. MIT OR Apache-2.0, already on `cargo deny`'s allowlist.
+[target.'cfg(target_os = "windows")'.dependencies.windows]
+version = "0.61"
+features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    # ⚠ `IMMDevice::Activate` and `IPropertyStore::GetValue` are both gated on
+    # this AND on StructuredStorage — a PROPVARIANT is a VARIANT underneath.
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+]
+
 [lints]
 workspace = true

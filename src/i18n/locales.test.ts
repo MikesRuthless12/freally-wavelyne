@@ -480,6 +480,30 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **Settings ▸ Audio's three rungs** — TASK-097B. `AudioSection` builds
+  // `` t(`audio.modes.${mode}`) `` from a tuple of three, so a missing member is
+  // a picker option reading `audio.modes.exclusive` in the middle of Settings.
+  'audio.modes': ['lowLatencyShared', 'exclusive', 'shared'],
+  // ⛔ **And what was GRANTED**, which is not always what was asked: the panel
+  // renders `` t(`audio.granted.${granted.mode}`) `` from whatever the engine
+  // answered, so all three have to exist.
+  'audio.granted': ['lowLatencyShared', 'exclusive', 'shared'],
+  // ⛔⛔ **AND WHY** — `ModeReason`'s five variants. ⚠ This is the group most
+  // likely to rot: a sixth reason added in `device.rs` would render as
+  // `audio.reasons.somethingNew` under the picker, and nothing else would
+  // notice. The gate is what makes adding a reason also mean writing it in
+  // eighteen languages.
+  'audio.reasons': [
+    'lowLatencyOffered',
+    'lowLatencyTooSlow',
+    'lowLatencyUnknown',
+    // ⛔ **The sixth, added the same day the gate was** — TASK-097B. Ronin can
+    // decide the low-latency rung and cannot open it, and saying so is the whole
+    // reason `negotiate` is separate from `offered`.
+    'lowLatencyNotBuilt',
+    'exclusiveAsked',
+    'shared',
+  ],
   // ⛔ **What a bounce writes** — TASK-097A. `ExportSection` builds
   // `` t(`export.write.${what}`) `` from a tuple of three, so a missing member
   // is a checkbox labelled `export.write.stems` in the middle of Settings.

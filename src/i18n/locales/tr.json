@@ -28,6 +28,35 @@
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
+      "exclusive": "Özel",
+      "shared": "Paylaşımlı"
+    },
+    "hostFailed": "Bu ses sistemleri yanıt vermedi: {{hosts}}",
+    "mode": "Aygıtın ne kadarının alınacağı",
+    "modeDescription": "Daha düşük gecikme, aygıtı başka uygulamalarla paylaşabilmenin bedelidir.",
+    "modes": {
+      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
+      "exclusive": "Özel",
+      "shared": "Paylaşımlı"
+    },
+    "output": "Çıkış aygıtı",
+    "outputDescription": "Ronin'in hangi arabirimden çaldığı. Değiştirmek akışı yeniden açar.",
+    "reading": "Ses aygıtları okunuyor…",
+    "reasons": {
+      "exclusiveAsked": "siz istediniz — diğer uygulamalar susar",
+      "lowLatencyNotBuilt": "sürücü sunuyor, ancak Ronin henüz düşük gecikmeli bir akış açamıyor",
+      "lowLatencyOffered": "sürücü yeterince küçük bir periyot sunuyor",
+      "lowLatencyTooSlow": "sürücü düşük gecikme için fazla yavaş, aygıt paylaşımlı kalıyor",
+      "lowLatencyUnknown": "sürücü ne yapabileceğini söylemedi",
+      "shared": "diğer uygulamalar hâlâ ses çıkarabilir"
+    },
+    "running": "{{device}} üzerinden çalıyor",
+    "smallestPeriod": "en küçük periyot {{period}}",
+    "systemDefault": "Sistem varsayılanı"
+  },
   "browser": {
     "back": "Geri",
     "categories": "Kategoriler",

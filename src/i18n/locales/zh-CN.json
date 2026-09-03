@@ -28,6 +28,35 @@
     "zoomIn": "放大",
     "zoomOut": "缩小"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "低延迟，共享",
+      "exclusive": "独占",
+      "shared": "共享"
+    },
+    "hostFailed": "这些音频系统没有响应：{{hosts}}",
+    "mode": "占用设备的程度",
+    "modeDescription": "更低的延迟会失去与其他应用共享设备的能力。",
+    "modes": {
+      "lowLatencyShared": "低延迟，共享",
+      "exclusive": "独占",
+      "shared": "共享"
+    },
+    "output": "输出设备",
+    "outputDescription": "Ronin 通过哪个接口播放。更改会重新打开音频流。",
+    "reading": "正在读取音频设备…",
+    "reasons": {
+      "exclusiveAsked": "你要求的 — 其他应用会静音",
+      "lowLatencyNotBuilt": "驱动支持，但 Ronin 还无法打开低延迟音频流",
+      "lowLatencyOffered": "驱动提供了足够小的周期",
+      "lowLatencyTooSlow": "驱动对低延迟来说太慢，设备仍为共享",
+      "lowLatencyUnknown": "驱动没有说明它的能力",
+      "shared": "其他应用仍然可以发声"
+    },
+    "running": "正在通过 {{device}} 播放",
+    "smallestPeriod": "最小周期 {{period}}",
+    "systemDefault": "系统默认"
+  },
   "browser": {
     "back": "后退",
     "categories": "分类",

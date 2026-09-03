@@ -28,6 +28,35 @@
     "zoomIn": "Perbesar",
     "zoomOut": "Perkecil"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Latensi rendah, berbagi",
+      "exclusive": "Eksklusif",
+      "shared": "Berbagi"
+    },
+    "hostFailed": "Sistem audio ini tidak menjawab: {{hosts}}",
+    "mode": "Seberapa banyak perangkat diambil",
+    "modeDescription": "Latensi lebih rendah menghilangkan kemampuan berbagi perangkat dengan aplikasi lain.",
+    "modes": {
+      "lowLatencyShared": "Latensi rendah, berbagi",
+      "exclusive": "Eksklusif",
+      "shared": "Berbagi"
+    },
+    "output": "Perangkat keluaran",
+    "outputDescription": "Antarmuka mana yang dipakai Ronin. Mengubahnya membuka ulang aliran.",
+    "reading": "Membaca perangkat audio…",
+    "reasons": {
+      "exclusiveAsked": "Anda memintanya — aplikasi lain menjadi senyap",
+      "lowLatencyNotBuilt": "driver menawarkannya, tetapi Ronin belum bisa membuka aliran latensi rendah",
+      "lowLatencyOffered": "driver menawarkan periode yang cukup kecil",
+      "lowLatencyTooSlow": "driver terlalu lambat untuk latensi rendah, perangkat tetap dibagi",
+      "lowLatencyUnknown": "driver tidak menyebutkan kemampuannya",
+      "shared": "aplikasi lain masih bisa berbunyi"
+    },
+    "running": "Memutar melalui {{device}}",
+    "smallestPeriod": "periode terkecil {{period}}",
+    "systemDefault": "Bawaan sistem"
+  },
   "browser": {
     "back": "Kembali",
     "categories": "Kategori",

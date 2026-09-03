@@ -78,6 +78,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The counting allocator
@@ -1061,6 +1063,12 @@ fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
         std::sync::Arc<Controls>,
         std::sync::Arc<Arm>,
         std::sync::Arc<SampleRing>,
+        // ⛔ **And the device the producer chose** — TASK-097B. `None` is the
+        // system's own pick. ⚠ Named in this shape gate because a change that
+        // dropped it would silently return every session to
+        // `default_output_device()`, with Settings ▸ Audio still showing a
+        // picker that did nothing.
+        Option<&str>,
     )
         -> Result<ronin_audio::engine::Engine, ronin_audio::device::OpenError>;
 

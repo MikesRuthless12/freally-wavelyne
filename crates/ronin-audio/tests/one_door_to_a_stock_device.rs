@@ -47,6 +47,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 /// One of this crate's source files, as a string.
 ///

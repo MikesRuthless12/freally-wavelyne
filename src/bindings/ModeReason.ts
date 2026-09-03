@@ -11,4 +11,4 @@
  * be audible"* are the two halves of a decision, and a producer shown only
  * the mode has been told the answer without the question.
  */
-export type ModeReason = "lowLatencyOffered" | "lowLatencyTooSlow" | "lowLatencyUnknown" | "exclusiveAsked" | "shared";
+export type ModeReason = "lowLatencyOffered" | "lowLatencyTooSlow" | "lowLatencyUnknown" | "lowLatencyNotBuilt" | "exclusiveAsked" | "shared";

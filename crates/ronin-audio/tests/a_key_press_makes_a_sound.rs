@@ -47,6 +47,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::live::LiveNotes;

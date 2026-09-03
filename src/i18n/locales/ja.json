@@ -28,6 +28,35 @@
     "zoomIn": "拡大",
     "zoomOut": "縮小"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "低レイテンシー・共有",
+      "exclusive": "排他",
+      "shared": "共有"
+    },
+    "hostFailed": "これらのオーディオシステムは応答しませんでした: {{hosts}}",
+    "mode": "デバイスをどれだけ占有するか",
+    "modeDescription": "レイテンシーを下げると、デバイスを他のアプリと共有できなくなります。",
+    "modes": {
+      "lowLatencyShared": "低レイテンシー・共有",
+      "exclusive": "排他",
+      "shared": "共有"
+    },
+    "output": "出力デバイス",
+    "outputDescription": "Ronin が再生するインターフェース。変更するとストリームを開き直します。",
+    "reading": "オーディオデバイスを読み込んでいます…",
+    "reasons": {
+      "exclusiveAsked": "あなたが要求しました — 他のアプリは無音になります",
+      "lowLatencyNotBuilt": "ドライバーは対応していますが、Ronin はまだ低レイテンシーのストリームを開けません",
+      "lowLatencyOffered": "ドライバーが十分に小さい周期を提供しています",
+      "lowLatencyTooSlow": "ドライバーが低レイテンシーには遅すぎるため、デバイスは共有のままです",
+      "lowLatencyUnknown": "ドライバーが能力を答えませんでした",
+      "shared": "他のアプリも音を出せます"
+    },
+    "running": "{{device}} で再生中",
+    "smallestPeriod": "最小周期 {{period}}",
+    "systemDefault": "システムの既定"
+  },
   "browser": {
     "back": "戻る",
     "categories": "カテゴリー",

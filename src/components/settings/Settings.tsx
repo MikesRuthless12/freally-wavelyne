@@ -22,6 +22,7 @@ import { useModalKeys } from '../motion/useModal';
 import { useCut } from '../motion/useCut';
 
 import { AboutSection } from './AboutSection';
+import { AudioSection } from './AudioSection';
 import { AppearanceSection } from './AppearanceSection';
 import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
@@ -60,7 +61,9 @@ const SECTIONS = [
   // notice nobody sees is a notice that does not exist. F-28 names this section
   // explicitly.
   { id: 'general', labelKey: 'settings.general', Panel: GeneralSection },
-  { id: 'audio', labelKey: 'settings.audio' },
+  // ⛔ **The thirteenth section — TASK-097B.** ⚠ It was a tab with no panel,
+  // which drew an empty body, and `device::enumerate` had no caller anywhere.
+  { id: 'audio', labelKey: 'settings.audio', Panel: AudioSection },
   { id: 'midi', labelKey: 'settings.midi' },
   // ⛔ Where a scan looks — TASK-070A. The devices themselves live in the
   // File Explorer's Plugins tab; this section is only the folders.

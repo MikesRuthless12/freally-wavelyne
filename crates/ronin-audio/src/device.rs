@@ -416,6 +416,9 @@ pub fn enumerate() -> DeviceList {
                         .and_then(|configs| configs.into_iter().next().and_then(buffer_range)),
                 };
 
+                // ⛔ Asked BEFORE `name` moves into the struct.
+                let engine_period = crate::engineperiod::smallest_period(&name);
+
                 list.devices.push(DeviceInfo {
                     id: device_id(&host_name, direction, &name, ordinal),
                     is_default: default_name.as_deref() == Some(name.as_str()),
@@ -423,23 +426,22 @@ pub fn enumerate() -> DeviceList {
                     host: host_name.clone(),
                     direction,
                     channels,
-                    // ⛔⛔ **`cpal` DOES NOT EXPOSE `IAudioClient3`, SO THIS IS
-                    // THE DRIVER'S OWN FLOOR AND NOT THE ENGINE PERIOD.**
+                    // ⛔⛔ **THE REAL ENGINE PERIOD, NOT THE ADVERTISED
+                    // FLOOR** — TASK-097B. `IAudioClient3` is asked first and
+                    // the driver's own number is the fallback; off Windows
+                    // there is nothing to ask and the fallback is all there is.
                     //
-                    // ▶ TASK-097B wants `GetSharedModeEnginePeriod`, which is a
-                    // Windows COM call `cpal` does not make. What `cpal` will
-                    // say is the low end of the buffer range the driver
-                    // advertises, and on WASAPI that is the shared-mode period
-                    // — a **ceiling on how good the answer can be**, never
-                    // better than the truth.
-                    //
-                    // ⚠ **Conservative in the right direction**, which is what
-                    // makes it safe to ship ahead of the COM call: a device
-                    // whose real `IAudioClient3` period is smaller is reported
-                    // as slower, so `negotiate` declines a rung it could have
-                    // taken. The opposite error — claiming a period the
-                    // hardware cannot hold — is a stream that will not open.
-                    min_period_frames: buffer_frames.map(|(low, _high)| low),
+                    // ⛔⛔ **AND A ZERO IS NOT A NUMBER.** Found by asking
+                    // `IAudioClient3` for the first time: this machine's Realtek
+                    // advertises a buffer floor of **0**, so this field was
+                    // `Some(0)` — and `negotiate` read `0 <= 128` and granted
+                    // the low-latency rung on a device that had said nothing at
+                    // all. ⚠ `min_period_frames`'s own doc has said *"`None` is
+                    // not zero"* since it was written; the code did not agree
+                    // with it.
+                    min_period_frames: engine_period
+                        .or_else(|| buffer_frames.map(|(low, _high)| low))
+                        .filter(|frames| *frames > 0),
                     sample_rates: rates_within(&ranges),
                     buffer_frames,
                 });
@@ -504,6 +506,19 @@ pub enum ModeReason {
     LowLatencyTooSlow,
     /// ⚠ Asked for, and this platform or device never said what it can do.
     LowLatencyUnknown,
+    /// ⛔⛔ **THE DRIVER OFFERS IT AND RONIN CANNOT OPEN IT YET** — TASK-097B.
+    ///
+    /// ▶ **The honest answer, and the alternative would have been a lie the
+    /// panel told.** `negotiate` can grant the low-latency rung correctly, and
+    /// opening a stream at that period needs
+    /// `IAudioClient3::InitializeSharedAudioStream` — which `cpal` does not
+    /// make, so the stream that actually opens is ordinary shared. A `Granted`
+    /// saying *"Low latency, shared"* over an ordinary shared stream is exactly
+    /// this project's signature defect wearing the producer's own settings
+    /// screen.
+    ///
+    /// ⚠ **One constant flips this off** — [`LOW_LATENCY_STREAM_IS_BUILT`].
+    LowLatencyNotBuilt,
     /// Exclusive was asked for and nothing stood in the way.
     ExclusiveAsked,
     /// Ordinary shared — the rung that always works.
@@ -539,7 +554,32 @@ pub struct Granted {
 /// ⚠ **`wanted` is a CEILING, not a floor.** Asking for shared gets shared;
 /// asking for low latency gets the best rung the device will actually give.
 #[must_use]
-pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
+/// ⛔⛔ **CAN THIS BUILD ACTUALLY OPEN A LOW-LATENCY SHARED STREAM?**
+///
+/// ▶ **`false`, and it is a fact rather than a setting.** The rung is decided by
+/// [`negotiate`] and opened by nothing: `IAudioClient3::InitializeSharedAudio
+/// Stream` is a COM call `cpal` does not make, so the stream that opens is
+/// ordinary shared however the ladder decided.
+///
+/// ⚠ **`engineperiod::smallest_period` is the READ half and it is built** — the
+/// ladder now decides on the truth. What is missing is the WRITE half, which is
+/// a second audio backend: its own stream, its own event handle, its own render
+/// thread, integrated with `Engine` and `render_block`.
+///
+/// ⛔ **Until it is built the honest answer is `ModeReason::LowLatencyNotBuilt`,
+/// not a `Granted` that says low latency over an ordinary shared stream.** A
+/// settings screen that reported a rung the audio path had not taken would be
+/// this project's signature defect, shown to the producer as a feature.
+pub const LOW_LATENCY_STREAM_IS_BUILT: bool = false;
+
+/// ⛔ **WHAT THE HARDWARE OFFERS** — the ladder's decision, on its own.
+///
+/// ⚠ **Not what a producer will get.** [`negotiate`] is that, and the two differ
+/// by one unbuilt COM call — see [`LOW_LATENCY_STREAM_IS_BUILT`]. Keeping the
+/// decision in a function of its own is what lets it stay under test while the
+/// stream that honours it does not exist.
+#[must_use]
+pub fn offered(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
     let granted = |mode: ShareMode, reason: ModeReason| Granted {
         mode,
         reason,
@@ -554,7 +594,14 @@ pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Gr
             // exclusive.** A device that has not said what it can do has not
             // said it wants the machine to itself either, and silencing every
             // other application on a guess is the worst possible failure here.
-            None => granted(ShareMode::Shared, ModeReason::LowLatencyUnknown),
+            // ⛔⛔ **AND `Some(0)` IS THE SAME ANSWER AS `None`.** A period of
+            // zero frames is not a fast device, it is a driver that did not
+            // answer — and read as a number it passes every threshold there is.
+            // ⚠ `enumerate` filters zeroes out at the source now, but
+            // `DeviceInfo` is a public struct and a settings document is
+            // untrusted input; the ladder must not depend on somebody else
+            // having been careful.
+            None | Some(0) => granted(ShareMode::Shared, ModeReason::LowLatencyUnknown),
             Some(period) if period <= low_latency_threshold(sample_rate) => {
                 granted(ShareMode::LowLatencyShared, ModeReason::LowLatencyOffered)
             }
@@ -565,6 +612,30 @@ pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Gr
             Some(_) => granted(ShareMode::Shared, ModeReason::LowLatencyTooSlow),
         },
     }
+}
+
+/// ⛔⛔ **WHAT RONIN WILL ACTUALLY OPEN**, which is not always what the driver
+/// offers — TASK-097B.
+///
+/// ▶ **The difference between this and [`offered`] is one unbuilt COM call**,
+/// and putting it in a function of its own is what stops the settings screen
+/// telling a lie. `offered` says what the hardware is capable of; this says what
+/// the producer will get. ⚠ When they differ, the reason says so out loud —
+/// [`ModeReason::LowLatencyNotBuilt`].
+///
+/// ⛔ **This is the one every caller wants.** `offered` is the decision under
+/// test; this is the decision that happens.
+#[must_use]
+pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
+    let decided = offered(device, wanted, sample_rate);
+    if decided.mode == ShareMode::LowLatencyShared && !LOW_LATENCY_STREAM_IS_BUILT {
+        return Granted {
+            mode: ShareMode::Shared,
+            reason: ModeReason::LowLatencyNotBuilt,
+            shares_the_device: ShareMode::Shared.shares_the_device(),
+        };
+    }
+    decided
 }
 
 /// Works out what a stream on this device would actually run at.
@@ -798,7 +869,10 @@ mod tests {
         // TASK-097B names.
         let device = a_device(vec![48_000], Some((64, 2_048)));
 
-        let granted = negotiate(&device, ShareMode::LowLatencyShared, 48_000);
+        // ⚠ `offered`, not `negotiate`: this gate is about the DECISION, and
+        // `negotiate` also answers for what this build can open — see
+        // `a_rung_ronin_cannot_open_is_not_granted`.
+        let granted = offered(&device, ShareMode::LowLatencyShared, 48_000);
 
         assert_eq!(granted.mode, ShareMode::LowLatencyShared);
         assert_eq!(granted.reason, ModeReason::LowLatencyOffered);
@@ -843,6 +917,53 @@ mod tests {
         assert!(granted.shares_the_device);
     }
 
+    /// ⛔⛔ **A PERIOD OF ZERO IS THE SAME ANSWER AS NO PERIOD AT ALL.**
+    ///
+    /// ▶ **A REAL DEFECT, found the first time `IAudioClient3` was asked.**
+    /// This machine's Realtek advertises a buffer floor of **0**, so `enumerate`
+    /// wrote `Some(0)` into `min_period_frames` — and `negotiate` read
+    /// `0 <= 128`, granted the low-latency rung, and reported
+    /// `LowLatencyOffered` about a driver that had said nothing whatsoever.
+    ///
+    /// ⚠ **The doc comment on `min_period_frames` has said *"`None` is not
+    /// zero"* since the day it was written.** The code did not agree with it,
+    /// and no gate asked. This is that gate.
+    #[test]
+    fn a_period_of_zero_is_not_a_fast_device() {
+        let mut device = a_device(vec![48_000], Some((0, 2048)));
+        device.min_period_frames = Some(0);
+
+        let granted = negotiate(&device, ShareMode::LowLatencyShared, 48_000);
+
+        assert_eq!(
+            granted.mode,
+            ShareMode::Shared,
+            "a driver that reported a zero period was treated as fast"
+        );
+        assert_eq!(granted.reason, ModeReason::LowLatencyUnknown);
+    }
+
+    /// ⛔ **AND `enumerate` NEVER PRODUCES ONE.**
+    ///
+    /// ⚠ Two defences rather than one, deliberately: the source filters it and
+    /// the ladder handles it. `DeviceInfo` is a public struct and a settings
+    /// document is untrusted input, so the ladder must not depend on somebody
+    /// else having been careful.
+    ///
+    /// ⛔ **Not a claim that this machine HAS a device** — CI has none, and a
+    /// gate that needed one would be a gate that only runs here.
+    #[test]
+    fn no_enumerated_device_reports_a_zero_period() {
+        for device in enumerate().devices {
+            assert_ne!(
+                device.min_period_frames,
+                Some(0),
+                "{} reported a zero period, which reads as infinitely fast",
+                device.name
+            );
+        }
+    }
+
     #[test]
     fn the_threshold_scales_with_the_rate() {
         // 128 frames is ~2.7 ms at 48 kHz. Holding 96 kHz to the same FRAME
@@ -855,19 +976,58 @@ mod tests {
         assert!(low_latency_threshold(1) >= 1);
     }
 
+    /// ⛔⛔ **A RUNG RONIN CANNOT OPEN IS NOT GRANTED.**
+    ///
+    /// ▶ **The lie this prevents would have been shown to the producer.** The
+    /// ladder decides `LowLatencyShared` correctly on a fast driver — and
+    /// opening a stream at that period needs
+    /// `IAudioClient3::InitializeSharedAudioStream`, which `cpal` does not make,
+    /// so what opens is an ordinary shared stream. Settings ▸ Audio would have
+    /// read *"Low latency, shared — the driver offers a small enough period"*
+    /// over a stream that was nothing of the kind.
+    ///
+    /// ⚠ **That is this project's signature defect, on the settings screen.**
+    /// ⛔ One constant flips it — `LOW_LATENCY_STREAM_IS_BUILT`.
+    #[test]
+    fn a_rung_ronin_cannot_open_is_not_granted() {
+        let fast = a_device(vec![48_000], Some((64, 2_048)));
+
+        // The decision is unchanged: the hardware really does offer it.
+        assert_eq!(
+            offered(&fast, ShareMode::LowLatencyShared, 48_000).mode,
+            ShareMode::LowLatencyShared
+        );
+
+        let granted = negotiate(&fast, ShareMode::LowLatencyShared, 48_000);
+        if LOW_LATENCY_STREAM_IS_BUILT {
+            assert_eq!(granted.mode, ShareMode::LowLatencyShared);
+            assert_eq!(granted.reason, ModeReason::LowLatencyOffered);
+        } else {
+            assert_eq!(
+                granted.mode,
+                ShareMode::Shared,
+                "the ladder granted a rung nothing can open"
+            );
+            assert_eq!(granted.reason, ModeReason::LowLatencyNotBuilt);
+            assert!(granted.shares_the_device);
+        }
+    }
+
     #[test]
     fn a_period_that_is_only_just_small_enough_is_taken() {
         // The boundary, in both directions - an off-by-one here is a rung
         // silently never chosen on hardware that offers it exactly.
+        // ⚠ `offered`, because this gate is about the BOUNDARY — see
+        // `a_driver_that_offers_a_small_period_gets_the_low_latency_rung`.
         let at = a_device(vec![48_000], Some((128, 2_048)));
         assert_eq!(
-            negotiate(&at, ShareMode::LowLatencyShared, 48_000).mode,
+            offered(&at, ShareMode::LowLatencyShared, 48_000).mode,
             ShareMode::LowLatencyShared
         );
 
         let just_over = a_device(vec![48_000], Some((129, 2_048)));
         assert_eq!(
-            negotiate(&just_over, ShareMode::LowLatencyShared, 48_000).mode,
+            offered(&just_over, ShareMode::LowLatencyShared, 48_000).mode,
             ShareMode::Shared
         );
     }

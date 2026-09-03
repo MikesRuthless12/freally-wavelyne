@@ -28,6 +28,35 @@
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Độ trễ thấp, dùng chung",
+      "exclusive": "Độc quyền",
+      "shared": "Dùng chung"
+    },
+    "hostFailed": "Các hệ thống âm thanh này không trả lời: {{hosts}}",
+    "mode": "Chiếm bao nhiêu thiết bị",
+    "modeDescription": "Độ trễ thấp hơn đánh đổi khả năng chia sẻ thiết bị với ứng dụng khác.",
+    "modes": {
+      "lowLatencyShared": "Độ trễ thấp, dùng chung",
+      "exclusive": "Độc quyền",
+      "shared": "Dùng chung"
+    },
+    "output": "Thiết bị đầu ra",
+    "outputDescription": "Ronin phát qua giao diện nào. Thay đổi sẽ mở lại luồng.",
+    "reading": "Đang đọc các thiết bị âm thanh…",
+    "reasons": {
+      "exclusiveAsked": "bạn đã yêu cầu — các ứng dụng khác im lặng",
+      "lowLatencyNotBuilt": "trình điều khiển có hỗ trợ, nhưng Ronin chưa mở được luồng độ trễ thấp",
+      "lowLatencyOffered": "trình điều khiển cung cấp chu kỳ đủ nhỏ",
+      "lowLatencyTooSlow": "trình điều khiển quá chậm cho độ trễ thấp, thiết bị vẫn dùng chung",
+      "lowLatencyUnknown": "trình điều khiển không nói nó làm được gì",
+      "shared": "các ứng dụng khác vẫn có thể phát tiếng"
+    },
+    "running": "Đang phát qua {{device}}",
+    "smallestPeriod": "chu kỳ nhỏ nhất {{period}}",
+    "systemDefault": "Mặc định hệ thống"
+  },
   "browser": {
     "back": "Lùi",
     "categories": "Danh mục",

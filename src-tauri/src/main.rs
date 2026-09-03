@@ -294,6 +294,9 @@ struct Audio {
     /// two answers to what velocity means and two all-notes-off rules. See
     /// `ronin_audio::live`.
     live: Arc<ronin_audio::live::LiveNotes>,
+    /// ⛔ **Which output the producer chose** — TASK-097B. `None` is "whatever
+    /// the system would pick", which is what a fresh install has.
+    chosen_device: Arc<Mutex<Option<String>>>,
     /// ⛔⛔ **WHAT THE ARMED TRACK HEARD, ON ITS WAY TO A CLIP** — TASK-089.
     ///
     /// ⚠ **Held here rather than inside the take**, because the plan holds an
@@ -598,6 +601,14 @@ fn start_audio() -> Audio {
     let playback: Arc<Mutex<ronin_app::playback::Playback>> =
         Arc::new(Mutex::new(ronin_app::playback::Playback::new(48_000)));
     let reopen = Arc::new(AtomicBool::new(false));
+    // ⛔⛔ **WHICH OUTPUT THE PRODUCER CHOSE** — TASK-097B, and until Settings ▸
+    // Audio existed there was nowhere to choose one. ⚠ A name rather than an
+    // index: indices move when something is plugged in, and a session that
+    // opened the wrong interface after a reboot is a bug nobody can reproduce.
+    let chosen_device: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(
+        ronin_app::audio::read().device,
+    ));
+    let chosen_for_thread = Arc::clone(&chosen_device);
     let arm = Arc::new(Arm::default());
     // ⚠ Half a second of eight channels at 48 kHz. Big enough that a disk
     // stalling for a few hundred milliseconds costs nothing; small enough that
@@ -696,6 +707,12 @@ fn start_audio() -> Audio {
                 // short of a restart.
                 controls_for_thread.clear_stopped();
 
+                // ⚠ Read per attempt, not once: a reopen is how a device
+                // change takes effect, so the choice has to be re-read here.
+                let wanted = chosen_for_thread
+                    .lock()
+                    .ok()
+                    .and_then(|chosen| chosen.clone());
                 let engine = Engine::start(
                     audio_side,
                     timing_side,
@@ -704,6 +721,7 @@ fn start_audio() -> Audio {
                     Arc::clone(&controls_for_thread),
                     Arc::clone(&arm_for_thread),
                     Arc::clone(&ring_for_thread),
+                    wanted.as_deref(),
                 );
 
                 match engine {
@@ -858,6 +876,7 @@ fn start_audio() -> Audio {
         notes,
         arrangement,
         live,
+        chosen_device,
         voices,
         note_capture,
         playback,
@@ -1772,6 +1791,95 @@ fn mixer_set_monitor(
         &project,
         ronin_project::ops::set_track_flag(id, ronin_project::op::TrackField::Monitor, monitor),
     )
+}
+
+/// ⛔⛔ **EVERY OUTPUT THIS MACHINE HAS, AND WHAT RONIN WOULD DO WITH IT** —
+/// TASK-097B.
+///
+/// ▶ **The first caller `device::enumerate` has ever had.** Sixty lines that
+/// walk every host and every device, describe their rates and their buffer
+/// ranges and answer a `DeviceList` — built, gated, and reachable from nothing.
+/// The ninth instance of this product's signature defect, and the roadmap
+/// refused to tick TASK-097B's box because of it.
+///
+/// ⚠ **`resolve` is asked here too**, so the panel can say which rung the ladder
+/// would grant and **why** — the trade between latency and sharing the device is
+/// the producer's to make, and a screen showing only the mode has given them the
+/// answer without the question.
+#[tauri::command(async)]
+fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
+    let settings = ronin_app::audio::read();
+    let list = ronin_audio::device::enumerate();
+    let rate = session_rate(&audio);
+
+    // ⚠ The device that is actually open, which is not always the one that was
+    // asked for — see `Engine::start`.
+    let running = audio
+        .health
+        .lock()
+        .ok()
+        .and_then(|health| health.device.clone());
+
+    // ⚠ One list, split by direction here — `DeviceList` carries both because a
+    // failure to enumerate is a failure for both.
+    let (outputs, inputs): (Vec<_>, Vec<_>) = list
+        .devices
+        .into_iter()
+        .partition(|device| device.direction == ronin_audio::device::Direction::Output);
+
+    // ⛔ **What the ladder WOULD grant**, asked of the device that is open.
+    let granted = outputs
+        .iter()
+        .find(|device| running.as_deref() == Some(device.name.as_str()))
+        .or_else(|| outputs.iter().find(|device| device.is_default))
+        .and_then(|device| {
+            ronin_audio::device::resolve(
+                device,
+                rate,
+                ronin_audio::graph::MAX_BLOCK_FRAMES as u32,
+                settings.share_mode(),
+                None,
+            )
+            .ok()
+        })
+        .map(|stream| stream.granted);
+
+    ronin_app::AudioDevices {
+        outputs,
+        inputs,
+        // ⚠ Reported so a machine whose host refused to answer says so, rather
+        // than showing an empty list that reads as "no sound card".
+        failures: list.failures,
+        running,
+        settings,
+        granted,
+    }
+}
+
+/// ⛔ **Chooses the output device and how much of it to take** — TASK-097B.
+///
+/// ⚠ **It reopens the stream**, because that is how a device change takes
+/// effect: `Engine::start` reads the choice per attempt, and the device thread
+/// is the only thing that can close and reopen a `cpal::Stream`.
+///
+/// # Errors
+/// When the settings cannot be written.
+#[tauri::command]
+fn audio_set_device(
+    audio: tauri::State<'_, Audio>,
+    device: Option<String>,
+    mode: String,
+) -> Result<(), String> {
+    let settings = ronin_app::audio::AudioSettings { device, mode }.sanitised();
+    ronin_app::audio::write(&settings).map_err(|error| error.to_string())?;
+    if let Ok(mut chosen) = audio.chosen_device.lock() {
+        chosen.clone_from(&settings.device);
+    }
+    // ⛔ **The reopen is what makes the choice real.** Writing the document and
+    // not reopening would be a setting that takes effect at the next launch,
+    // which is not what a producer means by choosing an output.
+    audio.reopen.store(true, Ordering::Release);
+    Ok(())
 }
 
 /// Chooses which device input a track captures.
@@ -5924,6 +6032,8 @@ fn main() {
             mixer_set_mute,
             mixer_press_solo,
             mixer_set_monitor,
+            audio_devices,
+            audio_set_device,
             mixer_set_input,
             mixer_set_notes_from,
             arrangement_state,

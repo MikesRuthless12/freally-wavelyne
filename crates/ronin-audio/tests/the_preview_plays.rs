@@ -19,6 +19,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 const RATE: f64 = 48_000.0;
 

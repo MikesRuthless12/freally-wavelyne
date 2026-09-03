@@ -17,6 +17,7 @@ pub mod capture;
 pub mod click;
 pub mod device;
 pub mod engine;
+pub mod engineperiod;
 pub mod export;
 pub mod freeze;
 pub mod graph;

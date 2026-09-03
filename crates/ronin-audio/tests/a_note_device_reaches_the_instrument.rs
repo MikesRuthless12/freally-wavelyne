@@ -27,6 +27,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 /// How many frames one render covers. ⚠ A beat at 120 BPM is 24 000 frames, so
 /// this is a bar and a bit — long enough for an arpeggiator at a sixteenth to

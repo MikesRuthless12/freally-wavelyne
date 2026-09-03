@@ -28,6 +28,35 @@
     "zoomIn": "تكبير",
     "zoomOut": "تصغير"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "زمن استجابة منخفض، مشترك",
+      "exclusive": "حصري",
+      "shared": "مشترك"
+    },
+    "hostFailed": "أنظمة الصوت هذه لم تستجب: {{hosts}}",
+    "mode": "كم من الجهاز يُؤخذ",
+    "modeDescription": "زمن استجابة أقل يكلّف إمكانية مشاركة الجهاز مع تطبيقات أخرى.",
+    "modes": {
+      "lowLatencyShared": "زمن استجابة منخفض، مشترك",
+      "exclusive": "حصري",
+      "shared": "مشترك"
+    },
+    "output": "جهاز الإخراج",
+    "outputDescription": "أي واجهة يشغّل Ronin من خلالها. تغييرها يعيد فتح التدفق.",
+    "reading": "جارٍ قراءة أجهزة الصوت…",
+    "reasons": {
+      "exclusiveAsked": "أنت طلبت ذلك — تصمت التطبيقات الأخرى",
+      "lowLatencyNotBuilt": "المشغّل يوفّره، لكن Ronin لا يستطيع بعد فتح تدفّق بزمن استجابة منخفض",
+      "lowLatencyOffered": "يوفّر المشغّل دورة صغيرة بما يكفي",
+      "lowLatencyTooSlow": "المشغّل أبطأ من أن يعطي زمن استجابة منخفضًا، يبقى الجهاز مشتركًا",
+      "lowLatencyUnknown": "لم يذكر المشغّل ما يستطيع",
+      "shared": "ما زال بإمكان التطبيقات الأخرى إصدار الصوت"
+    },
+    "running": "التشغيل عبر {{device}}",
+    "smallestPeriod": "أصغر دورة {{period}}",
+    "systemDefault": "افتراضي النظام"
+  },
   "browser": {
     "back": "رجوع",
     "categories": "الفئات",

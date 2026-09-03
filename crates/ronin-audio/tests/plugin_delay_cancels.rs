@@ -44,6 +44,8 @@ use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+#[cfg(target_os = "windows")]
+use windows as _;
 
 /// One block of frames, at the block size everything here uses.
 const FRAMES: usize = 128;

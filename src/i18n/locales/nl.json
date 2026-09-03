@@ -28,6 +28,35 @@
     "zoomIn": "Inzoomen",
     "zoomOut": "Uitzoomen"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Lage latentie, gedeeld",
+      "exclusive": "Exclusief",
+      "shared": "Gedeeld"
+    },
+    "hostFailed": "Deze audiosystemen antwoordden niet: {{hosts}}",
+    "mode": "Hoeveel van het apparaat te nemen",
+    "modeDescription": "Minder latentie kost de mogelijkheid het apparaat met andere programma’s te delen.",
+    "modes": {
+      "lowLatencyShared": "Lage latentie, gedeeld",
+      "exclusive": "Exclusief",
+      "shared": "Gedeeld"
+    },
+    "output": "Uitvoerapparaat",
+    "outputDescription": "Via welke interface Ronin afspeelt. Wijzigen heropent de stream.",
+    "reading": "Audioapparaten worden gelezen…",
+    "reasons": {
+      "exclusiveAsked": "je vroeg erom — andere programma’s zijn stil",
+      "lowLatencyNotBuilt": "het stuurprogramma biedt het aan, maar Ronin kan nog geen stream met lage latentie openen",
+      "lowLatencyOffered": "het stuurprogramma biedt een korte genoeg periode",
+      "lowLatencyTooSlow": "het stuurprogramma is te traag voor lage latentie, het apparaat blijft gedeeld",
+      "lowLatencyUnknown": "het stuurprogramma zei niet wat het kan",
+      "shared": "andere programma’s kunnen nog geluid maken"
+    },
+    "running": "Afspelen via {{device}}",
+    "smallestPeriod": "kleinste periode {{period}}",
+    "systemDefault": "Systeemstandaard"
+  },
   "browser": {
     "back": "Terug",
     "categories": "Categorieën",

@@ -28,6 +28,35 @@
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
+      "exclusive": "Wyłączne",
+      "shared": "Współdzielone"
+    },
+    "hostFailed": "Te systemy audio nie odpowiedziały: {{hosts}}",
+    "mode": "Ile urządzenia zająć",
+    "modeDescription": "Mniejsze opóźnienie kosztuje możliwość dzielenia urządzenia z innymi programami.",
+    "modes": {
+      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
+      "exclusive": "Wyłączne",
+      "shared": "Współdzielone"
+    },
+    "output": "Urządzenie wyjściowe",
+    "outputDescription": "Przez który interfejs Ronin odtwarza. Zmiana otwiera strumień na nowo.",
+    "reading": "Odczytywanie urządzeń audio…",
+    "reasons": {
+      "exclusiveAsked": "poprosiłeś o to — inne programy milkną",
+      "lowLatencyNotBuilt": "sterownik to oferuje, ale Ronin nie potrafi jeszcze otworzyć strumienia o niskim opóźnieniu",
+      "lowLatencyOffered": "sterownik oferuje dostatecznie krótki okres",
+      "lowLatencyTooSlow": "sterownik jest za wolny dla niskiego opóźnienia, urządzenie pozostaje współdzielone",
+      "lowLatencyUnknown": "sterownik nie powiedział, co potrafi",
+      "shared": "inne programy nadal mogą wydawać dźwięk"
+    },
+    "running": "Odtwarzanie przez {{device}}",
+    "smallestPeriod": "najmniejszy okres {{period}}",
+    "systemDefault": "Domyślne systemu"
+  },
   "browser": {
     "back": "Wstecz",
     "categories": "Kategorie",

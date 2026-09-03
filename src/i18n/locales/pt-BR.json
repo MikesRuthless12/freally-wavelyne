@@ -28,6 +28,35 @@
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir"
   },
+  "audio": {
+    "granted": {
+      "lowLatencyShared": "Baixa latência, compartilhado",
+      "exclusive": "Exclusivo",
+      "shared": "Compartilhado"
+    },
+    "hostFailed": "Estes sistemas de áudio não responderam: {{hosts}}",
+    "mode": "Quanto do dispositivo ocupar",
+    "modeDescription": "Menos latência custa a possibilidade de compartilhar o dispositivo com outros aplicativos.",
+    "modes": {
+      "lowLatencyShared": "Baixa latência, compartilhado",
+      "exclusive": "Exclusivo",
+      "shared": "Compartilhado"
+    },
+    "output": "Dispositivo de saída",
+    "outputDescription": "Por qual interface o Ronin toca. Mudar reabre o fluxo.",
+    "reading": "Lendo os dispositivos de áudio…",
+    "reasons": {
+      "exclusiveAsked": "você pediu — os outros aplicativos ficam mudos",
+      "lowLatencyNotBuilt": "o driver oferece, mas o Ronin ainda não consegue abrir um fluxo de baixa latência",
+      "lowLatencyOffered": "o driver oferece um período pequeno o bastante",
+      "lowLatencyTooSlow": "o driver é lento demais para baixa latência, o dispositivo continua compartilhado",
+      "lowLatencyUnknown": "o driver não disse do que é capaz",
+      "shared": "outros aplicativos ainda podem emitir som"
+    },
+    "running": "Tocando por {{device}}",
+    "smallestPeriod": "período mínimo {{period}}",
+    "systemDefault": "Padrão do sistema"
+  },
   "browser": {
     "back": "Voltar",
     "categories": "Categorias",

@@ -688,10 +688,32 @@ impl Engine {
         controls: Arc<Controls>,
         arm: Arc<Arm>,
         take_ring: Arc<SampleRing>,
+        wanted: Option<&str>,
     ) -> Result<Self, OpenError> {
         let host = cpal::default_host();
-        let device = host
-            .default_output_device()
+        // ⛔⛔ **THE DEVICE THE PRODUCER CHOSE, OR THE ONE THE SYSTEM WOULD** —
+        // TASK-097B.
+        //
+        // ▶ **Until this parameter existed, `device::enumerate` had no caller at
+        // all.** Sixty lines that walk every host and every device, describe
+        // their rates and their buffer ranges, and answer a `DeviceList` — and
+        // the engine opened `default_output_device()` regardless. A producer
+        // with an interface and onboard sound got whichever one Windows
+        // preferred, with a Settings section that did not exist to tell them.
+        //
+        // ⚠ **A name that is not there falls back to the default rather than
+        // refusing.** A producer who unplugged the interface they had chosen
+        // wants their session to open and make a sound; a refusal at launch,
+        // over a device, is a product that will not start.
+        let device = wanted
+            .and_then(|wanted| {
+                host.output_devices().ok().and_then(|mut devices| {
+                    devices.find(|device| {
+                        device.name().is_ok_and(|name| name == wanted)
+                    })
+                })
+            })
+            .or_else(|| host.default_output_device())
             .ok_or_else(|| OpenError::NoSuchDevice("default output".to_owned()))?;
         let config = device
             .default_output_config()

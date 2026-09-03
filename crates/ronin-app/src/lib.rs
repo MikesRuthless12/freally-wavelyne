@@ -21,6 +21,7 @@
 //! meters read a shared-memory ring instead, from Phase 2.
 
 pub mod arrangement;
+pub mod audio;
 pub mod bounce;
 pub mod crash;
 pub mod editor;
@@ -243,6 +244,35 @@ pub struct ChannelStrip {
     /// front end names tracks that way everywhere. `None` is the ordinary case:
     /// the track plays its own clips and nobody else's.
     pub notes_from: Option<String>,
+}
+
+/// ⛔⛔ **WHAT SETTINGS ▸ AUDIO DRAWS** — TASK-097B.
+///
+/// ⚠ **The devices AND what the ladder would do with them.** A picker that
+/// listed hardware without saying which rung it would get has told the producer
+/// half of what they need: the trade between latency and sharing the device is
+/// theirs to make.
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct AudioDevices {
+    /// Every output this machine has.
+    pub outputs: Vec<ronin_audio::device::DeviceInfo>,
+    /// Every input.
+    pub inputs: Vec<ronin_audio::device::DeviceInfo>,
+    /// ⛔ **Every host that refused to answer.** ⚠ An empty device list with a
+    /// non-empty this is a broken machine; both empty is a machine with no sound
+    /// card, which is a normal CI runner. Showing the two the same way would
+    /// tell a producer with a driver problem that they have no hardware.
+    pub failures: Vec<ronin_audio::device::HostFailure>,
+    /// ⛔ **The one that is actually open**, which is not always the one asked
+    /// for — a device that was unplugged falls back to the default.
+    pub running: Option<String>,
+    /// What the producer chose.
+    pub settings: crate::audio::AudioSettings,
+    /// ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
+    /// no device to ask.
+    pub granted: Option<ronin_audio::device::Granted>,
 }
 
 /// ⛔ **Everything a single edit can change, in one answer.**
