@@ -574,6 +574,29 @@ pub fn render_block(
     controls.publish(transport);
 }
 
+/// ⛔ **One block of output, however it is being played.**
+///
+/// ⚠ Named because both backends take it and `clippy::type_complexity` is right
+/// that `Box<dyn FnMut(&mut [f32]) + Send>` written twice reads as noise.
+type RenderBody = Box<dyn FnMut(&mut [f32]) + Send>;
+
+/// ⛔⛔ **WHICH BACKEND IS PLAYING** — TASK-097C.
+///
+/// ▶ **`cpal` cannot open the low-latency shared rung**, so there is a second
+/// output path. ⚠ Dropping either stops the device, so `Engine` holds one field
+/// and the lifetimes read the same way whichever it is.
+enum Output {
+    /// The ordinary path, and the one every machine gets.
+    ///
+    /// ⚠ **Held and never read**, exactly as `_output` was before it became an
+    /// enum: dropping it is what closes the device, and that is the whole job.
+    Shared(#[allow(dead_code)] cpal::Stream),
+    /// ⛔ `IAudioClient3`, when the ladder granted it and the driver took it.
+    ///
+    /// ⚠ Likewise — its `Drop` stops the stream and joins the render thread.
+    LowLatency(#[allow(dead_code)] crate::wasapi::LowLatencyStream),
+}
+
 /// A running audio engine.
 ///
 /// ⚠ Holding this alive is what keeps the stream open — dropping it stops the
@@ -581,7 +604,7 @@ pub fn render_block(
 /// `let _ = engine.start()` compiles and produces silence.
 pub struct Engine {
     /// ⚠ Kept but never read: dropping it closes the device.
-    _output: cpal::Stream,
+    _output: Output,
     /// ⚠ The input stream, where the machine has one.
     ///
     /// ⛔ **A second stream, not a duplex one, because cpal has no duplex.**
@@ -599,6 +622,13 @@ pub struct Engine {
     _arm: Arc<Arm>,
     /// ⚠ Likewise.
     _take_ring: Arc<SampleRing>,
+    /// ⛔ **The period a low-latency stream was granted**, in frames, or `None`
+    /// when the ordinary path is playing — TASK-097C.
+    ///
+    /// ⚠ **A measurement, not a request.** It is what
+    /// `InitializeSharedAudioStream` actually took, so a settings panel can say
+    /// what the producer got rather than what the ladder decided.
+    low_latency_period: Option<u32>,
     /// What the output device is called.
     ///
     /// ⛔ **Kept so a banner can name it.** TASK-035: an interface that is
@@ -645,6 +675,17 @@ impl Engine {
         self.input_channels
     }
 
+    /// ⛔ **The period a low-latency stream was granted**, in frames, or `None`
+    /// when the ordinary `cpal` path is playing — TASK-097C.
+    ///
+    /// ⚠ **What the driver TOOK, not what was asked for.** A settings panel that
+    /// reported the request would be the lie `ModeReason::LowLatencyNotBuilt`
+    /// exists to prevent, one layer up.
+    #[must_use]
+    pub const fn low_latency_period(&self) -> Option<u32> {
+        self.low_latency_period
+    }
+
     /// What the output device is called. ⚠ For the banner, so it can name it.
     #[must_use]
     pub fn device_name(&self) -> &str {
@@ -680,6 +721,11 @@ impl Engine {
     /// decision, so the tap cannot be decided when the stream opens — it is
     /// always present and `Arm::armed` is what gates it, which costs one relaxed
     /// atomic load per block when nothing is armed.
+    // ⚠ **Nine, and each one is a thing the callback owns.** Collapsing them
+    // into a struct would move the same nine values behind one name and make the
+    // call site say less, not more — `one_door_to_the_audio_thread.rs` asserts
+    // this shape precisely because every argument is load-bearing.
+    #[allow(clippy::too_many_arguments)]
     pub fn start(
         mut audio: AudioSide<RenderPlan>,
         mut timing: AudioSide<Timing>,
@@ -689,6 +735,10 @@ impl Engine {
         arm: Arc<Arm>,
         take_ring: Arc<SampleRing>,
         wanted: Option<&str>,
+        // ⛔ **Which rung the ladder granted** — TASK-097C. ⚠ Anything but
+        // `LowLatencyShared` takes the `cpal` path, and so does a
+        // `LowLatencyShared` the driver refuses.
+        mode: crate::device::ShareMode,
     ) -> Result<Self, OpenError> {
         let host = cpal::default_host();
         // ⛔⛔ **THE DEVICE THE PRODUCER CHOSE, OR THE ONE THE SYSTEM WOULD** —
@@ -752,57 +802,111 @@ impl Engine {
         let arm_for_callback = Arc::clone(&arm);
         let take_for_callback = Arc::clone(&take_ring);
 
+        // ⛔⛔ **THE LOW-LATENCY DEVICE IS ACQUIRED BEFORE THE BODY EXISTS.**
+        //
+        // ▶ **Order matters here and it is not stylistic.** The render body owns
+        // the plan, the transport, the meters and the metronome, and can be
+        // built only once — so a single `open(name, channels, body)` that failed
+        // would **consume the body and leave nothing for `cpal`**. Everything
+        // that can fail happens now; `Acquired::start` cannot.
+        //
+        // ⚠ **`None` is the ordinary case**, and every reason is a fallback
+        // rather than a failure: a driver too slow, a Windows older than 10
+        // 1607, a mix format that is not float, or simply a rung the ladder did
+        // not grant.
+        let acquired = if mode == crate::device::ShareMode::LowLatencyShared {
+            crate::wasapi::acquire(&device_name, channels).ok()
+        } else {
+            None
+        };
+
+        // ⛔⛔ **ONE RENDER BODY, TWO POSSIBLE BACKENDS — TASK-097C.**
+        //
+        // ▶ **`cpal` cannot open the low-latency shared rung**, so Ronin has a
+        // second output path (`crate::wasapi`) for it. ⚠ **The body is built
+        // once and moved into whichever opens**, because it owns the plan, the
+        // transport, the meters and the metronome — two copies would be two
+        // transports, and the one that was not playing would still be counting.
+        //
+        // ⛔ **Allocated before either stream opens**, like everything else the
+        // callback touches. A `Metronome` is four scalars, so this is a move
+        // rather than an allocation — the rule is that the audio thread does not
+        // make one, and this is where the voice is made.
+        let mut body: RenderBody = Box::new(move |output: &mut [f32]| {
+            // ⛔ **This is the audio thread.** Everything it touches was
+            // allocated before the stream opened.
+            //
+            // ⚠ The input is drained to match *this* block’s length. The
+            // two streams are not in step, so taking whatever happens to
+            // be in the ring would hand the graph a different number of
+            // input frames than output frames — and the capture nodes
+            // index by frame.
+            let wanted = if channels == 0 {
+                0
+            } else {
+                (output.len() / usize::from(channels)) * usize::from(input_channels)
+            };
+            let wanted = wanted.min(input_scratch.len());
+            let taken = ring_for_callback.drain(&mut input_scratch[..wanted]);
+            // ⚠ A short read is silence for the rest of the block rather
+            // than stale samples from the last one — which would be an
+            // audible repeat at every underrun.
+            for slot in &mut input_scratch[taken..wanted] {
+                *slot = 0.0;
+            }
+
+            render_block(
+                &mut audio,
+                &mut timing,
+                &mut transport,
+                &for_callback,
+                &meters_for_callback,
+                Block {
+                    input: &input_scratch[..wanted],
+                    input_channels,
+                    output,
+                    output_channels: channels,
+                },
+                // ⛔ **Always Some.** See `start`'s doc comment: arming
+                // happens at runtime, so the tap is permanent and
+                // `Arm::armed` gates it.
+                Some(RecordTap {
+                    arm: &arm_for_callback,
+                    ring: &take_for_callback,
+                }),
+                &mut click,
+            );
+        });
+
+        // ⛔⛔ **THE LOW-LATENCY RUNG, WHEN THE DRIVER TOOK IT.**
+        //
+        // ▶ **`negotiate` decides and this honours it.** Until TASK-097C the two
+        // were separate: the ladder could grant `LowLatencyShared` and nothing
+        // could open one, so `ModeReason::LowLatencyNotBuilt` was the only honest
+        // answer. ⚠ That reason still exists, for the machines where `acquire`
+        // above answered `None`.
+        if let Some(acquired) = acquired {
+            let period = acquired.period_frames();
+            let low = acquired.start(Box::new(move |out, _frames| body(out)));
+            return Ok(Self {
+                _output: Output::LowLatency(low),
+                _input: input_stream,
+                controls,
+                meters,
+                input_channels,
+                device_name,
+                sample_rate,
+                _arm: arm,
+                _take_ring: take_ring,
+                low_latency_period: Some(period),
+            });
+        }
+
         let stream = device
-            // ⛔ **Allocated before the stream opens**, like everything else the
-            // callback touches. A `Metronome` is four scalars, so this is a move
-            // rather than an allocation — the rule is that the audio thread does
-            // not make one, and this is where the voice is made.
             .build_output_stream(
                 &config.config(),
                 move |output: &mut [f32], _: &cpal::OutputCallbackInfo| {
-                    // ⛔ **This is the audio thread.** Everything it touches was
-                    // allocated before the stream opened.
-                    //
-                    // ⚠ The input is drained to match *this* block’s length. The
-                    // two streams are not in step, so taking whatever happens to
-                    // be in the ring would hand the graph a different number of
-                    // input frames than output frames — and the capture nodes
-                    // index by frame.
-                    let wanted = if channels == 0 {
-                        0
-                    } else {
-                        (output.len() / usize::from(channels)) * usize::from(input_channels)
-                    };
-                    let wanted = wanted.min(input_scratch.len());
-                    let taken = ring_for_callback.drain(&mut input_scratch[..wanted]);
-                    // ⚠ A short read is silence for the rest of the block rather
-                    // than stale samples from the last one — which would be an
-                    // audible repeat at every underrun.
-                    for slot in &mut input_scratch[taken..wanted] {
-                        *slot = 0.0;
-                    }
-
-                    render_block(
-                        &mut audio,
-                        &mut timing,
-                        &mut transport,
-                        &for_callback,
-                        &meters_for_callback,
-                        Block {
-                            input: &input_scratch[..wanted],
-                            input_channels,
-                            output,
-                            output_channels: channels,
-                        },
-                        // ⛔ **Always Some.** See `start`'s doc comment: arming
-                        // happens at runtime, so the tap is permanent and
-                        // `Arm::armed` gates it.
-                        Some(RecordTap {
-                            arm: &arm_for_callback,
-                            ring: &take_for_callback,
-                        }),
-                        &mut click,
-                    );
+                    body(output);
                 },
                 move |error| {
                     // ⛔ **Counted, not logged.** `eprintln!` here would be I/O
@@ -831,7 +935,9 @@ impl Engine {
             .map_err(|error| OpenError::Refused(error.to_string()))?;
 
         Ok(Self {
-            _output: stream,
+            _output: Output::Shared(stream),
+            // ⚠ `None`: the ordinary path is playing.
+            low_latency_period: None,
             _input: input_stream,
             controls,
             meters,

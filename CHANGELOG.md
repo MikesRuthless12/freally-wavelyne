@@ -15,6 +15,42 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — Windows opens a low-latency stream, and the panel stops guessing
+
+⛔⛔ **THE LADDER COULD GRANT A RUNG NOTHING WAS ABLE TO OPEN.** Ronin has asked
+Windows what period its audio engine runs at since Phase 7; what it could not do
+was open a stream at that period. `cpal` does not make the
+`IAudioClient3::InitializeSharedAudioStream` call and cannot be asked to, so
+`ModeReason::LowLatencyNotBuilt` existed to say so honestly rather than promise
+a latency the product could not deliver.
+
+▸ **There is a second audio backend now.** `MMDeviceEnumerator` ▸
+`IAudioClient3` ▸ `GetSharedModeEnginePeriod` ▸ `InitializeSharedAudioStream`,
+event-driven, with its own render thread. On the development machine both
+endpoints answer **480 frames at 48 kHz**. ⚠ Every failure falls back to the
+ordinary shared stream and still makes a sound: an older Windows, a driver that
+will not take the period, a mix format that is not 32-bit float.
+
+⛔ **The reason string changed meaning, so it changed wording in all 18
+languages.** `lowLatencyNotBuilt` used to mean *Ronin cannot do this*. It now
+means *this machine would not*, which is where the blame belongs.
+
+### Fixed — the audio panel reported a decision instead of a fact
+
+⛔⛔ **Building the backend re-opened the same lie one storey up.** With the
+low-latency stream real, the ladder grants that rung to any driver fast enough
+— and when the open then fails, the engine quietly falls back while the panel
+still reads *"Low latency, shared"*. ▸ Settings ▸ Audio now reports what the
+running engine actually took, not what was decided for it.
+
+### Fixed — a 10 ms block scheduled like a text editor
+
+⛔ **The render thread was not registered with MMCSS.** Asking a driver for 480
+frames buys nothing if the thread filling them can be preempted by a window
+drag. It joins the **Pro Audio** task now, and a gate reads the render thread's
+own priority from inside the callback — **0 → 15** — rather than taking it on
+trust.
+
 ### Added — a hosted plugin makes a sound, for the first time
 
 ⛔⛔ **NO VST 3 OR CLAP HAD EVER PROCESSED A BLOCK OF AUDIO IN THIS PRODUCT.**

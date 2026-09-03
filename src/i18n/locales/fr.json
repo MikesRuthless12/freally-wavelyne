@@ -48,7 +48,7 @@
     "reasons": {
       "exclusiveAsked": "vous l'avez demandé — les autres applications sont muettes",
       "exclusiveNotBuilt": "vous l'avez demandé, mais Ronin ne peut pas encore ouvrir un flux exclusif",
-      "lowLatencyNotBuilt": "le pilote le propose, mais Ronin ne peut pas encore ouvrir un flux à faible latence",
+      "lowLatencyNotBuilt": "cette machine n'a pas ouvert de flux à faible latence, le périphérique reste partagé",
       "lowLatencyOffered": "le pilote offre une période assez courte",
       "lowLatencyTooSlow": "le pilote est trop lent pour la faible latence, le périphérique reste partagé",
       "lowLatencyUnknown": "le pilote n'a pas dit ce qu'il sait faire",

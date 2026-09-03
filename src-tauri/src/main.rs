@@ -560,6 +560,12 @@ fn session_rate(audio: &Audio) -> u32 {
 /// Whether the device opened, and why not if it did not.
 #[derive(Clone, Debug, Default)]
 struct Health {
+    /// ⛔ **The period a low-latency stream is really running at**, in frames,
+    /// or `None` when the ordinary path is playing — TASK-097C.
+    ///
+    /// ⚠ **What the driver TOOK.** `negotiate` says what the ladder decided;
+    /// this says what happened, and Settings ▸ Audio reports this one.
+    low_latency_period: Option<u32>,
     running: bool,
     failure: Option<String>,
     /// What the device is called, for the banner.
@@ -720,6 +726,10 @@ fn start_audio() -> Audio {
                     .lock()
                     .ok()
                     .and_then(|chosen| chosen.clone());
+                // ⛔⛔ **AND WHICH RUNG THE PRODUCER ASKED FOR** — TASK-097C.
+                // ⚠ Read per attempt, like the device: a reopen is how a change
+                // in Settings ▸ Audio takes effect.
+                let mode = ronin_app::audio::read().share_mode();
                 let engine = Engine::start(
                     audio_side,
                     timing_side,
@@ -729,6 +739,7 @@ fn start_audio() -> Audio {
                     Arc::clone(&arm_for_thread),
                     Arc::clone(&ring_for_thread),
                     wanted.as_deref(),
+                    mode,
                 );
 
                 match engine {
@@ -738,6 +749,18 @@ fn start_audio() -> Audio {
                             guard.running = true;
                             guard.failure = None;
                             guard.device = Some(engine.device_name().to_owned());
+                            // ⛔⛔ **WHAT THE STREAM ACTUALLY TOOK** — TASK-097C.
+                            //
+                            // ▶ **Flipping `LOW_LATENCY_STREAM_IS_BUILT` re-opened
+                            // the lie one layer up.** `negotiate` now grants the
+                            // low-latency rung on any driver fast enough — and if
+                            // `wasapi::acquire` then refuses (an older Windows, a
+                            // format that is not float), `Engine` falls back to
+                            // `cpal` while the panel would still say *"Low
+                            // latency, shared"*. ⚠ So the panel reads THIS, which
+                            // is `None` unless a low-latency stream is really
+                            // playing.
+                            guard.low_latency_period = engine.low_latency_period();
                             guard.sample_rate = engine.sample_rate();
                         }
                         // ⚠ The seam can publish again only now that a live
@@ -825,6 +848,9 @@ fn start_audio() -> Audio {
                         drop(engine);
                         if let Ok(mut guard) = health_for_thread.lock() {
                             guard.running = false;
+                            // ⚠ Cleared with it: a period from a stream that is
+                            // gone is a readout that can lie.
+                            guard.low_latency_period = None;
                         }
 
                         // ⛔ **Wait to be asked, exactly like the failed-open
@@ -849,6 +875,9 @@ fn start_audio() -> Audio {
                     Err(error) => {
                         if let Ok(mut guard) = health_for_thread.lock() {
                             guard.running = false;
+                            // ⚠ Cleared with it: a period from a stream that is
+                            // gone is a readout that can lie.
+                            guard.low_latency_period = None;
                             guard.failure = Some(error.to_string());
                             guard.device = None;
                             guard.sample_rate = 0;
@@ -1821,11 +1850,9 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
 
     // ⚠ The device that is actually open, which is not always the one that was
     // asked for — see `Engine::start`.
-    let running = audio
-        .health
-        .lock()
-        .ok()
-        .and_then(|health| health.device.clone());
+    let (running, playing_low_latency) = audio.health.lock().map_or((None, false), |health| {
+        (health.device.clone(), health.low_latency_period.is_some())
+    });
 
     // ⚠ One list, split by direction here — `DeviceList` carries both because a
     // failure to enumerate is a failure for both.
@@ -1850,6 +1877,27 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
             .ok()
         })
         .map(|stream| stream.granted);
+
+    // ⛔⛔ **AND WHAT IS ACTUALLY PLAYING OVERRULES WHAT WAS DECIDED.**
+    //
+    // ▶ **The ladder can grant a rung the driver then refuses**, and `Engine`
+    // falls back to `cpal` without telling it. ⚠ A panel that reported the
+    // decision would say *"Low latency, shared — the driver offers a small
+    // enough period"* over an ordinary shared stream, which is the exact defect
+    // `ModeReason::LowLatencyNotBuilt` was added to prevent, arriving one layer
+    // up. ⛔ So the granted mode is corrected here, from the running engine.
+    let granted = granted.map(|decided| {
+        if decided.mode == ronin_audio::device::ShareMode::LowLatencyShared && !playing_low_latency
+        {
+            ronin_audio::device::Granted {
+                mode: ronin_audio::device::ShareMode::Shared,
+                reason: ronin_audio::device::ModeReason::LowLatencyNotBuilt,
+                shares_the_device: true,
+            }
+        } else {
+            decided
+        }
+    });
 
     ronin_app::AudioDevices {
         outputs,

@@ -58,6 +58,14 @@ features = [
     # ⚠ `IMMDevice::Activate` and `IPropertyStore::GetValue` are both gated on
     # this AND on StructuredStorage — a PROPVARIANT is a VARIANT underneath.
     "Win32_System_Variant",
+    # ⛔ The low-latency stream itself — TASK-097C: an event handle, a wait, and
+    # the render client.
+    "Win32_System_Threading",
+    # ⚠ `CreateEventW` takes a `SECURITY_ATTRIBUTES` (we pass `None`), and the
+    # whole function is gated on this feature.
+    "Win32_Security",
+    # ⚠ Where `WAVE_FORMAT_IEEE_FLOAT` lives.
+    "Win32_Media_Multimedia",
     "Win32_UI_Shell_PropertiesSystem",
 ]
 

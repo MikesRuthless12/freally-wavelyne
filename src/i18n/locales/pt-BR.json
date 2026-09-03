@@ -48,7 +48,7 @@
     "reasons": {
       "exclusiveAsked": "você pediu — os outros aplicativos ficam mudos",
       "exclusiveNotBuilt": "você pediu, mas o Ronin ainda não consegue abrir um fluxo exclusivo",
-      "lowLatencyNotBuilt": "o driver oferece, mas o Ronin ainda não consegue abrir um fluxo de baixa latência",
+      "lowLatencyNotBuilt": "esta máquina não abriu um fluxo de baixa latência, então o dispositivo continua compartilhado",
       "lowLatencyOffered": "o driver oferece um período pequeno o bastante",
       "lowLatencyTooSlow": "o driver é lento demais para baixa latência, o dispositivo continua compartilhado",
       "lowLatencyUnknown": "o driver não disse do que é capaz",

@@ -48,7 +48,7 @@
     "reasons": {
       "exclusiveAsked": "poprosiłeś o to — inne programy milkną",
       "exclusiveNotBuilt": "poprosiłeś o to, ale Ronin nie potrafi jeszcze otworzyć wyłącznego strumienia",
-      "lowLatencyNotBuilt": "sterownik to oferuje, ale Ronin nie potrafi jeszcze otworzyć strumienia o niskim opóźnieniu",
+      "lowLatencyNotBuilt": "ta maszyna nie otworzyła strumienia o niskim opóźnieniu, urządzenie pozostaje współdzielone",
       "lowLatencyOffered": "sterownik oferuje dostatecznie krótki okres",
       "lowLatencyTooSlow": "sterownik jest za wolny dla niskiego opóźnienia, urządzenie pozostaje współdzielone",
       "lowLatencyUnknown": "sterownik nie powiedział, co potrafi",

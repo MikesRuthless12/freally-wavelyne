@@ -34,6 +34,7 @@ pub mod rack;
 pub mod record;
 pub mod schedule;
 pub mod transport;
+pub mod wasapi;
 pub mod wav;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

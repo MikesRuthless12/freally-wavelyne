@@ -48,7 +48,7 @@
     "reasons": {
       "exclusiveAsked": "Anda memintanya — aplikasi lain menjadi senyap",
       "exclusiveNotBuilt": "Anda memintanya, tetapi Ronin belum bisa membuka aliran eksklusif",
-      "lowLatencyNotBuilt": "driver menawarkannya, tetapi Ronin belum bisa membuka aliran latensi rendah",
+      "lowLatencyNotBuilt": "mesin ini tidak membuka aliran latensi rendah, jadi perangkat tetap dibagi",
       "lowLatencyOffered": "driver menawarkan periode yang cukup kecil",
       "lowLatencyTooSlow": "driver terlalu lambat untuk latensi rendah, perangkat tetap dibagi",
       "lowLatencyUnknown": "driver tidak menyebutkan kemampuannya",

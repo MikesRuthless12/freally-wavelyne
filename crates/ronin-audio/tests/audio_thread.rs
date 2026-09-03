@@ -1070,6 +1070,10 @@ fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
         // `default_output_device()`, with Settings ▸ Audio still showing a
         // picker that did nothing.
         Option<&str>,
+        // ⛔ **And which rung the ladder granted** — TASK-097C. ⚠ Named here
+        // because a change that dropped it would silently return every session
+        // to ordinary shared mode with the panel still saying otherwise.
+        ronin_audio::device::ShareMode,
     )
         -> Result<ronin_audio::engine::Engine, ronin_audio::device::OpenError>;
 
@@ -1495,5 +1499,90 @@ fn the_preview_does_not_allocate_while_it_mixes() {
         preview.take_retired().is_some(),
         "the replaced buffer never reached the app thread, so it was freed on \
          the audio thread or leaked"
+    );
+}
+
+/// ⛔⛔ **THE `unsafe_code` REGISTRY IN `Cargo.toml` NAMES EVERY SITE.**
+///
+/// ▸ **It said "two places … and nowhere else" while there were eight.** A
+/// registry that has drifted is worse than none: it makes a site nobody reviewed
+/// look like one somebody did, and it carried a bullet for a C++ bridge that had
+/// already left the tree. Corrected with TASK-097C, 2026-09-03.
+///
+/// ⚠ **This walks the tree rather than trusting the list.** Every file in this
+/// workspace holding `#![allow(unsafe_code)]` must be named in the comment
+/// beside `unsafe_code = "warn"`, so the next site cannot be added in silence.
+///
+/// ⚠ `web/spike/` is deliberately out of scope — it declares its own
+/// `[workspace]` and these lints do not reach it.
+#[test]
+fn the_unsafe_registry_is_complete() {
+    fn walk(dir: &std::path::Path, found: &mut Vec<String>, root: &std::path::Path) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if path.is_dir() {
+                // ⚠ Build output and the out-of-workspace spike.
+                if name == "target" || name == "node_modules" || name == ".git" || name == "web" {
+                    continue;
+                }
+                walk(&path, found, root);
+            } else if name.ends_with(".rs") {
+                let Ok(text) = std::fs::read_to_string(&path) else {
+                    continue;
+                };
+                if text.contains("#![allow(unsafe_code)]") {
+                    let shown = path
+                        .strip_prefix(root)
+                        .unwrap_or(&path)
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    found.push(shown);
+                }
+            }
+        }
+    }
+
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(std::path::Path::parent)
+        .expect("the workspace root is two levels above this crate")
+        .to_path_buf();
+
+    let manifest =
+        std::fs::read_to_string(root.join("Cargo.toml")).expect("the workspace manifest is there");
+    // ⛔ **The registry only**, not the whole file — otherwise a path mentioned
+    // anywhere in `Cargo.toml` would satisfy the check.
+    let registry = manifest
+        .split("unsafe_code = ")
+        .nth(1)
+        .and_then(|rest| rest.split("unused_crate_dependencies").next())
+        .expect("the unsafe_code lint and its comment are in the workspace manifest");
+
+    let mut sites = Vec::new();
+    walk(&root, &mut sites, &root);
+    assert!(
+        !sites.is_empty(),
+        "the walk found no unsafe sites at all, so it is not looking where it thinks it is"
+    );
+
+    let missing: Vec<&String> = sites
+        .iter()
+        .filter(|site| {
+            // ⚠ Matched on the file name as written in the registry, which wraps
+            // long paths across comment lines.
+            let file = site.rsplit('/').next().unwrap_or(site);
+            !registry.contains(site.as_str()) && !registry.contains(file)
+        })
+        .collect();
+
+    assert!(
+        missing.is_empty(),
+        "these files allow unsafe code and the registry beside `unsafe_code = \"warn\"` in          Cargo.toml does not name them: {missing:?}
+⛔ A new site is a conversation, not an edit."
     );
 }

@@ -76,9 +76,21 @@ ronin-factory = { path = "factory" }
 # so a new crate cannot quietly opt out of the standard by omission.
 [workspace.lints.rust]
 missing_docs = "warn"
-unsafe_code = "warn"          # ⚠ not "forbid". Two places allow it explicitly,
-                              # each with `#![allow(unsafe_code)]` and a written
-                              # reason at the top of the file, and nowhere else:
+unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
+                              # file-level `#![allow(unsafe_code)]` and a written
+                              # reason at the top of that file. ⛔⛔ **THIS LIST
+                              # SAID "two places … and nowhere else" WHILE THERE
+                              # WERE EIGHT** — corrected 2026-09-03 with TASK-097C.
+                              # A registry that is wrong is worse than no
+                              # registry: it makes an unreviewed site look
+                              # reviewed. `the_unsafe_registry_is_complete`
+                              # in `crates/ronin-audio/tests/audio_thread.rs`
+                              # now checks this list against the tree, so it
+                              # cannot drift again in silence.
+                              #
+                              # Every `unsafe` in this workspace crosses a
+                              # boundary Rust cannot see across — the audio
+                              # thread, a C ABI, or the operating system:
                               #
                               #   • `crates/ronin-audio/src/schedule.rs` — the
                               #     render-plan handover. Ownership of a plan
@@ -90,9 +102,25 @@ unsafe_code = "warn"          # ⚠ not "forbid". Two places allow it explicitly
                               #     last `Arc` deallocates, on whichever thread
                               #     happens to hold it, which is a click nobody
                               #     can reproduce.
-                              #   • The VST3 C++ bridge in Phase 6.
+                              #   • `crates/ronin-audio/src/engineperiod.rs` —
+                              #     the COM sweep that asks each endpoint what
+                              #     period its engine runs at.
+                              #   • `crates/ronin-audio/src/wasapi.rs` — the
+                              #     low-latency backend: `IAudioClient3`, an
+                              #     event handle crossing to a render thread,
+                              #     and `GetBuffer`/`ReleaseBuffer`.
+                              #   • `crates/ronin-host/src/vst3.rs` and
+                              #     `clap.rs` — the two plugin ABIs. ⚠ Both are
+                              #     Rust now; the C++ bridge left with the
+                              #     licence gate in Phase 6, and this list still
+                              #     named it.
+                              #   • `crates/ronin-audio/tests/audio_thread.rs`,
+                              #     `crates/ronin-project/tests/undo_is_unlimited.rs`,
+                              #     `crates/ronin-audio/tests/the_low_latency_stream_opens.rs`
+                              #     — gates that must observe the machine
+                              #     directly to prove what they claim.
                               #
-                              # ⛔ A third site is a conversation, not an edit.
+                              # ⛔ A NEW site is a conversation, not an edit.
 unused_crate_dependencies = "warn"
 
 [workspace.lints.clippy]

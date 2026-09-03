@@ -531,7 +531,14 @@ pub enum ModeReason {
     /// ⛔ **Found by `/code-review`**, one arm over from the defect the whole
     /// `offered`/`negotiate` split was built to close.
     ExclusiveNotBuilt,
-    /// ⛔⛔ **THE DRIVER OFFERS IT AND RONIN CANNOT OPEN IT YET** — TASK-097B.
+    /// ⛔⛔ **THE DRIVER OFFERS IT AND THIS MACHINE WOULD NOT TAKE IT.**
+    ///
+    /// ⚠ **This used to mean "Ronin cannot open one".** ✅ TASK-097C built the
+    /// backend, so it now means the *machine* refused: a Windows older than 10
+    /// 1607, a driver that will not take the period, or a mix format that is not
+    /// 32-bit float. ▶ `Engine` falls back to `cpal` — a working stream — and
+    /// **Settings ▸ Audio reports this from the RUNNING engine**, not from the
+    /// ladder's decision, because the two can differ.
     ///
     /// ▶ **The honest answer, and the alternative would have been a lie the
     /// panel told.** `negotiate` can grant the low-latency rung correctly, and
@@ -576,11 +583,16 @@ pub struct Granted {
 /// a second audio backend: its own stream, its own event handle, its own render
 /// thread, integrated with `Engine` and `render_block`.
 ///
-/// ⛔ **Until it is built the honest answer is `ModeReason::LowLatencyNotBuilt`,
-/// not a `Granted` that says low latency over an ordinary shared stream.** A
-/// settings screen that reported a rung the audio path had not taken would be
-/// this project's signature defect, shown to the producer as a feature.
-pub const LOW_LATENCY_STREAM_IS_BUILT: bool = false;
+/// ✅ **BUILT 2026-09-03 — TASK-097C.** `crate::wasapi` opens it, `Engine::start`
+/// takes that path when the ladder grants the rung, and every failure falls back
+/// to `cpal` rather than to silence.
+///
+/// ⛔ **`ModeReason::LowLatencyNotBuilt` still exists and still fires** — for a
+/// build where `wasapi::acquire` answers `None`, which is a Windows older than
+/// 10 1607, a driver that refuses the period, or a mix format that is not float.
+/// ⚠ It is no longer a statement about Ronin; it is a statement about the
+/// machine.
+pub const LOW_LATENCY_STREAM_IS_BUILT: bool = cfg!(target_os = "windows");
 
 /// ⛔⛔ **CAN THIS BUILD ACTUALLY OPEN AN EXCLUSIVE STREAM?**
 ///
