@@ -294,6 +294,13 @@ struct Audio {
     /// two answers to what velocity means and two all-notes-off rules. See
     /// `ronin_audio::live`.
     live: Arc<ronin_audio::live::LiveNotes>,
+    /// ⛔⛔ **WHAT THE ARMED TRACK HEARD, ON ITS WAY TO A CLIP** — TASK-089.
+    ///
+    /// ⚠ **Held here rather than inside the take**, because the plan holds an
+    /// `Arc` of it and a plan outlives any one take: a fader moved mid-take
+    /// rebuilds the plan, and a capture that lived in the take would be
+    /// disconnected the moment it did.
+    note_capture: Arc<ronin_audio::capture::NoteCapture>,
     /// ⛔⛔ **THE LOADED PLUGINS' AUDIO HALVES.**
     ///
     /// ▶ **Here as well as in `Plugins` because both threads build plans.** The
@@ -512,6 +519,7 @@ fn start_playback(app: tauri::AppHandle) {
                                 &audio.notes,
                                 &audio.arrangement,
                                 &audio.live,
+            &audio.note_capture,
                                 scheduler,
                                 plan,
                             );
@@ -626,6 +634,12 @@ fn start_audio() -> Audio {
     // the one code path that builds a plan out of sight of the UI.
     let voices: Arc<hosting::VoiceMap> = Arc::new(Mutex::new(std::collections::HashMap::new()));
     let voices_for_thread = Arc::clone(&voices);
+    // ⛔ **And the note capture** — TASK-089. The device thread republishes on
+    // its own after a reopen, and a plan without this drops the rest of a take
+    // on the floor.
+    let note_capture: Arc<ronin_audio::capture::NoteCapture> =
+        Arc::new(ronin_audio::capture::NoteCapture::new());
+    let capture_for_thread = Arc::clone(&note_capture);
 
     let handle = std::thread::Builder::new()
         .name("ronin-audio-device".to_owned())
@@ -654,6 +668,7 @@ fn start_audio() -> Audio {
                             &notes_for_thread,
                             &arrangement_for_thread,
                             &live_for_thread,
+                            &capture_for_thread,
                             &fresh,
                             plan,
                         );
@@ -740,6 +755,7 @@ fn start_audio() -> Audio {
                                             &notes_for_thread,
                                             &arrangement_for_thread,
                                             &live_for_thread,
+                                            &capture_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -843,6 +859,7 @@ fn start_audio() -> Audio {
         arrangement,
         live,
         voices,
+        note_capture,
         playback,
         last_timing,
         health,
@@ -1887,6 +1904,14 @@ fn start_take(audio: &Audio) -> Result<String, String> {
         return Err("the previous take is still being written".to_owned());
     }
 
+    // ⛔⛔ **A NEW TAKE STARTS WITH AN EMPTY NOTE CAPTURE** — TASK-089.
+    //
+    // ⚠ **Here, not at Stop.** A producer who rolled the transport before
+    // pressing Record has notes in the ring belonging to no take, and opening
+    // one must not sweep them in. ⛔ Clearing at Stop instead would be worse
+    // still: it would clear the take that was just performed.
+    audio.note_capture.clear();
+
     let dir = ronin_app::takes_dir().ok_or_else(|| "no writable takes folder".to_owned())?;
 
     // ⛔ **The ring is emptied first.** Whatever was still in it when the last
@@ -2012,6 +2037,8 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     let finishing = Arc::clone(&audio.finishing);
     let closing = Arc::clone(&audio.closing);
     let ring_for_report = Arc::clone(&audio.take_ring);
+    // ⛔ **And the notes the armed track heard** — TASK-089.
+    let notes_for_take = Arc::clone(&audio.note_capture);
     let handle = app.clone();
 
     std::thread::Builder::new()
@@ -2071,6 +2098,53 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                             "no track was armed, so the take is on disk and not in the arrangement"
                                 .to_owned(),
                         );
+                    }
+                }
+            }
+
+            // ⛔⛔ **AND THE NOTES BECOME A CLIP** — TASK-089, and this is the
+            // end of a pipeline that had no end. A plugin emits notes, they are
+            // routed to this track (TASK-088C), the audio thread keeps them, and
+            // here they become something a producer can edit.
+            //
+            // ⚠ **Independent of the audio take.** A MIDI track's take is a
+            // silent WAV nobody wants; what landed is the pattern. ⛔ So a
+            // successful note placement CLEARS the audio placement's complaint —
+            // otherwise every MIDI take would report *"a recording can only go
+            // on an audio track"* while having recorded perfectly.
+            let captured = notes_for_take.drain();
+            if let Some(track_id) = track {
+                let audio_state = handle.state::<Audio>();
+                let project_state = handle.state::<Project>();
+                let author = with_session(&project_state, |session| session.project().author())
+                    .unwrap_or_else(|_| ronin_project::id::AuthorId::new());
+                let from_subtick =
+                    start_tick.saturating_mul(ronin_audio::transport::SUBTICKS_PER_TICK);
+                if let Some((gesture, kept)) = ronin_app::notecapture::take_gesture(
+                    &captured,
+                    from_subtick,
+                    start_tick,
+                    track_id,
+                    "Take",
+                    author,
+                ) {
+                    match commit_and_reproject(&audio_state, &project_state, gesture) {
+                        Ok(_) => {
+                            let _ = kept;
+                            placement_problem = None;
+                            placed_on = with_session(&project_state, |session| {
+                                session
+                                    .project()
+                                    .track(track_id)
+                                    .map(|found| found.name.clone())
+                            })
+                            .ok()
+                            .flatten();
+                        }
+                        // ⛔ Reported, never swallowed. A performance that
+                        // reached the audio thread and not the arrangement is
+                        // the failure this whole path exists to make impossible.
+                        Err(problem) => placement_problem = Some(problem),
                     }
                 }
             }
@@ -2188,6 +2262,7 @@ fn republish(audio: &Audio) {
             &audio.notes,
             &audio.arrangement,
             &audio.live,
+            &audio.note_capture,
             scheduler,
             plan,
         );
@@ -2213,6 +2288,7 @@ fn publish_plan(
     notes: &Mutex<Arc<ronin_audio::notes::NoteBank>>,
     arrangement: &Mutex<Arc<ronin_audio::arrangement::ArrangementIndex>>,
     live: &Arc<ronin_audio::live::LiveNotes>,
+    capture: &Arc<ronin_audio::capture::NoteCapture>,
     scheduler: &ronin_audio::schedule::Scheduler<ronin_audio::graph::RenderPlan>,
     mut plan: ronin_audio::graph::RenderPlan,
 ) {
@@ -2235,6 +2311,10 @@ fn publish_plan(
     // ⛔⛔ **AND THE LIVE NOTES.** Without this line a producer's keyboard is
     // silent — which is what shipped, because there was no queue to attach.
     plan.set_live(Arc::clone(live));
+    // ⛔⛔ **AND SOMEWHERE TO KEEP AN ARMED TRACK'S NOTES** — TASK-089. ⚠ In
+    // THIS function for the reason the function exists: the recipe was written
+    // twice once already and the copy was missing three of its five steps.
+    plan.set_capture(Arc::clone(capture));
     scheduler.publish(Box::new(plan));
 }
 

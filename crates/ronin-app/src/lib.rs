@@ -26,6 +26,7 @@ pub mod crash;
 pub mod editor;
 pub mod exporting;
 pub mod mixer;
+pub mod notecapture;
 pub mod panel;
 pub mod playback;
 pub mod plugins;

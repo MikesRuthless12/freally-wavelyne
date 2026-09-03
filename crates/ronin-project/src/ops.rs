@@ -561,6 +561,33 @@ pub fn rename_midi_source(id: MidiSourceId, name: impl Into<String>) -> Gesture 
 
 // ── Clips ───────────────────────────────────────────────────────────────────
 
+/// ⛔⛔ **A RECORDED TAKE OF NOTES, AS ONE OPERATION** — TASK-089.
+///
+/// ▶ **The pattern AND the clip that places it, in one gesture.** A `Gesture` is
+/// `(OpKind, Vec<Edit>)`, so this is one undo step and one line in the ledger —
+/// which is the rule the roadmap has carried for this task since it was written.
+///
+/// ⚠ **Two gestures would be a real defect, not a style choice.** Undo would
+/// remove the clip and leave the pattern behind, so a second undo would be
+/// needed to finish the job and a producer would see their take half-vanish.
+///
+/// ⛔ **The source comes FIRST.** Edits apply in order and the clip names the
+/// source; the other way round is a clip pointing at a pattern that does not
+/// exist yet.
+#[must_use]
+pub fn capture_take(source: MidiSource, clip: Clip) -> Gesture {
+    (
+        OpKind::AddClip,
+        vec![
+            edit(
+                Target::MidiSource { id: source.id },
+                Value::MidiSource(Box::new(source)),
+            ),
+            edit(Target::Clip { id: clip.id }, Value::Clip(Box::new(clip))),
+        ],
+    )
+}
+
 /// Places a clip.
 #[must_use]
 pub fn add_clip(clip: Clip) -> Gesture {

@@ -266,6 +266,17 @@ pub enum NodeKind {
         /// rendered already — `Mixer::build_order` makes the route an ordering
         /// edge — so the bus holds THIS block's notes rather than last one's.
         notes_from: Option<u32>,
+        /// ⛔⛔ **IS THIS THE ARMED TRACK?** — TASK-089.
+        ///
+        /// ▶ **The last stage of a pipeline that had none.** A plugin's notes
+        /// could be emitted, carried across the pipe and routed to a track, and
+        /// still not be **kept** — a producer could hear an arpeggiator through
+        /// their own instrument and have nothing to edit afterwards.
+        ///
+        /// ⚠ **A flag on the node, set when the plan is built**, because arming
+        /// commits an `Operation` and rebuilds the plan anyway. Reading a shared
+        /// atomic per block would be the same answer at more cost.
+        capture: bool,
     },
     /// ⛔ **Holds its input back by a whole number of frames** — TASK-072.
     ///
@@ -694,6 +705,7 @@ impl GraphBuilder {
             channel,
             None,
             None,
+            false,
         )
     }
 
@@ -712,6 +724,7 @@ impl GraphBuilder {
         channel: u32,
         emits_to: Option<u32>,
         notes_from: Option<u32>,
+        capture: bool,
     ) -> (NodeId, u32) {
         #[allow(clippy::cast_possible_truncation)]
         let start = self.note_chain.len() as u32;
@@ -742,6 +755,7 @@ impl GraphBuilder {
                     channel,
                     emits_to,
                     notes_from,
+                    capture,
                 },
                 &[],
             ),
@@ -937,6 +951,10 @@ impl GraphBuilder {
                 self.note_buses * MAX_BLOCK_NOTES
             ],
             note_bus_len: vec![0; self.note_buses],
+            // ⚠ Attached by `publish_plan`, which is the one door every plan
+            // goes through — see `set_capture`.
+            capture: None,
+            writing: false,
             emitted: Vec::with_capacity(MAX_BLOCK_NOTES),
             note_chain: core::mem::take(&mut self.note_chain).into_boxed_slice(),
             note_pair: vec![
@@ -1165,6 +1183,20 @@ pub struct RenderPlan {
     /// [`Self::process`], so a route that stopped feeding goes quiet rather than
     /// repeating its last block for ever.
     note_bus_len: Vec<usize>,
+    /// ⛔⛔ **WHERE AN ARMED TRACK'S NOTES GO ON THEIR WAY TO A CLIP** —
+    /// TASK-089.
+    ///
+    /// ⚠ **`None` for every plan built by a bounce, a test, or an application
+    /// with nothing armed.** ⛔ Held by `Arc` because it OUTLIVES the plan: a
+    /// fader moved mid-take rebuilds the plan, and a capture thrown away with it
+    /// would lose the take up to that point.
+    capture: Option<std::sync::Arc<crate::capture::NoteCapture>>,
+    /// ⛔ **Is the transport WRITING?** — TASK-089.
+    ///
+    /// ⚠ **Separate from `rolling`**, because a producer auditions with the
+    /// transport rolling far more often than they record. Capturing while merely
+    /// rolling would fill the ring with notes belonging to no take.
+    writing: bool,
     /// ⛔ **Where an instrument's own emitted notes land**, before they are
     /// published to a bus.
     ///
@@ -1450,6 +1482,20 @@ impl RenderPlan {
             .load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// ⛔⛔ **HAND THE PLAN SOMEWHERE TO KEEP AN ARMED TRACK'S NOTES** —
+    /// TASK-089. Off the audio thread.
+    pub fn set_capture(&mut self, capture: std::sync::Arc<crate::capture::NoteCapture>) {
+        self.capture = Some(capture);
+    }
+
+    /// ⛔ **Is the transport writing?** — TASK-089, and the gate on capture.
+    ///
+    /// ⚠ Set per block beside [`Self::set_rolling`], from
+    /// `Transport::state().is_writing()`, so the two cannot drift.
+    pub fn set_writing(&mut self, writing: bool) {
+        self.writing = writing;
+    }
+
     /// Tells the plan whether the transport is rolling.
     ///
     /// ⛔ **Set every block, from the transport the callback is holding** — see
@@ -1457,6 +1503,8 @@ impl RenderPlan {
     /// silence, which is the safe direction: a session that will not play is a
     /// bug somebody reports, and one that plays when it should be stopped is a
     /// producer wondering what they are hearing.
+    ///
+    /// ⚠ **Rolling is not RECORDING** — see [`Self::set_writing`].
     pub fn set_rolling(&mut self, rolling: bool) {
         self.rolling = rolling;
     }
@@ -1653,6 +1701,7 @@ impl RenderPlan {
                     channel,
                     emits_to,
                     notes_from,
+                    capture,
                 } => {
                     // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
                     // and the half of TASK-053A that was carried.
@@ -1827,6 +1876,81 @@ impl RenderPlan {
                             merged += 1;
                         }
                     }
+
+                    // ⛔⛔ **AND THE ARMED TRACK KEEPS WHAT IT HEARD** —
+                    // TASK-089, the last stage of a pipeline that had none.
+                    //
+                    // ▶ **Here, and the position in the block is the whole
+                    // design.** This is AFTER the routed notes have joined and
+                    // BEFORE the track's own note chain runs, which is what
+                    // every DAW records: the input, not the post-effect result.
+                    // ⚠ Capturing after the chain would BAKE THE ARPEGGIATOR
+                    // IN — and then playing the clip back through the still-
+                    // present arpeggiator would arpeggiate the arpeggio.
+                    //
+                    // ⛔ **`writing`, not `rolling`.** A producer auditions with
+                    // the transport rolling far more often than they record, and
+                    // capturing then would fill the ring with notes belonging to
+                    // no take.
+                    if capture && self.writing {
+                        if let Some(keep) = self.capture.as_deref() {
+                            // ⚠ **Frame back to subtick**, the inverse of the
+                            // conversion below — done here rather than in the
+                            // seam because only this block knows the span it
+                            // covers.
+                            #[allow(clippy::cast_precision_loss)]
+                            let width = self.span_to.saturating_sub(self.span_from) as f64;
+                            #[allow(clippy::cast_precision_loss)]
+                            let length = frames as f64;
+                            for index in 0..merged {
+                                let note = self.timed_scratch[index];
+                                let offset = if length > 0.0 {
+                                    #[allow(clippy::cast_precision_loss)]
+                                    let into = f64::from(note.frame) / length * width;
+                                    #[allow(
+                                        clippy::cast_possible_truncation,
+                                        clippy::cast_sign_loss
+                                    )]
+                                    {
+                                        into as u64
+                                    }
+                                } else {
+                                    0
+                                };
+                                let message = match note.message {
+                                    ronin_dsp::device::NoteMessage::On { note, velocity } => {
+                                        #[allow(
+                                            clippy::cast_possible_truncation,
+                                            clippy::cast_sign_loss
+                                        )]
+                                        crate::midi::Message::NoteOn {
+                                            note,
+                                            // ⚠ Back to 0–127, which is what a
+                                            // clip stores. The engine works in
+                                            // 0.0..=1.0 and converts at each
+                                            // seam, exactly once.
+                                            velocity: (velocity * 127.0).clamp(0.0, 127.0) as u8,
+                                        }
+                                    }
+                                    ronin_dsp::device::NoteMessage::Off { note } => {
+                                        crate::midi::Message::NoteOff { note, velocity: 0 }
+                                    }
+                                    // ⚠ Everything else is not a note and
+                                    // `NoteCapture::push` would refuse it
+                                    // anyway. Skipped here so the refusal is
+                                    // not counted as a DROP, which would make
+                                    // the take report a loss that never
+                                    // happened.
+                                    _ => continue,
+                                };
+                                keep.push(crate::capture::CapturedNote {
+                                    at_subtick: self.span_from.saturating_add(offset),
+                                    message,
+                                });
+                            }
+                        }
+                    }
+
                     taken = merged;
 
                     // ⚠ Borrowed from the scratch field directly, so the

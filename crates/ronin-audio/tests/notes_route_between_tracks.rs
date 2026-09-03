@@ -26,6 +26,7 @@
 //! three known notes proves the wiring better than a real arpeggiator would,
 //! because the assertion can name the notes.
 
+use ronin_audio::capture::NoteCapture;
 use ronin_audio::graph::MAX_BLOCK_FRAMES;
 use ronin_audio::meter::Meters;
 use ronin_audio::mixer::{
@@ -432,5 +433,94 @@ fn what_leaves_the_note_chain_is_published_too() {
         1,
         "a MIDI-effect track with no instrument was given no bus, so nothing it produces can \
          reach the track that asked for it"
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TASK-089 — and the notes are KEPT
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Renders one block with `target` armed, and answers what was captured.
+///
+/// `writing` is the transport's own answer, which is a different question from
+/// whether it is rolling.
+fn record(mixer: &Mixer, writing: bool) -> Vec<u8> {
+    let keep = Arc::new(NoteCapture::new());
+    let mut studio = Studio {
+        keys: vec![60, 64, 67],
+        heard: Arc::new(Mutex::new(Vec::new())),
+        blocks: Arc::new(AtomicU32::new(0)),
+    };
+    let mut plan = match mixer.to_graph_hosting(MAX_BLOCK_FRAMES, &mut studio) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    plan.set_writing(writing);
+    plan.set_capture(Arc::clone(&keep));
+
+    let meters = Meters::new(8);
+    let input = vec![0.0_f32; 128];
+    let mut output = vec![0.0_f32; 256];
+    plan.process(&input, 1, &mut output, 2, 128, &meters);
+
+    keep.drain()
+        .into_iter()
+        .filter_map(|note| match note.message {
+            ronin_audio::midi::Message::NoteOn { note, .. } => Some(note),
+            _ => None,
+        })
+        .collect()
+}
+
+/// An armed track reading another track's plugin output.
+fn armed_pair() -> Mixer {
+    let (mut mixer, _, target) = two_tracks(true);
+    match mixer.get_mut(target) {
+        Some(strip) => strip.armed = true,
+        None => panic!("the target strip is not there"),
+    }
+    mixer
+}
+
+/// THE LAST STAGE OF A PIPELINE THAT HAD NO END.
+///
+/// A plugin emits notes; they are routed to an armed track; and now they are
+/// KEPT. Before this the producer could hear an arpeggiator through their own
+/// instrument and had nothing to edit afterwards.
+#[test]
+fn an_armed_track_keeps_the_notes_it_was_routed() {
+    let kept = record(&armed_pair(), true);
+    assert_eq!(
+        kept,
+        vec![60, 64, 67],
+        "the armed track heard the plugin and kept nothing"
+    );
+}
+
+/// A TRACK THAT IS NOT ARMED KEEPS NOTHING.
+///
+/// The negative half. Without it the gate above would pass just as well if every
+/// track recorded everything it heard, which is a session where pressing Record
+/// fills the arrangement with clips nobody asked for.
+#[test]
+fn a_track_that_is_not_armed_keeps_nothing() {
+    let (mixer, _, _) = two_tracks(true);
+    assert!(
+        record(&mixer, true).is_empty(),
+        "an unarmed track recorded itself"
+    );
+}
+
+/// ROLLING IS NOT RECORDING.
+///
+/// A producer auditions with the transport rolling far more often than they
+/// record. Capturing then would fill the ring with notes belonging to no take -
+/// and the next Record press would open with somebody else's performance in it.
+#[test]
+fn a_rolling_transport_that_is_not_writing_keeps_nothing() {
+    assert!(
+        record(&armed_pair(), false).is_empty(),
+        "the transport was rolling and not recording, and it recorded anyway"
     );
 }

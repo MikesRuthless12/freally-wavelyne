@@ -1224,6 +1224,12 @@ impl Mixer {
                         .notes_from
                         .and_then(|source| self.index_of(source))
                         .and_then(|source| bus_of[source]),
+                    // ⛔⛔ **AND WHETHER TO KEEP WHAT IT HEARS** — TASK-089.
+                    //
+                    // ⚠ **`armed` and nothing else.** Whether the transport is
+                    // actually writing is asked per block by the plan, because
+                    // arming rebuilds the plan and pressing Record does not.
+                    channel.armed,
                 );
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than

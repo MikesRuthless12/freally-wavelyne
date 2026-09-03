@@ -32,7 +32,9 @@
 //! 3. ⛔ **`release_sandbox` removes it.** A voice left in the map after the
 //!    pipe is closed is one the next plan would render as permanent silence
 //!    while reporting no fault.
-//! 4. ⛔ **The device thread has its own handle.** It republishes after a
+//! 4. ⛔ **A take of notes is CLEARED on Record and DRAINED on Stop** —
+//!    TASK-089. A capture nothing drains is the same defect one stage later.
+//! 5. ⛔ **The device thread has its own handle.** It republishes after a
 //!    reopen, out of sight of the UI, and a plan it built without the plugins
 //!    would drop every one of them out of the mix the first time an interface
 //!    was unplugged and put back.
@@ -196,5 +198,71 @@ fn the_engine_did_not_gain_a_dependency_on_the_host() {
         !manifest.contains("ronin-host"),
         "`ronin-audio` now depends on `ronin-host`, which is the shortcut `src/hosting.rs` \
          exists to avoid"
+    );
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ TASK-089 — the notes reach the arrangement
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **A TAKE OF NOTES IS CLEARED ON RECORD AND DRAINED ON STOP.**
+///
+/// ▶ **A capture nothing drains is the same defect one stage later**, and this
+/// pipeline has now had it at four different stages. `NoteCapture` could be
+/// correct, lock-free, gated and full of a producer's performance, and if
+/// `stop_take` never called `drain` the take would simply not exist.
+#[test]
+fn a_take_of_notes_is_cleared_on_record_and_drained_on_stop() {
+    let main = source("main.rs");
+
+    let start = body(&main, "start_take");
+    assert!(
+        start.contains("note_capture.clear()"),
+        "`start_take` does not clear the note capture, so a producer who rolled the transport \
+         before pressing Record gets notes in their take that belong to no take"
+    );
+
+    let stop = body(&main, "stop_take");
+    assert!(
+        stop.contains("notes_for_take.drain()"),
+        "`stop_take` never drains the note capture — the performance is in the ring and \
+         nowhere else"
+    );
+    assert!(
+        stop.contains("notecapture::take_gesture("),
+        "the drained notes never become a gesture, so nothing reaches the arrangement"
+    );
+    assert!(
+        stop.contains("commit_and_reproject"),
+        "the take's gesture is never committed"
+    );
+}
+
+/// ⛔ **THE CAPTURE GOES THROUGH THE ONE DOOR.**
+///
+/// ⚠ **`publish_plan` exists because the recipe was written twice once already
+/// and the copy was missing three of its five steps.** A plan that reached the
+/// audio thread without a capture attached would record nothing, and only on
+/// whichever code path forgot.
+#[test]
+fn every_plan_is_given_somewhere_to_keep_a_take() {
+    let main = source("main.rs");
+    let publish = body(&main, "publish_plan");
+    assert!(
+        publish.contains("plan.set_live("),
+        "`publish_plan` no longer attaches the banks, so this gate is not reading what it thinks"
+    );
+    assert!(
+        publish.contains("plan.set_capture("),
+        "a published plan has nowhere to keep an armed track's notes"
+    );
+
+    // ⛔ And nowhere else attaches one: a second place is a second thing to
+    // forget.
+    let attaches = production_half(&main).matches("set_capture(").count();
+    assert_eq!(
+        attaches, 1,
+        "the capture is attached in {attaches} places — `publish_plan` is the one door"
     );
 }

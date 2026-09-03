@@ -13,6 +13,7 @@
 
 pub mod arrangement;
 pub mod automation;
+pub mod capture;
 pub mod click;
 pub mod device;
 pub mod engine;

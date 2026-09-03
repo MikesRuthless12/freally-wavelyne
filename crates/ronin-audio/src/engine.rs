@@ -440,6 +440,12 @@ pub fn render_block(
     // a second opinion about whether a session is playing.
     if let Some(plan) = audio.current() {
         plan.set_rolling(transport.state().is_rolling());
+        // ⛔⛔ **AND WHETHER IT IS WRITING** — TASK-089, and it is a separate
+        // question from rolling. A producer auditions with the transport rolling
+        // far more often than they record; capturing then would fill the note
+        // ring with notes belonging to no take. ⚠ Set beside `set_rolling`, from
+        // the same `transport.state()`, so the two cannot drift.
+        plan.set_writing(transport.state().is_writing());
     }
 
     // ⛔ **The metronome switch reaches the transport here and nowhere else.**
