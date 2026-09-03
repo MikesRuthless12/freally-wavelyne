@@ -47,6 +47,7 @@
     "reading": "Đang đọc các thiết bị âm thanh…",
     "reasons": {
       "exclusiveAsked": "bạn đã yêu cầu — các ứng dụng khác im lặng",
+      "exclusiveNotBuilt": "bạn đã yêu cầu, nhưng Ronin chưa mở được luồng độc quyền",
       "lowLatencyNotBuilt": "trình điều khiển có hỗ trợ, nhưng Ronin chưa mở được luồng độ trễ thấp",
       "lowLatencyOffered": "trình điều khiển cung cấp chu kỳ đủ nhỏ",
       "lowLatencyTooSlow": "trình điều khiển quá chậm cho độ trễ thấp, thiết bị vẫn dùng chung",

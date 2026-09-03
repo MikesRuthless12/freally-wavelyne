@@ -519,6 +519,18 @@ pub enum ModeReason {
     LowLatencyTooSlow,
     /// ⚠ Asked for, and this platform or device never said what it can do.
     LowLatencyUnknown,
+    /// ⛔⛔ **THE PRODUCER ASKED AND RONIN CANNOT OPEN IT YET** — TASK-097B.
+    ///
+    /// ▶ **The exclusive twin of [`Self::LowLatencyNotBuilt`], and it was left
+    /// open by the same oversight.** `negotiate` guarded only the low-latency
+    /// arm, so asking for **exclusive** was reported as *granted* — over a
+    /// stream `cpal` opens with `default_output_config()`, which is ordinary
+    /// shared. ⚠ Settings ▸ Audio said *"Exclusive — you asked for it, other
+    /// applications go silent"* while every other application kept playing.
+    ///
+    /// ⛔ **Found by `/code-review`**, one arm over from the defect the whole
+    /// `offered`/`negotiate` split was built to close.
+    ExclusiveNotBuilt,
     /// ⛔⛔ **THE DRIVER OFFERS IT AND RONIN CANNOT OPEN IT YET** — TASK-097B.
     ///
     /// ▶ **The honest answer, and the alternative would have been a lie the
@@ -569,6 +581,18 @@ pub struct Granted {
 /// settings screen that reported a rung the audio path had not taken would be
 /// this project's signature defect, shown to the producer as a feature.
 pub const LOW_LATENCY_STREAM_IS_BUILT: bool = false;
+
+/// ⛔⛔ **CAN THIS BUILD ACTUALLY OPEN AN EXCLUSIVE STREAM?**
+///
+/// ▶ **`false`, and for the same reason as [`LOW_LATENCY_STREAM_IS_BUILT`].**
+/// `Engine::start` opens with `cpal`'s `default_output_config()`, which is
+/// shared mode; nothing in the engine references `ShareMode` at all. ⚠ The
+/// producer's choice reaches the *ladder* and the *panel*, and not the stream.
+///
+/// ⛔ **Until it does, asking for exclusive answers
+/// `ModeReason::ExclusiveNotBuilt`** rather than a `Granted` that says the
+/// machine has gone silent when it has not.
+pub const EXCLUSIVE_STREAM_IS_BUILT: bool = false;
 
 /// ⛔⛔ **WALK THE LADDER — TASK-097B.** What the HARDWARE offers.
 ///
@@ -639,14 +663,24 @@ pub fn offered(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Gran
 #[must_use]
 pub fn negotiate(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Granted {
     let decided = offered(device, wanted, sample_rate);
-    if decided.mode == ShareMode::LowLatencyShared && !LOW_LATENCY_STREAM_IS_BUILT {
-        return Granted {
+    // ⛔ **A rung nothing can open is not granted**, whichever rung it is. ⚠ The
+    // exclusive arm was missing and reported "other applications go silent" over
+    // a shared stream — see `ModeReason::ExclusiveNotBuilt`.
+    let unbuilt = match decided.mode {
+        ShareMode::LowLatencyShared if !LOW_LATENCY_STREAM_IS_BUILT => {
+            Some(ModeReason::LowLatencyNotBuilt)
+        }
+        ShareMode::Exclusive if !EXCLUSIVE_STREAM_IS_BUILT => Some(ModeReason::ExclusiveNotBuilt),
+        _ => None,
+    };
+    match unbuilt {
+        Some(reason) => Granted {
             mode: ShareMode::Shared,
-            reason: ModeReason::LowLatencyNotBuilt,
+            reason,
             shares_the_device: ShareMode::Shared.shares_the_device(),
-        };
+        },
+        None => decided,
     }
-    decided
 }
 
 /// Works out what a stream on this device would actually run at.
@@ -999,6 +1033,40 @@ mod tests {
     ///
     /// ⚠ **That is this project's signature defect, on the settings screen.**
     /// ⛔ One constant flips it — `LOW_LATENCY_STREAM_IS_BUILT`.
+    /// ⛔⛔ **AND ASKING FOR EXCLUSIVE DOES NOT SILENCE THE MACHINE EITHER.**
+    ///
+    /// ▶ **The twin of the gate below, and it was missing.** `negotiate` guarded
+    /// only the low-latency arm, so `ShareMode::Exclusive` came back granted —
+    /// over a stream `cpal` opens shared. The panel told the producer every other
+    /// application had gone silent while they could still hear their browser.
+    #[test]
+    fn asking_for_exclusive_does_not_claim_the_machine_went_silent() {
+        let device = a_device(vec![48_000], Some((512, 2_048)));
+
+        // The decision is unchanged: exclusive is what was asked for.
+        assert_eq!(
+            offered(&device, ShareMode::Exclusive, 48_000).mode,
+            ShareMode::Exclusive
+        );
+
+        let granted = negotiate(&device, ShareMode::Exclusive, 48_000);
+        if EXCLUSIVE_STREAM_IS_BUILT {
+            assert_eq!(granted.mode, ShareMode::Exclusive);
+            assert!(!granted.shares_the_device);
+        } else {
+            assert_eq!(
+                granted.mode,
+                ShareMode::Shared,
+                "the ladder granted a rung nothing can open"
+            );
+            assert_eq!(granted.reason, ModeReason::ExclusiveNotBuilt);
+            assert!(
+                granted.shares_the_device,
+                "the panel would have said the machine went silent when it did not"
+            );
+        }
+    }
+
     #[test]
     fn a_rung_ronin_cannot_open_is_not_granted() {
         let fast = a_device(vec![48_000], Some((64, 2_048)));
@@ -1047,13 +1115,17 @@ mod tests {
     fn asking_for_shared_or_exclusive_gets_exactly_that() {
         // `wanted` is a CEILING. Asking for shared must not be quietly
         // upgraded to a rung the producer did not choose.
+        //
+        // ⚠ `offered`, not `negotiate`: this gate is about the DECISION, and
+        // `negotiate` also answers for what this build can OPEN — see
+        // `asking_for_exclusive_does_not_claim_the_machine_went_silent`.
         let device = a_device(vec![48_000], Some((64, 2_048)));
 
-        let shared = negotiate(&device, ShareMode::Shared, 48_000);
+        let shared = offered(&device, ShareMode::Shared, 48_000);
         assert_eq!(shared.mode, ShareMode::Shared);
         assert!(shared.shares_the_device);
 
-        let exclusive = negotiate(&device, ShareMode::Exclusive, 48_000);
+        let exclusive = offered(&device, ShareMode::Exclusive, 48_000);
         assert_eq!(exclusive.mode, ShareMode::Exclusive);
         assert_eq!(exclusive.reason, ModeReason::ExclusiveAsked);
         // The trade, stated: exclusive silences everything else.

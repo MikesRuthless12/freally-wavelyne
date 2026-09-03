@@ -47,6 +47,7 @@
     "reading": "Audioapparaten worden gelezen…",
     "reasons": {
       "exclusiveAsked": "je vroeg erom — andere programma’s zijn stil",
+      "exclusiveNotBuilt": "je vroeg erom, maar Ronin kan nog geen exclusieve stream openen",
       "lowLatencyNotBuilt": "het stuurprogramma biedt het aan, maar Ronin kan nog geen stream met lage latentie openen",
       "lowLatencyOffered": "het stuurprogramma biedt een korte genoeg periode",
       "lowLatencyTooSlow": "het stuurprogramma is te traag voor lage latentie, het apparaat blijft gedeeld",

@@ -169,12 +169,32 @@ impl ForeignDevice for HostedVoice {
         context: ronin_dsp::device::Context,
     ) {
         let frames = samples.len() / CHANNELS;
-        if frames == 0 || frames > MAX_BLOCK_FRAMES {
+
+        // ⛔⛔ **ZERO FRAMES IS A NOTE DEVICE, NOT AN ERROR.**
+        //
+        // ▶ **This guard read `frames == 0 || frames > MAX_BLOCK_FRAMES` and
+        // returned, and that made every hosted MIDI EFFECT silently pass
+        // through.** `DeviceRack::process_note_chain` calls
+        // `process_foreign(&mut [], stream.input(), …)` — no audio at all,
+        // because a `Domain::Note` device sits between the arrangement and the
+        // instrument and there is no sound yet to be an effect on. So an
+        // arpeggiator, a chord device or Freally MIDI Master used as a MIDI
+        // effect never received its notes and never emitted any.
+        //
+        // ⚠ **And the gate was green over it.** `rack.rs`'s stub has no such
+        // guard, so `a_foreign_note_device_in_a_chain_rewrites_the_notes` tested
+        // a path the real adapter did not take — *every piece correct, nothing
+        // joining them, and the test agreeing*, which is the shape this file's
+        // own header was written to close. ⛔ Found by `/security-review`.
+        if frames > MAX_BLOCK_FRAMES {
             samples.fill(0.0);
             return;
         }
 
         // ── The engine's planar f64 becomes the plugin's per-channel f32 ────
+        //
+        // ⚠ A no-op at zero frames, which is exactly right: a note device is
+        // given no audio and the loop below runs no iterations.
         for (lane, row) in self.inputs.iter_mut().enumerate() {
             for frame in 0..frames {
                 #[allow(clippy::cast_possible_truncation)]
@@ -236,6 +256,7 @@ impl ForeignDevice for HostedVoice {
             return;
         }
 
+        // ⚠ Also a no-op at zero frames — see the guard above.
         for (lane, row) in self.outputs.iter().enumerate() {
             for frame in 0..frames {
                 samples[lane * frames + frame] = f64::from(row[frame]);
@@ -309,5 +330,165 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
             format!("hosted {id}"),
             latency,
         )))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use ronin_audio::rack::ForeignDevice;
+
+    use super::*;
+
+    /// A cell with nothing in it — the missing-plugin state.
+    fn empty() -> HostedVoice {
+        HostedVoice::new(Arc::new(VoiceCell::new()), "Stub".to_owned(), 0)
+    }
+
+    /// ⛔⛔ **A NOTE DEVICE IS GIVEN NO AUDIO, AND THAT IS NOT AN ERROR.**
+    ///
+    /// ▶ **THE GATE `rack.rs` COULD NOT PROVIDE.** `DeviceRack::process_note_chain`
+    /// calls `process_foreign(&mut [], notes, …)` with **no audio at all**,
+    /// because a `Domain::Note` device sits between the arrangement and the
+    /// instrument. This adapter's first draft read `if frames == 0 { return; }`
+    /// and bailed — so every hosted MIDI effect silently passed its notes
+    /// through unchanged.
+    ///
+    /// ⚠ **And `rack.rs`'s own gate was green over it**, because its `Stub` has
+    /// no such guard: it tested a path the real adapter never took. *Every piece
+    /// correct, nothing joining them, and the test agreeing.* ⛔ Found by
+    /// `/security-review`.
+    ///
+    /// ▶ **This gate drives the REAL adapter**, which is the whole point of it
+    /// living here rather than beside the stub.
+    #[test]
+    fn a_note_device_is_not_refused_for_having_no_audio() {
+        let mut device = empty();
+        let notes = [ronin_dsp::device::TimedNote {
+            frame: 0,
+            message: ronin_dsp::device::NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        }];
+        let mut events = Vec::with_capacity(8);
+
+        // ⚠ **An empty audio slice**, exactly as `process_note_chain` passes.
+        device.process_foreign(
+            &mut [],
+            &notes,
+            &mut events,
+            ronin_dsp::device::Context::default(),
+        );
+
+        // ⚠ With an empty cell the honest answer is silence either way, so the
+        // BEHAVIOUR cannot tell "returned early" from "found no plugin".
+        // ⛔ **So the claim is made against the SOURCE** — which is what
+        // `one_door_to_a_stock_device.rs` does, for the same reason.
+        let whole = match fs::read_to_string("src/hosting.rs") {
+            Ok(text) => text,
+            Err(error) => panic!("hosting.rs is beside this test: {error}"),
+        };
+        // ⛔ **Code, not prose.** The first version of this gate matched the
+        // comment fifteen lines above `process_foreign` that QUOTES the old
+        // guard — the same false positive `one_door_to_a_stock_device.rs` hit,
+        // and it is fixed the same way there.
+        // ⛔ **The PRODUCTION half only.** The gate's own assertion string
+        // contains the needle, so scanning the whole file finds itself — which
+        // is what it did, twice, before this line. `production_half` is the
+        // shape `one_door_to_a_stock_device.rs` already uses.
+        let production = whole
+            .find("#[cfg(test)]")
+            .map_or(&whole[..], |at| &whole[..at]);
+        let source: String = production
+            .lines()
+            .filter(|line| !line.trim_start().starts_with("//"))
+            .collect::<Vec<_>>()
+            .join(
+                "
+",
+            );
+        assert!(
+            source.contains("if frames > MAX_BLOCK_FRAMES {"),
+            "the frame guard has changed shape, so this gate is not reading what it thinks"
+        );
+        assert!(
+            !source.contains("frames == 0 ||"),
+            "the adapter refuses a block with no audio again — `process_note_chain` passes an \
+             empty sample slice, so every hosted MIDI effect would pass its notes through \
+             unchanged"
+        );
+    }
+
+    /// ⛔ **A BLOCK LONGER THAN THE SCRATCH IS STILL REFUSED.**
+    ///
+    /// ⚠ The half of the old guard that was right: the scratch is
+    /// `MAX_BLOCK_FRAMES` long and sized off the audio thread, so a longer block
+    /// has to be silence rather than an index past the end.
+    #[test]
+    fn a_block_longer_than_the_scratch_is_silence() {
+        let mut device = empty();
+        let mut samples = vec![0.5_f64; (MAX_BLOCK_FRAMES + 1) * CHANNELS];
+        let mut events = Vec::with_capacity(8);
+
+        device.process_foreign(
+            &mut samples,
+            &[],
+            &mut events,
+            ronin_dsp::device::Context::default(),
+        );
+
+        assert!(
+            samples.iter().all(|sample| *sample == 0.0),
+            "an over-long block was not silenced"
+        );
+    }
+
+    /// ⛔ **A MISSING PLUGIN IS SILENCE, NOT THE PREVIOUS BLOCK.**
+    ///
+    /// ⚠ Leaving the caller's buffer alone would replay the last block at block
+    /// rate, which is a buzz.
+    #[test]
+    fn a_cell_with_no_plugin_in_it_silences_the_block() {
+        let mut device = empty();
+        let mut samples = vec![0.5_f64; 128 * CHANNELS];
+        let mut events = Vec::with_capacity(8);
+
+        device.process_foreign(
+            &mut samples,
+            &[],
+            &mut events,
+            ronin_dsp::device::Context::default(),
+        );
+
+        assert!(samples.iter().all(|sample| *sample == 0.0));
+    }
+
+    /// ⛔ **THE EMIT PATH NEVER GROWS THE CALLER'S BUFFER.**
+    ///
+    /// ⚠ The real-time rule `ForeignDevice::process_foreign` states. A `Vec` that
+    /// grows here calls the allocator inside the callback.
+    #[test]
+    fn the_caller_s_event_buffer_never_grows() {
+        let mut device = empty();
+        let mut samples = vec![0.0_f64; 128 * CHANNELS];
+        let mut events = Vec::with_capacity(4);
+        let reserved = events.capacity();
+
+        for _ in 0..32 {
+            device.process_foreign(
+                &mut samples,
+                &[],
+                &mut events,
+                ronin_dsp::device::Context::default(),
+            );
+        }
+
+        assert_eq!(
+            events.capacity(),
+            reserved,
+            "the event buffer grew, which means the audio thread called the allocator"
+        );
     }
 }

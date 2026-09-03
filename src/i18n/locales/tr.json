@@ -47,6 +47,7 @@
     "reading": "Ses aygıtları okunuyor…",
     "reasons": {
       "exclusiveAsked": "siz istediniz — diğer uygulamalar susar",
+      "exclusiveNotBuilt": "siz istediniz, ancak Ronin henüz özel bir akış açamıyor",
       "lowLatencyNotBuilt": "sürücü sunuyor, ancak Ronin henüz düşük gecikmeli bir akış açamıyor",
       "lowLatencyOffered": "sürücü yeterince küçük bir periyot sunuyor",
       "lowLatencyTooSlow": "sürücü düşük gecikme için fazla yavaş, aygıt paylaşımlı kalıyor",

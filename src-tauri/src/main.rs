@@ -70,6 +70,14 @@ struct Plugins {
     scan: Arc<ronin_app::plugins::PluginScan>,
     /// ⛔ One sandbox per loaded device instance, by the device's project id.
     ///
+    /// ⛔⛔ **LOCK ORDER: THIS ONE BEFORE [`Self::voices`], ALWAYS.**
+    /// `load_device` holds `hosted` across `voices.lock()`; `release_sandbox`
+    /// takes them one at a time and never nests. ⚠ `/code-review` read those two
+    /// as an AB-BA deadlock — it is not one, because `release_sandbox`'s first
+    /// guard is dropped before the second is taken — but the hazard is real and
+    /// one line away, so the order is written down rather than left to be
+    /// re-derived by whoever adds the third caller.
+    ///
     /// ⚠ Keyed by `DeviceId` rather than by plugin: the same reverb twice on
     /// one track is two instances with two states, and a map keyed by plugin
     /// would silently make them one.
@@ -1852,6 +1860,7 @@ fn audio_devices(audio: tauri::State<'_, Audio>) -> ronin_app::AudioDevices {
         running,
         settings,
         granted,
+        sample_rate: rate,
     }
 }
 
@@ -1919,14 +1928,26 @@ fn mixer_set_input(
 /// reason: the routing is a compound field and `TrackField` is deliberately only
 /// the scalars that get dragged.
 ///
-/// ⛔ **A cycle is refused by the ENGINE**, not here. `Mixer::to_graph_hosting`
-/// runs one topological sort over audio routing and note routing together, and
-/// a second check in this command is how the two would one day disagree about
-/// the same session. ⚠ What a producer sees is the plan failing to build, which
-/// `commit_and_reproject` already reports.
+/// ⛔⛔ **A CYCLE IS REFUSED HERE, AND IT HAS TO BE.**
+///
+/// ▶ **This comment used to say the engine refuses it and `commit_and_reproject`
+/// reports the failure. Neither was true.** `Mixer::to_graph` does return
+/// `BuildError::Cycle` — and `republish` is `if let Ok(plan) = …`, which
+/// **discards it silently**. So two tracks pointed at each other committed
+/// cleanly, the audio thread kept rendering the stale plan, and **every
+/// subsequent edit stopped reaching the engine** with nothing on screen saying
+/// why. Worse, the cycle was saved to the `.ronin` file, so reopening the
+/// project could never build a plan again.
+///
+/// ⚠ **Found by `/code-review`**, and it is exactly the shape the roadmap warns
+/// about: a comment asserting a guarantee that no code provides.
+///
+/// ⛔ **The engine's check STAYS** — it is the one that guards a corrupt file,
+/// which no command can. This one guards the gesture, so a producer gets a
+/// sentence instead of a session that has quietly stopped responding.
 ///
 /// # Errors
-/// When either track is not in the project.
+/// When either track is not in the project, or the route would make a cycle.
 #[tauri::command]
 fn mixer_set_notes_from(
     audio: tauri::State<'_, Audio>,
@@ -1941,9 +1962,9 @@ fn mixer_set_notes_from(
         Some(source) => Some(parse_track(&source)?),
         None => None,
     };
-    // ⛔ **A track cannot take its own notes.** The engine would refuse it as a
-    // cycle, but the refusal a producer would see is "the plan did not build",
-    // which says nothing about what they just did.
+    // ⛔ **A track cannot take its own notes.** The shortest cycle there is, and
+    // worth its own sentence because "that would make a loop" reads oddly when
+    // there is only one track in it.
     if source == Some(id) {
         return Err("a track cannot take its notes from itself".to_owned());
     }
@@ -1954,13 +1975,39 @@ fn mixer_set_notes_from(
         if let Some(source) = source {
             session.project().track(source)?;
         }
+        // ⛔⛔ **AND THE ROUTE MUST NOT CLOSE A LOOP.** Walk back from the
+        // source: if the chain reaches this track, the two would each be waiting
+        // for the other and no order exists to render them in. See the note on
+        // this function.
+        //
+        // ⚠ **Bounded by the track count**, so a `.ronin` file that already
+        // contains a loop cannot spin this walk for ever — the file is untrusted
+        // input (§ 2.7) and a cycle is exactly what it might carry.
+        let mut at = source;
+        for _ in 0..session.project().tracks().len().saturating_add(1) {
+            let Some(here) = at else {
+                break;
+            };
+            if here == id {
+                return None;
+            }
+            at = session
+                .project()
+                .track(here)
+                .and_then(|found| found.input.notes_from);
+        }
         session.project().track(id).map(|found| {
             let mut replacement = found.clone();
             replacement.input.notes_from = source;
             ronin_project::ops::replace_track(replacement)
         })
     })?
-    .ok_or_else(|| "there is no such track".to_owned())?;
+    .ok_or_else(|| {
+        // ⚠ One message for both refusals, because from the producer's side they
+        // are the same gesture failing — and naming which would mean threading a
+        // reason out of a closure that answers `Option`.
+        "that track is not there, or taking its notes would make a loop".to_owned()
+    })?;
     commit_and_reproject(&audio, &project, gesture)
 }
 
@@ -2227,9 +2274,16 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                     .unwrap_or_else(|_| ronin_project::id::AuthorId::new());
                 let from_subtick =
                     start_tick.saturating_mul(ronin_audio::transport::SUBTICKS_PER_TICK);
+                // ⛔⛔ **WHERE THE TRANSPORT STOPPED**, so a note still held at
+                // Stop runs to Stop. ▶ Without it `notes_from` took the take's
+                // end from the last captured EVENT — and a held note's own
+                // note-on is that event, so the final chord of nearly every take
+                // came back one tick long. ⚠ Found by `/code-review`.
+                let until_subtick = audio_state.controls.position().max(from_subtick);
                 if let Some((gesture, kept)) = ronin_app::notecapture::take_gesture(
                     &captured,
                     from_subtick,
+                    until_subtick,
                     start_tick,
                     track_id,
                     "Take",

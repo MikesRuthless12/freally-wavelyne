@@ -61,6 +61,9 @@ const EMPTY: AudioDevices = {
   running: null,
   settings: { device: null, mode: 'lowLatencyShared' },
   granted: null,
+  // ⚠ The rate a fresh session opens at, so the millisecond figure has a
+  // divisor even before a device answers.
+  sampleRate: 48000,
 };
 
 export function AudioSection() {
@@ -69,15 +72,21 @@ export function AudioSection() {
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
-    void callBackend<AudioDevices>('audio_devices').then((answer) => {
-      // ⛔⛔ **NO BACKEND IS AN ANSWER, NOT A WAIT.** `callBackend` resolves to
-      // `undefined` when there is no Tauri underneath — in a browser, in an e2e
-      // run, or while the seam is down — and the first draft of this panel left
-      // `state` undefined and rendered *"Reading the audio devices…"* for ever.
-      // ⚠ A spinner that never resolves is the one failure that looks like a
-      // hang, and a producer's next move is to force-quit.
-      setState(answer ?? EMPTY);
-    });
+    // ⛔ **`catch` as well as `then`.** A rejected call left `state` unset and
+    // the panel rendered "Reading the audio devices…" for ever — the same
+    // never-resolving spinner the `?? EMPTY` below was added to prevent,
+    // reached by the other door. ⚠ Found by `/code-review`.
+    void callBackend<AudioDevices>('audio_devices')
+      .catch(() => undefined)
+      .then((answer) => {
+        // ⛔⛔ **NO BACKEND IS AN ANSWER, NOT A WAIT.** `callBackend` resolves to
+        // `undefined` when there is no Tauri underneath — in a browser, in an e2e
+        // run, or while the seam is down — and the first draft of this panel left
+        // `state` undefined and rendered *"Reading the audio devices…"* for ever.
+        // ⚠ A spinner that never resolves is the one failure that looks like a
+        // hang, and a producer's next move is to force-quit.
+        setState(answer ?? EMPTY);
+      });
   }, []);
 
   useEffect(refresh, [refresh]);
@@ -85,7 +94,11 @@ export function AudioSection() {
   const choose = useCallback(
     (device: string | null, mode: string) => {
       setBusy(true);
-      void callBackend('audio_set_device', { device, mode }).then(() => {
+      // ⛔ **`finally`, not `then`.** `audio_set_device` rejects when the
+      // settings document cannot be written — a read-only or full config folder
+      // — and clearing `busy` only in `then` left both pickers permanently
+      // disabled with no message. ⚠ Found by `/code-review`.
+      void callBackend('audio_set_device', { device, mode }).finally(() => {
         // ⚠ **Re-read after the reopen**, because what was granted may not be
         // what was asked: a driver too slow for the low-latency rung falls back,
         // and the panel has to say so rather than showing the request.
@@ -110,7 +123,12 @@ export function AudioSection() {
   // below — a small thing, and `/simplify` was right that one lookup reads
   // better than two that can drift.
   const open = state.outputs.find((device) => device.name === state.running);
-  const rate = open?.sampleRates[0] ?? 48000;
+  // ⛔ **The rate the STREAM opened at, not the device's first advertised one.**
+  // The backend computes `granted` against the session rate; computing the
+  // millisecond figure against `sampleRates[0]` put two numbers about the same
+  // device on screen that could not both be right — 2.9 ms beside a decision
+  // made at 48 kHz. ⚠ Found by `/code-review`.
+  const rate = state.sampleRate;
   const shown = open ? period(open.minPeriodFrames, rate) : null;
 
   return (

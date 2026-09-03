@@ -47,6 +47,7 @@
     "reading": "Membaca perangkat audio…",
     "reasons": {
       "exclusiveAsked": "Anda memintanya — aplikasi lain menjadi senyap",
+      "exclusiveNotBuilt": "Anda memintanya, tetapi Ronin belum bisa membuka aliran eksklusif",
       "lowLatencyNotBuilt": "driver menawarkannya, tetapi Ronin belum bisa membuka aliran latensi rendah",
       "lowLatencyOffered": "driver menawarkan periode yang cukup kecil",
       "lowLatencyTooSlow": "driver terlalu lambat untuk latensi rendah, perangkat tetap dibagi",

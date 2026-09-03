@@ -352,6 +352,15 @@ pub const MAX_BLOCK_NOTES: usize = 64;
 /// no devices in it could overflow on pass-through alone.
 const _: () = assert!(MAX_BLOCK_NOTES <= ronin_dsp::device::MAX_BLOCK_NOTES);
 
+/// ⛔⛔ **AND THE SCRATCH A NOTE CHAIN WRITES INTO IS THE LARGER ONE.**
+///
+/// ▶ **This relationship was violated and it panicked the audio thread.**
+/// `timed_scratch` was sized by [`MAX_BLOCK_NOTES`] (64) while `NoteStream`
+/// bounds emission by `note_pair`'s half (`ronin_dsp`'s 256) — so an arpeggiator
+/// that doubled a full block indexed past the end inside the callback. ⚠ Found
+/// by `/code-review`.
+const _: () = assert!(ronin_dsp::device::MAX_BLOCK_NOTES >= MAX_BLOCK_NOTES);
+
 /// ⛔ **Which law a node's pan control obeys.**
 ///
 /// ▶ See [`crate::mixer::balance_gains`] for the difference and for the bug
@@ -965,12 +974,32 @@ impl GraphBuilder {
                 ronin_dsp::device::MAX_BLOCK_NOTES * 2
             ],
             note_overflows: std::sync::atomic::AtomicU64::new(0),
+            // ⛔⛔ **`ronin_dsp`'s 256, NOT this module's 64 — AND THE WRONG
+            // ONE PANICKED THE AUDIO THREAD.**
+            //
+            // ▶ **A note chain can emit more notes than it was given.** That is
+            // what an arpeggiator IS. `NoteStream` bounds emission by the
+            // buffer it writes into — `note_pair`'s half, which is
+            // `ronin_dsp::device::MAX_BLOCK_NOTES` = 256 — so `note_count` can
+            // be 256. The copy back out of the chain then ran
+            // `self.timed_scratch[..256]` against a **64**-element `Vec`:
+            // `range end index 256 out of range`, inside the cpal callback.
+            //
+            // ⚠ **Two constants share a name and the wrong one was picked.**
+            // This module's `MAX_BLOCK_NOTES` is how many events a block drains
+            // *from the ring*; `ronin_dsp`'s is how many a **device** can be
+            // handed or can produce. `note_pair` already used the right one,
+            // three fields up, which is what made the mismatch invisible.
+            //
+            // ⛔ **Pre-existing, and reachable with no plugin at all**: a stock
+            // arpeggiator fed a full block and doubling it gets there. Found by
+            // `/code-review`.
             timed_scratch: vec![
                 ronin_dsp::device::TimedNote {
                     frame: 0,
                     message: ronin_dsp::device::NoteMessage::AllOff,
                 };
-                MAX_BLOCK_NOTES
+                ronin_dsp::device::MAX_BLOCK_NOTES
             ],
             // ⛔ Moved into the plan, not cloned: a device is not `Clone` and
             // must not be — two copies of a reverb are two different tails.
@@ -1820,7 +1849,18 @@ impl RenderPlan {
                     // re-order what it emits — `NoteStream::sort` is what the
                     // trait asks of one — so nothing downstream depends on the
                     // order this loop wrote.
-                    let mut merged = taken.min(self.timed_scratch.len());
+                    // ⛔⛔ **WHERE THIS TRACK'S OWN PLAYBACK ENDS AND ITS INPUT
+                    // BEGINS** — and recording must start here, not at zero.
+                    //
+                    // ▶ **Capturing from zero made every overdub double the
+                    // part.** `[0, from_input)` is what this track's CLIPS are
+                    // playing; everything after it is what is arriving — the
+                    // producer's keyboard and the routed bus. An armed track
+                    // with an existing eight-bar clip recorded that clip again
+                    // alongside the new performance, so the take came back with
+                    // everything twice. ⚠ Found by `/code-review`.
+                    let from_input = taken.min(self.timed_scratch.len());
+                    let mut merged = from_input;
                     for index in 0..live_taken {
                         if merged >= self.timed_scratch.len() {
                             break;
@@ -1911,7 +1951,11 @@ impl RenderPlan {
                             let width = self.span_to.saturating_sub(self.span_from) as f64;
                             #[allow(clippy::cast_precision_loss)]
                             let length = frames as f64;
-                            for index in 0..merged {
+                            // ⛔ **From `from_input`, not from zero** — see the
+                            // note where it is computed. A DAW records what
+                            // arrives, and this track's own clips are not
+                            // arriving, they are already in the arrangement.
+                            for index in from_input..merged {
                                 let note = self.timed_scratch[index];
                                 let offset = if length > 0.0 {
                                     #[allow(clippy::cast_precision_loss)]
@@ -2018,6 +2062,14 @@ impl RenderPlan {
                         }
                         // ⚠ After the swap, `carried` is what the last stage
                         // wrote — which is what the instrument hears.
+                        //
+                        // ⛔ **Clamped, as well as sized correctly.** The buffer
+                        // is now `ronin_dsp::device::MAX_BLOCK_NOTES` long and
+                        // `NoteStream` cannot exceed that — but this line ran
+                        // unguarded against a buffer four times too small and
+                        // panicked the audio thread, so it says the bound out
+                        // loud rather than relying on two constants agreeing.
+                        note_count = note_count.min(self.timed_scratch.len());
                         self.timed_scratch[..note_count].copy_from_slice(&carried[..note_count]);
                     }
 

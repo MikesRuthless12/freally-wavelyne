@@ -47,6 +47,7 @@
     "reading": "Audiogeräte werden gelesen …",
     "reasons": {
       "exclusiveAsked": "du hast es verlangt — andere Programme sind stumm",
+      "exclusiveNotBuilt": "du hast es verlangt, aber Ronin kann noch keinen exklusiven Stream öffnen",
       "lowLatencyNotBuilt": "der Treiber bietet es an, aber Ronin kann noch keinen Stream mit geringer Latenz öffnen",
       "lowLatencyOffered": "der Treiber bietet eine ausreichend kleine Periode",
       "lowLatencyTooSlow": "der Treiber ist zu langsam für geringe Latenz, das Gerät bleibt geteilt",

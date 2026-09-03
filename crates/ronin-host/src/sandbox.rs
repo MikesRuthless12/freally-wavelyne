@@ -337,13 +337,22 @@ impl VoiceCell {
     }
 
     /// Whether there is a voice in it.
+    ///
+    /// ⛔ **Blocking, because the only caller is a `Debug` in a crash report.**
+    /// ▶ This used to `try_lock` and answer **`true`** on contention — *"somebody
+    /// holds it, which means it is loaded"* — which is false for exactly the
+    /// `install`/`remove` window that comment names. A crash captured while a
+    /// plugin was being unloaded printed `VoiceCell { loaded: true }` for a cell
+    /// that was empty, misdirecting the one diagnostic the hand-written `Debug`
+    /// exists to provide. ⚠ Found by `/code-review`.
+    ///
+    /// ⚠ **Not for the audio thread.** [`Self::with`] is that, and it is the one
+    /// that must never wait.
     #[must_use]
     pub fn is_loaded(&self) -> bool {
-        match self.voice.try_lock() {
+        match self.voice.lock() {
             Ok(held) => held.is_some(),
-            // ⚠ Contended means somebody holds it, which means it is loaded.
-            Err(std::sync::TryLockError::WouldBlock) => true,
-            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner().is_some(),
+            Err(poisoned) => poisoned.into_inner().is_some(),
         }
     }
 

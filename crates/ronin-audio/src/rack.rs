@@ -628,6 +628,27 @@ mod tests {
         let mut samples = [0.0_f64; 8];
         rack.process(slot, &mut samples, Context::default());
         rack.process_notes(slot, &mut samples, &[a_note(60)], Context::default());
+        // ⛔⛔ **INCLUDING `process_notes_out`, WHICH THIS GATE USED TO SKIP.**
+        // ▶ It is the one path `RenderPlan::process` actually takes for a hosted
+        // instrument, and the only one that hands the CALLER's buffer to the
+        // device rather than the slot's own — so the real-time guarantee there
+        // rests on the implementation honouring `events_out.capacity()`. ⚠ The
+        // gate exercised the three buffered paths and not the one that matters.
+        // Found by `/code-review`.
+        let mut caller = Vec::with_capacity(ronin_dsp::device::MAX_BLOCK_NOTES);
+        let reserved_by_caller = caller.capacity();
+        rack.process_notes_out(
+            slot,
+            &mut samples,
+            &[a_note(60)],
+            &mut caller,
+            Context::default(),
+        );
+        assert_eq!(
+            caller.capacity(),
+            reserved_by_caller,
+            "`process_notes_out` grew the caller's buffer, which means the audio thread called              the allocator"
+        );
         let arrived = [a_note(60)];
         let mut written = [a_note(0); ronin_dsp::device::MAX_BLOCK_NOTES];
         let mut stream =

@@ -273,6 +273,11 @@ pub struct AudioDevices {
     /// ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
     /// no device to ask.
     pub granted: Option<ronin_audio::device::Granted>,
+    /// ⛔ **The rate `granted` was decided against**, so the panel's millisecond
+    /// figure is about the same stream. ⚠ The panel used to divide by the
+    /// device's first *advertised* rate, which put 2.9 ms beside a decision made
+    /// at 48 kHz — two numbers about one device that could not both be right.
+    pub sample_rate: u32,
 }
 
 /// ⛔ **Everything a single edit can change, in one answer.**

@@ -41,4 +41,11 @@ settings: AudioSettings,
  * ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
  * no device to ask.
  */
-granted: Granted | null, };
+granted: Granted | null, 
+/**
+ * ⛔ **The rate `granted` was decided against**, so the panel's millisecond
+ * figure is about the same stream. ⚠ The panel used to divide by the
+ * device's first *advertised* rate, which put 2.9 ms beside a decision made
+ * at 48 kHz — two numbers about one device that could not both be right.
+ */
+sampleRate: number, };

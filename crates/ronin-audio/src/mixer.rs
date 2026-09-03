@@ -1177,12 +1177,32 @@ impl Mixer {
                     .iter()
                     .filter_map(|slot| Self::built(slot, voices))
                     .collect();
+                // ⛔⛔ **AN ABSENT HOSTED INSTRUMENT STILL COSTS ITS SAMPLES.**
+                //
+                // ▶ **Only the AUDIO chain counted this.** `ronin_app::mixer`'s
+                // `is_rendered` excludes every hosted device from
+                // `device_latency` on the grounds that the graph accounts for
+                // it — and the `and_then` below dropped an unloaded instrument
+                // **without** adding its recorded delay. So a `.ronin` file
+                // opened on a machine without its hosted VSTi counted that
+                // plugin's latency nowhere and the track arrived early against
+                // every other one. ⚠ Found by `/code-review`.
+                //
+                // ⛔ **The NOTE chain is deliberately not counted** — see
+                // `add_instrument_with_notes`: a note moved in time *is* the
+                // effect, and delaying the track to undo it would be undoing the
+                // device. That asymmetry is intended, and this is not it.
+                let instrument = channel
+                    .instrument
+                    .as_ref()
+                    .and_then(|slot| Self::built(slot, voices));
+                let absent_instrument = match (&channel.instrument, &instrument) {
+                    (Some(slot), None) => slot.placeholder_latency(),
+                    _ => 0,
+                };
                 let (node, latency) = builder.add_instrument_routed(
                     slot,
-                    channel
-                        .instrument
-                        .as_ref()
-                        .and_then(|slot| Self::built(slot, voices)),
+                    instrument,
                     note_chain,
                     self.sample_rate,
                     max_frames,
@@ -1210,8 +1230,8 @@ impl Mixer {
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than
                 // assumed, because a sampler that band-limits at load may not
-                // be.
-                inputs.push((node, latency));
+                // be. ⛔ Plus what an absent hosted one declared; see above.
+                inputs.push((node, latency.saturating_add(absent_instrument)));
             }
             for &child in &children_of[index] {
                 if let Some(node) = post[child] {

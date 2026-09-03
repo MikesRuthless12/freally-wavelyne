@@ -52,6 +52,7 @@ function answer(extra: Partial<AudioDevices> = {}): AudioDevices {
     inputs: [],
     failures: [],
     running: 'Speakers',
+    sampleRate: 48000,
     settings: { device: null, mode: 'lowLatencyShared' },
     granted: {
       mode: 'lowLatencyShared',

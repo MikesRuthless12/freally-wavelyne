@@ -47,6 +47,7 @@
     "reading": "オーディオデバイスを読み込んでいます…",
     "reasons": {
       "exclusiveAsked": "あなたが要求しました — 他のアプリは無音になります",
+      "exclusiveNotBuilt": "あなたが要求しましたが、Ronin はまだ排他ストリームを開けません",
       "lowLatencyNotBuilt": "ドライバーは対応していますが、Ronin はまだ低レイテンシーのストリームを開けません",
       "lowLatencyOffered": "ドライバーが十分に小さい周期を提供しています",
       "lowLatencyTooSlow": "ドライバーが低レイテンシーには遅すぎるため、デバイスは共有のままです",

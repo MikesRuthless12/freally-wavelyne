@@ -47,6 +47,7 @@
     "reading": "正在读取音频设备…",
     "reasons": {
       "exclusiveAsked": "你要求的 — 其他应用会静音",
+      "exclusiveNotBuilt": "你要求了，但 Ronin 还无法打开独占音频流",
       "lowLatencyNotBuilt": "驱动支持，但 Ronin 还无法打开低延迟音频流",
       "lowLatencyOffered": "驱动提供了足够小的周期",
       "lowLatencyTooSlow": "驱动对低延迟来说太慢，设备仍为共享",

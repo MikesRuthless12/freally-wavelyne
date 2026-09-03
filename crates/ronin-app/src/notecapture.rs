@@ -51,13 +51,33 @@ const HELD: u64 = 0;
 /// ⚠ **A note-off with no note-on is dropped**, not turned into a zero-length
 /// note: it belongs to a note that started before recording did.
 #[must_use]
-pub fn notes_from(captured: &[CapturedNote], from_subtick: u64, author: AuthorId) -> Vec<Note> {
-    // ⚠ Where the take ends, so a note still held at Stop has a length.
+pub fn notes_from(
+    captured: &[CapturedNote],
+    from_subtick: u64,
+    until_subtick: u64,
+    author: AuthorId,
+) -> Vec<Note> {
+    // ⛔⛔ **WHERE THE TAKE ENDS IS WHERE THE TRANSPORT WAS, NOT WHERE THE LAST
+    // NOTE WAS.**
+    //
+    // ▶ **This was `captured.iter().map(at_subtick).max()`, and it collapsed
+    // every held note to a single tick.** A producer holding a chord from bar 1
+    // to Stop at bar 5 captures only note-ONs — there is no note-off — so the
+    // last captured event *is* that chord's own note-on, `end` equalled its own
+    // `start`, and the sweep below gave it `MIN_LENGTH_TICKS`. The final chord
+    // of nearly every take came back as a one-tick blip.
+    //
+    // ⚠ **And the gate passed on the broken value**, because it asserted only
+    // `length_ticks >= MIN_LENGTH_TICKS`. ⛔ Found by `/code-review`.
+    //
+    // ⚠ `max` with the last captured event, so a take whose stop position is
+    // somehow before its last note still gives every note a real length.
     let last = captured
         .iter()
         .map(|note| note.at_subtick)
         .max()
-        .unwrap_or(from_subtick);
+        .unwrap_or(from_subtick)
+        .max(until_subtick);
 
     let tick_of = |at: u64| at.saturating_sub(from_subtick) / SUBTICKS_PER_TICK;
     let end = tick_of(last);
@@ -136,15 +156,17 @@ pub fn notes_from(captured: &[CapturedNote], from_subtick: u64, author: AuthorId
 /// ⛔ **One gesture, two edits**: the pattern and the clip that places it. See
 /// the module header.
 #[must_use]
+#[allow(clippy::too_many_arguments)]
 pub fn take_gesture(
     captured: &[CapturedNote],
     from_subtick: u64,
+    until_subtick: u64,
     start_tick: u64,
     track: TrackId,
     name: &str,
     author: AuthorId,
 ) -> Option<(Gesture, usize)> {
-    let notes = notes_from(captured, from_subtick, author);
+    let notes = notes_from(captured, from_subtick, until_subtick, author);
     if notes.is_empty() {
         return None;
     }
@@ -220,7 +242,7 @@ mod tests {
     /// A TAKE BECOMES NOTES.
     #[test]
     fn an_on_and_an_off_become_one_note() {
-        let notes = notes_from(&[on(0, 60, 100), off(480, 60)], 0, AuthorId::new());
+        let notes = notes_from(&[on(0, 60, 100), off(480, 60)], 0, 0, AuthorId::new());
         assert_eq!(notes.len(), 1);
         assert_eq!(notes[0].start_tick, 0);
         assert_eq!(notes[0].length_ticks, 480);
@@ -245,6 +267,7 @@ mod tests {
                 off(960, 67),
             ],
             0,
+            0,
             AuthorId::new(),
         );
         let mut placed: Vec<(u64, u8, u64)> = notes
@@ -262,9 +285,18 @@ mod tests {
     /// take that stopped a bar early for no reason they could name.
     #[test]
     fn a_note_still_held_at_stop_runs_to_the_end_of_the_take() {
+        // ⛔⛔ **STOP IS AT BAR 5; THE HELD NOTE STARTS AT BEAT 2.**
+        //
+        // ▶ **This gate used to assert `>= MIN_LENGTH_TICKS` and passed on a
+        // one-tick blip.** `notes_from` took the take's end from the last
+        // CAPTURED EVENT, and a held note's own note-on is that event — so
+        // every note held at Stop was one tick long and the gate agreed. ⚠ It
+        // asserts the real length now, and `until_subtick` is why there is one.
+        let stop = 1_920 * PER_TICK;
         let notes = notes_from(
             &[on(0, 60, 100), off(240, 60), on(480, 67, 100)],
             0,
+            stop,
             AuthorId::new(),
         );
         assert_eq!(notes.len(), 2, "the held note was dropped");
@@ -272,7 +304,15 @@ mod tests {
             .iter()
             .find(|note| note.pitch == 67)
             .expect("the held note is there");
-        assert!(held.length_ticks >= MIN_LENGTH_TICKS);
+        assert_eq!(
+            held.length_ticks,
+            1_920 - 480,
+            "a note held until Stop did not run to Stop"
+        );
+        assert!(
+            held.length_ticks > MIN_LENGTH_TICKS,
+            "the held note collapsed to the minimum, which is the defect this gate exists for"
+        );
     }
 
     /// A RETRIGGER IS TWO NOTES, NOT ONE LONG ONE.
@@ -284,6 +324,7 @@ mod tests {
     fn a_pitch_struck_twice_becomes_two_notes() {
         let notes = notes_from(
             &[on(0, 60, 100), on(240, 60, 110), off(480, 60)],
+            0,
             0,
             AuthorId::new(),
         );
@@ -297,14 +338,14 @@ mod tests {
     /// recording did, and must not become a zero-length note apply refuses.
     #[test]
     fn an_orphan_note_off_is_dropped() {
-        let notes = notes_from(&[off(240, 60)], 0, AuthorId::new());
+        let notes = notes_from(&[off(240, 60)], 0, 0, AuthorId::new());
         assert!(notes.is_empty());
     }
 
     /// A note is never zero-length, because apply refuses one.
     #[test]
     fn an_instant_note_still_has_a_length() {
-        let notes = notes_from(&[on(0, 60, 100), off(0, 60)], 0, AuthorId::new());
+        let notes = notes_from(&[on(0, 60, 100), off(0, 60)], 0, 0, AuthorId::new());
         assert_eq!(notes.len(), 1);
         assert_eq!(notes[0].length_ticks, MIN_LENGTH_TICKS);
     }
@@ -312,7 +353,7 @@ mod tests {
     /// Velocity is never zero, because a velocity of zero IS a note-off.
     #[test]
     fn a_note_recorded_at_zero_velocity_is_still_audible() {
-        let notes = notes_from(&[on(0, 60, 0), off(240, 60)], 0, AuthorId::new());
+        let notes = notes_from(&[on(0, 60, 0), off(240, 60)], 0, 0, AuthorId::new());
         assert_eq!(notes[0].velocity, 1);
     }
 
@@ -342,6 +383,7 @@ mod tests {
                 },
             ],
             from,
+            from,
             AuthorId::new(),
         );
         assert_eq!(notes[0].start_tick, 0);
@@ -357,6 +399,7 @@ mod tests {
     fn a_take_is_one_undoable_operation() {
         let (gesture, kept) = take_gesture(
             &[on(0, 60, 100), off(480, 60)],
+            0,
             0,
             0,
             TrackId::new(),
@@ -375,7 +418,7 @@ mod tests {
     /// who armed a track and played nothing has not made an edit.
     #[test]
     fn a_silent_take_is_not_an_edit() {
-        assert!(take_gesture(&[], 0, 0, TrackId::new(), "Take", AuthorId::new()).is_none());
+        assert!(take_gesture(&[], 0, 0, 0, TrackId::new(), "Take", AuthorId::new()).is_none());
     }
 
     /// The pattern is at least as long as the notes in it: a shorter one clips
@@ -384,6 +427,7 @@ mod tests {
     fn the_pattern_is_long_enough_for_what_is_in_it() {
         let (gesture, _) = take_gesture(
             &[on(0, 60, 100), off(1_920, 60)],
+            0,
             0,
             0,
             TrackId::new(),

@@ -502,6 +502,9 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     // reason `negotiate` is separate from `offered`.
     'lowLatencyNotBuilt',
     'exclusiveAsked',
+    // ⛔ **The seventh.** Asking for exclusive is decided and cannot be opened
+    // either — the twin of `lowLatencyNotBuilt`, and it was missing.
+    'exclusiveNotBuilt',
     'shared',
   ],
   // ⛔ **What a bounce writes** — TASK-097A. `ExportSection` builds

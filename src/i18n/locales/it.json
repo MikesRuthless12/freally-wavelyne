@@ -47,6 +47,7 @@
     "reading": "Lettura dei dispositivi audio…",
     "reasons": {
       "exclusiveAsked": "l'hai chiesto: le altre applicazioni restano mute",
+      "exclusiveNotBuilt": "l'hai chiesto, ma Ronin non può ancora aprire un flusso esclusivo",
       "lowLatencyNotBuilt": "il driver lo offre, ma Ronin non può ancora aprire un flusso a bassa latenza",
       "lowLatencyOffered": "il driver offre un periodo abbastanza breve",
       "lowLatencyTooSlow": "il driver è troppo lento per la bassa latenza, il dispositivo resta condiviso",
