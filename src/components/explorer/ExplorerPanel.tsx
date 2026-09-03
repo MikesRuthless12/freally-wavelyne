@@ -24,7 +24,7 @@ import { setPreviewFilter, usePreview } from '../../state/preview';
 import { Browser } from './Browser';
 import { PreviewPlayer } from './PreviewPlayer';
 
-export function PluginsTab() {
+export function ExplorerPanel() {
   const { t } = useTranslation();
   const state = usePlugins((store) => store.state);
   const problem = usePlugins((store) => store.problem);
@@ -138,8 +138,17 @@ export function PluginsTab() {
         ) : null}
       </div>
 
-      {/* ⛔ **Below the File Explorer**, where the owner asked for it and where
-          it already was. */}
+      {/* ⛔⛔ **BELOW THE PANE, AND OUTSIDE ITS DESTINATION SWITCH.**
+
+          ▶ § 4A: *"pressing the left arrow while a sample is playing must not
+          stop it — a producer auditioning a kick and going back to Categories
+          to find another folder has not asked for silence."*
+
+          ⚠ **Being a SIBLING of `Browser` is what makes that true**, and it is
+          load-bearing rather than a layout choice. Rendered inside `Browser`'s
+          `folder` branch, Back would unmount the player — which stops the sound
+          by destroying the thing holding it, and would sail past any gate that
+          only watched for a `preview_stop` command going out. */}
       <PreviewPlayer />
     </section>
   );

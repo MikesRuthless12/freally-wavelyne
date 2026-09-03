@@ -134,6 +134,155 @@ pub fn render(type_id: &str, sample_rate: f64) -> Option<Rendered> {
     Some(rendered)
 }
 
+/// ⛔⛔ **ONE NOTE ON A TIMELINE, FOR RENDERING A WHOLE `.mid`.**
+///
+/// ▶ `build-explorer-prompts.md` § 4A: a `.mid` in the browser *"plays with a
+/// 'default' sound like in Ableton"*. That means a sequence, not a
+/// demonstration — [`Audition`] describes one note held for a while, which is
+/// the wrong shape for a file with two hundred of them.
+///
+/// ⚠ **Frames, not seconds.** The caller converts once, against the rate it is
+/// rendering at, so this type cannot be handed a time in the wrong unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SequencedNote {
+    /// When it sounds, in frames from the start.
+    pub frame: usize,
+    /// How long it sounds for, in frames. ⚠ At least one.
+    pub frames: usize,
+    /// MIDI key.
+    pub note: u8,
+    /// MIDI velocity, 1–127.
+    pub velocity: u8,
+}
+
+/// ⛔⛔ **RENDER A SEQUENCE OF NOTES THROUGH A DEVICE.**
+///
+/// ▶ [`render_device`]'s sibling. That one plays a device's own single-note
+/// demonstration; this one plays a piece of music through it, and it is what a
+/// `.mid` preview is.
+///
+/// ⛔⛔ **`tail_frames` IS NOT DECORATION, IT IS THE BUG FMM SHIPPED TWICE.**
+/// ▶ TASK-093: *"the playhead marker must sit over the note being heard, all
+/// the way to the end"*, got wrong once by drawing to the bar line and once by
+/// **rendering a longer buffer than the clip**. A release tail is real sound
+/// and has to be rendered — but the caller has to know the buffer is longer
+/// than the music, or the playhead divides by the wrong total and lags behind
+/// every note it is supposed to be sitting on. So the tail is asked for
+/// explicitly and [`Rendered::frames`] is honestly the whole buffer; the clip's
+/// own length stays the caller's number.
+///
+/// ⚠ **Off the audio thread**, like everything else in this module.
+#[must_use]
+pub fn render_sequence(
+    device: &mut dyn StockDevice,
+    notes: &[SequencedNote],
+    music_frames: usize,
+    tail_frames: usize,
+    sample_rate: f64,
+) -> Rendered {
+    device.reset();
+
+    let frames = music_frames.saturating_add(tail_frames);
+    let mut samples = vec![0.0_f32; frames * CHANNELS];
+    if frames == 0 {
+        return Rendered {
+            samples,
+            sample_rate,
+            raw_peak: 0.0,
+        };
+    }
+    let mut scratch = vec![0.0_f64; SLICE * CHANNELS];
+    let mut notes_out = vec![
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::AllOff,
+        };
+        crate::device::MAX_BLOCK_NOTES
+    ];
+
+    let mut at = 0;
+    while at < frames {
+        let take = SLICE.min(frames - at);
+
+        // ⛔ **Both edges are placed by frame WITHIN the slice.** A note-on
+        // rounded to the top of its 512-frame block is up to 11 ms early at
+        // 48 kHz, which is audible as a sloppy groove — and it would make every
+        // note in the preview land on a 512-frame grid the file never had.
+        let mut input: Vec<TimedNote> = Vec::new();
+        for note in notes {
+            if note.frame >= at && note.frame < at + take {
+                input.push(TimedNote {
+                    #[allow(clippy::cast_possible_truncation)]
+                    frame: (note.frame - at) as u32,
+                    message: NoteMessage::On {
+                        note: note.note,
+                        velocity: f32::from(note.velocity) / 127.0,
+                    },
+                });
+            }
+            let off = note.frame.saturating_add(note.frames.max(1));
+            if off >= at && off < at + take {
+                input.push(TimedNote {
+                    #[allow(clippy::cast_possible_truncation)]
+                    frame: (off - at) as u32,
+                    message: NoteMessage::Off { note: note.note },
+                });
+            }
+        }
+        // ⚠ **Sorted within the slice.** Two notes on the same key, one ending
+        // exactly where the next begins, must arrive off-then-on — the other
+        // order retriggers and is immediately silenced.
+        input.sort_by_key(|timed| {
+            (
+                timed.frame,
+                match timed.message {
+                    NoteMessage::Off { .. } => 0_u8,
+                    _ => 1,
+                },
+            )
+        });
+
+        let context = Context {
+            sample_rate,
+            rolling: false,
+            ..Context::default()
+        };
+
+        {
+            let mut stream = NoteStream::new(&input, &mut notes_out, take, context);
+            device.process_notes(&mut stream);
+        }
+
+        scratch.fill(0.0);
+        {
+            let mut block =
+                Block::split_with_notes(&mut scratch[..take * CHANNELS], &input, context);
+            device.process(&mut block);
+        }
+
+        for frame in 0..take {
+            let left = scratch[frame];
+            let right = scratch[take + frame];
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                samples[(at + frame) * CHANNELS] = left as f32;
+                samples[(at + frame) * CHANNELS + 1] = right as f32;
+            }
+        }
+
+        at += take;
+    }
+
+    let raw_peak = samples
+        .iter()
+        .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
+    Rendered {
+        samples,
+        sample_rate,
+        raw_peak,
+    }
+}
+
 /// ⛔ **What every demonstration is brought to**, as a linear peak.
 ///
 /// ⚠ −6 dBFS: loud enough to hear on a laptop speaker, with headroom left so

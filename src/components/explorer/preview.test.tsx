@@ -23,6 +23,7 @@ import {
 
 import { PreviewPlayer } from './PreviewPlayer';
 import { outlineOf } from './waveform';
+import type { BrowseEntry } from '../../bindings/BrowseEntry';
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ `Promise.resolve` rather than an `async` arrow: the arrow awaits
@@ -269,10 +270,10 @@ describe('the waveform outline', () => {
 });
 
 describe('filtering the folder you are looking at', () => {
-  const rows = [
-    { name: 'Kicks', path: '/s/Kicks', isFolder: true },
-    { name: 'kick-808.wav', path: '/s/kick-808.wav', isFolder: false },
-    { name: 'clap-01.wav', path: '/s/clap-01.wav', isFolder: false },
+  const rows: BrowseEntry[] = [
+    { name: 'Kicks', path: '/s/Kicks', kind: 'folder' },
+    { name: 'kick-808.wav', path: '/s/kick-808.wav', kind: 'audio' },
+    { name: 'clap-01.wav', path: '/s/clap-01.wav', kind: 'audio' },
   ];
 
   it('keeps everything when nothing is typed', () => {

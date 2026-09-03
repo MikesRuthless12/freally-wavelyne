@@ -28,7 +28,7 @@ import type { PluginFormat } from '../../bindings/PluginFormat';
 import { addDevice, usePlugins, useRack } from '../../state/plugins';
 import {
   previewDevice,
-  previewFile,
+  previewEntry,
   previewSetReverse,
   setPitchModFilter,
   usePreview,
@@ -613,17 +613,28 @@ export function Browser() {
                 <button
                   type="button"
                   className="ronin-browser-row"
-                  data-kind={entry.isFolder ? 'folder' : 'file'}
-                  data-testid={entry.isFolder ? 'browser-folder' : 'browser-file'}
+                  // ⚠ **The row says what it is**, and a `.mid` is its own kind
+                  // rather than "not a folder" — see `BrowseEntry.kind`.
+                  data-kind={entry.kind}
+                  data-testid={
+                    entry.kind === 'folder'
+                      ? 'browser-folder'
+                      : entry.kind === 'midi'
+                        ? 'browser-midi'
+                        : 'browser-file'
+                  }
                   title={entry.path}
                   onClick={() => {
-                    void (entry.isFolder
+                    // ⛔ **The KIND decides, and it came with the row.** Sniffing
+                    // the path here would be the second place that knows what a
+                    // `.mid` is, and the first one to be wrong about it.
+                    void (entry.kind === 'folder'
                       ? go({ kind: 'folder', path: entry.path })
-                      : previewFile(entry.path, entry.name));
+                      : previewEntry(entry));
                   }}
                 >
                   <span className="ronin-browser-name">{entry.name}</span>
-                  {entry.isFolder ? (
+                  {entry.kind === 'folder' ? (
                     <span className="ronin-browser-chevron" aria-hidden="true">
                       ›
                     </span>

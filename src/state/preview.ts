@@ -41,7 +41,16 @@ interface PreviewStore {
    * the listing at all, and the panel must say *"Crucible"* the same way it
    * says *"kick_01.wav"*.
    */
-  readonly loaded: { readonly label: string; readonly kind: 'device' | 'file' } | null;
+  readonly loaded: {
+    readonly label: string;
+    readonly kind: 'device' | 'file' | 'midi';
+    /**
+     * ⛔ **How long the MUSIC is**, for a `.mid` — which is shorter than the
+     * rendered buffer by the release tail. ⚠ `undefined` for everything else,
+     * where the buffer and the sound are the same length.
+     */
+    readonly music?: number;
+  } | null;
   /**
    * ⛔ **Why nothing is loaded**, when a producer clicked something and got
    * silence. ⚠ `'needsSample'` is the honest answer for the five samplers, not
@@ -173,6 +182,56 @@ export async function previewFile(path: string, label: string): Promise<void> {
   }
   usePreview.setState({ loaded: { label, kind: 'file' }, refusal: null });
   await readShape();
+}
+
+/**
+ * ⛔⛔ **PLAY A `.mid` THROUGH THE NAMED DEFAULT INSTRUMENT.**
+ *
+ * ▶ `build-explorer-prompts.md` § 4A: *"the midi plays with a 'default' sound
+ * like in Ableton for midi files."* The instrument is named once, in Rust —
+ * `preview::MIDI_DEFAULT_INSTRUMENT` — so nothing here decides what "default"
+ * means.
+ *
+ * ⛔⛔ **A DIFFERENT FUNCTION FROM `previewFile`, AND THAT IS THE FIX.** ▶ The
+ * bug TASK-091 records is *"a `.mid` sounding the previously selected `.wav`"*,
+ * and its cause was one path that sniffed what to do. The caller reads
+ * `BrowseEntry.kind` — which the listing put there — and calls the one that
+ * matches, so the player is **told** the kind changed rather than inferring it.
+ *
+ * ⚠ **`music` is shorter than the buffer**, by the release tail. It is kept so
+ * the playhead can be driven by the length of the music rather than the length
+ * of what was rendered — the second of the two ways Freally MIDI Master got
+ * this playhead wrong.
+ */
+export async function previewMidi(path: string, label: string): Promise<void> {
+  const music = await callBackend<number | null>('preview_midi', { path });
+  if (typeof music !== 'number') {
+    usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
+    return;
+  }
+  usePreview.setState({ loaded: { label, kind: 'midi', music }, refusal: null });
+  await readShape();
+}
+
+/**
+ * ⛔ **Play whichever kind this row is.**
+ *
+ * ⚠ **One place that maps a kind to a call**, so the browser's rows, the
+ * keyboard walk and anything added later cannot each grow their own opinion
+ * about what a `.mid` does. A `folder` answers `false` — it navigates, and the
+ * caller does that rather than this deciding to.
+ */
+export async function previewEntry(entry: BrowseEntry): Promise<boolean> {
+  switch (entry.kind) {
+    case 'audio':
+      await previewFile(entry.path, entry.name);
+      return true;
+    case 'midi':
+      await previewMidi(entry.path, entry.name);
+      return true;
+    case 'folder':
+      return false;
+  }
 }
 
 /**

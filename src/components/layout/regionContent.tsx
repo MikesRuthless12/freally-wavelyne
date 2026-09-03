@@ -17,7 +17,7 @@
 
 import { Arrangement } from '../arrangement/Arrangement';
 import { Editor } from '../editors/Editor';
-import { PluginsTab } from '../explorer/PluginsTab';
+import { ExplorerPanel } from '../explorer/ExplorerPanel';
 import { MixerRack } from '../mixer/MixerRack';
 import { SessionRewind } from '../history/SessionRewind';
 
@@ -49,12 +49,21 @@ export function contentFor(id: DetachableId): React.ReactNode {
       return <Editor />;
     case 'mixer':
       return <MixerRack />;
-    // ⛔ **The File Explorer's Plugins tab** — TASK-070. The explorer will grow
-    // more tabs (files, samples, presets) as the phases that own them land;
-    // until then the one that exists is the whole panel rather than a lone tab
-    // beside four empty ones.
+    // ⛔⛔ **THE FILE EXPLORER PANEL — AND IT IS NOT A TAB.**
+    //
+    // ▶ This read *"the File Explorer's Plugins tab … the explorer will grow
+    // more tabs (files, samples, presets)"* until EXP-06. That is exactly the
+    // model the owner ruled against on 2026-08-29 and that
+    // `build-explorer-prompts.md` § 0 exists to replace: **destinations you
+    // navigate to, not views of one thing.** The tabs were never built, so the
+    // strip was never there to remove — but the name and the comment went on
+    // promising it, which is how a decision quietly comes back.
+    //
+    // ⚠ **What it holds, in order:** the scan status, the navigable
+    // `Browser`, and the `PreviewPlayer` **below and outside it** — § 4A, so
+    // Back does not unmount the thing making the sound.
     case 'explorer':
-      return <PluginsTab />;
+      return <ExplorerPanel />;
     // ⚠ The generators and the room are still empty shells; the region's own
     // empty state is what they show, and it is honest.
     case 'generators':

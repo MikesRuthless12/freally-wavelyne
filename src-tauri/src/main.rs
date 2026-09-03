@@ -1183,6 +1183,56 @@ fn preview_file(audio: tauri::State<'_, Audio>, path: String) -> bool {
     load_preview(&audio, &samples, f64::from(rate))
 }
 
+/// ⛔⛔ **PLAY A `.mid` THROUGH THE DEFAULT INSTRUMENT.**
+///
+/// ▶ `build-explorer-prompts.md` § 4A. A `.mid` carries notes and no sound at
+/// all, so previewing one means choosing an instrument for it — and the choice
+/// is named once, in `ronin_app::preview::MIDI_DEFAULT_INSTRUMENT`.
+///
+/// ⛔⛔ **A SEPARATE COMMAND FROM `preview_file`, AND THAT IS THE POINT.** ▶ The
+/// bug TASK-091 records — *"a `.mid` sounding the previously selected `.wav`"* —
+/// is what happens when one command decides what to do from a path it sniffs.
+/// Here the **caller** says which kind it selected, from `BrowseEntry::kind`
+/// which the listing gave it, so a wrong kind is a wrong command rather than a
+/// silently reused buffer.
+///
+/// ⚠ Answers the music's own length in seconds, which is **shorter than the
+/// buffer** by the release tail — see `MIDI_TAIL_SECONDS`. `None` when the file
+/// is not readable as MIDI.
+#[tauri::command]
+async fn preview_midi(audio: tauri::State<'_, Audio>, path: String) -> Result<Option<f64>, ()> {
+    // ⛔ The same untrusted-path rule as `preview_file`: a string from the page
+    // is accepted only if Ronin already has a record of the folder it is in.
+    let Some(known) = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path))
+    else {
+        return Ok(None);
+    };
+    let rate = f64::from(session_rate(&audio));
+
+    // ⚠ **Off the UI thread.** Reading the file is milliseconds; rendering
+    // thirty seconds of piano through a modelled engine is not, and
+    // `a_preview_is_a_file_read` is the note that says sync commands here run
+    // on the thread that draws the window.
+    let rendered = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = std::fs::read(&known).ok()?;
+        ronin_app::preview::render_midi(&bytes, rate)
+    })
+    .await
+    .map_err(|_| ())?;
+
+    let Some((samples, sample_rate, seconds)) = rendered else {
+        return Ok(None);
+    };
+    if !load_preview(&audio, &samples, sample_rate) {
+        return Ok(None);
+    }
+    Ok(Some(seconds))
+}
+
 /// Hand a buffer to the voice, and keep a copy for the waveform.
 fn load_preview(audio: &tauri::State<'_, Audio>, samples: &[f32], rate: f64) -> bool {
     if samples.is_empty() {
@@ -1336,6 +1386,15 @@ fn preview_roots(audio: tauri::State<'_, Audio>) -> ronin_app::preview::BrowseLi
 /// not showing it — and `Live-To-Do.md` records that only WAVE is decoded.
 const AUDIBLE: &[&str] = &["wav", "wave"];
 
+/// ⛔ **The note files the browser lists.**
+///
+/// ▶ `build-explorer-prompts.md` § 4A: a `.mid` *"plays with a 'default' sound
+/// like in Ableton"*. Before EXP-06 they were not listed at all, so a folder of
+/// MIDI loops looked empty — and § 9 gate 19, *"selecting a `.mid` after a
+/// `.wav` plays the `.mid`"*, could not fail because there was nothing to
+/// select. ⚠ Read by `ronin_explorer::smf`, which is Ronin's own reader.
+const NOTED: &[&str] = &["mid", "midi"];
+
 /// Builds a listing for `folder`, or the empty one.
 fn listing_for(
     audio: &tauri::State<'_, Audio>,
@@ -1365,28 +1424,36 @@ fn listing_for(
             if name.starts_with('.') {
                 continue;
             }
-            let is_folder = item.file_type().is_ok_and(|kind| kind.is_dir());
-            if !is_folder {
-                let audible = path
+            use ronin_app::preview::EntryKind;
+            let kind = if item.file_type().is_ok_and(|kind| kind.is_dir()) {
+                EntryKind::Folder
+            } else {
+                let extension = path
                     .extension()
                     .and_then(|e| e.to_str())
-                    .is_some_and(|e| AUDIBLE.contains(&e.to_ascii_lowercase().as_str()));
-                if !audible {
+                    .map(str::to_ascii_lowercase)
+                    .unwrap_or_default();
+                if AUDIBLE.contains(&extension.as_str()) {
+                    EntryKind::Audio
+                } else if NOTED.contains(&extension.as_str()) {
+                    EntryKind::Midi
+                } else {
                     continue;
                 }
-            }
+            };
             entries.push(ronin_app::preview::BrowseEntry {
                 name: name.to_owned(),
                 path: path.to_string_lossy().into_owned(),
-                is_folder,
+                kind,
             });
         }
     }
     // ⚠ Folders first, then files, each alphabetically and case-insensitively —
     // a library sorted by byte value puts `Zap` before `apple`.
     entries.sort_by(|a, b| {
-        b.is_folder
-            .cmp(&a.is_folder)
+        b.kind
+            .is_folder()
+            .cmp(&a.kind.is_folder())
             .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
     });
 
@@ -5442,6 +5509,7 @@ fn main() {
             note_all_off,
             preview_device,
             preview_file,
+            preview_midi,
             preview_play,
             preview_stop,
             preview_set_looping,

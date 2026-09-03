@@ -263,6 +263,97 @@ pub fn write_roots(roots: &Roots) {
     }
 }
 
+/// ⛔⛔ **WHAT A `.mid` SOUNDS LIKE, AND IT IS NAMED IN EXACTLY ONE PLACE.**
+///
+/// ▶ `build-explorer-prompts.md` § 4A: *"the midi plays with a 'default' sound
+/// like in Ableton for midi files"*, and *"the default is named in one place,
+/// so the browser and any later 'preview with' control cannot disagree about
+/// what 'default' means."* This is that place.
+///
+/// ⛔ **From the roster, never a second synth shipped for the browser** — the
+/// rule `Crucible` follows: *"there is no Ronin instrument-DSP work and there
+/// must never be."* `factory.grandpiano` is one of the factory library's 248,
+/// built through `registry::build` like any other device.
+///
+/// ⚠ **A grand piano because that is what a producer expects**, and because it
+/// is the one sound that says *"this is the notes, not the instrument"* — which
+/// is exactly what a `.mid` preview is for. Owner's choice, 2026-09-03.
+pub const MIDI_DEFAULT_INSTRUMENT: &str = "factory.grandpiano";
+
+/// ⛔ **How long a `.mid` preview may run.**
+///
+/// ⚠ Thirty seconds, the same bound `preview_file` puts on a `.wav`, and for
+/// the same reason: a producer clicking an eight-minute arrangement wants to
+/// hear the start of it, not wait for the whole thing to render. ▶ Both are
+/// this number so a producer never has to learn two.
+pub const MIDI_MAX_SECONDS: f64 = 30.0;
+
+/// ⛔ **The release tail rendered past the last note.**
+///
+/// ⚠ **Rendered, but NOT part of the clip's length** — see
+/// [`ronin_dsp::audition::render_sequence`]. A piano's last chord rings for
+/// seconds after the key comes up, and cutting the buffer at the final note-off
+/// would chop it. ⛔ It is a separate number precisely so the playhead can be
+/// driven by the music's length rather than the buffer's, which is the second
+/// of the two ways Freally MIDI Master got the preview playhead wrong.
+pub const MIDI_TAIL_SECONDS: f64 = 2.0;
+
+/// ⛔⛔ **RENDER A `.mid` THROUGH THE DEFAULT INSTRUMENT.**
+///
+/// Answers the interleaved stereo buffer, the rate, and **the music's own
+/// length in seconds** — which is shorter than the buffer, by the tail.
+///
+/// ⚠ `None` when the file will not read or the default instrument is not in
+/// this build. Both are answers the caller has to be able to say out loud.
+#[must_use]
+pub fn render_midi(bytes: &[u8], sample_rate: f64) -> Option<(Vec<f32>, f64, f64)> {
+    let midi = ronin_explorer::smf::read(bytes).ok()?;
+    if midi.notes.is_empty() {
+        return None;
+    }
+
+    let seconds = midi.seconds.min(MIDI_MAX_SECONDS);
+    let frames_at = |time: f64| -> usize {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            (time.max(0.0) * sample_rate).round() as usize
+        }
+    };
+    let music_frames = frames_at(seconds);
+
+    let notes: Vec<ronin_dsp::audition::SequencedNote> = midi
+        .notes
+        .iter()
+        // ⚠ **Dropped by START, not clipped by end.** A note that begins inside
+        // the window and runs past it keeps its full length and is cut by the
+        // buffer — which is what a producer hears when they stop a track.
+        .filter(|note| note.start < seconds)
+        .map(|note| ronin_dsp::audition::SequencedNote {
+            frame: frames_at(note.start),
+            frames: frames_at(note.duration).max(1),
+            note: note.key,
+            velocity: note.velocity,
+        })
+        .collect();
+    if notes.is_empty() {
+        return None;
+    }
+
+    let mut device = ronin_dsp::registry::build(MIDI_DEFAULT_INSTRUMENT, sample_rate, 512)?;
+    let mut rendered = ronin_dsp::audition::render_sequence(
+        device.as_mut(),
+        &notes,
+        music_frames,
+        frames_at(MIDI_TAIL_SECONDS),
+        sample_rate,
+    );
+    // ⚠ Brought to the same peak every other audition is, so walking a folder
+    // of `.mid` and `.wav` is not a volume ride.
+    rendered.match_level(ronin_dsp::audition::AUDITION_PEAK);
+
+    Some((rendered.samples, sample_rate, seconds))
+}
+
 /// ⛔⛔ **RENDER A STOCK DEVICE'S OWN DEMONSTRATION.**
 ///
 /// ▶ The seam between the browser and [`ronin_dsp::audition`]. `None` when the
@@ -647,8 +738,46 @@ pub struct BrowseEntry {
     /// the fact that this one came *out* of a listing proves nothing about the
     /// one that comes back — see [`Roots::knows`].
     pub path: String,
-    /// Whether it opens rather than plays.
-    pub is_folder: bool,
+    /// ⛔⛔ **WHAT THIS ROW IS, AND IT IS THE FIX FOR A NAMED BUG.**
+    ///
+    /// ▶ TASK-091 records it from the other project: *"a `.mid` sounding the
+    /// previously selected `.wav`"*. The cause was that **the kind never
+    /// travelled with the row** — the preview source was swapped without the
+    /// player being told what it now was, so it played the buffer it still had.
+    ///
+    /// ⛔ **An enum rather than the `is_folder` bool this replaces.** A third
+    /// kind arriving as a second bool beside the first is two fields that can
+    /// both be true; as a variant it is a compile error at every match.
+    pub kind: EntryKind,
+}
+
+/// ⛔ **The three things a row in a folder listing can be.**
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub enum EntryKind {
+    /// Opens rather than plays.
+    ///
+    /// ⚠ **The default, and deliberately the silent one.** A defaulted entry
+    /// that claimed to be `Audio` would be a row promising a sound it has no
+    /// file for; one that navigates is the harmless mistake.
+    #[default]
+    Folder,
+    /// A sound file the decoder handles.
+    Audio,
+    /// ⛔ A `.mid` — **notes, and no sound of its own.** It is played through
+    /// [`MIDI_DEFAULT_INSTRUMENT`], which is why the kind has to be known
+    /// before anything is loaded rather than guessed from the buffer that is
+    /// already there.
+    Midi,
+}
+
+impl EntryKind {
+    /// Whether this row navigates instead of sounding.
+    #[must_use]
+    pub fn is_folder(self) -> bool {
+        matches!(self, Self::Folder)
+    }
 }
 
 /// ⛔ **What one folder holds**, folders first and then audio files.
@@ -919,6 +1048,178 @@ mod tests {
         assert!(shape.low.is_empty());
         assert!(shape.high.is_empty());
         assert_eq!(shape.seconds, 0.0);
+    }
+
+    // -------------------------------------------------------------------
+    // EXP-06 - section 9 gate 16, and the `.mid` path it exists beside
+    // -------------------------------------------------------------------
+
+    /// GATE 16 - AN AUDIO FILE DRAWS A WAVEFORM WITH SOMETHING IN IT.
+    ///
+    /// The gate suite's own warning, and the whole point of this one: *"an
+    /// absence-shaped gate wearing a presence's clothes - assert the peaks are
+    /// NOT all zero, or a strip that renders silence passes it."* A gate that
+    /// only counted COLUMNS would go green over a waveform of nothing.
+    #[test]
+    fn an_audio_file_draws_peaks_that_are_not_all_zero() {
+        // A quiet but real signal, not a full-scale square: the failure this
+        // catches is "drew silence", and a loud fixture makes the gate pass for
+        // the wrong reason if the drawing scales to its own maximum.
+        let mut samples = vec![0.0_f32; 4_000 * 2];
+        for frame in 0..4_000 {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = frame as f32 / 40.0;
+            samples[frame * 2] = 0.05 * phase.sin();
+            samples[frame * 2 + 1] = 0.05 * phase.sin();
+        }
+
+        let shape = PreviewShape::of(&samples, 2, 48_000.0, 120);
+
+        assert!(!shape.low.is_empty(), "a real file drew no columns at all");
+        assert!(
+            shape.high.iter().any(|value| value.abs() > 1e-6)
+                || shape.low.iter().any(|value| value.abs() > 1e-6),
+            "every peak is zero - the strip drew silence for a file with sound in it"
+        );
+    }
+
+    /// The other half of gate 16, and what makes the first half mean something:
+    /// silence draws flat, so "not all zero" is a claim about the FILE rather
+    /// than about the drawing always producing numbers.
+    #[test]
+    fn a_silent_file_draws_flat_and_is_told_apart_from_nothing_loaded() {
+        let silence = vec![0.0_f32; 4_000 * 2];
+
+        let shape = PreviewShape::of(&silence, 2, 48_000.0, 120);
+
+        assert!(!shape.low.is_empty(), "a silent file is still a file");
+        assert!(shape.high.iter().all(|value| value.abs() < 1e-9));
+    }
+
+    // -------------------------------------------------------------------
+    // Section 4A - a `.mid` plays through the named default
+    // -------------------------------------------------------------------
+
+    /// Builds a one-note `.mid` in memory.
+    fn one_note_midi(key: u8, ticks: u32) -> Vec<u8> {
+        let mut track: Vec<u8> = vec![0x00, 0x90, key, 100];
+        let mut delta = vec![u8::try_from(ticks & 0x7F).expect("7 bits")];
+        let mut rest = ticks >> 7;
+        while rest > 0 {
+            delta.insert(0, u8::try_from((rest & 0x7F) | 0x80).expect("7 bits"));
+            rest >>= 7;
+        }
+        track.extend_from_slice(&delta);
+        track.extend_from_slice(&[0x80, key, 0]);
+        track.extend_from_slice(&[0x00, 0xFF, 0x2F, 0x00]);
+
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"MThd");
+        bytes.extend_from_slice(&6_u32.to_be_bytes());
+        bytes.extend_from_slice(&0_u16.to_be_bytes());
+        bytes.extend_from_slice(&1_u16.to_be_bytes());
+        bytes.extend_from_slice(&480_u16.to_be_bytes());
+        bytes.extend_from_slice(b"MTrk");
+        bytes.extend_from_slice(&u32::try_from(track.len()).expect("fits").to_be_bytes());
+        bytes.extend_from_slice(&track);
+        bytes
+    }
+
+    /// THE `.mid` PATH MAKES A SOUND, AND THE GATE HEARS IT.
+    ///
+    /// [[ronin-declared-number-is-not-a-measurement]] - this project's own
+    /// scar. Asserting that `MIDI_DEFAULT_INSTRUMENT` names something in the
+    /// registry would be a table lookup; RENDERING it and checking the samples
+    /// is the claim a producer cares about.
+    #[test]
+    fn a_midi_file_renders_audible_sound_through_the_named_default() {
+        let bytes = one_note_midi(60, 480);
+
+        let (samples, rate, seconds) = render_midi(&bytes, 48_000.0).expect("the default rendered");
+
+        assert!((rate - 48_000.0).abs() < 1e-9);
+        // Half a second of music at 120 BPM, 480 ticks per quarter.
+        assert!((seconds - 0.5).abs() < 1e-6, "the music is {seconds} long");
+        let peak = samples.iter().fold(0.0_f32, |peak, s| peak.max(s.abs()));
+        assert!(
+            peak > 0.01,
+            "the default instrument rendered silence - peak {peak}"
+        );
+    }
+
+    /// THE BUFFER IS LONGER THAN THE MUSIC, AND THE CALLER IS TOLD.
+    ///
+    /// TASK-093 records that Freally MIDI Master got the preview playhead wrong
+    /// twice, once by RENDERING A LONGER BUFFER THAN THE CLIP. Ronin renders
+    /// the release tail on purpose - a piano's last chord rings - so the two
+    /// lengths are genuinely different, and the gate is that the MUSIC's length
+    /// is what comes back.
+    #[test]
+    fn the_music_is_shorter_than_the_rendered_buffer_by_the_tail() {
+        let bytes = one_note_midi(60, 480);
+
+        let (samples, rate, seconds) = render_midi(&bytes, 48_000.0).expect("rendered");
+
+        #[allow(clippy::cast_precision_loss)]
+        let buffer_seconds = (samples.len() / 2) as f64 / rate;
+        assert!(
+            buffer_seconds > seconds,
+            "the buffer is {buffer_seconds} and the music {seconds}: no tail was rendered, so a ringing note is cut off"
+        );
+        assert!(
+            (buffer_seconds - seconds - MIDI_TAIL_SECONDS).abs() < 0.01,
+            "the tail is {} rather than {MIDI_TAIL_SECONDS}",
+            buffer_seconds - seconds
+        );
+    }
+
+    /// A file with no notes is not a sound, and saying so is the honest answer -
+    /// not an empty buffer the player would draw as a flat line.
+    #[test]
+    fn a_midi_file_with_no_notes_answers_nothing() {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"MThd");
+        bytes.extend_from_slice(&6_u32.to_be_bytes());
+        bytes.extend_from_slice(&0_u16.to_be_bytes());
+        bytes.extend_from_slice(&1_u16.to_be_bytes());
+        bytes.extend_from_slice(&480_u16.to_be_bytes());
+        bytes.extend_from_slice(b"MTrk");
+        bytes.extend_from_slice(&4_u32.to_be_bytes());
+        bytes.extend_from_slice(&[0x00, 0xFF, 0x2F, 0x00]);
+
+        assert!(render_midi(&bytes, 48_000.0).is_none());
+    }
+
+    /// Something that is not MIDI is refused, not rendered as noise.
+    #[test]
+    fn a_wav_handed_to_the_midi_path_is_refused() {
+        assert!(render_midi(b"RIFF....WAVEfmt ", 48_000.0).is_none());
+    }
+
+    /// The default is a real device in this build. NOT a substitute for the
+    /// rendering gate above - it is the cheap check that says WHICH thing broke
+    /// when that one goes red.
+    #[test]
+    fn the_named_default_instrument_exists_in_the_roster() {
+        assert!(
+            ronin_dsp::registry::build(MIDI_DEFAULT_INSTRUMENT, 48_000.0, 512).is_some(),
+            "{MIDI_DEFAULT_INSTRUMENT} is named as the MIDI default and this build cannot make one"
+        );
+    }
+
+    #[test]
+    fn a_midi_preview_is_bounded_like_an_audio_one() {
+        // A producer clicking an eight-minute arrangement hears the start of
+        // it. The same bound `preview_file` puts on a `.wav`, so nobody has to
+        // learn two numbers.
+        let bytes = one_note_midi(60, 480 * 400);
+
+        let (_, _, seconds) = render_midi(&bytes, 48_000.0).expect("rendered");
+
+        assert!(
+            (seconds - MIDI_MAX_SECONDS).abs() < 1e-6,
+            "a {seconds}-second preview was rendered against a bound of {MIDI_MAX_SECONDS}"
+        );
     }
 
     #[test]

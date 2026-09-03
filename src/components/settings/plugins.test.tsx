@@ -24,7 +24,7 @@ import { resetBrowserForTest } from '../../state/browser';
 import { resetPreviewForTest } from '../../state/preview';
 import { resetPluginsForTest, usePlugins } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
-import { PluginsTab } from '../explorer/PluginsTab';
+import { ExplorerPanel } from '../explorer/ExplorerPanel';
 
 import { PluginsSection } from './PluginsSection';
 
@@ -225,7 +225,7 @@ describe('the plugins tab', () => {
 
   it('is honest when nothing has been found yet', async () => {
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     expect(await screen.findByTestId('plugins-none')).toBeInTheDocument();
   });
@@ -233,7 +233,7 @@ describe('the plugins tab', () => {
   it('⛔ says which file a running scan is looking at, by name', () => {
     // The one a producer needs to see is the one that is about to hang.
     show(state({ scanning: { done: 3, total: 40, current: 'Surge XT.clap' } }));
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const progress = screen.getByTestId('plugins-progress').textContent ?? '';
     expect(progress).toContain('Surge XT.clap');
     expect(progress).toContain('3');
@@ -242,7 +242,7 @@ describe('the plugins tab', () => {
 
   it('⚠ Rescan is refused while one is running, and says so', () => {
     show(state({ scanning: { done: 0, total: 1, current: 'x.clap' } }));
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const rescan = screen.getByTestId('plugins-rescan');
     expect(rescan).toBeDisabled();
     expect(rescan.getAttribute('title') ?? '').not.toBe('');
@@ -261,7 +261,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const blocked = screen.getByTestId('plugins-blocked').textContent ?? '';
     expect(blocked).toContain('Bad.vst3');
     expect(blocked).toContain('did not answer');
@@ -294,7 +294,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     const add = await screen.findByTestId('plugin-add-org.surge.xt');
     expect(add).toBeDisabled();
@@ -328,7 +328,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     fireEvent.click(await screen.findByTestId('plugin-add-org.surge.xt'));
     await waitFor(() => {
@@ -362,7 +362,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'valhalla' } });
     expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
@@ -396,7 +396,7 @@ describe('the plugins tab', () => {
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-audioEffects'));
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
     expect(await screen.findByTestId('browser-device-vise')).toBeInTheDocument();
@@ -447,7 +447,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
 
     expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
@@ -490,7 +490,7 @@ describe('the plugins tab', () => {
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-instruments'));
 
     expect(await screen.findByTestId('plugin-preview-crucible')).toHaveAttribute(
@@ -529,13 +529,13 @@ describe('the plugins tab', () => {
       parent: null,
       hasRoot: true,
       entries: [
-        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', isFolder: false },
-        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', isFolder: false },
-        { name: 'Kicks', path: 'D:/Library/Kicks', isFolder: true },
+        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', kind: 'audio' as const },
+        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', kind: 'audio' as const },
+        { name: 'Kicks', path: 'D:/Library/Kicks', kind: 'folder' as const },
       ],
     };
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-root'));
     expect(await screen.findAllByTestId(/^browser-(file|folder)$/)).toHaveLength(3);
 
@@ -565,7 +565,7 @@ describe('the plugins tab', () => {
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-instruments'));
 
     const row = await screen.findByTestId('browser-device-bowed.0');
