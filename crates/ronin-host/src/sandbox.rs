@@ -552,7 +552,26 @@ impl Sandbox {
         // temporary file beside "the current directory" writes it here rather
         // than into the user's project folder.
         let working = std::env::temp_dir();
-        let mut child = Command::new(&binary)
+        let mut command = Command::new(&binary);
+        // ⛔⛔ **NO CONSOLE WINDOW.** `ronin-hostproc` is a console-subsystem
+        // binary that talks over pipes, so Windows gives it a console of its own
+        // — and a producer opening one plugin got a black terminal window on
+        // their desktop titled with the path to a file they have never heard of.
+        //
+        // ▶ Owner, 2026-09-04: *"i don't want it to open a terminal window"*.
+        //
+        // ⚠ **`stderr` still reaches us**, because it is an inherited handle and
+        // this flag only suppresses the console ALLOCATION — a plugin's own noise
+        // is still a thing a developer can see.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            /// `CREATE_NO_WINDOW`, from `winbase.h`. Spelled out rather than
+            /// pulling the `windows` crate into this file for one integer.
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let mut child = command
             .current_dir(working)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

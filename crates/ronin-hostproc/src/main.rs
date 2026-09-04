@@ -109,6 +109,21 @@ struct Sandboxed {
     response: AudioMessage,
     /// The native window the editor was parented to, if it is open.
     editor_parent: Option<u64>,
+    /// ⛔⛔ **THE WINDOW THE PLUGIN DRAWS INTO, AND THIS PROCESS OWNS IT** —
+    /// TASK-100.
+    ///
+    /// ▶ **Ronin used to hand over its OWN window handle.** The view attached to
+    /// it perfectly and never painted, because nothing pumped it — and because
+    /// that window belongs to another process, Windows attached the two input
+    /// queues and the DAW froze. ⚠ Made on first open and kept, so closing and
+    /// reopening an editor does not churn a window class.
+    // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+    // crate's, so `feature = "hosting"` here is always FALSE — which is why
+    // the sandbox's own window was never substituted and the plugin was
+    // still handed `0x0`. This binary is the only one that turns `hosting`
+    // on, so being on Windows is the whole condition.
+    #[cfg(windows)]
+    window: Option<ronin_host::hostwindow::PluginWindow>,
 }
 
 impl Sandboxed {
@@ -121,6 +136,13 @@ impl Sandboxed {
             request: AudioMessage::default(),
             response: AudioMessage::default(),
             editor_parent: None,
+            // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+            // crate's, so `feature = "hosting"` here is always FALSE — which is why
+            // the sandbox's own window was never substituted and the plugin was
+            // still handed `0x0`. This binary is the only one that turns `hosting`
+            // on, so being on Windows is the whole condition.
+            #[cfg(windows)]
+            window: None,
         }
     }
 
@@ -241,12 +263,27 @@ impl Sandboxed {
                 })
             }
             ControlRequest::OpenEditor { parent } => {
+                // ⚠ **`parent` is ignored on Windows and that is the fix.** The
+                // host no longer chooses where a plugin draws; the sandbox owns
+                // the window, so a plugin can never take the DAW's input queue.
                 self.editor_parent = Some(parent);
                 Some(self.open_editor(parent))
             }
             ControlRequest::CloseEditor => {
                 self.close_editor();
                 self.editor_parent = None;
+                // ⚠ **Hidden, not destroyed.** The plugin may still hold the
+                // view; taking its window away underneath it is how a host
+                // crashes a plugin on close.
+                // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+                // crate's, so `feature = "hosting"` here is always FALSE — which is why
+                // the sandbox's own window was never substituted and the plugin was
+                // still handed `0x0`. This binary is the only one that turns `hosting`
+                // on, so being on Windows is the whole condition.
+                #[cfg(windows)]
+                if let Some(window) = self.window.as_ref() {
+                    window.hide();
+                }
                 Some(ControlResponse::Ok)
             }
             ControlRequest::Ping => Some(ControlResponse::Pong),
@@ -256,13 +293,65 @@ impl Sandboxed {
         }
     }
 
-    /// Show the plugin's own window — TASK-071's other half.
+    /// Show the plugin's own window — TASK-071's other half, TASK-100's whole.
+    #[allow(unused_variables)]
     fn open_editor(&mut self, parent: u64) -> ControlResponse {
+        // ⛔⛔ **INTO A WINDOW THIS PROCESS OWNS AND PUMPS.**
+        // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+        // crate's, so `feature = "hosting"` here is always FALSE — which is why
+        // the sandbox's own window was never substituted and the plugin was
+        // still handed `0x0`. This binary is the only one that turns `hosting`
+        // on, so being on Windows is the whole condition.
+        #[cfg(windows)]
+        let parent = {
+            let name = self.device.as_ref().map_or_else(
+                || "Plugin".to_owned(),
+                |d| d.device_ref().descriptor().identity.name.clone(),
+            );
+            if self.window.is_none() {
+                self.window = ronin_host::hostwindow::PluginWindow::new(&name);
+            }
+            match self.window.as_ref() {
+                Some(window) => {
+                    // ⛔⛔ **SHOWN BEFORE THE PLUGIN IS HANDED IT.**
+                    //
+                    // ▶ **A CLAP's `gui.show()` fails against a hidden parent.**
+                    // Freally MIDI Master answered *"Failed to show plugin
+                    // window"* every time while the VST 3 path was perfectly
+                    // happy — VST 3 attaches to a window whatever its state, and
+                    // CLAP asks the window to be real first.
+                    //
+                    // ⚠ At a placeholder size: the plugin has not been asked how
+                    // big it wants to be yet, and `show` below corrects it the
+                    // moment it says.
+                    window.show(640, 400, &name);
+                    window.handle()
+                }
+                None => return failed("the sandbox could not make a window for the editor"),
+            }
+        };
         let Some(hosted) = self.device.as_mut() else {
             return failed("no plugin is loaded");
         };
         match hosted.open_editor(parent) {
-            Ok((width, height)) => ControlResponse::EditorOpened { width, height },
+            Ok((width, height)) => {
+                // ⚠ **Sized and shown only once the view is inside it**, so a
+                // producer never sees an empty frame appear first.
+                // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+                // crate's, so `feature = "hosting"` here is always FALSE — which is why
+                // the sandbox's own window was never substituted and the plugin was
+                // still handed `0x0`. This binary is the only one that turns `hosting`
+                // on, so being on Windows is the whole condition.
+                #[cfg(windows)]
+                if let Some(window) = self.window.as_ref() {
+                    let name = self.device.as_ref().map_or_else(
+                        || "Plugin".to_owned(),
+                        |d| d.device_ref().descriptor().identity.name.clone(),
+                    );
+                    window.show(width, height, &name);
+                }
+                ControlResponse::EditorOpened { width, height }
+            }
             Err(error) => ControlResponse::Failed {
                 message: error.to_string(),
             },
@@ -375,12 +464,31 @@ fn describe(device: &dyn Device) -> ControlResponse {
     }
 }
 
-/// The message loop.
+/// ⛔⛔ **THE LOOP — PROTOCOL FRAMES *AND* WINDOWS MESSAGES** — TASK-100.
+///
+/// ⚠ **This used to be the protocol alone**, and its doc comment already called
+/// itself "the message loop" — which was true of one kind of message and false
+/// of the other. A plugin's editor is a window, and a window that nobody pumps
+/// is attached, correct and blank: no `WM_PAINT`, no clicks, no redraw.
+///
+/// ▶ **`pump()` is called on every turn**, on the same thread that owns the
+/// window, which is what Windows requires. It drains what is pending and
+/// returns, so a plugin's interface never delays an audio block.
 fn run(source: &mut impl Read, sink: &mut impl Write) {
     let mut sandbox = Sandboxed::new();
     let mut buffer = Vec::new();
     let mut outgoing = Vec::new();
     loop {
+        // ⚠ Before blocking on the pipe: anything the plugin's window has been
+        // sent while we were busy gets drawn now rather than on the next frame.
+        // ⚠ **`windows` alone.** `hosting` is `ronin-host`'s feature, not this
+        // crate's, so `feature = "hosting"` here is always FALSE — which is why
+        // the sandbox's own window was never substituted and the plugin was
+        // still handed `0x0`. This binary is the only one that turns `hosting`
+        // on, so being on Windows is the whole condition.
+        #[cfg(windows)]
+        ronin_host::hostwindow::pump();
+
         let kind = match proto::read_frame(source, &mut buffer) {
             Ok(kind) => kind,
             // ⛔ The supervisor went away. Exit, taking the plugin with us.

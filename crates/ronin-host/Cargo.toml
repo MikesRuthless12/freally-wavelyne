@@ -72,10 +72,32 @@ vst3 = { version = "=0.3.0", optional = true }
 # `clack-host`.
 libloading = { version = "0.8", optional = true }
 
+# ⛔⛔ **THE SANDBOX NEEDS A WINDOW OF ITS OWN** — TASK-100.
+#
+# ▶ A plugin's editor is a child of a window somebody pumps messages for. Ronin
+# parented it into the HOST's window, across a process boundary, with no pump
+# anywhere — so it never painted and the two input queues attached and froze the
+# DAW. ⚠ The sandbox owns a top-level window now, on a thread that pumps.
+#
+# ⚠ Windows only, and only with `hosting`: nothing else in the product links it.
+[target.'cfg(target_os = "windows")'.dependencies.windows]
+version = "0.61"
+optional = true
+features = [
+    # The window class, the window, and the pump.
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Foundation",
+    # `GetModuleHandleW`, for the window class's instance.
+    "Win32_System_LibraryLoader",
+    # ⚠ `WNDCLASSW` carries an `HBRUSH`, an `HICON` and an `HCURSOR`, so the
+    # class type itself lives behind Gdi even though nothing here draws.
+    "Win32_Graphics_Gdi",
+]
+
 [features]
 default = []
 # Everything that can open somebody else's shared library.
-hosting = ["dep:clack-host", "dep:clack-extensions", "dep:vst3", "dep:libloading"]
+hosting = ["dep:clack-host", "dep:clack-extensions", "dep:vst3", "dep:libloading", "dep:windows"]
 
 [lints]
 workspace = true

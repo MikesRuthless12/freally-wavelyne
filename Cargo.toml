@@ -109,6 +109,10 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     low-latency backend: `IAudioClient3`, an
                               #     event handle crossing to a render thread,
                               #     and `GetBuffer`/`ReleaseBuffer`.
+                              #   • `crates/ronin-host/src/hostwindow.rs` — the
+                              #     sandbox's own window and its message pump,
+                              #     so a plugin's editor has somewhere to draw
+                              #     that is not the host's window (TASK-100).
                               #   • `crates/ronin-host/src/vst3.rs` and
                               #     `clap.rs` — the two plugin ABIs. ⚠ Both are
                               #     Rust now; the C++ bridge left with the

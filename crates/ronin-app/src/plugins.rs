@@ -497,7 +497,17 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         Some(Resolution::Found {
             descriptor,
             by_name,
-        }) => (false, *by_name, descriptor.has_editor),
+        }) => (
+            false,
+            *by_name,
+            // ⛔⛔ **AND WHETHER RONIN CAN SHOW ONE, NOT ONLY WHETHER THE PLUGIN
+            // HAS ONE.** The card's `Open` used to be enabled from the plugin's
+            // claim alone; clicking it attached a view nothing pumped, into a
+            // window belonging to another process, and **froze the DAW**. ⚠ A
+            // button that cannot work should not look like one that can — see
+            // `Embedding::can_show_editors` and TASK-100.
+            descriptor.has_editor && ronin_host::editor::Embedding::can_show_editors(),
+        ),
         Some(Resolution::Missing { .. }) => (true, false, false),
         // ⚠ A stock device is never missing: it is Ronin's own code, and it
         // has an editor from Phase 7 onwards.
@@ -1180,7 +1190,17 @@ mod tests {
         let card = card(&device, &index, 48_000);
         assert!(!card.missing);
         assert!(!card.found_by_name);
-        assert!(card.has_editor);
+        // ⛔⛔ **THE CARD ANSWERS “CAN RONIN OPEN ONE”, NOT “DOES THE PLUGIN HAVE
+        // ONE”.** The descriptor says yes; `Embedding::can_show_editors` says the
+        // sandbox has no window of its own to draw into yet, and a button that
+        // cannot work must not look like one that can — clicking it froze the
+        // DAW. ⚠ This assertion follows the capability deliberately, so it goes
+        // green again the moment TASK-100 makes editors real.
+        assert_eq!(
+            card.has_editor,
+            ronin_host::editor::Embedding::can_show_editors(),
+            "the card's Open must track what Ronin can actually do"
+        );
     }
 
     #[test]

@@ -85,6 +85,7 @@ export function DeviceCardView({
       data-index={index}
       data-enabled={card.enabled ? 'true' : 'false'}
       data-missing={card.missing ? 'true' : 'false'}
+      data-hosted={card.badge === 'STOCK' ? 'false' : 'true'}
       data-dragging={dragging ? 'true' : 'false'}
       {...dragMember(reorder.group, card.id)}
       onPointerDown={(event) => startPointerDrag(event, card.id, reorder)}
@@ -99,24 +100,31 @@ export function DeviceCardView({
         <span className="ronin-device-name" title={card.vendor}>
           {card.name}
         </span>
+        {/* ⚠ **The maker, quietly.** It is what tells two plugins both called
+            "Compressor" apart, and a hosted card has little else of its own. */}
+        {card.vendor === '' ? null : <span className="ronin-device-vendor">{card.vendor}</span>}
         {card.presetName !== null && card.presetName !== '' ? (
           <span className="ronin-device-preset">{card.presetName}</span>
         ) : null}
       </div>
 
-      {card.missing ? (
-        <p className="ronin-device-missing" data-testid={`device-missing-${card.id}`}>
-          {t('devices.missing', { name: card.name })}
-        </p>
-      ) : null}
+      {/* ⛔ **The face.** Everything below the title bar lives in one element so
+          the head can be tinted and bordered as a real header — see
+          `.ronin-device-card-body`. */}
+      <div className="ronin-device-card-body">
+        {card.missing ? (
+          <p className="ronin-device-missing" data-testid={`device-missing-${card.id}`}>
+            {t('devices.missing', { name: card.name })}
+          </p>
+        ) : null}
 
-      {card.foundByName ? (
-        <p className="ronin-device-guess" data-testid={`device-guess-${card.id}`}>
-          {t('devices.foundByName')}
-        </p>
-      ) : null}
+        {card.foundByName ? (
+          <p className="ronin-device-guess" data-testid={`device-guess-${card.id}`}>
+            {t('devices.foundByName')}
+          </p>
+        ) : null}
 
-      {/* ⛔⛔ **THE DEVICE'S OWN KNOBS, ON THE CARD.**
+        {/* ⛔⛔ **THE DEVICE'S OWN KNOBS, ON THE CARD.**
 
           ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs'
           that they need for the plugin itself on the cards"*.
@@ -134,103 +142,116 @@ export function DeviceCardView({
           ⛔ **And nothing while the device is missing.** A knob that moves a
           parameter on a plugin that is not on this machine is a control that can
           only fail, which is what this project refuses everywhere. */}
-      {card.knobs.length > 0 && !card.missing ? (
-        <div className="ronin-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
-          {card.knobs.map(({ at, param }) => (
-            <Knob
-              key={param.id}
-              label={t(`controlLabels.${param.labelKey}`, { defaultValue: param.name })}
-              // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` and the sound rack do
-              //     it.** A knob's value is 0..1 and the taper turns it back into
-              //     the parameter's own units. ⚠ Any other way would be a second
-              //     opinion about what a knob's position means, and the two would
-              //     part company the first time a logarithmic control appeared.
-              value={param.travel}
-              min={0}
-              max={1}
-              defaultValue={travelFromValue(param, param.default)}
-              step={0.01}
-              testId={`device-knob-${card.id}-${param.id}`}
-              // ⛔ The readouts the BACKEND made, so the card and the panel
-              //    cannot format the same number differently.
-              format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
-              detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
-              onChange={(travel) => {
-                // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
-                //     knob's position on the card. The first draft used the map
-                //     index, and on any device whose panel opens with a mode
-                //     selector (`Whetstone` does) every knob moved the parameter
-                //     above the one it was labelled with. The backend carries the
-                //     index for exactly this reason; see `CardKnob`.
-                onParam(card.id, at, valueFromTravel(param, travel));
-              }}
-            />
-          ))}
-        </div>
-      ) : null}
+        {/* ⛔⛔ **A HOSTED PLUGIN GETS A FACE, NOT A GAP.**
+          ▶ Owner: *"i don't want them to just be text either"*. ⚠ What it does
+          NOT get is a drawn spectrum or knobs over the vendor's parameters —
+          decoration that looks like data is the same lie as a control that
+          cannot move anything. It names the maker and the format, and the way
+          into the real interface is the widest thing on the card. */}
+        {card.badge !== 'STOCK' && !card.missing ? (
+          <div className="ronin-device-plate" data-testid={`device-plate-${card.id}`}>
+            {card.vendor === '' ? card.badge : card.vendor}
+          </div>
+        ) : null}
 
-      {/* ⛔ **The delay this device costs, and nobody else shows it well.**
+        {card.knobs.length > 0 && !card.missing ? (
+          <div className="ronin-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
+            {card.knobs.map(({ at, param }) => (
+              <Knob
+                key={param.id}
+                label={t(`controlLabels.${param.labelKey}`, { defaultValue: param.name })}
+                // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` and the sound rack do
+                //     it.** A knob's value is 0..1 and the taper turns it back into
+                //     the parameter's own units. ⚠ Any other way would be a second
+                //     opinion about what a knob's position means, and the two would
+                //     part company the first time a logarithmic control appeared.
+                value={param.travel}
+                min={0}
+                max={1}
+                defaultValue={travelFromValue(param, param.default)}
+                step={0.01}
+                testId={`device-knob-${card.id}-${param.id}`}
+                // ⛔ The readouts the BACKEND made, so the card and the panel
+                //    cannot format the same number differently.
+                format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+                detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
+                onChange={(travel) => {
+                  // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
+                  //     knob's position on the card. The first draft used the map
+                  //     index, and on any device whose panel opens with a mode
+                  //     selector (`Whetstone` does) every knob moved the parameter
+                  //     above the one it was labelled with. The backend carries the
+                  //     index for exactly this reason; see `CardKnob`.
+                  onParam(card.id, at, valueFromTravel(param, travel));
+                }}
+              />
+            ))}
+          </div>
+        ) : null}
+
+        {/* ⛔ **The delay this device costs, and nobody else shows it well.**
           Both numbers, because samples is what the graph compensates and
           milliseconds is what a producer feels. */}
-      <p className="ronin-device-latency" data-testid={`device-latency-${card.id}`}>
-        {t('devices.latency', {
-          samples: card.latencySamples,
-          ms: card.latencyMs.toFixed(1),
-        })}
-      </p>
+        <p className="ronin-device-latency" data-testid={`device-latency-${card.id}`}>
+          {t('devices.latency', {
+            samples: card.latencySamples,
+            ms: card.latencyMs.toFixed(1),
+          })}
+        </p>
 
-      <div className="ronin-device-card-actions">
-        <button
-          type="button"
-          className="ronin-device-bypass"
-          data-testid={`device-bypass-${card.id}`}
-          aria-pressed={!card.enabled}
-          onClick={() => onBypass(card.id, !card.enabled)}
-          title={t('devices.bypassWhy')}
-        >
-          {t('devices.bypass')}
-        </button>
-
-        {card.missing ? (
+        <div className="ronin-device-card-actions">
           <button
             type="button"
-            data-testid={`device-locate-${card.id}`}
-            onClick={() => onLocate(card.id)}
+            className="ronin-device-bypass"
+            data-testid={`device-bypass-${card.id}`}
+            aria-pressed={!card.enabled}
+            onClick={() => onBypass(card.id, !card.enabled)}
+            title={t('devices.bypassWhy')}
           >
-            {t('devices.locate')}
+            {t('devices.bypass')}
           </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              data-testid={`device-open-${card.id}`}
-              disabled={!card.hasEditor}
-              onClick={() => onOpenEditor(card.id)}
-              // ⚠ § F-34: a disabled control explains itself.
-              title={card.hasEditor ? t('devices.open') : t('devices.noEditor')}
-            >
-              {t('devices.open')}
-            </button>
-            <button
-              type="button"
-              data-testid={`device-reload-${card.id}`}
-              onClick={() => onReload(card.id)}
-              title={t('devices.reloadWhy')}
-            >
-              {t('devices.reload')}
-            </button>
-          </>
-        )}
 
-        <button
-          type="button"
-          className="ronin-device-remove"
-          data-testid={`device-remove-${card.id}`}
-          onClick={() => onRemove(card.id)}
-          title={t('devices.removeWhy')}
-        >
-          {t('devices.remove')}
-        </button>
+          {card.missing ? (
+            <button
+              type="button"
+              data-testid={`device-locate-${card.id}`}
+              onClick={() => onLocate(card.id)}
+            >
+              {t('devices.locate')}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                data-testid={`device-open-${card.id}`}
+                disabled={!card.hasEditor}
+                onClick={() => onOpenEditor(card.id)}
+                // ⚠ § F-34: a disabled control explains itself.
+                title={card.hasEditor ? t('devices.open') : t('devices.noEditor')}
+              >
+                {t('devices.open')}
+              </button>
+              <button
+                type="button"
+                data-testid={`device-reload-${card.id}`}
+                onClick={() => onReload(card.id)}
+                title={t('devices.reloadWhy')}
+              >
+                {t('devices.reload')}
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            className="ronin-device-remove"
+            data-testid={`device-remove-${card.id}`}
+            onClick={() => onRemove(card.id)}
+            title={t('devices.removeWhy')}
+          >
+            {t('devices.remove')}
+          </button>
+        </div>
       </div>
     </article>
   );

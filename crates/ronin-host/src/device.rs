@@ -692,6 +692,15 @@ pub enum DeviceError {
     /// ⛔ The sandbox died. FR-042: grey the card out, keep the name and state.
     #[error("the plugin's sandbox exited: {0}")]
     Crashed(String),
+    /// ⛔⛔ **THE PLUGIN HAS NO WINDOW OF ITS OWN, AND THAT IS NOT A CRASH.**
+    ///
+    /// ▶ **This used to be `Crashed`**, whose message is *"the plugin's sandbox
+    /// exited"* and whose meaning to the host is *the device is dead — grey it
+    /// out*. ⚠ So asking a perfectly healthy plugin for an editor it does not
+    /// have **destroyed the producer's loaded plugin**. A refusal is an answer,
+    /// not a death.
+    #[error("{0}")]
+    NoEditor(String),
     /// ⛔ The sandbox is alive and stopped answering — `prd.md` § 12's hang.
     #[error("the plugin did not answer within {millis} ms")]
     TimedOut {

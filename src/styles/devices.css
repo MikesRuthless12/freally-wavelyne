@@ -12,6 +12,11 @@
 
 /* ── The rack ───────────────────────────────────────────────────────────── */
 
+/*
+ * ⚠ **Still a column** — the head sits above the chain — but it no longer
+ * scrolls vertically: the CHAIN scrolls, sideways, and a rack that scrolled in
+ * both directions would have two scrollbars fighting over one gesture.
+ */
 .ronin-device-rack {
   display: flex;
   flex-direction: column;
@@ -19,7 +24,7 @@
   min-width: 0;
   min-height: 0;
   padding: var(--space-2);
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .ronin-device-rack-head {
@@ -48,14 +53,32 @@
   margin: 0;
 }
 
+/*
+ * ⛔⛔ **THE CHAIN RUNS LEFT TO RIGHT** — TASK-099.
+ *
+ * ▶ Owner, 2026-09-04: *"they should [go] from left to right, one after the
+ * next, not top to bottom"*, and *"not … huge one's that span the entire width
+ * of the Device Rack window"*.
+ *
+ * ⚠ **This was `column`**, so every device was a full-width band stacked down
+ * the panel and four of them filled the screen. Signal flows along a chain, and
+ * a chain drawn downwards reads as a list of unrelated things.
+ *
+ * ⚠ **`overflow-x: auto`, and the cards do not shrink.** A chain longer than
+ * the panel scrolls sideways; squeezing ten devices into the width would make
+ * every one of them unreadable rather than making the chain fit.
+ */
 .ronin-device-list {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
   list-style: none;
   margin: 0;
   padding: 0;
   min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /*
@@ -75,9 +98,12 @@
  * a child so a drop between two cards is unambiguous — a target inside a card
  * would make "before this one" and "after the one above" the same pixel.
  */
+/* ⚠ **Row, not column**: the drop gap is now to the card's RIGHT, because
+   "after this device" is to the right of it in a chain that runs sideways. */
 .ronin-chain-slot {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
   min-width: 0;
 }
 
@@ -89,17 +115,47 @@
 
 /* ── One card ───────────────────────────────────────────────────────────── */
 
+/*
+ * ⛔⛔ **AN INSTRUMENT PANEL, NOT A LIST ROW** — TASK-099.
+ *
+ * ▶ Owner, 2026-09-04: *"i want the cards to be more detailed, not just have a
+ * 'Text' card"*, *"more like Ableton"*, *"it should look just as good, if not
+ * better than Ableton's UI cards"*. ⚠ What was here was a bordered box with a
+ * name in it; what a producer expects is a device panel with a titled head, a
+ * face of real controls, and a footprint they can recognise across the room.
+ *
+ * ⚠ **Every colour is a token.** The purple is `--color-primary` (#a855f7) and
+ * every surface has a `--light-*` twin, so this is the same panel in the dark
+ * theme and the light one rather than two designs that drift.
+ */
 .ronin-device-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   min-width: 0;
-  padding: var(--space-2);
+  /* ⚠ A device reads as an object with a shape, so it keeps one. */
+  min-height: 148px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  /* ⛔ The head is tinted and the body is not, so the panel has a top edge the
+     eye finds before it reads a word — which is the whole trick of Ableton's
+     chain being scannable at a glance. */
+  overflow: hidden;
+  box-shadow: 0 1px 0 0 rgb(0 0 0 / 25%);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+  /* ⛔⛔ **A DEVICE-SIZED CARD, NOT A BAND.** Ableton's are a fixed, learnable
+     width; a card that stretches to the panel is a row in a table. `--device-col`
+     is the token the mixer already sizes a strip with. */
+  inline-size: var(--device-card);
+  flex: 0 0 auto;
   /* ⚠ The whole card is the drag handle, so the pointer says so. */
   cursor: grab;
+}
+
+.ronin-device-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
 }
 
 /*
@@ -125,11 +181,53 @@
   box-shadow: var(--glow-primary);
 }
 
+/*
+ * ⛔ **The title bar.** Tinted with the brand purple at low saturation so it
+ * reads as a header on both themes without becoming a block of colour, and
+ * separated by a real border rather than a gap — a gap looks like a mistake at
+ * small sizes, a rule looks deliberate.
+ */
 .ronin-device-card-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-2)),
+    var(--color-surface-2)
+  );
+  border-block-end: 1px solid var(--color-border);
+}
+
+/*
+ * ⛔ **The power dot** — Ableton's leftmost control, and the one a producer
+ * reaches for most. Lit means the device is doing something.
+ */
+.ronin-device-card-head::before {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: var(--glow-primary);
+}
+
+.ronin-device-card[data-enabled='false'] .ronin-device-card-head::before {
+  background: var(--color-text-3);
+  box-shadow: none;
+}
+
+/* ⛔ The body: where the controls live, and what a bigger device fills. */
+.ronin-device-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  min-width: 0;
+  flex: 1;
 }
 
 /*
@@ -204,6 +302,81 @@
 
 .ronin-device-remove {
   margin-inline-start: auto;
+}
+
+/*
+ * ⛔⛔ **A HOSTED PLUGIN'S CARD IS NOT A LINE OF TEXT** — TASK-099.
+ *
+ * ▶ Owner, 2026-09-04: *"i don't want them to just be text either, they need to
+ * be like Ableton's VST Plugin UI cards"*. ⚠ A VST 3's parameters belong to the
+ * vendor and its real face is its own window — so what this card owes a producer
+ * is the identity, the cost, and a way in that looks like a way in.
+ */
+.ronin-device-name {
+  font-weight: 600;
+  font-size: var(--text-body, 0.875rem);
+  line-height: 1.2;
+}
+
+/* ⚠ The maker, under the name, quiet. It is what tells two plugins called
+   "Compressor" apart. */
+.ronin-device-vendor {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * ⛔ **The way into the plugin's own interface**, and on a hosted card it is the
+ * main event rather than one button among four. Ableton gives it the whole
+ * width of the device; so does this.
+ */
+.ronin-device-card[data-hosted='true'] .ronin-device-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  margin-block-start: auto;
+}
+
+.ronin-device-card[data-hosted='true'] [data-testid^='device-open-'] {
+  grid-column: 1 / -1;
+  padding-block: var(--space-1);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.ronin-device-card[data-hosted='true'] [data-testid^='device-open-']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+/*
+ * ⛔ **A plate where the plugin's own face would be**, so a hosted card has a
+ * shape rather than a hole. ⚠ Deliberately NOT a fake spectrum: drawing
+ * decoration that looks like data is the same lie as a knob over a vendor's
+ * parameter.
+ */
+.ronin-device-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 56px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent 60%
+    ),
+    var(--color-surface-2);
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
 }
 
 /* ── The gap between two cards ──────────────────────────────────────────── */
@@ -746,12 +919,23 @@
  * directions competing for the same drag — which on a touchpad means neither
  * works. Four knobs fit on one line at the rail's normal width and fall to two
  * lines when it is dragged narrow. */
+/*
+ * ⛔⛔ **A GRID OF REAL KNOBS, NOT A ROW OF FLAT ONES.**
+ *
+ * ▶ Owner, 2026-09-04: *"mine should have 'real knobs' that we already use
+ * everywhere else, not the flat knobs"*. ⚠ These ARE `Knob` — the one rotary
+ * control in the product, the same component the mixer and the panels use. The
+ * grid is what changed: a wrapping flex row put two knobs on one line and three
+ * on the next, and a device face that reflows is a face you cannot learn.
+ */
 .ronin-device-card-knobs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: var(--space-2) var(--space-1);
   padding: var(--space-1) 0;
+  min-width: 0;
 }
 
 /* ⛔⛔ **THE GROUP HEADING** — owner, 2026-09-02: the cards *"be grouped"*.

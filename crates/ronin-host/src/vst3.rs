@@ -67,11 +67,12 @@ use std::path::{Path, PathBuf};
 
 use vst3::Steinberg::Vst::{
     BusDirections_, IAudioProcessor, IAudioProcessorTrait, IComponent, IComponentHandler,
-    IComponentHandlerTrait, IComponentTrait, IEditController, IEditControllerTrait, IEventList,
-    IEventListTrait, IHostApplication, IHostApplicationTrait, IParamValueQueue,
-    IParamValueQueueTrait, IParameterChanges, IParameterChangesTrait, MediaTypes_, ParamID,
-    ParamValue, ParameterInfo, ParameterInfo_, ProcessContext, ProcessContext_, ProcessData,
-    ProcessModes_, ProcessSetup, String128, SymbolicSampleSizes_, ViewType,
+    IComponentHandlerTrait, IComponentTrait, IConnectionPoint, IConnectionPointTrait,
+    IEditController, IEditControllerTrait, IEventList, IEventListTrait, IHostApplication,
+    IHostApplicationTrait, IParamValueQueue, IParamValueQueueTrait, IParameterChanges,
+    IParameterChangesTrait, MediaTypes_, ParamID, ParamValue, ParameterInfo, ParameterInfo_,
+    ProcessContext, ProcessContext_, ProcessData, ProcessModes_, ProcessSetup, String128,
+    SymbolicSampleSizes_, ViewType,
 };
 use vst3::Steinberg::{
     char16, char8, int32, int64, kInvalidArgument, kPlatformTypeHWND, kPlatformTypeNSView,
@@ -990,6 +991,24 @@ impl Vst3Device {
             unsafe { controller.setComponentHandler(pointer.as_ptr()) };
         }
 
+        // ⛔⛔ **THE TWO STEPS THAT MAKE A CONTROLLER READY TO DRAW.**
+        //
+        // ▶ **Without them `createView` answers null and the producer's plugin
+        // never opens.** Measured on `Soundlab CL-2A`, 2026-09-04: the controller
+        // existed, `createView("editor")` returned nothing, and the host reported
+        // *"this plugin has no editor"* over a plugin that plainly has one.
+        //
+        // ⚠ **A dual-component plugin is two objects that have never met.** The
+        // VST 3 host is what introduces them: an `IConnectionPoint` each way so
+        // the controller hears parameter traffic, and the component's own state
+        // handed over so the controller knows what it is editing. A controller
+        // that has been told neither has nothing to draw, and the well-behaved
+        // ones say so by refusing rather than by drawing something wrong.
+        if let Some(controller) = controller.as_ref() {
+            connect_component_and_controller(&component, controller);
+            hand_the_state_over(&component, controller);
+        }
+
         let layout = read_layout(&component);
         let params = controller.as_ref().map(read_params).unwrap_or_default();
         let values = params
@@ -1064,6 +1083,12 @@ impl Vst3Device {
     /// # Errors
     /// [`DeviceError::Crashed`] carrying what the plugin refused.
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
+        trace_editor!("open_editor: parent handle = {parent:#x}");
+        trace_editor!(
+            "open_editor: thread = {:?}, controller present = {}",
+            std::thread::current().id(),
+            self.controller.is_some()
+        );
         self.close_editor();
         // ⛔⛔ **TWO DIFFERENT FAILURES SHARED ONE SENTENCE.** Both this and the
         // `createView` below said *"this plugin has no editor"*, so a plugin
@@ -1076,28 +1101,41 @@ impl Vst3Device {
             .ok_or_else(|| DeviceError::Crashed("this plugin has no edit controller".to_owned()))?;
         // SAFETY: a live controller; `kEditor` is the crate's own constant.
         let raw = unsafe { controller.createView(ViewType::kEditor) };
+        trace_editor!(
+            "createView -> {}",
+            if raw.is_null() { "NULL" } else { "a view" }
+        );
         // SAFETY: the controller just handed this over with one reference.
         let view = unsafe { ComPtr::<IPlugView>::from_raw(raw) }.ok_or_else(|| {
-            DeviceError::Crashed("the plugin's controller returned no editor view".to_owned())
+            DeviceError::NoEditor("the plugin's controller returned no editor view".to_owned())
         })?;
 
         let platform = native_platform_type();
         // SAFETY: a live view and a static C string.
-        if unsafe { view.isPlatformTypeSupported(platform) } != kResultOk {
+        let supported = unsafe { view.isPlatformTypeSupported(platform) };
+        trace_editor!("isPlatformTypeSupported -> {supported} (0 = yes)");
+        if supported != kResultOk {
             return Err(DeviceError::Crashed(
                 "the plugin's editor does not support this platform's windows".to_owned(),
             ));
         }
         // SAFETY: `parent` is a native window handle the caller keeps alive
         // until `close_editor`, which is `crate::editor`'s contract.
-        if unsafe { view.attached(parent as usize as *mut c_void, platform) } != kResultOk {
+        let attached = unsafe { view.attached(parent as usize as *mut c_void, platform) };
+        trace_editor!("attached({parent:#x}) -> {attached} (0 = ok)");
+        if attached != kResultOk {
             return Err(DeviceError::Crashed(
                 "the plugin's editor refused to attach".to_owned(),
             ));
         }
         self.view = Some(view);
         // ⚠ Asked AFTER attaching, for the reason `editor_size` carries.
-        Ok(self.editor_size().unwrap_or((0, 0)))
+        let size = self.editor_size().unwrap_or((0, 0));
+        trace_editor!("editor_size -> {size:?}");
+        trace_editor!(
+            "⛔ the view is attached, and NOTHING PUMPS ITS MESSAGES — this process              has no Windows message loop, only the stdio loop in `run()`"
+        );
+        Ok(size)
     }
 
     /// Detach and release the plugin's own window.
@@ -1274,6 +1312,59 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
 }
 
 /// Read every parameter the controller declares.
+/// ⛔ **Introduce the component and the controller to each other.**
+///
+/// ⚠ **Both directions, and a failure either way is survivable.** A
+/// single-component plugin — where the component *is* the controller — has no
+/// connection points at all and does not need any; asking and being refused is
+/// the normal answer there, not an error to propagate.
+fn connect_component_and_controller(
+    component: &ComPtr<IComponent>,
+    controller: &ComPtr<IEditController>,
+) {
+    let (Some(from), Some(to)) = (
+        component.cast::<IConnectionPoint>(),
+        controller.cast::<IConnectionPoint>(),
+    ) else {
+        return;
+    };
+    // SAFETY: two live objects this host holds references to, connected to each
+    // other and disconnected together when the device drops.
+    unsafe {
+        from.connect(to.as_ptr());
+        to.connect(from.as_ptr());
+    }
+}
+
+/// ⛔ **Hand the component's state to the controller.**
+///
+/// ▶ **`setComponentState` is how a controller learns what it is editing.**
+/// Without it the parameter values it shows are its own defaults rather than the
+/// processor's, and many plugins refuse to build a view at all.
+///
+/// ⚠ **Best effort.** A plugin with no state to give, or one that declines, is
+/// not a plugin that failed to load — it is one that had nothing to say.
+fn hand_the_state_over(component: &ComPtr<IComponent>, controller: &ComPtr<IEditController>) {
+    let stream = ComWrapper::new(MemoryStream::new(Vec::new()));
+    let Some(pointer) = stream.to_com_ptr::<IBStream>() else {
+        return;
+    };
+    // SAFETY: a live component and a stream this host owns for the call.
+    if unsafe { component.getState(pointer.as_ptr()) } != kResultOk {
+        return;
+    }
+    // ⚠ **Rewound first.** `getState` leaves the cursor at the end, and a
+    // controller handed a stream positioned past its own data reads nothing.
+    let rewound = ComWrapper::new(MemoryStream::new(stream.take()));
+    let Some(pointer) = rewound.to_com_ptr::<IBStream>() else {
+        return;
+    };
+    // SAFETY: as above.
+    unsafe {
+        controller.setComponentState(pointer.as_ptr());
+    }
+}
+
 fn read_params(controller: &ComPtr<IEditController>) -> Vec<ParamInfo> {
     // SAFETY: a live controller.
     let count = unsafe { controller.getParameterCount() };

@@ -299,7 +299,15 @@ impl ClapDevice {
                     // machine to ask is what makes a scan take an hour. The
                     // ports are read for real when the device is loaded.
                     domain: domain_from_features(descriptor),
-                    has_editor: false,
+                    // ⛔⛔ **AN OFFER, NOT A CLAIM.** A CLAP's `gui` extension can
+                    // only be read from an INSTANTIATED plugin, and instantiating
+                    // every plugin on the machine is what makes a scan take an
+                    // hour — the same reason `domain` above is a guess. ⚠ This was
+                    // `false`, which disabled `Open` on **every CLAP ever
+                    // scanned**, including Freally MIDI Master. The plugin is
+                    // asked when it is loaded, and refuses honestly if it has
+                    // none — see `DeviceError::NoEditor`.
+                    has_editor: true,
                     what_it_is: String::new(),
                 })
             })
@@ -880,9 +888,14 @@ impl ClapDevice {
     /// # Errors
     /// [`DeviceError::Crashed`] carrying the plugin's own refusal.
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
+        crate::trace_editor!("clap open_editor: parent = {parent:#x}");
         let Some(gui) = self.instance.plugin_handle().get_extension::<PluginGui>() else {
-            return Err(DeviceError::Crashed("this plugin has no editor".to_owned()));
+            crate::trace_editor!("clap: the plugin declares no `gui` extension");
+            return Err(DeviceError::NoEditor(
+                "this plugin has no editor of its own".to_owned(),
+            ));
         };
+        crate::trace_editor!("clap: gui extension present, api = {:?}", native_gui_api());
         let api = native_gui_api();
         let configuration = GuiConfiguration {
             api_type: api,
@@ -900,8 +913,12 @@ impl ClapDevice {
             )
         }
         .map_err(|error| DeviceError::Crashed(error.to_string()))?;
+        // ⚠ **Not a crash.** A plugin that will not show its window is a plugin
+        // that said no, and `Crashed` means *the sandbox died — grey the card
+        // out*, which threw away a perfectly live plugin.
         gui.show(&mut self.instance.plugin_handle())
-            .map_err(|error| DeviceError::Crashed(error.to_string()))?;
+            .map_err(|error| DeviceError::NoEditor(error.to_string()))?;
+        crate::trace_editor!("clap: created, parented and shown");
         self.editor_open = true;
         // ⚠ Asked AFTER it is attached and shown: a view that has not been
         // given a parent is entitled to answer with nothing.

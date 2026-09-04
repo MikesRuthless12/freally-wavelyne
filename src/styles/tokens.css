@@ -226,6 +226,20 @@
    * above it. */
   --device-col: 4.5rem;
 
+  /* ⛔⛔ **HOW WIDE ONE DEVICE IN A CHAIN IS** — TASK-099.
+   *
+   * ▶ Ableton's device panels are a fixed, learnable width, and that is what
+   * makes a chain scannable: the eye learns one shape and then counts them.
+   * ⚠ **NOT `--device-col`**, which is 4.5rem — the generator GRID's column, a
+   * different thing that happens to have a similar name. A card that width fits
+   * a title and nothing else.
+   *
+   * ⚠ Wide enough for four knobs across at 56px each plus the padding. */
+  --device-card: 15rem;
+
+  /* What a card shrinks to when it is folded — title bar only, read sideways. */
+  --device-card-folded: 2.25rem;
+
   /* ⛔ --text-micro is for numbers and never for sentences, and it is never
    * combined with --color-text-3. */
   --text-micro: 0.6875rem;

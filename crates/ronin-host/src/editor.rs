@@ -103,6 +103,36 @@ impl Embedding {
         }
     }
 
+    /// ⛔⛔ **WHETHER A PLUGIN'S EDITOR CAN BE SHOWN AT ALL YET.**
+    ///
+    /// ▶ **`false`, and the honesty is the point.** Traced on 2026-09-04 with
+    /// `RONIN_TRACE_EDITOR=1` against `Soundlab CL-2A`, every VST 3 call
+    /// succeeded — `createView` gave a view, `isPlatformTypeSupported` said yes,
+    /// `attached` returned 0, and the plugin asked for **1428×458**. And nothing
+    /// appeared, because of three things this product has not built:
+    ///
+    /// 1. ⛔ **No message pump.** `ronin-hostproc`'s only loop is the stdio one
+    ///    in `run()`, blocked in `read_frame`. There is no `GetMessage` or
+    ///    `DispatchMessage` anywhere in the product, so the view never paints.
+    /// 2. ⛔ **The parent was Ronin's MAIN window**, whose whole client area is
+    ///    covered by the WebView — so the view sat behind the interface.
+    /// 3. ⛔⛔ **And that window belongs to another process.** Parenting across a
+    ///    process boundary attaches the two input queues, so Ronin's UI thread
+    ///    waited on a queue nobody services: **the DAW froze**, and had to be
+    ///    killed.
+    ///
+    /// ⚠ **A refusal a producer can read beats a hang they cannot.** Until the
+    /// sandbox owns a top-level window with a pump of its own, `Open` says what
+    /// is missing instead of taking the application down with it. ▶ TASK-100.
+    #[must_use]
+    pub fn can_show_editors() -> bool {
+        // ✅ **TASK-100 built the two missing halves**: the sandbox owns a
+        // top-level window of its own, and `hostwindow::pump` drains its
+        // messages on every protocol frame — so the view paints, and Ronin is
+        // never in the window chain and can never be frozen by a plugin.
+        cfg!(windows)
+    }
+
     /// Whether the plugin's window is inside a Ronin window.
     #[must_use]
     pub fn is_child_of_host(self) -> bool {

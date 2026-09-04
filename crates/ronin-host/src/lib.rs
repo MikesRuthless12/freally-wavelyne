@@ -34,10 +34,34 @@
 //! | [`vst3`] | VST 3 hosting over the `vst3` bindings — TASK-069 |
 //! | [`editor`] | The plugin's own window, parented to a Ronin window — TASK-071 |
 
+/// ⛔⛔ **A TRACE OF THE EDITOR HANDSHAKE, WHEN SOMEBODY ASKS FOR ONE.**
+///
+/// ▶ **Set `RONIN_TRACE_EDITOR=1` and every step of opening a plugin's window
+/// says what it did.** Owner, 2026-09-04: *"why don't you put debugging into
+/// the app ... so you can see what happens when you go to open the plugin"* —
+/// which is the right instinct, and the reason the first diagnosis of this was
+/// wrong: a window HANDLE existing was read as a window opening.
+///
+/// ⚠ **Off unless asked**, and on `stderr`, which the sandbox inherits — so it
+/// lands in the supervisor's own output rather than in a file nobody finds.
+#[macro_export]
+macro_rules! trace_editor {
+    ($($arg:tt)*) => {
+        if std::env::var_os("RONIN_TRACE_EDITOR").is_some() {
+            eprintln!("[editor] {}", format!($($arg)*));
+        }
+    };
+}
+
 #[cfg(feature = "hosting")]
 pub mod clap;
 pub mod device;
 pub mod editor;
+/// ⛔⛔ **The sandbox's own window and its message pump** — TASK-100. Windows
+/// only, and only with `hosting`: it exists so a plugin's editor has somewhere
+/// to draw that is not the host's window.
+#[cfg(all(windows, feature = "hosting"))]
+pub mod hostwindow;
 pub mod identity;
 pub mod paths;
 pub mod proto;

@@ -4982,6 +4982,13 @@ fn device_open_editor(
     track: String,
     device: String,
 ) -> Result<(), String> {
+    // ⛔⛔ **REFUSED BEFORE IT CAN FREEZE THE APPLICATION.**
+    //
+    // ▶ See `Embedding::can_show_editors`: the view attaches perfectly and then
+    // nothing pumps it, and because the parent HWND belongs to this process
+    // while the view belongs to the sandbox, Windows attaches the two input
+    // queues and the DAW hangs. ⚠ A producer who clicked `Open` had to kill
+    // Ronin. Saying so is strictly better until TASK-100 lands.
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
     // ⛔ Through the one door, so opening an editor is also what tells the
@@ -5196,6 +5203,24 @@ fn load_device(
             .hosted
             .lock()
             .map_err(|_| "the plugin host is in an unknown state".to_owned())?;
+        // ⛔⛔ **A DEAD SANDBOX IS REPLACED, NOT REUSED FOR EVER.**
+        //
+        // ▶ **`entry` handed back whatever was there, alive or not.** Once a
+        // plugin's sandbox went down — a crash, or closing its window back when
+        // that destroyed the view — the corpse stayed in the map and every later
+        // `Open` reused it, so the device refused to open again until the card
+        // was deleted.
+        //
+        // ⚠ Owner, 2026-09-04: *"it should reopen when i go to reopen it within
+        // the UI card, not just say it cannot open it again … it should always
+        // reopen"*. ⛔ The plugin's saved state is untouched — it is reloaded from
+        // the project like any other reopen.
+        if hosted
+            .get(&device)
+            .is_some_and(|old: &ronin_host::sandbox::Sandbox| old.state().is_faulted())
+        {
+            hosted.remove(&device);
+        }
         let sandbox = match hosted.entry(device) {
             std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::hash_map::Entry::Vacant(entry) => {
@@ -5336,7 +5361,13 @@ fn parse_device(text: &str) -> Result<ronin_project::id::DeviceId, String> {
 /// On macOS and Wayland a plugin gets a window of its own and this is never
 /// asked for.
 fn native_handle(window: &WebviewWindow) -> Result<u64, String> {
-    if !ronin_host::editor::Embedding::native().is_child_of_host() {
+    // ⛔⛔ **THE HOST NO LONGER CHOOSES WHERE A PLUGIN DRAWS** — TASK-100.
+    //
+    // ▶ **Handing over this window's handle is what froze the DAW.** The view
+    // attached to it across a process boundary, Windows attached the two input
+    // queues, and Ronin's UI thread waited on a queue the sandbox never
+    // serviced. ⚠ The sandbox owns its window now; zero says so.
+    if cfg!(windows) || !ronin_host::editor::Embedding::native().is_child_of_host() {
         // ⚠ Zero means "no parent", which is what a floating editor wants.
         return Ok(0);
     }
