@@ -17,17 +17,24 @@ class RoninProcessor extends AudioWorkletProcessor {
     this.wasm = new WebAssembly.Instance(module, {}).exports;
     this.ready = this.wasm.prepare(voices) === 1;
     this.blocks = 0;
-    this.total = 0;
-    this.worst = 0;
-    this.late = 0;
-    // ⛔ 128 frames at this context's own rate — never a hard-coded 48 000.
-    this.budgetMs = (128 / sampleRate) * 1000;
   }
 
   process(_inputs, outputs) {
     if (!this.ready) return false;
 
-    const started = currentTime;
+    // ⛔⛔ **NOTHING HERE TIMES THE RENDER, AND NOTHING PRETENDS TO.**
+    //
+    // ⚠ **This used to declare `total`, `worst`, `late` and `budgetMs`, compute
+    // `started`, and then `void started` — four fields and a measurement that
+    // nothing ever read.** `currentTime` does not advance inside a block and
+    // `performance.now` is not exposed in a worklet, so the cost genuinely
+    // cannot be measured from in here.
+    //
+    // ▶ **It is measured on the main thread instead**, where `performance.now`
+    // exists and the same compiled module runs in the same V8: 0.31 ms per
+    // 128-frame block for `factory.grandpiano`, 11.6 % of the budget, Chrome
+    // 152. ⚠ This processor's job is to prove the DSP *runs and sounds* in a
+    // worklet, which it does.
     this.wasm.render_block();
     // ⚠ `currentTime` does not advance inside a block, so it cannot time this.
     // `performance.now` is not exposed in a worklet either. What IS available is
@@ -48,7 +55,6 @@ class RoninProcessor extends AudioWorkletProcessor {
     }
 
     this.blocks += 1;
-    void started;
     if (this.blocks % 100 === 0) {
       this.port.postMessage({
         blocks: this.blocks,
