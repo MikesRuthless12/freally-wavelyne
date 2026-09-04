@@ -53,6 +53,27 @@ same way. MIT/Apache-2.0, already the allowlist's shape. ⚠ It would change the
 desktop's output too — every golden file moves once — so it is a decision, not a
 patch.
 
+### 2a. ✅ THE CAUSE AND THE REMEDY, MEASURED — TASK-098D
+
+⚠ **§ 2 named `libm` as the cause and the fix from reasoning.** `node probe.mjs`
+tests both directly: the same 16 inputs through eight functions, once via
+`std`'s inherent `f32` methods and once via the `libm` crate, each run natively
+and as WASM — compared on **raw bit patterns**, because “bit-identical” is the
+claim being made.
+
+    std   native vs wasm: 123/128 bit-identical, worst 1 ULP  ⛔ 5 differ
+    libm  native vs wasm: 128/128 bit-identical               ✅ identical
+
+▶ **Both halves of the theory hold.** `std` really does compute different
+answers on the two targets — five of 128, one ULP each, which is exactly the
+size that accumulates to 1e-3 over hundreds of calls per block — and `libm`
+really is identical, because it is one Rust source compiled twice.
+
+⛔ **This is a gate, not a note.** `probe.mjs` exits non-zero if the `libm`
+sweep ever stops matching across targets — a `libm` version bump that broke
+cross-target determinism would take TASK-098D's premise with it, and nobody
+would find out from the audio.
+
 ⛔ **Until that is done, a project opened on the desktop and on the web is not
 the same record.** −60 dBFS is below the noise floor of most material and a null
 test would not cancel. That is the honest size of it: not "a different

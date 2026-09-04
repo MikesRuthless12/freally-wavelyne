@@ -201,3 +201,88 @@ pub extern "C" fn last_peak() -> f64 {
     let scratch = unsafe { &*core::ptr::addr_of!(SCRATCH) };
     scratch.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()))
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ THE MATHS PROBE — TASK-098D
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// ▶ **`parity.mjs` says the two builds disagree; this says WHY, and whether the
+// proposed remedy actually works.** Two sweeps over the same inputs: one
+// through `std`'s inherent `f32` methods, one through the `libm` crate. Run the
+// same way native and as WASM.
+//
+// ⚠ **The prediction, stated before the run**: the `std` sweep differs across
+// the two targets — because `wasm32-unknown-unknown` has Rust's own port and
+// Windows calls the MSVC CRT — and the `libm` sweep is bit-identical, because
+// it is the same Rust source compiled twice.
+//
+// ⛔ **If the `libm` sweep also differs, TASK-098D's whole premise is wrong**
+// and the remedy would not have worked. That is the point of measuring it
+// rather than assuming.
+
+/// The inputs, chosen to cover the ranges the DSP actually uses: phase for the
+/// oscillators, decibels for the gain maths, ratios for the filters.
+fn probe_inputs() -> [f32; 16] {
+    [
+        0.1, 0.5, 1.0, 1.5, 2.0, 3.14159, 6.28318, 12.5, 0.001, 0.017_453, 440.0, 0.707_106_8,
+        1e-4, 0.25, 0.75, 20_000.0,
+    ]
+}
+
+/// ⛔⛔ **RAW BIT PATTERNS, NOT VALUES.**
+///
+/// ▶ **"Bit-identical" is the claim, so the comparison is on bits.** A `u32`
+/// fits in an `f64` exactly, so the answer crosses to JavaScript unchanged — and
+/// `inf` and `NaN`, which the sweep does produce at its extremes, carry across
+/// as ordinary integers instead of tokens no JSON parser accepts.
+fn probe_into(use_libm: bool, out: &mut [f64]) -> usize {
+    let mut n = 0;
+    let put = |value: f32, out: &mut [f64], n: &mut usize| {
+        if *n < out.len() {
+            out[*n] = f64::from(value.to_bits());
+            *n += 1;
+        }
+    };
+    for x in probe_inputs() {
+        if use_libm {
+            put(libm::sinf(x), out, &mut n);
+            put(libm::cosf(x), out, &mut n);
+            put(libm::expf(x), out, &mut n);
+            put(libm::powf(x, 1.5), out, &mut n);
+            put(libm::log10f(x), out, &mut n);
+            put(libm::tanhf(x), out, &mut n);
+            put(libm::logf(x), out, &mut n);
+            put(libm::exp2f(x), out, &mut n);
+        } else {
+            put(x.sin(), out, &mut n);
+            put(x.cos(), out, &mut n);
+            put(x.exp(), out, &mut n);
+            put(x.powf(1.5), out, &mut n);
+            put(x.log10(), out, &mut n);
+            put(x.tanh(), out, &mut n);
+            put(x.ln(), out, &mut n);
+            put(x.exp2(), out, &mut n);
+        }
+    }
+    n
+}
+
+/// ⛔ **Run one sweep into `OUTPUT`.** `0` = `std`, `1` = `libm`. Answers how
+/// many values were written.
+///
+/// # Safety
+/// Single-threaded, like `render`. Nothing else touches `OUTPUT`.
+#[no_mangle]
+pub extern "C" fn probe(use_libm: u32) -> u32 {
+    let out = unsafe { &mut *core::ptr::addr_of_mut!(OUTPUT) };
+    probe_into(use_libm == 1, out) as u32
+}
+
+/// The native half, for the harness to compare against.
+#[must_use]
+pub fn probe_native(use_libm: bool) -> Vec<f64> {
+    let mut out = vec![0.0_f64; SAMPLES];
+    let n = probe_into(use_libm, &mut out);
+    out.truncate(n);
+    out
+}
