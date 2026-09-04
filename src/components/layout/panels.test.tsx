@@ -212,7 +212,13 @@ describe('detachable panels', () => {
     frameAtFullWidth();
 
     act(() => {
-      takePanelMask(0b0001_0000);
+      // ⛔⛔ **BIT 3, NOT BIT 4 — the mask is POSITIONAL.** `DETACHABLE` is
+      // [explorer, editor, mixer, room, arrangement] since `generators` was
+      // removed with the feature (TASK-099); it used to be six long and `room`
+      // used to be bit 4. ⚠ This gate went red on that change, which is the
+      // whole reason it exists — `window.rs` warns that a list which disagreed
+      // would light the wrong region in every window.
+      takePanelMask(0b0000_1000);
     });
     expect(usePanels.getState().away.room).toBe(true);
     await waitFor(() => {

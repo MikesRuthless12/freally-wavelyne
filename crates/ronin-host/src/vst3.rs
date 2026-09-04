@@ -1065,15 +1065,21 @@ impl Vst3Device {
     /// [`DeviceError::Crashed`] carrying what the plugin refused.
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
         self.close_editor();
+        // ⛔⛔ **TWO DIFFERENT FAILURES SHARED ONE SENTENCE.** Both this and the
+        // `createView` below said *"this plugin has no editor"*, so a plugin
+        // whose edit controller never came up and one that simply declines to
+        // draw were indistinguishable from the outside — and the scan claims
+        // `has_editor: true` for **every** VST3, so `Open` is offered either way.
         let controller = self
             .controller
             .as_ref()
-            .ok_or_else(|| DeviceError::Crashed("this plugin has no editor".to_owned()))?;
+            .ok_or_else(|| DeviceError::Crashed("this plugin has no edit controller".to_owned()))?;
         // SAFETY: a live controller; `kEditor` is the crate's own constant.
         let raw = unsafe { controller.createView(ViewType::kEditor) };
         // SAFETY: the controller just handed this over with one reference.
-        let view = unsafe { ComPtr::<IPlugView>::from_raw(raw) }
-            .ok_or_else(|| DeviceError::Crashed("this plugin has no editor".to_owned()))?;
+        let view = unsafe { ComPtr::<IPlugView>::from_raw(raw) }.ok_or_else(|| {
+            DeviceError::Crashed("the plugin's controller returned no editor view".to_owned())
+        })?;
 
         let platform = native_platform_type();
         // SAFETY: a live view and a static C string.

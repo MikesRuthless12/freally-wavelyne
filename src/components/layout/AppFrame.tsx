@@ -107,7 +107,9 @@ export function AppFrame() {
     };
   }, [setWidth]);
 
-  const leftColumn = shown.explorer || shown.generators;
+  // ⚠ **The left column is the File Explorer alone now.** It used to share
+  // the column with Generators, which was removed — see `PANEL_IDS`.
+  const leftColumn = shown.explorer;
 
   return (
     // ⚠ `<main>`, not a `<div>`: this is the application's main landmark, and
@@ -134,15 +136,6 @@ export function AppFrame() {
                       one window and a stale near-copy in the other. */}
                   {contentFor('explorer')}
                 </Region>
-              )}
-              {shown.generators && (
-                <Region
-                  glyph="generators"
-                  title={names.generators ?? ''}
-                  hint={hints.generators ?? ''}
-                  testId="region-generators"
-                  detach="generators"
-                />
               )}
             </div>
             <Splitter

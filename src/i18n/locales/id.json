@@ -923,8 +923,6 @@
     "editorHint": "Sunting not, velositas, dan otomasi di dalam klip terpilih.",
     "explorer": "Penjelajah Berkas",
     "explorerHint": "Jelajahi sampel, proyek, dan plugin di mesin ini.",
-    "generators": "Pembangkit",
-    "generatorsHint": "Instrumen dan efek yang bisa Anda jatuhkan ke sebuah trek.",
     "group": "Panel",
     "mixer": "Pencampur",
     "mixerHint": "Satu jalur kanal untuk tiap trek — fader, pan, send, dan meter.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Tampilkan atau sembunyikan Penyunting",
       "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",
-      "generators": "Tampilkan atau sembunyikan Pembangkit",
       "mixer": "Tampilkan atau sembunyikan Pencampur",
       "room": "Tampilkan atau sembunyikan Ruang"
     },

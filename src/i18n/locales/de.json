@@ -923,8 +923,6 @@
     "editorHint": "Noten, Anschlagstärken und Automation im ausgewählten Clip bearbeiten.",
     "explorer": "Dateibrowser",
     "explorerHint": "Samples, Projekte und Plug-ins auf diesem Rechner durchsuchen.",
-    "generators": "Generatoren",
-    "generatorsHint": "Die Instrumente und Effekte, die sich auf eine Spur ziehen lassen.",
     "group": "Bereiche",
     "mixer": "Mischpult",
     "mixerHint": "Ein Kanalzug für jede Spur — Fader, Panorama, Sends und Aussteuerungsanzeige.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",
-      "generators": "Generatoren ein- oder ausblenden",
       "mixer": "Mischpult ein- oder ausblenden",
       "room": "Raum ein- oder ausblenden"
     },

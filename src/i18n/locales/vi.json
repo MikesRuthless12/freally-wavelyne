@@ -923,8 +923,6 @@
     "editorHint": "Sửa nốt, lực gõ và tự động hoá bên trong clip đang chọn.",
     "explorer": "Trình duyệt tệp",
     "explorerHint": "Duyệt các mẫu âm, dự án và plugin trên máy này.",
-    "generators": "Bộ tạo",
-    "generatorsHint": "Các nhạc cụ và hiệu ứng bạn có thể thả lên một track.",
     "group": "Bảng điều khiển",
     "mixer": "Bàn trộn",
     "mixerHint": "Một dải kênh cho mỗi track — fader, pan, send và đồng hồ đo.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
       "explorer": "Hiện hoặc ẩn Trình duyệt tệp",
-      "generators": "Hiện hoặc ẩn Bộ tạo",
       "mixer": "Hiện hoặc ẩn Bàn trộn",
       "room": "Hiện hoặc ẩn Phòng"
     },

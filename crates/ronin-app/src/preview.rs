@@ -700,10 +700,69 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
     }
 }
 
+/// ⛔⛔ **THE SCANNED PLUGINS, AS BROWSER ROWS — TASK-099.**
+///
+/// ⚠ **The browser said `Plugins 0` while the scanner held 59.** [`Place::holds`]
+/// answers `false` for this place and [`devices_in`] has no scanner to ask, so
+/// the count could only ever be zero — `browser_home` special-cased `DrumPacks`
+/// to count kits and never did the same here. ▶ Owner, 2026-09-04: *"it shows i
+/// have 0 Plugins, but i have plenty of them that have been scanned"*.
+///
+/// ⛔ **Stock devices are filtered OUT, deliberately.** The scan index carries
+/// Ronin's own 323 devices too, and they are already listed under Instruments,
+/// Audio Effects and MIDI Effects. ⚠ Showing them again here would put the same
+/// device in two places and make the roster look twice its size.
+///
+/// ⚠ **`can_hear` is false for every one of them.** A stock instrument has a
+/// baked one-shot beside the application; a hosted plugin has nothing to play
+/// until it is loaded into a track, and a preview button that did nothing would
+/// be worse than no button.
+#[must_use]
+pub fn plugin_rows(scanned: &[ronin_host::scan::ScannedPlugin]) -> Vec<DeviceRow> {
+    let mut rows: Vec<DeviceRow> = scanned
+        .iter()
+        .map(|s| &s.descriptor)
+        .filter(|d| d.format != ronin_host::device::PluginFormat::Stock)
+        .map(|d| DeviceRow {
+            type_id: d.identity.uid.clone(),
+            name: d.identity.name.clone(),
+            // ⚠ **A hosted plugin tells a host its name and little else**, so
+            // the searchable line is built from what there IS — the vendor and
+            // the format — rather than left blank. `what_it_is` is empty for
+            // every hosted plugin by design; see `DeviceDescriptor`.
+            what_it_is: if d.what_it_is.is_empty() {
+                format!("{} · {}", d.identity.vendor, format_word(d.format))
+            } else {
+                d.what_it_is.clone()
+            },
+            // ⛔ Nothing to audition until it is on a track.
+            can_hear: false,
+            needs_sample: false,
+            pitch_mod: false,
+            family: String::new(),
+            roles: Vec::new(),
+        })
+        .collect();
+    // ⚠ By name, because the scan order is directory order — which is neither
+    // stable nor meaningful to a producer.
+    rows.sort_by_key(|row| row.name.to_lowercase());
+    rows
+}
+
+/// The format, as a producer would say it.
+const fn format_word(format: ronin_host::device::PluginFormat) -> &'static str {
+    match format {
+        ronin_host::device::PluginFormat::Clap => "CLAP",
+        ronin_host::device::PluginFormat::Vst3 => "VST 3",
+        ronin_host::device::PluginFormat::Stock => "Ronin",
+    }
+}
+
 /// ⛔ **What is in one place**, alphabetically.
 ///
-/// ⚠ `Plugins` answers empty here: the scanner owns that list, and a second
-/// opinion about what is installed is how a browser comes to disagree with
+/// ⚠ `Plugins` answers empty *here*, and is filled by [`plugin_rows`] from the
+/// scanner instead — the registry has no opinion about what is installed on
+/// this machine, and a second opinion is how a browser comes to disagree with
 /// itself.
 #[must_use]
 pub fn devices_in(place: Place) -> Vec<DeviceRow> {
@@ -971,6 +1030,90 @@ impl PreviewShape {
 
 #[cfg(test)]
 mod tests {
+
+    /// ⛔⛔ **THE BROWSER'S `Plugins` PLACE IS ANSWERED BY THE SCANNER — TASK-099.**
+    ///
+    /// ▶ **It said `0` over a machine with fifty-nine plugins on it.**
+    /// `Place::holds` answers `false` for this place — correctly, because the
+    /// registry has no opinion about what is installed — and nothing joined the
+    /// scanner in. `browser_home` special-cased `DrumPacks` for exactly that
+    /// reason and never did the same here, so the count was structurally
+    /// incapable of being anything but zero.
+    ///
+    /// ⚠ Owner, 2026-09-04: *"it shows i have 0 Plugins, but i have plenty of
+    /// them that have been scanned"*.
+    #[test]
+    fn the_plugins_place_lists_what_the_scanner_found() {
+        use ronin_host::device::{DeviceDescriptor, PluginFormat};
+        use ronin_host::scan::{CacheKey, ScannedPlugin};
+        use ronin_project::track::{Domain, PluginIdentity};
+
+        let one = |uid: &str, name: &str, format| ScannedPlugin {
+            descriptor: DeviceDescriptor {
+                identity: PluginIdentity {
+                    uid: uid.to_owned(),
+                    name: name.to_owned(),
+                    vendor: "Soundlab".to_owned(),
+                    version: "1.0".to_owned(),
+                },
+                format,
+                path: String::new(),
+                domain: Domain::Audio,
+                has_editor: true,
+                what_it_is: String::new(),
+            },
+            key: CacheKey {
+                path: String::new(),
+                modified: 0,
+                size: 0,
+            },
+        };
+
+        let scanned = vec![
+            one("b", "Zebra", PluginFormat::Vst3),
+            // ⛔ **Ronin's own devices are in this index too**, and they are
+            // already listed under Instruments and Audio Effects. Showing them
+            // here as well would put one device in two places.
+            one("stock", "Whetstone", PluginFormat::Stock),
+            one("a", "Aurora", PluginFormat::Clap),
+        ];
+
+        let rows = plugin_rows(&scanned);
+        assert_eq!(
+            rows.len(),
+            2,
+            "the stock device was not filtered out: {rows:?}"
+        );
+        // ⚠ By name, because the scan order is directory order.
+        assert_eq!(rows[0].name, "Aurora");
+        assert_eq!(rows[1].name, "Zebra");
+        assert_eq!(
+            rows[0].type_id, "a",
+            "the row must carry the uid the host loads by"
+        );
+
+        // ⛔ **A hosted plugin tells a host its name and little else**, so the
+        // searchable line is built rather than left blank — an empty column is
+        // an unsearchable one.
+        assert!(
+            rows[0].what_it_is.contains("Soundlab") && rows[0].what_it_is.contains("CLAP"),
+            "the line a producer searches is empty: {:?}",
+            rows[0].what_it_is
+        );
+
+        // ⚠ Nothing to audition until it is loaded onto a track — a preview
+        // button that did nothing would be worse than no button.
+        assert!(!rows[0].can_hear);
+
+        // ⛔⛔ **AND THE REGISTRY STILL ANSWERS NOTHING**, which is what makes
+        // the join necessary rather than optional. This is the assertion that
+        // fails if somebody ever “fixes” this by teaching `holds` about plugins.
+        assert!(
+            devices_in(Place::Plugins).is_empty(),
+            "the registry started answering for Plugins; there are now two sources"
+        );
+    }
+
     use super::*;
 
     /// A temporary tree, cleaned up when the test ends.

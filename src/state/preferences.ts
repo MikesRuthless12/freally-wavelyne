@@ -45,7 +45,16 @@ import type { EulaAcceptance } from './eula';
 import type { ThemeChoice } from './theme';
 
 /** The regions the titlebar's button row shows and hides. */
-export const PANEL_IDS = ['explorer', 'generators', 'editor', 'mixer', 'room'] as const;
+// ⛔⛔ **NO `generators`.** Owner's decision, 2026-09-02: *"i don't need
+// generators as a part of Freally Ronin ... go ahead and take them out
+// completely, we don't need them whatsoever"* — Freally MIDI Master ships as
+// a stock plugin instead. ⚠ The panel outlived that decision by two days and
+// drew *"Nothing here yet — Generators is still being built"* over a feature
+// that is not coming, which is worse than absent: it promises.
+//
+// ⚠ `readFlags` defaults any key it does not know, so a saved preferences
+// file still carrying `generators: true` reads fine and simply drops it.
+export const PANEL_IDS = ['explorer', 'editor', 'mixer', 'room'] as const;
 
 /** One of Ronin's togglable regions. */
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -258,7 +267,7 @@ export const DEFAULTS: Preferences = {
   // which is what somebody who has never opened Settings expects.
   theme: 'system',
   locale: null,
-  panels: { explorer: true, generators: true, editor: true, mixer: true, room: true },
+  panels: { explorer: true, editor: true, mixer: true, room: true },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
   // value before the backend has been asked — and `an export default the

@@ -64,9 +64,9 @@ export function contentFor(id: DetachableId): React.ReactNode {
     // Back does not unmount the thing making the sound.
     case 'explorer':
       return <ExplorerPanel />;
-    // ⚠ The generators and the room are still empty shells; the region's own
-    // empty state is what they show, and it is honest.
-    case 'generators':
+    // ⚠ The room is still an empty shell; the region's own empty state is what
+    // it shows, and it is honest. ⛔ `generators` is gone entirely — see
+    // `PANEL_IDS` — rather than drawing a promise.
     case 'room':
       return null;
     default:

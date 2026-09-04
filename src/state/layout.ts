@@ -78,13 +78,6 @@ export const PANELS: readonly PanelDescriptor[] = [
     shortcut: 'panel.explorer',
   },
   {
-    id: 'generators',
-    glyph: 'generators',
-    labelKey: 'panels.generators',
-    hintKey: 'panels.generatorsHint',
-    shortcut: 'panel.generators',
-  },
-  {
     id: 'editor',
     glyph: 'pianoRoll',
     labelKey: 'panels.editor',

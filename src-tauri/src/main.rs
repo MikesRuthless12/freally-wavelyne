@@ -1409,7 +1409,11 @@ fn kits_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
 
 /// ⛔ **The browser's home screen** — the places, the packs, then the folders.
 #[tauri::command]
-fn browser_home(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> ronin_app::preview::Home {
+fn browser_home(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    plugins: tauri::State<'_, Plugins>,
+) -> ronin_app::preview::Home {
     let kits = kits_dir(&app);
     // ⛔⛔ **THE SHIPPED ROOT IS RECORDED HERE, AND ONLY FROM OUR OWN PATH.**
     //
@@ -1429,7 +1433,21 @@ fn browser_home(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> ronin_
         .ok()
         .map(|roots| roots.all().to_vec())
         .unwrap_or_default();
-    ronin_app::preview::home(&roots, &kits)
+    let mut home = ronin_app::preview::home(&roots, &kits);
+    // ⛔⛔ **AND THE PLUGINS COUNT COMES FROM THE SCANNER — TASK-099.**
+    //
+    // ⚠ **`home` cannot know this and must not guess.** It is a pure function
+    // over the registry and the kit folder; what is installed on this machine is
+    // the scanner's answer alone. ▶ `DrumPacks` was already special-cased here
+    // for exactly the same reason — *"the packs count themselves"* — and
+    // `Plugins` was left at whatever the registry said, which is always nothing.
+    let installed = ronin_app::preview::plugin_rows(&plugins.scan.index().plugins).len();
+    for row in &mut home.places {
+        if row.place == ronin_app::preview::Place::Plugins {
+            row.count = u32::try_from(installed).unwrap_or(u32::MAX);
+        }
+    }
+    home
 }
 
 /// ⛔⛔ **THE TWO TAG AXES, FOR DRAWING THE FILTER.**
@@ -1458,10 +1476,24 @@ fn export_options() -> ronin_app::exporting::Options {
 
 /// ⛔ **What is inside one place.**
 ///
-/// ⚠ `Plugins` answers empty: that list comes from the scanner, and the panel
-/// already has it.
+/// ⛔⛔ **`Plugins` COMES FROM THE SCANNER, AND UNTIL TASK-099 IT CAME FROM
+/// NOWHERE.** This answered empty and said so in a comment — *"that list comes
+/// from the scanner, and the panel already has it"* — which was true of Settings
+/// ▸ Plugins and false of the browser, where the category sat in the list
+/// advertising **0** over a machine with 59 plugins installed.
+///
+/// ▶ Owner, 2026-09-04: *"it shows i have 0 Plugins, but i have plenty of them
+/// that have been scanned"*. ⚠ A category that is drawn must be answered; the
+/// alternative was to stop drawing it, and a producer with 59 plugins wants to
+/// browse them where they browse everything else.
 #[tauri::command]
-fn browser_place(place: ronin_app::preview::Place) -> Vec<ronin_app::preview::DeviceRow> {
+fn browser_place(
+    place: ronin_app::preview::Place,
+    plugins: tauri::State<'_, Plugins>,
+) -> Vec<ronin_app::preview::DeviceRow> {
+    if place == ronin_app::preview::Place::Plugins {
+        return ronin_app::preview::plugin_rows(&plugins.scan.index().plugins);
+    }
     ronin_app::preview::devices_in(place)
 }
 
@@ -1470,6 +1502,7 @@ fn browser_place(place: ronin_app::preview::Place) -> Vec<ronin_app::preview::De
 fn browser_forget(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
+    plugins: tauri::State<'_, Plugins>,
     path: String,
 ) -> ronin_app::preview::Home {
     if let Ok(mut roots) = audio.preview_roots.lock() {
@@ -1479,7 +1512,7 @@ fn browser_forget(
             ronin_app::preview::write_roots(&roots);
         }
     }
-    browser_home(app, audio)
+    browser_home(app, audio, plugins)
 }
 
 /// ⛔⛔ **CHOOSE A FOLDER TO BROWSE, IN A NATIVE DIALOG.**
@@ -1492,6 +1525,7 @@ fn browser_forget(
 fn preview_pick_root(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
+    plugins: tauri::State<'_, Plugins>,
 ) -> ronin_app::preview::Home {
     if let Some(chosen) = pick_folder(&app) {
         if let Ok(mut roots) = audio.preview_roots.lock() {
@@ -1506,7 +1540,7 @@ fn preview_pick_root(
     // ⚠ **The home screen, not a listing.** Adding a folder puts its NAME
     // on the home screen; opening it is a separate click — which is what
     // *"it adds just the name of the folder below that button"* describes.
-    browser_home(app, audio)
+    browser_home(app, audio, plugins)
 }
 
 /// ⛔ **List a folder the producer has already reached.**

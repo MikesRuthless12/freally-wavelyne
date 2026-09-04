@@ -61,7 +61,10 @@ test.describe('the arrangement', () => {
     // fails on the third — which is exactly the kind of platform bug the
     // three-OS matrix exists to catch, arriving in the test rather than in the
     // product.
-    await page.keyboard.press('ControlOrMeta+4');
+    // ⚠ **`Mod+3` is the Mixer now, not `Mod+4`.** The panel numbering is
+    // positional and `generators` was removed with the feature, so the four
+    // panels are Explorer, Editor, Mixer, Room.
+    await page.keyboard.press('ControlOrMeta+3');
     await expect(page.getByTestId('region-mixer')).toHaveCount(0);
     await expect(page.getByTestId('transport')).toBeVisible();
   });

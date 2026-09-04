@@ -923,8 +923,6 @@
     "editorHint": "Edytuj nuty, dynamikę i automatykę w wybranym klipie.",
     "explorer": "Eksplorator plików",
     "explorerHint": "Przeglądaj sample, projekty i wtyczki na tym komputerze.",
-    "generators": "Generatory",
-    "generatorsHint": "Instrumenty i efekty, które można upuścić na ścieżkę.",
     "group": "Panele",
     "mixer": "Mikser",
     "mixerHint": "Kanał dla każdej ścieżki — suwak, panorama, wysyłki i wskaźnik.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",
-      "generators": "Pokaż lub ukryj Generatory",
       "mixer": "Pokaż lub ukryj Mikser",
       "room": "Pokaż lub ukryj Pokój"
     },

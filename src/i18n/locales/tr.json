@@ -923,8 +923,6 @@
     "editorHint": "Seçili klibin içindeki notaları, hızları ve otomasyonu düzenleyin.",
     "explorer": "Dosya Gezgini",
     "explorerHint": "Bu makinedeki örnekleri, projeleri ve eklentileri gezin.",
-    "generators": "Üreteçler",
-    "generatorsHint": "Bir parçaya bırakabileceğiniz enstrümanlar ve efektler.",
     "group": "Paneller",
     "mixer": "Mikser",
     "mixerHint": "Her parça için bir kanal şeridi — sürgü, denge, gönderiler ve ölçer.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Düzenleyiciyi göster ya da gizle",
       "explorer": "Dosya Gezgini'ni göster ya da gizle",
-      "generators": "Üreteçleri göster ya da gizle",
       "mixer": "Mikseri göster ya da gizle",
       "room": "Odayı göster ya da gizle"
     },

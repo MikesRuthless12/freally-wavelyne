@@ -362,14 +362,11 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// end's `DETACHABLE_IDS` is this list. ⚠ **In the same order**, because
 /// `broadcast_panels` builds the detached-region bitmask by position in it — a
 /// list that disagreed would light the wrong region's bit in every window.
-pub const DETACHABLE: [&str; 6] = [
-    "explorer",
-    "generators",
-    "editor",
-    "mixer",
-    "room",
-    "arrangement",
-];
+/// ⛔⛔ **`generators` LEFT THIS LIST WITH THE FEATURE — TASK-099.** Removing it
+/// from the front end alone would have shifted every later region's bit by one
+/// and lit the wrong one in every window, which is the failure the paragraph
+/// above describes. ⚠ The two lists move together or not at all.
+pub const DETACHABLE: [&str; 5] = ["explorer", "editor", "mixer", "room", "arrangement"];
 
 /// ⛔ **The window label prefix every detached panel carries.**
 ///

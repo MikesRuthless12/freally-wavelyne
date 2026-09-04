@@ -15,7 +15,8 @@ import type { Page } from '@playwright/test';
  *    Japanese is eighteen languages of icons nobody can name.
  */
 
-const PANELS = ['explorer', 'generators', 'editor', 'mixer', 'room'] as const;
+// ⚠ `generators` was removed with the feature — see `PANEL_IDS`.
+const PANELS = ['explorer', 'editor', 'mixer', 'room'] as const;
 
 import { chooseLanguage, openApp } from './support';
 
@@ -169,7 +170,7 @@ test.describe('the panel button row', () => {
 
   test('is reachable and operable from the keyboard alone', async ({ page }) => {
     await open(page);
-    const target = button(page, 'generators');
+    const target = button(page, 'editor');
     await target.focus();
     await expect(target).toBeFocused();
     await page.keyboard.press('Enter');

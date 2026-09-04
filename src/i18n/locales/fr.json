@@ -923,8 +923,6 @@
     "editorHint": "Modifiez les notes, les vélocités et l'automation du clip sélectionné.",
     "explorer": "Explorateur de fichiers",
     "explorerHint": "Parcourez les samples, les projets et les plugins de cette machine.",
-    "generators": "Générateurs",
-    "generatorsHint": "Les instruments et effets que vous pouvez déposer sur une piste.",
     "group": "Panneaux",
     "mixer": "Table de mixage",
     "mixerHint": "Une tranche de console pour chaque piste — fader, panoramique, départs et vumètre.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Afficher ou masquer l'Éditeur",
       "explorer": "Afficher ou masquer l'Explorateur de fichiers",
-      "generators": "Afficher ou masquer les Générateurs",
       "mixer": "Afficher ou masquer la Table de mixage",
       "room": "Afficher ou masquer la Salle"
     },

@@ -923,8 +923,6 @@
     "editorHint": "Bewerk de noten, aanslagsterktes en automatisering in de geselecteerde clip.",
     "explorer": "Bestandsverkenner",
     "explorerHint": "Blader door de samples, projecten en plug-ins op deze computer.",
-    "generators": "Generatoren",
-    "generatorsHint": "De instrumenten en effecten die je op een track kunt slepen.",
     "group": "Panelen",
     "mixer": "Mengpaneel",
     "mixerHint": "Een kanaalstrip voor elke track — fader, panorama, sends en meter.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Editor tonen of verbergen",
       "explorer": "Bestandsverkenner tonen of verbergen",
-      "generators": "Generatoren tonen of verbergen",
       "mixer": "Mengpaneel tonen of verbergen",
       "room": "Ruimte tonen of verbergen"
     },

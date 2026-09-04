@@ -923,8 +923,6 @@
     "editorHint": "编辑所选片段内的音符、力度和自动化。",
     "explorer": "文件浏览器",
     "explorerHint": "浏览这台机器上的采样、工程和插件。",
-    "generators": "生成器",
-    "generatorsHint": "可以拖到音轨上的乐器和效果器。",
     "group": "面板",
     "mixer": "混音台",
     "mixerHint": "每条音轨一路通道条 — 推子、声像、发送和电平表。",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "显示或隐藏编辑器",
       "explorer": "显示或隐藏文件浏览器",
-      "generators": "显示或隐藏生成器",
       "mixer": "显示或隐藏混音台",
       "room": "显示或隐藏房间"
     },

@@ -632,7 +632,6 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'editor.reverseNotes',
     'editor.toScale',
     'panel.explorer',
-    'panel.generators',
     'panel.editor',
     'panel.mixer',
     'panel.room',

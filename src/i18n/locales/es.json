@@ -923,8 +923,6 @@
     "editorHint": "Edita las notas, las velocidades y la automatización dentro del clip seleccionado.",
     "explorer": "Explorador de archivos",
     "explorerHint": "Explora las muestras, los proyectos y los plugins de este equipo.",
-    "generators": "Generadores",
-    "generatorsHint": "Los instrumentos y efectos que puedes soltar sobre una pista.",
     "group": "Paneles",
     "mixer": "Mezclador",
     "mixerHint": "Un canal para cada pista: fader, panorama, envíos y medidor.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Mostrar u ocultar el Editor",
       "explorer": "Mostrar u ocultar el Explorador de archivos",
-      "generators": "Mostrar u ocultar los Generadores",
       "mixer": "Mostrar u ocultar el Mezclador",
       "room": "Mostrar u ocultar la Sala"
     },

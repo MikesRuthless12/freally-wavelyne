@@ -28,7 +28,6 @@ export const IS_APPLE: boolean =
 /** Everything in Ronin that a key can do. ⚠ Phase 1's share; it grows per phase. */
 export type ShortcutId =
   | 'panel.explorer'
-  | 'panel.generators'
   | 'panel.editor'
   | 'panel.mixer'
   | 'panel.room'

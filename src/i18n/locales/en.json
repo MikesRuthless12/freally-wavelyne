@@ -923,8 +923,6 @@
     "editorHint": "Edit the notes, velocities and automation inside the selected clip.",
     "explorer": "File Explorer",
     "explorerHint": "Browse the samples, projects and plugins on this machine.",
-    "generators": "Generators",
-    "generatorsHint": "The instruments and effects you can drop onto a track.",
     "group": "Panels",
     "mixer": "Mixer",
     "mixerHint": "A channel strip for every track — fader, pan, sends and meter.",
@@ -1115,7 +1113,6 @@
     "panel": {
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
-      "generators": "Show or hide the Generators",
       "mixer": "Show or hide the Mixer",
       "room": "Show or hide the Room"
     },

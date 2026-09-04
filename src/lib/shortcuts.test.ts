@@ -106,8 +106,14 @@ describe('matching a chord', () => {
 
 describe('dispatching', () => {
   it('finds the action a chord belongs to', () => {
+    // ⚠ **Mod+4 is the Room now, not the Mixer.** The panel numbering is
+    // positional and `generators` was removed with the feature (TASK-099), so
+    // the four panels are Explorer, Editor, Mixer, Room — no gap where the
+    // second one used to be.
     const event = keydown({ key: '4', code: 'Digit4', ...primary(true) });
-    expect(actionFor(event)).toBe('panel.mixer');
+    expect(actionFor(event)).toBe('panel.room');
+    const third = keydown({ key: '3', code: 'Digit3', ...primary(true) });
+    expect(actionFor(third)).toBe('panel.mixer');
   });
 
   it('⛔ answers to a bare Home and a bare End, for the arrangement', () => {
