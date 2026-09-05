@@ -97,6 +97,24 @@ export interface Frame {
     readonly ms: number;
   } | null;
   /**
+   * ⛔⛔ **WHERE A DRAG OF FILES WOULD LAND** — TASK-049, in canvas pixels.
+   *
+   * ⚠ **`refused` is drawn rather than left to the cursor.** Tauri owns the
+   * drag, so the page cannot change the pointer while it is in flight — the
+   * refusal has to be something the producer can SEE on the surface they are
+   * aiming at, which is the roadmap's requirement met the only way this
+   * platform allows.
+   *
+   * ⚠ A `top` of `null` is the ground below the last track, where a drop makes
+   * a track of the file's own kind.
+   */
+  readonly dropTarget: {
+    readonly x: number;
+    readonly top: number;
+    readonly height: number;
+    readonly refused: boolean;
+  } | null;
+  /**
    * ⛔ **The take being recorded right now**, drawn as a clip that grows.
    *
    * Owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
@@ -232,6 +250,10 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Frame): void {
   paintPastEnd(ctx, frame);
   paintMarquee(ctx, frame);
   paintDrawing(ctx, frame);
+  // ⚠ After the marquee and the pencil, before the blade and the playhead: a
+  // drop target is about to become a clip, so it belongs above the gestures
+  // that select and below the two things that must never be covered.
+  paintDropTarget(ctx, frame);
   paintBlade(ctx, frame);
   paintPlayhead(ctx, frame);
   ctx.restore();
@@ -653,6 +675,46 @@ function paintDrawing(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.setLineDash([4, 3]);
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, span.top + 0.5, w, span.height - 1);
+  ctx.restore();
+}
+
+/**
+ * ⛔⛔ **WHERE THE FILES WOULD LAND, AND WHETHER THEY MAY** — TASK-049.
+ *
+ * ⛔ **Two things are drawn, not one.** A band across the lane says *which
+ * lane*, and a line at the tick says *where in it* — a producer aiming at bar
+ * nine of the third track needs both answers, and a single rectangle gives one
+ * of them badly.
+ *
+ * ⚠ **The refusal is a colour AND a shape.** § 9 forbids colour-only meaning:
+ * an accepted target is a solid line, a refused one is a dashed band with no
+ * line at all, because there is nowhere for the files to go.
+ */
+function paintDropTarget(ctx: CanvasRenderingContext2D, frame: Frame): void {
+  const target = frame.dropTarget;
+  if (target === null) return;
+
+  ctx.save();
+  const colour = target.refused ? frame.palette.error : frame.palette.primary;
+  ctx.fillStyle = colour;
+  ctx.globalAlpha = 0.14;
+  ctx.fillRect(0, target.top, frame.width, target.height);
+
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 1;
+  if (target.refused) {
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(0.5, target.top + 0.5, frame.width - 1, target.height - 1);
+  } else {
+    ctx.strokeRect(0.5, target.top + 0.5, frame.width - 1, target.height - 1);
+    // ⛔ **The insertion line**, at the snapped tick the files will start on.
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(target.x, target.top);
+    ctx.lineTo(target.x, target.top + target.height);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 

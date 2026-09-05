@@ -48,6 +48,7 @@ use ronin_audio::mixer::{
     ChainSlot, Channel, ChannelId, ChannelKind, HostedSlot, Mixer, StockSlot,
 };
 use ronin_dsp::device::PitchSet;
+use ronin_project::groups;
 use ronin_project::id::TrackId;
 use ronin_project::op::{OpKind, TrackField};
 use ronin_project::ops;
@@ -452,7 +453,13 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
             .chain
             .devices
             .iter()
-            .filter(|device| !is_rendered(device))
+            // ⚠ **A group's switch does not change the track's DELAY**, for the
+            // reason bypass does not: a compensation that moved when somebody
+            // switched a group off would move every other track relative to
+            // this one. So a silenced device is still counted here — it is the
+            // devices the GRAPH DOES NOT RUN that this sum is about, and a
+            // silenced one has just joined them.
+            .filter(|device| !is_rendered(device) || groups::silenced_by_group(track, device))
             .map(|device| u64::from(device.latency_samples))
             .sum::<u64>(),
     )
@@ -483,7 +490,21 @@ fn write_strip(strip: &mut Channel, track: &ronin_project::Track, kind: ChannelK
     let mut instrument = None;
     let mut notes = Vec::new();
     let mut audio = Vec::new();
-    for device in track.chain.devices.iter().filter(|device| device.enabled) {
+    // ⛔⛔ **A DEVICE IN A SWITCHED-OFF GROUP IS SILENT** — TASK-102, and it is
+    // the owner's one dot: *"just one dot that fills and is hollow when it is on
+    // and off for the entire group."*
+    //
+    // ⚠ **The group's switch and the device's own are two different things**,
+    // and both are READ here rather than one being written over the other — so a
+    // producer who switches a group off and on again gets back the one device
+    // inside it they had bypassed on purpose. ▶ `groups::silenced_by_group` is
+    // the only place that question is answered.
+    for device in track
+        .chain
+        .devices
+        .iter()
+        .filter(|device| device.enabled && !groups::silenced_by_group(track, device))
+    {
         let slot: ChainSlot = match &device.kind {
             DeviceKind::Stock { type_id } => StockSlot {
                 type_id: type_id.clone(),
@@ -968,6 +989,7 @@ mod tests {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: latency,
         }

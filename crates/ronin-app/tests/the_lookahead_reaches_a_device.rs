@@ -87,6 +87,7 @@ fn waypoint() -> Device {
         state: Vec::new(),
         params: spec.defaults(),
         samples: Vec::new(),
+        group: None,
         preset_name: None,
         latency_samples: 0,
     }

@@ -146,6 +146,43 @@ pub struct Signals {
     /// ⛔ Which regions are out in a window of their own, as a bit per region.
     /// ⚠ The order is `window::DETACHABLE`'s.
     pub panels: u32,
+    /// ⛔⛔ **Bumped when a DRAG of files enters, drops or leaves the window** —
+    /// TASK-049. ⚠ **Not by movement**: a drag moving over the surface changes
+    /// [`Self::drop_x`] and [`Self::drop_y`] sixty times a second and the page
+    /// must not ask the seam anything about that. The serial moves only when
+    /// *what is being dragged* changes, which is when the page fetches the
+    /// candidate list — once per drag rather than once per frame.
+    pub drop_serial: u32,
+    /// ⛔ What the drag is doing: 0 nothing, 1 over the window, 2 dropped.
+    ///
+    /// ⚠ **A state and not a boolean**, because *dropped* is an edge the page
+    /// has to act on exactly once and *over* is a level it draws every frame.
+    pub drop_state: u32,
+    /// ⛔ Where the pointer is, in **CSS pixels from the window's top-left**.
+    ///
+    /// ⛔⛔ **CSS pixels, converted in Rust by the window's scale factor.** The
+    /// event carries physical pixels; the page lays out in CSS ones. Sending the
+    /// raw number would make every drop land in the wrong place on a scaled
+    /// display — which is most of them — and would be right on the machine it
+    /// was built on. ⚠ Rounded to whole pixels: this feeds a hit test that then
+    /// snaps to the grid, so a fraction of a pixel cannot change the answer and
+    /// an integer keeps this struct comparable.
+    pub drop_x: i32,
+    /// Where the pointer is vertically. See [`Self::drop_x`].
+    pub drop_y: i32,
+}
+
+/// ⛔ **What a drag of files is doing**, as it crosses the meter snapshot.
+///
+/// ⚠ The numbers are the wire format — see [`Signals::drop_state`] — so they are
+/// written down once here rather than spelled in three places.
+pub mod drop_state {
+    /// No drag is in flight.
+    pub const NONE: u32 = 0;
+    /// A drag is over the window and has not been released.
+    pub const OVER: u32 = 1;
+    /// Files were released, and nothing has taken them yet.
+    pub const DROPPED: u32 = 2;
 }
 
 /// The meter bank: one slot per channel, shared between the two threads.
@@ -391,8 +428,9 @@ impl Meters {
     /// held together by `snapshot_layout_is_exactly_this`, below, and by a
     /// matching decode test on the TypeScript side that reads the same bytes.
     /// ⚠ 48 since layout 3, which added the playhead's seconds and the
-    /// count-in's.
-    pub const HEADER_BYTES: usize = 60;
+    /// count-in's; 60 since layout 4's three cross-window counters; 76 since
+    /// layout 5, which added the drag-and-drop courier — TASK-049.
+    pub const HEADER_BYTES: usize = 76;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -402,7 +440,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 4;
+    pub const LAYOUT_VERSION: u32 = 5;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -509,6 +547,14 @@ impl Meters {
         out[48..52].copy_from_slice(&signals.seam.to_le_bytes());
         out[52..56].copy_from_slice(&signals.attention.to_le_bytes());
         out[56..60].copy_from_slice(&signals.panels.to_le_bytes());
+        // ⛔ **The drag courier** — TASK-049. It rides here for the reason the
+        // counters do: a Tauri event would need `core:event:allow-listen`, and
+        // the position has to arrive at frame rate or the drop target lags the
+        // cursor. See [`Signals::drop_x`].
+        out[60..64].copy_from_slice(&signals.drop_serial.to_le_bytes());
+        out[64..68].copy_from_slice(&signals.drop_state.to_le_bytes());
+        out[68..72].copy_from_slice(&signals.drop_x.to_le_bytes());
+        out[72..76].copy_from_slice(&signals.drop_y.to_le_bytes());
         Some(needed)
     }
 
@@ -1019,14 +1065,23 @@ mod tests {
                     seam: 9,
                     attention: 5,
                     panels: 0b0000_0110,
+                    // ⛔ Layout 5, TASK-049. ⚠ A NEGATIVE `drop_x`, on purpose:
+                    // a drag entering from the left edge reports a position
+                    // outside the window, and a reader that decoded these as
+                    // unsigned would put the drop target four billion pixels
+                    // away rather than off-screen where it belongs.
+                    drop_serial: 3,
+                    drop_state: drop_state::OVER,
+                    drop_x: -2,
+                    drop_y: 240,
                 },
             )
             .expect("fits");
-        assert_eq!(written, 76, "one channel is a 60-byte header plus 16 bytes");
+        assert_eq!(written, 92, "one channel is a 76-byte header plus 16 bytes");
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &4_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &5_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1044,19 +1099,25 @@ mod tests {
         assert_eq!(&buffer[48..52], &9_u32.to_le_bytes(), "seam serial");
         assert_eq!(&buffer[52..56], &5_u32.to_le_bytes(), "attention serial");
         assert_eq!(&buffer[56..60], &6_u32.to_le_bytes(), "panels mask");
+        // ⛔ Layout 5: the drag courier — TASK-049. The position is at frame
+        // rate and the serial is not; see `Signals::drop_serial`.
+        assert_eq!(&buffer[60..64], &3_u32.to_le_bytes(), "drop serial");
+        assert_eq!(&buffer[64..68], &1_u32.to_le_bytes(), "drop state");
+        assert_eq!(&buffer[68..72], &(-2_i32).to_le_bytes(), "drop x");
+        assert_eq!(&buffer[72..76], &240_i32.to_le_bytes(), "drop y");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[60..64], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[64..68], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[68..72], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[72..76], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[76..80], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[80..84], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[84..88], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[88..92], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x04, 0x00, 0x00, 0x00, // version
+                0x05, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -1067,6 +1128,10 @@ mod tests {
                 0x09, 0x00, 0x00, 0x00, // seam serial
                 0x05, 0x00, 0x00, 0x00, // attention serial
                 0x06, 0x00, 0x00, 0x00, // panels mask
+                0x03, 0x00, 0x00, 0x00, // drop serial
+                0x01, 0x00, 0x00, 0x00, // drop state — over
+                0xfe, 0xff, 0xff, 0xff, // drop x — -2, two's complement
+                0xf0, 0x00, 0x00, 0x00, // drop y — 240
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames

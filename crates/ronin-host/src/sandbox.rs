@@ -1338,6 +1338,74 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **THE NOTES A PLUGIN EMITTED REACH THE CALLER'S BLOCK** —
+    /// TASK-088B.
+    ///
+    /// ▶ **This is the consumer end of a four-stage pipeline that had none.**
+    /// The plugin writes its notes, the host drains them, the wire carries
+    /// them — and until this was gated, nothing asserted that the last hop
+    /// happened at all. ⚠ `write_response` is the only place a sandbox's answer
+    /// becomes the caller's `events_out`: delete the loop and the audio still
+    /// arrives, every existing test stays green, and an arpeggiator plugin's
+    /// notes vanish.
+    #[test]
+    fn the_notes_a_sandbox_answers_with_reach_the_callers_block() {
+        let mut left = vec![0.0_f32; 4];
+        let mut events_out = crate::device::EventList::new();
+        let mut outputs: Vec<&mut [f32]> = vec![&mut left];
+        let mut block = crate::device::ProcessBlock {
+            frames: 4,
+            inputs: &[],
+            outputs: &mut outputs,
+            events_in: &[],
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+
+        let response = AudioMessage {
+            frames: 4,
+            channels: 1,
+            samples: vec![0.0; 4],
+            events: vec![
+                crate::device::Event::NoteOn {
+                    sample_offset: 3,
+                    channel: 9,
+                    key: 38,
+                    velocity: 0.9,
+                },
+                crate::device::Event::NoteOff {
+                    sample_offset: 100,
+                    channel: 9,
+                    key: 38,
+                    velocity: 0.1,
+                },
+            ],
+            transport: crate::device::TransportInfo::default(),
+            latency_samples: 0,
+        };
+
+        write_response(&response, &mut block);
+
+        assert_eq!(
+            events_out.as_slice(),
+            &[
+                crate::device::Event::NoteOn {
+                    sample_offset: 3,
+                    channel: 9,
+                    key: 38,
+                    velocity: 0.9,
+                },
+                crate::device::Event::NoteOff {
+                    sample_offset: 100,
+                    channel: 9,
+                    key: 38,
+                    velocity: 0.1,
+                },
+            ],
+            "the sandbox's notes were dropped on the floor"
+        );
+    }
+
     /// A CONTROL HALF WITHOUT ITS VOICE ANSWERS SILENCE, NOT NOISE.
     ///
     /// `None` is not a failure: the plugin IS being processed, on the audio

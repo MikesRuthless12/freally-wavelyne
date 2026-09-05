@@ -47,7 +47,8 @@
     "reading": "Đang đọc các thiết bị âm thanh…",
     "reasons": {
       "exclusiveAsked": "bạn đã yêu cầu — các ứng dụng khác im lặng",
-      "exclusiveNotBuilt": "bạn đã yêu cầu, nhưng Ronin chưa mở được luồng độc quyền",
+      "exclusiveNotBuilt": "máy này không mở được luồng độc quyền, nên thiết bị vẫn dùng chung",
+      "exclusiveOpened": "luồng đã mở ở chế độ độc quyền — các ứng dụng khác im lặng",
       "lowLatencyNotBuilt": "máy này không mở được luồng độ trễ thấp, nên thiết bị vẫn dùng chung",
       "lowLatencyOffered": "trình điều khiển cung cấp chu kỳ đủ nhỏ",
       "lowLatencyOpened": "luồng đã mở ở chu kỳ này",
@@ -583,7 +584,13 @@
     "dropHere": "Thả một thiết bị vào đây",
     "empty": "Chưa có gì trên track này. Thêm plugin từ trình duyệt tệp.",
     "expand": "Mở rộng",
+    "faces": {
+      "gainReduction": "Giảm gain",
+      "stereoField": "Trường stereo"
+    },
     "foundByName": "Khớp theo tên và nhà sản xuất thay vì theo mã định danh.",
+    "group": "Nhóm",
+    "groupCollapse": "Thu gọn nhóm này",
     "groups": {
       "audio": "Hiệu ứng",
       "instrument": "Nhạc cụ",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} mẫu · {{ms}} ms",
     "locate": "Tìm…",
     "missing": "{{name}} không có trên máy này. Mọi thiết lập của bạn vẫn còn.",
+    "newGroup": "Nhóm mới",
     "noControls": "Thiết bị này không có nút điều khiển.",
     "noEditor": "Thiết bị này không có cửa sổ riêng.",
     "noTrack": "Chọn một track để xem thiết bị của nó.",
     "open": "Mở",
+    "pickForGroup": "Chọn thiết bị này cho một nhóm",
     "rack": "Giá thiết bị",
     "recipe": "Công thức",
     "recipeApply_one": "Chuyển {{count}} núm điều khiển",
@@ -610,7 +619,10 @@
     "reload": "Tải lại",
     "reloadWhy": "Khởi động lại plugin, giữ nguyên mọi thiết lập của bạn.",
     "remove": "Gỡ bỏ",
-    "removeWhy": "Lấy thiết bị ra khỏi track. Một lần hoàn tác đưa nó về cùng mọi thiết lập của bạn."
+    "removeWhy": "Lấy thiết bị ra khỏi track. Một lần hoàn tác đưa nó về cùng mọi thiết lập của bạn.",
+    "switchOff": "Tắt",
+    "switchOn": "Bật",
+    "ungroup": "Bỏ nhóm"
   },
   "editor": {
     "addCcLane": "Thêm làn",

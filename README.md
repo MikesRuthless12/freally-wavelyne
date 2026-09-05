@@ -222,8 +222,13 @@ nothing anybody can switch off.
   and a whole rack saved as a file that still loads on a machine missing one of
   its plugins
 - Audio recording and MIDI keyboard input on Windows, macOS and Linux
-- A File Explorer with a full-width waveform preview strip, drag MIDI onto MIDI
-  tracks and audio onto audio tracks
+- A File Explorer with a full-width waveform preview strip, and **drag a file
+  straight out of Explorer or Finder onto the timeline** — MIDI onto MIDI
+  tracks, audio onto audio tracks, the wrong kind refused rather than silently
+  given a lane of its own
+- **A face per device.** A compressor shows what it is taking off; an equaliser
+  shows its response — and devices you group together carry **one** switch for
+  the whole group
 
 **The room**
 - Up to four producers, peer to peer, no account and no server

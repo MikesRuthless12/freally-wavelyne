@@ -627,6 +627,94 @@
 
 /* ⚠ A state, not an animation — § 3.6, "no motion on the audio-critical
    readouts". */
+/* ⛔⛔ **A PRODUCER-DEFINED GROUP'S HEADER** — TASK-102.
+ *
+ * ▶ Owner, 2026-09-04: *"collapse them by their groups"*, and *"just one dot
+ * that fills and is hollow when it is on and off for the entire group."*
+ *
+ * ⚠ It is a bar rather than a box around the cards: a border that had to wrap
+ * a run would fight the drop targets that live between them. */
+/* ⚠ The tick that picks a card for a group — TASK-102. It sits with the card
+   rather than on it, so a rack with nothing selected shows a column of quiet
+   boxes rather than a control on every device. */
+.ronin-device-pick {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-end: var(--space-1);
+}
+
+.ronin-device-groupbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  margin-block-start: var(--space-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⚠ **A switched-off group says so on the whole header**, not only on its dot
+   — the run below it is silent, and one small hollow circle is a thin way to
+   say that about five devices. */
+.ronin-device-groupbar[data-on='false'] .ronin-device-groupname {
+  color: var(--color-text-3);
+  text-decoration: line-through;
+}
+
+.ronin-device-groupname {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ronin-device-groupfold,
+.ronin-device-groupundo {
+  font-size: var(--text-micro);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-2);
+  cursor: pointer;
+  padding: 0 var(--space-1);
+}
+
+/* ⛔⛔ **THE ON/OFF DOT ON A DEVICE CARD** — owner instruction, 2026-09-04:
+ * *"a purple dot that is filled in when it is on and if you click it, that it
+ * turns it off and is a hollow purple circle."*
+ *
+ * ⚠ **Filled against hollow, and the same purple both ways.** A dot that
+ * changed colour would be saying two things at once; the fill is the state and
+ * the ring is what makes the off state still readable at a glance. ⛔ The colour
+ * is `--color-primary`, which has a light-theme twin — never a raw hex. */
+.ronin-device-power {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  padding: 0;
+  cursor: pointer;
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary);
+}
+
+.ronin-device-power[data-on='false'] {
+  /* ⚠ Hollow, not grey: the device is still THERE and still compensated —
+     see `devices.bypassWhy`. A greyed dot would read as missing. */
+  background: transparent;
+}
+
+/* ⚠ The focus ring is the shell's, so keyboard focus looks the same on a dot
+   as on every other control. */
+.ronin-device-power:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .ronin-device-dot {
   inline-size: 0.5rem;
   block-size: 0.5rem;
@@ -708,6 +796,91 @@
  * zero line is emphasised — a producer reads "flat" off that line and nothing
  * else on the panel tells them where it is.
  */
+/* ⛔⛔ **THE FACES A DEVICE CAN DECLARE** — TASK-101.
+ *
+ * ▶ Owner, 2026-09-04: *"you cannot have the same type of UI card for every
+ * Audio Effect/MIDI effect."* Each device declares a `Face`; `DeviceFace.tsx`
+ * draws it; these are what the two measured ones look like.
+ *
+ * ⚠ **Every colour and every size is a token**, so the same face is right in
+ * black/white/purple and white/black/purple — and so a rack layout can change
+ * what *compact* means without touching a component. */
+.ronin-face {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  justify-items: center;
+}
+
+/* ⚠ The reduction bar grows DOWNWARDS from the top, because that is the
+   direction a compressor's gain moves — a bar that grew up would read as
+   output. */
+.ronin-face-meter {
+  width: 100%;
+  height: 4rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  position: relative;
+}
+
+.ronin-face-meter-fill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  background: var(--color-primary);
+  opacity: 0.65;
+}
+
+/* ⛔ **The number beside the picture**, in the mono face, for the reason the
+   preview player's readout is: a value that changes as you watch must not make
+   the line beside it dance. */
+.ronin-face-readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+/* ⚠ The stereo scale reads −1 at the left and +1 at the right, with the
+   centre marked — a needle with no scale is a position with no meaning. */
+.ronin-face-scale {
+  width: 100%;
+  height: 1.5rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  position: relative;
+}
+
+/* ⚠ The two faces name themselves so a stylesheet can tell them apart even
+   though they share the outer `.ronin-face` box. */
+.ronin-face-reduction {
+  inline-size: 100%;
+}
+
+.ronin-face-stereo {
+  inline-size: 100%;
+}
+
+.ronin-face-needle {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--color-primary);
+  transform: translateX(-1px);
+}
+
+/* ⛔ **The width a device asked for** — `Face::width`. ⚠ A device that named
+   its own width in pixels would break the rack the first time a token moved. */
+.ronin-device[data-width='compact'] {
+  max-width: 18rem;
+}
+
+.ronin-device[data-width='wide'] {
+  max-width: 44rem;
+}
+
 .ronin-device-curve {
   margin: 0 0 var(--space-3);
   display: grid;

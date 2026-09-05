@@ -3777,6 +3777,327 @@ fn place_recording(
 /// ⛔ **MIDI onto MIDI, audio onto audio.** A drop of the wrong kind is refused
 /// with a sentence rather than silently creating a track — that rule is
 /// TASK-049's and it is enforced here, where the track's kind is known.
+/// ⛔⛔ **WHAT IS BEING DRAGGED OVER THE WINDOW RIGHT NOW** — TASK-049.
+///
+/// ⛔ **The paths live here and never cross to the page.** They come from the
+/// operating system's own drop event, which is what makes them trustworthy —
+/// the same argument the native picker makes, arrived at from the other
+/// direction. The page is told the file *names* and what kind they are, decides
+/// which track and which tick, and asks for the import by nothing but those two
+/// numbers. ▶ `no_command_opens_a_path_from_the_page.rs` is the gate that
+/// records why this shape and not the obvious one.
+#[derive(Default)]
+struct Dropping {
+    inside: Mutex<PendingDrop>,
+}
+
+/// The drag in flight, if there is one.
+#[derive(Default)]
+struct PendingDrop {
+    /// ⛔ Which window it is over — the arrangement is detachable, see
+    /// [`ronin_app::drop::DropOffer`].
+    window: String,
+    /// The files themselves. ⚠ Emptied when the drag leaves or lands.
+    paths: Vec<std::path::PathBuf>,
+}
+
+/// ⛔ **A bound against a hostile drag, not a product rule.**
+///
+/// ⚠ Nothing stops somebody selecting an entire sample library and dropping it
+/// on the arrangement, and each file is a full decode. The same distinction
+/// `MAX_ROOTS_CARRIED` and `smf::MAX_NOTES` carry: this is untrusted input
+/// arriving from outside the process.
+const MAX_DROPPED_FILES: usize = 64;
+
+/// ⛔ **Publishes the drag on the meter snapshot.**
+///
+/// ⚠ **On the snapshot rather than as an event, and it is not a preference.** A
+/// Tauri event needs `core:event:allow-listen` — this product's first capability
+/// grant — and the position has to arrive at frame rate, which `invoke` cannot
+/// do: it is a queue, and under load the replies land late and in a batch. That
+/// is the same argument the playhead makes. See `ronin_audio::meter::Signals`.
+fn publish_drag(
+    app: &tauri::AppHandle,
+    state: u32,
+    position: Option<(i32, i32)>,
+    fresh_files: bool,
+) {
+    let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) else {
+        return;
+    };
+    let Ok(mut signals) = project.signals.lock() else {
+        return;
+    };
+    signals.drop_state = state;
+    if let Some((x, y)) = position {
+        signals.drop_x = x;
+        signals.drop_y = y;
+    }
+    // ⛔ **The serial moves when WHAT is dragged changes, never when it moves.**
+    // A drag crossing the window is sixty position changes a second; the page
+    // must not ask the seam anything about those. See `Signals::drop_serial`.
+    if fresh_files {
+        signals.drop_serial = signals.drop_serial.wrapping_add(1);
+    }
+}
+
+/// Where the pointer is, in CSS pixels, from an event in physical ones.
+///
+/// ⛔ **Converted here because the window knows its scale factor and the page
+/// only knows its own guess.** A drop on a 150 % display would otherwise land a
+/// third of the way down the arrangement from where the producer let go — and
+/// would be exactly right on a 100 % one, which is the machine it was built on.
+#[allow(clippy::cast_possible_truncation)]
+fn css_position(window: &tauri::Window, position: tauri::PhysicalPosition<f64>) -> (i32, i32) {
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let scale = if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    };
+    (
+        (position.x / scale).round() as i32,
+        (position.y / scale).round() as i32,
+    )
+}
+
+/// ⛔ **Remembers what a drag is carrying, and tells every window.**
+fn hold_drag(window: &tauri::Window, paths: Vec<std::path::PathBuf>, at: (i32, i32), state: u32) {
+    let app = window.app_handle().clone();
+    if let Some(dropping) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Dropping>(&app) {
+        if let Ok(mut held) = dropping.inside.lock() {
+            held.window = window.label().to_owned();
+            held.paths = paths;
+        }
+    }
+    publish_drag(&app, state, Some(at), true);
+}
+
+/// ⛔ **Takes the drag the operating system is carrying** — TASK-049.
+///
+/// ⚠ It answers the file NAMES and their kinds, never the paths. See
+/// [`Dropping`].
+#[tauri::command]
+fn drop_candidates(dropping: tauri::State<'_, Dropping>) -> ronin_app::drop::DropOffer {
+    let Ok(held) = dropping.inside.lock() else {
+        return ronin_app::drop::DropOffer::default();
+    };
+    ronin_app::drop::DropOffer {
+        window: held.window.clone(),
+        files: held
+            .paths
+            .iter()
+            .map(|path| {
+                let name = path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                ronin_app::drop::DropCandidate {
+                    kind: ronin_app::drop::kind_of(&name),
+                    name,
+                }
+            })
+            .collect(),
+    }
+}
+
+/// ⛔⛔ **LANDS THE DROPPED FILES ON A TRACK, OR ON A NEW ONE** — TASK-049.
+///
+/// ⛔ **It takes no path**, for the reason `arrangement_import` takes none: a
+/// path from the page is persisted into `AudioSource.path` and reopened on every
+/// draw. What the page supplies is a track and a tick, both of which it is the
+/// only thing that knows — the arrangement's scroll, zoom and row layout live in
+/// the webview and Rust cannot turn a pointer position into a lane.
+///
+/// ⚠ **`track: None` means empty ground**, which creates a track of the file's
+/// own kind named after it — the roadmap's rule, and the one place a drop may
+/// add a track.
+///
+/// ⚠ **`async`, so the window does not freeze.** Each file is a full decode:
+/// `peaks::scan` reads the whole thing, and a synchronous command runs on the UI
+/// thread.
+#[tauri::command(async)]
+fn arrangement_drop(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    dropping: tauri::State<'_, Dropping>,
+    track: Option<String>,
+    start_tick: u64,
+) -> Result<Option<ronin_app::SeamState>, String> {
+    // ⛔⛔ **ONLY A RELEASE LANDS ANYTHING** — found by the security review.
+    //
+    // ⚠ `Dropping` is filled on `Enter` as well as on `Drop`, because the page
+    // needs the file names to draw a target while the button is still down. This
+    // command used to land whatever was in there, so a call made mid-hover would
+    // have imported files the producer had not let go of.
+    if let Some(app) = project.app.get() {
+        let dropped = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app)
+            .and_then(|held| held.signals.lock().ok().map(|signals| signals.drop_state))
+            == Some(ronin_audio::meter::drop_state::DROPPED);
+        if !dropped {
+            return Ok(None);
+        }
+    }
+
+    // ⛔ **The paths are TAKEN, not read.** A second press cannot land the same
+    // files twice, and nothing is left in memory after the drop it belonged to.
+    let paths = {
+        let mut held = dropping
+            .inside
+            .lock()
+            .map_err(|_| "the drag is in an unknown state".to_owned())?;
+        held.window = String::new();
+        std::mem::take(&mut held.paths)
+    };
+    if let Some(app) = project.app.get() {
+        publish_drag(app, ronin_audio::meter::drop_state::NONE, None, true);
+    }
+
+    if paths.is_empty() {
+        // ⚠ Not an error: a drop the producer aborted, or one this window did
+        // not own, is a change of mind rather than a failure.
+        return Ok(None);
+    }
+    if paths.len() > MAX_DROPPED_FILES {
+        return Err(format!(
+            "that is {} files at once — Ronin imports up to {MAX_DROPPED_FILES} in one drop",
+            paths.len()
+        ));
+    }
+
+    let mut landings = Vec::with_capacity(paths.len());
+    for path in &paths {
+        landings.push(landing_for(path)?);
+    }
+
+    let onto = match track {
+        Some(id) => ronin_app::drop::Onto::Track(parse_track(&id)?),
+        None => ronin_app::drop::Onto::NewTrack,
+    };
+
+    let gesture = with_session(&project, |session| {
+        ronin_app::drop::plan(session.project(), &landings, onto, start_tick)
+    })?
+    .map_err(|refusal| refusal.message())?;
+
+    commit(&project, gesture)?;
+
+    // ⚠ The peaks are held straight away, so a dropped clip draws its waveform
+    // on the frame it appears rather than after a second read of the same file.
+    // The same thing `place_recording` does with a take.
+    if let Ok(mut cache) = audio.peaks.lock() {
+        for path in &paths {
+            if cache.get(path).is_none() {
+                if let Ok(peaks) = ronin_explorer::peaks::scan(path) {
+                    cache.insert(path, peaks);
+                }
+            }
+        }
+    }
+
+    seam_state(&audio, &project).map(Some)
+}
+
+/// ⛔⛔ **THROWS AWAY A DROP THE PAGE WOULD NOT TAKE** — TASK-049.
+///
+/// ⚠ **Found by the security review.** A drop the page refuses — a `.mid` on an
+/// audio lane — used to leave the operating system's paths resident in
+/// `Dropping` with the state still `DROPPED`, and the page's own latch re-armed
+/// on every frame. A later scroll or track change that put an *accepting* lane
+/// under the same coordinates would then land those files with no new gesture.
+///
+/// ▶ **So a taken drop is always resolved**: [`arrangement_drop`] lands it, or
+/// this discards it. The state machine has no third arm.
+#[tauri::command]
+fn drop_dismiss(project: tauri::State<'_, Project>, dropping: tauri::State<'_, Dropping>) {
+    if let Ok(mut held) = dropping.inside.lock() {
+        held.paths.clear();
+        held.window = String::new();
+    }
+    if let Some(app) = project.app.get() {
+        publish_drag(app, ronin_audio::meter::drop_state::NONE, None, true);
+    }
+}
+
+/// ⛔ **Reads one dropped file into something the planner can place.**
+///
+/// ⚠ **The decode is here and the placement is in `ronin-app`**, so the rules
+/// about what may land where can be tested without a file on a disk.
+fn landing_for(path: &std::path::Path) -> Result<ronin_app::drop::Landing, String> {
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_else(|| name.clone());
+
+    match ronin_app::drop::kind_of(&name) {
+        ronin_app::drop::DropKind::Audio => {
+            // ⛔ The scan is the validation: a file this build cannot read
+            // errors with a sentence naming what it is, and nothing is
+            // committed.
+            let peaks = ronin_explorer::peaks::scan(path).map_err(|error| error.to_string())?;
+            // ⛔ **A file that ends early is refused rather than imported
+            // wrong** — `place_recording`'s rule, and for its reason: `scan`
+            // answers with no `sha256` at all when a chunk claims more bytes
+            // than the file holds, so every truncated import would share one
+            // all-zero content address.
+            if peaks.truncated {
+                return Err(format!(
+                    "{name} ends before its own header says it should — repair it before importing"
+                ));
+            }
+            let seconds = if peaks.sample_rate == 0 {
+                0.0
+            } else {
+                #[allow(clippy::cast_precision_loss)]
+                {
+                    peaks.frames as f64 / f64::from(peaks.sample_rate)
+                }
+            };
+            let mut sha256 = [0_u8; 32];
+            for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
+                *slot = *byte;
+            }
+            Ok(ronin_app::drop::Landing::Audio {
+                source: Box::new(ronin_project::AudioSource {
+                    id: ronin_project::AudioSourceId::new(),
+                    name: stem,
+                    path: Some(path.to_string_lossy().into_owned()),
+                    embedded: false,
+                    channels: peaks.channels,
+                    sample_rate: peaks.sample_rate,
+                    frames: peaks.frames,
+                    peaks_chunk: None,
+                    sha256,
+                }),
+                seconds,
+            })
+        }
+        ronin_app::drop::DropKind::Midi => {
+            let bytes = std::fs::read(path).map_err(|error| format!("{name}: {error}"))?;
+            // ⚠ **`ronin_explorer::smf` is the ONE reader**, the same one the
+            // browser previews a `.mid` with. Two readers of one format is two
+            // answers about the same file.
+            let midi = ronin_explorer::smf::read(&bytes)
+                .map_err(|_| format!("{name} is not a MIDI file Ronin can read"))?;
+            if midi.notes.is_empty() {
+                return Err(format!("{name} has no notes in it"));
+            }
+            Ok(ronin_app::drop::Landing::Midi {
+                name: stem,
+                seconds: midi.seconds,
+                notes: midi.notes,
+            })
+        }
+        ronin_app::drop::DropKind::Unknown => Err(format!(
+            "Ronin does not import {name} — a drop takes .wav and .mid"
+        )),
+    }
+}
+
 #[tauri::command]
 /// ⛔ **It takes no path, for the reason `project_save_as` takes none.**
 ///
@@ -4473,6 +4794,134 @@ fn plugins_rescan(plugins: tauri::State<'_, Plugins>) -> ronin_app::plugins::Plu
             }
         });
     plugins.scan.state()
+}
+
+/// ⛔⛔ **GROUP THESE DEVICES TOGETHER** — TASK-102.
+///
+/// ▶ **Owner, 2026-09-04:** *"you need to be able to group them together, save
+/// the groups, delete them, add an effect to a group, etc., collapse them by
+/// their groups, etc., just like Ableton."*
+///
+/// ⚠ **The members end up contiguous**, moved in the same operation, because a
+/// group scattered through a chain would switch off two devices with something
+/// else between them that is still on. See `ronin_project::groups`.
+#[tauri::command]
+fn device_group(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    devices: Vec<String>,
+    name: String,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let ids = devices
+        .iter()
+        .map(|text| parse_device(text))
+        .collect::<Result<Vec<_>, _>>()?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::group_devices(session.project(), track_id, &ids, &name)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// ⛔ **Take a group apart**, leaving its devices where they are.
+#[tauri::command]
+fn device_ungroup(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    group: u32,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::ungroup(session.project(), track_id, group)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// ⛔⛔ **THE GROUP'S ONE DOT** — owner, 2026-09-04: *"when you group the
+/// effects/plugins together that it's just one dot that fills and is hollow when
+/// it is on and off for the entire group."*
+///
+/// ⚠ **It writes the GROUP's switch and never the members'**, so a producer who
+/// switches a group off and on again gets back the one device inside it they had
+/// bypassed on purpose.
+#[tauri::command]
+fn device_group_enabled(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    group: u32,
+    enabled: bool,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::set_group_enabled(session.project(), track_id, group, enabled)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// Fold a group, or unfold it — *"collapse them by their groups"*.
+#[tauri::command]
+fn device_group_collapsed(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    group: u32,
+    collapsed: bool,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::set_group_collapsed(session.project(), track_id, group, collapsed)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// Rename a group.
+#[tauri::command]
+fn device_group_rename(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    group: u32,
+    name: String,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::rename_group(session.project(), track_id, group, &name)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// ⛔ **Put a device already on the track into a group** — *"add an effect to a
+/// group"*. ⚠ It moves to the end of the group's run, because a group is
+/// contiguous.
+#[tauri::command]
+fn device_group_add(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+    group: u32,
+) -> Result<ronin_app::SeamState, String> {
+    let track_id = parse_track(&track)?;
+    let device_id = parse_device(&device)?;
+    let gesture = with_session(&project, |session| {
+        ronin_project::groups::add_to_group(session.project(), track_id, device_id, group)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
 }
 
 /// ⛔ **Add one of the user's own folders, through the OPERATING SYSTEM's own
@@ -6070,6 +6519,8 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(audio)
+        // ⛔ The drag in flight — TASK-049. See `Dropping`.
+        .manage(Dropping::default())
         .manage(project)
         // ⛔ **The plugin scan, restored from disk.** A producer who scanned
         // four hundred plugins last week must not wait for it again on launch —
@@ -6288,6 +6739,15 @@ fn main() {
             session_rewind,
             session_branch,
             arrangement_import,
+            drop_candidates,
+            drop_dismiss,
+            device_group,
+            device_ungroup,
+            device_group_enabled,
+            device_group_collapsed,
+            device_group_rename,
+            device_group_add,
+            arrangement_drop,
             record_arm,
             record_start,
             record_stop,
@@ -6368,6 +6828,73 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // ⛔⛔ **A DRAG OF FILES IS THE ONLY WAY THE PAGE CAN LEARN
+            // ABOUT ONE** — TASK-049. Tauri owns the drop (`dragDropEnabled`
+            // defaults on) and the webview never sees it, which is why the
+            // version of this feature that shipped in Phase 4 could not fire.
+            //
+            // ⚠ **`Over` moves the position and NOTHING ELSE.** It arrives at
+            // pointer rate; bumping the serial here would make the page ask the
+            // seam what is being dragged sixty times a second for an answer that
+            // cannot have changed.
+            if let tauri::WindowEvent::DragDrop(drag) = event {
+                match drag {
+                    tauri::DragDropEvent::Enter { paths, position } => {
+                        let at = css_position(window, *position);
+                        hold_drag(
+                            window,
+                            paths.clone(),
+                            at,
+                            ronin_audio::meter::drop_state::OVER,
+                        );
+                    }
+                    tauri::DragDropEvent::Over { position } => {
+                        let at = css_position(window, *position);
+                        publish_drag(
+                            &window.app_handle().clone(),
+                            ronin_audio::meter::drop_state::OVER,
+                            Some(at),
+                            false,
+                        );
+                    }
+                    tauri::DragDropEvent::Drop { paths, position } => {
+                        // ⛔ **The paths arrive AGAIN on the drop**, and these are
+                        // the ones that count: a drag can gain or lose files
+                        // between entering the window and being released.
+                        let at = css_position(window, *position);
+                        hold_drag(
+                            window,
+                            paths.clone(),
+                            at,
+                            ronin_audio::meter::drop_state::DROPPED,
+                        );
+                    }
+                    // ⚠ `Leave` fires when the drag goes out of the window AND
+                    // just before a `Drop` on some platforms — so it must not
+                    // clear what a drop has just stored. It clears only while
+                    // nothing has been released.
+                    _ => {
+                        let app = window.app_handle().clone();
+                        let dropped =
+                            <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(&app)
+                                .and_then(|project| {
+                                    project.signals.lock().ok().map(|held| held.drop_state)
+                                })
+                                == Some(ronin_audio::meter::drop_state::DROPPED);
+                        if !dropped {
+                            if let Some(dropping) =
+                                <tauri::AppHandle as tauri::Manager<_>>::try_state::<Dropping>(&app)
+                            {
+                                if let Ok(mut held) = dropping.inside.lock() {
+                                    held.paths.clear();
+                                    held.window = String::new();
+                                }
+                            }
+                            publish_drag(&app, ronin_audio::meter::drop_state::NONE, None, true);
+                        }
+                    }
+                }
+            }
             // ⛔ Saved on the way out, not on every move. A DAW window is
             // dragged continuously during a resize and writing the file on each
             // frame is hundreds of writes a second on the same four numbers.

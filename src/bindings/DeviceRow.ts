@@ -26,6 +26,18 @@ canHear: boolean,
  */
 needsSample: boolean, 
 /**
+ * ⛔⛔ **WHAT IT CONSUMES AND PRODUCES** — `note`, `instrument` or
+ * `audio`, TASK-103D.
+ *
+ * ⚠ **On the row because a DRAG needs it.** Which gaps in the rack will
+ * take a device is § 2.4a's rule, answered in Rust and carried on the
+ * rack's `drops` — and a drag from the browser has to name the domain to
+ * ask that question at all. ⛔ Without it the page would have to guess
+ * from the category it happens to be looking at, which is a second answer
+ * to a question `chain::fits_track_kind` already answers.
+ */
+domain: string, 
+/**
  * ⛔⛔ **WHETHER ITS PITCH CAN BE MODULATED.**
  *
  * ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app

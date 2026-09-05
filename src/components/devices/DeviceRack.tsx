@@ -36,8 +36,12 @@ import {
   removeDevice,
   saveChainPreset,
   setDeviceEnabled,
+  groupDevices,
   setDeviceParam,
+  setGroupCollapsed,
+  setGroupEnabled,
   setRackCollapsed,
+  ungroupDevices,
   useRack,
 } from '../../state/plugins';
 import { useMixer } from '../../state/seam';
@@ -90,6 +94,24 @@ export function DeviceRack() {
     // Leaving it open would draw one track's device over another's rack.
     closeDevicePanel();
   }, [track]);
+
+  /**
+   * ⛔⛔ **WHICH CARDS ARE PICKED FOR GROUPING** — TASK-102.
+   *
+   * ▶ Owner, 2026-09-04: *"you need to be able to group them together."* A
+   * group has to be MADE by somebody, and without a gesture the whole feature
+   * would be a mechanism with no caller — which is this project's signature
+   * defect, fourteen instances deep.
+   *
+   * ⚠ **Local to the rack, not in the store.** A tick against a card is
+   * ephemeral: it means *"I am about to group these"*, and a producer who
+   * switches track and comes back has finished that thought.
+   *
+   * ⛔ **Declared above the `track === null` return.** A hook after an early
+   * return is a hook called conditionally, and React's order rule is not
+   * advice — ESLint caught it here.
+   */
+  const [picking, setPicking] = useState<readonly string[]>([]);
 
   if (track === null) {
     return (
@@ -151,6 +173,22 @@ export function DeviceRack() {
             onRecall={() => recallChainPreset(track)}
           />
         )}
+        {/* ⛔⛔ **MAKE A GROUP OF WHAT IS TICKED** — TASK-102.
+            ⚠ **Only once two are ticked**, because a group of one is not a
+            group — `ronin_project::groups` refuses it, and a button that can
+            only fail is one this project does not draw. */}
+        {picking.length > 1 ? (
+          <button
+            type="button"
+            data-testid="rack-group"
+            onClick={() => {
+              void groupDevices(track, picking, t('devices.newGroup'));
+              setPicking([]);
+            }}
+          >
+            {t('devices.group')}
+          </button>
+        ) : null}
         {view.cards.length > 0 ? (
           <button
             type="button"
@@ -205,6 +243,69 @@ export function DeviceRack() {
                 domain change since the card above?" is the whole rule. A stored
                 grouping would be a second opinion about a structure the chain
                 already guarantees — and one that could disagree with it. */}
+            {/* ⛔⛔ **THE PRODUCER'S OWN GROUP, WITH ITS ONE DOT** — TASK-102.
+
+                ▶ Owner, 2026-09-04: *"when you group the effects/plugins
+                together that it's just one dot that fills and is hollow when it
+                is on and off for the entire group."*
+
+                ⚠ **Drawn where the RUN starts**, which is the first card
+                carrying this group id — the backend keeps a group's members
+                contiguous for exactly this reason, and sorts the groups into
+                chain order so a header cannot appear above somebody else's
+                devices. */}
+            {card.group !== null && view.cards[index - 1]?.group !== card.group
+              ? (() => {
+                  const group = view.groups.find((held) => held.id === card.group);
+                  return group === undefined ? null : (
+                    <div
+                      className="ronin-device-groupbar"
+                      data-testid={`device-groupbar-${group.id}`}
+                      data-on={group.enabled ? 'true' : 'false'}
+                    >
+                      {/* ⛔ **ONE dot for the whole group.** It writes the
+                          group's own switch and never the members', so
+                          switching a group off and on again gives back the one
+                          device inside it the producer had bypassed. */}
+                      <button
+                        type="button"
+                        className="ronin-device-power"
+                        data-testid={`group-power-${group.id}`}
+                        data-on={group.enabled ? 'true' : 'false'}
+                        aria-pressed={group.enabled}
+                        aria-label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+                        title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+                        onClick={() => void setGroupEnabled(track, group.id, !group.enabled)}
+                      />
+                      <button
+                        type="button"
+                        className="ronin-device-groupfold"
+                        data-testid={`group-fold-${group.id}`}
+                        aria-expanded={!group.collapsed}
+                        aria-label={t('devices.groupCollapse')}
+                        title={t('devices.groupCollapse')}
+                        onClick={() => void setGroupCollapsed(track, group.id, !group.collapsed)}
+                      >
+                        {group.collapsed ? '\u203a' : '\u2039'}
+                      </button>
+                      <span
+                        className="ronin-device-groupname"
+                        data-testid={`group-name-${group.id}`}
+                      >
+                        {group.name}
+                      </span>
+                      <button
+                        type="button"
+                        className="ronin-device-groupundo"
+                        data-testid={`group-ungroup-${group.id}`}
+                        onClick={() => void ungroupDevices(track, group.id)}
+                      >
+                        {t('devices.ungroup')}
+                      </button>
+                    </div>
+                  );
+                })()
+              : null}
             {view.cards[index - 1]?.domain !== card.domain ? (
               <h4
                 className="ronin-device-group"
@@ -214,37 +315,62 @@ export function DeviceRack() {
                 {t(`devices.groups.${card.domain}`)}
               </h4>
             ) : null}
-            <DeviceCardView
-              card={card}
-              index={index}
-              reorder={reorder}
-              dragging={dragging === card.id || over === card.id}
-              onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
-              onRemove={(id) => void removeDevice(track, id)}
-              // ⛔ **`Open` means two different things and the device decides
-              //     which.** One of Ronin's own opens its panel in the rack;
-              //     a hosted plugin opens its OWN window, because that window
-              //     is the vendor's and drawing our own controls over it would
-              //     be a second opinion about the plugin's state.
-              onOpenEditor={(id) => {
-                if (card.badge === 'STOCK') {
-                  if (panelFor === id) {
-                    closeDevicePanel();
-                  } else {
-                    void openDevicePanel(track, id);
-                  }
-                } else {
-                  void openDeviceEditor(track, id);
-                }
-              }}
-              onReload={(id) => void reloadDevice(track, id)}
-              onLocate={(id) => void locateDevice(track, id)}
-              // ⚠ **The same call the open panel makes.** A knob on the card and
-              // the same knob on the panel move one value through one door —
-              // `setDeviceParam` — rather than two paths that could clamp or
-              // undo differently.
-              onParam={(id, at, value) => void setDeviceParam(track, id, at, value)}
-            />
+            {/* ⛔ **A folded group hides its DEVICES and keeps its header** —
+                *"collapse them by their groups"*. ⚠ The card is not rendered at
+                all rather than hidden with CSS: a rack of forty devices folded
+                into four groups should cost four headers, not forty cards. */}
+            {view.groups.some((held) => held.id === card.group && held.collapsed) ? null : (
+              <>
+                {/* ⛔ **The tick that picks a card for a group.** ⚠ A real
+                checkbox with a label: it is a state a screen reader has to be
+                able to read, and § 9 forbids meaning by appearance alone. */}
+                <label className="ronin-device-pick" data-testid={`device-pick-${card.id}`}>
+                  <input
+                    type="checkbox"
+                    checked={picking.includes(card.id)}
+                    aria-label={t('devices.pickForGroup')}
+                    onChange={(event) => {
+                      setPicking((held) =>
+                        event.target.checked
+                          ? [...held, card.id]
+                          : held.filter((id) => id !== card.id),
+                      );
+                    }}
+                  />
+                </label>
+                <DeviceCardView
+                  card={card}
+                  index={index}
+                  reorder={reorder}
+                  dragging={dragging === card.id || over === card.id}
+                  onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
+                  onRemove={(id) => void removeDevice(track, id)}
+                  // ⛔ **`Open` means two different things and the device decides
+                  //     which.** One of Ronin's own opens its panel in the rack;
+                  //     a hosted plugin opens its OWN window, because that window
+                  //     is the vendor's and drawing our own controls over it would
+                  //     be a second opinion about the plugin's state.
+                  onOpenEditor={(id) => {
+                    if (card.badge === 'STOCK') {
+                      if (panelFor === id) {
+                        closeDevicePanel();
+                      } else {
+                        void openDevicePanel(track, id);
+                      }
+                    } else {
+                      void openDeviceEditor(track, id);
+                    }
+                  }}
+                  onReload={(id) => void reloadDevice(track, id)}
+                  onLocate={(id) => void locateDevice(track, id)}
+                  // ⚠ **The same call the open panel makes.** A knob on the card and
+                  // the same knob on the panel move one value through one door —
+                  // `setDeviceParam` — rather than two paths that could clamp or
+                  // undo differently.
+                  onParam={(id, at, value) => void setDeviceParam(track, id, at, value)}
+                />
+              </>
+            )}
             {/* ⛔ **The panel, under the card it belongs to.** One at a time —
                 see `RackStore.panel` for why. */}
             {panel !== undefined && panelFor === card.id ? (

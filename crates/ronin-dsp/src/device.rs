@@ -475,6 +475,15 @@ pub struct DeviceSpec {
     pub category: Category,
     /// How much of it is built.
     pub status: Status,
+    /// ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101, and the owner's rule:
+    /// *"you cannot have the same type of UI card for every Audio
+    /// Effect/MIDI effect."*
+    ///
+    /// ⚠ **Declared here rather than decided by the front end**, because the
+    /// answer depends on what the DSP measures — a device whose face said
+    /// *gain reduction* while its code measured none would be an animation.
+    /// See [`crate::face::Face`].
+    pub face: crate::face::Face,
     /// Its controls, **in panel order** — § 3.4, *"the Controls column of every
     /// spec row is the layout."*
     // ⚠ `as` rather than `type`: `#[ts(type = "...")]` writes the text and

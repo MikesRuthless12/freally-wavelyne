@@ -94,6 +94,9 @@ function armed(pitchMod = true): ArmedPanel {
         param('macro_drive', 'Drive'),
         param('macro_pitch', 'Pitch Mod'),
       ],
+      // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+      // asserting about a device that does not exist.
+      face: { visual: 'none', width: 'normal', headline: 3 },
       curve: [],
       reductionDb: null,
       correlation: null,

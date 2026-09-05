@@ -558,6 +558,7 @@ mod tests {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: 0,
         }

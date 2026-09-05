@@ -47,7 +47,8 @@
     "reading": "Lettura dei dispositivi audio…",
     "reasons": {
       "exclusiveAsked": "l'hai chiesto: le altre applicazioni restano mute",
-      "exclusiveNotBuilt": "l'hai chiesto, ma Ronin non può ancora aprire un flusso esclusivo",
+      "exclusiveNotBuilt": "questa macchina non ha aperto un flusso esclusivo, il dispositivo resta condiviso",
+      "exclusiveOpened": "il flusso si è aperto in esclusiva — le altre applicazioni sono mute",
       "lowLatencyNotBuilt": "questo computer non ha aperto un flusso a bassa latenza, il dispositivo resta condiviso",
       "lowLatencyOffered": "il driver offre un periodo abbastanza breve",
       "lowLatencyOpened": "il flusso si è aperto con questo periodo",
@@ -583,7 +584,13 @@
     "dropHere": "Rilascia qui un dispositivo",
     "empty": "Ancora niente su questa traccia. Aggiungi un plug-in dall’esploratore file.",
     "expand": "Espandi",
+    "faces": {
+      "gainReduction": "Riduzione di guadagno",
+      "stereoField": "Campo stereo"
+    },
     "foundByName": "Abbinato per nome e produttore anziché per identificativo.",
+    "group": "Raggruppa",
+    "groupCollapse": "Comprimi questo gruppo",
     "groups": {
       "audio": "Effetti",
       "instrument": "Strumento",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} campioni · {{ms}} ms",
     "locate": "Individua…",
     "missing": "{{name}} non è su questa macchina. Tutte le tue impostazioni sono ancora qui.",
+    "newGroup": "Nuovo gruppo",
     "noControls": "Questo dispositivo non ha comandi.",
     "noEditor": "Questo dispositivo non ha una finestra propria.",
     "noTrack": "Seleziona una traccia per vedere i suoi dispositivi.",
     "open": "Apri",
+    "pickForGroup": "Scegli questo dispositivo per un gruppo",
     "rack": "Rack dei dispositivi",
     "recipe": "Ricetta",
     "recipeApply_one": "Sposta {{count}} controlli",
@@ -610,7 +619,10 @@
     "reload": "Ricarica",
     "reloadWhy": "Riavvia il plug-in mantenendo tutte le impostazioni.",
     "remove": "Rimuovi",
-    "removeWhy": "Toglie il dispositivo dalla traccia. Un annulla lo riporta con tutte le impostazioni."
+    "removeWhy": "Toglie il dispositivo dalla traccia. Un annulla lo riporta con tutte le impostazioni.",
+    "switchOff": "Spegni",
+    "switchOn": "Accendi",
+    "ungroup": "Separa"
   },
   "editor": {
     "addCcLane": "Aggiungi corsia",

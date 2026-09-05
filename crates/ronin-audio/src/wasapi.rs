@@ -37,7 +37,7 @@
 #![allow(unsafe_code)]
 
 #[cfg(target_os = "windows")]
-pub use windows_impl::{acquire, Acquired, LowLatencyStream};
+pub use windows_impl::{acquire, acquire_exclusive, aligned_period, Acquired, LowLatencyStream};
 
 /// ⛔ **What a render thread hands back**: interleaved `f32`, `frames ×
 /// channels`.
@@ -109,6 +109,15 @@ impl std::error::Error for LowLatencyError {}
 /// # Errors
 /// Always [`LowLatencyError::NotWindows`].
 #[cfg(not(target_os = "windows"))]
+pub fn acquire_exclusive(_device_name: &str, _channels: u16) -> Result<Acquired, LowLatencyError> {
+    Err(LowLatencyError::NotWindows)
+}
+
+/// ⛔ **Windows only** — see [`acquire_exclusive`].
+///
+/// # Errors
+/// Always [`LowLatencyError::NotWindows`].
+#[cfg(not(target_os = "windows"))]
 pub fn acquire(_device_name: &str, _channels: u16) -> Result<Acquired, LowLatencyError> {
     Err(LowLatencyError::NotWindows)
 }
@@ -176,8 +185,12 @@ mod windows_impl {
     use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
     use windows::Win32::Media::Audio::{
         eRender, IAudioClient3, IAudioRenderClient, IMMDeviceEnumerator, MMDeviceEnumerator,
-        AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE, WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
+        AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE,
+        WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
     };
+    // ⛔ **The one error code the exclusive path must recognise rather than
+    // report** — see `open_exclusive`.
+    use windows::Win32::Media::Audio::AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED;
     use windows::Win32::Media::Multimedia::{
         KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, WAVE_FORMAT_IEEE_FLOAT,
     };
@@ -696,6 +709,283 @@ mod windows_impl {
         Ok((period, buffer_frames, SendHandle(event)))
     }
 
+    /// ⛔⛔ **HOLD AN EXCLUSIVE STREAM OPEN — TASK-097B.**
+    ///
+    /// ▶ **The rung ASIO cannot beat and cannot share.** The application owns
+    /// the endpoint, Windows' mix path is bypassed entirely, and the round trip
+    /// lands in the same 3–10 ms envelope a native ASIO driver does on the same
+    /// hardware. ⛔ **Every other application on the machine goes silent while
+    /// it is open**, which is why the ladder puts it *below* the low-latency
+    /// shared rung: fast-and-polite, then fast, then certain.
+    ///
+    /// ⚠ **It is the same `Owned` body the shared path builds**, so
+    /// [`start`] renders it with no idea which mode opened it — one render
+    /// thread, one lifetime, one `Drop`.
+    ///
+    /// # Errors
+    /// See [`LowLatencyError`]. ⚠ **Every one of them is a reason to fall back**,
+    /// never a reason to fail to make a sound.
+    pub fn acquire_exclusive(
+        device_name: &str,
+        channels: u16,
+    ) -> Result<Acquired, LowLatencyError> {
+        // ⚠ **`unsafe` because COM is.** Each pointer comes from the call above
+        // it and is checked before use.
+        let owned = unsafe { activate_exclusive(device_name, channels)? };
+        let (period, rate) = (owned.period, owned.rate);
+        Ok(Acquired {
+            owned,
+            period,
+            rate,
+        })
+    }
+
+    /// ⛔ Find the endpoint by friendly name and open it **exclusively**.
+    unsafe fn activate_exclusive(
+        device_name: &str,
+        channels: u16,
+    ) -> Result<Owned, LowLatencyError> {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+
+        let enumerator: IMMDeviceEnumerator =
+            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let endpoints = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+        let count = endpoints.GetCount()?;
+
+        for index in 0..count {
+            let Ok(endpoint) = endpoints.Item(index) else {
+                continue;
+            };
+            let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
+                continue;
+            };
+            let Ok(value) = store.GetValue(&PKEY_Device_FriendlyName) else {
+                continue;
+            };
+            if value.to_string() != device_name {
+                continue;
+            }
+
+            let client: IAudioClient3 = endpoint
+                .Activate(CLSCTX_ALL, None)
+                .map_err(|_| LowLatencyError::NoAudioClient3)?;
+
+            // ⛔⛔ **THE MIX FORMAT, EVEN THOUGH THIS BYPASSES THE MIXER.**
+            //
+            // ▶ Exclusive mode is not obliged to accept it — the whole point is
+            // that the endpoint is driven directly — but the engine's render
+            // body is built for `cpal`'s `default_output_config`, which on
+            // WASAPI **is** the mix format. Opening at anything else would hand
+            // the mixer a different rate or stride than it was built for. ⚠ So
+            // the format is offered as-is and a refusal is a fallback rather
+            // than a renegotiation: a stream at the wrong stride is worse than
+            // an ordinary shared one.
+            let format = client.GetMixFormat()?;
+
+            let real_channels = (*format).nChannels;
+            if real_channels != channels {
+                CoTaskMemFree(Some(format.cast()));
+                return Err(LowLatencyError::Refused(format!(
+                    "the mix format carries {real_channels} channels and the engine was built \
+                     for {channels}"
+                )));
+            }
+            let rate = (*format).nSamplesPerSec;
+
+            // ⛔ **Freed on every exit, including the failing ones** — the same
+            // leak `/code-review` found on the shared path, which returned past
+            // the free through a `?`.
+            let opened = open_exclusive(&endpoint, client, format, rate);
+            CoTaskMemFree(Some(format.cast()));
+            let (client, period, buffer_frames, event) = opened?;
+
+            let render: IAudioRenderClient = client.GetService()?;
+
+            return Ok(Owned {
+                client,
+                render,
+                event,
+                buffer_frames,
+                channels,
+                period,
+                rate,
+                closes_the_event: true,
+            });
+        }
+
+        Err(LowLatencyError::NoSuchDevice(device_name.to_owned()))
+    }
+
+    /// ⛔ **Initialise the endpoint exclusively, at the smallest period it takes.**
+    ///
+    /// ⛔⛔ **AND THE RE-ALIGNMENT DANCE, WHICH IS NOT OPTIONAL.** A driver may
+    /// refuse a period whose buffer is not a whole number of its own frames and
+    /// answer `AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED`. The documented remedy is to
+    /// ask the refused client how many frames it *would* have allocated, turn
+    /// that back into a duration, and try again — ⚠ **on a NEW client**, because
+    /// an `IAudioClient` that has failed `Initialize` may not be initialised a
+    /// second time. Skipping this is why so many hosts have an interface that
+    /// "does not support exclusive mode" when it does.
+    unsafe fn open_exclusive(
+        endpoint: &windows::Win32::Media::Audio::IMMDevice,
+        client: IAudioClient3,
+        format: *mut WAVEFORMATEX,
+        rate: u32,
+    ) -> Result<(IAudioClient3, u32, u32, SendHandle), LowLatencyError> {
+        // ⛔ **The float guard, and it is the invariant the render copy relies
+        // on**: a frame is `channels × 4` bytes. ⚠ Exclusive endpoints often
+        // prefer 16- or 24-bit integer, and this is where such a device falls
+        // back rather than being handed float samples to read as integers.
+        if !is_ieee_float_32(format) {
+            return Err(LowLatencyError::Refused(
+                "the endpoint's format is not 32-bit float, so exclusive mode would restride it"
+                    .to_owned(),
+            ));
+        }
+
+        // ⛔ **Asked before it is opened.** `IsFormatSupported` in exclusive
+        // mode answers for this exact format and nothing else — there is no
+        // closest match to accept, because accepting one would open a stream the
+        // mixer was not built for.
+        client
+            .IsFormatSupported(AUDCLNT_SHAREMODE_EXCLUSIVE, format, None)
+            .ok()
+            .map_err(|error| {
+                LowLatencyError::Refused(format!(
+                    "this endpoint will not take the mix format exclusively ({error})"
+                ))
+            })?;
+
+        let mut default_period = 0_i64;
+        let mut minimum_period = 0_i64;
+        client.GetDevicePeriod(Some(&mut default_period), Some(&mut minimum_period))?;
+        if minimum_period <= 0 {
+            return Err(LowLatencyError::PeriodRefused {
+                wanted: 0,
+                offered: 0,
+            });
+        }
+
+        // ⚠ **Both durations are the period**, which is what event-driven
+        // exclusive mode requires: the buffer is exactly one period long and the
+        // driver wakes us once per period.
+        match client.Initialize(
+            AUDCLNT_SHAREMODE_EXCLUSIVE,
+            AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+            minimum_period,
+            minimum_period,
+            format,
+            None,
+        ) {
+            Ok(()) => finish_exclusive(client, minimum_period, rate),
+            Err(error) if error.code() == AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED => {
+                // ⛔ **What the driver would have allocated**, from the client
+                // that just refused.
+                let frames = client.GetBufferSize()?;
+                drop(client);
+
+                let aligned = aligned_period(frames, rate);
+                // ⛔ **A fresh client.** The refused one cannot be initialised
+                // again, and reusing it is the mistake that makes this whole
+                // path look unsupported.
+                let second: IAudioClient3 = endpoint
+                    .Activate(CLSCTX_ALL, None)
+                    .map_err(|_| LowLatencyError::NoAudioClient3)?;
+                second
+                    .Initialize(
+                        AUDCLNT_SHAREMODE_EXCLUSIVE,
+                        AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+                        aligned,
+                        aligned,
+                        format,
+                        None,
+                    )
+                    .map_err(|error| {
+                        LowLatencyError::Refused(format!(
+                            "this endpoint refused an aligned exclusive buffer of {frames} frames \
+                             ({error})"
+                        ))
+                    })?;
+                finish_exclusive(second, aligned, rate)
+            }
+            Err(error) => Err(LowLatencyError::Refused(format!(
+                "this endpoint refused an exclusive stream ({error}) — another application may \
+                 already hold it"
+            ))),
+        }
+    }
+
+    /// The event handle and the buffer, once an exclusive `Initialize` has taken.
+    unsafe fn finish_exclusive(
+        client: IAudioClient3,
+        period_100ns: i64,
+        rate: u32,
+    ) -> Result<(IAudioClient3, u32, u32, SendHandle), LowLatencyError> {
+        let event = CreateEventW(None, false, false, None)?;
+        client.SetEventHandle(event)?;
+        let buffer_frames = client.GetBufferSize()?;
+        let _ = period_100ns;
+        // ⚠ **The period is read back as FRAMES from the buffer**, not converted
+        // from the duration that was asked for: in event-driven exclusive mode
+        // the buffer *is* one period, and what the driver allocated is the only
+        // number that is a fact. ⛔ Reporting the requested duration would be
+        // the same class of lie the shared path had — a panel naming a period no
+        // stream is running at.
+        let _ = rate;
+        Ok((client, buffer_frames, buffer_frames, SendHandle(event)))
+    }
+
+    /// ⛔ **A refused buffer size, back as a duration** — the documented
+    /// re-alignment arithmetic.
+    ///
+    /// ⚠ `10000 * 1000 / rate * frames`, rounded, in 100-nanosecond units. It is
+    /// its own function so it can be gated without a sound card: the rounding is
+    /// the part that is easy to get wrong, and a period one tick short is a
+    /// second refusal rather than a stream.
+    #[must_use]
+    pub fn aligned_period(frames: u32, rate: u32) -> i64 {
+        if rate == 0 {
+            return 0;
+        }
+        // ⚠ Integer arithmetic in 100ns units: 10_000_000 of them a second.
+        let ticks = i64::from(frames) * 10_000_000;
+        let rate = i64::from(rate);
+        // ⛔ **Rounded UP, never down.** A duration a tick short asks for fewer
+        // frames than the driver just said it needs, which is the same refusal
+        // again — and the loop is deliberately not a loop.
+        //
+        // ⚠ Written out rather than `div_ceil`, which is unstable on this
+        // toolchain — see `rust-toolchain.toml`.
+        (ticks + rate - 1) / rate
+    }
+
+    /// ⛔ **Whether a `WAVEFORMATEX` is really 32-bit IEEE float.**
+    ///
+    /// ⚠ Lifted out of the shared path so both rungs ask it the same way — the
+    /// guard establishes the invariant `copy_nonoverlapping` relies on, that a
+    /// frame is `channels × 4` bytes. ⛔ It was `&&` once, which let 32-bit
+    /// *integer* PCM through to be read as float: full-scale noise on a
+    /// monitoring path, found by `/security-review` and `/code-review`
+    /// independently.
+    unsafe fn is_ieee_float_32(format: *mut WAVEFORMATEX) -> bool {
+        let float = {
+            let tag = core::ptr::addr_of!((*format).wFormatTag).read_unaligned();
+            let extra = core::ptr::addr_of!((*format).cbSize).read_unaligned();
+            if tag == WAVE_FORMAT_EXTENSIBLE {
+                extra >= 22
+                    && core::ptr::addr_of!((*format.cast::<WAVEFORMATEXTENSIBLE>()).SubFormat)
+                        .read_unaligned()
+                        == KSDATAFORMAT_SUBTYPE_IEEE_FLOAT
+            } else {
+                tag == WAVE_FORMAT_IEEE_FLOAT as u16
+            }
+        };
+        let bits = core::ptr::addr_of!((*format).wBitsPerSample).read_unaligned();
+        let align = core::ptr::addr_of!((*format).nBlockAlign).read_unaligned();
+        let lanes = core::ptr::addr_of!((*format).nChannels).read_unaligned();
+        float && bits == 32 && usize::from(align) == usize::from(lanes) * 4
+    }
+
     impl LowLatencyStream {
         /// ⛔ **The period it runs at**, in frames. ⚠ What was granted, not what
         /// was asked for.
@@ -745,6 +1035,52 @@ mod windows_impl {
             unsafe {
                 let _ = CloseHandle(self.waker.0);
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod exclusive_tests {
+        use super::aligned_period;
+
+        /// ⛔⛔ **THE RE-ALIGNMENT ARITHMETIC, WHICH IS THE WHOLE RETRY.**
+        ///
+        /// ▶ A driver that refuses an unaligned exclusive buffer answers
+        /// `AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED` and expects to be asked again
+        /// with the duration of the frame count it *would* have allocated. ⚠ Get
+        /// the rounding wrong by one tick and the second attempt is refused
+        /// exactly like the first — which is why so many hosts report that an
+        /// interface "does not support exclusive mode" when it does.
+        #[test]
+        fn a_refused_buffer_becomes_a_duration_that_covers_it() {
+            // 480 frames at 48 kHz is 10 ms, which is 100 000 ticks of 100 ns.
+            assert_eq!(aligned_period(480, 48_000), 100_000);
+            // 1024 frames at 44.1 kHz does not divide evenly.
+            let ticks = aligned_period(1_024, 44_100);
+            let exact = 1_024_f64 * 10_000_000.0 / 44_100.0;
+            assert!(
+                (ticks as f64) >= exact,
+                "{ticks} ticks is short of the {exact} the driver asked for"
+            );
+            assert!(
+                (ticks as f64) < exact + 1.0,
+                "{ticks} ticks overshoots by more than one tick"
+            );
+        }
+
+        /// ⛔ **Rounded UP, never down.** A duration a tick short asks for fewer
+        /// frames than the driver just said it needs.
+        #[test]
+        fn a_period_that_does_not_divide_evenly_rounds_up() {
+            // 1 frame at 3 Hz is 3 333 333.33 ticks.
+            assert_eq!(aligned_period(1, 3), 3_333_334);
+        }
+
+        /// ⚠ **A rate of zero is answered, not divided by.** It cannot happen
+        /// through `open_exclusive` — the format carries the rate — and a
+        /// division here would be a panic on the thread that opens the device.
+        #[test]
+        fn a_rate_of_zero_is_answered_rather_than_divided_by() {
+            assert_eq!(aligned_period(480, 0), 0);
         }
     }
 }

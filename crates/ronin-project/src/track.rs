@@ -179,6 +179,57 @@ impl PluginIdentity {
     }
 }
 
+/// ⛔⛔ **A PRODUCER-DEFINED GROUP OF DEVICES** — TASK-102.
+///
+/// ▶ **Owner, 2026-09-04:** *"you need to be able to group them together, save
+/// the groups, delete them, add an effect to a group, etc., collapse them by
+/// their groups, etc., just like Ableton"*, and — on the dot — *"when you group
+/// the effects/plugins together that it's just one dot that fills and is hollow
+/// when it is on and off for the entire group."*
+///
+/// # ⛔ Why membership and not nesting
+///
+/// Ableton's rack is a device that CONTAINS devices, and modelling it that way
+/// here would nest [`DeviceChain`] inside itself. ⚠ That breaks four things at
+/// once: the chain is `#[serde(transparent)]` over its `Vec`, the render order
+/// becomes a tree walk four pieces of code have to agree about, `Note*
+/// Instrument? Audio*` has to be re-derived across levels, and **a `.ronin`
+/// written by this build would not open on one that does not know groups** —
+/// which the roadmap names as a format break.
+///
+/// ▶ **So a group is a NAME over a contiguous run of the flat chain.** Every
+/// device carries [`Device::group`]; the run is what the rack draws a header
+/// over. An older build reads the devices in the same order, in the same chain,
+/// and simply does not draw the header — the music is identical.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DeviceGroup {
+    /// Its identity, unique within the track.
+    pub id: DeviceGroupId,
+    /// What the producer called it.
+    pub name: String,
+    /// ⛔⛔ **ONE SWITCH FOR THE WHOLE GROUP** — the owner's dot.
+    ///
+    /// ⚠ **It does not touch the members' own switches.** A producer who
+    /// switches a group off and on again gets back exactly what they had,
+    /// including the one device inside it they had bypassed on purpose — which
+    /// a bulk write over the members would have destroyed.
+    pub enabled: bool,
+    /// Whether the rack draws it folded. ⚠ A view state that lives in the
+    /// project because *"collapse them by their groups"* is a property of the
+    /// arrangement a producer built, not of the window they built it in.
+    pub collapsed: bool,
+}
+
+/// A group's identity within one track's chain.
+///
+/// ⚠ **A plain number rather than a `Ulid`.** It is unique within one chain and
+/// meaningless outside it, it is written into every member device, and a group
+/// is created by a producer pressing a button rather than by two machines
+/// agreeing — see `crate::id` for where the opposite argument applies.
+pub type DeviceGroupId = u32;
+
 /// One device in a chain.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -229,6 +280,14 @@ pub struct Device {
     /// producer has just added actually is.
     #[serde(default)]
     pub samples: Vec<Option<AudioSourceId>>,
+    /// ⛔⛔ **WHICH PRODUCER-DEFINED GROUP THIS DEVICE IS IN** — TASK-102.
+    ///
+    /// ⚠ **`serde(default)`, so every project written before this loads** — and
+    /// so every project written after it opens on a build that has never heard
+    /// of a group. `None` is a device that is in none, which is what every
+    /// device in every existing `.ronin` is. See [`DeviceGroup`].
+    #[serde(default)]
+    pub group: Option<DeviceGroupId>,
     /// Which preset it is showing, when it knows.
     pub preset_name: Option<String>,
     /// How much delay it introduces, for graph-wide compensation.
@@ -399,6 +458,15 @@ pub struct Track {
     pub parent_id: Option<TrackId>,
     /// Its devices, in render order.
     pub chain: DeviceChain,
+    /// ⛔⛔ **THE GROUPS OVER THAT CHAIN** — TASK-102.
+    ///
+    /// ⚠ **Beside the chain rather than inside it**, because `DeviceChain` is
+    /// `#[serde(transparent)]` over its `Vec` and a second field there would
+    /// change the shape of every `.ronin` ever written. ⚠ `serde(default)`, so
+    /// an older build opens a project with groups in it and a newer build opens
+    /// one without.
+    #[serde(default)]
+    pub device_groups: Vec<DeviceGroup>,
     /// Where it takes input from.
     pub input: InputRouting,
     /// Where it sends output.
@@ -520,6 +588,9 @@ impl Track {
             height: DEFAULT_TRACK_HEIGHT,
             parent_id: None,
             chain: DeviceChain::default(),
+            // ⚠ A new track has no groups, which is what every track in every
+            // project written before TASK-102 also has.
+            device_groups: Vec::new(),
             input: InputRouting::default(),
             output: OutputRouting::default(),
             sends: Vec::new(),
@@ -704,6 +775,7 @@ mod tests {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: 0,
         }
@@ -732,6 +804,7 @@ mod tests {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: 0,
         };

@@ -381,6 +381,15 @@ pub struct DeviceCard {
     pub found_by_name: bool,
     /// Whether it can show a window of its own.
     pub has_editor: bool,
+    /// ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101, declared by the device
+    /// itself. ⚠ A hosted plugin has no spec and gets [`Face::default`], which
+    /// is a plain face: Ronin knows nothing about a stranger's controls, and
+    /// inventing a picture for one would be drawing an animation.
+    pub face: ronin_dsp::face::Face,
+    /// ⛔ **Which producer-defined group it is in** — TASK-102, or `None`.
+    /// ⚠ The rack draws one header over each run; see `ronin_project::groups`.
+    #[ts(type = "number | null")]
+    pub group: Option<u32>,
     /// ⛔⛔ **THE CONTROLS THE CARD ITSELF CARRIES.**
     ///
     /// ▶ Owner instruction, 2026-09-02: *"ensure that they have any 'knobs'
@@ -480,6 +489,12 @@ pub struct RackView {
     /// ⚠ **Collapsed past a few devices.** A rack of twelve at full height is a
     /// scroll, and the thing a producer looks at the rack *for* is the order.
     pub collapsed: bool,
+    /// ⛔⛔ **THE PRODUCER'S OWN GROUPS OVER THIS CHAIN** — TASK-102.
+    ///
+    /// ⚠ In CHAIN order, which is the order the headers are drawn in. ⛔ Empty
+    /// for every project written before this and for every track nobody has
+    /// grouped anything on — which is most of them.
+    pub groups: Vec<ronin_project::track::DeviceGroup>,
     /// ⛔ **Which gaps will take which kind of device, and why not.**
     ///
     /// ⚠ Carried with the rack rather than asked for per drag: a drag reports a
@@ -503,6 +518,18 @@ pub fn rack(project: &Project, track: TrackId, index: &PluginIndex, sample_rate:
         .iter()
         .map(|device| card(device, index, sample_rate))
         .collect();
+    // ⚠ **In CHAIN order, not in the order they were made.** The rack draws a
+    // header where a run starts, so a list in creation order would put the
+    // second group's header above the first group's devices.
+    let mut groups: Vec<ronin_project::track::DeviceGroup> = found.device_groups.clone();
+    groups.sort_by_key(|group| {
+        found
+            .chain
+            .devices
+            .iter()
+            .position(|device| device.group == Some(group.id))
+            .unwrap_or(usize::MAX)
+    });
     let total: u64 = found
         .chain
         .devices
@@ -532,6 +559,7 @@ pub fn rack(project: &Project, track: TrackId, index: &PluginIndex, sample_rate:
         total_latency_samples: total_samples,
         total_latency_ms: milliseconds(total_samples, sample_rate),
         cards,
+        groups,
         drops,
     }
 }
@@ -562,6 +590,8 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
     };
     DeviceCard {
         knobs: card_knobs(device),
+        face: card_face(device),
+        group: device.group,
         id: device.id,
         name: device_name(&device.kind),
         vendor: device_vendor(&device.kind),
@@ -584,6 +614,26 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
 /// response curve, which costs microseconds and is fine for one open panel; a
 /// rack of twelve cards would pay it twelve times on every refresh. A knob needs
 /// only its range, its taper and its value, and all three are already here.
+/// ⛔⛔ **THE FACE A DEVICE DECLARED** — TASK-101.
+///
+/// ⚠ **The same two-step `card_knobs` makes**: the 248 factory instruments are
+/// not device specs — they resolve through `secretarium` onto `Crucible`'s — and
+/// a lookup that asked `registry::find` alone came back empty for every one of
+/// them. ▶ That defect cost 248 cards their knobs once already.
+fn card_face(device: &Device) -> ronin_dsp::face::Face {
+    let DeviceKind::Stock { type_id } = &device.kind else {
+        // ⚠ A hosted plugin's controls are its own; Ronin has no picture of them
+        // and says so with a plain face rather than guessing at one.
+        return ronin_dsp::face::Face::default();
+    };
+    ronin_dsp::registry::find(type_id)
+        .or_else(|| {
+            ronin_dsp::secretarium::find(type_id)
+                .and_then(|_| ronin_dsp::registry::find("crucible"))
+        })
+        .map_or_else(ronin_dsp::face::Face::default, |spec| spec.face)
+}
+
 fn card_knobs(device: &Device) -> Vec<CardKnob> {
     let DeviceKind::Stock { type_id } = &device.kind else {
         return Vec::new();
@@ -605,11 +655,17 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     let Some(spec) = spec else {
         return Vec::new();
     };
+    // ⛔⛔ **HOW MANY IS THE DEVICE'S OWN DECLARATION** — TASK-101, and it is
+    // the difference between a Limiter's card showing its threshold and showing
+    // whatever happened to be third in its list. ⚠ Bounded by `CARD_KNOBS` all
+    // the same: `headline` is a claim about layout, and a card that filled a
+    // rack row with eleven knobs would be a claim about the rack.
+    let headline = usize::from(spec.face.headline).min(CARD_KNOBS);
     spec.params
         .iter()
         .enumerate()
         .filter(|(_, param)| param.choices.is_empty())
-        .take(CARD_KNOBS)
+        .take(headline)
         .map(|(index, param)| {
             // ⚠ A device whose parameters were never written reads its defaults,
             // which is what a device a producer has not touched actually is.
@@ -724,6 +780,9 @@ pub const fn domain_name(domain: Domain) -> &'static str {
 pub fn device_from(descriptor: &ronin_host::device::DeviceDescriptor) -> Device {
     Device {
         id: DeviceId::new(),
+        // ⚠ A plugin the producer has just dropped is in no group — TASK-102.
+        // It joins one by being grouped, which is a separate gesture.
+        group: None,
         kind: match descriptor.format {
             PluginFormat::Vst3 => DeviceKind::Vst3 {
                 identity: descriptor.identity.clone(),
@@ -1202,6 +1261,7 @@ mod tests {
             params: Vec::new(),
             samples: Vec::new(),
             preset_name: None,
+            group: None,
             latency_samples: latency,
         }
     }

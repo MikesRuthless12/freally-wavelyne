@@ -86,11 +86,44 @@ export function DeviceCardView({
       data-enabled={card.enabled ? 'true' : 'false'}
       data-missing={card.missing ? 'true' : 'false'}
       data-hosted={card.badge === 'STOCK' ? 'false' : 'true'}
+      /* ⛔⛔ **THE WIDTH THIS DEVICE DECLARED** — TASK-101.
+        ▶ Owner, 2026-09-04: *"you cannot have the same type of UI card for
+        every Audio Effect/MIDI effect."* An analyser and a note effect are not
+        the same size, and this is the half of it a CARD can honour: the picture
+        belongs on the panel, where the measurement actually flows.
+        ⚠ **Which knobs reach the card is the other half**, and it is decided in
+        Rust by `Face::headline` — a Limiter's threshold rather than whatever
+        happened to be third in its list. */
+      data-width={card.face.width}
       data-dragging={dragging ? 'true' : 'false'}
       {...dragMember(reorder.group, card.id)}
       onPointerDown={(event) => startPointerDrag(event, card.id, reorder)}
     >
       <div className="ronin-device-card-head">
+        {/* ⛔⛔ **THE ON/OFF DOT** — owner instruction, 2026-09-04: *"a purple
+            dot that is filled in when it is on and if you click it, that it
+            turns it off and is a hollow purple circle."*
+
+          ⚠ **It is the same act as Bypass, not a second one.** Two controls that
+          both switch a device off would be two answers to one question — this
+          calls `onBypass` exactly as the button below does, and both read
+          `card.enabled`. ▶ Build Philosophy § 5.
+
+          ⛔ **A real `<button>` with `aria-pressed`, never a styled `<span>`.**
+          The state is filled-against-hollow, which is a shape a screen reader
+          cannot see; the pressed state and the label are what say it out loud.
+          ⚠ And it is drawn for a hosted plugin too — a VST 3 is switched off the
+          same way Ronin's own devices are. */}
+        <button
+          type="button"
+          className="ronin-device-power"
+          data-testid={`device-power-${card.id}`}
+          data-on={card.enabled ? 'true' : 'false'}
+          aria-pressed={card.enabled}
+          aria-label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          title={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          onClick={() => onBypass(card.id, !card.enabled)}
+        />
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
             eighteen catalogues. */}

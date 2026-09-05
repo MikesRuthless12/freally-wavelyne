@@ -57,6 +57,9 @@ function panelOf(params: readonly PanelParam[]): DevicePanelView {
     params: [...params],
     // ⚠ A compressor draws no frequency curve — see `DeviceCurve`, which is
     // explicit that an empty curve and a flat one are different claims.
+    // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+    // asserting about a device that does not exist.
+    face: { visual: 'none', width: 'normal', headline: 3 },
     curve: [],
     reductionDb: 0,
     correlation: null,

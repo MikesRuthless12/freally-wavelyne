@@ -261,7 +261,15 @@ describe('the transport', () => {
       act(() => {
         publishSnapshot({
           overflowed: false,
-          signals: { seam: 0, attention: 0, panels: 0 },
+          signals: {
+            seam: 0,
+            attention: 0,
+            panels: 0,
+            dropSerial: 0,
+            dropState: 0,
+            dropX: 0,
+            dropY: 0,
+          },
           channels: [],
           transport: {
             position: beat * PPQ * SUBTICKS_PER_TICK,
@@ -314,7 +322,15 @@ describe('the transport', () => {
       act(() => {
         publishSnapshot({
           overflowed: false,
-          signals: { seam: 0, attention: 0, panels: 0 },
+          signals: {
+            seam: 0,
+            attention: 0,
+            panels: 0,
+            dropSerial: 0,
+            dropState: 0,
+            dropX: 0,
+            dropY: 0,
+          },
           channels: [],
           transport: {
             position: 0,

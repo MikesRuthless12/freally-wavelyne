@@ -47,7 +47,8 @@
     "reading": "オーディオデバイスを読み込んでいます…",
     "reasons": {
       "exclusiveAsked": "あなたが要求しました — 他のアプリは無音になります",
-      "exclusiveNotBuilt": "あなたが要求しましたが、Ronin はまだ排他ストリームを開けません",
+      "exclusiveNotBuilt": "このマシンでは排他ストリームが開かなかったため、デバイスは共有のままです",
+      "exclusiveOpened": "排他モードでストリームが開きました — 他のアプリは無音です",
       "lowLatencyNotBuilt": "この環境では低レイテンシーのストリームを開けなかったため、デバイスは共有のままです",
       "lowLatencyOffered": "ドライバーが十分に小さい周期を提供しています",
       "lowLatencyOpened": "このピリオドでストリームが開きました",
@@ -583,7 +584,13 @@
     "dropHere": "ここにデバイスをドロップ",
     "empty": "このトラックにはまだ何もありません。ファイルエクスプローラーからプラグインを追加してください。",
     "expand": "展開",
+    "faces": {
+      "gainReduction": "ゲインリダクション",
+      "stereoField": "ステレオフィールド"
+    },
     "foundByName": "ID ではなく名前とメーカーで照合しました。",
+    "group": "グループ化",
+    "groupCollapse": "このグループを折りたたむ",
     "groups": {
       "audio": "エフェクト",
       "instrument": "インストゥルメント",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} サンプル · {{ms}} ミリ秒",
     "locate": "場所を指定…",
     "missing": "{{name}} はこのマシンにありません。設定はすべて残っています。",
+    "newGroup": "新しいグループ",
     "noControls": "このデバイスにはコントロールがありません。",
     "noEditor": "このデバイスには独自のウィンドウがありません。",
     "noTrack": "デバイスを見るにはトラックを選択してください。",
     "open": "開く",
+    "pickForGroup": "このデバイスをグループに選ぶ",
     "rack": "デバイスラック",
     "recipe": "レシピ",
     "recipeApply_one": "{{count}} 個のコントロールを動かす",
@@ -610,7 +619,10 @@
     "reload": "再読み込み",
     "reloadWhy": "設定を保ったままプラグインを起動し直します。",
     "remove": "削除",
-    "removeWhy": "デバイスをトラックから外します。取り消し一回で設定ごと戻ります。"
+    "removeWhy": "デバイスをトラックから外します。取り消し一回で設定ごと戻ります。",
+    "switchOff": "オフにする",
+    "switchOn": "オンにする",
+    "ungroup": "グループ解除"
   },
   "editor": {
     "addCcLane": "レーンを追加",

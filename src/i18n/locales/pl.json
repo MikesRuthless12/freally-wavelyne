@@ -47,7 +47,8 @@
     "reading": "Odczytywanie urządzeń audio…",
     "reasons": {
       "exclusiveAsked": "poprosiłeś o to — inne programy milkną",
-      "exclusiveNotBuilt": "poprosiłeś o to, ale Ronin nie potrafi jeszcze otworzyć wyłącznego strumienia",
+      "exclusiveNotBuilt": "ta maszyna nie otworzyła strumienia na wyłączność, urządzenie pozostaje współdzielone",
+      "exclusiveOpened": "strumień otwarto na wyłączność — inne programy milczą",
       "lowLatencyNotBuilt": "ta maszyna nie otworzyła strumienia o niskim opóźnieniu, urządzenie pozostaje współdzielone",
       "lowLatencyOffered": "sterownik oferuje dostatecznie krótki okres",
       "lowLatencyOpened": "strumień otworzył się z tym okresem",
@@ -583,7 +584,13 @@
     "dropHere": "Upuść tutaj urządzenie",
     "empty": "Na tej ścieżce nie ma jeszcze niczego. Dodaj wtyczkę z eksploratora plików.",
     "expand": "Rozwiń",
+    "faces": {
+      "gainReduction": "Redukcja wzmocnienia",
+      "stereoField": "Pole stereo"
+    },
     "foundByName": "Dopasowano po nazwie i producencie, nie po identyfikatorze.",
+    "group": "Grupuj",
+    "groupCollapse": "Zwiń tę grupę",
     "groups": {
       "audio": "Efekty",
       "instrument": "Instrument",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} próbek · {{ms}} ms",
     "locate": "Znajdź…",
     "missing": "Nie ma {{name}} na tym komputerze. Wszystkie twoje ustawienia nadal tu są.",
+    "newGroup": "Nowa grupa",
     "noControls": "To urządzenie nie ma regulatorów.",
     "noEditor": "To urządzenie nie ma własnego okna.",
     "noTrack": "Wybierz ścieżkę, aby zobaczyć jej urządzenia.",
     "open": "Otwórz",
+    "pickForGroup": "Wybierz to urządzenie do grupy",
     "rack": "Regał urządzeń",
     "recipe": "Przepis",
     "recipeApply_one": "Przesuń {{count}} regulatorów",
@@ -610,7 +619,10 @@
     "reload": "Wczytaj ponownie",
     "reloadWhy": "Uruchamia wtyczkę od nowa, zachowując wszystkie ustawienia.",
     "remove": "Usuń",
-    "removeWhy": "Zdejmuje urządzenie ze ścieżki. Jedno cofnięcie przywraca je ze wszystkimi ustawieniami."
+    "removeWhy": "Zdejmuje urządzenie ze ścieżki. Jedno cofnięcie przywraca je ze wszystkimi ustawieniami.",
+    "switchOff": "Wyłącz",
+    "switchOn": "Włącz",
+    "ungroup": "Rozgrupuj"
   },
   "editor": {
     "addCcLane": "Dodaj pas",

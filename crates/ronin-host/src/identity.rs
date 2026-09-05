@@ -406,6 +406,7 @@ mod tests {
             state: b"an hour of tweaking".to_vec(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: Some("Cathedral".to_owned()),
             latency_samples: 128,
         };

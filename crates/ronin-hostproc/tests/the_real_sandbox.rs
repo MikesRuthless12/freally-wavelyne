@@ -240,7 +240,30 @@ fn an_audio_message_the_supervisor_writes_is_one_the_sandbox_reads() {
         frames: 16,
         channels: 2,
         samples: (0..32).map(|index| index as f32 * 0.01).collect(),
-        events: Vec::new(),
+        // ⛔⛔ **EVENTS, AND THE LIST USED TO BE EMPTY** — TASK-088B. A codec
+        // test that round-trips no events proves the header and the samples and
+        // says nothing at all about the twenty bytes an event occupies, which
+        // is the half this task exists for: the notes a plugin emits come back
+        // this way and nothing else carries them.
+        events: vec![
+            ronin_host::device::Event::NoteOn {
+                sample_offset: 5,
+                channel: 2,
+                key: 64,
+                velocity: 0.625,
+            },
+            ronin_host::device::Event::NoteOff {
+                sample_offset: 511,
+                channel: 2,
+                key: 64,
+                velocity: 0.25,
+            },
+            ronin_host::device::Event::NoteChoke {
+                sample_offset: 0,
+                channel: 15,
+                key: 127,
+            },
+        ],
         transport: TransportInfo {
             playing: true,
             tempo: 92.5,

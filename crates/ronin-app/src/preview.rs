@@ -662,6 +662,16 @@ pub struct DeviceRow {
     pub can_hear: bool,
     /// Whether it is an instrument that needs a file loaded first.
     pub needs_sample: bool,
+    /// ⛔⛔ **WHAT IT CONSUMES AND PRODUCES** — `note`, `instrument` or
+    /// `audio`, TASK-103D.
+    ///
+    /// ⚠ **On the row because a DRAG needs it.** Which gaps in the rack will
+    /// take a device is § 2.4a's rule, answered in Rust and carried on the
+    /// rack's `drops` — and a drag from the browser has to name the domain to
+    /// ask that question at all. ⛔ Without it the page would have to guess
+    /// from the category it happens to be looking at, which is a second answer
+    /// to a question `chain::fits_track_kind` already answers.
+    pub domain: String,
     /// ⛔⛔ **WHETHER ITS PITCH CAN BE MODULATED.**
     ///
     /// ▶ Owner instruction, 2026-09-02: *"i also want to ensure that this app
@@ -781,6 +791,8 @@ pub fn plugin_rows(
         // the browser is still a catalogue when no lane has focus.
         .filter(|d| lane.is_none_or(|kind| ronin_project::chain::fits_track_kind(kind, d.domain)))
         .map(|d| DeviceRow {
+            // ⚠ The plugin's own answer, which the scan already asked it for.
+            domain: crate::plugins::domain_name(d.domain).to_owned(),
             type_id: d.identity.uid.clone(),
             // ⚠ The collapsed name, so the browser row matches the window that
             // opens from it — see `PluginIdentity::display_name`.
@@ -850,6 +862,10 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         let mut rows: Vec<DeviceRow> = ronin_dsp::secretarium::all()
             .into_iter()
             .map(|i| DeviceRow {
+                // ⚠ Every one of the 248 is an instrument — that is what makes
+                // it one of the 248.
+                domain: crate::plugins::domain_name(ronin_project::track::Domain::Instrument)
+                    .to_owned(),
                 // ⚠ Read before `i.id` is moved out of the instrument.
                 family: i.family.name().to_owned(),
                 roles: crate::tags::roles_of(i.instrument),
@@ -875,6 +891,16 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         .filter(|spec| spec.status == ronin_dsp::device::Status::Built)
         .filter(|spec| place.holds(spec.category))
         .map(|spec| DeviceRow {
+            // ⚠ The device's own declaration, from its spec.
+            // ⚠ **The PROJECT's domain, not the DSP crate's.** They are two
+            // enums with the same three names, and  speaks the
+            // project's — which is the one the chain rule is written in.
+            domain: crate::plugins::domain_name(match spec.domain {
+                ronin_dsp::device::Domain::Note => ronin_project::track::Domain::Note,
+                ronin_dsp::device::Domain::Instrument => ronin_project::track::Domain::Instrument,
+                ronin_dsp::device::Domain::Audio => ronin_project::track::Domain::Audio,
+            })
+            .to_owned(),
             type_id: spec.type_id.to_owned(),
             name: spec.name.to_owned(),
             what_it_is: spec.what_it_is.to_owned(),

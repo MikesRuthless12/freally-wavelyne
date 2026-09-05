@@ -24,6 +24,8 @@ pub mod arrangement;
 pub mod audio;
 pub mod bounce;
 pub mod crash;
+/// ⛔ What a file dragged onto the arrangement becomes — TASK-049.
+pub mod drop;
 pub mod editor;
 pub mod exporting;
 pub mod mixer;

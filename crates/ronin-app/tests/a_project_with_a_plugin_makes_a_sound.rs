@@ -143,6 +143,7 @@ fn a_project_with_a_plugin(latency: u32) -> (Project, TrackId, DeviceId) {
         params: Vec::new(),
         samples: Vec::new(),
         preset_name: None,
+        group: None,
         latency_samples: latency,
     };
     let device_id = device.id;

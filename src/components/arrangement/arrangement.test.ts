@@ -462,6 +462,7 @@ function frame(overrides: Partial<Frame> = {}): Frame {
     drawing: null,
     blade: null,
     recording: null,
+    dropTarget: null,
     ...overrides,
   };
 }

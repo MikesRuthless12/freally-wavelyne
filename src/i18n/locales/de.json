@@ -47,7 +47,8 @@
     "reading": "Audiogeräte werden gelesen …",
     "reasons": {
       "exclusiveAsked": "du hast es verlangt — andere Programme sind stumm",
-      "exclusiveNotBuilt": "du hast es verlangt, aber Ronin kann noch keinen exklusiven Stream öffnen",
+      "exclusiveNotBuilt": "dieser Rechner öffnete keinen exklusiven Stream, das Gerät bleibt geteilt",
+      "exclusiveOpened": "der Stream wurde exklusiv geöffnet — andere Programme sind stumm",
       "lowLatencyNotBuilt": "dieser Rechner ließ keinen Stream mit geringer Latenz zu, das Gerät bleibt geteilt",
       "lowLatencyOffered": "der Treiber bietet eine ausreichend kleine Periode",
       "lowLatencyOpened": "der Stream wurde mit dieser Periode geöffnet",
@@ -583,7 +584,13 @@
     "dropHere": "Gerät hier ablegen",
     "empty": "Auf dieser Spur ist noch nichts. Füge ein Plug-in aus dem Dateibrowser hinzu.",
     "expand": "Ausklappen",
+    "faces": {
+      "gainReduction": "Pegelreduktion",
+      "stereoField": "Stereobild"
+    },
     "foundByName": "Über Name und Hersteller zugeordnet, nicht über die Kennung.",
+    "group": "Gruppieren",
+    "groupCollapse": "Diese Gruppe einklappen",
     "groups": {
       "audio": "Effekte",
       "instrument": "Instrument",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} Samples · {{ms}} ms",
     "locate": "Suchen …",
     "missing": "{{name}} ist auf diesem Rechner nicht vorhanden. Alle deine Einstellungen sind weiterhin da.",
+    "newGroup": "Neue Gruppe",
     "noControls": "Dieses Gerät hat keine Regler.",
     "noEditor": "Dieses Gerät hat kein eigenes Fenster.",
     "noTrack": "Wähle eine Spur, um ihre Geräte zu sehen.",
     "open": "Öffnen",
+    "pickForGroup": "Dieses Gerät für eine Gruppe auswählen",
     "rack": "Geräte-Rack",
     "recipe": "Rezept",
     "recipeApply_one": "{{count}} Regler bewegen",
@@ -610,7 +619,10 @@
     "reload": "Neu laden",
     "reloadWhy": "Startet das Plug-in neu und behält alle Einstellungen.",
     "remove": "Entfernen",
-    "removeWhy": "Nimmt das Gerät von der Spur. Ein Rückgängig holt es mit allen Einstellungen zurück."
+    "removeWhy": "Nimmt das Gerät von der Spur. Ein Rückgängig holt es mit allen Einstellungen zurück.",
+    "switchOff": "Ausschalten",
+    "switchOn": "Einschalten",
+    "ungroup": "Gruppierung aufheben"
   },
   "editor": {
     "addCcLane": "Spur hinzufügen",

@@ -47,7 +47,8 @@
     "reading": "Lecture des périphériques audio…",
     "reasons": {
       "exclusiveAsked": "vous l'avez demandé — les autres applications sont muettes",
-      "exclusiveNotBuilt": "vous l'avez demandé, mais Ronin ne peut pas encore ouvrir un flux exclusif",
+      "exclusiveNotBuilt": "cette machine n'a pas ouvert de flux exclusif, l'appareil reste partagé",
+      "exclusiveOpened": "le flux s'est ouvert en exclusif — les autres applications sont muettes",
       "lowLatencyNotBuilt": "cette machine n'a pas ouvert de flux à faible latence, le périphérique reste partagé",
       "lowLatencyOffered": "le pilote offre une période assez courte",
       "lowLatencyOpened": "le flux s'est ouvert à cette période",
@@ -583,7 +584,13 @@
     "dropHere": "Déposez un appareil ici",
     "empty": "Rien sur cette piste pour l’instant. Ajoutez un module depuis l’explorateur de fichiers.",
     "expand": "Déplier",
+    "faces": {
+      "gainReduction": "Réduction de gain",
+      "stereoField": "Champ stéréo"
+    },
     "foundByName": "Associé par nom et fabricant plutôt que par identifiant.",
+    "group": "Grouper",
+    "groupCollapse": "Replier ce groupe",
     "groups": {
       "audio": "Effets",
       "instrument": "Instrument",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} échantillons · {{ms}} ms",
     "locate": "Localiser…",
     "missing": "{{name}} n’est pas sur cette machine. Tous vos réglages sont toujours là.",
+    "newGroup": "Nouveau groupe",
     "noControls": "Cet appareil n'a aucune commande.",
     "noEditor": "Cet appareil n’a pas de fenêtre à lui.",
     "noTrack": "Sélectionnez une piste pour voir ses appareils.",
     "open": "Ouvrir",
+    "pickForGroup": "Choisir cet appareil pour un groupe",
     "rack": "Rack d’appareils",
     "recipe": "Recette",
     "recipeApply_one": "Déplacer {{count}} réglages",
@@ -610,7 +619,10 @@
     "reload": "Recharger",
     "reloadWhy": "Relance le module en conservant tous vos réglages.",
     "remove": "Retirer",
-    "removeWhy": "Retire l’appareil de la piste. Une annulation le ramène avec tous vos réglages."
+    "removeWhy": "Retire l’appareil de la piste. Une annulation le ramène avec tous vos réglages.",
+    "switchOff": "Éteindre",
+    "switchOn": "Allumer",
+    "ungroup": "Dégrouper"
   },
   "editor": {
     "addCcLane": "Ajouter une piste",

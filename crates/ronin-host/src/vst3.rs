@@ -1905,29 +1905,13 @@ impl Device for Vst3Device {
             }
         }
 
+        // ⛔⛔ **THE PLUGIN'S OWN NOTES, DRAINED** — TASK-088A. ⚠ The
+        // translation is [`note_event_from`] so it can be driven by a test:
+        // this loop needs a live plugin to run at all, and *"correct mechanism,
+        // nothing calling it"* is this project's signature defect.
         for event in self.events_out.events.borrow().iter() {
-            let offset = u32::try_from(event.sampleOffset).unwrap_or(0);
-            if event.r#type == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent) {
-                // SAFETY: the union's discriminant is `type`, which was just
-                // checked.
-                let note = unsafe { event.__field0.noteOn };
-                block.events_out.push(Event::NoteOn {
-                    sample_offset: offset,
-                    channel: note.channel.max(0) as u8,
-                    key: note.pitch.max(0) as u8,
-                    velocity: f64::from(note.velocity),
-                });
-            } else if event.r#type
-                == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent)
-            {
-                // SAFETY: as above.
-                let note = unsafe { event.__field0.noteOff };
-                block.events_out.push(Event::NoteOff {
-                    sample_offset: offset,
-                    channel: note.channel.max(0) as u8,
-                    key: note.pitch.max(0) as u8,
-                    velocity: f64::from(note.velocity),
-                });
+            if let Some(translated) = note_event_from(event) {
+                block.events_out.push(translated);
             }
         }
 
@@ -1942,6 +1926,46 @@ impl Device for Vst3Device {
     fn fault(&self) -> Option<DeviceError> {
         self.fault.clone()
     }
+}
+
+/// ⛔⛔ **ONE VST 3 EVENT, AS RONIN'S WIRE SPELLS IT** — TASK-088A.
+///
+/// ⚠ **Its own function so it can be gated.** The drain that calls it needs a
+/// loaded plugin that actually emits, and this project has hit *"correct
+/// mechanism, nothing calling it"* fourteen times — a translation nothing can
+/// exercise without a real plugin is one more. ▶ CLAP's equivalent is
+/// `clap.rs:850–861`, and **the two hosts must agree**, because the layer above
+/// them cannot tell which is which.
+///
+/// `None` for anything that is not a note: VST 3 carries data, polyphonic
+/// pressure, note expression and chords in the same list, and a host that
+/// guessed at those would put nonsense on a track.
+fn note_event_from(event: &vst3::Steinberg::Vst::Event) -> Option<Event> {
+    // ⚠ **Saturating rather than wrapping.** A negative offset from a plugin
+    // that miscounted must land at the start of the block, not four billion
+    // samples into it.
+    let offset = u32::try_from(event.sampleOffset).unwrap_or(0);
+    if event.r#type == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent) {
+        // SAFETY: the union's discriminant is `type`, which was just checked.
+        let note = unsafe { event.__field0.noteOn };
+        return Some(Event::NoteOn {
+            sample_offset: offset,
+            channel: note.channel.max(0) as u8,
+            key: note.pitch.max(0) as u8,
+            velocity: f64::from(note.velocity),
+        });
+    }
+    if event.r#type == as_uint16(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent) {
+        // SAFETY: as above.
+        let note = unsafe { event.__field0.noteOff };
+        return Some(Event::NoteOff {
+            sample_offset: offset,
+            channel: note.channel.max(0) as u8,
+            key: note.pitch.max(0) as u8,
+            velocity: f64::from(note.velocity),
+        });
+    }
+    None
 }
 
 /// The platform-window type string this platform's editors attach to.
@@ -2098,6 +2122,119 @@ fn arrangement_for(channels: u16) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One VST 3 event of a given type, with a note in its union.
+    ///
+    /// ⚠ `zeroed` and then filled: the struct is a C union with padding, and
+    /// there is no safe constructor for one.
+    fn an_event(
+        kind: vst3::Steinberg::Vst::MediaTypes,
+        offset: i32,
+    ) -> vst3::Steinberg::Vst::Event {
+        // SAFETY: every field is written before it is read, and the union's
+        // discriminant is set to match the arm that is filled in.
+        let mut event: vst3::Steinberg::Vst::Event = unsafe { std::mem::zeroed() };
+        event.r#type = as_uint16(kind);
+        event.sampleOffset = offset;
+        event
+    }
+
+    /// ⛔⛔ **A NOTE THE PLUGIN EMITTED BECOMES A NOTE RONIN CAN ROUTE** —
+    /// TASK-088A.
+    ///
+    /// ▶ This is the half of the pipeline that has no caller until a real
+    /// plugin emits, which is why the translation was lifted out of the drain:
+    /// a mechanism nothing can exercise is how this project has shipped a
+    /// correct feature that did nothing, fourteen times.
+    #[test]
+    fn a_plugins_note_on_crosses_with_its_pitch_channel_and_velocity() {
+        let mut event = an_event(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent, 64);
+        event.__field0.noteOn = vst3::Steinberg::Vst::NoteOnEvent {
+            channel: 3,
+            pitch: 60,
+            tuning: 0.0,
+            velocity: 0.75,
+            length: 0,
+            noteId: -1,
+        };
+
+        let translated = note_event_from(&event).expect("a note-on is a note");
+        assert_eq!(
+            translated,
+            Event::NoteOn {
+                sample_offset: 64,
+                channel: 3,
+                key: 60,
+                velocity: 0.75,
+            }
+        );
+    }
+
+    /// A NOTE-OFF IS A NOTE-OFF, NOT A SECOND NOTE-ON.
+    ///
+    /// ⚠ The two arms read different members of the same union, so a copied
+    /// branch that forgot to change one reads the wrong bytes and every note
+    /// hangs.
+    #[test]
+    fn a_plugins_note_off_crosses_as_a_note_off() {
+        let mut event = an_event(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOffEvent, 8);
+        event.__field0.noteOff = vst3::Steinberg::Vst::NoteOffEvent {
+            channel: 1,
+            pitch: 72,
+            velocity: 0.5,
+            noteId: -1,
+            tuning: 0.0,
+        };
+
+        assert_eq!(
+            note_event_from(&event).expect("a note-off is a note"),
+            Event::NoteOff {
+                sample_offset: 8,
+                channel: 1,
+                key: 72,
+                velocity: 0.5,
+            }
+        );
+    }
+
+    /// ⛔ **ANYTHING THAT IS NOT A NOTE IS DROPPED, NOT GUESSED AT.**
+    ///
+    /// VST 3 carries data, polyphonic pressure, note expression and chords in
+    /// the same list. A host that translated one of those by reading the
+    /// note-on member of the union would put a nonsense pitch on a track.
+    #[test]
+    fn a_data_event_is_not_translated_into_a_note() {
+        let event = an_event(vst3::Steinberg::Vst::Event_::EventTypes_::kDataEvent, 0);
+        assert!(note_event_from(&event).is_none());
+        let chord = an_event(vst3::Steinberg::Vst::Event_::EventTypes_::kChordEvent, 0);
+        assert!(note_event_from(&chord).is_none());
+    }
+
+    /// ⚠ **A NEGATIVE OFFSET LANDS AT THE START OF THE BLOCK.**
+    ///
+    /// A plugin that miscounted would otherwise put the note four billion
+    /// samples into a block of 512.
+    #[test]
+    fn an_offset_before_the_block_is_clamped_rather_than_wrapped() {
+        let mut event = an_event(vst3::Steinberg::Vst::Event_::EventTypes_::kNoteOnEvent, -5);
+        event.__field0.noteOn = vst3::Steinberg::Vst::NoteOnEvent {
+            channel: 0,
+            pitch: 40,
+            tuning: 0.0,
+            velocity: 1.0,
+            length: 0,
+            noteId: -1,
+        };
+        assert_eq!(
+            note_event_from(&event),
+            Some(Event::NoteOn {
+                sample_offset: 0,
+                channel: 0,
+                key: 40,
+                velocity: 1.0,
+            })
+        );
+    }
 
     #[test]
     fn the_platform_window_type_is_this_platforms() {

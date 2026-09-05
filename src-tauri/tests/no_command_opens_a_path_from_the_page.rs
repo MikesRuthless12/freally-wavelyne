@@ -145,6 +145,15 @@ const REACHES_THE_DISK: &[&str] = &[
     // private helper has hidden a disk call from this list, which is the
     // argument for the list rather than against it.
     "listing_for(",
+    // ⛔⛔ **THE THIRD TIME A PRIVATE HELPER HAS HIDDEN A DISK CALL FROM THIS
+    // LIST**, and it was found by the security review rather than by the gate.
+    // `arrangement_drop` (TASK-049) reads every dropped file through
+    // `landing_for`, which calls `peaks::scan` and `fs::read` — so the command's
+    // own body contains no marker. ⚠ It passes today only because this parser's
+    // notion of a command "body" runs to the NEXT command and `landing_for` sits
+    // inside that span; a future command elsewhere in the file that handed a
+    // page-supplied path to it would pass in silence.
+    "landing_for(",
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.

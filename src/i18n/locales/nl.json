@@ -47,7 +47,8 @@
     "reading": "Audioapparaten worden gelezen…",
     "reasons": {
       "exclusiveAsked": "je vroeg erom — andere programma’s zijn stil",
-      "exclusiveNotBuilt": "je vroeg erom, maar Ronin kan nog geen exclusieve stream openen",
+      "exclusiveNotBuilt": "deze machine opende geen exclusieve stream, het apparaat blijft gedeeld",
+      "exclusiveOpened": "de stream is exclusief geopend — andere programma's zijn stil",
       "lowLatencyNotBuilt": "deze machine opende geen stream met lage latentie, het apparaat blijft gedeeld",
       "lowLatencyOffered": "het stuurprogramma biedt een korte genoeg periode",
       "lowLatencyOpened": "de stream is met deze periode geopend",
@@ -583,7 +584,13 @@
     "dropHere": "Laat hier een apparaat los",
     "empty": "Nog niets op dit spoor. Voeg een plug-in toe vanuit de bestandsverkenner.",
     "expand": "Uitklappen",
+    "faces": {
+      "gainReduction": "Gainreductie",
+      "stereoField": "Stereobeeld"
+    },
     "foundByName": "Gekoppeld op naam en maker in plaats van op id.",
+    "group": "Groeperen",
+    "groupCollapse": "Deze groep inklappen",
     "groups": {
       "audio": "Effecten",
       "instrument": "Instrument",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Zoeken…",
     "missing": "{{name}} staat niet op deze machine. Al je instellingen zijn er nog.",
+    "newGroup": "Nieuwe groep",
     "noControls": "Dit apparaat heeft geen regelaars.",
     "noEditor": "Dit apparaat heeft geen eigen venster.",
     "noTrack": "Selecteer een spoor om de apparaten te zien.",
     "open": "Openen",
+    "pickForGroup": "Kies dit apparaat voor een groep",
     "rack": "Apparatenrek",
     "recipe": "Recept",
     "recipeApply_one": "{{count}} regelaars verzetten",
@@ -610,7 +619,10 @@
     "reload": "Opnieuw laden",
     "reloadWhy": "Start de plug-in opnieuw en behoudt al je instellingen.",
     "remove": "Verwijderen",
-    "removeWhy": "Haalt het apparaat van het spoor. Eén keer ongedaan maken brengt het terug met al je instellingen."
+    "removeWhy": "Haalt het apparaat van het spoor. Eén keer ongedaan maken brengt het terug met al je instellingen.",
+    "switchOff": "Uitschakelen",
+    "switchOn": "Inschakelen",
+    "ungroup": "Groep opheffen"
   },
   "editor": {
     "addCcLane": "Baan toevoegen",

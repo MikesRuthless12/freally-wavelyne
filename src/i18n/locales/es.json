@@ -47,7 +47,8 @@
     "reading": "Leyendo los dispositivos de audio…",
     "reasons": {
       "exclusiveAsked": "lo pediste: las demás aplicaciones quedan en silencio",
-      "exclusiveNotBuilt": "lo pediste, pero Ronin aún no puede abrir un flujo exclusivo",
+      "exclusiveNotBuilt": "esta máquina no abrió un flujo exclusivo, así que el dispositivo sigue compartido",
+      "exclusiveOpened": "el flujo se abrió en exclusiva — las demás aplicaciones están en silencio",
       "lowLatencyNotBuilt": "este equipo no abrió un flujo de baja latencia, así que el dispositivo sigue compartido",
       "lowLatencyOffered": "el controlador ofrece un periodo lo bastante pequeño",
       "lowLatencyOpened": "el flujo se abrió con este periodo",
@@ -583,7 +584,13 @@
     "dropHere": "Suelta un dispositivo aquí",
     "empty": "Todavía no hay nada en esta pista. Añade un complemento desde el explorador de archivos.",
     "expand": "Expandir",
+    "faces": {
+      "gainReduction": "Reducción de ganancia",
+      "stereoField": "Campo estéreo"
+    },
     "foundByName": "Emparejado por nombre y fabricante, no por identificador.",
+    "group": "Agrupar",
+    "groupCollapse": "Contraer este grupo",
     "groups": {
       "audio": "Efectos",
       "instrument": "Instrumento",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} muestras · {{ms}} ms",
     "locate": "Localizar…",
     "missing": "{{name}} no está en este equipo. Todo lo que ajustaste sigue aquí.",
+    "newGroup": "Nuevo grupo",
     "noControls": "Este dispositivo no tiene controles.",
     "noEditor": "Este dispositivo no tiene ventana propia.",
     "noTrack": "Selecciona una pista para ver sus dispositivos.",
     "open": "Abrir",
+    "pickForGroup": "Elegir este dispositivo para un grupo",
     "rack": "Rack de dispositivos",
     "recipe": "Receta",
     "recipeApply_one": "Mover {{count}} controles",
@@ -610,7 +619,10 @@
     "reload": "Recargar",
     "reloadWhy": "Vuelve a arrancar el complemento conservando todo lo que habías ajustado.",
     "remove": "Quitar",
-    "removeWhy": "Quita el dispositivo de la pista. Un deshacer lo devuelve con todo lo que habías ajustado."
+    "removeWhy": "Quita el dispositivo de la pista. Un deshacer lo devuelve con todo lo que habías ajustado.",
+    "switchOff": "Apagar",
+    "switchOn": "Encender",
+    "ungroup": "Desagrupar"
   },
   "editor": {
     "addCcLane": "Añadir carril",

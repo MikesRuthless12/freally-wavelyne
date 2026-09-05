@@ -169,6 +169,13 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // reference, so changing one still means a whole-clip write through
     // `apply`. See `GainPoint`.
     "GainPoint",
+    // ⛔ **A producer-defined group of devices** — TASK-102. It rides INSIDE
+    // `Track`, which is on this list, and is reachable only behind a shared
+    // reference — so switching a group off is still a whole-track write through
+    // `apply`, which is what makes it undoable and journalled like every other
+    // change. ⚠ `ronin_project::groups` has no `&mut Project` anywhere in it
+    // for exactly that reason: every one of its functions answers a `Gesture`.
+    "DeviceGroup",
     "Track",
     // ⚠ One voice of a drum kit — a four-field record that rides INSIDE
     // `Track`, which is on this list. Reachable only behind a shared reference,

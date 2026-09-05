@@ -31,7 +31,7 @@ import { Knob } from '../controls/Knob';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
-import { DeviceCurve } from './DeviceCurve';
+import { DeviceFace } from './DeviceFace';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { travelFromValue, valueFromTravel } from './taper';
@@ -136,13 +136,23 @@ export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: Devic
       latencySamples={panel.latencySamples}
       latencyMs={panel.latencyMs}
       testId={`device-panel-${panel.typeId}`}
+      /* ⛔ **The width the DEVICE declared** — TASK-101. An analyser and a
+         note effect are not the same size, and the panel is the one place that
+         can honour that without seventy-five components. */
+      width={panel.face.width}
     >
       {/* ⛔ **The display goes ABOVE the controls**, which is § 3.4's layout:
           where a device has a curve, the picture is the thing a producer looks
           at and the knobs are what they reach for afterwards. ⚠ A device with
           no curve draws nothing at all rather than an empty box — see
           `DeviceCurve`. */}
-      <DeviceCurve curve={panel.curve} name={panel.name} />
+      <DeviceFace
+        face={panel.face}
+        name={panel.name}
+        curve={panel.curve}
+        reductionDb={panel.reductionDb}
+        correlation={panel.correlation}
+      />
       {/* ⛔ **Above the controls and below the picture**, because a recipe is
           about the whole device rather than any one knob. */}
       {recipe !== undefined && <DeviceRecipe {...recipe} />}

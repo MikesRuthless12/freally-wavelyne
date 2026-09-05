@@ -47,7 +47,8 @@
     "reading": "Lendo os dispositivos de áudio…",
     "reasons": {
       "exclusiveAsked": "você pediu — os outros aplicativos ficam mudos",
-      "exclusiveNotBuilt": "você pediu, mas o Ronin ainda não consegue abrir um fluxo exclusivo",
+      "exclusiveNotBuilt": "esta máquina não abriu um fluxo exclusivo, então o dispositivo continua compartilhado",
+      "exclusiveOpened": "o fluxo abriu em modo exclusivo — os outros aplicativos estão em silêncio",
       "lowLatencyNotBuilt": "esta máquina não abriu um fluxo de baixa latência, então o dispositivo continua compartilhado",
       "lowLatencyOffered": "o driver oferece um período pequeno o bastante",
       "lowLatencyOpened": "o fluxo abriu com este período",
@@ -583,7 +584,13 @@
     "dropHere": "Solte um dispositivo aqui",
     "empty": "Ainda não há nada nesta faixa. Adicione um plug-in pelo explorador de arquivos.",
     "expand": "Expandir",
+    "faces": {
+      "gainReduction": "Redução de ganho",
+      "stereoField": "Campo estéreo"
+    },
     "foundByName": "Correspondido por nome e fabricante, não pelo identificador.",
+    "group": "Agrupar",
+    "groupCollapse": "Recolher este grupo",
     "groups": {
       "audio": "Efeitos",
       "instrument": "Instrumento",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} amostras · {{ms}} ms",
     "locate": "Localizar…",
     "missing": "{{name}} não está nesta máquina. Tudo o que você ajustou continua aqui.",
+    "newGroup": "Novo grupo",
     "noControls": "Este dispositivo não tem controles.",
     "noEditor": "Este dispositivo não tem uma janela própria.",
     "noTrack": "Selecione uma faixa para ver seus dispositivos.",
     "open": "Abrir",
+    "pickForGroup": "Escolher este dispositivo para um grupo",
     "rack": "Rack de dispositivos",
     "recipe": "Receita",
     "recipeApply_one": "Mover {{count}} controles",
@@ -610,7 +619,10 @@
     "reload": "Recarregar",
     "reloadWhy": "Inicia o plug-in de novo, mantendo tudo o que você ajustou.",
     "remove": "Remover",
-    "removeWhy": "Tira o dispositivo da faixa. Um desfazer traz tudo de volta como você havia ajustado."
+    "removeWhy": "Tira o dispositivo da faixa. Um desfazer traz tudo de volta como você havia ajustado.",
+    "switchOff": "Desligar",
+    "switchOn": "Ligar",
+    "ungroup": "Desagrupar"
   },
   "editor": {
     "addCcLane": "Adicionar faixa",

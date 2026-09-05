@@ -41,9 +41,11 @@
 //! what [`Status`] exists to prevent.
 //! See [`crate::device::CHANNELS`] and [`crate::device::Block`].
 
+// ⛔ **Every entry in `ALL` declares a face** — TASK-101. See `crate::face`.
 use crate::device::{
     Audition, Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit,
 };
+use crate::face::{Face, Visual};
 use crate::sample::SampleSlot;
 
 /// whetstone's controls, in panel order.
@@ -7553,6 +7555,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: WHETSTONE_PARAMS,
+        face: Face::wide(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -7564,6 +7567,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: HILT_PARAMS,
+        face: Face::showing(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -7575,6 +7579,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: TEMPER_PARAMS,
+        face: Face::showing(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -7586,6 +7591,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: VISE_PARAMS,
+        face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
@@ -7597,6 +7603,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: WELD_PARAMS,
+        face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
@@ -7608,6 +7615,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: STRATA_PARAMS,
+        face: Face::wide(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
@@ -7619,6 +7627,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: PARRY_PARAMS,
+        face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
     },
@@ -7630,6 +7639,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: CEILING_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7641,6 +7651,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SHEAR_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7652,6 +7663,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: PEEN_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7663,6 +7675,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: QUENCH_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7674,6 +7687,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: TRIODE_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7685,6 +7699,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: OXIDE_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7696,6 +7711,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: RASP_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7707,6 +7723,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FOLD_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7718,6 +7735,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FURNACE_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -7729,6 +7747,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: BAFFLE_PARAMS,
+        face: Face::showing(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7740,6 +7759,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: RELAY_PARAMS,
+        face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
@@ -7751,6 +7771,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SPOOL_PARAMS,
+        face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
@@ -7762,6 +7783,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SPARKS_PARAMS,
+        face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
@@ -7773,6 +7795,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: CHAMBER_PARAMS,
+        face: Face::showing(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
@@ -7784,6 +7807,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FOIL_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7795,6 +7819,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: COIL_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7806,6 +7831,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: SHOAL_PARAMS,
+        face: Face::showing(Visual::StereoField, 3),
         samples: &[],
         audition: None,
     },
@@ -7817,6 +7843,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: VEER_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7828,6 +7855,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: COMB_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7839,6 +7867,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: EDGE_PARAMS,
+        face: Face::showing(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7850,6 +7879,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: STANCE_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -7861,6 +7891,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: WAYPOINT_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7872,6 +7903,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        face: Face::wide(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7883,6 +7915,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7894,6 +7927,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: GUARD_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7905,6 +7939,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: REIN_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7916,6 +7951,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: PLY_PARAMS,
+        face: Face::PLAIN,
         samples: &[],
         audition: None,
     },
@@ -7927,6 +7963,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: FEINT_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7938,6 +7975,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: WEAR_PARAMS,
+        face: Face::showing(Visual::TransferCurve, 3),
         samples: &[],
         audition: None,
     },
@@ -7949,6 +7987,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: LANTERN_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7960,6 +7999,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: TOLL_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -7971,6 +8011,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: CLEAVE_PARAMS,
+        face: Face::showing(Visual::GainReduction, 3),
         samples: &[],
         audition: None,
     },
@@ -7982,6 +8023,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: STRAND_PARAMS,
+        face: Face::wide(Visual::Spectrum, 3),
         samples: &[],
         audition: None,
     },
@@ -7993,6 +8035,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Declared,
         params: &[],
+        face: Face::PLAIN,
         samples: &[],
         audition: None,
     },
@@ -8004,6 +8047,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: VAULT_PARAMS,
+        face: Face::wide(Visual::Scope, 4),
         samples: &[],
         audition: None,
     },
@@ -8015,6 +8059,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: SIFT_PARAMS,
+        face: Face::wide(Visual::Spectrum, 3),
         samples: &[],
         audition: None,
     },
@@ -8026,6 +8071,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: GILD_PARAMS,
+        face: Face::wide(Visual::TransferCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -8037,6 +8083,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Signature,
         status: Status::Built,
         params: SKYWAVE_PARAMS,
+        face: Face::showing(Visual::Scope, 3),
         samples: &[],
         audition: None,
     },
@@ -8048,6 +8095,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: RUNNER_PARAMS,
+        face: Face::compact(4),
         samples: &[],
         audition: None,
     },
@@ -8059,6 +8107,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: STACK_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8070,6 +8119,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HONE_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8081,6 +8131,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: WEIGHT_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8092,6 +8143,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HOLD_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8103,6 +8155,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: SCATTER_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8114,6 +8167,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: TRAIL_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8125,6 +8179,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: HAND_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8136,6 +8191,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: WEAVE_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8147,6 +8203,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: YIELD_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8158,6 +8215,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: APPROACH_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8169,6 +8227,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: TREAD_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8180,6 +8239,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: RAKE_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8191,6 +8251,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: REVOICE_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8202,6 +8263,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: TURN_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8213,6 +8275,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::NoteEffect,
         status: Status::Built,
         params: PRESS_PARAMS,
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8224,6 +8287,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: CRUCIBLE_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: &[],
         // C3 on the Wavetable engine it opens on. ⚠ Four seconds because a
         // wavetable patch is still moving at two: the demonstration has to
@@ -8243,6 +8307,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: FLINT_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: ONE_SAMPLE,
         audition: None,
     },
@@ -8254,6 +8319,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: ARMORY_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: ARMORY_SLOTS,
         audition: None,
     },
@@ -8265,6 +8331,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: BENCH_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: BENCH_SLOTS,
         audition: None,
     },
@@ -8276,6 +8343,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: HAMMER_PARAMS,
+        face: Face::showing(Visual::None, 4),
         samples: ONE_SAMPLE,
         audition: None,
     },
@@ -8287,6 +8355,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: SKIN_PARAMS,
+        face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ C1 and hit hard, on the Kick model it opens on. The hold is 40 ms
         // because a kick is struck and released — what you are listening to is
@@ -8306,6 +8375,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: BRONZE_PARAMS,
+        face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ F#1 is where a closed hat sits on a GM map, and the Hi-Hat model is
         // what Bronze opens on. Half a second is longer than the sound: the
@@ -8325,6 +8395,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: SIDEBAND_PARAMS,
+        face: Face::showing(Visual::None, 4),
         samples: &[],
         // ⚠ **Struck and let go, then left to ring for two and a half seconds.**
         // An FM bell's whole character is its inharmonic decay, and holding the
@@ -8344,6 +8415,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: QUIVER_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: &[],
         // C3, held. ⚠ Only chain one sounds at the defaults — the other seven
         // open with an empty zone — so this demonstrates one engine, which is
@@ -8363,6 +8435,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        face: Face::compact(3),
         samples: &[],
         audition: None,
     },
@@ -8374,6 +8447,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        face: Face::showing(Visual::None, 3),
         samples: &[],
         audition: None,
     },
@@ -8385,6 +8459,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: FILINGS_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: FILINGS_SLOT,
         audition: None,
     },
@@ -8396,6 +8471,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: MUSTER_PARAMS,
+        face: Face::wide(Visual::None, 4),
         samples: &[],
         // ⛔ **The longest in the table, and it has to be.** A section of
         // players IS the timing, tuning and level spread between them, and
@@ -8416,6 +8492,7 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Declared,
         params: &[],
+        face: Face::wide(Visual::None, 4),
         samples: &[],
         audition: None,
     },
@@ -8489,6 +8566,103 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     let mut device = crate::devices::construct(spec)?;
     device.prepare(sample_rate, max_block);
     Some(device)
+}
+
+#[cfg(test)]
+mod face_tests {
+    use super::ALL;
+    use crate::face::{Face, Visual, Width};
+    use std::collections::BTreeSet;
+
+    /// ⛔⛔ **THE OWNER'S RULE, AS A GATE** — TASK-101.
+    ///
+    /// ▶ *"You cannot have the same type of UI card for every Audio Effect/MIDI
+    /// effect, like the Limiter has to have it's own, the stock EQ has to have
+    /// it's own."* ⚠ A `Face` field that every device filled in the same way
+    /// would satisfy the compiler and fail the requirement — which is exactly
+    /// how this project has shipped a feature that existed and did nothing.
+    #[test]
+    fn the_roster_does_not_wear_one_face() {
+        let visuals: BTreeSet<Visual> = ALL.iter().map(|spec| spec.face.visual).collect();
+        assert!(
+            visuals.len() >= 5,
+            "seventy-five devices declared only {} distinct visuals",
+            visuals.len()
+        );
+        let widths: BTreeSet<Width> = ALL.iter().map(|spec| spec.face.width).collect();
+        assert_eq!(widths.len(), 3, "every width should be in use");
+    }
+
+    /// ⛔⛔ **A LIMITER DOES NOT LOOK LIKE AN EQ**, which is the sentence the
+    /// owner actually wrote.
+    #[test]
+    fn the_eq_draws_a_curve_and_the_limiter_draws_what_it_is_taking_off() {
+        let face = |type_id: &str| -> Face {
+            ALL.iter()
+                .find(|spec| spec.type_id == type_id)
+                .map(|spec| spec.face)
+                .unwrap_or(Face::PLAIN)
+        };
+        assert_eq!(face("whetstone").visual, Visual::EqCurve);
+        assert_eq!(face("ceiling").visual, Visual::GainReduction);
+        assert_ne!(
+            face("whetstone").visual,
+            face("ceiling").visual,
+            "the EQ and the limiter drew the same face"
+        );
+        // ⚠ And a saturator is neither of those two.
+        assert_eq!(face("triode").visual, Visual::TransferCurve);
+    }
+
+    /// ⛔ **A HEADLINE THAT DOES NOT FIT IS A CARD DRAWING NOTHING.**
+    ///
+    /// ⚠ The card renders the first `headline` controls; a device that claimed
+    /// more than it has would draw blanks, and one that claimed zero would draw
+    /// a card with no controls at all. ▶ This is the invariant that makes
+    /// seventy-five hand-written declarations safe.
+    #[test]
+    fn every_device_declares_a_face_that_fits_its_controls() {
+        for spec in ALL {
+            let headline = usize::from(spec.face.headline);
+            if spec.params.is_empty() {
+                // ⚠ A `Declared` device carries no controls at all — see
+                // `Status::Declared`. Its headline is moot rather than wrong.
+                continue;
+            }
+            assert!(
+                headline >= 1,
+                "{} declares no headline controls",
+                spec.type_id
+            );
+            assert!(
+                headline <= spec.params.len(),
+                "{} declares {headline} headline controls and has {}",
+                spec.type_id,
+                spec.params.len()
+            );
+        }
+    }
+
+    /// ⛔ **A VISUAL IS FED BY A MEASUREMENT, OR IT IS AN ANIMATION.**
+    ///
+    /// ▶ § 3.5: *"these are measurements, not decorations, and the difference
+    /// is the whole section."* ⚠ A note device measures nothing an audio picture
+    /// could be drawn from, so one that declared a curve would be drawing a
+    /// picture of nothing.
+    #[test]
+    fn a_note_device_does_not_claim_an_audio_picture() {
+        for spec in ALL {
+            if spec.domain == crate::device::Domain::Note {
+                assert_eq!(
+                    spec.face.visual,
+                    Visual::None,
+                    "{} is a note device and declared a {:?}",
+                    spec.type_id,
+                    spec.face.visual
+                );
+            }
+        }
+    }
 }
 
 #[cfg(test)]

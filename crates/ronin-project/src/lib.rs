@@ -34,6 +34,8 @@ pub mod chain_preset;
 pub mod clip;
 pub mod cut;
 pub mod file;
+/// ⛔ Producer-defined groups over a device chain — TASK-102.
+pub mod groups;
 pub mod history;
 pub mod id;
 pub mod io;

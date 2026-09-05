@@ -80,6 +80,9 @@ const EMPTY_RACK: RackView = {
   totalLatencySamples: 0,
   totalLatencyMs: 0,
   collapsed: false,
+  // ⚠ A rack nobody has grouped anything on — TASK-102, and what every track
+  // in every project written before it also has.
+  groups: [],
   drops: [],
 };
 
@@ -277,6 +280,84 @@ export async function moveDevice(track: string, device: string, to: number): Pro
   }
   absorb(answer.value);
   useRack.setState({ refusal: undefined });
+  await refreshRack(track);
+}
+
+/**
+ * ⛔⛔ **GROUP THESE DEVICES TOGETHER** — TASK-102.
+ *
+ * ▶ Owner, 2026-09-04: *"you need to be able to group them together, save the
+ * groups, delete them, add an effect to a group, etc., collapse them by their
+ * groups, etc., just like Ableton."*
+ *
+ * ⚠ **The backend moves them together**, because a group scattered through a
+ * chain would switch off two devices with something else between them that is
+ * still on — see `ronin_project::groups`.
+ */
+export async function groupDevices(
+  track: string | null,
+  devices: readonly string[],
+  name: string,
+): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_group', { track, devices: [...devices], name }));
+  await refreshRack(track);
+}
+
+/** ⛔ Take a group apart, leaving its devices where they are. */
+export async function ungroupDevices(track: string | null, group: number): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_ungroup', { track, group }));
+  await refreshRack(track);
+}
+
+/**
+ * ⛔⛔ **THE GROUP'S ONE DOT** — owner, 2026-09-04.
+ *
+ * ⚠ It writes the GROUP's switch and never the members', so switching a group
+ * off and on again gives back the one device inside it a producer had bypassed
+ * on purpose.
+ */
+export async function setGroupEnabled(
+  track: string | null,
+  group: number,
+  enabled: boolean,
+): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_group_enabled', { track, group, enabled }));
+  await refreshRack(track);
+}
+
+/** Fold a group, or unfold it — *"collapse them by their groups"*. */
+export async function setGroupCollapsed(
+  track: string | null,
+  group: number,
+  collapsed: boolean,
+): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_group_collapsed', { track, group, collapsed }));
+  await refreshRack(track);
+}
+
+/** Rename a group. */
+export async function renameGroup(
+  track: string | null,
+  group: number,
+  name: string,
+): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_group_rename', { track, group, name }));
+  await refreshRack(track);
+}
+
+/** ⛔ Put a device already on the track into a group. */
+export async function addToGroup(
+  track: string | null,
+  device: string,
+  group: number,
+): Promise<void> {
+  if (track === null) return;
+  absorb(await callBackend<SeamState>('device_group_add', { track, device, group }));
   await refreshRack(track);
 }
 

@@ -28,6 +28,7 @@ import { duplicateOffset, type EditorCommand } from '../components/editors/gestu
 import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
 
 import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
+import { landDrop } from './drop';
 
 export { useArrangement, DEFAULT_PIXELS_PER_TICK, TOOLS, type Tool } from './seam';
 
@@ -608,6 +609,38 @@ export async function importAudio(track: string, startTick: number): Promise<boo
   absorb(value);
   await reloadClips(true);
   return true;
+}
+
+/**
+ * ⛔⛔ **LANDS A DRAG OF FILES** — TASK-049.
+ *
+ * ⚠ **No path crosses, and that is the whole shape of this feature.** Rust
+ * holds what the operating system dropped; this hands it the two numbers only
+ * the page knows — which track and which tick. `track` is `null` for empty
+ * ground, which makes a track of the file's own kind named after it.
+ *
+ * ⚠ It answers `false` for a drop Rust refused *and* for one it had nothing to
+ * land, because neither changed the project and the caller does the same thing
+ * with both.
+ */
+export async function dropFiles(track: string | null, startTick: number): Promise<boolean> {
+  try {
+    const value = await landDrop(track, startTick);
+    // ⚠ `null` is a drag that had already gone — released outside the window,
+    // or belonging to another one. Not a failure.
+    if (value === undefined || value === null) return false;
+    absorb(value);
+    // ⛔ **Forced**, because a dropped file's clip is new content: without it
+    // the canvas would draw the clip and no waveform until something else
+    // invalidated the cache.
+    await reloadClips(true);
+    return true;
+  } catch (reason) {
+    useArrangement.setState({
+      problem: reason instanceof Error ? reason.message : String(reason),
+    });
+    return false;
+  }
 }
 
 /**

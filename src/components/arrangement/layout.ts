@@ -105,6 +105,33 @@ export function xToTick(x: number, scrollTicks: number, pixelsPerTick: number): 
   return scrollTicks + x / Math.max(pixelsPerTick, Number.EPSILON);
 }
 
+/**
+ * ⛔⛔ **WHERE A DRAG OF FILES WOULD LAND** — TASK-049.
+ *
+ * ⚠ **`row` is `null` below the last track**, which is not a refusal: the
+ * roadmap's rule is that empty ground *does* create a track of the file's own
+ * kind, named after it. It is a refusal only for a file Ronin cannot read — see
+ * `state/drop.ts`'s `acceptsDrop`.
+ *
+ * ⚠ The tick is **unsnapped**; the caller snaps it with the grid it is drawing,
+ * because the snap depends on the zoom and this file has no opinion about that.
+ */
+export function dropAt(
+  rows: readonly Row[],
+  x: number,
+  y: number,
+  scrollTicks: number,
+  scrollY: number,
+  pixelsPerTick: number,
+): { readonly row: Row | null; readonly tick: number } {
+  return {
+    row: rowAt(rows, y, scrollY),
+    // ⚠ Never before the start of the song. A drag entering from the left
+    // reports a position outside the window, which is a negative tick.
+    tick: Math.max(0, xToTick(x, scrollTicks, pixelsPerTick)),
+  };
+}
+
 /** What a pointer is over. */
 export type HitKind = 'body' | 'trim-start' | 'trim-end' | 'fade-in' | 'fade-out';
 

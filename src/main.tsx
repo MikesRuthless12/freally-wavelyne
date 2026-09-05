@@ -22,6 +22,7 @@ import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { applyTheme } from './state/theme';
 import { setCountIn } from './state/transport';
+import { watchDrops } from './state/drop';
 import { connectWindows } from './state/windows';
 
 const container = document.getElementById('root');
@@ -85,6 +86,12 @@ void loadPreferences().then(async () => {
   // the frame-rate guard for a window that is hidden. One function, because the
   // application window and a detached panel connect exactly the same way.
   connectWindows(region);
+
+  // ⛔⛔ **A DRAG OF FILES IS INVISIBLE TO THE WEBVIEW** — TASK-049. Tauri owns
+  // the drop and publishes it on the meter snapshot; this is what reads it. ⚠ It
+  // takes the region because the arrangement is detachable and one snapshot
+  // serves every window — see `state/drop.ts`.
+  watchDrops(region);
 
   root.render(
     <StrictMode>

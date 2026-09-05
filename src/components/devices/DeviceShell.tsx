@@ -50,6 +50,15 @@ export interface DeviceShellProps {
   /** The device's own controls. */
   readonly children: ReactNode;
   readonly testId?: string;
+  /**
+   * ⛔ **How much room this device asked for** — TASK-101, `Face::width`.
+   *
+   * ⚠ A data attribute rather than a style: the sizes are tokens, so a theme
+   * or a rack layout can change what *compact* means without touching a
+   * component. ⚠ `undefined` is the ordinary width — what a hosted plugin's
+   * panel gets, because Ronin has no declaration for a stranger's controls.
+   */
+  readonly width?: string | undefined;
 }
 
 export function DeviceShell({
@@ -61,11 +70,21 @@ export function DeviceShell({
   latencyMs,
   children,
   testId,
+  width,
 }: DeviceShellProps) {
   const { t } = useTranslation();
 
   return (
-    <section className="ronin-device" data-enabled={enabled} data-testid={testId} aria-label={name}>
+    <section
+      className="ronin-device"
+      data-enabled={enabled}
+      /* ⛔ **The width the DEVICE declared** — TASK-101, `Face::width`. A
+         token drives what each one means, so a theme can change the sizes
+         without touching a component. */
+      data-width={width}
+      data-testid={testId}
+      aria-label={name}
+    >
       <header className="ronin-device-header">
         {/* ⚠ The activity dot is a state, not an animation: § 3.6, "no motion
             on the audio-critical readouts". It is dim when bypassed. */}

@@ -566,6 +566,16 @@ pub enum ModeReason {
     LowLatencyNotBuilt,
     /// Exclusive was asked for and nothing stood in the way.
     ExclusiveAsked,
+    /// ⛔⛔ **AN EXCLUSIVE STREAM IS OPEN, AND THAT IS A FACT RATHER THAN A
+    /// DECISION** — TASK-097B.
+    ///
+    /// ▶ **The exclusive twin of [`Self::LowLatencyOpened`], and it exists for
+    /// the same reason.** `ExclusiveAsked` describes what the ladder chose;
+    /// this describes what the endpoint did. The two can differ — a device
+    /// another application already holds exclusively refuses, and Ronin falls
+    /// back to `cpal` — so the panel reports the engine's answer and not the
+    /// ladder's.
+    ExclusiveOpened,
     /// Ordinary shared — the rung that always works.
     Shared,
 }
@@ -639,10 +649,18 @@ pub const LOW_LATENCY_STREAM_IS_BUILT: bool = cfg!(target_os = "windows");
 /// shared mode; nothing in the engine references `ShareMode` at all. ⚠ The
 /// producer's choice reaches the *ladder* and the *panel*, and not the stream.
 ///
-/// ⛔ **Until it does, asking for exclusive answers
-/// `ModeReason::ExclusiveNotBuilt`** rather than a `Granted` that says the
-/// machine has gone silent when it has not.
-pub const EXCLUSIVE_STREAM_IS_BUILT: bool = false;
+/// ✅ **BUILT 2026-09-04 — TASK-097B.** `crate::wasapi::acquire_exclusive`
+/// opens it: `IAudioClient::Initialize` with `AUDCLNT_SHAREMODE_EXCLUSIVE`,
+/// event-driven, with the re-alignment retry a driver that refuses an unaligned
+/// buffer requires. `Engine::start` takes that path when the ladder grants the
+/// rung, and every failure falls back to `cpal` rather than to silence.
+///
+/// ⛔ **`ModeReason::ExclusiveNotBuilt` still exists and still fires** — for a
+/// device another application already holds, an endpoint that will not take the
+/// mix format exclusively, or a format that is not 32-bit float. ⚠ Like its
+/// low-latency twin, it is no longer a statement about Ronin; it is a statement
+/// about the machine.
+pub const EXCLUSIVE_STREAM_IS_BUILT: bool = cfg!(target_os = "windows");
 
 /// ⛔⛔ **WALK THE LADDER — TASK-097B.** What the HARDWARE offers.
 ///
@@ -696,6 +714,27 @@ pub fn offered(device: &DeviceInfo, wanted: ShareMode, sample_rate: u32) -> Gran
             // is not a fallback, it is a different decision made for them.
             Some(_) => granted(ShareMode::Shared, ModeReason::LowLatencyTooSlow),
         },
+    }
+}
+
+/// ⛔⛔ **WHAT AN OPENED STREAM IS CALLED** — TASK-097B.
+///
+/// ▶ **A fact, not a decision.** `Engine` calls this once a stream is really
+/// running, and it is a function rather than an expression at the call site
+/// because the call site got it wrong: the reason was hardcoded to
+/// [`ModeReason::LowLatencyOpened`] while the same path opened exclusive
+/// streams too, so a producer whose device had gone to Ronin alone was told
+/// *"low latency, shared"*.
+///
+/// ⚠ **`Shared` is answered honestly rather than refused.** `cpal` opens that
+/// rung and never comes through here — but a function that answered a lie for
+/// an argument it *thinks* cannot arrive is a lie waiting for a refactor.
+#[must_use]
+pub const fn opened_reason(mode: ShareMode) -> ModeReason {
+    match mode {
+        ShareMode::Exclusive => ModeReason::ExclusiveOpened,
+        ShareMode::LowLatencyShared => ModeReason::LowLatencyOpened,
+        ShareMode::Shared => ModeReason::Shared,
     }
 }
 
@@ -1130,6 +1169,24 @@ mod tests {
     /// only the low-latency arm, so `ShareMode::Exclusive` came back granted —
     /// over a stream `cpal` opens shared. The panel told the producer every other
     /// application had gone silent while they could still hear their browser.
+    #[test]
+    fn an_opened_stream_is_named_after_the_rung_it_opened() {
+        // ⛔⛔ **The defect this function exists for.** `Engine` hardcoded
+        // `LowLatencyOpened` for both rungs, so an exclusive stream — which has
+        // taken the device from every other application on the machine — was
+        // reported to the producer as *"low latency, shared"*.
+        assert_eq!(
+            opened_reason(ShareMode::Exclusive),
+            ModeReason::ExclusiveOpened
+        );
+        assert_eq!(
+            opened_reason(ShareMode::LowLatencyShared),
+            ModeReason::LowLatencyOpened
+        );
+        // ⚠ And the rung `cpal` opens is not claimed by this path.
+        assert_eq!(opened_reason(ShareMode::Shared), ModeReason::Shared);
+    }
+
     #[test]
     fn asking_for_exclusive_does_not_claim_the_machine_went_silent() {
         let device = a_device(vec![48_000], Some((512, 2_048)));

@@ -74,6 +74,15 @@ params: Array<number>,
  */
 samples: Array<AudioSourceId | null>, 
 /**
+ * ⛔⛔ **WHICH PRODUCER-DEFINED GROUP THIS DEVICE IS IN** — TASK-102.
+ *
+ * ⚠ **`serde(default)`, so every project written before this loads** — and
+ * so every project written after it opens on a build that has never heard
+ * of a group. `None` is a device that is in none, which is what every
+ * device in every existing `.ronin` is. See [`DeviceGroup`].
+ */
+group: number | null, 
+/**
  * Which preset it is showing, when it knows.
  */
 presetName: string | null, 

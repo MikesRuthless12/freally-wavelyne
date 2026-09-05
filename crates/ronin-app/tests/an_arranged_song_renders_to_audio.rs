@@ -136,6 +136,7 @@ impl Rig {
                 domain: Domain::Instrument,
                 enabled: true,
                 params: Vec::new(),
+                group: None,
                 preset_name: None,
                 state: Vec::new(),
                 latency_samples: 0,

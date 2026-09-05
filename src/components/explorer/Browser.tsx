@@ -28,7 +28,13 @@ import {
 } from '../../state/browser';
 import type { BrowseEntry } from '../../bindings/BrowseEntry';
 import type { PluginFormat } from '../../bindings/PluginFormat';
-import { addDevice, usePlugins, useRack } from '../../state/plugins';
+import {
+  dragMember,
+  PLUGIN_DRAG_GROUP,
+  startPointerDrag,
+  type PointerDrag,
+} from '../../lib/pointerDrag';
+import { addDevice, gapRefusal, pickUpPlugin, usePlugins, useRack } from '../../state/plugins';
 import {
   clearTagFilter,
   keepTagged,
@@ -266,6 +272,9 @@ export function Browser() {
     void reloadWhereWeAre();
   }, [foundCount, view]);
   const cards = useRack((store) => store.view.cards);
+  // ⛔ The whole rack view, because a drop has to ask which gaps will take this
+  // device — TASK-103D. See `gapRefusal`.
+  const rack = useRack((store) => store.view);
 
   useEffect(() => {
     void refreshHome();
@@ -357,6 +366,45 @@ export function Browser() {
     if (track === null) return;
     void addDevice(track, uid, cards.length);
   };
+
+  /**
+   * ⛔⛔ **DRAGGING A DEVICE OUT OF THE BROWSER AND INTO THE RACK** — TASK-103D.
+   *
+   * ▶ **Found by `/code-review` at the Phase 8 closeout**: `pickUpPlugin` had
+   * **zero callers** anywhere in `src/`, `ChainDropTarget` computed a refusal on
+   * every rack refresh and threw it away because `picked` was never set, and the
+   * *Add* button was the only path into `add_device`. The whole drop apparatus
+   * was unreachable — this project's signature defect, and that time the FIX was
+   * the thing with no caller.
+   *
+   * ⛔ **Pointer events, never `draggable`.** WebView2 hands every in-page HTML5
+   * drag to Tauri's file-drop handler before the page sees it, so a `dragstart`
+   * source is wired, green in Chromium, and dead in the shipped application —
+   * `lib/pointerDrag.ts` carries the whole argument, and drag-to-reorder shipped
+   * that way once already.
+   *
+   * ⚠ **The gap's id carries its index** (`gap:3`), which is what turns a drop
+   * into a position in the chain.
+   */
+  const dragIntoRack = (uid: string, domain: string): PointerDrag => ({
+    group: PLUGIN_DRAG_GROUP,
+    // ⛔ **This is what lights the gaps.** The rack reads `picked` to decide
+    // which of them can take this device and what to say about the ones that
+    // cannot — the answer Rust already computed and carried on `drops`.
+    onStart: () => pickUpPlugin({ uid, domain }),
+    onEnd: (_id, to) => {
+      pickUpPlugin(null);
+      if (track === null || to === null || !to.startsWith('gap:')) return;
+      const at = Number.parseInt(to.slice('gap:'.length), 10);
+      if (!Number.isFinite(at)) return;
+      // ⚠ **The refusal is asked again here**, not trusted from the drawing: a
+      // producer can release over a gap that lit red, and the rule that decides
+      // what the rack accepts is one rule — in Rust — asked twice rather than
+      // two rules that can disagree.
+      if (gapRefusal(rack, domain, at) !== undefined) return;
+      void addDevice(track, uid, at);
+    },
+  });
 
   /**
    * ⛔⛔ **THE KEYBOARD WALK OVER A FOLDER — TASK-091A.**
@@ -801,6 +849,14 @@ export function Browser() {
                     aria-selected={selected === device.typeId}
                     data-selected={selected === device.typeId ? 'true' : undefined}
                     tabIndex={0}
+                    {...dragMember(PLUGIN_DRAG_GROUP, device.typeId)}
+                    onPointerDown={(event) =>
+                      startPointerDrag(
+                        event,
+                        device.typeId,
+                        dragIntoRack(device.typeId, device.domain),
+                      )
+                    }
                     onClick={() => setSelected(device.typeId)}
                     onFocus={() => setSelected(device.typeId)}
                     onKeyDown={(event) => {

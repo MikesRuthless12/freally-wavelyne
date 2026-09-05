@@ -27,6 +27,7 @@ import {
   SUBTICKS_PER_TICK,
   gridAt,
   edit,
+  dropFiles,
   locateTick,
   reloadClips,
   scrollTicksBy,
@@ -41,6 +42,7 @@ import { angleOf, crossfadeMs, planCut } from '../editors/blade/stroke';
 import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
+import { dismissDrop, dragNow, takeDrop } from '../../state/drop';
 import { takeEnvelope } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
 import { useArrangement, useMixer } from '../../state/seam';
@@ -49,6 +51,7 @@ import { useTransport } from '../../state/transport';
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
 
 import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
+import { dropLanding, type DragAt, type DropLanding } from './dropTarget';
 import {
   clipsInMarquee,
   fadeInAfter,
@@ -221,6 +224,54 @@ export function Timeline() {
     const holder = box.current;
     if (element === null || holder === null || view === undefined) return;
 
+    /**
+     * ⛔ **Where a drag would land, in this frame's coordinates.**
+     *
+     * ⚠ **The bounding rectangle is read only while a drag is in flight.** It
+     * is a layout read, so asking for it on every frame would cost a reflow a
+     * frame for the whole life of the application.
+     */
+    const landingFor = (drag: DragAt): DropLanding | null =>
+      dropLanding(
+        drag,
+        rows,
+        holder.getBoundingClientRect(),
+        scrollTicks,
+        scrollY,
+        pixelsPerTick,
+        snapTick,
+      );
+
+    // ⛔⛔ **A DROP IS TAKEN EXACTLY ONCE, AND BEFORE ANY DRAWING.**
+    //
+    // ⛔ The webview never sees the drag — Tauri owns it — so the only place
+    // that knows a file was released is the snapshot this loop already reads.
+    // ⚠ `takeDrop` is an edge: without it the import would be asked for on
+    // every frame until the state changed, and a producer would get sixty
+    // copies of their loop.
+    //
+    // ⚠ **Above `prepareCanvas` on purpose.** Landing a file is not a drawing
+    // concern, and a canvas that cannot hand back a context — a zero-sized
+    // holder, a window mid-resize — must not silently swallow a producer's
+    // drop.
+    const dropped = takeDrop();
+    if (dropped !== null) {
+      const landing = landingFor(dropped);
+      // ⚠ A refused drop does NOTHING — it does not create a track silently,
+      // which is the roadmap's own sentence and the reason the refusal is drawn
+      // before the button comes up.
+      if (landing !== null && !landing.refused) {
+        void dropFiles(landing.row?.track.id ?? null, landing.tick);
+      } else {
+        // ⛔ **A refused drop is DISMISSED, not ignored.** Leaving it in the
+        // seam leaves the operating system's paths resident with the state still
+        // *dropped*, and this latch re-arms every frame — so a later scroll that
+        // put an accepting lane under the same coordinates would land them with
+        // no new gesture. Found by the security review.
+        void dismissDrop();
+      }
+    }
+
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
@@ -239,6 +290,10 @@ export function Timeline() {
     }
 
     const g = gesture.current;
+
+    const drag = dragNow();
+    const hovering = drag === null ? null : landingFor(drag);
+
     const painted: Frame = {
       rows: rowsIn(rows, scrollY, height),
       clips: clips.map(preview),
@@ -260,6 +315,9 @@ export function Timeline() {
       })(),
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
+      // ⛔ **Where the files would land** — TASK-049. `null` whenever no drag
+      // is over this canvas, which includes a drag over another window.
+      dropTarget: hovering?.rect ?? null,
       // ⚠ The row's top is in content space and the canvas is scrolled, so the
       // scroll comes off here — the same conversion the blade's row list makes.
       drawing:

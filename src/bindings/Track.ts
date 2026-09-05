@@ -3,6 +3,7 @@ import type { AutomationLane } from "./AutomationLane";
 import type { AutomationMode } from "./AutomationMode";
 import type { CompRegion } from "./CompRegion";
 import type { DeviceChain } from "./DeviceChain";
+import type { DeviceGroup } from "./DeviceGroup";
 import type { DrumLane } from "./DrumLane";
 import type { InputRouting } from "./InputRouting";
 import type { OutputRouting } from "./OutputRouting";
@@ -45,6 +46,16 @@ parentId: TrackId | null,
  * Its devices, in render order.
  */
 chain: DeviceChain, 
+/**
+ * ⛔⛔ **THE GROUPS OVER THAT CHAIN** — TASK-102.
+ *
+ * ⚠ **Beside the chain rather than inside it**, because `DeviceChain` is
+ * `#[serde(transparent)]` over its `Vec` and a second field there would
+ * change the shape of every `.ronin` ever written. ⚠ `serde(default)`, so
+ * an older build opens a project with groups in it and a newer build opens
+ * one without.
+ */
+deviceGroups: Array<DeviceGroup>, 
 /**
  * Where it takes input from.
  */

@@ -363,7 +363,15 @@ describe('the mixer rack', () => {
       useMeterState.setState({
         snapshot: {
           overflowed: false,
-          signals: { seam: 0, attention: 0, panels: 0 },
+          signals: {
+            seam: 0,
+            attention: 0,
+            panels: 0,
+            dropSerial: 0,
+            dropState: 0,
+            dropX: 0,
+            dropY: 0,
+          },
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
           // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
           transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },

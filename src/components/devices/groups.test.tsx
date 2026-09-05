@@ -1,0 +1,169 @@
+/**
+ * ⛔⛔ **ONE DOT FOR A WHOLE GROUP** — TASK-102, owner instruction 2026-09-04.
+ *
+ * ▶ *"When you group the effects/plugins together that it's just one dot that
+ * fills and is hollow when it is on and off for the entire group."*
+ *
+ * ⛔ **The failures this file exists for are all green ones.** A header drawn
+ * over the wrong run, a dot that writes the members' switches instead of the
+ * group's, a fold that hides the header along with the devices, a group that
+ * draws two headers because the cards were not contiguous — none of them
+ * throws, and the rack looks plausible in every one.
+ */
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '../../i18n';
+
+import type { DeviceCard } from '../../bindings/DeviceCard';
+import type { DeviceGroup } from '../../bindings/DeviceGroup';
+import { resetPluginsForTest, useRack } from '../../state/plugins';
+import { useMixer } from '../../state/seam';
+
+import { DeviceRack } from './DeviceRack';
+
+const { callBackend, callBackendResult } = vi.hoisted(() => ({
+  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve(undefined),
+  ),
+  callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
+}));
+
+vi.mock('../../lib/backend', () => ({
+  callBackend,
+  callBackendResult,
+  hasBackend: vi.fn(() => false),
+}));
+
+function card(id: string, group: number | null): DeviceCard {
+  return {
+    id,
+    name: id,
+    vendor: '',
+    badge: 'STOCK',
+    domain: 'audio',
+    enabled: true,
+    presetName: null,
+    latencySamples: 0,
+    latencyMs: 0,
+    missing: false,
+    foundByName: false,
+    hasEditor: true,
+    face: { visual: 'none', width: 'normal', headline: 3 },
+    group,
+    knobs: [],
+  };
+}
+
+function group(id: number, overrides: Partial<DeviceGroup> = {}): DeviceGroup {
+  return { id, name: `Group ${id}`, enabled: true, collapsed: false, ...overrides };
+}
+
+/** A rack of four devices, the middle two in one group. */
+function rack(groups: DeviceGroup[], cards: DeviceCard[]): void {
+  useMixer.setState({ selected: 'track-1' });
+  useRack.setState({
+    view: {
+      track: 'track-1',
+      cards,
+      totalLatencySamples: 0,
+      totalLatencyMs: 0,
+      collapsed: false,
+      groups,
+      drops: [],
+    },
+  });
+}
+
+/** What `device_group_enabled` was asked for, if it was asked at all. */
+function askedToSwitch(): Record<string, unknown> | undefined {
+  return vi
+    .mocked(callBackend)
+    .mock.calls.find(([command]) => command === 'device_group_enabled')?.[1];
+}
+
+beforeEach(() => {
+  resetPluginsForTest();
+  vi.mocked(callBackend).mockClear();
+});
+
+describe('a producer-defined group in the rack', () => {
+  it('⛔ draws ONE header over the run, not one per device', () => {
+    rack([group(1)], [card('a', null), card('b', 1), card('c', 1), card('d', null)]);
+    render(<DeviceRack />);
+
+    expect(screen.getAllByTestId('device-groupbar-1')).toHaveLength(1);
+    expect(screen.getByTestId('group-name-1').textContent).toBe('Group 1');
+  });
+
+  it('⛔⛔ its ONE dot switches the whole group', () => {
+    // ⚠ **The group's own switch, never the members'.** A dot that wrote the
+    // members would destroy the one device inside the group a producer had
+    // bypassed on purpose — see `ronin_project::groups::set_group_enabled`.
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.click(screen.getByTestId('group-power-1'));
+
+    const asked = askedToSwitch();
+    expect(asked, 'the group dot asked the seam for nothing').toBeDefined();
+    expect(asked?.group).toBe(1);
+    expect(asked?.enabled).toBe(false);
+    // ⛔ And it did NOT reach for the devices.
+    expect(
+      vi.mocked(callBackend).mock.calls.some(([command]) => command === 'device_set_enabled'),
+      'the group dot wrote the members individual switches',
+    ).toBe(false);
+  });
+
+  it('is filled when the group is on and hollow when it is off', () => {
+    rack([group(1, { enabled: false })], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+    expect(screen.getByTestId('group-power-1').dataset.on).toBe('false');
+    expect(screen.getByTestId('group-power-1').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('⛔ a folded group hides its DEVICES and keeps its header', () => {
+    // ▶ *"Collapse them by their groups."* A fold that took the header with it
+    // would leave a producer with no way to unfold it.
+    rack([group(1, { collapsed: true })], [card('a', null), card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    expect(screen.queryByTestId('device-groupbar-1')).not.toBeNull();
+    expect(screen.queryByTestId('device-card-b')).toBeNull();
+    expect(screen.queryByTestId('device-card-c')).toBeNull();
+    // ⚠ And a device outside the group is untouched by its fold.
+    expect(screen.queryByTestId('device-card-a')).not.toBeNull();
+  });
+
+  it('the fold button says which way it goes', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+    expect(screen.getByTestId('group-fold-1').getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(screen.getByTestId('group-fold-1'));
+    const asked = vi
+      .mocked(callBackend)
+      .mock.calls.find(([command]) => command === 'device_group_collapsed')?.[1];
+    expect(asked?.collapsed).toBe(true);
+  });
+
+  it('⛔ ungrouping asks the seam and names the group', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.click(screen.getByTestId('group-ungroup-1'));
+    const asked = vi
+      .mocked(callBackend)
+      .mock.calls.find(([command]) => command === 'device_ungroup')?.[1];
+    expect(asked?.group).toBe(1);
+  });
+
+  it('a rack with no groups draws no headers at all', () => {
+    // ⚠ Which is every project written before TASK-102, and most tracks after.
+    rack([], [card('a', null), card('b', null)]);
+    render(<DeviceRack />);
+    expect(screen.queryByTestId('device-groupbar-1')).toBeNull();
+  });
+});

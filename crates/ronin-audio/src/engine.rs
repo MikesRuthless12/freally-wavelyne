@@ -887,10 +887,20 @@ impl Engine {
         // `IAudioClient3` into one blank answer, and the panel then labelled
         // both *"not built"*. `ModeReason::from` narrows it in one reviewable
         // place instead.
-        let acquired = if mode == crate::device::ShareMode::LowLatencyShared {
-            Some(crate::wasapi::acquire(&device_name, channels))
-        } else {
-            None
+        // ⛔⛔ **TWO RUNGS OPEN THROUGH THIS MODULE, NOT ONE** — TASK-097B and
+        // TASK-097C. ⚠ Shared is `cpal`'s and always was; the other two are
+        // Ronin's own, and they differ by one `Initialize` call.
+        let acquired = match mode {
+            crate::device::ShareMode::LowLatencyShared => {
+                Some(crate::wasapi::acquire(&device_name, channels))
+            }
+            // ⛔ **The device goes to Ronin alone**, which is the whole of what
+            // the producer asked for — and why the ladder puts this *below* the
+            // polite rung rather than above it.
+            crate::device::ShareMode::Exclusive => {
+                Some(crate::wasapi::acquire_exclusive(&device_name, channels))
+            }
+            crate::device::ShareMode::Shared => None,
         };
 
         // ⛔⛔ **ONE RENDER BODY, TWO POSSIBLE BACKENDS — TASK-097C.**
@@ -1003,10 +1013,19 @@ impl Engine {
                 // was real and the explanation beside it was invented. ▶ Found by
                 // `/code-review`. `LowLatencyOpened` says what happened and
                 // claims nothing else.
+                // ⛔⛔ **WHICH RUNG ACTUALLY OPENED, AND NOTHING ELSE.**
+                //
+                // ⚠ **It was hardcoded to the low-latency rung**, which was true
+                // while that was the only one this path could open. Exclusive
+                // comes through the same `Acquired`, and reporting *"low
+                // latency, shared"* over a stream that had taken the device from
+                // every other application would be this project's signature
+                // defect shown to the producer as a feature — the third time on
+                // this one screen.
                 granted: crate::device::Granted {
-                    mode: crate::device::ShareMode::LowLatencyShared,
-                    reason: crate::device::ModeReason::LowLatencyOpened,
-                    shares_the_device: true,
+                    mode,
+                    reason: crate::device::opened_reason(mode),
+                    shares_the_device: mode.shares_the_device(),
                 },
             });
         }

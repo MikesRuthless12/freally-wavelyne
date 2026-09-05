@@ -184,6 +184,7 @@ mod tests {
             enabled: true,
             params,
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             state: Vec::new(),
             latency_samples: 0,
@@ -292,6 +293,7 @@ mod tests {
             samples: Vec::new(),
             preset_name: None,
             state: vec![1, 2, 3],
+            group: None,
             latency_samples: 0,
         };
         assert!(of(&device).is_none());

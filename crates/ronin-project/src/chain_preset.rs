@@ -360,6 +360,13 @@ pub fn load(
             kind: saved.kind,
             domain: saved.domain,
             enabled: saved.enabled,
+            // ⛔⛔ **A LOADED PRESET IS UNGROUPED** — TASK-102. A group id is
+            // meaningful only inside the chain that defines it, so carrying one
+            // across a preset would put a device in a group that does not exist
+            // here. ⚠ Saving a GROUP as a preset is a different feature and it
+            // is the roadmap's *"save the groups"*; this is the whole-chain
+            // preset, and it lands as plain devices.
+            group: None,
             state,
             params: saved.params,
             // ⚠ Empty, and filled by the caller from `sample_paths`. This module
@@ -420,6 +427,7 @@ mod tests {
             state: Vec::new(),
             params,
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: 0,
         }
@@ -441,6 +449,7 @@ mod tests {
             state,
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: Some("Vocal Bus".to_owned()),
             latency_samples: 64,
         }

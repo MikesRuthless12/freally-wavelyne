@@ -15,6 +15,52 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — files land where you drop them, and every device has its own face
+
+⛔⛔ **DRAG A SAMPLE OUT OF EXPLORER AND ONTO THE ARRANGEMENT.** Audio lands on
+audio lanes and MIDI on MIDI ones; the wrong kind is **refused rather than
+silently given a new track**, and the target says so before you let go. Empty
+ground below the last track makes a lane of the right kind, named after the file.
+⚠ Several files at once land end to end and count as **one** undo press, and a
+`.mid` arrives as notes on the project's own grid rather than at the tempo it was
+written at.
+
+▶ **This needed no new permission.** The drag rides the same channel the meters
+do; the file paths never reach the page at all.
+
+⛔⛔ **A LIMITER NO LONGER LOOKS LIKE AN EQ.** Every one of the seventy-five
+devices declares its own face — what it draws above its controls, how wide it
+wants to be, and which of its controls are the ones you reach for first. An
+equaliser draws its response; a compressor draws what it is taking off, with the
+number beside the bar. ⚠ A face whose measurement this build does not take yet
+draws **nothing** rather than an invented shape.
+
+⛔⛔ **GROUP DEVICES, AND SWITCH A WHOLE GROUP OFF WITH ONE DOT.** Tick two or
+more cards in the rack, press *Group*, and they move together under one header
+with a name, a fold arrow and a single purple dot — filled when the group is on,
+hollow when it is off. ⚠ Switching a group off and on again gives back exactly
+what you had, including the one device inside it you had bypassed on purpose.
+⛔ A project with groups in it still opens on a build that has never heard of
+them.
+
+▸ **Every device card has that dot too**, on Ronin's own devices and on hosted
+VST 3 and CLAP plugins alike.
+
+▸ **Devices can be dragged out of the browser into the rack**, onto the gap you
+choose — the gaps that will not take it say why before you release.
+
+▸ **Windows exclusive audio, event-driven.** The device goes to Ronin alone and
+the mix path is bypassed; the settings screen reports what actually opened rather
+than what was asked for. ⚠ Anything the machine refuses falls back to a working
+shared stream instead of silence.
+
+### Fixed — a plugin's own notes had nowhere to go
+
+⛔ **Notes emitted by a hosted plugin now have a gate on every hop.** They were
+drained from the plugin, carried across the pipe and pushed into the block — and
+the one test over that wire round-tripped an **empty** event list, so the twenty
+bytes an event occupies were never checked by anything.
+
 ### Added — plugin editors open, and the browser knows which lane you are on
 
 ⛔⛔ **A HOSTED PLUGIN'S OWN WINDOW OPENS.** The sandbox owns a real top-level

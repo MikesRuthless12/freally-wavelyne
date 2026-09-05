@@ -74,6 +74,12 @@ function card(over: Partial<DeviceCard> = {}): DeviceCard {
     foundByName: false,
     hasEditor: true,
     // ⚠ Index 1 and 2, not 0 and 1 — `Whetstone`'s panel opens with a choice.
+    // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+    // ⚠ Ungrouped — TASK-102. A fixture in a group would be asserting about a
+    // header this card's test never renders.
+    group: null,
+    // asserting about a device that does not exist.
+    face: { visual: 'none', width: 'normal', headline: 3 },
     knobs: [param(1, 'cutoff', 'Cutoff'), param(2, 'res', 'Res')],
     ...over,
   };

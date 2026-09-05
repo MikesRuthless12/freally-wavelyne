@@ -65,6 +65,12 @@ function card(id: string, name: string, extra: Partial<DeviceCard> = {}): Device
     // ⚠ **Empty unless a test says otherwise.** These fixtures are hosted
     // plugins (`badge: 'CLAP'`), and a hosted plugin genuinely carries no knobs
     // of ours — so the default here is the real default, not a convenience.
+    // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+    // ⚠ Ungrouped — TASK-102. A fixture in a group would be asserting about a
+    // header this card's test never renders.
+    group: null,
+    // asserting about a device that does not exist.
+    face: { visual: 'none', width: 'normal', headline: 3 },
     knobs: [],
     ...extra,
   };
@@ -79,6 +85,8 @@ function show(cards: DeviceCard[], extra: Partial<RackView> = {}): void {
       totalLatencySamples: 0,
       totalLatencyMs: 0,
       collapsed: false,
+      // ⚠ No producer-defined groups — TASK-102 has its own tests.
+      groups: [],
       drops: [],
       ...extra,
     },

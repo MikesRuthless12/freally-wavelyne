@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x04,
+  0x05,
   0x00,
   0x00,
   0x00, // version
@@ -87,6 +87,22 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // panels mask: generators and editor are out
+  0x03,
+  0x00,
+  0x00,
+  0x00, // drop serial
+  0x01,
+  0x00,
+  0x00,
+  0x00, // drop state — over
+  0xfe,
+  0xff,
+  0xff,
+  0xff, // drop x — -2, two's complement
+  0xf0,
+  0x00,
+  0x00,
+  0x00, // drop y — 240
   0x00,
   0x00,
   0x00,
@@ -123,7 +139,19 @@ describe('the meter snapshot layout', () => {
     // Tauri event would need a capability this product does not grant. See
     // `Signals`, and `state/windows.ts` for what is done with them.
     const snapshot = decodeSnapshot(GOLDEN.buffer);
-    expect(snapshot?.signals).toEqual({ seam: 9, attention: 5, panels: 0b0000_0110 });
+    expect(snapshot?.signals).toEqual({
+      seam: 9,
+      attention: 5,
+      panels: 0b0000_0110,
+      // ⛔ **Layout 5, TASK-049.** ⚠ `dropX` is NEGATIVE in the golden buffer on
+      // purpose: a drag entering from the left edge reports a position outside
+      // the window, and reading these as unsigned puts the drop target four
+      // billion pixels away instead of off-screen.
+      dropSerial: 3,
+      dropState: 1,
+      dropX: -2,
+      dropY: 240,
+    });
   });
 
   it('⛔ decodes the exact bytes Rust produces', () => {

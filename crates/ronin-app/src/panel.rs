@@ -175,6 +175,9 @@ pub struct DevicePanelView {
     pub latency_ms: f64,
     /// Its controls, in panel order.
     pub params: Vec<PanelParam>,
+    /// ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101. The panel draws the
+    /// picture this names and nothing else; see `ronin_dsp::face::Face`.
+    pub face: ronin_dsp::face::Face,
     /// ⛔ **The response it applies**, or empty for a device that draws none.
     ///
     /// ⚠ Sampled on `ronin_dsp::fft`'s drawn axis so it lines up with a
@@ -413,6 +416,9 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     Some(DevicePanelView {
         id: device.id,
         type_id: type_id.clone(),
+        // ⛔ **The device's own declaration** — TASK-101. The panel draws the
+        // picture this names; it does not decide one from the category.
+        face: spec.face,
         name: spec.name.to_owned(),
         what_it_is: spec.what_it_is.to_owned(),
         latency_samples: device.latency_samples,
@@ -452,6 +458,7 @@ mod tests {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: 0,
         }
@@ -716,6 +723,7 @@ mod milliseconds {
             state: Vec::new(),
             params: Vec::new(),
             samples: Vec::new(),
+            group: None,
             preset_name: None,
             latency_samples: samples,
         }

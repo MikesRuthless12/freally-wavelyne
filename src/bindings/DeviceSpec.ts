@@ -2,6 +2,7 @@
 import type { Audition } from "./Audition";
 import type { Category } from "./Category";
 import type { DeviceDomain } from "./DeviceDomain";
+import type { Face } from "./Face";
 import type { ParamSpec } from "./ParamSpec";
 import type { SampleSlot } from "./SampleSlot";
 import type { Status } from "./Status";
@@ -39,6 +40,17 @@ category: Category,
  * How much of it is built.
  */
 status: Status, 
+/**
+ * ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101, and the owner's rule:
+ * *"you cannot have the same type of UI card for every Audio
+ * Effect/MIDI effect."*
+ *
+ * ⚠ **Declared here rather than decided by the front end**, because the
+ * answer depends on what the DSP measures — a device whose face said
+ * *gain reduction* while its code measured none would be an animation.
+ * See [`crate::face::Face`].
+ */
+face: Face, 
 /**
  * Its controls, **in panel order** — § 3.4, *"the Controls column of every
  * spec row is the layout."*

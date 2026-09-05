@@ -30,11 +30,18 @@
 # branch whose `.gitignore` predates the fix. **The pattern travels with the
 # branch; the files on disk do not.**
 #
-# ⚠ Two lines, because the anchored one is the one that looks sufficient and is
-# not: a volume that lands anywhere but `/docs` still has to be caught — the
-# same reasoning as the middle-wildcard `*[Bb]uild-*[Pp]rompts*` line above.
-*[Ss]tyle-[Rr]esearch*
-/docs/style-research-extended*.md
+# ⛔ **ONE line, with the wildcard in the MIDDLE** — corrected by review,
+# 2026-09-05. The first draft had two: an unanchored `*[Ss]tyle-[Rr]esearch*` and
+# an anchored `/docs/style-research-extended*.md`. ⚠ **The anchored one was
+# dead** — a pattern with no slash matches by basename at any depth, so the
+# unanchored line already covered everything under `/docs`, and the comment
+# explaining why both were needed had the two roles the wrong way round.
+#
+# ⚠ And the surviving one keeps `style-` and `research` ADJACENT, which is the
+# both-ends anchoring this file warns about twelve lines above: `style-deep-
+# research-11.md` would not have matched. The middle wildcard is the form the
+# `*[Bb]uild-*[Pp]rompts*` line above already uses, for this exact reason.
+*[Ss]tyle-*[Rr]esearch*
 /docs/splash-spec.md
 /docs/docs-site-plan.md
 /vision.json

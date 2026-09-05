@@ -47,7 +47,8 @@
     "reading": "Membaca perangkat audio…",
     "reasons": {
       "exclusiveAsked": "Anda memintanya — aplikasi lain menjadi senyap",
-      "exclusiveNotBuilt": "Anda memintanya, tetapi Ronin belum bisa membuka aliran eksklusif",
+      "exclusiveNotBuilt": "mesin ini tidak membuka aliran eksklusif, jadi perangkat tetap dibagi",
+      "exclusiveOpened": "aliran terbuka secara eksklusif — aplikasi lain menjadi senyap",
       "lowLatencyNotBuilt": "mesin ini tidak membuka aliran latensi rendah, jadi perangkat tetap dibagi",
       "lowLatencyOffered": "driver menawarkan periode yang cukup kecil",
       "lowLatencyOpened": "aliran terbuka pada periode ini",
@@ -583,7 +584,13 @@
     "dropHere": "Lepaskan perangkat di sini",
     "empty": "Belum ada apa pun di trek ini. Tambahkan plugin dari penjelajah berkas.",
     "expand": "Bentangkan",
+    "faces": {
+      "gainReduction": "Reduksi gain",
+      "stereoField": "Bidang stereo"
+    },
     "foundByName": "Dicocokkan berdasarkan nama dan pembuat, bukan berdasarkan id.",
+    "group": "Kelompokkan",
+    "groupCollapse": "Ciutkan grup ini",
     "groups": {
       "audio": "Efek",
       "instrument": "Instrumen",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} sampel · {{ms}} ms",
     "locate": "Cari…",
     "missing": "{{name}} tidak ada di mesin ini. Semua pengaturanmu masih tersimpan.",
+    "newGroup": "Grup baru",
     "noControls": "Perangkat ini tidak memiliki kontrol.",
     "noEditor": "Perangkat ini tidak punya jendela sendiri.",
     "noTrack": "Pilih trek untuk melihat perangkatnya.",
     "open": "Buka",
+    "pickForGroup": "Pilih perangkat ini untuk sebuah grup",
     "rack": "Rak perangkat",
     "recipe": "Resep",
     "recipeApply_one": "Pindahkan {{count}} kontrol",
@@ -610,7 +619,10 @@
     "reload": "Muat ulang",
     "reloadWhy": "Menjalankan plugin lagi dengan semua pengaturanmu tetap utuh.",
     "remove": "Hapus",
-    "removeWhy": "Melepas perangkat dari trek. Satu urungkan mengembalikannya dengan semua pengaturanmu."
+    "removeWhy": "Melepas perangkat dari trek. Satu urungkan mengembalikannya dengan semua pengaturanmu.",
+    "switchOff": "Matikan",
+    "switchOn": "Nyalakan",
+    "ungroup": "Batalkan grup"
   },
   "editor": {
     "addCcLane": "Tambah jalur",

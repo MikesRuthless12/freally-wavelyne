@@ -49,6 +49,8 @@ pub mod delay;
 pub mod device;
 pub mod devices;
 pub mod envelope;
+/// ⛔ What a device LOOKS like, declared by the device — TASK-101.
+pub mod face;
 pub mod fdn;
 pub mod fft;
 pub mod filter;

@@ -39,12 +39,12 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 4;
+export const METER_LAYOUT_VERSION = 5;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters — see
 // [[Signals]].
-export const METER_HEADER_BYTES = 60;
+export const METER_HEADER_BYTES = 76;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -98,7 +98,34 @@ export interface Signals {
   readonly attention: number;
   /** ⛔ Which regions are out in a window of their own, a bit per region. */
   readonly panels: number;
+  /**
+   * ⛔⛔ **Bumped when a drag of files enters, drops or leaves** — TASK-049.
+   *
+   * ⚠ **Not by movement.** What is being dragged changes once per drag; where
+   * the pointer is changes sixty times a second. The page fetches the candidate
+   * list when this moves and reads the position every frame.
+   */
+  readonly dropSerial: number;
+  /** ⛔ `DROP_NONE`, `DROP_OVER` or `DROP_DROPPED`. */
+  readonly dropState: number;
+  /**
+   * ⛔ Where the pointer is, in **CSS pixels from the window's top-left**.
+   *
+   * ⚠ **Signed, and it matters.** A drag entering from the left edge reports a
+   * position outside the window; decoded as unsigned it would put the drop
+   * target four billion pixels away instead of off-screen.
+   */
+  readonly dropX: number;
+  /** Where the pointer is vertically. See [[Signals.dropX]]. */
+  readonly dropY: number;
 }
+
+/** No drag is in flight. ⚠ Mirrors `ronin_audio::meter::drop_state`. */
+export const DROP_NONE = 0;
+/** A drag is over the window and has not been released. */
+export const DROP_OVER = 1;
+/** Files were released and nothing has taken them yet. */
+export const DROP_DROPPED = 2;
 
 export interface TransportReading {
   /** Where the playhead actually reached, in subticks. */
@@ -202,6 +229,12 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     seam: view.getUint32(48, true),
     attention: view.getUint32(52, true),
     panels: view.getUint32(56, true),
+    // ⛔ Layout 5: the drag courier — TASK-049.
+    dropSerial: view.getUint32(60, true),
+    dropState: view.getUint32(64, true),
+    // ⚠ **`getInt32`, not `getUint32`** — see [[Signals.dropX]].
+    dropX: view.getInt32(68, true),
+    dropY: view.getInt32(72, true),
   };
 
   const channels: ChannelReading[] = [];

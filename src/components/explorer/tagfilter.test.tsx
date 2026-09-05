@@ -60,6 +60,7 @@ const DEVICES: DeviceRow[] = [
     typeId: 'factory.subbass',
     name: 'Sub Bass',
     whatItIs: 'Bass',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod: true,
@@ -70,6 +71,7 @@ const DEVICES: DeviceRow[] = [
     typeId: 'factory.piano',
     name: 'Piano',
     whatItIs: 'Keys',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod: true,
@@ -80,6 +82,7 @@ const DEVICES: DeviceRow[] = [
     typeId: 'factory.harp',
     name: 'Harp',
     whatItIs: 'Plucked',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod: true,
@@ -90,6 +93,7 @@ const DEVICES: DeviceRow[] = [
     typeId: 'factory.guitar',
     name: 'Guitar',
     whatItIs: 'Plucked',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod: true,
@@ -100,6 +104,7 @@ const DEVICES: DeviceRow[] = [
     typeId: 'factory.cabasa',
     name: 'Cabasa',
     whatItIs: 'Percussion',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod: false,
@@ -108,7 +113,28 @@ const DEVICES: DeviceRow[] = [
   },
 ];
 
+/**
+ * ⛔⛔ **THE BROWSER RE-FETCHES ITS PLACE ON EVERY MOUNT** — the lane effect in
+ * `Browser.tsx`, whose ref starts `undefined` so a remount cannot leave a
+ * producer looking at the previous lane's plugins.
+ *
+ * ⚠ **So seeding `useBrowser.devices` alone is a fixture that empties itself**
+ * one microtask after render, because `load()` writes `devices ?? []` and this
+ * file's mock answers `undefined`. ▶ Every test below drives the pills with
+ * `fireEvent`, which is synchronous and never lets that fetch resolve — so they
+ * pass, and they would pass with the filter deleted the moment anybody awaited
+ * a click. That is exactly how `pitchmod.test.tsx` went red on 2026-09-04 while
+ * this file stayed green over the same defect. Answering the command the way the
+ * backend does removes the dependence on nothing having flushed.
+ */
+function serve(devices: readonly DeviceRow[]): void {
+  vi.mocked(callBackend).mockImplementation((command: string) =>
+    Promise.resolve(command === 'browser_place' ? [...devices] : undefined),
+  );
+}
+
 function inInstruments(): void {
+  serve(DEVICES);
   useBrowser.setState({
     home: HOME,
     devices: DEVICES,
@@ -156,6 +182,7 @@ describe('the filter is drawn where it can do something', () => {
   it('⛔ is NOT drawn on a category with no families and no parts', () => {
     // ⚠ An EQ has no family and serves no part. Two empty rows of pills above
     // the effects would be a control that can only ever do nothing.
+    serve([]);
     useBrowser.setState({
       home: HOME,
       devices: [],

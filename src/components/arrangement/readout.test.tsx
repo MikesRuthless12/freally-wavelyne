@@ -49,7 +49,7 @@ function view(): ArrangementView {
 function at(tick: number, seconds: number): MeterSnapshot {
   return {
     overflowed: false,
-    signals: { seam: 0, attention: 0, panels: 0 },
+    signals: { seam: 0, attention: 0, panels: 0, dropSerial: 0, dropState: 0, dropX: 0, dropY: 0 },
     channels: [],
     transport: {
       position: tick * SUBTICKS_PER_TICK,

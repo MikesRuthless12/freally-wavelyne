@@ -47,7 +47,8 @@
     "reading": "正在读取音频设备…",
     "reasons": {
       "exclusiveAsked": "你要求的 — 其他应用会静音",
-      "exclusiveNotBuilt": "你要求了，但 Ronin 还无法打开独占音频流",
+      "exclusiveNotBuilt": "本机未能打开独占音频流，设备仍为共享",
+      "exclusiveOpened": "已以独占方式打开音频流 — 其他应用静音",
       "lowLatencyNotBuilt": "这台机器无法打开低延迟音频流，设备仍为共享",
       "lowLatencyOffered": "驱动提供了足够小的周期",
       "lowLatencyOpened": "音频流以此周期打开",
@@ -583,7 +584,13 @@
     "dropHere": "把设备放到这里",
     "empty": "这条轨道上还没有任何设备。从文件浏览器中添加插件。",
     "expand": "展开",
+    "faces": {
+      "gainReduction": "增益衰减",
+      "stereoField": "立体声场"
+    },
     "foundByName": "按名称和厂商匹配，而不是按标识符。",
+    "group": "分组",
+    "groupCollapse": "折叠此分组",
     "groups": {
       "audio": "效果器",
       "instrument": "乐器",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} 个采样 · {{ms}} 毫秒",
     "locate": "定位…",
     "missing": "这台机器上没有 {{name}}。你的所有设置都还在。",
+    "newGroup": "新分组",
     "noControls": "此设备没有控件。",
     "noEditor": "这个设备没有自己的窗口。",
     "noTrack": "选择一条轨道以查看它的设备。",
     "open": "打开",
+    "pickForGroup": "选中此设备以分组",
     "rack": "设备架",
     "recipe": "配方",
     "recipeApply_one": "移动 {{count}} 个控件",
@@ -610,7 +619,10 @@
     "reload": "重新加载",
     "reloadWhy": "重新启动插件，保留你所有的设置。",
     "remove": "移除",
-    "removeWhy": "把设备从轨道上取下。一次撤销会连同你的所有设置一起还原。"
+    "removeWhy": "把设备从轨道上取下。一次撤销会连同你的所有设置一起还原。",
+    "switchOff": "关闭",
+    "switchOn": "开启",
+    "ungroup": "取消分组"
   },
   "editor": {
     "addCcLane": "添加通道",

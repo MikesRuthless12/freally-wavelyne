@@ -62,7 +62,16 @@ function snapshot(signals: Partial<MeterSnapshot['signals']> = {}): MeterSnapsho
     channels: [],
     overflowed: false,
     transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-    signals: { seam: 0, attention: 0, panels: 0, ...signals },
+    signals: {
+      seam: 0,
+      attention: 0,
+      panels: 0,
+      dropSerial: 0,
+      dropState: 0,
+      dropX: 0,
+      dropY: 0,
+      ...signals,
+    },
   };
 }
 

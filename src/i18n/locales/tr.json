@@ -47,7 +47,8 @@
     "reading": "Ses aygıtları okunuyor…",
     "reasons": {
       "exclusiveAsked": "siz istediniz — diğer uygulamalar susar",
-      "exclusiveNotBuilt": "siz istediniz, ancak Ronin henüz özel bir akış açamıyor",
+      "exclusiveNotBuilt": "bu makine özel bir akış açmadı, aygıt hâlâ paylaşımlı",
+      "exclusiveOpened": "akış özel modda açıldı — diğer uygulamalar sessiz",
       "lowLatencyNotBuilt": "bu makine düşük gecikmeli bir akış açmadı, aygıt paylaşımlı kalıyor",
       "lowLatencyOffered": "sürücü yeterince küçük bir periyot sunuyor",
       "lowLatencyOpened": "akış bu periyotla açıldı",
@@ -583,7 +584,13 @@
     "dropHere": "Bir aygıtı buraya bırakın",
     "empty": "Bu parçada henüz bir şey yok. Dosya gezgininden bir eklenti ekleyin.",
     "expand": "Genişlet",
+    "faces": {
+      "gainReduction": "Kazanç azaltma",
+      "stereoField": "Stereo alan"
+    },
     "foundByName": "Kimlik yerine ad ve üreticiye göre eşleştirildi.",
+    "group": "Grupla",
+    "groupCollapse": "Bu grubu daralt",
     "groups": {
       "audio": "Efektler",
       "instrument": "Enstrüman",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} örnek · {{ms}} ms",
     "locate": "Bul…",
     "missing": "{{name}} bu makinede yok. Ayarladığınız her şey hâlâ burada.",
+    "newGroup": "Yeni grup",
     "noControls": "Bu cihazın denetimi yok.",
     "noEditor": "Bu aygıtın kendine ait bir penceresi yok.",
     "noTrack": "Aygıtlarını görmek için bir parça seçin.",
     "open": "Aç",
+    "pickForGroup": "Bu aygıtı bir grup için seç",
     "rack": "Aygıt rafı",
     "recipe": "Tarif",
     "recipeApply_one": "{{count}} denetimi taşı",
@@ -610,7 +619,10 @@
     "reload": "Yeniden yükle",
     "reloadWhy": "Eklentiyi, tüm ayarlarınızı koruyarak yeniden başlatır.",
     "remove": "Kaldır",
-    "removeWhy": "Aygıtı parçadan çıkarır. Bir geri alma, tüm ayarlarınızla birlikte geri getirir."
+    "removeWhy": "Aygıtı parçadan çıkarır. Bir geri alma, tüm ayarlarınızla birlikte geri getirir.",
+    "switchOff": "Kapat",
+    "switchOn": "Aç",
+    "ungroup": "Grubu çöz"
   },
   "editor": {
     "addCcLane": "Şerit ekle",

@@ -47,7 +47,8 @@
     "reading": "Reading the audio devices…",
     "reasons": {
       "exclusiveAsked": "you asked for it — other applications are silent",
-      "exclusiveNotBuilt": "you asked for it, but Ronin cannot open an exclusive stream yet",
+      "exclusiveNotBuilt": "this machine would not open an exclusive stream, so the device is still shared",
+      "exclusiveOpened": "the stream opened exclusively — other applications are silent",
       "lowLatencyNotBuilt": "this machine would not open a low-latency stream, so the device is still shared",
       "lowLatencyOffered": "the driver offers a small enough period",
       "lowLatencyOpened": "the stream opened at this period",
@@ -583,7 +584,13 @@
     "dropHere": "Drop a device here",
     "empty": "Nothing on this track yet. Add a plugin from the File Explorer.",
     "expand": "Expand",
+    "faces": {
+      "gainReduction": "Gain reduction",
+      "stereoField": "Stereo field"
+    },
     "foundByName": "Matched by name and maker rather than by id.",
+    "group": "Group",
+    "groupCollapse": "Collapse this group",
     "groups": {
       "audio": "Effects",
       "instrument": "Instrument",
@@ -592,10 +599,12 @@
     "latency": "{{samples}} samples · {{ms}} ms",
     "locate": "Locate…",
     "missing": "{{name}} is not on this machine. Everything you set is still here.",
+    "newGroup": "New group",
     "noControls": "This device has no controls.",
     "noEditor": "This device has no window of its own.",
     "noTrack": "Select a track to see its devices.",
     "open": "Open",
+    "pickForGroup": "Pick this device for a group",
     "rack": "Device rack",
     "recipe": "Recipe",
     "recipeApply_one": "Move {{count}} control",
@@ -610,7 +619,10 @@
     "reload": "Reload",
     "reloadWhy": "Start the plugin again, keeping everything you had set.",
     "remove": "Remove",
-    "removeWhy": "Take the device off the track. One undo brings it back with everything you had set."
+    "removeWhy": "Take the device off the track. One undo brings it back with everything you had set.",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "ungroup": "Ungroup"
   },
   "editor": {
     "addCcLane": "Add a lane",

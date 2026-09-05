@@ -17,6 +17,26 @@ out/
 docs/prd.md
 docs/product-roadmap.md
 *[Rr]oadmap*
+# ⛔⛔ **MIRRORED FROM `.gitignore`, AND IT WAS NOT** — found by review,
+# 2026-09-05. `docker/linux-release.Dockerfile` is a `COPY . .` from the
+# repository root, so every private document this file does not name goes into an
+# image layer — and that file's own rule is that *"an image layer is every bit as
+# public as a commit once it is pushed anywhere"*. ⚠ Ten research volumes
+# (5.2 MB), both live to-do lists and the handoff were all uncovered.
+*[Ss]tyle-*[Rr]esearch*
+/Live-To-Do*.md
+/HANDOFF.md
+/vision.json
+/private/
+*.private.md
+docs/gtm.md
+docs/daw-matrix.md
+docs/competitor-*.md
+docs/research*.md
+docs/splash-spec.md
+docs/docs-site-plan.md
+*[Bb]uild-*[Pp]rompts*
+docs/runbooks/triage.md
 
 # Editor and OS noise.
 .vscode/
