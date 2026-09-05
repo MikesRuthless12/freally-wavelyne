@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Borrar el indicador de saturación de {{channel}}"
   },
+  "convert": {
+    "menu": "Acciones del clip",
+    "toMidi": "Convertir a MIDI",
+    "toAudio": "Renderizar a audio",
+    "reading": "Leyendo el clip…",
+    "hearing": "Buscando las notas…",
+    "rendering": "Renderizando el clip…",
+    "writing": "Guardando el audio…",
+    "percent": "{{percent}} %",
+    "heard": "{{count}} notas encontradas",
+    "rendered": "{{name}} renderizado a audio",
+    "unpitched": "{{count}} golpes sin tono legible",
+    "through": "A través de {{voice}}",
+    "substituted": "Esa pista no tiene instrumento, así que se usó {{voice}}",
+    "effects": "Efectos: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 compás",
     "bars-2": "2 compases",

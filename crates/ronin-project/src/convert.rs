@@ -1,0 +1,546 @@
+//! ⛔⛔ **TURNING A CLIP INTO THE OTHER KIND** — TASK-099A.
+//!
+//! ▶ **Owner, 2026-09-03:** *"i just need to do audio to midi and midi to audio
+//! that contains an instrument within the arrangement view when the audio/midi
+//! clip is right clicked."*
+//!
+//! ⚠ **This module plans; it does not analyse and it does not render.**
+//! `ronin-midiex` hears the audio and `ronin-app` renders the notes — both of
+//! those need samples, and a project model that could reach samples would be a
+//! project model that opens files. ▶ What arrives here is *notes in seconds* or
+//! *samples already rendered*, and what leaves is a `Gesture`.
+//!
+//! # ⛔ It lands BESIDE the source, never over it
+//!
+//! ⚠ **The roadmap's own rule**, and it is the difference between a conversion
+//! and a destruction: *"a MIDI clip rendered to audio lands beside its source
+//! rather than over it — the producer asked for the other kind, not for the
+//! first one to stop existing."*
+//!
+//! # ⛔ One gesture, one undo press
+//!
+//! A conversion is a source **and** a clip, and two operations would mean undo
+//! removing the clip and leaving the pattern behind — the rule `capture_take`
+//! carries, for the same reason.
+
+use crate::clip::ClipContent;
+use crate::id::{ClipId, NoteId, TrackId};
+use crate::op::{Edit, OpKind, Target, Value};
+use crate::ops;
+use crate::project::Project;
+use crate::source::{MidiSource, Note};
+use crate::track::TrackKind;
+use crate::AudioSource;
+
+/// Why a conversion was refused, in the producer's terms.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ConvertRefusal {
+    /// There is no such clip.
+    NoSuchClip,
+    /// ⛔ The clip is not the kind this conversion converts.
+    WrongKind,
+    /// There is nowhere to put the result.
+    NoSuchTrack,
+    /// ⛔ **Nothing was found in it** — an audio clip with no pitched onsets.
+    Nothing,
+}
+
+impl ConvertRefusal {
+    /// What the seam says. ⚠ A sentence, like every other command error.
+    #[must_use]
+    pub const fn message(&self) -> &'static str {
+        match self {
+            Self::NoSuchClip => "that clip is not there any more",
+            Self::WrongKind => "that clip is already the other kind",
+            Self::NoSuchTrack => "there is nowhere to put the result",
+            Self::Nothing => {
+                "nothing in that clip could be read as notes \u{2014} a drum loop or a chord \
+                 usually cannot be"
+            }
+        }
+    }
+}
+
+/// ⛔⛔ **WHERE A CONVERSION LANDS.**
+///
+/// ⚠ **`NewTrack` is in the SAME gesture**, which is the whole reason it is
+/// here rather than a second command the page calls first. ▶ TASK-099A:
+/// *"One undo step for the whole conversion"* — a producer who converted a clip
+/// and pressed undo once must not be left with an empty track they did not ask
+/// for.
+///
+/// ⚠ The same shape `drop::Onto` has, and for the same reason: a drop onto
+/// empty ground makes the right kind of track rather than refusing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Beside {
+    /// A track that is already there. ⛔ It must be the right kind.
+    Track(TrackId),
+    /// ⛔ **A new track of the right kind**, named after the clip.
+    NewTrack,
+}
+
+/// One note as `ronin-midiex` hears it: seconds from the start of the clip.
+///
+/// ⚠ **Its own type rather than `midiex::Note`**, so `ronin-project` does not
+/// depend on the analyser. ▶ The model must be buildable from a `.ronin` file
+/// alone; a dependency here would make the project model need a DSP crate to
+/// compile.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Heard {
+    /// When it starts, in seconds from the clip's start.
+    pub start: f64,
+    /// How long it lasts, in seconds.
+    pub duration: f64,
+    /// MIDI note number.
+    pub key: u8,
+    /// MIDI velocity, 1–127.
+    pub velocity: u8,
+}
+
+/// ⛔⛔ **AN AUDIO CLIP BECOMES A MIDI CLIP BESIDE IT** — TASK-099A.
+///
+/// `heard` is what the analyser made of the clip's samples, in **seconds**;
+/// this puts it on the project's own grid.
+///
+/// # Errors
+/// [`ConvertRefusal`], one variant per reason.
+pub fn audio_to_midi(
+    project: &Project,
+    clip_id: ClipId,
+    heard: &[Heard],
+    onto: Beside,
+) -> Result<(OpKind, Vec<Edit>), ConvertRefusal> {
+    let clip = project.clip(clip_id).ok_or(ConvertRefusal::NoSuchClip)?;
+    if !matches!(clip.content, ClipContent::Audio { .. }) {
+        return Err(ConvertRefusal::WrongKind);
+    }
+    if heard.is_empty() {
+        // ⛔ **A refusal, not an empty clip.** FR-054: a drum loop cannot be read
+        // as notes, and an empty pattern on a new track is a producer wondering
+        // what they did wrong.
+        return Err(ConvertRefusal::Nothing);
+    }
+
+    // ⚠ **The track is settled before any note is built**, so a refused
+    // destination costs nothing and an accepted one is the first edit in the
+    // gesture — a clip whose track is added after it would not apply.
+    let mut edits: Vec<Edit> = Vec::new();
+    let onto = destination(
+        project,
+        onto,
+        TrackKind::Midi,
+        &clip.name.clone(),
+        &mut edits,
+    )?;
+
+    let start_tick = clip.start_tick;
+    let mut source = MidiSource::empty(clip.name.clone(), clip.length_ticks.max(1));
+    for note in heard {
+        let start = ticks_for(project, start_tick, note.start);
+        let length = ticks_for(project, start_tick.saturating_add(start), note.duration).max(1);
+        let id = NoteId::new();
+        source.notes.insert(
+            id,
+            Note {
+                id,
+                start_tick: start,
+                length_ticks: length,
+                pitch: note.key.min(127),
+                velocity: note.velocity.clamp(1, 127),
+                release_velocity: 64,
+                channel: 0,
+                author: project.author(),
+            },
+        );
+    }
+
+    let source_id = source.id;
+    edits.push(ops::edit(
+        Target::MidiSource { id: source_id },
+        Value::MidiSource(Box::new(source)),
+    ));
+    // ⛔ **Beside the source, at the same tick**, on the track the producer
+    // chose. The audio clip is untouched.
+    edits.extend(
+        ops::place_pattern(
+            onto,
+            source_id,
+            start_tick,
+            clip.length_ticks,
+            clip.name.clone(),
+        )
+        .1,
+    );
+    Ok((OpKind::AddClip, edits))
+}
+
+/// ⛔⛔ **A MIDI CLIP BECOMES AN AUDIO CLIP BESIDE IT** — TASK-099A.
+///
+/// `rendered` is the audio somebody already made of it — see the module note on
+/// why this does not render.
+///
+/// # Errors
+/// [`ConvertRefusal`].
+pub fn midi_to_audio(
+    project: &Project,
+    clip_id: ClipId,
+    rendered: AudioSource,
+    onto: Beside,
+) -> Result<(OpKind, Vec<Edit>), ConvertRefusal> {
+    let clip = project.clip(clip_id).ok_or(ConvertRefusal::NoSuchClip)?;
+    if !matches!(clip.content, ClipContent::Midi { .. }) {
+        return Err(ConvertRefusal::WrongKind);
+    }
+
+    let mut edits: Vec<Edit> = Vec::new();
+    let onto = destination(
+        project,
+        onto,
+        TrackKind::Audio,
+        &clip.name.clone(),
+        &mut edits,
+    )?;
+
+    // ⚠ **The clip's own length**, not the render's: the render is longer by its
+    // release tail, and a clip that covered the tail would leave a gap of
+    // silence a producer has to trim off every time.
+    edits.extend(
+        ops::import_audio(
+            rendered,
+            onto,
+            clip.start_tick,
+            clip.length_ticks.max(1),
+            clip.name.clone(),
+        )
+        .1,
+    );
+    Ok((OpKind::AddClip, edits))
+}
+
+/// ⛔ **Settles which track a conversion lands on**, adding one if asked.
+///
+/// ⚠ **The new track's edit goes in FIRST.** `Project::apply` refuses a clip
+/// naming a track it does not hold — the check that stops a permanent hole in
+/// somebody's arrangement — so the order inside the gesture is not cosmetic.
+fn destination(
+    project: &Project,
+    onto: Beside,
+    kind: TrackKind,
+    name: &str,
+    edits: &mut Vec<Edit>,
+) -> Result<TrackId, ConvertRefusal> {
+    match onto {
+        Beside::Track(id) => {
+            let track = project.track(id).ok_or(ConvertRefusal::NoSuchTrack)?;
+            if track.kind != kind {
+                return Err(ConvertRefusal::NoSuchTrack);
+            }
+            Ok(id)
+        }
+        Beside::NewTrack => {
+            // ⛔ **Named after the clip**, which is the only name a producer has
+            // for it at that moment — the same rule `drop::plan` follows.
+            let track = crate::track::Track::new(kind, name);
+            let id = track.id;
+            edits.extend(ops::add_track(track).1);
+            Ok(id)
+        }
+    }
+}
+
+/// How many ticks a span of seconds covers, starting at `from`.
+///
+/// ⚠ **Measured from where it lands**, because a tempo map means the same number
+/// of seconds is a different number of ticks in different bars. ▶ The same
+/// function `drop::plan` uses for a dropped `.mid`, for the same reason.
+fn ticks_for(project: &Project, from: u64, seconds: f64) -> u64 {
+    if !seconds.is_finite() || seconds <= 0.0 {
+        return 0;
+    }
+    let at = project.seconds_at(from);
+    crate::timeline::tick_at(at + seconds, project.ppq(), project.tempo_map()).saturating_sub(from)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::track::Track;
+    use crate::AuthorId;
+
+    fn a_project() -> (Project, TrackId, TrackId) {
+        let mut project = Project::new(AuthorId::new(), "Convert", 0);
+        let audio = Track::new(TrackKind::Audio, "Vox");
+        let midi = Track::new(TrackKind::Midi, "Keys");
+        let (audio_id, midi_id) = (audio.id, midi.id);
+        for track in [audio, midi] {
+            match project.commit(ops::add_track(track), 0) {
+                Ok(_) => {}
+                Err(error) => panic!("a track is addable: {error}"),
+            }
+        }
+        (project, audio_id, midi_id)
+    }
+
+    /// Puts an audio clip on the audio track and answers its id.
+    ///
+    /// ⚠ **Through `import_audio`, which adds the SOURCE too.** `Project::apply`
+    /// refuses a clip pointing at a source it does not hold — the check that
+    /// stops a permanent hole in somebody's arrangement — and a fixture that
+    /// hand-built the clip alone was refused by it, correctly.
+    fn with_audio_clip(project: &mut Project, track: TrackId) -> ClipId {
+        let gesture = ops::import_audio(a_source(), track, 960, 1_920, "Take");
+        let id = match gesture.1.iter().find_map(|edit| match edit.target {
+            Target::Clip { id } => Some(id),
+            _ => None,
+        }) {
+            Some(id) => id,
+            None => panic!("import_audio makes a clip"),
+        };
+        match project.commit(gesture, 0) {
+            Ok(_) => {}
+            Err(error) => panic!("a clip is addable: {error}"),
+        }
+        id
+    }
+
+    fn heard(start: f64, duration: f64, key: u8) -> Heard {
+        Heard {
+            start,
+            duration,
+            key,
+            velocity: 100,
+        }
+    }
+
+    #[test]
+    fn an_audio_clip_becomes_a_pattern_beside_it() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+
+        let gesture = audio_to_midi(&project, clip, &[heard(0.0, 0.5, 60)], Beside::Track(midi))
+            .expect("an audio clip converts");
+        project.commit(gesture, 0).expect("it applies");
+
+        // ⛔ **Beside, not over.** The audio clip is still there.
+        assert!(project.clip(clip).is_some(), "the source clip was consumed");
+        let landed = project.clips_on(midi);
+        assert_eq!(landed.len(), 1);
+        assert_eq!(landed[0].start_tick, 960, "it did not land at the source");
+    }
+
+    #[test]
+    fn the_notes_land_on_the_projects_grid() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+        let ppq = u64::from(project.ppq());
+
+        let gesture = audio_to_midi(&project, clip, &[heard(0.0, 1.0, 60)], Beside::Track(midi))
+            .expect("converts");
+        project.commit(gesture, 0).expect("it applies");
+
+        let source = project.midi_sources().next().expect("a pattern");
+        let note = source.notes.values().next().expect("a note");
+        // ⚠ 120 BPM is two quarters a second, so one second is 2 × ppq.
+        assert_eq!(note.length_ticks, ppq * 2);
+        assert_eq!(note.pitch, 60);
+    }
+
+    #[test]
+    fn a_clip_with_nothing_readable_in_it_is_refused_rather_than_emptied() {
+        // ⛔ FR-054. An empty pattern on a new track is a producer wondering
+        // what they did wrong.
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+        assert_eq!(
+            audio_to_midi(&project, clip, &[], Beside::Track(midi)),
+            Err(ConvertRefusal::Nothing)
+        );
+    }
+
+    #[test]
+    fn a_midi_clip_is_not_converted_to_midi() {
+        let (mut project, audio, midi) = a_project();
+        let source = MidiSource::empty("Keys", 1_920);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 0)
+            .expect("a source is addable");
+        let gesture = ops::place_pattern(midi, source_id, 0, 1_920, "Keys");
+        let clip = match gesture.1.first().map(|edit| edit.target) {
+            Some(Target::Clip { id }) => id,
+            _ => panic!("place_pattern makes a clip"),
+        };
+        project.commit(gesture, 0).expect("it applies");
+
+        assert_eq!(
+            audio_to_midi(&project, clip, &[heard(0.0, 0.5, 60)], Beside::Track(midi)),
+            Err(ConvertRefusal::WrongKind)
+        );
+        // ⚠ And the other direction accepts it.
+        assert!(midi_to_audio(&project, clip, a_source(), Beside::Track(audio)).is_ok());
+    }
+
+    fn a_source() -> AudioSource {
+        AudioSource {
+            id: crate::AudioSourceId::new(),
+            name: "Rendered".to_owned(),
+            path: None,
+            embedded: true,
+            channels: 2,
+            sample_rate: 48_000,
+            frames: 96_000,
+            peaks_chunk: None,
+            sha256: [0; 32],
+        }
+    }
+
+    /// A pattern clip named "Pattern" on the MIDI track, and its id.
+    fn with_midi_clip(project: &mut Project, track: TrackId) -> ClipId {
+        let source = MidiSource::empty("Pattern", 1_920);
+        let source_id = source.id;
+        match project.commit(ops::add_midi_source(source), 0) {
+            Ok(_) => {}
+            Err(error) => panic!("a source is addable: {error}"),
+        }
+        let gesture = ops::place_pattern(track, source_id, 480, 1_920, "Pattern");
+        let id = match gesture.1.first().map(|edit| edit.target) {
+            Some(Target::Clip { id }) => id,
+            _ => panic!("place_pattern makes a clip"),
+        };
+        match project.commit(gesture, 0) {
+            Ok(_) => {}
+            Err(error) => panic!("a clip is addable: {error}"),
+        }
+        id
+    }
+
+    #[test]
+    fn a_render_lands_on_an_audio_track_and_keeps_the_clips_own_length() {
+        // ⚠ **Not the render's length.** The render is longer by its release
+        // tail, and a clip that covered the tail leaves a gap of silence.
+        let (mut project, audio, midi) = a_project();
+        let source = MidiSource::empty("Keys", 1_920);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 0)
+            .expect("addable");
+        let gesture = ops::place_pattern(midi, source_id, 480, 1_920, "Keys");
+        let clip = match gesture.1.first().map(|edit| edit.target) {
+            Some(Target::Clip { id }) => id,
+            _ => panic!("place_pattern makes a clip"),
+        };
+        project.commit(gesture, 0).expect("it applies");
+
+        let converted =
+            midi_to_audio(&project, clip, a_source(), Beside::Track(audio)).expect("converts");
+        project.commit(converted, 0).expect("it applies");
+
+        let landed = project.clips_on(audio);
+        assert_eq!(landed.len(), 1);
+        assert_eq!(landed[0].start_tick, 480);
+        assert_eq!(landed[0].length_ticks, 1_920);
+        // ⛔ And the MIDI clip is still there.
+        assert!(project.clip(clip).is_some());
+    }
+
+    #[test]
+    fn a_conversion_is_one_undo_press() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+        let before = project.log().len();
+
+        let gesture = audio_to_midi(
+            &project,
+            clip,
+            &[heard(0.0, 0.25, 60), heard(0.5, 0.25, 64)],
+            Beside::Track(midi),
+        )
+        .expect("converts");
+        project.commit(gesture, 0).expect("it applies");
+
+        assert_eq!(
+            project.log().len(),
+            before + 1,
+            "a conversion cost more than one undo press"
+        );
+    }
+
+    /// ⛔⛔ **A CONVERSION WITH NOWHERE TO GO MAKES ITS OWN TRACK, IN THE SAME
+    /// GESTURE.**
+    ///
+    /// ⚠ **And it is still ONE undo press.** A page that added the track with a
+    /// separate command would leave a producer who pressed undo once holding an
+    /// empty track they never asked for — which is the failure `Beside` exists
+    /// to make unrepresentable.
+    #[test]
+    fn a_new_track_arrives_inside_the_same_gesture() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+        let before = project.tracks().len();
+        let log = project.log().len();
+
+        let gesture = audio_to_midi(&project, clip, &[heard(0.0, 0.5, 60)], Beside::NewTrack)
+            .expect("empty space accepts a conversion");
+        project.commit(gesture, 0).expect("it applies");
+
+        assert_eq!(project.tracks().len(), before + 1, "no track was added");
+        assert_eq!(
+            project.log().len(),
+            log + 1,
+            "the new track cost a second undo press"
+        );
+        let tracks = project.tracks();
+        let made = tracks
+            .iter()
+            .find(|track| track.kind == TrackKind::Midi && track.id != midi)
+            .expect("a MIDI track");
+        assert_eq!(made.name, "Take", "a new track is named after the clip");
+    }
+
+    /// ⚠ The same for the other direction, and the kind is the other one.
+    #[test]
+    fn a_render_with_nowhere_to_go_makes_an_audio_track() {
+        let (mut project, _, midi) = a_project();
+        let clip = with_midi_clip(&mut project, midi);
+        let tracks = project.tracks().len();
+
+        let gesture = midi_to_audio(&project, clip, a_source(), Beside::NewTrack)
+            .expect("empty space accepts a render");
+        project.commit(gesture, 0).expect("it applies");
+
+        assert_eq!(project.tracks().len(), tracks + 1);
+        assert!(
+            project
+                .tracks()
+                .iter()
+                .any(|track| track.kind == TrackKind::Audio && track.name == "Pattern"),
+            "a new audio track named after the clip"
+        );
+    }
+
+    #[test]
+    fn a_clip_that_has_gone_is_refused() {
+        let (project, _, midi) = a_project();
+        assert_eq!(
+            audio_to_midi(
+                &project,
+                ClipId::new(),
+                &[heard(0.0, 0.5, 60)],
+                Beside::Track(midi)
+            ),
+            Err(ConvertRefusal::NoSuchClip)
+        );
+    }
+
+    #[test]
+    fn notes_go_on_a_midi_track_and_audio_on_an_audio_one() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_audio_clip(&mut project, audio);
+        // ⛔ Notes onto the AUDIO track is nowhere to put them.
+        assert_eq!(
+            audio_to_midi(&project, clip, &[heard(0.0, 0.5, 60)], Beside::Track(audio)),
+            Err(ConvertRefusal::NoSuchTrack)
+        );
+        let _ = midi;
+    }
+}

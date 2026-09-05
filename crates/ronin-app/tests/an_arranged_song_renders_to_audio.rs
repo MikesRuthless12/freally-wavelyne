@@ -35,6 +35,7 @@ use std::sync::Arc;
 use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
+use ronin_midiex as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

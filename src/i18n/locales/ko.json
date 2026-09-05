@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "{{channel}} 의 클립 표시 지우기"
   },
+  "convert": {
+    "menu": "클립 작업",
+    "toMidi": "MIDI로 변환",
+    "toAudio": "오디오로 렌더링",
+    "reading": "클립을 읽는 중…",
+    "hearing": "음을 찾는 중…",
+    "rendering": "클립을 렌더링하는 중…",
+    "writing": "오디오를 저장하는 중…",
+    "percent": "{{percent}}%",
+    "heard": "음 {{count}}개를 찾았습니다",
+    "rendered": "{{name}}을(를) 오디오로 렌더링했습니다",
+    "unpitched": "타점 {{count}}개는 음높이를 읽을 수 없었습니다",
+    "through": "{{voice}}을(를) 통해",
+    "substituted": "그 트랙에 악기가 없어 {{voice}}을(를) 사용했습니다",
+    "effects": "이펙트: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1마디",
     "bars-2": "2마디",

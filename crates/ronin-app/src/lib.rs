@@ -23,6 +23,8 @@
 pub mod arrangement;
 pub mod audio;
 pub mod bounce;
+/// ⛔ Turning a clip into the other kind, on real samples — TASK-099A.
+pub mod clipconvert;
 pub mod crash;
 /// ⛔ What a file dragged onto the arrangement becomes — TASK-049.
 pub mod drop;
@@ -369,6 +371,17 @@ pub struct TransportState {
 #[must_use]
 pub fn takes_dir() -> Option<std::path::PathBuf> {
     store::sub_dir("Takes")
+}
+
+/// ⛔ **The folder rendered clips are written into** — TASK-099A.
+///
+/// ⚠ **Beside the takes rather than in a folder the page named**, and for the
+/// same reason: nothing a Tauri command writes to may be chosen by the webview.
+/// ▶ A producer can find these, which matters — a render is a file their
+/// project now depends on.
+#[must_use]
+pub fn renders_dir() -> Option<std::path::PathBuf> {
+    store::sub_dir("Renders")
 }
 
 /// What the UI is told about recording.

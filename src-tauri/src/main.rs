@@ -2696,6 +2696,25 @@ fn parse_track(text: &str) -> Result<ronin_project::TrackId, String> {
     ronin_project::TrackId::parse(text).ok_or_else(|| "that is not a track id".to_owned())
 }
 
+/// ⛔ **Where a conversion lands**: a named track, or a new one of its own.
+///
+/// ⚠ **`None` is the ordinary case, not an error.** A producer converting a
+/// clip usually has nowhere to put the result yet, and the track arrives inside
+/// the same gesture — see `ronin_project::convert::Beside`.
+fn beside(onto: Option<&str>) -> Result<ronin_project::convert::Beside, String> {
+    match onto {
+        Some(id) => Ok(ronin_project::convert::Beside::Track(parse_track(id)?)),
+        None => Ok(ronin_project::convert::Beside::NewTrack),
+    }
+}
+
+/// The same for a clip. ⚠ A page that has been open across a project change
+/// can still hold an id that no longer names anything, so this is a refusal
+/// rather than an assumption.
+fn parse_clip(text: &str) -> Result<ronin_project::ClipId, String> {
+    ronin_project::ClipId::parse(text).ok_or_else(|| "that is not a clip id".to_owned())
+}
+
 /// ⛔ **Makes the engine say what the project says**, and hands back the rack.
 ///
 /// ⚠ **The mixer guard is dropped before `republish`**, which takes it again
@@ -3996,6 +4015,334 @@ fn arrangement_drop(
     }
 
     seam_state(&audio, &project).map(Some)
+}
+
+/// ⛔⛔ **AN AUDIO CLIP BECOMES A MIDI CLIP BESIDE IT** — TASK-099A.
+///
+/// ▶ **Owner, 2026-09-03:** *"i just need to do audio to midi and midi to audio
+/// that contains an instrument within the arrangement view when the audio/midi
+/// clip is right clicked."* This is the first half of that, from the menu entry
+/// down to the operation.
+///
+/// ⛔⛔ **THE PATH COMES FROM THE PROJECT, NEVER FROM THE PAGE.** The webview
+/// hands over a clip id and a track id; the file behind that clip is looked up
+/// in the session. ▶ `no_command_opens_a_path_from_the_page` is the gate, and
+/// this command is inside its reach — a `path: String` parameter here would be
+/// the same defect `preview_browse` exists to make unrepresentable.
+///
+/// ⚠ **`async`, so the window does not freeze.** Reading and transcribing a
+/// four-bar clip is seconds of work; a synchronous `#[tauri::command]` runs on
+/// the UI thread.
+///
+/// ⛔ **One `Operation`, so one press of undo takes the whole conversion back.**
+/// The `MidiSource` and the clip that plays it are edits in the same gesture —
+/// see `ronin_project::convert::audio_to_midi`.
+#[tauri::command(async)]
+fn clip_to_midi(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+    onto: Option<String>,
+) -> Result<ronin_app::clipconvert::Converted, String> {
+    // ⛔⛔ **THE BAR IS CLEARED ON EVERY PATH OUT, REFUSALS INCLUDED.** A
+    // conversion that was refused half way through leaves a bar stuck at 40 %
+    // for the rest of the session otherwise, and there is no second gesture that
+    // would clear it.
+    let answer = clip_to_midi_inner(&app, &audio, &project, &clip, onto.as_deref());
+    publish_converted(&app);
+    answer
+}
+
+fn clip_to_midi_inner(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    clip: &str,
+    onto: Option<&str>,
+) -> Result<ronin_app::clipconvert::Converted, String> {
+    let clip_id = parse_clip(clip)?;
+    let onto = beside(onto)?;
+
+    // ⛔ **Everything the read needs, taken under the lock and let go of.**
+    // Decoding a file with the session lock held blocks every other command for
+    // the length of the disk read.
+    let plan = with_session(project, |session| {
+        ronin_app::clipconvert::reading(session.project(), clip_id)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+
+    let mut progress = ronin_app::clipconvert::Converting::start(
+        ronin_app::clipconvert::Step::Reading,
+        plan.frames,
+    );
+    publish_converting(app, &progress);
+
+    let mut source = ronin_explorer::stream::Source::open(&plan.path)
+        .map_err(|_| format!("{} could not be read", plan.name))?;
+    let channels = usize::from(source.channels().max(1));
+    let mut samples: Vec<f32> = Vec::new();
+    let mut scratch = vec![0.0_f32; READ_FRAMES * channels];
+    let mut at = plan.source_start_frame;
+    let end = at.saturating_add(plan.frames);
+    while at < end {
+        #[allow(clippy::cast_possible_truncation)]
+        let want = READ_FRAMES.min((end - at) as usize);
+        let got = source
+            .read_at(at, &mut scratch[..want * channels])
+            .map_err(|_| format!("{} could not be read", plan.name))?;
+        if got == 0 {
+            // ⚠ **A short file is what it is.** The clip may be drawn longer
+            // than the samples behind it — a producer who stretched it — and
+            // stopping is right where erroring would not be.
+            break;
+        }
+        samples.extend_from_slice(&scratch[..got * channels]);
+        at = at.saturating_add(got as u64);
+        progress.reached(at.saturating_sub(plan.source_start_frame));
+        publish_converting(app, &progress);
+    }
+
+    // ⛔ **Reversed is a property of the PLACEMENT**, so what the producer hears
+    // is what gets transcribed. ▶ `ronin-preview-is-a-file-read`: the file on
+    // disk is never touched.
+    let heard = {
+        let mut mono = ronin_app::clipconvert::fold(&samples, source.channels());
+        if plan.reversed {
+            mono.reverse();
+        }
+        progress =
+            ronin_app::clipconvert::Converting::start(ronin_app::clipconvert::Step::Hearing, 1);
+        publish_converting(app, &progress);
+        ronin_app::clipconvert::hear_mono(&mono, f64::from(source.sample_rate()))
+    };
+
+    let (notes, unpitched) = heard;
+    let gesture = with_session(project, |session| {
+        ronin_project::convert::audio_to_midi(session.project(), clip_id, &notes, onto)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+
+    commit(project, gesture)?;
+    progress.finish();
+    publish_converting(app, &progress);
+
+    Ok(ronin_app::clipconvert::Converted {
+        name: plan.name,
+        notes: u32::try_from(notes.len()).unwrap_or(u32::MAX),
+        unpitched: u32::try_from(unpitched).unwrap_or(u32::MAX),
+        voice: None,
+        voice_is_default: false,
+        effects: Vec::new(),
+        seam: seam_state(audio, project)?,
+    })
+}
+
+/// ⛔⛔ **A MIDI CLIP BECOMES AN AUDIO CLIP BESIDE IT** — TASK-099A.
+///
+/// ⚠ **Through whatever is in the track's instrument slot**, plus the audio
+/// effects after it — `ronin_app::clipconvert::render` owns that rule and says
+/// which devices it used. ⛔ The mixer strip is deliberately NOT in it; see that
+/// function.
+///
+/// ⚠ **The file lands in Ronin's own `Renders` folder**, beside the takes, so a
+/// producer can find it and so nothing writes into a folder the page named.
+#[tauri::command(async)]
+fn clip_to_audio(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+    onto: Option<String>,
+) -> Result<ronin_app::clipconvert::Converted, String> {
+    // ⚠ See [`clip_to_midi`] for why the clearing is here rather than inline.
+    let answer = clip_to_audio_inner(&app, &audio, &project, &clip, onto.as_deref());
+    publish_converted(&app);
+    answer
+}
+
+fn clip_to_audio_inner(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    clip: &str,
+    onto: Option<&str>,
+) -> Result<ronin_app::clipconvert::Converted, String> {
+    let clip_id = parse_clip(clip)?;
+    let onto = beside(onto)?;
+    let rate = session_rate(audio);
+
+    let mut progress =
+        ronin_app::clipconvert::Converting::start(ronin_app::clipconvert::Step::Rendering, 1);
+    publish_converting(app, &progress);
+
+    let (made, from) = with_session(project, |session| {
+        let from = session
+            .project()
+            .clip(clip_id)
+            .map_or_else(|| "Clip".to_owned(), |clip| clip.name.clone());
+        let made = ronin_app::clipconvert::render(
+            session.project(),
+            clip_id,
+            clip_track(session.project(), clip_id)?,
+            f64::from(rate),
+        );
+        made.map(|made| (made, from))
+    })?
+    .map_err(|refusal| refusal.message())?;
+
+    progress.finish();
+    progress = ronin_app::clipconvert::Converting::start(ronin_app::clipconvert::Step::Writing, 1);
+    publish_converting(app, &progress);
+
+    // ⛔ **Written before the gesture is planned**, because the gesture names a
+    // file: a project holding a clip whose source is not on the disk is exactly
+    // the "missing sample" state a producer cannot fix.
+    let written = write_render(&from, &made.samples, rate)?;
+    let peaks = ronin_explorer::peaks::scan(&written)
+        .map_err(|_| "the rendered file could not be read back".to_owned())?;
+    let mut sha256 = [0_u8; 32];
+    for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
+        *slot = *byte;
+    }
+    let audio_source = ronin_project::AudioSource {
+        id: ronin_project::AudioSourceId::new(),
+        name: from.clone(),
+        path: Some(written.to_string_lossy().into_owned()),
+        embedded: false,
+        channels: peaks.channels,
+        sample_rate: peaks.sample_rate,
+        frames: peaks.frames,
+        peaks_chunk: None,
+        sha256,
+    };
+
+    let gesture = with_session(project, |session| {
+        ronin_project::convert::midi_to_audio(session.project(), clip_id, audio_source, onto)
+    })?
+    .map_err(|refusal| refusal.message().to_owned())?;
+    commit(project, gesture)?;
+
+    // ⚠ The peaks are held straight away, so the new clip draws its waveform on
+    // the frame it appears — the same thing `arrangement_drop` does.
+    if let Ok(mut cache) = audio.peaks.lock() {
+        cache.insert(&written, peaks);
+    }
+
+    progress.finish();
+    publish_converting(app, &progress);
+
+    let voice_is_default = matches!(made.voice, ronin_app::clipconvert::Voice::Default(_));
+    Ok(ronin_app::clipconvert::Converted {
+        name: from,
+        notes: 0,
+        unpitched: 0,
+        voice: Some(made.voice.type_id().to_owned()),
+        voice_is_default,
+        effects: made.effects,
+        seam: seam_state(audio, project)?,
+    })
+}
+
+/// How many frames one pass of the decoder reads.
+///
+/// ⚠ **A quarter of a second at 48 kHz**, so the progress bar moves at a rate a
+/// person reads as movement rather than as a stutter, and the scratch stays
+/// small enough to be allocated once.
+const READ_FRAMES: usize = 12_000;
+
+/// Which track a clip is on. ⚠ The page says which clip; the project says where
+/// it is, because a page-supplied track could name a different one.
+fn clip_track(
+    project: &ronin_project::Project,
+    clip: ronin_project::ClipId,
+) -> Result<ronin_project::TrackId, ronin_app::clipconvert::RenderRefusal> {
+    project
+        .clip(clip)
+        .map(|clip| clip.track_id)
+        .ok_or(ronin_app::clipconvert::RenderRefusal::NotThere)
+}
+
+/// ⛔ **Writes a rendered clip into Ronin's own folder**, and answers where.
+///
+/// ⚠ **The name is made from the clip's**, with everything a file system objects
+/// to taken out — a clip called `Lead 3/4` must not become a directory.
+fn write_render(name: &str, samples: &[f32], rate: u32) -> Result<std::path::PathBuf, String> {
+    let dir = ronin_app::renders_dir().ok_or_else(|| "there is nowhere to write".to_owned())?;
+    let stem: String = name
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let stem = stem.trim().to_owned();
+    let stem = if stem.is_empty() {
+        "Clip".to_owned()
+    } else {
+        stem
+    };
+    let path = dir.join(format!("{stem} {}.wav", now_ms()));
+
+    let mut writer = ronin_audio::wav::TakeWriter::create(&path, ronin_app::bounce::CHANNELS, rate)
+        .map_err(|error| format!("the render could not be written: {error}"))?;
+    writer
+        .write(samples)
+        .map_err(|error| format!("the render could not be written: {error}"))?;
+    let take = writer
+        .finish()
+        .map_err(|error| format!("the render could not be finished: {error}"))?;
+    if let Some(why) = take.truncated_by {
+        return Err(format!("the render was cut short: {why}"));
+    }
+    Ok(take.path)
+}
+
+/// ⛔⛔ **PUBLISHES A CONVERSION'S PROGRESS ON THE METER SNAPSHOT.**
+///
+/// ⛔⛔ **NOT AS A TAURI EVENT, AND THAT IS NOT A PREFERENCE.** `app.emit` needs
+/// `core:event:allow-listen` on the webview and this product grants no
+/// capabilities at all. ▶ A `listenBackend`/`emitBackend` pair lived in
+/// `src/lib/backend.ts` for exactly one day: wired, unit-tested, green, and it
+/// did **nothing whatsoever** in the shipped application — found only by driving
+/// the built binary at Phase Gate 5. Anything this page has to be told at frame
+/// rate rides the snapshot, which is a custom URI scheme and needs no
+/// permission.
+///
+/// ⚠ **Written per step so the bar moves.** The page reads the snapshot on its
+/// own frame; this is the truth, at the rate it changes.
+fn publish_converting(app: &tauri::AppHandle, progress: &ronin_app::clipconvert::Converting) {
+    let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) else {
+        return;
+    };
+    let Ok(mut signals) = project.signals.lock() else {
+        return;
+    };
+    signals.convert_state = progress.step.code();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        signals.convert_permille = (progress.progress().clamp(0.0, 1.0) * 1_000.0).round() as u32;
+    }
+}
+
+/// ⛔ **A conversion is over** — the bar goes away rather than staying full.
+///
+/// ⚠ **A full bar that never leaves is a control saying *something happened
+/// once***, which is the same rule `indexFolder` follows. ▶ And it must run on
+/// every path out of a command, including the refusals: a conversion that failed
+/// leaves a bar at 40 % for the rest of the session otherwise.
+fn publish_converted(app: &tauri::AppHandle) {
+    let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) else {
+        return;
+    };
+    let Ok(mut signals) = project.signals.lock() else {
+        return;
+    };
+    signals.convert_state = ronin_audio::meter::convert_state::NONE;
+    signals.convert_permille = 0;
 }
 
 /// ⛔⛔ **THROWS AWAY A DROP THE PAGE WOULD NOT TAKE** — TASK-049.
@@ -6643,6 +6990,8 @@ fn main() {
             device_panel,
             armed_instrument_panel,
             device_set_param,
+            clip_to_midi,
+            clip_to_audio,
             note_play,
             note_release,
             note_all_off,

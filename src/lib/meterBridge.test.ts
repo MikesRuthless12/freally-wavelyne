@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x05,
+  0x06,
   0x00,
   0x00,
   0x00, // version
@@ -103,6 +103,14 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // drop y — 240
+  0x02,
+  0x00,
+  0x00,
+  0x00, // convert state — hearing
+  0x69,
+  0x02,
+  0x00,
+  0x00, // convert permille — 617
   0x00,
   0x00,
   0x00,
@@ -151,6 +159,12 @@ describe('the meter snapshot layout', () => {
       dropState: 1,
       dropX: -2,
       dropY: 240,
+      // ⛔ **Layout 6, TASK-099A.** ⚠ A step that is RUNNING and a figure that
+      // is not round, so a reader that dropped either field is caught rather
+      // than decoding a plausible zero. ▶ It rides here rather than arriving
+      // as a Tauri event for the reason `lib/backend.ts` closes with.
+      convertState: 2,
+      convertPermille: 617,
     });
   });
 

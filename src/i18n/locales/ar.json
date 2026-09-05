@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}"
   },
+  "convert": {
+    "menu": "إجراءات المقطع",
+    "toMidi": "تحويل إلى MIDI",
+    "toAudio": "تصيير إلى صوت",
+    "reading": "جارٍ قراءة المقطع…",
+    "hearing": "جارٍ إيجاد النغمات…",
+    "rendering": "جارٍ تصيير المقطع…",
+    "writing": "جارٍ حفظ الصوت…",
+    "percent": "{{percent}}٪",
+    "heard": "تم العثور على {{count}} نغمة",
+    "rendered": "تم تصيير {{name}} إلى صوت",
+    "unpitched": "{{count}} ضربة بلا طبقة صوتية مقروءة",
+    "through": "عبر {{voice}}",
+    "substituted": "لا توجد آلة على هذا المسار، لذلك استُخدم {{voice}}",
+    "effects": "المؤثرات: {{effects}}"
+  },
   "countIn": {
     "bars-1": "مازورة واحدة",
     "bars-2": "2 مازورات",

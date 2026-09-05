@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
   },
+  "convert": {
+    "menu": "Klip işlemleri",
+    "toMidi": "MIDI'ye dönüştür",
+    "toAudio": "Sese dönüştür",
+    "reading": "Klip okunuyor…",
+    "hearing": "Notalar aranıyor…",
+    "rendering": "Klip işleniyor…",
+    "writing": "Ses kaydediliyor…",
+    "percent": "%{{percent}}",
+    "heard": "{{count}} nota bulundu",
+    "rendered": "{{name}} sese dönüştürüldü",
+    "unpitched": "{{count}} vuruşun perdesi okunamadı",
+    "through": "{{voice}} üzerinden",
+    "substituted": "O parçada enstrüman yok, bu yüzden {{voice}} kullanıldı",
+    "effects": "Efektler: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 ölçü",
     "bars-2": "2 ölçü",

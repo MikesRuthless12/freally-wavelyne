@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
   },
+  "convert": {
+    "menu": "Działania na klipie",
+    "toMidi": "Konwertuj na MIDI",
+    "toAudio": "Renderuj do audio",
+    "reading": "Odczytywanie klipu…",
+    "hearing": "Szukanie nut…",
+    "rendering": "Renderowanie klipu…",
+    "writing": "Zapisywanie audio…",
+    "percent": "{{percent}}%",
+    "heard": "Znaleziono {{count}} nut",
+    "rendered": "{{name}} zrenderowano do audio",
+    "unpitched": "{{count}} uderzeń bez czytelnej wysokości dźwięku",
+    "through": "Przez {{voice}}",
+    "substituted": "Ta ścieżka nie ma instrumentu, więc użyto {{voice}}",
+    "effects": "Efekty: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 takt",
     "bars-2": "2 takty",

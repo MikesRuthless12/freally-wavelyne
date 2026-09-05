@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "{{channel}} का क्लिप संकेतक साफ़ करें"
   },
+  "convert": {
+    "menu": "क्लिप क्रियाएँ",
+    "toMidi": "MIDI में बदलें",
+    "toAudio": "ऑडियो में रेंडर करें",
+    "reading": "क्लिप पढ़ी जा रही है…",
+    "hearing": "स्वर खोजे जा रहे हैं…",
+    "rendering": "क्लिप रेंडर हो रही है…",
+    "writing": "ऑडियो सहेजा जा रहा है…",
+    "percent": "{{percent}}%",
+    "heard": "{{count}} स्वर मिले",
+    "rendered": "{{name}} ऑडियो में रेंडर हुआ",
+    "unpitched": "{{count}} प्रहारों का स्वर नहीं पढ़ा जा सका",
+    "through": "{{voice}} के ज़रिए",
+    "substituted": "उस ट्रैक पर कोई वाद्य नहीं है, इसलिए {{voice}} का उपयोग हुआ",
+    "effects": "प्रभाव: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 बार",
     "bars-2": "2 बार",

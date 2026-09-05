@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去"
   },
+  "convert": {
+    "menu": "クリップの操作",
+    "toMidi": "MIDI に変換",
+    "toAudio": "オーディオにレンダリング",
+    "reading": "クリップを読み込んでいます…",
+    "hearing": "音符を探しています…",
+    "rendering": "クリップをレンダリングしています…",
+    "writing": "オーディオを保存しています…",
+    "percent": "{{percent}}%",
+    "heard": "{{count}} 個の音符が見つかりました",
+    "rendered": "{{name}} をオーディオにレンダリングしました",
+    "unpitched": "{{count}} 個の打点は音程を読み取れませんでした",
+    "through": "{{voice}} を通して",
+    "substituted": "そのトラックに楽器がないため {{voice}} を使いました",
+    "effects": "エフェクト: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 小節",
     "bars-2": "2 小節",

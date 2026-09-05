@@ -24,6 +24,7 @@ use ronin_app as _;
 use ronin_audio as _;
 use ronin_explorer as _;
 use ronin_host as _;
+use ronin_midiex as _;
 use ronin_project as _;
 use serde as _;
 use thiserror as _;

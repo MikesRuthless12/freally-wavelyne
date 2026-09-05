@@ -39,12 +39,13 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 5;
+export const METER_LAYOUT_VERSION = 6;
 
 /** Bytes before the first channel. */
-// ⚠ 60 since layout 4, which added the three cross-window counters — see
+// ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
+// layout 5's drag courier; 84 since layout 6's conversion progress — see
 // [[Signals]].
-export const METER_HEADER_BYTES = 76;
+export const METER_HEADER_BYTES = 84;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -118,6 +119,23 @@ export interface Signals {
   readonly dropX: number;
   /** Where the pointer is vertically. See [[Signals.dropX]]. */
   readonly dropY: number;
+  /**
+   * ⛔⛔ **Which part of a clip conversion is running** — TASK-099A.
+   *
+   * ⚠ `CONVERT_NONE` when none is. ▶ **It rides here rather than arriving as a
+   * Tauri event** for the reason set out at the foot of `lib/backend.ts`: this
+   * product grants no capabilities, `core:event:allow-listen` is one, and an
+   * event channel was built, unit-tested green and did nothing at all in the
+   * shipped application once already.
+   */
+  readonly convertState: number;
+  /**
+   * ⛔ **How far through that part is, in parts per thousand.**
+   *
+   * ⚠ Permille rather than a fraction, because this object is compared for
+   * equality every frame.
+   */
+  readonly convertPermille: number;
 }
 
 /** No drag is in flight. ⚠ Mirrors `ronin_audio::meter::drop_state`. */
@@ -126,6 +144,17 @@ export const DROP_NONE = 0;
 export const DROP_OVER = 1;
 /** Files were released and nothing has taken them yet. */
 export const DROP_DROPPED = 2;
+
+/** Nothing is converting. ⚠ Mirrors `ronin_audio::meter::convert_state`. */
+export const CONVERT_NONE = 0;
+/** Reading the clip's samples off the disk. */
+export const CONVERT_READING = 1;
+/** Finding the notes in them. */
+export const CONVERT_HEARING = 2;
+/** Playing a pattern through its instrument. */
+export const CONVERT_RENDERING = 3;
+/** Writing the result where the project can find it. */
+export const CONVERT_WRITING = 4;
 
 export interface TransportReading {
   /** Where the playhead actually reached, in subticks. */
@@ -235,6 +264,8 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     // ⚠ **`getInt32`, not `getUint32`** — see [[Signals.dropX]].
     dropX: view.getInt32(68, true),
     dropY: view.getInt32(72, true),
+    convertState: view.getUint32(76, true),
+    convertPermille: view.getUint32(80, true),
   };
 
   const channels: ChannelReading[] = [];

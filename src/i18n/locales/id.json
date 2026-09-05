@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}"
   },
+  "convert": {
+    "menu": "Tindakan klip",
+    "toMidi": "Ubah ke MIDI",
+    "toAudio": "Render ke audio",
+    "reading": "Membaca klip…",
+    "hearing": "Mencari not…",
+    "rendering": "Merender klip…",
+    "writing": "Menyimpan audio…",
+    "percent": "{{percent}}%",
+    "heard": "{{count}} not ditemukan",
+    "rendered": "{{name}} dirender ke audio",
+    "unpitched": "{{count}} pukulan tanpa nada yang terbaca",
+    "through": "Melalui {{voice}}",
+    "substituted": "Tidak ada instrumen di trek itu, jadi {{voice}} yang dipakai",
+    "effects": "Efek: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 birama",
     "bars-2": "2 birama",

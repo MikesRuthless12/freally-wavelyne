@@ -109,6 +109,98 @@
 }
 
 /* ── The grid ──────────────────────────────────────────────────────────────*/
+/* ── A CLIP CONVERSION ── TASK-099A ──────────────────────────────────────*/
+
+/* ⚠ The same shape as the problem line above it: one row, out of the way, and
+ * gone when there is nothing to say. */
+.ronin-convert {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.ronin-convert-what {
+  flex: none;
+  color: var(--color-text);
+}
+
+/* ⚠ The secondary lines — what could not be pitched, which instrument was
+ * used, which effects ran. Dimmer, and they wrap rather than push the dismiss
+ * button off the end. */
+.ronin-convert-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ⛔ **A determinate bar.** TASK-099A: never an indeterminate spinner — a
+ * producer watching one cannot tell a slow conversion from a stuck one. */
+.ronin-convert-track {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: 8rem;
+  block-size: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+}
+
+.ronin-convert-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+}
+
+/* ⚠ **The figure in words beside the bar**, because a bar alone is a colour
+ * and a length — Part D, no meaning carried by appearance alone. */
+.ronin-convert-percent {
+  flex: none;
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⛔ **The right-click menu on a clip.**
+ *
+ * ⚠ **`position: fixed`**, because it is placed from the pointer's CLIENT
+ * coordinates. Absolute inside the scrolling surface would put it wherever the
+ * arrangement happened to be scrolled to. */
+.ronin-clip-menu {
+  position: fixed;
+  /* ⚠ Above the surface, below the modal scrim at 50 — the same ceiling
+   * `menus.css` respects, and for the same reason: the EULA gate always wins. */
+  z-index: 20;
+  display: flex;
+  min-inline-size: 12rem;
+  flex-direction: column;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+}
+
+.ronin-clip-menu > button {
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-align: start;
+}
+
+.ronin-clip-menu > button:hover {
+  background: var(--color-surface-2);
+}
+
 .ronin-arr-grid {
   display: grid;
   flex: 1;

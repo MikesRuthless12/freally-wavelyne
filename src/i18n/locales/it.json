@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}"
   },
+  "convert": {
+    "menu": "Azioni del clip",
+    "toMidi": "Converti in MIDI",
+    "toAudio": "Renderizza in audio",
+    "reading": "Lettura del clip…",
+    "hearing": "Ricerca delle note…",
+    "rendering": "Rendering del clip…",
+    "writing": "Salvataggio dell’audio…",
+    "percent": "{{percent}} %",
+    "heard": "{{count}} note trovate",
+    "rendered": "{{name}} renderizzato in audio",
+    "unpitched": "{{count}} colpi senza un’altezza leggibile",
+    "through": "Tramite {{voice}}",
+    "substituted": "Nessuno strumento su quella traccia, quindi è stato usato {{voice}}",
+    "effects": "Effetti: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 battuta",
     "bars-2": "2 battute",

@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Очистити індикатор перевантаження на: {{channel}}"
   },
+  "convert": {
+    "menu": "Дії з кліпом",
+    "toMidi": "Перетворити на MIDI",
+    "toAudio": "Відрендерити в аудіо",
+    "reading": "Читання кліпу…",
+    "hearing": "Пошук нот…",
+    "rendering": "Рендеринг кліпу…",
+    "writing": "Збереження аудіо…",
+    "percent": "{{percent}} %",
+    "heard": "Знайдено нот: {{count}}",
+    "rendered": "{{name}} відрендерено в аудіо",
+    "unpitched": "Ударів без читабельної висоти: {{count}}",
+    "through": "Через {{voice}}",
+    "substituted": "На цьому треку немає інструмента, тож використано {{voice}}",
+    "effects": "Ефекти: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 такт",
     "bars-2": "2 такти",

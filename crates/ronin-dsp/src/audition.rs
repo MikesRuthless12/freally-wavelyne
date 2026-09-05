@@ -283,6 +283,85 @@ pub fn render_sequence(
     }
 }
 
+/// ⛔⛔ **RUN A BUFFER OF AUDIO THROUGH ONE DEVICE, OFFLINE AND IN PLACE.**
+///
+/// ▶ **This is what makes a rendered clip sound like the track it came from.**
+/// TASK-099A: *"the audio effects after it in the chain are part of the sound —
+/// a render that took the instrument's raw output and dropped the reverb the
+/// producer put on it would not be a render of what they hear."*
+///
+/// ⛔ **It is not a second renderer.** `DeviceRack::process` is the audio
+/// thread's door and may not be opened from here — it takes a `Context` from a
+/// live plan and a planar scratch the graph owns. This is the same block loop
+/// [`render_sequence`] already runs, with notes taken out, and it lives beside
+/// it so there is one offline loop rather than one per caller.
+///
+/// # ⛔⛔ THE DEVICE'S OWN LATENCY IS TAKEN OFF THE FRONT
+///
+/// ⚠ **A linear-phase EQ delays what it is given by two thousand samples**, and
+/// a live graph pays that back through `pdc`. There is no graph here and
+/// nothing to align against, so an uncompensated render would put a clip's
+/// first transient 40 ms after the bar line it is drawn on — silently, and
+/// worse for every device the producer adds.
+///
+/// ▶ So the buffer is shifted left by [`StockDevice::latency_samples`] and
+/// zero-filled at the end. ⛔ **The caller must hand over a buffer with a tail
+/// on it** — see `ronin_app::clipconvert::TAIL_SECONDS` — or the shift eats the
+/// end of the music instead of the silence after it.
+///
+/// ⚠ `samples` is interleaved stereo, `CHANNELS` per frame, and is both the
+/// input and the output.
+pub fn through(device: &mut dyn StockDevice, samples: &mut [f32], sample_rate: f64) {
+    let frames = samples.len() / CHANNELS;
+    if frames == 0 {
+        return;
+    }
+    device.reset();
+
+    let mut scratch = vec![0.0_f64; SLICE * CHANNELS];
+    let context = Context {
+        sample_rate,
+        rolling: false,
+        ..Context::default()
+    };
+
+    let mut at = 0;
+    while at < frames {
+        let take = SLICE.min(frames - at);
+
+        // ⚠ **Interleaved in, planar out** — `Block::split` takes the left
+        // channel then the right, which is the shape every device reads.
+        for frame in 0..take {
+            scratch[frame] = f64::from(samples[(at + frame) * CHANNELS]);
+            scratch[take + frame] = f64::from(samples[(at + frame) * CHANNELS + 1]);
+        }
+        // ⚠ The unused end of the scratch is left alone: `split` is given only
+        // `take * CHANNELS` of it, so a shorter final slice cannot read stale
+        // samples from the slice before it.
+        {
+            let mut block = Block::split(&mut scratch[..take * CHANNELS], context);
+            device.process(&mut block);
+        }
+        for frame in 0..take {
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                samples[(at + frame) * CHANNELS] = scratch[frame] as f32;
+                samples[(at + frame) * CHANNELS + 1] = scratch[take + frame] as f32;
+            }
+        }
+
+        at += take;
+    }
+
+    // ⛔ **The compensation.** See the note above.
+    let latency = device.latency_samples() as usize;
+    if latency > 0 && latency < frames {
+        samples.copy_within(latency * CHANNELS.., 0);
+        let kept = (frames - latency) * CHANNELS;
+        samples[kept..].fill(0.0);
+    }
+}
+
 /// ⛔ **What every demonstration is brought to**, as a linear peak.
 ///
 /// ⚠ −6 dBFS: loud enough to hear on a laptop speaker, with headroom left so
@@ -397,5 +476,137 @@ pub fn render_device(
         samples,
         sample_rate,
         raw_peak,
+    }
+}
+
+#[cfg(test)]
+mod through_tests {
+    use super::*;
+
+    /// ⛔ **A device with a known answer**, so the loop is what is under test
+    /// rather than somebody's compressor.
+    ///
+    /// ⚠ It **doubles** what it is given and **delays by `latency`**, which is
+    /// what a real latent device does — declaring a delay it does not apply
+    /// would make the compensation look right while eating real audio.
+    struct Twice {
+        latency: u32,
+        /// The samples held back from the previous block, per channel.
+        held: [Vec<f64>; CHANNELS],
+    }
+
+    impl Twice {
+        fn new(latency: u32) -> Self {
+            Self {
+                latency,
+                held: [vec![0.0; latency as usize], vec![0.0; latency as usize]],
+            }
+        }
+    }
+
+    impl StockDevice for Twice {
+        fn spec(&self) -> &'static crate::device::DeviceSpec {
+            &registry::ALL[0]
+        }
+        fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+        fn set_param(&mut self, _index: usize, _value: f64) {}
+        fn param(&self, _index: usize) -> f64 {
+            0.0
+        }
+        fn latency_samples(&self) -> u32 {
+            self.latency
+        }
+        fn reset(&mut self) {
+            for channel in &mut self.held {
+                channel.fill(0.0);
+            }
+        }
+        fn process(&mut self, block: &mut Block<'_>) {
+            let frames = block.frames();
+            for channel in 0..CHANNELS {
+                let samples = &mut block.lanes[channel];
+                for frame in 0..frames {
+                    let input = samples[frame] * 2.0;
+                    let held = &mut self.held[channel];
+                    if held.is_empty() {
+                        samples[frame] = input;
+                    } else {
+                        samples[frame] = held.remove(0);
+                        held.push(input);
+                    }
+                }
+            }
+        }
+    }
+
+    /// A buffer whose left channel counts up from 1, so a shift is visible.
+    fn ramp(frames: usize) -> Vec<f32> {
+        let mut samples = vec![0.0_f32; frames * CHANNELS];
+        for frame in 0..frames {
+            #[allow(clippy::cast_precision_loss)]
+            {
+                samples[frame * CHANNELS] = (frame + 1) as f32;
+                samples[frame * CHANNELS + 1] = -((frame + 1) as f32);
+            }
+        }
+        samples
+    }
+
+    #[test]
+    fn a_buffer_comes_back_changed_by_the_device() {
+        let mut samples = ramp(1_000);
+        through(&mut Twice::new(0), &mut samples, 48_000.0);
+        assert!((samples[0] - 2.0).abs() < 1e-5, "left was {}", samples[0]);
+        assert!((samples[1] + 2.0).abs() < 1e-5, "right was {}", samples[1]);
+        // ⚠ Both channels, and the last frame too: a loop that processed only
+        // the first slice would pass on frame zero alone.
+        let last = 999 * CHANNELS;
+        assert!((samples[last] - 2_000.0).abs() < 1e-2, "{}", samples[last]);
+    }
+
+    /// ⛔⛔ **THE COMPENSATION, WATCHED.** Remove the shift at the end of
+    /// [`through`] and this reports the first sample as zero.
+    #[test]
+    fn a_latent_device_does_not_move_the_music_later() {
+        let mut samples = ramp(1_000);
+        through(&mut Twice::new(64), &mut samples, 48_000.0);
+        assert!(
+            (samples[0] - 2.0).abs() < 1e-5,
+            "frame zero came back as {} — the device's own latency is still in it",
+            samples[0]
+        );
+        // ⚠ **And the shift is exactly the declared figure**, not approximately
+        // it: frame one must be the second sample doubled.
+        assert!(
+            (samples[CHANNELS] - 4.0).abs() < 1e-5,
+            "{}",
+            samples[CHANNELS]
+        );
+    }
+
+    /// ⚠ The end is silence rather than whatever was there before the shift.
+    #[test]
+    fn the_shift_leaves_silence_behind_it_rather_than_stale_samples() {
+        let mut samples = ramp(1_000);
+        through(&mut Twice::new(64), &mut samples, 48_000.0);
+        for sample in &samples[(1_000 - 64) * CHANNELS..] {
+            assert!(sample.abs() < 1e-6, "the tail holds {sample}");
+        }
+    }
+
+    #[test]
+    fn an_empty_buffer_is_answered_rather_than_indexed_past() {
+        let mut samples: Vec<f32> = Vec::new();
+        through(&mut Twice::new(0), &mut samples, 48_000.0);
+        assert!(samples.is_empty());
+    }
+
+    /// ⚠ A device claiming more latency than the buffer holds must not shift at
+    /// all — the alternative is a buffer of silence and no way to tell why.
+    #[test]
+    fn a_latency_longer_than_the_buffer_leaves_it_alone() {
+        let mut samples = ramp(32);
+        through(&mut Twice::new(4_096), &mut samples, 48_000.0);
+        assert_eq!(samples.len(), 32 * CHANNELS);
     }
 }

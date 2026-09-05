@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
   },
+  "convert": {
+    "menu": "Clip-Aktionen",
+    "toMidi": "In MIDI umwandeln",
+    "toAudio": "Als Audio rendern",
+    "reading": "Clip wird gelesen…",
+    "hearing": "Noten werden gesucht…",
+    "rendering": "Clip wird gerendert…",
+    "writing": "Audio wird gespeichert…",
+    "percent": "{{percent}} %",
+    "heard": "{{count}} Noten gefunden",
+    "rendered": "{{name}} als Audio gerendert",
+    "unpitched": "{{count}} Anschläge ohne lesbare Tonhöhe",
+    "through": "Über {{voice}}",
+    "substituted": "Kein Instrument auf dieser Spur, daher wurde {{voice}} verwendet",
+    "effects": "Effekte: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 Takt",
     "bars-2": "2 Takte",

@@ -1,0 +1,164 @@
+/**
+ * ⛔⛔ **AUDIO ↔ MIDI ON ONE CLIP** — TASK-099A, the page's half.
+ *
+ * ▶ **Owner, 2026-09-03:** *"i just need to do audio to midi and midi to audio
+ * that contains an instrument within the arrangement view when the audio/midi
+ * clip is right clicked."*
+ *
+ * ⛔⛔ **THE PROGRESS RIDES THE METER SNAPSHOT, NOT A TAURI EVENT.** `app.emit`
+ * needs `core:event:allow-listen` on the webview and this product grants no
+ * capabilities at all — see the closing note in `lib/backend.ts`, where a
+ * `listenBackend`/`emitBackend` pair was written, wired, unit-tested green and
+ * did **nothing whatsoever** in the shipped application. Four bytes at frame
+ * rate on the channel that already works beats an event that never arrives.
+ *
+ * ⚠ **The bar is determinate**, which TASK-099A requires in as many words: *"one
+ * undo step for the whole conversion, and determinate progress."* A producer
+ * watching a spinner cannot tell a slow conversion from a stuck one.
+ */
+
+import { create } from 'zustand';
+
+import type { Converted } from '../bindings/Converted';
+import type { Step } from '../bindings/Step';
+import { callBackendResult } from '../lib/backend';
+import {
+  CONVERT_HEARING,
+  CONVERT_NONE,
+  CONVERT_READING,
+  CONVERT_RENDERING,
+  CONVERT_WRITING,
+} from '../lib/meterBridge';
+import type { MeterSnapshot } from '../lib/meterBridge';
+
+import { absorb as absorbSeam } from './seam';
+import { onSnapshot } from './meters';
+
+/** What the arrangement knows about a conversion. */
+interface ConvertStore {
+  /**
+   * ⛔ **Which step is running**, or `null` when none is.
+   *
+   * ⚠ **Set from the command that was pressed and then refined by the
+   * snapshot.** Which step a conversion opens with is not a guess — reading is
+   * the first thing `clip_to_midi` does — and a bar that stays empty for the
+   * half-second before the first snapshot arrives reads as a button that did
+   * nothing.
+   */
+  readonly step: Step | null;
+  /** ⛔ How far through that step is, `0…1`. ⚠ Always the published figure. */
+  readonly progress: number;
+  /** What the last finished conversion had to say. ⚠ Cleared by [[dismiss]]. */
+  readonly result: Converted | null;
+  /** ⛔ Why the last one did not happen. ⚠ A sentence from the seam. */
+  readonly error: string | null;
+}
+
+export const useConvert = create<ConvertStore>(() => ({
+  step: null,
+  progress: 0,
+  result: null,
+  error: null,
+}));
+
+/** Which step a wire code is, or `null` for *not converting*. */
+function stepOf(code: number): Step | null {
+  switch (code) {
+    case CONVERT_READING:
+      return 'reading';
+    case CONVERT_HEARING:
+      return 'hearing';
+    case CONVERT_RENDERING:
+      return 'rendering';
+    case CONVERT_WRITING:
+      return 'writing';
+    default:
+      return null;
+  }
+}
+
+/**
+ * ⛔ **One snapshot's worth of conversion progress.**
+ *
+ * ⚠ Exported so a test can drive the exact path the poller drives — a test that
+ * wrote the store directly would assert about a subscription that may no longer
+ * exist, which is the class of defect this project keeps finding.
+ */
+export function absorb(snapshot: MeterSnapshot): void {
+  const { convertState, convertPermille } = snapshot.signals;
+  if (convertState === CONVERT_NONE) {
+    // ⚠ **Only the bar is cleared.** The result and the refusal outlive the
+    // conversion that produced them: they are what the producer reads
+    // afterwards, and clearing them here would make the answer flash past.
+    if (useConvert.getState().step !== null) {
+      useConvert.setState({ step: null, progress: 0 });
+    }
+    return;
+  }
+  useConvert.setState({
+    step: stepOf(convertState),
+    progress: convertPermille / 1000,
+  });
+}
+
+/** ⛔ **Connects this window's bar to the engine.** Returns a disconnect. */
+export function watchConverting(): () => void {
+  return onSnapshot(absorb);
+}
+
+/** ⚠ The producer has read the answer. */
+export function dismiss(): void {
+  useConvert.setState({ result: null, error: null });
+}
+
+/**
+ * ⛔⛔ **AN AUDIO CLIP BECOMES A MIDI CLIP BESIDE IT.**
+ *
+ * `onto` is a MIDI track to put it on, or `undefined` for **a new track of its
+ * own** — which arrives inside the same gesture, so the whole conversion is one
+ * press of undo. See `ronin_project::convert::Beside`.
+ */
+export async function clipToMidi(clip: string, onto?: string): Promise<void> {
+  await run('clip_to_midi', 'reading', clip, onto);
+}
+
+/**
+ * ⛔⛔ **A MIDI CLIP BECOMES AN AUDIO CLIP BESIDE IT**, through whatever is in
+ * the track's instrument slot and the audio effects after it.
+ */
+export async function clipToAudio(clip: string, onto?: string): Promise<void> {
+  await run('clip_to_audio', 'rendering', clip, onto);
+}
+
+/** The shared half of both directions. */
+async function run(
+  command: string,
+  opens: Step,
+  clip: string,
+  onto: string | undefined,
+): Promise<void> {
+  // ⚠ **The press is acknowledged by the page; the figure is the engine's.**
+  // Build Philosophy § 5 — a readout that predicts is wrong every time the work
+  // is slower than the guess, and this one never claims a percentage it was not
+  // told.
+  useConvert.setState({ step: opens, progress: 0, result: null, error: null });
+
+  const { value, error } = await callBackendResult<Converted>(command, {
+    clip,
+    onto: onto ?? null,
+  });
+
+  if (value === undefined) {
+    // ⚠ **`error` may be undefined outside Tauri**, where there is no backend
+    // at all. The bar goes away either way; a bar left running because a
+    // refusal arrived without text is the worst of both.
+    useConvert.setState({ step: null, progress: 0, error: error ?? null });
+    return;
+  }
+
+  // ⛔ **The seam is absorbed here**, so one round trip lights Undo, marks the
+  // project unsaved and redraws the arrangement — the defect Phase Gate 4 found
+  // fourteen times was a command that changed the project and told nobody.
+  absorbSeam(value.seam);
+  useConvert.setState({ step: null, progress: 0, result: value, error: null });
+}

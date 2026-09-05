@@ -137,6 +137,17 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Ableton's own German, Italian and Dutch builds say. ⛔ `Durchsuchen`,
   // `Sfogliatore` and `Bladeraar` are dictionary answers to a question nobody
   // asked — a producer reads `Browser` in every other DAW they own.
+  // ⛔ **A percentage is a number and a sign, not a sentence** — TASK-099A's
+  // conversion bar. In Dutch, Polish, Brazilian Portuguese, Indonesian,
+  // Vietnamese, Hindi, Japanese, Korean and Chinese the sign follows the digits
+  // with no space, exactly as in English, and writing anything else would be
+  // inventing a convention to satisfy a test.
+  //
+  // ⚠ **The locales that DO differ are not here and are still checked**, which
+  // is what makes this exemption a claim rather than a blanket: German,
+  // Spanish, French, Italian, Russian and Ukrainian take a space before the
+  // sign, Turkish puts it in front of the number, and Arabic uses ٪.
+  'convert.percent': ['hi', 'id', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'vi', 'zh-CN'],
   'browser.title': ['de', 'it', 'nl'],
   // ⚠ **`Instruments` IS the French word**, spelled identically. Translating
   // it to anything else would be inventing a word to satisfy a test.
@@ -480,6 +491,12 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔⛔ **WHICH PART OF A CLIP CONVERSION IS RUNNING** — TASK-099A. `ConvertBar`
+  // builds `` t(`convert.${step}`) `` from `Step`, which is a Rust enum crossing
+  // the seam: a fifth step added in `clipconvert.rs` would render as
+  // `convert.polishing` in the middle of the arrangement, and nothing on this
+  // side would notice. ⚠ The four here are `Step::ALL`.
+  convert: ['reading', 'hearing', 'rendering', 'writing'],
   // ⛔ **Settings ▸ Audio's three rungs** — TASK-097B. `AudioSection` builds
   // `` t(`audio.modes.${mode}`) `` from a tuple of three, so a missing member is
   // a picker option reading `audio.modes.exclusive` in the middle of Settings.

@@ -196,6 +196,12 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // project state at all. It never lives inside a `Project`; it is what a
     // stroke is turned into on the way to `ops::cut`. See `cut::CutAt`.
     "CutAt",
+    // ⚠ One note as the analyser heard it — TASK-099A. Like `CutAt`, it is a
+    // REQUEST rather than state: it never lives inside a `Project`, it is what
+    // `ronin-midiex` hands `convert::audio_to_midi` on the way to a gesture, and
+    // it is measured in SECONDS because the project is what turns those into
+    // ticks. See `convert::Heard`.
+    "Heard",
     // ⚠ A saved automation shape and one point of it. `Kata` is reachable only
     // behind a shared reference — `Project::kata` answers `&Kata` — so editing
     // one still means a write through `apply` against `Target::Kata`.

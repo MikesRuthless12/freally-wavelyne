@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示"
   },
+  "convert": {
+    "menu": "片段操作",
+    "toMidi": "转换为 MIDI",
+    "toAudio": "渲染为音频",
+    "reading": "正在读取片段…",
+    "hearing": "正在寻找音符…",
+    "rendering": "正在渲染片段…",
+    "writing": "正在保存音频…",
+    "percent": "{{percent}}%",
+    "heard": "找到 {{count}} 个音符",
+    "rendered": "已把 {{name}} 渲染为音频",
+    "unpitched": "有 {{count}} 次击打读不出音高",
+    "through": "经过 {{voice}}",
+    "substituted": "该音轨上没有乐器，因此使用了 {{voice}}",
+    "effects": "效果器：{{effects}}"
+  },
   "countIn": {
     "bars-1": "1 小节",
     "bars-2": "2 小节",

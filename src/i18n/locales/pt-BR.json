@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Limpar o indicador de clipe de {{channel}}"
   },
+  "convert": {
+    "menu": "Ações do clipe",
+    "toMidi": "Converter em MIDI",
+    "toAudio": "Renderizar em áudio",
+    "reading": "Lendo o clipe…",
+    "hearing": "Procurando as notas…",
+    "rendering": "Renderizando o clipe…",
+    "writing": "Salvando o áudio…",
+    "percent": "{{percent}}%",
+    "heard": "{{count}} notas encontradas",
+    "rendered": "{{name}} renderizado em áudio",
+    "unpitched": "{{count}} batidas sem altura legível",
+    "through": "Através de {{voice}}",
+    "substituted": "Essa faixa não tem instrumento, então {{voice}} foi usado",
+    "effects": "Efeitos: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 compasso",
     "bars-2": "2 compassos",

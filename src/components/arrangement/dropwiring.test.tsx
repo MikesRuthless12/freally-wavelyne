@@ -100,6 +100,9 @@ function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
       dropState: DROP_NONE,
       dropX: 0,
       dropY: 0,
+      convertState: 0,
+      convertPermille: 0,
+
       ...signals,
     },
   };

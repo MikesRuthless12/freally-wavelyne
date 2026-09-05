@@ -170,6 +170,22 @@ pub struct Signals {
     pub drop_x: i32,
     /// Where the pointer is vertically. See [`Self::drop_x`].
     pub drop_y: i32,
+    /// ⛔⛔ **WHICH PART OF A CLIP CONVERSION IS RUNNING** — TASK-099A, as a
+    /// [`convert_state`] code, or `NONE` when none is.
+    ///
+    /// ⚠ **It rides here for the reason the drag courier does.** A Tauri
+    /// event would need `core:event:allow-listen`, which this product grants
+    /// nothing — see the closing note in `src/lib/backend.ts`, where exactly
+    /// that mistake was made once, was unit-tested green, and did nothing at all
+    /// in the shipped application.
+    pub convert_state: u32,
+    /// ⛔ **How far through that part is, in parts per thousand.**
+    ///
+    /// ⚠ **Permille rather than a float**, because this struct is compared for
+    /// equality every frame and a float courier is exactly where that stops
+    /// meaning anything. ▶ A thousandth of a bar is finer than a pixel on any
+    /// progress bar a person looks at.
+    pub convert_permille: u32,
 }
 
 /// ⛔ **What a drag of files is doing**, as it crosses the meter snapshot.
@@ -183,6 +199,25 @@ pub mod drop_state {
     pub const OVER: u32 = 1;
     /// Files were released, and nothing has taken them yet.
     pub const DROPPED: u32 = 2;
+}
+
+/// ⛔ **What a clip conversion is doing**, as it crosses the meter snapshot.
+///
+/// ⚠ The numbers are the wire format — see [`Signals::convert_state`] — so they
+/// are written down once here rather than spelled in three places. ▶ They match
+/// `ronin_app::clipconvert::Step` in order, and
+/// `the_conversion_courier_matches_the_step` holds the two together.
+pub mod convert_state {
+    /// Nothing is converting.
+    pub const NONE: u32 = 0;
+    /// Reading the clip's samples off the disk.
+    pub const READING: u32 = 1;
+    /// Finding the notes in them.
+    pub const HEARING: u32 = 2;
+    /// Playing a pattern through its instrument.
+    pub const RENDERING: u32 = 3;
+    /// Writing the result where the project can find it.
+    pub const WRITING: u32 = 4;
 }
 
 /// The meter bank: one slot per channel, shared between the two threads.
@@ -429,8 +464,9 @@ impl Meters {
     /// matching decode test on the TypeScript side that reads the same bytes.
     /// ⚠ 48 since layout 3, which added the playhead's seconds and the
     /// count-in's; 60 since layout 4's three cross-window counters; 76 since
-    /// layout 5, which added the drag-and-drop courier — TASK-049.
-    pub const HEADER_BYTES: usize = 76;
+    /// layout 5, which added the drag-and-drop courier — TASK-049; 84 since
+    /// layout 6's conversion progress — TASK-099A.
+    pub const HEADER_BYTES: usize = 84;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -440,7 +476,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 5;
+    pub const LAYOUT_VERSION: u32 = 6;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -555,6 +591,9 @@ impl Meters {
         out[64..68].copy_from_slice(&signals.drop_state.to_le_bytes());
         out[68..72].copy_from_slice(&signals.drop_x.to_le_bytes());
         out[72..76].copy_from_slice(&signals.drop_y.to_le_bytes());
+        // ⛔ **The conversion courier** — TASK-099A, here for the same reason.
+        out[76..80].copy_from_slice(&signals.convert_state.to_le_bytes());
+        out[80..84].copy_from_slice(&signals.convert_permille.to_le_bytes());
         Some(needed)
     }
 
@@ -1074,14 +1113,22 @@ mod tests {
                     drop_state: drop_state::OVER,
                     drop_x: -2,
                     drop_y: 240,
+                    // ⛔ Layout 6, TASK-099A. ⚠ A step that is RUNNING and a
+                    // figure that is not round, so a reader that dropped either
+                    // field is caught rather than reading a plausible zero.
+                    convert_state: convert_state::HEARING,
+                    convert_permille: 617,
                 },
             )
             .expect("fits");
-        assert_eq!(written, 92, "one channel is a 76-byte header plus 16 bytes");
+        assert_eq!(
+            written, 100,
+            "one channel is an 84-byte header plus 16 bytes"
+        );
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &5_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &6_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1105,19 +1152,23 @@ mod tests {
         assert_eq!(&buffer[64..68], &1_u32.to_le_bytes(), "drop state");
         assert_eq!(&buffer[68..72], &(-2_i32).to_le_bytes(), "drop x");
         assert_eq!(&buffer[72..76], &240_i32.to_le_bytes(), "drop y");
+        // ⛔ Layout 6: the conversion courier — TASK-099A. A Tauri event cannot
+        // reach this webview; see `Signals::convert_state`.
+        assert_eq!(&buffer[76..80], &2_u32.to_le_bytes(), "convert state");
+        assert_eq!(&buffer[80..84], &617_u32.to_le_bytes(), "convert permille");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[76..80], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[80..84], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[84..88], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[88..92], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[84..88], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[88..92], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[92..96], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[96..100], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x05, 0x00, 0x00, 0x00, // version
+                0x06, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -1132,6 +1183,8 @@ mod tests {
                 0x01, 0x00, 0x00, 0x00, // drop state — over
                 0xfe, 0xff, 0xff, 0xff, // drop x — -2, two's complement
                 0xf0, 0x00, 0x00, 0x00, // drop y — 240
+                0x02, 0x00, 0x00, 0x00, // convert state — hearing
+                0x69, 0x02, 0x00, 0x00, // convert permille — 617
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames

@@ -32,6 +32,8 @@ pub mod automation;
 pub mod chain;
 pub mod chain_preset;
 pub mod clip;
+/// ⛔ Turning a clip into the other kind — TASK-099A.
+pub mod convert;
 pub mod cut;
 pub mod file;
 /// ⛔ Producer-defined groups over a device chain — TASK-102.

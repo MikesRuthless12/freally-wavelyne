@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen"
   },
+  "convert": {
+    "menu": "Clipacties",
+    "toMidi": "Naar MIDI omzetten",
+    "toAudio": "Naar audio renderen",
+    "reading": "Clip wordt gelezen…",
+    "hearing": "Noten worden gezocht…",
+    "rendering": "Clip wordt gerenderd…",
+    "writing": "Audio wordt opgeslagen…",
+    "percent": "{{percent}}%",
+    "heard": "{{count}} noten gevonden",
+    "rendered": "{{name}} naar audio gerenderd",
+    "unpitched": "{{count}} aanslagen zonder leesbare toonhoogte",
+    "through": "Via {{voice}}",
+    "substituted": "Geen instrument op dat spoor, dus {{voice}} is gebruikt",
+    "effects": "Effecten: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 maat",
     "bars-2": "2 maten",

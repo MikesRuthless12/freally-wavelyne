@@ -1,0 +1,369 @@
+/**
+ * ⛔⛔ **THE CONVERSION HAS A CALLER** — TASK-099A.
+ *
+ * ▶ **This project's signature defect, fifteen instances deep**: a correct
+ * mechanism with nothing calling it. `crates/ronin-midiex` had twenty-two gates
+ * and no caller for two days; `ronin_project::convert` plans a gesture nothing
+ * committed; `state/convert.ts` is a courier. Each has gates of its own, and a
+ * producer would still right-click a clip and watch nothing happen if the
+ * canvas never asked.
+ *
+ * ⛔ **A test is not a caller**, so this renders the real `Timeline`, sends a
+ * real `contextmenu` at a real clip, presses the real menu entry, and asserts
+ * what reached the seam.
+ *
+ * ⚠ **And it drives the progress the way the poller does** — through the real
+ * snapshot, because the bar rides the meter snapshot rather than a Tauri event.
+ * See `state/convert.ts` for why that is not a preference.
+ */
+
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '../../i18n';
+
+import type { MeterSnapshot } from '../../lib/meterBridge';
+import { CONVERT_HEARING, CONVERT_NONE, CONVERT_READING, DROP_NONE } from '../../lib/meterBridge';
+import { resetArrangementForTest, setCanvasWidth, useArrangement } from '../../state/arrangement';
+import { absorb, useConvert } from '../../state/convert';
+
+import { ConvertBar } from './ConvertBar';
+import { Timeline } from './Timeline';
+
+import type { ArrangementClip } from '../../bindings/ArrangementClip';
+import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
+import type { ArrangementView } from '../../bindings/ArrangementView';
+
+const { callBackend, callBackendResult } = vi.hoisted(() => ({
+  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve(undefined),
+  ),
+  callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve<{ value?: unknown; error?: string }>({ value: undefined }),
+  ),
+}));
+
+vi.mock('../../lib/backend', () => ({
+  callBackend,
+  callBackendResult,
+  hasBackend: vi.fn(() => false),
+}));
+
+const PPQ = 960;
+const BAR = PPQ * 4;
+const LEFT = 200;
+const TOP = 100;
+
+function track(id: string, kind: string): ArrangementTrack {
+  return {
+    id,
+    kind,
+    name: id,
+    color: 0,
+    height: 100,
+    parentId: null,
+    depth: 0,
+    muted: false,
+    soloed: false,
+    armed: false,
+    monitor: false,
+    frozen: false,
+    hasGenerator: false,
+    clipCount: 1,
+    drumKit: false,
+    comp: [],
+  };
+}
+
+function clip(id: string, trackId: string, content: string): ArrangementClip {
+  return {
+    id,
+    trackId,
+    startTick: 0,
+    lengthTicks: BAR,
+    contentOffsetTicks: 0,
+    name: id,
+    color: null,
+    muted: false,
+    gainDb: 0,
+    loopEnabled: false,
+    fadeInTicks: 0,
+    fadeOutTicks: 0,
+    content,
+    sourceId: `${id}-source`,
+    transposeSemis: 0,
+    placements: 1,
+    takeLane: 0,
+  };
+}
+
+function view(tracks: ArrangementTrack[]): ArrangementView {
+  return {
+    tracks,
+    lengthTicks: BAR * 40,
+    contentEndTicks: BAR * 40,
+    maxLengthTicks: BAR * 4000,
+    maxLengthMinutes: 120,
+    ppq: PPQ,
+    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
+    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
+    loopSpan: { start: 0, end: BAR * 4, enabled: false },
+    markers: [],
+    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
+    lengthSeconds: 80,
+  };
+}
+
+function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
+  return {
+    channels: [],
+    overflowed: false,
+    transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
+    signals: {
+      seam: 0,
+      attention: 0,
+      panels: 0,
+      dropSerial: 0,
+      dropState: DROP_NONE,
+      dropX: 0,
+      dropY: 0,
+      convertState: CONVERT_NONE,
+      convertPermille: 0,
+      ...signals,
+    },
+  };
+}
+
+/**
+ * Renders the timeline and puts its canvas somewhere.
+ *
+ * ⚠ **Inside `act`**, because the surface starts its own frame loop and a
+ * render that settles outside one is a test asserting about a component React
+ * has not finished with.
+ */
+function surface(): void {
+  act(() => {
+    render(<Timeline />);
+  });
+  place();
+}
+
+/** Puts the canvas somewhere, since jsdom lays nothing out. */
+function place(): void {
+  const canvas = screen.getByTestId('arrangement-canvas');
+  canvas.getBoundingClientRect = () =>
+    ({
+      left: LEFT,
+      top: TOP,
+      width: 800,
+      height: 400,
+      right: LEFT + 800,
+      bottom: TOP + 400,
+      x: LEFT,
+      y: TOP,
+    }) as DOMRect;
+}
+
+/** Right-clicks the canvas at a point inside the first row. */
+function rightClickAt(x: number, y: number): void {
+  fireEvent.contextMenu(screen.getByTestId('arrangement-canvas'), {
+    clientX: LEFT + x,
+    clientY: TOP + y,
+  });
+}
+
+/** What a command was asked for, if it was asked at all. */
+function asked(command: string): Record<string, unknown> | undefined {
+  const call = vi.mocked(callBackendResult).mock.calls.find(([name]) => name === command);
+  return call?.[1];
+}
+
+beforeEach(() => {
+  resetArrangementForTest();
+  useConvert.setState({ step: null, progress: 0, result: null, error: null });
+  vi.mocked(callBackend).mockClear();
+  vi.mocked(callBackendResult).mockClear();
+  vi.mocked(callBackendResult).mockImplementation(() => Promise.resolve({ value: undefined }));
+  act(() => {
+    useArrangement.setState({
+      view: view([track('audio-a', 'audio'), track('midi-b', 'midi')]),
+      clips: [clip('clip-audio', 'audio-a', 'audio'), clip('clip-midi', 'midi-b', 'midi')],
+    });
+  });
+  setCanvasWidth(800);
+});
+
+afterEach(() => {
+  resetArrangementForTest();
+});
+
+describe('right-clicking a clip', () => {
+  it('⛔⛔ reaches the seam, with the clip that was clicked', async () => {
+    surface();
+
+    // ⚠ Row one is the audio track, and the clip covers the first bar.
+    rightClickAt(10, 50);
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem'));
+      // ⚠ **The microtask queue is flushed inside the act.** A click whose
+      // promise settles afterwards is a test asserting about a command that has
+      // not been called — the exact reason `tagfilter.test.tsx` passed while
+      // asserting nothing.
+      await Promise.resolve();
+    });
+
+    // ⛔ **`clip_to_midi`, because an audio clip becomes notes.**
+    expect(asked('clip_to_midi')).toEqual({ clip: 'clip-audio', onto: null });
+    // ⚠ And the menu closes on choosing.
+    expect(screen.queryByTestId('clip-menu')).toBeNull();
+  });
+
+  it('⛔ offers the OTHER direction on a pattern', async () => {
+    surface();
+
+    // Row two is the MIDI track: 0…100 is row one, 100…200 is row two.
+    rightClickAt(10, 150);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem'));
+      // ⚠ **The microtask queue is flushed inside the act.** A click whose
+      // promise settles afterwards is a test asserting about a command that has
+      // not been called — the exact reason `tagfilter.test.tsx` passed while
+      // asserting nothing.
+      await Promise.resolve();
+    });
+
+    expect(asked('clip_to_audio')).toEqual({ clip: 'clip-midi', onto: null });
+    expect(asked('clip_to_midi')).toBeUndefined();
+  });
+
+  it('⚠ opens nothing over empty ground, and swallows the browser menu anyway', () => {
+    surface();
+
+    // ⛔ **`preventDefault` even with no clip under the pointer.** A WebView2
+    // context menu with *Reload* and *Inspect* on it is not something a
+    // producer should be able to open in the middle of a session.
+    const canvas = screen.getByTestId('arrangement-canvas');
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: LEFT + 700,
+      clientY: TOP + 350,
+    });
+    canvas.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.queryByTestId('clip-menu')).toBeNull();
+  });
+
+  it('⚠ closes on Escape rather than trapping the producer', () => {
+    surface();
+
+    rightClickAt(10, 50);
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+    expect(screen.queryByTestId('clip-menu')).toBeNull();
+  });
+});
+
+describe('the conversion bar', () => {
+  it('⛔⛔ draws the figure the ENGINE published, from the snapshot', () => {
+    render(<ConvertBar />);
+    expect(screen.queryByTestId('convert-progress')).toBeNull();
+
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_READING, convertPermille: 250 }));
+    });
+    const bar = screen.getByRole('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('25');
+
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_HEARING, convertPermille: 617 }));
+    });
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('62');
+  });
+
+  it('⚠ goes away when the pass finishes rather than sitting full', () => {
+    render(<ConvertBar />);
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_READING, convertPermille: 900 }));
+    });
+    expect(screen.getByTestId('convert-progress')).toBeTruthy();
+
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_NONE, convertPermille: 0 }));
+    });
+    expect(screen.queryByTestId('convert-progress')).toBeNull();
+  });
+
+  it('⛔⛔ says what it could NOT pitch — FR-054', () => {
+    act(() => {
+      useConvert.setState({
+        step: null,
+        progress: 0,
+        error: null,
+        result: {
+          name: 'Verse',
+          notes: 4,
+          unpitched: 7,
+          voice: null,
+          voiceIsDefault: false,
+          effects: [],
+          seam: null as never,
+        },
+      });
+    });
+    render(<ConvertBar />);
+
+    const said = screen.getByTestId('convert-unpitched').textContent ?? '';
+    expect(said).toContain('7');
+  });
+
+  it('⛔⛔ says WHICH instrument made the sound, and when it was a substitute', () => {
+    act(() => {
+      useConvert.setState({
+        step: null,
+        progress: 0,
+        error: null,
+        result: {
+          name: 'Keys',
+          notes: 0,
+          unpitched: 0,
+          voice: 'factory.grandpiano',
+          voiceIsDefault: true,
+          effects: ['vault'],
+          seam: null as never,
+        },
+      });
+    });
+    render(<ConvertBar />);
+
+    const voice = screen.getByTestId('convert-voice').textContent ?? '';
+    expect(voice).toContain('factory.grandpiano');
+    // ⚠ **The substitution is SAID**, not merely implied by the name: a render
+    // that silently chose a different sound is a bug the producer cannot see.
+    expect(voice).not.toBe('factory.grandpiano');
+    expect(screen.getByTestId('convert-effects').textContent ?? '').toContain('vault');
+  });
+
+  it('⚠ shows a refusal as its own sentence, and lets it be dismissed', () => {
+    act(() => {
+      useConvert.setState({
+        step: null,
+        progress: 0,
+        result: null,
+        error: 'flint has no sample loaded, so there is nothing for it to play',
+      });
+    });
+    render(<ConvertBar />);
+
+    expect(screen.getByTestId('convert-error').textContent ?? '').toContain('flint');
+    act(() => {
+      fireEvent.click(screen.getByRole('button'));
+    });
+    expect(screen.queryByTestId('convert-error')).toBeNull();
+  });
+});

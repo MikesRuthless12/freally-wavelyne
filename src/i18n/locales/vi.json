@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
   },
+  "convert": {
+    "menu": "Thao tác với clip",
+    "toMidi": "Chuyển thành MIDI",
+    "toAudio": "Kết xuất thành âm thanh",
+    "reading": "Đang đọc clip…",
+    "hearing": "Đang tìm các nốt…",
+    "rendering": "Đang kết xuất clip…",
+    "writing": "Đang lưu âm thanh…",
+    "percent": "{{percent}}%",
+    "heard": "Tìm thấy {{count}} nốt",
+    "rendered": "Đã kết xuất {{name}} thành âm thanh",
+    "unpitched": "{{count}} tiếng gõ không đọc được cao độ",
+    "through": "Qua {{voice}}",
+    "substituted": "Track đó không có nhạc cụ nên đã dùng {{voice}}",
+    "effects": "Hiệu ứng: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 ô nhịp",
     "bars-2": "2 ô nhịp",

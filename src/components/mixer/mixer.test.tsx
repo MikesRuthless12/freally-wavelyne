@@ -371,6 +371,8 @@ describe('the mixer rack', () => {
             dropState: 0,
             dropX: 0,
             dropY: 0,
+            convertState: 0,
+            convertPermille: 0,
           },
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
           // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.

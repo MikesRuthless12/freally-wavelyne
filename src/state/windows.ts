@@ -25,6 +25,7 @@ import { openEditorFor } from '../components/editors/routing';
 
 import { readAttention, type Attention } from './across';
 import { closeAudioEditor } from './audioEditor';
+import { watchConverting } from './convert';
 import { closeEditor } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
@@ -51,6 +52,13 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // hear about an edit. ⚠ Reference-counted, so this costs nothing beyond the
   // one poller the application already runs.
   const stopMeters = watchMeters();
+
+  // ⛔⛔ **THE CONVERSION BAR IS ON THE SAME CHANNEL** — TASK-099A. It is
+  // subscribed HERE, with everything else that crosses the snapshot, because a
+  // watcher started by the component that draws the bar would stop existing the
+  // moment the arrangement was hidden — and a conversion outlives a panel
+  // switch. ⚠ Reference-counted like the rest, so it costs no extra poller.
+  const stopConverting = watchConverting();
 
   // ⚠ What this window last acted on. Module-local to the closure, because
   // every window has its own and nothing renders them.
@@ -104,6 +112,7 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   return () => {
     stopVisibility();
     stopSnapshot();
+    stopConverting();
     stopMeters();
   };
 }

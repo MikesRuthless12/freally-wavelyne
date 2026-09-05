@@ -3295,6 +3295,7 @@ dependencies = [
  "ronin-dsp",
  "ronin-explorer",
  "ronin-host",
+ "ronin-midiex",
  "ronin-project",
  "serde",
  "serde_json",

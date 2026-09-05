@@ -560,6 +560,22 @@
   "controls": {
     "clearClip": "Сбросить индикатор перегрузки на: {{channel}}"
   },
+  "convert": {
+    "menu": "Действия с клипом",
+    "toMidi": "Преобразовать в MIDI",
+    "toAudio": "Отрендерить в аудио",
+    "reading": "Чтение клипа…",
+    "hearing": "Поиск нот…",
+    "rendering": "Рендеринг клипа…",
+    "writing": "Сохранение аудио…",
+    "percent": "{{percent}} %",
+    "heard": "Найдено нот: {{count}}",
+    "rendered": "{{name}} отрендерен в аудио",
+    "unpitched": "Ударов без читаемой высоты: {{count}}",
+    "through": "Через {{voice}}",
+    "substituted": "На этом треке нет инструмента, поэтому использован {{voice}}",
+    "effects": "Эффекты: {{effects}}"
+  },
   "countIn": {
     "bars-1": "1 такт",
     "bars-2": "2 такта",

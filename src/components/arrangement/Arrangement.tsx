@@ -46,6 +46,7 @@ import {
 import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
+import { ConvertBar } from './ConvertBar';
 import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
@@ -386,6 +387,10 @@ export function Arrangement() {
 
         <span className="ronin-region-fill" aria-hidden="true" />
       </div>
+
+      {/* ⛔ **What a clip conversion is doing, and what it found** — TASK-099A.
+          It draws nothing when none is running and none has finished. */}
+      <ConvertBar />
 
       {problem !== undefined && (
         <p className="ronin-arr-problem" role="status" data-testid="arrangement-problem">

@@ -51,6 +51,7 @@ import { useTransport } from '../../state/transport';
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
 
 import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
+import { ClipMenu, type ClipMenuTarget } from './ClipMenu';
 import { dropLanding, type DragAt, type DropLanding } from './dropTarget';
 import {
   clipsInMarquee,
@@ -110,6 +111,11 @@ export function Timeline() {
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
   const [, redraw] = useState(0);
+  // ⛔ **What was right-clicked**, or `null` when no menu is open — TASK-099A.
+  const [clipMenu, setClipMenu] = useState<ClipMenuTarget | null>(null);
+  const closeClipMenu = useCallback(() => {
+    setClipMenu(null);
+  }, []);
 
   const view = useArrangement((state) => state.view);
   const clips = useArrangement((state) => state.clips);
@@ -725,6 +731,49 @@ export function Timeline() {
     scrollTracksBy(event.deltaY * scale, Math.max(0, totalHeight(rows) - height));
   };
 
+  /**
+   * ⛔⛔ **RIGHT-CLICKING A CLIP OPENS ITS MENU** — TASK-099A.
+   *
+   * ▶ Owner, 2026-09-03: *"i just need to do audio to midi and midi to audio
+   * … when the audio/midi clip is right clicked."*
+   *
+   * ⚠ **`preventDefault` unconditionally**, including over empty ground: a
+   * WebView2 context menu with *Reload* and *Inspect* on it is not something a
+   * producer should be able to open in the middle of a session.
+   */
+  const onContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    if (view === undefined) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const hit = hitTest(
+      clips,
+      rows,
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+      scrollTicks,
+      scrollY,
+      pixelsPerTick,
+    );
+    // ⚠ **Empty ground closes the menu rather than opening an empty one**, and
+    // so does a BLANK clip: it holds neither notes nor samples, so there is
+    // nothing to convert it into and an entry that always refused would be
+    // worse than no entry.
+    const kind =
+      hit?.clip.content === 'midi' ? 'midi' : hit?.clip.content === 'audio' ? 'audio' : null;
+    setClipMenu(
+      hit === null || kind === null
+        ? null
+        : {
+            clip: hit.clip.id,
+            kind,
+            // ⚠ Client pixels: the menu's layer is fixed to the viewport, so
+            // there is no scroll arithmetic between the press and the popup.
+            x: event.clientX,
+            y: event.clientY,
+          },
+    );
+  };
+
   const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (view === undefined) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -814,8 +863,11 @@ export function Timeline() {
       onPointerCancel={onPointerUp}
       onWheel={onWheel}
       onDoubleClick={onDoubleClick}
+      onContextMenu={onContextMenu}
     >
       <canvas ref={canvas} className="ronin-arr-surface" />
+      {/* ⛔ **TASK-099A.** It draws nothing until something is right-clicked. */}
+      <ClipMenu target={clipMenu} onClose={closeClipMenu} />
     </div>
   );
 }
