@@ -86,19 +86,60 @@ function stepOf(code: number): Step | null {
  */
 export function absorb(snapshot: MeterSnapshot): void {
   const { convertState, convertPermille } = snapshot.signals;
+
   if (convertState === CONVERT_NONE) {
-    // ⚠ **Only the bar is cleared.** The result and the refusal outlive the
-    // conversion that produced them: they are what the producer reads
-    // afterwards, and clearing them here would make the answer flash past.
-    if (useConvert.getState().step !== null) {
+    // ⛔⛔ **A SNAPSHOT THAT PREDATES THE ENGINE'S FIRST WRITE IS NOT AN END.**
+    //
+    // ▶ **Found by `/code-review`.** `run` sets the opening step the instant the
+    // menu item is pressed, and the poller keeps calling this at frame rate —
+    // so until the command reached its first `publish_converting`, every
+    // snapshot still said `NONE` and cleared it again. The bar appeared,
+    // blanked, and reappeared: the exact flicker the acknowledgement exists to
+    // prevent.
+    //
+    // ⚠ **So only the ENGINE may end what the engine started.** `armed` is set
+    // by the first frame that carries a real step, and nothing clears the bar
+    // before that.
+    if (armed && useConvert.getState().step !== null) {
+      armed = false;
       useConvert.setState({ step: null, progress: 0 });
     }
     return;
   }
-  useConvert.setState({
-    step: stepOf(convertState),
-    progress: convertPermille / 1000,
-  });
+
+  armed = true;
+  const step = stepOf(convertState);
+  const progress = convertPermille / 1000;
+  // ⚠ **Only when it changed.** This runs at frame rate and a permille figure
+  // moves a handful of times a second; an unconditional `setState` is sixty
+  // store writes and sixty listener sweeps a second for the same two numbers.
+  // ▶ The rule `state/drop.ts` already follows on this channel.
+  const held = useConvert.getState();
+  if (held.step !== step || held.progress !== progress) {
+    useConvert.setState({ step, progress });
+  }
+}
+
+/**
+ * ⛔ **Whether the ENGINE has said it is converting yet.**
+ *
+ * ⚠ Module-local, because it is about this window's view of one conversion and
+ * nothing renders it. See [[absorb]] for what it is for.
+ */
+let armed = false;
+
+/**
+ * ⚠ **Puts the module back to how it starts.**
+ *
+ * ⛔ **`armed` is module state and a test that does not clear it is a test
+ * carrying the previous one's conversion.** That is not hypothetical: the gate
+ * for the opening flicker passed alone and failed in the file, because the test
+ * before it had left the engine armed. ▶ The same reset `state/drop.ts` and
+ * `state/seam.ts` both expose, for the same reason.
+ */
+export function resetConvertForTest(): void {
+  armed = false;
+  useConvert.setState({ step: null, progress: 0, result: null, error: null });
 }
 
 /** ⛔ **Connects this window's bar to the engine.** Returns a disconnect. */
@@ -141,12 +182,19 @@ async function run(
   // Build Philosophy § 5 — a readout that predicts is wrong every time the work
   // is slower than the guess, and this one never claims a percentage it was not
   // told.
+  // ⚠ **Disarmed with it.** The next `NONE` frame is the one that predates
+  // the engine's first write, not the end of this conversion — see [[absorb]].
+  armed = false;
   useConvert.setState({ step: opens, progress: 0, result: null, error: null });
 
   const { value, error } = await callBackendResult<Converted>(command, {
     clip,
     onto: onto ?? null,
   });
+
+  // ⚠ The command has answered, so whatever the snapshot says next is about
+  // a conversion that is over.
+  armed = true;
 
   if (value === undefined) {
     // ⚠ **`error` may be undefined outside Tauri**, where there is no backend

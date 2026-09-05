@@ -53,6 +53,32 @@ pub const ROOM_ENV: &str = "RONIN_ROOM";
 /// The largest answer this will read back. ⚠ The sidecar's own frame limit.
 const MAX_ANSWER_BYTES: usize = 256 * 1024;
 
+/// ⛔⛔ **WHY AN ASK DID NOT PRODUCE AN ANSWER — AND THE TWO ARE NOT ALIKE.**
+///
+/// ▶ **Found by `/code-review`.** Both used to come back as `Err(String)`, so
+/// [`Room::ask`] could not tell a dead pipe from a mistyped room code — and its
+/// one retry therefore **killed and respawned the sidecar every time a producer
+/// pasted a bad code**, showed them the same refusal twice concatenated, and did
+/// it while this module's own doc comment said that must not happen.
+#[derive(Debug)]
+enum Asked {
+    /// ⛔ **The sidecar answered, and the answer was no.** A sentence for the
+    /// producer, and **not** a reason to restart anything.
+    Refused(String),
+    /// ⚠ The pipe, the process or the protocol failed. This one is worth one
+    /// retry, because a sidecar that died between two requests is a reconnect.
+    Broken(String),
+}
+
+impl Asked {
+    /// The sentence, whichever it is.
+    fn message(self) -> String {
+        match self {
+            Self::Refused(said) | Self::Broken(said) => said,
+        }
+    }
+}
+
 /// ⛔ **The sidecar, or nothing yet.**
 ///
 /// ⚠ **A `Mutex` over an `Option<Child>` and not a thread.** Every request is
@@ -129,23 +155,32 @@ impl Room {
     /// this build's, and taking its word for it would put the wrong string in
     /// front of a producer with nothing to say it was wrong.
     ///
-    /// ⛔ **One retry, and exactly one.** A sidecar that died between two
-    /// requests is a reconnect; a sidecar that dies on every request is a broken
-    /// installation, and retrying that for ever is a frozen application. ▶ The
-    /// second failure is reported with its reason.
+    /// ⛔ **One retry, and exactly one, and ONLY for a broken pipe.** A sidecar
+    /// that died between two requests is a reconnect; a sidecar that dies on
+    /// every request is a broken installation, and retrying that for ever is a
+    /// frozen application. ▶ The second failure is reported with its reason.
+    ///
+    /// ⛔⛔ **A REFUSAL IS NOT RETRIED.** It is the sidecar's *answer* — one
+    /// mistyped room code must not kill the process and start another. See
+    /// [`Asked`], and the review that found this doing exactly that.
     ///
     /// # Errors
     /// A sentence for the producer.
     pub fn ask(&self, kind: u8, expect: u8, payload: &str) -> Result<String, String> {
         match self.ask_once(kind, expect, payload) {
             Ok(answer) => Ok(answer),
-            Err(first) => {
+            Err(Asked::Refused(said)) => Err(said),
+            Err(Asked::Broken(first)) => {
                 // ⚠ **The dead child is dropped before the second attempt**, so
                 // the retry starts a process rather than writing into a pipe
                 // whose far end has gone.
                 self.forget();
-                self.ask_once(kind, expect, payload)
-                    .map_err(|second| format!("{second} (and again after restarting it: {first})"))
+                self.ask_once(kind, expect, payload).map_err(|second| {
+                    format!(
+                        "{} (and again after restarting it: {first})",
+                        second.message()
+                    )
+                })
             }
         }
     }
@@ -157,6 +192,16 @@ impl Room {
     /// process that is wedged rather than the ordinary path.
     pub fn stop(&self) {
         self.forget();
+    }
+
+    /// ⚠ **Which process is running**, so a gate can prove a refusal did not
+    /// replace it. ⛔ Test-only: nothing in the product may care which PID it is.
+    #[cfg(test)]
+    fn child_id(&self) -> Option<u32> {
+        self.child
+            .lock()
+            .ok()
+            .and_then(|held| held.as_ref().map(std::process::Child::id))
     }
 
     fn forget(&self) {
@@ -171,40 +216,42 @@ impl Room {
         }
     }
 
-    fn ask_once(&self, kind: u8, expect: u8, payload: &str) -> Result<String, String> {
+    fn ask_once(&self, kind: u8, expect: u8, payload: &str) -> Result<String, Asked> {
         let mut held = self
             .child
             .lock()
-            .map_err(|_| "the room sidecar is in an unknown state".to_owned())?;
+            .map_err(|_| Asked::Broken("the room sidecar is in an unknown state".to_owned()))?;
         if held.is_none() {
-            *held = Some(spawn()?);
+            *held = Some(spawn().map_err(Asked::Broken)?);
         }
         let child = held
             .as_mut()
-            .ok_or_else(|| "the room sidecar did not start".to_owned())?;
+            .ok_or_else(|| Asked::Broken("the room sidecar did not start".to_owned()))?;
 
         let stdin = child
             .stdin
             .as_mut()
-            .ok_or_else(|| "the room sidecar has no input".to_owned())?;
-        write_frame(stdin, kind, payload.as_bytes())?;
+            .ok_or_else(|| Asked::Broken("the room sidecar has no input".to_owned()))?;
+        write_frame(stdin, kind, payload.as_bytes()).map_err(Asked::Broken)?;
 
         let stdout = child
             .stdout
             .as_mut()
-            .ok_or_else(|| "the room sidecar has no output".to_owned())?;
-        let (answer_kind, body) = read_frame(stdout)?;
+            .ok_or_else(|| Asked::Broken("the room sidecar has no output".to_owned()))?;
+        let (answer_kind, body) = read_frame(stdout).map_err(Asked::Broken)?;
 
         // ⛔ **A refusal is the sidecar's answer, not a failure of the pipe.**
         // It carries the sentence a producer reads, and it must not trigger the
         // retry — a mistyped code would otherwise restart the process.
         if answer_kind == kind::REFUSED {
-            return Err(body);
+            return Err(Asked::Refused(body));
         }
+        // ⚠ **A wrong KIND is broken, not refused.** The protocol has drifted,
+        // and a restart is exactly the right thing to try once.
         if answer_kind != expect {
-            return Err(format!(
+            return Err(Asked::Broken(format!(
                 "the room sidecar answered with a {answer_kind} where a {expect} was expected"
-            ));
+            )));
         }
         Ok(body)
     }
@@ -261,6 +308,11 @@ fn spawn() -> Result<Child, String> {
 }
 
 /// `[u32 length][u8 kind][payload]`, the shape `ronin_link::ipc` reads.
+///
+/// ⚠ **Written twice on purpose, like [`self::kind`] and for the same
+/// reason** — this module may not import that crate. ▶
+/// `the_room_sidecar_answers` drives the real binary with this exact byte
+/// layout, so the two copies cannot drift without a red test.
 fn write_frame(sink: &mut impl Write, kind: u8, payload: &[u8]) -> Result<(), String> {
     if payload.len() > MAX_ANSWER_BYTES {
         return Err("that is too large to send to the room sidecar".to_owned());
@@ -296,6 +348,75 @@ fn read_frame(source: &mut impl Read) -> Result<(u8, String), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Where `cargo` put the sidecar, or `None` if it was not built.
+    ///
+    /// ⚠ The test binary lives in `target/<profile>/deps/`, which is exactly
+    /// what [`room_candidates`] looks two places for — so this needs no
+    /// environment variable, and a test that needed one would be a test that
+    /// quietly stopped testing.
+    fn sidecar() -> Option<std::path::PathBuf> {
+        let exe = std::env::current_exe().ok()?;
+        let directory = exe.parent()?;
+        room_candidates(directory)
+            .into_iter()
+            .find(|candidate| candidate.is_file())
+    }
+
+    /// ⛔⛔ **A REFUSAL DOES NOT RESTART THE SIDECAR.**
+    ///
+    /// ▶ **Found by `/code-review`.** `ask_once` returned `Err(String)` for a
+    /// refusal and for a broken pipe alike, so `ask` could not tell them apart
+    /// and its one retry **killed and respawned the process every time a producer
+    /// pasted a bad room code** — then showed them the same refusal twice, joined
+    /// by *"and again after restarting it"*. This module's own doc comment said
+    /// that must not happen while it was happening.
+    ///
+    /// ⚠ **Driven against the real binary**, because the bug is entirely in what
+    /// happens to the *process*, and a mocked pipe has none.
+    #[test]
+    fn a_refused_code_does_not_kill_and_respawn_the_sidecar() {
+        if sidecar().is_none() {
+            // ⚠ Loud, so an empty run cannot read as a pass — HANDOFF trap 15.
+            println!(
+                "⚠ SKIPPED: ronin-room is not built. \
+                 Run `cargo build -p ronin-link --bin ronin-room` first."
+            );
+            return;
+        }
+        // ⚠ **No environment override.** This crate denies `unsafe`, `set_var`
+        // is unsafe from the 2024 edition, and none of it is needed: the test
+        // binary lives in `target/<profile>/deps/`, which is exactly the second
+        // place [`room_candidates`] looks — so `room_binary` finds the same file
+        // `sidecar()` just did.
+        let room = Room::default();
+
+        // A good ask, to get a process running.
+        let code = room
+            .ask(kind::MAKE_CODE, kind::CODE, "v=0\r\n")
+            .expect("an offer encodes");
+        assert!(code.starts_with("RONIN1"));
+        let first = room.child_id().expect("a sidecar is running");
+
+        // ⛔ **The bad paste.**
+        let refusal = room
+            .ask(kind::READ_CODE, kind::OFFER, "definitely not a room code")
+            .expect_err("a bad code is refused");
+        assert!(
+            !refusal.contains("restarting it"),
+            "a refusal was retried: {refusal}"
+        );
+
+        assert_eq!(
+            room.child_id(),
+            Some(first),
+            "the sidecar was killed and respawned over a mistyped code"
+        );
+
+        // ⚠ And it is still answering, which is the point of not restarting it.
+        assert!(room.ask(kind::PING, kind::PONG, "").is_ok());
+        room.stop();
+    }
 
     #[test]
     fn a_frame_is_the_shape_the_sidecar_reads() {

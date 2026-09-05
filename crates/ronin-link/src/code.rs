@@ -73,13 +73,6 @@ pub const FORMAT: u8 = 1;
 /// untrusted input: bounded **before** anything is allocated to meet it.
 pub const MAX_PLAIN_BYTES: usize = 64 * 1024;
 
-/// ⛔ **The longest pasted code this will even look at.**
-///
-/// ⚠ Deflate on SDP runs about four to one, so a legitimate code for the
-/// largest legitimate offer is well under this. A paste longer than it is not a
-/// room code and is refused before it is decoded.
-pub const MAX_CODE_CHARS: usize = 32 * 1024;
-
 /// How many characters go in one readable group.
 const GROUP: usize = 8;
 
@@ -88,6 +81,31 @@ const GROUP: usize = 8;
 /// ⚠ Format, plaintext length, checksum. All three are needed *before* the
 /// inflater runs — see the module note on the two independent bounds.
 const HEADER_BYTES: usize = 1 + 4 + 4;
+
+/// ⛔⛔ **THE LONGEST PASTED CODE THIS WILL EVEN LOOK AT** — and it is derived
+/// from [`MAX_PLAIN_BYTES`] rather than chosen beside it.
+///
+/// ⛔ **The two used to be picked independently, and they disagreed.**
+/// `encode` accepted any offer up to 64 KiB and never looked at the length of
+/// the code it produced; `decode` refused any paste over a flat 32 KiB. ▶ So an
+/// offer that compressed *worse* than the four-to-one this comment assumed — an
+/// SDP dominated by the high-entropy `ice-pwd`, `fingerprint` and candidate
+/// foundations, which barely compress at all — produced a code Ronin itself had
+/// just made and **its own decoder called damaged**. Found by `/code-review`.
+///
+/// ⚠ **So the ceiling is what the encoder can actually emit**, worked out from
+/// the format rather than guessed: an incompressible payload is
+/// `HEADER_BYTES + MAX_PLAIN_BYTES` of deflate at worst, base64url is four
+/// characters per three bytes, and the groups add one space per eight
+/// characters. `the_decoder_accepts_anything_the_encoder_can_produce` holds the
+/// two together against an offer that does not compress at all.
+pub const MAX_CODE_CHARS: usize = {
+    // ⚠ Deflate's worst case is a few bytes of overhead per 64 KiB block; a
+    // whole extra 1 KiB is more slack than it can ever use.
+    let deflated = HEADER_BYTES + MAX_PLAIN_BYTES + 1024;
+    let encoded = deflated.div_ceil(3) * 4;
+    PREFIX.len() + encoded + encoded.div_ceil(GROUP) + 1
+};
 
 /// Why a code could not be made or read, in the producer's terms.
 ///
@@ -395,6 +413,40 @@ mod tests {
                 piece.len()
             );
         }
+    }
+
+    /// ⛔⛔ **THE DECODER ACCEPTS ANYTHING THE ENCODER CAN PRODUCE.**
+    ///
+    /// ▶ **Found by `/code-review`.** The two bounds were picked independently
+    /// — 64 KiB of plaintext in, a flat 32 KiB of code refused on the way back —
+    /// so an offer that compressed badly round-tripped to *"that code is
+    /// damaged"* on a code Ronin had just made intact.
+    ///
+    /// ⚠ **Incompressible on purpose.** A deterministic pseudo-random payload
+    /// is deflate's worst case, which is the only case where the two limits can
+    /// disagree; a realistic SDP would pass either way and prove nothing.
+    #[test]
+    fn the_decoder_accepts_anything_the_encoder_can_produce() {
+        let mut state = 0x2545_F491_4F6C_DD1D_u64;
+        let worst: String = (0..MAX_PLAIN_BYTES)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                // ⚠ Printable ASCII, so it is a `String` the way an offer is.
+                char::from(33 + (state % 94) as u8)
+            })
+            .collect();
+        assert_eq!(worst.len(), MAX_PLAIN_BYTES);
+
+        let code = encode(&worst).expect("the largest offer encodes");
+        assert!(
+            code.len() <= MAX_CODE_CHARS,
+            "the encoder made a {}-character code and the decoder refuses over {}",
+            code.len(),
+            MAX_CODE_CHARS
+        );
+        assert_eq!(decode(&code).expect("it decodes"), worst);
     }
 
     #[test]

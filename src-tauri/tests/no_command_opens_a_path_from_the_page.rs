@@ -87,6 +87,14 @@ const GATED: &[&str] = &[
     // and nobody reading it. ⚠ Recorded rather than quietly fixed: a list that
     // grows without anyone noticing is the list this file exists to prevent.
     "preview_index",
+    // ⛔⛔ **AND THIS ONE WAS NEVER CHECKED AT ALL UNTIL 2026-09-05.** It has
+    // taken a `path: String` and read the file since Phase 7, and the parser
+    // above could not see it — `#[tauri::command]` followed by `async fn`, which
+    // `commands` matched only as `\nfn `. ⚠ **It calls `Roots::knows` and always
+    // has**, so nothing was ever exploitable; what was missing is the thing that
+    // would have said so if it stopped. ▶ Found by a security review reading the
+    // parser rather than its output.
+    "preview_midi",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -157,13 +165,53 @@ const REACHES_THE_DISK: &[&str] = &[
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.
+///
+/// ⛔⛔ **IT COULD NOT SEE AN `async fn`, AND THREE COMMANDS ARE ONE.**
+///
+/// ▶ Found by the security review on 2026-09-05. The parser looked only for
+/// `\nfn `, so `#[tauri::command]\nasync fn preview_midi(…)` was skipped — and
+/// skipped **silently**, because the next `\nfn ` in the chunk is some later
+/// top-level helper, whose name and body were then filed under the wrong
+/// command. `preview_midi` takes a `path: String`, so the one command most in
+/// need of this gate was the one it was not checking. ⚠ It calls `knows` and is
+/// correct today; **the gate would not have caught it becoming incorrect**,
+/// which is the whole failure this file exists to prevent.
+///
+/// ⚠ **Both shapes now**, and [`every_command_was_parsed`] refuses to let a
+/// third shape be skipped in silence rather than reported.
 fn commands(source: &str) -> Vec<(String, String)> {
     let mut found = Vec::new();
-    for chunk in source.split("#[tauri::command").skip(1) {
-        let Some(start) = chunk.find("\nfn ") else {
+    // ⛔⛔ **THE ATTRIBUTE AT THE START OF A LINE, NOT THE WORDS ANYWHERE.**
+    // `split("#[tauri::command")` also splits on this module's own header, which
+    // talks *about* the attribute, and on seven doc comments that mention it —
+    // and each of those chunks then found the next real `fn` and filed it under
+    // a command name that does not exist. ⚠ The same shape as the gates that
+    // matched their own text.
+    for (at, _) in source.match_indices("\n#[tauri::command") {
+        // ⛔⛔ **TRUNCATED AT THE NEXT COMMAND, AND THAT IS LOAD-BEARING.**
+        // `split` used to do this for free; rewriting the scan as `match_indices`
+        // dropped it, every "body" ran to the end of the file, and the gate
+        // instantly reported `browser_forget` — which opens nothing — because
+        // some later command's `read_dir` was inside its span. ⚠ A gate that
+        // suddenly finds a new violation in code nobody touched is reporting on
+        // itself.
+        let rest = &source[at + 1..];
+        let chunk = match rest[1..].find("\n#[tauri::command") {
+            Some(next) => &rest[..next + 1],
+            None => rest,
+        };
+        // ⚠ **Both shapes.** `#[tauri::command]\nasync fn preview_midi(…)` was
+        // skipped in silence from Phase 7 until a review read this parser rather
+        // than its output — and `preview_midi` takes a path, so the one command
+        // most in need of this gate was the one it was not checking.
+        let opening = ["\nasync fn ", "\nfn "]
+            .iter()
+            .filter_map(|shape| chunk.find(shape).map(|found| (found, shape.len())))
+            .min_by_key(|(found, _)| *found);
+        let Some((opens, width)) = opening else {
             continue;
         };
-        let after = &chunk[start + 4..];
+        let after = &chunk[opens + width..];
         let Some(paren) = after.find('(') else {
             continue;
         };
@@ -173,6 +221,40 @@ fn commands(source: &str) -> Vec<(String, String)> {
         found.push((name, after.to_owned()));
     }
     found
+}
+
+/// ⛔⛔ **EVERY `#[tauri::command]` IN THE FILE WAS PARSED.**
+///
+/// ▶ **The gate that guards the gate.** A command whose shape [`commands`] does
+/// not recognise is not reported — it is *skipped*, and the checks below then run
+/// over a list that quietly does not contain it. That is how `async fn` went
+/// unchecked from Phase 7 until a review read the parser rather than its output.
+///
+/// ⚠ **Counting is the whole of it.** The attribute appears once per command,
+/// so the number of attributes and the number of parsed commands must agree, and
+/// a future `pub async fn` or a macro-generated shape becomes a red test with a
+/// number in it instead of a silence.
+///
+/// ⛔ **The count is of ATTRIBUTES, at the start of a line** — not of the words
+/// `#[tauri::command` anywhere in the file. This module's own header talks
+/// *about* the attribute twice and a doc comment mentions it five more times;
+/// counting those made this gate red over seven things that are prose. ⚠ The
+/// same shape as the gates that matched their own text.
+#[test]
+fn every_command_was_parsed() {
+    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
+    let declared = source
+        .lines()
+        .filter(|line| line.starts_with("#[tauri::command"))
+        .count();
+    let parsed = commands(&source).len();
+    assert_eq!(
+        parsed, declared,
+        "⛔ {declared} commands are declared and this file's parser found {parsed}. \
+         A parser that finds FEWER is not checking the difference; one that finds \
+         MORE is checking something that is not a command, and both are a gate \
+         reporting about a list nobody wrote."
+    );
 }
 
 #[test]

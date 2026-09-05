@@ -435,6 +435,16 @@ export function Timeline() {
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    // ⛔⛔ **THE LEFT BUTTON ONLY.** A right-click also fires `pointerdown`, so
+    // opening the clip menu was *also* capturing the pointer, clearing the
+    // selection and starting a marquee — and on release, moving the playhead to
+    // wherever the producer had right-clicked. On a clip it wiped a multi-clip
+    // selection as well. ▶ Found by `/code-review`; the menu arrived with
+    // TASK-099A and this surface had never had a button to be pressed with.
+    //
+    // ⚠ `button` is 0 for the primary button, 1 for the middle and 2 for the
+    // right — and it is `-1` for a pointer that moved with none of them down.
+    if (event.button !== 0) return;
     if (view === undefined) return;
     const { x, y } = local(event);
     const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);

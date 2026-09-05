@@ -54,18 +54,44 @@ impl Voice {
     }
 }
 
+/// ⛔ **The instrument in this track's slot, if there is one that can sound.**
+///
+/// ⚠ **The DEVICE, not its name** — see [`built`] for why the difference
+/// matters. `Note* Instrument? Audio*` means there is at most one.
+///
+/// ⛔⛔ **AND A SWITCHED-OFF INSTRUMENT IS NOT ONE.** The first draft matched on
+/// `domain == Instrument` alone, so a synth the producer had switched off with
+/// its own purple dot — or put inside a group they had switched off — was built
+/// and played anyway, while the effects loop three functions below skipped
+/// exactly those. **Two halves of one render disagreeing about the same
+/// question**, and the changelog claiming the opposite in eighteen languages.
+/// ▶ Found by `/code-review`.
+#[must_use]
+pub fn instrument_of(track: &Track) -> Option<&ronin_project::track::Device> {
+    track
+        .chain
+        .devices
+        .iter()
+        .find(|device| device.domain == Domain::Instrument && audible(track, device))
+}
+
+/// ⛔ **Whether this device is switched on, itself and by its group.**
+///
+/// ⚠ **One function, asked by the instrument and by every effect**, because the
+/// two used to answer it differently. `groups::silenced_by_group` is the one
+/// place the group half lives.
+#[must_use]
+pub fn audible(track: &Track, device: &ronin_project::track::Device) -> bool {
+    device.enabled && !ronin_project::groups::silenced_by_group(track, device)
+}
+
 /// ⛔ **Which device a MIDI clip on this track would sound through.**
 ///
 /// ⚠ **`Device.domain == Instrument` is exactly the question already answered**
 /// — see the module note on why it is the slot rather than a search for a synth.
 #[must_use]
 pub fn voice_for(track: &Track) -> Voice {
-    match track
-        .chain
-        .devices
-        .iter()
-        .find(|device| device.domain == Domain::Instrument)
-    {
+    match instrument_of(track) {
         Some(device) => match &device.kind {
             ronin_project::track::DeviceKind::Stock { type_id } => Voice::Track(type_id.clone()),
             // ⚠ **A hosted plugin cannot be rendered offline here**, so the
@@ -452,14 +478,22 @@ pub fn render(
     sample_rate: f64,
 ) -> Result<RenderedClip, RenderRefusal> {
     let track = project.track(track_id).ok_or(RenderRefusal::NotThere)?;
-    let voice = voice_for(track);
-    if needs_sample(voice.type_id()) {
-        return Err(RenderRefusal::NeedsSample(voice.type_id().to_owned()));
-    }
+
+    // ⛔⛔ **WHAT THE CLIP IS, BEFORE WHAT THE TRACK HOLDS.** The first draft
+    // asked `needs_sample` first, so right-clicking an **audio** clip on a track
+    // carrying `Flint` answered *"flint has no sample loaded"* — a sentence about
+    // the instrument, in answer to a question about the clip. ⚠ The gate for the
+    // wrong kind used a track with no instrument, so it passed either way.
+    // ▶ Found by `/code-review`.
     let clip = project.clip(clip).ok_or(RenderRefusal::NotThere)?;
     let ronin_project::clip::ClipContent::Midi { source_id, .. } = clip.content else {
         return Err(RenderRefusal::WrongKind);
     };
+
+    let voice = voice_for(track);
+    if needs_sample(voice.type_id()) {
+        return Err(RenderRefusal::NeedsSample(voice.type_id().to_owned()));
+    }
     let source = project
         .midi_source(source_id)
         .ok_or(RenderRefusal::NotThere)?;
@@ -491,7 +525,13 @@ pub fn render(
     // ⚠ **The producer's own settings**, not the device's defaults — the same
     // two steps `GraphBuilder::rack_device` takes, because a render through a
     // filter at its default cutoff is not a render of what they hear.
-    let mut device = built(track, voice.type_id(), sample_rate)
+    // ⚠ **The track's own instrument when it has one**, so its settings are the
+    // ones rendered; `None` for the fallback, which the track does not hold.
+    let stock = match voice {
+        Voice::Track(_) => instrument_of(track),
+        Voice::Default(_) => None,
+    };
+    let mut device = built(stock, voice.type_id(), sample_rate)
         .ok_or_else(|| RenderRefusal::NotBuilt(voice.type_id().to_owned()))?;
 
     let music_seconds =
@@ -510,19 +550,31 @@ pub fn render(
     );
     let mut samples = rendered.samples;
 
+    // ⛔⛔ **WHERE IN THE PROJECT THIS IS**, so a tempo-synced effect is told the
+    // truth. ▶ Without it every render ran its delays and LFOs at 120 BPM — see
+    // `audition::through`.
+    let placed = ronin_dsp::audition::Placed {
+        tempo_bpm: ronin_project::timeline::tempo_at(clip.start_tick, project.tempo_map()),
+        ppq: project.ppq(),
+        playhead_ticks: clip.start_tick,
+    };
+
     // ⛔ **Everything after the instrument, in chain order.** See the note above.
+    //
+    // ⛔⛔ **BY DOMAIN, NOT BY POSITION AFTER THE INSTRUMENT.** The first draft
+    // was `.skip_while(|held| held.domain != Instrument).skip(1)`, which on a
+    // track with **no** instrument exhausts the iterator and yields nothing — so
+    // a MIDI track with a reverb and an empty slot rendered bone dry through the
+    // fallback piano, with `effects` empty and nothing on screen to say the
+    // reverb had been dropped. ⚠ The two gates both pushed an instrument first,
+    // so neither could see it. ▶ Found by `/code-review`.
+    //
+    // ⚠ `Note* Instrument? Audio*` means an audio device is after the instrument
+    // by construction; asking what a device **is** answers the same question
+    // without depending on one being there.
     let mut effects = Vec::new();
-    for held in track
-        .chain
-        .devices
-        .iter()
-        .skip_while(|held| held.domain != Domain::Instrument)
-        .skip(1)
-    {
-        if held.domain != Domain::Audio
-            || !held.enabled
-            || ronin_project::groups::silenced_by_group(track, held)
-        {
+    for held in &track.chain.devices {
+        if held.domain != Domain::Audio || !audible(track, held) {
             continue;
         }
         let ronin_project::track::DeviceKind::Stock { type_id } = &held.kind else {
@@ -534,10 +586,10 @@ pub fn render(
             // applied and a producer can see their plugin is not in it.
             continue;
         };
-        let Some(mut effect) = built(track, type_id, sample_rate) else {
+        let Some(mut effect) = built(Some(held), type_id, sample_rate) else {
             continue;
         };
-        ronin_dsp::audition::through(effect.as_mut(), &mut samples, sample_rate);
+        ronin_dsp::audition::through(effect.as_mut(), &mut samples, sample_rate, placed);
         effects.push(type_id.clone());
     }
 
@@ -550,20 +602,22 @@ pub fn render(
 
 /// ⛔ **One built device, with the producer's own control positions on it.**
 ///
-/// ⚠ **Found by `type_id` in the track's chain**, because that is where the
-/// stored values are. A device the track does not hold — the fallback piano —
-/// is built at its defaults, which is the only thing it can be.
+/// ⛔⛔ **`held` IS THE DEVICE, NOT ITS TYPE.** The first draft took a `type_id`
+/// and looked the settings up by searching the chain for it — which is the same
+/// answer only while a track holds **at most one** device of each kind. ▶ Two
+/// `Vault` reverbs on one track, set differently, would both have been rendered
+/// with the first one's settings, and nothing on screen would have said so.
+/// Found by the simplification pass, not by a gate.
+///
+/// ⚠ **`None` for the fallback**, which the track does not hold: it is built at
+/// its defaults, which is the only thing it can be.
 fn built(
-    track: &Track,
+    held: Option<&ronin_project::track::Device>,
     type_id: &str,
     sample_rate: f64,
 ) -> Option<Box<dyn ronin_dsp::device::StockDevice>> {
     let mut device = ronin_dsp::registry::build(type_id, sample_rate, 512)?;
-    let found = track.chain.devices.iter().find(|held| match &held.kind {
-        ronin_project::track::DeviceKind::Stock { type_id: id } => id == type_id,
-        _ => false,
-    });
-    if let Some(held) = found {
+    if let Some(held) = held {
         for (index, value) in held.params.iter().enumerate() {
             device.set_param(index, *value);
         }
@@ -912,6 +966,44 @@ mod tests {
         assert_eq!(made.effects, vec!["vault".to_owned(), "gild".to_owned()]);
     }
 
+    /// ⛔⛔ **TWO DEVICES OF THE SAME KIND ON ONE TRACK KEEP THEIR OWN SETTINGS.**
+    ///
+    /// ▶ **The first draft got this wrong and no gate could see it.** `built`
+    /// took a `type_id` and searched the chain for it, so the *second* `Vault`
+    /// was rendered with the *first* one's controls — a producer with two
+    /// reverbs set differently would have heard one of them twice, with nothing
+    /// on screen to say so. Found by the simplification pass.
+    ///
+    /// ⚠ **Compared against the same chain with the second at its defaults**,
+    /// because a render that is merely non-silent passes either way.
+    #[test]
+    fn two_devices_of_one_kind_keep_their_own_settings() {
+        let plain = rendered(|track| {
+            track.chain.devices.push(effect("vault"));
+            track.chain.devices.push(effect("vault"));
+        });
+        let moved = rendered(|track| {
+            track.chain.devices.push(effect("vault"));
+            let mut second = effect("vault");
+            // ⚠ Every control at one end of its range, so whichever one this
+            // device has, the sound is not the default one.
+            second.params = vec![1.0; 16];
+            track.chain.devices.push(second);
+        });
+
+        assert_eq!(plain.effects, vec!["vault".to_owned(), "vault".to_owned()]);
+        assert_eq!(plain.samples.len(), moved.samples.len());
+        let worst = plain
+            .samples
+            .iter()
+            .zip(moved.samples.iter())
+            .fold(0.0_f32, |worst, (a, b)| worst.max((a - b).abs()));
+        assert!(
+            worst > 1e-4,
+            "the second Vault was rendered with the first one's settings"
+        );
+    }
+
     /// ⛔⛔ **A SAMPLER REFUSES BY NAME RATHER THAN RENDERING SILENCE.**
     ///
     /// ▶ TASK-099A: *"A sampler with NOTHING loaded is not an empty slot … the
@@ -926,6 +1018,119 @@ mod tests {
         assert_eq!(
             render(&project, clip, track_id, 48_000.0),
             Err(RenderRefusal::NeedsSample("flint".to_owned()))
+        );
+    }
+
+    /// ⛔⛔ **A SWITCHED-OFF INSTRUMENT IS NOT IN THE RENDER EITHER.**
+    ///
+    /// ▶ **Found by `/code-review`.** `voice_for` matched on
+    /// `domain == Instrument` alone, so a synth the producer had switched off
+    /// with its own purple dot was still built and played — while the effects
+    /// loop skipped exactly those. Two halves of one render disagreeing, with
+    /// the changelog claiming the opposite in eighteen languages.
+    #[test]
+    fn a_switched_off_instrument_is_not_the_tracks_voice() {
+        let mut track = Track::new(TrackKind::Midi, "Keys");
+        let mut device = instrument("crucible");
+        device.enabled = false;
+        track.chain.devices.push(device);
+
+        let voice = voice_for(&track);
+        assert!(
+            matches!(voice, Voice::Default(_)),
+            "a switched-off synth was rendered anyway"
+        );
+    }
+
+    /// ⚠ And the group's one dot does it too, on the instrument.
+    #[test]
+    fn an_instrument_in_a_switched_off_group_is_not_the_tracks_voice() {
+        let mut track = Track::new(TrackKind::Midi, "Keys");
+        let group = ronin_project::track::DeviceGroup {
+            id: 1,
+            name: "Voice".to_owned(),
+            enabled: false,
+            collapsed: false,
+        };
+        let mut device = instrument("crucible");
+        device.group = Some(group.id);
+        track.device_groups.push(group);
+        track.chain.devices.push(device);
+
+        assert!(matches!(voice_for(&track), Voice::Default(_)));
+    }
+
+    /// ⛔⛔ **AN EMPTY INSTRUMENT SLOT DOES NOT THROW THE EFFECTS AWAY.**
+    ///
+    /// ▶ **Found by `/code-review`.** The loop was
+    /// `.skip_while(domain != Instrument).skip(1)`, which on a track with no
+    /// instrument exhausts the iterator and yields nothing — so the clip
+    /// rendered dry through the fallback and `effects` was empty, with nothing
+    /// on screen to say the reverb had been dropped. ⚠ Both existing effect
+    /// gates push an instrument first, so neither could see it.
+    #[test]
+    fn a_track_with_no_instrument_still_renders_its_effects() {
+        let made = rendered(|track| {
+            track.chain.devices.clear();
+            track.chain.devices.push(effect("vault"));
+        });
+
+        assert!(
+            matches!(made.voice, Voice::Default(_)),
+            "an empty slot must fall back"
+        );
+        assert_eq!(
+            made.effects,
+            vec!["vault".to_owned()],
+            "the reverb was dropped because the slot was empty"
+        );
+    }
+
+    /// ⛔⛔ **AN AUDIO CLIP IS THE WRONG KIND EVEN ON A SAMPLER TRACK.**
+    ///
+    /// ▶ **Found by `/code-review`.** `needs_sample` was asked before the clip's
+    /// kind, so right-clicking an audio clip on a `Flint` track answered *"flint
+    /// has no sample loaded"* — a sentence about the instrument, in answer to a
+    /// question about the clip. ⚠ The existing wrong-kind gate uses a track with
+    /// no instrument, so it passed either way.
+    #[test]
+    fn an_audio_clip_on_a_sampler_track_is_refused_for_being_audio() {
+        let mut project = Project::new(AuthorId::new(), "Convert", 0);
+        let mut track = Track::new(TrackKind::Audio, "Take");
+        track.chain.devices.push(instrument("flint"));
+        let track_id = track.id;
+        project.commit(ops::add_track(track), 0).expect("addable");
+
+        let gesture = ops::import_audio(
+            ronin_project::AudioSource {
+                id: ronin_project::AudioSourceId::new(),
+                name: "Take".to_owned(),
+                path: None,
+                embedded: false,
+                channels: 2,
+                sample_rate: 48_000,
+                frames: 48_000,
+                peaks_chunk: None,
+                sha256: [0; 32],
+            },
+            track_id,
+            0,
+            960,
+            "Take",
+        );
+        let clip = match gesture.1.iter().find_map(|edit| match edit.target {
+            ronin_project::op::Target::Clip { id } => Some(id),
+            _ => None,
+        }) {
+            Some(id) => id,
+            None => panic!("import_audio makes a clip"),
+        };
+        project.commit(gesture, 0).expect("it applies");
+
+        assert_eq!(
+            render(&project, clip, track_id, 48_000.0),
+            Err(RenderRefusal::WrongKind),
+            "it answered about the sampler instead of about the clip"
         );
     }
 

@@ -25,7 +25,7 @@ import '../../i18n';
 import type { MeterSnapshot } from '../../lib/meterBridge';
 import { CONVERT_HEARING, CONVERT_NONE, CONVERT_READING, DROP_NONE } from '../../lib/meterBridge';
 import { resetArrangementForTest, setCanvasWidth, useArrangement } from '../../state/arrangement';
-import { absorb, useConvert } from '../../state/convert';
+import { absorb, resetConvertForTest, useConvert } from '../../state/convert';
 
 import { ConvertBar } from './ConvertBar';
 import { Timeline } from './Timeline';
@@ -180,7 +180,7 @@ function asked(command: string): Record<string, unknown> | undefined {
 
 beforeEach(() => {
   resetArrangementForTest();
-  useConvert.setState({ step: null, progress: 0, result: null, error: null });
+  resetConvertForTest();
   vi.mocked(callBackend).mockClear();
   vi.mocked(callBackendResult).mockClear();
   vi.mocked(callBackendResult).mockImplementation(() => Promise.resolve({ value: undefined }));
@@ -257,6 +257,54 @@ describe('right-clicking a clip', () => {
     expect(screen.queryByTestId('clip-menu')).toBeNull();
   });
 
+  it('⛔⛔ does NOT clear the selection or move the playhead', async () => {
+    // ▶ **Found by `/code-review`.** A right-click also fires `pointerdown`, so
+    // opening this menu was capturing the pointer, clearing the selection and
+    // starting a marquee — and on release, moving the playhead to wherever the
+    // producer had right-clicked. On a clip it wiped a multi-clip selection too.
+    surface();
+    act(() => {
+      useArrangement.setState({ selection: ['clip-midi'] });
+    });
+
+    await act(async () => {
+      fireEvent.pointerDown(screen.getByTestId('arrangement-canvas'), {
+        button: 2,
+        clientX: LEFT + 10,
+        clientY: TOP + 50,
+        pointerId: 1,
+      });
+      rightClickAt(10, 50);
+      fireEvent.pointerUp(screen.getByTestId('arrangement-canvas'), {
+        button: 2,
+        clientX: LEFT + 10,
+        clientY: TOP + 50,
+        pointerId: 1,
+      });
+      await Promise.resolve();
+    });
+
+    expect(useArrangement.getState().selection).toEqual(['clip-midi']);
+    // ⚠ **And the playhead did not move.** `locateTick` is the only thing that
+    // moves it from this surface, and it goes through the seam.
+    expect(asked('transport_locate')).toBeUndefined();
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+  });
+
+  it('⛔ is positioned in PHYSICAL pixels, so it does not mirror in Arabic', () => {
+    // ▶ **Found by `/code-review`.** `insetInlineStart` flips with the writing
+    // direction, and Ronin sets `dir=\"rtl\"` for Arabic — so a client x of 640
+    // resolved to `right: 640px` and drew the menu on the far side of the window
+    // from the pointer. A client coordinate is physical.
+    surface();
+    rightClickAt(10, 50);
+
+    const menu = screen.getByTestId('clip-menu');
+    expect(menu.style.left).toBe(`${LEFT + 10}px`);
+    expect(menu.style.top).toBe(`${TOP + 50}px`);
+    expect(menu.style.insetInlineStart).toBe('');
+  });
+
   it('⚠ closes on Escape rather than trapping the producer', () => {
     surface();
 
@@ -284,6 +332,33 @@ describe('the conversion bar', () => {
       absorb(snapshot({ convertState: CONVERT_HEARING, convertPermille: 617 }));
     });
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('62');
+  });
+
+  it('⛔⛔ does not blank between the press and the engine\u2019s first frame', () => {
+    // ▶ **Found by `/code-review`.** `run` sets the opening step the instant the
+    // menu item is pressed, and the poller keeps calling `absorb` at frame rate
+    // — so until the command reached its first write, every snapshot still said
+    // `NONE` and cleared it again. The bar appeared, blanked, and reappeared.
+    act(() => {
+      useConvert.setState({ step: 'reading', progress: 0, result: null, error: null });
+    });
+    render(<ConvertBar />);
+    expect(screen.getByTestId('convert-progress')).toBeTruthy();
+
+    // ⚠ A frame that PREDATES the engine's first write.
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_NONE, convertPermille: 0 }));
+    });
+    expect(screen.getByTestId('convert-progress')).toBeTruthy();
+
+    // ⚠ The engine speaks, and only then may a `NONE` frame end it.
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_READING, convertPermille: 400 }));
+    });
+    act(() => {
+      absorb(snapshot({ convertState: CONVERT_NONE, convertPermille: 0 }));
+    });
+    expect(screen.queryByTestId('convert-progress')).toBeNull();
   });
 
   it('⚠ goes away when the pass finishes rather than sitting full', () => {

@@ -92,7 +92,15 @@ export function ClipMenu({ target, onClose }: Props) {
       // ⚠ **Positioned in the layer's own pixels.** The layer is fixed to the
       // viewport, so the client coordinates the pointer event carried are the
       // right ones with no scroll arithmetic to get wrong.
-      style={{ insetInlineStart: `${target.x}px`, insetBlockStart: `${target.y}px` }}
+      //
+      // ⛔⛔ **`left`/`top`, NOT `insetInlineStart`/`insetBlockStart`.** The
+      // logical properties flip with the writing direction, and Ronin sets
+      // `dir="rtl"` for Arabic — so `insetInlineStart: 640px` resolved to
+      // `right: 640px` and drew the menu on the far side of the window from the
+      // pointer, off-screen entirely for a click on the right half. ⚠ A client
+      // coordinate is **physical**, and a physical number belongs in a physical
+      // property. ▶ Found by `/code-review`.
+      style={{ left: `${target.x}px`, top: `${target.y}px` }}
     >
       <button type="button" role="menuitem" onClick={convert}>
         {target.kind === 'audio' ? t('convert.toMidi') : t('convert.toAudio')}

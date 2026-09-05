@@ -183,13 +183,18 @@ clip plays through them, so printing them would apply them twice.
 all** and tells you how many hits it could not read a pitch from. A melody your
 recording does not contain would be worse than an honest refusal.
 
-**Done — the first piece of the room.** Ronin can turn everything two computers
-need to find each other into **one short code you can paste into a chat window**,
-and turn it back. ⛔ **There is no server anywhere in this design and there never
-will be** — the code *is* the information, which is what makes collaboration free
-permanently rather than free until somebody stops paying for a signalling server.
-⚠ **There is no room to join yet**: the part that opens the connection is the
-next piece of work.
+◑ **Started — the first piece of the room, and there is nothing to press yet.**
+Ronin now carries the part that turns everything two computers need to find each
+other into **one short code you could paste into a chat window**, and turns it
+back. ⛔ **There is no server anywhere in this design and there never will be** —
+the code *is* the information, which is what makes collaboration free permanently
+rather than free until somebody stops paying for a signalling server.
+
+⚠ **But nothing in the interface reaches it.** There is no room to open, no
+button to copy a code from, and no connection to make with one — the part that
+opens a connection is the next piece of work, and until it exists there is no
+offer for a code to carry. This paragraph says *started* rather than *done* on
+purpose.
 
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog

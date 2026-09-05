@@ -4250,20 +4250,32 @@ fn clip_to_audio_inner(
         ronin_app::clipconvert::Converting::start(ronin_app::clipconvert::Step::Rendering, 1);
     publish_converting(app, &progress);
 
-    let (made, from) = with_session(project, |session| {
+    // ⛔⛔ **THE LOCK IS LET GO OF BEFORE THE SYNTHESIS**, the way
+    // [`clip_to_midi_inner`] lets it go before the disk read.
+    //
+    // ▶ **Found by `/code-review`.** The first draft ran the whole offline
+    // render inside `with_session` — the music plus a two-second tail, block by
+    // block, through the instrument and every effect. Rendering a thirty-two-bar
+    // pad is seconds, and for every one of them **undo, save, the arrangement
+    // and every other command block on the same mutex**. Its own sibling
+    // documents avoiding exactly that, four hundred lines away.
+    //
+    // ⚠ **A clone of the project is the cost of it**, and it is the right
+    // trade: a `Project` is tracks, clips and note lists, and copying it once is
+    // microseconds against a render measured in seconds.
+    let (copy, track_id, from) = with_session(project, |session| {
+        let track_id = clip_track(session.project(), clip_id)?;
         let from = session
             .project()
             .clip(clip_id)
             .map_or_else(|| "Clip".to_owned(), |clip| clip.name.clone());
-        let made = ronin_app::clipconvert::render(
-            session.project(),
-            clip_id,
-            clip_track(session.project(), clip_id)?,
-            f64::from(rate),
-        );
-        made.map(|made| (made, from))
+        Ok((session.project().clone(), track_id, from))
     })?
-    .map_err(|refusal| refusal.message())?;
+    .map_err(|refusal: ronin_app::clipconvert::RenderRefusal| refusal.message())?;
+
+    let made = ronin_app::clipconvert::render(&copy, clip_id, track_id, f64::from(rate))
+        .map_err(|refusal| refusal.message())?;
+    drop(copy);
 
     progress.finish();
     progress = ronin_app::clipconvert::Converting::start(ronin_app::clipconvert::Step::Writing, 1);
@@ -4291,11 +4303,28 @@ fn clip_to_audio_inner(
         sha256,
     };
 
-    let gesture = with_session(project, |session| {
+    // ⛔⛔ **A REFUSED GESTURE TAKES THE FILE WITH IT.**
+    //
+    // ▶ **Found by `/code-review`.** The render has to be written before the
+    // gesture can name it — a project holding a clip whose source is not on the
+    // disk is the "missing sample" state a producer cannot fix — but the plan
+    // can still be refused after that (a track deleted between the render and
+    // the plan) and the commit can still fail. Every one of those paths used to
+    // return with the `.wav` sitting in `Renders`, referenced by nothing and
+    // deleted by nothing: **one orphan per failed attempt, for the life of the
+    // install.**
+    let landed = with_session(project, |session| {
         ronin_project::convert::midi_to_audio(session.project(), clip_id, audio_source, onto)
     })?
-    .map_err(|refusal| refusal.message().to_owned())?;
-    commit(project, gesture)?;
+    .map_err(|refusal| refusal.message().to_owned())
+    .and_then(|gesture| commit(project, gesture));
+    if let Err(why) = landed {
+        // ⚠ **Best effort, and its failure is not reported.** The producer is
+        // being told why the conversion did not happen; a second sentence about
+        // a temporary file they never knew existed would bury the first.
+        let _ = std::fs::remove_file(&written);
+        return Err(why);
+    }
 
     // ⚠ The peaks are held straight away, so the new clip draws its waveform on
     // the frame it appears — the same thing `arrangement_drop` does.

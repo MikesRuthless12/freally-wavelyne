@@ -309,9 +309,39 @@ pub fn render_sequence(
 /// on it** — see `ronin_app::clipconvert::TAIL_SECONDS` — or the shift eats the
 /// end of the music instead of the silence after it.
 ///
+/// ⛔ **Where in the project a render is happening**, so a synced device is
+/// told the truth.
+///
+/// ⚠ **Three fields and no more.** Everything else a `Context` carries either
+/// does not apply offline (`rolling`, the meters) or has a defensible default.
+/// ▶ A struct rather than three arguments because the order of three numbers is
+/// the kind of thing that gets swapped in a refactor and compiles.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Placed {
+    /// The session tempo where the clip sits.
+    pub tempo_bpm: f64,
+    /// Ticks per quarter note.
+    pub ppq: u32,
+    /// Where the clip starts, in the project's ticks.
+    pub playhead_ticks: u64,
+}
+
+/// # ⛔⛔ THE SESSION'S TEMPO, NOT A DEFAULT
+///
+/// ▶ **Found by `/code-review`.** The first draft built its `Context` as
+/// `Context { sample_rate, rolling: false, ..Context::default() }`, which
+/// supplies **120 BPM, 4/4, ppq 960 and a playhead at zero** — so a producer at
+/// 174 BPM rendering a clip through a tempo-synced delay got the delay running
+/// at 120. The rendered audio did not match what they heard on playback, which
+/// is the one claim this whole path makes.
+///
+/// ⚠ **So the caller passes what the project says**, and the type makes it
+/// impossible to forget: `tempo_bpm`, `ppq` and `playhead_ticks` are arguments
+/// rather than defaults.
+///
 /// ⚠ `samples` is interleaved stereo, `CHANNELS` per frame, and is both the
 /// input and the output.
-pub fn through(device: &mut dyn StockDevice, samples: &mut [f32], sample_rate: f64) {
+pub fn through(device: &mut dyn StockDevice, samples: &mut [f32], sample_rate: f64, at: Placed) {
     let frames = samples.len() / CHANNELS;
     if frames == 0 {
         return;
@@ -321,19 +351,25 @@ pub fn through(device: &mut dyn StockDevice, samples: &mut [f32], sample_rate: f
     let mut scratch = vec![0.0_f64; SLICE * CHANNELS];
     let context = Context {
         sample_rate,
+        tempo_bpm: at.tempo_bpm,
+        ppq: at.ppq,
+        playhead_ticks: at.playhead_ticks,
+        // ⚠ **Not rolling**, and that is honest: this is an offline render, the
+        // transport is not running, and a device gated on it should behave as it
+        // does when the producer is not playing.
         rolling: false,
         ..Context::default()
     };
 
-    let mut at = 0;
-    while at < frames {
-        let take = SLICE.min(frames - at);
+    let mut cursor = 0;
+    while cursor < frames {
+        let take = SLICE.min(frames - cursor);
 
         // ⚠ **Interleaved in, planar out** — `Block::split` takes the left
         // channel then the right, which is the shape every device reads.
         for frame in 0..take {
-            scratch[frame] = f64::from(samples[(at + frame) * CHANNELS]);
-            scratch[take + frame] = f64::from(samples[(at + frame) * CHANNELS + 1]);
+            scratch[frame] = f64::from(samples[(cursor + frame) * CHANNELS]);
+            scratch[take + frame] = f64::from(samples[(cursor + frame) * CHANNELS + 1]);
         }
         // ⚠ The unused end of the scratch is left alone: `split` is given only
         // `take * CHANNELS` of it, so a shorter final slice cannot read stale
@@ -345,12 +381,12 @@ pub fn through(device: &mut dyn StockDevice, samples: &mut [f32], sample_rate: f
         for frame in 0..take {
             #[allow(clippy::cast_possible_truncation)]
             {
-                samples[(at + frame) * CHANNELS] = scratch[frame] as f32;
-                samples[(at + frame) * CHANNELS + 1] = scratch[take + frame] as f32;
+                samples[(cursor + frame) * CHANNELS] = scratch[frame] as f32;
+                samples[(cursor + frame) * CHANNELS + 1] = scratch[take + frame] as f32;
             }
         }
 
-        at += take;
+        cursor += take;
     }
 
     // ⛔ **The compensation.** See the note above.
@@ -539,6 +575,83 @@ mod through_tests {
         }
     }
 
+    /// A placement for the tests that are not about placement.
+    fn anywhere() -> Placed {
+        Placed {
+            tempo_bpm: 120.0,
+            ppq: 960,
+            playhead_ticks: 0,
+        }
+    }
+
+    /// ⛔⛔ **THE PROJECT'S TEMPO REACHES THE DEVICE.**
+    ///
+    /// ▶ **Found by `/code-review`.** The context was built from
+    /// `Context::default()`, which says **120 BPM** — so a producer at 174
+    /// rendering through a tempo-synced delay got the delay running at 120, and
+    /// the rendered audio did not match what they heard on playback.
+    ///
+    /// ⚠ **Asserted from inside `process`**, because that is the only place the
+    /// question is answerable: whatever the caller passed is what the device is
+    /// handed, or it is not.
+    #[test]
+    fn the_context_carries_the_placement_it_was_given() {
+        struct Watcher {
+            seen: std::sync::Arc<std::sync::Mutex<Vec<(f64, u32, u64)>>>,
+        }
+
+        impl StockDevice for Watcher {
+            fn spec(&self) -> &'static crate::device::DeviceSpec {
+                &registry::ALL[0]
+            }
+            fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+            fn set_param(&mut self, _index: usize, _value: f64) {}
+            fn param(&self, _index: usize) -> f64 {
+                0.0
+            }
+            fn latency_samples(&self) -> u32 {
+                0
+            }
+            fn reset(&mut self) {}
+            fn process(&mut self, block: &mut Block<'_>) {
+                if let Ok(mut seen) = self.seen.lock() {
+                    seen.push((
+                        block.context.tempo_bpm,
+                        block.context.ppq,
+                        block.context.playhead_ticks,
+                    ));
+                }
+            }
+        }
+
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let mut device = Watcher {
+            seen: std::sync::Arc::clone(&seen),
+        };
+        let mut samples = vec![0.0_f32; 1_024 * CHANNELS];
+        let placed = Placed {
+            tempo_bpm: 174.0,
+            ppq: 480,
+            playhead_ticks: 7_680,
+        };
+
+        through(&mut device, &mut samples, 48_000.0, placed);
+
+        let seen = match seen.lock() {
+            Ok(seen) => seen.clone(),
+            Err(_) => panic!("the watcher was poisoned"),
+        };
+        assert!(!seen.is_empty(), "the device was never handed a block");
+        for (tempo, ppq, playhead) in seen {
+            assert!(
+                (tempo - 174.0).abs() < f64::EPSILON,
+                "the device was told {tempo} BPM"
+            );
+            assert_eq!(ppq, 480);
+            assert_eq!(playhead, 7_680);
+        }
+    }
+
     /// A buffer whose left channel counts up from 1, so a shift is visible.
     fn ramp(frames: usize) -> Vec<f32> {
         let mut samples = vec![0.0_f32; frames * CHANNELS];
@@ -555,7 +668,7 @@ mod through_tests {
     #[test]
     fn a_buffer_comes_back_changed_by_the_device() {
         let mut samples = ramp(1_000);
-        through(&mut Twice::new(0), &mut samples, 48_000.0);
+        through(&mut Twice::new(0), &mut samples, 48_000.0, anywhere());
         assert!((samples[0] - 2.0).abs() < 1e-5, "left was {}", samples[0]);
         assert!((samples[1] + 2.0).abs() < 1e-5, "right was {}", samples[1]);
         // ⚠ Both channels, and the last frame too: a loop that processed only
@@ -569,7 +682,7 @@ mod through_tests {
     #[test]
     fn a_latent_device_does_not_move_the_music_later() {
         let mut samples = ramp(1_000);
-        through(&mut Twice::new(64), &mut samples, 48_000.0);
+        through(&mut Twice::new(64), &mut samples, 48_000.0, anywhere());
         assert!(
             (samples[0] - 2.0).abs() < 1e-5,
             "frame zero came back as {} — the device's own latency is still in it",
@@ -588,7 +701,7 @@ mod through_tests {
     #[test]
     fn the_shift_leaves_silence_behind_it_rather_than_stale_samples() {
         let mut samples = ramp(1_000);
-        through(&mut Twice::new(64), &mut samples, 48_000.0);
+        through(&mut Twice::new(64), &mut samples, 48_000.0, anywhere());
         for sample in &samples[(1_000 - 64) * CHANNELS..] {
             assert!(sample.abs() < 1e-6, "the tail holds {sample}");
         }
@@ -597,7 +710,7 @@ mod through_tests {
     #[test]
     fn an_empty_buffer_is_answered_rather_than_indexed_past() {
         let mut samples: Vec<f32> = Vec::new();
-        through(&mut Twice::new(0), &mut samples, 48_000.0);
+        through(&mut Twice::new(0), &mut samples, 48_000.0, anywhere());
         assert!(samples.is_empty());
     }
 
@@ -606,7 +719,7 @@ mod through_tests {
     #[test]
     fn a_latency_longer_than_the_buffer_leaves_it_alone() {
         let mut samples = ramp(32);
-        through(&mut Twice::new(4_096), &mut samples, 48_000.0);
+        through(&mut Twice::new(4_096), &mut samples, 48_000.0, anywhere());
         assert_eq!(samples.len(), 32 * CHANNELS);
     }
 }
