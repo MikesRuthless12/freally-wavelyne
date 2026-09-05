@@ -25,6 +25,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hosting;
+mod room;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -4017,6 +4018,48 @@ fn arrangement_drop(
     seam_state(&audio, &project).map(Some)
 }
 
+/// ⛔⛔ **AN OFFER BECOMES A ROOM CODE** — TASK-100, through the sidecar.
+///
+/// ▶ **`build-prompts-guide.md` § F-07:** *"One producer copies a room code into
+/// Discord. Everyone else pastes it in. No account, no login, no signalling
+/// server that can go down."* The code **is** the offer — there is nowhere to
+/// fetch one from, which is what makes this feature free forever.
+///
+/// ⚠ **The page hands over a FINISHED offer.** `RTCPeerConnection` lives in the
+/// webview and gathering ICE to completion takes one to three seconds; a
+/// half-gathered offer makes a code that silently cannot connect. ⛔ The waiting,
+/// and the *"preparing your code…"* that goes with it, belong to the panel.
+///
+/// ⚠ **`async`, so the window does not freeze.** Deflating a few kilobytes is
+/// fast; the process start behind it is not, the first time.
+#[tauri::command(async)]
+fn room_code_make(room: tauri::State<'_, room::Room>, offer: String) -> Result<String, String> {
+    room.ask(room::kind::MAKE_CODE, room::kind::CODE, &offer)
+}
+
+/// ⛔⛔ **A PASTED ROOM CODE BECOMES THE OFFER IT CARRIES.**
+///
+/// ⛔⛔ **THIS IS THE MOST UNTRUSTED INPUT IN THE PRODUCT.** It came from a
+/// stranger in a Discord server and it is compressed. ▶ It is parsed in the
+/// sidecar, bounded twice before the inflater runs, and a code that kills that
+/// process is a reconnect rather than a lost session — see `room.rs` and
+/// `ronin_link::code`.
+#[tauri::command(async)]
+fn room_code_read(room: tauri::State<'_, room::Room>, code: String) -> Result<String, String> {
+    room.ask(room::kind::READ_CODE, room::kind::OFFER, &code)
+}
+
+/// ⛔ **Whether the room sidecar is up**, and starts it if it is not.
+///
+/// ⚠ **A ping rather than a flag.** `Room::running` answers what this process
+/// last did; this answers whether the process on the other end of the pipe is
+/// still there, which is the question a panel is actually asking. ▶ It is also
+/// what proves the reconnect works: kill the sidecar and ask again.
+#[tauri::command(async)]
+fn room_running(room: tauri::State<'_, room::Room>) -> bool {
+    room.ask(room::kind::PING, room::kind::PONG, "").is_ok()
+}
+
 /// ⛔⛔ **AN AUDIO CLIP BECOMES A MIDI CLIP BESIDE IT** — TASK-099A.
 ///
 /// ▶ **Owner, 2026-09-03:** *"i just need to do audio to midi and midi to audio
@@ -6868,6 +6911,11 @@ fn main() {
         .manage(audio)
         // ⛔ The drag in flight — TASK-049. See `Dropping`.
         .manage(Dropping::default())
+        // ⛔ **Nothing is spawned here.** The room sidecar starts on the first
+        // request and not before — a DAW that spawns a network process at
+        // launch trips a firewall prompt on a machine where nobody has ever
+        // opened a room. See `room.rs`.
+        .manage(room::Room::default())
         .manage(project)
         // ⛔ **The plugin scan, restored from disk.** A producer who scanned
         // four hundred plugins last week must not wait for it again on launch —
@@ -6992,6 +7040,9 @@ fn main() {
             device_set_param,
             clip_to_midi,
             clip_to_audio,
+            room_code_make,
+            room_code_read,
+            room_running,
             note_play,
             note_release,
             note_all_off,
@@ -7273,8 +7324,27 @@ fn main() {
                 }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("Freally Ronin could not start its window");
+        .build(tauri::generate_context!())
+        .expect("Freally Ronin could not start its window")
+        .run(|app, event| {
+            // ⛔⛔ **THE ROOM SIDECAR GOES WHEN THE APPLICATION DOES.**
+            //
+            // ⚠ Closing the pipe is already its exit signal, and on a clean exit
+            // the operating system does that for us. ▶ This is for the exit that
+            // is not clean: a `Child` that is never waited on is a zombie on
+            // Unix, and a sidecar that outlived its parent is exactly what
+            // `ronin-mixsir`'s header promises cannot happen.
+            if matches!(
+                event,
+                tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
+            ) {
+                if let Some(room) =
+                    <tauri::AppHandle as tauri::Manager<_>>::try_state::<room::Room>(app)
+                {
+                    room.stop();
+                }
+            }
+        });
 }
 
 /// ⛔ **The `.ronin` in a command line, if there is one.**

@@ -46,5 +46,17 @@ opus-pure = "0.2"
 # and a player that opens one and refuses the other.
 ronin-audio.workspace = true
 
+# ⛔⛔ **DEFLATE FOR THE ROOM CODE — TASK-100, and pure Rust like the rest.**
+#
+# ⚠ **`miniz_oxide` directly rather than `flate2`.** `flate2` is a facade over
+# several backends and two of them are C; taking the pure-Rust one directly means
+# the C backends are not reachable by a feature flag somebody sets later. It is
+# already in this workspace's lockfile transitively, and its licence
+# (MIT OR Zlib OR Apache-2.0) is on `deny.toml`'s allow list.
+#
+# ⛔ **And it is the crate that has `decompress_to_vec_with_limit`**, which is
+# the second of the two bounds a pasted room code has to pass. See `code.rs`.
+miniz_oxide = "0.8"
+
 [lints]
 workspace = true

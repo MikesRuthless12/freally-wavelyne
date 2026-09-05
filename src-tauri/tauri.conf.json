@@ -33,7 +33,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis", "dmg", "appimage", "deb"],
-    "externalBin": ["binaries/ronin-hostproc"],
+    "externalBin": ["binaries/ronin-hostproc", "binaries/ronin-room"],
     "resources": ["assets/oneshots/*.wav", "assets/kits/**/*"],
     "icon": [
       "icons/32x32.png",

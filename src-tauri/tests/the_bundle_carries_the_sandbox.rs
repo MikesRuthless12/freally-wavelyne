@@ -54,12 +54,26 @@ fn config() -> serde_json::Value {
     }
 }
 
-/// ⛔ The crate whose binary the sandbox runs, without an extension — which is
-/// how a Tauri sidecar is named.
-const SIDECAR: &str = "ronin-hostproc";
+/// ⛔⛔ **EVERY SIDECAR THE BUNDLE HAS TO CARRY**, without an extension — which
+/// is how a Tauri sidecar is named — and what is broken when one is missing.
+///
+/// ⚠ **A list, because there are two of them now.** `ronin-room` arrived with
+/// TASK-099, and a gate that checked only the first would have let the second
+/// ship the way the first did: declared nowhere, copied by nothing, and failing
+/// with `os error 2` in the release build alone.
+const SIDECARS: [(&str, &str); 2] = [
+    (
+        "ronin-hostproc",
+        "every VST 3 and CLAP fails in the shipped application with `os error 2`",
+    ),
+    (
+        "ronin-room",
+        "no room code can be made or read in the shipped application",
+    ),
+];
 
 #[test]
-fn the_bundle_declares_the_sandbox_binary_as_a_sidecar() {
+fn the_bundle_declares_every_sidecar() {
     let config = config();
     let declared = config
         .get("bundle")
@@ -68,15 +82,40 @@ fn the_bundle_declares_the_sandbox_binary_as_a_sidecar() {
         .cloned()
         .unwrap_or_default();
 
-    assert!(
-        declared
-            .iter()
-            .filter_map(serde_json::Value::as_str)
-            .any(|entry| entry.ends_with(SIDECAR)),
-        "⛔ `bundle.externalBin` does not carry `{SIDECAR}`, so no installer \
-         contains it and every VST 3 and CLAP fails in the shipped application \
-         with `os error 2`. Declared: {declared:?}"
-    );
+    for (sidecar, breaks) in SIDECARS {
+        assert!(
+            declared
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .any(|entry| entry.ends_with(sidecar)),
+            "⛔ `bundle.externalBin` does not carry `{sidecar}`, so no installer \
+             contains it and {breaks}. Declared: {declared:?}"
+        );
+    }
+}
+
+/// ⛔⛔ **AND THE SCRIPT THAT STAGES THEM KNOWS ABOUT ALL OF THEM.**
+///
+/// ⚠ A declaration Tauri enforces plus a script that produces one of the two is
+/// a build that fails on every machine except one with a leftover file — which
+/// is exactly how PR #16 went red on macOS and Linux while `ci:local` was green
+/// on the machine that wrote it.
+#[test]
+fn the_staging_script_builds_every_sidecar_the_bundle_declares() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map(|root| root.join("scripts/build-hostproc.mjs"))
+        .unwrap_or_else(|| PathBuf::from("scripts/build-hostproc.mjs"));
+    let script = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read {}: {error}", path.display()),
+    };
+    for (sidecar, breaks) in SIDECARS {
+        assert!(
+            script.contains(sidecar),
+            "⛔ `build-hostproc.mjs` never builds `{sidecar}`, so {breaks}"
+        );
+    }
 }
 
 #[test]

@@ -30,8 +30,26 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 
-/** ⛔ The crate whose binary the sandbox runs. */
-const CRATE = 'ronin-hostproc';
+/**
+ * ⛔⛔ **EVERY SIDECAR THE BUNDLE CARRIES.**
+ *
+ * ⚠ **A list, because there are two of them now** — and the second one arrived
+ * with TASK-099. A script that staged one and a `tauri.conf.json` that declared
+ * two is a build that fails on every machine but the one where a stale file
+ * happens to be sitting, which is exactly how PR #16 went red on macOS and
+ * Linux while `ci:local` was green here.
+ *
+ * `crate` is what `cargo build -p` takes; `bin` is what comes out and what
+ * `externalBin` names.
+ */
+const SIDECARS = [
+  { crate: 'ronin-hostproc', bin: 'ronin-hostproc' },
+  // ⛔ **The collaboration sidecar** — TASK-099. It lives in `ronin-link`
+  // because that is the only crate permitted a network stack, and it is a
+  // separate process because `src-tauri` must not link the codecs that crate
+  // carries. See `src-tauri/src/room.rs`.
+  { crate: 'ronin-link', bin: 'ronin-room' },
+];
 
 /**
  * ⛔ **This machine's target triple**, as `rustc` reports it.
@@ -72,23 +90,32 @@ const extension = windows ? '.exe' : '';
 // debug build, which is minutes cheaper. `tauri:build` still stages release.
 const debug = process.argv.includes('--debug');
 const profile = debug ? 'debug' : 'release';
-const args = debug ? ['build', '-p', CRATE] : ['build', '--release', '-p', CRATE];
-
-console.log(`▶ cargo ${args.join(' ')}`);
-execFileSync('cargo', args, {
-  cwd: root,
-  stdio: 'inherit',
-});
-
-const built = join(root, 'target', profile, `${CRATE}${extension}`);
-if (!existsSync(built)) {
-  throw new Error(`the ${profile} build did not produce ${built}`);
-}
 
 // ⚠ `src-tauri/binaries/`, because `externalBin` paths are relative to the
 // Tauri crate rather than to the workspace.
 const into = join(root, 'src-tauri', 'binaries');
 mkdirSync(into, { recursive: true });
-const sidecar = join(into, `${CRATE}-${triple}${extension}`);
-copyFileSync(built, sidecar);
-console.log(`✔ sidecar ready: ${sidecar}`);
+
+for (const { crate, bin } of SIDECARS) {
+  // ⚠ **`--bin` as well as `-p`.** `ronin-link` has two binaries and building
+  // the whole crate would build MixSir's as well — minutes, every quality-gate
+  // run, for a file nothing here copies.
+  const args = debug
+    ? ['build', '-p', crate, '--bin', bin]
+    : ['build', '--release', '-p', crate, '--bin', bin];
+
+  console.log(`▶ cargo ${args.join(' ')}`);
+  execFileSync('cargo', args, {
+    cwd: root,
+    stdio: 'inherit',
+  });
+
+  const built = join(root, 'target', profile, `${bin}${extension}`);
+  if (!existsSync(built)) {
+    throw new Error(`the ${profile} build did not produce ${built}`);
+  }
+
+  const sidecar = join(into, `${bin}-${triple}${extension}`);
+  copyFileSync(built, sidecar);
+  console.log(`✔ sidecar ready: ${sidecar}`);
+}

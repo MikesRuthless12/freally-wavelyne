@@ -17,7 +17,9 @@
 //! else's plugins.
 
 pub mod assign;
+pub mod code;
 pub mod encode;
+pub mod ipc;
 pub mod mixsir;
 pub mod page;
 pub mod pair;

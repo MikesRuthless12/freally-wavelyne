@@ -31,6 +31,7 @@ use ronin_link::pair::SECRET_BYTES;
 use ronin_link::serve::PORT;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use miniz_oxide as _;
 use opus_pure as _;
 use ronin_audio as _;
 use rusty_mp3 as _;

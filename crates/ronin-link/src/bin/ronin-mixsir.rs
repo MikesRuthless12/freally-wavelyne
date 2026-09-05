@@ -49,6 +49,7 @@ use ronin_link::pair::{Pairing, SECRET_BYTES};
 use ronin_link::serve::{self, Route};
 
 // ⚠ A binary in this crate links the whole crate's dependency list.
+use miniz_oxide as _;
 use opus_pure as _;
 use ronin_audio as _;
 use rusty_mp3 as _;
