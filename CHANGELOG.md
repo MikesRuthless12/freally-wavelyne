@@ -10,10 +10,56 @@ verified but not published.
 
 ## [Unreleased]
 
-**The writing tools** (Phase 8) is at the top, then **Ronin's own devices**
-(Phase 7), then **plugin hosting**
+**The room** (Phase 9) is at the top, then **the writing tools** (Phase 8),
+**Ronin's own devices** (Phase 7), **plugin hosting**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — turn a recording into notes, and a pattern into a recording
+
+⛔⛔ **RIGHT-CLICK A CLIP AND IT BECOMES THE OTHER KIND.** An audio clip becomes
+a pattern beside it; a pattern becomes audio beside it. ⚠ **The clip you started
+from is never replaced** — you asked for the other kind, not for the first one to
+stop existing — and the whole conversion is **one press of undo**, including the
+track it makes to put the result on.
+
+▸ **A recording becomes notes** by listening for where each note starts and what
+pitch it is. ⚠ **It will be imperfect and it says so.** A drum loop converts to
+**nothing at all**, and tells you how many hits it could not read a pitch from —
+a melody your recording does not contain is worse than an honest refusal.
+
+▸ **A pattern becomes audio through whatever is on that track**: the instrument
+in its slot, then every audio effect after it, in order, each one named in the
+line that appears when it finishes. ⚠ A device you switched off with its purple
+dot, or a whole group you switched off, is **not** in the render. ⚠ The track's
+fader and pan are deliberately *not* baked in — the new clip plays through them,
+so printing them would apply them twice.
+
+▸ **If the instrument slot is empty it says which sound it used instead**, and a
+sampler with nothing loaded is **refused by name** rather than handed back as two
+seconds of silence.
+
+▸ **The progress is a number, not a spinner.**
+
+### Added — the beginning of the room
+
+▸ **Ronin now carries a second helper program**, `ronin-room`, which turns the
+information two computers need to find each other into **one short code you can
+paste into a chat window** — and turns it back. ⚠ **There is no room to join
+yet**: the part that opens the connection is the next piece of work. ⛔ There is
+no server anywhere in this design and there never will be; the code *is* the
+information.
+
+⚠ **Nothing is started until it is needed** — no room, no process, and no
+firewall prompt on a machine where nobody has ever opened one.
+
+### Fixed — nothing ever read a folder's waveforms
+
+⛔⛔ **ADDING A FOLDER NOW READS ITS WAVEFORMS.** It was supposed to already:
+there was a pass, a progress bar and a cache, and **nothing in the program ever
+started one**. Every waveform was drawn the first time you happened to click that
+file, which is the moment you least want to wait. ⚠ The bar beside the folder
+list now moves, with a file count on it.
 
 ### Added — files land where you drop them, and every device has its own face
 

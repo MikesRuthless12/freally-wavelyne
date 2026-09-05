@@ -18,6 +18,8 @@ import type { BrowseListing } from '../bindings/BrowseListing';
 import type { DeviceRow } from '../bindings/DeviceRow';
 import type { Home } from '../bindings/Home';
 import { callBackend } from '../lib/backend';
+
+import { indexFolder } from './preview';
 import { useMixer } from './seam';
 import {
   atCategories,
@@ -203,10 +205,34 @@ export function canGoForward(): boolean {
   return atCategories(history) && home.roots.length > 0;
 }
 
-/** ⛔ **Add a folder, in a native dialog.** Its name lands on the home screen. */
+/**
+ * ⛔ **Add a folder, in a native dialog.** Its name lands on the home screen.
+ *
+ * ⛔⛔ **AND ITS WAVEFORMS ARE READ, WHICH IS THE ONLY CALLER `indexFolder` HAS.**
+ *
+ * ▶ TASK-092 built an indexing pass, a determinate bar and a peak cache, and
+ * **nothing ever started one** — `indexFolder` was exported and imported by
+ * nothing, not even a test, so every waveform was read the first time a producer
+ * happened to click that file, which is the moment they are least willing to
+ * wait. Found on 2026-09-05, a day after the task was ticked.
+ *
+ * ⚠ **Adding a folder is the right moment and the only one.** It is deliberate,
+ * it happens once, and the producer has just told the application they intend to
+ * use what is in there. ⛔ Not on every browse: walking a sample library again
+ * every time somebody opens a subfolder is work nobody asked for.
+ *
+ * ⚠ **Not awaited.** Indexing four hundred one-shots is seconds; the folder
+ * must appear on the home screen now, with the bar moving beside it.
+ */
 export async function addFolder(): Promise<void> {
+  const before = new Set(useBrowser.getState().home.roots.map((root) => root.path));
   const home = await callBackend<Home>('preview_pick_root', {});
   useBrowser.setState({ home: home ?? HOME });
+
+  // ⚠ **Whichever one is new**, by difference rather than by position — the
+  // backend owns the order and a cancelled dialog adds nothing at all.
+  const added = (home?.roots ?? []).find((root) => !before.has(root.path));
+  if (added !== undefined) void indexFolder(added.path);
 }
 
 /**

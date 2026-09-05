@@ -169,6 +169,28 @@ against sharing the device with your browser is your decision, not ours. On
 Windows the choice is made against the audio engine's real period, asked of
 `IAudioClient3` directly.
 
+**Done — a recording becomes notes, and a pattern becomes a recording.**
+Right-click a clip in the arrangement and it converts to the other kind, **beside
+itself** rather than over itself, in a single press of undo — including the track
+it makes to put the result on. A recording is listened to for where each note
+starts and what pitch it is; a pattern is played through **whatever is on that
+track**: the instrument in its slot and then every audio effect after it, each one
+named when it finishes. ⚠ A device you switched off, or a group you switched off,
+is not in the render, and the track's fader and pan deliberately are not — the new
+clip plays through them, so printing them would apply them twice.
+
+⚠ **It will be imperfect and it says so.** A drum loop converts to **nothing at
+all** and tells you how many hits it could not read a pitch from. A melody your
+recording does not contain would be worse than an honest refusal.
+
+**Done — the first piece of the room.** Ronin can turn everything two computers
+need to find each other into **one short code you can paste into a chat window**,
+and turn it back. ⛔ **There is no server anywhere in this design and there never
+will be** — the code *is* the information, which is what makes collaboration free
+permanently rather than free until somebody stops paying for a signalling server.
+⚠ **There is no room to join yet**: the part that opens the connection is the
+next piece of work.
+
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
@@ -177,13 +199,13 @@ that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
 (`Ember`). One needs the producer's sample library, which is the File Explorer's
 job (`Salvage`). One plays external hardware over a MIDI port, and Ronin has no
-MIDI port yet (`Outpost`). ⛔ **Windows low-latency shared mode decides
-correctly and cannot yet be opened** — `IAudioClient3::InitializeSharedAudio
-Stream` is a second audio backend and is not built, so Settings ▸ Audio says so
-rather than reporting a mode you did not get. The analyser and the gain-reduction trace are not
-live — the curve is real and calibrated, the moving needle is not built. And
-nothing collaborative exists yet: no room, no split sheet, no peers. The ladder
-is in the changelog.
+MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
+live — the curve is real and calibrated, the moving needle is not built. **A
+sampler cannot be rendered to audio yet**, because nothing carries the file you
+chose into the device; converting a pattern on a sampler track is **refused by
+name** rather than handed back as silence. And **the room itself does not exist**
+— there is a room code and nothing to join with it, no split sheet and no peers.
+The ladder is in the changelog.
 
 ## What it is
 

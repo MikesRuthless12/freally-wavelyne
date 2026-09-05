@@ -11,7 +11,7 @@ acknowledgement within 72 hours and an assessment within seven days.
 
 ## What is in scope
 
-Freally Ronin parses untrusted input in eight places, and all eight are in
+Freally Ronin parses untrusted input in eleven places, and all eleven are in
 scope:
 
 | Surface | Why it matters |
@@ -24,7 +24,7 @@ scope:
 | **Everything a plugin sandbox says** | ⚠ **In scope from Phase 6.** `ronin-hostproc` is a process Ronin started, running somebody else's code, and its output is exactly as untrusted as a project file. Every frame length, channel count, frame count and event count is checked against a constant **before** a buffer is reserved, and a malformed block is refused on the control channel rather than taking either process down |
 | **Recipe strings** | Pasted from Discord by design. ⚠ **In scope from Phase 7.** The line's length is checked **before anything is allocated**; the base64 is decoded into a buffer bounded by that check; an unknown device is refused **by name** rather than guessed at; and every value is checked against its own control's range and **refused rather than clamped**, because a clamp turns a corrupted line into a device that looks right and sounds wrong. ⛔ A `NaN` parses as a number and is refused too — one that reached a filter's state would silence the track for the rest of the session with nothing on the panel to say why. A recipe carries only numbers, so there is structurally nowhere to put a path, a sample or anything else from the sender's machine |
 | **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.ronin`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Ronin is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
-| **Room codes** | Pasted from anywhere |
+| **Room codes** | Pasted from anywhere. ⚠ **In scope from Phase 9.** A room code is a **compressed** string from a stranger in a chat window, which makes it the one untrusted input in this product where the decoder itself is the risk. ⛔ It is parsed **in a process of its own** — `ronin-room` — so a code that kills that decoder is a reconnect rather than your unsaved session. The length it claims to expand to is refused against a **64 KiB** ceiling **while it is still compressed**, and the decompressor is *also* given that limit, because the first number is one the sender chose. A code from a newer Ronin is refused **by name** rather than expanded and misread, and a checksum tells a half-copied code from a damaged one so you are told which |
 | **Peer messages** | Sent by another person over the internet, in real time |
 | **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.ronin` hands Ronin a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Ronin with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
@@ -48,10 +48,10 @@ sandbox that is not there. An escape from a *real* one is what we would have to
 build first for the phrase to mean anything more, and this section will say so
 when it does.
 
-⚠ **The installer carries a second executable, and you should know its
-name.** From Phase 7 `ronin-hostproc.exe` is packaged beside the application as
-a Tauri sidecar, so an installed copy contains **two** Ronin binaries rather
-than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
+⚠ **The installer carries two more executables, and you should know their
+names.** From Phase 7 `ronin-hostproc.exe` is packaged beside the application as
+a Tauri sidecar, and from Phase 9 `ronin-room.exe` is too — so an installed copy
+contains **three** Ronin binaries rather than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
 plugin could load in a released build, and is why the packaging is now asserted
 by a test rather than assumed. If your endpoint protection flags a child process
 spawning from Ronin's install directory, that child is this binary, and it is the
@@ -69,6 +69,17 @@ it is looking at, it happens only while a scan is running, and the count matches
 the number of plugin files in your folders. ⚠ It is signed and shipped by us on the same terms as the
 application — anything of that name found **outside** Ronin's install directory
 did not come from us, and is worth reporting.
+
+⚠ **The second sidecar, `ronin-room`, and when it runs.** From Phase 9 the
+collaboration work — room codes now, media capture and encode later — happens in
+a process of its own for the same reason the plugin work does: it is where
+untrusted input is parsed and where a network stack will eventually live, and
+neither belongs in the process holding your unsaved project. ⛔ **It is started
+on demand and never at launch**: no room, no process, and no firewall prompt on a
+machine where nobody has ever opened one. ⚠ **It talks to Ronin over a pipe, not
+a port** — nothing else on your machine can connect to it, because there is
+nothing to connect to — and it exits the moment Ronin does, because the pipe
+closing is its signal to go.
 
 ⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can

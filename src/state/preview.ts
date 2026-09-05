@@ -409,13 +409,55 @@ export function keepTagged(
  * bar that never goes away is a control saying *something happened once*.
  */
 export async function indexFolder(path: string): Promise<void> {
-  usePreview.setState({ indexing: { done: 0, total: 0, current: '' } });
-  const finished = await callBackend<Indexing>('preview_index', { path });
-  usePreview.setState({ indexing: null });
-  void finished;
+  // ⛔ **The pass is started BEFORE the first poll**, not after it. A poll that
+  // ran first would read the state of a pass that has not begun — which on the
+  // very first run is a total of zero, and that is the spinner this bar exists
+  // to not be.
+  const running = callBackend<Indexing>('preview_index', { path });
+
+  const poll = setInterval(() => {
+    void tick();
+  }, INDEX_POLL_MS);
+
+  try {
+    await running;
+  } finally {
+    clearInterval(poll);
+    // ⚠ **Cleared when the pass finishes, not left at 100 %**: a full bar that
+    // never goes away is a control saying *something happened once*.
+    usePreview.setState({ indexing: null });
+  }
 }
 
-/** ⚠ Progress arrives per file from the backend — see `preview://indexing`. */
+/**
+ * ⛔ **How often the page asks where the pass has got to.**
+ *
+ * ⚠ **Four times a second, and it is a POLL on purpose.** `invoke` is a queue
+ * and the meters take the snapshot to avoid it — but a progress line read at a
+ * glance is not a meter, 250 ms of lateness in *"4 000 of 11 000"* is invisible,
+ * and the line carries a **file name**, which a fixed-size snapshot header
+ * cannot. ▶ Nothing polls when no pass is running.
+ */
+const INDEX_POLL_MS = 250;
+
+/** One ask. ⚠ A pass that has finished answers `done === total` and stops. */
+async function tick(): Promise<void> {
+  const progress = await callBackend<Indexing>('preview_indexing', {});
+  // ⛔⛔ **A TOTAL OF ZERO IS NOT A PASS, IT IS THE ABSENCE OF ONE.** TASK-092:
+  // *"a determinate indexing bar with a file count — never an indeterminate
+  // spinner."* Drawing 0 of 0 is that spinner wearing a bar's clothes, so the
+  // bar's first frame is the first answer that has a denominator in it.
+  if (progress !== undefined && progress.total > 0) absorbIndexing(progress);
+}
+
+/**
+ * ⚠ What the last poll said.
+ *
+ * ⛔ **This used to be fed by a Tauri event and could never have run.**
+ * `preview_index` published each file with `app.emit("preview://indexing")`,
+ * which needs `core:event:allow-listen` — a capability this product grants
+ * nowhere. See the closing note in `lib/backend.ts`.
+ */
 export function absorbIndexing(progress: Indexing): void {
   usePreview.setState({ indexing: progress });
 }

@@ -192,6 +192,20 @@ struct Audio {
     /// two instruments clicks back and forth, and the second hearing of a device
     /// must be instant or the comparison is not one.
     preview_cache: Mutex<OneShotCache>,
+    /// ⛔⛔ **WHAT THE INDEXING PASS IS DOING RIGHT NOW** — TASK-092.
+    ///
+    /// ⛔⛔ **HELD HERE BECAUSE THE EVENT IT USED TO RIDE REACHED NOBODY.**
+    /// `preview_index` published each file with `app.emit("preview://indexing")`,
+    /// which needs `core:event:allow-listen` — a capability this product grants
+    /// nowhere. ▶ So the bar could never have moved, on top of nothing ever
+    /// starting a pass. Both were found on 2026-09-05.
+    ///
+    /// ⚠ **A poll, and that is the right answer HERE.** `invoke` is a queue and
+    /// the meters take the snapshot to avoid it — but a progress line read at a
+    /// glance is not a meter, and 250 ms of lateness in *"4 000 of 11 000"* is
+    /// invisible. ▶ The snapshot carries what must be true *this frame*; this is
+    /// not that, and it carries a **file name**, which a fixed-size header cannot.
+    indexing: Mutex<ronin_explorer::index::Indexing>,
     /// ⛔ **TASK-035.** Set by *Resume*; the device thread takes it and reopens.
     reopen: Arc<AtomicBool>,
     /// Which channel is armed, and where it punches. ⚠ One, at Phase 2 — see
@@ -917,6 +931,7 @@ fn start_audio() -> Audio {
         // — see `Roots::from_stored`.
         preview_roots: Mutex::new(ronin_app::preview::read_roots()),
         preview_cache: Mutex::default(),
+        indexing: Mutex::default(),
         mixer,
         scheduler,
         timing,
@@ -1612,13 +1627,7 @@ fn preview_browse(
 /// through `Roots::knows` exactly as `preview_browse` is: a path from the page
 /// is not a permission.
 #[tauri::command(async)]
-fn preview_index(
-    app: tauri::AppHandle,
-    audio: tauri::State<'_, Audio>,
-    path: String,
-) -> ronin_explorer::index::Indexing {
-    use tauri::Emitter;
-
+fn preview_index(audio: tauri::State<'_, Audio>, path: String) -> ronin_explorer::index::Indexing {
     let Some(folder) = audio
         .preview_roots
         .lock()
@@ -1642,6 +1651,7 @@ fn preview_index(
         .collect();
 
     let mut progress = ronin_explorer::index::Indexing::start(files.len());
+    publish_indexing(&audio, &progress);
     for file in files {
         let name = file
             .file_name()
@@ -1668,11 +1678,32 @@ fn preview_index(
         }
 
         progress.advance(&name);
-        // ⚠ Emitted per file so the bar moves. The page throttles its own
-        // redraw; this is the truth, at the rate it changes.
-        let _ = app.emit("preview://indexing", &progress);
+        // ⚠ **Written per file so the bar moves**, and read by `preview_indexing`
+        // at the page's own rate. See [`Audio::indexing`] for why this is a poll.
+        publish_indexing(&audio, &progress);
     }
     progress
+}
+
+/// ⛔ **What the indexing pass is doing**, for a bar that is a number.
+///
+/// ⚠ **Cheap on purpose.** The page asks four times a second while a pass is
+/// running and not at all when one is not — see `state/preview.ts`.
+#[tauri::command]
+fn preview_indexing(audio: tauri::State<'_, Audio>) -> ronin_explorer::index::Indexing {
+    audio
+        .indexing
+        .lock()
+        .map(|held| held.clone())
+        .unwrap_or_default()
+}
+
+/// Records where the pass has got to. ⚠ A lock that cannot be taken loses one
+/// frame of a progress bar, which is not worth a panic.
+fn publish_indexing(audio: &tauri::State<'_, Audio>, progress: &ronin_explorer::index::Indexing) {
+    if let Ok(mut held) = audio.indexing.lock() {
+        *held = progress.clone();
+    }
 }
 
 /// ⛔ **The folders already chosen**, so the panel can show them on open.
@@ -7058,6 +7089,7 @@ fn main() {
             preview_pick_root,
             preview_browse,
             preview_index,
+            preview_indexing,
             preview_roots,
             preview_auditionable,
             preview_pause,
