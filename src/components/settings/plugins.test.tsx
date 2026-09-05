@@ -14,7 +14,7 @@
  *  - A blocked plugin is **shown**, with what happened and a way back.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -37,6 +37,19 @@ import { PluginsSection } from './PluginsSection';
  */
 let placeRows: unknown = [];
 
+/**
+ * ⛔⛔ **WHAT `browser_place` ANSWERS FOR *Plugins* — KEPT IN STEP WITH THE
+ * STORE BY [`show`].**
+ *
+ * ▶ **The browser lists what the BACKEND returns**, and these four tests were
+ * green for a while against a list the component built for itself out of the
+ * plugins store. `browser_place` was being called for this place and its answer
+ * thrown away, so a filter on the backend's list changed nothing on screen and
+ * no gate could tell. Answering it here from the same fixture is what makes the
+ * mock resemble the product.
+ */
+let scannedRows: unknown = [];
+
 /** ⛔ **What `preview_browse` answers**, set per test. */
 let folderListing: unknown = { path: '', parent: null, entries: [], hasRoot: false };
 
@@ -50,15 +63,17 @@ const { callBackend, hasBackend, theDefaultBackend } = vi.hoisted(() => {
       return Promise.resolve(folderListing);
     }
     if (command === 'browser_place') {
-      return Promise.resolve(placeRows);
+      // ⚠ The real `browser_place` branches on the place too — `plugin_rows`
+      // for *Plugins*, `devices_in` for Ronin's own.
+      return Promise.resolve(_args?.['place'] === 'plugins' ? scannedRows : placeRows);
     }
     if (command === 'browser_home') {
       return Promise.resolve({
         places: [
-          { place: 'instruments', labelKey: 'places.instruments', count: 11 },
-          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42 },
-          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16 },
-          { place: 'plugins', labelKey: 'places.plugins', count: 0 },
+          { place: 'instruments', labelKey: 'places.instruments', count: 11, needsNotes: true },
+          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42, needsNotes: false },
+          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16, needsNotes: true },
+          { place: 'plugins', labelKey: 'places.plugins', count: 0, needsNotes: false },
         ],
         roots: [],
       } as unknown);
@@ -104,6 +119,21 @@ function state(extra: Partial<PluginsState> = {}): PluginsState {
 
 function show(value: PluginsState): void {
   usePlugins.setState({ state: value, loaded: true, problem: undefined });
+  // ⚠ **And the browser's answer with it.** `ronin_app::preview::plugin_rows`
+  // is what this mirrors: the stock format is dropped, and the row carries the
+  // uid the host loads by.
+  scannedRows = value.index.plugins
+    .filter((plugin) => plugin.descriptor.format !== 'stock')
+    .map((plugin) => ({
+      typeId: plugin.descriptor.identity.uid,
+      name: plugin.descriptor.identity.name,
+      whatItIs: `${plugin.descriptor.identity.vendor} · ${plugin.descriptor.format}`,
+      canHear: false,
+      needsSample: false,
+      pitchMod: false,
+      family: '',
+      roles: [],
+    }));
 }
 
 describe('where a scan looks', () => {
@@ -122,6 +152,7 @@ describe('where a scan looks', () => {
     resetBrowserForTest();
     resetPreviewForTest();
     placeRows = [];
+    scannedRows = [];
     folderListing = { path: '', parent: null, entries: [], hasRoot: false };
   });
 
@@ -222,6 +253,131 @@ describe('the plugins tab', () => {
   async function openPlugins(): Promise<void> {
     fireEvent.click(await screen.findByTestId('browser-place-plugins'));
   }
+
+  /**
+   * ⛔⛔ **AN AUDIO LANE IS TOLD IT CANNOT USE MIDI EFFECTS.**
+   *
+   * ▶ Owner, 2026-09-04: *"if you click on MIDI Effects when you have an Audio
+   * track selected, then it should say so somewhere"* — and explicitly not by
+   * emptying the list.
+   */
+  it('⛔ says so when the selected lane cannot use the category, and does not empty it', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'audio' } as never],
+    });
+    placeRows = [
+      {
+        typeId: 'arp',
+        name: 'Arpeggiator',
+        whatItIs: '',
+        canHear: false,
+        needsSample: false,
+        pitchMod: false,
+        family: '',
+        roles: [],
+      },
+    ];
+    show(state());
+    render(<ExplorerPanel />);
+    fireEvent.click(await screen.findByTestId('browser-place-midiEffects'));
+    expect(await screen.findByTestId('browser-wrong-lane')).toBeInTheDocument();
+    // ⛔ **And the device is still listed.** Hiding Ronin's own is the thing the
+    // owner ruled out; the notice is the whole of the change.
+    expect(await screen.findByTestId('browser-devices')).toHaveTextContent('Arpeggiator');
+  });
+
+  /** ⚠ **And a MIDI lane is told nothing**, because there is nothing to say. */
+  it('says nothing when the lane fits the category', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'midi' } as never],
+    });
+    show(state());
+    render(<ExplorerPanel />);
+    fireEvent.click(await screen.findByTestId('browser-place-midiEffects'));
+    await screen.findByTestId('browser-devices');
+    expect(screen.queryByTestId('browser-wrong-lane')).toBeNull();
+  });
+
+  /**
+   * ⛔⛔ **CHANGING LANE RE-READS THE LIST.**
+   *
+   * ▶ Owner: *"it just depends on which lane is selected"*. The backend does the
+   * filtering, so without this re-read a producer moving from an audio track to
+   * a MIDI one keeps looking at the audio track's shorter list.
+   */
+  it('⛔ re-reads the place when the selected lane changes', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'audio' } as never],
+    });
+    show(state());
+    render(<ExplorerPanel />);
+    await openPlugins();
+    const before = callBackend.mock.calls.filter(([command]) => command === 'browser_place').length;
+
+    await act(async () => {
+      useMixer.setState({ strips: [{ trackId: TRACK, kind: 'midi' } as never] });
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      const after = callBackend.mock.calls.filter(
+        ([command]) => command === 'browser_place',
+      ).length;
+      expect(after).toBeGreaterThan(before);
+    });
+    // ⚠ **And it sent the NEW lane**, not the one it was mounted with.
+    const last = callBackend.mock.calls.filter(([command]) => command === 'browser_place').at(-1);
+    expect((last?.[1] as { lane?: unknown } | undefined)?.lane).toBe('midi');
+  });
+
+  /**
+   * ⛔⛔ **A PLUGIN FOUND MID-SCAN APPEARS WITHOUT NAVIGATING AWAY.**
+   *
+   * ▶ Owner: *"the plugins should load into the list as they're found not all
+   * after"*. The scanner streaming into the store is only half of that — the
+   * list draws whichever plugins `browser_place` returned, and that is fetched
+   * on navigation. **Nothing re-fetched it while a scan ran**, so a streamed
+   * plugin sat in the store, undrawn, until the producer navigated.
+   *
+   * ⚠ **No gate could see it**, because every other test in this file seeds the
+   * store *before* rendering. This one changes the store while the list is on
+   * screen, which is what a scan actually does.
+   */
+  it('⛔ draws a plugin that arrives while the list is already open', async () => {
+    const plugin = (uid: string, name: string) => ({
+      descriptor: {
+        identity: { uid, name, vendor: 'Soundlab', version: '1' },
+        format: 'vst3' as const,
+        path: `D:/Plugins/${name}.vst3`,
+        domain: 'audio' as const,
+        hasEditor: true,
+        whatItIs: '',
+      },
+      key: { path: `D:/Plugins/${name}.vst3`, modified: 1, size: 1 },
+    });
+
+    show(state({ index: { plugins: [plugin('a', 'Alpha')], blocked: [] } }));
+    render(<ExplorerPanel />);
+    await openPlugins();
+    expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
+
+    // ⚠ The scan finds a second one — the store changes under a list that is
+    // already on screen, exactly as a poll mid-walk does.
+    await act(async () => {
+      show(
+        state({
+          index: { plugins: [plugin('a', 'Alpha'), plugin('b', 'Beta')], blocked: [] },
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByTestId('plugin-b')).toBeInTheDocument();
+    expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
+  });
 
   it('is honest when nothing has been found yet', async () => {
     show(state());
@@ -516,7 +672,9 @@ describe('the plugins tab', () => {
     // ⚠ The device half was tested and this half was not, which is how a
     // half-wired filter ships looking complete.
     const home = {
-      places: [{ place: 'instruments', labelKey: 'places.instruments', count: 11 }],
+      places: [
+        { place: 'instruments', labelKey: 'places.instruments', count: 11, needsNotes: true },
+      ],
       roots: [{ name: 'Library', path: 'D:/Library' }],
     };
     vi.mocked(callBackend).mockImplementation((command: string) => {

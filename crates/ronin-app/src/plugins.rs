@@ -267,12 +267,40 @@ impl PluginScan {
                     .lock()
                     .map(|paths| paths.to_scan())
                     .unwrap_or_default();
-                let previous = scan.index();
-                let found = scan::scan(&folders, &previous, timeout, |progress| {
-                    if let Ok(mut slot) = scan.progress.lock() {
-                        *slot = Some(progress);
-                    }
-                });
+                // ⚠ **`scanned()`, not `index()`.** `index()` merges Ronin's own
+                // seventy-five in on read, and they are a property of the build
+                // rather than of this machine — handing them to the walk as
+                // "what was here last time" puts seventy-five entries with no
+                // file behind them into the cache-hit map.
+                let previous = scan.scanned();
+                // ⛔⛔ **THE LIST IS EMPTIED AND REFILLED AS THE WALK GOES.**
+                //
+                // ▶ Owner: *"the plugins should load into the list as they're
+                // found not all after"*. ⚠ The panel never shows an empty page
+                // even so, because `index()` merges the stock roster on read —
+                // so what a producer sees is their own seventy-five, then their
+                // library arriving on top of it.
+                if let Ok(mut slot) = scan.index.lock() {
+                    slot.plugins.clear();
+                }
+                let found = scan::scan(
+                    &folders,
+                    &previous,
+                    timeout,
+                    |progress| {
+                        if let Ok(mut slot) = scan.progress.lock() {
+                            *slot = Some(progress);
+                        }
+                    },
+                    |plugin| {
+                        // ⚠ A push under the same lock `state()` reads, so a poll
+                        // that lands mid-walk sees a whole plugin or not that
+                        // plugin — never half of one.
+                        if let Ok(mut slot) = scan.index.lock() {
+                            slot.plugins.push(plugin.clone());
+                        }
+                    },
+                );
                 // ⛔ **Written to disk before the flag drops**, so a *Rescan*
                 // that starts the instant this one ends cannot read a
                 // half-written cache.
@@ -471,7 +499,7 @@ pub fn rack(project: &Project, track: TrackId, index: &PluginIndex, sample_rate:
                 .filter_map(|index| {
                     Some(GapRule {
                         index: u32::try_from(index).ok()?,
-                        refusal: chain::refusal_at(&found.chain, domain, index)
+                        refusal: chain::drop_refusal_at(&found.chain, domain, index)
                             .map(|refusal| refusal.to_string()),
                     })
                 })
@@ -597,7 +625,7 @@ pub fn drop_refusal(
     index: usize,
 ) -> Option<String> {
     let track = project.track(track)?;
-    chain::refusal_at(&track.chain, domain, index).map(|refusal| refusal.to_string())
+    chain::drop_refusal_at(&track.chain, domain, index).map(|refusal| refusal.to_string())
 }
 
 /// Frames as milliseconds, at a rate.
@@ -634,7 +662,9 @@ pub fn device_name(kind: &DeviceKind) -> String {
             .map(|spec| spec.name.to_owned())
             .or_else(|| ronin_dsp::secretarium::find(type_id).map(|found| found.name.to_owned()))
             .unwrap_or_else(|| type_id.clone()),
-        DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => identity.name.clone(),
+        // ⚠ `display_name`, so the rack card and the plugin's own window agree
+        // about what the plugin is called — see `PluginIdentity::display_name`.
+        DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => identity.display_name(),
     }
 }
 
@@ -746,6 +776,26 @@ pub fn own_device_count() -> usize {
 
 #[must_use]
 fn stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
+    // ⛔⛔ **BUILT ONCE FOR THE LIFE OF THE PROCESS.**
+    //
+    // ⚠ **Ronin's own roster is a property of the BUILD.** It cannot change
+    // while the application runs, and it was being reconstructed — two hundred
+    // and seventy-two `ScannedPlugin`s, six owned `String`s each — on **every**
+    // read of the index. The settings panel polls that index every 250 ms while
+    // a scan runs, and the browser now re-reads it as the scan streams, so what
+    // used to be a startup cost became a per-poll one.
+    //
+    // ⚠ The clone that remains is the caller's: `index()` hands out an owned
+    // `PluginIndex` and callers mutate it. Building the roster is what was
+    // expensive, not copying it.
+    static ROSTER: std::sync::OnceLock<Vec<ronin_host::scan::ScannedPlugin>> =
+        std::sync::OnceLock::new();
+    ROSTER.get_or_init(build_stock_plugins).clone()
+}
+
+/// ⚠ The body of [`stock_plugins`], run exactly once. Split out so the
+/// `OnceLock` above reads as one line.
+fn build_stock_plugins() -> Vec<ronin_host::scan::ScannedPlugin> {
     ronin_dsp::registry::ALL
         .iter()
         .map(|spec| ronin_host::scan::ScannedPlugin {
@@ -1298,9 +1348,16 @@ mod tests {
             .iter()
             .find(|entry| entry.domain == "instrument")
             .expect("instrument is one of the three");
+        // ⛔⛔ **EVERY GAP IS OPEN, BECAUSE A SECOND INSTRUMENT IS A SWAP.**
+        //
+        // ⚠ **This asserted the opposite until TASK-103**, and it was the last
+        // thing still claiming the old rule: `rack()` asks `drop_refusal_at`,
+        // which knows `add_device` replaces the instrument already there rather
+        // than inserting beside it. A rack that greys out every gap is exactly
+        // the defect the owner reported twice.
         assert!(
-            instruments.gaps.iter().all(|gap| gap.refusal.is_some()),
-            "a track has one instrument and this one already has it"
+            instruments.gaps.iter().all(|gap| gap.refusal.is_none()),
+            "a second instrument replaces the first, so no gap refuses it"
         );
     }
 

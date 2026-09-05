@@ -197,6 +197,21 @@ const GATES = [
     // `--require` turns their absence into a failure on a machine that is
     // supposed to have them.
   },
+  {
+    id: 'parity',
+    title: 'WASM/native numeric parity',
+    command: 'node',
+    args: ['web/spike/probe.mjs'],
+    slow: true,
+    // ⛔⛔ **TASK-098D's PROBE, WHICH NOTHING RAN.** It was written as a gate,
+    // documented as a gate, and invoked by no runner — so the one check that can
+    // tell us the web build has stopped being the same instrument was decorative.
+    //
+    // ⚠ **What it fails on is `libm` diverging, not `std`.** `std` differing
+    // across targets is the measured FINDING that TASK-098D exists to fix; if
+    // `libm` ever stops matching, the remedy itself is gone and the task's
+    // premise is wrong. That is the thing worth waking someone up for.
+  },
   { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
 
   // ── Slow and optional: minutes, and it wants the network ─────────────────

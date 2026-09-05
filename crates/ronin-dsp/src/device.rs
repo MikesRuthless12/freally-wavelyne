@@ -643,6 +643,28 @@ pub struct Context<'a> {
     /// ⛔ **How hard and how busy every track is**, indexed by channel. See
     /// [`TrackPulse`].
     pub pulse: &'a [TrackPulse],
+    /// ⛔⛔ **THE LOOP, IN TICKS LIKE [`Self::playhead_ticks`]** — `None` when
+    /// looping is off.
+    ///
+    /// ⚠ **Ticks, not subticks.** `LoopRegion` is in ticks and the block span
+    /// is in subticks; 65 536 of one to the other, and `graph.rs` has already
+    /// shipped that mistake once in this very struct.
+    pub loop_span: Option<(u64, u64)>,
+    /// The meter at the playhead: beats in a bar over what gets the beat.
+    ///
+    /// ⚠ Sampled per block from the project's `TimeSignatureMap`, so a session
+    /// that changes meter mid-song hands a plugin the meter it is actually in.
+    pub time_sig: (u16, u16),
+    /// ⛔ Whether the transport is **writing**, not merely rolling — the same
+    /// distinction `RenderPlan::writing` draws.
+    pub recording: bool,
+    /// ⛔⛔ **THE PLAYHEAD IN SECONDS, FROM THE TEMPO MAP.**
+    ///
+    /// ⚠ **Never `beats * 60 / tempo`.** That is a second seconds clock, and it
+    /// disagrees with the one the producer reads the moment the tempo map has
+    /// more than one point or a ramp between them — while CLAP is told
+    /// `HAS_SECONDS_TIMELINE` and believes it.
+    pub position_seconds: f64,
 }
 
 impl Default for Context<'_> {
@@ -659,6 +681,10 @@ impl Default for Context<'_> {
             sounding_soon: &[],
             sounding_ahead: &[],
             pulse: &[],
+            loop_span: None,
+            time_sig: (4, 4),
+            recording: false,
+            position_seconds: 0.0,
         }
     }
 }

@@ -65,6 +65,7 @@
     "categories": "Kategori",
     "files": "Berkas",
     "forward": "Maju",
+    "needsMidiLane": "Ini memerlukan trek MIDI. Trek yang dipilih adalah audio.",
     "pitchModAny": "Semua",
     "pitchModLabel": "Mod. nada",
     "title": "Peramban",

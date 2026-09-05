@@ -39,11 +39,11 @@ const { callBackend, callBackendResult } = await import('../../lib/backend');
 
 const HOME: Home = {
   places: [
-    { place: 'instruments', labelKey: 'places.instruments', count: 3 },
-    { place: 'drumPacks', labelKey: 'places.drumPacks', count: 0 },
-    { place: 'audioEffects', labelKey: 'places.audioEffects', count: 0 },
-    { place: 'midiEffects', labelKey: 'places.midiEffects', count: 0 },
-    { place: 'plugins', labelKey: 'places.plugins', count: 0 },
+    { place: 'instruments', labelKey: 'places.instruments', count: 3, needsNotes: true },
+    { place: 'drumPacks', labelKey: 'places.drumPacks', count: 0, needsNotes: false },
+    { place: 'audioEffects', labelKey: 'places.audioEffects', count: 0, needsNotes: false },
+    { place: 'midiEffects', labelKey: 'places.midiEffects', count: 0, needsNotes: true },
+    { place: 'plugins', labelKey: 'places.plugins', count: 0, needsNotes: false },
   ],
   roots: [],
   kits: [],

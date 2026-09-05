@@ -481,6 +481,39 @@ pub enum Place {
 }
 
 impl Place {
+    /// ⛔ **What a lane must be able to carry for this place to be any use**,
+    /// or `None` when the place holds a mixture or no devices at all.
+    ///
+    /// ⚠ **Named so `needs_notes` can be DERIVED rather than restated.** The
+    /// rule about which domains need notes lives in exactly one place —
+    /// `chain::fits_track_kind` — and this says only which domain a category
+    /// holds, which is the browser's own business.
+    #[must_use]
+    pub fn domain(self) -> Option<ronin_project::track::Domain> {
+        use ronin_project::track::Domain;
+        match self {
+            Self::Instruments => Some(Domain::Instrument),
+            Self::MidiEffects => Some(Domain::Note),
+            Self::AudioEffects => Some(Domain::Audio),
+            // ⚠ **Plugins is a mixture** — it is filtered per row instead, by the
+            // same rule. ⚠ **Drum packs are browsed as folders of one-shots**, and
+            // a one-shot is audio that lands happily on an audio lane.
+            Self::Plugins | Self::DrumPacks => None,
+        }
+    }
+
+    /// ⛔ **Whether a lane must carry notes for this place to be any use.**
+    ///
+    /// ⚠ **Derived, never restated.** It asks `chain::fits_track_kind` — the
+    /// same function the device rack refuses a drop with — so a fourth `Domain`
+    /// cannot be added to one list and forgotten in the other.
+    #[must_use]
+    pub fn needs_notes(self) -> bool {
+        use ronin_project::track::TrackKind;
+        self.domain()
+            .is_some_and(|domain| !ronin_project::chain::fits_track_kind(TrackKind::Audio, domain))
+    }
+
     /// ⛔ **In the order the browser draws them**, which is the order Ableton
     /// draws its own: what you play, then what you put after it, then what you
     /// put before it, then somebody else's.
@@ -604,6 +637,14 @@ pub struct PlaceRow {
     pub label_key: String,
     /// How many things are in it, so a producer can see an empty one is empty.
     pub count: u32,
+    /// ⛔⛔ **WHETHER WHAT IS IN HERE NEEDS A MIDI LANE.**
+    ///
+    /// ▶ Owner, 2026-09-04: *"if you click on MIDI Effects when you have an
+    /// Audio track selected, then it should say so somewhere"*. ⚠ **Carried on
+    /// the row rather than worked out by the page**, so the mapping from a place
+    /// to what it holds stays in one language — the browser already fetches
+    /// these rows, so it costs no extra call.
+    pub needs_notes: bool,
 }
 
 /// ⛔ **One device inside a place.**
@@ -676,6 +717,7 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
             } else {
                 u32::try_from(devices_in(*place).len()).unwrap_or(u32::MAX)
             },
+            needs_notes: place.needs_notes(),
         })
         .collect();
     Home {
@@ -718,14 +760,31 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
 /// until it is loaded into a track, and a preview button that did nothing would
 /// be worse than no button.
 #[must_use]
-pub fn plugin_rows(scanned: &[ronin_host::scan::ScannedPlugin]) -> Vec<DeviceRow> {
+pub fn plugin_rows(
+    scanned: &[ronin_host::scan::ScannedPlugin],
+    lane: Option<ronin_project::track::TrackKind>,
+) -> Vec<DeviceRow> {
     let mut rows: Vec<DeviceRow> = scanned
         .iter()
         .map(|s| &s.descriptor)
         .filter(|d| d.format != ronin_host::device::PluginFormat::Stock)
+        // ⛔⛔ **A LANE ONLY LISTS WHAT IT CAN ACTUALLY TAKE.**
+        //
+        // ▶ Owner, 2026-09-04: *"if a lane cannot use certain VST's because it's
+        // a MIDI plugin, then that should not be in the list"*, then *"i just
+        // wanted that for VST's/CLAP plugins"* — which is why this filter is
+        // here, on the hosted rows, and **not** in `devices_in`: Ronin's own
+        // stock effects stay listed whatever is selected, and a mismatched
+        // category says so instead of emptying.
+        //
+        // ⚠ `None` means nothing is selected, and then everything is listed —
+        // the browser is still a catalogue when no lane has focus.
+        .filter(|d| lane.is_none_or(|kind| ronin_project::chain::fits_track_kind(kind, d.domain)))
         .map(|d| DeviceRow {
             type_id: d.identity.uid.clone(),
-            name: d.identity.name.clone(),
+            // ⚠ The collapsed name, so the browser row matches the window that
+            // opens from it — see `PluginIdentity::display_name`.
+            name: d.identity.display_name(),
             // ⚠ **A hosted plugin tells a host its name and little else**, so
             // the searchable line is built from what there IS — the vendor and
             // the format — rather than left blank. `what_it_is` is empty for
@@ -745,7 +804,11 @@ pub fn plugin_rows(scanned: &[ronin_host::scan::ScannedPlugin]) -> Vec<DeviceRow
         .collect();
     // ⚠ By name, because the scan order is directory order — which is neither
     // stable nor meaningful to a producer.
-    rows.sort_by_key(|row| row.name.to_lowercase());
+    // ⚠ **Cached**, because `sort_by_key` calls the key function on every
+    // comparison — a fresh `String` per comparison, `O(n log n)` allocations
+    // over a list that can be six hundred long. `sort_by_cached_key` computes
+    // it once per element.
+    rows.sort_by_cached_key(|row| row.name.to_lowercase());
     rows
 }
 
@@ -798,7 +861,11 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
                 pitch_mod: i.pitch_mod,
             })
             .collect();
-        rows.sort_by_key(|row| row.name.to_lowercase());
+        // ⚠ **Cached**, because `sort_by_key` calls the key function on every
+        // comparison — a fresh `String` per comparison, `O(n log n)` allocations
+        // over a list that can be six hundred long. `sort_by_cached_key` computes
+        // it once per element.
+        rows.sort_by_cached_key(|row| row.name.to_lowercase());
         return rows;
     }
 
@@ -825,7 +892,11 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         .collect();
     // ⚠ By name, case-insensitively: a list sorted by byte value puts `Vise`
     // before `armory`, which is not a list anybody can scan.
-    rows.sort_by_key(|row| row.name.to_lowercase());
+    // ⚠ **Cached**, because `sort_by_key` calls the key function on every
+    // comparison — a fresh `String` per comparison, `O(n log n)` allocations
+    // over a list that can be six hundred long. `sort_by_cached_key` computes
+    // it once per element.
+    rows.sort_by_cached_key(|row| row.name.to_lowercase());
     rows
 }
 
@@ -1042,6 +1113,76 @@ mod tests {
     ///
     /// ⚠ Owner, 2026-09-04: *"it shows i have 0 Plugins, but i have plenty of
     /// them that have been scanned"*.
+    /// ⛔⛔ **AN AUDIO LANE DOES NOT LIST PLUGINS IT CANNOT TAKE.**
+    ///
+    /// ▶ Owner, 2026-09-04: *"if a lane cannot use certain VST's because it's a
+    /// MIDI plugin, then that should not be in the list, or the same if it cannot
+    /// be added to an Audio lane because it's a MIDI plugin"*, and *"it just
+    /// depends on which lane is selected"*.
+    ///
+    /// ⚠ **And a MIDI lane lists everything**, deliberately — *"you do not have
+    /// to have the audio effects not show up if you have a MIDI track
+    /// selected"*. A MIDI lane is an instrument and then its effects.
+    #[test]
+    fn a_lane_lists_only_the_plugins_it_can_take() {
+        use ronin_host::device::{DeviceDescriptor, PluginFormat};
+        use ronin_host::scan::{CacheKey, ScannedPlugin};
+        use ronin_project::track::{Domain, PluginIdentity, TrackKind};
+
+        let one = |name: &str, domain| ScannedPlugin {
+            descriptor: DeviceDescriptor {
+                identity: PluginIdentity {
+                    uid: name.to_owned(),
+                    name: name.to_owned(),
+                    vendor: "Soundlab".to_owned(),
+                    version: "1.0".to_owned(),
+                },
+                format: PluginFormat::Vst3,
+                path: String::new(),
+                domain,
+                has_editor: true,
+                what_it_is: String::new(),
+            },
+            key: CacheKey {
+                path: String::new(),
+                modified: 0,
+                size: 0,
+            },
+        };
+        let scanned = vec![
+            one("Compressor", Domain::Audio),
+            one("Synth", Domain::Instrument),
+            one("Arpeggiator", Domain::Note),
+        ];
+
+        let names = |lane| {
+            plugin_rows(&scanned, lane)
+                .into_iter()
+                .map(|row| row.name)
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(
+            names(Some(TrackKind::Audio)),
+            vec!["Compressor".to_owned()],
+            "an audio lane has no notes to give an instrument or an arpeggiator"
+        );
+        assert_eq!(
+            names(Some(TrackKind::Midi)),
+            vec![
+                "Arpeggiator".to_owned(),
+                "Compressor".to_owned(),
+                "Synth".to_owned()
+            ],
+            "a MIDI lane takes all three"
+        );
+        assert_eq!(
+            names(None).len(),
+            3,
+            "with nothing selected the browser is still a catalogue"
+        );
+    }
+
     #[test]
     fn the_plugins_place_lists_what_the_scanner_found() {
         use ronin_host::device::{DeviceDescriptor, PluginFormat};
@@ -1078,7 +1219,7 @@ mod tests {
             one("a", "Aurora", PluginFormat::Clap),
         ];
 
-        let rows = plugin_rows(&scanned);
+        let rows = plugin_rows(&scanned, None);
         assert_eq!(
             rows.len(),
             2,

@@ -55,3 +55,22 @@
   font-size: var(--text-small);
   color: var(--color-text-2);
 }
+
+/* ⛔⛔ **THE LANE CANNOT USE THESE, AND SAYS SO** — owner, 2026-09-04.
+ *
+ * ▶ *"if you click on MIDI Effects when you have an Audio track selected, then
+ * it should say so somewhere that you have a MIDI track selected and that you
+ * cannot use audio effects as well on that lane"*.
+ *
+ * ⚠ **A notice above the list, not in place of it.** The devices stay listed and
+ * stay auditionable — a producer browsing for a sound has not necessarily
+ * chosen where it goes yet, and emptying the page would answer a question they
+ * were not asking. */
+.ronin-browser-wrong-lane {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+  color: var(--color-text);
+  font-size: var(--text-small);
+}

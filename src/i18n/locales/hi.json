@@ -65,6 +65,7 @@
     "categories": "श्रेणियाँ",
     "files": "फ़ाइलें",
     "forward": "आगे",
+    "needsMidiLane": "इनके लिए MIDI ट्रैक चाहिए। चयनित ट्रैक ऑडियो है।",
     "pitchModAny": "कोई भी",
     "pitchModLabel": "पिच मॉड",
     "title": "ब्राउज़र",

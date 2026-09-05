@@ -83,6 +83,68 @@ pub struct PluginIdentity {
     pub version: String,
 }
 
+impl DeviceChain {
+    /// ⛔ **Where the instrument is, if there is one.**
+    ///
+    /// ⚠ The same question was asked three ways — `refusal_at` with `any`,
+    /// `drop_refusal_at` with `any`, and `add_device` with `position` because it
+    /// needs the index to swap at. One predicate, and the swap-versus-insert
+    /// asymmetry reads off it instead of off three copies.
+    #[must_use]
+    pub fn instrument_index(&self) -> Option<usize> {
+        self.devices
+            .iter()
+            .position(|device| device.domain == Domain::Instrument)
+    }
+}
+
+impl PluginIdentity {
+    /// ⛔⛔ **THE NAME TO SHOW, WITH A REPEATED ONE COLLAPSED.**
+    ///
+    /// ▶ Owner, 2026-09-04: *"for any plugin that looks like this for the name
+    /// of the plugin window, could you replace it with just the main name:
+    /// `Soundlab 8BIT/1 - Soundlab 8BIT` replaces with `Soundlab 8BIT`"*, then
+    /// the limit that makes it safe: *"don't just take the name before the
+    /// slash, but if it repeats the main name anywhere twice then take out
+    /// everything from the `/` forward because some VST's might have a `/` in
+    /// their name"*.
+    ///
+    /// ⛔ **So the slash is not the rule — the REPEAT is.** `Soundlab 8BIT/1 -
+    /// Soundlab 8BIT` says its name twice and collapses; a plugin genuinely
+    /// called `Filter/Delay` says two different things and is left exactly as it
+    /// is.
+    ///
+    /// ⛔⛔ **HERE, NOT IN THE WIN32 WINDOW.** It was written in
+    /// `ronin-host::hostwindow`, a module behind `#![cfg(all(windows, feature =
+    /// "hosting"))]` — so the *caption* collapsed while the browser row, the
+    /// rack card and the mixer strip, all reading this same `name`, still showed
+    /// the doubled one. A producer could not match the window to the row it came
+    /// from, and macOS and Linux would each have needed it written again.
+    ///
+    /// ⚠ **The stored `name` is untouched.** It is what the plugin calls itself
+    /// and what a `.ronin` file carries; this is a presentation rule.
+    #[must_use]
+    pub fn display_name(&self) -> String {
+        Self::collapse_repeat(&self.name)
+    }
+
+    /// ⚠ The rule itself, over a bare string, so it can be tested without
+    /// building an identity and so the sandbox can apply it to a caption.
+    #[must_use]
+    pub fn collapse_repeat(name: &str) -> String {
+        let Some((head, rest)) = name.split_once('/') else {
+            return name.to_owned();
+        };
+        let head = head.trim();
+        // ⚠ **Anywhere after the slash**, not only after a ` - `: the separator
+        // is the vendor's business and varies, while the repeat is the signal.
+        if !head.is_empty() && rest.contains(head) {
+            return head.to_owned();
+        }
+        name.to_owned()
+    }
+}
+
 /// One device in a chain.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -518,6 +580,62 @@ pub fn choked_ends(
 
 #[cfg(test)]
 mod tests {
+
+    use super::PluginIdentity;
+
+    /// ⛔⛔ **THE TWO THE OWNER NAMED, AND THE ONE THAT MUST SURVIVE.**
+    #[test]
+    fn a_name_that_repeats_itself_is_collapsed() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Soundlab 8BIT/1 - Soundlab 8BIT"),
+            "Soundlab 8BIT"
+        );
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Freally MIDI Master/1 - Freally MIDI Master"),
+            "Freally MIDI Master"
+        );
+    }
+
+    /// ⛔ **A slash is not the rule; the repeat is.** A plugin whose real name
+    /// contains a slash keeps every character of it — which is the whole reason
+    /// this is not `split_once('/').0`.
+    #[test]
+    fn a_slash_in_a_real_name_is_left_alone() {
+        for name in [
+            "Filter/Delay",
+            "Mid/Side Compressor",
+            "A/B - Something Else",
+        ] {
+            assert_eq!(PluginIdentity::collapse_repeat(name), name);
+        }
+    }
+
+    /// ⚠ An ordinary name passes through untouched.
+    #[test]
+    fn an_ordinary_name_is_untouched() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Soundlab CL-2A"),
+            "Soundlab CL-2A"
+        );
+        assert_eq!(PluginIdentity::collapse_repeat(""), "");
+    }
+
+    /// ⛔ **And the identity answers with the collapsed one**, which is what
+    /// every list, card and window caption actually reads.
+    #[test]
+    fn the_identity_shows_the_collapsed_name() {
+        let identity = PluginIdentity {
+            uid: "com.soundlab.8bit".to_owned(),
+            name: "Soundlab 8BIT/1 - Soundlab 8BIT".to_owned(),
+            vendor: "Soundlab".to_owned(),
+            version: "1".to_owned(),
+        };
+        assert_eq!(identity.display_name(), "Soundlab 8BIT");
+        assert_eq!(
+            identity.name, "Soundlab 8BIT/1 - Soundlab 8BIT",
+            "the stored name is what the plugin calls itself and is untouched"
+        );
+    }
     use super::*;
 
     fn device(domain: Domain) -> Device {

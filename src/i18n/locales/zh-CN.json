@@ -65,6 +65,7 @@
     "categories": "分类",
     "files": "文件",
     "forward": "前进",
+    "needsMidiLane": "这些需要 MIDI 轨道。当前选中的是音频轨道。",
     "pitchModAny": "全部",
     "pitchModLabel": "音高调制",
     "title": "浏览器",

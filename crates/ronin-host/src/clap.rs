@@ -522,10 +522,21 @@ fn transport_event(transport: &crate::device::TransportInfo) -> TransportEvent {
         tempo_inc: 0.0,
         loop_start_beats: BeatTime::from_float(transport.loop_start_beats),
         loop_end_beats: BeatTime::from_float(transport.loop_end_beats),
-        loop_start_seconds: SecondsTime::from_float(0.0),
-        loop_end_seconds: SecondsTime::from_float(0.0),
-        bar_start: BeatTime::from_float(0.0),
-        bar_number: 0,
+        // ⛔⛔ **THESE FOUR WERE ZERO WHILE THE FLAGS SAID THEY WERE VALID.**
+        //
+        // ⚠ `HAS_SECONDS_TIMELINE` is declared above, so a plugin reading the
+        // loop in seconds was handed `0 .. 0` and told to trust it; and every
+        // bar claimed to start at the top of the song. ⚠ The bar maths is
+        // `TransportInfo`'s, not this file's — VST 3 asks the same question and
+        // the two answers must not be able to differ.
+        loop_start_seconds: SecondsTime::from_float(
+            transport.loop_start_beats * transport.seconds_per_beat().unwrap_or(0.0),
+        ),
+        loop_end_seconds: SecondsTime::from_float(
+            transport.loop_end_beats * transport.seconds_per_beat().unwrap_or(0.0),
+        ),
+        bar_start: BeatTime::from_float(transport.bar_start_beats()),
+        bar_number: transport.bar_number(),
         time_signature_numerator: transport.time_sig_numerator,
         time_signature_denominator: transport.time_sig_denominator,
     }
@@ -913,15 +924,31 @@ impl ClapDevice {
             )
         }
         .map_err(|error| DeviceError::Crashed(error.to_string()))?;
-        // ⚠ **Not a crash.** A plugin that will not show its window is a plugin
-        // that said no, and `Crashed` means *the sandbox died — grey the card
-        // out*, which threw away a perfectly live plugin.
-        gui.show(&mut self.instance.plugin_handle())
-            .map_err(|error| DeviceError::NoEditor(error.to_string()))?;
-        crate::trace_editor!("clap: created, parented and shown");
+        // ⛔⛔ **`show()` FAILING IS NOT THE EDITOR FAILING.**
+        //
+        // ▶ **The GUI is created and inside our window by this point** — Freally
+        // MIDI Master draws perfectly, and then answers `false` to `show`. For an
+        // **embedded** GUI there is nothing for the plugin to show: the host owns
+        // the window and has already put it on screen. Plenty of CLAPs treat
+        // `show` as floating-only and refuse it.
+        //
+        // ⚠ **Returning early here cost the SIZE**, not just the message: the
+        // caller never reached `get_size` below, so the window stayed at the
+        // placeholder it was created with and the plugin was drawn clipped inside
+        // it. Owner, 2026-09-04: *"it opens, but it's not the right size"*.
+        //
+        // ⛔ **So it is attempted and its refusal is recorded, not propagated.**
+        // A GUI that never got created or parented has already returned above;
+        // those are the failures that mean something.
+        match gui.show(&mut self.instance.plugin_handle()) {
+            Ok(()) => crate::trace_editor!("clap: created, parented and shown"),
+            Err(error) => crate::trace_editor!(
+                "clap: created and parented; `show` refused ({error}) — harmless for                  an embedded GUI, the host's window is already on screen"
+            ),
+        }
         self.editor_open = true;
-        // ⚠ Asked AFTER it is attached and shown: a view that has not been
-        // given a parent is entitled to answer with nothing.
+        // ⚠ Asked AFTER it is attached: a view that has not been given a parent
+        // is entitled to answer with nothing.
         let size = gui
             .get_size(&mut self.instance.plugin_handle())
             .map_or((0, 0), |size| {

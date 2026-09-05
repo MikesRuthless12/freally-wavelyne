@@ -15,6 +15,53 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — plugin editors open, and the browser knows which lane you are on
+
+⛔⛔ **A HOSTED PLUGIN'S OWN WINDOW OPENS.** The sandbox owns a real top-level
+window with a message pump, so a VST 3 or CLAP editor appears, moves, closes and
+**reopens** — closing an editor no longer means deleting the card to get it
+back. ⚠ A plugin that refuses to show one is now told apart from a plugin that
+crashed: a refusal greys nothing out.
+
+▸ **The Plugins category lists what the scanner found**, and the plugins arrive
+**as they are found** rather than all at the end. ⚠ Scanning no longer opens a
+console window per plugin — a first scan of a real library used to flash dozens
+of them.
+
+▸ **A track header says whether it is MIDI or Audio, in a word.** The badge was
+a small glyph behind `aria-hidden`, which told a screen reader nothing and a new
+producer very little; the question it has to answer is *which effects can I put
+here*.
+
+▸ **The browser follows the selected lane.** An audio lane does not list
+instrument or note-effect plugins, because it has no notes to give them; a stock
+category that does not fit says so rather than emptying. Ronin's own audio
+effects are never hidden — they belong on both kinds of lane.
+
+▸ **A second instrument replaces the first**, the way every other DAW does,
+in one gesture so one press of undo puts the old one back with its settings.
+
+### Fixed — tempo-synced plugins were told the wrong time
+
+⛔⛔ **THE PLAYHEAD MATCHED; THE TIMELINE AROUND IT DID NOT.** A hosted plugin
+is handed a transport every block. Its beat position was always real — five
+fields beside it were constants, and **both plugin formats declared those fields
+valid**:
+
+- ⛔ **VST 3's sample position was a free-running counter**, not the playhead.
+  It agreed until the first relocate and then disagreed permanently, by exactly
+  the distance jumped — so a plugin that trusts the sample-accurate clock drifted
+  off the grid the moment you looped.
+- ⛔ The seconds timeline was `0`, while CLAP was told it was valid.
+- ⛔ The loop was zero-length, while VST 3 declared the cycle fields trustworthy.
+- ⛔ The meter was always four-four, so anything that syncs to bars was wrong in
+  3/4 or 7/8; the bar always claimed to start at the top of the song; and the
+  recording flag was always false.
+
+▸ All five now come from the transport itself, and the sample position is
+**derived** from the playhead rather than counted separately — two clocks
+diverge, one cannot.
+
 ### Added — Windows opens a low-latency stream, and the panel stops guessing
 
 ⛔⛔ **THE LADDER COULD GRANT A RUNG NOTHING WAS ABLE TO OPEN.** Ronin has asked

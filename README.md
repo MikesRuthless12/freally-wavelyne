@@ -134,6 +134,28 @@ order you put it, with its delay compensated like everything else. ⚠ A plugin
 this machine does not have is a **named placeholder that still costs its
 samples**, so a project opened somewhere else stays in time.
 
+**Done — a plugin's own window opens, and reopens.** Its real editor, not a
+list of sliders: the sandbox that hosts your plugin owns a proper window, so the
+interface you bought is the interface you get. ⚠ **Close it and open it again
+and it comes back** — at the size it was, without deleting the device to reset
+it. A plugin that has no window of its own says so, which is a different thing
+from one that crashed.
+
+**Done — tempo-synced plugins are told the truth.** A hosted plugin is handed
+the transport every block: where the playhead is in beats *and in samples*, the
+tempo, the meter, the loop, and whether you are recording. ⛔ The sample position
+is **derived from the playhead** rather than counted alongside it — two clocks
+drift apart the first time you jump the playhead, and one cannot. So a synced
+delay lands on your grid in 7/8 as well as in four-four, and stays there after
+you loop.
+
+**Done — the browser follows the lane you have selected.** An audio lane does
+not offer you instrument plugins, because it has no notes to give them; a
+category that does not fit says so instead of going blank. ⚠ Ronin's own audio
+effects are never hidden — they belong on both kinds of track. And a track header
+now says **MIDI** or **Audio** in a word, so you know what you can put on it
+before you go looking.
+
 **Done — one track can play another track's plugin output.** What Ableton calls
 *MIDI From*. Put an arpeggiator or a chord device on one track, point another
 track at it, and you hear the second instrument playing the first plugin's notes

@@ -54,7 +54,12 @@ pub enum Refusal {
     /// A note device after an audio effect.
     #[error("a note device has to come before the audio effects")]
     NoteAfterAudio,
-    /// A second instrument.
+    /// ⛔ A second instrument, as an **insertion**.
+    ///
+    /// ⚠ **Not what the rack shows.** Dropping a second instrument is a *swap*
+    /// and is never refused — see [`drop_refusal_at`]. This variant is the
+    /// answer to `inserted`'s question, which is a different one, and it is what
+    /// keeps `refusal_at` in step with `DeviceChain::is_valid`.
     #[error("a track has one instrument, and this one already has it")]
     SecondInstrument,
     /// An instrument after an audio effect.
@@ -113,8 +118,14 @@ pub enum Refusal {
 /// ⚠ `index` is a *gap*, not a device: `0` is before everything and
 /// `chain.devices.len()` is after everything, which is what a drop between two
 /// cards means.
+///
+/// ⛔⛔ **`pub(crate)`, AND THAT IS THE FIX RATHER THAN THE DOC COMMENT.** Its
+/// two callers outside this crate were the rack, and both were the bug: the
+/// rack must ask [`drop_refusal_at`], which knows a second instrument is a swap.
+/// Prose asking the next caller to pick the right one is a weaker gate than not
+/// offering the wrong one.
 #[must_use]
-pub fn refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<Refusal> {
+pub(crate) fn refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<Refusal> {
     let length = chain.devices.len();
     if index > length {
         return Some(Refusal::NoSuchPosition { index, length });
@@ -135,11 +146,10 @@ pub fn refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<R
             }
         }
         Domain::Instrument => {
-            if chain
-                .devices
-                .iter()
-                .any(|device| device.domain == Domain::Instrument)
-            {
+            // ⚠ **An INSERTION of a second instrument is invalid**, and saying so
+            // is what keeps this function in step with `DeviceChain::is_valid`.
+            // The rack does not ask this question — see `drop_refusal_at`.
+            if chain.instrument_index().is_some() {
                 Some(Refusal::SecondInstrument)
             } else if before.iter().any(|device| device.domain == Domain::Audio) {
                 Some(Refusal::InstrumentAfterAudio)
@@ -166,14 +176,42 @@ pub fn refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<R
     }
 }
 
+/// ⛔⛔ **WHY A DROP AT `index` WOULD BE REFUSED — THE RACK'S QUESTION.**
+///
+/// ▶ **Not the same question as [`refusal_at`], and that is the whole point.**
+/// `refusal_at` answers *"may this be INSERTED here"*, which has to agree with
+/// `DeviceChain::is_valid` or the rack lights a gap the model then rejects. A
+/// second instrument is not an insertion at all: [`add_device`] **replaces** the
+/// one already there, at its index, ignoring `index` entirely. So the drop is
+/// always acceptable, and every gap means the same thing.
+///
+/// ⛔⛔ **The two disagreed, and the owner asked twice.** *"if you have one
+/// plugin in the device rack, then another plugin should replace it like ableton
+/// does"*, then *"did you ensure that adding a vst when one already exists
+/// replaces it like Ableton does, like i asked?"* — because `add_device`
+/// replaced while the rack, driven by `refusal_at`, greyed out every gap and
+/// said *"a track has one instrument, and this one already has it"*. The replace
+/// was built and correct and **unreachable by dragging**.
+#[must_use]
+pub fn drop_refusal_at(chain: &DeviceChain, domain: Domain, index: usize) -> Option<Refusal> {
+    if domain == Domain::Instrument
+        && index <= chain.devices.len()
+        && chain.instrument_index().is_some()
+    {
+        return None;
+    }
+    refusal_at(chain, domain, index)
+}
+
 /// Every gap a device of this domain may be dropped into.
 ///
 /// ⚠ What the rack highlights while a drag is in flight. A drop target that
-/// lights up and then refuses is worse than one that never lit.
+/// lights up and then refuses is worse than one that never lit — which is why
+/// this asks [`drop_refusal_at`] and not [`refusal_at`].
 #[must_use]
 pub fn droppable_positions(chain: &DeviceChain, domain: Domain) -> Vec<usize> {
     (0..=chain.devices.len())
-        .filter(|index| refusal_at(chain, domain, *index).is_none())
+        .filter(|index| drop_refusal_at(chain, domain, *index).is_none())
         .collect()
 }
 
@@ -326,12 +364,7 @@ pub fn add_device(track: &Track, device: Device, index: usize) -> Result<Gesture
     // (`Refusal::SecondInstrument`) made the producer remove the old one first,
     // which is two undo steps for one decision.
     if device.domain == Domain::Instrument {
-        if let Some(at) = track
-            .chain
-            .devices
-            .iter()
-            .position(|existing| existing.domain == Domain::Instrument)
-        {
+        if let Some(at) = track.chain.instrument_index() {
             let mut devices = track.chain.devices.clone();
             devices[at] = device;
             return Ok(with_chain(track, DeviceChain { devices }));
@@ -348,11 +381,33 @@ pub fn add_device(track: &Track, device: Device, index: usize) -> Result<Gesture
 /// refuse — the shape `InstrumentBeforeNote` exists to prevent, one level up.
 #[must_use]
 pub fn wrong_kind_of_track(track: &Track, domain: Domain) -> Option<Refusal> {
-    let needs_notes = matches!(domain, Domain::Instrument | Domain::Note);
-    if needs_notes && track.kind == TrackKind::Audio {
-        return Some(Refusal::NeedsAMidiTrack);
+    // ⚠ One rule, asked in two places — see `fits_track_kind`.
+    if fits_track_kind(track.kind, domain) {
+        return None;
     }
-    None
+    Some(Refusal::NeedsAMidiTrack)
+}
+
+/// ⛔⛔ **WHETHER A DEVICE OF THIS DOMAIN BELONGS ON THIS KIND OF LANE.**
+///
+/// ▶ **The primitive under [`wrong_kind_of_track`], and the browser asks it
+/// too.** Owner, 2026-09-04: *"if a lane cannot use certain VST's because it's a
+/// MIDI plugin, then that should not be in the list"*, and *"it just depends on
+/// which lane is selected"*. Listing what a lane cannot take and refusing it on
+/// drop are the same question, so they are the same function — spelling the
+/// rule again in the browser is how the two answers start to disagree.
+///
+/// ⚠ **An instrument on an audio track is silent and looks broken.** A recorded
+/// vocal is audio arriving from a clip; an instrument makes sound from notes,
+/// and an audio track has no notes to give it.
+///
+/// ⚠ Audio effects fit everywhere, which is deliberate and is what the owner
+/// asked for: *"you do not have to have the audio effects not show up if you
+/// have a MIDI track selected"* — a MIDI lane is instrument then effects.
+#[must_use]
+pub fn fits_track_kind(kind: TrackKind, domain: Domain) -> bool {
+    let needs_notes = matches!(domain, Domain::Instrument | Domain::Note);
+    !(needs_notes && kind == TrackKind::Audio)
 }
 
 /// ⛔ **Take a device out — one undo step, and it comes back with its state.**
@@ -646,17 +701,59 @@ mod tests {
         assert!(refusal_at(&chain, Domain::Audio, 2).is_none());
     }
 
+    /// ⛔⛔ **THE DRAG PATH AND THE DOUBLE-CLICK PATH MUST AGREE.**
+    ///
+    /// ▶ Owner, twice: *"if you have one plugin in the device rack, then another
+    /// plugin should replace it like ableton does"*, then *"did you ensure that
+    /// adding a vst when one already exists replaces it like Ableton does, like i
+    /// asked?"* — asked a second time because `add_device` replaced and the rack
+    /// still refused.
     #[test]
-    fn a_track_gets_one_instrument() {
+    fn a_second_instrument_is_a_swap_and_no_gap_refuses_it() {
         let chain = chain_of(&[Domain::Instrument]);
+        assert!(drop_refusal_at(&chain, Domain::Instrument, 0).is_none());
+        assert!(drop_refusal_at(&chain, Domain::Instrument, 1).is_none());
+        // ⚠ And `refusal_at` still says the INSERTION is invalid, because it
+        // has to agree with `is_valid` — the two questions are different.
         assert_eq!(
             refusal_at(&chain, Domain::Instrument, 0),
             Some(Refusal::SecondInstrument)
         );
+        // ⚠ And the rack lights every gap, so the producer can drop anywhere —
+        // which is what Ableton does and why `add_device` ignores the index.
+        assert_eq!(droppable_positions(&chain, Domain::Instrument), vec![0, 1]);
+    }
+
+    /// ⛔ **And the swap really happens**, at the old instrument's index, with
+    /// the note and audio effects around it undisturbed.
+    #[test]
+    fn the_swap_keeps_the_effects_and_the_position() {
+        let mut track = Track::new(TrackKind::Midi, "Lead");
+        track.chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
+        let replacement = device(Domain::Instrument, "the new one");
+        let id = replacement.id;
+        // ⚠ Dropped at gap 0 — the FRONT of the chain — to prove the index is
+        // ignored and the swap lands where the old instrument was, not where the
+        // producer let go.
+        let (_kind, edits) = add_device(&track, replacement, 0).expect("a swap is not refused");
+        let crate::op::Value::Track(after) = &edits[0].after else {
+            panic!("a track edit");
+        };
         assert_eq!(
-            refusal_at(&chain, Domain::Instrument, 1),
-            Some(Refusal::SecondInstrument)
+            after
+                .chain
+                .devices
+                .iter()
+                .map(|device| device.domain)
+                .collect::<Vec<_>>(),
+            vec![Domain::Note, Domain::Instrument, Domain::Audio],
+            "the note effect before and the audio effect after are undisturbed"
         );
+        assert_eq!(
+            after.chain.devices[1].id, id,
+            "and the instrument in the middle is the NEW one"
+        );
+        assert_eq!(edits.len(), 1, "one gesture, so one press of undo");
     }
 
     #[test]
@@ -682,7 +779,13 @@ mod tests {
         let chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
         assert_eq!(droppable_positions(&chain, Domain::Note), vec![0, 1]);
         assert_eq!(droppable_positions(&chain, Domain::Audio), vec![2, 3]);
-        assert!(droppable_positions(&chain, Domain::Instrument).is_empty());
+        // ⛔⛔ **EVERY gap, because a second instrument is a SWAP.** This used
+        // to be empty, and that emptiness was the bug: the rack greyed out the
+        // whole track while `add_device` would have replaced.
+        assert_eq!(
+            droppable_positions(&chain, Domain::Instrument),
+            vec![0, 1, 2, 3]
+        );
     }
 
     #[test]
@@ -697,11 +800,22 @@ mod tests {
     fn every_chain_this_module_produces_is_valid() {
         // ⛔ The invariant `Project::apply` enforces, checked here so a refusal
         // is what a producer sees rather than a rejected operation.
-        let chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
+        //
+        // ⛔⛔ **DRIVEN THROUGH `add_device`, WHICH IS WHAT THE RACK CALLS.** It
+        // used to call `inserted`, and that is why it went green while the rack
+        // and the model disagreed about a second instrument: `inserted` is the
+        // insertion half only, so a gap that the rack lights and `add_device`
+        // turns into a *swap* was never exercised by this gate at all.
+        let mut track = Track::new(TrackKind::Midi, "Lead");
+        track.chain = chain_of(&[Domain::Note, Domain::Instrument, Domain::Audio]);
         for domain in [Domain::Note, Domain::Instrument, Domain::Audio] {
-            for index in droppable_positions(&chain, domain) {
-                let next = inserted(&chain, device(domain, "x"), index).expect("droppable");
-                assert!(next.is_valid(), "{domain:?} at {index}");
+            for index in droppable_positions(&track.chain, domain) {
+                let (_kind, edits) =
+                    add_device(&track, device(domain, "x"), index).expect("droppable");
+                let crate::op::Value::Track(after) = &edits[0].after else {
+                    panic!("a track edit");
+                };
+                assert!(after.chain.is_valid(), "{domain:?} at {index}");
             }
         }
     }

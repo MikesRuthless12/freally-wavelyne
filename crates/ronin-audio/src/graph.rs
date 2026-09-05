@@ -1090,6 +1090,11 @@ impl GraphBuilder {
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
+            // ⚠ No loop and four-four until the callback says otherwise — the
+            // same safe direction as `rolling`, and set from the same place.
+            loop_span: None,
+            time_sig: (4, 4),
+            seconds: 0.0,
             span_from: 0,
             span_to: 0,
             // ⚠ Cloned once, here, off the audio thread — see `add_curve`.
@@ -1298,6 +1303,12 @@ pub struct RenderPlan {
     /// fader moved mid-take rebuilds the plan, and a capture thrown away with it
     /// would lose the take up to that point.
     capture: Option<std::sync::Arc<crate::capture::NoteCapture>>,
+    /// ⛔ **The loop region in ticks**, or `None` when looping is off.
+    loop_span: Option<(u64, u64)>,
+    /// ⛔ **The meter at the playhead**, numerator over denominator.
+    time_sig: (u16, u16),
+    /// ⛔ **The playhead in seconds**, off the tempo map.
+    seconds: f64,
     /// ⛔ **Is the transport WRITING?** — TASK-089.
     ///
     /// ⚠ **Separate from `rolling`**, because a producer auditions with the
@@ -1463,6 +1474,16 @@ impl RenderPlan {
             // error in a field with no consumers is invisible until the first
             // device indexes a bar by it.
             playhead_ticks: self.span_from / crate::transport::SUBTICKS_PER_TICK,
+            // ⛔⛔ **THE REST OF THE TIMELINE, WHICH A HOSTED PLUGIN NEEDS.** A
+            // VST 3 or CLAP is handed a transport every block; before these
+            // three it was handed a hardcoded `4/4`, no loop and
+            // `recording: false` — while both formats **declared those fields
+            // valid**. A plugin that bar-syncs was wrong in 3/4 and a plugin
+            // that read the cycle got a zero-length loop marked good.
+            loop_span: self.loop_span,
+            time_sig: self.time_sig,
+            recording: self.writing,
+            position_seconds: self.seconds,
             // ⚠ The project's, so a device that syncs does not carry a second
             // constant — see `Context::ppq`.
             ppq: crate::transport::PPQ,
@@ -1638,6 +1659,29 @@ impl RenderPlan {
     /// ⚠ **Rolling is not RECORDING** — see [`Self::set_writing`].
     pub fn set_rolling(&mut self, rolling: bool) {
         self.rolling = rolling;
+    }
+
+    /// ⛔ **The loop region, in TICKS** — `None` when looping is switched off.
+    ///
+    /// ⚠ Pushed in per block beside [`Self::set_rolling`], from the transport
+    /// the callback is holding, so the two cannot drift.
+    pub fn set_loop_span(&mut self, span: Option<(u64, u64)>) {
+        self.loop_span = span;
+    }
+
+    /// ⛔ **The meter at the playhead.** Set per block for the same reason: a
+    /// session can change meter mid-song, and a plugin that bar-syncs has to be
+    /// told which bar it is actually in.
+    pub fn set_time_sig(&mut self, numerator: u16, denominator: u16) {
+        self.time_sig = (numerator, denominator);
+    }
+
+    /// ⛔ **The playhead in seconds**, computed by the transport's tempo map.
+    ///
+    /// ⚠ Pushed in rather than derived here, for the reason the whole group is:
+    /// the plan has no tempo map, and a second one would be a second answer.
+    pub fn set_seconds(&mut self, seconds: f64) {
+        self.seconds = seconds;
     }
 
     /// ⛔ **Where this block sits on the timeline, in SUBTICKS** — TASK-058.

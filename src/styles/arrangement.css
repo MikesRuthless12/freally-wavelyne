@@ -268,6 +268,34 @@
   border-inline-start: 3px solid currentcolor;
 }
 
+/* ⛔⛔ **THE KIND IN A WORD**, beside the name — owner, 2026-09-04.
+ *
+ * ⚠ **Sized so it cannot push the name out.** A 196 px header has about ten
+ * pixels spare, so this is the smallest readable step, `flex: none` so it never
+ * grows, and the name keeps the flexible half of the row. */
+.ronin-track-kindword {
+  flex: none;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* ⚠ **`--color-text-2`, not `--color-text-3`.** `tokens.css` says the 3 tier
+   * is "never combined with --text-micro" — it is the >=3:1 tier for large text
+   * and non-text UI, and this is small type a producer has to read. */
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ **MIDI is the one that changes what you may drop**, so it is the one that
+ * carries the accent — audio stays quiet. */
+.ronin-track-kindword[data-kind='midi'] {
+  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
 .ronin-track-kind[data-kind='group'] {
   border-inline-start-style: double;
   border-inline-start-width: 5px;

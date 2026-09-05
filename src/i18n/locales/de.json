@@ -65,6 +65,7 @@
     "categories": "Kategorien",
     "files": "Dateien",
     "forward": "Vorwärts",
+    "needsMidiLane": "Diese benötigen eine MIDI-Spur. Die ausgewählte Spur ist eine Audiospur.",
     "pitchModAny": "Beliebig",
     "pitchModLabel": "Tonhöhenmod.",
     "title": "Browser",

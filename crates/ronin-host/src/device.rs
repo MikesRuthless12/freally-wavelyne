@@ -558,6 +558,71 @@ pub struct TransportInfo {
     pub loop_end_beats: f64,
 }
 
+impl TransportInfo {
+    /// ⛔⛔ **HOW MANY BEATS TO A BAR AT THIS METER.**
+    ///
+    /// ⚠ A beat is a quarter note, so the denominator scales: 7/8 is three and a
+    /// half beats to the bar, not seven. ⚠ Zero or a nonsense meter answers
+    /// `None` rather than dividing — a bar of no beats is an infinite loop in
+    /// every bar calculation, and `Context::time_sig` is a bare tuple that has
+    /// not been through `TimeSignature::new`'s clamps.
+    #[must_use]
+    pub fn beats_per_bar(&self) -> Option<f64> {
+        if self.time_sig_numerator == 0 || self.time_sig_denominator == 0 {
+            return None;
+        }
+        Some(f64::from(self.time_sig_numerator) * 4.0 / f64::from(self.time_sig_denominator))
+    }
+
+    /// ⛔ **Where the bar containing the playhead started, in beats.**
+    ///
+    /// ⛔⛔ **HERE, NOT IN `vst3.rs`, BECAUSE CLAP NEEDS IT TOO.** It was written
+    /// against `ProcessContext::barPositionMusic` and wired into VST 3 only,
+    /// while `transport_event` a file away still sent `bar_start: 0.0` — the
+    /// same defect, in the sibling format, fixed for one of the two. A rule with
+    /// two formats to serve belongs beside the type they share.
+    #[must_use]
+    pub fn bar_start_beats(&self) -> f64 {
+        let Some(per_bar) = self.beats_per_bar() else {
+            return 0.0;
+        };
+        if !self.position_beats.is_finite() {
+            return 0.0;
+        }
+        (self.position_beats / per_bar).floor() * per_bar
+    }
+
+    /// ⛔ **Which bar the playhead is in**, counting from zero at the start.
+    #[must_use]
+    pub fn bar_number(&self) -> i32 {
+        let Some(per_bar) = self.beats_per_bar() else {
+            return 0;
+        };
+        if !self.position_beats.is_finite() {
+            return 0;
+        }
+        // ⚠ Saturating rather than wrapping: a nonsense position must not become
+        // a negative bar number a plugin then indexes with.
+        let bar = (self.position_beats / per_bar).floor();
+        if bar <= f64::from(i32::MIN) {
+            i32::MIN
+        } else if bar >= f64::from(i32::MAX) {
+            i32::MAX
+        } else {
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                bar as i32
+            }
+        }
+    }
+
+    /// Seconds per beat at this moment. ⚠ `None` at a nonsense tempo.
+    #[must_use]
+    pub fn seconds_per_beat(&self) -> Option<f64> {
+        (self.tempo.is_finite() && self.tempo > 0.0).then(|| 60.0 / self.tempo)
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // The process block
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1334,5 +1399,81 @@ mod tests {
         assert_eq!(PluginFormat::Clap.badge(), "CLAP");
         assert_eq!(PluginFormat::Clap.extension(), Some("clap"));
         assert_eq!(PluginFormat::Stock.extension(), None);
+    }
+}
+
+#[cfg(test)]
+mod transport_tests {
+    use super::TransportInfo;
+
+    fn at(beats: f64, numerator: u16, denominator: u16) -> TransportInfo {
+        TransportInfo {
+            playing: true,
+            recording: false,
+            looping: false,
+            position_beats: beats,
+            position_seconds: 0.0,
+            tempo: 120.0,
+            time_sig_numerator: numerator,
+            time_sig_denominator: denominator,
+            loop_start_beats: 0.0,
+            loop_end_beats: 0.0,
+        }
+    }
+
+    /// ⛔ **A bar does not always start at zero**, and `barPositionMusic` and
+    /// CLAP's `bar_start` both said it did.
+    ///
+    /// ⚠ In 7/8 a bar is three and a half beats, not seven — the denominator
+    /// scales, because a beat is a quarter note.
+    #[test]
+    fn the_bar_starts_where_the_meter_says_it_does() {
+        assert!(
+            (at(9.5, 4, 4).bar_start_beats() - 8.0).abs() < 1e-9,
+            "bar 3 of four-four"
+        );
+        assert!(
+            (at(4.0, 7, 8).bar_start_beats() - 3.5).abs() < 1e-9,
+            "bar 2 of seven-eight"
+        );
+        assert!(
+            (at(1.0, 4, 4).bar_start_beats() - 0.0).abs() < 1e-9,
+            "still in the first bar"
+        );
+    }
+
+    /// ⛔ **And the bar NUMBER counts with it**, which CLAP sends as an integer.
+    #[test]
+    fn the_bar_number_counts_from_zero() {
+        assert_eq!(at(0.0, 4, 4).bar_number(), 0);
+        assert_eq!(at(9.5, 4, 4).bar_number(), 2, "bar 3, counting from zero");
+        assert_eq!(at(4.0, 7, 8).bar_number(), 1);
+    }
+
+    /// ⛔⛔ **A METER OF NO BEATS IS AN INFINITE LOOP IN EVERY BAR SUM.**
+    ///
+    /// ⚠ `Context::time_sig` is a bare tuple that has never been through
+    /// `TimeSignature::new`'s clamps, so this end has to defend itself. A
+    /// non-finite position is the same class.
+    #[test]
+    fn a_nonsense_meter_answers_zero_rather_than_dividing() {
+        assert!(at(4.0, 0, 4).beats_per_bar().is_none());
+        assert!(at(4.0, 4, 0).beats_per_bar().is_none());
+        assert!((at(4.0, 0, 4).bar_start_beats() - 0.0).abs() < f64::EPSILON);
+        assert_eq!(at(4.0, 0, 4).bar_number(), 0);
+        assert!((at(f64::NAN, 4, 4).bar_start_beats() - 0.0).abs() < f64::EPSILON);
+        assert_eq!(at(f64::INFINITY, 4, 4).bar_number(), 0);
+    }
+
+    /// ⚠ Seconds per beat refuses a tempo that is not a tempo, rather than
+    /// dividing by it — CLAP multiplies the loop bounds by this.
+    #[test]
+    fn a_nonsense_tempo_has_no_seconds_per_beat() {
+        assert!(at(0.0, 4, 4).seconds_per_beat().is_some());
+        let mut stopped = at(0.0, 4, 4);
+        stopped.tempo = 0.0;
+        assert!(stopped.seconds_per_beat().is_none());
+        stopped.tempo = f64::NAN;
+        assert!(stopped.seconds_per_beat().is_none());
     }
 }

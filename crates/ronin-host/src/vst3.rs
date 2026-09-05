@@ -1785,11 +1785,28 @@ impl Device for Vst3Device {
         let mut context = ProcessContext {
             state: process_context_state(&block.transport),
             sampleRate: activation.sample_rate,
-            projectTimeSamples: self.project_samples,
+            // ⛔⛔ **THE PROJECT CLOCK FOLLOWS THE PLAYHEAD; THE CONTINUOUS ONE
+            // DOES NOT.** They are different fields on purpose and were the same
+            // free-running counter.
+            //
+            // ▶ `projectTimeSamples` is *"project time in samples"* — the
+            // sample-accurate twin of `projectTimeMusic`, and plenty of plugins
+            // prefer it. Counting `+= frames` made it agree with the playhead
+            // only until the first relocate, then disagree **for ever, by exactly
+            // the distance jumped**. Derived from the position, the two cannot
+            // drift because there is only one clock.
+            //
+            // ⚠ `continousTimeSamples` is the one that is *supposed* to run on
+            // through a locate and a loop — so it keeps the counter, which is
+            // what that counter was always right for.
+            #[allow(clippy::cast_possible_truncation)]
+            projectTimeSamples: (block.transport.position_seconds * activation.sample_rate) as i64,
             systemTime: 0,
             continousTimeSamples: self.project_samples,
             projectTimeMusic: block.transport.position_beats,
-            barPositionMusic: 0.0,
+            // ⚠ Where THIS bar started, not the top of the song. A plugin that
+            // syncs to bars was told every bar begins at zero.
+            barPositionMusic: block.transport.bar_start_beats(),
             cycleStartMusic: block.transport.loop_start_beats,
             cycleEndMusic: block.transport.loop_end_beats,
             tempo: block.transport.tempo,
@@ -2009,8 +2026,7 @@ fn process_context_state(transport: &crate::device::TransportInfo) -> uint32 {
     let mut state = as_uint32(
         ProcessContext_::StatesAndFlags_::kProjectTimeMusicValid
             | ProcessContext_::StatesAndFlags_::kTempoValid
-            | ProcessContext_::StatesAndFlags_::kTimeSigValid
-            | ProcessContext_::StatesAndFlags_::kCycleValid,
+            | ProcessContext_::StatesAndFlags_::kTimeSigValid,
     );
     if transport.playing {
         state |= as_uint32(ProcessContext_::StatesAndFlags_::kPlaying);
@@ -2020,6 +2036,13 @@ fn process_context_state(transport: &crate::device::TransportInfo) -> uint32 {
     }
     if transport.looping {
         state |= as_uint32(ProcessContext_::StatesAndFlags_::kCycleActive);
+    }
+    // ⛔⛔ **`kCycleValid` MEANS THE CYCLE FIELDS CAN BE TRUSTED**, and it was
+    // set unconditionally over a hardcoded `0.0 .. 0.0`. A plugin that read the
+    // cycle bounds was handed a zero-length loop and told it was good. It flies
+    // only when there is a loop to describe.
+    if transport.looping {
+        state |= as_uint32(ProcessContext_::StatesAndFlags_::kCycleValid);
     }
     state
 }
@@ -2144,6 +2167,45 @@ mod tests {
         assert_eq!(uid.len(), 32);
         assert!(uid.ends_with("FF"), "{uid}");
         assert!(uid.starts_with("000102"), "{uid}");
+    }
+
+    /// ⛔⛔ **`kCycleValid` FLIES ONLY WHEN THERE IS A CYCLE.**
+    ///
+    /// ⚠ It was in the unconditional block, over a hardcoded `0.0 .. 0.0`: the
+    /// plugin was told the loop fields could be trusted and handed a zero-length
+    /// loop. A flag that is always set carries no information at all.
+    #[test]
+    fn the_cycle_is_only_declared_valid_when_there_is_one() {
+        let stopped = crate::device::TransportInfo {
+            playing: false,
+            recording: false,
+            looping: false,
+            position_beats: 0.0,
+            position_seconds: 0.0,
+            tempo: 120.0,
+            time_sig_numerator: 4,
+            time_sig_denominator: 4,
+            loop_start_beats: 0.0,
+            loop_end_beats: 0.0,
+        };
+        assert_eq!(
+            process_context_state(&stopped)
+                & as_uint32(ProcessContext_::StatesAndFlags_::kCycleValid),
+            0,
+            "no loop, so the cycle fields are not to be trusted"
+        );
+        let looping = crate::device::TransportInfo {
+            looping: true,
+            loop_start_beats: 2.0,
+            loop_end_beats: 6.0,
+            ..stopped
+        };
+        assert_ne!(
+            process_context_state(&looping)
+                & as_uint32(ProcessContext_::StatesAndFlags_::kCycleValid),
+            0,
+            "there is a loop, and now the fields mean something"
+        );
     }
 
     #[test]

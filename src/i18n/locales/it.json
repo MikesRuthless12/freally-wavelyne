@@ -65,6 +65,7 @@
     "categories": "Categorie",
     "files": "File",
     "forward": "Avanti",
+    "needsMidiLane": "Questi richiedono una traccia MIDI. La traccia selezionata è audio.",
     "pitchModAny": "Qualsiasi",
     "pitchModLabel": "Mod. di intonazione",
     "title": "Browser",

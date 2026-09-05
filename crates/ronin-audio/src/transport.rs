@@ -1323,14 +1323,21 @@ impl Transport {
         }
     }
 
+    /// ⛔⛔ **THE LOOP THAT IS LIVE RIGHT NOW**, or `None`.
+    ///
+    /// ⚠ **`enabled` is not the whole question.** A count-in never loops, and
+    /// anything that answers *"are we looping"* has to say so — a hosted plugin
+    /// told `IS_LOOP_ACTIVE` during a count-in is told something the transport
+    /// itself does not believe.
+    #[must_use]
+    pub fn active_loop(&self) -> Option<LoopRegion> {
+        self.loop_region
+            .filter(|region| region.enabled && self.state != State::CountingIn)
+    }
+
     /// The loop end, if the playhead is inside an enabled region.
     fn loop_boundary(&self) -> Option<u64> {
-        let region = self.loop_region?;
-        if !region.enabled || self.state == State::CountingIn {
-            // ⛔ A count-in never loops. Wrapping during the count would put the
-            // take's first frame somewhere nobody asked for.
-            return None;
-        }
+        let region = self.active_loop()?;
         let start = region.start.saturating_mul(SUBTICKS_PER_TICK);
         let end = region.end.saturating_mul(SUBTICKS_PER_TICK);
         if self.position >= start && self.position < end {
@@ -1597,6 +1604,39 @@ mod tests {
         // a dropout.
         let covered: usize = timeline.spans().iter().map(|span| span.frames).sum();
         assert_eq!(covered, 2048);
+    }
+
+    /// ⛔⛔ **A COUNT-IN NEVER LOOPS, AND ANYTHING THAT ASKS MUST BE TOLD SO.**
+    ///
+    /// ▶ `loop_boundary` has always known this. What did not was the code that
+    /// hands a hosted plugin its transport: it asked
+    /// `loop_region().filter(|r| r.enabled)` — the same question minus this arm
+    /// — so during a count-in a VST 3 got `kCycleActive` and a CLAP got
+    /// `IS_LOOP_ACTIVE` while the transport was deliberately not looping.
+    ///
+    /// ⚠ `active_loop` is now the one answer, and `loop_boundary` reads it too.
+    #[test]
+    fn a_count_in_is_not_looping_however_enabled_the_loop_is() {
+        let mut transport = Transport::new(RATE);
+        transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: 16,
+            enabled: true,
+        }));
+        transport.play();
+        assert!(
+            transport.active_loop().is_some(),
+            "rolling with an enabled loop IS looping"
+        );
+
+        transport.stop();
+        transport.set_count_in(CountIn::bars(1));
+        transport.record();
+        assert_eq!(transport.state(), State::CountingIn, "the count-in started");
+        assert!(
+            transport.active_loop().is_none(),
+            "a count-in never loops, so nothing may be told that it does"
+        );
     }
 
     #[test]

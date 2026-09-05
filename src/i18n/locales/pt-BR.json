@@ -65,6 +65,7 @@
     "categories": "Categorias",
     "files": "Arquivos",
     "forward": "Avançar",
+    "needsMidiLane": "Estes precisam de uma faixa MIDI. A faixa selecionada é de áudio.",
     "pitchModAny": "Qualquer",
     "pitchModLabel": "Mod. de afinação",
     "title": "Navegador",

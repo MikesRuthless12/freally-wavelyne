@@ -18,6 +18,7 @@ import type { BrowseListing } from '../bindings/BrowseListing';
 import type { DeviceRow } from '../bindings/DeviceRow';
 import type { Home } from '../bindings/Home';
 import { callBackend } from '../lib/backend';
+import { useMixer } from './seam';
 import {
   atCategories,
   canGoBack as navCanGoBack,
@@ -89,10 +90,43 @@ export async function refreshHome(): Promise<void> {
   useBrowser.setState({ home: home ?? HOME });
 }
 
+/**
+ * ⛔⛔ **WHICH LANE IS SELECTED, AS ITS KIND** — or `null` for none.
+ *
+ * ▶ Owner, 2026-09-04: *"it just depends on which lane is selected"*. The
+ * backend filters the hosted plugins by this; see `chain::fits_track_kind`,
+ * which is the same function the device rack refuses a drop with.
+ *
+ * ⚠ **Read at call time, not subscribed to.** A store read inside a fetch is
+ * not a re-render dependency — the reload on selection change is the browser
+ * component's job, and doing it here as well would fetch twice.
+ */
+export const laneOf = (store: {
+  readonly strips: readonly { readonly trackId: string | null; readonly kind: string }[];
+  readonly selected: string | null;
+}): string | null => {
+  if (store.selected === null) return null;
+  return store.strips.find((strip) => strip.trackId === store.selected)?.kind ?? null;
+};
+
+/**
+ * ⛔ **The selected lane's kind**, read at call time.
+ *
+ * ⚠ **A store read inside a fetch is not a re-render dependency** — reloading
+ * when the selection changes is the browser component's job, and doing it here
+ * as well would fetch twice.
+ */
+export function laneOfSelection(): string | null {
+  return laneOf(useMixer.getState());
+}
+
 /** Load whatever a view shows, without touching the history. */
 async function load(view: View): Promise<void> {
   if (view.kind === 'place') {
-    const devices = await callBackend<DeviceRow[]>('browser_place', { place: view.place });
+    const devices = await callBackend<DeviceRow[]>('browser_place', {
+      place: view.place,
+      lane: laneOfSelection(),
+    });
     useBrowser.setState({ devices: devices ?? [], listing: EMPTY_LISTING });
     return;
   }
@@ -227,4 +261,15 @@ export function resetBrowserForTest(): void {
     listing: EMPTY_LISTING,
     history: initialHistory(),
   });
+}
+
+/**
+ * ⛔ **Re-read where the browser already is.**
+ *
+ * ⚠ **Not `go`**, which would push a history entry: selecting a different lane
+ * is not navigation, and a producer clicking through tracks must not have to
+ * press Back once per click to get out of the browser.
+ */
+export async function reloadWhereWeAre(): Promise<void> {
+  await load(viewOf(useBrowser.getState()));
 }

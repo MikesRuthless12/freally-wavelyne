@@ -1441,7 +1441,23 @@ fn browser_home(
     // the scanner's answer alone. ▶ `DrumPacks` was already special-cased here
     // for exactly the same reason — *"the packs count themselves"* — and
     // `Plugins` was left at whatever the registry said, which is always nothing.
-    let installed = ronin_app::preview::plugin_rows(&plugins.scan.index().plugins).len();
+    // ⚠ **`None`, so the count is what is INSTALLED and not what fits the
+    // selected lane.** The number beside *Plugins* answers *"how many do I
+    // have"*; the list inside answers *"which can go here"*. Passing the lane
+    // would make the count stale the moment a producer clicked another track,
+    // because the home screen is not re-read on selection.
+    // ⚠ **Counted, not built.** This was `plugin_rows(index()..).len()`, which
+    // constructs Ronin's whole roster and then a `DeviceRow` per hosted plugin
+    // and a full sort, to read one number off the end and drop all of it — on
+    // the UI thread, on every read of the home screen. `scanned()` is the
+    // machine's plugins alone, which is exactly what "installed" means here.
+    let installed = plugins
+        .scan
+        .scanned()
+        .plugins
+        .iter()
+        .filter(|found| found.descriptor.format != ronin_host::device::PluginFormat::Stock)
+        .count();
     for row in &mut home.places {
         if row.place == ronin_app::preview::Place::Plugins {
             row.count = u32::try_from(installed).unwrap_or(u32::MAX);
@@ -1489,11 +1505,22 @@ fn export_options() -> ronin_app::exporting::Options {
 #[tauri::command]
 fn browser_place(
     place: ronin_app::preview::Place,
+    // ⛔⛔ **WHICH LANE IS SELECTED, OR NOTHING.**
+    //
+    // ▶ Owner, 2026-09-04: *"it just depends on which lane is selected"*.
+    // ⚠ **A parameter rather than something the backend looks up**, because a
+    // selection is not a property of the project — `state/across.ts` says so and
+    // the `.ronin` file does not carry one. The page owns it, so the page sends
+    // it.
+    lane: Option<ronin_project::track::TrackKind>,
     plugins: tauri::State<'_, Plugins>,
 ) -> Vec<ronin_app::preview::DeviceRow> {
     if place == ronin_app::preview::Place::Plugins {
-        return ronin_app::preview::plugin_rows(&plugins.scan.index().plugins);
+        return ronin_app::preview::plugin_rows(&plugins.scan.index().plugins, lane);
     }
+    // ⚠ **Ronin's own are never filtered out**, only reported as a mismatch —
+    // owner: *"you do not have to have the audio effects not show up if you have
+    // a MIDI track selected, i just wanted that for 'VST's/CLAP plugins"*.
     ronin_app::preview::devices_in(place)
 }
 

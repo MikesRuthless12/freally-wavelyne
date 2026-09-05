@@ -361,7 +361,20 @@ pub fn describe_one(
             })
         }
     };
-    let mut child = Command::new(&binary)
+    let mut command = Command::new(&binary);
+    // ⛔⛔ **NO CONSOLE, AND THIS IS THE ONE THAT SHOWS.** `sandbox.rs` got this
+    // flag first, but a sandbox is spawned once per plugin the producer OPENS —
+    // this is spawned once per plugin they OWN. A first scan of a real library is
+    // dozens of console windows flashing past.
+    //
+    // ▶ Owner, 2026-09-04: *"no terminal windows should open when i rescan or do
+    // the first scanning of my plugins"*.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(crate::CREATE_NO_WINDOW);
+    }
+    let mut child = command
         // ⚠ A working directory of its own, exactly as a real sandbox gets.
         .current_dir(std::env::temp_dir())
         .arg("--describe")
@@ -477,11 +490,27 @@ pub fn parse_description(text: &str, path: &Path) -> Result<Vec<DeviceDescriptor
 ///
 /// ⚠ `progress` is called on this thread, before each candidate. It must not do
 /// work — post a message and return.
+///
+/// ⛔⛔ **`found` IS CALLED THE MOMENT A PLUGIN IS KNOWN**, not at the end.
+///
+/// ▶ Owner, 2026-09-04: *"the plugins should load into the list as they're
+/// found not all after"*. The whole `PluginIndex` used to be handed back once,
+/// on return, so a producer with a real library watched a progress bar crawl
+/// for minutes over an empty list and then got everything at once.
+///
+/// ⚠ **One plugin at a time, by reference.** The obvious shape — handing the
+/// partial index to `progress` — clones a growing `Vec` once per candidate,
+/// which is quadratic over a scan: six hundred plugins is a hundred and eighty
+/// thousand descriptor clones to deliver six hundred facts. This is `O(1)` each.
+///
+/// ⚠ It runs on the scan thread like `progress`, and has the same duty: take
+/// the value and return.
 pub fn scan(
     folders: &[PathBuf],
     previous: &PluginIndex,
     timeout: Duration,
     mut progress: impl FnMut(ScanProgress),
+    mut found: impl FnMut(&ScannedPlugin),
 ) -> PluginIndex {
     let candidates = candidates(folders);
     let total = u32::try_from(candidates.len()).unwrap_or(u32::MAX);
@@ -536,19 +565,26 @@ pub fn scan(
         };
 
         if let Some(hits) = cached.get(&key) {
-            index
-                .plugins
-                .extend(hits.iter().map(|plugin| (*plugin).clone()));
+            // ⚠ **Announced too**, and this is the branch that makes a rescan
+            // feel instant: an unchanged plugin never opens a process, so these
+            // arrive as fast as the disk can be walked.
+            for plugin in hits {
+                let plugin = (*plugin).clone();
+                found(&plugin);
+                index.plugins.push(plugin);
+            }
             continue;
         }
 
         match describe_one(candidate, timeout) {
-            Ok(found) => {
-                for descriptor in found {
-                    index.plugins.push(ScannedPlugin {
+            Ok(described) => {
+                for descriptor in described {
+                    let plugin = ScannedPlugin {
                         descriptor,
                         key: key.clone(),
-                    });
+                    };
+                    found(&plugin);
+                    index.plugins.push(plugin);
                 }
                 // ⚠ A file that loads clears whatever it had earned. An update
                 // that fixed the crash must not stay blocked.
@@ -854,6 +890,7 @@ mod tests {
             // ⚠ Short: neither file is a plugin, so both fail fast.
             Duration::from_secs(10),
             |progress| seen.push(progress),
+            |_| {},
         );
 
         assert!(
@@ -880,6 +917,89 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+    /// ⛔⛔ **A PLUGIN IS ANNOUNCED THE MOMENT IT IS KNOWN, NOT AT THE END.**
+    ///
+    /// ▶ Owner, 2026-09-04: *"the plugins should load into the list as they're
+    /// found not all after"*.
+    ///
+    /// ⚠ **The assertion is the INTERLEAVING, not the count.** Announcing all of
+    /// them in a loop after the walk delivers exactly the same plugins and is
+    /// exactly the bug — so this checks that each one arrives *between* the
+    /// candidate that produced it and the next candidate being opened.
+    ///
+    /// ⚠ Order-agnostic about which file comes first, because that is the
+    /// directory walk's business and not this gate's.
+    #[test]
+    fn a_plugin_is_announced_the_moment_it_is_known_and_not_at_the_end() {
+        let root = std::env::temp_dir().join("ronin-scan-streams");
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).expect("makes it");
+        let alpha = root.join("Alpha.clap");
+        let beta = root.join("Beta.clap");
+        std::fs::write(&alpha, b"not a plugin").expect("writes");
+        std::fs::write(&beta, b"not a plugin").expect("writes");
+
+        // ⚠ **Both are cache hits**, so neither opens a process: this gate is
+        // about *when* a plugin is handed over, and spawning two sandboxes to
+        // find that out would make it slow and flaky for no extra coverage.
+        let previous = PluginIndex {
+            plugins: vec![
+                ScannedPlugin {
+                    descriptor: descriptor("Alpha", "com.example.alpha"),
+                    key: CacheKey::read(&alpha).expect("a key"),
+                },
+                ScannedPlugin {
+                    descriptor: descriptor("Beta", "com.example.beta"),
+                    key: CacheKey::read(&beta).expect("a key"),
+                },
+            ],
+            blocked: Vec::new(),
+        };
+
+        // ⚠ **A `RefCell`, because two `FnMut` closures cannot both borrow one
+        // `Vec` mutably** — and the whole point of this gate is that the two
+        // callbacks write into a single ordered record.
+        let timeline: std::cell::RefCell<Vec<String>> = std::cell::RefCell::new(Vec::new());
+        let index = scan(
+            std::slice::from_ref(&root),
+            &previous,
+            Duration::from_secs(10),
+            |progress| {
+                if !progress.current.is_empty() {
+                    timeline
+                        .borrow_mut()
+                        .push(format!("opening {}", progress.current));
+                }
+            },
+            |plugin| {
+                timeline
+                    .borrow_mut()
+                    .push(format!("found {}", plugin.descriptor.identity.name));
+            },
+        );
+
+        assert_eq!(
+            index.plugins.len(),
+            2,
+            "both came back: {:?}",
+            index.plugins
+        );
+        let timeline = timeline.into_inner();
+        assert_eq!(timeline.len(), 4, "{timeline:?}");
+        for (position, entry) in timeline.iter().enumerate() {
+            let expected = if position % 2 == 0 {
+                "opening "
+            } else {
+                "found "
+            };
+            assert!(
+                entry.starts_with(expected),
+                "step {position} should start with {expected:?}: {timeline:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn a_blocked_file_is_not_opened_again() {
         let root = std::env::temp_dir().join("ronin-scan-blocked");
@@ -897,6 +1017,7 @@ mod tests {
             std::slice::from_ref(&root),
             &previous,
             Duration::from_secs(10),
+            |_| {},
             |_| {},
         );
         assert_eq!(

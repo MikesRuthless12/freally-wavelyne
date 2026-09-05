@@ -301,28 +301,7 @@ impl ForeignDevice for HostedVoice {
             outputs: &mut outputs,
             events_in: &scratch.events_in,
             events_out: &mut scratch.events_out,
-            transport: TransportInfo {
-                playing: context.rolling,
-                recording: false,
-                looping: false,
-                // ⚠ Ticks to beats through the project's own `ppq`, never a
-                // constant: a session at 960 ppq and one at 480 must put a
-                // tempo-synced delay in the same place.
-                position_beats: if context.ppq == 0 {
-                    0.0
-                } else {
-                    #[allow(clippy::cast_precision_loss)]
-                    {
-                        context.playhead_ticks as f64 / f64::from(context.ppq)
-                    }
-                },
-                position_seconds: 0.0,
-                tempo: context.tempo_bpm,
-                time_sig_numerator: 4,
-                time_sig_denominator: 4,
-                loop_start_beats: 0.0,
-                loop_end_beats: 0.0,
-            },
+            transport: transport_from(&context),
         };
 
         // ⛔ **`with`, so a UI thread loading a plugin cannot stall the audio
@@ -412,8 +391,130 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
     }
 }
 
+/// ⛔⛔ **THE TRANSPORT A HOSTED PLUGIN IS HANDED, FROM RONIN'S OWN.**
+///
+/// ▶ Owner, 2026-09-04: *"does the playahead on VST3's & CLAP's match my DAW's
+/// playahead?"* — the beat position always did. Five fields beside it did not:
+/// `position_seconds` was `0.0` while CLAP was told `HAS_SECONDS_TIMELINE`, the
+/// loop was `0.0 .. 0.0` while VST 3 declared `kCycleValid` **unconditionally**,
+/// the meter was hardcoded `4/4`, and `recording` was hardcoded `false`.
+///
+/// ⚠ **Lifted out of the audio callback so it can be gated.** It was ten lines
+/// of struct literal inside a closure inside `process`, which is why nothing
+/// ever checked it.
+fn transport_from(context: &ronin_dsp::device::Context<'_>) -> TransportInfo {
+    // ⚠ **One tick-to-beat conversion, used by three fields.** They were three
+    // separate expressions and two of them were the constant `0.0`.
+    #[allow(clippy::cast_precision_loss)]
+    let to_beats = |ticks: u64| {
+        if context.ppq == 0 {
+            0.0
+        } else {
+            ticks as f64 / f64::from(context.ppq)
+        }
+    };
+    let beats = to_beats(context.playhead_ticks);
+    let loop_beats = context
+        .loop_span
+        .map(|(start, end)| (to_beats(start), to_beats(end)));
+    // ⚠ One destructure rather than three: `is_some` plus two `map_or`s over
+    // the same `Option` is the same match written out three times.
+    let (loop_start_beats, loop_end_beats) = loop_beats.unwrap_or((0.0, 0.0));
+    TransportInfo {
+        playing: context.rolling,
+        recording: context.recording,
+        looping: context.loop_span.is_some(),
+        position_beats: beats,
+        // ⛔⛔ **THE TEMPO MAP'S ANSWER, NOT THIS FUNCTION'S.**
+        //
+        // ⚠ It was `beats * 60 / tempo_bpm`, which is only right while the tempo
+        // is constant — a map with two points or a ramp makes it disagree with
+        // the seconds the producer is reading off the transport, and CLAP is told
+        // `HAS_SECONDS_TIMELINE`. `Context::position_seconds` comes from
+        // `Transport::seconds()`, which is the one clock.
+        position_seconds: context.position_seconds,
+        tempo: context.tempo_bpm,
+        time_sig_numerator: context.time_sig.0,
+        time_sig_denominator: context.time_sig.1,
+        // ⚠ Ticks to beats through the project's own `ppq`, exactly as the
+        // playhead is — the loop and the position have to be in one unit or a
+        // plugin's loop lands somewhere the producer's does not.
+        loop_start_beats,
+        loop_end_beats,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+
+    /// ⛔⛔ **EVERY FIELD OF THE TRANSPORT, AGAINST A SESSION THAT IS NOT THE
+    /// DEFAULT ONE.**
+    ///
+    /// ▶ Owner: *"does the playahead on VST3's & CLAP's match my DAW's
+    /// playahead?"* ⚠ **Deliberately 7/8, looping, recording and not at zero** —
+    /// a 4/4 session stopped at the top of the song passes with every one of the
+    /// five hardcoded values still in place, which is exactly why nothing caught
+    /// them.
+    #[test]
+    fn the_transport_a_plugin_gets_is_the_one_the_producer_sees() {
+        let context = ronin_dsp::device::Context {
+            tempo_bpm: 140.0,
+            // ⚠ Two bars of 7/8 at 960 ppq: 7 eighths is 3.5 beats, so 3360 ticks.
+            playhead_ticks: 3360,
+            ppq: 960,
+            rolling: true,
+            recording: true,
+            loop_span: Some((1920, 5760)),
+            time_sig: (7, 8),
+            // ⛔⛔ **DELIBERATELY NOT `beats * 60 / tempo`.** 3.5 beats at 140 bpm
+            // would be 1.5 s; the tempo map says 9.0 because the session ramps.
+            // If this comes back as 1.5, somebody has reintroduced the second
+            // seconds clock that CLAP was being told to trust.
+            position_seconds: 9.0,
+            ..ronin_dsp::device::Context::default()
+        };
+        let transport = super::transport_from(&context);
+
+        assert!(transport.playing);
+        assert!(transport.recording, "the producer is recording");
+        assert!(transport.looping, "and looping");
+        assert!(
+            (transport.position_beats - 3.5).abs() < 1e-9,
+            "{}",
+            transport.position_beats
+        );
+        // ⛔⛔ **THE TEMPO MAP'S ANSWER, PASSED THROUGH UNTOUCHED.**
+        //
+        // ⚠ It was `0.0`, then briefly `beats * 60 / tempo` — which is right only
+        // while the tempo is constant and disagrees with the seconds the producer
+        // reads the moment the map ramps. The value itself is
+        // `Transport::seconds()`'s job and is gated in `ronin-audio`; what this
+        // asserts is that nothing here recomputes it.
+        assert!(
+            (transport.position_seconds - 9.0).abs() < 1e-9,
+            "expected the map's 9.0, got {} — a second clock is back",
+            transport.position_seconds
+        );
+        assert!((transport.tempo - 140.0).abs() < 1e-9);
+        assert_eq!(
+            (transport.time_sig_numerator, transport.time_sig_denominator),
+            (7, 8),
+            "the meter was hardcoded 4/4"
+        );
+        // ⛔ The loop, in the SAME unit as the playhead.
+        assert!((transport.loop_start_beats - 2.0).abs() < 1e-9);
+        assert!((transport.loop_end_beats - 6.0).abs() < 1e-9);
+    }
+
+    /// ⚠ **And no loop means no loop**, rather than a zero-length one that the
+    /// format flags then declare valid.
+    #[test]
+    fn a_session_with_no_loop_says_so_rather_than_sending_zero_to_zero() {
+        let transport = super::transport_from(&ronin_dsp::device::Context::default());
+        assert!(!transport.looping);
+        assert!((transport.loop_start_beats - 0.0).abs() < f64::EPSILON);
+        assert!((transport.loop_end_beats - 0.0).abs() < f64::EPSILON);
+    }
     use std::fs;
 
     use ronin_audio::rack::ForeignDevice;

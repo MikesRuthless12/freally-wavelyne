@@ -65,6 +65,7 @@
     "categories": "Категории",
     "files": "Файлы",
     "forward": "Вперёд",
+    "needsMidiLane": "Для них нужен MIDI-трек. Выбранный трек — аудио.",
     "pitchModAny": "Любой",
     "pitchModLabel": "Мод. высоты",
     "title": "Браузер",

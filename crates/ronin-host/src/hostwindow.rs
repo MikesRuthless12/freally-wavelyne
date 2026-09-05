@@ -34,7 +34,7 @@
 // this file.
 #![allow(unsafe_code)]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
@@ -107,6 +107,25 @@ unsafe extern "system" fn procedure(
     unsafe { DefWindowProcW(window, message, w_param, l_param) }
 }
 
+/// ⛔⛔ **THE NAME A PRODUCER SHOULD READ ON THE TITLE BAR.**
+///
+/// ▶ **Some plugins name themselves twice.** `Soundlab 8BIT/1 - Soundlab 8BIT`
+/// and `Freally MIDI Master/1 - Freally MIDI Master` are the plugin's own
+/// sub-class naming leaking into a window caption, and what a producer wants
+/// there is the product's name.
+///
+/// ⛔ **The caption for a plugin window** — one call, so the window and every
+/// list that names the same plugin cannot disagree.
+///
+/// ⚠ **The rule lives on `PluginIdentity`**, not here: this module is behind
+/// `#![cfg(all(windows, feature = "hosting"))]`, and a presentation rule kept in
+/// a Windows-only file collapsed the caption while the browser row beside it
+/// stayed doubled.
+#[must_use]
+pub fn display_title(name: &str) -> String {
+    ronin_project::track::PluginIdentity::collapse_repeat(name)
+}
+
 /// ⛔⛔ **A TOP-LEVEL WINDOW THIS PROCESS OWNS.**
 ///
 /// ⚠ **Not a child of anything.** That is the whole point: the plugin's view
@@ -114,6 +133,16 @@ unsafe extern "system" fn procedure(
 /// stops answering cannot take the DAW's input queue with it.
 pub struct PluginWindow {
     handle: HWND,
+    /// ⛔⛔ **THE LAST SIZE A PLUGIN ACTUALLY ASKED FOR.**
+    ///
+    /// ▶ **Reopening used to shrink the window.** The sandbox shows the window
+    /// before handing it to the plugin — a CLAP will not attach to a hidden one —
+    /// and that first `show` carried a placeholder size. On a REopen the window
+    /// already existed at the right size and the placeholder shrank it; if the
+    /// plugin then reported nothing back, it stayed shrunk. ⚠ Owner, 2026-09-04:
+    /// *"when i first open it, it opens fine, but when i exit out of it and open
+    /// it again using the UI card it opens small again"*.
+    remembered: Cell<Option<(i32, i32)>>,
 }
 
 impl PluginWindow {
@@ -128,7 +157,10 @@ impl PluginWindow {
         let instance: HINSTANCE = unsafe { GetModuleHandleW(None) }.ok()?.into();
         ensure_class(instance);
 
-        let wide: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
+        let wide: Vec<u16> = display_title(title)
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
         // SAFETY: a registered class, a NUL-terminated title, no parent.
         let handle = unsafe {
             CreateWindowExW(
@@ -150,7 +182,40 @@ impl PluginWindow {
             )
         }
         .ok()?;
-        Some(Self { handle })
+
+        // ⛔⛔ **NO ICON, RATHER THAN THE BLANK DEFAULT.**
+        //
+        // ▶ A class with no `hIcon` gets Windows' generic one, which reads as
+        // *"this application forgot its icon"* rather than as a deliberate plain
+        // window. ⚠ `WS_EX_DLGMODALFRAME` is the documented way to have none at
+        // all — the frame has to be told it changed for the title bar to redraw
+        // without it, which is what `SWP_FRAMECHANGED` is for.
+        //
+        // ⚠ Owner, 2026-09-04: *"remove the icon from the actual plugin window so
+        // that it doesn't look like there is no icon associated with it"*.
+        unsafe {
+            use windows::Win32::UI::WindowsAndMessaging::{
+                GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, SWP_FRAMECHANGED, SWP_NOMOVE,
+                SWP_NOSIZE, SWP_NOZORDER, WS_EX_DLGMODALFRAME,
+            };
+            let style = GetWindowLongPtrW(handle, GWL_EXSTYLE);
+            #[allow(clippy::cast_possible_wrap)]
+            SetWindowLongPtrW(handle, GWL_EXSTYLE, style | WS_EX_DLGMODALFRAME.0 as isize);
+            let _ = windows::Win32::UI::WindowsAndMessaging::SetWindowPos(
+                handle,
+                None,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED,
+            );
+        }
+
+        Some(Self {
+            handle,
+            remembered: Cell::new(None),
+        })
     }
 
     /// The handle a plugin attaches its view to.
@@ -179,7 +244,22 @@ impl PluginWindow {
             AdjustWindowRectEx, SetWindowPos, SWP_NOMOVE, SWP_NOZORDER, WINDOW_EX_STYLE,
         };
 
-        let wide: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
+        // ⛔⛔ **A SIZE THE PLUGIN DID NOT GIVE US IS NOT A SIZE.**
+        //
+        // ▶ A plugin that answers `(0, 0)` — or a placeholder passed before it
+        // has been asked — must not shrink a window that is already right. The
+        // last real answer wins, and only a real answer replaces it.
+        let (width, height) = match (width > 0 && height > 0, self.remembered.get()) {
+            (true, _) => {
+                self.remembered.set(Some((width, height)));
+                (width, height)
+            }
+            (false, Some(last)) => last,
+            (false, None) => (width.max(480), height.max(320)),
+        };
+
+        let shown = display_title(title);
+        let wide: Vec<u16> = shown.encode_utf16().chain(std::iter::once(0)).collect();
         let mut wanted = RECT {
             left: 0,
             top: 0,

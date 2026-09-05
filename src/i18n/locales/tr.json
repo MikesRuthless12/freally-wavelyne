@@ -65,6 +65,7 @@
     "categories": "Kategoriler",
     "files": "Dosyalar",
     "forward": "İleri",
+    "needsMidiLane": "Bunlar bir MIDI kanalı gerektirir. Seçili kanal bir ses kanalı.",
     "pitchModAny": "Herhangi",
     "pitchModLabel": "Perde modül.",
     "title": "Tarayıcı",

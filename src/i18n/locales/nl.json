@@ -65,6 +65,7 @@
     "categories": "Categorieën",
     "files": "Bestanden",
     "forward": "Vooruit",
+    "needsMidiLane": "Deze hebben een MIDI-track nodig. De geselecteerde track is audio.",
     "pitchModAny": "Alle",
     "pitchModLabel": "Toonhoogtemod.",
     "title": "Browser",

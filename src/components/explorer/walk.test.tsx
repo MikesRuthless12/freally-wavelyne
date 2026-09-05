@@ -45,7 +45,7 @@ const { callBackend } = await import('../../lib/backend');
 const FOLDER = 'C:\\Samples';
 
 const HOME: Home = {
-  places: [{ place: 'instruments', labelKey: 'places.instruments', count: 0 }],
+  places: [{ place: 'instruments', labelKey: 'places.instruments', count: 0, needsNotes: true }],
   roots: [{ name: 'Samples', path: FOLDER, available: true }],
   kits: [],
 };

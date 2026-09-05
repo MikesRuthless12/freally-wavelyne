@@ -324,7 +324,11 @@ impl Sandboxed {
                     // ⚠ At a placeholder size: the plugin has not been asked how
                     // big it wants to be yet, and `show` below corrects it the
                     // moment it says.
-                    window.show(640, 400, &name);
+                    // ⚠ **`0, 0` means "whatever you already are".** On a first
+                    // open the window falls back to a sane default; on a REopen
+                    // it keeps the size the plugin last asked for, instead of
+                    // being shrunk to a placeholder every single time.
+                    window.show(0, 0, &name);
                     window.handle()
                 }
                 None => return failed("the sandbox could not make a window for the editor"),

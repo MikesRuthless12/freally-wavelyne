@@ -53,6 +53,18 @@ macro_rules! trace_editor {
     };
 }
 
+/// ⛔ **`CREATE_NO_WINDOW`, from `winbase.h`** — the flag that keeps a console
+/// from appearing behind a spawned child.
+///
+/// ⚠ **One constant, because two child processes need it**: the sandbox that
+/// hosts a plugin (once per plugin the producer OPENS) and the scanner that
+/// describes one (once per plugin they OWN). It was declared byte-identically in
+/// both files, each commenting that it matched the other.
+///
+/// ⚠ Spelled out rather than pulling the `windows` crate in for one integer.
+#[cfg(windows)]
+pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 #[cfg(feature = "hosting")]
 pub mod clap;
 pub mod device;

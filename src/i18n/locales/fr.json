@@ -65,6 +65,7 @@
     "categories": "Catégories",
     "files": "Fichiers",
     "forward": "Avancer",
+    "needsMidiLane": "Ceux-ci nécessitent une piste MIDI. La piste sélectionnée est audio.",
     "pitchModAny": "N'importe",
     "pitchModLabel": "Mod. de hauteur",
     "title": "Navigateur",

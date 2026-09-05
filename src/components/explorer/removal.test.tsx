@@ -48,11 +48,11 @@ const SPLICE = 'C:\\Users\\mike\\Splice';
 
 const HOME: Home = {
   places: [
-    { place: 'instruments', labelKey: 'places.instruments', count: 14 },
-    { place: 'drumPacks', labelKey: 'places.drumPacks', count: 11 },
-    { place: 'audioEffects', labelKey: 'places.audioEffects', count: 45 },
-    { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16 },
-    { place: 'plugins', labelKey: 'places.plugins', count: 3 },
+    { place: 'instruments', labelKey: 'places.instruments', count: 14, needsNotes: true },
+    { place: 'drumPacks', labelKey: 'places.drumPacks', count: 11, needsNotes: false },
+    { place: 'audioEffects', labelKey: 'places.audioEffects', count: 45, needsNotes: false },
+    { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16, needsNotes: true },
+    { place: 'plugins', labelKey: 'places.plugins', count: 3, needsNotes: false },
   ],
   roots: [
     // ⚠ An unplugged external drive, and a folder that is there.

@@ -65,6 +65,7 @@
     "categories": "카테고리",
     "files": "파일",
     "forward": "앞으로",
+    "needsMidiLane": "이들은 MIDI 트랙이 필요합니다. 선택된 트랙은 오디오입니다.",
     "pitchModAny": "전체",
     "pitchModLabel": "피치 변조",
     "title": "브라우저",

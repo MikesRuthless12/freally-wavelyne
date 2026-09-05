@@ -45,6 +45,18 @@ import { clampTrackHeight, hexOf } from './layout';
  * project is still readable on somebody else's display. A free picker is how a
  * producer chooses a colour that is invisible in the light theme.
  */
+/**
+ * ⚠ **The catalogue key for a kind**, as a lookup rather than an interpolated
+ * key: `ArrangementTrack.kind` is a plain `string` over the wire, so a template
+ * would build `mixer.kind.<anything>` and render the key itself when the roster
+ * grows a fourth kind. The fallback is what an unknown kind shows instead.
+ */
+const KIND_LABEL: Record<string, 'mixer.kind.audio' | 'mixer.kind.midi' | 'mixer.kind.group'> = {
+  audio: 'mixer.kind.audio',
+  midi: 'mixer.kind.midi',
+  group: 'mixer.kind.group',
+};
+
 const COLOURS = [
   0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
   0x0078_8296,
@@ -157,6 +169,22 @@ export function TrackHeader({
               {track.name}
             </span>
           )}
+
+          {/* ⛔⛔ **THE KIND, IN A WORD, NOT ONLY A SILHOUETTE.**
+          ▶ Owner, 2026-09-04: *"there needs to be a way to tell in the
+          'Arrangement View' if a track is a MIDI or Audio track as well, you
+          cannot just have 'Vocal', 'Drums', etc. it has to be labeled as either
+          MIDI or audio so you know exactly what effects you can use"*.
+          ⚠ **The shape was already there and was not enough.** The badge on the
+          left edge is a 12 px glyph behind `aria-hidden`, so it said nothing to a
+          screen reader and nothing to a producer who had not learnt it — and the
+          question it has to answer is a concrete one: *which effects can I put
+          here*. ⚠ The words are `mixer.kind.*`, which the mixer already shows and
+          all eighteen catalogues already carry, so this adds no key and cannot
+          drift from what the strip says about the same track. */}
+          <span className="ronin-track-kindword" data-kind={track.kind}>
+            {t(KIND_LABEL[track.kind] ?? 'mixer.kind.audio')}
+          </span>
 
           {/* ⚠ The generator badge. A MIDI track with no instrument makes no sound,
           and this is the difference a producer needs to see before they wonder

@@ -22,6 +22,8 @@ import {
   goBack,
   goForward,
   refreshHome,
+  laneOf,
+  reloadWhereWeAre,
   useBrowser,
 } from '../../state/browser';
 import type { BrowseEntry } from '../../bindings/BrowseEntry';
@@ -149,11 +151,91 @@ export function Browser() {
   // ⚠ **Filtered in a memo, not inside the selector.** A selector that builds a
   // new array on every call returns a different reference each time, and
   // zustand compares by reference — that is a re-render on every store read.
-  const scanned = useMemo(
-    () => (allPlugins ?? []).filter((plugin) => plugin.descriptor.format !== 'stock'),
-    [allPlugins],
-  );
+  //
+  // ⛔⛔ **AND THE BACKEND DECIDES WHICH ONES, NOT THIS FILE.**
+  //
+  // ▶ Owner, 2026-09-04: *"if a lane cannot use certain VST's because it's a
+  // MIDI plugin, then that should not be in the list"*, and *"it just depends on
+  // which lane is selected"*.
+  //
+  // ⛔⛔ **`browser_place` WAS ALREADY BEING FETCHED FOR THIS PLACE AND THROWN
+  // AWAY.** `load()` calls it for every place view and puts the answer in
+  // `devices`; this branch rendered its own list off the plugins store instead,
+  // re-spelling `format !== 'stock'` in a second language. So the round trip
+  // happened, the rows arrived, and nothing looked at them — which is why a
+  // filter added to `plugin_rows` would have changed nothing on screen.
+  //
+  // ⚠ **`devices` chooses, `scanned` draws.** The row needs the format badge and
+  // the vendor column, which `DeviceRow` does not carry; rather than widen the
+  // binding, the backend's list is used for *which* and the store's for *what to
+  // show*. One rule, in Rust, where `chain::fits_track_kind` already lives.
+  const scanned = useMemo(() => {
+    const allowed = new Set(devices.map((row) => row.typeId));
+    return (allPlugins ?? []).filter((plugin) => allowed.has(plugin.descriptor.identity.uid));
+  }, [allPlugins, devices]);
   const track = useMixer((store) => store.selected);
+  /**
+   * ⛔⛔ **WHAT KIND OF LANE IS SELECTED** — `'audio'`, `'midi'`, or `null`.
+   *
+   * ⚠ **A primitive out of the selector, not the strip.** zustand compares by
+   * reference, so returning the strip object would re-render this panel on every
+   * meter tick; a string cannot.
+   */
+  //
+  // ⚠ **`laneOf`, the same function `laneOfSelection` uses for the fetch.** It
+  // was written out here as well, so the lane this page draws a notice for and
+  // the lane it asks the backend to filter by were two implementations that
+  // could drift — and drifting means silently sending the wrong `lane`.
+  const lane = useMixer(laneOf);
+
+  /**
+   * ⛔⛔ **CHANGING LANE RE-READS THE LIST.**
+   *
+   * ▶ Owner, 2026-09-04: *"it just depends on which lane is selected"*. The
+   * backend filters by the lane, so a producer clicking from an audio track to a
+   * MIDI one has to see the instruments come back.
+   *
+   * ⚠ **A ref, not a `view` dependency.** Navigating already loads; adding the
+   * view here would fetch the same place twice on every click. And the first run
+   * is skipped, because the list has just been loaded by whatever got us here.
+   */
+  const laneWas = useRef(lane);
+  useEffect(() => {
+    if (laneWas.current === lane) return;
+    laneWas.current = lane;
+    // ⚠ **Only a place is filtered by the lane.** `reloadWhereWeAre` re-runs
+    // whatever the current view is, and for a folder that is `preview_browse` —
+    // a **synchronous** command doing `read_dir` on the UI thread. Clicking
+    // between tracks while a sample folder is open would re-walk it off disk for
+    // byte-identical results.
+    if (view.kind !== 'place') return;
+    void reloadWhereWeAre();
+  }, [lane, view.kind]);
+
+  /**
+   * ⛔⛔ **A PLUGIN FOUND MID-SCAN HAS TO REACH THIS LIST.**
+   *
+   * ▶ Owner: *"the plugins should load into the list as they're found not all
+   * after"*. The scanner streams into the plugins store, which is polled while a
+   * scan runs — but **which** plugins this list draws is decided by `devices`,
+   * fetched by `browser_place` on navigation only.
+   *
+   * ⛔⛔ **So without this the streaming had no path to the one list a producer
+   * is looking at.** The plugin entered the store, was absent from `allowed`,
+   * and was not drawn until the next navigation. ⚠ Found by review, not by a
+   * gate: every test seeded the store *before* rendering, so the two were never
+   * out of step.
+   *
+   * ⚠ Keyed on the COUNT, so a poll that finds nothing new costs nothing.
+   */
+  const foundCount = allPlugins?.length ?? 0;
+  const countWas = useRef(foundCount);
+  useEffect(() => {
+    if (countWas.current === foundCount) return;
+    countWas.current = foundCount;
+    if (view.kind !== 'place' || view.place !== 'plugins') return;
+    void reloadWhereWeAre();
+  }, [foundCount, view]);
   const cards = useRack((store) => store.view.cards);
 
   useEffect(() => {
@@ -564,6 +646,23 @@ export function Browser() {
         )
       ) : view.kind === 'place' ? (
         <>
+          {/* ⛔⛔ **A LANE THAT CANNOT USE THESE SAYS SO, RATHER THAN EMPTYING.**
+
+              ▶ Owner, 2026-09-04: *"if you click on MIDI Effects when you have an
+              Audio track selected, then it should say so somewhere"*, and
+              explicitly **not** by hiding — *"you do not have to have the audio
+              effects not show up if you have a MIDI track selected, i just wanted
+              that for 'VST's/CLAP plugins"*.
+
+              ⚠ **`needsNotes` comes off the place row**, which Rust fills from
+              `Place::needs_notes`. The browser does not decide what a category
+              holds; it reports it. */}
+          {lane === 'audio' &&
+          (home.places.find((row) => row.place === view.place)?.needsNotes ?? false) ? (
+            <p className="ronin-browser-wrong-lane" data-testid="browser-wrong-lane">
+              {t('browser.needsMidiLane')}
+            </p>
+          ) : null}
           {/* ⛔⛔ **THE PITCH-MOD PILL — A FILTER, NEVER A FOLDER.**
 
               ▶ Owner, 2026-09-02: *"i also want to ensure that this app actually

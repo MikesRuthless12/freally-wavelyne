@@ -65,6 +65,7 @@
     "categories": "الفئات",
     "files": "الملفات",
     "forward": "تقدّم",
+    "needsMidiLane": "تحتاج هذه إلى مسار MIDI. المسار المحدد صوتي.",
     "pitchModAny": "الكل",
     "pitchModLabel": "تعديل الطبقة",
     "title": "المتصفح",

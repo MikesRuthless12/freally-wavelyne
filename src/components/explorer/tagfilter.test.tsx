@@ -33,7 +33,7 @@ vi.mock('../../lib/backend', () => ({
 const { callBackend } = await import('../../lib/backend');
 
 const HOME: Home = {
-  places: [{ place: 'instruments', labelKey: 'places.instruments', count: 5 }],
+  places: [{ place: 'instruments', labelKey: 'places.instruments', count: 5, needsNotes: true }],
   roots: [],
   kits: [],
 };

@@ -65,6 +65,7 @@
     "categories": "Categorías",
     "files": "Archivos",
     "forward": "Adelante",
+    "needsMidiLane": "Estos necesitan una pista MIDI. La pista seleccionada es de audio.",
     "pitchModAny": "Cualquiera",
     "pitchModLabel": "Mod. de tono",
     "title": "Navegador",

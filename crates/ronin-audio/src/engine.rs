@@ -446,6 +446,28 @@ pub fn render_block(
         // ring with notes belonging to no take. ⚠ Set beside `set_rolling`, from
         // the same `transport.state()`, so the two cannot drift.
         plan.set_writing(transport.state().is_writing());
+        // ⛔⛔ **AND THE LOOP AND THE METER**, because a hosted plugin is handed
+        // both every block and was being handed constants. ⚠ Set here, beside
+        // the other two, from the same `transport` — there is exactly one place
+        // that may have an opinion about what the transport is doing.
+        // ⚠ **`active_loop`, not `loop_region().filter(enabled)`** — the transport
+        // already owns the whole question, count-in included, and `loop_boundary`
+        // asks it the same way. Spelling the predicate again here is how a plugin
+        // came to be told `IS_LOOP_ACTIVE` during a count-in that never loops.
+        plan.set_loop_span(
+            transport
+                .active_loop()
+                .map(|region| (region.start, region.end)),
+        );
+        // ⚠ **`tick()` and `seconds()`, which the transport already has.** The
+        // division by `SUBTICKS_PER_TICK` is `Transport::tick`, and beats-to-
+        // seconds is the tempo MAP's job — not one block's bpm.
+        plan.set_seconds(transport.seconds());
+        let signature = transport.signatures().at(transport.tick());
+        plan.set_time_sig(
+            u16::from(signature.numerator),
+            u16::from(signature.denominator),
+        );
     }
 
     // ⛔ **The metronome switch reaches the transport here and nowhere else.**

@@ -65,6 +65,7 @@
     "categories": "Danh mục",
     "files": "Tệp",
     "forward": "Tiến",
+    "needsMidiLane": "Những thứ này cần một track MIDI. Track đang chọn là audio.",
     "pitchModAny": "Bất kỳ",
     "pitchModLabel": "Điều chế cao độ",
     "title": "Trình duyệt",

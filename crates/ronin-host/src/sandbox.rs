@@ -566,10 +566,7 @@ impl Sandbox {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
-            /// `CREATE_NO_WINDOW`, from `winbase.h`. Spelled out rather than
-            /// pulling the `windows` crate into this file for one integer.
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            command.creation_flags(CREATE_NO_WINDOW);
+            command.creation_flags(crate::CREATE_NO_WINDOW);
         }
         let mut child = command
             .current_dir(working)

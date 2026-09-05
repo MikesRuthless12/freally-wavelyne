@@ -65,6 +65,7 @@
     "categories": "カテゴリー",
     "files": "ファイル",
     "forward": "進む",
+    "needsMidiLane": "これらには MIDI トラックが必要です。選択中のトラックはオーディオです。",
     "pitchModAny": "すべて",
     "pitchModLabel": "ピッチ変調",
     "title": "ブラウザー",

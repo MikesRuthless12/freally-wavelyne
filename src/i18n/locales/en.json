@@ -65,6 +65,7 @@
     "categories": "Categories",
     "files": "Files",
     "forward": "Forward",
+    "needsMidiLane": "These need a MIDI lane. The selected lane is Audio.",
     "pitchModAny": "Any",
     "pitchModLabel": "Pitch mod",
     "title": "Browser",

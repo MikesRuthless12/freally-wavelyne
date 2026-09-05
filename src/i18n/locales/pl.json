@@ -65,6 +65,7 @@
     "categories": "Kategorie",
     "files": "Pliki",
     "forward": "Dalej",
+    "needsMidiLane": "Te wymagają ścieżki MIDI. Wybrana ścieżka to audio.",
     "pitchModAny": "Dowolny",
     "pitchModLabel": "Modulacja wysokości",
     "title": "Przeglądarka",
