@@ -454,15 +454,21 @@ pub fn render_block(
         // already owns the whole question, count-in included, and `loop_boundary`
         // asks it the same way. Spelling the predicate again here is how a plugin
         // came to be told `IS_LOOP_ACTIVE` during a count-in that never loops.
+        let live_loop = transport.active_loop();
         plan.set_loop_span(
-            transport
-                .active_loop()
-                .map(|region| (region.start, region.end)),
+            live_loop.map(|region| (region.start, region.end)),
+            // ⚠ **The map's answer for both ends**, not `beats × 60 / bpm`.
+            live_loop.map(|region| {
+                (
+                    transport.tempo().seconds_at(region.start),
+                    transport.tempo().seconds_at(region.end),
+                )
+            }),
         );
-        // ⚠ **`tick()` and `seconds()`, which the transport already has.** The
-        // division by `SUBTICKS_PER_TICK` is `Transport::tick`, and beats-to-
-        // seconds is the tempo MAP's job — not one block's bpm.
-        plan.set_seconds(transport.seconds());
+        // ⚠ **The meter is per BLOCK and that is fine** — it is a property of
+        // where the bar is, and no plugin reads it sample-accurately. ⛔ The
+        // playhead in SECONDS is not: it is set per span, beside `set_span`,
+        // because the two have to describe the same moment. See below.
         let signature = transport.signatures().at(transport.tick());
         plan.set_time_sig(
             u16::from(signature.numerator),
@@ -501,11 +507,28 @@ pub fn render_block(
                 span.start_subtick,
                 ends.get(at).copied().unwrap_or(span.start_subtick),
             );
-            // ⛔ **And the tempo the devices sync to** — Phase 7. `Relay`'s
-            // sync control reads this rather than a number a producer typed
-            // twice, so a tempo change moves the delay without anybody
-            // touching the device.
-            plan.set_tempo(transport.tempo().bpm_at(span.start_subtick));
+            // ⛔⛔ **TICKS. `bpm_at` AND `seconds_at` BOTH TAKE TICKS.**
+            //
+            // ⛔ `set_tempo` was handed `span.start_subtick` raw — **65 536× too
+            // large** — so `index_at` binary-searched past every tempo point and
+            // returned the **last** one in the map from the first block onward.
+            // Every synced device and every hosted plugin was told the end of
+            // the tempo map from the downbeat. ⚠ Invisible in the single-point
+            // map every test uses, and `subticks_per_sample` three hundred lines
+            // away has divided correctly all along.
+            let tick = span.start_subtick / crate::transport::SUBTICKS_PER_TICK;
+            plan.set_tempo(transport.tempo().bpm_at(tick));
+            // ⛔⛔ **AND THE SECONDS, HERE, NOT ONCE PER BLOCK.**
+            //
+            // ⛔ It was set from `transport.seconds()` before `advance`, while
+            // `playhead_ticks` comes from `span_from` — so on a block that WRAPS
+            // a loop, span 1 got the loop start in ticks and the block start in
+            // seconds. A plugin was handed `projectTimeMusic` at bar 5 beside a
+            // `projectTimeSamples` at bar 9, **once per loop repetition**: the
+            // exact "sample clock disagrees with the music clock by the distance
+            // jumped" defect this whole thread exists to remove, reintroduced by
+            // setting it at the wrong granularity.
+            plan.set_seconds(transport.tempo().seconds_at(tick));
         }
         let start = span.start_frame * output_channels as usize;
         let end = start + span.frames * output_channels as usize;
@@ -1353,6 +1376,55 @@ mod tests {
                 output[index]
             );
         }
+    }
+
+    /// ⛔⛔ **THE TEMPO A DEVICE IS TOLD IS THE TEMPO AT THE PLAYHEAD.**
+    ///
+    /// ⛔ `set_tempo` was handed `span.start_subtick` while `TempoMap::bpm_at`
+    /// takes **ticks** — 65 536× too large, so `index_at` searched past every
+    /// point and returned the **last** tempo in the map from the very first
+    /// block. Every synced device and every hosted plugin was told the end of the
+    /// map from the downbeat.
+    ///
+    /// ⚠ **A two-point map is what makes this visible.** With one tempo point
+    /// the wrong index and the right index return the same number, which is why
+    /// every existing test passed through it.
+    #[test]
+    fn the_tempo_at_the_playhead_is_the_one_the_devices_are_told() {
+        let mut harness = harness();
+        let mut tempo = crate::transport::TempoMap::new(90.0);
+        // ⚠ Bar 5 at 960 ppq: far enough that no block in this test reaches it.
+        tempo.set(crate::transport::TempoPoint {
+            tick: u64::from(crate::transport::PPQ) * 16,
+            bpm: 140.0,
+            curve: crate::transport::TempoCurve::Instant,
+        });
+        harness.transport.set_tempo(tempo);
+
+        // ⛔⛔ **THE PLAYHEAD MUST NOT BE AT ZERO, OR THIS GATE PROVES NOTHING.**
+        //
+        // ⚠ At subtick 0 the wrong unit and the right one are the same number,
+        // so the first draft of this test passed the mutation it was written to
+        // catch. Two beats in, `bpm_at(1920)` is 90 and `bpm_at(1920 × 65536)`
+        // searches past the whole map and answers 140 — which is the defect.
+        harness.controls.locate(SUBTICKS_PER_QUARTER * 2);
+        harness.controls.play();
+        block(&mut harness, 64);
+
+        let plan = harness.audio.current().expect("a plan");
+        assert!(
+            (plan.tempo_bpm() - 90.0).abs() < 1e-9,
+            "the playhead is at the top of the song, where the tempo is 90 — got {}",
+            plan.tempo_bpm()
+        );
+        // ⛔ **And the seconds agree with it.** A few blocks in, the playhead is
+        // still a fraction of a second from the start; the end of the map would
+        // put it somewhere else entirely.
+        assert!(
+            plan.seconds() < 2.0,
+            "two beats at 90 bpm is 1.33 s, not the end of the map — got {}",
+            plan.seconds()
+        );
     }
 
     #[test]

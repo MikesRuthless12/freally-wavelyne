@@ -529,12 +529,12 @@ fn transport_event(transport: &crate::device::TransportInfo) -> TransportEvent {
         // bar claimed to start at the top of the song. ⚠ The bar maths is
         // `TransportInfo`'s, not this file's — VST 3 asks the same question and
         // the two answers must not be able to differ.
-        loop_start_seconds: SecondsTime::from_float(
-            transport.loop_start_beats * transport.seconds_per_beat().unwrap_or(0.0),
-        ),
-        loop_end_seconds: SecondsTime::from_float(
-            transport.loop_end_beats * transport.seconds_per_beat().unwrap_or(0.0),
-        ),
+        // ⚠ **Off the tempo map, like `song_pos_seconds` beside them.** They
+        // were `beats * seconds_per_beat`, which is a second clock: with a map of
+        // two points the loop in seconds and the position in seconds disagreed
+        // inside one event, both flagged valid by `HAS_SECONDS_TIMELINE`.
+        loop_start_seconds: SecondsTime::from_float(transport.loop_start_seconds),
+        loop_end_seconds: SecondsTime::from_float(transport.loop_end_seconds),
         bar_start: BeatTime::from_float(transport.bar_start_beats()),
         bar_number: transport.bar_number(),
         time_signature_numerator: transport.time_sig_numerator,
@@ -1052,6 +1052,8 @@ mod tests {
             time_sig_denominator: 4,
             loop_start_beats: 0.0,
             loop_end_beats: 16.0,
+            loop_start_seconds: 0.0,
+            loop_end_seconds: 0.0,
         });
         assert!(event.flags.contains(TransportFlags::IS_PLAYING));
         assert!(event.flags.contains(TransportFlags::IS_RECORDING));

@@ -954,6 +954,7 @@
     "noEngine": "Ronin n’exécute pas son moteur audio, il n’y a donc rien à analyser.",
     "noTrack": "Sélectionnez d’abord une piste.",
     "none": "Aucun module trouvé pour l’instant. Vérifiez les dossiers dans les Réglages, puis relancez l’analyse.",
+    "noneForLane": "Aucun de vos plugins ne convient à cette piste. Une piste audio n'accepte ni instruments ni effets MIDI — sélectionnez une piste MIDI pour les voir.",
     "paths": "Où Ronin cherche les modules",
     "pathsHelp": "Les dossiers standard peuvent être désactivés mais pas modifiés. Ajoutez jusqu’à cinq dossiers à vous.",
     "progress": "Examen de {{name}} — {{done}} sur {{total}}",

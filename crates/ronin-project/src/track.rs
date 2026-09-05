@@ -98,6 +98,28 @@ impl DeviceChain {
     }
 }
 
+/// ⛔ **Does `rest` say `name` again, as a whole name rather than a prefix?**
+///
+/// ⚠ `Bassline` contains `Bass` and is not `Bass` said twice. The occurrence has
+/// to sit on a boundary at both ends — start/end of the string, or a character
+/// that is not alphanumeric.
+fn says_it_again(rest: &str, name: &str) -> bool {
+    rest.match_indices(name).any(|(at, _)| {
+        let before_ok = at == 0
+            || !rest[..at]
+                .chars()
+                .next_back()
+                .is_some_and(char::is_alphanumeric);
+        let after = at + name.len();
+        let after_ok = after == rest.len()
+            || !rest[after..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric);
+        before_ok && after_ok
+    })
+}
+
 impl PluginIdentity {
     /// ⛔⛔ **THE NAME TO SHOW, WITH A REPEATED ONE COLLAPSED.**
     ///
@@ -132,14 +154,26 @@ impl PluginIdentity {
     /// building an identity and so the sandbox can apply it to a caption.
     #[must_use]
     pub fn collapse_repeat(name: &str) -> String {
-        let Some((head, rest)) = name.split_once('/') else {
-            return name.to_owned();
-        };
-        let head = head.trim();
-        // ⚠ **Anywhere after the slash**, not only after a ` - `: the separator
-        // is the vendor's business and varies, while the repeat is the signal.
-        if !head.is_empty() && rest.contains(head) {
-            return head.to_owned();
+        // ⛔⛔ **FROM THE RIGHTMOST SLASH, AND THE REPEAT MUST BE A WHOLE NAME.**
+        //
+        // ⛔ The first draft did `split_once('/')` — the LEFTMOST slash — and then
+        // asked only whether the tail `contains` the head. It was wrong twice,
+        // and both are exactly the case the owner warned about:
+        //
+        // - `Mid/Side EQ/1 - Mid/Side EQ` → head `Mid`, and `Side EQ/1 - Mid/Side
+        //   EQ` does contain `Mid`, so it answered **`Mid`**. Taking the rightmost
+        //   slash gives the longest candidate, which is the real name.
+        // - `Bass/Bassline` → head `Bass`, and `Bassline` contains `Bass`, so it
+        //   answered **`Bass`** and truncated a genuine two-part name. A repeat
+        //   has to be the whole name again, not the start of a longer word.
+        for (index, _) in name.rmatch_indices('/') {
+            let head = name[..index].trim();
+            if head.is_empty() {
+                continue;
+            }
+            if says_it_again(&name[index + 1..], head) {
+                return head.to_owned();
+            }
         }
         name.to_owned()
     }
@@ -605,9 +639,30 @@ mod tests {
             "Filter/Delay",
             "Mid/Side Compressor",
             "A/B - Something Else",
+            // ⛔⛔ **THE THREE THE FIRST DRAFT GOT WRONG**, all found by review
+            // rather than by this test — which had picked exactly the inputs
+            // that dodge the defect. A prefix is not a repeat.
+            "Bass/Bassline",
+            "Comp/Compressor",
+            "Filter/FilterBank",
         ] {
-            assert_eq!(PluginIdentity::collapse_repeat(name), name);
+            assert_eq!(PluginIdentity::collapse_repeat(name), name, "{name}");
         }
+    }
+
+    /// ⛔⛔ **A NAME THAT CONTAINS A SLASH *AND* REPEATS ITSELF.**
+    ///
+    /// ▶ The owner's constraint was *"some VST's might have a `/` in their
+    /// name"*, and this is where the two rules meet: the head has to be taken
+    /// from the **rightmost** slash, or `Mid/Side EQ/1 - Mid/Side EQ` collapses
+    /// to `Mid`.
+    #[test]
+    fn a_slashed_name_that_repeats_keeps_all_of_itself() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Mid/Side EQ/1 - Mid/Side EQ"),
+            "Mid/Side EQ"
+        );
+        assert_eq!(PluginIdentity::collapse_repeat("A/B/1 - A/B"), "A/B");
     }
 
     /// ⚠ An ordinary name passes through untouched.

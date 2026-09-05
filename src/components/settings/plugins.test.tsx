@@ -379,6 +379,68 @@ describe('the plugins tab', () => {
     expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
   });
 
+  /**
+   * ⛔⛔ **THE ROW SHOWS THE NAME THE BACKEND SENT, NOT THE RAW DESCRIPTOR.**
+   *
+   * ▶ `plugin_rows` sets `name` to `PluginIdentity::display_name()`, which
+   * collapses `Soundlab 8BIT/1 - Soundlab 8BIT` to `Soundlab 8BIT`. The browser
+   * rendered `plugin.descriptor.identity.name` instead, so the row showed the
+   * doubled name while the window that opened from it showed the collapsed one
+   * — exactly the *"cannot match the window to the row"* symptom the collapse
+   * was added to remove.
+   *
+   * ⚠ **The rule itself is NOT re-implemented here.** This overrides the
+   * backend's answer with a value that is deliberately unlike the descriptor's,
+   * so the only way to pass is to render what the backend said. The rule has
+   * five gates of its own in `ronin-project`.
+   */
+  it('⛔ draws the name the backend sent, not the raw descriptor name', async () => {
+    show(
+      state({
+        index: {
+          plugins: [
+            {
+              descriptor: {
+                identity: {
+                  uid: 'com.soundlab.8bit',
+                  name: 'Soundlab 8BIT/1 - Soundlab 8BIT',
+                  vendor: 'Soundlab',
+                  version: '1',
+                },
+                format: 'vst3' as const,
+                path: 'D:/Plugins/8BIT.vst3',
+                domain: 'audio' as const,
+                hasEditor: true,
+                whatItIs: '',
+              },
+              key: { path: 'D:/Plugins/8BIT.vst3', modified: 1, size: 1 },
+            },
+          ],
+          blocked: [],
+        },
+      }),
+    );
+    // ⚠ After `show`, because `show` fills this from the fixture.
+    scannedRows = [
+      {
+        typeId: 'com.soundlab.8bit',
+        name: 'Soundlab 8BIT',
+        whatItIs: 'Soundlab · vst3',
+        canHear: false,
+        needsSample: false,
+        pitchMod: false,
+        family: '',
+        roles: [],
+      },
+    ];
+
+    render(<ExplorerPanel />);
+    await openPlugins();
+    const row = await screen.findByTestId('plugin-com.soundlab.8bit');
+    expect(row).toHaveTextContent('Soundlab 8BIT');
+    expect(row.textContent ?? '').not.toContain('/1 - ');
+  });
+
   it('is honest when nothing has been found yet', async () => {
     show(state());
     render(<ExplorerPanel />);

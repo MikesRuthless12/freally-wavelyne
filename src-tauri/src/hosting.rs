@@ -420,6 +420,7 @@ fn transport_from(context: &ronin_dsp::device::Context<'_>) -> TransportInfo {
     // ⚠ One destructure rather than three: `is_some` plus two `map_or`s over
     // the same `Option` is the same match written out three times.
     let (loop_start_beats, loop_end_beats) = loop_beats.unwrap_or((0.0, 0.0));
+    let loop_seconds = context.loop_seconds.unwrap_or((0.0, 0.0));
     TransportInfo {
         playing: context.rolling,
         recording: context.recording,
@@ -441,6 +442,11 @@ fn transport_from(context: &ronin_dsp::device::Context<'_>) -> TransportInfo {
         // plugin's loop lands somewhere the producer's does not.
         loop_start_beats,
         loop_end_beats,
+        // ⚠ The tempo map's answer, carried from the engine — never
+        // `beats * 60 / tempo`, which is right only at a constant tempo while
+        // CLAP is told `HAS_SECONDS_TIMELINE` over exactly these two fields.
+        loop_start_seconds: loop_seconds.0,
+        loop_end_seconds: loop_seconds.1,
     }
 }
 

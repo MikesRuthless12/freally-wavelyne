@@ -665,6 +665,14 @@ pub struct Context<'a> {
     /// more than one point or a ramp between them — while CLAP is told
     /// `HAS_SECONDS_TIMELINE` and believes it.
     pub position_seconds: f64,
+    /// ⛔⛔ **THE LOOP IN SECONDS, ALSO FROM THE TEMPO MAP.**
+    ///
+    /// ⚠ **Carried rather than derived from [`Self::loop_span`] and the tempo.**
+    /// `beats * 60 / tempo` is right only while the tempo is constant, and CLAP
+    /// declares `HAS_SECONDS_TIMELINE` over these fields — so with a two-point
+    /// map the loop in seconds disagreed with the position in seconds sitting
+    /// beside it in the same event. Same unit, same source, no second clock.
+    pub loop_seconds: Option<(f64, f64)>,
 }
 
 impl Default for Context<'_> {
@@ -685,6 +693,7 @@ impl Default for Context<'_> {
             time_sig: (4, 4),
             recording: false,
             position_seconds: 0.0,
+            loop_seconds: None,
         }
     }
 }

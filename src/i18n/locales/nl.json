@@ -954,6 +954,7 @@
     "noEngine": "Ronin draait zijn audiomotor niet, dus er valt niets te doorzoeken.",
     "noTrack": "Selecteer eerst een spoor.",
     "none": "Nog geen plug-ins gevonden. Controleer de mappen in Instellingen en doorzoek opnieuw.",
+    "noneForLane": "Geen van je plug-ins past bij deze track. Een audiotrack kan geen instrumenten of MIDI-effecten bevatten — selecteer een MIDI-track om ze te zien.",
     "paths": "Waar Ronin naar plug-ins zoekt",
     "pathsHelp": "De standaardmappen kun je uitzetten maar niet wijzigen. Voeg maximaal vijf eigen mappen toe.",
     "progress": "Bekijkt {{name}} — {{done}} van {{total}}",

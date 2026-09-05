@@ -170,8 +170,26 @@ export function Browser() {
   // binding, the backend's list is used for *which* and the store's for *what to
   // show*. One rule, in Rust, where `chain::fits_track_kind` already lives.
   const scanned = useMemo(() => {
-    const allowed = new Set(devices.map((row) => row.typeId));
-    return (allPlugins ?? []).filter((plugin) => allowed.has(plugin.descriptor.identity.uid));
+    // ⛔⛔ **THE BACKEND'S ROWS DRIVE THE LIST; THE STORE ONLY DRESSES IT.**
+    //
+    // ⚠ **It used to be the other way round**, and two things the backend had
+    // already computed were thrown away: `plugin_rows` sorts by lowercased name
+    // and sets `name` to `PluginIdentity::display_name()` — the **collapsed**
+    // name — while the list iterated the store in directory-walk order and
+    // printed the raw one. So `Soundlab 8BIT/1 - Soundlab 8BIT` was drawn in
+    // full in the browser and collapsed on the window that opened from it, which
+    // is the *"cannot match the window to the row"* symptom the collapse exists
+    // to remove.
+    //
+    // ⚠ The descriptor is still needed for the format badge and the vendor,
+    // which `DeviceRow` does not carry.
+    const byUid = new Map(
+      (allPlugins ?? []).map((plugin) => [plugin.descriptor.identity.uid, plugin]),
+    );
+    return devices.flatMap((row) => {
+      const found = byUid.get(row.typeId);
+      return found === undefined ? [] : [{ row, descriptor: found.descriptor }];
+    });
   }, [allPlugins, devices]);
   const track = useMixer((store) => store.selected);
   /**
@@ -199,7 +217,18 @@ export function Browser() {
    * view here would fetch the same place twice on every click. And the first run
    * is skipped, because the list has just been loaded by whatever got us here.
    */
-  const laneWas = useRef(lane);
+  //
+  // ⛔⛔ **`undefined` TO START, SO THE FIRST RUN ALWAYS FIRES.**
+  //
+  // ⚠ It was `useRef(lane)`, which skipped the first run on the reasoning that
+  // *"the list has just been loaded by whatever got us here"*. That holds for a
+  // navigation and **not for a remount**: `useBrowser.devices` is module-level
+  // zustand state that survives unmounting, the ref is not. Switching the region
+  // panel to the Mixer and back genuinely unmounts this component, so a producer
+  // who changed track in between came back to the previous lane's list — an
+  // audio lane showing instrument plugins, which is the thing this exists to
+  // prevent. One extra fetch on mount is the price.
+  const laneWas = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (laneWas.current === lane) return;
     laneWas.current = lane;
@@ -600,43 +629,56 @@ export function Browser() {
            about what is installed is how a browser disagrees with itself. */
         scanned.length === 0 ? (
           /* ⚠ **"Nothing found yet" belongs where the list is**, which is
-             now inside this place rather than at the top of the panel. */
+             now inside this place rather than at the top of the panel.
+
+             ⛔⛔ **AND IT MUST NOT SAY "RESCAN" WHEN A RESCAN CANNOT HELP.** A
+             producer whose library is all instruments, with an audio lane
+             selected, was told *"No plugins found yet — check the folders in
+             Settings, then rescan"* while the category row beside it still read
+             *Plugins 12*. The plugins are there; the lane cannot take them. */
           <p className="ronin-region-empty" data-testid="plugins-none">
-            {t('plugins.none')}
+            {(allPlugins ?? []).some((plugin) => plugin.descriptor.format !== 'stock')
+              ? t('plugins.noneForLane')
+              : t('plugins.none')}
           </p>
         ) : (
           <ul className="ronin-browser-list" data-composite-rows data-testid="browser-plugins">
             {scanned
-              .filter((plugin) =>
+              .filter(({ row, descriptor }) =>
+                // ⚠ Searched on the name as SHOWN plus the raw one, so typing
+                // what is on screen finds it and so does typing what the plugin
+                // calls itself.
                 keep(
-                  plugin.descriptor.identity.name,
-                  plugin.descriptor.identity.vendor,
-                  plugin.descriptor.whatItIs,
+                  `${row.name} ${descriptor.identity.name}`,
+                  descriptor.identity.vendor,
+                  descriptor.whatItIs,
                 ),
               )
-              .map((plugin) => (
-                <li key={`${plugin.descriptor.format}:${plugin.descriptor.identity.uid}`}>
+              .map(({ row, descriptor }) => (
+                <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
                   <span
                     className="ronin-browser-row"
-                    data-testid={`plugin-${plugin.descriptor.identity.uid}`}
+                    data-testid={`plugin-${descriptor.identity.uid}`}
                   >
                     {/* ⛔ **The format's own name, from a record rather than a
                         ternary.** A two-branch expression over a three-variant
                         type labelled all seventy-five of Ronin's own "CLAP" the
                         moment they reached a list. */}
-                    <span className="ronin-device-badge" data-format={plugin.descriptor.format}>
-                      {BADGE[plugin.descriptor.format]}
+                    <span className="ronin-device-badge" data-format={descriptor.format}>
+                      {BADGE[descriptor.format]}
                     </span>
-                    <span className="ronin-browser-name">{plugin.descriptor.identity.name}</span>
-                    <span className="ronin-browser-count">{plugin.descriptor.identity.vendor}</span>
+                    {/* ⚠ `row.name`, which Rust has already collapsed — see the
+                        memo above. */}
+                    <span className="ronin-browser-name">{row.name}</span>
+                    <span className="ronin-browser-count">{descriptor.identity.vendor}</span>
                   </span>
                   <button
                     type="button"
                     className="ronin-browser-add-device"
-                    data-testid={`plugin-add-${plugin.descriptor.identity.uid}`}
+                    data-testid={`plugin-add-${descriptor.identity.uid}`}
                     disabled={track === null}
                     title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                    onClick={() => add(plugin.descriptor.identity.uid)}
+                    onClick={() => add(descriptor.identity.uid)}
                   >
                     {t('plugins.add')}
                   </button>

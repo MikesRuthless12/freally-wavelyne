@@ -556,6 +556,10 @@ pub struct TransportInfo {
     pub loop_start_beats: f64,
     /// Where the loop ends, in beats.
     pub loop_end_beats: f64,
+    /// ⛔ Where the loop starts, in **seconds**, off the tempo map.
+    pub loop_start_seconds: f64,
+    /// ⛔ Where the loop ends, in seconds. ⚠ CLAP declares these valid.
+    pub loop_end_seconds: f64,
 }
 
 impl TransportInfo {
@@ -614,12 +618,6 @@ impl TransportInfo {
                 bar as i32
             }
         }
-    }
-
-    /// Seconds per beat at this moment. ⚠ `None` at a nonsense tempo.
-    #[must_use]
-    pub fn seconds_per_beat(&self) -> Option<f64> {
-        (self.tempo.is_finite() && self.tempo > 0.0).then(|| 60.0 / self.tempo)
     }
 }
 
@@ -1418,6 +1416,8 @@ mod transport_tests {
             time_sig_denominator: denominator,
             loop_start_beats: 0.0,
             loop_end_beats: 0.0,
+            loop_start_seconds: 0.0,
+            loop_end_seconds: 0.0,
         }
     }
 
@@ -1463,17 +1463,5 @@ mod transport_tests {
         assert_eq!(at(4.0, 0, 4).bar_number(), 0);
         assert!((at(f64::NAN, 4, 4).bar_start_beats() - 0.0).abs() < f64::EPSILON);
         assert_eq!(at(f64::INFINITY, 4, 4).bar_number(), 0);
-    }
-
-    /// ⚠ Seconds per beat refuses a tempo that is not a tempo, rather than
-    /// dividing by it — CLAP multiplies the loop bounds by this.
-    #[test]
-    fn a_nonsense_tempo_has_no_seconds_per_beat() {
-        assert!(at(0.0, 4, 4).seconds_per_beat().is_some());
-        let mut stopped = at(0.0, 4, 4);
-        stopped.tempo = 0.0;
-        assert!(stopped.seconds_per_beat().is_none());
-        stopped.tempo = f64::NAN;
-        assert!(stopped.seconds_per_beat().is_none());
     }
 }

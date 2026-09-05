@@ -954,6 +954,7 @@
     "noEngine": "Ronin is not running its audio engine, so there is nothing to scan.",
     "noTrack": "Select a track first.",
     "none": "No plugins found yet. Check the folders in Settings, then rescan.",
+    "noneForLane": "None of your plugins fit this lane. An audio lane cannot take instruments or MIDI effects — select a MIDI track to see them.",
     "paths": "Where Ronin looks for plugins",
     "pathsHelp": "The standard folders can be switched off but not changed. Add up to five of your own.",
     "progress": "Looking at {{name}} — {{done}} of {{total}}",

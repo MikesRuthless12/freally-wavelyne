@@ -954,6 +954,7 @@
     "noEngine": "Ronin no está ejecutando su motor de audio, así que no hay nada que analizar.",
     "noTrack": "Selecciona primero una pista.",
     "none": "Todavía no se han encontrado complementos. Revisa las carpetas en Ajustes y vuelve a analizar.",
+    "noneForLane": "Ninguno de tus plugins encaja en esta pista. Una pista de audio no admite instrumentos ni efectos MIDI: selecciona una pista MIDI para verlos.",
     "paths": "Dónde busca Ronin los complementos",
     "pathsHelp": "Las carpetas estándar se pueden desactivar pero no cambiar. Añade hasta cinco propias.",
     "progress": "Revisando {{name}}: {{done}} de {{total}}",

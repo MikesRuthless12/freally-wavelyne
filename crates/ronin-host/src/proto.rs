@@ -381,7 +381,14 @@ const EVENT_BYTES: usize = 20;
 const PROCESS_HEADER_BYTES: usize = 4 + 4 + 4 + 4 + TRANSPORT_BYTES;
 
 /// How many bytes a [`TransportInfo`] takes.
-const TRANSPORT_BYTES: usize = 1 + 8 + 8 + 8 + 2 + 2 + 8 + 8;
+///
+/// ⛔⛔ **THIS NUMBER, THE ENCODER AND THE DECODER MOVE TOGETHER OR NOT AT
+/// ALL.** Three places, one layout: a field added to `TransportInfo` without all
+/// three is either a silent truncation or an index past the end.
+///
+/// ⚠ flags(1) · beats(8) · seconds(8) · tempo(8) · numerator(2) · denominator(2)
+/// · loop beats(8+8) · **loop seconds(8+8)**.
+const TRANSPORT_BYTES: usize = 1 + 8 + 8 + 8 + 2 + 2 + 8 + 8 + 8 + 8;
 
 /// One block of audio and events, in either direction.
 ///
@@ -547,6 +554,8 @@ fn encode_transport(transport: &TransportInfo, out: &mut Vec<u8>) {
     out.extend_from_slice(&transport.time_sig_denominator.to_le_bytes());
     out.extend_from_slice(&transport.loop_start_beats.to_le_bytes());
     out.extend_from_slice(&transport.loop_end_beats.to_le_bytes());
+    out.extend_from_slice(&transport.loop_start_seconds.to_le_bytes());
+    out.extend_from_slice(&transport.loop_end_seconds.to_le_bytes());
 }
 
 fn decode_transport(bytes: &[u8]) -> TransportInfo {
@@ -567,6 +576,8 @@ fn decode_transport(bytes: &[u8]) -> TransportInfo {
         time_sig_denominator: u16::from_le_bytes([bytes[27], bytes[28]]),
         loop_start_beats: f64_at(29),
         loop_end_beats: f64_at(37),
+        loop_start_seconds: f64_at(45),
+        loop_end_seconds: f64_at(53),
     }
 }
 
@@ -685,6 +696,11 @@ mod tests {
             time_sig_denominator: 8,
             loop_start_beats: 4.0,
             loop_end_beats: 20.0,
+            // ⚠ **Distinct from the beats and from each other**, so the
+            // round-trip proves these two cross the wire rather than being
+            // zeroed at both ends and compared equal.
+            loop_start_seconds: 1.875,
+            loop_end_seconds: 9.375,
         }
     }
 

@@ -954,6 +954,7 @@
     "noEngine": "Ronin non sta eseguendo il suo motore audio, quindi non c’è nulla da analizzare.",
     "noTrack": "Seleziona prima una traccia.",
     "none": "Nessun plug-in trovato finora. Controlla le cartelle nelle Impostazioni e rianalizza.",
+    "noneForLane": "Nessuno dei tuoi plugin è adatto a questa traccia. Una traccia audio non accetta strumenti o effetti MIDI: seleziona una traccia MIDI per vederli.",
     "paths": "Dove Ronin cerca i plug-in",
     "pathsHelp": "Le cartelle standard si possono disattivare ma non modificare. Aggiungine fino a cinque tue.",
     "progress": "Sto esaminando {{name}} — {{done}} di {{total}}",

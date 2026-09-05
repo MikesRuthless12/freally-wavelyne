@@ -954,6 +954,7 @@
     "noEngine": "Ronin tidak menjalankan mesin audionya, jadi tidak ada yang bisa dipindai.",
     "noTrack": "Pilih trek dulu.",
     "none": "Belum ada plugin yang ditemukan. Periksa folder di Pengaturan, lalu pindai ulang.",
+    "noneForLane": "Tidak ada plugin Anda yang cocok untuk trek ini. Trek audio tidak dapat menerima instrumen atau efek MIDI — pilih trek MIDI untuk melihatnya.",
     "paths": "Tempat Ronin mencari plugin",
     "pathsHelp": "Folder standar bisa dimatikan tetapi tidak bisa diubah. Tambahkan sampai lima folder milikmu.",
     "progress": "Memeriksa {{name}} — {{done}} dari {{total}}",

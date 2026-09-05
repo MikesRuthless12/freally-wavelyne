@@ -954,6 +954,7 @@
     "noEngine": "Ronin betreibt keine Audio-Engine, also gibt es nichts zu durchsuchen.",
     "noTrack": "Wähle zuerst eine Spur.",
     "none": "Noch keine Plug-ins gefunden. Prüfe die Ordner in den Einstellungen und suche erneut.",
+    "noneForLane": "Keines deiner Plugins passt zu dieser Spur. Eine Audiospur nimmt keine Instrumente oder MIDI-Effekte auf — wähle eine MIDI-Spur, um sie zu sehen.",
     "paths": "Wo Ronin nach Plug-ins sucht",
     "pathsHelp": "Die Standardordner lassen sich abschalten, aber nicht ändern. Füge bis zu fünf eigene hinzu.",
     "progress": "Prüft {{name}} — {{done}} von {{total}}",

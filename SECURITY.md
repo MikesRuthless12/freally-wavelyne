@@ -53,9 +53,19 @@ a Tauri sidecar, so an installed copy contains **two** Ronin binaries rather
 than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
 plugin could load in a released build, and is why the packaging is now asserted
 by a test rather than assumed. If your endpoint protection flags a child process
-spawning from Ronin's install directory, that child is this binary; it is
-started only when you load a plugin, and it is the thing the paragraphs above
-describe. ⚠ It is signed and shipped by us on the same terms as the
+spawning from Ronin's install directory, that child is this binary, and it is the
+thing the paragraphs above describe.
+
+⚠ **It starts in two situations, not one.** Loading a plugin starts one that
+lives as long as the device does. **Scanning starts one per candidate file** — a
+short-lived process per `.vst3` and `.clap` on your machine, which for a real
+library is dozens of them in quick succession, and is how Ronin asks a plugin
+what it is without loading it into itself. ⚠ **Since 2026-09-04 those scan
+processes run with no console window** (`CREATE_NO_WINDOW`), because a first scan
+otherwise flashed one terminal per plugin across the screen. Endpoint protection
+sometimes reads *"many short-lived hidden children"* as suspicious; that is what
+it is looking at, it happens only while a scan is running, and the count matches
+the number of plugin files in your folders. ⚠ It is signed and shipped by us on the same terms as the
 application — anything of that name found **outside** Ronin's install directory
 did not come from us, and is worth reporting.
 

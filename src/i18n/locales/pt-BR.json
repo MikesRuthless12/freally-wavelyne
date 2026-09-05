@@ -954,6 +954,7 @@
     "noEngine": "O Ronin não está executando seu motor de áudio, então não há nada para varrer.",
     "noTrack": "Selecione uma faixa primeiro.",
     "none": "Nenhum plug-in encontrado ainda. Confira as pastas nas Configurações e varra de novo.",
+    "noneForLane": "Nenhum dos seus plugins serve para esta faixa. Uma faixa de áudio não aceita instrumentos nem efeitos MIDI — selecione uma faixa MIDI para vê-los.",
     "paths": "Onde o Ronin procura plug-ins",
     "pathsHelp": "As pastas padrão podem ser desligadas, mas não alteradas. Adicione até cinco suas.",
     "progress": "Analisando {{name}} — {{done}} de {{total}}",

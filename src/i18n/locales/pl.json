@@ -954,6 +954,7 @@
     "noEngine": "Ronin nie uruchomił swojego silnika dźwięku, więc nie ma czego przeszukiwać.",
     "noTrack": "Najpierw wybierz ścieżkę.",
     "none": "Nie znaleziono jeszcze żadnych wtyczek. Sprawdź foldery w Ustawieniach i przeszukaj ponownie.",
+    "noneForLane": "Żadna z twoich wtyczek nie pasuje do tej ścieżki. Ścieżka audio nie przyjmuje instrumentów ani efektów MIDI — wybierz ścieżkę MIDI, aby je zobaczyć.",
     "paths": "Gdzie Ronin szuka wtyczek",
     "pathsHelp": "Foldery standardowe można wyłączyć, ale nie zmienić. Dodaj do pięciu własnych.",
     "progress": "Sprawdzanie {{name}} — {{done}} z {{total}}",

@@ -2187,6 +2187,8 @@ mod tests {
             time_sig_denominator: 4,
             loop_start_beats: 0.0,
             loop_end_beats: 0.0,
+            loop_start_seconds: 0.0,
+            loop_end_seconds: 0.0,
         };
         assert_eq!(
             process_context_state(&stopped)

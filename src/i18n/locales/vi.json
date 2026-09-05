@@ -954,6 +954,7 @@
     "noEngine": "Ronin không chạy bộ máy âm thanh, nên không có gì để quét.",
     "noTrack": "Hãy chọn một track trước.",
     "none": "Chưa tìm thấy plugin nào. Kiểm tra các thư mục trong Cài đặt rồi quét lại.",
+    "noneForLane": "Không plugin nào của bạn phù hợp với track này. Track audio không nhận nhạc cụ hay hiệu ứng MIDI — hãy chọn một track MIDI.",
     "paths": "Nơi Ronin tìm plugin",
     "pathsHelp": "Các thư mục chuẩn có thể tắt nhưng không thể sửa. Thêm tối đa năm thư mục của bạn.",
     "progress": "Đang xem {{name}} — {{done}} trên {{total}}",

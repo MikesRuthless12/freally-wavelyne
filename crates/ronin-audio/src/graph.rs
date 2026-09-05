@@ -1093,6 +1093,7 @@ impl GraphBuilder {
             // ⚠ No loop and four-four until the callback says otherwise — the
             // same safe direction as `rolling`, and set from the same place.
             loop_span: None,
+            loop_seconds: None,
             time_sig: (4, 4),
             seconds: 0.0,
             span_from: 0,
@@ -1309,6 +1310,8 @@ pub struct RenderPlan {
     time_sig: (u16, u16),
     /// ⛔ **The playhead in seconds**, off the tempo map.
     seconds: f64,
+    /// ⛔ **The loop in seconds**, off the same map as `loop_span` is off ticks.
+    loop_seconds: Option<(f64, f64)>,
     /// ⛔ **Is the transport WRITING?** — TASK-089.
     ///
     /// ⚠ **Separate from `rolling`**, because a producer auditions with the
@@ -1484,6 +1487,7 @@ impl RenderPlan {
             time_sig: self.time_sig,
             recording: self.writing,
             position_seconds: self.seconds,
+            loop_seconds: self.loop_seconds,
             // ⚠ The project's, so a device that syncs does not carry a second
             // constant — see `Context::ppq`.
             ppq: crate::transport::PPQ,
@@ -1665,8 +1669,13 @@ impl RenderPlan {
     ///
     /// ⚠ Pushed in per block beside [`Self::set_rolling`], from the transport
     /// the callback is holding, so the two cannot drift.
-    pub fn set_loop_span(&mut self, span: Option<(u64, u64)>) {
-        self.loop_span = span;
+    /// ⚠ **Both units in ONE call, so they cannot drift.** The ticks and the
+    /// seconds describe the same loop; two setters would let a caller update one
+    /// and forget the other, which is how `position_seconds` came to be a block
+    /// behind `playhead_ticks`.
+    pub fn set_loop_span(&mut self, ticks: Option<(u64, u64)>, seconds: Option<(f64, f64)>) {
+        self.loop_span = ticks;
+        self.loop_seconds = seconds;
     }
 
     /// ⛔ **The meter at the playhead.** Set per block for the same reason: a
@@ -1674,6 +1683,25 @@ impl RenderPlan {
     /// told which bar it is actually in.
     pub fn set_time_sig(&mut self, numerator: u16, denominator: u16) {
         self.time_sig = (numerator, denominator);
+    }
+
+    /// ⚠ **What the plan was last told the tempo is**, for a gate to read back.
+    ///
+    /// ⛔ Written because the setter was being handed the wrong UNIT and nothing
+    /// could see it: `bpm_at` takes ticks and was given subticks, so every device
+    /// was told the end of the tempo map from the first block. A value pushed in
+    /// per block with no way to read it back is a value no gate can check.
+    #[must_use]
+    pub fn tempo_bpm(&self) -> f64 {
+        self.tempo_bpm
+    }
+
+    /// ⚠ **And the playhead in seconds**, for the same reason — it has to
+    /// describe the same moment as `playhead_ticks`, and a gate has to be able to
+    /// ask both.
+    #[must_use]
+    pub fn seconds(&self) -> f64 {
+        self.seconds
     }
 
     /// ⛔ **The playhead in seconds**, computed by the transport's tempo map.

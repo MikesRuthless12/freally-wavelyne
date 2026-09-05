@@ -954,6 +954,7 @@
     "noEngine": "Ronin ses motorunu çalıştırmıyor, bu yüzden taranacak bir şey yok.",
     "noTrack": "Önce bir parça seçin.",
     "none": "Henüz eklenti bulunamadı. Ayarlar’daki klasörleri denetleyip yeniden tarayın.",
+    "noneForLane": "Eklentilerinizin hiçbiri bu kanala uymuyor. Ses kanalı enstrüman veya MIDI efekti alamaz — görmek için bir MIDI kanalı seçin.",
     "paths": "Ronin eklentileri nerede arıyor",
     "pathsHelp": "Standart klasörler kapatılabilir ama değiştirilemez. Kendinizden en çok beş tane ekleyin.",
     "progress": "{{name}} inceleniyor — {{total}} içinden {{done}}",

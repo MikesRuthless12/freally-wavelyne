@@ -273,16 +273,25 @@ impl PluginScan {
                 // "what was here last time" puts seventy-five entries with no
                 // file behind them into the cache-hit map.
                 let previous = scan.scanned();
-                // ⛔⛔ **THE LIST IS EMPTIED AND REFILLED AS THE WALK GOES.**
+                // ⛔⛔ **NOT CLEARED. THE LIST GROWS, AND IS REPLACED AT THE END.**
                 //
                 // ▶ Owner: *"the plugins should load into the list as they're
-                // found not all after"*. ⚠ The panel never shows an empty page
-                // even so, because `index()` merges the stock roster on read —
-                // so what a producer sees is their own seventy-five, then their
-                // library arriving on top of it.
-                if let Ok(mut slot) = scan.index.lock() {
-                    slot.plugins.clear();
-                }
+                // found not all after"* — which is about things ARRIVING, not
+                // about the ones already there leaving.
+                //
+                // ⛔⛔ **Clearing it greyed out every loaded plugin mid-scan.**
+                // `device_rack` reads this same index and `identity::resolve`
+                // treats *absent from the index* as **not installed on this
+                // machine** — so pressing Rescan and then clicking between
+                // tracks drew every hosted device as a greyed *"plugin not
+                // found — Locate…"* card, knobs and Open button gone, until the
+                // walk finished. A producer would reasonably think the rescan
+                // had destroyed their project.
+                //
+                // ⚠ So the walk **adds**, and the single assignment after it
+                // takes anything that has genuinely gone. During the scan the
+                // index is old ∪ new, which is the honest answer to *"what do
+                // we know about right now"*.
                 let found = scan::scan(
                     &folders,
                     &previous,
@@ -297,7 +306,17 @@ impl PluginScan {
                         // that lands mid-walk sees a whole plugin or not that
                         // plugin — never half of one.
                         if let Ok(mut slot) = scan.index.lock() {
-                            slot.plugins.push(plugin.clone());
+                            // ⚠ **Only if it is not already there.** The index is
+                            // no longer cleared first, so a plugin carried over
+                            // from the previous run would otherwise be listed
+                            // twice for the length of the walk.
+                            let known = slot.plugins.iter().any(|existing| {
+                                existing.descriptor.identity.uid == plugin.descriptor.identity.uid
+                                    && existing.descriptor.path == plugin.descriptor.path
+                            });
+                            if !known {
+                                slot.plugins.push(plugin.clone());
+                            }
                         }
                     },
                 );

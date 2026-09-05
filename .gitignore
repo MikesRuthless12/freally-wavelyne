@@ -39,7 +39,12 @@
 /docs/docs-site-plan.md
 /vision.json
 /HANDOFF.md
-/Live-To-Do.md
+# ⛔⛔ **BOTH of them, and the glob is the point.** `/Live-To-Do.md` alone left
+# `Live-To-Do-Now.md` — written 2026-09-04 and holding the same private planning
+# notes — untracked and UNIGNORED, one `git add -A` from the repository. That is
+# trap 4 for the third time (see 2802ed3), and it happened because the rule named
+# one file while the habit was to make another beside it.
+/Live-To-Do*.md
 /docs/runbooks/triage.md
 *.private.md
 /private/
