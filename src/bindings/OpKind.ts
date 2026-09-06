@@ -9,4 +9,4 @@
  * and so a fader drag can coalesce with the one before it. Adding a variant is
  * cheap; changing what one *means* is a wire break.
  */
-export type OpKind = "addTrack" | "removeTrack" | "editTrack" | "mix" | "reorderTracks" | "addClip" | "removeClip" | "moveClips" | "trimClip" | "editClip" | "makeUnique" | "addNotes" | "removeNotes" | "moveNotes" | "editNotes" | "editSource" | "editProject";
+export type OpKind = "addTrack" | "removeTrack" | "editTrack" | "mix" | "editDeviceParam" | "reorderTracks" | "addClip" | "removeClip" | "moveClips" | "trimClip" | "editClip" | "makeUnique" | "addNotes" | "removeNotes" | "moveNotes" | "editNotes" | "editSource" | "editProject";

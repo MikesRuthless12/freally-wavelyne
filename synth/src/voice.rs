@@ -2,6 +2,7 @@
 //! envelopes, two LFOs, and a stereo filter, tied together by the modulation
 //! matrix.
 
+use crate::character_fx::DcBlock;
 use crate::envelope::Adsr;
 use crate::filter::Svf;
 use crate::lfo::Lfo;
@@ -55,6 +56,38 @@ pub struct Voice {
     lfo2: Lfo,
     filt_l: Svf,
     filt_r: Svf,
+    /// ⛔⛔ **THE OSCILLATOR'S DC, REMOVED WHERE IT IS MADE.**
+    ///
+    /// ▶ Found 2026-09-05 by measuring the baked one-shots: *Current Pad* sat at
+    /// **−0.262**, thirteen more of the 1,648 were within 0.1 of it, and 94 were
+    /// past 0.05. ⛔ **All fourteen of the worst are `WarpMode::Bend` below
+    /// 0.5** — checked one by one, not inferred from the first.
+    ///
+    /// ⚠ **And across every wave, not only the symmetric ones**: SINE, TRIANGLE,
+    /// SAW, SQUARE, DIGITAL, VOX and HARMONIC are all in that fourteen. Bend is
+    /// a *phase skew* — at `warp_amt: 0.25` the pivot lands at 0.255, so the
+    /// first half of the table is read in a quarter of the cycle and the second
+    /// half in three quarters. Whatever the shape, one part of it now lasts
+    /// three times as long as the other, and the mean walks off zero **by
+    /// construction**. ▶ This is not a bug in Bend; it is what a duty-cycle warp
+    /// does, and it is why hardware puts a blocker after the oscillator.
+    ///
+    /// ⛔ **A lowpass does not remove it.** `Svf` in `LowPass` has unity gain at
+    /// DC, so the offset walks straight through the filter and into the amp.
+    /// Hence: after the filter, before the amp.
+    ///
+    /// ⚠ **The 10 Hz corner is transparent, and that is measured rather than
+    /// asserted.** The one-pole's magnitude response at 44.1 kHz:
+    ///
+    /// | 20 Hz | 27.5 Hz (A0) | 41.2 Hz (low E) | 55 Hz | 110 Hz |
+    /// |---|---|---|---|---|
+    /// | −0.96 dB | −0.53 dB | −0.24 dB | −0.14 dB | −0.03 dB |
+    ///
+    /// So the lowest note on a piano loses half a decibel and a bass guitar's
+    /// bottom string loses a quarter of one. ▶ `blocking_dc_does_not_cost_the
+    /// _note_its_level` is the gate that keeps it that way.
+    filt_dc_l: DcBlock,
+    filt_dc_r: DcBlock,
 
     sample_rate: f32,
     bus: ModBus,
@@ -82,6 +115,8 @@ impl Voice {
             lfo2: Lfo::new(sample_rate),
             filt_l: Svf::default(),
             filt_r: Svf::default(),
+            filt_dc_l: DcBlock::new(sample_rate),
+            filt_dc_r: DcBlock::new(sample_rate),
             sample_rate,
             bus: ModBus::default(),
         }
@@ -89,6 +124,10 @@ impl Voice {
 
     pub fn set_sample_rate(&mut self, sr: f32) {
         self.sample_rate = sr;
+        // ⚠ **The corner is defined in Hz**, so the coefficient has to be
+        // recomputed or a session opened at 96 kHz blocks at 5 Hz instead of 10.
+        self.filt_dc_l = DcBlock::new(sr);
+        self.filt_dc_r = DcBlock::new(sr);
         self.amp_env.set_sample_rate(sr);
         self.mod_env.set_sample_rate(sr);
         self.lfo1.set_sample_rate(sr);
@@ -332,6 +371,20 @@ impl Voice {
                 patch.filter.mode,
             );
         }
+
+        // ⛔⛔ **DC OUT, BEFORE THE AMP** — see `filt_dc_l`.
+        //
+        // ⚠ **Before the envelope, not after, and the order is the whole point.**
+        // After the gain the offset would be *multiplied by the envelope*, so a
+        // blocker there would be chasing a moving target and would turn every
+        // note-on into a thump it then had to settle. Removing it here means the
+        // envelope shapes a wave that already averages zero.
+        //
+        // ⚠ **Every engine, not only the wavetable one.** A modelled voice that
+        // developed an offset would be just as wrong, and one arm is cheaper to
+        // reason about than a rule about which engines are trusted.
+        out_l = self.filt_dc_l.process(out_l);
+        out_r = self.filt_dc_r.process(out_r);
 
         // --- Amp ---
         // Modelled engines already apply their own velocity response and decay

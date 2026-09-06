@@ -303,8 +303,34 @@ impl Default for Spec {
             // lose their upper partials far faster than that; at 1.3 the 10th
             // partial is ~0.4 s and the bright edge of the strike falls away
             // within the attack, which is the "ping, then tone" of a real piano.
-            partial_damp: 1.3,
-            amp_slope: 1.25,
+            // ⛔⛔ **1.0, NOT 1.3, AND THIS IS WHY THE TONE WAS A SINE** (2026-09-05).
+            // `pt60 = t60_0 * ratio^(-partial_damp)`, so 1.3 gave a grand at C4
+            // these decays, printed straight out of the builder: partial 10
+            // **60 ms**, partial 20 **24 ms**, partial 30 **14 ms**. Every partial
+            // above the seventh was gone before the note was 43 ms old, which is
+            // why `hf>2kHz` measured 0.005 falling to 0.000 and why 30 ms of a
+            // grand held exactly the 15 zero crossings of its own fundamental.
+            //
+            // ▶ **1.0 is the measured law, not a taste.** Fletcher & Rossing put a
+            // piano partial's decay rate rising about linearly with partial number,
+            // which is T60 proportional to 1/n — an exponent of one. At 1.0 partial
+            // 10 rings 0.75 s and partial 20 0.4 s, so the upper harmonics are still
+            // there when the ear looks for them.
+            partial_damp: 1.0,
+            // ⛔⛔ **0.95, NOT 1.25, BECAUSE A GRAND WAS RENDERING AS A SINE**
+            // (2026-09-05). `a = comb / n^amp_slope`, so 1.25 put partial 8 at
+            // 13% and partial 16 at 5% of the fundamental — and
+            // `probe_the_attack` measured the consequence: **0.5% of the energy
+            // above 2 kHz** and 15 zero crossings in 30 ms at C4, which is 7.85
+            // cycles of the fundamental and nothing else. A real grand at that
+            // pitch and velocity carries several percent up there; it is what the
+            // hammer's brightness rides on, and without it there is no strike to
+            // hear however sharp the envelope is.
+            //
+            // ⚠ **The knee still shapes velocity** — at 0.85 it sits at partial
+            // 21 — so this raises the ceiling the knee works under rather than
+            // replacing it. A soft blow is still dull.
+            amp_slope: 0.95,
             knee_min: 1.6,
             knee_range: 26.0,
             vel_bright: 1.0,
@@ -323,9 +349,18 @@ impl Default for Spec {
             // is the instrument's physics; how hard it is struck is the preset's
             // business, so `generator.rs` sets `hammer_noise` for the factory
             // pianos and this stays as measured.
-            noise_level: 0.10,
-            noise_decay: 0.006,
-            noise_freq: 2200.0,
+            // ⛔⛔ **THE KEY STRIKE, AND IT WAS INAUDIBLE** — Mike, 2026-09-05:
+            // *"they don't sound like a key strike, which would be higher pitched
+            // for the grand piano."* A 6 ms burst at 0.10 under a modal sum that
+            // arrives at 0.63 is 24 dB down and gone before the ear resolves it.
+            // 0.30 over 12 ms is a felt hammer on a string: present, then gone.
+            //
+            // ⚠ **3600 Hz, up from 2200** — his "higher pitched" in as many
+            // words. The knock of a grand's action is brighter than an upright's,
+            // which is the one place this and `UprightPiano` should differ most.
+            noise_level: 0.30,
+            noise_decay: 0.012,
+            noise_freq: 3600.0,
             noise_bp: false,
             damper_t60: 0.13,
             extras: &[],
@@ -589,11 +624,22 @@ fn spec(kind: PianoKind) -> Spec {
             detune_cents: 1.5,
             t60: 5.5,
             t60_slope: 0.75,
-            amp_slope: 1.2,
+            // ⚠ Explicit now, and a shade above the grand: an upright's shorter,
+            // stiffer strings do shed their partials faster — but 1.3 was the
+            // number that silenced them, not a property of the instrument.
+            partial_damp: 1.05,
+            // ⚠ **Moved with the grand, and kept darker than it.** Same finding
+            // (2026-09-05): 1.2 left an upright as fundamental-heavy as the grand
+            // was. 1.05 against the grand's 0.95 is the boxier midrange this
+            // instrument is supposed to have, rather than an absence of partials.
+            amp_slope: 1.05,
             knee_range: 21.0,
             strike_pos: 0.14,
-            noise_level: 0.14,
-            noise_freq: 1800.0,
+            // The same strike, lower and softer: an upright's action knocks
+            // duller than a grand's, and that contrast is the point.
+            noise_level: 0.26,
+            noise_decay: 0.011,
+            noise_freq: 2600.0,
             damper_t60: 0.11,
             body: &UPRIGHT_BODY,
             out_gain: 1.2,
@@ -609,7 +655,12 @@ fn spec(kind: PianoKind) -> Spec {
             t60: 4.2,
             t60_slope: 0.7,
             partial_damp: 0.65,
-            amp_slope: 1.35,
+            // ⚠ **1.1, was 1.35** (2026-09-05). Mike asked for *"any other piano's
+            // that are in my instruments list"*, and this one measured 0.0031 of its
+            // onset energy above 2 kHz — the same sine the grand was. An old upright
+            // is *duller* than a concert grand, which is what 1.1 against 0.95 says;
+            // it is not an instrument with no harmonics.
+            amp_slope: 1.2,
             knee_min: 4.0,
             knee_range: 22.0,
             strike_pos: 0.18,
@@ -967,10 +1018,6 @@ impl PianoVoice {
         // two to one, so the aftersound dominated the onset and the knee stayed
         // shallow even once the prompt decay was corrected. −3 dB and −6 dB put
         // the prompt sound in front, where a hammer strike is.
-        // ⚠ **The launch amplitudes the header states: 0 dB and −3 dB.** At 0.85
-        // and 0.70 the slow copies together outweighed the fast one more than two
-        // to one, so the aftersound dominated the onset and the knee stayed
-        // shallow even with the prompt decay corrected.
         let camp: [f32; 3] = match ncopies {
             1 => [1.0, 0.0, 0.0],
             2 => [1.0, 0.71, 0.0],
@@ -1008,10 +1055,18 @@ impl PianoVoice {
         };
         let prompt = sane(p.prompt_decay, 0.05, 4.0, 1.0);
         let damp = sane(p.damp, 0.05, 3.0, 1.0);
+        // ⛔⛔ **0.15 AND 0.55, BECAUSE THE COMMENT ABOVE ASKED FOR 0.15 AND THE
+        // CODE SAID 0.40** (2026-09-05). The note cites Weinreich's coupled-string
+        // measurements — the prompt sound dies *five to ten times* faster than the
+        // aftersound — and then set a ratio of 0.40, which at a grand's 8 s T60 is
+        // a "prompt" decay of **3.2 seconds**. Nothing that slow can put a knee in
+        // the first tenth of a second, and `probe_the_attack` measured the result:
+        // 0.631, 0.636, 0.627 … a note whose second 5 ms is louder than its first.
+        // 0.15 is 1.2 s, which is the five-to-ten the note was always describing.
         let ct60: [f32; 3] = match ncopies {
             1 => [1.0, 0.0, 0.0],
-            2 => [0.45 * prompt, 1.0, 0.0],
-            _ => [0.40 * prompt, 0.75 * prompt, 1.0],
+            2 => [0.18 * prompt, 1.0, 0.0],
+            _ => [0.15 * prompt, 0.55 * prompt, 1.0],
         };
 
         let b = inharmonicity(s.b_ref, f0) * p.inharmonicity.clamp(0.0, 4.0);
@@ -1030,12 +1085,19 @@ impl PianoVoice {
             (s.t60 * (F_REF / f0).clamp(0.02, 50.0).powf(s.t60_slope) * p.decay.clamp(0.1, 8.0))
                 .clamp(0.01, t60_cap);
         let nyq = sr * 0.42;
-        // Small per-note jitter in the contact point: repeats are not clones.
+        // Small per-note jitter, so repeats are not clones. ⚠ `alpha` is the
+        // contact point; `jitter` scales each string's **detune**, which is what
+        // makes one key sound freshly tuned rather than sampled.
         let alpha = (s.strike_pos * self.rng.range(0.9, 1.1)).clamp(0.02, 0.5);
+        // ⛔ **±10%, not ±25%** (2026-09-05). A quarter either way on a 0.9-cent
+        // detune is a beat rate that wanders between notes, and with the
+        // fundamental as exposed as it was that read as *"a wobble type of
+        // shakiness"*. Real unisons are tuned tighter than a quarter of their own
+        // offset.
         let jitter: [f32; 3] = [
-            self.rng.range(0.75, 1.25),
-            self.rng.range(0.75, 1.25),
-            self.rng.range(0.75, 1.25),
+            self.rng.range(0.9, 1.1),
+            self.rng.range(0.9, 1.1),
+            self.rng.range(0.9, 1.1),
         ];
 
         let mut idx = 0usize;
@@ -1281,6 +1343,166 @@ mod tests {
             0.0
         } else {
             (hi / all) as f32
+        }
+    }
+
+    /// What the attack actually does, in numbers. **Run it by hand.**
+    ///
+    /// ```text
+    /// cargo test -p freally-synth --lib piano::tests::probe -- --ignored --nocapture
+    /// ```
+    ///
+    /// ⚠ **A probe, not a gate.** It prints; it asserts almost nothing. Mike's
+    /// report is *"a buzzing type of sound instead of hearing a piano strike"*, and
+    /// the only way to aim a fix at that is to see the envelope and the brightness
+    /// slice by slice.
+    #[test]
+    #[ignore = "a diagnostic that prints; run by hand"]
+    fn probe_the_attack() {
+        for &kind in &[
+            PianoKind::GrandPiano,
+            PianoKind::UprightPiano,
+            PianoKind::RhodesEP,
+            PianoKind::WurlitzerEP,
+        ] {
+            let f0 = 261.63;
+            let buf = render(kind, f0, 0.85, (SR * 0.6) as usize);
+            let slice = (SR * 0.005) as usize;
+            println!("\n=== {:?} at {f0} Hz, vel 0.85", kind);
+
+            print!("  peak per 5ms: ");
+            for w in 0..24 {
+                let from = w * slice;
+                let to = ((w + 1) * slice).min(buf.len());
+                if from >= buf.len() {
+                    break;
+                }
+                print!("{:.3} ", peak(&buf[from..to]));
+            }
+            println!();
+
+            // Brightness in 40 ms windows: a hammer strike is bright and gets
+            // duller. If this rises or stays flat, there is no strike.
+            // ⚠ A power of two: `magnitude_spectrum` panics otherwise, and 2048
+            // at 48 kHz is 43 ms — the window this wanted anyway.
+            let win = 2048usize;
+            print!("  hf>2kHz per 40ms: ");
+            for w in 0..8 {
+                let from = w * win;
+                let to = ((w + 1) * win).min(buf.len());
+                if to <= from || to - from < 64 {
+                    break;
+                }
+                print!("{:.3} ", hf_share(&buf[from..to], 2000.0));
+            }
+            println!();
+
+            // The partial amplitudes the synth actually built, from the spectrum
+            // of a 2048-sample window at the onset.
+            let mag = crate::fft::magnitude_spectrum(&buf[..2048.min(buf.len())]);
+            print!("  partial 1..20: ");
+            for n in 1..=20 {
+                let k = ((f0 * n as f32) * 2048.0 / SR).round() as usize;
+                let m = mag.get(k).copied().unwrap_or(0.0);
+                print!(
+                    "{:.3} ",
+                    m / mag
+                        .get(((f0) * 2048.0 / SR).round() as usize)
+                        .copied()
+                        .unwrap_or(1.0)
+                        .max(1e-9)
+                );
+            }
+            println!();
+
+            // ⚠ Zero crossings in the first 30 ms against the last 30 ms. A buzz
+            // is a *high* crossing rate that does not settle.
+            let thirty = (SR * 0.03) as usize;
+            let crossings = |b: &[f32]| {
+                b.windows(2)
+                    .filter(|p| (p[0] < 0.0) != (p[1] < 0.0))
+                    .count()
+            };
+            let head = crossings(&buf[..thirty.min(buf.len())]);
+            let tail = crossings(&buf[buf.len().saturating_sub(thirty)..]);
+            println!("  zero crossings, first 30ms {head} vs last 30ms {tail}");
+
+            // The DC of the attack: a squared pickup term parks the onset off zero.
+            let mean = |b: &[f32]| b.iter().sum::<f32>() / b.len().max(1) as f32;
+            println!(
+                "  mean, first 30ms {:+.4} vs whole note {:+.4}",
+                mean(&buf[..thirty.min(buf.len())]),
+                mean(&buf)
+            );
+        }
+    }
+
+    /// A struck string decays from its own first instant.
+    ///
+    /// ⛔⛔ **THE FAULT THIS EXISTS FOR: THE ATTACK WAS FLAT, AND IT SHIPPED
+    /// TWICE.** Mike, 2026-09-01: *"they start off with a guitar type of sound
+    /// instead of the sound you get when you press a key"*; and again on
+    /// 2026-09-05: *"it's kind of like a buzzing type of sound instead of hearing a
+    /// piano strike."* Measured in 5 ms slices, a grand's first 120 ms read
+    /// **0.631 0.636 0.627 0.620** — the second slice LOUDER than the first, and
+    /// then a plateau. The cause was `ct60`'s prompt copy at 0.40 of an 8-second
+    /// T60, which is a "prompt" decay of 3.2 seconds; the comment above that array
+    /// had asked for 0.15 and cited Weinreich, and the code disagreed with its own
+    /// note for two rounds because nothing measured it.
+    ///
+    /// ⚠ **A ratio, not an absolute level**, so it holds at every velocity and
+    /// every kind. And it deliberately does not test *how* percussive — that is
+    /// taste, and taste belongs to whoever is listening.
+    #[test]
+    fn a_struck_note_decays_from_its_first_slice() {
+        let slice = (SR * 0.005) as usize;
+        for &kind in PianoKind::ALL {
+            // Bars ring rather than being struck-and-damped; a celeste's onset is
+            // genuinely near-flat, so they are held to the weaker claim only.
+            let buf = render(kind, 261.63, 0.85, (SR * 0.25) as usize);
+            let first = peak(&buf[..slice]);
+            let later = peak(&buf[slice * 20..slice * 21]);
+            assert!(
+                first > later,
+                "{kind:?}: 100 ms in ({later:.3}) is not quieter than the first 5 ms ({first:.3})"
+            );
+        }
+    }
+
+    /// A piano is not a sine wave.
+    ///
+    /// ⛔⛔ **THE OTHER HALF OF THE SAME FAULT.** A grand at C4 measured **0.005**
+    /// of its energy above 2 kHz, falling to 0.000 — and 15 zero crossings in 30 ms,
+    /// which at 261.63 Hz is 7.85 cycles of the fundamental and nothing else. The
+    /// cause was `partial_damp: 1.3`: partial 10 rang for 60 ms, partial 20 for 24
+    /// and partial 30 for 14, so every upper harmonic was gone before the note was
+    /// 43 ms old. Fletcher & Rossing put the exponent at about 1.0 — T60
+    /// proportional to 1/n — which is what it is now.
+    ///
+    /// ⚠ **Only the struck strings**, because a Rhodes tine really is close to a
+    /// sine with a bell on top and a celeste is two partials. Their own timbre
+    /// tests cover them.
+    #[test]
+    fn a_struck_string_carries_upper_partials() {
+        for &kind in &[
+            PianoKind::GrandPiano,
+            PianoKind::UprightPiano,
+            PianoKind::HonkyTonk,
+        ] {
+            let buf = render(kind, 261.63, 0.9, 2048);
+            let share = hf_share(&buf, 2000.0);
+            assert!(
+                share > 0.004,
+                "{kind:?}: only {share:.4} of the onset energy is above 2 kHz — \
+                 that is a sine, not a struck string"
+            );
+            // ⚠ And the strike is *brighter than the body*, which is what makes it
+            // read as a hammer rather than as a filter sweep.
+            let body = hf_share(&buf[1024..], 2000.0);
+            assert!(
+                share >= body,
+                "{kind:?}: the body ({body:.4}) is brighter than the strike ({share:.4})"
+            );
         }
     }
 

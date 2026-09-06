@@ -333,6 +333,31 @@ pub struct SeamState {
     pub mixer: MixerState,
 }
 
+/// ⛔⛔ **WHAT ONE KNOB MOVEMENT ANSWERS** — the seam and the panel, together.
+///
+/// ▶ Owner report, 2026-09-06: *"playing with the knobs for an instrument did
+/// nothing and it froze my app."* The page used to call `device_set_param` and
+/// then `device_panel` — **two commands per pointermove**, the second of which
+/// rebuilds every control of the panel from the model.
+///
+/// ⚠ **The panel is still RUST's answer, not the page's guess.** That is the
+/// property the second call existed for: a value is clamped by `ParamSpec` and
+/// its readout formatted by it, so a page that patched its own state locally
+/// would be the second answer Build Philosophy § 5 rules against. Answering
+/// both from one command keeps one authority and halves the traffic.
+///
+/// ⚠ **A struct rather than a field on [`SeamState`].** The open panel belongs
+/// to one screen; every other committing command would have had to carry it.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ParamChanged {
+    /// The whole seam, as every other committing command answers.
+    pub seam: SeamState,
+    /// ⚠ `None` for a hosted plugin, which draws its own window.
+    pub panel: Option<crate::panel::DevicePanelView>,
+}
+
 /// The whole rack.
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[ts(export, export_to = "../../../src/bindings/")]

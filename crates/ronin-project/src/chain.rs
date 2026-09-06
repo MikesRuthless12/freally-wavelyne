@@ -39,6 +39,7 @@
 //! from the enabled subset — see `a_bypassed_device_keeps_its_place_in_the_delay`.
 
 use crate::id::DeviceId;
+use crate::op::{OpKind, Target, Value};
 use crate::ops::{replace_track, Gesture};
 use crate::track::{Device, DeviceChain, Domain, Track, TrackKind, MAX_CHAIN_LENGTH};
 
@@ -455,9 +456,37 @@ pub fn set_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<Gesture>
 /// clamps to its own default.
 #[must_use]
 pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Option<Gesture> {
-    Some(with_chain(
-        track,
-        with_param(&track.chain, id, index, value)?,
+    // ⛔⛔ **ONE NUMBER, NOT A WHOLE TRACK** — owner report, 2026-09-06:
+    // *"playing with the knobs for an instrument did nothing and it froze my
+    // app."*
+    //
+    // ⛔ This used to be `with_chain(track, with_param(..))`, which is
+    // `ops::replace_track` — so every pointermove of a knob emitted an
+    // `OpKind::EditTrack` carrying a **cloned Track, device chain and all**.
+    // Every operation is appended to the crash journal on disk as it happens,
+    // so a single knob drag serialised hundreds of full tracks a second from
+    // the UI thread. ▶ `Target::DeviceParam` carries the whole reasoning.
+    //
+    // ⚠ **The bounds are still checked here**, and against the same constant,
+    // because the target is reachable from a `.ronin` file and a device that is
+    // not in this chain must be a refusal rather than an edit that lands
+    // nowhere.
+    if index >= MAX_DEVICE_PARAMS {
+        return None;
+    }
+    if !track.chain.devices.iter().any(|device| device.id == id) {
+        return None;
+    }
+    Some((
+        OpKind::EditDeviceParam,
+        vec![crate::ops::edit(
+            Target::DeviceParam {
+                track: track.id,
+                device: id,
+                index: u32::try_from(index).ok()?,
+            },
+            Value::Real(value),
+        )],
     ))
 }
 

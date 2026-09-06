@@ -5576,10 +5576,31 @@ fn device_panel(
 fn armed_instrument_panel(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
+    // ⛔⛔ **WHICH TRACK IS SELECTED, OR NOTHING** — fix #17, owner report
+    // 2026-09-06: *"neither do the pitch modulation keys when i load one."*
+    //
+    // ⛔ **They were right, and "armed" was the wrong question.** This answered
+    // `None` unless a track was **record-armed**, so a producer who had just put
+    // an instrument on a track and wanted to play it saw no knobs — arming is
+    // *"record onto this"*, and they were not recording. The row is about **the
+    // instrument a producer is playing**, and the honest answer to that is the
+    // armed track if there is one and the selected track otherwise.
+    //
+    // ⚠ **A parameter rather than something the backend looks up**, exactly as
+    // `browser_place`'s `lane` is: a selection is not a property of the project
+    // — `state/across.ts` says so and the `.ronin` file does not carry one — so
+    // the page owns it and the page sends it.
+    selected: Option<String>,
 ) -> Result<Option<ronin_app::panel::ArmedPanel>, String> {
     let rate = session_rate(&audio);
+    // ⚠ Parsed before the session lock, and a malformed id is simply "nothing
+    // selected" rather than an error: the page sends whatever it has, and a
+    // stale id is an ordinary state while a track is being removed.
+    let chosen = selected.as_deref().and_then(|id| parse_track(id).ok());
     with_session(&project, |session| {
-        let Some(track_id) = ronin_app::mixer::armed_track(session.project()) else {
+        // ⛔ **Armed first, selected second.** A producer who has armed a track
+        // is committed to it; one who has merely selected another is browsing.
+        let Some(track_id) = ronin_app::mixer::armed_track(session.project()).or(chosen) else {
             return Ok(None);
         };
         let Some(found) = session.project().track(track_id) else {
@@ -5609,7 +5630,12 @@ fn armed_instrument_panel(
 /// the edge, inside the device — and `panel::device_panel` clamps what it draws
 /// from the same function, so the readout reflects the clamp rather than
 /// disagreeing with it.
-#[tauri::command]
+/// ⚠ **`async`, so a knob drag does not run on the UI thread.** ▶ Owner report,
+/// 2026-09-06: *"playing with the knobs for an instrument did nothing and it
+/// froze my app."* The operation it writes got small and coalescing at the same
+/// time — see `Target::DeviceParam` — but a synchronous command still blocks the
+/// window for the length of a reproject, once per pointermove.
+#[tauri::command(async)]
 fn device_set_param(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
@@ -5617,7 +5643,7 @@ fn device_set_param(
     device: String,
     index: usize,
     value: f64,
-) -> Result<ronin_app::SeamState, String> {
+) -> Result<ronin_app::ParamChanged, String> {
     let track_id = parse_track(&track)?;
     let device_id = parse_device(&device)?;
     let gesture = with_session(&project, |session| {
@@ -5628,7 +5654,35 @@ fn device_set_param(
         ronin_project::chain::set_param(found, device_id, index, value)
             .ok_or_else(|| "that device does not have that control".to_owned())
     })??;
-    commit_and_reproject(&audio, &project, gesture)
+    let seam = commit_and_reproject(&audio, &project, gesture)?;
+
+    // ⛔⛔ **THE PANEL COMES BACK WITH IT, SO A KNOB IS ONE ROUND TRIP.**
+    //
+    // ▶ Owner report, 2026-09-06: the knobs *"did nothing and it froze my
+    // app."* The page used to call this and then `device_panel` — **two
+    // commands per pointermove**, the second of which rebuilds every control of
+    // the panel from the model.
+    //
+    // ⚠ **The panel is still Rust's answer, not the page's guess**, which is the
+    // property the second call existed for: the value is clamped by `ParamSpec`
+    // and the readout formatted by it, so a page that patched its own state
+    // locally would be the second answer gate 8 exists to prevent. Returning it
+    // from here keeps one authority and halves the traffic.
+    let rate = session_rate(&audio);
+    let panel = with_session(&project, |session| {
+        session
+            .project()
+            .track(track_id)
+            .and_then(|found| {
+                found
+                    .chain
+                    .devices
+                    .iter()
+                    .find(|device| device.id == device_id)
+            })
+            .and_then(|found| ronin_app::panel::device_panel(found, rate))
+    })?;
+    Ok(ronin_app::ParamChanged { seam, panel })
 }
 
 /// ⛔ **Save a whole rack as a chain preset** — TASK-084A.

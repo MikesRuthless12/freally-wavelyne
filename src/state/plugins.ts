@@ -27,6 +27,7 @@ import type { PresetRecall } from '../bindings/PresetRecall';
 import type { RecipePreview } from '../bindings/RecipePreview';
 
 import type { PluginsState } from '../bindings/PluginsState';
+import type { ParamChanged } from '../bindings/ParamChanged';
 import type { RackView } from '../bindings/RackView';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
@@ -419,11 +420,23 @@ export function closeDevicePanel(): void {
 /**
  * ⛔ **Move one of a device's controls.**
  *
- * ⚠ **The panel is re-read from the backend rather than patched here.** The
- * value the DSP ends up with is clamped by `ParamSpec`, and the readout is
- * formatted by it — so a panel that guessed the new state locally would be the
- * second answer gate 8 exists to prevent. It is one round trip per knob
- * movement, which is what every other gesture in the mixer already costs.
+ * ⚠ **The panel is still the BACKEND's answer, never patched here.** The value
+ * the DSP ends up with is clamped by `ParamSpec` and the readout is formatted by
+ * it, so a panel that guessed the new state locally would be the second answer
+ * gate 8 exists to prevent.
+ *
+ * ⛔⛔ **ONE ROUND TRIP, NOT TWO** — owner report, 2026-09-06: *"playing with
+ * the knobs for an instrument did nothing and it froze my app."* This used to
+ * `await` `device_set_param` and then `openDevicePanel`, so **every
+ * pointermove cost two commands**, the second of which rebuilds every control
+ * of the panel from the model. `device_set_param` now answers with both — see
+ * `ronin_app::ParamChanged` — which keeps the one authority and halves the
+ * traffic.
+ *
+ * ⚠ **`panelFor` is set from the device asked for**, not from whatever was open:
+ * a knob can only be turned on the panel that is showing, and pinning it here
+ * means a reply that arrives after the producer closed the panel cannot reopen
+ * it.
  */
 export async function setDeviceParam(
   track: string,
@@ -431,8 +444,19 @@ export async function setDeviceParam(
   index: number,
   value: number,
 ): Promise<void> {
-  absorb(await callBackend<SeamState>('device_set_param', { track, device, index, value }));
-  await openDevicePanel(track, device);
+  const answer = await callBackend<ParamChanged>('device_set_param', {
+    track,
+    device,
+    index,
+    value,
+  });
+  if (answer === undefined) return;
+  absorb(answer.seam);
+  // ⚠ Only while that device's panel is the one on screen. A reply for a panel
+  // the producer has since closed must not put it back.
+  if (useRack.getState().panelFor === device) {
+    useRack.setState({ panel: answer.panel ?? undefined });
+  }
 }
 
 /**

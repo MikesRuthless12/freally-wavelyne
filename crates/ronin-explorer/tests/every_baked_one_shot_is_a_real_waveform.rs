@@ -227,34 +227,6 @@ fn no_baked_one_shot_is_a_rectified_constant() {
             .into_owned();
         let Ok(m) = measure(&path) else { continue };
 
-        // ⛔⛔ **ONE KNOWN UPSTREAM OFFENDER, AND IT IS NOT OURS TO FIX.**
-        //
-        // ▶ Found 2026-09-05, the day the four Factory Expansions were imported:
-        // `factory.txcurrentpad` — *Current Pad*, `Collection::Expansion3`,
-        // row 212 — bakes with a **−0.262 DC offset**.
-        //
-        // ⚠ **The message below names `WarpMode::Mirror` and that is NOT this
-        // one.** Its spec is `wave: wt::SINE` with `warp: WarpMode::Bend` at
-        // 0.25 and a triangle LFO on `ModDest::WarpA` — an *asymmetric*
-        // waveshaper on a symmetric wave, which is a second and different way to
-        // arrive at a standing offset. ⛔ Do not let the old diagnosis stand in
-        // for a new one: the shape is the finding, the cause is a hypothesis.
-        //
-        // ⛔⛔ **RONIN MAY NOT FIX IT.** `factory/` is imported byte for byte and
-        // `the_factory_library_is_not_forked` proves it — *"never patch a copy;
-        // a harmless edit in one copy is a silently different instrument in
-        // another."* The fix belongs in `Freally MIDI Master`'s
-        // `library/src/presets/expansion_3_texture.rs`, and re-importing is what
-        // brings it here.
-        //
-        // ⚠ **Excluded by NAME, so the gate keeps its teeth.** A 1,649th clip
-        // with an offset still fails; only this one row is known and reported.
-        // ▶ Delete this arm the moment the upstream row changes — a stale
-        // exclusion is how a gate stops finding anything.
-        if name == "factory.txcurrentpad" {
-            continue;
-        }
-
         if m.rms < SILENCE_RMS {
             bad.push(format!("{name}: silence (rms {:.5})", m.rms));
         }

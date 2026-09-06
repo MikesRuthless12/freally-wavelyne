@@ -235,6 +235,27 @@ export function Editor() {
         <p className="ronin-region-empty" data-testid="editor-empty">
           {t('editor.nothingOpen')}
         </p>
+        {/* ⛔⛔ **THE KEYBOARD IS HERE TOO, AND THIS IS THE WHOLE OF FIX #16.**
+
+            ▶ Owner report, 2026-09-06: *"i cannot get the virtual keyboard to
+            show with the midi instruments."* They were right and it was not a
+            bug in the keyboard: it was rendered **only in the piano-roll
+            branch**, so it existed only once a producer had a clip OPEN. A
+            producer who has just put an instrument on a track has no clip yet —
+            playing it is how they decide whether they want one — so the one
+            moment they most want a keyboard was the one state that had none.
+
+            ⚠ **This does NOT detach it from the roll**, which is the owner's
+            2026-08-29 instruction: *"it should be attached to the piano roll, so
+            if the piano roll leaves, or gets detached, then so should the midi
+            keyboard."* It is still inside the editor region, so it unmounts when
+            the region closes and travels with it when it is detached — which is
+            what that instruction is protecting. It is now in **both** of the
+            region's faces rather than one.
+
+            ⚠ Its unmount still sends the all-notes-off, so moving between the
+            empty state and an open clip cannot leave a note sounding. */}
+        <Keyboard />
       </div>
     );
   }

@@ -1213,6 +1213,48 @@ impl Project {
                 })
             }
 
+            // ⛔⛔ **ONE CONTROL OF ONE DEVICE** — see [`Target::DeviceParam`]
+            // for why a knob may not write a whole track.
+            //
+            // ⚠ **The list is grown to fit**, which is `chain::with_param`'s own
+            // rule and its reason: a device whose parameters were never written
+            // has an empty `params`, and moving control 5 has to work rather
+            // than being ignored.
+            //
+            // ⚠ **`Value::Absent` is not a removal here.** A control cannot stop
+            // existing — the device declares how many it has — so anything that
+            // is not a real number leaves it alone and reports `Absent`, which
+            // makes the operation empty and `commit` discard it.
+            Target::DeviceParam {
+                track,
+                device,
+                index,
+            } => {
+                let Value::Real(value) = edit.after else {
+                    return Value::Absent;
+                };
+                let at = *index as usize;
+                if at >= crate::chain::MAX_DEVICE_PARAMS {
+                    return Value::Absent;
+                }
+                self.tracks.get_mut(track).map_or(Value::Absent, |track| {
+                    track
+                        .chain
+                        .devices
+                        .iter_mut()
+                        .find(|held| held.id == *device)
+                        .map_or(Value::Absent, |held| {
+                            if held.params.len() <= at {
+                                held.params.resize(at + 1, 0.0);
+                            }
+                            // ⚠ The value that was there is what undo puts back.
+                            let before = held.params[at];
+                            held.params[at] = value;
+                            Value::Real(before)
+                        })
+                })
+            }
+
             // ⚠ Both arms keep [`Self::index`] in step. It is the only
             // derived state in the project, and this is the only function that
             // writes any state at all — so there is exactly one place it can
@@ -1982,6 +2024,52 @@ impl<'a> Staged<'a> {
             (Target::TrackField { id, field }, value) => {
                 self.require_track(*id)?;
                 check_track_field(*field, value)
+            }
+
+            // ⛔⛔ **ONE CONTROL OF ONE DEVICE** — see [`Target::DeviceParam`].
+            //
+            // ⚠ **A finite real, and the device has to be in that track's
+            // chain.** A `.ronin` file is untrusted: a NaN here would reach the
+            // DSP as a coefficient, and a device id that is not in the chain
+            // would be an edit that lands nowhere and reports success.
+            //
+            // ⚠ **The index is bounded by the same constant `chain::with_param`
+            // uses**, which is a guard against a file claiming four billion
+            // controls rather than a product limit.
+            (
+                Target::DeviceParam {
+                    track,
+                    device,
+                    index,
+                },
+                Value::Real(value),
+            ) => {
+                if !value.is_finite() {
+                    return Err(ApplyError::WrongValue {
+                        target: format!("{:?}", edit.target),
+                        value: "a finite real".to_owned(),
+                    });
+                }
+                if *index as usize >= crate::chain::MAX_DEVICE_PARAMS {
+                    return Err(ApplyError::WrongValue {
+                        target: format!("{:?}", edit.target),
+                        value: "a control index inside the bound".to_owned(),
+                    });
+                }
+                // ⚠ **The track's existence is all this layer can check.** The
+                // validator holds `BTreeMap<TrackId, bool>` — whether a track is
+                // there, not what is in its chain — which is deliberate and not
+                // a gap to widen here.
+                //
+                // ⛔ **Chain membership is checked twice where it CAN be**:
+                // `chain::set_param` refuses a device that is not in the chain,
+                // and [`Self::write`]'s arm answers `Value::Absent` for one that
+                // has gone since — which makes the operation empty and
+                // `commit` discard it rather than record an edit that landed
+                // nowhere.
+                let _ = device;
+                self.require_track(*track)?;
+                Ok(())
             }
             (Target::Clip { id }, Value::Clip(clip)) => {
                 check_identity(*id, clip.id, "clip")?;

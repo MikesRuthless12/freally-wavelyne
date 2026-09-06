@@ -38,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
+import { useMixer } from '../../../state/mixer';
 import { usePreferences } from '../../../state/preferences';
 
 import { MacroRow } from './MacroRow';
@@ -209,13 +210,28 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
    * is made by the backend — reading it back is what keeps the knob's label and
    * the DSP's value from becoming two opinions.
    */
+  //
+  // ⛔⛔ **AND THE SELECTED TRACK GOES WITH THE ASK** — fix #17, owner report
+  // 2026-09-06: *"neither do the pitch modulation keys when i load one."* The
+  // command answered `None` unless a track was **record-armed**, so a producer
+  // who had just loaded an instrument and wanted to play it got no knobs.
+  // Arming means *"record onto this"*; the row is about what is being *played*.
+  //
+  // ⚠ **Read at call time, not subscribed to** — the same rule
+  // `laneOfSelection` follows: a store read inside a fetch is not a re-render
+  // dependency, and the effect below is what re-reads when the selection moves.
   const refresh = useCallback(() => {
-    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {}).then((answer) => {
+    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
+      selected: useMixer.getState().selected,
+    }).then((answer) => {
       setArmed(answer.value ?? null);
     });
   }, []);
 
-  useEffect(refresh, [refresh]);
+  // ⚠ **Re-read when the selection changes**, or the knobs would keep showing
+  // the instrument of whichever track happened to be selected on mount.
+  const selected = useMixer((store) => store.selected);
+  useEffect(refresh, [refresh, selected]);
 
   // ⛔ **The typing bed.** ⚠ On the WINDOW, because a producer typing notes is
   // not going to keep the board focused — and guarded on `repeat`, or holding a

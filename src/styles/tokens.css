@@ -266,6 +266,18 @@
    * show/hide and the theme swap. One signature, recognisable from a
    * two-second clip. */
   --duration-cut: 260ms;
+  /* ⛔⛔ **A PANEL'S CUT IS FASTER THAN A MOMENT'S** — owner, 2026-09-06: *"the
+   * mixer needs to hide and show faster."*
+   *
+   * ⚠ **The same SHAPE, a shorter time.** The signature is the diagonal wipe,
+   * not its duration — the splash, a modal and the theme swap are *moments* a
+   * producer sees a few times a session, and 260 ms is right for those. Showing
+   * the mixer is a workaday gesture done dozens of times an hour, and at 260 ms
+   * it reads as the application thinking rather than as a panel moving.
+   *
+   * ⛔ **Not by lowering `--duration-cut`**, which would take the signature off
+   * the splash and every modal at the same time. */
+  --duration-panel: 110ms;
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -484,6 +496,7 @@
     --duration-fast: 0ms;
     --duration-generate: 0ms;
     --duration-cut: 0ms;
+    --duration-panel: 0ms;
     --duration-splash: 0ms;
   }
 

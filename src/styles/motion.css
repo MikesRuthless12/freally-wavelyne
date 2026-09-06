@@ -110,6 +110,24 @@
   animation: ronin-cut-out var(--duration-cut) var(--ease-blade) both;
 }
 
+/* ⛔⛔ **A PANEL CUTS FASTER THAN A MOMENT** — owner, 2026-09-06: *"the mixer
+   needs to hide and show faster."* ⚠ Same wipe, same easing, shorter time; see
+   `--duration-panel` for why the signature's own duration is left alone.
+
+   ⚠ **`data-panel-cut`, set by `Region`**, so it is the region that opts in
+   rather than a selector here having to know which classes are panels. */
+.ronin-cut[data-panel-cut='true'][data-cut='in'] {
+  animation-duration: var(--duration-panel);
+}
+
+.ronin-cut[data-panel-cut='true'][data-cut='out'] {
+  animation-duration: var(--duration-panel);
+}
+
+.ronin-fade[data-panel-cut='true'] {
+  animation-duration: var(--duration-panel);
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
  * The blade — the leading edge of the cut.
  *

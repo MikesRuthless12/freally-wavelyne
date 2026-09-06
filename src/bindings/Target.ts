@@ -4,6 +4,7 @@ import type { AutomationTarget } from "./AutomationTarget";
 import type { BranchId } from "./BranchId";
 import type { ClipField } from "./ClipField";
 import type { ClipId } from "./ClipId";
+import type { DeviceId } from "./DeviceId";
 import type { KataId } from "./KataId";
 import type { MidiSourceField } from "./MidiSourceField";
 import type { MidiSourceId } from "./MidiSourceId";
@@ -94,7 +95,19 @@ track: TrackId,
 /**
  * Which parameter.
  */
-target: AutomationTarget, } | { "at": "branch", 
+target: AutomationTarget, } | { "at": "deviceParam", 
+/**
+ * Which track's chain.
+ */
+track: TrackId, 
+/**
+ * Which device in it.
+ */
+device: DeviceId, 
+/**
+ * Which of its controls, by index.
+ */
+index: number, } | { "at": "branch", 
 /**
  * Which branch.
  */

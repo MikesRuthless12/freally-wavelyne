@@ -238,15 +238,27 @@ impl SineLfo {
 
 /// One-pole DC blocker. Inside a long feedback loop even a tiny offset
 /// integrates into a rail-parked reverb, so every loop here starts with one.
+///
+/// ⛔⛔ **AND SINCE 2026-09-05 IT ALSO SITS ON THE VOICE OUTPUT** — see
+/// [`crate::voice::Voice::render`]. `WarpMode::Bend` skews the phase, so a
+/// symmetric wave spends unequal time in its two lobes and the mean walks off
+/// zero; *Current Pad* measured **−0.262** and thirteen more were within 0.1 of
+/// it. That is an oscillator artefact, and it is removed where every other
+/// synth removes it rather than being tuned out of one preset at a time.
+///
+/// ⚠ **`pub(crate)` rather than a second copy in `voice.rs`.** Build Philosophy
+/// § 5: one function answering a question two callers ask. A blocker written
+/// twice is two corner frequencies to keep in agreement, and the second one
+/// always drifts.
 #[derive(Clone, Copy, Default)]
-struct DcBlock {
+pub(crate) struct DcBlock {
     x1: f32,
     y1: f32,
     r: f32,
 }
 
 impl DcBlock {
-    fn new(sample_rate: f32) -> Self {
+    pub(crate) fn new(sample_rate: f32) -> Self {
         // ~10 Hz corner regardless of sample rate.
         let r = 1.0 - (TAU * 10.0 / sane_sr(sample_rate)).min(0.5);
         DcBlock {
@@ -256,7 +268,7 @@ impl DcBlock {
         }
     }
     #[inline]
-    fn process(&mut self, x: f32) -> f32 {
+    pub(crate) fn process(&mut self, x: f32) -> f32 {
         let y = x - self.x1 + self.r * self.y1;
         // Self-healing: this filter has unbounded state and runs ahead of the
         // first soft_clip, so a non-finite value here would otherwise stick

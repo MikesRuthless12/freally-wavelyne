@@ -64,7 +64,9 @@ export function Region({
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const cut = useCut(show);
+  // ⛔ **A panel cuts faster than a moment** — owner, 2026-09-06: *"the mixer
+  // needs to hide and show faster."* See `--duration-panel`.
+  const cut = useCut(show, true);
 
   if (!cut.rendered) return null;
 
@@ -127,6 +129,7 @@ export function Region({
         data-testid={testId}
         data-size={size}
         data-cut={cut.direction}
+        data-panel-cut={cut.panel ? 'true' : undefined}
         // ⛔ **The whole region carries its name, not just the header.** The
         // status bar was silent everywhere except directly over a region's
         // titlebar, so a producer inside the mixer had no idea what they were

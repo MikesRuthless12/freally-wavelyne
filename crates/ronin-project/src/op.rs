@@ -36,7 +36,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::clip::Clip;
-use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, OpId, TrackId};
+use crate::id::{AudioSourceId, AuthorId, ClipId, DeviceId, MidiSourceId, NoteId, OpId, TrackId};
 use crate::project::{Marker, ProjectSettings, TempoMark, TimeSigMark};
 use crate::source::{AudioSource, MidiSource, Note};
 use crate::track::{DeviceChain, Track};
@@ -74,6 +74,8 @@ pub enum OpKind {
     EditTrack,
     /// A fader, pan, mute, solo, arm or monitor moved. ⚠ Coalescable.
     Mix,
+    /// ⛔ **A device's control moved.** ⚠ Coalescable — see [`Self::coalesces`].
+    EditDeviceParam,
     /// The order tracks are drawn in changed.
     ReorderTracks,
     /// A clip appeared.
@@ -105,13 +107,21 @@ pub enum OpKind {
 impl OpKind {
     /// Whether two consecutive operations of this kind should merge into one.
     ///
-    /// ⛔ **Only [`Self::Mix`].** A fader drag emits an operation per frame and
-    /// undoing it one frame at a time is not a feature. ⚠ Everything else stays
-    /// separate: coalescing two note edits would make undo skip past a change
-    /// the producer meant to reverse on its own.
+    /// ⛔ **The two continuous gestures, and only those.** A fader drag and a
+    /// knob drag both emit an operation per frame, and undoing one frame at a
+    /// time is not a feature. ⚠ Everything else stays separate: coalescing two
+    /// note edits would make undo skip past a change the producer meant to
+    /// reverse on its own.
+    ///
+    /// ⚠ **Coalescing is only half of it — the TARGET has to be fine enough
+    /// too.** `Log::append_coalescing` merges only when `same_targets` agrees,
+    /// so a kind that coalesces over a coarse target merges edits a producer
+    /// made separately. That is exactly why turning a knob needed
+    /// [`Target::DeviceParam`] before it could be given this: over
+    /// `Target::Track` it would have merged the cutoff and the resonance.
     #[must_use]
     pub const fn coalesces(self) -> bool {
-        matches!(self, Self::Mix)
+        matches!(self, Self::Mix | Self::EditDeviceParam)
     }
 
     /// A stable key for the undo label, for the front end to translate.
@@ -121,6 +131,7 @@ impl OpKind {
     #[must_use]
     pub const fn label_key(self) -> &'static str {
         match self {
+            Self::EditDeviceParam => "op.editDeviceParam",
             Self::AddTrack => "op.addTrack",
             Self::RemoveTrack => "op.removeTrack",
             Self::EditTrack => "op.editTrack",
@@ -408,6 +419,37 @@ pub enum Target {
         track: TrackId,
         /// Which parameter.
         target: crate::automation::AutomationTarget,
+    },
+    /// ⛔⛔ **ONE CONTROL OF ONE DEVICE — THE KNOB A PRODUCER TURNS.**
+    ///
+    /// ▶ Owner report, 2026-09-06: *"playing with the knobs for an instrument
+    /// did nothing and it froze my app."*
+    ///
+    /// ⛔ **Before this, a knob wrote the WHOLE TRACK.** `chain::set_param` went
+    /// through `ops::replace_track`, so every pointermove produced
+    /// `Target::Track` carrying `Value::Track(Box::new(..))` — an entire cloned
+    /// track, device chain and all. And every operation is appended to the
+    /// crash journal **on disk** as it happens (`crate::journal`), so one knob
+    /// drag serialised hundreds of full tracks a second onto the producer's SSD
+    /// from the UI thread. That is what froze.
+    ///
+    /// ⛔ **The grain is the CONTROL, and that is what makes coalescing safe.**
+    /// A whole-track target would let a drag coalesce, but it would also merge
+    /// *two different knobs* into one undo step — turn the cutoff, then the
+    /// resonance, and one press of `Ctrl+Z` would take back both. Per control,
+    /// a drag is one step and two deliberate turns stay two.
+    ///
+    /// ⚠ **The same address automation already uses** —
+    /// [`crate::automation::AutomationTarget::Device`] names a device and a
+    /// parameter index, and this is that pair with the track it lives on. Two
+    /// ways to name one control would be two ways to get it wrong.
+    DeviceParam {
+        /// Which track's chain.
+        track: TrackId,
+        /// Which device in it.
+        device: DeviceId,
+        /// Which of its controls, by index.
+        index: u32,
     },
     /// ⛔ **One branch of the session** — TASK-063, FR-024.
     ///
@@ -799,19 +841,93 @@ mod tests {
     }
 
     #[test]
-    fn only_a_mix_gesture_coalesces() {
-        // ⛔ A fader drag emits an operation per frame; undoing it one frame at
-        // a time is not a feature. ⚠ Everything else stays separate.
-        assert!(OpKind::Mix.coalesces());
-        for kind in [
-            OpKind::AddTrack,
-            OpKind::MoveNotes,
-            OpKind::TrimClip,
-            OpKind::EditProject,
-            OpKind::MakeUnique,
-        ] {
-            assert!(!kind.coalesces(), "{kind:?} must not coalesce");
+    fn only_a_continuous_gesture_coalesces() {
+        // ⛔ A fader drag and a knob drag each emit an operation per frame;
+        // undoing one frame at a time is not a feature. ⚠ Everything else stays
+        // separate.
+        //
+        // ⛔⛔ **AN EXHAUSTIVE MATCH, NOT A SAMPLE — AND THAT IS THE FIX.**
+        //
+        // ⚠ This listed **five of the eighteen** kinds and asserted they do not
+        // coalesce. So it proved nothing about the other thirteen: a kind made
+        // coalescing by mistake passed unless it happened to be one of the five,
+        // and `EditDeviceParam` was added on 2026-09-06 without this going red.
+        // A gate over a sample of an enum is a gate that stops finding things
+        // the moment the enum grows.
+        //
+        // ▶ **Now a new variant is a COMPILE ERROR here** until somebody states
+        // its answer — the type system as the gate, which this codebase prefers
+        // to a list somebody has to remember to extend.
+        for kind in EVERY_KIND {
+            let expected = match kind {
+                // The two continuous gestures.
+                OpKind::Mix | OpKind::EditDeviceParam => true,
+                OpKind::AddTrack
+                | OpKind::RemoveTrack
+                | OpKind::EditTrack
+                | OpKind::ReorderTracks
+                | OpKind::AddClip
+                | OpKind::RemoveClip
+                | OpKind::MoveClips
+                | OpKind::TrimClip
+                | OpKind::EditClip
+                | OpKind::MakeUnique
+                | OpKind::AddNotes
+                | OpKind::RemoveNotes
+                | OpKind::MoveNotes
+                | OpKind::EditNotes
+                | OpKind::EditSource
+                | OpKind::EditProject => false,
+            };
+            assert_eq!(
+                kind.coalesces(),
+                expected,
+                "{kind:?} coalesces() disagrees with what this gate says it should"
+            );
         }
+    }
+
+    /// ⛔ **Every variant, so the match above is over all of them.**
+    ///
+    /// ⚠ A missing entry here would weaken the gate silently, so
+    /// `every_kind_is_in_every_kind` counts it against the label keys — which
+    /// `label_key`'s own exhaustive match already forces to be complete.
+    const EVERY_KIND: [OpKind; 18] = [
+        OpKind::AddTrack,
+        OpKind::RemoveTrack,
+        OpKind::EditTrack,
+        OpKind::Mix,
+        OpKind::EditDeviceParam,
+        OpKind::ReorderTracks,
+        OpKind::AddClip,
+        OpKind::RemoveClip,
+        OpKind::MoveClips,
+        OpKind::TrimClip,
+        OpKind::EditClip,
+        OpKind::MakeUnique,
+        OpKind::AddNotes,
+        OpKind::RemoveNotes,
+        OpKind::MoveNotes,
+        OpKind::EditNotes,
+        OpKind::EditSource,
+        OpKind::EditProject,
+    ];
+
+    #[test]
+    fn every_kind_is_in_every_kind() {
+        // ⛔ **The list above is the one thing the compiler cannot check**, so
+        // this does: every entry is distinct, and every one has its own label
+        // key — which `label_key`'s exhaustive match guarantees exists for all
+        // eighteen. A variant added to the enum and forgotten here shows up as a
+        // duplicate-free set that is smaller than the number of label keys.
+        let mut keys: Vec<&str> = EVERY_KIND.iter().map(|kind| kind.label_key()).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(
+            keys.len(),
+            EVERY_KIND.len(),
+            "two kinds in EVERY_KIND share a label key, so one of them is a typo"
+        );
     }
 
     #[test]

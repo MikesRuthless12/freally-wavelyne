@@ -59,7 +59,12 @@ use ronin_project::{AudioSource, AuthorId};
 use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use.
+//
+// ⚠ `ronin_explorer` joined them when `landing_for` moved into `ronin-app`:
+// this file used to call `peaks::scan` itself, which is exactly the copy the
+// move removed.
 use ronin_dsp as _;
+use ronin_explorer as _;
 use ronin_host as _;
 use ronin_midiex as _;
 use serde as _;

@@ -49,9 +49,9 @@ export function useReducedMotion(): boolean {
  * that lives in `tokens.css` — and one that would silently stop matching under
  * reduced motion, where the token collapses to zero.
  */
-export function cutDurationMs(): number {
+export function cutDurationMs(token = '--duration-cut'): number {
   if (typeof window === 'undefined') return 0;
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--duration-cut');
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token);
   const match = /^([\d.]+)(ms|s)$/.exec(value.trim());
   if (match === null) return 0;
   return Number(match[1]) * (match[2] === 's' ? 1000 : 1);
@@ -65,6 +65,8 @@ export interface CutState {
   readonly className: 'ronin-cut' | 'ronin-fade';
   /** Which way it is going. */
   readonly direction: 'in' | 'out';
+  /** ⛔ Whether it cuts at a panel's speed — see [[useCut]]. */
+  readonly panel: boolean;
 }
 
 /**
@@ -80,7 +82,7 @@ export interface CutState {
  * unmounts immediately, so anything that wants an exit animation needs
  * something that outlives it.
  */
-export function useCut(show: boolean): CutState {
+export function useCut(show: boolean, panel = false): CutState {
   const reduced = useReducedMotion();
   const [leaving, setLeaving] = useState(false);
   const everShown = useRef(show);
@@ -100,13 +102,21 @@ export function useCut(show: boolean): CutState {
     // ⚠ Read from the token rather than hard-coding 260: under reduced motion
     // `tokens.css` collapses it to 0 and the exit becomes immediate, which is
     // the floor working as intended.
-    timer.current = setTimeout(() => {
-      setLeaving(false);
-    }, cutDurationMs());
+    // ⛔ **The timer has to match the animation the element is actually
+    // playing.** A panel cuts on `--duration-panel`; unmounting it on
+    // `--duration-cut` would hold it on screen for 150 ms after it had finished
+    // moving, which is the *"hide and show faster"* the owner asked about still
+    // being slow for a reason nothing on screen explains.
+    timer.current = setTimeout(
+      () => {
+        setLeaving(false);
+      },
+      cutDurationMs(panel ? '--duration-panel' : '--duration-cut'),
+    );
     return () => {
       clearTimeout(timer.current);
     };
-  }, [show]);
+  }, [show, panel]);
 
   return {
     // ⛔ **Entry is synchronous.** An earlier version held `rendered` in state
@@ -122,5 +132,12 @@ export function useCut(show: boolean): CutState {
     // `.ronin-cut` — so the mask layer cannot be mounted-but-not-animated.
     className: reduced ? 'ronin-fade' : 'ronin-cut',
     direction: show ? 'in' : 'out',
+    /**
+     * ⛔ **Whether this is a panel's cut** — a workaday toggle rather than a
+     * moment. ⚠ Carried out so the element can wear `data-panel-cut`, which is
+     * what `motion.css` shortens; a selector there listing which classes are
+     * panels would be a second place to keep the answer.
+     */
+    panel,
   };
 }
