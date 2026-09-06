@@ -368,6 +368,55 @@ fn pattern_from(
     source
 }
 
+/// ⛔⛔ **WHETHER A DROPPED FILE HAS TO BE TAKEN INTO RONIN'S OWN STORE.**
+///
+/// ▶ Owner report, 2026-09-05: *"when i dragged audio stems onto 'Freally Ronin'
+/// from 'Freally MIDI Master' it did not play the audio clips at all."*
+///
+/// ## ⛔ What actually happens to a stem dragged out of another application
+///
+/// A cross-application drag on Windows carries `CF_HDROP` — real file paths —
+/// and the source application writes those files somewhere before it starts the
+/// drag. `Freally MIDI Master` writes them under **the system temporary
+/// directory** (`fmm-…`), which is correct for it: it has handed the bytes over
+/// and its own rule is that a drag folder holding audio is never deleted *by
+/// it*.
+///
+/// ⛔ **But Ronin then stored the temp path in the project and read the file
+/// back on every play.** Windows clears `%TEMP%`, the producer clears `%TEMP%`,
+/// disk-cleanup clears `%TEMP%` — and when it goes, `Playback::fill` finds no
+/// file, returns without writing a sample, and the transport rolls on. The clip
+/// is still drawn, still named, still the right length, and silent. **That is
+/// the report, exactly.**
+///
+/// ⚠ **And it is worse than an ordinary missing file**, because nothing the
+/// producer did moved it. A sample they deleted themselves is a mistake they can
+/// reason about; a file that was never theirs to keep is not.
+///
+/// ## ⚠ Why this is a fact and not a heuristic
+///
+/// The test is *"is this path inside the directory this operating system hands
+/// out for files that may be deleted at any time"* — [`std::env::temp_dir`],
+/// which is the same answer the source application asked for when it chose where
+/// to write. It is not a guess about filenames, applications or intent.
+///
+/// ⛔ **Everything else is deliberately left where it is.** A producer dropping
+/// a loop out of their own sample library wants a reference to their library,
+/// not a second copy of it per project — copying everything would silently
+/// double a 2 GB folder and is the behaviour producers complain about in other
+/// DAWs. So the rule is narrow and it is the whole rule: **a file the system may
+/// delete is copied; a file the producer keeps is referenced.**
+#[must_use]
+pub fn must_be_copied_in(path: &std::path::Path) -> bool {
+    let temp = std::env::temp_dir();
+    // ⚠ **Canonicalised on both sides**, because `%TEMP%` on Windows is
+    // routinely handed out in its 8.3 short form (`C:\Users\MIKEN~1\AppData\...`)
+    // while a path arriving on a drop is long. Comparing the two as written
+    // answers "no" for a file that is plainly inside it.
+    let of = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    of(path).starts_with(of(&temp))
+}
+
 /// How many ticks a span of seconds covers, starting at `from`.
 ///
 /// ⚠ **Measured from where it lands rather than from zero**, because a tempo
@@ -381,6 +430,211 @@ fn ticks_for(project: &Project, from: u64, seconds: f64) -> u64 {
     ronin_project::timeline::tick_at(at + seconds, project.ppq(), project.tempo_map())
         .saturating_sub(from)
         .max(1)
+}
+
+/// ⛔ **Reads one dropped file into something the planner can place.**
+///
+/// # Errors
+/// A sentence naming what went wrong: a file this build cannot read, a truncated
+/// one, a MIDI file with no notes, or a kind Ronin does not import.
+///
+/// ⚠ **The decode is here and the placement is in `ronin-app`**, so the rules
+/// about what may land where can be tested without a file on a disk.
+pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
+    // ⛔⛔ **A FILE THE SYSTEM MAY DELETE IS TAKEN IN BEFORE IT IS READ.**
+    //
+    // ▶ Owner report, 2026-09-05: *"when i dragged audio stems onto 'Freally
+    // Ronin' from 'Freally MIDI Master' it did not play the audio clips at
+    // all."* The stems were in `%TEMP%`, the project stored that path, and by
+    // the time anything played them the folder was gone — a clip that draws,
+    // names itself and is silent.
+    //
+    // ⚠ **Before the scan, not after.** The scan is what validates a drop, and
+    // validating the original while committing the copy would be two files.
+    // Everything downstream — the peaks, the `sha256`, the `AudioSource.path` —
+    // then describes the one file that will still be there.
+    //
+    // ⛔ **A failure to copy is a REFUSAL, not a silent fall-back to the
+    // original.** Landing the temp path anyway is precisely the defect: it
+    // works for the rest of the session and is silent on the next open, which
+    // is the worst of both. ▶ `must_be_copied_in` carries why
+    // the rule is exactly this narrow.
+    let taken;
+    let path = if must_be_copied_in(path) {
+        taken = take_in(path)?;
+        taken.as_path()
+    } else {
+        path
+    };
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_else(|| name.clone());
+
+    match kind_of(&name) {
+        DropKind::Audio => {
+            // ⛔ The scan is the validation: a file this build cannot read
+            // errors with a sentence naming what it is, and nothing is
+            // committed.
+            let peaks = ronin_explorer::peaks::scan(path).map_err(|error| error.to_string())?;
+            // ⛔ **A file that ends early is refused rather than imported
+            // wrong** — `place_recording`'s rule, and for its reason: `scan`
+            // answers with no `sha256` at all when a chunk claims more bytes
+            // than the file holds, so every truncated import would share one
+            // all-zero content address.
+            if peaks.truncated {
+                return Err(format!(
+                    "{name} ends before its own header says it should — repair it before importing"
+                ));
+            }
+            let seconds = if peaks.sample_rate == 0 {
+                0.0
+            } else {
+                #[allow(clippy::cast_precision_loss)]
+                {
+                    peaks.frames as f64 / f64::from(peaks.sample_rate)
+                }
+            };
+            let mut sha256 = [0_u8; 32];
+            for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
+                *slot = *byte;
+            }
+            Ok(Landing::Audio {
+                source: Box::new(ronin_project::AudioSource {
+                    id: ronin_project::AudioSourceId::new(),
+                    name: stem,
+                    path: Some(path.to_string_lossy().into_owned()),
+                    embedded: false,
+                    channels: peaks.channels,
+                    sample_rate: peaks.sample_rate,
+                    frames: peaks.frames,
+                    peaks_chunk: None,
+                    sha256,
+                }),
+                seconds,
+            })
+        }
+        DropKind::Midi => {
+            let bytes = std::fs::read(path).map_err(|error| format!("{name}: {error}"))?;
+            // ⚠ **`ronin_explorer::smf` is the ONE reader**, the same one the
+            // browser previews a `.mid` with. Two readers of one format is two
+            // answers about the same file.
+            let midi = ronin_explorer::smf::read(&bytes)
+                .map_err(|_| format!("{name} is not a MIDI file Ronin can read"))?;
+            if midi.notes.is_empty() {
+                return Err(format!("{name} has no notes in it"));
+            }
+            Ok(Landing::Midi {
+                name: stem,
+                seconds: midi.seconds,
+                notes: midi.notes,
+            })
+        }
+        DropKind::Unknown => Err(format!(
+            "Ronin does not import {name} — a drop takes .wav and .mid"
+        )),
+    }
+}
+
+/// ⛔ **Copies a dropped file into Ronin's own store, under a name that cannot
+/// collide and cannot escape the folder.**
+///
+/// ⚠ **The stem is rebuilt from the file's own, never used as given.** The name
+/// arrives from a drag — which is to say from another program — and it is about
+/// to become a path component. `sanitise` keeps letters, digits and the three
+/// separators a producer would recognise and turns everything else into `_`, so
+/// `..\..\autoexec` is a filename rather than a traversal. ⛔ The extension is
+/// taken from `kind_of`'s own answer rather than from the string, so a file
+/// called `kick.wav.exe` cannot become one here.
+///
+/// ⚠ **The counter is what makes two drops of `kick.wav` two files.** Overwriting
+/// would silently repoint an earlier clip at later audio.
+fn take_in(path: &std::path::Path) -> Result<std::path::PathBuf, String> {
+    let dir = crate::imports_dir()
+        .ok_or_else(|| "this machine has no writable imports folder".to_owned())?;
+
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "import".to_owned());
+    let sanitised: String = stem
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    // ⚠ A name that sanitises to nothing still needs one.
+    let mut sanitised = sanitised.trim().to_owned();
+    if sanitised.is_empty() {
+        sanitised = "import".to_owned();
+    }
+    // ⚠ **Bounded**, because a 4,000-character name from a drag is a path the
+    // filesystem refuses and an error the producer cannot act on.
+    sanitised.truncate(80);
+
+    let extension = match kind_of(&path.to_string_lossy()) {
+        DropKind::Audio => "wav",
+        DropKind::Midi => "mid",
+        // ⚠ Unreachable in practice — `landing_for` refuses an unknown kind a
+        // few lines later — but a copy is not the place to decide that, and a
+        // silent `.bin` beside the takes would be a file nobody can explain.
+        DropKind::Unknown => {
+            return Err(format!(
+                "Ronin does not import {} — a drop takes .wav and .mid",
+                path.file_name().unwrap_or_default().to_string_lossy()
+            ))
+        }
+    };
+
+    for attempt in 0..1_000 {
+        let candidate = if attempt == 0 {
+            dir.join(format!("{sanitised}.{extension}"))
+        } else {
+            dir.join(format!("{sanitised} {attempt}.{extension}"))
+        };
+        // ⚠ **`create_new`, so the check and the claim are one operation.** Two
+        // drops landing at once would otherwise both see the name free.
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(mut file) => {
+                let bytes = std::fs::read(path).map_err(|error| {
+                    format!(
+                        "{} could not be read: {error}",
+                        path.file_name().unwrap_or_default().to_string_lossy()
+                    )
+                })?;
+                use std::io::Write as _;
+                file.write_all(&bytes).map_err(|error| {
+                    format!("{} could not be written: {error}", candidate.display())
+                })?;
+                file.flush().map_err(|error| {
+                    format!("{} could not be written: {error}", candidate.display())
+                })?;
+                return Ok(candidate);
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => {
+                return Err(format!(
+                    "{} could not be created: {error}",
+                    candidate.display()
+                ))
+            }
+        }
+    }
+    Err(format!(
+        "there are already a thousand imports called {sanitised} — rename the file"
+    ))
 }
 
 /// ⚠ Whether a clip is what this module put there — used by the tests below and

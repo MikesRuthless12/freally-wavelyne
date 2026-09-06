@@ -211,3 +211,79 @@ fn a_mono_output_still_hears_it() {
     preview.mix(&mut out, 1);
     assert_eq!(out, vec![0.0, 1.0, 2.0, 3.0]);
 }
+
+#[test]
+fn play_after_it_has_finished_plays_it_again_rather_than_doing_nothing() {
+    // ⛔⛔ **THE OWNER'S REPORT, 2026-09-05:** *"the play button below the 'File
+    // Explorer' should do the same thing as the 'Play Button' inside of the file
+    // explorer, they should not differ because right now pressing the play
+    // button below the 'File Explorer' doesn't work right."*
+    //
+    // ⛔ **They differed because only one of them was a play.** The ▶ on a
+    // browser row goes through `preview_device` → `Preview::load`, and `load`
+    // rewinds. The ▶ under the panel called `play()`, which set a flag — so once
+    // a clip had run out, `position` sat at the end, `mix` took its
+    // `position >= available` exit on the first block, and the button did
+    // nothing with no refusal to explain it.
+    let preview = Preview::new();
+    preview.load(ramp(4), RATE);
+
+    // Play it right through, so the playhead is sitting at the end.
+    let _ = block(&preview, 8);
+    assert_eq!(preview.position(), 4, "the fixture did not run to the end");
+
+    // ⛔ **The claim.** Pressing play again makes sound — and makes it from the
+    // beginning, which is the same sound the row's ▶ produces.
+    preview.play();
+    let heard = block(&preview, 4);
+    assert_eq!(
+        heard,
+        vec![0.0, 1.0, 2.0, 3.0],
+        "⛔ pressing play on a finished preview produced {heard:?} — the button \
+         under the panel does not do what the one in the row does"
+    );
+}
+
+#[test]
+fn play_in_the_middle_carries_on_rather_than_rewinding() {
+    // ⛔⛔ **THE HALF A CARELESS FIX BREAKS.** Pause and stop are two controls
+    // here on purpose — *"a producer comparing the tail of two samples pauses;
+    // one starting the comparison again stops"*. A `play()` that always rewound
+    // would silently merge them and take pause away.
+    let preview = Preview::new();
+    preview.load(ramp(8), RATE);
+
+    let _ = block(&preview, 3);
+    preview.pause();
+    assert_eq!(preview.position(), 3);
+
+    preview.play();
+    let heard = block(&preview, 3);
+    assert_eq!(
+        heard,
+        vec![3.0, 4.0, 5.0],
+        "⛔ play after pause rewound — pause and stop have been merged"
+    );
+}
+
+#[test]
+fn a_reversed_preview_that_has_run_out_also_plays_again() {
+    // ⚠ **No arm of its own, and this is what proves it.** `position` counts
+    // forward in both directions and `mix` mirrors it when reading, so "ran off
+    // the end" is one condition — and a reversed clip that has played back to
+    // its start reaches `available` here too.
+    let preview = Preview::new();
+    preview.load(ramp(4), RATE);
+    preview.set_direction(Direction::Reverse);
+
+    let _ = block(&preview, 8);
+    assert_eq!(preview.position(), 4);
+
+    preview.play();
+    let heard = block(&preview, 4);
+    assert_eq!(
+        heard,
+        vec![3.0, 2.0, 1.0, 0.0],
+        "⛔ a reversed preview that had finished did not play again"
+    );
+}

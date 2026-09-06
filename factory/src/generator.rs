@@ -22,7 +22,7 @@ use super::genre_profile::{profile, GenreProfile};
 use super::taxonomy::{Family, Genre, Instrument};
 
 /// Factory wavetable indices (see `synth::wavetable::WavetableSet::factory`).
-mod wt {
+pub(super) mod wt {
     pub const SINE: usize = 0;
     pub const BASIC: usize = 1;
     pub const SAW: usize = 2;
@@ -180,6 +180,16 @@ fn archetype(inst: Instrument, rng: &mut Rng) -> Patch {
     // Acoustic instruments route to a physically-modelled engine, which
     // synthesizes the tone itself. The wavetable archetype below is skipped for
     // those — a table lookup cannot be a violin or a church bell.
+    // ⛔ **The Factory Expansion is data, and it is checked FIRST.**
+    // Its 350 rows carry a complete character - oscillators, filter,
+    // envelopes, drift and velocity response - so there is no Factory
+    // archetype underneath one to fall through to. `apply_genre` still
+    // runs on top, which is what keeps them distinct across 69 genres.
+    if let Some(spec) = super::expansion::spec(inst) {
+        super::expansion::apply(&mut p, spec);
+        return p;
+    }
+
     if let Some(choice) = super::engine_map::engine_for(inst) {
         choice.apply(&mut p);
         modelled_defaults(&mut p, inst, rng);

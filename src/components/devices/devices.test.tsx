@@ -150,11 +150,20 @@ describe('the device rack', () => {
 
   it('⛔ bypass keeps the device on the card and remove is a different button', async () => {
     // The difference users notice: a bypassed device is still there, still
-    // declaring its delay. Two buttons, two commands, two outcomes.
+    // declaring its delay. Two gestures, two commands, two outcomes.
     show([card(EQ, 'EQ', { latencySamples: 512, latencyMs: 10.7 })]);
     render(<DeviceRack />);
 
-    fireEvent.click(screen.getByTestId(`device-bypass-${EQ}`));
+    // ⛔⛔ **THE DOT IS THE BYPASS, AND IT IS THE ONLY ONE.** ▶ Owner,
+    // 2026-09-05: *"i do not need a 'Bypass' button or label, and i just need
+    // the one dot on the top left which enables it to turn on and off when you
+    // click the dot for the bypass"*. There used to be a `Bypass` button in the
+    // actions row calling the same handler; this line used to click it.
+    // ⚠ **And this is the only test that drives the dot through the RACK**, so
+    // it is what proves `onBypass` is wired to `device_set_enabled` at all —
+    // `cardaffordances.test.tsx` and `power.test.tsx` both render the card on
+    // its own and can only see that a prop was called.
+    fireEvent.click(screen.getByTestId(`device-power-${EQ}`));
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('device_set_enabled', {
         track: TRACK,
@@ -201,13 +210,26 @@ describe('the device rack', () => {
     expect(screen.getByTestId(`device-guess-${EQ}`)).toBeInTheDocument();
   });
 
-  it('⚠ a device with no window of its own cannot be opened, and the button says why', () => {
-    // § F-34: a disabled control explains itself.
+  it('⛔ a device with no window of its own is offered no Open, and the rack says why', () => {
+    // ▶ **Owner, 2026-09-05:** *"it should only have the 'Open' there if you can
+    // expand it to a bigger view"*. ⚠ It used to be drawn DISABLED with a
+    // sentence in its tooltip (§ F-34) — and a greyed button is still a label,
+    // which is what the owner asked to be rid of. See `opensToMore`.
+    //
+    // ⛔ **But the sentence outlives the button**, and that is the half worth
+    // gating: deleting both would leave a hosted plugin that has a real
+    // interface sitting on a card that never mentions the interface exists.
+    // ⚠ These fixtures are CLAP plugins, and this is what a producer on macOS or
+    // Linux sees for every one of them — `Embedding::can_show_editors()` is
+    // `cfg!(windows)`.
     show([card(EQ, 'EQ', { hasEditor: false })]);
     render(<DeviceRack />);
-    const open = screen.getByTestId(`device-open-${EQ}`);
-    expect(open).toBeDisabled();
-    expect(open.getAttribute('title')).not.toBe('');
+    expect(screen.queryByTestId(`device-open-${EQ}`)).toBeNull();
+    expect(screen.getByTestId(`device-no-editor-${EQ}`).textContent ?? '').not.toBe('');
+    // ⚠ And the card keeps its other acts — the device is still loaded, and its
+    // dot still switches it off.
+    expect(screen.getByTestId(`device-reload-${EQ}`)).toBeInTheDocument();
+    expect(screen.getByTestId(`device-power-${EQ}`)).toBeInTheDocument();
   });
 
   it('⛔ dragging a card forward lands it AFTER the target', async () => {

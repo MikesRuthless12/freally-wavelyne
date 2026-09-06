@@ -10,7 +10,7 @@
  * was wrong would be the one a producer was looking at.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -34,6 +34,7 @@ import {
 } from '../../state/audioEditor';
 
 import { useChords } from '../../lib/shortcuts';
+import { showEditorFace, useEditorFace, type EditorFace } from '../../state/layout';
 
 import { DeviceRack } from '../devices/DeviceRack';
 import { Glyph } from '../glyphs/Glyph';
@@ -110,13 +111,23 @@ const KINDS = [
  * window to arrange for something a producer looks at while they are editing
  * the clip beside it.
  */
-const EDITOR_TABS = ['clip', 'rack'] as const;
-
-type EditorTab = (typeof EDITOR_TABS)[number];
+// ⛔ **Typed as the STORE's own union, so the strip and the store cannot
+// drift.** A third face added to `EditorFace` and forgotten here is a compile
+// error rather than a tab nothing can reach — the type system as the gate,
+// which this codebase prefers to a test that checks the two lists match.
+const EDITOR_TABS: readonly EditorFace[] = ['clip', 'rack'];
 
 export function Editor() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<EditorTab>('clip');
+  // ⛔⛔ **THE FACE COMES FROM THE STORE, NOT FROM `useState` HERE.**
+  //
+  // ▶ Owner, 2026-09-05: *"when i add a plugin, it should show the device rack,
+  // not the clip rack"*. It could not: the tab was local state, so the tab strip
+  // was its only possible writer and `addDevice` — three components and a round
+  // trip away — had no way to say which face it had just filled.
+  // ⚠ See `state/layout.ts`'s `revealDeviceRack` for the whole note.
+  const tab = useEditorFace((state) => state.face);
+  const setTab = showEditorFace;
 
   const view = useEditor((state) => state.view);
   const problem = useEditor((state) => state.problem);

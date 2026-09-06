@@ -11,8 +11,13 @@
  * - **Chassis** — one surface, one radius, one border, a background that is a
  *   *token*. ⛔ No noise texture, no brushed-metal bitmap, no screws: § 3.0's
  *   resolution is *realistic in behaviour, modern in form*.
- * - **Header** — the name, an activity dot, and bypass. Fixed height, identical
- *   on all seventy-five.
+ * - **Header** — one dot and the name. Fixed height, identical on all
+ *   seventy-five. ⛔ **The dot IS the bypass**, and there is no second control
+ *   for it. ▶ Owner, 2026-09-05: *"i do not need a 'Bypass' button or label, and
+ *   i just need the one dot on the top left which enables it to turn on and off
+ *   when you click the dot for the bypass and the dot either fills in when it is
+ *   on or is hollow when it is bypassing."* ⚠ The card said the same thing twice
+ *   and so did this header; the owner asked for one dot, not one dot and a word.
  * - **Body** — the device's own controls, on § 3.4's grid.
  * - **Footer** — ⛔ **only where the device has something honest to report.**
  *   § 3.1: *"a device with a latency shows it. Hiding it in a manual is how a
@@ -86,20 +91,37 @@ export function DeviceShell({
       aria-label={name}
     >
       <header className="ronin-device-header">
-        {/* ⚠ The activity dot is a state, not an animation: § 3.6, "no motion
-            on the audio-critical readouts". It is dim when bypassed. */}
-        <span className="ronin-device-dot" data-enabled={enabled} aria-hidden="true" />
+        {/* ⛔⛔ **ONE DOT, TOP LEFT, AND IT IS THE SWITCH** — owner, 2026-09-05.
+            ⚠ **It used to be an `aria-hidden` `<span>` beside a `Bypass`
+            button**: a picture of the state next to the control for it. The
+            owner asked for the picture to BE the control, so the span became a
+            real `<button>` — the same `.ronin-device-power` the card and the
+            group bar draw, so one dot means one thing everywhere in the rack.
+
+            ⛔ **`aria-pressed` and a label, because filled-against-hollow is a
+            shape.** § 9 forbids meaning by appearance alone, and this is now the
+            only way to bypass a device from its open panel — a styled span would
+            have put it out of reach of a keyboard entirely.
+
+            ⚠ It is a state, not an animation: § 3.6, *"no motion on the
+            audio-critical readouts"*.
+
+            ⚠ **The tooltip is the sentence the removed button carried** — why a
+            bypass is not a remove: the device stays loaded and its delay stays
+            compensated, so nothing else on the track moves (§ F-34). */}
+        <button
+          type="button"
+          className="ronin-device-power"
+          data-testid="device-power"
+          data-on={enabled ? 'true' : 'false'}
+          aria-pressed={enabled}
+          aria-label={enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          title={t('devices.bypassWhy')}
+          onClick={() => onBypass(!enabled)}
+        />
         <h3 className="ronin-device-name" title={whatItIs}>
           {name}
         </h3>
-        <button
-          type="button"
-          className="ronin-device-bypass"
-          aria-pressed={!enabled}
-          onClick={() => onBypass(!enabled)}
-        >
-          {t('devices.bypass')}
-        </button>
       </header>
 
       <div className="ronin-device-body">{children}</div>

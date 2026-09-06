@@ -10,6 +10,8 @@
     "canvas": "Oś czasu",
     "colourNumber": "Kolor {{number}}",
     "colours": "Kolory ścieżki",
+    "fit": "Dopasuj cały utwór",
+    "follow": "Śledź głowicę",
     "hasGenerator": "Na tej ścieżce jest instrument.",
     "importAudio": "Zaimportuj nagranie na wybraną ścieżkę",
     "markerName": "Znacznik {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
+    "fit": "Oddal widok, aż cała aranżacja zmieści się na ekranie.",
     "foldersFilter": "Zawęża oglądany folder. Nie przeszukuje podfolderów.",
     "foldersPick": "Otwiera wybór folderu. Przeglądać można tylko wybrane foldery.",
+    "follow": "Przewija widok, aby głowica była widoczna podczas odtwarzania.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
     "marker": "Umieszcza nazwany znacznik w miejscu głowicy.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Efekty audio",
     "drumPacks": "Zestawy perkusyjne",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumenty",
     "midiEffects": "Efekty MIDI",
     "plugins": "Wtyczki"
@@ -1071,6 +1079,23 @@
     "counter": "Kontrmelodia",
     "melody": "Melodia",
     "percussion": "Perkusja"
+  },
+  "room": {
+    "contacted": "Skontaktowano: {{servers}}",
+    "contactedNone": "Nie skontaktowano się z żadnym serwerem. Kod zawiera tylko adres tej sieci.",
+    "copied": "Skopiowano",
+    "copy": "Kopiuj kod",
+    "make": "Utwórz kod pokoju",
+    "password": "Traktuj to jak hasło. Zawiera publiczny adres twojego komputera.",
+    "preparing": "Przygotowywanie kodu…",
+    "preparingWhy": "Twoja sieć wciąż odpowiada. Kod utworzony wcześniej nie zdoła się połączyć.",
+    "problem": {
+      "gathering": "Twoja sieć nie odpowiedziała na czas, więc kod nie powstał. Zapora lub sieć firmowa może to blokować.",
+      "noOffer": "Twoja sieć odpowiedziała, ale nie dała nic, co można umieścić w kodzie.",
+      "noWebrtc": "Ta kompilacja nie otwiera połączeń peer, więc kod pokoju nie może powstać."
+    },
+    "retry": "Spróbuj ponownie",
+    "servers": "Zostanie użyty: {{servers}}"
   },
   "settings": {
     "about": "O programie",

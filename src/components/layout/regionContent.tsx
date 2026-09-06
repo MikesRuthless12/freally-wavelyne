@@ -19,6 +19,7 @@ import { Arrangement } from '../arrangement/Arrangement';
 import { Editor } from '../editors/Editor';
 import { ExplorerPanel } from '../explorer/ExplorerPanel';
 import { MixerRack } from '../mixer/MixerRack';
+import { RoomPanel } from '../room/RoomPanel';
 import { SessionRewind } from '../history/SessionRewind';
 
 import type { DetachableId } from '../../state/preferences';
@@ -64,11 +65,18 @@ export function contentFor(id: DetachableId): React.ReactNode {
     // Back does not unmount the thing making the sound.
     case 'explorer':
       return <ExplorerPanel />;
-    // ⚠ The room is still an empty shell; the region's own empty state is what
-    // it shows, and it is honest. ⛔ `generators` is gone entirely — see
-    // `PANEL_IDS` — rather than drawing a promise.
+    // ⛔⛔ **THE ROOM, AT LAST — TASK-101.**
+    //
+    // ⚠ This read *"the room is still an empty shell; the region's own empty
+    // state is what it shows, and it is honest"* from Phase 4 until 2026-09-05.
+    // It was honest and it is no longer true: `room_code_make` has been a
+    // registered, gated command since TASK-100 with **nothing on the page
+    // calling it**, and `RoomPanel` is that caller.
+    //
+    // ⛔ `generators` is still gone entirely — see `PANEL_IDS` — rather than
+    // drawing a promise.
     case 'room':
-      return null;
+      return <RoomPanel />;
     default:
       return null;
   }

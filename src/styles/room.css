@@ -1,0 +1,100 @@
+/*
+ * The room panel — TASK-101.
+ *
+ * ⚠ **Seven classes, and six of them are one rule each.** The panel is a column
+ * of short paragraphs and two buttons; the buttons wear `.ronin-button`, which
+ * `controls.css` already owns, so nothing here restates a control.
+ *
+ * ⛔ **No `--color-error` on the warning.** It is not an error — the code is
+ * working exactly as designed, and the sentence is telling a producer what the
+ * code *contains*. Red would read as "something went wrong" and would be the
+ * one line they learn to ignore.
+ */
+
+.ronin-room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+/* "Preparing your code…" and the sentence saying why. */
+.ronin-room-status {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/*
+ * ⛔⛔ **"TREAT THIS LIKE A PASSWORD."**
+ *
+ * ▶ `build-prompts-guide.md` § F-07: *"Never present a code without 'Treat this
+ * like a password' at the point of copying"* — the code carries the host's
+ * public IP address.
+ *
+ * ⚠ **`--color-warning`, not `--color-error`**, and the rule at the head of this
+ * file says why. ⚠ The left border is what stops it reading as one more
+ * paragraph: this is the only line on the panel a producer must not skim.
+ */
+.ronin-room-warning {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  font-weight: 600;
+  margin: 0;
+  max-width: 46ch;
+  border-inline-start: 3px solid var(--color-warning);
+  /* ⚠ `inline-start`, not `left` — § 3.4, and Arabic ships. */
+  padding-inline-start: var(--space-2);
+}
+
+/*
+ * The code itself.
+ *
+ * ⛔ **Monospaced and selectable**, for the reason the device recipe's line is:
+ * a producer whose webview was never granted the clipboard has to be able to
+ * select it by hand, and a room code is a long run of base64url where a
+ * proportional font makes two characters look like one.
+ *
+ * ⚠ **It wraps and breaks anywhere.** A code is longer than any panel; one that
+ * refused to wrap would push the copy button off the edge of a detached window.
+ */
+.ronin-room-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ⛔ A diagnosis, never a spinner — § F-07's fourth prohibition. */
+.ronin-room-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/*
+ * ⛔ **Which STUN server actually answered**, and what would be tried.
+ *
+ * ▶ § F-07: *"For a product that advertises offline, a silent network request is
+ * a broken promise."* ⚠ Quiet, because it is a disclosure rather than a
+ * warning — but present, because the promise is what makes it worth reading.
+ */
+.ronin-room-contacted,
+.ronin-room-servers {
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+}

@@ -10,6 +10,8 @@
     "canvas": "Tijdlijn",
     "colourNumber": "Kleur {{number}}",
     "colours": "Trackkleuren",
+    "fit": "Het hele nummer passend maken",
+    "follow": "Afspeelkop volgen",
     "hasGenerator": "Deze track heeft een instrument.",
     "importAudio": "Een opname importeren op de geselecteerde track",
     "markerName": "Marker {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
     "drumGrid": "Klik een stap voor een slag; sleep om een rij te vullen. Eén veeg is één keer ongedaan maken.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
+    "fit": "Zoom uit tot het hele arrangement op het scherm past.",
     "foldersFilter": "Beperkt de map die je bekijkt. Zoekt niet in submappen.",
     "foldersPick": "Opent een mapkiezer. Alleen gekozen mappen zijn doorbladerbaar.",
+    "follow": "Scrolt mee zodat de afspeelkop tijdens het spelen in beeld blijft.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
     "marker": "Plaatst een benoemde marker waar de afspeelkop staat.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Audio-effecten",
     "drumPacks": "Drumpacks",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumenten",
     "midiEffects": "MIDI-effecten",
     "plugins": "Plug-ins"
@@ -1071,6 +1079,23 @@
     "counter": "Tegenmelodie",
     "melody": "Melodie",
     "percussion": "Percussie"
+  },
+  "room": {
+    "contacted": "Gecontacteerd: {{servers}}",
+    "contactedNone": "Er is geen server gecontacteerd. Je code bevat alleen het adres van dit netwerk.",
+    "copied": "Gekopieerd",
+    "copy": "Code kopiëren",
+    "make": "Maak een ruimtecode",
+    "password": "Behandel dit als een wachtwoord. Het bevat het openbare adres van je computer.",
+    "preparing": "Je code wordt voorbereid…",
+    "preparingWhy": "Je netwerk antwoordt nog. Een code die eerder ontstaat, kan geen verbinding maken.",
+    "problem": {
+      "gathering": "Je netwerk antwoordde niet op tijd, dus er is geen code gemaakt. Een firewall of bedrijfsnetwerk kan dit blokkeren.",
+      "noOffer": "Je netwerk antwoordde, maar leverde niets op om in een code te zetten.",
+      "noWebrtc": "Deze build kan geen peerverbindingen openen, dus er kan geen ruimtecode worden gemaakt."
+    },
+    "retry": "Opnieuw proberen",
+    "servers": "Wordt gecontacteerd: {{servers}}"
   },
   "settings": {
     "about": "Over",

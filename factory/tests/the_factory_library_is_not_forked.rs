@@ -38,12 +38,22 @@ use ronin_factory as _;
 use serde as _;
 use synth as _;
 
-/// ⛔ **The seven that crossed.** `style_sound`, `palette` and `user` stayed in
+/// ⛔ **The twelve that crossed.** `style_sound`, `palette` and `user` stayed in
 /// the plugin — they read a style model or the plugin's own paths, which is the
 /// artists/producers half the owner excluded.
+///
+/// ⚠ **Five of these arrived on 2026-09-05, with the Factory Expansions.** They
+/// are listed here rather than globbed for the reason the first seven were: a
+/// file that appears upstream and is *not* imported has to be a decision
+/// somebody makes in this list, not a silent gap the comparison never looks at.
 const IMPORTED: &[&str] = &[
     "articulation.rs",
     "engine_map.rs",
+    "expansion.rs",
+    "expansion_1_analog.rs",
+    "expansion_2_fm.rs",
+    "expansion_3_texture.rs",
+    "expansion_4_voice.rs",
     "generator.rs",
     "genre_profile.rs",
     "taxonomy.rs",
@@ -60,19 +70,44 @@ fn ours() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
 }
 
-/// The upstream's preset module, if the sibling repository is on this machine.
+/// The sibling checkout's root, if `Freally MIDI Master` is on this machine.
 ///
 /// ⚠ Two directories up from this crate is the folder that holds both products.
+fn sibling() -> Option<PathBuf> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()?
+        .parent()?
+        .join("Freally MIDI Master");
+    root.is_dir().then_some(root)
+}
+
+/// ⛔⛔ **WHERE THE UPSTREAM'S PRESET MODULE LIVES — AND IT HAS MOVED ONCE.**
+///
+/// ⛔ **This gate was skipping, quietly, and had been for days.** It pointed at
+/// `plugin/src/synth/presets/`, which is where the module lived when the import
+/// was made; upstream then moved it into its own crate at
+/// `library/src/presets/`. The old path stopped being a directory, `is_dir()`
+/// answered `false`, and the byte-for-byte comparison took the *"no sibling on
+/// this machine"* arm — on the one machine that has the sibling. So the Factory
+/// Expansions were authored upstream, `taxonomy.rs` and `generator.rs` diverged
+/// by 4,765 lines, and nothing went red.
+///
+/// ⚠ **So a MOVED upstream is now a FAILURE and only an ABSENT one is a skip.**
+/// [`sibling`] answers the question this function used to conflate with it: the
+/// checkout being here and the module being where we look for it are two facts,
+/// and only the first of them is a property of the machine.
 fn upstream() -> Option<PathBuf> {
-    let sibling = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()?
-        .parent()?
-        .join("Freally MIDI Master")
-        .join("plugin")
-        .join("src")
-        .join("synth")
-        .join("presets");
-    sibling.is_dir().then_some(sibling)
+    let presets = sibling()?.join("library").join("src").join("presets");
+    assert!(
+        presets.is_dir(),
+        "⛔ `Freally MIDI Master` is checked out beside this repository but its \
+         preset module is not at `library/src/presets/`. The upstream has MOVED \
+         — find where it went and change `upstream()` here. ⚠ Do not let this \
+         return `None`: that is the skip arm, it is meant for a CI runner with \
+         no sibling at all, and it is exactly how this gate spent days green \
+         over a 4,765-line divergence."
+    );
+    Some(presets)
 }
 
 /// ⚠ **Read with line endings normalised.** Git is configured to check these
@@ -119,7 +154,7 @@ fn every_imported_file_is_the_upstream_byte_for_byte() {
     assert!(
         differ.is_empty(),
         "⛔ the factory library has been forked from its upstream:\n  {}\n\n\
-         A fix goes to `Freally MIDI Master/plugin/src/synth/presets/` and is \
+         A fix goes to `Freally MIDI Master/library/src/presets/` and is \
          copied here — never the other way round, and never only here. Every \
          one of the 410,688 sounds is a pure function of these files.",
         differ.join("\n  ")

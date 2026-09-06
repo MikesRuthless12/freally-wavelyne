@@ -52,6 +52,12 @@ pub use ronin_factory::Family;
 // stops being true. ▶ `ronin_app::tags` maps this into Ronin's own role
 // vocabulary — see that module on why `Percussion` exists here and not there.
 pub use ronin_factory::{Instrument as FactoryInstrument, Role};
+// ⛔ **The shelf enum, re-exported for the same reason `Family` is.** The
+// browser has to name a shelf to draw one, and `ronin-app` deliberately does not
+// depend on `ronin-factory` — the catalogue reaches it through this crate or not
+// at all. ⚠ Adding that dependency to draw one row would pull the whole
+// 1,648-instrument taxonomy into a crate that only ever wanted a name.
+pub use ronin_factory::Collection;
 
 /// One playable instrument out of the factory library.
 #[derive(Clone, Debug)]
@@ -87,6 +93,20 @@ pub struct Instrument {
     /// through the families — which is why the browser filters on it rather
     /// than foldering by it.
     pub pitch_mod: bool,
+    /// ⛔⛔ **WHICH SHELF IT SITS ON** — `Factory`, or one of the four Factory
+    /// Expansions.
+    ///
+    /// ▶ Owner, 2026-09-05: *"you need to get the factory expansions from
+    /// 'Freally MIDI Master' so i can test them in my DAW"*. The upstream's own
+    /// reasoning for making them shelves rather than folders came across with
+    /// them: they are *"their own shelves in the browser rather than being
+    /// poured into folders a producer already knows, so Instruments still holds
+    /// exactly what it held yesterday"*.
+    ///
+    /// ⚠ **Read off the taxonomy, never decided here.** `Instrument::collection`
+    /// asks the expansion tables; a second opinion in this file is how a pack
+    /// ends up with 349 instruments on one screen and 350 on another.
+    pub collection: ronin_factory::Collection,
 }
 
 /// ⛔⛔ **WHICH ENGINES CAN HAVE THEIR PITCH MODULATED.**
@@ -196,6 +216,7 @@ fn build_catalogue() -> Vec<Instrument> {
                 note: instrument.audition_note(),
                 pitched: pitched(instrument),
                 pitch_mod: has_pitch_mod(engine),
+                collection: instrument.collection(),
             }
         })
         .collect()
@@ -285,8 +306,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn there_are_two_hundred_and_forty_eight_and_they_are_the_imports() {
-        assert_eq!(catalogue().len(), 248);
+    fn the_roster_is_the_import_and_the_factory_shelf_is_still_248() {
+        // ⛔⛔ **248 IS NOW THE *FACTORY SHELF*, NOT THE ROSTER.**
+        //
+        // ▶ The four Factory Expansions landed 2026-09-05 and took the roster to
+        // 1,648. ⚠ **The 248 is still asserted, on the shelf**, because that is
+        // the number with a meaning: *Instruments* on the browser's home screen
+        // holds exactly what it held before the packs arrived, and a change that
+        // poured 1,400 rows into that folder would leave the total right and the
+        // screen wrong.
+        assert_eq!(
+            catalogue()
+                .iter()
+                .filter(|row| row.collection == ronin_factory::Collection::Factory)
+                .count(),
+            248,
+            "the Factory shelf moved"
+        );
+        assert_eq!(catalogue().len(), 1_648);
         assert_eq!(catalogue().len(), ronin_factory::Instrument::ALL.len());
         // ⛔ Names come from the taxonomy or they are invented. This is the
         // assertion that made the difference the first time.
@@ -355,9 +392,31 @@ mod tests {
         // through the families — which is why the browser filters rather than
         // folders. ⚠ Counted here so a change to `engine_map` that moves an
         // instrument between engines is visible rather than silent.
-        let with = catalogue().iter().filter(|i| i.pitch_mod).count();
+        // ⚠ **Counted over the FACTORY SHELF**, because that is the roster
+        // TASK-195 measured. The four Factory Expansions arrived 2026-09-05 and
+        // every one of their 1,400 instruments is a wavetable patch — so all of
+        // them have it, and folding them into this number would replace a
+        // measured split with an arithmetic identity that can never go red.
+        let factory = || {
+            catalogue()
+                .iter()
+                .filter(|i| i.collection == ronin_factory::Collection::Factory)
+        };
+        let with = factory().filter(|i| i.pitch_mod).count();
         assert_eq!(with, 91, "the pitch-modulation split moved");
-        assert_eq!(catalogue().len() - with, 157);
+        assert_eq!(factory().count() - with, 157);
+
+        // ⛔ **The packs are wavetable to the last one**, which is what makes the
+        // narrowing above honest rather than convenient. A pack instrument that
+        // mapped to a modelled engine would lose its pitch modulation without
+        // anything saying so.
+        assert!(
+            catalogue()
+                .iter()
+                .filter(|i| i.collection != ronin_factory::Collection::Factory)
+                .all(|i| i.pitch_mod),
+            "an expansion instrument cannot have its pitch modulated"
+        );
 
         // And it follows the engine, never the family.
         for row in catalogue() {

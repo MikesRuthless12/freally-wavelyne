@@ -467,6 +467,35 @@ pub enum Place {
     MidiEffects,
     /// What the scanner found: VST 3 and CLAP.
     Plugins,
+    /// ⛔⛔ **THE FOUR FACTORY EXPANSIONS** — 350 pitchable instruments each.
+    ///
+    /// ▶ Owner instruction, 2026-09-05: *"you need to get the factory expansions
+    /// from 'Freally MIDI Master' so i can test them in my DAW (Freally
+    /// Ronin)"*, of *"those are Factory Expansions that I made last night"*.
+    ///
+    /// ⛔ **Their own shelves, not folders inside `Instruments`** — the
+    /// upstream's decision, imported with them: they are *"their own shelves in
+    /// the browser rather than being poured into folders a producer already
+    /// knows, so Instruments still holds exactly what it held yesterday"*. A
+    /// producer who knows where their Cello is still finds it in the same place
+    /// after 1,400 sounds arrived.
+    ///
+    /// ⚠ **Four variants rather than one carrying a `Collection`**, because a
+    /// `Place` is what a click navigates to and the browser draws one row per
+    /// place. One variant with a payload would need the page to know how to
+    /// enumerate the payload — which is the taxonomy leaking onto the screen.
+    ///
+    /// ⛔ **`Expansion` is unnumbered and the rest count from two.** Owner,
+    /// 2026-09-04, upstream: *"call them 'Factory Expansion 2', 'Factory
+    /// Expansion 3' and 'Factory Expansion 4'"*. It reads oddly written down and
+    /// correctly on screen, which is the only place it is read.
+    Expansion,
+    /// FM and early-digital character. See [`Self::Expansion`].
+    Expansion2,
+    /// Texture, tape and dust. See [`Self::Expansion`].
+    Expansion3,
+    /// Voice, world bodies and the two extreme registers. See [`Self::Expansion`].
+    Expansion4,
     /// ⛔⛔ **THE DRUM PACKS** — eleven kits, 407 one-shots.
     ///
     /// ▶ Owner instruction, 2026-09-02: *"don't forget the 'Drum Packs' and
@@ -492,7 +521,14 @@ impl Place {
     pub fn domain(self) -> Option<ronin_project::track::Domain> {
         use ronin_project::track::Domain;
         match self {
-            Self::Instruments => Some(Domain::Instrument),
+            // ⚠ **The expansions are instruments**, so they answer exactly what
+            // `Instruments` answers — the shelf a sound sits on is a browsing
+            // decision and has nothing to do with what a lane can carry.
+            Self::Instruments
+            | Self::Expansion
+            | Self::Expansion2
+            | Self::Expansion3
+            | Self::Expansion4 => Some(Domain::Instrument),
             Self::MidiEffects => Some(Domain::Note),
             Self::AudioEffects => Some(Domain::Audio),
             // ⚠ **Plugins is a mixture** — it is filtered per row instead, by the
@@ -519,6 +555,13 @@ impl Place {
     /// put before it, then somebody else's.
     pub const ALL: &'static [Self] = &[
         Self::Instruments,
+        // ⚠ **Directly after `Instruments`**, because that is what they are —
+        // and the browser re-sorts these alphabetically by their *translated*
+        // label anyway, so this order is the roster's, not the screen's.
+        Self::Expansion,
+        Self::Expansion2,
+        Self::Expansion3,
+        Self::Expansion4,
         Self::DrumPacks,
         Self::AudioEffects,
         Self::MidiEffects,
@@ -531,10 +574,35 @@ impl Place {
     pub const fn label_key(self) -> &'static str {
         match self {
             Self::Instruments => "places.instruments",
+            Self::Expansion => "places.expansion",
+            Self::Expansion2 => "places.expansion2",
+            Self::Expansion3 => "places.expansion3",
+            Self::Expansion4 => "places.expansion4",
             Self::AudioEffects => "places.audioEffects",
             Self::MidiEffects => "places.midiEffects",
             Self::Plugins => "places.plugins",
             Self::DrumPacks => "places.drumPacks",
+        }
+    }
+
+    /// ⛔⛔ **WHICH TAXONOMY SHELF THIS PLACE DRAWS**, or `None` for a place
+    /// that is not made of factory instruments at all.
+    ///
+    /// ⚠ **The one mapping between a screen and the catalogue.** `devices_in`
+    /// asks this and narrows `secretarium::catalogue` by the answer, so a place
+    /// cannot list a pack's instruments without also being the place that says
+    /// it does — and adding a sixth shelf is one arm here rather than a fifth
+    /// copy of the same filter.
+    #[must_use]
+    pub const fn shelf(self) -> Option<ronin_dsp::secretarium::Collection> {
+        use ronin_dsp::secretarium::Collection;
+        match self {
+            Self::Instruments => Some(Collection::Factory),
+            Self::Expansion => Some(Collection::Expansion),
+            Self::Expansion2 => Some(Collection::Expansion2),
+            Self::Expansion3 => Some(Collection::Expansion3),
+            Self::Expansion4 => Some(Collection::Expansion4),
+            Self::AudioEffects | Self::MidiEffects | Self::Plugins | Self::DrumPacks => None,
         }
     }
 
@@ -544,6 +612,11 @@ impl Place {
         use ronin_dsp::device::Category;
         match self {
             Self::Instruments => category == Category::Instrument,
+            // ⚠ **Answered by the taxonomy's shelf, not by the registry.** An
+            // expansion instrument is not a `DeviceSpec` at all — it is a row
+            // out of `secretarium::catalogue`, the same as every other factory
+            // instrument. See `devices_in`.
+            Self::Expansion | Self::Expansion2 | Self::Expansion3 | Self::Expansion4 => false,
             // ⚠ Two of Ronin's four categories, deliberately. A producer
             // looking for a compressor does not know or care that `Vise` is
             // "core" and `Feint` is "signature".
@@ -858,9 +931,14 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
     // application rather than a synthesis engine to construct — so `can_hear` is
     // true without asking anything expensive, and no instrument here is ever a
     // sampler waiting on a file.
-    if place == Place::Instruments {
+    // ⛔⛔ **FIVE SHELVES, ONE ROSTER.** `Instruments` and the four Factory
+    // Expansions are all `secretarium::catalogue` narrowed by the taxonomy's own
+    // `Collection` — never five lists, and never a list this file decides the
+    // membership of. ▶ See `Place::Expansion` and `Place::shelf`.
+    if let Some(shelf) = place.shelf() {
         let mut rows: Vec<DeviceRow> = ronin_dsp::secretarium::all()
             .into_iter()
+            .filter(|i| i.collection == shelf)
             .map(|i| DeviceRow {
                 // ⚠ Every one of the 248 is an instrument — that is what makes
                 // it one of the 248.
@@ -1241,7 +1319,7 @@ mod tests {
             // ⛔ **Ronin's own devices are in this index too**, and they are
             // already listed under Instruments and Audio Effects. Showing them
             // here as well would put one device in two places.
-            one("stock", "Whetstone", PluginFormat::Stock),
+            one("stock", "Precision EQ", PluginFormat::Stock),
             one("a", "Aurora", PluginFormat::Clap),
         ];
 

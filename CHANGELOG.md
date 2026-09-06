@@ -1321,16 +1321,16 @@ that was not a limitation in a comment:
   twenty-one before the sample seam, the note stream, the look-ahead, the
   cross-track occupancy seam and the MPE seam were closed; what is left is
   blocked on something a device genuinely cannot see, and each one says what.
-- **`Quarry`** compares this track's bands against **every other track's
+- **`Frequency Carve`** compares this track's bands against **every other track's
   audio**. The occupancy seam carries what other tracks are *playing* — their
   notes — and not what they *sound like*: a per-track band-energy publication
   is a different thing, and it has to be filled after each track renders rather
   than before any of them do.
-- **`Herald`** builds its reverse tail from **audio that has not played yet**,
+- **`Reverse Reverb`** builds its reverse tail from **audio that has not played yet**,
   which means a worker thread rendering the next four bars of this track's
   arrangement into a ring. Nothing in the graph renders ahead of the playhead;
   the look-ahead carries structure, not sound.
-- **`Bevel`** morphs between **two full effect chains** at coefficient level.
+- **`Chain Morph`** morphs between **two full effect chains** at coefficient level.
   A device can now contain another device's *engine* — `Quiver` holds eight and
   `Muster` twelve — but a chain of arbitrary devices has nowhere to keep its
   controls: a device's parameters are a flat `Vec<f64>`, and a nested chain's

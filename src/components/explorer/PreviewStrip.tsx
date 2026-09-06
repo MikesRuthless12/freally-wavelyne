@@ -32,6 +32,7 @@ export function PreviewStrip({
   placeholder,
   label,
   progress,
+  reversed = false,
   onPress,
   onDrag,
 }: {
@@ -50,6 +51,25 @@ export function PreviewStrip({
   label?: string;
   /** How far through, 0–1. */
   progress: number;
+  /**
+   * ⛔⛔ **WHETHER IT IS PLAYING BACKWARDS**, so the drawing says so.
+   *
+   * ▶ Owner, 2026-09-05: *"when i hit the 'reverse' enabler for the 'Preview
+   * Player' then it should reverse the shown audio clip so that you can see
+   * that it is being played backwards."*
+   *
+   * ⚠ **The SHAPE is mirrored; the playhead and the played tint are not.** In
+   * reverse the voice starts at the file's end and walks back, so the sound
+   * arriving first is the file's last — mirroring the shape is what puts that
+   * sound under the left edge, where the playhead starts. Mirroring the whole
+   * strip instead would send the playhead backwards, which is a different
+   * (and wrong) claim about what is happening.
+   *
+   * ⛔ **And it must never touch the file.** Reverse means three different
+   * things in this product; the browser's is a direction the read walks, and a
+   * drawing that implied otherwise would be the interface lying about it.
+   */
+  reversed?: boolean;
   /** Pressed at this fraction of the width. `undefined` disables the gesture. */
   onPress?: (fraction: number) => void;
   /** Dragged to this fraction, while still held. */
@@ -64,6 +84,18 @@ export function PreviewStrip({
    * second copy could only disagree with the thing actually making the sound.
    */
   const scrubbing = useRef<{ box: DOMRect; x: number } | null>(null);
+
+  /**
+   * ⛔ **Mirrored inside the viewBox, never with a CSS transform on the `<svg>`.**
+   *
+   * ⚠ `.ronin-preview-svg-played` is clipped with
+   * `clip-path: inset(0 calc(100% - var(--preview-progress)) 0 0)`, and a
+   * `transform` on the element maps the *result* of that clip — so mirroring
+   * the element would fill the played tint from the right and make the two
+   * layers disagree about which part had been heard. Transforming the `<path>`
+   * leaves the clip in the element's own box, where it belongs.
+   */
+  const mirror = reversed ? `translate(${VIEW_W},0) scale(-1,1)` : undefined;
 
   const fractionAt = (clientX: number, box: DOMRect): number | null => {
     if (box.width <= 0) return null;
@@ -125,6 +157,7 @@ export function PreviewStrip({
       // nothing under it.** A cursor promising a gesture that can only fail is
       // worse than no cursor.
       data-seekable={path !== '' && onPress !== undefined}
+      data-reversed={reversed ? 'true' : undefined}
       onPointerDown={press}
       onPointerMove={scrub}
       onPointerUp={endScrub}
@@ -148,24 +181,28 @@ export function PreviewStrip({
             data-testid="preview-clip"
             aria-hidden="true"
           >
-            {clip.notes.map((note, at) => (
-              <rect
-                key={`${note.at}-${note.row}-${at}`}
-                className="ronin-preview-note"
-                x={note.at * VIEW_W}
-                width={note.width * VIEW_W}
-                /* ⛔ **`row` is 0 at the BOTTOM and an SVG's y is 0 at the
+            {/* ⚠ **A group, so one transform mirrors every note** rather than a
+                copy of it per rectangle. */}
+            <g transform={mirror}>
+              {clip.notes.map((note, at) => (
+                <rect
+                  key={`${note.at}-${note.row}-${at}`}
+                  className="ronin-preview-note"
+                  x={note.at * VIEW_W}
+                  width={note.width * VIEW_W}
+                  /* ⛔ **`row` is 0 at the BOTTOM and an SVG's y is 0 at the
                    top**, so it is flipped here — once, at the one place that
                    knows about pixels. The shape stays the way a piano roll
                    reads. */
-                y={(1 - note.row) * (VIEW_H - NOTE_H)}
-                height={NOTE_H}
-                /* ⚠ **Velocity as opacity**, so a performance's dynamics are
+                  y={(1 - note.row) * (VIEW_H - NOTE_H)}
+                  height={NOTE_H}
+                  /* ⚠ **Velocity as opacity**, so a performance's dynamics are
                    visible. A clip drawn at one weight hides the thing a
                    producer most often wants to see. */
-                opacity={0.35 + note.velocity * 0.65}
-              />
-            ))}
+                  opacity={0.35 + note.velocity * 0.65}
+                />
+              ))}
+            </g>
           </svg>
           <span className="ronin-preview-head" data-testid="preview-head" aria-hidden="true" />
         </>
@@ -188,7 +225,7 @@ export function PreviewStrip({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path className="ronin-preview-outline" d={path} />
+            <path className="ronin-preview-outline" d={path} transform={mirror} />
           </svg>
           {/* ⛔ **The same path again, clipped.** The part already played sits
               on a different ground, and two layers is what makes that a CSS
@@ -199,7 +236,11 @@ export function PreviewStrip({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path className="ronin-preview-outline ronin-preview-outline-played" d={path} />
+            <path
+              className="ronin-preview-outline ronin-preview-outline-played"
+              d={path}
+              transform={mirror}
+            />
           </svg>
           <span className="ronin-preview-head" data-testid="preview-head" aria-hidden="true" />
         </>

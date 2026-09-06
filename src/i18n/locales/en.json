@@ -10,6 +10,8 @@
     "canvas": "Timeline",
     "colourNumber": "Colour {{number}}",
     "colours": "Track colours",
+    "fit": "Fit the whole song",
+    "follow": "Follow the playhead",
     "hasGenerator": "This track has an instrument on it.",
     "importAudio": "Import a recording onto the selected track",
     "markerName": "Marker {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
     "drumGrid": "Click a step to place a hit; drag across to fill a row. One sweep is one press of undo.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
+    "fit": "Zoom out until the whole arrangement is on screen.",
     "foldersFilter": "Narrows the folder you are looking at. It does not search into subfolders.",
     "foldersPick": "Opens a folder chooser. Only folders you pick can be browsed.",
+    "follow": "Scroll to keep the playhead in view while it plays.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
     "marker": "Drop a named marker where the playhead is.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Audio Effects",
     "drumPacks": "Drum Packs",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instruments",
     "midiEffects": "MIDI Effects",
     "plugins": "Plugins"
@@ -1071,6 +1079,23 @@
     "counter": "Countermelody",
     "melody": "Melody",
     "percussion": "Percussion"
+  },
+  "room": {
+    "contacted": "Contacted: {{servers}}",
+    "contactedNone": "No server was contacted. Your code carries this network’s address only.",
+    "copied": "Copied",
+    "copy": "Copy code",
+    "make": "Create a room code",
+    "password": "Treat this like a password. It contains your computer’s public address.",
+    "preparing": "Preparing your code…",
+    "preparingWhy": "Your network is still answering. A code made before it finishes cannot connect.",
+    "problem": {
+      "gathering": "Your network did not finish answering in time, so no code was made. A firewall or a corporate network can block this.",
+      "noOffer": "Your network answered, but produced nothing to put in a code.",
+      "noWebrtc": "This build cannot open peer connections, so a room code cannot be made."
+    },
+    "retry": "Try again",
+    "servers": "Will contact: {{servers}}"
   },
   "settings": {
     "about": "About",

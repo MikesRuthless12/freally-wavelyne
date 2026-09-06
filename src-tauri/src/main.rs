@@ -4471,81 +4471,13 @@ fn drop_dismiss(project: tauri::State<'_, Project>, dropping: tauri::State<'_, D
 
 /// ⛔ **Reads one dropped file into something the planner can place.**
 ///
-/// ⚠ **The decode is here and the placement is in `ronin-app`**, so the rules
-/// about what may land where can be tested without a file on a disk.
+/// ⚠ **A thin forward to `ronin_app::drop::landing_for`, and the move was the
+/// point.** This lived here — in a binary — so no integration test could call
+/// it, and the only gate over the owner's *"the stems did not play"* defect had
+/// to REPRODUCE it in the fixture. A fixture that reproduces the code it is
+/// testing passes whatever the shipped path does.
 fn landing_for(path: &std::path::Path) -> Result<ronin_app::drop::Landing, String> {
-    let name = path
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let stem = path
-        .file_stem()
-        .map(|stem| stem.to_string_lossy().into_owned())
-        .unwrap_or_else(|| name.clone());
-
-    match ronin_app::drop::kind_of(&name) {
-        ronin_app::drop::DropKind::Audio => {
-            // ⛔ The scan is the validation: a file this build cannot read
-            // errors with a sentence naming what it is, and nothing is
-            // committed.
-            let peaks = ronin_explorer::peaks::scan(path).map_err(|error| error.to_string())?;
-            // ⛔ **A file that ends early is refused rather than imported
-            // wrong** — `place_recording`'s rule, and for its reason: `scan`
-            // answers with no `sha256` at all when a chunk claims more bytes
-            // than the file holds, so every truncated import would share one
-            // all-zero content address.
-            if peaks.truncated {
-                return Err(format!(
-                    "{name} ends before its own header says it should — repair it before importing"
-                ));
-            }
-            let seconds = if peaks.sample_rate == 0 {
-                0.0
-            } else {
-                #[allow(clippy::cast_precision_loss)]
-                {
-                    peaks.frames as f64 / f64::from(peaks.sample_rate)
-                }
-            };
-            let mut sha256 = [0_u8; 32];
-            for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
-                *slot = *byte;
-            }
-            Ok(ronin_app::drop::Landing::Audio {
-                source: Box::new(ronin_project::AudioSource {
-                    id: ronin_project::AudioSourceId::new(),
-                    name: stem,
-                    path: Some(path.to_string_lossy().into_owned()),
-                    embedded: false,
-                    channels: peaks.channels,
-                    sample_rate: peaks.sample_rate,
-                    frames: peaks.frames,
-                    peaks_chunk: None,
-                    sha256,
-                }),
-                seconds,
-            })
-        }
-        ronin_app::drop::DropKind::Midi => {
-            let bytes = std::fs::read(path).map_err(|error| format!("{name}: {error}"))?;
-            // ⚠ **`ronin_explorer::smf` is the ONE reader**, the same one the
-            // browser previews a `.mid` with. Two readers of one format is two
-            // answers about the same file.
-            let midi = ronin_explorer::smf::read(&bytes)
-                .map_err(|_| format!("{name} is not a MIDI file Ronin can read"))?;
-            if midi.notes.is_empty() {
-                return Err(format!("{name} has no notes in it"));
-            }
-            Ok(ronin_app::drop::Landing::Midi {
-                name: stem,
-                seconds: midi.seconds,
-                notes: midi.notes,
-            })
-        }
-        ronin_app::drop::DropKind::Unknown => Err(format!(
-            "Ronin does not import {name} — a drop takes .wav and .mid"
-        )),
-    }
+    ronin_app::drop::landing_for(path)
 }
 
 #[tauri::command]

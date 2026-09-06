@@ -10,6 +10,8 @@
     "canvas": "Zeitleiste",
     "colourNumber": "Farbe {{number}}",
     "colours": "Spurfarben",
+    "fit": "Ganzen Song einpassen",
+    "follow": "Abspielposition folgen",
     "hasGenerator": "Auf dieser Spur liegt ein Instrument.",
     "importAudio": "Aufnahme auf die gewählte Spur importieren",
     "markerName": "Marker {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
+    "fit": "Herauszoomen, bis das ganze Arrangement zu sehen ist.",
     "foldersFilter": "Grenzt den angezeigten Ordner ein. Es wird nicht in Unterordner gesucht.",
     "foldersPick": "Öffnet eine Ordnerauswahl. Nur gewählte Ordner sind durchsuchbar.",
+    "follow": "Beim Abspielen mitscrollen, damit die Abspielposition sichtbar bleibt.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
     "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Audio-Effekte",
     "drumPacks": "Drum-Packs",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumente",
     "midiEffects": "MIDI-Effekte",
     "plugins": "Plug-ins"
@@ -1071,6 +1079,23 @@
     "counter": "Gegenmelodie",
     "melody": "Melodie",
     "percussion": "Perkussion"
+  },
+  "room": {
+    "contacted": "Kontaktiert: {{servers}}",
+    "contactedNone": "Es wurde kein Server kontaktiert. Dein Code enthält nur die Adresse dieses Netzwerks.",
+    "copied": "Kopiert",
+    "copy": "Code kopieren",
+    "make": "Raumcode erstellen",
+    "password": "Behandle das wie ein Passwort. Es enthält die öffentliche Adresse deines Rechners.",
+    "preparing": "Code wird vorbereitet…",
+    "preparingWhy": "Dein Netzwerk antwortet noch. Ein Code, der vorher entsteht, kann keine Verbindung aufbauen.",
+    "problem": {
+      "gathering": "Dein Netzwerk hat nicht rechtzeitig geantwortet, daher wurde kein Code erstellt. Eine Firewall oder ein Firmennetzwerk kann das blockieren.",
+      "noOffer": "Dein Netzwerk hat geantwortet, aber nichts geliefert, was in einen Code passt.",
+      "noWebrtc": "Dieser Build kann keine Peer-Verbindungen öffnen, daher lässt sich kein Raumcode erstellen."
+    },
+    "retry": "Erneut versuchen",
+    "servers": "Wird kontaktiert: {{servers}}"
   },
   "settings": {
     "about": "Über",

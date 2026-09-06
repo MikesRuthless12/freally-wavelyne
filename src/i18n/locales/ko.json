@@ -10,6 +10,8 @@
     "canvas": "타임라인",
     "colourNumber": "색 {{number}}",
     "colours": "트랙 색상",
+    "fit": "곡 전체 맞추기",
+    "follow": "플레이헤드 따라가기",
     "hasGenerator": "이 트랙에는 악기가 있습니다.",
     "importAudio": "선택한 트랙으로 녹음 가져오기",
     "markerName": "마커 {{number}}",
@@ -837,8 +839,10 @@
     "comp": "테이크 위를 드래그하면 그 마디에서 그 테이크가 선택됩니다. 잘리는 것은 없고 실행 취소 한 번이면 되돌아갑니다.",
     "drumGrid": "스텝을 눌러 히트를 놓고, 가로로 끌어 한 줄을 채웁니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
     "fileMenu": "새로 만들기, 열기, 저장, 실행 취소, 그리고 작업해 온 프로젝트.",
+    "fit": "전체 어렌지가 화면에 들어올 때까지 축소합니다.",
     "foldersFilter": "보고 있는 폴더를 좁힙니다. 하위 폴더는 찾지 않습니다.",
     "foldersPick": "폴더 선택창을 엽니다. 고른 폴더만 둘러볼 수 있습니다.",
+    "follow": "재생 중 플레이헤드가 보이도록 뷰를 스크롤합니다.",
     "import": "선택한 오디오 트랙의 재생 헤드 위치에 녹음을 놓습니다.",
     "input": "이 트랙이 녹음할 장치 입력을 선택합니다.",
     "marker": "재생 헤드 위치에 이름 있는 마커를 놓습니다.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "오디오 효과",
     "drumPacks": "드럼 팩",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "악기",
     "midiEffects": "MIDI 효과",
     "plugins": "플러그인"
@@ -1071,6 +1079,23 @@
     "counter": "대선율",
     "melody": "멜로디",
     "percussion": "퍼커션"
+  },
+  "room": {
+    "contacted": "연결한 곳: {{servers}}",
+    "contactedNone": "어떤 서버에도 연결하지 않았습니다. 코드에는 이 네트워크의 주소만 담깁니다.",
+    "copied": "복사됨",
+    "copy": "코드 복사",
+    "make": "룸 코드 만들기",
+    "password": "비밀번호처럼 다루세요. 컴퓨터의 공개 주소가 들어 있습니다.",
+    "preparing": "코드를 준비하는 중…",
+    "preparingWhy": "네트워크가 아직 응답 중입니다. 완료 전에 만든 코드는 연결되지 않습니다.",
+    "problem": {
+      "gathering": "네트워크가 제때 응답을 마치지 못해 코드가 만들어지지 않았습니다. 방화벽이나 회사 네트워크가 막을 수 있습니다.",
+      "noOffer": "네트워크가 응답했지만 코드에 넣을 것이 없었습니다.",
+      "noWebrtc": "이 빌드는 피어 연결을 열 수 없어 룸 코드를 만들 수 없습니다."
+    },
+    "retry": "다시 시도",
+    "servers": "연결할 곳: {{servers}}"
   },
   "settings": {
     "about": "정보",

@@ -89,6 +89,7 @@
 .ronin-device-rack[data-collapsed='true'] .ronin-device-latency,
 .ronin-device-rack[data-collapsed='true'] .ronin-device-card-actions,
 .ronin-device-rack[data-collapsed='true'] .ronin-device-missing,
+.ronin-device-rack[data-collapsed='true'] .ronin-device-no-editor,
 .ronin-device-rack[data-collapsed='true'] .ronin-device-guess {
   display: none;
 }
@@ -281,6 +282,20 @@
   margin: 0;
 }
 
+/* ⛔ **"This device has no bigger view"** — owner, 2026-09-05: *"it should only
+   have the 'Open' there if you can expand it to a bigger view, not if there is
+   only the same view with the UI card that you can already see."*
+
+   ⚠ **Its own class rather than only `.ronin-device-guess`**, because it is a
+   different sentence with the same voice: the guess is what a card says about a
+   plugin it could not identify, this is what it says about itself. Sharing the
+   look is right; sharing the hook would mean neither could ever change alone. */
+.ronin-device-no-editor {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
 /* ⛔ Monospaced, for the same reason the chain's total is. */
 .ronin-device-latency {
   color: var(--color-text-2);
@@ -294,10 +309,6 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   min-width: 0;
-}
-
-.ronin-device-bypass[aria-pressed='true'] {
-  color: var(--color-warning);
 }
 
 .ronin-device-remove {
@@ -715,18 +726,6 @@
   outline-offset: 2px;
 }
 
-.ronin-device-dot {
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-text-3);
-  flex: 0 0 auto;
-}
-
-.ronin-device-dot[data-enabled='true'] {
-  background: var(--color-signal);
-}
-
 .ronin-device-name {
   font-family: var(--font-display);
   font-size: var(--text-body);
@@ -735,12 +734,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ronin-device-bypass {
-  /* ⚠ `inline-end`, not `right` — § 3.4, RTL is real. */
-  margin-inline-start: auto;
-  flex: 0 0 auto;
 }
 
 /* ── The body: § 3.4's grid ─────────────────────────────────────────────── */

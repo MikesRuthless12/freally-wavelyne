@@ -10,6 +10,8 @@
     "canvas": "Línea de tiempo",
     "colourNumber": "Color {{number}}",
     "colours": "Colores de pista",
+    "fit": "Ajustar toda la canción",
+    "follow": "Seguir el cursor de reproducción",
     "hasGenerator": "Esta pista tiene un instrumento.",
     "importAudio": "Importar una grabación en la pista seleccionada",
     "markerName": "Marcador {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Arrastra sobre una toma para elegirla en esos compases. Nada se recorta y un deshacer revierte la elección.",
     "drumGrid": "Pulsa un paso para colocar un golpe; arrastra para rellenar una fila. Un barrido es un deshacer.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
+    "fit": "Aleja hasta que todo el arreglo quepa en pantalla.",
     "foldersFilter": "Acota la carpeta que estás viendo. No busca dentro de subcarpetas.",
     "foldersPick": "Abre un selector. Solo se exploran las carpetas que elijas.",
+    "follow": "Desplaza la vista para mantener el cursor visible mientras suena.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
     "marker": "Coloca un marcador con nombre donde está el cabezal.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Efectos de audio",
     "drumPacks": "Packs de batería",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumentos",
     "midiEffects": "Efectos MIDI",
     "plugins": "Plug-ins"
@@ -1071,6 +1079,23 @@
     "counter": "Contramelodía",
     "melody": "Melodía",
     "percussion": "Percusión"
+  },
+  "room": {
+    "contacted": "Contactado: {{servers}}",
+    "contactedNone": "No se contactó ningún servidor. Tu código solo lleva la dirección de esta red.",
+    "copied": "Copiado",
+    "copy": "Copiar código",
+    "make": "Crear un código de sala",
+    "password": "Trátalo como una contraseña. Contiene la dirección pública de tu equipo.",
+    "preparing": "Preparando tu código…",
+    "preparingWhy": "Tu red todavía está respondiendo. Un código creado antes de que termine no puede conectarse.",
+    "problem": {
+      "gathering": "Tu red no terminó de responder a tiempo, así que no se creó ningún código. Un cortafuegos o una red corporativa puede bloquearlo.",
+      "noOffer": "Tu red respondió, pero no produjo nada que poner en un código.",
+      "noWebrtc": "Esta versión no puede abrir conexiones entre pares, así que no se puede crear un código de sala."
+    },
+    "retry": "Reintentar",
+    "servers": "Se contactará: {{servers}}"
   },
   "settings": {
     "about": "Acerca de",

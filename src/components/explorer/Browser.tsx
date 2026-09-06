@@ -12,7 +12,7 @@
  * drawn by **name** rather than by path.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -27,6 +27,7 @@ import {
   useBrowser,
 } from '../../state/browser';
 import type { BrowseEntry } from '../../bindings/BrowseEntry';
+import type { DeviceRow } from '../../bindings/DeviceRow';
 import type { PluginFormat } from '../../bindings/PluginFormat';
 import {
   dragMember,
@@ -103,6 +104,62 @@ function PitchModMark({ label }: { label: string }) {
       />
     </svg>
   );
+}
+
+/**
+ * ⛔⛔ **A FILTER WITH NO VISIBLE CONTROL MUST NOT ACT — AND THAT IS ONE VALUE,
+ * NOT TWO `if`s THAT AGREE TODAY.**
+ *
+ * ▶ Owner, 2026-09-05: *"none of the MIDI effects are showing when i click to
+ * add a MIDI effect, even though it says there are 16"*, and: *"the MIDI effects
+ * list is completely empty, even though it shows i have 16 MIDI effects for the
+ * count, there are no MIDI effects to drag in."*
+ *
+ * ⛔⛔ **THE COUNT AND THE LIST CAME FROM TWO PLACES AND ONLY ONE WAS FILTERED.**
+ * The count is Rust's — `browser_home` → `PlaceRow.count` →
+ * `devices_in(place).len()`, unfiltered, and it was right. The list ran through
+ * `keepPitchMod` and `keepTagged` in **every** place, while the pitch-mod pills
+ * and `TagFilter` were only ever DRAWN over the instruments. The filter state
+ * lives in `usePreview` — module-level zustand — so it survives navigating away,
+ * and every MIDI effect, audio effect and plugin row carries `pitchMod: false`,
+ * `family: ''` and `roles: []`. So a producer who pressed one family pill while
+ * browsing Instruments and then opened MIDI Effects met **zero rows and no
+ * control that explained why**, beside a count still saying 16.
+ *
+ * ⛔ **Which is why the question is asked ONCE, here.** `drawn` decides both
+ * halves: when the control is not on screen the predicate handed back is
+ * `keepAll`, and there is no longer any way to spell *"narrow here, no pill
+ * here"*. Two booleans agreeing today is the shape that produced the defect —
+ * `devices.some(pitchMod)` and `place === 'instruments'` each already read like
+ * a rule about the CONTROL, and nothing tied them to the predicates below.
+ *
+ * ⚠ **Not by clearing the filters on navigation.** Not applying a narrowing is
+ * not the same as forgetting it: a producer glancing at another category and
+ * coming back must find their pills exactly where they left them.
+ */
+interface Narrowing {
+  /** The control, or `null` where it has nothing to say. */
+  readonly control: ReactNode;
+  /** ⛔ `keepAll` whenever `control` is `null` — that is the whole invariant. */
+  readonly keep: (device: DeviceRow) => boolean;
+}
+
+/** ⚠ A control that is not on screen narrows nothing. */
+const keepAll = (): boolean => true;
+
+/**
+ * ⛔ **Builds the pair from one condition.**
+ *
+ * ⚠ **The control is a thunk**, so the branch that does not draw it does not
+ * build it either — and, more to the point, so the reader cannot write a
+ * `control` that ignores `drawn`.
+ */
+function narrowing(
+  drawn: boolean,
+  control: () => ReactNode,
+  keep: (device: DeviceRow) => boolean,
+): Narrowing {
+  return drawn ? { control: control(), keep } : { control: null, keep: keepAll };
 }
 
 export function Browser() {
@@ -456,6 +513,115 @@ export function Browser() {
     void previewEntry(next);
   };
 
+  /**
+   * ⛔⛔ **THE PITCH-MOD PILL — A FILTER, NEVER A FOLDER.**
+   *
+   * ▶ Owner, 2026-09-02: *"i also want to ensure that this app actually
+   * 'filters' the 'pitch modulateable' instruments by a pill just like 'Freally
+   * MIDI Master' does"*.
+   *
+   * ⛔ **Why it cannot be a level of the tree.** The 91/157 split cuts straight
+   * through the families — Percussion alone is 11 with and 82 without — so
+   * foldering it would duplicate most of the tree, and a producer looking for a
+   * Marimba would have to know which of two copies of *Percussion* to open.
+   *
+   * ⚠ **Only where there are instruments to narrow.** The Plugins place lists
+   * somebody else's plugins, which have no engine to ask, and the effect places
+   * have no pitch to modulate — a pill that could only ever say "none of these"
+   * is noise. ⛔ And that same sentence now governs the predicate: see
+   * [`narrowing`] for the report this coupling comes from.
+   */
+  const pitchModFilter = narrowing(
+    devices.some((device) => device.pitchMod),
+    () => (
+      <div
+        className="ronin-browser-pills"
+        role="group"
+        aria-label={t('browser.pitchModLabel')}
+        data-testid="browser-pitchmod-pills"
+      >
+        <button
+          type="button"
+          className="ronin-browser-pill"
+          data-testid="browser-pitchmod-any"
+          aria-pressed={pitchMod === null}
+          onClick={() => setPitchModFilter(null)}
+        >
+          {t('browser.pitchModAny')}
+        </button>
+        <button
+          type="button"
+          className="ronin-browser-pill"
+          data-testid="browser-pitchmod-with"
+          aria-pressed={pitchMod === true}
+          /* ⚠ Pressing the pill that is already down clears it. That is the
+             other product's gesture, and a producer who has used it already has
+             it in their hands. */
+          onClick={() => setPitchModFilter(pitchMod === true ? null : true)}
+        >
+          {t('browser.withPitchMod')}
+        </button>
+        <button
+          type="button"
+          className="ronin-browser-pill"
+          data-testid="browser-pitchmod-without"
+          aria-pressed={pitchMod === false}
+          onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
+        >
+          {t('browser.withoutPitchMod')}
+        </button>
+      </div>
+    ),
+    (device) => keepPitchMod(device.pitchMod),
+  );
+
+  /**
+   * ⛔⛔ **THE TWO-AXIS FILTER — TASK-091B, AND IT HAS A CALLER.**
+   *
+   * ⛔⛔ **DRAWN WHEREVER THE ROWS CARRY TAGS — WHICH IS FIVE PLACES, NOT ONE.**
+   * `Instruments` and the four **Factory Expansion** shelves are all
+   * `secretarium::catalogue` narrowed by `Place::shelf`, so `devices_in` stamps
+   * a real `family` and `roles` on every one of their rows and the question
+   * below answers *yes* on all five. The effects, the note devices and somebody
+   * else's plugins carry `family: ''` and no roles, so it answers *no* there:
+   * two rows of pills that could only ever say *"none of these"* is a control
+   * that can only do nothing, which is the shape § 3 rules against.
+   *
+   * ⛔⛔ **AND SO IT NARROWS IN EXACTLY THOSE FIVE.** `keepTagged` used to run
+   * in every place off this same state while the pills were drawn in one of
+   * them, and a row with `family: ''` matches no family a producer can press —
+   * which is the whole of the owner's *"the MIDI effects list is completely
+   * empty"*. It is one expression now, so the two halves cannot come apart.
+   *
+   * ⛔⛔ **ASKED OF THE ROSTER, NOT OF THE PLACE'S NAME — DO NOT PUT THE NAME
+   * TEST BACK.** It read `view.place === 'instruments'`, which is a *list of
+   * places that happen to hold tagged rows*, and a list like that is a thing
+   * somebody has to remember to extend. Nobody would have: the four expansion
+   * shelves landed the same day and would have arrived pill-less, which is the
+   * reported defect wearing a different hat. ⚠ The pitch-mod pills beside it
+   * already ask the honest question (*"is there anything here to narrow?"*), so
+   * this asks the same one — the rows carry `family` and `roles`, so they can
+   * answer for themselves, and a sixth shelf needs no edit in this file.
+   *
+   * ⚠ **`placefilters.test.tsx` walks a shelf for exactly this reason.**
+   * Restoring the name test turns that walk red, rather than leaving four
+   * shelves quietly un-narrowed under a green suite.
+   */
+  const tagFilter = narrowing(
+    devices.some((device) => device.family !== '' || device.roles.length > 0),
+    () => (
+      <TagFilter
+        axes={axes}
+        families={tagFamilies}
+        roles={tagRoles}
+        onToggleFamily={toggleTagFamily}
+        onToggleRole={toggleTagRole}
+        onClear={clearTagFilter}
+      />
+    ),
+    (device) => keepTagged(device, tagFamilies, tagRoles),
+  );
+
   return (
     <section
       className="ronin-browser"
@@ -753,79 +919,17 @@ export function Browser() {
               {t('browser.needsMidiLane')}
             </p>
           ) : null}
-          {/* ⛔⛔ **THE PITCH-MOD PILL — A FILTER, NEVER A FOLDER.**
-
-              ▶ Owner, 2026-09-02: *"i also want to ensure that this app actually
-              'filters' the 'pitch modulateable' instruments by a pill just like
-              'Freally MIDI Master' does"*.
-
-              ⛔ **Why it cannot be a level of the tree.** The 91/157 split cuts
-              straight through the families — Percussion alone is 11 with and 82
-              without — so foldering it would duplicate most of the tree, and a
-              producer looking for a Marimba would have to know which of two
-              copies of *Percussion* to open.
-
-              ⚠ **Only where there are instruments to narrow.** The Plugins place
-              lists somebody else's plugins, which have no engine to ask, and the
-              effect places have no pitch to modulate — a pill that could only
-              ever say "none of these" is noise. */}
-          {devices.some((device) => device.pitchMod) ? (
-            <div
-              className="ronin-browser-pills"
-              role="group"
-              aria-label={t('browser.pitchModLabel')}
-              data-testid="browser-pitchmod-pills"
-            >
-              <button
-                type="button"
-                className="ronin-browser-pill"
-                data-testid="browser-pitchmod-any"
-                aria-pressed={pitchMod === null}
-                onClick={() => setPitchModFilter(null)}
-              >
-                {t('browser.pitchModAny')}
-              </button>
-              <button
-                type="button"
-                className="ronin-browser-pill"
-                data-testid="browser-pitchmod-with"
-                aria-pressed={pitchMod === true}
-                /* ⚠ Pressing the pill that is already down clears it. That is
-                   the other product's gesture, and a producer who has used it
-                   already has it in their hands. */
-                onClick={() => setPitchModFilter(pitchMod === true ? null : true)}
-              >
-                {t('browser.withPitchMod')}
-              </button>
-              <button
-                type="button"
-                className="ronin-browser-pill"
-                data-testid="browser-pitchmod-without"
-                aria-pressed={pitchMod === false}
-                onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
-              >
-                {t('browser.withoutPitchMod')}
-              </button>
-            </div>
-          ) : null}
           {/*
-            ⛔⛔ **THE TWO-AXIS FILTER — TASK-091B, AND IT HAS A CALLER.**
+            ⛔⛔ **THE TWO NARROWINGS, EACH CARRYING ITS OWN CONTROL.**
 
-            ⚠ Drawn only in the **Instruments** place. The other categories are
-            effects and note devices, which have no family and serve no part —
-            two empty rows of pills above them would be a control that can only
-            ever do nothing, which is the shape § 3 rules against.
+            ⚠ **There is deliberately no condition here.** Whether these draw is
+            decided where the predicate that goes with them is decided — one
+            `narrowing(...)` call each, above. A `{cond ? <pills/> : null}` in
+            this spot is precisely what came apart from the `.filter()` chain
+            below and emptied all sixteen MIDI effects.
           */}
-          {view.kind === 'place' && view.place === 'instruments' ? (
-            <TagFilter
-              axes={axes}
-              families={tagFamilies}
-              roles={tagRoles}
-              onToggleFamily={toggleTagFamily}
-              onToggleRole={toggleTagRole}
-              onClear={clearTagFilter}
-            />
-          ) : null}
+          {pitchModFilter.control}
+          {tagFilter.control}
           <ul
             className="ronin-browser-list"
             data-composite-rows
@@ -833,12 +937,20 @@ export function Browser() {
             role="listbox"
           >
             {devices
+              // ⛔ **The search box, and it IS drawn everywhere** — the location
+              // bar's filter is above every one of these lists, so this one
+              // narrows in every place. That is why it is not a `Narrowing`.
               .filter((device) => keep(device.name, device.whatItIs))
-              .filter((device) => keepPitchMod(device.pitchMod))
-              // ⛔ **TASK-091B's intersection.** The tags travel on the row, so
-              // this is a predicate over an array already in memory — never a
-              // round trip, and never a re-scan of the taxonomy.
-              .filter((device) => keepTagged(device, tagFamilies, tagRoles))
+              // ⛔⛔ **AND THESE TWO NARROW ONLY WHERE THEIR PILLS ARE ON
+              // SCREEN.** Each `keep` came from the same expression that decided
+              // whether to draw its control, so neither can act invisibly again
+              // — see [`narrowing`] and the owner's report of 2026-09-05.
+              //
+              // ⚠ **TASK-091B's intersection is still a predicate over an array
+              // already in memory** — never a round trip, and never a re-scan of
+              // the taxonomy, because the tags travel on the row.
+              .filter(pitchModFilter.keep)
+              .filter(tagFilter.keep)
               .map((device) => (
                 <li key={device.typeId}>
                   <span

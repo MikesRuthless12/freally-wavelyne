@@ -11,14 +11,14 @@
 //! exists only in the other repository is a gate this repository does not have.
 
 use ronin_factory::{
-    library_size, presets_for, Articulation, Family, Genre, Instrument, PresetId, Tone,
+    library_size, presets_for, Articulation, Collection, Family, Genre, Instrument, PresetId, Tone,
     VARIATIONS_PER_COMBO,
 };
 use serde as _;
 use synth as _;
 
 #[test]
-fn there_are_two_hundred_and_forty_eight_instruments() {
+fn there_are_two_hundred_and_forty_eight_factory_instruments_and_four_expansions() {
     // ⛔⛔ **THE NUMBER THE OWNER ASKED FOR, 2026-09-02:** *"i need you to
     // update all 225 instruments that you should have right now with the
     // instruments that i fixed today ... so there will be 248 total
@@ -32,11 +32,47 @@ fn there_are_two_hundred_and_forty_eight_instruments() {
     // ▶ **And Ronin's own previous roster was 197**, walked out of each engine's
     // `Kind::ALL` rather than taken from the taxonomy — which is why it could
     // not see a `SubBass`, a `SawLead` or a `WarmPad` at all. That walk is gone.
-    assert_eq!(Instrument::ALL.len(), 248, "instrument count moved");
+    //
+    // ⛔⛔ **1,400 MORE ARRIVED ON 2026-09-05 — THE FOUR FACTORY EXPANSIONS.**
+    //
+    // ▶ Owner, that day: *"you need to get the factory expansions from 'Freally
+    // MIDI Master' so i can test them in my DAW"*. ⚠ **This test is what caught
+    // the import**: it was `assert_eq!(Instrument::ALL.len(), 248)` and it went
+    // red the moment the expansion taxonomy landed, which is the only reason
+    // anybody had to look at what else the count feeds.
+    //
+    // ⛔ **The 248 is asserted SEPARATELY rather than folded into the total**,
+    // because the two halves answer different questions. `Instruments` on the
+    // browser's home screen still holds exactly what it held before — the packs
+    // are their own shelves — and a change that quietly poured 1,400 rows into
+    // that folder would leave the total right and the screen wrong.
+    let factory = Instrument::ALL
+        .iter()
+        .filter(|instrument| instrument.collection() == Collection::Factory)
+        .count();
+    assert_eq!(factory, 248, "the Factory shelf moved");
+
+    // ⚠ **Each pack's own 350, counted off the taxonomy** rather than off the
+    // roster tables — `expansion::roster_len` reads the tables, so asserting
+    // both is what would catch a variant that is declared and unreachable.
+    for shelf in [
+        Collection::Expansion,
+        Collection::Expansion2,
+        Collection::Expansion3,
+        Collection::Expansion4,
+    ] {
+        let held = Instrument::ALL
+            .iter()
+            .filter(|instrument| instrument.collection() == shelf)
+            .count();
+        assert_eq!(held, 350, "{} moved", shelf.name());
+    }
+
+    assert_eq!(Instrument::ALL.len(), 1_648, "instrument count moved");
     assert_eq!(Genre::ALL.len(), 69, "genre count moved");
     assert_eq!(Family::ALL.len(), 11, "family count moved");
-    assert_eq!(library_size(), 248 * 69 * VARIATIONS_PER_COMBO);
-    assert_eq!(library_size(), 410_688);
+    assert_eq!(library_size(), 1_648 * 69 * VARIATIONS_PER_COMBO);
+    assert_eq!(library_size(), 2_729_088);
 }
 
 #[test]

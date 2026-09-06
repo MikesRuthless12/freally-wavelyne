@@ -10,6 +10,8 @@
     "canvas": "Zaman çizelgesi",
     "colourNumber": "Renk {{number}}",
     "colours": "Parça renkleri",
+    "fit": "Tüm parçayı sığdır",
+    "follow": "Oynatma çizgisini takip et",
     "hasGenerator": "Bu parçada bir enstrüman var.",
     "importAudio": "Seçili parçaya bir kayıt aktar",
     "markerName": "İşaret {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
     "drumGrid": "Bir vuruş koymak için adıma tıkla; bir satırı doldurmak için sürükle. Bir geçiş bir geri almadır.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
+    "fit": "Tüm düzenleme ekrana sığana kadar uzaklaştır.",
     "foldersFilter": "Baktığın klasörü daraltır. Alt klasörlerde arama yapmaz.",
     "foldersPick": "Klasör seçici açar. Yalnızca seçtiğin klasörlere göz atılır.",
+    "follow": "Çalarken oynatma çizgisini görünür tutmak için görünümü kaydırır.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
     "marker": "Oynatma başlığının bulunduğu yere adlandırılmış bir işaret bırakır.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Ses Efektleri",
     "drumPacks": "Davul paketleri",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Enstrümanlar",
     "midiEffects": "MIDI Efektleri",
     "plugins": "Eklentiler"
@@ -1071,6 +1079,23 @@
     "counter": "Karşı melodi",
     "melody": "Melodi",
     "percussion": "Perküsyon"
+  },
+  "room": {
+    "contacted": "Bağlanılan: {{servers}}",
+    "contactedNone": "Hiçbir sunucuya bağlanılmadı. Kodun yalnızca bu ağın adresini taşıyor.",
+    "copied": "Kopyalandı",
+    "copy": "Kodu kopyala",
+    "make": "Oda kodu oluştur",
+    "password": "Bunu bir parola gibi düşün. Bilgisayarının genel adresini içerir.",
+    "preparing": "Kodun hazırlanıyor…",
+    "preparingWhy": "Ağın hâlâ yanıt veriyor. Bitmeden oluşturulan bir kod bağlanamaz.",
+    "problem": {
+      "gathering": "Ağın zamanında yanıt vermeyi bitirmedi, bu yüzden kod oluşturulmadı. Bir güvenlik duvarı veya kurumsal ağ bunu engelleyebilir.",
+      "noOffer": "Ağın yanıt verdi ama koda konulacak bir şey üretmedi.",
+      "noWebrtc": "Bu sürüm eş bağlantıları açamıyor, bu yüzden oda kodu oluşturulamaz."
+    },
+    "retry": "Yeniden dene",
+    "servers": "Bağlanılacak: {{servers}}"
   },
   "settings": {
     "about": "Hakkında",

@@ -23,8 +23,7 @@ import { useEffect } from 'react';
 import { actionFor, isTyping } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
-import { play, stop } from '../state/transport';
-import { useAudioStatus } from '../state/audio';
+import { togglePlayback } from '../state/transport';
 import { runRollCommand, togglePencil } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, togglePanel, useSettingsOpen } from '../state/layout';
@@ -134,16 +133,29 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       if (action === 'transport.playPause') {
         if (isTyping(event.target)) return;
         if (ownsSpace(event.target)) return;
+        // ⛔ **A HELD SPACE BAR IS ONE GESTURE, NOT THIRTY.** After the
+        // operating system's repeat delay a held key auto-repeats at about 30
+        // ms, and every repeat used to be dispatched as a fresh press. ⛔ That
+        // is not merely wasteful: `transport_stop` reaches
+        // `Transport::press_stop`, and a stop sent to an already-stopped
+        // transport is `locate(0)` — *"once stops, twice goes home"*, owner
+        // 2026-08-27 — so holding the key threw the playhead to bar 1, losing
+        // exactly the position this feature exists to preserve. ⚠ The same
+        // guard, for the same reason, as `editors/keyboard/Keyboard.tsx`.
+        if (event.repeat) return;
         event.preventDefault();
-        // ⚠ **A toggle, and it reads the ENGINE's state rather than a local
-        // flag** — the same source `TransportBar` draws `aria-pressed` from, so
-        // the key and the button cannot come apart about what is rolling.
-        // ⛔ Recording is deliberately NOT stopped by `Space`: a producer
-        // reaching for pause mid-take would lose the take, and Stop is the
-        // gesture that closes one.
-        const rolling = useAudioStatus.getState().status?.transport ?? 'stopped';
-        if (rolling === 'playing') void stop();
-        else if (rolling !== 'recording' && rolling !== 'countingIn') void play();
+        // ⛔ **The decision itself lives in `state/transport.ts`.** What the
+        // engine is doing, what a duplicate stop does to it, and where the
+        // playhead goes back to are transport policy — not something a shortcut
+        // table should hold a second opinion about. `togglePlayback` is also
+        // what keeps `Space` and the Stop button from coming apart: it stops
+        // through the same `stop()` the button calls, and adds the *return* that
+        // is the space bar's alone.
+        //
+        // ⛔ Recording is deliberately NOT stopped by `Space` — a producer
+        // reaching for pause mid-take would lose the take — and that rule lives
+        // there too, beside the count-in that is the same take one beat earlier.
+        void togglePlayback();
         return;
       }
 

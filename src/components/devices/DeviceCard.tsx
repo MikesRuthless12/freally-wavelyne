@@ -9,10 +9,13 @@
  * - **The name, and what it IS** — a `STOCK`, `CLAP` or `VST3` badge, so a
  *   producer can tell at a glance which of their devices survive moving the
  *   project to a machine that does not have that plugin.
- * - ⛔ **Bypass, which is not remove.** It keeps the device *loaded* and keeps
- *   its latency in the compensation graph, because a bypass that changed the
- *   track's delay would move every other track relative to it. That is the
- *   difference users notice.
+ * - ⛔ **The dot, which is bypass and is not remove.** It keeps the device
+ *   *loaded* and keeps its latency in the compensation graph, because a bypass
+ *   that changed the track's delay would move every other track relative to it.
+ *   That is the difference users notice. ▶ Owner, 2026-09-05: *"i do not need a
+ *   'Bypass' button or label, and i just need the one dot on the top left"* —
+ *   so the dot is the whole switch and the word is gone; the sentence that used
+ *   to be the button's tooltip is now the dot's.
  * - ⛔ **Remove, as ONE undo step that restores the device with its state.**
  *   Losing an hour of tweaking to a mis-click is not acceptable, and
  *   `Device.state` was in the model from Phase 0 to make it unnecessary.
@@ -31,6 +34,90 @@ import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointe
 import { Knob } from '../controls/Knob';
 
 import { travelFromValue, valueFromTravel } from './taper';
+
+/**
+ * ⛔⛔ **WHETHER OPENING THIS DEVICE SHOWS MORE THAN THE CARD ALREADY DOES.**
+ *
+ * ▶ **Owner, 2026-09-05:** *"why is there an 'Open' label on the midi effects if
+ * you cannot make some of them bigger than they appear as the UI card that is
+ * already there, it should only have the 'Open' there if you can expand it to a
+ * bigger view, not if there is only the same view with the UI card that you can
+ * already see"* — and, on follow-up, *"and on the audio effects too."*
+ *
+ * ## ⛔ Derived from the device's own declaration, never from a list of ids
+ *
+ * A hardcoded roster of type_ids on this page would be a second opinion about
+ * seventy-five devices, kept in a file that has no way to notice when the
+ * seventy-sixth arrives. Everything below is read off `DeviceCard` — the badge,
+ * `hasEditor`, and the controls the backend put on the card.
+ *
+ * ## ⛔⛔ THE ROSTER WAS COUNTED BEFORE THIS RULE WAS WRITTEN
+ *
+ * The owner's question deserves a measurement rather than an opinion, so
+ * `registry.rs` was parsed: every `DeviceSpec`, its `Face`, and the length of
+ * its `*_PARAMS`, against `card_knobs`' rule (*non-choice* controls, capped at
+ * `CARD_KNOBS` = 4). What came back:
+ *
+ * - **69 devices are `Status::Built`, and NOT ONE of them has a card that is the
+ *   whole view.** The narrowest margin is `Crucible` — 3 controls, 2 on the card
+ *   — then `Approach`, `Rake`, `Scatter` and `Trail` at 5 against 3. `Press`
+ *   declares twenty and shows three; `Yield` seventeen and three.
+ * - So on the sixteen note effects and the forty-two audio effects the owner was
+ *   looking at, **opening genuinely does show more**, and taking `Open` off them
+ *   would put real controls out of reach. A spurious label is a nuisance; an
+ *   unreachable control is a defect, and this file will not trade the second for
+ *   the first.
+ * - **6 devices are `Status::Declared`** — `Quarry`, `Herald`, `Bevel`,
+ *   `Outpost`, `Ember`, `Salvage`. Their `params` is `&[]`, and
+ *   `panel::device_panel` answers `None` for an empty one *by an explicit
+ *   guard*. `Open` on one of those opened **nothing at all**.
+ *
+ * ⚠ **Why the picture is NOT the deciding signal, though it looks like it.**
+ * Only three of the seven visuals draw anything in this build — `eqCurve`,
+ * `gainReduction`, `stereoField`. `transferCurve`, `spectrum` and `scope` are
+ * *declared and draw nothing* (`StockDevice` has no `transfer_at`, no live FFT
+ * tap, no sample tap), so a picture cannot be evidence that opening shows more.
+ * And deciding on it *negatively* would be worse: it would take `Open` off the
+ * forty-nine devices that declare no drawable visual, `Press` and `Yield` among
+ * them. The picture is read here for neither purpose.
+ *
+ * ## ⛔ So the signal is THE CONTROLS THE CARD ITSELF WAS GIVEN
+ *
+ * `card.knobs` is what `card_knobs` produced from the very spec
+ * `device_panel` will be asked for. It is empty in exactly the three cases where
+ * there is nothing behind `Open`: no spec for this type_id at all, a spec whose
+ * `params` is empty, or a device that is not stock. One non-empty knob proves
+ * the spec exists and has controls — which is precisely the condition
+ * `device_panel` refuses on.
+ *
+ * ⚠ **What it does NOT prove is that the panel is BIGGER**, only that it exists.
+ * Nothing on this card carries the device's control count, so the last step is
+ * not computable here. It is true of all 69 today and it is not enforced.
+ * ▶ The field that would make it exact is `DeviceCard::panel_adds`, computed in
+ * `plugins::card` where `spec.params.len()` and the visual are both in hand;
+ * this round does not own Rust, so it is written down rather than added.
+ * ⚠ And one more shape this cannot see: a device whose controls were *all*
+ * choices would get an empty `knobs` and lose its `Open` wrongly. There is no
+ * such device (the fewest knobs any built one puts on its card is one, `Hone`
+ * and `Stack`), and `panel_adds` is what would settle that too.
+ */
+function opensToMore(card: DeviceCardData): boolean {
+  // ⛔ A missing plugin offers *Locate…*; there is nothing on this machine to
+  //    open. FR-042 § 12 — and the card still keeps its name and its state.
+  if (card.missing) return false;
+  // ⛔ **A hosted plugin's bigger view is its OWN window**, not a panel of ours,
+  //    which is why `DeviceRack` sends it to `openDeviceEditor` instead.
+  //    ⚠ `hasEditor` is already the whole question — `descriptor.has_editor &&
+  //    Embedding::can_show_editors()`. ✅ TASK-100 built the missing halves, so
+  //    the second is `cfg!(windows)`: true on the owner's machine, false on
+  //    macOS and Linux, where a plugin's window cannot be shown at all and the
+  //    card says so in words instead (see `devices.noEditor` below).
+  if (card.badge !== 'STOCK') return card.hasEditor;
+  // ⛔ **The controls the backend put on this card** — see the note above. Empty
+  //    means `device_panel` will answer `None`, and a button that opens nothing
+  //    is the control-that-can-only-fail this project refuses everywhere.
+  return card.knobs.length > 0;
+}
 
 interface DeviceCardProps {
   readonly card: DeviceCardData;
@@ -104,16 +191,27 @@ export function DeviceCardView({
             dot that is filled in when it is on and if you click it, that it
             turns it off and is a hollow purple circle."*
 
-          ⚠ **It is the same act as Bypass, not a second one.** Two controls that
-          both switch a device off would be two answers to one question — this
-          calls `onBypass` exactly as the button below does, and both read
-          `card.enabled`. ▶ Build Philosophy § 5.
+          ⛔⛔ **AND IT IS NOW THE WHOLE SWITCH.** ▶ Owner, 2026-09-05: *"for
+          the audio/midi effects...i do not need a 'Bypass' button or label, and
+          i just need the one dot on the top left which enables it to turn on
+          and off when you click the dot for the bypass"*. There used to be a
+          `Bypass` button in the actions row calling this same handler — two
+          controls for one act, which is two answers to one question. ▶ Build
+          Philosophy § 5.
 
           ⛔ **A real `<button>` with `aria-pressed`, never a styled `<span>`.**
           The state is filled-against-hollow, which is a shape a screen reader
-          cannot see; the pressed state and the label are what say it out loud.
+          cannot see; the pressed state and the label are what say it out loud —
+          and now that this is the ONLY affordance for the act, it is the only
+          thing standing between a keyboard user and a bypass they cannot reach.
           ⚠ And it is drawn for a hosted plugin too — a VST 3 is switched off the
-          same way Ronin's own devices are. */}
+          same way Ronin's own devices are.
+
+          ⚠ **The tooltip is the sentence the removed button carried**, because
+          *why bypass is not remove* is the thing a producer actually needs told:
+          the device stays loaded and its delay stays compensated, so nothing
+          else on the track moves. `aria-label` is what a screen reader reads;
+          `title` is the explanation beside it (§ F-34). */}
         <button
           type="button"
           className="ronin-device-power"
@@ -121,7 +219,7 @@ export function DeviceCardView({
           data-on={card.enabled ? 'true' : 'false'}
           aria-pressed={card.enabled}
           aria-label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-          title={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          title={t('devices.bypassWhy')}
           onClick={() => onBypass(card.id, !card.enabled)}
         />
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
@@ -154,6 +252,43 @@ export function DeviceCardView({
         {card.foundByName ? (
           <p className="ronin-device-guess" data-testid={`device-guess-${card.id}`}>
             {t('devices.foundByName')}
+          </p>
+        ) : null}
+
+        {/* ⛔⛔ **THE SENTENCE OUTLIVES THE BUTTON IT USED TO BE ON.**
+          ▶ § F-34: a thing a producer cannot do explains itself. The card used
+          to say this by drawing `Open` **disabled** with the sentence as its
+          tooltip — and the owner's rule kills the button: *"it should only have
+          the 'Open' there if you can expand it to a bigger view"*. ⚠ Deleting
+          the button and the explanation together would have been a silent
+          removal: a VST 3 with a real interface, sitting on a card that never
+          mentions the interface exists. So the button goes and the sentence
+          stays, as text, beside the other two things a card says about itself
+          (`missing`, `foundByName`).
+          ⚠ **Only ever hosted.** `hasEditor` is `false` for every stock device —
+          Ronin's own open a panel in the rack, not a window — so testing it
+          without the badge would print this under all sixty-nine of them.
+          ⚠ Where this actually shows: a hosted plugin that declares no editor,
+          and every hosted plugin on macOS and Linux, where
+          `Embedding::can_show_editors()` is `cfg!(windows)` and therefore
+          false.
+
+          ⚠ **Two classes, and the first one is deliberate.**
+          `.ronin-device-guess` is the *quiet note a card makes about itself* —
+          `--color-text-3` at `--text-small` — and it is one of the two the rack
+          already hides when it is collapsed. Wearing it means this sentence
+          looks right and collapses right the day it ships, rather than
+          rendering at body size and staying visible in a collapsed rack.
+          `.ronin-device-no-editor` is the hook for its own rule. ▶ `devices.css`
+          is not this round's file; the rule to add is a copy of
+          `.ronin-device-guess` plus this class in the collapsed-rack selector,
+          after which the first class comes off. */}
+        {card.badge !== 'STOCK' && !card.missing && !card.hasEditor ? (
+          <p
+            className="ronin-device-guess ronin-device-no-editor"
+            data-testid={`device-no-editor-${card.id}`}
+          >
+            {t('devices.noEditor')}
           </p>
         ) : null}
 
@@ -232,18 +367,10 @@ export function DeviceCardView({
           })}
         </p>
 
+        {/* ⛔ **No `Bypass` here any more** — the dot in the head is the whole
+            switch; see its note. What is left in this row are the three acts
+            that are NOT the switch: open it, start it again, take it off. */}
         <div className="ronin-device-card-actions">
-          <button
-            type="button"
-            className="ronin-device-bypass"
-            data-testid={`device-bypass-${card.id}`}
-            aria-pressed={!card.enabled}
-            onClick={() => onBypass(card.id, !card.enabled)}
-            title={t('devices.bypassWhy')}
-          >
-            {t('devices.bypass')}
-          </button>
-
           {card.missing ? (
             <button
               type="button"
@@ -254,16 +381,22 @@ export function DeviceCardView({
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                data-testid={`device-open-${card.id}`}
-                disabled={!card.hasEditor}
-                onClick={() => onOpenEditor(card.id)}
-                // ⚠ § F-34: a disabled control explains itself.
-                title={card.hasEditor ? t('devices.open') : t('devices.noEditor')}
-              >
-                {t('devices.open')}
-              </button>
+              {/* ⛔⛔ **ONLY WHERE OPENING SHOWS MORE THAN THIS CARD** — see
+                  `opensToMore`. ⚠ **Not drawn disabled**: § F-34 asks a disabled
+                  control to explain itself, and the owner's answer is that a
+                  device you cannot expand should not carry the label at all —
+                  *"it should only have the 'Open' there if you can expand it to
+                  a bigger view"*. A greyed button is still a label. */}
+              {opensToMore(card) ? (
+                <button
+                  type="button"
+                  data-testid={`device-open-${card.id}`}
+                  onClick={() => onOpenEditor(card.id)}
+                  title={t('devices.open')}
+                >
+                  {t('devices.open')}
+                </button>
+              ) : null}
               <button
                 type="button"
                 data-testid={`device-reload-${card.id}`}

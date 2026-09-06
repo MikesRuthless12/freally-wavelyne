@@ -331,6 +331,11 @@ function paintClips(ctx: CanvasRenderingContext2D, frame: Frame): void {
     // ⚠ Clamped to the canvas rather than drawn off it. A two-hour clip at full
     // zoom is a rectangle a hundred thousand pixels wide, and asking the
     // rasteriser for one is how a frame budget disappears.
+    //
+    // ⛔ **The clamped rectangle says WHERE TO PAINT, never WHAT TO PAINT.**
+    // Owner's report, 2026-09-05. Handing it to the content is what made a
+    // scrolled clip redraw its own first moment forever — see `paintWaveform`.
+    // `x0`/`x1` go down with it for exactly that reason.
     const left = Math.max(-1, x0);
     const right = Math.min(frame.width + 1, x1);
     const width = Math.max(1, right - left);
@@ -359,7 +364,7 @@ function paintClips(ctx: CanvasRenderingContext2D, frame: Frame): void {
     ctx.fillRect(left, top, width, Math.min(CLIP_HEADER, bodyHeight));
     ctx.globalAlpha = clip.muted ? 0.35 : 1;
 
-    paintContent(ctx, frame, clip, left, top, width, bodyHeight, colour);
+    paintContent(ctx, frame, clip, x0, x1, left, top, width, bodyHeight, colour);
     paintFades(ctx, frame, clip, x0, x1, top, bodyHeight, palette);
 
     ctx.restore();
@@ -413,10 +418,15 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
   );
   if (x1 < 0 || x0 > frame.width) return;
 
-  const left = Math.max(-1, x0);
   // ⚠ At least a sliver wide from the very first frame, so pressing Record
   // shows something immediately rather than after the first bar.
-  const right = Math.min(frame.width + 1, Math.max(x1, x0 + 2));
+  const trueRight = Math.max(x1, x0 + 2);
+  // ⛔ **The same two rectangles, answering the same two questions, as
+  // `paintClips`.** `x0`…`trueRight` is where the take TRULY is; `left`/`width`
+  // is that clamped to what can be rasterised. The clamped one paints the body
+  // and the dashed outline and NOTHING ELSE — see the envelope below.
+  const left = Math.max(-1, x0);
+  const right = Math.min(frame.width + 1, trueRight);
   const width = Math.max(2, right - left);
   const top = y + 1;
   const height = Math.max(2, row.height - 3);
@@ -428,21 +438,49 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.globalAlpha = 1;
 
   // ⛔ **The waveform, as it is being sung.** Drawn from the oldest column at
-  // the clip's start to the newest under the playhead, so it grows the way the
+  // the take's start to the newest under the playhead, so it grows the way the
   // performance does rather than sliding.
+  //
+  // ⛔⛔ **ACROSS THE TAKE'S TRUE RECTANGLE, NEVER ACROSS THE VISIBLE SLIVER OF
+  // IT** — the same rule, and the same owner's report of 2026-09-05, as
+  // `paintWaveform`. A take in flight is drawn as a clip that grows, and it used
+  // to carry the identical defect: `columns` was counted off the CLAMPED width,
+  // so once the take's start went off the left edge the whole envelope was
+  // re-squeezed into what was still on screen, always starting from the oldest
+  // meter frame at x = 0. ⚠ This is reached without anyone touching the
+  // scrollbar: `useFollowPlayhead` defaults to on and `keepPlayheadInView`
+  // follows while the transport is `'recording'`, so the view scrolls past the
+  // take's start by itself on any take longer than one screen.
   //
   // ⚠ **One column per pixel, taking the loudest that falls in it.** The
   // envelope arrives at frame rate and the clip is drawn at whatever zoom the
   // producer is at; averaging would flatten exactly the transients that tell
   // them the take is good.
+  //
+  // ⛔ **What this still assumes, and cannot check: that the envelope covers the
+  // WHOLE take.** `state/takeScope.ts` keeps a rolling window of the most recent
+  // `MAX_COLUMNS` (4 096) meter frames — about 68 seconds at 60 Hz — and drops
+  // the front. Past that the envelope is only the take's tail, and spreading it
+  // across the whole rectangle draws the right *shape* time-compressed. Nothing
+  // on [[Frame]] says how many frames the take has actually run for, and
+  // guessing one from the rectangle is the mistake `paintWaveform` refuses to
+  // make. ⚠ It is still strictly better than what it replaced, which was wrong
+  // in exactly the way the owner reported at EVERY take length. Honouring it
+  // needs `recording` to carry the take's total meter-frame count — a change in
+  // `Timeline.tsx`, which builds that object.
   const envelope = take.envelope;
   if (envelope.length > 0 && height > 6) {
     const middle = top + height / 2;
     const half = height / 2 - 1;
-    const columns = Math.max(1, Math.ceil(width));
+    const columns = Math.max(1, Math.ceil(trueRight - x0));
     const perColumn = envelope.length / columns;
+    // ⛔ Where the CANVAS starts inside the TAKE, and where it ends. There is no
+    // `ctx.clip()` here — the clamp used to be what kept the columns on the
+    // canvas, so the iteration bounds have to do it now, and they cost less.
+    const first = Math.max(0, Math.floor(-x0));
+    const last = Math.min(columns, Math.ceil(frame.width - x0));
     ctx.fillStyle = frame.palette.error;
-    for (let column = 0; column < columns; column += 1) {
+    for (let column = first; column < last; column += 1) {
       const from = Math.floor(column * perColumn);
       const to = Math.max(from + 1, Math.floor((column + 1) * perColumn));
       let peak = 0;
@@ -451,7 +489,9 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
         if (value > peak) peak = value;
       }
       const tall = Math.max(1, peak * half);
-      ctx.fillRect(left + column, middle - tall, 1, tall * 2);
+      // ⛔ `x0`, not the clamped left: measured from where the take really is, or
+      // the level slides against the rectangle it is inside.
+      ctx.fillRect(x0 + column, middle - tall, 1, tall * 2);
     }
   }
 
@@ -468,11 +508,20 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
  * ⚠ A clip whose content has not arrived yet draws its body and nothing else,
  * rather than a placeholder: a fake waveform is a lie about audio, and the real
  * one is one round trip away.
+ *
+ * ⛔ **Two rectangles arrive here, and they answer different questions.**
+ * `x0`…`x1` is where the clip TRULY is, off the canvas in both directions if
+ * that is where it is; `left`/`width` is the same rectangle clamped to what can
+ * be rasterised. Content that decides *which part of itself to show* must ask
+ * the true one — see the owner's report on `paintWaveform` — and only the
+ * decoration that outlines the visible body may use the clamped one.
  */
 function paintContent(
   ctx: CanvasRenderingContext2D,
   frame: Frame,
   clip: ArrangementClip,
+  x0: number,
+  x1: number,
   left: number,
   top: number,
   width: number,
@@ -506,8 +555,20 @@ function paintContent(
   }
   const peaks = frame.peaks[clip.sourceId];
   if (peaks === undefined) return;
-  paintWaveform(ctx, peaks, left, y, width, inner, colour);
+  // ⛔ The TRUE rectangle, plus the canvas to rasterise inside. Passing `left`
+  // and `width` here is the defect the owner reported on 2026-09-05.
+  paintWaveform(ctx, peaks, x0, x1, frame.width, y, inner, colour);
 }
+
+/**
+ * ⛔ **How many repetitions of a looped pattern one frame may draw.**
+ *
+ * ⚠ A one-tick pattern under a two-hour clip is ten million repetitions, and a
+ * hostile `.ronin` can ask for exactly that. This is a bound on the WORK, so it
+ * has to be a count — but it is applied to the repeats that are ON THE CANVAS,
+ * never to the first ones in the clip. See `paintNotes`.
+ */
+const MAX_DRAWN_REPEATS = 512;
 
 /** A MIDI clip's notes. ⚠ Scaled to the pitches that are actually in it. */
 function paintNotes(
@@ -532,11 +593,52 @@ function paintNotes(
   const repeats = clip.loopEnabled
     ? Math.ceil((clip.contentOffsetTicks + clip.lengthTicks) / pattern)
     : 1;
-  // ⚠ Bounded: a one-tick pattern under a two-hour clip is ten million
-  // repetitions, and a hostile file can ask for exactly that.
-  const drawn = Math.min(repeats, 512);
 
-  for (let repeat = 0; repeat < drawn; repeat += 1) {
+  // ⛔⛔ **THE REPEATS THAT ARE ON THE CANVAS, NEVER THE FIRST N OF THEM.**
+  //
+  // Owner's report, 2026-09-05, the MIDI half of it: *"should scroll and show
+  // the rest of the midi/audio clips"*. `clipStartX` above has always been the
+  // unclamped `tickToX`, which is why a MIDI clip's notes moved correctly while
+  // an audio clip's waveform stood still — but the bound below used to draw
+  // repetitions 0…511 and stop, whatever the view was looking at. On a one-beat
+  // loop under a two-hundred-bar clip that is bar 128, and everything past it
+  // was an empty clip body however far you scrolled. The bound is still there;
+  // it now travels with the canvas instead of being nailed to the clip's start.
+  //
+  // ⚠ **Which pattern repetition is under canvas `x`.** `clipStartX` is where
+  // the clip's own tick zero sits, and a clip trimmed from the left is already
+  // `contentOffsetTicks` into the pattern at that point — the same offset `base`
+  // subtracts below, so the two cannot disagree.
+  const repeatAt = (x: number): number =>
+    Math.floor(((x - clipStartX) / perTick + clip.contentOffsetTicks) / pattern);
+  // ⚠ One repetition of slack on each side: a note may start in the repetition
+  // before the canvas and still reach onto it, and one may start on the last
+  // visible pixel.
+  const onCanvasFrom = perTick > 0 ? repeatAt(0) - 1 : 0;
+  const onCanvasPast = perTick > 0 ? repeatAt(frame.width) + 2 : 1;
+  // ⛔ **A note can be LONGER than the pattern that repeats it** — a held pad, or
+  // a tie over a one-beat loop — and one that started before the canvas is still
+  // sounding on it. The old code could not lose those because it always began at
+  // repetition 0; a window can, and silently, because the notes around it still
+  // draw. So the window opens by the longest note the outline actually contains.
+  const longest = outline.notes.reduce((most, note) => Math.max(most, note.lengthTicks), 0);
+  // ⚠ **The repetitions on the canvas are paid for first, the overhang gets what
+  // is left of the budget.** A pattern with one absurdly long note in it would
+  // otherwise push the whole window off the left of the canvas it is meant to be
+  // showing — trading a visible bug for an invisible one.
+  const room = Math.max(0, MAX_DRAWN_REPEATS - Math.max(1, onCanvasPast - onCanvasFrom));
+  const overhang = Math.min(Math.ceil(longest / pattern), room);
+  // ⚠ Clamped into the repetitions that EXIST. A clip with `loopEnabled` off has
+  // exactly one, at index 0, and must still draw it wherever it is scrolled to —
+  // which is what the `repeats - 1` ceiling on the start preserves.
+  const from = Math.min(Math.max(0, onCanvasFrom - overhang), Math.max(0, repeats - 1));
+  // ⚠ **The bound is measured from `from`, not from zero.** At a zoom where 512
+  // repetitions do not fill the canvas, one repetition is under 1.6 px wide and
+  // the pattern is a sub-pixel smear — so what the cap costs there is detail
+  // that could not be seen anyway, and what it buys is a fixed cost per frame.
+  const drawn = Math.min(repeats, Math.max(from + 1, onCanvasPast), from + MAX_DRAWN_REPEATS);
+
+  for (let repeat = from; repeat < drawn; repeat += 1) {
     const base = repeat * pattern - clip.contentOffsetTicks;
     for (const note of outline.notes) {
       const startTick = clip.startTick + base + note.startTick;
@@ -551,29 +653,98 @@ function paintNotes(
   }
 }
 
-/** An audio clip's waveform, from the cached peaks. */
+/**
+ * An audio clip's waveform, from the cached peaks.
+ *
+ * ⛔⛔ **THE PEAKS ARE SPREAD ACROSS THE CLIP'S TRUE RECTANGLE, NEVER ACROSS THE
+ * VISIBLE SLIVER OF IT.**
+ *
+ * Owner's report, 2026-09-05: *"scrolling with the horizontal scrollbar on the
+ * arrangement view should scroll and show the rest of the midi/audio clips, not
+ * just keep the same first part of the audio/midi clip showing as you are
+ * scrolling horizontally across the arrangement view."* This function used to be
+ * handed the rectangle `paintClips` had already CLAMPED to the canvas, so once a
+ * clip's start went off the left edge its left pinned to −1 and its width shrank
+ * to whatever was still on screen — and the whole file was re-squeezed into that
+ * sliver, starting from peak 0 every frame. The waveform therefore stood still
+ * while the clip under it moved, which is precisely what the owner saw.
+ *
+ * ⚠ **So two rectangles, doing two different jobs.** `x0`…`x1` — the true one,
+ * off the canvas in both directions if that is where the clip is — decides WHICH
+ * peak a column shows. `canvasWidth` decides WHICH COLUMNS are worth rasterising.
+ * Keeping them apart is what buys the right picture without giving up the frame
+ * budget the clamp existed for: a two-hour clip at full zoom is a rectangle a
+ * hundred thousand pixels wide, and the loop below still runs at most a
+ * canvas-width of times, because it starts where the canvas starts.
+ *
+ * ⚠ **`paintNotes` has always worked this way** — it derives its own
+ * `clipStartX` from the unclamped `tickToX` and ignores the rectangle it is
+ * handed. That is why MIDI clips scrolled correctly through this whole defect
+ * and audio clips did not, and it is why the fix here is to make audio agree
+ * with notes rather than the other way round.
+ */
 function paintWaveform(
   ctx: CanvasRenderingContext2D,
   peaks: Peaks,
-  left: number,
+  x0: number,
+  x1: number,
+  canvasWidth: number,
   top: number,
-  width: number,
   height: number,
   colour: string,
 ): void {
   const count = Math.min(peaks.low.length, peaks.high.length);
   if (count === 0 || peaks.frames === 0) return;
 
+  // ⚠ A clip with no width has no columns, and `count / 0` would put an
+  // `Infinity` into every peak index below.
+  const span = x1 - x0;
+  if (span <= 0) return;
+
   const middle = top + height / 2;
   const half = height / 2;
   ctx.fillStyle = colour;
 
+  // ⛔⛔ **KNOWN GAP: THE PEAK ARRAY IS ASSUMED TO SPAN THIS RECTANGLE EXACTLY.**
+  //
+  // `count` peaks are laid across `span` pixels and nothing here knows the
+  // source's real duration, so a clip that does not play its whole file draws the
+  // whole file anyway, scaled to fit. ⚠ **TWO edits reach that, not one**, and
+  // the first version of this note only admitted to the first:
+  //
+  // - a LEFT trim raises `clip.contentOffsetTicks` (`Timeline.tsx`,
+  //   `trim-start`), so the first peak drawn should not be peak 0 — and it is;
+  // - a RIGHT trim shortens `clip.lengthTicks` and leaves `contentOffsetTicks`
+  //   completely alone (`Timeline.tsx`, `trim-end`: `lengthTicks: Math.max(1,
+  //   clip.lengthTicks + g.deltaTicks)`), so `span` halves while `count` does
+  //   not and the whole file is drawn compressed 2:1 inside the shorter clip.
+  //
+  // ⛔ **Not guessed, because both need the same plumbing.** The peaks are
+  // indexed in SAMPLE FRAMES (`framesPerPeak` over `sampleRate`) and the clip is
+  // measured in TICKS; converting between them needs the project's `ppq` and
+  // `tempoMap`. [[Frame]] carries neither, and `Timeline.tsx` — which has both
+  // in scope — does not pass them. ⚠ Deriving the mapping from `lengthTicks`
+  // instead is precisely the assumption above, which is what makes it wrong. A
+  // coarse waveform is recoverable; one that draws the wrong part of a take is a
+  // producer editing the wrong audio.
+  //
+  // ⚠ **Pre-existing, and untouched by the scrolling fix** — both trims drew the
+  // same wrong picture before it. `waveformscroll.test.ts` pins both as
+  // characterisation tests so the gap is a measurement rather than a paragraph,
+  // and so that landing the plumbing is told about them by a red test.
+  //
   // ⚠ One column per device pixel, and each column takes the min and max of
   // every peak that falls in it — so zooming out averages nothing away and a
   // transient stays visible at every zoom.
-  const columns = Math.ceil(width);
+  const columns = Math.ceil(span);
   const perColumn = count / Math.max(1, columns);
-  for (let column = 0; column < columns; column += 1) {
+  // ⛔ **Where the CANVAS starts inside the CLIP.** A clip scrolled halfway off
+  // begins drawing at its halfway peak — this single line is the owner's fix.
+  const first = Math.max(0, Math.floor(-x0));
+  // ⚠ …and where it ends. `ctx.clip()` in `paintClips` already stops the
+  // overdraw; this stops the *iteration*, which is the part that costs a frame.
+  const last = Math.min(columns, Math.ceil(canvasWidth - x0));
+  for (let column = first; column < last; column += 1) {
     const from = Math.floor(column * perColumn);
     const to = Math.max(from + 1, Math.floor((column + 1) * perColumn));
     let low = 255;
@@ -587,7 +758,10 @@ function paintWaveform(
     if (high < low) continue;
     const top0 = middle - (high / 127.5 - 1) * half;
     const bottom0 = middle - (low / 127.5 - 1) * half;
-    ctx.fillRect(left + column, top0, 1, Math.max(1, bottom0 - top0));
+    // ⛔ `x0`, not the clamped left: the column's place on the canvas has to be
+    // measured from where the clip really is, or the picture slides against the
+    // rectangle it is inside.
+    ctx.fillRect(x0 + column, top0, 1, Math.max(1, bottom0 - top0));
   }
 }
 

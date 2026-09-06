@@ -23,7 +23,13 @@ import { useTranslation } from 'react-i18next';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import { barsBetween, formatSeconds, signatureAt, ticksPerBar } from '../../lib/bars';
-import { SUBTICKS_PER_TICK, edit, locateTick, snapTick } from '../../state/arrangement';
+import {
+  SUBTICKS_PER_TICK,
+  edit,
+  locateTick,
+  setGestureInFlight,
+  snapTick,
+} from '../../state/arrangement';
 import { playheadNow, usePlayheadPosition } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
 
@@ -78,6 +84,41 @@ export function Ruler() {
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
   const [, redraw] = useState(0);
+
+  /**
+   * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THIS SURFACE IS WHY THE DOOR
+   * EXISTS.**
+   *
+   * ▶ Found by the adversarial review. Following the playhead was built against
+   * the *timeline canvas's* gesture ref and knew nothing about this one — so
+   * while a producer dragged a loop handle or the end-of-timeline marker during
+   * playback, the view paged underneath them.
+   *
+   * ⛔ **And every commit below reads the scroll at the moment of RELEASE.**
+   * `onPointerUp` converts the pointer through `xToTick(x, scrollTicks, …)`
+   * using the subscribed `scrollTicks`, so a page that landed mid-drag put the
+   * loop end — or `setLength`, the project's own length — 5.75 bars from where
+   * the handle was let go, at the default zoom on a 1 200 px canvas. ⚠ The
+   * scrub is worse still: it locates on every `pointermove`, so a page makes
+   * the same screen x name a later tick, which pages again — the view and the
+   * playhead running away together for as long as the pointer keeps moving.
+   *
+   * ⚠ **So the ref is never assigned directly below.** See the twin setter in
+   * `Timeline`: a setter cannot be forgotten, a rule beside eight assignments
+   * can.
+   */
+  const setGesture = (next: Gesture): void => {
+    gesture.current = next;
+    setGestureInFlight('ruler', next.kind !== 'none');
+  };
+
+  // ⚠ **Unmounted mid-drag still ends the gesture** — see `Timeline`'s twin.
+  useEffect(
+    () => () => {
+      setGestureInFlight('ruler', false);
+    },
+    [],
+  );
 
   const view = useArrangement((state) => state.view);
   const scrollTicks = useArrangement((state) => state.scrollTicks);
@@ -240,7 +281,7 @@ export function Ruler() {
     const endTick = Math.max(view.lengthTicks, view.contentEndTicks);
     const endX = tickToX(endTick, scrollTicks, pixelsPerTick);
     if (Math.abs(x - endX) <= END_GRAB) {
-      gesture.current = { kind: 'end' };
+      setGesture({ kind: 'end' });
       return;
     }
 
@@ -262,29 +303,29 @@ export function Ruler() {
       // and one undo press.
       if (event.ctrlKey || event.metaKey) {
         if (x >= startX - LOOP_GRAB && x <= endLoopX + LOOP_GRAB) {
-          gesture.current = { kind: 'none' };
+          setGesture({ kind: 'none' });
           void edit({ do: 'setLoop', start: loopStart, end: loopEnd, enabled: !enabled });
           return;
         }
       }
 
       if (Math.abs(x - startX) <= LOOP_GRAB) {
-        gesture.current = { kind: 'loop-start' };
+        setGesture({ kind: 'loop-start' });
         return;
       }
       if (Math.abs(x - endLoopX) <= LOOP_GRAB) {
-        gesture.current = { kind: 'loop-end' };
+        setGesture({ kind: 'loop-end' });
         return;
       }
       if (x > startX && x < endLoopX) {
         // ⚠ The tick the pointer grabbed, so the loop slides by how far the
         // pointer moved rather than snapping its start under the cursor.
-        gesture.current = {
+        setGesture({
           kind: 'loop-move',
           grabbedTick: tick,
           start: loopStart,
           end: loopEnd,
-        };
+        });
         return;
       }
     }
@@ -292,10 +333,10 @@ export function Ruler() {
     // ⚠ `Alt` draws a NEW brace rather than locating, which is where Live puts
     // it and what a producer's other hand is already on.
     if (event.altKey) {
-      gesture.current = { kind: 'loop-draw', from: snapTick(tick) };
+      setGesture({ kind: 'loop-draw', from: snapTick(tick) });
       return;
     }
-    gesture.current = { kind: 'scrub' };
+    setGesture({ kind: 'scrub' });
     void locateTick(tick);
   };
 
@@ -347,7 +388,7 @@ export function Ruler() {
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
     const was = gesture.current;
-    gesture.current = { kind: 'none' };
+    setGesture({ kind: 'none' });
     if (view === undefined || was.kind === 'none' || was.kind === 'scrub') return;
     const x = at(event);
     const tick = Math.max(0, snapTick(xToTick(x, scrollTicks, pixelsPerTick)));

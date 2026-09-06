@@ -7543,13 +7543,49 @@ const STANCE_PARAMS: &[ParamSpec] = &[
 
 /// ⛔ **Every stock device Ronin ships.** § 5 gate 11 counts this.
 ///
+/// ## ⛔⛔ WHAT AN EFFECT IS CALLED — OWNER'S RULE, 2026-09-05
+///
+/// ▶ *"you were supposed to rename the audio/midi effects to regular names,
+/// just not the same as Ableton/FL Studio."*
+///
+/// All 61 effects — the 28 core, the 17 signature and the 16 note devices —
+/// carry an **ordinary descriptive name**: `Plate Reverb`, `De-Esser`,
+/// `Step Arpeggiator`. They were one-word Ronin nouns (`Foil`, `Quench`,
+/// `Runner`), which read well and told a producer nothing: somebody hunting for
+/// a de-esser could not find one by looking.
+///
+/// ⚠ **Two rules, and the second is what makes it work.**
+///
+/// 1. **Say what it is.** A name a producer can search for beats a name with
+///    character, because a rack of sixty-one characters is a rack nobody reads.
+/// 2. ⛔ **Never the competitor's exact device name.** Ableton calls its plate
+///    `Reverb`, its arpeggiator `Arpeggiator`, its clipper-adjacent limiter
+///    `Limiter`, its glue `Glue Compressor`, its grain delay `Grain Delay`. So
+///    Ronin's are `Plate Reverb`, `Step Arpeggiator`, `True-Peak Limiter`,
+///    `Bus Compressor` and `Pitch Delay` — the same category, named
+///    independently. The distinction is the owner's, and it is also the one
+///    `scripts/check-product-names.mjs` exists to keep: describing the same kind
+///    of device is fair, wearing somebody else's product name is not.
+///
+/// ⛔⛔ **THE `type_id` DID NOT CHANGE, AND MUST NOT.** A `type_id` goes into a
+/// `.ronin` file and into every saved chain preset; `name` is only ever drawn.
+/// So a project saved when this device was called `Whetstone` opens on
+/// `Precision EQ` with its automation, its settings and its place in the chain
+/// intact — and a rename that touched `type_id` would silently empty every rack
+/// a producer has saved.
+///
+/// ⚠ **The 14 instruments kept their names on purpose.** The owner's instruction
+/// names the audio and MIDI effects, and an instrument is not looked up by
+/// category the way a compressor is — nobody searches a browser for "the
+/// wavetable one".
+///
 /// ⚠ In roster order: the 28 core effects, the 17 signature devices, the 16
 /// note devices, then the 14 instrument devices — which is the order § 1's
 /// table counts them in, so a reader can check one against the other.
 pub const ALL: &[DeviceSpec] = &[
     DeviceSpec {
         type_id: "whetstone",
-        name: "Whetstone",
+        name: "Precision EQ",
         what_it_is: "surgical parametric EQ with live analyser",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7561,7 +7597,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "hilt",
-        name: "Hilt",
+        name: "Four-Band EQ",
         what_it_is: "fast four-band channel-strip EQ",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7573,7 +7609,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "temper",
-        name: "Temper",
+        name: "Program EQ",
         what_it_is: "passive-style program EQ",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7585,7 +7621,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "vise",
-        name: "Vise",
+        name: "Studio Compressor",
         what_it_is: "clean compressor, four modelled circuits",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7597,7 +7633,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "weld",
-        name: "Weld",
+        name: "Bus Compressor",
         what_it_is: "bus glue compressor",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7609,7 +7645,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "strata",
-        name: "Strata",
+        name: "Multiband Compressor",
         what_it_is: "four-band multiband dynamics",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7621,7 +7657,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "parry",
-        name: "Parry",
+        name: "Noise Gate",
         what_it_is: "expander and noise gate",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7633,7 +7669,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "ceiling",
-        name: "Ceiling",
+        name: "True-Peak Limiter",
         what_it_is: "true-peak limiter that reports what it costs",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7645,7 +7681,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "shear",
-        name: "Shear",
+        name: "Clipper",
         what_it_is: "oversampled clipper, selectable knee",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7657,7 +7693,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "peen",
-        name: "Peen",
+        name: "Transient Shaper",
         what_it_is: "transient shaper, attack and sustain",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7669,7 +7705,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "quench",
-        name: "Quench",
+        name: "De-Esser",
         what_it_is: "de-esser with sibilance detector",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7681,7 +7717,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "triode",
-        name: "Triode",
+        name: "Tube Saturator",
         what_it_is: "valve saturation stage",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7693,7 +7729,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "oxide",
-        name: "Oxide",
+        name: "Tape Saturator",
         what_it_is: "tape saturation and machine model",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7705,7 +7741,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "rasp",
-        name: "Rasp",
+        name: "Transistor Drive",
         what_it_is: "transistor and diode drive stage",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7717,7 +7753,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "fold",
-        name: "Fold",
+        name: "Wavefolder",
         what_it_is: "wavefolder and harmonic multiplier",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7729,7 +7765,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "furnace",
-        name: "Furnace",
+        name: "Amp Head",
         what_it_is: "valve amplifier head",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7741,7 +7777,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "baffle",
-        name: "Baffle",
+        name: "Speaker Cabinet",
         what_it_is: "modelled speaker cabinet, no impulse responses",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7753,7 +7789,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "relay",
-        name: "Relay",
+        name: "Digital Delay",
         what_it_is: "clean tempo-synced digital delay",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7765,7 +7801,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "spool",
-        name: "Spool",
+        name: "Tape Echo",
         what_it_is: "modelled tape and bucket-brigade echo",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7777,7 +7813,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "sparks",
-        name: "Sparks",
+        name: "Pitch Delay",
         what_it_is: "granular pitched delay",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7789,7 +7825,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "chamber",
-        name: "Chamber",
+        name: "Hall Reverb",
         what_it_is: "algorithmic room and hall reverb",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7801,7 +7837,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "foil",
-        name: "Foil",
+        name: "Plate Reverb",
         what_it_is: "modelled plate reverb",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7813,7 +7849,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "coil",
-        name: "Coil",
+        name: "Spring Reverb",
         what_it_is: "modelled spring reverb tank",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7825,7 +7861,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "shoal",
-        name: "Shoal",
+        name: "Ensemble Chorus",
         what_it_is: "bucket-brigade chorus and ensemble",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7837,7 +7873,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "veer",
-        name: "Veer",
+        name: "Analog Phaser",
         what_it_is: "phaser on modelled all-pass stages",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7849,7 +7885,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "comb",
-        name: "Comb",
+        name: "Through-Zero Flanger",
         what_it_is: "through-zero flanger",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7861,7 +7897,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "edge",
-        name: "Edge",
+        name: "Resonant Filter",
         what_it_is: "self-oscillating multimode filter",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7873,7 +7909,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "stance",
-        name: "Stance",
+        name: "Gain and Width",
         what_it_is: "gain, width and mono-fold utility",
         domain: Domain::Audio,
         category: Category::CoreEffect,
@@ -7885,7 +7921,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "waypoint",
-        name: "Waypoint",
+        name: "Section Compressor",
         what_it_is: "compressor that moves before the section changes",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7897,7 +7933,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "quarry",
-        name: "Quarry",
+        name: "Frequency Carve",
         what_it_is: "automatic frequency carving between tracks that collide",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7909,7 +7945,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "herald",
-        name: "Herald",
+        name: "Reverse Reverb",
         what_it_is: "reverse tail built from what plays next",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7921,7 +7957,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "guard",
-        name: "Guard",
+        name: "Smart Gate",
         what_it_is: "gate that knows when sound should exist",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7933,7 +7969,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "rein",
-        name: "Rein",
+        name: "MIDI Modulator",
         what_it_is: "effect performed by a MIDI clip, not an LFO",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7945,7 +7981,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "ply",
-        name: "Ply",
+        name: "Chord Harmonizer",
         what_it_is: "harmonizer that follows the song's actual chords",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7957,7 +7993,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "feint",
-        name: "Feint",
+        name: "Stutter",
         what_it_is: "stutter and glitch that re-rolls identically",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7969,7 +8005,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "wear",
-        name: "Wear",
+        name: "Tape and Vinyl Age",
         what_it_is: "tape, vinyl and converter aging, repeatably",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7981,7 +8017,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "lantern",
-        name: "Lantern",
+        name: "Ducking Delay",
         what_it_is: "delay that clears itself before the drop",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -7993,7 +8029,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "toll",
-        name: "Toll",
+        name: "Struck Resonator",
         what_it_is: "any sound made to ring like a struck object",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8005,7 +8041,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "cleave",
-        name: "Cleave",
+        name: "Transient Split",
         what_it_is: "splits hits from tone, processes each apart",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8017,7 +8053,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "strand",
-        name: "Strand",
+        name: "Partial Resynth",
         what_it_is: "rebuilds a sound from its tracked partials",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8029,7 +8065,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "bevel",
-        name: "Bevel",
+        name: "Chain Morph",
         what_it_is: "morphs between two full effect chains",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8041,7 +8077,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "vault",
-        name: "Vault",
+        name: "Room Designer",
         what_it_is: "reverb computed from a room you build",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8053,7 +8089,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "sift",
-        name: "Sift",
+        name: "Noise Reduction",
         what_it_is: "broadband noise removal profiled from your own timeline",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8065,7 +8101,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "gild",
-        name: "Gild",
+        name: "Harmonic Saturator",
         what_it_is: "saturation where you choose the harmonics",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8077,7 +8113,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "skywave",
-        name: "Skywave",
+        name: "Shortwave Radio",
         what_it_is: "shortwave transmission, fading and all",
         domain: Domain::Audio,
         category: Category::Signature,
@@ -8089,7 +8125,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "runner",
-        name: "Runner",
+        name: "Step Arpeggiator",
         what_it_is: "arpeggiator with a step-sequenced pattern lane",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8101,7 +8137,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "stack",
-        name: "Stack",
+        name: "Chord Builder",
         what_it_is: "chord builder that stacks in the project key",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8113,7 +8149,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "hone",
-        name: "Hone",
+        name: "Scale Correct",
         what_it_is: "scale corrector sharing the piano roll's scale",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8125,7 +8161,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "weight",
-        name: "Weight",
+        name: "Velocity Shaper",
         what_it_is: "velocity shaper — scale, compress, curve, randomise",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8137,7 +8173,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "hold",
-        name: "Hold",
+        name: "Note Duration",
         what_it_is: "note length device with legato and gate modes",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8149,7 +8185,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "scatter",
-        name: "Scatter",
+        name: "Randomizer",
         what_it_is: "seeded randomiser over pitch, velocity and timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8161,7 +8197,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "trail",
-        name: "Trail",
+        name: "Note Delay",
         what_it_is: "note delay and echo with decay",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8173,7 +8209,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "hand",
-        name: "Hand",
+        name: "Humanizer",
         what_it_is: "humaniser with real player timing distributions",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8185,7 +8221,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "weave",
-        name: "Weave",
+        name: "Voice Leading",
         what_it_is: "voice leading between chords by part-writing rules",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8197,7 +8233,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "yield",
-        name: "Yield",
+        name: "Range Avoid",
         what_it_is: "keeps a part clear of another track's register",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8209,7 +8245,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "approach",
-        name: "Approach",
+        name: "Fill Builder",
         what_it_is: "builds a fill into the next section boundary",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8221,7 +8257,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "tread",
-        name: "Tread",
+        name: "Groove Extract",
         what_it_is: "extracts groove from a played take, applies it",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8233,7 +8269,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "rake",
-        name: "Rake",
+        name: "Strum",
         what_it_is: "strum and roll with real hand timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8245,7 +8281,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "revoice",
-        name: "Revoice",
+        name: "Auto Comp",
         what_it_is: "turns a held chord into an instrument's comping pattern",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8257,7 +8293,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "turn",
-        name: "Turn",
+        name: "Phrase Mutate",
         what_it_is: "mutates a phrase, re-rolls identically from seed",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8269,7 +8305,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "press",
-        name: "Press",
+        name: "MPE Shaper",
         what_it_is: "MPE shaper for pressure, slide and glide",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8749,10 +8785,29 @@ mod tests {
                 .find(|spec| spec.what_it_is.contains(needle))
                 .map(|spec| spec.name)
         };
-        assert_eq!(search("compressor"), Some("Vise"));
-        assert_eq!(search("EQ"), Some("Whetstone"));
-        assert_eq!(search("limiter"), Some("Ceiling"));
-        assert_eq!(search("arpeggiator"), Some("Runner"));
+        assert_eq!(search("compressor"), Some("Studio Compressor"));
+        assert_eq!(search("EQ"), Some("Precision EQ"));
+        assert_eq!(search("limiter"), Some("True-Peak Limiter"));
+        assert_eq!(search("arpeggiator"), Some("Step Arpeggiator"));
+
+        // ⛔⛔ **AND THE NAME NOW FINDS IT TOO — owner's rule, 2026-09-05.**
+        //
+        // ▶ *"rename the audio/midi effects to regular names"*. The search text
+        // existed because the NAMES said nothing: a producer hunting for a
+        // de-esser had to hope somebody had written "de-esser" in the blurb of a
+        // device called `Quench`. ⚠ These assert the point of the rename — the
+        // name a producer types is the name they read — and they are what would
+        // go red if a device drifted back to a word that only means something to
+        // whoever chose it.
+        let by_name = |needle: &str| {
+            ALL.iter()
+                .find(|spec| spec.name.to_lowercase().contains(needle))
+                .map(|spec| spec.name)
+        };
+        assert_eq!(by_name("de-esser"), Some("De-Esser"));
+        assert_eq!(by_name("plate"), Some("Plate Reverb"));
+        assert_eq!(by_name("arpeggiator"), Some("Step Arpeggiator"));
+        assert_eq!(by_name("humaniz"), Some("Humanizer"));
     }
 
     #[test]

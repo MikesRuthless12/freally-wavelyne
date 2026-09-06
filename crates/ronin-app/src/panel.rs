@@ -469,7 +469,7 @@ mod tests {
         let panel = device_panel_at(&stock("vise")).expect("a panel");
         let spec = ronin_dsp::registry::find("vise").expect("in the roster");
         assert_eq!(panel.params.len(), spec.params.len());
-        assert_eq!(panel.name, "Vise");
+        assert_eq!(panel.name, "Studio Compressor");
         for (drawn, declared) in panel.params.iter().zip(spec.params) {
             assert_eq!(drawn.id, declared.id);
         }

@@ -10,6 +10,8 @@
     "canvas": "Linea temporale",
     "colourNumber": "Colore {{number}}",
     "colours": "Colori traccia",
+    "fit": "Adatta l’intero brano",
+    "follow": "Segui la testina",
     "hasGenerator": "Questa traccia ha uno strumento.",
     "importAudio": "Importa una registrazione nella traccia selezionata",
     "markerName": "Marcatore {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
     "drumGrid": "Clicca un passo per un colpo; trascina per riempire una riga. Una passata è un annulla.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
+    "fit": "Riduci lo zoom finché tutto l’arrangiamento sta nello schermo.",
     "foldersFilter": "Restringe la cartella che stai guardando. Non cerca nelle sottocartelle.",
     "foldersPick": "Apre un selettore. Si sfogliano solo le cartelle che scegli.",
+    "follow": "Scorre la vista per tenere la testina visibile durante la riproduzione.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
     "marker": "Colloca un marcatore con un nome dove si trova la testina.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Effetti audio",
     "drumPacks": "Pack di batteria",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Strumenti",
     "midiEffects": "Effetti MIDI",
     "plugins": "Plug-in"
@@ -1071,6 +1079,23 @@
     "counter": "Controcanto",
     "melody": "Melodia",
     "percussion": "Percussioni"
+  },
+  "room": {
+    "contacted": "Contattato: {{servers}}",
+    "contactedNone": "Nessun server è stato contattato. Il codice porta solo l’indirizzo di questa rete.",
+    "copied": "Copiato",
+    "copy": "Copia codice",
+    "make": "Crea un codice stanza",
+    "password": "Trattalo come una password. Contiene l’indirizzo pubblico del tuo computer.",
+    "preparing": "Preparazione del codice…",
+    "preparingWhy": "La tua rete sta ancora rispondendo. Un codice creato prima della fine non può connettersi.",
+    "problem": {
+      "gathering": "La tua rete non ha finito di rispondere in tempo, quindi non è stato creato alcun codice. Un firewall o una rete aziendale può bloccarlo.",
+      "noOffer": "La tua rete ha risposto, ma non ha prodotto nulla da mettere in un codice.",
+      "noWebrtc": "Questa build non può aprire connessioni peer, quindi non è possibile creare un codice stanza."
+    },
+    "retry": "Riprova",
+    "servers": "Verrà contattato: {{servers}}"
   },
   "settings": {
     "about": "Informazioni",

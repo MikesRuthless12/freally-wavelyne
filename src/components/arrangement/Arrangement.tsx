@@ -35,13 +35,16 @@ import {
   dismissArrangementProblem,
   importAudio,
   refreshArrangement,
+  setFollowPlayhead,
   setSnap,
   setTempo,
   rerollSeed,
   setTimeSignature,
   setTool,
   setTrackParent,
+  useFollowPlayhead,
   zoomAt,
+  zoomToFit,
 } from '../../state/arrangement';
 import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
@@ -94,6 +97,29 @@ export function Arrangement() {
   const tool = useArrangement((state) => state.tool);
   const zoom = useArrangement((state) => state.pixelsPerTick);
   const problem = useArrangement((state) => state.problem);
+  /**
+   * ⛔⛔ **IS THE VIEW FOLLOWING RIGHT NOW** — which is not the same question as
+   * *did the producer switch following on*.
+   *
+   * ▶ Found by the adversarial review. Following steps aside whenever the
+   * producer moves the view themselves and stays aside until the playhead comes
+   * back to them (`keepPlayheadInView`'s re-catch, which replaced a 1 200 ms
+   * timer that undid their scroll). ⛔ A toggle that went on reading *pressed*
+   * through all of that would be hidden state: the producer sees a lit control
+   * and a view that is not following, and has no way to tell that from the
+   * feature being broken.
+   *
+   * ⚠ So the button draws — and toggles — **`following && !suspended`**. That
+   * makes one press mean *follow, now* in every state it can be in: pressing it
+   * while the view is held switches following on again, which is exactly what
+   * `setFollowPlayhead(true)` does to the latch. It is Live's Follow, which
+   * unlights when you scroll the arrangement.
+   *
+   * ⚠ Subscribed here and nowhere else: the canvas's frame loop reads the store
+   * with `getState`, so flipping it does not re-render a surface that redraws
+   * itself sixty times a second anyway.
+   */
+  const following = useFollowPlayhead((state) => state.following && !state.suspended);
   // ⚠ The same selection the mixer's strips use. Two selections would be two
   // answers to "which track am I working on".
   const selected = useMixer((state) => state.selected);
@@ -213,10 +239,16 @@ export function Arrangement() {
         </div>
 
         <div className="ronin-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
+          {/* ⚠ **`title` as well as `aria-label`**, like every other glyph
+              button in this row. Without it the only explanation of a bare `−`
+              was the status-bar hint, which a producer has to already be
+              hovering the right thing to read — and *"i forgot exactly how to
+              zoom out"* is what that costs. */}
           <button
             type="button"
             className="ronin-strip-button"
             aria-label={t('arrangement.zoomOut')}
+            title={t('arrangement.zoomOut')}
             data-hint={t('hints.zoom')}
             data-testid="arrangement-zoom-out"
             disabled={zoom <= MIN_PIXELS_PER_TICK}
@@ -230,6 +262,7 @@ export function Arrangement() {
             type="button"
             className="ronin-strip-button"
             aria-label={t('arrangement.zoomIn')}
+            title={t('arrangement.zoomIn')}
             data-hint={t('hints.zoom')}
             data-testid="arrangement-zoom-in"
             disabled={zoom >= MAX_PIXELS_PER_TICK}
@@ -239,7 +272,57 @@ export function Arrangement() {
           >
             +
           </button>
+          {/* ⛔⛔ **FIT THE WHOLE SONG** — owner's report, 2026-09-05:
+              *"i need to be able to zoom out farther to see the entire song if
+              it is only 3-5 minutes long, i should not be able to see only a
+              small portion of the entire track."*
+
+              ⛔ **The floor was never what stopped them** — the arithmetic is
+              in `zoomToFit`'s own note, and 0.0008 already shows 8.7 minutes
+              across an 800 px canvas. What stopped them is that reaching it is
+              twelve presses of the button to the left and *"i forgot exactly
+              how to zoom out"*. ⚠ So this is not a bigger zoom range; it is the
+              answer that needs no remembered gesture at all. */}
+          <button
+            type="button"
+            className="ronin-strip-button"
+            aria-label={t('arrangement.fit')}
+            title={t('arrangement.fit')}
+            data-hint={t('hints.fit')}
+            data-testid="arrangement-fit"
+            onClick={zoomToFit}
+          >
+            ↔
+          </button>
         </div>
+
+        {/* ⛔⛔ **FOLLOW THE PLAYHEAD, AND A WAY TO STOP IT** — owner's report,
+            2026-09-05: *"there should be a way to enable/disable following the
+            playahead as it's going through the arrangement view."*
+
+            ⚠ **A toggle with `aria-pressed`, like the tool buttons**, because
+            it is a mode and not an action: the producer has to be able to see
+            which way it is set without pressing it to find out. ⛔ The scrolling
+            itself is in `keepPlayheadInView`, driven from the canvas's frame
+            loop — the only place that has the playhead at frame rate.
+
+            ⛔ **And it reads whether the view is following NOW**, not whether
+            the setting was ever switched on — see the note on `following`
+            above. A press always means *follow, now*. */}
+        <button
+          type="button"
+          className="ronin-strip-button"
+          aria-pressed={following}
+          aria-label={t('arrangement.follow')}
+          title={t('arrangement.follow')}
+          data-hint={t('hints.follow')}
+          data-testid="arrangement-follow"
+          onClick={() => {
+            setFollowPlayhead(!following);
+          }}
+        >
+          →
+        </button>
 
         {/* ⛔ **Tempo and metre live on the timeline, not in a dialog.** § 6:
             everything is in ticks and seconds are derived, so this is the one

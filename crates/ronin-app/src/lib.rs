@@ -373,6 +373,22 @@ pub fn takes_dir() -> Option<std::path::PathBuf> {
     store::sub_dir("Takes")
 }
 
+/// ⛔⛔ **THE FOLDER A DROPPED FILE IS TAKEN INTO WHEN IT CANNOT BE LEFT WHERE
+/// IT IS.**
+///
+/// ▶ Owner report, 2026-09-05: a stem dragged in from `Freally MIDI Master`
+/// landed as a clip and played nothing, because the file it named lived in
+/// `%TEMP%` and `%TEMP%` is emptied. See [`drop::must_be_copied_in`] for the
+/// whole reasoning and for why the rule is narrow.
+///
+/// ⚠ **Beside the takes and the renders**, for their reason: nothing a Tauri
+/// command writes to may be a folder the webview chose, and a producer has to be
+/// able to find these — a project now depends on them.
+#[must_use]
+pub fn imports_dir() -> Option<std::path::PathBuf> {
+    store::sub_dir("Imports")
+}
+
 /// ⛔ **The folder rendered clips are written into** — TASK-099A.
 ///
 /// ⚠ **Beside the takes rather than in a folder the page named**, and for the

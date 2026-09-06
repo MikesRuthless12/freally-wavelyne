@@ -31,6 +31,7 @@ import type { RackView } from '../bindings/RackView';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 
+import { revealDeviceRack } from './layout';
 import { absorb } from './seam';
 
 /** How often the panel asks where a running scan has got to. */
@@ -263,6 +264,20 @@ async function addDeviceOnce(track: string, uid: string, at: number): Promise<vo
   absorb(answer.value);
   useRack.setState({ refusal: undefined });
   await refreshRack(track);
+  // ⛔⛔ **SHOW THE PRODUCER WHERE IT WENT.**
+  //
+  // ▶ Owner, 2026-09-05: *"when i add a plugin, it should show the device rack,
+  // not the clip rack."* A device added while the editor is on the clip face
+  // lands somewhere the producer cannot see, and the only signal that anything
+  // happened is a list they are not looking at.
+  //
+  // ⚠ **After the refresh, not before.** Revealing the rack and then filling it
+  // draws one frame of the previous track's chain.
+  //
+  // ⚠ **Only on success.** The refusal path above returns before this — a
+  // producer whose drop was refused must not be moved to a rack that did not
+  // change.
+  revealDeviceRack();
 }
 
 /** ⛔ Take a device out — one undo step, and it comes back with its state. */

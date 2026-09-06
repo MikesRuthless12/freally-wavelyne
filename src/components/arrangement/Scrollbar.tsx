@@ -31,6 +31,7 @@ import {
   scrollToEnd,
   scrollToStart,
   scrollToTick,
+  setGestureInFlight,
   useArrangement,
 } from '../../state/arrangement';
 
@@ -70,6 +71,8 @@ export function Scrollbar() {
     setWidth(element.clientWidth);
     return () => {
       observer.disconnect();
+      // ⚠ **Unmounted mid-drag still ends the gesture** — see `Timeline`'s twin.
+      setGestureInFlight('scrollbar', false);
     };
   }, []);
 
@@ -93,6 +96,16 @@ export function Scrollbar() {
    * this gesture never asks what is under the pointer — the thumb is the only
    * thing it can be about — so capturing is exactly right: the drag survives the
    * pointer leaving the bar, which is most of a fast drag.
+   *
+   * ⛔ **And the drag is published, like the canvas's and the ruler's.** ▶ The
+   * adversarial review found the follow paging the view out from under the
+   * ruler's drags; this one has the same shape for a smaller distance. `fromAt`
+   * is the thumb's position captured at the press, and every move is measured
+   * from it — so a follow that paged the view between the press and the first
+   * `pointermove` would make that first move jump by the page. ⚠ After the
+   * first move the drag is safe anyway, because `goTo` goes through
+   * `scrollToTick`, which holds the follow off; this closes the window before
+   * it.
    */
   const onThumbDown = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (event.button !== 0 || room === 0) return;
@@ -101,11 +114,13 @@ export function Scrollbar() {
     const fromX = event.clientX;
     const fromAt = at;
     thumb.setPointerCapture(event.pointerId);
+    setGestureInFlight('scrollbar', true);
 
     const move = (moved: PointerEvent): void => {
       goTo(fromAt + (moved.clientX - fromX) / room);
     };
     const up = (): void => {
+      setGestureInFlight('scrollbar', false);
       thumb.removeEventListener('pointermove', move);
       thumb.removeEventListener('pointerup', up);
       thumb.removeEventListener('pointercancel', up);

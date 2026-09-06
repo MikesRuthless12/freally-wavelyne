@@ -10,6 +10,8 @@
     "canvas": "Dòng thời gian",
     "colourNumber": "Màu {{number}}",
     "colours": "Màu track",
+    "fit": "Vừa toàn bộ bài",
+    "follow": "Theo dõi đầu phát",
     "hasGenerator": "Track này có một nhạc cụ.",
     "importAudio": "Nhập bản ghi vào track đang chọn",
     "markerName": "Đánh dấu {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
     "drumGrid": "Nhấp một bước để đặt tiếng gõ; kéo ngang để lấp đầy một hàng. Một lượt kéo là một lần hoàn tác.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
+    "fit": "Thu nhỏ cho đến khi toàn bộ bản phối vừa màn hình.",
     "foldersFilter": "Thu hẹp thư mục bạn đang xem. Không tìm trong thư mục con.",
     "foldersPick": "Mở hộp chọn thư mục. Chỉ duyệt được thư mục bạn đã chọn.",
+    "follow": "Cuộn khung nhìn để giữ đầu phát trong tầm mắt khi đang phát.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
     "marker": "Đặt một điểm đánh dấu có tên tại vị trí đầu phát.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Hiệu ứng âm thanh",
     "drumPacks": "Gói trống",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Nhạc cụ",
     "midiEffects": "Hiệu ứng MIDI",
     "plugins": "Plugin"
@@ -1071,6 +1079,23 @@
     "counter": "Giai điệu đối",
     "melody": "Giai điệu",
     "percussion": "Bộ gõ"
+  },
+  "room": {
+    "contacted": "Đã liên hệ: {{servers}}",
+    "contactedNone": "Không máy chủ nào được liên hệ. Mã của bạn chỉ mang địa chỉ của mạng này.",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép mã",
+    "make": "Tạo mã phòng",
+    "password": "Hãy coi đây như một mật khẩu. Nó chứa địa chỉ công khai của máy bạn.",
+    "preparing": "Đang chuẩn bị mã của bạn…",
+    "preparingWhy": "Mạng của bạn vẫn đang trả lời. Mã tạo trước khi xong sẽ không kết nối được.",
+    "problem": {
+      "gathering": "Mạng của bạn không trả lời xong kịp lúc, nên không có mã nào được tạo. Tường lửa hoặc mạng công ty có thể chặn việc này.",
+      "noOffer": "Mạng của bạn đã trả lời, nhưng không tạo ra gì để đưa vào mã.",
+      "noWebrtc": "Bản dựng này không mở được kết nối ngang hàng, nên không thể tạo mã phòng."
+    },
+    "retry": "Thử lại",
+    "servers": "Sẽ liên hệ: {{servers}}"
   },
   "settings": {
     "about": "Giới thiệu",

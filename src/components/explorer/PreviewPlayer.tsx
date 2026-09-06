@@ -94,6 +94,12 @@ export function PreviewPlayer() {
         placeholder={t('preview.empty')}
         label={loaded ? t('preview.waveformOf', { name: loaded.label }) : t('preview.waveform')}
         progress={progress}
+        /* ⛔ **The drawing says which way it is going** — owner, 2026-09-05:
+           *"when i hit the 'reverse' enabler ... it should reverse the shown
+           audio clip so that you can see that it is being played backwards."*
+           ⚠ Read from the engine's own state, not from which arrow was pressed
+           last, so the picture cannot disagree with the sound. */
+        reversed={state.reverse}
         // ⛔ **Seek *and* play** — clicking the waveform is one gesture. Seeking
         // silently and waiting for a second press on play is not what "click
         // anywhere and play from there" describes.

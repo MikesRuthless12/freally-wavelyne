@@ -28,12 +28,14 @@ import {
   gridAt,
   edit,
   dropFiles,
+  keepPlayheadInView,
   locateTick,
   reloadClips,
   scrollTicksBy,
   scrollTracksBy,
   selectClips,
   setCanvasWidth,
+  setGestureInFlight,
   snapTick,
   toggleClip,
   zoomAt,
@@ -111,6 +113,38 @@ export function Timeline() {
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
   const [, redraw] = useState(0);
+
+  /**
+   * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THAT IS THE WHOLE POINT.**
+   *
+   * ▶ Found by the adversarial review. Whether a gesture is in flight is not a
+   * private fact of this component: `keepPlayheadInView` must not page the view
+   * while one is, because every gesture here converts a pointer x through the
+   * *current* scroll (`onPointerMove` reads `xToTick(x, scrollTicks, …)`
+   * against a `fromTick` captured at the press). A page landing mid-drag makes
+   * `deltaTicks` jump by the page distance with no pointer movement at all, and
+   * `onPointerUp` commits `moveClips` putting the clip about twenty bars from
+   * where it was dropped — one undo step, silently.
+   *
+   * ⚠ **So the ref is never assigned directly anywhere below.** A dozen
+   * assignment sites and a separate `setGestureInFlight` call beside each one is
+   * a rule somebody forgets at the thirteenth; one setter cannot be forgotten,
+   * because forgetting it means not setting the gesture at all.
+   */
+  const setGesture = (next: Gesture): void => {
+    gesture.current = next;
+    setGestureInFlight('timeline', next.kind !== 'none');
+  };
+
+  // ⚠ **Unmounted mid-drag still ends the gesture.** A panel closed or a
+  // project reopened while the pointer is down fires no `pointerup`, and a
+  // surface left registered is following dead until the next completed drag.
+  useEffect(
+    () => () => {
+      setGestureInFlight('timeline', false);
+    },
+    [],
+  );
   // ⛔ **What was right-clicked**, or `null` when no menu is open — TASK-099A.
   const [clipMenu, setClipMenu] = useState<ClipMenuTarget | null>(null);
   const closeClipMenu = useCallback(() => {
@@ -278,6 +312,40 @@ export function Timeline() {
       }
     }
 
+    /**
+     * ⛔ **Where the playhead actually reached, read ONCE for this frame.**
+     *
+     * ⚠ Three things want it — the line, the growing take's right-hand edge and
+     * the follow below — and each of them used to read it for itself. One read
+     * is one answer: they cannot draw a rectangle that ends somewhere the line
+     * is not. ⛔ Never subscribed to; see the note above `rows`.
+     */
+    const now = playheadNow();
+
+    // ⛔⛔ **THE VIEW FOLLOWS THE PLAYHEAD** — owner's report, 2026-09-05:
+    // *"there should be a way to enable/disable following the playahead as it's
+    // going through the arrangement view."*
+    //
+    // ⚠ **Here because this is the only loop that has the position at frame
+    // rate.** The playhead arrives in the meter snapshot, not through `invoke`
+    // — see `state/meters.ts` — so nothing outside a frame knows where it is
+    // without subscribing to a value that changes sixty times a second.
+    //
+    // ⚠ **Above `prepareCanvas` on purpose**, exactly like the drop above it:
+    // keeping the playhead on screen is not a drawing concern, and a canvas
+    // that cannot hand back a context — a zero-sized holder, a window
+    // mid-resize — must not quietly stop the view following the transport.
+    //
+    // ⛔ **It is handed the playhead and NOTHING ELSE.** ▶ The first version
+    // also passed `gesture.current.kind !== 'none'` — this surface's own drag —
+    // and the ruler beside it, which owns a second gesture ref, passed nothing
+    // at all: a follow paged the view out from under a loop-handle drag and the
+    // release committed `setLoop` a screenful away. A boolean argument can be
+    // answered wrongly and still typecheck, so there is no longer an argument:
+    // every surface publishes its own gesture through `setGestureInFlight` (see
+    // `setGesture` above) and `keepPlayheadInView` asks the registry.
+    keepPlayheadInView(now);
+
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
@@ -314,11 +382,9 @@ export function Timeline() {
       width,
       height,
       palette: palette.current,
-      // ⛔ Never interpolated — see `draw.paintPlayhead`.
-      playheadTick: (() => {
-        const now = playheadNow();
-        return now === null ? null : now.position / SUBTICKS_PER_TICK;
-      })(),
+      // ⛔ Never interpolated — see `draw.paintPlayhead`. ⚠ From this frame's
+      // one read; see `now` above.
+      playheadTick: now === null ? null : now.position / SUBTICKS_PER_TICK,
       endTick: Math.max(view.lengthTicks, view.contentEndTicks),
       marquee: g.kind === 'marquee' ? { x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 } : null,
       // ⛔ **Where the files would land** — TASK-049. `null` whenever no drag
@@ -355,12 +421,9 @@ export function Timeline() {
           ? {
               trackId: armedTrack,
               startTick: take.recordFromTick,
-              // ⚠ The playhead the engine actually reached, read here in the
-              // frame rather than subscribed to.
-              endTick: (() => {
-                const now = playheadNow();
-                return now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK;
-              })(),
+              // ⚠ The playhead the engine actually reached — this frame's one
+              // read, so the drawn take cannot end anywhere but under the line.
+              endTick: now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK,
               // ⚠ Read in the frame, like the playhead. It grows sixty times a
               // second and only the canvas draws it.
               envelope: takeEnvelope(),
@@ -453,7 +516,7 @@ export function Timeline() {
     // ⚠ **The blade starts anywhere**, including on empty ground: a stroke
     // that had to begin on a clip could not be drawn from above the first one.
     if (tool === 'blade') {
-      gesture.current = { kind: 'blade', x0: x, y0: y, x1: x, y1: y };
+      setGesture({ kind: 'blade', x0: x, y0: y, x1: x, y1: y });
       redraw((n) => n + 1);
       return;
     }
@@ -469,7 +532,7 @@ export function Timeline() {
       // `ArrangementEdit::DrawBlankClip`, because a command can arrive from
       // anywhere.
       if (row !== null && row.track.kind === 'audio') {
-        gesture.current = { kind: 'draw', x0: x, y0: y, x1: x, row };
+        setGesture({ kind: 'draw', x0: x, y0: y, x1: x, row });
         redraw((n) => n + 1);
         return;
       }
@@ -479,7 +542,7 @@ export function Timeline() {
       // ⚠ Empty ground: a marquee, and the selection is cleared unless the
       // producer is adding to it.
       if (!event.shiftKey) selectClips([]);
-      gesture.current = { kind: 'marquee', x0: x, y0: y, x1: x, y1: y };
+      setGesture({ kind: 'marquee', x0: x, y0: y, x1: x, y1: y });
       redraw((n) => n + 1);
       return;
     }
@@ -494,7 +557,7 @@ export function Timeline() {
     const fromTick = xToTick(x, scrollTicks, pixelsPerTick);
     // ⚠ `Alt` copies rather than moves, which is where every DAW puts it.
     const kind = hit.kind === 'body' ? (event.altKey ? 'copy' : 'move') : hit.kind;
-    gesture.current = { kind, hit, fromTick, deltaTicks: 0, row: hit.row };
+    setGesture({ kind, hit, fromTick, deltaTicks: 0, row: hit.row });
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
@@ -503,12 +566,12 @@ export function Timeline() {
     const { x, y } = local(event);
 
     if (g.kind === 'marquee') {
-      gesture.current = { ...g, x1: x, y1: y };
+      setGesture({ ...g, x1: x, y1: y });
       return;
     }
     if (g.kind === 'blade') {
       // ⚠ `Shift` constrains to vertical — a pure split, zero fade. § F-09.
-      gesture.current = { ...g, x1: event.shiftKey ? g.x0 : x, y1: y };
+      setGesture({ ...g, x1: event.shiftKey ? g.x0 : x, y1: y });
       redraw((n) => n + 1);
       return;
     }
@@ -517,7 +580,7 @@ export function Timeline() {
       // press landed on; letting it follow the pointer up a lane would make a
       // drag that strayed one row draw the span somewhere the producer was not
       // looking.
-      gesture.current = { ...g, x1: x };
+      setGesture({ ...g, x1: x });
       redraw((n) => n + 1);
       return;
     }
@@ -528,16 +591,16 @@ export function Timeline() {
     const anchor = g.hit.clip.startTick;
     const landed = landedTick(anchor, g.fromTick, nowTick, gridAt(nowTick));
     const row = rowAt(rows, y, scrollY);
-    gesture.current = {
+    setGesture({
       ...g,
       deltaTicks: landed - anchor,
       row: row ?? g.row,
-    };
+    });
   };
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
     const g = gesture.current;
-    gesture.current = { kind: 'none' };
+    setGesture({ kind: 'none' });
     if (g.kind === 'none') return;
     const { x, y } = local(event);
 
@@ -572,7 +635,7 @@ export function Timeline() {
       // middle of the next one, which is the opposite of what a grid is for.
       const from = snapTick(xToTick(Math.min(g.x0, g.x1), scrollTicks, pixelsPerTick));
       const to = snapTick(xToTick(Math.max(g.x0, g.x1), scrollTicks, pixelsPerTick));
-      gesture.current = { kind: 'none' };
+      setGesture({ kind: 'none' });
       redraw((n) => n + 1);
 
       // ⚠ **A press with no travel draws nothing**, which is how a producer

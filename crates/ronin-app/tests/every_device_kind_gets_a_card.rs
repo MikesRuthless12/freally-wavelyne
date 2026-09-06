@@ -277,7 +277,7 @@ fn each_lane_keeps_its_own_cards_and_the_file_remembers_them() {
         .collect();
     assert_eq!(
         names,
-        ["Whetstone", "Vise", "Chamber"],
+        ["Precision EQ", "Studio Compressor", "Hall Reverb"],
         "order or identity moved"
     );
 }

@@ -227,6 +227,55 @@ export const useSettingsOpen = create<SettingsState>((set) => ({
   },
 }));
 
+/**
+ * ⛔⛔ **WHICH FACE THE EDITOR REGION IS SHOWING** — the clip, or the device
+ * rack.
+ *
+ * ▶ Owner report, 2026-09-05: *"i don't know why, but when i add a plugin, it
+ * should show the device rack, not the clip rack."*
+ *
+ * ⛔ **It was `useState` INSIDE `Editor.tsx`, which is why adding a device could
+ * not reveal the rack.** The tab strip could set it and nothing else could —
+ * so the one gesture that has an obvious answer to *"which face do I want
+ * now?"* had no way to say so. ⚠ This is the same defect this repository keeps
+ * finding from the other direction: a mechanism whose only writer is the
+ * control beside it.
+ *
+ * ⚠ **A store rather than a prop threaded down**, because the writer is
+ * `state/plugins.ts` — three components away, on the far side of a backend
+ * round trip. A prop chain from `AppFrame` to `addDevice` is not a chain that
+ * exists.
+ *
+ * ⚠ **Session state, not a preference.** Which tab a producer left the editor
+ * on is not something they would want restored a week later, and persisting it
+ * would open a project on the rack of a track they have not selected yet.
+ */
+export type EditorFace = 'clip' | 'rack';
+
+interface EditorFaceState {
+  readonly face: EditorFace;
+}
+
+export const useEditorFace = create<EditorFaceState>(() => ({
+  face: 'clip',
+}));
+
+/** Show one face of the editor region. ⚠ The tab strip and every reveal below. */
+export function showEditorFace(face: EditorFace): void {
+  useEditorFace.setState({ face });
+}
+
+/**
+ * ⛔ **Reveal the device rack**, because something was just put in it.
+ *
+ * ⚠ **Named for the REASON rather than the effect**, so a reader of `addDevice`
+ * sees why it is called there. A bare `showEditorFace('rack')` at that call
+ * site reads as an unexplained UI poke.
+ */
+export function revealDeviceRack(): void {
+  showEditorFace('rack');
+}
+
 export const useViewport = create<ViewportState>((set) => ({
   // ⚠ Starts at the design width rather than 0. Zero would report every region
   // collapsed for the first frame, and the row would flash six disabled

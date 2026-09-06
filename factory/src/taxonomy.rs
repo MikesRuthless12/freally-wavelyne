@@ -296,6 +296,1414 @@ pub enum Instrument {
     SoloStrings,
     Whistle,
     CelestaBar,
+
+    // --- The Factory Expansions (2026-09-04) ---
+    //
+    // 1,400 pitchable instruments over four packs. Their names, families,
+    // shelves and every synthesis parameter live in the rosters under
+    // `super::expansion_*`, so this list is the only place they are
+    // spelled twice — the enum needs the variants and the tables need to
+    // name them.
+    LadderMono,
+    LadderFat,
+    LadderRound,
+    LadderBite,
+    LadderWool,
+    LadderSteel,
+    LadderGrowl,
+    LadderHollow,
+    LadderThump,
+    LadderSquelch,
+    LadderTape,
+    LadderDrive,
+    LadderGlass,
+    LadderVelvet,
+    LadderClank,
+    LadderPillow,
+    LadderRasp,
+    LadderSubsonic,
+    LadderNeon,
+    LadderChalk,
+    LadderCopper,
+    LadderMidnight,
+    LadderBrute,
+    LadderSilk,
+    AnalogSnarl,
+    AnalogHorn,
+    AnalogWhistle,
+    AnalogReed,
+    AnalogSync,
+    AnalogBrassy,
+    AnalogThin,
+    AnalogCry,
+    AnalogVox,
+    AnalogFifth,
+    AnalogOctave,
+    AnalogSpit,
+    AnalogRubber,
+    AnalogTin,
+    AnalogGauze,
+    AnalogSiren,
+    AnalogBellow,
+    AnalogNeedle,
+    AnalogHollowLead,
+    AnalogChorusLead,
+    AnalogWood,
+    AnalogSaltLead,
+    AnalogHeat,
+    AnalogGhostLead,
+    SubGlass,
+    SubTape,
+    SubDust,
+    SubIron,
+    SubBloom,
+    SubKnock,
+    SubRubber,
+    SubMolasses,
+    SubTar,
+    SubClean,
+    SubSaturate,
+    SubHollowLow,
+    SubVelour,
+    SubGravel,
+    SubBowstring,
+    SubDrift,
+    SubCathedral,
+    SubPunch,
+    SubSilkLow,
+    SubMetalLow,
+    PluckDrill,
+    PluckBone,
+    PluckGlassy,
+    PluckNylonSyn,
+    PluckSteelSyn,
+    PluckHarpSyn,
+    PluckDroplet,
+    PluckBrittle,
+    PluckWaxen,
+    PluckMuteSyn,
+    PluckCrystalline,
+    PluckThumb,
+    PluckWire,
+    PluckBellDrop,
+    PluckShardSyn,
+    PluckWoodSyn,
+    PluckPorcelain,
+    PluckFrost,
+    PluckGut,
+    PluckSitarSyn,
+    PluckCoin,
+    PluckAshen,
+    KeysSilkTine,
+    KeysGlassTine,
+    KeysWoolTine,
+    KeysBarkTine,
+    KeysVelvetRoom,
+    KeysDustyTine,
+    KeysChorusTine,
+    KeysBellTine,
+    KeysHollowKeys,
+    KeysMoltenKeys,
+    KeysSugarKeys,
+    KeysNightKeys,
+    KeysReedKeys,
+    KeysWaxKeys,
+    KeysAirKeys,
+    KeysTackKeys,
+    KeysSyrup,
+    KeysGospel,
+    KeysToyKeys,
+    KeysSmokeKeys,
+    KeysCrystalKeys,
+    KeysBruisedKeys,
+    NeuroTalk,
+    NeuroChew,
+    NeuroGrind,
+    NeuroHowl,
+    NeuroSpit,
+    NeuroWarp,
+    NeuroMetalBass,
+    NeuroThroat,
+    NeuroFold,
+    NeuroSquall,
+    NeuroSlab,
+    NeuroBark,
+    NeuroDrone,
+    NeuroClatter,
+    NeuroWasp,
+    NeuroTrench,
+    NeuroSteelBass,
+    NeuroWobble,
+    NeuroRipsaw,
+    NeuroMurk,
+    NeuroFlint,
+    NeuroSermon,
+    NeuroCollapse,
+    NeuroBrine,
+    ReeseFlat,
+    ReeseWide,
+    ReeseNarrow,
+    ReeseSour,
+    ReeseDeep,
+    ReeseBright,
+    ReeseGrimy,
+    ReeseHollowBass,
+    ReeseChoral,
+    ReeseIce,
+    ReeseTarpit,
+    ReeseNeedlepoint,
+    ReeseFogbank,
+    ReeseBrass,
+    ReeseSlate,
+    ReeseUndertow,
+    PianoFelt,
+    PianoTack,
+    PianoBroken,
+    PianoUnderwater,
+    PianoDetuned,
+    PianoGlassPlate,
+    PianoMusicBoxSyn,
+    PianoDust,
+    PianoPaper,
+    PianoIron,
+    PianoHollowPiano,
+    PianoBell,
+    PianoWax,
+    PianoCathedralPiano,
+    PianoWireBrush,
+    PianoWarped,
+    PianoCoffin,
+    PianoToybox,
+    PianoSaltPiano,
+    PianoBowedPiano,
+    PianoPrepared,
+    PianoRust,
+    PianoMoth,
+    PianoStarlight,
+    PianoLeadenPiano,
+    PianoChapel,
+    PianoCracked,
+    PianoLullaby,
+    PianoAshPiano,
+    PianoSpindle,
+    StringsDread,
+    StringsSepulchre,
+    StringsHollowStrings,
+    StringsRazor,
+    StringsWidow,
+    StringsGrave,
+    StringsFrostStrings,
+    StringsAshenStrings,
+    StringsIronStrings,
+    StringsVeil,
+    StringsTremor,
+    StringsPonticello,
+    StringsNocturne,
+    StringsSaltStrings,
+    StringsCrypt,
+    StringsGauzeStrings,
+    StringsBrassed,
+    StringsGlassBow,
+    StringsMourning,
+    StringsSpiderSilk,
+    StringsCinder,
+    StringsHalo,
+    StringsUnderStrings,
+    StringsShiverStrings,
+    StringsPlaintive,
+    StringsBrineStrings,
+    StringsCanticle,
+    StringsWinterStrings,
+    StringsBlackWater,
+    StringsFilamentStrings,
+    MalletGlassBar,
+    MalletIronBar,
+    MalletWoodBar,
+    MalletCrystalBar,
+    MalletBoneBar,
+    MalletChimeBar,
+    MalletThumbBar,
+    MalletSteelDrumSyn,
+    MalletTubeBar,
+    MalletFrostBar,
+    MalletDustBar,
+    MalletPorcelainBar,
+    MalletCoffinBell,
+    MalletHaloBell,
+    MalletTarBar,
+    MalletShardBar,
+    MalletTempleBar,
+    MalletSaltBar,
+    MalletMoonBar,
+    MalletRustBar,
+    MalletHollowBar,
+    MalletVelvetBar,
+    MalletSpindleBar,
+    MalletEmberBar,
+    MalletCavernBar,
+    MalletFilamentBar,
+    PadCathedralAir,
+    PadTapeChoir,
+    PadGlacier,
+    PadUndertowPad,
+    PadEmberField,
+    PadStarfall,
+    PadIronVeil,
+    PadSaltMarsh,
+    PadHymnal,
+    PadFrostBloom,
+    PadWidowsWalk,
+    PadCopperSky,
+    PadDrownedBells,
+    PadNightGauze,
+    PadSolarWind,
+    PadTarPit,
+    PadPaleChoir,
+    PadWireField,
+    PadMothlight,
+    PadDeepChapel,
+    PadSilverRain,
+    PadAshfall,
+    PadGlassSea,
+    PadOldFilm,
+    PadHollowVault,
+    PadAuroraPad,
+    PadBruise,
+    PadFeltRoom,
+    PadThoriumPad,
+    PadLastLight,
+    GuitarNeonSyn,
+    GuitarGlassSlide,
+    GuitarPalmSyn,
+    GuitarTwelveSyn,
+    GuitarFuzzSyn,
+    GuitarBellSyn,
+    GuitarDustBowl,
+    GuitarSteelSlide,
+    GuitarNylonRoom,
+    GuitarIronPick,
+    GuitarHarpString,
+    GuitarWaxString,
+    GuitarShardString,
+    GuitarCryString,
+    GuitarTarString,
+    GuitarFrostPick,
+    GuitarCopperString,
+    GuitarMothString,
+    GuitarSaltPick,
+    GuitarChapelString,
+    GuitarRustString,
+    GuitarSpindleString,
+    VoxHymn,
+    VoxChopSyn,
+    VoxGlassVoice,
+    VoxDeepThroat,
+    VoxWhisperSyn,
+    VoxAngel,
+    VoxIronVoice,
+    VoxOwl,
+    VoxMonk,
+    VoxShrill,
+    VoxTapeVoice,
+    VoxHollowVoice,
+    VoxChildVoice,
+    VoxSaltVoice,
+    VoxCavernVoice,
+    VoxWireVoice,
+    VoxEmberVoice,
+    VoxSirenVoice,
+    BrassNeonSection,
+    BrassIronSection,
+    BrassGlassSection,
+    BrassLowSection,
+    BrassStabSection,
+    BrassSwellSection,
+    BrassSaltSection,
+    BrassMuteSection,
+    WindFluteSyn,
+    WindPanSyn,
+    WindReedSyn,
+    WindOcarinaSyn,
+    WindBreathSyn,
+    WindHollowPipe,
+    WindFrostPipe,
+    WindDeepPipe,
+    WindCryPipe,
+    WindEmberPipe,
+    BrassCopperSection,
+    BrassShadowSection,
+    BrassRazorSection,
+    BrassChoralSection,
+    OrganSmokeRoom,
+    OrganRockDrive,
+    OrganChapelStack,
+    OrganBrokenStack,
+    OrganFifthStack,
+    OrganDeepStack,
+    OrganGlassStack,
+    OrganTapeStack,
+    OrganReedStack,
+    OrganMemphis,
+    OrganIronStack,
+    OrganHollowStack,
+    OrganVelvetStack,
+    OrganFrostStack,
+    OrganSaltStack,
+    OrganCavernStack,
+    OrganCarnival,
+    OrganChoralStack,
+    OrganEmberStack,
+    OrganLastRites,
+    FmTineBass,
+    FmBellBass,
+    FmClangBass,
+    FmGlassBass,
+    FmWireBass,
+    FmSteelBass,
+    FmChromeBass,
+    FmSlateBass,
+    FmIvoryBass,
+    FmEmberBass,
+    FmFrostBass,
+    FmCopperBass,
+    FmOnyxBass,
+    FmQuartzBass,
+    FmCobaltBass,
+    FmPewterBass,
+    FmBronzeBass,
+    FmFlintBass,
+    FmZincBass,
+    FmCinderBass,
+    FmFacetBass,
+    FmLacquerBass,
+    FmObsidianBass,
+    FmNickelBass,
+    FmBasaltBass,
+    FmGraphiteBass,
+    FmTineBark,
+    FmTineGlass,
+    FmTineWool,
+    FmTineBloom,
+    FmTineChime,
+    FmTineFrost,
+    FmTineAmber,
+    FmTineVelvet,
+    FmTineBite,
+    FmTineHalo,
+    FmTineSmoke,
+    FmTineIvory,
+    FmTineCopper,
+    FmTineWax,
+    FmTineRain,
+    FmTineSpark,
+    FmTineDusk,
+    FmTineSilk,
+    FmTineHammer,
+    FmTineLantern,
+    FmTinePearl,
+    FmTineCocoa,
+    FmTineChoir,
+    FmTineIron,
+    FmTineSugar,
+    FmTineTremor,
+    FmTineOpal,
+    FmTineNectar,
+    FmGlassBell,
+    FmIronBell,
+    FmTempleBell,
+    FmIceBell,
+    FmBronzeBell,
+    FmVaporBell,
+    FmCloudBell,
+    FmStarBell,
+    FmCinderBell,
+    FmTinBell,
+    FmMercuryBell,
+    FmQuartzBell,
+    FmSilverBell,
+    FmRustBell,
+    FmChapelBell,
+    FmTundraBell,
+    FmNickelBell,
+    FmPagodaBell,
+    FmMossBell,
+    FmDawnBell,
+    FmCometBell,
+    FmLotusBell,
+    FmOnyxBell,
+    FmSableBell,
+    FmBeaconBell,
+    FmCobaltBell,
+    FmThistleBell,
+    FmAshBell,
+    FmCrystalRain,
+    FmCrystalColumn,
+    FmCrystalShelf,
+    FmCrystalDust,
+    FmCrystalVein,
+    FmCrystalFrost,
+    FmCrystalSpire,
+    FmCrystalLace,
+    FmCrystalBloom,
+    FmCrystalShard,
+    FmCrystalWing,
+    FmCrystalPool,
+    FmCrystalMist,
+    FmCrystalThread,
+    FmCrystalGrain,
+    FmCrystalFern,
+    FmCrystalComb,
+    FmCrystalFiligree,
+    FmCrystalNova,
+    FmCrystalDrift,
+    FmCrystalSheen,
+    FmCrystalHalo,
+    FmCrystalSalt,
+    FmCrystalEmber,
+    FmStackHorn,
+    FmGlassHorn,
+    FmBronzeHorn,
+    FmSolarHorn,
+    FmRidgeHorn,
+    FmFoilHorn,
+    FmSteelHorn,
+    FmEmberHorn,
+    FmVaporHorn,
+    FmLanternHorn,
+    FmChromeHorn,
+    FmSlateHorn,
+    FmDawnHorn,
+    FmIronHorn,
+    FmQuartzHorn,
+    FmPillarHorn,
+    FmChoirHorn,
+    FmFrostHorn,
+    FmCopperHorn,
+    FmDuskHorn,
+    FmTowerHorn,
+    FmBeamHorn,
+    FmGlassMarimba,
+    FmWoodMarimba,
+    FmBoneMarimba,
+    FmRubberMarimba,
+    FmSteelMarimba,
+    FmAmberMarimba,
+    FmCoralMarimba,
+    FmInkMarimba,
+    FmBambooMarimba,
+    FmFrostMarimba,
+    FmPebbleMarimba,
+    FmClayMarimba,
+    FmAshMarimba,
+    FmReedMarimba,
+    FmTinMarimba,
+    FmHuskMarimba,
+    FmSandMarimba,
+    FmSlateMarimba,
+    FmCopperMarimba,
+    FmIvoryMarimba,
+    FmMintMarimba,
+    FmCedarMarimba,
+    FmOnyxMarimba,
+    FmNickelMarimba,
+    FmJadeMarimba,
+    FmCocoaMarimba,
+    FmSyncLead,
+    FmRazorLead,
+    FmNeonLead,
+    FmGlassLead,
+    FmBladeLead,
+    FmChromeLead,
+    FmCometLead,
+    FmSignalLead,
+    FmBeaconLead,
+    FmSparkLead,
+    FmFilamentLead,
+    FmArcLead,
+    FmFlareLead,
+    FmQuicksilverLead,
+    FmNeedleLead,
+    FmTungstenLead,
+    FmHalogenLead,
+    FmCopperLead,
+    FmPylonLead,
+    FmKiteLead,
+    FmTorchLead,
+    FmSirenLead,
+    FmCyanLead,
+    FmPhotonLead,
+    FmSableLead,
+    FmVertexLead,
+    FmGlassChoir,
+    FmVaporChoir,
+    FmFormantChoir,
+    FmBellChoir,
+    FmFrostChoir,
+    FmEmberChoir,
+    FmSilverChoir,
+    FmLanternChoir,
+    FmHollowChoir,
+    FmAmberChoir,
+    FmCloudChoir,
+    FmIronChoir,
+    FmAlabasterChoir,
+    FmChapelChoir,
+    FmTundraChoir,
+    FmDawnChoir,
+    FmNectarChoir,
+    FmOnyxChoir,
+    FmSolarChoir,
+    FmMarbleChoir,
+    FmWillowChoir,
+    FmCinderChoir,
+    FmIronGong,
+    FmBronzeGong,
+    FmSheetGong,
+    FmAnvilGong,
+    FmTempleGong,
+    FmRustGong,
+    FmStormGong,
+    FmVoidGong,
+    FmSlateGong,
+    FmKilnGong,
+    FmCauldronGong,
+    FmMeteorGong,
+    FmRidgeGong,
+    FmAshGong,
+    FmCobaltGong,
+    FmBasaltGong,
+    FmThunderGong,
+    FmHarborGong,
+    FmFoundryGong,
+    FmChasmGong,
+    FmLatticeGong,
+    FmEmberGong,
+    FmGlassAura,
+    FmSolarAura,
+    FmFrostAura,
+    FmNeonAura,
+    FmIvoryAura,
+    FmCirrusAura,
+    FmVaporAura,
+    FmSilverAura,
+    FmLanternAura,
+    FmChapelAura,
+    FmOpalAura,
+    FmAmberAura,
+    FmCobaltAura,
+    FmZephyrAura,
+    FmTundraAura,
+    FmMeadowAura,
+    FmEmberAura,
+    FmCathedralAura,
+    FmLatticeAura,
+    FmHaloAura,
+    FmDawnAura,
+    FmPollenAura,
+    FmMarbleAura,
+    FmZenithAura,
+    FmCinderAura,
+    FmWillowAura,
+    FmWireQuill,
+    FmGlassQuill,
+    FmBrassQuill,
+    FmInkQuill,
+    FmCourtQuill,
+    FmSteelQuill,
+    FmLacquerQuill,
+    FmBoneQuill,
+    FmReedQuill,
+    FmChromeQuill,
+    FmAshQuill,
+    FmWaxQuill,
+    FmAmberQuill,
+    FmOnyxQuill,
+    FmFeatherQuill,
+    FmSlateQuill,
+    FmClayQuill,
+    FmIronQuill,
+    FmPearlQuill,
+    FmRosinQuill,
+    FmCedarQuill,
+    FmTinQuill,
+    FmGlassWhistle,
+    FmTinWhistle,
+    FmVaporWhistle,
+    FmReedWhistle,
+    FmFrostWhistle,
+    FmEmberWhistle,
+    FmSilverWhistle,
+    FmIvoryWhistle,
+    FmKettleWhistle,
+    FmWillowWhistle,
+    FmCobaltWhistle,
+    FmLarkWhistle,
+    FmOpalWhistle,
+    FmDawnWhistle,
+    FmBoneWhistle,
+    FmCedarWhistle,
+    FmAmberWhistle,
+    FmSteamWhistle,
+    FmQuartzWhistle,
+    FmFernWhistle,
+    FmClapperChime,
+    FmRivetChime,
+    FmFoilChime,
+    FmNailChime,
+    FmCoinChime,
+    FmPipeChime,
+    FmSpringChime,
+    FmCogChime,
+    FmLadleChime,
+    FmBracketChime,
+    FmGirderChime,
+    FmShackleChime,
+    FmBoltChime,
+    FmPanChime,
+    FmTongChime,
+    FmHingeChime,
+    FmChiselChime,
+    FmPulleyChime,
+    FmGrateChime,
+    FmRailChime,
+    FmGlassPixel,
+    FmChromePixel,
+    FmAmberPixel,
+    FmCyanPixel,
+    FmRasterPixel,
+    FmLatticePixel,
+    FmGridPixel,
+    FmRipplePixel,
+    FmMarblePixel,
+    FmEmberPixel,
+    FmOnyxPixel,
+    FmNeonPixel,
+    FmSlatePixel,
+    FmFrostPixel,
+    FmCopperPixel,
+    FmVioletPixel,
+    FmScanlinePixel,
+    FmQuartzPixel,
+    FmTundraPixel,
+    FmDuskPixel,
+    FmIronFathom,
+    FmGlassFathom,
+    FmBellFathom,
+    FmTineFathom,
+    FmChromeFathom,
+    FmSlateFathom,
+    FmEmberFathom,
+    FmFrostFathom,
+    FmQuartzFathom,
+    FmOnyxFathom,
+    FmCopperFathom,
+    FmVaporFathom,
+    FmCobaltFathom,
+    FmBasaltFathom,
+    FmLanternFathom,
+    FmPearlFathom,
+    FmCinderFathom,
+    FmNickelFathom,
+    TxTapeBloom,
+    TxWowAndFlutter,
+    TxSpooledTine,
+    TxReelKeys,
+    TxOxideKeys,
+    TxWarpedTine,
+    TxHissKeys,
+    TxCreasedKeys,
+    TxSlowTine,
+    TxBleachedKeys,
+    TxMuffledTine,
+    TxFadedKeys,
+    TxScorchedTine,
+    TxDampKeys,
+    TxSmearedTine,
+    TxLoungeTine,
+    TxDrenchedKeys,
+    TxCharredTine,
+    TxSepiaKeys,
+    TxWornTine,
+    TxSaltedKeys,
+    TxLoFiTine,
+    TxDriftedKeys,
+    TxAshenTine,
+    TxVinylUpright,
+    TxDustedGrand,
+    TxAtticPiano,
+    TxSootPiano,
+    TxCrackleUpright,
+    TxCellarPiano,
+    TxLintPiano,
+    TxPollenPiano,
+    TxChalkUpright,
+    TxGritGrand,
+    TxSepiaGrand,
+    TxPowderPiano,
+    TxMothballUpright,
+    TxSandPiano,
+    TxCobwebGrand,
+    TxAshUpright,
+    TxDampGrand,
+    TxFadedUpright,
+    TxStaticPiano,
+    TxHollowGrand,
+    TxRainPiano,
+    TxGrainPiano,
+    TxMutedGrand,
+    TxWaxCylinder,
+    TxRubblePiano,
+    TxSmokeGrand,
+    TxBrokenZither,
+    TxSnappedWire,
+    TxCrackedBell,
+    TxSplitReed,
+    TxWarpedHarp,
+    TxLooseString,
+    TxFracturedLute,
+    TxBentKalimba,
+    TxTornBanjo,
+    TxDentedCimbalom,
+    TxFrayedSitar,
+    TxChippedDulcimer,
+    TxBuckledAutoharp,
+    TxRuinedMandolin,
+    TxFailingHarpsichord,
+    TxRattledKoto,
+    TxCollapsedGuitar,
+    TxSplinteredOud,
+    TxUnstrungLyre,
+    TxSourPsaltery,
+    TxAilingBalalaika,
+    TxWreckedUkulele,
+    TxWitheredHarp,
+    TxFatiguedClavichord,
+    TxHeldDrone,
+    TxTectonicBass,
+    TxDeepHum,
+    TxFurnaceBass,
+    TxCavernDrone,
+    TxMineshaftBass,
+    TxHullDrone,
+    TxBitumenBass,
+    TxFogDrone,
+    TxIronDrone,
+    TxStoneBass,
+    TxEmberDrone,
+    TxTidalBass,
+    TxSlateDrone,
+    TxAshDrone,
+    TxPeatBass,
+    TxBasaltDrone,
+    TxSmoulderBass,
+    TxLoamBass,
+    TxTunnelDrone,
+    TxCinderBass,
+    TxTrenchHum,
+    TxBoilerBass,
+    TxMossDrone,
+    TxDreadPulse,
+    TxHeartbeatBass,
+    TxSiegePulse,
+    TxSlowAlarm,
+    TxDistantEngine,
+    TxBunkerPulse,
+    TxWarningBass,
+    TxPendulumBass,
+    TxShudderPulse,
+    TxTremorBass,
+    TxOmenPulse,
+    TxBreathBass,
+    TxPressurePulse,
+    TxUndertowPulse,
+    TxDescentBass,
+    TxVaultPulse,
+    TxSignalBass,
+    TxApproachPulse,
+    TxGravePulse,
+    TxPistonBass,
+    TxNightfallBass,
+    TxHollowPulse,
+    TxSwellEnsemble,
+    TxRisingViolas,
+    TxBreathingCellos,
+    TxSlowBows,
+    TxTapeEnsemble,
+    TxGreyViolins,
+    TxSighingSection,
+    TxDustEnsemble,
+    TxBowedFog,
+    TxLowSwell,
+    TxAtticViolins,
+    TxFrayedSection,
+    TxWinterBows,
+    TxGhostViolas,
+    TxVaultEnsemble,
+    TxSiltStrings,
+    TxColdBows,
+    TxWeatheredSection,
+    TxTrembleEnsemble,
+    TxMutedCellos,
+    TxEmberViolins,
+    TxFadingSection,
+    TxHymnEnsemble,
+    TxSmokeViolas,
+    TxDrownedBows,
+    TxElegyStrings,
+    TxBreathChoir,
+    TxDistantChapel,
+    TxSighingChoir,
+    TxDustyChorus,
+    TxAirlessChoir,
+    TxHollowChorus,
+    TxWaxChoir,
+    TxStoneChorus,
+    TxFrostChoir,
+    TxVowelCloud,
+    TxMuffledChoir,
+    TxAshenChorus,
+    TxGrainChoir,
+    TxCloisterVoices,
+    TxFadingChorus,
+    TxReverentHum,
+    TxSiltChoir,
+    TxWindChorus,
+    TxLowCantor,
+    TxBruisedChoir,
+    TxTapeChorus,
+    TxEmberChoir,
+    TxDrownedChorus,
+    TxVellumVoices,
+    TxShimmerBed,
+    TxGrainCloud,
+    TxDustShimmer,
+    TxFrozenCloud,
+    TxParticlePad,
+    TxSnowfieldPad,
+    TxHaloCloud,
+    TxPollenCloud,
+    TxGlassMist,
+    TxSilverDust,
+    TxSiftedPad,
+    TxStutterCloud,
+    TxAshCloud,
+    TxSpunGlass,
+    TxVapourPad,
+    TxCinderCloud,
+    TxMicaPad,
+    TxFilamentCloud,
+    TxChalkMist,
+    TxStaticBloom,
+    TxFrayedHalo,
+    TxSleetPad,
+    TxEmberMist,
+    TxQuartzCloud,
+    TxDriftBloom,
+    TxSaltShimmer,
+    TxSunkenPad,
+    TxDeepWater,
+    TxFloodedRoom,
+    TxHullSong,
+    TxDrownedBell,
+    TxKelpPad,
+    TxUndertowChord,
+    TxSiltPad,
+    TxLagoonPad,
+    TxTidePool,
+    TxBrinePad,
+    TxSonarTone,
+    TxDivingBell,
+    TxReefPad,
+    TxTrenchPad,
+    TxWetGlass,
+    TxCurrentPad,
+    TxBathysphere,
+    TxMuddyWater,
+    TxSinkingChoir,
+    TxEstuaryPad,
+    TxFathomTone,
+    TxAirColumn,
+    TxReedWhisper,
+    TxBellowsPipe,
+    TxBambooBreath,
+    TxBoneFlute,
+    TxCrackedWhistle,
+    TxWindOrgan,
+    TxStoneFlute,
+    TxDraughtPipe,
+    TxClayOcarina,
+    TxChapelPipe,
+    TxDustFlute,
+    TxReedBank,
+    TxBreathOrgan,
+    TxHollowWhistle,
+    TxColdPipe,
+    TxMarshFlute,
+    TxPaperPipe,
+    TxAshFlute,
+    TxLongBellows,
+    TxWheezePipe,
+    TxSeaWhistle,
+    TxBowedPlate,
+    TxSingingRail,
+    TxBowedSaw,
+    TxSteelBow,
+    TxBowedGirder,
+    TxWhiningWire,
+    TxBowedBell,
+    TxIronBow,
+    TxBowedSpring,
+    TxSheetMetal,
+    TxBowedAnvil,
+    TxZincBow,
+    TxBowedPipe,
+    TxCopperBow,
+    TxBowedChain,
+    TxGlassHarmonica,
+    TxBowedBeam,
+    TxTinBow,
+    TxBowedCoil,
+    TxBrassBow,
+    TxBowedShard,
+    TxLeadBow,
+    TxWoundMusicBox,
+    TxBrokenCarousel,
+    TxToyGlockenspiel,
+    TxSlippingCylinder,
+    TxRustyChime,
+    TxNurseryBell,
+    TxClockworkBells,
+    TxTinCeleste,
+    TxDroppedXylophone,
+    TxWonkyToyPiano,
+    TxDollHouseBells,
+    TxBentGlockenspiel,
+    TxFairgroundChime,
+    TxStickyMusicBox,
+    TxWindUpToy,
+    TxChippedCeleste,
+    TxCrackedToybox,
+    TxFadedCarousel,
+    TxTiredChime,
+    TxLullabyBox,
+    TxLooseCogBells,
+    TxAtticMusicBox,
+    TxFarBells,
+    TxNextRoom,
+    TxDistantHarp,
+    TxDownTheHall,
+    TxAcrossWater,
+    TxMuffledGuitar,
+    TxBehindGlass,
+    TxFarawayMarimba,
+    TxBuriedLute,
+    TxThroughWalls,
+    TxValleyHorn,
+    TxRemoteKalimba,
+    TxUnderSnow,
+    TxFogHarp,
+    TxNeighbourPiano,
+    TxCurtainStrings,
+    TxVillageBells,
+    TxAtticMandolin,
+    TxBeyondTrees,
+    TxBasementZither,
+    TxDistantDulcimer,
+    TxFaintHarpsichord,
+    TxRustLead,
+    TxCorrodedHorn,
+    TxOxideLead,
+    TxFlakingBrass,
+    TxVerdigrisLead,
+    TxScrapHorn,
+    TxTarnishedReed,
+    TxPittedMetal,
+    TxSaltRot,
+    TxIronBloom,
+    TxWeatheredLead,
+    TxAcidReed,
+    TxFurnaceLead,
+    TxGrindingHorn,
+    TxCrumblingLead,
+    TxSourMetal,
+    TxBlisteredReed,
+    TxScaleLead,
+    TxRotWhistle,
+    TxFerricLead,
+    TxDampIron,
+    TxDecayHorn,
+    TxSlowBloom,
+    TxDriftBed,
+    TxLongWave,
+    TxTideBed,
+    TxBreathingBed,
+    TxHarmonicFog,
+    TxCreepingChord,
+    TxGlacialBed,
+    TxTurningBed,
+    TxPatientChord,
+    TxSlowCathedral,
+    TxEveningBed,
+    TxRollingBed,
+    TxWideningChord,
+    TxDuskBed,
+    TxSedimentBed,
+    TxUnfoldingChord,
+    TxAshBed,
+    TxDeepBed,
+    TxHollowBed,
+    TxEmberBed,
+    TxLastWarmth,
+    WvHummingVoice,
+    WvBassVoice,
+    WvBaritoneVoice,
+    WvChestVoice,
+    WvOpenThroat,
+    WvTenorVoice,
+    WvAltoVoice,
+    WvCrooner,
+    WvMezzoVoice,
+    WvLamentVoice,
+    WvNasalVoice,
+    WvCantorVoice,
+    WvBeltedVoice,
+    WvCountertenor,
+    WvReedyVoice,
+    WvVelvetVoice,
+    WvSmokedVoice,
+    WvRoundedVoice,
+    WvBrightVoice,
+    WvCrackedVoice,
+    WvSopranoVoice,
+    WvClearVoice,
+    WvHeadVoice,
+    WvBoyTreble,
+    WvFalsetto,
+    WvThinVoice,
+    WvDroneChoir,
+    WvMonkChoir,
+    WvDarkChoir,
+    WvMensChoir,
+    WvChantEnsemble,
+    WvHymnChoir,
+    WvMixedChoir,
+    WvWarmChorus,
+    WvChamberChoir,
+    WvCloseChorus,
+    WvWomensChoir,
+    WvFolkChorus,
+    WvGospelChoir,
+    WvVeiledChoir,
+    WvOpenChorus,
+    WvRoomChoir,
+    WvSoftChoir,
+    WvWideChoir,
+    WvBoyChoir,
+    WvNarrowChoir,
+    WvAiryChoir,
+    WvBrightChorus,
+    WvAncientChoir,
+    WvGlassChoir,
+    WvMurmurVoice,
+    WvThroatWhisper,
+    WvHushVoice,
+    WvLowMurmur,
+    WvSighVoice,
+    WvHollowWhisper,
+    WvCloseWhisper,
+    WvBreathyAlto,
+    WvSpokenTone,
+    WvSpokenLow,
+    WvBreathTone,
+    WvAiryConsonant,
+    WvSecretVoice,
+    WvSoftAspiration,
+    WvAspirateVoice,
+    WvBreathyTreble,
+    WvExhaleVoice,
+    WvWindWhisper,
+    WvGhostWhisper,
+    WvPaperWhisper,
+    WvVowelOo,
+    WvLowVowel,
+    WvVowelOh,
+    WvVowelAh,
+    WvReedVowel,
+    WvVowelUh,
+    WvDoubledVowel,
+    WvFormantPad,
+    WvFifthVowel,
+    WvClosedFormant,
+    WvTalkTone,
+    WvNasalFormant,
+    WvFourthVowel,
+    WvVowelEh,
+    WvOpenFormant,
+    WvOctaveVowel,
+    WvBandedVoice,
+    WvFormantLead,
+    WvTwinFormant,
+    WvWoodVowel,
+    WvSmokeVowel,
+    WvVowelEe,
+    WvHighVowel,
+    WvGlassVowel,
+    WvDroneLute,
+    WvBassLute,
+    WvGourdLute,
+    WvGutLute,
+    WvSkinLute,
+    WvNylonLute,
+    WvDampedLute,
+    WvBowlLute,
+    WvFretlessLute,
+    WvLongNeckLute,
+    WvDoubledLute,
+    WvFrettedLute,
+    WvRingingLute,
+    WvShortNeckLute,
+    WvSympatheticLute,
+    WvBentLute,
+    WvBoxLute,
+    WvBrightLute,
+    WvBuzzLute,
+    WvSteelLute,
+    WvSlideLute,
+    WvTrebleLute,
+    WvHarpLute,
+    WvWireLute,
+    WvThumbLute,
+    WvNightLute,
+    WvBassZither,
+    WvDampedZither,
+    WvFeltHammer,
+    WvWoodHammer,
+    WvBoardZither,
+    WvStruckLongString,
+    WvTrapezoidStrings,
+    WvPlectrumZither,
+    WvHammerZither,
+    WvSoftHammer,
+    WvCourseStrings,
+    WvHarpZither,
+    WvStruckZither,
+    WvIronHammer,
+    WvRingZither,
+    WvChorusZither,
+    WvBrassHammer,
+    WvDeepHammer,
+    WvSteelHammer,
+    WvBrightZither,
+    WvTrebleZither,
+    WvTackHammer,
+    WvGlassHammer,
+    WvAncientZither,
+    WvDroneFiddle,
+    WvBassFiddle,
+    WvVeiledFiddle,
+    WvGourdFiddle,
+    WvSlowBow,
+    WvTwoStringBow,
+    WvSoftBow,
+    WvSpikeFiddle,
+    WvKeyedFiddle,
+    WvBoxFiddle,
+    WvSingingBow,
+    WvFolkFiddle,
+    WvRosinBow,
+    WvKneeFiddle,
+    WvNasalFiddle,
+    WvHardBow,
+    WvChorusFiddle,
+    WvHairBow,
+    WvSoloFiddle,
+    WvBrightFiddle,
+    WvWailFiddle,
+    WvTrebleFiddle,
+    WvReedFiddle,
+    WvGlassFiddle,
+    WvClayFlute,
+    WvBassFlute,
+    WvCaneFlute,
+    WvWoodFlute,
+    WvRimBlownFlute,
+    WvAltoFlute,
+    WvNotchedFlute,
+    WvVesselFlute,
+    WvEndBlownFlute,
+    WvDoubleFlute,
+    WvBambooFlute,
+    WvOctaveFlute,
+    WvSideBlownFlute,
+    WvOverblownFlute,
+    WvBoneFlute,
+    WvSlowAirFlute,
+    WvBreathFlute,
+    WvTremblingFlute,
+    WvMetalFlute,
+    WvPanPipes,
+    WvWhistleFlute,
+    WvHollowFlute,
+    WvPiccoloFlute,
+    WvGlassFlute,
+    WvSoftFlute,
+    WvReedlessFlute,
+    WvDroneReed,
+    WvBassReed,
+    WvVeiledReed,
+    WvSlowReed,
+    WvBagDrone,
+    WvHollowReed,
+    WvCylindricalReed,
+    WvSoftReed,
+    WvReedPipe,
+    WvWoodReed,
+    WvDoubleReedPipe,
+    WvSingingReed,
+    WvBuzzReed,
+    WvFifthReed,
+    WvConicalReed,
+    WvOctaveReed,
+    WvNasalReed,
+    WvSpitReed,
+    WvHardReed,
+    WvTrembleReed,
+    WvTrebleReed,
+    WvPipeChanter,
+    WvBrightReed,
+    WvGlassReed,
+    WvDroneBellows,
+    WvRoomBellows,
+    WvBassBellows,
+    WvVeiledBellows,
+    WvWheezeReed,
+    WvSingingBellows,
+    WvButtonBellows,
+    WvSoftBellows,
+    WvBellowsReed,
+    WvNasalBellows,
+    WvHandBellows,
+    WvFifthBellows,
+    WvMouthReed,
+    WvOctaveBellows,
+    WvMusetteBellows,
+    WvSlowBellows,
+    WvTrebleBellows,
+    WvHardBellows,
+    WvBrightBellows,
+    WvGlassBellows,
+    WvDeepBowl,
+    WvIronBody,
+    WvSingingBowl,
+    WvBrassBody,
+    WvBowedBowl,
+    WvCopperBody,
+    WvBowedBronze,
+    WvSilverBody,
+    WvMetalBowl,
+    WvBowedPlate,
+    WvStruckBronze,
+    WvMetalHarp,
+    WvMetalTongue,
+    WvStruckTube,
+    WvSteelPlate,
+    WvBowedTube,
+    WvBellMetal,
+    WvGlassMetal,
+    WvTunedBronze,
+    WvTempleBowl,
+    WvHandBell,
+    WvThinPlate,
+    WvSmallBell,
+    WvBrightBell,
+    WvBassThumb,
+    WvWoodTine,
+    WvGourdThumbHarp,
+    WvSoftTine,
+    WvBoxThumbHarp,
+    WvBuzzThumb,
+    WvThumbHarp,
+    WvDampedTine,
+    WvBoardThumb,
+    WvDoubledTine,
+    WvTineHarp,
+    WvFifthTine,
+    WvRingTine,
+    WvOctaveTine,
+    WvTrebleThumb,
+    WvDeepTine,
+    WvSteelTine,
+    WvBrightTine,
+    WvGlassThumb,
+    WvRoomThumb,
+    WvBedrockTone,
+    WvEarthDrone,
+    WvMantleVoice,
+    WvContraVoice,
+    WvUnderChoir,
+    WvContraBow,
+    WvContraReed,
+    WvFathomReed,
+    WvCavernTube,
+    WvContraFlute,
+    WvTrenchBowl,
+    WvGreatBellows,
+    WvContraLute,
+    WvDeepThumb,
+    WvGroundZither,
+    WvLowFiddle,
+    WvStoneFlute,
+    WvIronDepth,
+    WvVelvetDepth,
+    WvHollowDepth,
+    WvSungDepth,
+    WvBellDepth,
+    WvReedDepth,
+    WvPickedDepth,
+    WvTopVoice,
+    WvHighReed,
+    WvTinyChoir,
+    WvHighWhistle,
+    WvDollVoice,
+    WvIceFlute,
+    WvCrystalVoice,
+    WvPinFlute,
+    WvSilverFlute,
+    WvHighLute,
+    WvGlassBird,
+    WvHighBowl,
+    WvTinyBell,
+    WvMoonFlute,
+    WvStarTine,
+    WvHighZither,
+    WvSpunGlass,
+    WvNeedleFlute,
+    WvFrostTine,
+    WvGlassHarp,
+    WvSparkTine,
+    WvAirBell,
+    WvThinTreble,
+    WvKiteFlute,
+    WvLowVoiceBow,
+    WvChoirLute,
+    WvWhisperLute,
+    WvVoiceBow,
+    WvSungLute,
+    WvVoiceFlute,
+    WvVowelLute,
+    WvVoiceLute,
+    WvSungFlute,
+    WvVoiceReed,
+    WvSungReed,
+    WvVoiceZither,
+    WvChoirReed,
+    WvChoirBow,
+    WvVoiceBell,
+    WvSungBell,
+    WvVoiceBellows,
+    WvVoiceBowl,
+    WvWhisperFlute,
+    WvHighVoiceBell,
 }
 
 impl Instrument {
@@ -549,6 +1957,1407 @@ impl Instrument {
         Instrument::SoloStrings,
         Instrument::Whistle,
         Instrument::CelestaBar,
+        // --- The Factory Expansions ---
+        Instrument::LadderMono,
+        Instrument::LadderFat,
+        Instrument::LadderRound,
+        Instrument::LadderBite,
+        Instrument::LadderWool,
+        Instrument::LadderSteel,
+        Instrument::LadderGrowl,
+        Instrument::LadderHollow,
+        Instrument::LadderThump,
+        Instrument::LadderSquelch,
+        Instrument::LadderTape,
+        Instrument::LadderDrive,
+        Instrument::LadderGlass,
+        Instrument::LadderVelvet,
+        Instrument::LadderClank,
+        Instrument::LadderPillow,
+        Instrument::LadderRasp,
+        Instrument::LadderSubsonic,
+        Instrument::LadderNeon,
+        Instrument::LadderChalk,
+        Instrument::LadderCopper,
+        Instrument::LadderMidnight,
+        Instrument::LadderBrute,
+        Instrument::LadderSilk,
+        Instrument::AnalogSnarl,
+        Instrument::AnalogHorn,
+        Instrument::AnalogWhistle,
+        Instrument::AnalogReed,
+        Instrument::AnalogSync,
+        Instrument::AnalogBrassy,
+        Instrument::AnalogThin,
+        Instrument::AnalogCry,
+        Instrument::AnalogVox,
+        Instrument::AnalogFifth,
+        Instrument::AnalogOctave,
+        Instrument::AnalogSpit,
+        Instrument::AnalogRubber,
+        Instrument::AnalogTin,
+        Instrument::AnalogGauze,
+        Instrument::AnalogSiren,
+        Instrument::AnalogBellow,
+        Instrument::AnalogNeedle,
+        Instrument::AnalogHollowLead,
+        Instrument::AnalogChorusLead,
+        Instrument::AnalogWood,
+        Instrument::AnalogSaltLead,
+        Instrument::AnalogHeat,
+        Instrument::AnalogGhostLead,
+        Instrument::SubGlass,
+        Instrument::SubTape,
+        Instrument::SubDust,
+        Instrument::SubIron,
+        Instrument::SubBloom,
+        Instrument::SubKnock,
+        Instrument::SubRubber,
+        Instrument::SubMolasses,
+        Instrument::SubTar,
+        Instrument::SubClean,
+        Instrument::SubSaturate,
+        Instrument::SubHollowLow,
+        Instrument::SubVelour,
+        Instrument::SubGravel,
+        Instrument::SubBowstring,
+        Instrument::SubDrift,
+        Instrument::SubCathedral,
+        Instrument::SubPunch,
+        Instrument::SubSilkLow,
+        Instrument::SubMetalLow,
+        Instrument::PluckDrill,
+        Instrument::PluckBone,
+        Instrument::PluckGlassy,
+        Instrument::PluckNylonSyn,
+        Instrument::PluckSteelSyn,
+        Instrument::PluckHarpSyn,
+        Instrument::PluckDroplet,
+        Instrument::PluckBrittle,
+        Instrument::PluckWaxen,
+        Instrument::PluckMuteSyn,
+        Instrument::PluckCrystalline,
+        Instrument::PluckThumb,
+        Instrument::PluckWire,
+        Instrument::PluckBellDrop,
+        Instrument::PluckShardSyn,
+        Instrument::PluckWoodSyn,
+        Instrument::PluckPorcelain,
+        Instrument::PluckFrost,
+        Instrument::PluckGut,
+        Instrument::PluckSitarSyn,
+        Instrument::PluckCoin,
+        Instrument::PluckAshen,
+        Instrument::KeysSilkTine,
+        Instrument::KeysGlassTine,
+        Instrument::KeysWoolTine,
+        Instrument::KeysBarkTine,
+        Instrument::KeysVelvetRoom,
+        Instrument::KeysDustyTine,
+        Instrument::KeysChorusTine,
+        Instrument::KeysBellTine,
+        Instrument::KeysHollowKeys,
+        Instrument::KeysMoltenKeys,
+        Instrument::KeysSugarKeys,
+        Instrument::KeysNightKeys,
+        Instrument::KeysReedKeys,
+        Instrument::KeysWaxKeys,
+        Instrument::KeysAirKeys,
+        Instrument::KeysTackKeys,
+        Instrument::KeysSyrup,
+        Instrument::KeysGospel,
+        Instrument::KeysToyKeys,
+        Instrument::KeysSmokeKeys,
+        Instrument::KeysCrystalKeys,
+        Instrument::KeysBruisedKeys,
+        Instrument::NeuroTalk,
+        Instrument::NeuroChew,
+        Instrument::NeuroGrind,
+        Instrument::NeuroHowl,
+        Instrument::NeuroSpit,
+        Instrument::NeuroWarp,
+        Instrument::NeuroMetalBass,
+        Instrument::NeuroThroat,
+        Instrument::NeuroFold,
+        Instrument::NeuroSquall,
+        Instrument::NeuroSlab,
+        Instrument::NeuroBark,
+        Instrument::NeuroDrone,
+        Instrument::NeuroClatter,
+        Instrument::NeuroWasp,
+        Instrument::NeuroTrench,
+        Instrument::NeuroSteelBass,
+        Instrument::NeuroWobble,
+        Instrument::NeuroRipsaw,
+        Instrument::NeuroMurk,
+        Instrument::NeuroFlint,
+        Instrument::NeuroSermon,
+        Instrument::NeuroCollapse,
+        Instrument::NeuroBrine,
+        Instrument::ReeseFlat,
+        Instrument::ReeseWide,
+        Instrument::ReeseNarrow,
+        Instrument::ReeseSour,
+        Instrument::ReeseDeep,
+        Instrument::ReeseBright,
+        Instrument::ReeseGrimy,
+        Instrument::ReeseHollowBass,
+        Instrument::ReeseChoral,
+        Instrument::ReeseIce,
+        Instrument::ReeseTarpit,
+        Instrument::ReeseNeedlepoint,
+        Instrument::ReeseFogbank,
+        Instrument::ReeseBrass,
+        Instrument::ReeseSlate,
+        Instrument::ReeseUndertow,
+        Instrument::PianoFelt,
+        Instrument::PianoTack,
+        Instrument::PianoBroken,
+        Instrument::PianoUnderwater,
+        Instrument::PianoDetuned,
+        Instrument::PianoGlassPlate,
+        Instrument::PianoMusicBoxSyn,
+        Instrument::PianoDust,
+        Instrument::PianoPaper,
+        Instrument::PianoIron,
+        Instrument::PianoHollowPiano,
+        Instrument::PianoBell,
+        Instrument::PianoWax,
+        Instrument::PianoCathedralPiano,
+        Instrument::PianoWireBrush,
+        Instrument::PianoWarped,
+        Instrument::PianoCoffin,
+        Instrument::PianoToybox,
+        Instrument::PianoSaltPiano,
+        Instrument::PianoBowedPiano,
+        Instrument::PianoPrepared,
+        Instrument::PianoRust,
+        Instrument::PianoMoth,
+        Instrument::PianoStarlight,
+        Instrument::PianoLeadenPiano,
+        Instrument::PianoChapel,
+        Instrument::PianoCracked,
+        Instrument::PianoLullaby,
+        Instrument::PianoAshPiano,
+        Instrument::PianoSpindle,
+        Instrument::StringsDread,
+        Instrument::StringsSepulchre,
+        Instrument::StringsHollowStrings,
+        Instrument::StringsRazor,
+        Instrument::StringsWidow,
+        Instrument::StringsGrave,
+        Instrument::StringsFrostStrings,
+        Instrument::StringsAshenStrings,
+        Instrument::StringsIronStrings,
+        Instrument::StringsVeil,
+        Instrument::StringsTremor,
+        Instrument::StringsPonticello,
+        Instrument::StringsNocturne,
+        Instrument::StringsSaltStrings,
+        Instrument::StringsCrypt,
+        Instrument::StringsGauzeStrings,
+        Instrument::StringsBrassed,
+        Instrument::StringsGlassBow,
+        Instrument::StringsMourning,
+        Instrument::StringsSpiderSilk,
+        Instrument::StringsCinder,
+        Instrument::StringsHalo,
+        Instrument::StringsUnderStrings,
+        Instrument::StringsShiverStrings,
+        Instrument::StringsPlaintive,
+        Instrument::StringsBrineStrings,
+        Instrument::StringsCanticle,
+        Instrument::StringsWinterStrings,
+        Instrument::StringsBlackWater,
+        Instrument::StringsFilamentStrings,
+        Instrument::MalletGlassBar,
+        Instrument::MalletIronBar,
+        Instrument::MalletWoodBar,
+        Instrument::MalletCrystalBar,
+        Instrument::MalletBoneBar,
+        Instrument::MalletChimeBar,
+        Instrument::MalletThumbBar,
+        Instrument::MalletSteelDrumSyn,
+        Instrument::MalletTubeBar,
+        Instrument::MalletFrostBar,
+        Instrument::MalletDustBar,
+        Instrument::MalletPorcelainBar,
+        Instrument::MalletCoffinBell,
+        Instrument::MalletHaloBell,
+        Instrument::MalletTarBar,
+        Instrument::MalletShardBar,
+        Instrument::MalletTempleBar,
+        Instrument::MalletSaltBar,
+        Instrument::MalletMoonBar,
+        Instrument::MalletRustBar,
+        Instrument::MalletHollowBar,
+        Instrument::MalletVelvetBar,
+        Instrument::MalletSpindleBar,
+        Instrument::MalletEmberBar,
+        Instrument::MalletCavernBar,
+        Instrument::MalletFilamentBar,
+        Instrument::PadCathedralAir,
+        Instrument::PadTapeChoir,
+        Instrument::PadGlacier,
+        Instrument::PadUndertowPad,
+        Instrument::PadEmberField,
+        Instrument::PadStarfall,
+        Instrument::PadIronVeil,
+        Instrument::PadSaltMarsh,
+        Instrument::PadHymnal,
+        Instrument::PadFrostBloom,
+        Instrument::PadWidowsWalk,
+        Instrument::PadCopperSky,
+        Instrument::PadDrownedBells,
+        Instrument::PadNightGauze,
+        Instrument::PadSolarWind,
+        Instrument::PadTarPit,
+        Instrument::PadPaleChoir,
+        Instrument::PadWireField,
+        Instrument::PadMothlight,
+        Instrument::PadDeepChapel,
+        Instrument::PadSilverRain,
+        Instrument::PadAshfall,
+        Instrument::PadGlassSea,
+        Instrument::PadOldFilm,
+        Instrument::PadHollowVault,
+        Instrument::PadAuroraPad,
+        Instrument::PadBruise,
+        Instrument::PadFeltRoom,
+        Instrument::PadThoriumPad,
+        Instrument::PadLastLight,
+        Instrument::GuitarNeonSyn,
+        Instrument::GuitarGlassSlide,
+        Instrument::GuitarPalmSyn,
+        Instrument::GuitarTwelveSyn,
+        Instrument::GuitarFuzzSyn,
+        Instrument::GuitarBellSyn,
+        Instrument::GuitarDustBowl,
+        Instrument::GuitarSteelSlide,
+        Instrument::GuitarNylonRoom,
+        Instrument::GuitarIronPick,
+        Instrument::GuitarHarpString,
+        Instrument::GuitarWaxString,
+        Instrument::GuitarShardString,
+        Instrument::GuitarCryString,
+        Instrument::GuitarTarString,
+        Instrument::GuitarFrostPick,
+        Instrument::GuitarCopperString,
+        Instrument::GuitarMothString,
+        Instrument::GuitarSaltPick,
+        Instrument::GuitarChapelString,
+        Instrument::GuitarRustString,
+        Instrument::GuitarSpindleString,
+        Instrument::VoxHymn,
+        Instrument::VoxChopSyn,
+        Instrument::VoxGlassVoice,
+        Instrument::VoxDeepThroat,
+        Instrument::VoxWhisperSyn,
+        Instrument::VoxAngel,
+        Instrument::VoxIronVoice,
+        Instrument::VoxOwl,
+        Instrument::VoxMonk,
+        Instrument::VoxShrill,
+        Instrument::VoxTapeVoice,
+        Instrument::VoxHollowVoice,
+        Instrument::VoxChildVoice,
+        Instrument::VoxSaltVoice,
+        Instrument::VoxCavernVoice,
+        Instrument::VoxWireVoice,
+        Instrument::VoxEmberVoice,
+        Instrument::VoxSirenVoice,
+        Instrument::BrassNeonSection,
+        Instrument::BrassIronSection,
+        Instrument::BrassGlassSection,
+        Instrument::BrassLowSection,
+        Instrument::BrassStabSection,
+        Instrument::BrassSwellSection,
+        Instrument::BrassSaltSection,
+        Instrument::BrassMuteSection,
+        Instrument::WindFluteSyn,
+        Instrument::WindPanSyn,
+        Instrument::WindReedSyn,
+        Instrument::WindOcarinaSyn,
+        Instrument::WindBreathSyn,
+        Instrument::WindHollowPipe,
+        Instrument::WindFrostPipe,
+        Instrument::WindDeepPipe,
+        Instrument::WindCryPipe,
+        Instrument::WindEmberPipe,
+        Instrument::BrassCopperSection,
+        Instrument::BrassShadowSection,
+        Instrument::BrassRazorSection,
+        Instrument::BrassChoralSection,
+        Instrument::OrganSmokeRoom,
+        Instrument::OrganRockDrive,
+        Instrument::OrganChapelStack,
+        Instrument::OrganBrokenStack,
+        Instrument::OrganFifthStack,
+        Instrument::OrganDeepStack,
+        Instrument::OrganGlassStack,
+        Instrument::OrganTapeStack,
+        Instrument::OrganReedStack,
+        Instrument::OrganMemphis,
+        Instrument::OrganIronStack,
+        Instrument::OrganHollowStack,
+        Instrument::OrganVelvetStack,
+        Instrument::OrganFrostStack,
+        Instrument::OrganSaltStack,
+        Instrument::OrganCavernStack,
+        Instrument::OrganCarnival,
+        Instrument::OrganChoralStack,
+        Instrument::OrganEmberStack,
+        Instrument::OrganLastRites,
+        Instrument::FmTineBass,
+        Instrument::FmBellBass,
+        Instrument::FmClangBass,
+        Instrument::FmGlassBass,
+        Instrument::FmWireBass,
+        Instrument::FmSteelBass,
+        Instrument::FmChromeBass,
+        Instrument::FmSlateBass,
+        Instrument::FmIvoryBass,
+        Instrument::FmEmberBass,
+        Instrument::FmFrostBass,
+        Instrument::FmCopperBass,
+        Instrument::FmOnyxBass,
+        Instrument::FmQuartzBass,
+        Instrument::FmCobaltBass,
+        Instrument::FmPewterBass,
+        Instrument::FmBronzeBass,
+        Instrument::FmFlintBass,
+        Instrument::FmZincBass,
+        Instrument::FmCinderBass,
+        Instrument::FmFacetBass,
+        Instrument::FmLacquerBass,
+        Instrument::FmObsidianBass,
+        Instrument::FmNickelBass,
+        Instrument::FmBasaltBass,
+        Instrument::FmGraphiteBass,
+        Instrument::FmTineBark,
+        Instrument::FmTineGlass,
+        Instrument::FmTineWool,
+        Instrument::FmTineBloom,
+        Instrument::FmTineChime,
+        Instrument::FmTineFrost,
+        Instrument::FmTineAmber,
+        Instrument::FmTineVelvet,
+        Instrument::FmTineBite,
+        Instrument::FmTineHalo,
+        Instrument::FmTineSmoke,
+        Instrument::FmTineIvory,
+        Instrument::FmTineCopper,
+        Instrument::FmTineWax,
+        Instrument::FmTineRain,
+        Instrument::FmTineSpark,
+        Instrument::FmTineDusk,
+        Instrument::FmTineSilk,
+        Instrument::FmTineHammer,
+        Instrument::FmTineLantern,
+        Instrument::FmTinePearl,
+        Instrument::FmTineCocoa,
+        Instrument::FmTineChoir,
+        Instrument::FmTineIron,
+        Instrument::FmTineSugar,
+        Instrument::FmTineTremor,
+        Instrument::FmTineOpal,
+        Instrument::FmTineNectar,
+        Instrument::FmGlassBell,
+        Instrument::FmIronBell,
+        Instrument::FmTempleBell,
+        Instrument::FmIceBell,
+        Instrument::FmBronzeBell,
+        Instrument::FmVaporBell,
+        Instrument::FmCloudBell,
+        Instrument::FmStarBell,
+        Instrument::FmCinderBell,
+        Instrument::FmTinBell,
+        Instrument::FmMercuryBell,
+        Instrument::FmQuartzBell,
+        Instrument::FmSilverBell,
+        Instrument::FmRustBell,
+        Instrument::FmChapelBell,
+        Instrument::FmTundraBell,
+        Instrument::FmNickelBell,
+        Instrument::FmPagodaBell,
+        Instrument::FmMossBell,
+        Instrument::FmDawnBell,
+        Instrument::FmCometBell,
+        Instrument::FmLotusBell,
+        Instrument::FmOnyxBell,
+        Instrument::FmSableBell,
+        Instrument::FmBeaconBell,
+        Instrument::FmCobaltBell,
+        Instrument::FmThistleBell,
+        Instrument::FmAshBell,
+        Instrument::FmCrystalRain,
+        Instrument::FmCrystalColumn,
+        Instrument::FmCrystalShelf,
+        Instrument::FmCrystalDust,
+        Instrument::FmCrystalVein,
+        Instrument::FmCrystalFrost,
+        Instrument::FmCrystalSpire,
+        Instrument::FmCrystalLace,
+        Instrument::FmCrystalBloom,
+        Instrument::FmCrystalShard,
+        Instrument::FmCrystalWing,
+        Instrument::FmCrystalPool,
+        Instrument::FmCrystalMist,
+        Instrument::FmCrystalThread,
+        Instrument::FmCrystalGrain,
+        Instrument::FmCrystalFern,
+        Instrument::FmCrystalComb,
+        Instrument::FmCrystalFiligree,
+        Instrument::FmCrystalNova,
+        Instrument::FmCrystalDrift,
+        Instrument::FmCrystalSheen,
+        Instrument::FmCrystalHalo,
+        Instrument::FmCrystalSalt,
+        Instrument::FmCrystalEmber,
+        Instrument::FmStackHorn,
+        Instrument::FmGlassHorn,
+        Instrument::FmBronzeHorn,
+        Instrument::FmSolarHorn,
+        Instrument::FmRidgeHorn,
+        Instrument::FmFoilHorn,
+        Instrument::FmSteelHorn,
+        Instrument::FmEmberHorn,
+        Instrument::FmVaporHorn,
+        Instrument::FmLanternHorn,
+        Instrument::FmChromeHorn,
+        Instrument::FmSlateHorn,
+        Instrument::FmDawnHorn,
+        Instrument::FmIronHorn,
+        Instrument::FmQuartzHorn,
+        Instrument::FmPillarHorn,
+        Instrument::FmChoirHorn,
+        Instrument::FmFrostHorn,
+        Instrument::FmCopperHorn,
+        Instrument::FmDuskHorn,
+        Instrument::FmTowerHorn,
+        Instrument::FmBeamHorn,
+        Instrument::FmGlassMarimba,
+        Instrument::FmWoodMarimba,
+        Instrument::FmBoneMarimba,
+        Instrument::FmRubberMarimba,
+        Instrument::FmSteelMarimba,
+        Instrument::FmAmberMarimba,
+        Instrument::FmCoralMarimba,
+        Instrument::FmInkMarimba,
+        Instrument::FmBambooMarimba,
+        Instrument::FmFrostMarimba,
+        Instrument::FmPebbleMarimba,
+        Instrument::FmClayMarimba,
+        Instrument::FmAshMarimba,
+        Instrument::FmReedMarimba,
+        Instrument::FmTinMarimba,
+        Instrument::FmHuskMarimba,
+        Instrument::FmSandMarimba,
+        Instrument::FmSlateMarimba,
+        Instrument::FmCopperMarimba,
+        Instrument::FmIvoryMarimba,
+        Instrument::FmMintMarimba,
+        Instrument::FmCedarMarimba,
+        Instrument::FmOnyxMarimba,
+        Instrument::FmNickelMarimba,
+        Instrument::FmJadeMarimba,
+        Instrument::FmCocoaMarimba,
+        Instrument::FmSyncLead,
+        Instrument::FmRazorLead,
+        Instrument::FmNeonLead,
+        Instrument::FmGlassLead,
+        Instrument::FmBladeLead,
+        Instrument::FmChromeLead,
+        Instrument::FmCometLead,
+        Instrument::FmSignalLead,
+        Instrument::FmBeaconLead,
+        Instrument::FmSparkLead,
+        Instrument::FmFilamentLead,
+        Instrument::FmArcLead,
+        Instrument::FmFlareLead,
+        Instrument::FmQuicksilverLead,
+        Instrument::FmNeedleLead,
+        Instrument::FmTungstenLead,
+        Instrument::FmHalogenLead,
+        Instrument::FmCopperLead,
+        Instrument::FmPylonLead,
+        Instrument::FmKiteLead,
+        Instrument::FmTorchLead,
+        Instrument::FmSirenLead,
+        Instrument::FmCyanLead,
+        Instrument::FmPhotonLead,
+        Instrument::FmSableLead,
+        Instrument::FmVertexLead,
+        Instrument::FmGlassChoir,
+        Instrument::FmVaporChoir,
+        Instrument::FmFormantChoir,
+        Instrument::FmBellChoir,
+        Instrument::FmFrostChoir,
+        Instrument::FmEmberChoir,
+        Instrument::FmSilverChoir,
+        Instrument::FmLanternChoir,
+        Instrument::FmHollowChoir,
+        Instrument::FmAmberChoir,
+        Instrument::FmCloudChoir,
+        Instrument::FmIronChoir,
+        Instrument::FmAlabasterChoir,
+        Instrument::FmChapelChoir,
+        Instrument::FmTundraChoir,
+        Instrument::FmDawnChoir,
+        Instrument::FmNectarChoir,
+        Instrument::FmOnyxChoir,
+        Instrument::FmSolarChoir,
+        Instrument::FmMarbleChoir,
+        Instrument::FmWillowChoir,
+        Instrument::FmCinderChoir,
+        Instrument::FmIronGong,
+        Instrument::FmBronzeGong,
+        Instrument::FmSheetGong,
+        Instrument::FmAnvilGong,
+        Instrument::FmTempleGong,
+        Instrument::FmRustGong,
+        Instrument::FmStormGong,
+        Instrument::FmVoidGong,
+        Instrument::FmSlateGong,
+        Instrument::FmKilnGong,
+        Instrument::FmCauldronGong,
+        Instrument::FmMeteorGong,
+        Instrument::FmRidgeGong,
+        Instrument::FmAshGong,
+        Instrument::FmCobaltGong,
+        Instrument::FmBasaltGong,
+        Instrument::FmThunderGong,
+        Instrument::FmHarborGong,
+        Instrument::FmFoundryGong,
+        Instrument::FmChasmGong,
+        Instrument::FmLatticeGong,
+        Instrument::FmEmberGong,
+        Instrument::FmGlassAura,
+        Instrument::FmSolarAura,
+        Instrument::FmFrostAura,
+        Instrument::FmNeonAura,
+        Instrument::FmIvoryAura,
+        Instrument::FmCirrusAura,
+        Instrument::FmVaporAura,
+        Instrument::FmSilverAura,
+        Instrument::FmLanternAura,
+        Instrument::FmChapelAura,
+        Instrument::FmOpalAura,
+        Instrument::FmAmberAura,
+        Instrument::FmCobaltAura,
+        Instrument::FmZephyrAura,
+        Instrument::FmTundraAura,
+        Instrument::FmMeadowAura,
+        Instrument::FmEmberAura,
+        Instrument::FmCathedralAura,
+        Instrument::FmLatticeAura,
+        Instrument::FmHaloAura,
+        Instrument::FmDawnAura,
+        Instrument::FmPollenAura,
+        Instrument::FmMarbleAura,
+        Instrument::FmZenithAura,
+        Instrument::FmCinderAura,
+        Instrument::FmWillowAura,
+        Instrument::FmWireQuill,
+        Instrument::FmGlassQuill,
+        Instrument::FmBrassQuill,
+        Instrument::FmInkQuill,
+        Instrument::FmCourtQuill,
+        Instrument::FmSteelQuill,
+        Instrument::FmLacquerQuill,
+        Instrument::FmBoneQuill,
+        Instrument::FmReedQuill,
+        Instrument::FmChromeQuill,
+        Instrument::FmAshQuill,
+        Instrument::FmWaxQuill,
+        Instrument::FmAmberQuill,
+        Instrument::FmOnyxQuill,
+        Instrument::FmFeatherQuill,
+        Instrument::FmSlateQuill,
+        Instrument::FmClayQuill,
+        Instrument::FmIronQuill,
+        Instrument::FmPearlQuill,
+        Instrument::FmRosinQuill,
+        Instrument::FmCedarQuill,
+        Instrument::FmTinQuill,
+        Instrument::FmGlassWhistle,
+        Instrument::FmTinWhistle,
+        Instrument::FmVaporWhistle,
+        Instrument::FmReedWhistle,
+        Instrument::FmFrostWhistle,
+        Instrument::FmEmberWhistle,
+        Instrument::FmSilverWhistle,
+        Instrument::FmIvoryWhistle,
+        Instrument::FmKettleWhistle,
+        Instrument::FmWillowWhistle,
+        Instrument::FmCobaltWhistle,
+        Instrument::FmLarkWhistle,
+        Instrument::FmOpalWhistle,
+        Instrument::FmDawnWhistle,
+        Instrument::FmBoneWhistle,
+        Instrument::FmCedarWhistle,
+        Instrument::FmAmberWhistle,
+        Instrument::FmSteamWhistle,
+        Instrument::FmQuartzWhistle,
+        Instrument::FmFernWhistle,
+        Instrument::FmClapperChime,
+        Instrument::FmRivetChime,
+        Instrument::FmFoilChime,
+        Instrument::FmNailChime,
+        Instrument::FmCoinChime,
+        Instrument::FmPipeChime,
+        Instrument::FmSpringChime,
+        Instrument::FmCogChime,
+        Instrument::FmLadleChime,
+        Instrument::FmBracketChime,
+        Instrument::FmGirderChime,
+        Instrument::FmShackleChime,
+        Instrument::FmBoltChime,
+        Instrument::FmPanChime,
+        Instrument::FmTongChime,
+        Instrument::FmHingeChime,
+        Instrument::FmChiselChime,
+        Instrument::FmPulleyChime,
+        Instrument::FmGrateChime,
+        Instrument::FmRailChime,
+        Instrument::FmGlassPixel,
+        Instrument::FmChromePixel,
+        Instrument::FmAmberPixel,
+        Instrument::FmCyanPixel,
+        Instrument::FmRasterPixel,
+        Instrument::FmLatticePixel,
+        Instrument::FmGridPixel,
+        Instrument::FmRipplePixel,
+        Instrument::FmMarblePixel,
+        Instrument::FmEmberPixel,
+        Instrument::FmOnyxPixel,
+        Instrument::FmNeonPixel,
+        Instrument::FmSlatePixel,
+        Instrument::FmFrostPixel,
+        Instrument::FmCopperPixel,
+        Instrument::FmVioletPixel,
+        Instrument::FmScanlinePixel,
+        Instrument::FmQuartzPixel,
+        Instrument::FmTundraPixel,
+        Instrument::FmDuskPixel,
+        Instrument::FmIronFathom,
+        Instrument::FmGlassFathom,
+        Instrument::FmBellFathom,
+        Instrument::FmTineFathom,
+        Instrument::FmChromeFathom,
+        Instrument::FmSlateFathom,
+        Instrument::FmEmberFathom,
+        Instrument::FmFrostFathom,
+        Instrument::FmQuartzFathom,
+        Instrument::FmOnyxFathom,
+        Instrument::FmCopperFathom,
+        Instrument::FmVaporFathom,
+        Instrument::FmCobaltFathom,
+        Instrument::FmBasaltFathom,
+        Instrument::FmLanternFathom,
+        Instrument::FmPearlFathom,
+        Instrument::FmCinderFathom,
+        Instrument::FmNickelFathom,
+        Instrument::TxTapeBloom,
+        Instrument::TxWowAndFlutter,
+        Instrument::TxSpooledTine,
+        Instrument::TxReelKeys,
+        Instrument::TxOxideKeys,
+        Instrument::TxWarpedTine,
+        Instrument::TxHissKeys,
+        Instrument::TxCreasedKeys,
+        Instrument::TxSlowTine,
+        Instrument::TxBleachedKeys,
+        Instrument::TxMuffledTine,
+        Instrument::TxFadedKeys,
+        Instrument::TxScorchedTine,
+        Instrument::TxDampKeys,
+        Instrument::TxSmearedTine,
+        Instrument::TxLoungeTine,
+        Instrument::TxDrenchedKeys,
+        Instrument::TxCharredTine,
+        Instrument::TxSepiaKeys,
+        Instrument::TxWornTine,
+        Instrument::TxSaltedKeys,
+        Instrument::TxLoFiTine,
+        Instrument::TxDriftedKeys,
+        Instrument::TxAshenTine,
+        Instrument::TxVinylUpright,
+        Instrument::TxDustedGrand,
+        Instrument::TxAtticPiano,
+        Instrument::TxSootPiano,
+        Instrument::TxCrackleUpright,
+        Instrument::TxCellarPiano,
+        Instrument::TxLintPiano,
+        Instrument::TxPollenPiano,
+        Instrument::TxChalkUpright,
+        Instrument::TxGritGrand,
+        Instrument::TxSepiaGrand,
+        Instrument::TxPowderPiano,
+        Instrument::TxMothballUpright,
+        Instrument::TxSandPiano,
+        Instrument::TxCobwebGrand,
+        Instrument::TxAshUpright,
+        Instrument::TxDampGrand,
+        Instrument::TxFadedUpright,
+        Instrument::TxStaticPiano,
+        Instrument::TxHollowGrand,
+        Instrument::TxRainPiano,
+        Instrument::TxGrainPiano,
+        Instrument::TxMutedGrand,
+        Instrument::TxWaxCylinder,
+        Instrument::TxRubblePiano,
+        Instrument::TxSmokeGrand,
+        Instrument::TxBrokenZither,
+        Instrument::TxSnappedWire,
+        Instrument::TxCrackedBell,
+        Instrument::TxSplitReed,
+        Instrument::TxWarpedHarp,
+        Instrument::TxLooseString,
+        Instrument::TxFracturedLute,
+        Instrument::TxBentKalimba,
+        Instrument::TxTornBanjo,
+        Instrument::TxDentedCimbalom,
+        Instrument::TxFrayedSitar,
+        Instrument::TxChippedDulcimer,
+        Instrument::TxBuckledAutoharp,
+        Instrument::TxRuinedMandolin,
+        Instrument::TxFailingHarpsichord,
+        Instrument::TxRattledKoto,
+        Instrument::TxCollapsedGuitar,
+        Instrument::TxSplinteredOud,
+        Instrument::TxUnstrungLyre,
+        Instrument::TxSourPsaltery,
+        Instrument::TxAilingBalalaika,
+        Instrument::TxWreckedUkulele,
+        Instrument::TxWitheredHarp,
+        Instrument::TxFatiguedClavichord,
+        Instrument::TxHeldDrone,
+        Instrument::TxTectonicBass,
+        Instrument::TxDeepHum,
+        Instrument::TxFurnaceBass,
+        Instrument::TxCavernDrone,
+        Instrument::TxMineshaftBass,
+        Instrument::TxHullDrone,
+        Instrument::TxBitumenBass,
+        Instrument::TxFogDrone,
+        Instrument::TxIronDrone,
+        Instrument::TxStoneBass,
+        Instrument::TxEmberDrone,
+        Instrument::TxTidalBass,
+        Instrument::TxSlateDrone,
+        Instrument::TxAshDrone,
+        Instrument::TxPeatBass,
+        Instrument::TxBasaltDrone,
+        Instrument::TxSmoulderBass,
+        Instrument::TxLoamBass,
+        Instrument::TxTunnelDrone,
+        Instrument::TxCinderBass,
+        Instrument::TxTrenchHum,
+        Instrument::TxBoilerBass,
+        Instrument::TxMossDrone,
+        Instrument::TxDreadPulse,
+        Instrument::TxHeartbeatBass,
+        Instrument::TxSiegePulse,
+        Instrument::TxSlowAlarm,
+        Instrument::TxDistantEngine,
+        Instrument::TxBunkerPulse,
+        Instrument::TxWarningBass,
+        Instrument::TxPendulumBass,
+        Instrument::TxShudderPulse,
+        Instrument::TxTremorBass,
+        Instrument::TxOmenPulse,
+        Instrument::TxBreathBass,
+        Instrument::TxPressurePulse,
+        Instrument::TxUndertowPulse,
+        Instrument::TxDescentBass,
+        Instrument::TxVaultPulse,
+        Instrument::TxSignalBass,
+        Instrument::TxApproachPulse,
+        Instrument::TxGravePulse,
+        Instrument::TxPistonBass,
+        Instrument::TxNightfallBass,
+        Instrument::TxHollowPulse,
+        Instrument::TxSwellEnsemble,
+        Instrument::TxRisingViolas,
+        Instrument::TxBreathingCellos,
+        Instrument::TxSlowBows,
+        Instrument::TxTapeEnsemble,
+        Instrument::TxGreyViolins,
+        Instrument::TxSighingSection,
+        Instrument::TxDustEnsemble,
+        Instrument::TxBowedFog,
+        Instrument::TxLowSwell,
+        Instrument::TxAtticViolins,
+        Instrument::TxFrayedSection,
+        Instrument::TxWinterBows,
+        Instrument::TxGhostViolas,
+        Instrument::TxVaultEnsemble,
+        Instrument::TxSiltStrings,
+        Instrument::TxColdBows,
+        Instrument::TxWeatheredSection,
+        Instrument::TxTrembleEnsemble,
+        Instrument::TxMutedCellos,
+        Instrument::TxEmberViolins,
+        Instrument::TxFadingSection,
+        Instrument::TxHymnEnsemble,
+        Instrument::TxSmokeViolas,
+        Instrument::TxDrownedBows,
+        Instrument::TxElegyStrings,
+        Instrument::TxBreathChoir,
+        Instrument::TxDistantChapel,
+        Instrument::TxSighingChoir,
+        Instrument::TxDustyChorus,
+        Instrument::TxAirlessChoir,
+        Instrument::TxHollowChorus,
+        Instrument::TxWaxChoir,
+        Instrument::TxStoneChorus,
+        Instrument::TxFrostChoir,
+        Instrument::TxVowelCloud,
+        Instrument::TxMuffledChoir,
+        Instrument::TxAshenChorus,
+        Instrument::TxGrainChoir,
+        Instrument::TxCloisterVoices,
+        Instrument::TxFadingChorus,
+        Instrument::TxReverentHum,
+        Instrument::TxSiltChoir,
+        Instrument::TxWindChorus,
+        Instrument::TxLowCantor,
+        Instrument::TxBruisedChoir,
+        Instrument::TxTapeChorus,
+        Instrument::TxEmberChoir,
+        Instrument::TxDrownedChorus,
+        Instrument::TxVellumVoices,
+        Instrument::TxShimmerBed,
+        Instrument::TxGrainCloud,
+        Instrument::TxDustShimmer,
+        Instrument::TxFrozenCloud,
+        Instrument::TxParticlePad,
+        Instrument::TxSnowfieldPad,
+        Instrument::TxHaloCloud,
+        Instrument::TxPollenCloud,
+        Instrument::TxGlassMist,
+        Instrument::TxSilverDust,
+        Instrument::TxSiftedPad,
+        Instrument::TxStutterCloud,
+        Instrument::TxAshCloud,
+        Instrument::TxSpunGlass,
+        Instrument::TxVapourPad,
+        Instrument::TxCinderCloud,
+        Instrument::TxMicaPad,
+        Instrument::TxFilamentCloud,
+        Instrument::TxChalkMist,
+        Instrument::TxStaticBloom,
+        Instrument::TxFrayedHalo,
+        Instrument::TxSleetPad,
+        Instrument::TxEmberMist,
+        Instrument::TxQuartzCloud,
+        Instrument::TxDriftBloom,
+        Instrument::TxSaltShimmer,
+        Instrument::TxSunkenPad,
+        Instrument::TxDeepWater,
+        Instrument::TxFloodedRoom,
+        Instrument::TxHullSong,
+        Instrument::TxDrownedBell,
+        Instrument::TxKelpPad,
+        Instrument::TxUndertowChord,
+        Instrument::TxSiltPad,
+        Instrument::TxLagoonPad,
+        Instrument::TxTidePool,
+        Instrument::TxBrinePad,
+        Instrument::TxSonarTone,
+        Instrument::TxDivingBell,
+        Instrument::TxReefPad,
+        Instrument::TxTrenchPad,
+        Instrument::TxWetGlass,
+        Instrument::TxCurrentPad,
+        Instrument::TxBathysphere,
+        Instrument::TxMuddyWater,
+        Instrument::TxSinkingChoir,
+        Instrument::TxEstuaryPad,
+        Instrument::TxFathomTone,
+        Instrument::TxAirColumn,
+        Instrument::TxReedWhisper,
+        Instrument::TxBellowsPipe,
+        Instrument::TxBambooBreath,
+        Instrument::TxBoneFlute,
+        Instrument::TxCrackedWhistle,
+        Instrument::TxWindOrgan,
+        Instrument::TxStoneFlute,
+        Instrument::TxDraughtPipe,
+        Instrument::TxClayOcarina,
+        Instrument::TxChapelPipe,
+        Instrument::TxDustFlute,
+        Instrument::TxReedBank,
+        Instrument::TxBreathOrgan,
+        Instrument::TxHollowWhistle,
+        Instrument::TxColdPipe,
+        Instrument::TxMarshFlute,
+        Instrument::TxPaperPipe,
+        Instrument::TxAshFlute,
+        Instrument::TxLongBellows,
+        Instrument::TxWheezePipe,
+        Instrument::TxSeaWhistle,
+        Instrument::TxBowedPlate,
+        Instrument::TxSingingRail,
+        Instrument::TxBowedSaw,
+        Instrument::TxSteelBow,
+        Instrument::TxBowedGirder,
+        Instrument::TxWhiningWire,
+        Instrument::TxBowedBell,
+        Instrument::TxIronBow,
+        Instrument::TxBowedSpring,
+        Instrument::TxSheetMetal,
+        Instrument::TxBowedAnvil,
+        Instrument::TxZincBow,
+        Instrument::TxBowedPipe,
+        Instrument::TxCopperBow,
+        Instrument::TxBowedChain,
+        Instrument::TxGlassHarmonica,
+        Instrument::TxBowedBeam,
+        Instrument::TxTinBow,
+        Instrument::TxBowedCoil,
+        Instrument::TxBrassBow,
+        Instrument::TxBowedShard,
+        Instrument::TxLeadBow,
+        Instrument::TxWoundMusicBox,
+        Instrument::TxBrokenCarousel,
+        Instrument::TxToyGlockenspiel,
+        Instrument::TxSlippingCylinder,
+        Instrument::TxRustyChime,
+        Instrument::TxNurseryBell,
+        Instrument::TxClockworkBells,
+        Instrument::TxTinCeleste,
+        Instrument::TxDroppedXylophone,
+        Instrument::TxWonkyToyPiano,
+        Instrument::TxDollHouseBells,
+        Instrument::TxBentGlockenspiel,
+        Instrument::TxFairgroundChime,
+        Instrument::TxStickyMusicBox,
+        Instrument::TxWindUpToy,
+        Instrument::TxChippedCeleste,
+        Instrument::TxCrackedToybox,
+        Instrument::TxFadedCarousel,
+        Instrument::TxTiredChime,
+        Instrument::TxLullabyBox,
+        Instrument::TxLooseCogBells,
+        Instrument::TxAtticMusicBox,
+        Instrument::TxFarBells,
+        Instrument::TxNextRoom,
+        Instrument::TxDistantHarp,
+        Instrument::TxDownTheHall,
+        Instrument::TxAcrossWater,
+        Instrument::TxMuffledGuitar,
+        Instrument::TxBehindGlass,
+        Instrument::TxFarawayMarimba,
+        Instrument::TxBuriedLute,
+        Instrument::TxThroughWalls,
+        Instrument::TxValleyHorn,
+        Instrument::TxRemoteKalimba,
+        Instrument::TxUnderSnow,
+        Instrument::TxFogHarp,
+        Instrument::TxNeighbourPiano,
+        Instrument::TxCurtainStrings,
+        Instrument::TxVillageBells,
+        Instrument::TxAtticMandolin,
+        Instrument::TxBeyondTrees,
+        Instrument::TxBasementZither,
+        Instrument::TxDistantDulcimer,
+        Instrument::TxFaintHarpsichord,
+        Instrument::TxRustLead,
+        Instrument::TxCorrodedHorn,
+        Instrument::TxOxideLead,
+        Instrument::TxFlakingBrass,
+        Instrument::TxVerdigrisLead,
+        Instrument::TxScrapHorn,
+        Instrument::TxTarnishedReed,
+        Instrument::TxPittedMetal,
+        Instrument::TxSaltRot,
+        Instrument::TxIronBloom,
+        Instrument::TxWeatheredLead,
+        Instrument::TxAcidReed,
+        Instrument::TxFurnaceLead,
+        Instrument::TxGrindingHorn,
+        Instrument::TxCrumblingLead,
+        Instrument::TxSourMetal,
+        Instrument::TxBlisteredReed,
+        Instrument::TxScaleLead,
+        Instrument::TxRotWhistle,
+        Instrument::TxFerricLead,
+        Instrument::TxDampIron,
+        Instrument::TxDecayHorn,
+        Instrument::TxSlowBloom,
+        Instrument::TxDriftBed,
+        Instrument::TxLongWave,
+        Instrument::TxTideBed,
+        Instrument::TxBreathingBed,
+        Instrument::TxHarmonicFog,
+        Instrument::TxCreepingChord,
+        Instrument::TxGlacialBed,
+        Instrument::TxTurningBed,
+        Instrument::TxPatientChord,
+        Instrument::TxSlowCathedral,
+        Instrument::TxEveningBed,
+        Instrument::TxRollingBed,
+        Instrument::TxWideningChord,
+        Instrument::TxDuskBed,
+        Instrument::TxSedimentBed,
+        Instrument::TxUnfoldingChord,
+        Instrument::TxAshBed,
+        Instrument::TxDeepBed,
+        Instrument::TxHollowBed,
+        Instrument::TxEmberBed,
+        Instrument::TxLastWarmth,
+        Instrument::WvHummingVoice,
+        Instrument::WvBassVoice,
+        Instrument::WvBaritoneVoice,
+        Instrument::WvChestVoice,
+        Instrument::WvOpenThroat,
+        Instrument::WvTenorVoice,
+        Instrument::WvAltoVoice,
+        Instrument::WvCrooner,
+        Instrument::WvMezzoVoice,
+        Instrument::WvLamentVoice,
+        Instrument::WvNasalVoice,
+        Instrument::WvCantorVoice,
+        Instrument::WvBeltedVoice,
+        Instrument::WvCountertenor,
+        Instrument::WvReedyVoice,
+        Instrument::WvVelvetVoice,
+        Instrument::WvSmokedVoice,
+        Instrument::WvRoundedVoice,
+        Instrument::WvBrightVoice,
+        Instrument::WvCrackedVoice,
+        Instrument::WvSopranoVoice,
+        Instrument::WvClearVoice,
+        Instrument::WvHeadVoice,
+        Instrument::WvBoyTreble,
+        Instrument::WvFalsetto,
+        Instrument::WvThinVoice,
+        Instrument::WvDroneChoir,
+        Instrument::WvMonkChoir,
+        Instrument::WvDarkChoir,
+        Instrument::WvMensChoir,
+        Instrument::WvChantEnsemble,
+        Instrument::WvHymnChoir,
+        Instrument::WvMixedChoir,
+        Instrument::WvWarmChorus,
+        Instrument::WvChamberChoir,
+        Instrument::WvCloseChorus,
+        Instrument::WvWomensChoir,
+        Instrument::WvFolkChorus,
+        Instrument::WvGospelChoir,
+        Instrument::WvVeiledChoir,
+        Instrument::WvOpenChorus,
+        Instrument::WvRoomChoir,
+        Instrument::WvSoftChoir,
+        Instrument::WvWideChoir,
+        Instrument::WvBoyChoir,
+        Instrument::WvNarrowChoir,
+        Instrument::WvAiryChoir,
+        Instrument::WvBrightChorus,
+        Instrument::WvAncientChoir,
+        Instrument::WvGlassChoir,
+        Instrument::WvMurmurVoice,
+        Instrument::WvThroatWhisper,
+        Instrument::WvHushVoice,
+        Instrument::WvLowMurmur,
+        Instrument::WvSighVoice,
+        Instrument::WvHollowWhisper,
+        Instrument::WvCloseWhisper,
+        Instrument::WvBreathyAlto,
+        Instrument::WvSpokenTone,
+        Instrument::WvSpokenLow,
+        Instrument::WvBreathTone,
+        Instrument::WvAiryConsonant,
+        Instrument::WvSecretVoice,
+        Instrument::WvSoftAspiration,
+        Instrument::WvAspirateVoice,
+        Instrument::WvBreathyTreble,
+        Instrument::WvExhaleVoice,
+        Instrument::WvWindWhisper,
+        Instrument::WvGhostWhisper,
+        Instrument::WvPaperWhisper,
+        Instrument::WvVowelOo,
+        Instrument::WvLowVowel,
+        Instrument::WvVowelOh,
+        Instrument::WvVowelAh,
+        Instrument::WvReedVowel,
+        Instrument::WvVowelUh,
+        Instrument::WvDoubledVowel,
+        Instrument::WvFormantPad,
+        Instrument::WvFifthVowel,
+        Instrument::WvClosedFormant,
+        Instrument::WvTalkTone,
+        Instrument::WvNasalFormant,
+        Instrument::WvFourthVowel,
+        Instrument::WvVowelEh,
+        Instrument::WvOpenFormant,
+        Instrument::WvOctaveVowel,
+        Instrument::WvBandedVoice,
+        Instrument::WvFormantLead,
+        Instrument::WvTwinFormant,
+        Instrument::WvWoodVowel,
+        Instrument::WvSmokeVowel,
+        Instrument::WvVowelEe,
+        Instrument::WvHighVowel,
+        Instrument::WvGlassVowel,
+        Instrument::WvDroneLute,
+        Instrument::WvBassLute,
+        Instrument::WvGourdLute,
+        Instrument::WvGutLute,
+        Instrument::WvSkinLute,
+        Instrument::WvNylonLute,
+        Instrument::WvDampedLute,
+        Instrument::WvBowlLute,
+        Instrument::WvFretlessLute,
+        Instrument::WvLongNeckLute,
+        Instrument::WvDoubledLute,
+        Instrument::WvFrettedLute,
+        Instrument::WvRingingLute,
+        Instrument::WvShortNeckLute,
+        Instrument::WvSympatheticLute,
+        Instrument::WvBentLute,
+        Instrument::WvBoxLute,
+        Instrument::WvBrightLute,
+        Instrument::WvBuzzLute,
+        Instrument::WvSteelLute,
+        Instrument::WvSlideLute,
+        Instrument::WvTrebleLute,
+        Instrument::WvHarpLute,
+        Instrument::WvWireLute,
+        Instrument::WvThumbLute,
+        Instrument::WvNightLute,
+        Instrument::WvBassZither,
+        Instrument::WvDampedZither,
+        Instrument::WvFeltHammer,
+        Instrument::WvWoodHammer,
+        Instrument::WvBoardZither,
+        Instrument::WvStruckLongString,
+        Instrument::WvTrapezoidStrings,
+        Instrument::WvPlectrumZither,
+        Instrument::WvHammerZither,
+        Instrument::WvSoftHammer,
+        Instrument::WvCourseStrings,
+        Instrument::WvHarpZither,
+        Instrument::WvStruckZither,
+        Instrument::WvIronHammer,
+        Instrument::WvRingZither,
+        Instrument::WvChorusZither,
+        Instrument::WvBrassHammer,
+        Instrument::WvDeepHammer,
+        Instrument::WvSteelHammer,
+        Instrument::WvBrightZither,
+        Instrument::WvTrebleZither,
+        Instrument::WvTackHammer,
+        Instrument::WvGlassHammer,
+        Instrument::WvAncientZither,
+        Instrument::WvDroneFiddle,
+        Instrument::WvBassFiddle,
+        Instrument::WvVeiledFiddle,
+        Instrument::WvGourdFiddle,
+        Instrument::WvSlowBow,
+        Instrument::WvTwoStringBow,
+        Instrument::WvSoftBow,
+        Instrument::WvSpikeFiddle,
+        Instrument::WvKeyedFiddle,
+        Instrument::WvBoxFiddle,
+        Instrument::WvSingingBow,
+        Instrument::WvFolkFiddle,
+        Instrument::WvRosinBow,
+        Instrument::WvKneeFiddle,
+        Instrument::WvNasalFiddle,
+        Instrument::WvHardBow,
+        Instrument::WvChorusFiddle,
+        Instrument::WvHairBow,
+        Instrument::WvSoloFiddle,
+        Instrument::WvBrightFiddle,
+        Instrument::WvWailFiddle,
+        Instrument::WvTrebleFiddle,
+        Instrument::WvReedFiddle,
+        Instrument::WvGlassFiddle,
+        Instrument::WvClayFlute,
+        Instrument::WvBassFlute,
+        Instrument::WvCaneFlute,
+        Instrument::WvWoodFlute,
+        Instrument::WvRimBlownFlute,
+        Instrument::WvAltoFlute,
+        Instrument::WvNotchedFlute,
+        Instrument::WvVesselFlute,
+        Instrument::WvEndBlownFlute,
+        Instrument::WvDoubleFlute,
+        Instrument::WvBambooFlute,
+        Instrument::WvOctaveFlute,
+        Instrument::WvSideBlownFlute,
+        Instrument::WvOverblownFlute,
+        Instrument::WvBoneFlute,
+        Instrument::WvSlowAirFlute,
+        Instrument::WvBreathFlute,
+        Instrument::WvTremblingFlute,
+        Instrument::WvMetalFlute,
+        Instrument::WvPanPipes,
+        Instrument::WvWhistleFlute,
+        Instrument::WvHollowFlute,
+        Instrument::WvPiccoloFlute,
+        Instrument::WvGlassFlute,
+        Instrument::WvSoftFlute,
+        Instrument::WvReedlessFlute,
+        Instrument::WvDroneReed,
+        Instrument::WvBassReed,
+        Instrument::WvVeiledReed,
+        Instrument::WvSlowReed,
+        Instrument::WvBagDrone,
+        Instrument::WvHollowReed,
+        Instrument::WvCylindricalReed,
+        Instrument::WvSoftReed,
+        Instrument::WvReedPipe,
+        Instrument::WvWoodReed,
+        Instrument::WvDoubleReedPipe,
+        Instrument::WvSingingReed,
+        Instrument::WvBuzzReed,
+        Instrument::WvFifthReed,
+        Instrument::WvConicalReed,
+        Instrument::WvOctaveReed,
+        Instrument::WvNasalReed,
+        Instrument::WvSpitReed,
+        Instrument::WvHardReed,
+        Instrument::WvTrembleReed,
+        Instrument::WvTrebleReed,
+        Instrument::WvPipeChanter,
+        Instrument::WvBrightReed,
+        Instrument::WvGlassReed,
+        Instrument::WvDroneBellows,
+        Instrument::WvRoomBellows,
+        Instrument::WvBassBellows,
+        Instrument::WvVeiledBellows,
+        Instrument::WvWheezeReed,
+        Instrument::WvSingingBellows,
+        Instrument::WvButtonBellows,
+        Instrument::WvSoftBellows,
+        Instrument::WvBellowsReed,
+        Instrument::WvNasalBellows,
+        Instrument::WvHandBellows,
+        Instrument::WvFifthBellows,
+        Instrument::WvMouthReed,
+        Instrument::WvOctaveBellows,
+        Instrument::WvMusetteBellows,
+        Instrument::WvSlowBellows,
+        Instrument::WvTrebleBellows,
+        Instrument::WvHardBellows,
+        Instrument::WvBrightBellows,
+        Instrument::WvGlassBellows,
+        Instrument::WvDeepBowl,
+        Instrument::WvIronBody,
+        Instrument::WvSingingBowl,
+        Instrument::WvBrassBody,
+        Instrument::WvBowedBowl,
+        Instrument::WvCopperBody,
+        Instrument::WvBowedBronze,
+        Instrument::WvSilverBody,
+        Instrument::WvMetalBowl,
+        Instrument::WvBowedPlate,
+        Instrument::WvStruckBronze,
+        Instrument::WvMetalHarp,
+        Instrument::WvMetalTongue,
+        Instrument::WvStruckTube,
+        Instrument::WvSteelPlate,
+        Instrument::WvBowedTube,
+        Instrument::WvBellMetal,
+        Instrument::WvGlassMetal,
+        Instrument::WvTunedBronze,
+        Instrument::WvTempleBowl,
+        Instrument::WvHandBell,
+        Instrument::WvThinPlate,
+        Instrument::WvSmallBell,
+        Instrument::WvBrightBell,
+        Instrument::WvBassThumb,
+        Instrument::WvWoodTine,
+        Instrument::WvGourdThumbHarp,
+        Instrument::WvSoftTine,
+        Instrument::WvBoxThumbHarp,
+        Instrument::WvBuzzThumb,
+        Instrument::WvThumbHarp,
+        Instrument::WvDampedTine,
+        Instrument::WvBoardThumb,
+        Instrument::WvDoubledTine,
+        Instrument::WvTineHarp,
+        Instrument::WvFifthTine,
+        Instrument::WvRingTine,
+        Instrument::WvOctaveTine,
+        Instrument::WvTrebleThumb,
+        Instrument::WvDeepTine,
+        Instrument::WvSteelTine,
+        Instrument::WvBrightTine,
+        Instrument::WvGlassThumb,
+        Instrument::WvRoomThumb,
+        Instrument::WvBedrockTone,
+        Instrument::WvEarthDrone,
+        Instrument::WvMantleVoice,
+        Instrument::WvContraVoice,
+        Instrument::WvUnderChoir,
+        Instrument::WvContraBow,
+        Instrument::WvContraReed,
+        Instrument::WvFathomReed,
+        Instrument::WvCavernTube,
+        Instrument::WvContraFlute,
+        Instrument::WvTrenchBowl,
+        Instrument::WvGreatBellows,
+        Instrument::WvContraLute,
+        Instrument::WvDeepThumb,
+        Instrument::WvGroundZither,
+        Instrument::WvLowFiddle,
+        Instrument::WvStoneFlute,
+        Instrument::WvIronDepth,
+        Instrument::WvVelvetDepth,
+        Instrument::WvHollowDepth,
+        Instrument::WvSungDepth,
+        Instrument::WvBellDepth,
+        Instrument::WvReedDepth,
+        Instrument::WvPickedDepth,
+        Instrument::WvTopVoice,
+        Instrument::WvHighReed,
+        Instrument::WvTinyChoir,
+        Instrument::WvHighWhistle,
+        Instrument::WvDollVoice,
+        Instrument::WvIceFlute,
+        Instrument::WvCrystalVoice,
+        Instrument::WvPinFlute,
+        Instrument::WvSilverFlute,
+        Instrument::WvHighLute,
+        Instrument::WvGlassBird,
+        Instrument::WvHighBowl,
+        Instrument::WvTinyBell,
+        Instrument::WvMoonFlute,
+        Instrument::WvStarTine,
+        Instrument::WvHighZither,
+        Instrument::WvSpunGlass,
+        Instrument::WvNeedleFlute,
+        Instrument::WvFrostTine,
+        Instrument::WvGlassHarp,
+        Instrument::WvSparkTine,
+        Instrument::WvAirBell,
+        Instrument::WvThinTreble,
+        Instrument::WvKiteFlute,
+        Instrument::WvLowVoiceBow,
+        Instrument::WvChoirLute,
+        Instrument::WvWhisperLute,
+        Instrument::WvVoiceBow,
+        Instrument::WvSungLute,
+        Instrument::WvVoiceFlute,
+        Instrument::WvVowelLute,
+        Instrument::WvVoiceLute,
+        Instrument::WvSungFlute,
+        Instrument::WvVoiceReed,
+        Instrument::WvSungReed,
+        Instrument::WvVoiceZither,
+        Instrument::WvChoirReed,
+        Instrument::WvChoirBow,
+        Instrument::WvVoiceBell,
+        Instrument::WvSungBell,
+        Instrument::WvVoiceBellows,
+        Instrument::WvVoiceBowl,
+        Instrument::WvWhisperFlute,
+        Instrument::WvHighVoiceBell,
     ];
 
     pub fn name(&self) -> &'static str {
@@ -813,6 +3622,1418 @@ impl Instrument {
             BowedIron => "Bowed Iron",
             Parallax => "Parallax",
             Undertow => "Undertow",
+
+            // ⛔ **The expansions delegate**, so 1,400 names are written
+            // once — in each roster's `Spec::name`, beside the parameters
+            // that make the instrument what it is. Listing the variants
+            // here rather than reaching for a `_` arm keeps this match
+            // exhaustive, which is what makes a future FACTORY instrument
+            // with no name a compile error instead of a placeholder
+            // somebody ships.
+            LadderMono
+            | LadderFat
+            | LadderRound
+            | LadderBite
+            | LadderWool
+            | LadderSteel
+            | LadderGrowl
+            | LadderHollow
+            | LadderThump
+            | LadderSquelch
+            | LadderTape
+            | LadderDrive
+            | LadderGlass
+            | LadderVelvet
+            | LadderClank
+            | LadderPillow
+            | LadderRasp
+            | LadderSubsonic
+            | LadderNeon
+            | LadderChalk
+            | LadderCopper
+            | LadderMidnight
+            | LadderBrute
+            | LadderSilk
+            | AnalogSnarl
+            | AnalogHorn
+            | AnalogWhistle
+            | AnalogReed
+            | AnalogSync
+            | AnalogBrassy
+            | AnalogThin
+            | AnalogCry
+            | AnalogVox
+            | AnalogFifth
+            | AnalogOctave
+            | AnalogSpit
+            | AnalogRubber
+            | AnalogTin
+            | AnalogGauze
+            | AnalogSiren
+            | AnalogBellow
+            | AnalogNeedle
+            | AnalogHollowLead
+            | AnalogChorusLead
+            | AnalogWood
+            | AnalogSaltLead
+            | AnalogHeat
+            | AnalogGhostLead
+            | SubGlass
+            | SubTape
+            | SubDust
+            | SubIron
+            | SubBloom
+            | SubKnock
+            | SubRubber
+            | SubMolasses
+            | SubTar
+            | SubClean
+            | SubSaturate
+            | SubHollowLow
+            | SubVelour
+            | SubGravel
+            | SubBowstring
+            | SubDrift
+            | SubCathedral
+            | SubPunch
+            | SubSilkLow
+            | SubMetalLow
+            | PluckDrill
+            | PluckBone
+            | PluckGlassy
+            | PluckNylonSyn
+            | PluckSteelSyn
+            | PluckHarpSyn
+            | PluckDroplet
+            | PluckBrittle
+            | PluckWaxen
+            | PluckMuteSyn
+            | PluckCrystalline
+            | PluckThumb
+            | PluckWire
+            | PluckBellDrop
+            | PluckShardSyn
+            | PluckWoodSyn
+            | PluckPorcelain
+            | PluckFrost
+            | PluckGut
+            | PluckSitarSyn
+            | PluckCoin
+            | PluckAshen
+            | KeysSilkTine
+            | KeysGlassTine
+            | KeysWoolTine
+            | KeysBarkTine
+            | KeysVelvetRoom
+            | KeysDustyTine
+            | KeysChorusTine
+            | KeysBellTine
+            | KeysHollowKeys
+            | KeysMoltenKeys
+            | KeysSugarKeys
+            | KeysNightKeys
+            | KeysReedKeys
+            | KeysWaxKeys
+            | KeysAirKeys
+            | KeysTackKeys
+            | KeysSyrup
+            | KeysGospel
+            | KeysToyKeys
+            | KeysSmokeKeys
+            | KeysCrystalKeys
+            | KeysBruisedKeys
+            | NeuroTalk
+            | NeuroChew
+            | NeuroGrind
+            | NeuroHowl
+            | NeuroSpit
+            | NeuroWarp
+            | NeuroMetalBass
+            | NeuroThroat
+            | NeuroFold
+            | NeuroSquall
+            | NeuroSlab
+            | NeuroBark
+            | NeuroDrone
+            | NeuroClatter
+            | NeuroWasp
+            | NeuroTrench
+            | NeuroSteelBass
+            | NeuroWobble
+            | NeuroRipsaw
+            | NeuroMurk
+            | NeuroFlint
+            | NeuroSermon
+            | NeuroCollapse
+            | NeuroBrine
+            | ReeseFlat
+            | ReeseWide
+            | ReeseNarrow
+            | ReeseSour
+            | ReeseDeep
+            | ReeseBright
+            | ReeseGrimy
+            | ReeseHollowBass
+            | ReeseChoral
+            | ReeseIce
+            | ReeseTarpit
+            | ReeseNeedlepoint
+            | ReeseFogbank
+            | ReeseBrass
+            | ReeseSlate
+            | ReeseUndertow
+            | PianoFelt
+            | PianoTack
+            | PianoBroken
+            | PianoUnderwater
+            | PianoDetuned
+            | PianoGlassPlate
+            | PianoMusicBoxSyn
+            | PianoDust
+            | PianoPaper
+            | PianoIron
+            | PianoHollowPiano
+            | PianoBell
+            | PianoWax
+            | PianoCathedralPiano
+            | PianoWireBrush
+            | PianoWarped
+            | PianoCoffin
+            | PianoToybox
+            | PianoSaltPiano
+            | PianoBowedPiano
+            | PianoPrepared
+            | PianoRust
+            | PianoMoth
+            | PianoStarlight
+            | PianoLeadenPiano
+            | PianoChapel
+            | PianoCracked
+            | PianoLullaby
+            | PianoAshPiano
+            | PianoSpindle
+            | StringsDread
+            | StringsSepulchre
+            | StringsHollowStrings
+            | StringsRazor
+            | StringsWidow
+            | StringsGrave
+            | StringsFrostStrings
+            | StringsAshenStrings
+            | StringsIronStrings
+            | StringsVeil
+            | StringsTremor
+            | StringsPonticello
+            | StringsNocturne
+            | StringsSaltStrings
+            | StringsCrypt
+            | StringsGauzeStrings
+            | StringsBrassed
+            | StringsGlassBow
+            | StringsMourning
+            | StringsSpiderSilk
+            | StringsCinder
+            | StringsHalo
+            | StringsUnderStrings
+            | StringsShiverStrings
+            | StringsPlaintive
+            | StringsBrineStrings
+            | StringsCanticle
+            | StringsWinterStrings
+            | StringsBlackWater
+            | StringsFilamentStrings
+            | MalletGlassBar
+            | MalletIronBar
+            | MalletWoodBar
+            | MalletCrystalBar
+            | MalletBoneBar
+            | MalletChimeBar
+            | MalletThumbBar
+            | MalletSteelDrumSyn
+            | MalletTubeBar
+            | MalletFrostBar
+            | MalletDustBar
+            | MalletPorcelainBar
+            | MalletCoffinBell
+            | MalletHaloBell
+            | MalletTarBar
+            | MalletShardBar
+            | MalletTempleBar
+            | MalletSaltBar
+            | MalletMoonBar
+            | MalletRustBar
+            | MalletHollowBar
+            | MalletVelvetBar
+            | MalletSpindleBar
+            | MalletEmberBar
+            | MalletCavernBar
+            | MalletFilamentBar
+            | PadCathedralAir
+            | PadTapeChoir
+            | PadGlacier
+            | PadUndertowPad
+            | PadEmberField
+            | PadStarfall
+            | PadIronVeil
+            | PadSaltMarsh
+            | PadHymnal
+            | PadFrostBloom
+            | PadWidowsWalk
+            | PadCopperSky
+            | PadDrownedBells
+            | PadNightGauze
+            | PadSolarWind
+            | PadTarPit
+            | PadPaleChoir
+            | PadWireField
+            | PadMothlight
+            | PadDeepChapel
+            | PadSilverRain
+            | PadAshfall
+            | PadGlassSea
+            | PadOldFilm
+            | PadHollowVault
+            | PadAuroraPad
+            | PadBruise
+            | PadFeltRoom
+            | PadThoriumPad
+            | PadLastLight
+            | GuitarNeonSyn
+            | GuitarGlassSlide
+            | GuitarPalmSyn
+            | GuitarTwelveSyn
+            | GuitarFuzzSyn
+            | GuitarBellSyn
+            | GuitarDustBowl
+            | GuitarSteelSlide
+            | GuitarNylonRoom
+            | GuitarIronPick
+            | GuitarHarpString
+            | GuitarWaxString
+            | GuitarShardString
+            | GuitarCryString
+            | GuitarTarString
+            | GuitarFrostPick
+            | GuitarCopperString
+            | GuitarMothString
+            | GuitarSaltPick
+            | GuitarChapelString
+            | GuitarRustString
+            | GuitarSpindleString
+            | VoxHymn
+            | VoxChopSyn
+            | VoxGlassVoice
+            | VoxDeepThroat
+            | VoxWhisperSyn
+            | VoxAngel
+            | VoxIronVoice
+            | VoxOwl
+            | VoxMonk
+            | VoxShrill
+            | VoxTapeVoice
+            | VoxHollowVoice
+            | VoxChildVoice
+            | VoxSaltVoice
+            | VoxCavernVoice
+            | VoxWireVoice
+            | VoxEmberVoice
+            | VoxSirenVoice
+            | BrassNeonSection
+            | BrassIronSection
+            | BrassGlassSection
+            | BrassLowSection
+            | BrassStabSection
+            | BrassSwellSection
+            | BrassSaltSection
+            | BrassMuteSection
+            | WindFluteSyn
+            | WindPanSyn
+            | WindReedSyn
+            | WindOcarinaSyn
+            | WindBreathSyn
+            | WindHollowPipe
+            | WindFrostPipe
+            | WindDeepPipe
+            | WindCryPipe
+            | WindEmberPipe
+            | BrassCopperSection
+            | BrassShadowSection
+            | BrassRazorSection
+            | BrassChoralSection
+            | OrganSmokeRoom
+            | OrganRockDrive
+            | OrganChapelStack
+            | OrganBrokenStack
+            | OrganFifthStack
+            | OrganDeepStack
+            | OrganGlassStack
+            | OrganTapeStack
+            | OrganReedStack
+            | OrganMemphis
+            | OrganIronStack
+            | OrganHollowStack
+            | OrganVelvetStack
+            | OrganFrostStack
+            | OrganSaltStack
+            | OrganCavernStack
+            | OrganCarnival
+            | OrganChoralStack
+            | OrganEmberStack
+            | OrganLastRites
+            | FmTineBass
+            | FmBellBass
+            | FmClangBass
+            | FmGlassBass
+            | FmWireBass
+            | FmSteelBass
+            | FmChromeBass
+            | FmSlateBass
+            | FmIvoryBass
+            | FmEmberBass
+            | FmFrostBass
+            | FmCopperBass
+            | FmOnyxBass
+            | FmQuartzBass
+            | FmCobaltBass
+            | FmPewterBass
+            | FmBronzeBass
+            | FmFlintBass
+            | FmZincBass
+            | FmCinderBass
+            | FmFacetBass
+            | FmLacquerBass
+            | FmObsidianBass
+            | FmNickelBass
+            | FmBasaltBass
+            | FmGraphiteBass
+            | FmTineBark
+            | FmTineGlass
+            | FmTineWool
+            | FmTineBloom
+            | FmTineChime
+            | FmTineFrost
+            | FmTineAmber
+            | FmTineVelvet
+            | FmTineBite
+            | FmTineHalo
+            | FmTineSmoke
+            | FmTineIvory
+            | FmTineCopper
+            | FmTineWax
+            | FmTineRain
+            | FmTineSpark
+            | FmTineDusk
+            | FmTineSilk
+            | FmTineHammer
+            | FmTineLantern
+            | FmTinePearl
+            | FmTineCocoa
+            | FmTineChoir
+            | FmTineIron
+            | FmTineSugar
+            | FmTineTremor
+            | FmTineOpal
+            | FmTineNectar
+            | FmGlassBell
+            | FmIronBell
+            | FmTempleBell
+            | FmIceBell
+            | FmBronzeBell
+            | FmVaporBell
+            | FmCloudBell
+            | FmStarBell
+            | FmCinderBell
+            | FmTinBell
+            | FmMercuryBell
+            | FmQuartzBell
+            | FmSilverBell
+            | FmRustBell
+            | FmChapelBell
+            | FmTundraBell
+            | FmNickelBell
+            | FmPagodaBell
+            | FmMossBell
+            | FmDawnBell
+            | FmCometBell
+            | FmLotusBell
+            | FmOnyxBell
+            | FmSableBell
+            | FmBeaconBell
+            | FmCobaltBell
+            | FmThistleBell
+            | FmAshBell
+            | FmCrystalRain
+            | FmCrystalColumn
+            | FmCrystalShelf
+            | FmCrystalDust
+            | FmCrystalVein
+            | FmCrystalFrost
+            | FmCrystalSpire
+            | FmCrystalLace
+            | FmCrystalBloom
+            | FmCrystalShard
+            | FmCrystalWing
+            | FmCrystalPool
+            | FmCrystalMist
+            | FmCrystalThread
+            | FmCrystalGrain
+            | FmCrystalFern
+            | FmCrystalComb
+            | FmCrystalFiligree
+            | FmCrystalNova
+            | FmCrystalDrift
+            | FmCrystalSheen
+            | FmCrystalHalo
+            | FmCrystalSalt
+            | FmCrystalEmber
+            | FmStackHorn
+            | FmGlassHorn
+            | FmBronzeHorn
+            | FmSolarHorn
+            | FmRidgeHorn
+            | FmFoilHorn
+            | FmSteelHorn
+            | FmEmberHorn
+            | FmVaporHorn
+            | FmLanternHorn
+            | FmChromeHorn
+            | FmSlateHorn
+            | FmDawnHorn
+            | FmIronHorn
+            | FmQuartzHorn
+            | FmPillarHorn
+            | FmChoirHorn
+            | FmFrostHorn
+            | FmCopperHorn
+            | FmDuskHorn
+            | FmTowerHorn
+            | FmBeamHorn
+            | FmGlassMarimba
+            | FmWoodMarimba
+            | FmBoneMarimba
+            | FmRubberMarimba
+            | FmSteelMarimba
+            | FmAmberMarimba
+            | FmCoralMarimba
+            | FmInkMarimba
+            | FmBambooMarimba
+            | FmFrostMarimba
+            | FmPebbleMarimba
+            | FmClayMarimba
+            | FmAshMarimba
+            | FmReedMarimba
+            | FmTinMarimba
+            | FmHuskMarimba
+            | FmSandMarimba
+            | FmSlateMarimba
+            | FmCopperMarimba
+            | FmIvoryMarimba
+            | FmMintMarimba
+            | FmCedarMarimba
+            | FmOnyxMarimba
+            | FmNickelMarimba
+            | FmJadeMarimba
+            | FmCocoaMarimba
+            | FmSyncLead
+            | FmRazorLead
+            | FmNeonLead
+            | FmGlassLead
+            | FmBladeLead
+            | FmChromeLead
+            | FmCometLead
+            | FmSignalLead
+            | FmBeaconLead
+            | FmSparkLead
+            | FmFilamentLead
+            | FmArcLead
+            | FmFlareLead
+            | FmQuicksilverLead
+            | FmNeedleLead
+            | FmTungstenLead
+            | FmHalogenLead
+            | FmCopperLead
+            | FmPylonLead
+            | FmKiteLead
+            | FmTorchLead
+            | FmSirenLead
+            | FmCyanLead
+            | FmPhotonLead
+            | FmSableLead
+            | FmVertexLead
+            | FmGlassChoir
+            | FmVaporChoir
+            | FmFormantChoir
+            | FmBellChoir
+            | FmFrostChoir
+            | FmEmberChoir
+            | FmSilverChoir
+            | FmLanternChoir
+            | FmHollowChoir
+            | FmAmberChoir
+            | FmCloudChoir
+            | FmIronChoir
+            | FmAlabasterChoir
+            | FmChapelChoir
+            | FmTundraChoir
+            | FmDawnChoir
+            | FmNectarChoir
+            | FmOnyxChoir
+            | FmSolarChoir
+            | FmMarbleChoir
+            | FmWillowChoir
+            | FmCinderChoir
+            | FmIronGong
+            | FmBronzeGong
+            | FmSheetGong
+            | FmAnvilGong
+            | FmTempleGong
+            | FmRustGong
+            | FmStormGong
+            | FmVoidGong
+            | FmSlateGong
+            | FmKilnGong
+            | FmCauldronGong
+            | FmMeteorGong
+            | FmRidgeGong
+            | FmAshGong
+            | FmCobaltGong
+            | FmBasaltGong
+            | FmThunderGong
+            | FmHarborGong
+            | FmFoundryGong
+            | FmChasmGong
+            | FmLatticeGong
+            | FmEmberGong
+            | FmGlassAura
+            | FmSolarAura
+            | FmFrostAura
+            | FmNeonAura
+            | FmIvoryAura
+            | FmCirrusAura
+            | FmVaporAura
+            | FmSilverAura
+            | FmLanternAura
+            | FmChapelAura
+            | FmOpalAura
+            | FmAmberAura
+            | FmCobaltAura
+            | FmZephyrAura
+            | FmTundraAura
+            | FmMeadowAura
+            | FmEmberAura
+            | FmCathedralAura
+            | FmLatticeAura
+            | FmHaloAura
+            | FmDawnAura
+            | FmPollenAura
+            | FmMarbleAura
+            | FmZenithAura
+            | FmCinderAura
+            | FmWillowAura
+            | FmWireQuill
+            | FmGlassQuill
+            | FmBrassQuill
+            | FmInkQuill
+            | FmCourtQuill
+            | FmSteelQuill
+            | FmLacquerQuill
+            | FmBoneQuill
+            | FmReedQuill
+            | FmChromeQuill
+            | FmAshQuill
+            | FmWaxQuill
+            | FmAmberQuill
+            | FmOnyxQuill
+            | FmFeatherQuill
+            | FmSlateQuill
+            | FmClayQuill
+            | FmIronQuill
+            | FmPearlQuill
+            | FmRosinQuill
+            | FmCedarQuill
+            | FmTinQuill
+            | FmGlassWhistle
+            | FmTinWhistle
+            | FmVaporWhistle
+            | FmReedWhistle
+            | FmFrostWhistle
+            | FmEmberWhistle
+            | FmSilverWhistle
+            | FmIvoryWhistle
+            | FmKettleWhistle
+            | FmWillowWhistle
+            | FmCobaltWhistle
+            | FmLarkWhistle
+            | FmOpalWhistle
+            | FmDawnWhistle
+            | FmBoneWhistle
+            | FmCedarWhistle
+            | FmAmberWhistle
+            | FmSteamWhistle
+            | FmQuartzWhistle
+            | FmFernWhistle
+            | FmClapperChime
+            | FmRivetChime
+            | FmFoilChime
+            | FmNailChime
+            | FmCoinChime
+            | FmPipeChime
+            | FmSpringChime
+            | FmCogChime
+            | FmLadleChime
+            | FmBracketChime
+            | FmGirderChime
+            | FmShackleChime
+            | FmBoltChime
+            | FmPanChime
+            | FmTongChime
+            | FmHingeChime
+            | FmChiselChime
+            | FmPulleyChime
+            | FmGrateChime
+            | FmRailChime
+            | FmGlassPixel
+            | FmChromePixel
+            | FmAmberPixel
+            | FmCyanPixel
+            | FmRasterPixel
+            | FmLatticePixel
+            | FmGridPixel
+            | FmRipplePixel
+            | FmMarblePixel
+            | FmEmberPixel
+            | FmOnyxPixel
+            | FmNeonPixel
+            | FmSlatePixel
+            | FmFrostPixel
+            | FmCopperPixel
+            | FmVioletPixel
+            | FmScanlinePixel
+            | FmQuartzPixel
+            | FmTundraPixel
+            | FmDuskPixel
+            | FmIronFathom
+            | FmGlassFathom
+            | FmBellFathom
+            | FmTineFathom
+            | FmChromeFathom
+            | FmSlateFathom
+            | FmEmberFathom
+            | FmFrostFathom
+            | FmQuartzFathom
+            | FmOnyxFathom
+            | FmCopperFathom
+            | FmVaporFathom
+            | FmCobaltFathom
+            | FmBasaltFathom
+            | FmLanternFathom
+            | FmPearlFathom
+            | FmCinderFathom
+            | FmNickelFathom
+            | TxTapeBloom
+            | TxWowAndFlutter
+            | TxSpooledTine
+            | TxReelKeys
+            | TxOxideKeys
+            | TxWarpedTine
+            | TxHissKeys
+            | TxCreasedKeys
+            | TxSlowTine
+            | TxBleachedKeys
+            | TxMuffledTine
+            | TxFadedKeys
+            | TxScorchedTine
+            | TxDampKeys
+            | TxSmearedTine
+            | TxLoungeTine
+            | TxDrenchedKeys
+            | TxCharredTine
+            | TxSepiaKeys
+            | TxWornTine
+            | TxSaltedKeys
+            | TxLoFiTine
+            | TxDriftedKeys
+            | TxAshenTine
+            | TxVinylUpright
+            | TxDustedGrand
+            | TxAtticPiano
+            | TxSootPiano
+            | TxCrackleUpright
+            | TxCellarPiano
+            | TxLintPiano
+            | TxPollenPiano
+            | TxChalkUpright
+            | TxGritGrand
+            | TxSepiaGrand
+            | TxPowderPiano
+            | TxMothballUpright
+            | TxSandPiano
+            | TxCobwebGrand
+            | TxAshUpright
+            | TxDampGrand
+            | TxFadedUpright
+            | TxStaticPiano
+            | TxHollowGrand
+            | TxRainPiano
+            | TxGrainPiano
+            | TxMutedGrand
+            | TxWaxCylinder
+            | TxRubblePiano
+            | TxSmokeGrand
+            | TxBrokenZither
+            | TxSnappedWire
+            | TxCrackedBell
+            | TxSplitReed
+            | TxWarpedHarp
+            | TxLooseString
+            | TxFracturedLute
+            | TxBentKalimba
+            | TxTornBanjo
+            | TxDentedCimbalom
+            | TxFrayedSitar
+            | TxChippedDulcimer
+            | TxBuckledAutoharp
+            | TxRuinedMandolin
+            | TxFailingHarpsichord
+            | TxRattledKoto
+            | TxCollapsedGuitar
+            | TxSplinteredOud
+            | TxUnstrungLyre
+            | TxSourPsaltery
+            | TxAilingBalalaika
+            | TxWreckedUkulele
+            | TxWitheredHarp
+            | TxFatiguedClavichord
+            | TxHeldDrone
+            | TxTectonicBass
+            | TxDeepHum
+            | TxFurnaceBass
+            | TxCavernDrone
+            | TxMineshaftBass
+            | TxHullDrone
+            | TxBitumenBass
+            | TxFogDrone
+            | TxIronDrone
+            | TxStoneBass
+            | TxEmberDrone
+            | TxTidalBass
+            | TxSlateDrone
+            | TxAshDrone
+            | TxPeatBass
+            | TxBasaltDrone
+            | TxSmoulderBass
+            | TxLoamBass
+            | TxTunnelDrone
+            | TxCinderBass
+            | TxTrenchHum
+            | TxBoilerBass
+            | TxMossDrone
+            | TxDreadPulse
+            | TxHeartbeatBass
+            | TxSiegePulse
+            | TxSlowAlarm
+            | TxDistantEngine
+            | TxBunkerPulse
+            | TxWarningBass
+            | TxPendulumBass
+            | TxShudderPulse
+            | TxTremorBass
+            | TxOmenPulse
+            | TxBreathBass
+            | TxPressurePulse
+            | TxUndertowPulse
+            | TxDescentBass
+            | TxVaultPulse
+            | TxSignalBass
+            | TxApproachPulse
+            | TxGravePulse
+            | TxPistonBass
+            | TxNightfallBass
+            | TxHollowPulse
+            | TxSwellEnsemble
+            | TxRisingViolas
+            | TxBreathingCellos
+            | TxSlowBows
+            | TxTapeEnsemble
+            | TxGreyViolins
+            | TxSighingSection
+            | TxDustEnsemble
+            | TxBowedFog
+            | TxLowSwell
+            | TxAtticViolins
+            | TxFrayedSection
+            | TxWinterBows
+            | TxGhostViolas
+            | TxVaultEnsemble
+            | TxSiltStrings
+            | TxColdBows
+            | TxWeatheredSection
+            | TxTrembleEnsemble
+            | TxMutedCellos
+            | TxEmberViolins
+            | TxFadingSection
+            | TxHymnEnsemble
+            | TxSmokeViolas
+            | TxDrownedBows
+            | TxElegyStrings
+            | TxBreathChoir
+            | TxDistantChapel
+            | TxSighingChoir
+            | TxDustyChorus
+            | TxAirlessChoir
+            | TxHollowChorus
+            | TxWaxChoir
+            | TxStoneChorus
+            | TxFrostChoir
+            | TxVowelCloud
+            | TxMuffledChoir
+            | TxAshenChorus
+            | TxGrainChoir
+            | TxCloisterVoices
+            | TxFadingChorus
+            | TxReverentHum
+            | TxSiltChoir
+            | TxWindChorus
+            | TxLowCantor
+            | TxBruisedChoir
+            | TxTapeChorus
+            | TxEmberChoir
+            | TxDrownedChorus
+            | TxVellumVoices
+            | TxShimmerBed
+            | TxGrainCloud
+            | TxDustShimmer
+            | TxFrozenCloud
+            | TxParticlePad
+            | TxSnowfieldPad
+            | TxHaloCloud
+            | TxPollenCloud
+            | TxGlassMist
+            | TxSilverDust
+            | TxSiftedPad
+            | TxStutterCloud
+            | TxAshCloud
+            | TxSpunGlass
+            | TxVapourPad
+            | TxCinderCloud
+            | TxMicaPad
+            | TxFilamentCloud
+            | TxChalkMist
+            | TxStaticBloom
+            | TxFrayedHalo
+            | TxSleetPad
+            | TxEmberMist
+            | TxQuartzCloud
+            | TxDriftBloom
+            | TxSaltShimmer
+            | TxSunkenPad
+            | TxDeepWater
+            | TxFloodedRoom
+            | TxHullSong
+            | TxDrownedBell
+            | TxKelpPad
+            | TxUndertowChord
+            | TxSiltPad
+            | TxLagoonPad
+            | TxTidePool
+            | TxBrinePad
+            | TxSonarTone
+            | TxDivingBell
+            | TxReefPad
+            | TxTrenchPad
+            | TxWetGlass
+            | TxCurrentPad
+            | TxBathysphere
+            | TxMuddyWater
+            | TxSinkingChoir
+            | TxEstuaryPad
+            | TxFathomTone
+            | TxAirColumn
+            | TxReedWhisper
+            | TxBellowsPipe
+            | TxBambooBreath
+            | TxBoneFlute
+            | TxCrackedWhistle
+            | TxWindOrgan
+            | TxStoneFlute
+            | TxDraughtPipe
+            | TxClayOcarina
+            | TxChapelPipe
+            | TxDustFlute
+            | TxReedBank
+            | TxBreathOrgan
+            | TxHollowWhistle
+            | TxColdPipe
+            | TxMarshFlute
+            | TxPaperPipe
+            | TxAshFlute
+            | TxLongBellows
+            | TxWheezePipe
+            | TxSeaWhistle
+            | TxBowedPlate
+            | TxSingingRail
+            | TxBowedSaw
+            | TxSteelBow
+            | TxBowedGirder
+            | TxWhiningWire
+            | TxBowedBell
+            | TxIronBow
+            | TxBowedSpring
+            | TxSheetMetal
+            | TxBowedAnvil
+            | TxZincBow
+            | TxBowedPipe
+            | TxCopperBow
+            | TxBowedChain
+            | TxGlassHarmonica
+            | TxBowedBeam
+            | TxTinBow
+            | TxBowedCoil
+            | TxBrassBow
+            | TxBowedShard
+            | TxLeadBow
+            | TxWoundMusicBox
+            | TxBrokenCarousel
+            | TxToyGlockenspiel
+            | TxSlippingCylinder
+            | TxRustyChime
+            | TxNurseryBell
+            | TxClockworkBells
+            | TxTinCeleste
+            | TxDroppedXylophone
+            | TxWonkyToyPiano
+            | TxDollHouseBells
+            | TxBentGlockenspiel
+            | TxFairgroundChime
+            | TxStickyMusicBox
+            | TxWindUpToy
+            | TxChippedCeleste
+            | TxCrackedToybox
+            | TxFadedCarousel
+            | TxTiredChime
+            | TxLullabyBox
+            | TxLooseCogBells
+            | TxAtticMusicBox
+            | TxFarBells
+            | TxNextRoom
+            | TxDistantHarp
+            | TxDownTheHall
+            | TxAcrossWater
+            | TxMuffledGuitar
+            | TxBehindGlass
+            | TxFarawayMarimba
+            | TxBuriedLute
+            | TxThroughWalls
+            | TxValleyHorn
+            | TxRemoteKalimba
+            | TxUnderSnow
+            | TxFogHarp
+            | TxNeighbourPiano
+            | TxCurtainStrings
+            | TxVillageBells
+            | TxAtticMandolin
+            | TxBeyondTrees
+            | TxBasementZither
+            | TxDistantDulcimer
+            | TxFaintHarpsichord
+            | TxRustLead
+            | TxCorrodedHorn
+            | TxOxideLead
+            | TxFlakingBrass
+            | TxVerdigrisLead
+            | TxScrapHorn
+            | TxTarnishedReed
+            | TxPittedMetal
+            | TxSaltRot
+            | TxIronBloom
+            | TxWeatheredLead
+            | TxAcidReed
+            | TxFurnaceLead
+            | TxGrindingHorn
+            | TxCrumblingLead
+            | TxSourMetal
+            | TxBlisteredReed
+            | TxScaleLead
+            | TxRotWhistle
+            | TxFerricLead
+            | TxDampIron
+            | TxDecayHorn
+            | TxSlowBloom
+            | TxDriftBed
+            | TxLongWave
+            | TxTideBed
+            | TxBreathingBed
+            | TxHarmonicFog
+            | TxCreepingChord
+            | TxGlacialBed
+            | TxTurningBed
+            | TxPatientChord
+            | TxSlowCathedral
+            | TxEveningBed
+            | TxRollingBed
+            | TxWideningChord
+            | TxDuskBed
+            | TxSedimentBed
+            | TxUnfoldingChord
+            | TxAshBed
+            | TxDeepBed
+            | TxHollowBed
+            | TxEmberBed
+            | TxLastWarmth
+            | WvHummingVoice
+            | WvBassVoice
+            | WvBaritoneVoice
+            | WvChestVoice
+            | WvOpenThroat
+            | WvTenorVoice
+            | WvAltoVoice
+            | WvCrooner
+            | WvMezzoVoice
+            | WvLamentVoice
+            | WvNasalVoice
+            | WvCantorVoice
+            | WvBeltedVoice
+            | WvCountertenor
+            | WvReedyVoice
+            | WvVelvetVoice
+            | WvSmokedVoice
+            | WvRoundedVoice
+            | WvBrightVoice
+            | WvCrackedVoice
+            | WvSopranoVoice
+            | WvClearVoice
+            | WvHeadVoice
+            | WvBoyTreble
+            | WvFalsetto
+            | WvThinVoice
+            | WvDroneChoir
+            | WvMonkChoir
+            | WvDarkChoir
+            | WvMensChoir
+            | WvChantEnsemble
+            | WvHymnChoir
+            | WvMixedChoir
+            | WvWarmChorus
+            | WvChamberChoir
+            | WvCloseChorus
+            | WvWomensChoir
+            | WvFolkChorus
+            | WvGospelChoir
+            | WvVeiledChoir
+            | WvOpenChorus
+            | WvRoomChoir
+            | WvSoftChoir
+            | WvWideChoir
+            | WvBoyChoir
+            | WvNarrowChoir
+            | WvAiryChoir
+            | WvBrightChorus
+            | WvAncientChoir
+            | WvGlassChoir
+            | WvMurmurVoice
+            | WvThroatWhisper
+            | WvHushVoice
+            | WvLowMurmur
+            | WvSighVoice
+            | WvHollowWhisper
+            | WvCloseWhisper
+            | WvBreathyAlto
+            | WvSpokenTone
+            | WvSpokenLow
+            | WvBreathTone
+            | WvAiryConsonant
+            | WvSecretVoice
+            | WvSoftAspiration
+            | WvAspirateVoice
+            | WvBreathyTreble
+            | WvExhaleVoice
+            | WvWindWhisper
+            | WvGhostWhisper
+            | WvPaperWhisper
+            | WvVowelOo
+            | WvLowVowel
+            | WvVowelOh
+            | WvVowelAh
+            | WvReedVowel
+            | WvVowelUh
+            | WvDoubledVowel
+            | WvFormantPad
+            | WvFifthVowel
+            | WvClosedFormant
+            | WvTalkTone
+            | WvNasalFormant
+            | WvFourthVowel
+            | WvVowelEh
+            | WvOpenFormant
+            | WvOctaveVowel
+            | WvBandedVoice
+            | WvFormantLead
+            | WvTwinFormant
+            | WvWoodVowel
+            | WvSmokeVowel
+            | WvVowelEe
+            | WvHighVowel
+            | WvGlassVowel
+            | WvDroneLute
+            | WvBassLute
+            | WvGourdLute
+            | WvGutLute
+            | WvSkinLute
+            | WvNylonLute
+            | WvDampedLute
+            | WvBowlLute
+            | WvFretlessLute
+            | WvLongNeckLute
+            | WvDoubledLute
+            | WvFrettedLute
+            | WvRingingLute
+            | WvShortNeckLute
+            | WvSympatheticLute
+            | WvBentLute
+            | WvBoxLute
+            | WvBrightLute
+            | WvBuzzLute
+            | WvSteelLute
+            | WvSlideLute
+            | WvTrebleLute
+            | WvHarpLute
+            | WvWireLute
+            | WvThumbLute
+            | WvNightLute
+            | WvBassZither
+            | WvDampedZither
+            | WvFeltHammer
+            | WvWoodHammer
+            | WvBoardZither
+            | WvStruckLongString
+            | WvTrapezoidStrings
+            | WvPlectrumZither
+            | WvHammerZither
+            | WvSoftHammer
+            | WvCourseStrings
+            | WvHarpZither
+            | WvStruckZither
+            | WvIronHammer
+            | WvRingZither
+            | WvChorusZither
+            | WvBrassHammer
+            | WvDeepHammer
+            | WvSteelHammer
+            | WvBrightZither
+            | WvTrebleZither
+            | WvTackHammer
+            | WvGlassHammer
+            | WvAncientZither
+            | WvDroneFiddle
+            | WvBassFiddle
+            | WvVeiledFiddle
+            | WvGourdFiddle
+            | WvSlowBow
+            | WvTwoStringBow
+            | WvSoftBow
+            | WvSpikeFiddle
+            | WvKeyedFiddle
+            | WvBoxFiddle
+            | WvSingingBow
+            | WvFolkFiddle
+            | WvRosinBow
+            | WvKneeFiddle
+            | WvNasalFiddle
+            | WvHardBow
+            | WvChorusFiddle
+            | WvHairBow
+            | WvSoloFiddle
+            | WvBrightFiddle
+            | WvWailFiddle
+            | WvTrebleFiddle
+            | WvReedFiddle
+            | WvGlassFiddle
+            | WvClayFlute
+            | WvBassFlute
+            | WvCaneFlute
+            | WvWoodFlute
+            | WvRimBlownFlute
+            | WvAltoFlute
+            | WvNotchedFlute
+            | WvVesselFlute
+            | WvEndBlownFlute
+            | WvDoubleFlute
+            | WvBambooFlute
+            | WvOctaveFlute
+            | WvSideBlownFlute
+            | WvOverblownFlute
+            | WvBoneFlute
+            | WvSlowAirFlute
+            | WvBreathFlute
+            | WvTremblingFlute
+            | WvMetalFlute
+            | WvPanPipes
+            | WvWhistleFlute
+            | WvHollowFlute
+            | WvPiccoloFlute
+            | WvGlassFlute
+            | WvSoftFlute
+            | WvReedlessFlute
+            | WvDroneReed
+            | WvBassReed
+            | WvVeiledReed
+            | WvSlowReed
+            | WvBagDrone
+            | WvHollowReed
+            | WvCylindricalReed
+            | WvSoftReed
+            | WvReedPipe
+            | WvWoodReed
+            | WvDoubleReedPipe
+            | WvSingingReed
+            | WvBuzzReed
+            | WvFifthReed
+            | WvConicalReed
+            | WvOctaveReed
+            | WvNasalReed
+            | WvSpitReed
+            | WvHardReed
+            | WvTrembleReed
+            | WvTrebleReed
+            | WvPipeChanter
+            | WvBrightReed
+            | WvGlassReed
+            | WvDroneBellows
+            | WvRoomBellows
+            | WvBassBellows
+            | WvVeiledBellows
+            | WvWheezeReed
+            | WvSingingBellows
+            | WvButtonBellows
+            | WvSoftBellows
+            | WvBellowsReed
+            | WvNasalBellows
+            | WvHandBellows
+            | WvFifthBellows
+            | WvMouthReed
+            | WvOctaveBellows
+            | WvMusetteBellows
+            | WvSlowBellows
+            | WvTrebleBellows
+            | WvHardBellows
+            | WvBrightBellows
+            | WvGlassBellows
+            | WvDeepBowl
+            | WvIronBody
+            | WvSingingBowl
+            | WvBrassBody
+            | WvBowedBowl
+            | WvCopperBody
+            | WvBowedBronze
+            | WvSilverBody
+            | WvMetalBowl
+            | WvBowedPlate
+            | WvStruckBronze
+            | WvMetalHarp
+            | WvMetalTongue
+            | WvStruckTube
+            | WvSteelPlate
+            | WvBowedTube
+            | WvBellMetal
+            | WvGlassMetal
+            | WvTunedBronze
+            | WvTempleBowl
+            | WvHandBell
+            | WvThinPlate
+            | WvSmallBell
+            | WvBrightBell
+            | WvBassThumb
+            | WvWoodTine
+            | WvGourdThumbHarp
+            | WvSoftTine
+            | WvBoxThumbHarp
+            | WvBuzzThumb
+            | WvThumbHarp
+            | WvDampedTine
+            | WvBoardThumb
+            | WvDoubledTine
+            | WvTineHarp
+            | WvFifthTine
+            | WvRingTine
+            | WvOctaveTine
+            | WvTrebleThumb
+            | WvDeepTine
+            | WvSteelTine
+            | WvBrightTine
+            | WvGlassThumb
+            | WvRoomThumb
+            | WvBedrockTone
+            | WvEarthDrone
+            | WvMantleVoice
+            | WvContraVoice
+            | WvUnderChoir
+            | WvContraBow
+            | WvContraReed
+            | WvFathomReed
+            | WvCavernTube
+            | WvContraFlute
+            | WvTrenchBowl
+            | WvGreatBellows
+            | WvContraLute
+            | WvDeepThumb
+            | WvGroundZither
+            | WvLowFiddle
+            | WvStoneFlute
+            | WvIronDepth
+            | WvVelvetDepth
+            | WvHollowDepth
+            | WvSungDepth
+            | WvBellDepth
+            | WvReedDepth
+            | WvPickedDepth
+            | WvTopVoice
+            | WvHighReed
+            | WvTinyChoir
+            | WvHighWhistle
+            | WvDollVoice
+            | WvIceFlute
+            | WvCrystalVoice
+            | WvPinFlute
+            | WvSilverFlute
+            | WvHighLute
+            | WvGlassBird
+            | WvHighBowl
+            | WvTinyBell
+            | WvMoonFlute
+            | WvStarTine
+            | WvHighZither
+            | WvSpunGlass
+            | WvNeedleFlute
+            | WvFrostTine
+            | WvGlassHarp
+            | WvSparkTine
+            | WvAirBell
+            | WvThinTreble
+            | WvKiteFlute
+            | WvLowVoiceBow
+            | WvChoirLute
+            | WvWhisperLute
+            | WvVoiceBow
+            | WvSungLute
+            | WvVoiceFlute
+            | WvVowelLute
+            | WvVoiceLute
+            | WvSungFlute
+            | WvVoiceReed
+            | WvSungReed
+            | WvVoiceZither
+            | WvChoirReed
+            | WvChoirBow
+            | WvVoiceBell
+            | WvSungBell
+            | WvVoiceBellows
+            | WvVoiceBowl
+            | WvWhisperFlute
+            | WvHighVoiceBell => {
+                // Unreachable by construction: these variants ARE the
+                // rosters' keys.
+                super::expansion::spec(*self).map_or("Instrument", |spec| spec.name)
+            }
         }
     }
 
@@ -968,6 +5189,468 @@ impl Instrument {
             | Clap707 | ClosedHat606 | OpenHat606 | Tom606 | Cymbal606 => Family::Percussion,
             SoloStrings | Whistle => Family::Orchestral,
             CelestaBar => Family::Mallet,
+
+            // --- The Factory Expansions, grouped by the family each
+            // character was designed for. ⚠ Explicit arms rather than a
+            // delegation because this match is exhaustive on purpose: an
+            // instrument with no family does not compile.
+            LadderMono | LadderFat | LadderRound | LadderBite | LadderWool | LadderSteel
+            | LadderGrowl | LadderHollow | LadderThump | LadderSquelch | LadderTape
+            | LadderDrive | LadderGlass | LadderVelvet | LadderClank | LadderPillow
+            | LadderRasp | LadderSubsonic | LadderNeon | LadderChalk | LadderCopper
+            | LadderMidnight | LadderBrute | LadderSilk | SubGlass | SubTape | SubDust
+            | SubIron | SubBloom | SubKnock | SubRubber | SubMolasses | SubTar | SubClean
+            | SubSaturate | SubHollowLow | SubVelour | SubGravel | SubBowstring | SubDrift
+            | SubCathedral | SubPunch | SubSilkLow | SubMetalLow | NeuroTalk | NeuroChew
+            | NeuroGrind | NeuroHowl | NeuroSpit | NeuroWarp | NeuroMetalBass | NeuroThroat
+            | NeuroFold | NeuroSquall | NeuroSlab | NeuroBark | NeuroDrone | NeuroClatter
+            | NeuroWasp | NeuroTrench | NeuroSteelBass | NeuroWobble | NeuroRipsaw | NeuroMurk
+            | NeuroFlint | NeuroSermon | NeuroCollapse | NeuroBrine | ReeseFlat | ReeseWide
+            | ReeseNarrow | ReeseSour | ReeseDeep | ReeseBright | ReeseGrimy | ReeseHollowBass
+            | ReeseChoral | ReeseIce | ReeseTarpit | ReeseNeedlepoint | ReeseFogbank
+            | ReeseBrass | ReeseSlate | ReeseUndertow | FmTineBass | FmBellBass | FmClangBass
+            | FmGlassBass | FmWireBass | FmSteelBass | FmChromeBass | FmSlateBass | FmIvoryBass
+            | FmEmberBass | FmFrostBass | FmCopperBass | FmOnyxBass | FmQuartzBass
+            | FmCobaltBass | FmPewterBass | FmBronzeBass | FmFlintBass | FmZincBass
+            | FmCinderBass | FmFacetBass | FmLacquerBass | FmObsidianBass | FmNickelBass
+            | FmBasaltBass | FmGraphiteBass | FmIronFathom | FmGlassFathom | FmBellFathom
+            | FmTineFathom | FmChromeFathom | FmSlateFathom | FmEmberFathom | FmFrostFathom
+            | FmQuartzFathom | FmOnyxFathom | FmCopperFathom | FmVaporFathom | FmCobaltFathom
+            | FmBasaltFathom | FmLanternFathom | FmPearlFathom | FmCinderFathom
+            | FmNickelFathom | TxHeldDrone | TxTectonicBass | TxDeepHum | TxFurnaceBass
+            | TxCavernDrone | TxMineshaftBass | TxHullDrone | TxBitumenBass | TxFogDrone
+            | TxIronDrone | TxStoneBass | TxEmberDrone | TxTidalBass | TxSlateDrone
+            | TxAshDrone | TxPeatBass | TxBasaltDrone | TxSmoulderBass | TxLoamBass
+            | TxTunnelDrone | TxCinderBass | TxTrenchHum | TxBoilerBass | TxMossDrone
+            | TxDreadPulse | TxHeartbeatBass | TxSiegePulse | TxSlowAlarm | TxDistantEngine
+            | TxBunkerPulse | TxWarningBass | TxPendulumBass | TxShudderPulse | TxTremorBass
+            | TxOmenPulse | TxBreathBass | TxPressurePulse | TxUndertowPulse | TxDescentBass
+            | TxVaultPulse | TxSignalBass | TxApproachPulse | TxGravePulse | TxPistonBass
+            | TxNightfallBass | TxHollowPulse | WvBedrockTone | WvEarthDrone | WvMantleVoice
+            | WvContraVoice | WvUnderChoir | WvContraBow | WvContraReed | WvFathomReed
+            | WvCavernTube | WvContraFlute | WvTrenchBowl | WvGreatBellows | WvContraLute
+            | WvDeepThumb | WvGroundZither | WvLowFiddle | WvStoneFlute | WvIronDepth
+            | WvVelvetDepth | WvHollowDepth | WvSungDepth | WvBellDepth | WvReedDepth
+            | WvPickedDepth => Family::Bass,
+            AnalogSnarl | AnalogHorn | AnalogWhistle | AnalogReed | AnalogSync | AnalogBrassy
+            | AnalogThin | AnalogCry | AnalogVox | AnalogFifth | AnalogOctave | AnalogSpit
+            | AnalogRubber | AnalogTin | AnalogGauze | AnalogSiren | AnalogBellow
+            | AnalogNeedle | AnalogHollowLead | AnalogChorusLead | AnalogWood | AnalogSaltLead
+            | AnalogHeat | AnalogGhostLead | FmSyncLead | FmRazorLead | FmNeonLead
+            | FmGlassLead | FmBladeLead | FmChromeLead | FmCometLead | FmSignalLead
+            | FmBeaconLead | FmSparkLead | FmFilamentLead | FmArcLead | FmFlareLead
+            | FmQuicksilverLead | FmNeedleLead | FmTungstenLead | FmHalogenLead | FmCopperLead
+            | FmPylonLead | FmKiteLead | FmTorchLead | FmSirenLead | FmCyanLead | FmPhotonLead
+            | FmSableLead | FmVertexLead | FmGlassPixel | FmChromePixel | FmAmberPixel
+            | FmCyanPixel | FmRasterPixel | FmLatticePixel | FmGridPixel | FmRipplePixel
+            | FmMarblePixel | FmEmberPixel | FmOnyxPixel | FmNeonPixel | FmSlatePixel
+            | FmFrostPixel | FmCopperPixel | FmVioletPixel | FmScanlinePixel | FmQuartzPixel
+            | FmTundraPixel | FmDuskPixel | TxRustLead | TxCorrodedHorn | TxOxideLead
+            | TxFlakingBrass | TxVerdigrisLead | TxScrapHorn | TxTarnishedReed | TxPittedMetal
+            | TxSaltRot | TxIronBloom | TxWeatheredLead | TxAcidReed | TxFurnaceLead
+            | TxGrindingHorn | TxCrumblingLead | TxSourMetal | TxBlisteredReed | TxScaleLead
+            | TxRotWhistle | TxFerricLead | TxDampIron | TxDecayHorn | WvTopVoice | WvHighReed
+            | WvTinyChoir | WvHighWhistle | WvDollVoice | WvIceFlute | WvCrystalVoice
+            | WvPinFlute | WvSilverFlute | WvHighLute | WvGlassBird | WvHighBowl | WvTinyBell
+            | WvMoonFlute | WvStarTine | WvHighZither | WvSpunGlass | WvNeedleFlute
+            | WvFrostTine | WvGlassHarp | WvSparkTine | WvAirBell | WvThinTreble | WvKiteFlute => {
+                Family::Lead
+            }
+            PluckDrill | PluckBone | PluckGlassy | PluckNylonSyn | PluckSteelSyn | PluckHarpSyn
+            | PluckDroplet | PluckBrittle | PluckWaxen | PluckMuteSyn | PluckCrystalline
+            | PluckThumb | PluckWire | PluckBellDrop | PluckShardSyn | PluckWoodSyn
+            | PluckPorcelain | PluckFrost | PluckGut | PluckSitarSyn | PluckCoin | PluckAshen
+            | GuitarNeonSyn | GuitarGlassSlide | GuitarPalmSyn | GuitarTwelveSyn
+            | GuitarFuzzSyn | GuitarBellSyn | GuitarDustBowl | GuitarSteelSlide
+            | GuitarNylonRoom | GuitarIronPick | GuitarHarpString | GuitarWaxString
+            | GuitarShardString | GuitarCryString | GuitarTarString | GuitarFrostPick
+            | GuitarCopperString | GuitarMothString | GuitarSaltPick | GuitarChapelString
+            | GuitarRustString | GuitarSpindleString | FmGlassMarimba | FmWoodMarimba
+            | FmBoneMarimba | FmRubberMarimba | FmSteelMarimba | FmAmberMarimba
+            | FmCoralMarimba | FmInkMarimba | FmBambooMarimba | FmFrostMarimba
+            | FmPebbleMarimba | FmClayMarimba | FmAshMarimba | FmReedMarimba | FmTinMarimba
+            | FmHuskMarimba | FmSandMarimba | FmSlateMarimba | FmCopperMarimba | FmIvoryMarimba
+            | FmMintMarimba | FmCedarMarimba | FmOnyxMarimba | FmNickelMarimba | FmJadeMarimba
+            | FmCocoaMarimba | TxBrokenZither | TxSnappedWire | TxCrackedBell | TxSplitReed
+            | TxWarpedHarp | TxLooseString | TxFracturedLute | TxBentKalimba | TxTornBanjo
+            | TxDentedCimbalom | TxFrayedSitar | TxChippedDulcimer | TxBuckledAutoharp
+            | TxRuinedMandolin | TxFailingHarpsichord | TxRattledKoto | TxCollapsedGuitar
+            | TxSplinteredOud | TxUnstrungLyre | TxSourPsaltery | TxAilingBalalaika
+            | TxWreckedUkulele | TxWitheredHarp | TxFatiguedClavichord | TxFarBells
+            | TxNextRoom | TxDistantHarp | TxDownTheHall | TxAcrossWater | TxMuffledGuitar
+            | TxBehindGlass | TxFarawayMarimba | TxBuriedLute | TxThroughWalls | TxValleyHorn
+            | TxRemoteKalimba | TxUnderSnow | TxFogHarp | TxNeighbourPiano | TxCurtainStrings
+            | TxVillageBells | TxAtticMandolin | TxBeyondTrees | TxBasementZither
+            | TxDistantDulcimer | TxFaintHarpsichord | WvDroneLute | WvBassLute | WvGourdLute
+            | WvGutLute | WvSkinLute | WvNylonLute | WvDampedLute | WvBowlLute | WvFretlessLute
+            | WvLongNeckLute | WvDoubledLute | WvFrettedLute | WvRingingLute | WvShortNeckLute
+            | WvSympatheticLute | WvBentLute | WvBoxLute | WvBrightLute | WvBuzzLute
+            | WvSteelLute | WvSlideLute | WvTrebleLute | WvHarpLute | WvWireLute | WvThumbLute
+            | WvNightLute | WvBassThumb | WvWoodTine | WvGourdThumbHarp | WvSoftTine
+            | WvBoxThumbHarp | WvBuzzThumb | WvThumbHarp | WvDampedTine | WvBoardThumb
+            | WvDoubledTine | WvTineHarp | WvFifthTine | WvRingTine | WvOctaveTine
+            | WvTrebleThumb | WvDeepTine | WvSteelTine | WvBrightTine | WvGlassThumb
+            | WvRoomThumb => Family::Plucked,
+            KeysSilkTine | KeysGlassTine | KeysWoolTine | KeysBarkTine | KeysVelvetRoom
+            | KeysDustyTine | KeysChorusTine | KeysBellTine | KeysHollowKeys | KeysMoltenKeys
+            | KeysSugarKeys | KeysNightKeys | KeysReedKeys | KeysWaxKeys | KeysAirKeys
+            | KeysTackKeys | KeysSyrup | KeysGospel | KeysToyKeys | KeysSmokeKeys
+            | KeysCrystalKeys | KeysBruisedKeys | PianoFelt | PianoTack | PianoBroken
+            | PianoUnderwater | PianoDetuned | PianoGlassPlate | PianoMusicBoxSyn | PianoDust
+            | PianoPaper | PianoIron | PianoHollowPiano | PianoBell | PianoWax
+            | PianoCathedralPiano | PianoWireBrush | PianoWarped | PianoCoffin | PianoToybox
+            | PianoSaltPiano | PianoBowedPiano | PianoPrepared | PianoRust | PianoMoth
+            | PianoStarlight | PianoLeadenPiano | PianoChapel | PianoCracked | PianoLullaby
+            | PianoAshPiano | PianoSpindle | OrganSmokeRoom | OrganRockDrive | OrganChapelStack
+            | OrganBrokenStack | OrganFifthStack | OrganDeepStack | OrganGlassStack
+            | OrganTapeStack | OrganReedStack | OrganMemphis | OrganIronStack
+            | OrganHollowStack | OrganVelvetStack | OrganFrostStack | OrganSaltStack
+            | OrganCavernStack | OrganCarnival | OrganChoralStack | OrganEmberStack
+            | OrganLastRites | FmTineBark | FmTineGlass | FmTineWool | FmTineBloom
+            | FmTineChime | FmTineFrost | FmTineAmber | FmTineVelvet | FmTineBite | FmTineHalo
+            | FmTineSmoke | FmTineIvory | FmTineCopper | FmTineWax | FmTineRain | FmTineSpark
+            | FmTineDusk | FmTineSilk | FmTineHammer | FmTineLantern | FmTinePearl
+            | FmTineCocoa | FmTineChoir | FmTineIron | FmTineSugar | FmTineTremor | FmTineOpal
+            | FmTineNectar | FmCrystalRain | FmCrystalColumn | FmCrystalShelf | FmCrystalDust
+            | FmCrystalVein | FmCrystalFrost | FmCrystalSpire | FmCrystalLace | FmCrystalBloom
+            | FmCrystalShard | FmCrystalWing | FmCrystalPool | FmCrystalMist | FmCrystalThread
+            | FmCrystalGrain | FmCrystalFern | FmCrystalComb | FmCrystalFiligree
+            | FmCrystalNova | FmCrystalDrift | FmCrystalSheen | FmCrystalHalo | FmCrystalSalt
+            | FmCrystalEmber | FmWireQuill | FmGlassQuill | FmBrassQuill | FmInkQuill
+            | FmCourtQuill | FmSteelQuill | FmLacquerQuill | FmBoneQuill | FmReedQuill
+            | FmChromeQuill | FmAshQuill | FmWaxQuill | FmAmberQuill | FmOnyxQuill
+            | FmFeatherQuill | FmSlateQuill | FmClayQuill | FmIronQuill | FmPearlQuill
+            | FmRosinQuill | FmCedarQuill | FmTinQuill | TxTapeBloom | TxWowAndFlutter
+            | TxSpooledTine | TxReelKeys | TxOxideKeys | TxWarpedTine | TxHissKeys
+            | TxCreasedKeys | TxSlowTine | TxBleachedKeys | TxMuffledTine | TxFadedKeys
+            | TxScorchedTine | TxDampKeys | TxSmearedTine | TxLoungeTine | TxDrenchedKeys
+            | TxCharredTine | TxSepiaKeys | TxWornTine | TxSaltedKeys | TxLoFiTine
+            | TxDriftedKeys | TxAshenTine | TxVinylUpright | TxDustedGrand | TxAtticPiano
+            | TxSootPiano | TxCrackleUpright | TxCellarPiano | TxLintPiano | TxPollenPiano
+            | TxChalkUpright | TxGritGrand | TxSepiaGrand | TxPowderPiano | TxMothballUpright
+            | TxSandPiano | TxCobwebGrand | TxAshUpright | TxDampGrand | TxFadedUpright
+            | TxStaticPiano | TxHollowGrand | TxRainPiano | TxGrainPiano | TxMutedGrand
+            | TxWaxCylinder | TxRubblePiano | TxSmokeGrand | WvBassZither | WvDampedZither
+            | WvFeltHammer | WvWoodHammer | WvBoardZither | WvStruckLongString
+            | WvTrapezoidStrings | WvPlectrumZither | WvHammerZither | WvSoftHammer
+            | WvCourseStrings | WvHarpZither | WvStruckZither | WvIronHammer | WvRingZither
+            | WvChorusZither | WvBrassHammer | WvDeepHammer | WvSteelHammer | WvBrightZither
+            | WvTrebleZither | WvTackHammer | WvGlassHammer | WvAncientZither | WvDroneBellows
+            | WvRoomBellows | WvBassBellows | WvVeiledBellows | WvWheezeReed | WvSingingBellows
+            | WvButtonBellows | WvSoftBellows | WvBellowsReed | WvNasalBellows | WvHandBellows
+            | WvFifthBellows | WvMouthReed | WvOctaveBellows | WvMusetteBellows | WvSlowBellows
+            | WvTrebleBellows | WvHardBellows | WvBrightBellows | WvGlassBellows => Family::Keys,
+            StringsDread
+            | StringsSepulchre
+            | StringsHollowStrings
+            | StringsRazor
+            | StringsWidow
+            | StringsGrave
+            | StringsFrostStrings
+            | StringsAshenStrings
+            | StringsIronStrings
+            | StringsVeil
+            | StringsTremor
+            | StringsPonticello
+            | StringsNocturne
+            | StringsSaltStrings
+            | StringsCrypt
+            | StringsGauzeStrings
+            | StringsBrassed
+            | StringsGlassBow
+            | StringsMourning
+            | StringsSpiderSilk
+            | StringsCinder
+            | StringsHalo
+            | StringsUnderStrings
+            | StringsShiverStrings
+            | StringsPlaintive
+            | StringsBrineStrings
+            | StringsCanticle
+            | StringsWinterStrings
+            | StringsBlackWater
+            | StringsFilamentStrings
+            | BrassNeonSection
+            | BrassIronSection
+            | BrassGlassSection
+            | BrassLowSection
+            | BrassStabSection
+            | BrassSwellSection
+            | BrassSaltSection
+            | BrassMuteSection
+            | WindFluteSyn
+            | WindPanSyn
+            | WindReedSyn
+            | WindOcarinaSyn
+            | WindBreathSyn
+            | WindHollowPipe
+            | WindFrostPipe
+            | WindDeepPipe
+            | WindCryPipe
+            | WindEmberPipe
+            | BrassCopperSection
+            | BrassShadowSection
+            | BrassRazorSection
+            | BrassChoralSection
+            | FmStackHorn
+            | FmGlassHorn
+            | FmBronzeHorn
+            | FmSolarHorn
+            | FmRidgeHorn
+            | FmFoilHorn
+            | FmSteelHorn
+            | FmEmberHorn
+            | FmVaporHorn
+            | FmLanternHorn
+            | FmChromeHorn
+            | FmSlateHorn
+            | FmDawnHorn
+            | FmIronHorn
+            | FmQuartzHorn
+            | FmPillarHorn
+            | FmChoirHorn
+            | FmFrostHorn
+            | FmCopperHorn
+            | FmDuskHorn
+            | FmTowerHorn
+            | FmBeamHorn
+            | FmGlassWhistle
+            | FmTinWhistle
+            | FmVaporWhistle
+            | FmReedWhistle
+            | FmFrostWhistle
+            | FmEmberWhistle
+            | FmSilverWhistle
+            | FmIvoryWhistle
+            | FmKettleWhistle
+            | FmWillowWhistle
+            | FmCobaltWhistle
+            | FmLarkWhistle
+            | FmOpalWhistle
+            | FmDawnWhistle
+            | FmBoneWhistle
+            | FmCedarWhistle
+            | FmAmberWhistle
+            | FmSteamWhistle
+            | FmQuartzWhistle
+            | FmFernWhistle
+            | TxSwellEnsemble
+            | TxRisingViolas
+            | TxBreathingCellos
+            | TxSlowBows
+            | TxTapeEnsemble
+            | TxGreyViolins
+            | TxSighingSection
+            | TxDustEnsemble
+            | TxBowedFog
+            | TxLowSwell
+            | TxAtticViolins
+            | TxFrayedSection
+            | TxWinterBows
+            | TxGhostViolas
+            | TxVaultEnsemble
+            | TxSiltStrings
+            | TxColdBows
+            | TxWeatheredSection
+            | TxTrembleEnsemble
+            | TxMutedCellos
+            | TxEmberViolins
+            | TxFadingSection
+            | TxHymnEnsemble
+            | TxSmokeViolas
+            | TxDrownedBows
+            | TxElegyStrings
+            | TxAirColumn
+            | TxReedWhisper
+            | TxBellowsPipe
+            | TxBambooBreath
+            | TxBoneFlute
+            | TxCrackedWhistle
+            | TxWindOrgan
+            | TxStoneFlute
+            | TxDraughtPipe
+            | TxClayOcarina
+            | TxChapelPipe
+            | TxDustFlute
+            | TxReedBank
+            | TxBreathOrgan
+            | TxHollowWhistle
+            | TxColdPipe
+            | TxMarshFlute
+            | TxPaperPipe
+            | TxAshFlute
+            | TxLongBellows
+            | TxWheezePipe
+            | TxSeaWhistle
+            | WvDroneFiddle
+            | WvBassFiddle
+            | WvVeiledFiddle
+            | WvGourdFiddle
+            | WvSlowBow
+            | WvTwoStringBow
+            | WvSoftBow
+            | WvSpikeFiddle
+            | WvKeyedFiddle
+            | WvBoxFiddle
+            | WvSingingBow
+            | WvFolkFiddle
+            | WvRosinBow
+            | WvKneeFiddle
+            | WvNasalFiddle
+            | WvHardBow
+            | WvChorusFiddle
+            | WvHairBow
+            | WvSoloFiddle
+            | WvBrightFiddle
+            | WvWailFiddle
+            | WvTrebleFiddle
+            | WvReedFiddle
+            | WvGlassFiddle
+            | WvClayFlute
+            | WvBassFlute
+            | WvCaneFlute
+            | WvWoodFlute
+            | WvRimBlownFlute
+            | WvAltoFlute
+            | WvNotchedFlute
+            | WvVesselFlute
+            | WvEndBlownFlute
+            | WvDoubleFlute
+            | WvBambooFlute
+            | WvOctaveFlute
+            | WvSideBlownFlute
+            | WvOverblownFlute
+            | WvBoneFlute
+            | WvSlowAirFlute
+            | WvBreathFlute
+            | WvTremblingFlute
+            | WvMetalFlute
+            | WvPanPipes
+            | WvWhistleFlute
+            | WvHollowFlute
+            | WvPiccoloFlute
+            | WvGlassFlute
+            | WvSoftFlute
+            | WvReedlessFlute
+            | WvDroneReed
+            | WvBassReed
+            | WvVeiledReed
+            | WvSlowReed
+            | WvBagDrone
+            | WvHollowReed
+            | WvCylindricalReed
+            | WvSoftReed
+            | WvReedPipe
+            | WvWoodReed
+            | WvDoubleReedPipe
+            | WvSingingReed
+            | WvBuzzReed
+            | WvFifthReed
+            | WvConicalReed
+            | WvOctaveReed
+            | WvNasalReed
+            | WvSpitReed
+            | WvHardReed
+            | WvTrembleReed
+            | WvTrebleReed
+            | WvPipeChanter
+            | WvBrightReed
+            | WvGlassReed => Family::Orchestral,
+            MalletGlassBar | MalletIronBar | MalletWoodBar | MalletCrystalBar | MalletBoneBar
+            | MalletChimeBar | MalletThumbBar | MalletSteelDrumSyn | MalletTubeBar
+            | MalletFrostBar | MalletDustBar | MalletPorcelainBar | MalletCoffinBell
+            | MalletHaloBell | MalletTarBar | MalletShardBar | MalletTempleBar | MalletSaltBar
+            | MalletMoonBar | MalletRustBar | MalletHollowBar | MalletVelvetBar
+            | MalletSpindleBar | MalletEmberBar | MalletCavernBar | MalletFilamentBar
+            | FmGlassBell | FmIronBell | FmTempleBell | FmIceBell | FmBronzeBell | FmVaporBell
+            | FmCloudBell | FmStarBell | FmCinderBell | FmTinBell | FmMercuryBell
+            | FmQuartzBell | FmSilverBell | FmRustBell | FmChapelBell | FmTundraBell
+            | FmNickelBell | FmPagodaBell | FmMossBell | FmDawnBell | FmCometBell | FmLotusBell
+            | FmOnyxBell | FmSableBell | FmBeaconBell | FmCobaltBell | FmThistleBell
+            | FmAshBell | FmIronGong | FmBronzeGong | FmSheetGong | FmAnvilGong | FmTempleGong
+            | FmRustGong | FmStormGong | FmVoidGong | FmSlateGong | FmKilnGong | FmCauldronGong
+            | FmMeteorGong | FmRidgeGong | FmAshGong | FmCobaltGong | FmBasaltGong
+            | FmThunderGong | FmHarborGong | FmFoundryGong | FmChasmGong | FmLatticeGong
+            | FmEmberGong | FmClapperChime | FmRivetChime | FmFoilChime | FmNailChime
+            | FmCoinChime | FmPipeChime | FmSpringChime | FmCogChime | FmLadleChime
+            | FmBracketChime | FmGirderChime | FmShackleChime | FmBoltChime | FmPanChime
+            | FmTongChime | FmHingeChime | FmChiselChime | FmPulleyChime | FmGrateChime
+            | FmRailChime | TxBowedPlate | TxSingingRail | TxBowedSaw | TxSteelBow
+            | TxBowedGirder | TxWhiningWire | TxBowedBell | TxIronBow | TxBowedSpring
+            | TxSheetMetal | TxBowedAnvil | TxZincBow | TxBowedPipe | TxCopperBow
+            | TxBowedChain | TxGlassHarmonica | TxBowedBeam | TxTinBow | TxBowedCoil
+            | TxBrassBow | TxBowedShard | TxLeadBow | TxWoundMusicBox | TxBrokenCarousel
+            | TxToyGlockenspiel | TxSlippingCylinder | TxRustyChime | TxNurseryBell
+            | TxClockworkBells | TxTinCeleste | TxDroppedXylophone | TxWonkyToyPiano
+            | TxDollHouseBells | TxBentGlockenspiel | TxFairgroundChime | TxStickyMusicBox
+            | TxWindUpToy | TxChippedCeleste | TxCrackedToybox | TxFadedCarousel | TxTiredChime
+            | TxLullabyBox | TxLooseCogBells | TxAtticMusicBox | WvDeepBowl | WvIronBody
+            | WvSingingBowl | WvBrassBody | WvBowedBowl | WvCopperBody | WvBowedBronze
+            | WvSilverBody | WvMetalBowl | WvBowedPlate | WvStruckBronze | WvMetalHarp
+            | WvMetalTongue | WvStruckTube | WvSteelPlate | WvBowedTube | WvBellMetal
+            | WvGlassMetal | WvTunedBronze | WvTempleBowl | WvHandBell | WvThinPlate
+            | WvSmallBell | WvBrightBell => Family::Mallet,
+            PadCathedralAir | PadTapeChoir | PadGlacier | PadUndertowPad | PadEmberField
+            | PadStarfall | PadIronVeil | PadSaltMarsh | PadHymnal | PadFrostBloom
+            | PadWidowsWalk | PadCopperSky | PadDrownedBells | PadNightGauze | PadSolarWind
+            | PadTarPit | PadPaleChoir | PadWireField | PadMothlight | PadDeepChapel
+            | PadSilverRain | PadAshfall | PadGlassSea | PadOldFilm | PadHollowVault
+            | PadAuroraPad | PadBruise | PadFeltRoom | PadThoriumPad | PadLastLight
+            | FmGlassAura | FmSolarAura | FmFrostAura | FmNeonAura | FmIvoryAura | FmCirrusAura
+            | FmVaporAura | FmSilverAura | FmLanternAura | FmChapelAura | FmOpalAura
+            | FmAmberAura | FmCobaltAura | FmZephyrAura | FmTundraAura | FmMeadowAura
+            | FmEmberAura | FmCathedralAura | FmLatticeAura | FmHaloAura | FmDawnAura
+            | FmPollenAura | FmMarbleAura | FmZenithAura | FmCinderAura | FmWillowAura
+            | TxShimmerBed | TxGrainCloud | TxDustShimmer | TxFrozenCloud | TxParticlePad
+            | TxSnowfieldPad | TxHaloCloud | TxPollenCloud | TxGlassMist | TxSilverDust
+            | TxSiftedPad | TxStutterCloud | TxAshCloud | TxSpunGlass | TxVapourPad
+            | TxCinderCloud | TxMicaPad | TxFilamentCloud | TxChalkMist | TxStaticBloom
+            | TxFrayedHalo | TxSleetPad | TxEmberMist | TxQuartzCloud | TxDriftBloom
+            | TxSaltShimmer | TxSunkenPad | TxDeepWater | TxFloodedRoom | TxHullSong
+            | TxDrownedBell | TxKelpPad | TxUndertowChord | TxSiltPad | TxLagoonPad
+            | TxTidePool | TxBrinePad | TxSonarTone | TxDivingBell | TxReefPad | TxTrenchPad
+            | TxWetGlass | TxCurrentPad | TxBathysphere | TxMuddyWater | TxSinkingChoir
+            | TxEstuaryPad | TxFathomTone | TxSlowBloom | TxDriftBed | TxLongWave | TxTideBed
+            | TxBreathingBed | TxHarmonicFog | TxCreepingChord | TxGlacialBed | TxTurningBed
+            | TxPatientChord | TxSlowCathedral | TxEveningBed | TxRollingBed | TxWideningChord
+            | TxDuskBed | TxSedimentBed | TxUnfoldingChord | TxAshBed | TxDeepBed | TxHollowBed
+            | TxEmberBed | TxLastWarmth | WvLowVoiceBow | WvChoirLute | WvWhisperLute
+            | WvVoiceBow | WvSungLute | WvVoiceFlute | WvVowelLute | WvVoiceLute | WvSungFlute
+            | WvVoiceReed | WvSungReed | WvVoiceZither | WvChoirReed | WvChoirBow | WvVoiceBell
+            | WvSungBell | WvVoiceBellows | WvVoiceBowl | WvWhisperFlute | WvHighVoiceBell => {
+                Family::Pad
+            }
+            VoxHymn | VoxChopSyn | VoxGlassVoice | VoxDeepThroat | VoxWhisperSyn | VoxAngel
+            | VoxIronVoice | VoxOwl | VoxMonk | VoxShrill | VoxTapeVoice | VoxHollowVoice
+            | VoxChildVoice | VoxSaltVoice | VoxCavernVoice | VoxWireVoice | VoxEmberVoice
+            | VoxSirenVoice | FmGlassChoir | FmVaporChoir | FmFormantChoir | FmBellChoir
+            | FmFrostChoir | FmEmberChoir | FmSilverChoir | FmLanternChoir | FmHollowChoir
+            | FmAmberChoir | FmCloudChoir | FmIronChoir | FmAlabasterChoir | FmChapelChoir
+            | FmTundraChoir | FmDawnChoir | FmNectarChoir | FmOnyxChoir | FmSolarChoir
+            | FmMarbleChoir | FmWillowChoir | FmCinderChoir | TxBreathChoir | TxDistantChapel
+            | TxSighingChoir | TxDustyChorus | TxAirlessChoir | TxHollowChorus | TxWaxChoir
+            | TxStoneChorus | TxFrostChoir | TxVowelCloud | TxMuffledChoir | TxAshenChorus
+            | TxGrainChoir | TxCloisterVoices | TxFadingChorus | TxReverentHum | TxSiltChoir
+            | TxWindChorus | TxLowCantor | TxBruisedChoir | TxTapeChorus | TxEmberChoir
+            | TxDrownedChorus | TxVellumVoices | WvHummingVoice | WvBassVoice | WvBaritoneVoice
+            | WvChestVoice | WvOpenThroat | WvTenorVoice | WvAltoVoice | WvCrooner
+            | WvMezzoVoice | WvLamentVoice | WvNasalVoice | WvCantorVoice | WvBeltedVoice
+            | WvCountertenor | WvReedyVoice | WvVelvetVoice | WvSmokedVoice | WvRoundedVoice
+            | WvBrightVoice | WvCrackedVoice | WvSopranoVoice | WvClearVoice | WvHeadVoice
+            | WvBoyTreble | WvFalsetto | WvThinVoice | WvDroneChoir | WvMonkChoir | WvDarkChoir
+            | WvMensChoir | WvChantEnsemble | WvHymnChoir | WvMixedChoir | WvWarmChorus
+            | WvChamberChoir | WvCloseChorus | WvWomensChoir | WvFolkChorus | WvGospelChoir
+            | WvVeiledChoir | WvOpenChorus | WvRoomChoir | WvSoftChoir | WvWideChoir
+            | WvBoyChoir | WvNarrowChoir | WvAiryChoir | WvBrightChorus | WvAncientChoir
+            | WvGlassChoir | WvMurmurVoice | WvThroatWhisper | WvHushVoice | WvLowMurmur
+            | WvSighVoice | WvHollowWhisper | WvCloseWhisper | WvBreathyAlto | WvSpokenTone
+            | WvSpokenLow | WvBreathTone | WvAiryConsonant | WvSecretVoice | WvSoftAspiration
+            | WvAspirateVoice | WvBreathyTreble | WvExhaleVoice | WvWindWhisper
+            | WvGhostWhisper | WvPaperWhisper | WvVowelOo | WvLowVowel | WvVowelOh | WvVowelAh
+            | WvReedVowel | WvVowelUh | WvDoubledVowel | WvFormantPad | WvFifthVowel
+            | WvClosedFormant | WvTalkTone | WvNasalFormant | WvFourthVowel | WvVowelEh
+            | WvOpenFormant | WvOctaveVowel | WvBandedVoice | WvFormantLead | WvTwinFormant
+            | WvWoodVowel | WvSmokeVowel | WvVowelEe | WvHighVowel | WvGlassVowel => Family::Vocal,
             GrandPiano => Family::Keys,
             DarkStrings => Family::Orchestral,
             DarkPad => Family::Pad,
@@ -1042,6 +5725,19 @@ impl Instrument {
             WarmPad | StringPad | ChoirPad | GlassPad | Strings | Choir => (2.5, 2.0),
             _ => (1.2, 1.3),
         }
+    }
+
+    /// Which shipped collection this instrument is in.
+    ///
+    /// ⚠ **Derived from the roster, never a second list.** Each expansion pack's
+    /// table names its own collection on every row, so this reads the answer
+    /// rather than deciding it — and `every_row_is_on_the_shelf_its_file_names` is
+    /// what stops a row copy-pasted between packs claiming the wrong one.
+    ///
+    /// ⚠ **Not in a roster means Factory**, which is the honest default: the 248
+    /// that shipped before 2026-09-04 have no roster row and never will.
+    pub fn collection(&self) -> Collection {
+        super::expansion::spec(*self).map_or(Collection::Factory, |spec| spec.collection)
     }
 }
 
@@ -1125,6 +5821,69 @@ impl Family {
             Family::Percussion => "Percussion",
             Family::Rhythmic => "Rhythmic",
             Family::Fx => "FX",
+        }
+    }
+}
+
+/// Which shipped collection an instrument belongs to.
+///
+/// ⛔ Mike, 2026-09-04: *"put them as 'Factory Expansion' instead of in the
+/// 'Instruments'"*. The browser groups by this **first** and by [`Family`] inside
+/// it, so 1,400 new rows arrive as four shelves rather than making every folder a
+/// producer already knows six times longer than they remember it.
+///
+/// ▶ **Why an enum and not a string.** He also said *"i will create more packs
+/// that i can sell for like $19.99 with more expansions"*, so there will be more
+/// than five. A variant per collection keeps every reader of it total — a pack that
+/// forgets to name itself does not compile — and adding one is a line.
+///
+/// ⚠ **It carries no entitlement, and must not grow one.** Whether a producer has
+/// *bought* a pack is a licensing question; this is a taxonomy. Folding them
+/// together would make the folder tree depend on a purchase check, and the folder
+/// tree is drawn before anything knows what was bought.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Collection {
+    /// Everything the product shipped with before 2026-09-04. 248 instruments.
+    Factory,
+    /// Subtractive analog hardware — ladder basses, monosynth leads, trap subs
+    /// and plucks, tine keys, neuro and reese basses, weird pianos, dark strings.
+    Expansion,
+    /// FM, phase-modulation-adjacent and early-digital character — operator
+    /// stacks, glass and struck metal, sync leads, bright inharmonic bells.
+    Expansion2,
+    /// Texture, tape, dust and cinematic dread — slow, noisy, dark, drifting.
+    Expansion3,
+    /// Voice, world-adjacent plucked and blown bodies, and the two registers
+    /// nothing else uses: the very bottom and the very top.
+    Expansion4,
+}
+
+impl Collection {
+    pub const ALL: &'static [Collection] = &[
+        Collection::Factory,
+        Collection::Expansion,
+        Collection::Expansion2,
+        Collection::Expansion3,
+        Collection::Expansion4,
+    ];
+
+    /// What the browser calls this shelf.
+    ///
+    /// ⚠ **"Instruments" rather than "Factory"** for the first one, because that
+    /// is what the folder has always been called on screen and renaming it would
+    /// move something a producer already knows where to find.
+    ///
+    /// ⛔ **The numbering is Mike's, 2026-09-04**: *"call them 'Factory Expansion
+    /// 2', 'Factory Expansion 3' and 'Factory Expansion 4'"* — so the first stays
+    /// unnumbered and the rest count up from two. It reads oddly written down and
+    /// correctly on screen, which is the only place it is read.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Collection::Factory => "Instruments",
+            Collection::Expansion => "Factory Expansion",
+            Collection::Expansion2 => "Factory Expansion 2",
+            Collection::Expansion3 => "Factory Expansion 3",
+            Collection::Expansion4 => "Factory Expansion 4",
         }
     }
 }

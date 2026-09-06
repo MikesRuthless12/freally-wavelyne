@@ -10,6 +10,8 @@
     "canvas": "Linha do tempo",
     "colourNumber": "Cor {{number}}",
     "colours": "Cores de faixa",
+    "fit": "Ajustar a música inteira",
+    "follow": "Seguir o cursor de reprodução",
     "hasGenerator": "Esta faixa tem um instrumento.",
     "importAudio": "Importar uma gravação para a faixa selecionada",
     "markerName": "Marcador {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
     "drumGrid": "Clique num passo para colocar um golpe; arraste para preencher uma linha. Uma passada é um desfazer.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
+    "fit": "Afaste o zoom até todo o arranjo caber na tela.",
     "foldersFilter": "Restringe a pasta que você está vendo. Não busca dentro de subpastas.",
     "foldersPick": "Abre um seletor. Só as pastas que você escolher são navegáveis.",
+    "follow": "Rola a visão para manter o cursor à vista durante a reprodução.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
     "marker": "Coloca um marcador nomeado onde está o cursor de reprodução.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Efeitos de áudio",
     "drumPacks": "Packs de bateria",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumentos",
     "midiEffects": "Efeitos MIDI",
     "plugins": "Plug-ins"
@@ -1071,6 +1079,23 @@
     "counter": "Contramelodia",
     "melody": "Melodia",
     "percussion": "Percussão"
+  },
+  "room": {
+    "contacted": "Contatado: {{servers}}",
+    "contactedNone": "Nenhum servidor foi contatado. Seu código carrega apenas o endereço desta rede.",
+    "copied": "Copiado",
+    "copy": "Copiar código",
+    "make": "Criar um código de sala",
+    "password": "Trate isto como uma senha. Ele contém o endereço público do seu computador.",
+    "preparing": "Preparando seu código…",
+    "preparingWhy": "Sua rede ainda está respondendo. Um código criado antes de terminar não consegue conectar.",
+    "problem": {
+      "gathering": "Sua rede não terminou de responder a tempo, então nenhum código foi criado. Um firewall ou rede corporativa pode bloquear isso.",
+      "noOffer": "Sua rede respondeu, mas não produziu nada para colocar em um código.",
+      "noWebrtc": "Esta versão não consegue abrir conexões entre pares, então não é possível criar um código de sala."
+    },
+    "retry": "Tentar de novo",
+    "servers": "Será contatado: {{servers}}"
   },
   "settings": {
     "about": "Sobre",

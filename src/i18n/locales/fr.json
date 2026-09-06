@@ -10,6 +10,8 @@
     "canvas": "Chronologie",
     "colourNumber": "Couleur {{number}}",
     "colours": "Couleurs de piste",
+    "fit": "Afficher tout le morceau",
+    "follow": "Suivre la tête de lecture",
     "hasGenerator": "Cette piste porte un instrument.",
     "importAudio": "Importer un enregistrement sur la piste sélectionnée",
     "markerName": "Repère {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
     "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
+    "fit": "Dézoome jusqu’à ce que tout l’arrangement tienne à l’écran.",
     "foldersFilter": "Restreint le dossier affiché. Ne cherche pas dans les sous-dossiers.",
     "foldersPick": "Ouvre un sélecteur. Seuls les dossiers choisis sont parcourables.",
+    "follow": "Fait défiler la vue pour garder la tête de lecture visible pendant la lecture.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
     "marker": "Place un repère nommé à la position de la tête de lecture.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Effets audio",
     "drumPacks": "Packs de batterie",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instruments",
     "midiEffects": "Effets MIDI",
     "plugins": "Plug-ins"
@@ -1071,6 +1079,23 @@
     "counter": "Contre-chant",
     "melody": "Mélodie",
     "percussion": "Percussions"
+  },
+  "room": {
+    "contacted": "Contacté : {{servers}}",
+    "contactedNone": "Aucun serveur n’a été contacté. Ton code ne porte que l’adresse de ce réseau.",
+    "copied": "Copié",
+    "copy": "Copier le code",
+    "make": "Créer un code de salle",
+    "password": "Traite-le comme un mot de passe. Il contient l’adresse publique de ton ordinateur.",
+    "preparing": "Préparation de ton code…",
+    "preparingWhy": "Ton réseau répond encore. Un code créé avant la fin ne pourra pas se connecter.",
+    "problem": {
+      "gathering": "Ton réseau n’a pas fini de répondre à temps, donc aucun code n’a été créé. Un pare-feu ou un réseau d’entreprise peut bloquer cela.",
+      "noOffer": "Ton réseau a répondu, mais n’a rien produit à mettre dans un code.",
+      "noWebrtc": "Cette version ne peut pas ouvrir de connexions pair à pair, donc aucun code de salle n’est possible."
+    },
+    "retry": "Réessayer",
+    "servers": "Sera contacté : {{servers}}"
   },
   "settings": {
     "about": "À propos",

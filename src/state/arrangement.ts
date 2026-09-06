@@ -18,12 +18,15 @@
  * playhead that lags under exactly the load that makes somebody watch it.
  */
 
+import { create } from 'zustand';
+
 import type { ArrangementClip } from '../bindings/ArrangementClip';
 import type { ArrangementEdit } from '../bindings/ArrangementEdit';
 import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
+import type { TransportReading } from '../lib/meterBridge';
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
 
@@ -49,6 +52,16 @@ export const MIN_PIXELS_PER_TICK = 0.0008;
 
 /** The largest: one tick nearly a pixel wide, which is sample-level editing. */
 export const MAX_PIXELS_PER_TICK = 0.8;
+
+/**
+ * How much room [[zoomToFit]] leaves past the end of the song.
+ *
+ * ⚠ **Four per cent, so the end marker lands INSIDE the canvas.** Fitting
+ * exactly puts it on the last column of pixels, where the ruler's 2 px bar and
+ * its grab triangle are half clipped — and that marker is the one thing a
+ * producer pressed *fit* in order to look at.
+ */
+const FIT_MARGIN = 0.04;
 
 /**
  * How far outside the visible span the clip window is fetched.
@@ -306,6 +319,7 @@ export function zoomAt(factor: number, pointerX: number): void {
   const before = state.pixelsPerTick;
   const after = Math.min(MAX_PIXELS_PER_TICK, Math.max(MIN_PIXELS_PER_TICK, before * factor));
   if (after === before) return;
+  holdFollow();
   // The tick the pointer is over, before and after.
   const tickUnder = state.scrollTicks + pointerX / before;
   const scrollTicks = Math.max(0, tickUnder - pointerX / after);
@@ -315,14 +329,31 @@ export function zoomAt(factor: number, pointerX: number): void {
 
 /** Scrolls the timeline, never past the beginning. */
 export function scrollTicksBy(delta: number): void {
+  holdFollow();
   useArrangement.setState((state) => ({
     scrollTicks: Math.max(0, state.scrollTicks + delta),
   }));
   void reloadClips();
 }
 
-/** Scrolls to an absolute tick. */
+/**
+ * Scrolls to an absolute tick.
+ *
+ * ⛔ **This is the PRODUCER's door, and it hands them the view.** Everything a
+ * producer can do to move the view goes through here or through
+ * [[scrollTicksBy]] — the wheel, the scrollbar's thumb, its arrows, Home, End
+ * and [[zoomToFit]] — and following has to lose to all of them; see
+ * [[holdFollow]]. [[keepPlayheadInView]] moves the view through [[moveViewTo]]
+ * instead, which is the same scroll without the latch: a follow that came back
+ * through this door would suspend itself on its own page and never move again.
+ */
 export function scrollToTick(tick: number): void {
+  holdFollow();
+  moveViewTo(tick);
+}
+
+/** Moves the view, without handing it to the producer. See [[scrollToTick]]. */
+function moveViewTo(tick: number): void {
   useArrangement.setState({ scrollTicks: Math.max(0, tick) });
   void reloadClips();
 }
@@ -366,6 +397,296 @@ export function scrollToStart(): void {
 /** ⛔ **End: the end of the content, at the right-hand edge.** */
 export function scrollToEnd(): void {
   scrollToTick(Math.max(0, contentEndTick() - visibleTickSpan()));
+}
+
+/**
+ * ⛔⛔ **THE WHOLE SONG ON SCREEN, IN ONE PRESS.**
+ *
+ * ▶ Owner's report, 2026-09-05: *"i forgot exactly how to zoom out, but i need
+ * to be able to zoom out farther to see the entire song if it is only 3-5
+ * minutes long, i should not be able to see only a small portion of the entire
+ * track."*
+ *
+ * ## ⛔ The floor was NOT what stopped them, and the arithmetic says so
+ *
+ * A new project is five minutes long (`length::DEFAULT_LENGTH_MINUTES`). At
+ * 960 PPQ and 120 BPM a second is 1 920 ticks, so five minutes is **576 000
+ * ticks**; fitting them across an 800 px canvas needs 800 / 576 000 =
+ * **0.00139** pixels a tick, and [[MIN_PIXELS_PER_TICK]] is **0.0008**. The
+ * floor already shows 1 000 000 ticks — **8.7 minutes** — so a producer who
+ * reached it would have seen the whole song with room to spare.
+ *
+ * ⚠ **And the floor is a memory budget, not an eyesight setting.**
+ * [[reloadClips]] fetches the visible span plus half a screen either way, and
+ * FR-013's project is 200 tracks × 2 000 clips; widening the floor tenfold
+ * makes the clip window the whole project, which is the shape this module's
+ * header names as the mistake the window exists to avoid. ⚠ `barsBetween` also
+ * stops at 4 096 lines, so past about four thousand bars in view the ruler
+ * would simply stop drawing part-way across. Both say leave it alone.
+ *
+ * ## ⛔ What was missing is a way to GET there
+ *
+ * From the opening zoom to the floor is `ln(0.05 / 0.0008) / ln(1.4)` ≈
+ * **twelve presses** of a glyph button, and nothing in the interface says
+ * `Ctrl`+wheel exists. *"i forgot exactly how to zoom out"* is a
+ * discoverability report, and the answer that does not need a remembered
+ * gesture is one control that does the whole job.
+ *
+ * ⚠ **It measures [[contentEndTick]]** — the same `max(lengthTicks,
+ * contentEndTicks)` the canvas draws its end marker at and the scrollbar sizes
+ * its thumb against — so *the whole song* is the real end and not a guess.
+ */
+export function zoomToFit(): void {
+  const end = contentEndTick();
+  // ⚠ No project, or a length of nothing: `canvasWidth / 0` is `Infinity`, and
+  // there is nothing on screen to fit anyway.
+  if (!(end > 0)) return;
+  const want = canvasWidth / (end * (1 + FIT_MARGIN));
+  const pixelsPerTick = Math.min(MAX_PIXELS_PER_TICK, Math.max(MIN_PIXELS_PER_TICK, want));
+  // ⚠ **A producer view gesture, so it hands the view to them** like every
+  // other one. A project longer than the floor can show does not wholly fit,
+  // and following would page straight away from the answer they just asked for.
+  //
+  // ⚠ **It costs nothing in the ordinary case**, and that is the point of the
+  // re-catch being unconditional on the transport: fitting a song whose
+  // playhead is already on screen — which is every fit of a song that fits —
+  // has following back on the next frame, stopped or rolling.
+  holdFollow();
+  useArrangement.setState({ pixelsPerTick, scrollTicks: 0 });
+  void reloadClips();
+}
+
+// ── Following the playhead ──────────────────────────────────────────────────
+
+/**
+ * ⛔⛔ **WHETHER THE VIEW FOLLOWS THE PLAYHEAD.**
+ *
+ * ▶ Owner's report, 2026-09-05: *"there should be a way to enable/disable
+ * following the playahead as it's going through the arrangement view."*
+ *
+ * ⚠ **Its own store rather than a field on `ArrangementStore`.** That one is
+ * declared in `state/seam.ts` and holds what a `SeamState` lands in — the
+ * projection of the model, which `absorb` overwrites wholesale. This is not
+ * part of the project: it is what this producer wants *this window* to do, and
+ * an answer from Rust must not be able to change it.
+ *
+ * ⚠ **On by default**, for the reason `preferences.keyboardOpen` is: a
+ * behaviour that defaults to off is one most producers never find, and every
+ * DAW follows by default. A producer who turns it off means it.
+ *
+ * ⛔ **NOT PERSISTED, and the whole recipe is written down here so nobody has
+ * to rediscover it.** ▶ The adversarial review is right that it *should* be —
+ * a producer who switches this off, works for an hour and quits gets it back on
+ * at the next launch — and it is left undone only because `state/preferences.ts`
+ * belongs to another agent in this working tree, not because it is hard.
+ *
+ * ⚠ **No Rust-side change is needed**, which was the condition: `preferences_write`
+ * takes the whole document as one string and `usePreferences.update` derives what
+ * it writes from `DEFAULTS`, so it is three lines in that module —
+ *
+ * ```ts
+ * readonly followPlayhead: boolean;          // on `Preferences`, beside keyboardOpen
+ * followPlayhead: true,                      // in DEFAULTS
+ * followPlayhead: source.followPlayhead !== false,   // in parsePreferences
+ * ```
+ *
+ * ⚠ **`!== false`, like `keyboardOpen` and unlike `skipSplash`**, because the
+ * safe direction here is *on*: a missing key, a document written by an older
+ * build or a hand-edited `"followPlayhead": "no"` must not silently take a
+ * behaviour away that the producer never switched off.
+ *
+ * ⛔ **And a REAL reader, not a mention.** `preferences.read.test.ts` scans the
+ * source for `\bfollowPlayhead\b`, and neither `useFollowPlayhead` nor
+ * `setFollowPlayhead` matches it — the capital `F` is what saves that gate from
+ * being one that matches its own text. The reader belongs in `Arrangement`: a
+ * mount effect calling `setFollowPlayhead(usePreferences.getState().followPlayhead)`
+ * and `usePreferences.getState().update({ followPlayhead: next })` beside the
+ * toggle's `setFollowPlayhead`.
+ *
+ * ⚠ **`following` is the field to persist and `suspended` is NOT** — the first
+ * is what the producer chose, the second is where they happen to be looking
+ * this minute, and restoring it would open a session with following inert.
+ */
+export interface FollowStore {
+  /** Did the producer ask for the view to follow the playhead? */
+  readonly following: boolean;
+  /**
+   * ⛔ **Is the view theirs for the moment?** See [[holdFollow]].
+   *
+   * ⚠ **Drawn, not hidden.** The toolbar's toggle shows `following &&
+   * !suspended` — *is it following right now* rather than *was the setting
+   * ever switched on* — because a producer who cannot see that following has
+   * stepped aside has no way to tell it from following being broken.
+   */
+  readonly suspended: boolean;
+}
+
+export const useFollowPlayhead = create<FollowStore>(() => ({
+  following: true,
+  suspended: false,
+}));
+
+/**
+ * Turns following on or off — the toolbar's toggle.
+ *
+ * ⛔ **Switching it ON is also the explicit RE-CATCH.** A producer whose view
+ * is held (see [[holdFollow]]) sees an unpressed toggle, and pressing it has to
+ * mean *follow now*, not *set a flag that is already set and change nothing*.
+ */
+export function setFollowPlayhead(following: boolean): void {
+  useFollowPlayhead.setState(following ? { following, suspended: false } : { following });
+}
+
+/**
+ * ⛔⛔ **THE PRODUCER MOVED THE VIEW. IT IS THEIRS UNTIL THE PLAYHEAD COMES
+ * BACK TO IT.**
+ *
+ * ⛔ **A latch, and it replaced a 1 200 ms timer.** ▶ Found by the adversarial
+ * review of the first version: a timed hold does not mean *"following loses to
+ * the producer"*, it means *"the producer's scroll is UNDONE 1.2 seconds
+ * later"* — and undone into a page, because the playhead is off screen
+ * precisely *because* they scrolled away from it. Shift-wheel back to bar 5 to
+ * read a clip name during playback and the view snatched itself to bar 60
+ * before you had finished reading, with no way to look at any other part of the
+ * arrangement while it played except by turning following off altogether.
+ *
+ * ⚠ **What lifts it is the playhead arriving, not a clock.** Live switches
+ * Follow off when the view is moved and Logic asks for a re-locate; this does
+ * both without throwing the setting away. [[keepPlayheadInView]] lifts it on
+ * three things and not one of them is a clock: the playhead arriving back
+ * inside the view the producer chose (a loop wrapping round, a locate, a
+ * rewind); the transport stopping, because holding the view is a *playback*
+ * behaviour and the pass is over; and the toggle, which is the manual way to
+ * say *follow now*.
+ */
+function holdFollow(): void {
+  if (useFollowPlayhead.getState().suspended) return;
+  useFollowPlayhead.setState({ suspended: true });
+}
+
+// ── A pointer gesture in flight ─────────────────────────────────────────────
+
+/**
+ * ⛔⛔ **A SURFACE WHOSE GESTURES ARE MEASURED AGAINST THE SCROLL.**
+ *
+ * ▶ Found by the adversarial review. The first version passed the *timeline
+ * canvas's own* gesture into [[keepPlayheadInView]] as a boolean, and knew
+ * nothing about the ruler beside it — which holds a second, independent gesture
+ * ref for `scrub`, `end`, `loop-start`, `loop-end`, `loop-move` and
+ * `loop-draw`. A follow that paged mid-drag committed `setLoop` — or
+ * `setLength`, the project's own length — a whole screenful from where the
+ * handle was released, and made a ruler scrub run away from the pointer at
+ * gesture rate.
+ *
+ * ⛔ **So it is a union and a registry rather than a parameter, and that is the
+ * point.** A boolean argument can be answered `false` by any caller and still
+ * typecheck, which is exactly how the ruler ended up unguarded; asking the
+ * registry itself means there is no argument left to get wrong. Every surface
+ * whose gestures convert a pointer x through the current scroll belongs in this
+ * union — adding one is a compiler error until it registers.
+ */
+export type GestureSurface = 'timeline' | 'ruler' | 'scrollbar';
+
+const gesturing = new Set<GestureSurface>();
+
+/**
+ * ⛔ **Publishes whether a pointer gesture is in flight on one surface.**
+ *
+ * ⚠ **A set keyed by surface, not a count.** A count leaks: a `pointerdown`
+ * whose `pointerup` never arrives — capture lost, the component unmounted
+ * mid-drag — would leave the number above zero and following dead for the rest
+ * of the session, which is the shape of defect this whole change is about.
+ * Adding a surface twice is the same as adding it once, and the next completed
+ * gesture on that surface clears it whatever happened to the last one.
+ */
+export function setGestureInFlight(surface: GestureSurface, inFlight: boolean): void {
+  if (inFlight) gesturing.add(surface);
+  else gesturing.delete(surface);
+}
+
+/**
+ * ⛔ How far in from the left edge a paged view leaves the playhead.
+ *
+ * ⚠ A little lead rather than flush against the edge, so the bar the playhead
+ * is about to leave is still readable — a page that lands it on column zero
+ * throws away the context of what just played.
+ */
+const FOLLOW_LEAD = 0.08;
+
+/**
+ * ⛔⛔ **KEEPS THE PLAYHEAD IN VIEW — AND DOES NOT FIGHT FOR IT.**
+ *
+ * Called from the arrangement canvas's frame loop with the position the engine
+ * published, which is the only thing that knows where the playhead actually
+ * reached (see `state/meters.ts`; it is never interpolated).
+ *
+ * ⛔ **It PAGES, it does not chase.** While the playhead is anywhere on screen
+ * this does *nothing at all*. That is what makes it liveable: a chase that
+ * re-centred every frame would slide the arrangement under a producer trying to
+ * read it, and it would fight every small scroll they made. Only when the
+ * playhead leaves the view does the view jump, once, to put it near the left
+ * edge — which is what Live and Logic do and what a producer expects.
+ *
+ * ⛔ **Four separate ways it declines**, and each of them is a defect if it is
+ * missing: a pointer gesture is in flight on **any** surface whose gestures are
+ * measured against the scroll; the producer turned it off; they moved the view
+ * themselves and the playhead has not come back to it; or the transport is not
+ * rolling.
+ *
+ * ⛔ **It takes no `busy` argument, deliberately** — see [[GestureSurface]].
+ * The first version did, the ruler never passed one, and a boolean a caller can
+ * answer `false` to is not a guard.
+ */
+export function keepPlayheadInView(playhead: TransportReading | null): void {
+  // ⛔ **A gesture in flight beats everything below.** A clip drag, a marquee,
+  // a blade stroke, a pencil span, a ruler scrub, a loop handle, the end
+  // marker: every one of them is measured in pixels against the *current*
+  // scroll, so moving the view underneath one lands it somewhere the producer
+  // never drew it. ⚠ Before the re-catch too — a gesture is not the producer
+  // asking to be caught up with.
+  if (gesturing.size > 0) return;
+
+  const follow = useFollowPlayhead.getState();
+  if (!follow.following) return;
+
+  // ▶ *"as it's going through the arrangement view"* — a stopped playhead is
+  // not going anywhere, and a view that jumped to it would move while nobody
+  // asked for anything. ⚠ A count-in is not rolling either: the transport has
+  // not started and the position is wherever the producer left it.
+  //
+  // ⛔⛔ **AND THE LATCH DOES NOT SURVIVE A STOPPED TRANSPORT.** Holding the
+  // view is a *playback* behaviour: it exists so that following cannot take the
+  // view back off somebody while the song runs past them. Nothing is running
+  // here, so there is nothing to lose to — and without this a producer who
+  // scrolled, or pressed *fit*, with the transport stopped would see the toggle
+  // unlit and get no following on the next press of Play, which is not what any
+  // DAW does. ⚠ Stop clears it too, and that is right: the pass is over.
+  if (playhead === null || (playhead.state !== 'playing' && playhead.state !== 'recording')) {
+    if (follow.suspended) useFollowPlayhead.setState({ suspended: false });
+    return;
+  }
+
+  const span = visibleTickSpan();
+  if (!(span > 0)) return;
+  const tick = playhead.position / SUBTICKS_PER_TICK;
+  const from = useArrangement.getState().scrollTicks;
+  const onScreen = tick >= from && tick < from + span;
+
+  // ⛔⛔ **THE RE-CATCH.** While the view is theirs, this does exactly one
+  // thing: notice that the playhead has come back to where they are looking and
+  // hand following back — a loop wrapping round, a locate, a rewind. It never
+  // moves the view to make that happen, which is the whole difference between
+  // this and the 1 200 ms timer it replaced.
+  if (follow.suspended) {
+    if (onScreen) useFollowPlayhead.setState({ suspended: false });
+    return;
+  }
+
+  // ⛔ **On screen: nothing happens.** See the note above.
+  if (onScreen) return;
+  // ⚠ `moveViewTo`, not `scrollToTick`: this is not the producer scrolling, so
+  // it must not hand itself the view and suspend on its own page.
+  moveViewTo(Math.max(0, tick - span * FOLLOW_LEAD));
 }
 
 /** Scrolls the track list. */
@@ -563,6 +884,13 @@ export async function locateTick(tick: number): Promise<void> {
 export function resetArrangementForTest(): void {
   asked.clear();
   canvasWidth = 1200;
+  // ⚠ **The follow, its latch and any gesture still registered.** A case that
+  // scrolled would otherwise leave the next one with the view held, and a case
+  // that pressed a pointer down without releasing it would leave following dead
+  // for every case after it in the file — a failure that depends on the order
+  // the runner picks, which is the worst kind to chase.
+  gesturing.clear();
+  useFollowPlayhead.setState({ following: true, suspended: false });
   useArrangement.setState({
     view: undefined,
     clips: [],

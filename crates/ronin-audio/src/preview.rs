@@ -125,8 +125,46 @@ impl Preview {
         self.playing.store(true, Ordering::Release);
     }
 
-    /// Start, from wherever the playhead is.
+    /// ⛔⛔ **PLAY THE SOUND** — from where the playhead is, or from the start
+    /// if the playhead has nothing left in front of it.
+    ///
+    /// ▶ Owner report, 2026-09-05: *"the play button below the 'File Explorer'
+    /// should do the same thing as the 'Play Button' inside of the file
+    /// explorer, they should not differ because right now pressing the play
+    /// button below the 'File Explorer' doesn't work right."*
+    ///
+    /// ⛔ **They differed because only one of them was a play.** The ▶ on a
+    /// browser row calls `preview_device`, which renders a buffer and hands it
+    /// to [`Self::load`] — and `load` rewinds. The ▶ under the panel called this,
+    /// which set a flag and nothing else. So after a clip had played through,
+    /// `position` was sitting at `available`, [`Self::mix`] took its
+    /// `position >= available` exit on the very first block, and the button did
+    /// **nothing at all** — with no refusal, because nothing had refused.
+    ///
+    /// ⚠ **Rewinding at the end is what every transport does**, and it is the
+    /// difference between "resume" and "play": a producer pressing ▶ on a sound
+    /// that has finished is asking to hear it, not asking to continue from a
+    /// position with no audio after it.
+    ///
+    /// ⛔ **It must NOT rewind mid-clip.** Pause-then-play has to carry on from
+    /// where it paused — that is the whole reason pause and stop are two
+    /// controls here, and rewinding on every play would silently merge them.
+    /// ▶ So the rewind is conditional on being AT the end, not on being stopped.
+    ///
+    /// ⚠ **`>=`, and it is not defensive.** `mix` clamps with
+    /// `position.min(available)`, so the end is exactly `available` — but a
+    /// `load` racing a `mix` can leave a position beyond a shorter new buffer,
+    /// and that must rewind rather than wedge.
+    ///
+    /// ⚠ **Reverse needs no arm of its own.** `position` counts forward in both
+    /// directions and `mix` mirrors it when reading — so "ran off the end" is
+    /// one condition, and a reversed clip that has played back to its start is
+    /// at `available` here too.
     pub fn play(&self) {
+        let frames = self.frames.load(Ordering::Acquire);
+        if frames > 0 && self.position.load(Ordering::Acquire) >= frames {
+            self.position.store(0, Ordering::Release);
+        }
         self.playing.store(true, Ordering::Release);
     }
 

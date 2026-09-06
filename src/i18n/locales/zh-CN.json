@@ -10,6 +10,8 @@
     "canvas": "时间线",
     "colourNumber": "颜色 {{number}}",
     "colours": "轨道颜色",
+    "fit": "适应整首歌",
+    "follow": "跟随播放头",
     "hasGenerator": "此轨道上有一个乐器。",
     "importAudio": "将录音导入所选轨道",
     "markerName": "标记 {{number}}",
@@ -837,8 +839,10 @@
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
     "drumGrid": "点击步进放置一击；横向拖动可填满整行。一次划动就是一次撤销。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
+    "fit": "缩小直到整个编排都在屏幕上。",
     "foldersFilter": "缩小你正在查看的文件夹。不会搜索子文件夹。",
     "foldersPick": "打开文件夹选择器。只能浏览你选择的文件夹。",
+    "follow": "播放时滚动视图，使播放头保持可见。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
     "marker": "在播放头所在位置放置一个具名标记。",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "音频效果",
     "drumPacks": "鼓组包",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "乐器",
     "midiEffects": "MIDI 效果",
     "plugins": "插件"
@@ -1071,6 +1079,23 @@
     "counter": "副旋律",
     "melody": "主旋律",
     "percussion": "打击乐"
+  },
+  "room": {
+    "contacted": "已联系：{{servers}}",
+    "contactedNone": "没有联系任何服务器。你的房间码只包含本网络的地址。",
+    "copied": "已复制",
+    "copy": "复制房间码",
+    "make": "创建房间码",
+    "password": "请把它当作密码。它包含你电脑的公网地址。",
+    "preparing": "正在准备你的房间码…",
+    "preparingWhy": "你的网络还在应答。在完成之前生成的房间码无法连接。",
+    "problem": {
+      "gathering": "你的网络未能及时应答，因此没有生成房间码。防火墙或公司网络可能会阻止它。",
+      "noOffer": "你的网络已应答，但没有产生可放入房间码的内容。",
+      "noWebrtc": "此版本无法建立点对点连接，因此无法生成房间码。"
+    },
+    "retry": "重试",
+    "servers": "将联系：{{servers}}"
   },
   "settings": {
     "about": "关于",

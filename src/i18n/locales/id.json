@@ -10,6 +10,8 @@
     "canvas": "Linimasa",
     "colourNumber": "Warna {{number}}",
     "colours": "Warna trek",
+    "fit": "Muat seluruh lagu",
+    "follow": "Ikuti kepala pemutar",
     "hasGenerator": "Trek ini memiliki instrumen.",
     "importAudio": "Impor rekaman ke trek terpilih",
     "markerName": "Penanda {{number}}",
@@ -837,8 +839,10 @@
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
+    "fit": "Perkecil sampai seluruh aransemen muat di layar.",
     "foldersFilter": "Mempersempit folder yang kamu lihat. Tidak mencari ke subfolder.",
     "foldersPick": "Membuka pemilih folder. Hanya folder pilihanmu yang bisa dijelajahi.",
+    "follow": "Menggulir tampilan agar kepala pemutar tetap terlihat saat diputar.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
     "marker": "Letakkan penanda bernama di posisi playhead.",
@@ -963,6 +967,10 @@
   "places": {
     "audioEffects": "Efek Audio",
     "drumPacks": "Paket drum",
+    "expansion": "Factory Expansion",
+    "expansion2": "Factory Expansion 2",
+    "expansion3": "Factory Expansion 3",
+    "expansion4": "Factory Expansion 4",
     "instruments": "Instrumen",
     "midiEffects": "Efek MIDI",
     "plugins": "Plugin"
@@ -1071,6 +1079,23 @@
     "counter": "Kontramelodi",
     "melody": "Melodi",
     "percussion": "Perkusi"
+  },
+  "room": {
+    "contacted": "Dihubungi: {{servers}}",
+    "contactedNone": "Tidak ada server yang dihubungi. Kodemu hanya membawa alamat jaringan ini.",
+    "copied": "Tersalin",
+    "copy": "Salin kode",
+    "make": "Buat kode ruang",
+    "password": "Perlakukan ini seperti kata sandi. Kode ini memuat alamat publik komputermu.",
+    "preparing": "Menyiapkan kodemu…",
+    "preparingWhy": "Jaringanmu masih menjawab. Kode yang dibuat sebelum selesai tidak bisa terhubung.",
+    "problem": {
+      "gathering": "Jaringanmu tidak selesai menjawab tepat waktu, jadi tidak ada kode yang dibuat. Firewall atau jaringan kantor bisa memblokirnya.",
+      "noOffer": "Jaringanmu menjawab, tetapi tidak menghasilkan apa pun untuk dimasukkan ke dalam kode.",
+      "noWebrtc": "Versi ini tidak dapat membuka koneksi antar-rekan, jadi kode ruang tidak bisa dibuat."
+    },
+    "retry": "Coba lagi",
+    "servers": "Akan dihubungi: {{servers}}"
   },
   "settings": {
     "about": "Tentang",

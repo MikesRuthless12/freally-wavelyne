@@ -89,6 +89,22 @@
 
 pub mod articulation;
 pub mod engine_map;
+/// ⛔⛔ **THE FACTORY EXPANSIONS — 1,400 pitchable instruments as data.**
+///
+/// ▶ Owner instruction, 2026-09-05: *"you need to get the factory expansions
+/// from 'Freally MIDI Master' so i can test them in my DAW (Freally Ronin)"*,
+/// of *"those are Factory Expansions that I made last night"*.
+///
+/// ⚠ **The SECOND arrival of the same import**, and it landed the same way the
+/// first did: five files byte for byte out of the upstream, plus the two the
+/// packs changed (`taxonomy` for the variants and the `Collection` shelf, and
+/// `generator` for the four lines that check the expansion table first). See
+/// `expansion`'s own header for why they are tables rather than match arms.
+pub mod expansion;
+pub mod expansion_1_analog;
+pub mod expansion_2_fm;
+pub mod expansion_3_texture;
+pub mod expansion_4_voice;
 pub mod generator;
 pub mod genre_profile;
 pub mod preset;
@@ -101,7 +117,7 @@ pub use preset::{
     combo_count, index_of_genre, index_of_instrument, library_size, presets_for,
     presets_for_instrument, PresetId, VARIATIONS_PER_COMBO,
 };
-pub use taxonomy::{Family, Genre, Instrument, Role};
+pub use taxonomy::{Collection, Family, Genre, Instrument, Role};
 pub use tone::Tone;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

@@ -34,6 +34,27 @@ const SRC_DIR = join(__dirname, '..');
  * is how a locale gate stops finding anything.
  */
 const PRESERVED = new Set<string>([
+  // ── The Factory Expansion shelves ───────────────────────────────
+  //
+  // ⛔ **These are PACK NAMES, not category names**, and that is the whole
+  // distinction. `places.instruments` is a category and every catalogue
+  // translates it; *Factory Expansion 2* is what the pack is called, in the same
+  // way `Cello` and an artist's name are what they are called — and the
+  // taxonomy's own proper nouns are already *"deliberately left untranslated"*
+  // for exactly this reason.
+  //
+  // ▶ The numbering is the owner's, upstream, 2026-09-04: *"call them 'Factory
+  // Expansion 2', 'Factory Expansion 3' and 'Factory Expansion 4'"* — the first
+  // stays unnumbered and the rest count from two.
+  //
+  // ⚠ A producer who buys *Factory Expansion 3* and opens Ronin in Japanese has
+  // to be able to find the thing they bought under the name they bought it
+  // under. Translating the shelf would break that in seventeen languages at
+  // once, and nothing would say so.
+  'places.expansion',
+  'places.expansion2',
+  'places.expansion3',
+  'places.expansion4',
   // ── TASK-097A's export section ──────────────────────────────────────────
   // ⚠ **MIDI is an acronym and a standard's name**, exactly as `settings.midi`
   // and `mixer.kind.midi` already record. It is "MIDI" in all eighteen.
@@ -491,6 +512,12 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔⛔ **WHY A ROOM CODE COULD NOT BE MADE** — TASK-101. `RoomPanel` draws
+  // `t(problem)` where `problem` is whichever key `state/room.ts` set, so a
+  // fourth failure added there and not translated would put the literal string
+  // `room.problem.whatever` on screen in the middle of the panel.
+  // ⚠ The three here are every arm of that function that sets one.
+  'room.problem': ['gathering', 'noOffer', 'noWebrtc'],
   // ⛔⛔ **WHICH PART OF A CLIP CONVERSION IS RUNNING** — TASK-099A. `ConvertBar`
   // builds `` t(`convert.${step}`) `` from `Step`, which is a Rust enum crossing
   // the seam: a fifth step added in `clipconvert.rs` would render as
