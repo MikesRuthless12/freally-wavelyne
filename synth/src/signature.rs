@@ -2319,9 +2319,14 @@ impl SignatureVoice {
             detune: 0.4,
             hammer_noise: 0.5,
             inharmonicity: 1.0,
-            // ⚠ The baseline knee: this kind is built on the grand's
-            // *sustained* prompt sound, not on a struck attack. See
-            // `PianoParams::prompt_decay`.
+            // ⚠ **Inert, and kept only because the field is not optional.** This
+            // kind is built on the grand's *sustained* prompt sound — but it runs
+            // `PianoKind::Celeste`, which is `Model::Bar` with `max_strings: 1`, so
+            // `note_on` gives it one copy, `ct60` becomes `[1.0, 0, 0]` and `prompt`
+            // multiplies nothing. Measured 2026-09-06: moving this to 2.67 changed
+            // the Pale Hymnal pair distance by 0.000. `detune` and `inharmonicity`
+            // above are inert for the same reason — one copy, and `Model::Bar` takes
+            // its ratios from `bar_ratio` rather than from `b`.
             prompt_decay: 1.0,
             damp: 1.0,
             release: 3.0,
@@ -2360,7 +2365,29 @@ impl SignatureVoice {
             inc: 1.0 / (((2.2 - 1.7 * motion).max(0.25)) * sr),
             // ±40 to ±300 cents. At the default `drift` the pair ends a whole
             // tone and a half apart, which is unmistakably two notes.
-            cents: 40.0 + 260.0 * drift,
+            // ⛔⛔ **THE FLOOR IS ±90, NOT ±40, AND THE CEILING DID NOT MOVE**
+            // (2026-09-06). At ±40 this kind opened as a *chorus width* — which is
+            // exactly what Pale Hymnal's sympathetic cloud already is, so at low
+            // `drift` the two were a soft struck key ringing into a shimmer and
+            // nothing else. ±90 is a semitone at rest: two notes, which is the
+            // gesture. ±300 at full `drift` is unchanged.
+            //
+            // ▶ **Why this, with the depth split below.** Tonight's piano fix gave
+            // `GrandPiano` its upper partials back, which walked **Pale Hymnal**
+            // toward this kind; `kinds_stay_distinct_across_the_parameter_space`
+            // fell to **0.280** against `MIN_SEPARATION`'s 0.30. Nothing in that fix
+            // reaches a `Model::Bar` kind, so Parallax never moved — it was arrived
+            // at. Mike, 2026-09-06: *"retune Parallax"*, and *"Don't lower
+            // MIN_SEPARATION — it's calibrated."*
+            //
+            // ⚠ **Measured, because this metric is not monotonic in pitch spread.**
+            // `signature_of` is a 10-segment envelope plus 8 spectral bands, each
+            // unit-normalised, so only *shape* counts. ±40 → 0.280, ±90 → 0.305,
+            // ±150 → **0.282**: pushing two wide detuned blooms further apart just
+            // makes both wide detuned blooms. ±90 with the depth split → **0.322**,
+            // which is where the pair sat before the piano fix, and the pair is no
+            // longer the closest in the family (Nave Inhale / Bowed Iron, 0.318).
+            cents: 90.0 + 210.0 * drift,
             ghost: 0.55 + 0.45 * res,
         };
         // Slow counter-modulation between the two ghosts: as one steps forward
@@ -2370,8 +2397,21 @@ impl SignatureVoice {
         // The two ghosts are not a chorus pair: the rising one is thinned to a
         // near, bright edge and the falling one is dulled into the distance, so
         // they separate in depth as well as in pitch.
-        self.hp.highpass((f * 1.0).clamp(80.0, sr * 0.45), 0.7, sr);
-        self.lp.lowpass((f * 2.2).clamp(200.0, sr * 0.45), 0.7, sr);
+        //
+        // ⛔⛔ **f×1.8 AND f×1.1, WIDENED FROM f×1.0 AND f×2.2** (2026-09-06). The
+        // old pair *overlapped* — a high-pass at the fundamental and a low-pass more
+        // than an octave above it leave both ghosts sharing almost their whole
+        // spectrum, so the sentence above described an intention the numbers did not
+        // carry out. Now the bright one starts above its own fundamental and the dull
+        // one ends at it: they genuinely occupy different bands.
+        //
+        // ▶ **And this is the lever that moved the measurement.** `signature_of`
+        // weighs 8 unit-normalised spectral bands, so shifting energy *between*
+        // bands is what it can see — 0.280 → 0.311 on its own, and 0.322 with the
+        // split floor above. A shimmer interval and `prompt_decay` were both tried
+        // first and moved it by 0.000.
+        self.hp.highpass((f * 1.8).clamp(80.0, sr * 0.45), 0.7, sr);
+        self.lp.lowpass((f * 1.1).clamp(200.0, sr * 0.45), 0.7, sr);
 
         let pp = self.piano_p.clone();
         self.need_piano();
