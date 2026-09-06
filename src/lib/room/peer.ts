@@ -1,0 +1,410 @@
+/**
+ * ⛔⛔ **THE PEER CONNECTIONS THEMSELVES — TASK-101 and TASK-102.**
+ *
+ * ▶ `build-prompts-guide.md` § F-07. This file owns everything that is
+ * `RTCPeerConnection`-shaped: making an offer, answering one, gathering ICE to
+ * completion, and the data channel each link carries. ⛔ **It knows nothing
+ * about rooms**, which is what lets `relay.ts` — the part with the rules in it —
+ * be tested without a browser.
+ *
+ * ## ⚠ Why this uses `RTCPeerConnection` directly rather than PeerJS
+ *
+ * ⚠ **A deliberate deviation, carried forward from TASK-101 and still true.**
+ * § F-07 says *"PeerJS owns `RTCPeerConnection`, the data channels and the media
+ * elements in the webview"*, and says in the same paragraph that **the public
+ * broker is off by default and Ronin must work completely with it disabled.**
+ *
+ * ⛔ Those two cannot both hold: PeerJS's `Peer` cannot allocate an id without
+ * reaching a broker, so the broker-free path — the one that *is* the feature —
+ * is raw `RTCPeerConnection` however it is dressed. ▶ PeerJS's real place is the
+ * **media** half at Phase 9.5, where `<video>` elements and renegotiation are
+ * the work and a broker is still not required.
+ *
+ * ## ⛔⛔ ICE IS GATHERED TO COMPLETION, EVERY TIME, INCLUDING FOR THE RELAY
+ *
+ * ▶ § F-07: *"Trickle ICE does not survive copy-paste."* ⚠ **And it does not
+ * survive a relay either**, which is less obvious and just as fatal: a relayed
+ * offer is one message on a data channel, so candidates arriving after it have
+ * nowhere to go. ▶ So [`offerTo`] and [`answerFor`] both wait, and the same
+ * [`GATHER_TIMEOUT_MS`] applies to a peer three hops into a room as to the first
+ * paste.
+ */
+
+import { callBackendResult } from '../backend';
+
+/** A peer's identity for one session. ⚠ 16 lowercase hex — `relay.rs` agrees. */
+export type PeerId = string;
+
+/**
+ * ⛔ **How long gathering is given before the attempt is abandoned.**
+ *
+ * ▶ § F-07: *"Never spin forever on a failed connection."* Gathering takes 1–3 s
+ * when it works. ⚠ Eight seconds is far beyond a slow-but-working network and
+ * far short of the point where a producer concludes the feature is broken —
+ * and reaching it produces a **diagnosis** rather than a spinner.
+ */
+export const GATHER_TIMEOUT_MS = 8_000;
+
+/**
+ * ⛔⛔ **A ROTATING LIST, SO ONE OPERATOR'S OUTAGE IS NOT AN OUTAGE.**
+ *
+ * ▶ § F-07: *"A rotating list of public servers so one operator's outage does
+ * not break the feature, user-substitutable in Settings, and ⛔ **which server
+ * was contacted is displayed in Settings.**"*
+ *
+ * ⚠ **All of them are handed to `RTCPeerConnection` at once**, which is what
+ * "rotating" means in ICE: the agent queries every server it is given and keeps
+ * whichever answers. A list tried one at a time would add each dead server's
+ * timeout to the gathering the producer is waiting through.
+ *
+ * ⚠ **STUN only, and never TURN by default.** § F-07: a relay *"costs bandwidth
+ * forever, scaling with users, and that bill would be Mike's"*. ▶ A producer's
+ * own TURN server is TASK-104's business and arrives through [`IceConfig`].
+ */
+export const STUN_SERVERS: readonly string[] = [
+  'stun:stun.l.google.com:19302',
+  'stun:stun1.l.google.com:19302',
+  'stun:stun.cloudflare.com:3478',
+];
+
+/**
+ * ⛔ **What a connection is told to use** — TASK-103's Settings write this.
+ *
+ * ⚠ **`turn` is separate from `stun` rather than one merged list**, because the
+ * two are answerable to different promises: the STUN list is disclosed and
+ * substitutable, and a TURN entry carries a producer's own credentials and must
+ * never be shown back to them in a diagnostics line.
+ */
+export interface IceConfig {
+  /** The STUN servers to try, in the order they will be handed over. */
+  readonly stun: readonly string[];
+  /** ⚠ The producer's own TURN relay, or `null` — see TASK-104. */
+  readonly turn: {
+    readonly url: string;
+    readonly username: string;
+    readonly credential: string;
+  } | null;
+}
+
+/**
+ * ⛔⛔ **WHICH SERVERS ARE ACTUALLY IN FORCE, AND THERE IS ONE ANSWER.**
+ *
+ * ⚠ **The rule was written three times** — in `state/room.ts`'s `ice()`, in
+ * `RoomPanel` and in `CollaborationSection` — and the three had already drifted
+ * into two shapes: the settings copy left the *disabled* case out of the
+ * expression and re-handled it in the markup. ▶ The panel's line is the one
+ * that tells a producer what **will** be contacted, so drift there is the
+ * product lying about a promise it made in the same dialog.
+ *
+ * ⚠ **A pure function of the settings**, so nothing has to reach the store to
+ * ask. The panel's old comment justified its copy with *"a hook cannot be called
+ * from there"*; the rule never needed a hook.
+ *
+ * ⛔ **Empty means the shipped list, and that is not the same as "contact
+ * nobody"** — the two are told apart by `stunDisabled`. A producer who clears
+ * the field wants the default back; one who wants no network at all is saying
+ * something else and has a switch that says it.
+ */
+export function effectiveStun(settings: {
+  readonly stun: readonly string[];
+  readonly stunDisabled: boolean;
+}): readonly string[] {
+  if (settings.stunDisabled) return [];
+  return settings.stun.length > 0 ? settings.stun : STUN_SERVERS;
+}
+
+/** ⚠ What a fresh install uses: the public list, and no relay. */
+export const DEFAULT_ICE: IceConfig = { stun: STUN_SERVERS, turn: null };
+
+/**
+ * ⛔ **A new peer id.**
+ *
+ * ⚠ **`crypto.getRandomValues`, not `Math.random`.** A peer id is not a secret,
+ * but it is the key a roster and a routing table are held by — and
+ * `Math.random` is seeded per page in some engines, which would give two peers
+ * that opened Ronin at the same moment the same id and make the room's routing
+ * table silently address one of them twice.
+ */
+export function newPeerId(): PeerId {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * ⛔ **Waits for ICE gathering to FINISH**, or gives up.
+ *
+ * ⚠ **The state is checked before the listener is attached.** Gathering can
+ * complete before a listener could be added — on a machine with only host
+ * candidates it is effectively synchronous — and a promise that only ever
+ * resolved from an event would hang for the whole timeout on the fastest
+ * possible case.
+ *
+ * ⚠ **Every listener and the timer are cleared on both paths.** A dangling
+ * interval keeps a closed connection alive inside the closure.
+ */
+export async function gathered(peer: RTCPeerConnection): Promise<boolean> {
+  if (peer.iceGatheringState === 'complete') return true;
+
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const finish = (complete: boolean) => {
+      if (settled) return;
+      settled = true;
+      peer.removeEventListener('icegatheringstatechange', onChange);
+      clearTimeout(timer);
+      resolve(complete);
+    };
+    const onChange = () => {
+      if (peer.iceGatheringState === 'complete') finish(true);
+    };
+    const timer = setTimeout(() => {
+      finish(false);
+    }, GATHER_TIMEOUT_MS);
+    peer.addEventListener('icegatheringstatechange', onChange);
+  });
+}
+
+/** ⛔ Why a connection could not be made — a closed set, so the panel can translate it. */
+export type PeerProblem =
+  /** ⛔ ICE did not finish in [`GATHER_TIMEOUT_MS`]. The common real failure. */
+  | 'gathering'
+  /** Gathering finished and left no local description to encode. */
+  | 'noOffer'
+  /** ⚠ The webview has no WebRTC at all — real on a stripped build. */
+  | 'noWebrtc'
+  /** ⛔ The other side's SDP was not one this build could use. */
+  | 'badSdp';
+
+/** One end of a link, with its channel, before anybody has said anything on it. */
+export interface Half {
+  /** The connection itself. ⚠ Closed by [`Links.drop`], never here. */
+  readonly connection: RTCPeerConnection;
+  /** ⛔ The data channel. Everything a room says goes down this. */
+  readonly channel: RTCDataChannel;
+  /** ⛔ The **gathered** local description — never `createOffer`'s bare SDP. */
+  readonly sdp: string;
+}
+
+/** ⚠ Thrown by nothing: failures come back as this so a caller must look. */
+export type Made = { readonly half: Half } | { readonly problem: PeerProblem };
+
+/**
+ * ⛔ **How a connection is built.** Injected so the mesh can be tested without a
+ * browser — jsdom has no `RTCPeerConnection`, and a room whose only test needed
+ * one would have no tests at all.
+ */
+export type MakeConnection = (config: RTCConfiguration) => RTCPeerConnection;
+
+/** The real one. */
+export const realConnection: MakeConnection = (config) => new RTCPeerConnection(config);
+
+/** ⚠ What ICE servers a config becomes, in the order they are handed over. */
+export function iceServers(config: IceConfig): RTCIceServer[] {
+  const servers: RTCIceServer[] = [{ urls: [...config.stun] }];
+  if (config.turn !== null) {
+    servers.push({
+      urls: config.turn.url,
+      username: config.turn.username,
+      credential: config.turn.credential,
+    });
+  }
+  return servers;
+}
+
+/**
+ * ⛔⛔ **MAKE AN OFFER FOR SOMEBODY**, gathered to completion.
+ *
+ * ⚠ **The data channel is created BEFORE the offer, and it is not optional:** an
+ * offer with no media and no channel has nothing to negotiate, and browsers
+ * produce an SDP with no `m=` line at all.
+ */
+export async function offerTo(
+  config: IceConfig,
+  make: MakeConnection = realConnection,
+): Promise<Made> {
+  let connection: RTCPeerConnection | null = null;
+  try {
+    connection = make({ iceServers: iceServers(config) });
+    // ⚠ Named for what it carries, so a packet capture and the code agree.
+    const channel = connection.createDataChannel('ronin');
+    await connection.setLocalDescription(await connection.createOffer());
+    if (!(await gathered(connection))) {
+      connection.close();
+      return { problem: 'gathering' };
+    }
+    // ⛔ **The LOCAL DESCRIPTION after gathering, not the offer created above.**
+    // `createOffer`'s SDP has no candidates in it — they are added to the local
+    // description as they arrive. Encoding the earlier one produces something
+    // well formed that can never connect.
+    const sdp = connection.localDescription?.sdp;
+    if (sdp === undefined || sdp === '') {
+      connection.close();
+      return { problem: 'noOffer' };
+    }
+    return { half: { connection, channel, sdp } };
+  } catch {
+    connection?.close();
+    return { problem: 'noWebrtc' };
+  }
+}
+
+/**
+ * ⛔⛔ **ANSWER SOMEBODY'S OFFER**, gathered to completion — the half TASK-101
+ * left owing, and the reason a room could be *created* and never *joined*.
+ *
+ * ⚠ **The channel arrives rather than being created.** The offerer made it; this
+ * side waits for `ondatachannel`. ⛔ A second channel created here would
+ * negotiate a second stream nobody reads, and the first message would go into
+ * it.
+ */
+export async function answerFor(
+  offer: string,
+  config: IceConfig,
+  make: MakeConnection = realConnection,
+): Promise<Made> {
+  let connection: RTCPeerConnection | null = null;
+  try {
+    connection = make({ iceServers: iceServers(config) });
+    const peer = connection;
+    // ⚠ Waited for **before** the remote description is set, because the event
+    // can fire during `setRemoteDescription` on a fast path.
+    const arriving = new Promise<RTCDataChannel>((resolve) => {
+      peer.addEventListener('datachannel', (event) => {
+        resolve(event.channel);
+      });
+    });
+    await connection.setRemoteDescription({ type: 'offer', sdp: offer });
+    await connection.setLocalDescription(await connection.createAnswer());
+    if (!(await gathered(connection))) {
+      connection.close();
+      return { problem: 'gathering' };
+    }
+    const sdp = connection.localDescription?.sdp;
+    if (sdp === undefined || sdp === '') {
+      connection.close();
+      return { problem: 'noOffer' };
+    }
+    const channel = await arriving;
+    return { half: { connection, channel, sdp } };
+  } catch {
+    connection?.close();
+    // ⚠ **`badSdp` rather than `noWebrtc`**, because the input here came from
+    // somebody else: a paste that is not an offer lands in this arm, and telling
+    // a producer their browser has no WebRTC would send them somewhere useless.
+    return { problem: 'badSdp' };
+  }
+}
+
+/**
+ * ⛔ **Take the answer to an offer this machine made.**
+ *
+ * ⚠ Returns whether it was taken. ⛔ A rejected answer must not throw past the
+ * relay's inbound loop, because that loop is driven by a stranger's messages and
+ * one thrown exception would stop it processing anybody's.
+ */
+export async function settle(connection: RTCPeerConnection, answer: string): Promise<boolean> {
+  try {
+    await connection.setRemoteDescription({ type: 'answer', sdp: answer });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * ⛔⛔ **AN OFFER OR AN ANSWER BECOMES A CODE A PERSON CAN PASTE**, through the
+ * sidecar.
+ *
+ * ⚠ **The same command for both directions**, because a code is a compressed
+ * string and an answer is a string. ▶ It is `src-tauri` that may not compute one
+ * — see `room.rs`'s header — not this file that may not ask for one.
+ */
+export async function codeFor(
+  me: PeerId,
+  sdp: string,
+): Promise<{ code?: string; refusal?: string }> {
+  const answer = await callBackendResult<string>('room_code_make', {
+    offer: `${me}\n${sdp}`,
+  });
+  if (answer.error !== undefined) return { refusal: answer.error };
+  return { code: answer.value ?? '' };
+}
+
+/**
+ * ⛔⛔ **A PASTED CODE BECOMES THE PEER AND THE SDP IT CARRIES.**
+ *
+ * ⚠ **The sender's peer id rides in the code**, on the line before the SDP, and
+ * that is a correction rather than an extra.
+ *
+ * ⛔ **The first version left it out** and keyed the new link by a placeholder —
+ * `pending-0` — with a comment saying it would be *"re-keyed when they say
+ * hello"*. ▶ **Nothing re-keyed it.** So the roster showed a member called
+ * `pending-0`, the routing table the sidecar was handed contained an id that
+ * matches nothing, and when the peer's real `hello` arrived the room did not
+ * recognise them as already held and **offered them a second connection**.
+ *
+ * ⚠ The comment justifying the placeholder said putting the id in the code
+ * *"would make a code carry an identity, and identity is the thing this feature
+ * does not have"*. That was wrong twice over: a peer id is a random per-session
+ * number, not an identity — the handle is the identity and it stays unverified —
+ * and the code already carries a public IP address, which is far more.
+ */
+export async function readCode(
+  code: string,
+): Promise<{ peer?: PeerId; sdp?: string; refusal?: string }> {
+  const answer = await callBackendResult<string>('room_code_read', { code });
+  if (answer.error !== undefined) return { refusal: answer.error };
+  const carried = answer.value ?? '';
+  const split = carried.indexOf('\n');
+  if (split < 0) return { refusal: 'that code is not one this build can read' };
+  const peer = carried.slice(0, split);
+  const sdp = carried.slice(split + 1);
+  // ⚠ Checked here as well as in the sidecar: this one came out of a *code*, so
+  // the relay's own `check_peer_id` has never seen it.
+  if (!/^[0-9a-f]{16}$/.test(peer) || sdp === '') {
+    return { refusal: 'that code is not one this build can read' };
+  }
+  return { peer, sdp };
+}
+
+/**
+ * ⛔⛔ **WHICH OF THE SERVERS OFFERED ACTUALLY ANSWERED**, read off the SDP.
+ *
+ * ▶ § F-07: *"which server was contacted is displayed in Settings. For a product
+ * that advertises offline, a silent network request is a broken promise."*
+ *
+ * ⚠ **From the description that is about to be handed out**, not from a
+ * candidate event — so this reports what the producer is publishing, rather than
+ * what a listener happened to see. A `srflx` candidate means a STUN server
+ * answered; only `host` candidates means nothing was contacted at all, which is
+ * the honest answer on a machine with no network and the half of the promise
+ * that is easiest to leave out.
+ */
+export function contactedIn(sdp: string, config: IceConfig = DEFAULT_ICE): string[] {
+  for (const line of sdp.split(/\r?\n/)) {
+    if (!line.startsWith('a=candidate:')) continue;
+    if (!line.includes(' typ srflx')) continue;
+    // ⚠ `raddr`/`rport` are the LOCAL address behind the NAT; the server's own
+    // address is not in the SDP at all. So what is reported is that a reflexive
+    // candidate came back — the fact that matters — attributed to the list that
+    // produced it.
+    return [...config.stun];
+  }
+  return [];
+}
+
+/*
+ * ⛔⛔ **`relayedIn` USED TO LIVE HERE, AND IT WAS A SECOND CANDIDATE PARSER.**
+ *
+ * ⚠ It read `line.includes(' typ relay')` off the raw SDP while
+ * `crates/ronin-link/src/diagnose.rs` reads the same lines properly — requiring
+ * field 6 to be literally `typ` and taking the kind from field 7. Two detectors
+ * for one fact, disagreeing about what a candidate line even is, in a file whose
+ * sibling's header argues at length that exactly this must not exist.
+ *
+ * ▶ **The sidecar answers it now**: `diagnose(null, sdp, false)` returns
+ * `relaying` when a relay candidate came back, because that arm short-circuits
+ * before the symmetric-NAT test. One parser, with `a_relay_candidate_says_the_
+ * relay_is_working` in front of it.
+ */

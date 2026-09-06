@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
       "exclusive": "Özel",
+      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
       "shared": "Paylaşımlı"
     },
     "hostFailed": "Bu ses sistemleri yanıt vermedi: {{hosts}}",
     "mode": "Aygıtın ne kadarının alınacağı",
     "modeDescription": "Daha düşük gecikme, aygıtı başka uygulamalarla paylaşabilmenin bedelidir.",
     "modes": {
-      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
       "exclusive": "Özel",
+      "lowLatencyShared": "Düşük gecikme, paylaşımlı",
       "shared": "Paylaşımlı"
     },
     "output": "Çıkış aygıtı",
@@ -59,8 +59,8 @@
       "shared": "diğer uygulamalar hâlâ ses çıkarabilir"
     },
     "running": "{{device}} üzerinden çalıyor",
-    "smallestPeriod": "en küçük periyot {{period}}",
     "runningPeriod": "{{period}} ile çalışıyor",
+    "smallestPeriod": "en küçük periyot {{period}}",
     "systemDefault": "Sistem varsayılanı"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Tarayıcı",
     "withPitchMod": "Perde modül. var",
     "withoutPitchMod": "Perde modül. yok"
+  },
+  "collab": {
+    "handle": "Odadaki adın",
+    "handleHint": "Herkes istediği adı yazabilir. Hiçbir şey bunu doğrulamaz.",
+    "oneInTen": "Yaklaşık on çiftten biri bağlanabilmek için bir aktarma sunucusuna ihtiyaç duyar.",
+    "stun": "Adres sunucuları",
+    "stunDisable": "Hiçbir sunucuya bağlanma",
+    "stunDisableHint": "O zaman odalar yalnızca aynı ağdaki bilgisayarlar arasında çalışır.",
+    "stunHint": "Her satıra bir tane. Ronin'in kendi sunucuları için boş bırak.",
+    "stunNone": "Hiçbir sunucuyla bağlantı kurulmayacak.",
+    "turn": "Kendi aktarma sunucun",
+    "turnHint": "Ronin aktarma sunucusu içermez. Bir tane işletiyorsan bu seninkidir.",
+    "turnPassword": "Aktarma parolası",
+    "turnPasswordHint": "Bu bilgisayarın ayar dosyasında düz metin olarak saklanır.",
+    "turnUntested": "Aktarma sunucusu henüz kullanılmadı.",
+    "turnUser": "Aktarma kullanıcı adı",
+    "turnWorking": "Aktarma sunucusu yanıt verdi."
   },
   "controlLabels": {
     "2nd": "2.",
@@ -563,20 +580,20 @@
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
   },
   "convert": {
-    "menu": "Klip işlemleri",
-    "toMidi": "MIDI'ye dönüştür",
-    "toAudio": "Sese dönüştür",
-    "reading": "Klip okunuyor…",
-    "hearing": "Notalar aranıyor…",
-    "rendering": "Klip işleniyor…",
-    "writing": "Ses kaydediliyor…",
-    "percent": "%{{percent}}",
+    "effects": "Efektler: {{effects}}",
     "heard": "{{count}} nota bulundu",
+    "hearing": "Notalar aranıyor…",
+    "menu": "Klip işlemleri",
+    "percent": "%{{percent}}",
+    "reading": "Klip okunuyor…",
     "rendered": "{{name}} sese dönüştürüldü",
-    "unpitched": "{{count}} vuruşun perdesi okunamadı",
-    "through": "{{voice}} üzerinden",
+    "rendering": "Klip işleniyor…",
     "substituted": "O parçada enstrüman yok, bu yüzden {{voice}} kullanıldı",
-    "effects": "Efektler: {{effects}}"
+    "through": "{{voice}} üzerinden",
+    "toAudio": "Sese dönüştür",
+    "toMidi": "MIDI'ye dönüştür",
+    "unpitched": "{{count}} vuruşun perdesi okunamadı",
+    "writing": "Ses kaydediliyor…"
   },
   "countIn": {
     "bars-1": "1 ölçü",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Geri",
-    "forward": "İleri",
     "categories": "Kategoriler",
+    "forward": "İleri",
     "location": "Konum"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Reverb’in sondan sonra ne kadar süreceği.",
     "write": {
       "master": "Master",
-      "stems": "Stemler",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stemler"
     },
     "writes": "Ne yazılacak",
     "writesNothing": "Hiçbir şey seçilmedi — hiçbir dosya yazılmaz."
@@ -1082,21 +1099,50 @@
     "percussion": "Perküsyon"
   },
   "room": {
+    "answerReady": "Bunu kodu veren kişiye geri gönder.",
+    "awaitAnswer": "Onun yanıtı",
+    "awaitAnswerAction": "İçeri al",
+    "awaitAnswerPlaceholder": "Geri gönderdikleri kodu yapıştır",
+    "cause": {
+      "connected": "Bağlandı.",
+      "gathering": "Ağın zamanında yanıt vermeyi bitiremedi.",
+      "noNetwork": "Ağ bulunamadı, dolayısıyla üzerinden bağlanılacak bir şey yok.",
+      "noStun": "Hiçbir sunucu yanıt vermedi, bu yüzden bu bilgisayar kendi genel adresini bilmiyor. Bir güvenlik duvarı ya da engellenmiş bir bağlantı noktası buna yol açabilir.",
+      "noWebrtc": "Bu sürüm eş bağlantıları açamıyor.",
+      "relaying": "Kendi aktarma sunucun üzerinden bağlanıldı.",
+      "symmetricNat": "Ağın her sunucuya farklı bir adres veriyor, bu yüzden kimse sana doğrudan ulaşamaz. Burada yalnızca aktarma işe yarar.",
+      "unknown": "Nedeni belirlenemedi.",
+      "unreachable": "Bu taraf doğru görünüyordu ve diğer bilgisayara ulaşılamadı."
+    },
+    "chatNotStored": "Sohbet oda sürdüğü kadar sürer. Diske hiçbir şey yazılmaz.",
+    "chatPlaceholder": "Bir şeyler söyle",
+    "chatSend": "Gönder",
     "contacted": "Bağlanılan: {{servers}}",
     "contactedNone": "Hiçbir sunucuya bağlanılmadı. Kodun yalnızca bu ağın adresini taşıyor.",
     "copied": "Kopyalandı",
     "copy": "Kodu kopyala",
+    "join": "Bir odaya katıl",
+    "joinAction": "Katıl",
+    "joinPlaceholder": "Sana gönderilen oda kodunu buraya yapıştır",
+    "leave": "Odadan ayrıl",
     "make": "Oda kodu oluştur",
+    "members": "Odada",
     "password": "Bunu bir parola gibi düşün. Bilgisayarının genel adresini içerir.",
     "preparing": "Kodun hazırlanıyor…",
     "preparingWhy": "Ağın hâlâ yanıt veriyor. Bitmeden oluşturulan bir kod bağlanamaz.",
     "problem": {
+      "badSdp": "Bu kod, bu sürümün kullanabileceği bir kod değildi.",
       "gathering": "Ağın zamanında yanıt vermeyi bitirmedi, bu yüzden kod oluşturulmadı. Bir güvenlik duvarı veya kurumsal ağ bunu engelleyebilir.",
       "noOffer": "Ağın yanıt verdi ama koda konulacak bir şey üretmedi.",
       "noWebrtc": "Bu sürüm eş bağlantıları açamıyor, bu yüzden oda kodu oluşturulamaz."
     },
     "retry": "Yeniden dene",
-    "servers": "Bağlanılacak: {{servers}}"
+    "sendItOn": "Bunu tek bir kişiye gönder. Sonraki için yenisini oluştur.",
+    "servers": "Bağlanılacak: {{servers}}",
+    "turnWouldHelp": "Bir aktarma sunucusu bunu aşardı. Ayarlar'da İş Birliği bölümünden ekle.",
+    "unnamed": "Adsız",
+    "unverified": "Adları kullananların kendisi yazar. Ronin bunları doğrulayamaz.",
+    "you": "Sen"
   },
   "settings": {
     "about": "Hakkında",

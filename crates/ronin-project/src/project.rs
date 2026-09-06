@@ -1133,6 +1133,38 @@ impl Project {
         Ok(applied)
     }
 
+    /// ⛔⛔ **TAKES ACCOUNT OF A STAMP SEEN FROM A PEER** — TASK-106.
+    ///
+    /// ⚠ **Not project content**, which is why it is on the allowlist in
+    /// `tests/every_mutation_is_an_op.rs` beside [`Self::record`]: it moves the
+    /// clock and changes no track, clip or note.
+    ///
+    /// ▶ **An APPLIED peer operation does not need this** — [`Self::accept`]
+    /// appends it and `OperationLog::append` observes its stamp. This exists for
+    /// the *superseded* one: an operation dropped by last-writer-wins is still
+    /// evidence of how far the room has got, and a clock that ignored it would
+    /// mint a local stamp at a value a peer has already spent.
+    pub fn observe(&mut self, lamport: u64) {
+        self.log.observe(lamport);
+    }
+
+    /// ⛔⛔ **SAYS WHO IS AT THIS MACHINE NOW.**
+    ///
+    /// ⚠ **Not project content** — allowlisted beside [`Self::record`] and
+    /// [`Self::observe`]: it changes no track, clip or note.
+    ///
+    /// ⛔ **It re-authors the LOG, never the operations in it.** The log's author
+    /// is *"the person at this machine"* and decides who the next operation is
+    /// attributed to; every operation already in the log keeps the author who
+    /// performed it, which is what per-author undo reads and what keeps a
+    /// collaborator's edits theirs.
+    ///
+    /// ▶ Its reason for existing is that a project opened from a file carries
+    /// the id of whoever saved it — see `Session::adopt`.
+    pub fn reauthor(&mut self, author: AuthorId) {
+        self.log.reauthor(author);
+    }
+
     /// Records an operation in the log without applying it.
     ///
     /// ⚠ **Not project content**, which is why it is on the allowlist in

@@ -1,96 +1,71 @@
 /**
- * ⛔⛔ **THE ROOM CODE'S CALLER — TASK-101, and it is what everything else was
- * waiting for.**
+ * ⛔⛔ **THE ROOM, AS THE PAGE HOLDS IT — TASK-101 through TASK-107.**
  *
  * ▶ `build-prompts-guide.md` § F-07: *"One producer copies a room code into
  * Discord. Everyone else pastes it in. **No account, no login, no signalling
  * server that can go down, nothing to keep running and nothing anybody can
  * switch off.** This is what makes collaboration free forever."*
  *
- * ## ⛔ What was already built, and why none of it could run
+ * ## ⛔ What lives where
  *
- * `room_code_make` and `room_code_read` have been registered commands, gated
- * against the real spawned sidecar, since TASK-100 — **and called by nothing.**
- * A code is a compressed SDP offer, and an offer does not exist until something
- * in the webview creates a peer connection. So the missing half was never the
- * encoder; it was this file. ⚠ The fourteenth instance in this project of a
- * mechanism that is correct with nothing calling it.
+ * | `lib/room/peer.ts` | `RTCPeerConnection`, ICE gathering, the codes |
+ * | `lib/room/relay.ts` | ⛔ the mesh — who offers to whom, and when |
+ * | `crates/ronin-link/src/relay.rs` | ⛔⛔ the routing rules and every parser |
+ * | **this file** | the store a panel draws, and the connections nobody else owns |
  *
- * ## ⛔⛔ ICE IS GATHERED TO COMPLETION, AND THAT IS THE WHOLE DESIGN
+ * ## ⛔⛔ ONE CODE PER JOINER, AND THAT IS A DEVIATION WORTH READING
  *
- * ▶ § F-07: *"Trickle ICE does not survive copy-paste, so gathering must finish
- * before a code exists. The UI says 'preparing your code…' and why."*
+ * ⚠ **§ F-07 says "One producer copies a room code into Discord. Everyone else
+ * pastes it in", and this build cannot honour that sentence literally.** An SDP
+ * offer is single-use: it carries one ICE ufrag, one password and one DTLS
+ * fingerprint, all belonging to one `RTCPeerConnection`. Two people answering
+ * the same offer is not something WebRTC has a meaning for, and the second
+ * answer is refused by the browser rather than by us.
  *
- * Trickle ICE means candidates arrive after the offer and are signalled
- * separately. There is no signalling channel here — the channel is a producer
- * pasting a string into Discord — so a code made from a half-gathered offer is
- * a code that **looks fine and silently cannot connect**. ⛔ Hence § F-07's
- * first prohibition: *"Never show a code before gathering completes."*
+ * ▶ **So the host mints a fresh code for each joiner**, and [`makeRoomCode`] is
+ * called again after each one is admitted — the panel keeps a ready code on
+ * screen, so the producer's experience is *"copy this to the next person"*
+ * rather than *"go and make another"*.
  *
- * ## ⚠ Why this uses `RTCPeerConnection` directly rather than PeerJS
- *
- * ⚠ **A deliberate deviation, written down so it can be reversed.** § F-07 says
- * *"PeerJS owns `RTCPeerConnection`, the data channels and the media elements in
- * the webview — that is the owner's decision"*, and it says in the same
- * paragraph that **the public broker is off by default and Ronin must work
- * completely with it disabled.**
- *
- * ⛔ Those two cannot both be honoured *here*: PeerJS's `Peer` object cannot
- * even allocate an id without reaching a broker, so the broker-free path — the
- * one that is the feature — is raw `RTCPeerConnection` however it is dressed.
- * ▶ **Where PeerJS earns its place is the half this task does not build**: data
- * channels, the media elements, and the peer bookkeeping for peers three and
- * four. That is TASK-102, and it can adopt PeerJS over the connection this file
- * creates without changing what a code is.
- *
- * ## ⛔ The code contains the host's public IP address
- *
- * That is what a server-reflexive ICE candidate **is**. So § F-07's second
- * prohibition — *"Never present a code without 'Treat this like a password' at
- * the point of copying, in all 18 locales"* — is not decoration, and
- * `RoomPanel` carries it beside the copy button rather than in a help page.
+ * ⛔ **What is NOT compromised is the number that matters.** § F-07's measurable
+ * claim is *"one paste per joiner, not six exchanges"*, and that holds exactly:
+ * a four-person room costs three exchanges, because peers three and four reach
+ * each other over the relay and never paste anything at each other. ▶ The
+ * alternative — bundling three pre-gathered offers into one code — was
+ * considered and rejected here: it triples the length of a string somebody has
+ * to paste into Discord, and *"a code nobody will paste is a feature nobody will
+ * use"* is one of this feature's own gates. **It is the owner's call to reverse
+ * this, and it is reversible: nothing outside this file knows how many offers a
+ * code carries.**
  */
 
 import { create } from 'zustand';
 
 import { callBackendResult } from '../lib/backend';
 
-/**
- * ⛔⛔ **A ROTATING LIST, SO ONE OPERATOR'S OUTAGE IS NOT AN OUTAGE.**
- *
- * ▶ § F-07: *"A rotating list of public servers so one operator's outage does
- * not break the feature, user-substitutable in Settings, and ⛔ **which server
- * was contacted is displayed in Settings.** For a product that advertises
- * offline, a silent network request is a broken promise."*
- *
- * ⚠ **All of them are handed to `RTCPeerConnection` at once**, which is what
- * "rotating" means in ICE: the agent queries every server it is given and keeps
- * whichever answer. A list tried one at a time would add the timeout of each
- * dead server to the gathering the producer is waiting through.
- *
- * ⚠ **STUN only, and never TURN.** § F-07: a relay *"costs bandwidth forever,
- * scaling with users, and that bill would be Mike's"*. Roughly one pair in ten
- * will fail to connect as a result, and FR-C09 requires that to be a **specific
- * diagnosis** rather than a spinner.
- */
-export const STUN_SERVERS: readonly string[] = [
-  'stun:stun.l.google.com:19302',
-  'stun:stun1.l.google.com:19302',
-  'stun:stun.cloudflare.com:3478',
-];
+import {
+  STUN_SERVERS,
+  answerFor,
+  codeFor,
+  contactedIn,
+  effectiveStun,
+  newPeerId,
+  offerTo,
+  readCode,
+  settle,
+} from '../lib/room/peer';
+import type { Half, IceConfig, PeerId, PeerProblem } from '../lib/room/peer';
+import { Room, readThroughSidecar, writeThroughSidecar } from '../lib/room/relay';
+import type { ChatLine, RelayKind, RoomView, Transport } from '../lib/room/relay';
+import type { PeerColour } from '../lib/room/cursor';
+import { diagnose } from '../lib/room/diagnose';
+import type { Diagnosis } from '../lib/room/diagnose';
+import { CURSOR_STALE_MS } from '../lib/room/cursor';
+import { usePreferences } from './preferences';
 
-/**
- * ⛔ **How long gathering is given before the attempt is abandoned.**
- *
- * ▶ § F-07: *"Never spin forever on a failed connection."* Gathering takes 1–3 s
- * when it works. ⚠ Eight seconds is far beyond a slow-but-working network and
- * far short of the point where a producer concludes the feature is broken —
- * and, crucially, reaching it produces a **diagnosis** rather than a spinner
- * that never stops.
- */
-export const GATHER_TIMEOUT_MS = 8_000;
+export { STUN_SERVERS };
 
-/** Where making a code has got to. */
+/** Where making or taking a code has got to. */
 export type RoomPhase =
   /** Nothing has been asked for. */
   | 'idle'
@@ -107,30 +82,48 @@ export type RoomPhase =
 /**
  * ⛔⛔ **WHY A CODE COULD NOT BE MADE — AS A UNION, NOT A STRING.**
  *
- * ⚠ **This was one `problem: string` holding either a locale key or a sentence,
- * told apart by whether it started with `room.problem.`.** That is a type doing
- * two jobs, and the panel had to know the convention to draw either one. It also
- * defeated the locale gate: nothing built a key by template, so the gate could
- * not see that these three needed translating.
- *
- * ⛔ **Now the three failures this file can produce are a closed set**, the panel
- * builds `` t(`room.problem.${kind}`) `` from it, and `TEMPLATED_GROUPS`
- * registers the group — so a fourth arm added here without a translation is a
- * red gate rather than the literal key `room.problem.whatever` drawn on screen.
+ * ⚠ **This was one `problem: string` holding either a locale key or a
+ * sentence**, told apart by whether it started with `room.problem.`. That is a
+ * type doing two jobs, and it defeated the locale gate: nothing built a key by
+ * template, so the gate could not see that these needed translating.
  */
-export type RoomProblem =
-  /** ⛔ ICE did not finish in [`GATHER_TIMEOUT_MS`]. The common real failure. */
-  | 'gathering'
-  /** Gathering finished and left no local description to encode. */
-  | 'noOffer'
-  /** ⚠ The webview has no WebRTC at all — real on a stripped build. */
-  | 'noWebrtc';
+export type RoomProblem = PeerProblem;
+
+/**
+ * ⛔ **Where a peer's pointer is, and when it was last there.**
+ *
+ * ⚠ **`at` lives here rather than in the component**, because the store is what
+ * learns the fact. `PeerCursors` used to keep a parallel `Map` of last-seen
+ * times, mutate it during render, and rewrite it from an effect — three
+ * mechanisms kept in step with this one to answer a question this one already
+ * knew the answer to.
+ */
+export interface PeerCursorAt {
+  /** ⚠ A fraction of the **sender's visible** timeline width. See `cursors`. */
+  readonly x: number;
+  /** ⚠ A fraction of the **sender's visible** timeline height. */
+  readonly y: number;
+  /** ⛔ When it arrived, so a peer who stopped moving can be forgotten. */
+  readonly at: number;
+}
+
+/** One entry in what this machine can see of the room — TASK-105. */
+export interface Member {
+  readonly id: PeerId;
+  /** ⛔ **User-typed and unverified.** The roster never implies otherwise. */
+  readonly handle: string;
+  /**
+   * ⛔ **1–4, and the same number in every surface** — TASK-105's rule: cursor,
+   * camera ring, chat, Split Sheet row, Kumite indicator all read `--peer-N`.
+   */
+  readonly colour: PeerColour;
+}
 
 interface RoomState {
   readonly phase: RoomPhase;
   /** ⛔ **Never set before gathering completes** — § F-07's first prohibition. */
   readonly code: string | null;
-  /** ⛔ **Which of this file's own three failures happened**, or `null`. */
+  /** ⛔ **Which of this build's own failures happened**, or `null`. */
   readonly problem: RoomProblem | null;
   /**
    * ⛔ **A sentence the SIDECAR sent back**, kept apart from [`problem`].
@@ -143,180 +136,776 @@ interface RoomState {
   /**
    * ⛔⛔ **WHICH STUN SERVERS WERE ACTUALLY REACHED.**
    *
-   * ▶ § F-07: *"which server was contacted is displayed in Settings. For a
-   * product that advertises offline, a silent network request is a broken
-   * promise."*
-   *
-   * ⚠ **Reached, not offered.** [`STUN_SERVERS`] is what was *tried*; this is
-   * what answered, read off the candidates that came back — which is the only
-   * honest answer to "did this product talk to anybody?"
+   * ⚠ **Reached, not offered.** The settings say what was *tried*; this is what
+   * answered, read off the candidates that came back — the only honest answer to
+   * *"did this product talk to anybody?"*
    */
   readonly contacted: readonly string[];
+  /** ⚠ Whether a `relay` candidate came back — i.e. the producer's own TURN worked. */
+  readonly relayed: boolean;
+  /** ⛔ The joiner's half: the answer code to send back, once one exists. */
+  readonly answerCode: string | null;
+  /** ⚠ Whether this machine minted the code everybody else pasted. */
+  readonly hosting: boolean;
+  /**
+   * ⛔ **A pasted answer was taken**, so the panel may clear its box.
+   *
+   * ⚠ **A signal rather than the panel guessing.** The box must survive a
+   * refusal — that is the whole point — so only the one path that succeeded can
+   * say when it is safe to empty it.
+   */
+  readonly answerTaken: boolean;
+  /** ⛔ Who is here — TASK-105. */
+  readonly members: readonly Member[];
+  /** ⛔ Chat for this session — TASK-107. */
+  readonly chat: readonly ChatLine[];
+  /**
+   * ⛔ **Where everybody else's pointer is** — TASK-105's live cursors.
+   *
+   * ⚠ **A fraction of the sender's VISIBLE timeline, and that is a weaker claim
+   * than this used to make.** It said *"a position in the arrangement"*, which
+   * would survive different zooms — and it does not: zoom and scroll are
+   * per-machine state, so a peer zoomed in on bar 33 pointing at the middle of
+   * their view draws at the middle of yours, wherever that is.
+   *
+   * ⛔ **It is presence, not pointing.** Good enough to see somebody is working
+   * and roughly where; not good enough to say *"this clip here"*. ▶ Sending the
+   * tick and the track instead would make the stronger claim true, and is
+   * recorded in the roadmap rather than pretended.
+   */
+  readonly cursors: ReadonlyMap<PeerId, PeerCursorAt>;
+  /** ⛔ FR-C09: what went wrong, named — never a spinner. TASK-104. */
+  readonly diagnosis: Diagnosis | null;
+  /** This machine's own id, once a room exists. */
+  readonly me: PeerId | null;
 }
 
-export const useRoom = create<RoomState>(() => ({
+const EMPTY: RoomState = {
   phase: 'idle',
   code: null,
   problem: null,
   refusal: null,
   contacted: [],
-}));
+  relayed: false,
+  answerCode: null,
+  hosting: false,
+  answerTaken: false,
+  members: [],
+  chat: [],
+  diagnosis: null,
+  me: null,
+  cursors: new Map(),
+};
+
+export const useRoom = create<RoomState>(() => EMPTY);
 
 /**
- * ⛔ **Waits for ICE gathering to FINISH**, or gives up with a diagnosis.
+ * ⛔ **The live connections.**
  *
- * ⚠ **`icegatheringstatechange` is listened for AND the state is checked
- * first.** Gathering can complete before the listener is attached — on a
- * machine with only host candidates it is effectively synchronous — and a
- * promise that only ever resolves from an event would hang for the whole
- * timeout on the fastest possible case.
- *
- * ⚠ **Every listener and the timer are cleared on both paths.** A peer
- * connection is closed by its caller on failure, but a dangling interval keeps
- * a closed connection alive in the closure.
+ * ⚠ **Module state, not store state, and the distinction matters.** An
+ * `RTCPeerConnection` is not serialisable, is not comparable, and re-rendering
+ * on it would redraw the panel on every ICE state change. The store holds what
+ * a panel draws; this holds what has to be closed.
  */
-async function gathered(peer: RTCPeerConnection): Promise<boolean> {
-  if (peer.iceGatheringState === 'complete') return true;
+interface Session {
+  readonly me: PeerId;
+  readonly room: Room;
+  /** ⚠ Peer id → the connection and channel to them. */
+  readonly halves: Map<PeerId, Half>;
+  /**
+   * ⛔ **Offers this machine has made and not yet had answered**, by peer.
+   *
+   * ⚠ Kept apart from [`halves`] because a pending offer has a connection and no
+   * agreed peer at the other end — putting it in `halves` would make the roster
+   * show somebody who has not arrived.
+   */
+  readonly pending: Map<PeerId, Half>;
+  /**
+   * ⛔ **The offer waiting for a pasted answer code** — the host's own half.
+   *
+   * ⚠ Just the half: who will answer it is not known until their code arrives,
+   * and it arrives *in* that code.
+   */
+  outstanding: Half | null;
+}
 
-  return new Promise<boolean>((resolve) => {
-    let settled = false;
-    const finish = (complete: boolean) => {
-      if (settled) return;
-      settled = true;
-      peer.removeEventListener('icegatheringstatechange', onChange);
-      clearTimeout(timer);
-      resolve(complete);
-    };
-    const onChange = () => {
-      if (peer.iceGatheringState === 'complete') finish(true);
-    };
-    const timer = setTimeout(() => {
-      finish(false);
-    }, GATHER_TIMEOUT_MS);
-    peer.addEventListener('icegatheringstatechange', onChange);
+let session: Session | null = null;
+
+/**
+ * ⛔ **Timers waiting for a channel to open.** ⚠ Held so `leaveRoom` can clear
+ * them — see there for what one firing after a room closed looks like.
+ */
+const connecting = new Set<ReturnType<typeof setTimeout>>();
+
+/** ⚠ What the room is currently allowed to contact. See `CollaborationSettings`. */
+function ice(): IceConfig {
+  const chosen = usePreferences.getState().collaboration;
+  return { stun: effectiveStun(chosen), turn: chosen.turn };
+}
+
+/** ⚠ The handle this machine announces, or its own short id if none was typed. */
+function handle(me: PeerId): string {
+  const typed = usePreferences.getState().collaboration.handle.trim();
+  return typed === '' ? me.slice(0, 4) : typed;
+}
+
+/**
+ * ⛔ **Colours are assigned by ARRIVAL ORDER and never reused while somebody
+ * holds one** — TASK-105.
+ *
+ * ⚠ **Four, because `--peer-1..4` is four.** A fifth peer is not something this
+ * phase builds (§ 8.7's room is four), and giving them a fifth colour that no
+ * token defines would draw them in whatever the browser makes of `var()` with
+ * no fallback — which is nothing at all.
+ */
+function withColours(view: RoomView, me: PeerId): Member[] {
+  const ids = [me, ...view.members.filter((id) => id !== me)];
+  return ids.slice(0, 4).map((id, index) => ({
+    id,
+    handle: id === me ? handle(me) : (view.handles.get(id) ?? ''),
+    colour: (index + 1) as PeerColour,
+  }));
+}
+
+/** ⚠ Pushes the room's view into the store, which is the only thing that redraws. */
+function publish(): void {
+  if (session === null) return;
+  useRoom.setState({ members: withColours(session.room.view(), session.me) });
+}
+
+/**
+ * ⛔⛔ **THE REAL TRANSPORT.** Everything `relay.ts` is not allowed to know.
+ *
+ * ⚠ **`offer` and `answer` keep the connection in `pending`**, because the relay
+ * hands back only an SDP — the object it belongs to has to be findable when the
+ * reply arrives, and there is exactly one place that can hold it.
+ */
+function transportFor(halves: Map<PeerId, Half>, pending: Map<PeerId, Half>): Transport {
+  // ⚠ Messages written before a channel opened, by peer. See `send`.
+  const queued = new Map<PeerId, string[]>();
+  return {
+    read: (self, via, members, raw) => readThroughSidecar(self, via, members, raw),
+    write: (from, to, kind, body) => writeThroughSidecar(from, to, kind, body),
+
+    send: (to, raw) => {
+      const half = halves.get(to);
+      if (half === undefined) return;
+      if (half.channel.readyState === 'open') {
+        half.channel.send(raw);
+        return;
+      }
+      // ⛔⛔ **A CHANNEL THAT IS NOT OPEN YET QUEUES, IT DOES NOT DROP.**
+      //
+      // ⚠ **Dropping is what it used to do, and it lost every greeting on a
+      // relay-formed link.** `takeOffer` and the `answer` arm add the peer and
+      // greet them in the same breath — and a channel cannot possibly be open
+      // at that instant, because the answer has not even been delivered yet. ▶ So
+      // peers introduced by the relay never learned each other's names: a
+      // four-person room showed two of its members as `0000` for ever, and the
+      // fake transport in `relay.test.ts` had no `readyState` so the test that
+      // covers exactly this was green.
+      //
+      // ⚠ **`closing`/`closed` still drop**, because there is nothing to wait
+      // for — a peer that went away is discovered by the channel's own `close`.
+      if (half.channel.readyState !== 'connecting') return;
+      queued.set(to, [...(queued.get(to) ?? []), raw]);
+    },
+
+    offer: async (to) => {
+      const made = await offerTo(ice());
+      if ('problem' in made) return null;
+      flushWhenOpen(to, made.half, queued);
+      // ⚠ Listened to but **not** in `halves`: an offer with no answer yet is
+      // not a member, and putting it there would show somebody in the roster
+      // who has not arrived.
+      listen(to, made.half);
+      pending.set(to, made.half);
+      return made.half.sdp;
+    },
+
+    answer: async (to, offer) => {
+      const made = await answerFor(offer, ice());
+      if ('problem' in made) return null;
+      hold(to, made.half);
+      flushWhenOpen(to, made.half, queued);
+      return made.half.sdp;
+    },
+
+    settle: async (to, answer) => {
+      const half = pending.get(to);
+      if (half === undefined) return false;
+      if (!(await settle(half.connection, answer))) return false;
+      pending.delete(to);
+      halves.set(to, half);
+      return true;
+    },
+
+    drop: (to) => {
+      halves.get(to)?.connection.close();
+      halves.delete(to);
+      pending.get(to)?.connection.close();
+      pending.delete(to);
+      queued.delete(to);
+    },
+  };
+}
+
+/**
+ * ⛔⛔ **THE ONLY WAY A LINK IS LISTENED TO.**
+ *
+ * ⛔⛔ **THE FIRST DRAFT CALLED THIS FROM THE RELAY'S TWO PATHS AND NOWHERE
+ * ELSE — SO EVERY LINK ESTABLISHED BY A PASTE WAS DEAF.** ▶ `joinWithCode` and
+ * `takeAnswer` build their `Half` by calling `offerTo`/`answerFor` directly, so
+ * they never went through the transport; the connection formed, the roster
+ * showed the peer, and **not one byte they sent was ever read**. Every
+ * downstream invariant — `receive`, `forget`-on-close, the strike count — was
+ * missing for exactly the one link every room starts with.
+ *
+ * ⚠ **So a `Half` may not enter `halves` by any other route**, and [`hold`] is
+ * the one that puts it there. That is what makes "a link exists" a single fact
+ * rather than something three call sites each have to remember to arrange.
+ */
+function listen(peer: PeerId, half: Half): void {
+  half.channel.addEventListener('message', (event: MessageEvent<unknown>) => {
+    if (typeof event.data !== 'string') return;
+    void session?.room.receive(peer, event.data);
+  });
+  half.channel.addEventListener('close', () => {
+    session?.room.forget(peer);
   });
 }
 
 /**
- * ⛔ **Which of the servers offered actually answered**, read off the SDP.
+ * ⛔ **Send what was written before the channel opened, once it opens.**
  *
- * ⚠ **From the offer rather than from a candidate event**, because the offer is
- * what the code carries — so this reports what the producer is about to hand
- * out, not what a listener happened to see. A `srflx` candidate's line names the
- * address the server reported; a `host` candidate means nothing was contacted at
- * all, which is the honest answer on a machine with no network.
+ * ⚠ **And a link is not a member until then.** A relay-formed link used to join
+ * the roster the moment the SDP was exchanged, with no timeout and no
+ * diagnosis — so two peers behind symmetric NATs showed each other as present
+ * for ever, every broadcast between them was silently dropped, and any third
+ * peer's signalling relayed through that link vanished with no error anywhere.
+ * ▶ The pasted path already waited for `open`; this is the same rule for the
+ * other one.
  */
-function contactedIn(sdp: string): string[] {
-  const reached = new Set<string>();
-  for (const line of sdp.split(/\r?\n/)) {
-    if (!line.startsWith('a=candidate:')) continue;
-    if (!line.includes(' typ srflx')) continue;
-    // ⚠ `raddr`/`rport` are the LOCAL address behind the NAT; the server's own
-    // address is not in the SDP at all. So what is reported is that a reflexive
-    // candidate came back — which is the fact that matters — attributed to the
-    // list that produced it.
-    for (const server of STUN_SERVERS) reached.add(server);
-    break;
-  }
-  return [...reached];
+function flushWhenOpen(peer: PeerId, half: Half, queued: Map<PeerId, string[]>): void {
+  if (half.channel.readyState === 'open') return;
+  half.channel.addEventListener(
+    'open',
+    () => {
+      for (const raw of queued.get(peer) ?? []) half.channel.send(raw);
+      queued.delete(peer);
+    },
+    { once: true },
+  );
+}
+
+/** ⛔ Listen to a link **and** hold it. The only writer of `halves`. */
+function hold(peer: PeerId, half: Half): void {
+  listen(peer, half);
+  session?.halves.set(peer, half);
+}
+
+/** ⛔ Starts a session if there is not one, so both halves share one room. */
+function begin(): Session {
+  if (session !== null) return session;
+  const me = newPeerId();
+  const halves = new Map<PeerId, Half>();
+  const pending = new Map<PeerId, Half>();
+  const room = new Room(me, transportFor(halves, pending), handle(me), {
+    onRoster: () => {
+      publish();
+      // ⚠ A peer who has gone leaves no pointer behind.
+      useRoom.setState((state) => {
+        const held = new Set(session?.room.view().members ?? []);
+        if ([...state.cursors.keys()].every((peer) => held.has(peer))) return {};
+        const next = new Map([...state.cursors].filter(([peer]) => held.has(peer)));
+        return { cursors: next };
+      });
+    },
+    onChat: (line) => {
+      useRoom.setState((state) => ({ chat: keepRecent(state.chat, line) }));
+    },
+    onOperation: async (_from, raw) => (peerEdits === null ? null : peerEdits(raw)),
+    onCursor: (from, x, y) => {
+      useRoom.setState((state) => {
+        const now = Date.now();
+        const next = new Map(state.cursors);
+        next.set(from, { x, y, at: now });
+        // ⛔ **Stale entries are REMOVED, not merely skipped when drawing.**
+        // ⚠ `PeerCursors` keeps its timer alive while the map is non-empty, and
+        // a map that only ever grew meant the once-a-second re-render came back
+        // for the rest of the session the moment anybody moved once.
+        for (const [peer, seen] of next) {
+          if (peer !== from && now - seen.at > CURSOR_STALE_MS) next.delete(peer);
+        }
+        return { cursors: next };
+      });
+    },
+    onRefused: () => {
+      // ⚠ **Not surfaced as an error.** A refused envelope is a peer being
+      // wrong, and three of them disconnects them — which the roster shows. A
+      // toast per malformed message would be a peer's own denial of service.
+    },
+  });
+  session = { me, room, halves, pending, outstanding: null };
+  useRoom.setState({ me });
+  // ⛔ **The session starts queueing operations only now.** See `Session::outbox`:
+  // a producer working alone commits thousands and none has anywhere to go.
+  void callBackendResult('sync_sharing', { sharing: true });
+  return session;
+}
+
+/**
+ * ⚠ Sets the failure fields together, so no arm can leave a stale one behind.
+ *
+ * ⛔ **The diagnosis is asked for and not waited on.** § F-07's *"never spin
+ * forever"* is about what the producer sees: the failure and its sentence are on
+ * screen immediately, and the named cause — which costs a pipe round trip —
+ * arrives beside it a moment later. ▶ Awaiting it would make every failure feel
+ * like one more thing that hung.
+ */
+function failed(problem: RoomProblem | null, refusal: string | null, sdp = ''): void {
+  useRoom.setState({
+    phase: 'failed',
+    code: null,
+    problem,
+    refusal,
+    contacted: [],
+    diagnosis: null,
+  });
+  // ⛔ **Only when there is evidence to read.** ⚠ `failed(null, refusal)` — a
+  // refused paste, a sidecar that said no — has no SDP, and asking the sidecar
+  // to diagnose an empty string comes back *"No network was found"*. That was
+  // drawn under every refusal: a producer with a working connection who mistyped
+  // one character was told their network was gone. FR-C09 asks for a measured
+  // cause; that was a measurement of nothing.
+  if (problem === null && sdp === '') return;
+  void diagnose(problem, sdp, false).then((diagnosis) => {
+    // ⚠ Only if nothing has moved on since. A diagnosis landing after the
+    // producer pressed *try again* would draw a cause for a failure that is no
+    // longer on screen.
+    if (useRoom.getState().phase === 'failed') useRoom.setState({ diagnosis });
+  });
 }
 
 /**
  * ⛔⛔ **MAKE A ROOM CODE.** The gesture the whole feature hangs off.
  *
- * ⚠ **The data channel is created BEFORE the offer**, and it is not optional: an
- * offer with no media and no channel has nothing to negotiate, and browsers
- * produce an SDP with no `m=` line at all. The channel is also what TASK-102
- * relays peers three and four over — § F-07's *"once two peers hold a data
- * channel, that channel relays signalling"*.
- *
- * ⚠ **The connection is returned, not stored.** TASK-102 owns what happens to it
- * once an answer arrives; keeping it in this store would be a live
- * `RTCPeerConnection` in module state with nothing responsible for closing it.
+ * ⚠ **The connection is kept, not closed.** TASK-101 closed it in a `finally`
+ * and said so — *"until something is waiting for one, a connection left open is
+ * a webview holding sockets for a room nobody joined"*. ▶ Something is waiting
+ * for one now: [`takeAnswer`] is what a host does with the code that comes back,
+ * and a closed connection cannot take it.
  */
 export async function makeRoomCode(): Promise<void> {
   if (useRoom.getState().phase === 'preparing') return;
-  useRoom.setState({ phase: 'preparing', code: null, problem: null, refusal: null, contacted: [] });
+  useRoom.setState({
+    phase: 'preparing',
+    code: null,
+    problem: null,
+    refusal: null,
+    contacted: [],
+    diagnosis: null,
+    hosting: true,
+  });
 
-  let peer: RTCPeerConnection | null = null;
-  try {
-    peer = new RTCPeerConnection({
-      iceServers: [{ urls: [...STUN_SERVERS] }],
-    });
-    // ⚠ Named for what it carries, so a packet capture and the code agree.
-    peer.createDataChannel('ronin');
+  const live = begin();
+  // ⛔ **The previous offer is closed before a new one replaces it.** ⚠ Otherwise
+  // it is an `RTCPeerConnection` nothing can reach — and worse, an answer to the
+  // *old* code could still be pasted and would be taken against the new one:
+  // `setRemoteDescription` accepts an answer with the right shape, so the link
+  // is made, the ICE credentials do not match, and fifteen seconds later a
+  // diagnosis blames the network.
+  live.outstanding?.connection.close();
+  live.outstanding = null;
 
-    const offer = await peer.createOffer();
-    await peer.setLocalDescription(offer);
+  const made = await offerTo(ice());
+  if ('problem' in made) {
+    failed(made.problem, null);
+    return;
+  }
 
-    if (!(await gathered(peer))) {
-      // ⛔ **A diagnosis, not a spinner** — § F-07's fourth prohibition, and
-      // FR-C09's requirement. ⚠ It names the two things a producer can actually
-      // check, rather than saying "failed".
-      useRoom.setState({
-        phase: 'failed',
-        code: null,
-        problem: 'gathering',
-        refusal: null,
-        contacted: [],
-      });
-      return;
-    }
+  const { code, refusal } = await codeFor(live.me, made.half.sdp);
+  if (refusal !== undefined) {
+    made.half.connection.close();
+    failed(null, refusal);
+    return;
+  }
 
-    // ⛔ **The LOCAL DESCRIPTION after gathering, not the offer created above.**
-    // `createOffer`'s SDP has no candidates in it — they are added to the local
-    // description as they arrive. Encoding the earlier one produces a code that
-    // is well formed, decodes cleanly, and can never connect.
-    const complete = peer.localDescription?.sdp;
-    if (complete === undefined || complete === '') {
-      useRoom.setState({
-        phase: 'failed',
-        code: null,
-        problem: 'noOffer',
-        refusal: null,
-        contacted: [],
-      });
-      return;
-    }
+  // ⚠ **Held against the answer that has to come back**, which is what makes
+  // this connection worth keeping open — see this function's own note.
+  live.outstanding = made.half;
+  useRoom.setState({
+    phase: 'ready',
+    code: code ?? null,
+    problem: null,
+    refusal: null,
+    contacted: contactedIn(made.half.sdp, ice()),
+  });
+  // ⚠ **Asked, not parsed here.** Whether a relay candidate came back is a
+  // question about candidate lines, and `ronin_link::diagnose` is the one thing
+  // that reads those — see the note where `relayedIn` used to be.
+  noteWhetherRelayed(made.half.sdp);
+}
 
-    const answer = await callBackendResult<string>('room_code_make', { offer: complete });
-    if (answer.error !== undefined) {
-      useRoom.setState({
-        phase: 'failed',
-        code: null,
-        problem: null,
-        refusal: answer.error,
-        contacted: contactedIn(complete),
-      });
-      return;
-    }
+/**
+ * ⛔ **Whether the producer's own TURN server actually answered.**
+ *
+ * ⚠ Asked of the sidecar and not waited on: it is a line in Settings, and a code
+ * must not wait on a pipe round trip to appear.
+ */
+function noteWhetherRelayed(sdp: string): void {
+  void diagnose(null, sdp, false).then((diagnosis) => {
+    useRoom.setState({ relayed: diagnosis.cause === 'relaying' });
+  });
+}
 
+/**
+ * ⛔⛔ **JOIN A ROOM** — TASK-102's other half, and the reason a room could be
+ * created and never entered.
+ *
+ * ⚠ **The answer is a code of exactly the same kind**, made by the same encoder:
+ * an answer is an SDP, and an SDP is a string. ▶ So the joiner copies one string
+ * back, and § F-07's *"their answer comes back the same way"* is one command,
+ * not a second format.
+ */
+export async function joinWithCode(pasted: string): Promise<void> {
+  if (useRoom.getState().phase === 'preparing') return;
+  useRoom.setState({
+    phase: 'preparing',
+    code: null,
+    answerCode: null,
+    problem: null,
+    refusal: null,
+    contacted: [],
+    diagnosis: null,
+    hosting: false,
+  });
+
+  const { peer, sdp, refusal } = await readCode(pasted.trim());
+  if (refusal !== undefined || peer === undefined || sdp === undefined) {
+    failed(null, refusal ?? 'that code carried no offer');
+    return;
+  }
+
+  const live = begin();
+  const made = await answerFor(sdp, ice());
+  if ('problem' in made) {
+    failed(made.problem, null);
+    return;
+  }
+
+  const { code, refusal: sealed } = await codeFor(live.me, made.half.sdp);
+  if (sealed !== undefined) {
+    made.half.connection.close();
+    failed(null, sealed);
+    return;
+  }
+
+  // ⛔ **The host's id came out of the code**, so the link is keyed by the peer
+  // it actually reaches from the moment it exists — see `readCode` for what the
+  // placeholder that used to be here got wrong.
+  awaitOpen(live, peer, made.half);
+
+  useRoom.setState({
+    phase: 'ready',
+    answerCode: code ?? null,
+    contacted: contactedIn(made.half.sdp, ice()),
+  });
+  noteWhetherRelayed(made.half.sdp);
+}
+
+/**
+ * ⛔⛔ **THE HOST TAKES THE ANSWER THAT CAME BACK.** The last step of a paste.
+ *
+ * ⚠ **`makeRoomCode` is called again on success**, so the panel always has a
+ * fresh code for the next person — see this module's note on why there is one
+ * code per joiner.
+ */
+export async function takeAnswer(pasted: string): Promise<void> {
+  const live = session;
+  const waiting = live?.outstanding;
+  if (live === null || waiting === null || waiting === undefined) {
+    failed(null, 'there is no code waiting for an answer');
+    return;
+  }
+
+  // ⛔⛔ **A REFUSAL HERE LEAVES THE PHASE ALONE AND IS DRAWN ANYWAY.**
+  //
+  // ⚠ **It used to set `refusal` and stay `ready` — and the panel only drew
+  // `refusal` inside its `failed` block.** So a host who pasted an answer with
+  // one character missing saw *nothing at all* change, and the button had
+  // already cleared the box, so their paste was gone too. ▶ `RoomPanel` now
+  // draws this beside the answer field, where the mistake was made.
+  const { peer, sdp, refusal } = await readCode(pasted.trim());
+  if (refusal !== undefined || peer === undefined || sdp === undefined) {
+    useRoom.setState({ refusal: refusal ?? 'that code carried no answer', problem: null });
+    return;
+  }
+  if (!(await settle(waiting.connection, sdp))) {
     useRoom.setState({
-      phase: 'ready',
-      code: answer.value ?? null,
+      refusal: 'that answer was not one this code was waiting for',
       problem: null,
-      refusal: null,
-      contacted: contactedIn(complete),
     });
-  } catch {
-    // ⚠ **A webview with no WebRTC at all lands here**, which is a real state on
-    // a stripped build rather than a theoretical one.
-    useRoom.setState({
-      phase: 'failed',
-      code: null,
-      problem: 'noWebrtc',
-      refusal: null,
-      contacted: [],
+    return;
+  }
+
+  live.outstanding = null;
+  awaitOpen(live, peer, waiting);
+  // ⚠ **Cleared here, on success only** — see `RoomPanel`: clearing it in the
+  // button destroyed the producer's paste on every refusal.
+  useRoom.setState({ refusal: null, problem: null, answerCode: null, answerTaken: true });
+
+  // ⚠ And a fresh code, ready for the next person.
+  await makeRoomCode();
+}
+
+/**
+ * ⛔⛔ **A LINK IS NOT A MEMBER UNTIL ITS CHANNEL OPENS.**
+ *
+ * ⚠ **`peer` came out of the code**, so this link is keyed by the peer it
+ * actually reaches from the moment it exists. ▶ See `readCode` for the
+ * placeholder that used to be here and the three things it broke.
+ *
+ * ⚠ **Admitted on `open`, not on `settle`.** A connection that negotiates and
+ * never opens a channel must not appear in a roster — that is precisely the
+ * symmetric-NAT case, and showing somebody as present who cannot be reached is
+ * worse than showing the failure.
+ */
+function awaitOpen(live: Session, peer: PeerId, half: Half): void {
+  // ⛔ **Through `hold`, so the link is LISTENED TO.** See its own note: the
+  // first draft set `halves` here directly and the pasted link was deaf.
+  void live;
+  hold(peer, half);
+
+  const open = () => {
+    void live.room.admit(peer).then((admitted) => {
+      // ⛔ **A room that is full says so and closes the connection**, rather
+      // than holding a peer nobody can see — see `Room.admit`.
+      if (!admitted) {
+        half.connection.close();
+        live.halves.delete(peer);
+        useRoom.setState({ refusal: 'this room is full', problem: null });
+        return;
+      }
+      useRoom.setState({ diagnosis: null, refusal: null });
     });
-  } finally {
-    // ⚠ **Closed on every path this function owns.** TASK-102 will keep it open
-    // to receive an answer; until something is waiting for one, a connection
-    // left open is a webview holding sockets for a room nobody joined.
-    peer?.close();
+  };
+  if (half.channel.readyState === 'open') {
+    open();
+  } else {
+    half.channel.addEventListener('open', open, { once: true });
+  }
+
+  // ⛔⛔ **FR-C09: NEVER A SPINNER.** If the channel has not opened by the time
+  // ICE has had its say, the producer is told what actually failed — read off
+  // the candidates this machine gathered, not guessed at.
+  const failing: ReturnType<typeof setTimeout> = setTimeout(() => {
+    connecting.delete(failing);
+    if (half.channel.readyState === 'open') return;
+    void diagnose(null, half.sdp, false).then((diagnosis) => {
+      if (half.channel.readyState !== 'open') useRoom.setState({ diagnosis });
+    });
+  }, CONNECT_TIMEOUT_MS);
+  connecting.add(failing);
+  half.channel.addEventListener(
+    'open',
+    () => {
+      clearTimeout(failing);
+      connecting.delete(failing);
+    },
+    { once: true },
+  );
+}
+
+/**
+ * ⛔ **How long a connection is given after both sides have their SDP.**
+ *
+ * ⚠ Gathering is already bounded; this is the second half — two peers that both
+ * gathered and still cannot reach each other. ▶ That is the symmetric-NAT case
+ * FR-C09 exists for, and fifteen seconds is long enough to rule out a slow
+ * network and short enough that nobody concludes the feature is broken.
+ */
+export const CONNECT_TIMEOUT_MS = 15_000;
+
+/**
+ * ⛔ **How often a pointer position goes out**, at most.
+ *
+ * ⛔⛔ **A pointer moves at the display's refresh rate, and every one of these
+ * crosses a process boundary** — `relay_make` is a pipe round trip. ▶ This
+ * project has already had one control that wrote a whole track to disk per
+ * `pointermove` and froze the application; the shape is the same and the
+ * throttle is why it is not the same bug.
+ *
+ * ⚠ Twenty a second is smooth to a human eye and is two orders of magnitude
+ * below a frame-rate send.
+ */
+export const CURSOR_INTERVAL_MS = 50;
+
+let cursorSentAt = 0;
+
+/** ⛔ Whether there is anybody to tell. ⚠ Cheap: a null check and a length. */
+/**
+ * ⛔ **Tell the room where this pointer is** — TASK-105.
+ *
+ * `x` and `y` are fractions of the timeline. ⚠ Silently dropped when there is no
+ * room: the arrangement calls this on every pointer move whether or not anybody
+ * is collaborating, and a guard here is cheaper than one at every call site.
+ */
+export function roomIsLive(): boolean {
+  return session !== null && useRoom.getState().members.length > 1;
+}
+
+/**
+ * ⛔⛔ **WHETHER A CURSOR MAY GO OUT RIGHT NOW** — the room is live *and* the
+ * throttle has elapsed.
+ *
+ * ⚠ **Exported so a caller can ask BEFORE measuring anything.** The expensive
+ * part of reporting a pointer is `getBoundingClientRect`, not the send — see
+ * `reportCursor`. A guard that only protected the send protected the cheap half,
+ * and left every producer who never opens a room paying a forced layout at
+ * pointer rate.
+ */
+export function cursorIsDue(): boolean {
+  return roomIsLive() && Date.now() - cursorSentAt >= CURSOR_INTERVAL_MS;
+}
+
+export function sendCursor(x: number, y: number): void {
+  const live = session;
+  if (live === null || !cursorIsDue()) return;
+  cursorSentAt = Date.now();
+  // ⚠ Three decimals is about a pixel on a 4K timeline and keeps the body tiny.
+  void live.room.say('cursor', `${x.toFixed(3)},${y.toFixed(3)}`);
+}
+
+/**
+ * ⛔ **The most chat lines a session keeps.**
+ *
+ * ⛔⛔ **The log was unbounded and every line was copied into a new array**, so a
+ * peer could grow a victim's memory without limit and make each message cost
+ * more than the last. ⚠ `MAX_CHAT_CHARS` bounds the composer, which is *your*
+ * input; it says nothing about what arrives. ▶ Found by the Phase 9 security
+ * review.
+ *
+ * ⚠ Five hundred lines is far more than a session's conversation and is what a
+ * scrolling panel can hold without the copy mattering.
+ */
+export const MAX_CHAT_LINES = 500;
+
+/** ⚠ Appends, dropping the oldest past [`MAX_CHAT_LINES`]. */
+function keepRecent(lines: readonly ChatLine[], line: ChatLine): ChatLine[] {
+  const next = [...lines, line];
+  return next.length > MAX_CHAT_LINES ? next.slice(next.length - MAX_CHAT_LINES) : next;
+}
+
+/** ⛔ Say something in the room — TASK-107. */
+export async function sendChat(text: string): Promise<void> {
+  const live = session;
+  const trimmed = text.trim();
+  if (live === null || trimmed === '') return;
+  await live.room.say('chat', trimmed);
+  // ⚠ **Echoed locally**, because a broadcast is not delivered back to its
+  // sender — see `Envelope::route`. A producer whose own messages did not appear
+  // would think chat was broken.
+  useRoom.setState((state) => ({
+    chat: keepRecent(state.chat, { from: live.me, text: trimmed, at: Date.now() }),
+  }));
+}
+
+/**
+ * ⛔⛔ **WHERE A PEER'S OPERATION GOES** — TASK-106.
+ *
+ * ⚠ **Registered by `state/seam.ts` rather than imported from it.** The seam is
+ * what knows how to absorb a `SeamState`, and this module is what receives the
+ * bytes; importing the seam here would make the two a cycle. ▶ One line of
+ * indirection, and it is the line that keeps the dependency pointing one way.
+ */
+let peerEdits: ((raw: string) => Promise<string | null>) | null = null;
+
+/**
+ * ⛔ Tells this module where a peer's operations should go.
+ *
+ * ⚠ **The handler answers**: a sentence when the operation was refused, `null`
+ * when it was taken. ▶ That answer is what lets an operation-layer refusal be a
+ * strike against the peer that sent it, counted by the same counter the envelope
+ * layer uses — see `RoomEvents.onOperation`.
+ */
+export function whenPeerEdits(handler: (raw: string) => Promise<string | null>): void {
+  peerEdits = handler;
+}
+
+/**
+ * ⛔⛔ **SEND EVERY LOCAL OPERATION THE SESSION HAS QUEUED.**
+ *
+ * ⚠ **Drained from Rust rather than collected here.** `Session::commit` is *"the
+ * one way an edit reaches the project from the application"* — so the queue is
+ * filled at the only place that cannot be bypassed, and this side never has to
+ * know which of the fourteen commands happened to be an edit.
+ *
+ * ⚠ Does nothing when there is no room; see `sync_sharing`.
+ */
+export async function pumpOutbox(): Promise<void> {
+  if (session === null) return;
+  const answer = await callBackendResult<string[]>('sync_outbox');
+  for (const operation of answer.value ?? []) {
+    await session.room.say('op', operation);
   }
 }
 
-/** ⚠ Test seam: forgets the code, the way a fresh window has none. */
+/** ⛔ Broadcast anything the room carries — TASK-106's operations use this. */
+export async function broadcast(kind: RelayKind, body: string): Promise<void> {
+  await session?.room.say(kind, body);
+}
+
+/** ⛔ Leave, saying so rather than going quiet. */
+export async function leaveRoom(): Promise<void> {
+  void callBackendResult('sync_sharing', { sharing: false });
+  const live = session;
+  await live?.room.leave();
+  // ⛔⛔ **EVERYTHING, NOT JUST WHAT THE ROOM KNEW ABOUT.** ⚠ `room.leave` only
+  // forgets peers it *holds*, so an offer awaiting an answer — and the one
+  // waiting for a pasted code — survived `session = null` as an
+  // `RTCPeerConnection` nothing could ever reach again.
+  live?.outstanding?.connection.close();
+  for (const half of live?.pending.values() ?? []) half.connection.close();
+  for (const half of live?.halves.values() ?? []) half.connection.close();
+  live?.pending.clear();
+  live?.halves.clear();
+  // ⛔ **And the armed timers**, or a diagnosis fires into an empty store ten
+  // seconds later and the idle panel says the network gave every server a
+  // different address, for a room that no longer exists.
+  for (const timer of connecting) clearTimeout(timer);
+  connecting.clear();
+  session = null;
+  useRoom.setState(EMPTY);
+}
+
+/**
+ * ⛔ **Back to the beginning, without tearing down a room.**
+ *
+ * ⚠ **For a joiner whose paste was refused.** The panel's *Try again* has to
+ * return them to the state where a code can be pasted, which is `idle` — it
+ * used to call `makeRoomCode` and make them a **host**: a code on screen, no
+ * join field (that exists only at `idle`) and no *Leave* button (that appears
+ * only once somebody is in the room). There was no way back without restarting
+ * the application.
+ *
+ * ⚠ **The session and its connections are left alone**, because this is a
+ * failed *attempt*, not a departure — anybody already in the room stays.
+ */
+export function resetRoom(): void {
+  useRoom.setState({
+    phase: 'idle',
+    code: null,
+    answerCode: null,
+    problem: null,
+    refusal: null,
+    diagnosis: null,
+    hosting: false,
+  });
+}
+
+/** ⚠ Test seam: forgets everything, the way a fresh window has nothing. */
 export function resetRoomForTest(): void {
-  useRoom.setState({ phase: 'idle', code: null, problem: null, refusal: null, contacted: [] });
+  session = null;
+  useRoom.setState(EMPTY);
 }

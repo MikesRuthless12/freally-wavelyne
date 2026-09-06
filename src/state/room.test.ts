@@ -23,7 +23,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { callBackendResult } from '../lib/backend';
-import { GATHER_TIMEOUT_MS, makeRoomCode, resetRoomForTest, useRoom } from './room';
+import { GATHER_TIMEOUT_MS } from '../lib/room/peer';
+import { makeRoomCode, resetRoomForTest, useRoom } from './room';
 
 vi.mock('../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -227,18 +228,35 @@ describe('⛔ TASK-101 — the room code', () => {
     expect(useRoom.getState().problem).toBe('noWebrtc');
   });
 
-  it('⚠ closes the peer connection on every path it owns', async () => {
-    // ⛔ A connection left open is a webview holding sockets for a room nobody
-    // joined. TASK-102 will keep one open deliberately; until then, every exit
-    // from this function closes it.
+  it('⛔⛔ KEEPS the connection open on success, and closes it on every failure', async () => {
+    // ⛔⛔ **THIS ASSERTION IS THE REVERSE OF WHAT IT WAS, AND DELIBERATELY.**
+    //
+    // ⚠ TASK-101 closed the connection in a `finally` and said why: *"until
+    // something is waiting for one, a connection left open is a webview holding
+    // sockets for a room nobody joined."* ▶ **Something is waiting for one
+    // now.** `takeAnswer` is what a host does with the code that comes back, and
+    // a closed connection cannot take it — so a code that succeeded must leave
+    // its offer alive, and one that failed must not.
     install({ gathering: 'immediate' });
     await makeRoomCode();
-    expect(closed).toBe(1);
+    expect(closed, 'a code waiting for an answer must stay open').toBe(0);
 
+    // ⚠ And the failure path still closes: a refused code has nothing to wait for.
     resetRoomForTest();
     install({ gathering: 'immediate' });
     backend.mockResolvedValue({ error: 'refused' });
     await makeRoomCode();
+    expect(closed, 'a refused code leaves nothing to hold open').toBe(1);
+  });
+
+  it('⛔ closes the connection when gathering never finishes', async () => {
+    vi.useFakeTimers();
+    install({ gathering: 'never' });
+
+    const making = makeRoomCode();
+    await vi.advanceTimersByTimeAsync(GATHER_TIMEOUT_MS + 100);
+    await making;
+
     expect(closed).toBe(1);
   });
 

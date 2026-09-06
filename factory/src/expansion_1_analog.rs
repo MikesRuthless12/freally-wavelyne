@@ -2502,7 +2502,14 @@ pub(super) static ROSTER: &[Spec] = &[
         drive: 0.0,
         fenv: 2.8,
         key_track: 0.22,
-        adsr: (0.002, 0.11, 0.14, 0.18),
+        // ⚠ **Sustain 0.26, and this row has been here before.** Mike's
+        // 78871c3b raised it from 0.0 to 0.14 as one of "three presets that were
+        // too quiet"; measured again on 2026-09-06 with the render finally
+        // deterministic, it levels to **0.0394** against `PREVIEW_FLOOR`'s 0.0400
+        // — short by one and a half percent. The preview lift is already capped at
+        // 12x, so the only way over the line is real level. 0.26 still decays to a
+        // quarter in 110 ms, which is a pluck.
+        adsr: (0.002, 0.11, 0.26, 0.18),
         menv: Some((0.001, 0.14, 0.0, 0.1)),
         sub: None,
         noise: 0.012,

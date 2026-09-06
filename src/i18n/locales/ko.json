@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "저지연, 공유",
       "exclusive": "독점",
+      "lowLatencyShared": "저지연, 공유",
       "shared": "공유"
     },
     "hostFailed": "이 오디오 시스템들이 응답하지 않았습니다: {{hosts}}",
     "mode": "장치를 얼마나 점유할지",
     "modeDescription": "지연을 낮추면 다른 앱과 장치를 공유할 수 없게 됩니다.",
     "modes": {
-      "lowLatencyShared": "저지연, 공유",
       "exclusive": "독점",
+      "lowLatencyShared": "저지연, 공유",
       "shared": "공유"
     },
     "output": "출력 장치",
@@ -59,8 +59,8 @@
       "shared": "다른 앱도 계속 소리를 낼 수 있습니다"
     },
     "running": "{{device}}(으)로 재생 중",
-    "smallestPeriod": "최소 주기 {{period}}",
     "runningPeriod": "{{period}}(으)로 실행 중",
+    "smallestPeriod": "최소 주기 {{period}}",
     "systemDefault": "시스템 기본값"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "브라우저",
     "withPitchMod": "피치 변조 있음",
     "withoutPitchMod": "피치 변조 없음"
+  },
+  "collab": {
+    "handle": "방에서 쓸 이름",
+    "handleHint": "누구나 아무 이름이나 입력할 수 있습니다. 검증하지 않습니다.",
+    "oneInTen": "대략 열 쌍 가운데 한 쌍은 중계가 있어야 연결됩니다.",
+    "stun": "주소 서버",
+    "stunDisable": "어떤 서버에도 연결하지 않기",
+    "stunDisableHint": "그러면 방은 같은 네트워크의 컴퓨터끼리만 작동합니다.",
+    "stunHint": "한 줄에 하나씩. 비워 두면 Ronin이 함께 제공하는 서버를 씁니다.",
+    "stunNone": "어떤 서버에도 연결하지 않습니다.",
+    "turn": "직접 운영하는 중계 서버",
+    "turnHint": "Ronin은 중계 서버를 제공하지 않습니다. 직접 운영한다면 여기에 넣으세요.",
+    "turnPassword": "중계 비밀번호",
+    "turnPasswordHint": "이 컴퓨터의 설정 파일에 평문으로 보관됩니다.",
+    "turnUntested": "중계 서버를 아직 쓰지 않았습니다.",
+    "turnUser": "중계 사용자 이름",
+    "turnWorking": "중계 서버가 응답했습니다."
   },
   "controlLabels": {
     "2nd": "2차",
@@ -563,20 +580,20 @@
     "clearClip": "{{channel}} 의 클립 표시 지우기"
   },
   "convert": {
-    "menu": "클립 작업",
-    "toMidi": "MIDI로 변환",
-    "toAudio": "오디오로 렌더링",
-    "reading": "클립을 읽는 중…",
-    "hearing": "음을 찾는 중…",
-    "rendering": "클립을 렌더링하는 중…",
-    "writing": "오디오를 저장하는 중…",
-    "percent": "{{percent}}%",
+    "effects": "이펙트: {{effects}}",
     "heard": "음 {{count}}개를 찾았습니다",
+    "hearing": "음을 찾는 중…",
+    "menu": "클립 작업",
+    "percent": "{{percent}}%",
+    "reading": "클립을 읽는 중…",
     "rendered": "{{name}}을(를) 오디오로 렌더링했습니다",
-    "unpitched": "타점 {{count}}개는 음높이를 읽을 수 없었습니다",
-    "through": "{{voice}}을(를) 통해",
+    "rendering": "클립을 렌더링하는 중…",
     "substituted": "그 트랙에 악기가 없어 {{voice}}을(를) 사용했습니다",
-    "effects": "이펙트: {{effects}}"
+    "through": "{{voice}}을(를) 통해",
+    "toAudio": "오디오로 렌더링",
+    "toMidi": "MIDI로 변환",
+    "unpitched": "타점 {{count}}개는 음높이를 읽을 수 없었습니다",
+    "writing": "오디오를 저장하는 중…"
   },
   "countIn": {
     "bars-1": "1마디",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "뒤로",
-    "forward": "앞으로",
     "categories": "카테고리",
+    "forward": "앞으로",
     "location": "위치"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "끝난 뒤 리버브를 얼마나 울리게 할지.",
     "write": {
       "master": "마스터",
-      "stems": "스템",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "스템"
     },
     "writes": "무엇을 저장할지",
     "writesNothing": "선택된 항목이 없어 파일이 저장되지 않습니다."
@@ -1082,21 +1099,50 @@
     "percussion": "퍼커션"
   },
   "room": {
+    "answerReady": "코드를 준 사람에게 이것을 돌려보내세요.",
+    "awaitAnswer": "상대의 응답",
+    "awaitAnswerAction": "들여보내기",
+    "awaitAnswerPlaceholder": "상대가 돌려보낸 코드를 붙여 넣으세요",
+    "cause": {
+      "connected": "연결되었습니다.",
+      "gathering": "네트워크가 제때 응답을 마치지 못했습니다.",
+      "noNetwork": "네트워크를 찾지 못해 연결할 경로가 없습니다.",
+      "noStun": "어떤 서버도 응답하지 않아 이 컴퓨터가 자기 공개 주소를 모릅니다. 방화벽이나 막힌 포트 때문일 수 있습니다.",
+      "noWebrtc": "이 빌드는 피어 연결을 열 수 없습니다.",
+      "relaying": "당신의 중계 서버를 거쳐 연결되었습니다.",
+      "symmetricNat": "당신의 네트워크는 서버마다 다른 주소를 주기 때문에 아무도 직접 닿을 수 없습니다. 여기서는 중계만 작동합니다.",
+      "unknown": "원인을 알아낼 수 없었습니다.",
+      "unreachable": "이쪽은 모두 정상으로 보였는데 상대 컴퓨터에 닿지 못했습니다."
+    },
+    "chatNotStored": "대화는 방이 있는 동안만 남습니다. 디스크에는 아무것도 기록되지 않습니다.",
+    "chatPlaceholder": "무언가 말해 보세요",
+    "chatSend": "보내기",
     "contacted": "연결한 곳: {{servers}}",
     "contactedNone": "어떤 서버에도 연결하지 않았습니다. 코드에는 이 네트워크의 주소만 담깁니다.",
     "copied": "복사됨",
     "copy": "코드 복사",
+    "join": "방에 참여",
+    "joinAction": "참여",
+    "joinPlaceholder": "받은 방 코드를 여기에 붙여 넣으세요",
+    "leave": "방 나가기",
     "make": "룸 코드 만들기",
+    "members": "방 안",
     "password": "비밀번호처럼 다루세요. 컴퓨터의 공개 주소가 들어 있습니다.",
     "preparing": "코드를 준비하는 중…",
     "preparingWhy": "네트워크가 아직 응답 중입니다. 완료 전에 만든 코드는 연결되지 않습니다.",
     "problem": {
+      "badSdp": "그 코드는 이 빌드가 쓸 수 있는 코드가 아니었습니다.",
       "gathering": "네트워크가 제때 응답을 마치지 못해 코드가 만들어지지 않았습니다. 방화벽이나 회사 네트워크가 막을 수 있습니다.",
       "noOffer": "네트워크가 응답했지만 코드에 넣을 것이 없었습니다.",
       "noWebrtc": "이 빌드는 피어 연결을 열 수 없어 룸 코드를 만들 수 없습니다."
     },
     "retry": "다시 시도",
-    "servers": "연결할 곳: {{servers}}"
+    "sendItOn": "이것을 한 사람에게 보내세요. 다음 사람에게는 새로 만드세요.",
+    "servers": "연결할 곳: {{servers}}",
+    "turnWouldHelp": "중계 서버가 있으면 넘어갈 수 있습니다. 설정의 협업에서 추가하세요.",
+    "unnamed": "이름 없음",
+    "unverified": "이름은 쓰는 사람이 직접 입력한 것입니다. Ronin은 확인할 수 없습니다.",
+    "you": "나"
   },
   "settings": {
     "about": "정보",

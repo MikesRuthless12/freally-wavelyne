@@ -982,13 +982,29 @@
 /* ⛔ **The toggle stays whether the board is open or not**, so a persisted
    "closed" is a thing the producer put away rather than a feature they lost.
    ⚠ Full width and short: it is a disclosure header, not a button in a row. */
+/*
+ * ⛔⛔ **24 px TALL, AND IT WAS 21.3.**
+ *
+ * ⚠ **A pre-existing failure that Phase 9 is where it was finally caught.**
+ * `--text-micro` at 0.15rem of padding measures 21.3 px, under § F-35's 24 px
+ * minimum for anything you can press — and `resize.spec.ts` flags it at all
+ * eight widths. ▶ It went unseen because the board only ever rendered inside the
+ * piano-roll branch until owner report #16 (2026-09-06) made it reachable, and
+ * the closeout after that ran the gates individually **without Playwright**.
+ *
+ * ⚠ `align-items` and not extra padding, so the label keeps its position and
+ * only the pressable box grows.
+ */
 .ronin-keys-toggle {
+  align-items: center;
   background: none;
   border: 0;
   color: var(--color-text-2);
   cursor: default;
+  display: flex;
   font: inherit;
   font-size: var(--text-micro);
+  min-block-size: 24px;
   padding: 0.15rem var(--space-2);
   text-align: start;
   width: 100%;

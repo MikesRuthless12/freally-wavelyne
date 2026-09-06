@@ -94,6 +94,14 @@ impl OperationLog {
         self.author
     }
 
+    /// ⛔ **Says who is at this machine now.** See `Project::reauthor`.
+    ///
+    /// ⚠ Only affects who the *next* operation is attributed to; the operations
+    /// already here keep the authors who performed them.
+    pub fn reauthor(&mut self, author: AuthorId) {
+        self.author = author;
+    }
+
     /// The clock's value now.
     #[must_use]
     pub const fn lamport(&self) -> u64 {

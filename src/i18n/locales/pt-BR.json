@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Baixa latência, compartilhado",
       "exclusive": "Exclusivo",
+      "lowLatencyShared": "Baixa latência, compartilhado",
       "shared": "Compartilhado"
     },
     "hostFailed": "Estes sistemas de áudio não responderam: {{hosts}}",
     "mode": "Quanto do dispositivo ocupar",
     "modeDescription": "Menos latência custa a possibilidade de compartilhar o dispositivo com outros aplicativos.",
     "modes": {
-      "lowLatencyShared": "Baixa latência, compartilhado",
       "exclusive": "Exclusivo",
+      "lowLatencyShared": "Baixa latência, compartilhado",
       "shared": "Compartilhado"
     },
     "output": "Dispositivo de saída",
@@ -59,8 +59,8 @@
       "shared": "outros aplicativos ainda podem emitir som"
     },
     "running": "Tocando por {{device}}",
-    "smallestPeriod": "período mínimo {{period}}",
     "runningPeriod": "funcionando a {{period}}",
+    "smallestPeriod": "período mínimo {{period}}",
     "systemDefault": "Padrão do sistema"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Navegador",
     "withPitchMod": "Com mod. de afinação",
     "withoutPitchMod": "Sem mod. de afinação"
+  },
+  "collab": {
+    "handle": "Seu nome em uma sala",
+    "handleHint": "Qualquer pessoa pode digitar qualquer nome. Nada verifica isso.",
+    "oneInTen": "Mais ou menos um par em cada dez precisa de uma retransmissão para conseguir conectar.",
+    "stun": "Servidores de endereço",
+    "stunDisable": "Não contatar nenhum servidor",
+    "stunDisableHint": "As salas então só funcionam entre computadores na mesma rede.",
+    "stunHint": "Um por linha. Deixe vazio para usar os que vêm com o Ronin.",
+    "stunNone": "Nenhum servidor será contatado.",
+    "turn": "Seu próprio servidor de retransmissão",
+    "turnHint": "O Ronin não traz retransmissão. Esta é a sua, se você mantiver uma.",
+    "turnPassword": "Senha da retransmissão",
+    "turnPasswordHint": "Guardada em texto puro no arquivo de configurações deste computador.",
+    "turnUntested": "A retransmissão ainda não foi usada.",
+    "turnUser": "Usuário da retransmissão",
+    "turnWorking": "A retransmissão respondeu."
   },
   "controlLabels": {
     "2nd": "2º",
@@ -563,20 +580,20 @@
     "clearClip": "Limpar o indicador de clipe de {{channel}}"
   },
   "convert": {
-    "menu": "Ações do clipe",
-    "toMidi": "Converter em MIDI",
-    "toAudio": "Renderizar em áudio",
-    "reading": "Lendo o clipe…",
-    "hearing": "Procurando as notas…",
-    "rendering": "Renderizando o clipe…",
-    "writing": "Salvando o áudio…",
-    "percent": "{{percent}}%",
+    "effects": "Efeitos: {{effects}}",
     "heard": "{{count}} notas encontradas",
+    "hearing": "Procurando as notas…",
+    "menu": "Ações do clipe",
+    "percent": "{{percent}}%",
+    "reading": "Lendo o clipe…",
     "rendered": "{{name}} renderizado em áudio",
-    "unpitched": "{{count}} batidas sem altura legível",
-    "through": "Através de {{voice}}",
+    "rendering": "Renderizando o clipe…",
     "substituted": "Essa faixa não tem instrumento, então {{voice}} foi usado",
-    "effects": "Efeitos: {{effects}}"
+    "through": "Através de {{voice}}",
+    "toAudio": "Renderizar em áudio",
+    "toMidi": "Converter em MIDI",
+    "unpitched": "{{count}} batidas sem altura legível",
+    "writing": "Salvando o áudio…"
   },
   "countIn": {
     "bars-1": "1 compasso",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Voltar",
-    "forward": "Avançar",
     "categories": "Categorias",
+    "forward": "Avançar",
     "location": "Local"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Por quanto tempo deixar o reverb soar após o fim.",
     "write": {
       "master": "Master",
-      "stems": "Faixas",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Faixas"
     },
     "writes": "O que gravar",
     "writesNothing": "Nada selecionado — nenhuma arquivo seria gravado."
@@ -1082,21 +1099,50 @@
     "percussion": "Percussão"
   },
   "room": {
+    "answerReady": "Devolva isto para quem lhe deu o código.",
+    "awaitAnswer": "A resposta dela",
+    "awaitAnswerAction": "Deixar entrar",
+    "awaitAnswerPlaceholder": "Cole o código que ela devolver",
+    "cause": {
+      "connected": "Conectado.",
+      "gathering": "Sua rede não terminou de responder a tempo.",
+      "noNetwork": "Nenhuma rede foi encontrada, então não há por onde conectar.",
+      "noStun": "Nenhum servidor respondeu, então este computador não sabe o próprio endereço público. Um firewall ou uma porta bloqueada pode causar isso.",
+      "noWebrtc": "Esta versão não consegue abrir conexões entre pares.",
+      "relaying": "Conectado pelo seu próprio servidor de retransmissão.",
+      "symmetricNat": "Sua rede dá um endereço diferente para cada servidor, então ninguém consegue alcançar você diretamente. Aqui só funciona uma retransmissão.",
+      "unknown": "Não foi possível descobrir a causa.",
+      "unreachable": "Deste lado tudo parecia certo e o outro computador não pôde ser alcançado."
+    },
+    "chatNotStored": "O bate-papo dura o tempo da sala. Nada é gravado em disco.",
+    "chatPlaceholder": "Diga alguma coisa",
+    "chatSend": "Enviar",
     "contacted": "Contatado: {{servers}}",
     "contactedNone": "Nenhum servidor foi contatado. Seu código carrega apenas o endereço desta rede.",
     "copied": "Copiado",
     "copy": "Copiar código",
+    "join": "Entrar em uma sala",
+    "joinAction": "Entrar",
+    "joinPlaceholder": "Cole aqui o código de sala que você recebeu",
+    "leave": "Sair da sala",
     "make": "Criar um código de sala",
+    "members": "Na sala",
     "password": "Trate isto como uma senha. Ele contém o endereço público do seu computador.",
     "preparing": "Preparando seu código…",
     "preparingWhy": "Sua rede ainda está respondendo. Um código criado antes de terminar não consegue conectar.",
     "problem": {
+      "badSdp": "Esse código não era um que esta versão pudesse usar.",
       "gathering": "Sua rede não terminou de responder a tempo, então nenhum código foi criado. Um firewall ou rede corporativa pode bloquear isso.",
       "noOffer": "Sua rede respondeu, mas não produziu nada para colocar em um código.",
       "noWebrtc": "Esta versão não consegue abrir conexões entre pares, então não é possível criar um código de sala."
     },
     "retry": "Tentar de novo",
-    "servers": "Será contatado: {{servers}}"
+    "sendItOn": "Envie isto para uma pessoa. Crie outro para a próxima.",
+    "servers": "Será contatado: {{servers}}",
+    "turnWouldHelp": "Um servidor de retransmissão passaria por isto. Adicione um em Configurações, em Colaboração.",
+    "unnamed": "Sem nome",
+    "unverified": "Os nomes são digitados por quem os usa. O Ronin não tem como conferir.",
+    "you": "Você"
   },
   "settings": {
     "about": "Sobre",

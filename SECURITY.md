@@ -11,7 +11,7 @@ acknowledgement within 72 hours and an assessment within seven days.
 
 ## What is in scope
 
-Freally Ronin parses untrusted input in eleven places, and all eleven are in
+Freally Ronin parses untrusted input in twelve places, and all twelve are in
 scope:
 
 | Surface | Why it matters |
@@ -25,7 +25,8 @@ scope:
 | **Recipe strings** | Pasted from Discord by design. ⚠ **In scope from Phase 7.** The line's length is checked **before anything is allocated**; the base64 is decoded into a buffer bounded by that check; an unknown device is refused **by name** rather than guessed at; and every value is checked against its own control's range and **refused rather than clamped**, because a clamp turns a corrupted line into a device that looks right and sounds wrong. ⛔ A `NaN` parses as a number and is refused too — one that reached a filter's state would silence the track for the rest of the session with nothing on the panel to say why. A recipe carries only numbers, so there is structurally nowhere to put a path, a sample or anything else from the sender's machine |
 | **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.ronin`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Ronin is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
 | **Room codes** | Pasted from anywhere. ⚠ **In scope from Phase 9.** A room code is a **compressed** string from a stranger in a chat window, which makes it the one untrusted input in this product where the decoder itself is the risk. ⛔ It is parsed **in a process of its own** — `ronin-room` — so a code that kills that decoder is a reconnect rather than your unsaved session. The length it claims to expand to is refused against a **64 KiB** ceiling **while it is still compressed**, and the decompressor is *also* given that limit, because the first number is one the sender chose. A code from a newer Ronin is refused **by name** rather than expanded and misread, and a checksum tells a half-copied code from a damaged one so you are told which |
-| **Peer messages** | Sent by another person over the internet, in real time |
+| **Peer messages** | Sent by another person over the internet, in real time. ⚠ **In scope from Phase 9.** ⛔⛔ **This is the most reachable untrusted parser in the product** — not because it is the most complex, but because a room relays: once three people are connected, a peer can put bytes in front of *your* parser without you ever having agreed to hear from them, because the host forwards on their behalf. ▶ So an envelope is parsed **in `ronin-room`**, the same process a room code is, and for the same reason. Its length is refused before it is split, the body before it is copied, and every peer id must be exactly sixteen lowercase hex characters. ⛔ A `hello` cannot be a `bye`, an `offer` cannot be sprayed at the whole room, and an envelope addressed to somebody this machine does not hold is **dropped rather than forwarded** — a relay that guessed would be an amplifier. ⛔ **Three malformed messages and the peer is disconnected**, and that counts a refusal at either layer: a bad envelope and a bad *operation* land in the same counter |
+| **Project operations from a peer** | ⚠ **In scope from Phase 9.** An operation is what actually changes your song, so a peer's is the one untrusted input that reaches the project model. ⛔ It is bounded at 256 KiB **before** the JSON parser is handed it, bounded again at 1,024 edits, and refused outright if it claims to come from **you** — accepting that would put a stranger's edit on your undo stack, so `Ctrl+Z` would take back a change you never made. ⚠ Applying it cannot corrupt the model: it goes through the same all-or-nothing `Project::apply` your own gestures do, and last-writer-wins decides conflicts by a total order both machines compute without talking |
 | **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.ronin` hands Ronin a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Ronin with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
@@ -142,6 +143,34 @@ somebody else can write to.
   the exemption cannot quietly widen.
 - **No AI or ML runtime, model file or inference crate is in the dependency
   graph**, and a build gate enforces that too.
+- ⛔⛔ **Ronin makes exactly one kind of network request, you have to ask for it,
+  and it is shown to you** — new in Phase 9, and it is the one commitment on this
+  list that collaboration could have quietly broken. Opening a room contacts a
+  **STUN server**, which is how a computer behind a router learns its own public
+  address; nothing else on this list is contacted, ever. ⚠ **Which servers will
+  be tried is on the room panel before you press anything**, which ones actually
+  *answered* is in Settings ▸ Collaboration afterwards — read off the candidates
+  that came back rather than echoed from your settings — the list is yours to
+  replace, and **Contact no servers** turns it off entirely. ▶ A room then works
+  only between machines on one network, which is a real limitation and the price
+  of being able to prove the promise rather than believe it.
+- ⛔ **A room code contains your computer's public IP address**, because that is
+  what the address a STUN server hands back *is*, and there is no way to have a
+  serverless room without it. ⚠ *"Treat this like a password"* is on screen
+  beside **every** button that copies one — the host's code and the joiner's
+  answer alike, because an answer carries the joiner's address exactly as an
+  offer carries the host's.
+- ⚠ **If you configure your own TURN relay, its password is stored in your
+  preferences file in plain text.** Ronin has no keychain, and inventing one for
+  a single field would be a security mechanism nobody reviewed. ▶ It is your
+  credential for your own server, kept per machine beside every other preference;
+  it is never sent anywhere but to that server, never written to a crash report,
+  and never shown in a diagnostic line. The field's own description in Settings
+  says so, so the choice is made with the fact in view. ⚠ **In a development or
+  test build there is no preferences file** and the whole document — credential
+  included — is kept in the browser's `localStorage` instead; that path does not
+  exist in a release, and it is named here because "the preferences file" would
+  otherwise be an incomplete answer to *where is it?*
 - **No GPL or LGPL dependency** — `cargo deny` fails the build rather than
   warning.
 - **Every length prefix is bounds-checked before it reaches an allocator.** A

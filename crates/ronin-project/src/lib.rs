@@ -50,6 +50,7 @@ pub mod ops;
 pub mod project;
 pub mod rewind;
 pub mod source;
+pub mod sync;
 pub mod takes;
 pub mod template;
 pub mod timeline;

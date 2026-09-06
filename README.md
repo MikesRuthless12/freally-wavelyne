@@ -183,18 +183,26 @@ clip plays through them, so printing them would apply them twice.
 all** and tells you how many hits it could not read a pitch from. A melody your
 recording does not contain would be worse than an honest refusal.
 
-◑ **Started — the first piece of the room, and there is nothing to press yet.**
-Ronin now carries the part that turns everything two computers need to find each
-other into **one short code you could paste into a chat window**, and turns it
-back. ⛔ **There is no server anywhere in this design and there never will be** —
-the code *is* the information, which is what makes collaboration free permanently
-rather than free until somebody stops paying for a signalling server.
+✅ **The room opens.** Press *Create a room code*, send the code to somebody,
+paste the code they send back, and you are in the same session — with a roster,
+their pointer moving on your arrangement, chat, and your edits landing on each
+other's screens. ⛔ **There is no server anywhere in this design and there never
+will be** — the code *is* the information, which is what makes collaboration
+free permanently rather than free until somebody stops paying for a signalling
+server.
 
-⚠ **But nothing in the interface reaches it.** There is no room to open, no
-button to copy a code from, and no connection to make with one — the part that
-opens a connection is the next piece of work, and until it exists there is no
-offer for a code to carry. This paragraph says *started* rather than *done* on
-purpose.
+⛔ **A third and fourth person cost one exchange each.** Once two people are
+connected, that connection carries the introductions for everybody else, so a
+four-person room is three exchanges rather than six.
+
+⛔ **Your undo is yours.** `Ctrl+Z` takes back your last change and never
+somebody else's, even while their edits are arriving.
+
+⚠ **One thing is missing and it matters:** a person joining does **not** receive
+your project. Until that lands, both machines have to open the same `.ronin` file
+before the edits mean the same thing — so the room works today between two copies
+of one song, not as a way to hand somebody a song. That is the next piece of work
+and this paragraph will go when it is done.
 
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
@@ -208,9 +216,9 @@ MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
 live — the curve is real and calibrated, the moving needle is not built. **A
 sampler cannot be rendered to audio yet**, because nothing carries the file you
 chose into the device; converting a pattern on a sampler track is **refused by
-name** rather than handed back as silence. And **the room itself does not exist**
-— there is a room code and nothing to join with it, no split sheet and no peers.
-The ladder is in the changelog.
+name** rather than handed back as silence. And **a joiner does not receive your
+project** — see above — with no split sheet and no video yet. The ladder is in
+the changelog.
 
 ## What it is
 

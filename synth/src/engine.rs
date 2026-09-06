@@ -76,10 +76,37 @@ impl SynthEngine {
 
     pub fn reset(&mut self) {
         for v in &mut self.voices {
-            v.active = false;
+            // ⛔ **`forget`, not `active = false`.** Clearing the flag leaves every
+            // filter in the voice holding the last sound — and since 2026-09-05 that
+            // includes two DC blockers with unbounded state, which measurably changed
+            // the *next* preset's level by up to four times. See `Voice::forget`.
+            v.forget();
         }
         self.delay = StereoDelay::new(self.sample_rate);
         self.reverb = Reverb::new(self.sample_rate);
+    }
+
+    /// Make every voice's randomness a function of `seed`.
+    ///
+    /// ⛔⛔ **OFFLINE RENDERING NEEDS TO BE REPRODUCIBLE AND STILL DISTINCT.**
+    /// `pack.rs` bakes 2,729,088 presets and gates their level and their
+    /// fingerprints; before this, `note_on` advanced each voice's `Rng` and nothing
+    /// rewound it, so the same preset rendered a different sound every time — one
+    /// texture pad measured 0.0032, then 0.0015, then 0.0012 on three consecutive
+    /// renders. Seeding from a constant instead collapsed `Snare` onto `Rimshot`,
+    /// because the `Rng` is the noise source too. Seeding from the **preset** is the
+    /// only thing that is both stable and unique.
+    ///
+    /// ⚠ **Voices are offset from each other**, or every note of a chord would carry
+    /// the same noise and a unison would stack identical phases.
+    ///
+    /// ⚠ **Live playing does not call this.** `note_on` still advances each stream,
+    /// so successive notes still differ; this is the offline and audition path.
+    pub fn seed_voices(&mut self, seed: u64) {
+        for (i, v) in self.voices.iter_mut().enumerate() {
+            // An odd multiplier, so no two voices ever share a stream.
+            v.seed_from(seed ^ (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        }
     }
 
     pub fn active_voice_count(&self) -> usize {

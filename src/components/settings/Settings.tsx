@@ -27,6 +27,7 @@ import { AppearanceSection } from './AppearanceSection';
 import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
 import { LanguageSection } from './LanguageSection';
+import { CollaborationSection } from './CollaborationSection';
 import { PendingSection } from './PendingSection';
 import { PluginsSection } from './PluginsSection';
 import { ExportSection } from './ExportSection';
@@ -75,7 +76,11 @@ const SECTIONS = [
   { id: 'export', labelKey: 'settings.export', Panel: ExportSection },
   { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
   { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },
-  { id: 'collaboration', labelKey: 'settings.collaboration' },
+  // ⛔ **The room's network settings — TASK-103.** ⚠ It was a tab with no panel,
+  // and § F-07 requires this exact screen: the STUN list is substitutable here
+  // and *which server was contacted* is shown here. A product that advertises
+  // offline cannot make a silent network request.
+  { id: 'collaboration', labelKey: 'settings.collaboration', Panel: CollaborationSection },
   { id: 'shortcuts', labelKey: 'settings.shortcuts', Panel: ShortcutsSection },
   { id: 'credits', labelKey: 'settings.credits', Panel: CreditsSection },
   { id: 'about', labelKey: 'settings.about', Panel: AboutSection },

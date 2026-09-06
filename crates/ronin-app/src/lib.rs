@@ -486,3 +486,62 @@ pub struct RecordStatus {
     /// the exact failure this field exists to make impossible to ship again.
     pub placement_problem: Option<String>,
 }
+
+/// ⛔ **What became of a peer's operation** — TASK-106.
+///
+/// ⚠ **Three outcomes and not two, because the third is somebody else's fault
+/// and the other two are not.** A page that could not tell them apart counted
+/// this machine's own refusals against the peer that happened to be talking.
+#[derive(Debug, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Admitted {
+    /// The new state, when it was applied. `None` when it was superseded.
+    pub state: Option<crate::SeamState>,
+    /// ⛔ **A sentence, and the peer is to blame for it.** ⚠ This one is a strike.
+    pub refused: Option<String>,
+    /// ⚠ **A sentence, and the peer is NOT to blame.** Never a strike.
+    pub failed: Option<String>,
+}
+
+impl Admitted {
+    /// It applied.
+    #[must_use]
+    pub fn applied(state: crate::SeamState) -> Self {
+        Self {
+            state: Some(state),
+            refused: None,
+            failed: None,
+        }
+    }
+
+    /// ⚠ Ordinary traffic: something newer had already written there.
+    #[must_use]
+    pub const fn superseded() -> Self {
+        Self {
+            state: None,
+            refused: None,
+            failed: None,
+        }
+    }
+
+    /// ⛔ The peer sent something that is not an operation.
+    #[must_use]
+    pub const fn refused(why: String) -> Self {
+        Self {
+            state: None,
+            refused: Some(why),
+            failed: None,
+        }
+    }
+
+    /// ⚠ This machine could not take it. Not the peer's doing.
+    #[must_use]
+    pub const fn failed(why: String) -> Self {
+        Self {
+            state: None,
+            refused: None,
+            failed: Some(why),
+        }
+    }
+}

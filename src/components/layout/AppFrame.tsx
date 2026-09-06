@@ -203,6 +203,22 @@ export function AppFrame() {
         {shown.room && (
           <Splitter id="room" orientation="vertical" grows="end" label={names.room ?? ''} />
         )}
+        {/* ⛔⛔ **THE ROOM'S CONTENT — AND IT WAS NOT HERE.**
+
+            ⚠ **`RoomPanel` was written, tested and reachable by nobody.** This
+            `Region` reserved the width, drew the title and the detach button,
+            and passed **no children** — every other region on this screen hands
+            it `contentFor(...)` and this one never did. So the whole of Phase 9
+            was unreachable from the interface: no button to press, no code to
+            copy, and the region's Phase 4 empty state still showing.
+
+            ⛔ **That is the FIFTEENTH recorded instance in this project of a
+            mechanism that is correct with nothing calling it** — and the
+            fifteenth was TASK-101's own fix for the fourteenth, whose comment in
+            `regionContent.tsx` says *"`RoomPanel` is that caller"*. It was; the
+            caller just had no caller. ▶ Found by `room_no_broker.spec.ts`
+            looking for `room-panel` in a built page, which is the only kind of
+            check that can see this. */}
         <Region
           glyph="room"
           title={names.room ?? ''}
@@ -211,7 +227,9 @@ export function AppFrame() {
           detach="room"
           size="room"
           show={shown.room}
-        />
+        >
+          {contentFor('room')}
+        </Region>
       </div>
 
       {shown.mixer && (

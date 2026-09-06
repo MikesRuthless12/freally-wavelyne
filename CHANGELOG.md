@@ -15,6 +15,30 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Fixed — the room panel was not on screen at all
+
+⛔⛔ **The room region drew its title, its detach button and nothing else.**
+Everything behind it was built and none of it could be reached: no button to
+press, no code to copy. ⚠ Found by a test that looks at the *built* page rather
+than at a component.
+
+▸ ⚠ **And the virtual keyboard's show/hide strip was too small to be a
+comfortable target** — 21 pixels tall where anything pressable should be at
+least 24. It only became visible everywhere in the last release, which is when
+it started mattering.
+
+### Fixed — undo did nothing after opening a saved project
+
+⛔⛔ **OPEN A PROJECT, MAKE A CHANGE, PRESS `Ctrl+Z` — AND NOTHING HAPPENED.**
+Every launch gave this computer a new identity, while a saved project remembered
+whoever wrote it, so after opening a file your changes were filed under somebody
+else's name and your undo could not find them. ⚠ There was no error: the menu
+item was simply grey and the shortcut did nothing.
+
+▸ This computer now keeps one identity, so reopening yesterday's project also
+brings back the undo history you left in it — which is what the project file was
+always designed to carry.
+
 ### Added — turn a recording into notes, and a pattern into a recording
 
 ⛔⛔ **RIGHT-CLICK A CLIP AND IT BECOMES THE OTHER KIND.** An audio clip becomes
@@ -41,17 +65,56 @@ seconds of silence.
 
 ▸ **The progress is a number, not a spinner.**
 
-### Added — the beginning of the room
+### Added — the room opens, and nobody runs a server
 
-▸ **Ronin now carries a second helper program**, `ronin-room`, which turns the
-information two computers need to find each other into **one short code you can
-paste into a chat window** — and turns it back. ⚠ **There is no room to join
-yet**: the part that opens the connection is the next piece of work. ⛔ There is
-no server anywhere in this design and there never will be; the code *is* the
-information.
+⛔⛔ **FOUR PRODUCERS, ONE SESSION, NO SERVER.** Press *Create a room code*, send
+the code to somebody, paste the code they send back, and you are connected. **No
+account, no login, nothing to keep running and nothing anybody can switch off.**
+
+▸ **The joiner's half exists now.** Paste a code into the room panel and Ronin
+answers with one of its own to send back — the piece that was missing when the
+last version could create a room nobody could enter.
+
+▸ ⛔ **A third and fourth person cost one exchange each, not six.** Once two
+people are connected, that connection carries the introductions for everybody
+else: a four-person room is **three** exchanges rather than the six a mesh would
+otherwise need, and peers three and four never paste anything at each other.
+
+▸ **You can see who is here.** A roster with a colour per person — the same
+colour in every place that person appears — and **their pointer moving on your
+arrangement** as they work. ⚠ Names are typed by whoever is using them and the
+roster says so: there is no account, so there is nothing that could check one.
+
+▸ **Chat, for as long as the room lasts.** ⛔ It is written nowhere — not to
+disk, not into the project, not into your settings.
+
+▸ ⛔ **Your undo is yours.** `Ctrl+Z` takes back **your** last change and never
+somebody else's, even when their edits are landing between yours. Two people
+editing the same thing at the same moment end up seeing the same result, without
+either machine asking anything.
+
+▸ ⚠ **When it does not connect, it tells you why.** Roughly one pair in ten
+cannot reach each other directly, and Ronin names the actual reason — including
+**measuring** the case where your network gives every server a different address,
+which is the one where nothing but a relay can help. ⛔ There is no spinner that
+goes on for ever.
+
+▸ ⛔ **You are told what it will contact, and what it did.** Opening a room asks
+a public STUN server for your address — the servers it will try are listed on the
+panel before you press anything, the ones that actually answered are in Settings
+▸ Collaboration afterwards, the list is yours to replace, and **Contact no
+servers** switches it off entirely.
+
+▸ ⛔⛔ **A room code contains your computer's public address**, which is what
+makes a serverless room possible at all. *"Treat this like a password"* is beside
+**every** button that copies one.
 
 ⚠ **Nothing is started until it is needed** — no room, no process, and no
 firewall prompt on a machine where nobody has ever opened one.
+
+⚠ **What is not here yet:** a person joining does **not** receive your project.
+Until that lands, both machines have to open the same `.ronin` file before the
+edits mean the same thing.
 
 ### Fixed — nothing ever read a folder's waveforms
 

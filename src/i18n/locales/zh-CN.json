@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "低延迟，共享",
       "exclusive": "独占",
+      "lowLatencyShared": "低延迟，共享",
       "shared": "共享"
     },
     "hostFailed": "这些音频系统没有响应：{{hosts}}",
     "mode": "占用设备的程度",
     "modeDescription": "更低的延迟会失去与其他应用共享设备的能力。",
     "modes": {
-      "lowLatencyShared": "低延迟，共享",
       "exclusive": "独占",
+      "lowLatencyShared": "低延迟，共享",
       "shared": "共享"
     },
     "output": "输出设备",
@@ -59,8 +59,8 @@
       "shared": "其他应用仍然可以发声"
     },
     "running": "正在通过 {{device}} 播放",
-    "smallestPeriod": "最小周期 {{period}}",
     "runningPeriod": "正以 {{period}} 运行",
+    "smallestPeriod": "最小周期 {{period}}",
     "systemDefault": "系统默认"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "浏览器",
     "withPitchMod": "有音高调制",
     "withoutPitchMod": "无音高调制"
+  },
+  "collab": {
+    "handle": "你在房间里的名字",
+    "handleHint": "任何人都可以输入任何名字，没有任何验证。",
+    "oneInTen": "大约每十对里有一对必须靠中继才能连上。",
+    "stun": "地址服务器",
+    "stunDisable": "不联系任何服务器",
+    "stunDisableHint": "这样房间就只能在同一网络的电脑之间使用。",
+    "stunHint": "每行一个。留空则使用 Ronin 自带的。",
+    "stunNone": "不会联系任何服务器。",
+    "turn": "你自己的中继服务器",
+    "turnHint": "Ronin 不附带中继服务器。如果你自己运行了一个，填在这里。",
+    "turnPassword": "中继密码",
+    "turnPasswordHint": "以明文保存在这台电脑的设置文件里。",
+    "turnUntested": "中继服务器还没有用过。",
+    "turnUser": "中继用户名",
+    "turnWorking": "中继服务器已回应。"
   },
   "controlLabels": {
     "2nd": "2次",
@@ -563,20 +580,20 @@
     "clearClip": "清除 {{channel}} 的削波指示"
   },
   "convert": {
-    "menu": "片段操作",
-    "toMidi": "转换为 MIDI",
-    "toAudio": "渲染为音频",
-    "reading": "正在读取片段…",
-    "hearing": "正在寻找音符…",
-    "rendering": "正在渲染片段…",
-    "writing": "正在保存音频…",
-    "percent": "{{percent}}%",
+    "effects": "效果器：{{effects}}",
     "heard": "找到 {{count}} 个音符",
+    "hearing": "正在寻找音符…",
+    "menu": "片段操作",
+    "percent": "{{percent}}%",
+    "reading": "正在读取片段…",
     "rendered": "已把 {{name}} 渲染为音频",
-    "unpitched": "有 {{count}} 次击打读不出音高",
-    "through": "经过 {{voice}}",
+    "rendering": "正在渲染片段…",
     "substituted": "该音轨上没有乐器，因此使用了 {{voice}}",
-    "effects": "效果器：{{effects}}"
+    "through": "经过 {{voice}}",
+    "toAudio": "渲染为音频",
+    "toMidi": "转换为 MIDI",
+    "unpitched": "有 {{count}} 次击打读不出音高",
+    "writing": "正在保存音频…"
   },
   "countIn": {
     "bars-1": "1 小节",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "后退",
-    "forward": "前进",
     "categories": "类别",
+    "forward": "前进",
     "location": "位置"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "结束后让混响延续多久。",
     "write": {
       "master": "主输出",
-      "stems": "分轨",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "分轨"
     },
     "writes": "导出内容",
     "writesNothing": "未选择任何内容，不会写入文件。"
@@ -1082,21 +1099,50 @@
     "percussion": "打击乐"
   },
   "room": {
+    "answerReady": "把它发回给给你房间码的人。",
+    "awaitAnswer": "对方的回应",
+    "awaitAnswerAction": "让对方进来",
+    "awaitAnswerPlaceholder": "粘贴对方发回来的码",
+    "cause": {
+      "connected": "已连接。",
+      "gathering": "你的网络没有及时答复完。",
+      "noNetwork": "没有找到网络，所以没有可以连接的通道。",
+      "noStun": "没有任何服务器回应，因此这台电脑不知道自己的公网地址。防火墙或被封的端口都可能造成这种情况。",
+      "noWebrtc": "此版本无法建立点对点连接。",
+      "relaying": "已通过你自己的中继服务器连接。",
+      "symmetricNat": "你的网络对每个服务器都给出不同的地址，所以没人能直接连到你。这里只有中继能用。",
+      "unknown": "无法判断原因。",
+      "unreachable": "这一端看起来都正常，但联系不上另一台电脑。"
+    },
+    "chatNotStored": "聊天只在房间存在期间保留，不会写入磁盘。",
+    "chatPlaceholder": "说点什么",
+    "chatSend": "发送",
     "contacted": "已联系：{{servers}}",
     "contactedNone": "没有联系任何服务器。你的房间码只包含本网络的地址。",
     "copied": "已复制",
     "copy": "复制房间码",
+    "join": "加入房间",
+    "joinAction": "加入",
+    "joinPlaceholder": "把收到的房间码粘贴到这里",
+    "leave": "离开房间",
     "make": "创建房间码",
+    "members": "房间内",
     "password": "请把它当作密码。它包含你电脑的公网地址。",
     "preparing": "正在准备你的房间码…",
     "preparingWhy": "你的网络还在应答。在完成之前生成的房间码无法连接。",
     "problem": {
+      "badSdp": "这个码不是此版本能使用的。",
       "gathering": "你的网络未能及时应答，因此没有生成房间码。防火墙或公司网络可能会阻止它。",
       "noOffer": "你的网络已应答，但没有产生可放入房间码的内容。",
       "noWebrtc": "此版本无法建立点对点连接，因此无法生成房间码。"
     },
     "retry": "重试",
-    "servers": "将联系：{{servers}}"
+    "sendItOn": "把它发给一个人。下一个人再新建一个。",
+    "servers": "将联系：{{servers}}",
+    "turnWouldHelp": "中继服务器可以绕过这个问题。请在“设置”的“协作”里添加一个。",
+    "unnamed": "未命名",
+    "unverified": "名字由使用者自己输入，Ronin 无法核实。",
+    "you": "你"
   },
   "settings": {
     "about": "关于",

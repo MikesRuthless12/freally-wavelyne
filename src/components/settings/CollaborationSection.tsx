@@ -1,0 +1,248 @@
+/**
+ * ⛔⛔ **SETTINGS → COLLABORATION — TASK-103 and TASK-104.**
+ *
+ * ▶ `build-prompts-guide.md` § F-07: *"A rotating list of public servers so one
+ * operator's outage does not break the feature, user-substitutable in Settings,
+ * and ⛔ **which server was contacted is displayed in Settings.** For a product
+ * that advertises offline, a silent network request is a broken promise."*
+ *
+ * ## ⛔⛔ THE DISCLOSURE IS THE POINT OF THIS SCREEN
+ *
+ * ⚠ **Ronin's own Settings say `No account, no telemetry, no automatic
+ * connections of any kind`** — that string is in this very dialog, in eighteen
+ * languages. ▶ Opening a room *does* make a network request, and the only way
+ * both sentences can be true is if the second one is never automatic and the
+ * request is shown. So this section says what will be contacted, what **was**
+ * contacted, and offers a switch that contacts nobody at all.
+ *
+ * ⚠ **"Was contacted" is read off the candidates that came back**, not off the
+ * list that was configured — see `peer.ts`'s `contactedIn`. A panel that echoed
+ * its own settings back would be a promise kept by coincidence.
+ *
+ * ## ⚠ The relay field, and why it is not always offered
+ *
+ * ▶ § F-07: TURN is *"not shipped — a relay costs bandwidth forever, scaling
+ * with users, and that bill would be Mike's"*, and *"roughly one pair in ten
+ * will fail to connect"*. ⛔ So this is where a producer puts **their own**, and
+ * `room.oneInTen` says up front that some pairs need it — because a field with
+ * no explanation reads as something everybody was supposed to fill in.
+ */
+
+import { useTranslation } from 'react-i18next';
+
+import { STUN_SERVERS, effectiveStun } from '../../lib/room/peer';
+import { MAX_HANDLE_CHARS, usePreferences } from '../../state/preferences';
+import { useRoom } from '../../state/room';
+
+/** ⚠ One server per line is the shape a person edits; the store keeps a list. */
+function asLines(servers: readonly string[]): string {
+  return servers.join('\n');
+}
+
+function asList(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+}
+
+export function CollaborationSection() {
+  const { t } = useTranslation();
+  const settings = usePreferences((state) => state.collaboration);
+  const update = usePreferences((state) => state.update);
+  const contacted = useRoom((state) => state.contacted);
+  const relayed = useRoom((state) => state.relayed);
+
+  const patch = (change: Partial<typeof settings>) => {
+    update({ collaboration: { ...settings, ...change } });
+  };
+
+  // ⛔ **The same function the room itself uses**, so this line cannot say one
+  // thing while the connection does another. ⚠ It was a third copy of the rule,
+  // and a differently shaped one: it left the *disabled* case out and handled it
+  // in the markup below, so anything reading `effective` as "the list" got the
+  // wrong answer.
+  const effective = effectiveStun(settings);
+  // ⚠ **Captured, not read through `settings` inside the callbacks.**
+  // `tsconfig` sets `exactOptionalPropertyTypes`, and a narrowing done in JSX
+  // does not survive into a closure — so spreading `settings.turn` there gives
+  // every field an optional type and the object stops being a `TurnCredentials`.
+  const turn = settings.turn;
+
+  return (
+    <div className="ronin-settings-group">
+      <div className="ronin-field-row">
+        <span className="ronin-field-text">
+          <label className="ronin-field-label" htmlFor="room-handle">
+            {t('collab.handle')}
+          </label>
+          {/*
+            ⛔ **TASK-105's rule, said on the screen where the name is typed.**
+            Handles are user-typed and unverified, and the interface never
+            implies otherwise — there is no account, so there is nothing that
+            could verify one.
+          */}
+          <span className="ronin-field-description">{t('collab.handleHint')}</span>
+        </span>
+        <input
+          id="room-handle"
+          type="text"
+          maxLength={MAX_HANDLE_CHARS}
+          value={settings.handle}
+          data-testid="room-handle"
+          onChange={(event) => {
+            patch({ handle: event.target.value });
+          }}
+        />
+      </div>
+
+      <div className="ronin-field-row">
+        <span className="ronin-field-text">
+          <label className="ronin-field-label" htmlFor="stun-servers">
+            {t('collab.stun')}
+          </label>
+          <span className="ronin-field-description">{t('collab.stunHint')}</span>
+        </span>
+        <textarea
+          id="stun-servers"
+          rows={3}
+          spellCheck={false}
+          disabled={settings.stunDisabled}
+          value={asLines(settings.stun)}
+          placeholder={asLines(STUN_SERVERS)}
+          data-testid="stun-servers"
+          onChange={(event) => {
+            patch({ stun: asList(event.target.value) });
+          }}
+        />
+      </div>
+
+      {/* ⚠ What would actually be used, including when the box is empty. */}
+      <p className="ronin-field-description" data-testid="stun-effective">
+        {effective.length === 0
+          ? t('collab.stunNone')
+          : t('room.servers', { servers: effective.join(', ') })}
+      </p>
+
+      <div className="ronin-field-row">
+        <span className="ronin-field-text">
+          <label className="ronin-field-label" htmlFor="stun-disabled">
+            {t('collab.stunDisable')}
+          </label>
+          {/*
+            ⛔ **A real choice, and it mostly will not connect.** It exists so
+            that "advertises offline" can be *proved* rather than believed: with
+            this on, opening a room contacts nobody at all.
+          */}
+          <span className="ronin-field-description">{t('collab.stunDisableHint')}</span>
+        </span>
+        <input
+          id="stun-disabled"
+          type="checkbox"
+          checked={settings.stunDisabled}
+          data-testid="stun-disabled"
+          onChange={(event) => {
+            patch({ stunDisabled: event.target.checked });
+          }}
+        />
+      </div>
+
+      {/*
+        ⛔⛔ **WHICH SERVER WAS ACTUALLY CONTACTED.** § F-07 asks for exactly
+        this, in exactly this place. ⚠ Empty until a room has been opened, and
+        saying so is the honest half: a line that showed the configured list
+        before anything happened would be reporting a request nobody made.
+      */}
+      <p className="ronin-field-description" data-testid="stun-contacted">
+        {contacted.length === 0
+          ? t('room.contactedNone')
+          : t('room.contacted', { servers: contacted.join(', ') })}
+      </p>
+
+      <div className="ronin-field-row">
+        <span className="ronin-field-text">
+          <label className="ronin-field-label" htmlFor="turn-url">
+            {t('collab.turn')}
+          </label>
+          <span className="ronin-field-description">{t('collab.turnHint')}</span>
+          {/* ⚠ § F-07's own estimate, said before anybody needs it. */}
+          <span className="ronin-field-description">{t('collab.oneInTen')}</span>
+        </span>
+        <input
+          id="turn-url"
+          type="text"
+          spellCheck={false}
+          placeholder="turn:example.org:3478"
+          value={settings.turn?.url ?? ''}
+          data-testid="turn-url"
+          onChange={(event) => {
+            const url = event.target.value;
+            // ⛔ **All three fields or none** — a URL with no credentials is not
+            // a relay ICE can use, and a half-filled entry makes every gathering
+            // wait out that server's timeout for nothing.
+            patch({
+              turn:
+                url.trim() === ''
+                  ? null
+                  : {
+                      url,
+                      username: settings.turn?.username ?? '',
+                      credential: settings.turn?.credential ?? '',
+                    },
+            });
+          }}
+        />
+      </div>
+
+      {turn !== null ? (
+        <>
+          <div className="ronin-field-row">
+            <span className="ronin-field-text">
+              <label className="ronin-field-label" htmlFor="turn-user">
+                {t('collab.turnUser')}
+              </label>
+            </span>
+            <input
+              id="turn-user"
+              type="text"
+              spellCheck={false}
+              value={turn.username}
+              data-testid="turn-user"
+              onChange={(event) => {
+                patch({ turn: { ...turn, username: event.target.value } });
+              }}
+            />
+          </div>
+          <div className="ronin-field-row">
+            <span className="ronin-field-text">
+              <label className="ronin-field-label" htmlFor="turn-password">
+                {t('collab.turnPassword')}
+              </label>
+              {/*
+                ⛔⛔ **SAID OUT LOUD: THIS IS STORED IN PLAIN TEXT.** Ronin has
+                no keychain, and inventing one for a single field would be a
+                security mechanism nobody reviewed. ▶ A producer who knows where
+                their credential lives can decide whether to put it there.
+              */}
+              <span className="ronin-field-description">{t('collab.turnPasswordHint')}</span>
+            </span>
+            <input
+              id="turn-password"
+              type="password"
+              autoComplete="off"
+              value={turn.credential}
+              data-testid="turn-password"
+              onChange={(event) => {
+                patch({ turn: { ...turn, credential: event.target.value } });
+              }}
+            />
+          </div>
+          {/* ⚠ Whether the relay is actually being used, not whether it is configured. */}
+          <p className="ronin-field-description" data-testid="turn-working">
+            {relayed ? t('collab.turnWorking') : t('collab.turnUntested')}
+          </p>
+        </>
+      ) : null}
+    </div>
+  );
+}

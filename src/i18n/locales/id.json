@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Latensi rendah, berbagi",
       "exclusive": "Eksklusif",
+      "lowLatencyShared": "Latensi rendah, berbagi",
       "shared": "Berbagi"
     },
     "hostFailed": "Sistem audio ini tidak menjawab: {{hosts}}",
     "mode": "Seberapa banyak perangkat diambil",
     "modeDescription": "Latensi lebih rendah menghilangkan kemampuan berbagi perangkat dengan aplikasi lain.",
     "modes": {
-      "lowLatencyShared": "Latensi rendah, berbagi",
       "exclusive": "Eksklusif",
+      "lowLatencyShared": "Latensi rendah, berbagi",
       "shared": "Berbagi"
     },
     "output": "Perangkat keluaran",
@@ -59,8 +59,8 @@
       "shared": "aplikasi lain masih bisa berbunyi"
     },
     "running": "Memutar melalui {{device}}",
-    "smallestPeriod": "periode terkecil {{period}}",
     "runningPeriod": "berjalan pada {{period}}",
+    "smallestPeriod": "periode terkecil {{period}}",
     "systemDefault": "Bawaan sistem"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Peramban",
     "withPitchMod": "Dengan mod. nada",
     "withoutPitchMod": "Tanpa mod. nada"
+  },
+  "collab": {
+    "handle": "Namamu di dalam ruang",
+    "handleHint": "Siapa pun bisa mengetik nama apa pun. Tidak ada yang memverifikasinya.",
+    "oneInTen": "Kira-kira satu dari sepuluh pasangan butuh relai supaya bisa tersambung.",
+    "stun": "Server alamat",
+    "stunDisable": "Jangan hubungi server mana pun",
+    "stunDisableHint": "Ruang kemudian hanya bekerja antar komputer di jaringan yang sama.",
+    "stunHint": "Satu per baris. Kosongkan untuk memakai bawaan Ronin.",
+    "stunNone": "Tidak ada server yang akan dihubungi.",
+    "turn": "Server relai milikmu sendiri",
+    "turnHint": "Ronin tidak menyertakan relai. Ini milikmu, kalau kamu menjalankan satu.",
+    "turnPassword": "Kata sandi relai",
+    "turnPasswordHint": "Disimpan sebagai teks biasa di berkas pengaturan komputer ini.",
+    "turnUntested": "Relai belum pernah dipakai.",
+    "turnUser": "Nama pengguna relai",
+    "turnWorking": "Relai menjawab."
   },
   "controlLabels": {
     "2nd": "ke-2",
@@ -563,20 +580,20 @@
     "clearClip": "Bersihkan indikator klip pada {{channel}}"
   },
   "convert": {
-    "menu": "Tindakan klip",
-    "toMidi": "Ubah ke MIDI",
-    "toAudio": "Render ke audio",
-    "reading": "Membaca klip…",
-    "hearing": "Mencari not…",
-    "rendering": "Merender klip…",
-    "writing": "Menyimpan audio…",
-    "percent": "{{percent}}%",
+    "effects": "Efek: {{effects}}",
     "heard": "{{count}} not ditemukan",
+    "hearing": "Mencari not…",
+    "menu": "Tindakan klip",
+    "percent": "{{percent}}%",
+    "reading": "Membaca klip…",
     "rendered": "{{name}} dirender ke audio",
-    "unpitched": "{{count}} pukulan tanpa nada yang terbaca",
-    "through": "Melalui {{voice}}",
+    "rendering": "Merender klip…",
     "substituted": "Tidak ada instrumen di trek itu, jadi {{voice}} yang dipakai",
-    "effects": "Efek: {{effects}}"
+    "through": "Melalui {{voice}}",
+    "toAudio": "Render ke audio",
+    "toMidi": "Ubah ke MIDI",
+    "unpitched": "{{count}} pukulan tanpa nada yang terbaca",
+    "writing": "Menyimpan audio…"
   },
   "countIn": {
     "bars-1": "1 birama",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Kembali",
-    "forward": "Maju",
     "categories": "Kategori",
+    "forward": "Maju",
     "location": "Lokasi"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Berapa lama reverb dibiarkan berbunyi setelah akhir.",
     "write": {
       "master": "Master",
-      "stems": "Stem",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stem"
     },
     "writes": "Apa yang ditulis",
     "writesNothing": "Tidak ada yang dipilih — tidak ada berkas yang ditulis."
@@ -1082,21 +1099,50 @@
     "percussion": "Perkusi"
   },
   "room": {
+    "answerReady": "Kirim ini balik ke orang yang memberimu kode.",
+    "awaitAnswer": "Jawaban mereka",
+    "awaitAnswerAction": "Izinkan masuk",
+    "awaitAnswerPlaceholder": "Tempel kode yang mereka kirim balik",
+    "cause": {
+      "connected": "Terhubung.",
+      "gathering": "Jaringanmu tidak selesai menjawab tepat waktu.",
+      "noNetwork": "Tidak ada jaringan yang ditemukan, jadi tidak ada jalur untuk menyambung.",
+      "noStun": "Tidak ada server yang menjawab, jadi komputer ini tidak tahu alamat publiknya sendiri. Firewall atau porta yang diblokir bisa menyebabkannya.",
+      "noWebrtc": "Versi ini tidak bisa membuka koneksi antar-rekan.",
+      "relaying": "Terhubung lewat server relai milikmu sendiri.",
+      "symmetricNat": "Jaringanmu memberi alamat berbeda untuk setiap server, jadi tidak ada yang bisa menjangkaumu langsung. Di sini hanya relai yang bekerja.",
+      "unknown": "Penyebabnya tidak dapat ditentukan.",
+      "unreachable": "Semuanya tampak benar di sisi ini dan komputer yang satunya tidak terjangkau."
+    },
+    "chatNotStored": "Obrolan bertahan selama ruang ada. Tidak ada yang ditulis ke disk.",
+    "chatPlaceholder": "Katakan sesuatu",
+    "chatSend": "Kirim",
     "contacted": "Dihubungi: {{servers}}",
     "contactedNone": "Tidak ada server yang dihubungi. Kodemu hanya membawa alamat jaringan ini.",
     "copied": "Tersalin",
     "copy": "Salin kode",
+    "join": "Gabung ke ruang",
+    "joinAction": "Gabung",
+    "joinPlaceholder": "Tempel kode ruang yang dikirimkan kepadamu",
+    "leave": "Keluar dari ruang",
     "make": "Buat kode ruang",
+    "members": "Di ruang ini",
     "password": "Perlakukan ini seperti kata sandi. Kode ini memuat alamat publik komputermu.",
     "preparing": "Menyiapkan kodemu…",
     "preparingWhy": "Jaringanmu masih menjawab. Kode yang dibuat sebelum selesai tidak bisa terhubung.",
     "problem": {
+      "badSdp": "Kode itu bukan kode yang bisa dipakai versi ini.",
       "gathering": "Jaringanmu tidak selesai menjawab tepat waktu, jadi tidak ada kode yang dibuat. Firewall atau jaringan kantor bisa memblokirnya.",
       "noOffer": "Jaringanmu menjawab, tetapi tidak menghasilkan apa pun untuk dimasukkan ke dalam kode.",
       "noWebrtc": "Versi ini tidak dapat membuka koneksi antar-rekan, jadi kode ruang tidak bisa dibuat."
     },
     "retry": "Coba lagi",
-    "servers": "Akan dihubungi: {{servers}}"
+    "sendItOn": "Kirim ini ke satu orang. Buat yang baru untuk orang berikutnya.",
+    "servers": "Akan dihubungi: {{servers}}",
+    "turnWouldHelp": "Server relai akan mengatasi ini. Tambahkan satu di Pengaturan, di bagian Kolaborasi.",
+    "unnamed": "Tanpa nama",
+    "unverified": "Nama diketik sendiri oleh pemakainya. Ronin tidak bisa memeriksanya.",
+    "you": "Kamu"
   },
   "settings": {
     "about": "Tentang",

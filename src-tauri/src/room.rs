@@ -50,8 +50,12 @@ pub const ROOM_BINARY: &str = "ronin-room";
 /// and named the same way so there is one convention.
 pub const ROOM_ENV: &str = "RONIN_ROOM";
 
-/// The largest answer this will read back. ⚠ The sidecar's own frame limit.
-const MAX_ANSWER_BYTES: usize = 256 * 1024;
+/// The largest answer this will read back.
+///
+/// ⚠ **The sidecar's own frame limit, mirrored** — `ronin_link::ipc::
+/// MAX_FRAME_BYTES`. ⛔ Reading back less than the sidecar will write is a hang
+/// rather than an error, so this number is not free to drift below it.
+const MAX_ANSWER_BYTES: usize = 512 * 1024;
 
 /// ⛔⛔ **WHY AN ASK DID NOT PRODUCE AN ANSWER — AND THE TWO ARE NOT ALIKE.**
 ///
@@ -278,6 +282,21 @@ pub mod kind {
     pub const OFFER: u8 = 6;
     /// A refusal, as a sentence.
     pub const REFUSED: u8 = 7;
+    /// ⛔ Build a relay envelope — TASK-102. Payload: `from`, `to`, `kind` and
+    /// `body`, newline-separated.
+    pub const RELAY_MAKE: u8 = 8;
+    /// ⛔⛔ Validate a peer's message and route it — TASK-102. Payload: this
+    /// peer's id, the peer that handed it over, the members this machine holds
+    /// (comma-separated), then the raw bytes — one per line, the message being
+    /// everything after the third newline.
+    pub const RELAY_READ: u8 = 9;
+    /// A validated envelope, in answer to either of the two above.
+    pub const ENVELOPE: u8 = 10;
+    /// ⛔ Why a connection did not form — TASK-104. Payload: `yes`/`no` for
+    /// whether a channel opened, a newline, then the local SDP.
+    pub const DIAGNOSE: u8 = 11;
+    /// A cause and whether a relay would help, in answer to [`DIAGNOSE`].
+    pub const CAUSE: u8 = 12;
 }
 
 /// Starts the sidecar with its pipes.
@@ -300,10 +319,22 @@ fn spawn() -> Result<Child, String> {
         command.creation_flags(0x0800_0000);
     }
     command.spawn().map_err(|error| {
-        format!(
-            "the room sidecar could not start ({}): {error}",
+        // ⛔⛔ **THE PATH IS NOT IN THE SENTENCE, AND THAT IS DELIBERATE.**
+        //
+        // ⚠ **It used to be**, and this string reaches the room panel through
+        // `Room::ask`'s refusal — so a producer whose sidecar was missing was
+        // shown their own install path, which on Windows contains their user
+        // name. ▶ It also bypassed `crash::redact`, whose whole job is stripping
+        // absolute paths. Found by the Phase 9 security review.
+        //
+        // ⚠ **The path is still printed to `stderr`**, which a developer
+        // running from a terminal has and a producer does not. The file name is
+        // enough for anybody diagnosing an installation.
+        eprintln!(
+            "ronin: the room sidecar could not start ({}): {error}",
             binary.display()
-        )
+        );
+        format!("the room sidecar ({ROOM_BINARY}) could not start: {error}")
     })
 }
 

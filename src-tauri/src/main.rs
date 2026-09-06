@@ -4080,6 +4080,89 @@ fn room_code_read(room: tauri::State<'_, room::Room>, code: String) -> Result<St
     room.ask(room::kind::READ_CODE, room::kind::OFFER, &code)
 }
 
+/// ⛔⛔ **BUILD ONE RELAY ENVELOPE** — TASK-102.
+///
+/// ▶ **`build-prompts-guide.md` § F-07:** *"Once two peers hold a data channel,
+/// that channel relays signalling for peers three and four."* This is what goes
+/// on that channel.
+///
+/// ⚠ **The page could join these four strings itself and deliberately does
+/// not.** `ronin_link::relay::Envelope::write` applies exactly the checks the
+/// parser applies, so a message this build would refuse to read is one it
+/// refuses to send — and that symmetry only holds while one function owns both
+/// ends of it.
+#[tauri::command(async)]
+fn relay_make(
+    room: tauri::State<'_, room::Room>,
+    from: String,
+    to: String,
+    kind: String,
+    body: String,
+) -> Result<String, String> {
+    room.ask(
+        room::kind::RELAY_MAKE,
+        room::kind::ENVELOPE,
+        &format!("{from}\n{to}\n{kind}\n{body}"),
+    )
+}
+
+/// ⛔⛔ **VALIDATE WHAT A PEER SENT** — TASK-102, and it is the most reachable
+/// untrusted parser in the product.
+///
+/// ⛔ **A room code is one producer pasting once; this is any peer in the room,
+/// at any rate they like, and a relayed envelope may have come from somebody
+/// this machine never agreed to hear from at all** — the host forwards on their
+/// behalf. ▶ So it is parsed in the sidecar for the reason the room code is, and
+/// more so: a crash there is a reconnect, and a crash here is a lost session.
+///
+/// ⚠ **`me` is passed so the sidecar can refuse an envelope claiming to come
+/// from the peer reading it**, which is either a loop or a peer lying.
+///
+/// ⛔⛔ **AND IT ANSWERS WITH THE ROUTING DECISION, NOT JUST THE ENVELOPE.**
+/// `via` is who handed it over and `members` is whom this machine holds, so
+/// `ronin_link::relay::Envelope::route` decides — once, in the place its own
+/// gates watch — whether the page acts on it, passes it on, or drops it. ▶ A
+/// webview that worked that out for itself would be the one-hop rule written
+/// twice, and only one of the two would have `the_relay_does_not_loop` in front
+/// of it.
+#[tauri::command(async)]
+fn relay_read(
+    room: tauri::State<'_, room::Room>,
+    me: String,
+    via: String,
+    members: Vec<String>,
+    raw: String,
+) -> Result<String, String> {
+    room.ask(
+        room::kind::RELAY_READ,
+        room::kind::ENVELOPE,
+        &format!("{me}\n{via}\n{}\n{raw}", members.join(",")),
+    )
+}
+
+/// ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09.
+///
+/// ▶ **Roadmap TASK-104:** *"⛔ No spinner-forever state. Name the actual cause
+/// — symmetric NAT, a blocked port, a firewall, a carrier-grade NAT."*
+///
+/// ⚠ **A measurement, not a guess.** `ronin_link::diagnose` reads the candidate
+/// lines the local description actually produced; the symmetric-NAT case is
+/// detected by two STUN servers reporting two different public ports for one
+/// local port, which is what makes the answer worth acting on.
+#[tauri::command(async)]
+fn room_diagnose(
+    room: tauri::State<'_, room::Room>,
+    connected: bool,
+    sdp: String,
+) -> Result<String, String> {
+    let flag = if connected { "yes" } else { "no" };
+    room.ask(
+        room::kind::DIAGNOSE,
+        room::kind::CAUSE,
+        &format!("{flag}\n{sdp}"),
+    )
+}
+
 /// ⛔ **Whether the room sidecar is up**, and starts it if it is not.
 ///
 /// ⚠ **A ping rather than a flag.** `Room::running` answers what this process
@@ -4959,6 +5042,61 @@ fn project_save_as(
     .map_err(|error| error.to_string())?;
     persist_recent(&project);
     seam_state(&audio, &project).map(Some)
+}
+
+/// ⛔ **Whether a room is open** — TASK-106. See `Session::outbox`.
+///
+/// ⚠ **The page tells the session, rather than the session finding out.** The
+/// room lives in the webview; nothing in Rust can see whether a data channel is
+/// up, and a session that queued every operation on the chance somebody might
+/// join would be a slow leak for every producer working alone.
+#[tauri::command]
+fn sync_sharing(project: tauri::State<'_, Project>, sharing: bool) -> Result<(), String> {
+    with_session(&project, |session| {
+        session.set_sharing(sharing);
+    })
+}
+
+/// ⛔ **Everything waiting to go out to the room** — TASK-106. ⚠ Drained.
+#[tauri::command]
+fn sync_outbox(project: tauri::State<'_, Project>) -> Result<Vec<String>, String> {
+    with_session(&project, ronin_app::session::Session::drain_outbox)
+}
+
+/// ⛔⛔ **A PEER'S OPERATION** — TASK-106, the most untrusted input that ever
+/// reaches the project model.
+///
+/// ▶ Bounded and parsed by `ronin_project::sync`, ordered by Lamport with the
+/// author id as the tie-break, and applied only if nothing newer has written to
+/// any of its targets. ⚠ **The peer's own author id is kept**, which is what
+/// leaves it on *their* undo stack and out of this producer's `Ctrl+Z`.
+///
+/// Returns the new seam state when it was applied, and `None` when it was
+/// superseded — which is ordinary traffic, not a failure.
+#[tauri::command(async)]
+fn sync_admit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    raw: String,
+) -> Result<ronin_app::Admitted, String> {
+    let outcome = with_session(&project, |session| session.admit(&raw))?;
+    match outcome {
+        Ok(None) => Ok(ronin_app::Admitted::superseded()),
+        Ok(Some(_)) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
+        // ⛔⛔ **ONLY A `Sync` FAILURE IS THE PEER'S FAULT.**
+        //
+        // ⚠ **This used to stringify every error and hand it back as a strike**,
+        // and three strikes disconnects. ▶ `ApplyError` is *this machine's own
+        // model saying no* — and until TASK-106A a joiner holds a different
+        // project, so **every** operation from them fails `NoSuchTarget` and the
+        // peer was dropped on their third edit, silently, with the roster simply
+        // losing a member. `SessionError`'s own doc drew the distinction and the
+        // seam threw it away.
+        Err(error @ ronin_app::session::SessionError::Sync(_)) => {
+            Ok(ronin_app::Admitted::refused(error.to_string()))
+        }
+        Err(error) => Ok(ronin_app::Admitted::failed(error.to_string())),
+    }
 }
 
 /// Undoes this author's last operation. ⛔ Never anybody else's.
@@ -6905,7 +7043,11 @@ fn main() {
     // mid-take should not have to wait for a second round trip to find out
     // their work is still there.
     let mut session = Session::new(
-        ronin_project::id::AuthorId::new(),
+        // ⛔⛔ **STABLE ACROSS LAUNCHES.** It was `AuthorId::new()` here, and that
+        // made `Ctrl+Z` do nothing after opening a saved project — see
+        // `session::AUTHOR_FILE` for the three things a fresh id every launch
+        // quietly broke.
+        session::read_author(),
         &session::read_template(),
         now_ms(),
         session::journal_dir(),
@@ -7088,6 +7230,12 @@ fn main() {
             clip_to_audio,
             room_code_make,
             room_code_read,
+            relay_make,
+            relay_read,
+            room_diagnose,
+            sync_sharing,
+            sync_outbox,
+            sync_admit,
             room_running,
             note_play,
             note_release,

@@ -41,10 +41,17 @@ use std::io::{self, Read, Write};
 
 /// ⛔ **The largest frame either side will write or read.**
 ///
-/// ⚠ Sized for a room code and its offer with room to spare — see
-/// [`crate::code::MAX_CODE_CHARS`]. A frame larger than this is not something
-/// this protocol produces, so it is refused rather than accommodated.
-pub const MAX_FRAME_BYTES: usize = 256 * 1024;
+/// ⚠ **It has to hold the largest thing this protocol carries, which is no
+/// longer a room code.** A [`Kind::RelayRead`] request is a whole relay envelope
+/// — up to [`crate::relay::MAX_ENVELOPE_BYTES`] — with the reader's id, the peer
+/// that handed it over and the member list in front of it. ▶ Half a megabyte
+/// clears that with room to spare, and clears a room code
+/// ([`crate::code::MAX_CODE_CHARS`]) several times over.
+///
+/// ⛔ **A frame larger than this is not something this protocol produces**, so it
+/// is refused rather than accommodated — see this module's note on why the check
+/// comes before the allocation.
+pub const MAX_FRAME_BYTES: usize = 512 * 1024;
 
 /// What a frame is.
 ///
@@ -69,9 +76,72 @@ pub enum Kind {
     Offer = 6,
     /// ⛔ **A refusal, as a sentence.** Payload: what to tell the producer.
     Refused = 7,
+    /// ⛔ *Build me a relay envelope.* — TASK-102. Payload: `from`, `to`,
+    /// `kind` and `body`, one per line, the body being everything after the
+    /// third newline.
+    ///
+    /// ⚠ **The page could concatenate those four itself, and deliberately does
+    /// not.** [`crate::relay::Envelope::write`] applies exactly the checks
+    /// [`crate::relay::parse`] applies, so a message this build would refuse to
+    /// read is one it refuses to send — a symmetry that only holds while one
+    /// function owns both.
+    RelayMake = 8,
+    /// ⛔⛔ *Is this run of bytes from a peer an envelope, and what do I do with
+    /// it?* — TASK-102. Payload: this peer's id, the peer that handed it over,
+    /// the members this machine holds (comma-separated), then the raw message —
+    /// one per line, the message being everything after the third newline.
+    ///
+    /// ⚠ **The answer carries the routing decision as well as the envelope**,
+    /// so the page is told what to do rather than deciding a second time. See
+    /// [`crate::relay::Route::verdict`] for why that is not a convenience.
+    ///
+    /// ⛔ **This is the most reachable untrusted parser in the product** — see
+    /// `relay.rs`'s header — and it is on this side of the pipe for the reason
+    /// the room code is.
+    RelayRead = 9,
+    /// A validated envelope, in answer to either of the two above.
+    ///
+    /// ⚠ **For [`Kind::RelayMake`] it is the canonical wire form.** For
+    /// [`Kind::RelayRead`] it is the verdict, whom to pass it to, and then that
+    /// same canonical form — so one format serves both directions, and the page
+    /// splits already-bounded bytes rather than parsing anything.
+    Envelope = 10,
+    /// ⛔⛔ *Why did this not connect?* — TASK-104, FR-C09. Payload: `yes` or
+    /// `no` for whether a channel opened, a newline, then the local SDP.
+    ///
+    /// ⚠ **Here rather than in the page for the same reason the routing is.**
+    /// The symmetric-NAT test is a real measurement over candidate lines, and a
+    /// second implementation of it in TypeScript would be the copy without
+    /// `two_mappings_for_one_local_port_is_symmetric_nat` in front of it.
+    Diagnose = 11,
+    /// A cause, in answer to [`Kind::Diagnose`]. ⚠ Its name, and whether a relay
+    /// would help — see [`crate::diagnose::Cause`].
+    Cause = 12,
 }
 
 impl Kind {
+    /// ⛔ **Every kind, so a sweep cannot go stale.**
+    ///
+    /// ⚠ **`every_kind_is_its_own_byte_and_comes_back` used to carry its own
+    /// hand-written copy of this list**, which meant adding a kind and forgetting
+    /// the list left the new byte unswept — and the sweep still passed, because
+    /// it only ever checked what it had been told about. ▶ The same shape as the
+    /// `unsafe` registry that said *"two places"* while there were eight.
+    pub const ALL: [Self; 12] = [
+        Self::Ping,
+        Self::Pong,
+        Self::MakeCode,
+        Self::ReadCode,
+        Self::Code,
+        Self::Offer,
+        Self::Refused,
+        Self::RelayMake,
+        Self::RelayRead,
+        Self::Envelope,
+        Self::Diagnose,
+        Self::Cause,
+    ];
+
     /// Which kind a byte is, or `None`.
     ///
     /// ⚠ **`None` rather than a default.** A byte this build does not know came
@@ -87,6 +157,11 @@ impl Kind {
             5 => Some(Self::Code),
             6 => Some(Self::Offer),
             7 => Some(Self::Refused),
+            8 => Some(Self::RelayMake),
+            9 => Some(Self::RelayRead),
+            10 => Some(Self::Envelope),
+            11 => Some(Self::Diagnose),
+            12 => Some(Self::Cause),
             _ => None,
         }
     }
@@ -217,14 +292,101 @@ pub fn answer(kind: Kind, payload: &[u8], sink: &mut impl Write) -> Result<(), I
             },
             Err(_) => write_frame(sink, Kind::Refused, b"that code is not text"),
         },
+        Kind::RelayMake => match std::str::from_utf8(payload) {
+            Ok(parts) => match relay_make(parts) {
+                Ok(wire) => write_frame(sink, Kind::Envelope, wire.as_bytes()),
+                Err(refusal) => write_frame(sink, Kind::Refused, refusal.as_bytes()),
+            },
+            Err(_) => write_frame(sink, Kind::Refused, b"that message is not text"),
+        },
+        Kind::RelayRead => match std::str::from_utf8(payload) {
+            Ok(request) => match relay_read(request) {
+                Ok(wire) => write_frame(sink, Kind::Envelope, wire.as_bytes()),
+                Err(refusal) => write_frame(sink, Kind::Refused, refusal.as_bytes()),
+            },
+            // ⛔ **A peer's bytes need not be UTF-8 and this is where that is
+            // discovered.** ⚠ It is a refusal, not a crash and not a lossy
+            // conversion: a message that is not text is a message from something
+            // that is not Ronin.
+            Err(_) => write_frame(sink, Kind::Refused, b"that message is not text"),
+        },
+        Kind::Diagnose => match std::str::from_utf8(payload) {
+            Ok(request) => {
+                let (connected, sdp) = request.split_once('\n').unwrap_or(("no", ""));
+                let cause = crate::diagnose::diagnose(sdp, connected == "yes");
+                // ⚠ The name and whether a relay would help, because the panel
+                // needs both and working the second out from the first would be
+                // `turn_would_help` written a second time in TypeScript.
+                let said = format!("{}\n{}", cause.as_str(), cause.turn_would_help());
+                write_frame(sink, Kind::Cause, said.as_bytes())
+            }
+            Err(_) => write_frame(sink, Kind::Refused, b"that description is not text"),
+        },
         // ⚠ **An answer arriving as a request is refused, not ignored.** A
         // sidecar that silently dropped a frame would leave the caller waiting
         // for a reply that is never coming, which is the one failure mode a
         // request/response pipe has.
-        Kind::Pong | Kind::Code | Kind::Offer | Kind::Refused => {
+        Kind::Pong | Kind::Code | Kind::Offer | Kind::Refused | Kind::Envelope | Kind::Cause => {
             write_frame(sink, Kind::Refused, b"that is an answer, not a request")
         }
     }
+}
+
+/// ⛔ **`from`, `to`, `kind` and `body`, newline-separated, become an envelope
+/// on the wire.**
+///
+/// ⚠ **Four parts, and the fourth is the rest** — the same `splitn` the parser
+/// uses, so a body containing newlines survives being asked for.
+fn relay_make(parts: &str) -> Result<String, String> {
+    let mut fields = parts.splitn(4, '\n');
+    let from = fields.next().unwrap_or_default();
+    let to = fields.next().unwrap_or_default();
+    let kind = fields.next().unwrap_or_default();
+    let body = fields.next().unwrap_or_default();
+    let kind = crate::relay::Kind::from_name(kind)
+        .ok_or_else(|| format!("`{kind}` is not something a peer can ask for"))?;
+    crate::relay::Envelope {
+        from: from.to_owned(),
+        to: to.to_owned(),
+        kind,
+        body: body.to_owned(),
+    }
+    .write()
+    .map_err(|refusal| refusal.to_string())
+}
+
+/// ⛔⛔ **A PEER'S BYTES BECOME A VALIDATED ENVELOPE AND A ROUTING DECISION, OR
+/// A SENTENCE.**
+///
+/// ⚠ **Four fields and the fourth is the rest** — see [`Kind::RelayRead`] for
+/// what each one is. ▶ The raw message is everything after the third newline, so
+/// it reaches the parser exactly as it arrived, the same care
+/// [`crate::relay::parse`] takes with the body.
+fn relay_read(request: &str) -> Result<String, String> {
+    let mut fields = request.splitn(4, '\n');
+    let me = fields.next().unwrap_or_default();
+    let via = fields.next().unwrap_or_default();
+    let members = fields.next().unwrap_or_default();
+    let raw = fields.next().unwrap_or_default();
+
+    let envelope = crate::relay::parse(raw, me).map_err(|refusal| refusal.to_string())?;
+    let canonical = envelope.write().map_err(|refusal| refusal.to_string())?;
+
+    // ⚠ Comma-separated because a peer id cannot contain one — the alphabet is
+    // hex — and because the raw message below must keep every newline it has.
+    let members: Vec<String> = members
+        .split(',')
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let route = envelope.route(me, &members, via);
+    let onward: Vec<&str> = route.onward().iter().map(|id| id.as_str()).collect();
+
+    Ok(format!(
+        "{}\n{}\n{canonical}",
+        route.verdict(),
+        onward.join(",")
+    ))
 }
 
 #[cfg(test)]
@@ -242,6 +404,13 @@ mod tests {
         out
     }
 
+    /// ⚠ The one frame a single `answer` wrote — and that it wrote exactly one.
+    fn one_frame(bytes: &[u8]) -> (Kind, String) {
+        let mut frames = frames_in(bytes);
+        assert_eq!(frames.len(), 1, "one request, one answer");
+        frames.remove(0)
+    }
+
     #[test]
     fn a_frame_survives_the_round_trip() {
         let mut pipe = Vec::new();
@@ -253,17 +422,8 @@ mod tests {
     /// rather than as a hang in the field.
     #[test]
     fn every_kind_is_its_own_byte_and_comes_back() {
-        let all = [
-            Kind::Ping,
-            Kind::Pong,
-            Kind::MakeCode,
-            Kind::ReadCode,
-            Kind::Code,
-            Kind::Offer,
-            Kind::Refused,
-        ];
         let mut seen: Vec<u8> = Vec::new();
-        for kind in all {
+        for kind in Kind::ALL {
             let byte = kind as u8;
             assert!(!seen.contains(&byte), "{kind:?} shares a byte");
             assert_eq!(Kind::from_byte(byte), Some(kind));
@@ -271,6 +431,141 @@ mod tests {
         }
         assert_eq!(Kind::from_byte(0), None);
         assert_eq!(Kind::from_byte(200), None);
+
+        // ⛔⛔ **AND THAT `ALL` IS ACTUALLY ALL OF THEM.** ⚠ A list beside an
+        // enum is a second place to add a member to, so the one thing this
+        // sweep cannot take on trust is its own input. `from_byte` is a `match`
+        // over the real set, so the first byte past the end of `ALL` being
+        // unknown is what says nothing was left out.
+        let highest = seen
+            .iter()
+            .copied()
+            .max()
+            .expect("there is at least one kind");
+        assert_eq!(
+            Kind::from_byte(highest + 1),
+            None,
+            "a kind exists that `Kind::ALL` does not name"
+        );
+    }
+
+    /// ⛔ **The sidecar builds an envelope and reads one back** — TASK-102,
+    /// through the frames the page actually sends.
+    #[test]
+    fn a_relay_envelope_is_built_and_read_back_through_the_pipe() {
+        let alice = "0000000000000a11";
+        let bob = "0000000000000b22";
+
+        let mut made = Vec::new();
+        let request = format!("{alice}\n{bob}\noffer\nv=0\r\na=ice-ufrag:9Xy2\r\n");
+        answer(Kind::RelayMake, request.as_bytes(), &mut made).expect("writes");
+        let (kind, wire) = one_frame(&made);
+        assert_eq!(kind, Kind::Envelope);
+
+        // ⚠ And Bob's side reads exactly that back, told what to do with it.
+        let mut read = Vec::new();
+        answer(
+            Kind::RelayRead,
+            format!("{bob}\n{alice}\n{alice}\n{wire}").as_bytes(),
+            &mut read,
+        )
+        .expect("writes");
+        let (kind, back) = one_frame(&read);
+        assert_eq!(kind, Kind::Envelope);
+        let mut parts = back.splitn(3, '\n');
+        assert_eq!(parts.next(), Some("mine"));
+        assert_eq!(parts.next(), Some(""), "nothing to pass on");
+        assert_eq!(
+            parts.next(),
+            Some(wire.as_str()),
+            "the canonical form is the form that went in"
+        );
+    }
+
+    /// ⛔⛔ **THE PAGE IS TOLD WHOM TO FORWARD TO** — TASK-102, and it is the
+    /// reason routing crosses the pipe at all rather than being decided twice.
+    #[test]
+    fn the_sidecar_answers_with_the_routing_decision() {
+        let alice = "0000000000000a11";
+        let bob = "0000000000000b22";
+        let carol = "0000000000000c33";
+        let dave = "0000000000000d44";
+        let held = format!("{bob},{carol},{dave}");
+
+        // Carol's offer for Dave, arriving at the host, who holds all three.
+        let wire = format!("RONINR1\n{carol}\n{dave}\noffer\nv=0\r\n");
+        let mut out = Vec::new();
+        answer(
+            Kind::RelayRead,
+            format!("{alice}\n{carol}\n{held}\n{wire}").as_bytes(),
+            &mut out,
+        )
+        .expect("writes");
+        let (_, said) = one_frame(&out);
+        let mut parts = said.splitn(3, '\n');
+        assert_eq!(parts.next(), Some("forward"));
+        assert_eq!(parts.next(), Some(dave), "to exactly one peer");
+
+        // ⛔ A broadcast heard first-hand goes to everyone but its sender.
+        let hello = format!("RONINR1\n{carol}\n*\nhello\nmike");
+        let mut out = Vec::new();
+        answer(
+            Kind::RelayRead,
+            format!("{alice}\n{carol}\n{held}\n{hello}").as_bytes(),
+            &mut out,
+        )
+        .expect("writes");
+        let (_, said) = one_frame(&out);
+        let mut parts = said.splitn(3, '\n');
+        assert_eq!(parts.next(), Some("broadcast"));
+        assert_eq!(parts.next(), Some(format!("{bob},{dave}").as_str()));
+
+        // ⛔ Heard second-hand, it is consumed and repeated to nobody.
+        let mut out = Vec::new();
+        answer(
+            Kind::RelayRead,
+            format!("{dave}\n{alice}\n{alice},{bob}\n{hello}").as_bytes(),
+            &mut out,
+        )
+        .expect("writes");
+        let (_, said) = one_frame(&out);
+        assert_eq!(said.split('\n').next(), Some("mine"));
+    }
+
+    /// ⛔⛔ **A HOSTILE ENVELOPE IS A SENTENCE AND THE PIPE STAYS OPEN.**
+    ///
+    /// ⚠ The twin of `a_bad_code_is_refused_with_a_sentence_and_the_pipe_stays_open`,
+    /// and it matters more: a bad code is one producer mistyping, while this is
+    /// reachable by any peer in the room at any rate they like.
+    #[test]
+    fn a_hostile_relay_message_is_refused_with_a_sentence() {
+        let bob = "0000000000000b22";
+        for hostile in [
+            "",
+            "GET / HTTP/1.1",
+            "RONINR1\nnot-a-peer\n*\nhello\nmike",
+            "RONINR1\n0000000000000a11\n*\noffer\nv=0",
+            "RONINR1\n0000000000000b22\n*\nhello\nmike",
+        ] {
+            let mut out = Vec::new();
+            answer(
+                Kind::RelayRead,
+                format!("{bob}\n{bob}\n\n{hostile}").as_bytes(),
+                &mut out,
+            )
+            .expect("writes");
+            let (kind, said) = one_frame(&out);
+            assert_eq!(kind, Kind::Refused, "{hostile:?} was not refused");
+            assert!(!said.is_empty(), "{hostile:?} was refused with no sentence");
+        }
+    }
+
+    /// ⚠ A peer's bytes need not be text, and that is a refusal not a crash.
+    #[test]
+    fn a_relay_message_that_is_not_text_is_refused() {
+        let mut out = Vec::new();
+        answer(Kind::RelayRead, &[0xff, 0xfe, 0xfd], &mut out).expect("writes");
+        assert_eq!(one_frame(&out).0, Kind::Refused);
     }
 
     /// ⛔⛔ **A LENGTH LARGER THAN THE LIMIT IS REFUSED BEFORE THE ALLOCATION.**

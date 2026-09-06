@@ -35,7 +35,10 @@ import type { Peaks } from '../bindings/Peaks';
 import type { ProjectSummary } from '../bindings/ProjectSummary';
 import type { RecentProjects } from '../bindings/RecentProjects';
 import type { RecoveryOffer } from '../bindings/RecoveryOffer';
+import type { Admitted } from '../bindings/Admitted';
 import type { SeamState } from '../bindings/SeamState';
+import { callBackendResult } from '../lib/backend';
+import { pumpOutbox, whenPeerEdits } from './room';
 import type { SnapMode } from '../lib/bars';
 
 // ── The project ─────────────────────────────────────────────────────────────
@@ -226,7 +229,21 @@ export function resetSeamForTest(): void {
   newest = NOTHING_YET;
 }
 
-export function absorb(state: SeamState | undefined): void {
+export function absorb(state: SeamState | undefined, local = true): void {
+  // ⛔⛔ **THE ROOM HEARS ABOUT A LOCAL EDIT BEFORE ANY EARLY RETURN** —
+  // TASK-106.
+  //
+  // ⚠ **It used to be at the bottom of this function**, below three of them —
+  // including the `serial <= newest` stale-answer check. So whether a producer's
+  // gesture reached the room depended on a *redraw ordering* test that has
+  // nothing to do with the operation: an out-of-order reply left that gesture in
+  // the queue until some later, unrelated absorb, and if they stopped editing it
+  // was never sent at all.
+  //
+  // ⚠ **`local` is false when a PEER's operation brought us here.** `Session::admit`
+  // never queues anything, so the outbox is known empty on that path and the
+  // pump would be one wasted IPC — on the UI thread — per inbound message.
+  if (local) void pumpOutbox();
   if (state === undefined) return;
   // ⛔ **A reply of the wrong shape must not take the window down — and must
   // not be silent either.** Fourteen commands answer with a `SeamState` and this
@@ -252,3 +269,38 @@ export function absorb(state: SeamState | undefined): void {
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });
 }
+
+/**
+ * ⛔⛔ **A PEER'S OPERATION, APPLIED** — TASK-106.
+ *
+ * ⚠ **Registered rather than imported the other way**, so `state/room.ts` does
+ * not have to know what a `SeamState` is and the two modules stay a straight
+ * line instead of a cycle.
+ *
+ * ⛔ **The raw string is passed straight through.** Nothing on this side reads
+ * an operation: `sync_admit` hands it to `ronin_project::sync`, which bounds it,
+ * orders it against everything already applied, and keeps the peer's own author
+ * id — which is what leaves it out of this producer's `Ctrl+Z`.
+ */
+whenPeerEdits(async (raw) => {
+  const answer = await callBackendResult<Admitted>('sync_admit', { raw });
+  // ⚠ The command itself could not be reached. Not the peer's doing.
+  if (answer.error !== undefined || answer.value === undefined) return null;
+
+  // ⛔⛔ **ONLY `refused` IS A STRIKE, AND THAT DISTINCTION IS THE WHOLE POINT
+  // OF THIS SHAPE.**
+  //
+  // ⚠ **This used to return every error**, and three of them disconnects a
+  // peer. ▶ But `ApplyError` is *this machine's own model saying no* — and
+  // until TASK-106A a joiner holds a different project, so **every** operation
+  // from them fails `NoSuchTarget`. The peer was dropped on their third edit,
+  // silently, and the roster just lost a member. `failed` is that case and it
+  // blames nobody.
+  if (answer.value.failed !== null) return null;
+  if (answer.value.refused !== null) return answer.value.refused;
+
+  // ⚠ **A missing state is not a failure.** A superseded operation is ordinary
+  // traffic: something newer had already written to one of its targets.
+  absorb(answer.value.state ?? undefined, false);
+  return null;
+});

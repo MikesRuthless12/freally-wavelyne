@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "低レイテンシー・共有",
       "exclusive": "排他",
+      "lowLatencyShared": "低レイテンシー・共有",
       "shared": "共有"
     },
     "hostFailed": "これらのオーディオシステムは応答しませんでした: {{hosts}}",
     "mode": "デバイスをどれだけ占有するか",
     "modeDescription": "レイテンシーを下げると、デバイスを他のアプリと共有できなくなります。",
     "modes": {
-      "lowLatencyShared": "低レイテンシー・共有",
       "exclusive": "排他",
+      "lowLatencyShared": "低レイテンシー・共有",
       "shared": "共有"
     },
     "output": "出力デバイス",
@@ -59,8 +59,8 @@
       "shared": "他のアプリも音を出せます"
     },
     "running": "{{device}} で再生中",
-    "smallestPeriod": "最小周期 {{period}}",
     "runningPeriod": "{{period}} で動作中",
+    "smallestPeriod": "最小周期 {{period}}",
     "systemDefault": "システムの既定"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "ブラウザー",
     "withPitchMod": "ピッチ変調あり",
     "withoutPitchMod": "ピッチ変調なし"
+  },
+  "collab": {
+    "handle": "ルームでのあなたの名前",
+    "handleHint": "誰でも好きな名前を入力できます。検証は行われません。",
+    "oneInTen": "およそ 10 組に 1 組は、中継がないとそもそも接続できません。",
+    "stun": "アドレスサーバー",
+    "stunDisable": "どのサーバーにも接続しない",
+    "stunDisableHint": "その場合、ルームは同じネットワーク上のパソコン同士でしか機能しません。",
+    "stunHint": "1 行に 1 つ。空にすると Ronin 同梱のものを使います。",
+    "stunNone": "どのサーバーにも接続しません。",
+    "turn": "あなた自身の中継サーバー",
+    "turnHint": "Ronin は中継サーバーを同梱していません。運用しているならここに入力します。",
+    "turnPassword": "中継のパスワード",
+    "turnPasswordHint": "このパソコンの設定ファイルに平文で保存されます。",
+    "turnUntested": "中継サーバーはまだ使われていません。",
+    "turnUser": "中継のユーザー名",
+    "turnWorking": "中継サーバーが応答しました。"
   },
   "controlLabels": {
     "2nd": "第2",
@@ -563,20 +580,20 @@
     "clearClip": "{{channel}} のクリップ表示を消去"
   },
   "convert": {
-    "menu": "クリップの操作",
-    "toMidi": "MIDI に変換",
-    "toAudio": "オーディオにレンダリング",
-    "reading": "クリップを読み込んでいます…",
-    "hearing": "音符を探しています…",
-    "rendering": "クリップをレンダリングしています…",
-    "writing": "オーディオを保存しています…",
-    "percent": "{{percent}}%",
+    "effects": "エフェクト: {{effects}}",
     "heard": "{{count}} 個の音符が見つかりました",
+    "hearing": "音符を探しています…",
+    "menu": "クリップの操作",
+    "percent": "{{percent}}%",
+    "reading": "クリップを読み込んでいます…",
     "rendered": "{{name}} をオーディオにレンダリングしました",
-    "unpitched": "{{count}} 個の打点は音程を読み取れませんでした",
-    "through": "{{voice}} を通して",
+    "rendering": "クリップをレンダリングしています…",
     "substituted": "そのトラックに楽器がないため {{voice}} を使いました",
-    "effects": "エフェクト: {{effects}}"
+    "through": "{{voice}} を通して",
+    "toAudio": "オーディオにレンダリング",
+    "toMidi": "MIDI に変換",
+    "unpitched": "{{count}} 個の打点は音程を読み取れませんでした",
+    "writing": "オーディオを保存しています…"
   },
   "countIn": {
     "bars-1": "1 小節",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "戻る",
-    "forward": "進む",
     "categories": "カテゴリ",
+    "forward": "進む",
     "location": "場所"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "終端の後にリバーブを鳴らす長さ。",
     "write": {
       "master": "マスター",
-      "stems": "ステム",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "ステム"
     },
     "writes": "書き出す対象",
     "writesNothing": "何も選択されていません — ファイルは書き出されません。"
@@ -1082,21 +1099,50 @@
     "percussion": "パーカッション"
   },
   "room": {
+    "answerReady": "コードをくれた相手にこれを送り返してください。",
+    "awaitAnswer": "相手の返答",
+    "awaitAnswerAction": "入室させる",
+    "awaitAnswerPlaceholder": "相手が返してきたコードを貼り付けてください",
+    "cause": {
+      "connected": "接続しました。",
+      "gathering": "ネットワークの応答が時間内に終わりませんでした。",
+      "noNetwork": "ネットワークが見つからないため、接続する経路がありません。",
+      "noStun": "どのサーバーからも応答がなく、このパソコンは自分の公開アドレスを把握できていません。ファイアウォールや閉じたポートが原因になることがあります。",
+      "noWebrtc": "このビルドはピア接続を開けません。",
+      "relaying": "あなた自身の中継サーバー経由で接続しました。",
+      "symmetricNat": "あなたのネットワークはサーバーごとに違うアドレスを割り当てるため、誰も直接届きません。ここでは中継しか使えません。",
+      "unknown": "原因を特定できませんでした。",
+      "unreachable": "こちら側は問題なさそうでしたが、相手のパソコンに届きませんでした。"
+    },
+    "chatNotStored": "チャットはルームがある間だけ残ります。ディスクには何も書き込まれません。",
+    "chatPlaceholder": "何か話しかける",
+    "chatSend": "送信",
     "contacted": "接続先: {{servers}}",
     "contactedNone": "サーバーには接続していません。コードにはこのネットワークのアドレスだけが入ります。",
     "copied": "コピーしました",
     "copy": "コードをコピー",
+    "join": "ルームに参加",
+    "joinAction": "参加",
+    "joinPlaceholder": "受け取ったルームコードをここに貼り付けてください",
+    "leave": "ルームから退出",
     "make": "ルームコードを作成",
+    "members": "ルーム内",
     "password": "これはパスワードと同じように扱ってください。あなたのコンピューターの公開アドレスが含まれています。",
     "preparing": "コードを準備しています…",
     "preparingWhy": "ネットワークがまだ応答中です。完了前に作ったコードでは接続できません。",
     "problem": {
+      "badSdp": "そのコードはこのビルドでは使えないものでした。",
       "gathering": "ネットワークが時間内に応答を終えなかったため、コードは作成されませんでした。ファイアウォールや社内ネットワークが原因の場合があります。",
       "noOffer": "ネットワークは応答しましたが、コードに入れるものが得られませんでした。",
       "noWebrtc": "このビルドはピア接続を開けないため、ルームコードを作成できません。"
     },
     "retry": "もう一度試す",
-    "servers": "接続予定: {{servers}}"
+    "sendItOn": "これは一人に送ってください。次の人には別のコードを作ります。",
+    "servers": "接続予定: {{servers}}",
+    "turnWouldHelp": "中継サーバーがあれば越えられます。設定の「コラボレーション」で追加してください。",
+    "unnamed": "名前なし",
+    "unverified": "名前は使っている本人が入力したものです。Ronin には確認できません。",
+    "you": "あなた"
   },
   "settings": {
     "about": "このアプリについて",

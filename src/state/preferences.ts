@@ -217,6 +217,68 @@ export interface Preferences {
    * panel shortcut that toggled a thing the producer may not be looking at.
    */
   readonly keyboardOpen: boolean;
+  /**
+   * ⛔⛔ **THE ROOM'S NETWORK SETTINGS** — TASK-103 and TASK-104.
+   *
+   * ▶ § F-07: the STUN list is *"user-substitutable in Settings"* and ⛔ *"which
+   * server was contacted is displayed in Settings"*. A product that advertises
+   * offline cannot make a silent network request.
+   */
+  readonly collaboration: CollaborationSettings;
+}
+
+/**
+ * ⛔ **What the room is allowed to contact, and who this machine says it is.**
+ *
+ * ⚠ **Per machine, like every other preference.** Which relay somebody pays for
+ * is a fact about their network, not about the song.
+ */
+export interface CollaborationSettings {
+  /**
+   * ⛔ **The STUN servers to try**, in the order they are handed to ICE.
+   *
+   * ⚠ **Empty means the shipped list**, not "contact nobody" — the two are told
+   * apart by [`stunDisabled`]. A producer who clears the field wants the default
+   * back; one who wants no network at all is saying something else and deserves
+   * a control that says it.
+   */
+  readonly stun: readonly string[];
+  /**
+   * ⛔⛔ **NO STUN AT ALL.** ⚠ A real choice, and it mostly will not connect —
+   * only two machines on the same network will. It exists because "advertises
+   * offline" has to be more than a claim: a producer must be able to prove the
+   * application contacts nobody.
+   */
+  readonly stunDisabled: boolean;
+  /**
+   * ⚠ **The producer's own TURN relay, or `null`** — FR-C09, TASK-104.
+   *
+   * ⛔ **Not shipped, and never Ronin's own.** § F-07: a relay *"costs bandwidth
+   * forever, scaling with users, and that bill would be Mike's"*. Roughly one
+   * pair in ten needs one, and this is where they put theirs.
+   *
+   * ⛔⛔ **THE CREDENTIAL IS STORED IN THE PREFERENCES FILE, IN PLAIN TEXT**, and
+   * that is written down here rather than discovered. It is the producer's own
+   * credential for their own server, kept per machine beside every other
+   * preference; Ronin has no keychain and inventing one for this single field
+   * would be a security mechanism nobody reviewed. ▶ `SECURITY.md` says so too.
+   */
+  readonly turn: TurnCredentials | null;
+  /**
+   * ⛔ **The name announced in a room.**
+   *
+   * ⚠ **User-typed and unverified, and the interface never implies otherwise** —
+   * TASK-105's rule. There is no account, so there is nothing that could verify
+   * it, and a roster that looked authoritative would be lying.
+   */
+  readonly handle: string;
+}
+
+/** A TURN server as ICE wants it. */
+export interface TurnCredentials {
+  readonly url: string;
+  readonly username: string;
+  readonly credential: string;
 }
 
 /**
@@ -298,10 +360,25 @@ export const DEFAULTS: Preferences = {
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
   keyboardOpen: true,
+  // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
+  // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
+  // which would look like an account somebody chose not to make.
+  collaboration: { stun: [], stunDisabled: false, turn: null, handle: '' },
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
 const BROWSER_KEY = 'freally-ronin.preferences';
+
+/**
+ * ⛔ **The longest handle a peer may announce.**
+ *
+ * ⚠ **Bounded here as well as in the room**, because this one is bounded against
+ * a *file* rather than against a peer: a hand-edited preferences document with a
+ * megabyte in this field would be broadcast to everybody the moment a room
+ * opened. ▶ The relay's own `MAX_BODY_BYTES` is the check that matters for
+ * somebody else's handle; this is the check for your own.
+ */
+export const MAX_HANDLE_CHARS = 40;
 
 /**
  * How long a burst of changes is allowed to settle before it reaches the disk.
@@ -437,7 +514,44 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
+    collaboration: readCollaboration(source.collaboration),
   };
+}
+
+/**
+ * ⛔ **The room's network settings from a stored document, shape-checked.**
+ *
+ * ⚠ **Field by field**, the same care `readExport` takes and for a sharper
+ * reason: these values are handed straight to `RTCPeerConnection`, so a
+ * hand-edited `"stun": "everything"` would be a string where ICE wants a list
+ * and a room that never opens with nothing on screen to say why.
+ */
+function readCollaboration(source: unknown): CollaborationSettings {
+  if (!isRecord(source)) return DEFAULTS.collaboration;
+  const stun = Array.isArray(source.stun)
+    ? source.stun.filter((url): url is string => typeof url === 'string' && url.trim() !== '')
+    : DEFAULTS.collaboration.stun;
+  return {
+    stun,
+    stunDisabled: source.stunDisabled === true,
+    turn: readTurn(source.turn),
+    handle: typeof source.handle === 'string' ? source.handle.slice(0, MAX_HANDLE_CHARS) : '',
+  };
+}
+
+/**
+ * ⛔ **A TURN entry, or nothing.**
+ *
+ * ⚠ **All three fields or none.** A URL with no credentials is not a relay ICE
+ * can use, and handing over a half-filled entry would make every gathering wait
+ * out that server's timeout for a connection it was never going to get.
+ */
+function readTurn(source: unknown): TurnCredentials | null {
+  if (!isRecord(source)) return null;
+  const { url, username, credential } = source;
+  if (typeof url !== 'string' || url.trim() === '') return null;
+  if (typeof username !== 'string' || typeof credential !== 'string') return null;
+  return { url: url.trim(), username, credential };
 }
 
 interface PreferencesState extends Preferences {

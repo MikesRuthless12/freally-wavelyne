@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Faible latence, partagé",
       "exclusive": "Exclusif",
+      "lowLatencyShared": "Faible latence, partagé",
       "shared": "Partagé"
     },
     "hostFailed": "Ces systèmes audio n'ont pas répondu : {{hosts}}",
     "mode": "Quelle part du périphérique prendre",
     "modeDescription": "Moins de latence coûte la possibilité de partager le périphérique avec d'autres applications.",
     "modes": {
-      "lowLatencyShared": "Faible latence, partagé",
       "exclusive": "Exclusif",
+      "lowLatencyShared": "Faible latence, partagé",
       "shared": "Partagé"
     },
     "output": "Périphérique de sortie",
@@ -59,8 +59,8 @@
       "shared": "les autres applications peuvent toujours produire du son"
     },
     "running": "Lecture via {{device}}",
-    "smallestPeriod": "période minimale {{period}}",
     "runningPeriod": "fonctionne à {{period}}",
+    "smallestPeriod": "période minimale {{period}}",
     "systemDefault": "Par défaut du système"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Navigateur",
     "withPitchMod": "Avec mod. de hauteur",
     "withoutPitchMod": "Sans mod. de hauteur"
+  },
+  "collab": {
+    "handle": "Ton nom dans une salle",
+    "handleHint": "N'importe qui peut saisir n'importe quel nom. Rien ne le vérifie.",
+    "oneInTen": "Environ une paire sur dix a besoin d'un relais pour se connecter.",
+    "stun": "Serveurs d'adresse",
+    "stunDisable": "Ne contacter aucun serveur",
+    "stunDisableHint": "Les salles ne fonctionnent alors qu'entre ordinateurs du même réseau.",
+    "stunHint": "Un par ligne. Laisse vide pour ceux fournis avec Ronin.",
+    "stunNone": "Aucun serveur ne sera contacté.",
+    "turn": "Ton propre serveur relais",
+    "turnHint": "Ronin ne fournit aucun relais. Celui-ci est le tien, si tu en as un.",
+    "turnPassword": "Mot de passe du relais",
+    "turnPasswordHint": "Conservé en clair dans le fichier de réglages de cet ordinateur.",
+    "turnUntested": "Le relais n'a pas encore servi.",
+    "turnUser": "Nom d'utilisateur du relais",
+    "turnWorking": "Le relais a répondu."
   },
   "controlLabels": {
     "2nd": "2e",
@@ -563,20 +580,20 @@
     "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}"
   },
   "convert": {
-    "menu": "Actions du clip",
-    "toMidi": "Convertir en MIDI",
-    "toAudio": "Rendre en audio",
-    "reading": "Lecture du clip…",
-    "hearing": "Recherche des notes…",
-    "rendering": "Rendu du clip…",
-    "writing": "Enregistrement de l’audio…",
-    "percent": "{{percent}} %",
+    "effects": "Effets : {{effects}}",
     "heard": "{{count}} notes trouvées",
+    "hearing": "Recherche des notes…",
+    "menu": "Actions du clip",
+    "percent": "{{percent}} %",
+    "reading": "Lecture du clip…",
     "rendered": "{{name}} rendu en audio",
-    "unpitched": "{{count}} frappes sans hauteur lisible",
-    "through": "Via {{voice}}",
+    "rendering": "Rendu du clip…",
     "substituted": "Aucun instrument sur cette piste, {{voice}} a donc été utilisé",
-    "effects": "Effets : {{effects}}"
+    "through": "Via {{voice}}",
+    "toAudio": "Rendre en audio",
+    "toMidi": "Convertir en MIDI",
+    "unpitched": "{{count}} frappes sans hauteur lisible",
+    "writing": "Enregistrement de l’audio…"
   },
   "countIn": {
     "bars-1": "1 mesure",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Retour",
-    "forward": "Suivant",
     "categories": "Catégories",
+    "forward": "Suivant",
     "location": "Emplacement"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Durée pendant laquelle la réverbération continue après la fin.",
     "write": {
       "master": "Master",
-      "stems": "Stems",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stems"
     },
     "writes": "Ce qui est écrit",
     "writesNothing": "Rien n’est sélectionné : un bounce n’écrirait aucun fichier."
@@ -1082,21 +1099,50 @@
     "percussion": "Percussions"
   },
   "room": {
+    "answerReady": "Renvoie ceci à la personne qui t'a donné le code.",
+    "awaitAnswer": "Sa réponse",
+    "awaitAnswerAction": "La faire entrer",
+    "awaitAnswerPlaceholder": "Colle le code qu'on te renvoie",
+    "cause": {
+      "connected": "Connecté.",
+      "gathering": "Ton réseau n'a pas fini de répondre à temps.",
+      "noNetwork": "Aucun réseau n'a été trouvé, il n'y a donc rien sur quoi se connecter.",
+      "noStun": "Aucun serveur n'a répondu, donc cet ordinateur ne connaît pas sa propre adresse publique. Un pare-feu ou un port bloqué peut en être la cause.",
+      "noWebrtc": "Cette version ne peut pas ouvrir de connexions entre pairs.",
+      "relaying": "Connecté via ton propre serveur relais.",
+      "symmetricNat": "Ton réseau donne une adresse différente à chaque serveur, donc personne ne peut t'atteindre directement. Seul un relais fonctionne ici.",
+      "unknown": "La cause n'a pas pu être déterminée.",
+      "unreachable": "Tout semblait correct de ce côté et l'autre ordinateur n'a pas pu être atteint."
+    },
+    "chatNotStored": "La discussion dure le temps de la salle. Rien n'est écrit sur le disque.",
+    "chatPlaceholder": "Dis quelque chose",
+    "chatSend": "Envoyer",
     "contacted": "Contacté : {{servers}}",
     "contactedNone": "Aucun serveur n’a été contacté. Ton code ne porte que l’adresse de ce réseau.",
     "copied": "Copié",
     "copy": "Copier le code",
+    "join": "Rejoindre une salle",
+    "joinAction": "Rejoindre",
+    "joinPlaceholder": "Colle ici le code de salle qu'on t'a envoyé",
+    "leave": "Quitter la salle",
     "make": "Créer un code de salle",
+    "members": "Dans la salle",
     "password": "Traite-le comme un mot de passe. Il contient l’adresse publique de ton ordinateur.",
     "preparing": "Préparation de ton code…",
     "preparingWhy": "Ton réseau répond encore. Un code créé avant la fin ne pourra pas se connecter.",
     "problem": {
+      "badSdp": "Ce code n'était pas utilisable par cette version.",
       "gathering": "Ton réseau n’a pas fini de répondre à temps, donc aucun code n’a été créé. Un pare-feu ou un réseau d’entreprise peut bloquer cela.",
       "noOffer": "Ton réseau a répondu, mais n’a rien produit à mettre dans un code.",
       "noWebrtc": "Cette version ne peut pas ouvrir de connexions pair à pair, donc aucun code de salle n’est possible."
     },
     "retry": "Réessayer",
-    "servers": "Sera contacté : {{servers}}"
+    "sendItOn": "Envoie ceci à une personne. Crées-en un autre pour la suivante.",
+    "servers": "Sera contacté : {{servers}}",
+    "turnWouldHelp": "Un serveur relais passerait outre. Ajoutes-en un dans Réglages, sous Collaboration.",
+    "unnamed": "Sans nom",
+    "unverified": "Les noms sont saisis par ceux qui les portent. Ronin ne peut pas les vérifier.",
+    "you": "Toi"
   },
   "settings": {
     "about": "À propos",

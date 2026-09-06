@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Geringe Latenz, geteilt",
       "exclusive": "Exklusiv",
+      "lowLatencyShared": "Geringe Latenz, geteilt",
       "shared": "Geteilt"
     },
     "hostFailed": "Diese Audiosysteme haben nicht geantwortet: {{hosts}}",
     "mode": "Wie viel vom Gerät belegt wird",
     "modeDescription": "Weniger Latenz kostet die Möglichkeit, das Gerät mit anderen Programmen zu teilen.",
     "modes": {
-      "lowLatencyShared": "Geringe Latenz, geteilt",
       "exclusive": "Exklusiv",
+      "lowLatencyShared": "Geringe Latenz, geteilt",
       "shared": "Geteilt"
     },
     "output": "Ausgabegerät",
@@ -59,8 +59,8 @@
       "shared": "andere Programme können weiterhin Ton ausgeben"
     },
     "running": "Wiedergabe über {{device}}",
-    "smallestPeriod": "kleinste Periode {{period}}",
     "runningPeriod": "läuft mit {{period}}",
+    "smallestPeriod": "kleinste Periode {{period}}",
     "systemDefault": "Systemstandard"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Browser",
     "withPitchMod": "Mit Tonhöhenmod.",
     "withoutPitchMod": "Ohne Tonhöhenmod."
+  },
+  "collab": {
+    "handle": "Dein Name in einem Raum",
+    "handleHint": "Jede und jeder kann jeden Namen eintippen. Nichts überprüft ihn.",
+    "oneInTen": "Etwa ein Paar von zehn braucht ein Relay, um überhaupt eine Verbindung zu bekommen.",
+    "stun": "Adressserver",
+    "stunDisable": "Keine Server kontaktieren",
+    "stunDisableHint": "Räume funktionieren dann nur zwischen Rechnern im selben Netzwerk.",
+    "stunHint": "Einer pro Zeile. Leer lassen für die von Ronin mitgelieferten.",
+    "stunNone": "Es wird kein Server kontaktiert.",
+    "turn": "Dein eigener Relay-Server",
+    "turnHint": "Ronin liefert kein Relay mit. Dies ist deins, falls du eines betreibst.",
+    "turnPassword": "Relay-Passwort",
+    "turnPasswordHint": "Wird in der Einstellungsdatei dieses Rechners im Klartext abgelegt.",
+    "turnUntested": "Das Relay wurde noch nicht verwendet.",
+    "turnUser": "Relay-Benutzername",
+    "turnWorking": "Das Relay hat geantwortet."
   },
   "controlLabels": {
     "2nd": "2.",
@@ -563,20 +580,20 @@
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
   },
   "convert": {
-    "menu": "Clip-Aktionen",
-    "toMidi": "In MIDI umwandeln",
-    "toAudio": "Als Audio rendern",
-    "reading": "Clip wird gelesen…",
-    "hearing": "Noten werden gesucht…",
-    "rendering": "Clip wird gerendert…",
-    "writing": "Audio wird gespeichert…",
-    "percent": "{{percent}} %",
+    "effects": "Effekte: {{effects}}",
     "heard": "{{count}} Noten gefunden",
+    "hearing": "Noten werden gesucht…",
+    "menu": "Clip-Aktionen",
+    "percent": "{{percent}} %",
+    "reading": "Clip wird gelesen…",
     "rendered": "{{name}} als Audio gerendert",
-    "unpitched": "{{count}} Anschläge ohne lesbare Tonhöhe",
-    "through": "Über {{voice}}",
+    "rendering": "Clip wird gerendert…",
     "substituted": "Kein Instrument auf dieser Spur, daher wurde {{voice}} verwendet",
-    "effects": "Effekte: {{effects}}"
+    "through": "Über {{voice}}",
+    "toAudio": "Als Audio rendern",
+    "toMidi": "In MIDI umwandeln",
+    "unpitched": "{{count}} Anschläge ohne lesbare Tonhöhe",
+    "writing": "Audio wird gespeichert…"
   },
   "countIn": {
     "bars-1": "1 Takt",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Zurück",
-    "forward": "Vorwärts",
     "categories": "Kategorien",
+    "forward": "Vorwärts",
     "location": "Ort"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Wie lange der Hall über das Ende hinaus klingen darf.",
     "write": {
       "master": "Master",
-      "stems": "Stems",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stems"
     },
     "writes": "Was geschrieben wird",
     "writesNothing": "Nichts ausgewählt — ein Bounce würde keine Dateien schreiben."
@@ -1082,21 +1099,50 @@
     "percussion": "Perkussion"
   },
   "room": {
+    "answerReady": "Schicke dies an die Person zurück, die dir den Code gegeben hat.",
+    "awaitAnswer": "Ihre Antwort",
+    "awaitAnswerAction": "Hereinlassen",
+    "awaitAnswerPlaceholder": "Den zurückgesendeten Code einfügen",
+    "cause": {
+      "connected": "Verbunden.",
+      "gathering": "Dein Netzwerk hat nicht rechtzeitig zu Ende geantwortet.",
+      "noNetwork": "Es wurde kein Netzwerk gefunden, also gibt es nichts, worüber verbunden werden könnte.",
+      "noStun": "Kein Server hat geantwortet, daher kennt dieser Rechner seine öffentliche Adresse nicht. Eine Firewall oder ein gesperrter Port kann das verursachen.",
+      "noWebrtc": "Dieser Build kann keine Peer-Verbindungen öffnen.",
+      "relaying": "Über deinen eigenen Relay-Server verbunden.",
+      "symmetricNat": "Dein Netzwerk vergibt für jeden Server eine andere Adresse, also kann dich niemand direkt erreichen. Hier hilft nur ein Relay.",
+      "unknown": "Die Ursache ließ sich nicht ermitteln.",
+      "unreachable": "Hier sah alles richtig aus, und der andere Rechner war nicht erreichbar."
+    },
+    "chatNotStored": "Der Chat besteht nur solange der Raum. Nichts wird auf die Festplatte geschrieben.",
+    "chatPlaceholder": "Sag etwas",
+    "chatSend": "Senden",
     "contacted": "Kontaktiert: {{servers}}",
     "contactedNone": "Es wurde kein Server kontaktiert. Dein Code enthält nur die Adresse dieses Netzwerks.",
     "copied": "Kopiert",
     "copy": "Code kopieren",
+    "join": "Einem Raum beitreten",
+    "joinAction": "Beitreten",
+    "joinPlaceholder": "Den erhaltenen Raumcode hier einfügen",
+    "leave": "Raum verlassen",
     "make": "Raumcode erstellen",
+    "members": "Im Raum",
     "password": "Behandle das wie ein Passwort. Es enthält die öffentliche Adresse deines Rechners.",
     "preparing": "Code wird vorbereitet…",
     "preparingWhy": "Dein Netzwerk antwortet noch. Ein Code, der vorher entsteht, kann keine Verbindung aufbauen.",
     "problem": {
+      "badSdp": "Dieser Code war keiner, den dieser Build verwenden konnte.",
       "gathering": "Dein Netzwerk hat nicht rechtzeitig geantwortet, daher wurde kein Code erstellt. Eine Firewall oder ein Firmennetzwerk kann das blockieren.",
       "noOffer": "Dein Netzwerk hat geantwortet, aber nichts geliefert, was in einen Code passt.",
       "noWebrtc": "Dieser Build kann keine Peer-Verbindungen öffnen, daher lässt sich kein Raumcode erstellen."
     },
     "retry": "Erneut versuchen",
-    "servers": "Wird kontaktiert: {{servers}}"
+    "sendItOn": "Schicke dies an eine Person. Erstelle für die nächste einen neuen.",
+    "servers": "Wird kontaktiert: {{servers}}",
+    "turnWouldHelp": "Ein Relay-Server käme hier durch. Trage einen in den Einstellungen unter Zusammenarbeit ein.",
+    "unnamed": "Ohne Namen",
+    "unverified": "Namen werden von den Nutzenden selbst eingetippt. Ronin kann sie nicht prüfen.",
+    "you": "Du"
   },
   "settings": {
     "about": "Über",

@@ -28,6 +28,7 @@ use ronin_project::io::{self as project_io, RecentProjects};
 use ronin_project::journal::{self, FlushReason, Journal, Recovery};
 use ronin_project::op::{Edit, OpKind, Operation};
 use ronin_project::project::ApplyError;
+use ronin_project::sync::{Sync, SyncError, Verdict};
 use ronin_project::template::Template;
 use ronin_project::Project;
 use serde::{Deserialize, Serialize};
@@ -39,6 +40,22 @@ use crate::store;
 pub const RECENT_FILE: &str = "recent-projects.json";
 /// Where the producer's own default session is kept.
 pub const TEMPLATE_FILE: &str = "default-session.json";
+
+/// ⛔⛔ **WHO THIS PRODUCER IS, AND IT HAS TO SURVIVE A RESTART.**
+///
+/// ⚠ **The author id used to be `AuthorId::new()` at every launch**, and that
+/// was a real, shipping defect that TASK-106 is what finally showed:
+///
+/// | What | Why it broke |
+/// |---|---|
+/// | ⛔ **Undo did nothing after opening a saved project** | `commit` attributes an operation to the *log's* author — the one stored in the file — and `undo` asks `History` for the *session's*. After an open the two are different ids, so `can_undo` was false and `Ctrl+Z` did nothing, silently |
+/// | ⛔ `history.rs` promises *"save, quit and reopen restores the undo stack for free"* | It cannot, if "you" are a different person every launch |
+/// | ⛔ A room could not tell two peers apart across a reconnect | Rejoining made you a stranger to your own operations |
+///
+/// ▶ So it is minted once and kept. ⚠ **It is not an account and not a name** —
+/// it is a random id in this machine's own data directory, and it identifies a
+/// *seat*, not a person.
+pub const AUTHOR_FILE: &str = "author.json";
 
 /// What the front end is told about the open project.
 ///
@@ -116,7 +133,23 @@ pub enum SessionError {
     /// The operation itself was refused — see [`ApplyError`].
     #[error(transparent)]
     Apply(#[from] ApplyError),
+    /// ⛔ **A peer's operation was refused** — TASK-106. ⚠ Distinct from
+    /// [`Self::Apply`] on purpose: this one is a *strike* against the peer that
+    /// sent it, and three strikes disconnects them. An `Apply` failure is this
+    /// machine's own model saying no.
+    #[error(transparent)]
+    Sync(#[from] SyncError),
 }
+
+/// ⛔ **The most operations that may wait to go out to a room.**
+///
+/// ⚠ **A bound rather than a growing queue.** A data channel that has stalled —
+/// a peer whose laptop shut its lid — must not turn into a buffer holding a
+/// producer's whole session. ▶ Two hundred is several seconds of the fastest
+/// gesture this application produces (a knob drag, coalesced), and dropping the
+/// oldest is safe because last-writer-wins settles the state on the next write
+/// to the same target.
+const MAX_OUTBOX: usize = 200;
 
 /// Everything about the open project that the application owns.
 pub struct Session {
@@ -140,6 +173,20 @@ pub struct Session {
     /// obvious next expression anybody writes.
     saved_at: Option<usize>,
     read_only: bool,
+    /// ⛔⛔ **WHAT THIS MACHINE HAS SEEN PER TARGET** — TASK-106's
+    /// last-writer-wins table. ⚠ Fed by local commits as well as by peers; see
+    /// `Sync::wrote` for why a table of only inbound writes gets it wrong.
+    sync: Sync,
+    /// ⛔ **Operations waiting to go out to the room.**
+    ///
+    /// ⚠ **Only filled while [`Self::sharing`] is set.** A producer working
+    /// alone commits thousands of operations in a session and none of them has
+    /// anywhere to go; a queue that filled regardless would be a slow leak for
+    /// the overwhelming majority of use. ▶ It is also bounded — see
+    /// [`MAX_OUTBOX`].
+    outbox: Vec<String>,
+    /// Whether a room is open. See [`Self::outbox`].
+    sharing: bool,
     recent: RecentProjects,
     journal_dir: Option<PathBuf>,
     /// The path the producer most recently chose, through a picker or a recent
@@ -179,6 +226,9 @@ impl Session {
             // DAW gets complaints about.
             saved_at: Some(saved_at),
             read_only: false,
+            sync: Sync::new(),
+            outbox: Vec::new(),
+            sharing: false,
             recent: RecentProjects::new(),
             journal_dir,
             offered: None,
@@ -304,10 +354,149 @@ impl Session {
     ) -> Result<Option<Operation>, SessionError> {
         let applied = self.editable()?.commit(gesture, now)?;
         if let Some(operation) = &applied {
-            self.history.observe(operation);
-            self.journal_append(operation);
+            self.landed(operation, true);
         }
         Ok(applied)
+    }
+
+    /// ⛔⛔ **AN OPERATION LANDED. THE ONE FUNNEL.**
+    ///
+    /// ⚠ **Every path that puts an operation in the log ends here** — `commit`,
+    /// `undo`, `redo` and `admit` — so history, the journal and the room are one
+    /// fact rather than three lines each of them has to remember.
+    ///
+    /// ⛔ **It was three lines each, and that is the shape this project keeps
+    /// getting wrong.** `share` had to be remembered in `commit`, `undo` and
+    /// `redo`, and deliberately NOT in `admit`; `commit`'s own docstring still
+    /// claimed to be *"the one way an edit reaches the project"* after `admit`
+    /// existed. ▶ A fourth path now has to hand its operation to this rather
+    /// than remember what to call.
+    ///
+    /// `mine` is false for a peer's operation: it goes in the history and the
+    /// journal like any other, and it must **not** be broadcast back.
+    fn landed(&mut self, operation: &Operation, mine: bool) {
+        self.history.observe(operation);
+        self.journal_append(operation);
+        // ⚠ **The table is fed for a peer's operation too**, and by
+        // `Sync::admit` — see there. What must not happen is the echo.
+        if mine {
+            self.share(operation);
+        }
+    }
+
+    /// ⛔ **Record a local write and queue it for the room** — TASK-106.
+    ///
+    /// ⚠ **The table is fed even when nobody is sharing.** `Sync::wrote` is what
+    /// stops a peer's older edit overwriting something this producer has already
+    /// done, and a table that only started filling when a room opened would let
+    /// the first inbound operation undo everything done before it.
+    fn share(&mut self, operation: &Operation) {
+        // ⚠ **Only while a room is open.** The table is exactly derivable from
+        // the log, and `set_sharing` rebuilds it — so a producer working alone
+        // pays neither the hashing nor the unbounded growth for a feature they
+        // never use. ▶ See `set_sharing` for why that is still complete.
+        if !self.sharing {
+            return;
+        }
+        self.sync.wrote(operation);
+        // ⚠ **A gesture too large to publish is still applied locally.** The
+        // alternative — refusing a producer's own edit because a peer could not
+        // be told about it — is worse than a room that has to re-sync.
+        if let Ok(text) = Sync::publish(operation) {
+            // ⚠ **Bounded.** A room whose channel has stalled must not turn
+            // into a growing buffer of a producer's whole session; the oldest
+            // goes, because the newest is what a peer needs to catch up to and
+            // an operation nobody sent is not a correctness problem —
+            // last-writer-wins settles it on the next write.
+            if self.outbox.len() >= MAX_OUTBOX {
+                self.outbox.remove(0);
+            }
+            self.outbox.push(text);
+        }
+    }
+
+    /// ⛔ **Whether this session is in a room.** See [`Self::outbox`].
+    ///
+    /// ⛔⛔ **OPENING A ROOM REBUILDS THE LAST-WRITER-WINS TABLE FROM THE LOG.**
+    ///
+    /// ⚠ **It used to be maintained eagerly, on every commit, sharing or not.**
+    /// That was correct and it was paid for by everybody: `Target::Note` is
+    /// per-note, so create-and-delete churn in the piano roll left a permanent
+    /// entry for every object that ever existed, in every session, for a feature
+    /// most producers never open.
+    ///
+    /// ▶ **The table is a pure function of the log**, which is kept anyway — so
+    /// building it here is the same answer for no standing cost, and it is still
+    /// complete for everything committed before the room opened, which is the
+    /// property that stops a peer's older edit overwriting this producer's work.
+    pub fn set_sharing(&mut self, sharing: bool) {
+        self.sharing = sharing;
+        if sharing {
+            self.sync = Sync::new();
+            for operation in self.project.log().operations() {
+                self.sync.wrote(operation);
+            }
+        } else {
+            // ⚠ Dropped with the room: nothing reads it, and the log can rebuild
+            // it the moment another one opens.
+            self.sync = Sync::new();
+            self.outbox.clear();
+        }
+    }
+
+    /// ⛔ **Everything waiting to go out**, and the queue is emptied.
+    ///
+    /// ⚠ Drained rather than read, because the page broadcasts what it is given
+    /// and a second call must not send it all again.
+    pub fn drain_outbox(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.outbox)
+    }
+
+    /// ⛔⛔ **A PEER'S OPERATION** — TASK-106, and the most untrusted thing that
+    /// ever reaches the project model.
+    ///
+    /// ▶ Validated and ordered by [`Sync::admit`]; applied only if nothing newer
+    /// has written to any of its targets. ⚠ **The author is the peer's own**, so
+    /// `History` keeps it on their undo stack and `Ctrl+Z` here never reaches it
+    /// — which is the whole of TASK-106's promise and costs no code at all.
+    ///
+    /// Returns the operation if it was applied, or `None` if it was superseded.
+    ///
+    /// # Errors
+    /// [`SessionError::Sync`] when the peer sent something that is not an
+    /// operation — ⚠ **a strike**, which the caller counts. [`SessionError::Apply`]
+    /// when it is well formed and this project cannot take it, and
+    /// [`SessionError::ReadOnly`] on a project that may not be edited.
+    pub fn admit(&mut self, raw: &str) -> Result<Option<Operation>, SessionError> {
+        if self.read_only {
+            return Err(SessionError::ReadOnly);
+        }
+        let author = self.author;
+        // ⚠ **This machine's clock**, so a stamp impossibly far ahead of the
+        // room is refused before it can poison it — see `MAX_LAMPORT_LEAP`.
+        let clock = self.project.log().lamport();
+        let verdict = self.sync.admit(raw, author, clock)?;
+
+        // ⛔⛔ **THE CLOCK MOVES ON EVERY WELL-FORMED ARRIVAL, ABOVE THE MATCH.**
+        // ⚠ A dropped operation is still evidence of how far the room has got,
+        // and ignoring its stamp would mint a local one a peer has already
+        // spent. ▶ Here rather than in an arm, so there is no arm to forget —
+        // see `Verdict::operation`.
+        self.project.observe(verdict.operation().lamport);
+
+        let Verdict::Apply(operation) = verdict else {
+            return Ok(None);
+        };
+
+        // ⛔ **Applied and logged by `accept`, then recorded here.** The same
+        // order `commit` uses and for the same reason: the journal must never
+        // hold an operation the project refused.
+        let applied = self.project.accept(&operation)?;
+        // ⛔ `mine: false` — it goes in the history and the journal like any
+        // other operation, and it must never be broadcast back to the room it
+        // came from.
+        self.landed(&applied, false);
+        Ok(Some(applied))
     }
 
     /// Undoes this author's last operation.
@@ -317,7 +506,14 @@ impl Session {
         }
         let step = self.history.undo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
-            self.journal_append(&step.operation);
+            // ⛔⛔ **AN UNDO IS AN OPERATION AND THE ROOM HAS TO HEAR IT.**
+            // ⚠ Easy to miss because it does not go through `commit`: an undo is
+            // a *new* operation whose `undoes` names what it reversed, so a peer
+            // that never received it keeps showing the change that was taken
+            // back. ▶ `History::undo` has already told the history about it.
+            let operation = step.operation.clone();
+            self.journal_append(&operation);
+            self.share(&operation);
         }
         Ok(step)
     }
@@ -329,7 +525,11 @@ impl Session {
         }
         let step = self.history.redo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
-            self.journal_append(&step.operation);
+            // ⚠ The same as undo, and for the same reason — a redo is another
+            // operation, not the removal of one.
+            let operation = step.operation.clone();
+            self.journal_append(&operation);
+            self.share(&operation);
         }
         Ok(step)
     }
@@ -405,7 +605,36 @@ impl Session {
     ) {
         self.project = opened.project;
         self.unknown_keys = opened.unknown_keys;
+        // ⛔⛔ **THE PERSON AT THIS MACHINE IS THE PERSON AT THIS MACHINE.**
+        //
+        // ⚠ **A project carries the author id of whoever saved it**, and without
+        // this line every operation committed after an open was attributed to
+        // *them* — so `undo`, which asks for this session's author, found
+        // nothing and `Ctrl+Z` did nothing at all. ▶ Found by TASK-106's
+        // two-session gate; invisible before it, because a single producer never
+        // noticed the id and every test built its session from a template.
+        //
+        // ⛔ **This re-authors the LOG, never the operations in it.** Each
+        // operation keeps the author who performed it — that is what per-author
+        // undo reads, and what makes a collaborator's edits stay theirs.
+        self.project.reauthor(self.author);
         self.history = History::from_log(self.project.log().operations());
+        // ⛔⛔ **EVERYTHING DERIVED FROM THE PREVIOUS PROJECT GOES WITH IT.**
+        //
+        // ⚠ **TASK-106 added two fields and this function did not know about
+        // them.** The last-writer-wins table kept the *old* project's target
+        // stamps — so a peer's edit to a track in the newly opened project could
+        // be refused as "superseded" by a stamp belonging to a song that is no
+        // longer open — and the outbox still held operations queued against the
+        // project that was just closed, which would have been broadcast as
+        // though they applied to this one.
+        //
+        // ▶ The shape is the problem, not the two fields: `adopt` patches
+        // derived state field by field, so every future one has to be
+        // remembered here. Recorded in the roadmap as the deeper change —
+        // construct all of it with the project rather than after it.
+        self.sync = Sync::new();
+        self.outbox.clear();
         self.saved_at = Some(self.project.log().len());
         self.path = Some(path.to_path_buf());
         self.read_only = read_only;
@@ -569,6 +798,28 @@ pub fn write_recent(recent: &RecentProjects) {
     }
 }
 
+/// ⛔⛔ **THIS PRODUCER'S STABLE AUTHOR ID**, minted on first use.
+///
+/// ⚠ **Written back the first time**, so every later launch is the same author —
+/// see [`AUTHOR_FILE`] for the three things that were broken without it.
+///
+/// ⚠ A damaged or unreadable file mints a fresh one rather than refusing to
+/// start. The cost is one lost undo stack; the alternative is a DAW that will
+/// not open.
+#[must_use]
+pub fn read_author() -> AuthorId {
+    if let Some(author) = store::read_document(AUTHOR_FILE)
+        .and_then(|text| serde_json::from_str::<AuthorId>(&text).ok())
+    {
+        return author;
+    }
+    let author = AuthorId::new();
+    if let Ok(text) = serde_json::to_string(&author) {
+        let _ = store::write_document(AUTHOR_FILE, &text);
+    }
+    author
+}
+
 /// The producer's own default session, or Ronin's factory one.
 ///
 /// ⚠ A default that fails to parse falls back to the factory rather than
@@ -692,7 +943,29 @@ mod tests {
         // names the helper explicitly.
         let mut reopened = fresh_session(&dir);
         reopened.open(&path, 4).unwrap();
-        assert_eq!(reopened.project(), &before);
+
+        // ⛔⛔ **EVERYTHING BUT WHO IS SITTING AT THE MACHINE.**
+        //
+        // ⚠ This used to be a whole-struct `assert_eq!`, and TASK-106 made it
+        // fail — correctly. `Session::adopt` now re-authors the log to the person
+        // at *this* machine, because a project carries the id of whoever SAVED
+        // it and inheriting that made `Ctrl+Z` do nothing after any open.
+        // ▶ So the two logs deliberately differ in exactly one field, and it is
+        // the one field that is a fact about the computer rather than about the
+        // song. Everything else must still come back byte for byte.
+        let mut expected = before.clone();
+        expected.reauthor(reopened.project().author());
+        assert_eq!(reopened.project(), &expected);
+        assert_eq!(
+            reopened.project().author(),
+            reopened.author(),
+            "the reopened project is authored by the person who opened it"
+        );
+        assert_ne!(
+            reopened.project().author(),
+            before.author(),
+            "the saver's identity was inherited instead of replaced"
+        );
         assert_eq!(reopened.project().track(track_id).unwrap().name, "Sub bass");
     }
 

@@ -81,6 +81,26 @@ const ALLOWED: &[(&str, &str)] = &[
         "Moves the Lamport clock. ⚠ Not project content.",
     ),
     (
+        "Project::observe",
+        "⛔ Takes account of a stamp seen from a peer — TASK-106. Moves the          Lamport clock and nothing else. ⚠ It exists for the operation that          last-writer-wins DROPPED: an applied one moves the clock through          `accept`, but a superseded one is still evidence of how far the room          has got, and ignoring it would mint a local stamp a peer has spent.",
+    ),
+    (
+        "Project::reauthor",
+        "⛔⛔ Says who is at this machine now — TASK-106. It re-authors the LOG,          never the operations in it: each keeps the author who performed it,          which is what per-author undo reads. ⚠ It exists because a project          opened from a file carries the id of whoever SAVED it, and without          this `Ctrl+Z` did nothing at all after any open.",
+    ),
+    (
+        "Sync::wrote",
+        "⛔ TASK-106's last-writer-wins table. ⚠ It records the STAMP a target          was last written at and holds no project content at all — the only question it answers is whether something newer has already written there.          Holding values would make it a second model that could disagree with          the first, which is the thing this gate exists to prevent.",
+    ),
+    (
+        "Sync::admit",
+        "⛔⛔ Turns a peer's bytes into an Operation, or refuses them — TASK-106.          ⚠ It APPLIES nothing: it hands the operation back and          `Session::admit` puts it through `Project::accept`, which is on this          list. The only state it changes is the stamp table above.",
+    ),
+    (
+        "OperationLog::reauthor",
+        "The log half of the same — see `Project::reauthor`. ⚠ Changes no track,          clip or note, and no operation already recorded.",
+    ),
+    (
         "OperationLog::append",
         "The log recording what apply already did.",
     ),

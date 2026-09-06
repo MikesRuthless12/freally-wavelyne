@@ -88,6 +88,14 @@ pub struct Voice {
     /// _note_its_level` is the gate that keeps it that way.
     filt_dc_l: DcBlock,
     filt_dc_r: DcBlock,
+    /// The seed this voice was built with, so [`Self::forget`] can rewind to it.
+    ///
+    /// ⛔ **Without it `reset` did not reset.** `note_on` draws from `rng` for
+    /// `random_const` and for every oscillator's start phase, so each render began
+    /// its voices at a different phase — and for a wide unison that decides how much
+    /// they cancel. The same preset measured 0.0032, 0.0015 and 0.0012 on three
+    /// consecutive renders of one engine.
+    seed: u64,
 
     sample_rate: f32,
     bus: ModBus,
@@ -108,6 +116,7 @@ impl Voice {
             sub_phase: 0.0,
             noise: Noise::default(),
             rng: Rng::new(seed),
+            seed,
             model: None,
             amp_env: Adsr::new(sample_rate),
             mod_env: Adsr::new(sample_rate),
@@ -120,6 +129,44 @@ impl Voice {
             sample_rate,
             bus: ModBus::default(),
         }
+    }
+
+    /// Forget everything the previous note left in this voice.
+    ///
+    /// ⛔⛔ **THE DC BLOCKERS WERE SURVIVING `SynthEngine::reset`, AND THEY HOLD
+    /// UNBOUNDED STATE** (found 2026-09-06). That function rebuilt the delay and the
+    /// reverb and then only cleared `active` on each voice, while `filt_dc_l` and
+    /// `filt_dc_r` were rebuilt solely in [`Self::set_sample_rate`] — so a blocker
+    /// carried the tail of one sound into the start of the next. Measured on the same
+    /// preset with the same code, the only difference being one preceding render:
+    /// `TxFrayedHalo` 0.0032 → 0.0015, `TxFrozenCloud` 0.0114 → 0.0029.
+    ///
+    /// ⚠ **A producer feels this, not just a test.** Clicking down the browser
+    /// auditions each preset through the residue of the one before it.
+    ///
+    /// ⚠ **Deliberately narrow.** This clears the state that measurably carried;
+    /// the oscillators re-seed their phases in `note_on` and the envelopes restart
+    /// there. If anything else is ever shown to survive, it belongs here too.
+    pub fn forget(&mut self) {
+        self.active = false;
+        self.filt_dc_l = DcBlock::new(self.sample_rate);
+        self.filt_dc_r = DcBlock::new(self.sample_rate);
+    }
+
+    /// Start this voice's randomness from `seed`.
+    ///
+    /// ⛔⛔ **THE RNG IS THE NOISE SOURCE AS WELL AS THE START PHASE**, so this is
+    /// what decides whether two renders are the same sound. Seeding every voice from
+    /// one constant made `Snare` and `Rimshot` identical files — a noise-driven drum
+    /// is mostly its noise. Seeding from the *preset* instead gives both properties
+    /// the gates need: the same preset renders reproducibly, and two different presets
+    /// do not collide.
+    ///
+    /// ⚠ **Each voice in the pool gets its own stream**, or a chord would play the
+    /// same noise four times and a wide unison would stack identical phases.
+    pub fn seed_from(&mut self, seed: u64) {
+        self.seed = seed;
+        self.rng = Rng::new(seed);
     }
 
     pub fn set_sample_rate(&mut self, sr: f32) {

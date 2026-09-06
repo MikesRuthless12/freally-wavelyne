@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Lage latentie, gedeeld",
       "exclusive": "Exclusief",
+      "lowLatencyShared": "Lage latentie, gedeeld",
       "shared": "Gedeeld"
     },
     "hostFailed": "Deze audiosystemen antwoordden niet: {{hosts}}",
     "mode": "Hoeveel van het apparaat te nemen",
     "modeDescription": "Minder latentie kost de mogelijkheid het apparaat met andere programma’s te delen.",
     "modes": {
-      "lowLatencyShared": "Lage latentie, gedeeld",
       "exclusive": "Exclusief",
+      "lowLatencyShared": "Lage latentie, gedeeld",
       "shared": "Gedeeld"
     },
     "output": "Uitvoerapparaat",
@@ -59,8 +59,8 @@
       "shared": "andere programma’s kunnen nog geluid maken"
     },
     "running": "Afspelen via {{device}}",
-    "smallestPeriod": "kleinste periode {{period}}",
     "runningPeriod": "draait op {{period}}",
+    "smallestPeriod": "kleinste periode {{period}}",
     "systemDefault": "Systeemstandaard"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Browser",
     "withPitchMod": "Met toonhoogtemod.",
     "withoutPitchMod": "Zonder toonhoogtemod."
+  },
+  "collab": {
+    "handle": "Je naam in een ruimte",
+    "handleHint": "Iedereen kan elke naam intypen. Niets verifieert het.",
+    "oneInTen": "Ongeveer één paar op de tien heeft een relay nodig om überhaupt te verbinden.",
+    "stun": "Adresservers",
+    "stunDisable": "Geen servers benaderen",
+    "stunDisableHint": "Ruimtes werken dan alleen tussen computers op hetzelfde netwerk.",
+    "stunHint": "Eén per regel. Laat leeg voor die van Ronin zelf.",
+    "stunNone": "Er wordt geen server benaderd.",
+    "turn": "Je eigen relayserver",
+    "turnHint": "Ronin levert geen relay mee. Dit is die van jou, als je er een draait.",
+    "turnPassword": "Relaywachtwoord",
+    "turnPasswordHint": "Wordt in het instellingenbestand van deze computer bewaard, als platte tekst.",
+    "turnUntested": "De relay is nog niet gebruikt.",
+    "turnUser": "Relaygebruikersnaam",
+    "turnWorking": "De relay antwoordde."
   },
   "controlLabels": {
     "2nd": "2e",
@@ -563,20 +580,20 @@
     "clearClip": "De clipindicator van {{channel}} wissen"
   },
   "convert": {
-    "menu": "Clipacties",
-    "toMidi": "Naar MIDI omzetten",
-    "toAudio": "Naar audio renderen",
-    "reading": "Clip wordt gelezen…",
-    "hearing": "Noten worden gezocht…",
-    "rendering": "Clip wordt gerenderd…",
-    "writing": "Audio wordt opgeslagen…",
-    "percent": "{{percent}}%",
+    "effects": "Effecten: {{effects}}",
     "heard": "{{count}} noten gevonden",
+    "hearing": "Noten worden gezocht…",
+    "menu": "Clipacties",
+    "percent": "{{percent}}%",
+    "reading": "Clip wordt gelezen…",
     "rendered": "{{name}} naar audio gerenderd",
-    "unpitched": "{{count}} aanslagen zonder leesbare toonhoogte",
-    "through": "Via {{voice}}",
+    "rendering": "Clip wordt gerenderd…",
     "substituted": "Geen instrument op dat spoor, dus {{voice}} is gebruikt",
-    "effects": "Effecten: {{effects}}"
+    "through": "Via {{voice}}",
+    "toAudio": "Naar audio renderen",
+    "toMidi": "Naar MIDI omzetten",
+    "unpitched": "{{count}} aanslagen zonder leesbare toonhoogte",
+    "writing": "Audio wordt opgeslagen…"
   },
   "countIn": {
     "bars-1": "1 maat",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Terug",
-    "forward": "Vooruit",
     "categories": "Categorieën",
+    "forward": "Vooruit",
     "location": "Locatie"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Hoe lang de galm na het einde mag doorklinken.",
     "write": {
       "master": "Master",
-      "stems": "Stems",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stems"
     },
     "writes": "Wat er wordt geschreven",
     "writesNothing": "Niets geselecteerd — een bounce zou geen bestanden schrijven."
@@ -1082,21 +1099,50 @@
     "percussion": "Percussie"
   },
   "room": {
+    "answerReady": "Stuur dit terug naar wie je de code gaf.",
+    "awaitAnswer": "Hun antwoord",
+    "awaitAnswerAction": "Binnenlaten",
+    "awaitAnswerPlaceholder": "Plak de code die ze terugsturen",
+    "cause": {
+      "connected": "Verbonden.",
+      "gathering": "Je netwerk was niet op tijd klaar met antwoorden.",
+      "noNetwork": "Er is geen netwerk gevonden, dus er is niets om over te verbinden.",
+      "noStun": "Geen enkele server antwoordde, dus deze computer kent zijn eigen openbare adres niet. Een firewall of een geblokkeerde poort kan dit doen.",
+      "noWebrtc": "Deze build kan geen peerverbindingen openen.",
+      "relaying": "Verbonden via je eigen relayserver.",
+      "symmetricNat": "Jouw netwerk geeft elke server een ander adres, dus niemand kan je rechtstreeks bereiken. Alleen een relay werkt hier.",
+      "unknown": "De oorzaak kon niet worden achterhaald.",
+      "unreachable": "Aan deze kant zag alles er goed uit en de andere computer was niet bereikbaar."
+    },
+    "chatNotStored": "De chat duurt zolang de ruimte bestaat. Er wordt niets naar schijf geschreven.",
+    "chatPlaceholder": "Zeg iets",
+    "chatSend": "Versturen",
     "contacted": "Gecontacteerd: {{servers}}",
     "contactedNone": "Er is geen server gecontacteerd. Je code bevat alleen het adres van dit netwerk.",
     "copied": "Gekopieerd",
     "copy": "Code kopiëren",
+    "join": "Deelnemen aan een ruimte",
+    "joinAction": "Deelnemen",
+    "joinPlaceholder": "Plak hier de ruimtecode die je hebt gekregen",
+    "leave": "Ruimte verlaten",
     "make": "Maak een ruimtecode",
+    "members": "In de ruimte",
     "password": "Behandel dit als een wachtwoord. Het bevat het openbare adres van je computer.",
     "preparing": "Je code wordt voorbereid…",
     "preparingWhy": "Je netwerk antwoordt nog. Een code die eerder ontstaat, kan geen verbinding maken.",
     "problem": {
+      "badSdp": "Die code was er geen die deze build kon gebruiken.",
       "gathering": "Je netwerk antwoordde niet op tijd, dus er is geen code gemaakt. Een firewall of bedrijfsnetwerk kan dit blokkeren.",
       "noOffer": "Je netwerk antwoordde, maar leverde niets op om in een code te zetten.",
       "noWebrtc": "Deze build kan geen peerverbindingen openen, dus er kan geen ruimtecode worden gemaakt."
     },
     "retry": "Opnieuw proberen",
-    "servers": "Wordt gecontacteerd: {{servers}}"
+    "sendItOn": "Stuur dit naar één persoon. Maak een nieuwe voor de volgende.",
+    "servers": "Wordt gecontacteerd: {{servers}}",
+    "turnWouldHelp": "Een relayserver zou hier langs komen. Voeg er een toe bij Instellingen, onder Samenwerken.",
+    "unnamed": "Naamloos",
+    "unverified": "Namen worden getypt door wie ze gebruikt. Ronin kan ze niet controleren.",
+    "you": "Jij"
   },
   "settings": {
     "about": "Over",

@@ -517,7 +517,28 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // fourth failure added there and not translated would put the literal string
   // `room.problem.whatever` on screen in the middle of the panel.
   // ⚠ The three here are every arm of that function that sets one.
-  'room.problem': ['gathering', 'noOffer', 'noWebrtc'],
+  // ⚠ The four here are every arm of `PeerProblem`, which `state/room.ts`
+  // re-exports as `RoomProblem`. ⛔ `badSdp` is TASK-102's: a *joiner* can be
+  // handed a code that is well formed and carries something that is not an
+  // offer, which is a failure the host's half could not have.
+  'room.problem': ['gathering', 'noOffer', 'noWebrtc', 'badSdp'],
+  // ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09. `RoomPanel` draws
+  // `` t(`room.cause.${diagnosis.cause}`) `` where the cause crosses the pipe
+  // from `ronin_link::diagnose::Cause`. ▶ A seventh cause added in Rust would
+  // otherwise render as `room.cause.whatever` in the middle of the panel, and
+  // nothing on this side would notice — the same trap `audio.reasons` carries.
+  // ⚠ The nine are Rust's six plus the three this side can decide alone.
+  'room.cause': [
+    'connected',
+    'noNetwork',
+    'noStun',
+    'symmetricNat',
+    'unreachable',
+    'relaying',
+    'gathering',
+    'noWebrtc',
+    'unknown',
+  ],
   // ⛔⛔ **WHICH PART OF A CLIP CONVERSION IS RUNNING** — TASK-099A. `ConvertBar`
   // builds `` t(`convert.${step}`) `` from `Step`, which is a Rust enum crossing
   // the seam: a fifth step added in `clipconvert.rs` would render as

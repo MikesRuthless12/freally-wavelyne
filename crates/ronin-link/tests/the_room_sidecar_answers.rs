@@ -20,6 +20,7 @@
 //! targets but not sibling binaries, and `HANDOFF.md` trap 15 says a gate that
 //! selects nothing must never look like a pass.
 
+use std::fs;
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 
@@ -46,6 +47,47 @@ mod kind {
     pub const CODE: u8 = 5;
     pub const OFFER: u8 = 6;
     pub const REFUSED: u8 = 7;
+    // ⛔ TASK-102's three. See the module note — these are `room::kind`'s
+    // numbers, and a renumbering on either side must be a red test here.
+    pub const RELAY_MAKE: u8 = 8;
+    pub const RELAY_READ: u8 = 9;
+    pub const ENVELOPE: u8 = 10;
+}
+
+/// ⛔⛔ **REFUSES A BINARY OLDER THAN THE SOURCES IT WAS BUILT FROM.**
+///
+/// ⚠ **`cargo test` does not build sibling binaries, and `cargo clippy
+/// --all-targets` shares this target directory** — so after a protocol change,
+/// or after a clippy run, `ronin-room` here can be a day older than the crate.
+/// ▶ The test then drove yesterday's sidecar and failed with *"the sidecar
+/// stopped answering"*, which points at the process rather than at the build.
+/// It cost two debugging rounds in one session before it was written down.
+///
+/// ⛔ **A FAILURE, not a skip.** An absent binary is a developer who has not
+/// built one; a **stale** one is a green-looking run over code that is not the
+/// code under test, which is worse than either.
+///
+/// ⚠ `npm run ci:local` does not hit this — its first step builds both sidecars.
+fn refuse_a_stale_binary(path: &std::path::Path) {
+    let Ok(built) = path.metadata().and_then(|meta| meta.modified()) else {
+        return;
+    };
+    let sources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let Ok(entries) = fs::read_dir(&sources) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let Ok(changed) = entry.metadata().and_then(|meta| meta.modified()) else {
+            continue;
+        };
+        assert!(
+            changed <= built,
+            "THE SIDECAR IS STALE: {} is newer than {}.\n\
+             Run `cargo build -p ronin-link --bin ronin-room` and try again.",
+            entry.path().display(),
+            path.display()
+        );
+    }
 }
 
 /// Where `cargo` put the binary, or `None` if it was not built.
@@ -58,6 +100,7 @@ fn binary() -> Option<std::path::PathBuf> {
     for name in ["ronin-room", "ronin-room.exe"] {
         let candidate = here.join(name);
         if candidate.is_file() {
+            refuse_a_stale_binary(&candidate);
             return Some(candidate);
         }
     }
@@ -159,7 +202,9 @@ fn the_shipped_sidecar_answers_pings_and_turns_offers_into_codes() {
 
     // ── And the code becomes the offer ───────────────────────────────────────
     ask(&mut child, kind::READ_CODE, code.as_bytes());
-    assert_eq!(answer(&mut child), (kind::OFFER, offer));
+    // ⚠ Cloned because the relay half below carries the same offer, and an
+    // offer that only survives one assertion would make that half untestable.
+    assert_eq!(answer(&mut child), (kind::OFFER, offer.clone()));
 
     // ⛔⛔ **A BAD PASTE IS A REFUSAL AND THE PROCESS LIVES.** One mistyped code
     // must not end the session — that is the whole reason this is supervised.
@@ -173,6 +218,74 @@ fn the_shipped_sidecar_answers_pings_and_turns_offers_into_codes() {
         answer(&mut child),
         (kind::PONG, String::new()),
         "the sidecar died of a bad code"
+    );
+
+    // ── ⛔⛔ TASK-102: A RELAY ENVELOPE, THROUGH THE REAL PROCESS ─────────────
+    //
+    // ⚠ The same argument this file exists for. `relay.rs` has twenty-two
+    // passing tests and not one of them crosses a pipe, so a frame kind the
+    // supervisor and the sidecar disagree about would leave every one green and
+    // hang the room the first time two peers said hello.
+    let alice = "0000000000000a11";
+    let bob = "0000000000000b22";
+    ask(
+        &mut child,
+        kind::RELAY_MAKE,
+        format!("{alice}\n{bob}\noffer\n{offer}").as_bytes(),
+    );
+    let (got, wire) = answer(&mut child);
+    assert_eq!(
+        got,
+        kind::ENVELOPE,
+        "the sidecar answered {got} to RELAY_MAKE"
+    );
+    assert!(
+        wire.starts_with("RONINR1\n"),
+        "an envelope looks like: {wire}"
+    );
+
+    ask(
+        &mut child,
+        kind::RELAY_READ,
+        format!("{bob}\n{alice}\n{alice}\n{wire}").as_bytes(),
+    );
+    let (got, back) = answer(&mut child);
+    assert_eq!(
+        got,
+        kind::ENVELOPE,
+        "the sidecar answered {got} to RELAY_READ"
+    );
+    // ⚠ Verdict, whom to pass it to, then the envelope — see `room::kind`.
+    let mut parts = back.splitn(3, '\n');
+    assert_eq!(
+        parts.next(),
+        Some("mine"),
+        "an offer addressed to Bob is Bob's"
+    );
+    assert_eq!(parts.next(), Some(""), "and goes no further");
+    let carried = parts.next().unwrap_or_default();
+    assert_eq!(carried, wire, "the envelope did not survive the round trip");
+    assert!(
+        carried.ends_with(&offer),
+        "the SDP was not carried through verbatim"
+    );
+
+    // ⛔ **And a peer's rubbish is a sentence, not a dead sidecar.** ⚠ Reachable
+    // by anybody in the room, which a bad room code is not.
+    ask(
+        &mut child,
+        kind::RELAY_READ,
+        format!("{bob}\n{alice}\n{alice}\nRONINR1\nnot-a-peer\n*\nhello\nmike").as_bytes(),
+    );
+    let (got, said) = answer(&mut child);
+    assert_eq!(got, kind::REFUSED);
+    assert!(!said.is_empty(), "a refusal with no sentence in it");
+
+    ask(&mut child, kind::PING, &[]);
+    assert_eq!(
+        answer(&mut child),
+        (kind::PONG, String::new()),
+        "the sidecar died of a hostile envelope"
     );
 
     // ── ⛔ The pipe closing is the exit signal ────────────────────────────────

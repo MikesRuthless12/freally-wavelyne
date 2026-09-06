@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
       "exclusive": "Wyłączne",
+      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
       "shared": "Współdzielone"
     },
     "hostFailed": "Te systemy audio nie odpowiedziały: {{hosts}}",
     "mode": "Ile urządzenia zająć",
     "modeDescription": "Mniejsze opóźnienie kosztuje możliwość dzielenia urządzenia z innymi programami.",
     "modes": {
-      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
       "exclusive": "Wyłączne",
+      "lowLatencyShared": "Niskie opóźnienie, współdzielone",
       "shared": "Współdzielone"
     },
     "output": "Urządzenie wyjściowe",
@@ -59,8 +59,8 @@
       "shared": "inne programy nadal mogą wydawać dźwięk"
     },
     "running": "Odtwarzanie przez {{device}}",
-    "smallestPeriod": "najmniejszy okres {{period}}",
     "runningPeriod": "działa z {{period}}",
+    "smallestPeriod": "najmniejszy okres {{period}}",
     "systemDefault": "Domyślne systemu"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Przeglądarka",
     "withPitchMod": "Z modulacją wysokości",
     "withoutPitchMod": "Bez modulacji wysokości"
+  },
+  "collab": {
+    "handle": "Twoja nazwa w pokoju",
+    "handleHint": "Każdy może wpisać dowolną nazwę. Nic tego nie weryfikuje.",
+    "oneInTen": "Mniej więcej jedna para na dziesięć potrzebuje przekaźnika, żeby w ogóle się połączyć.",
+    "stun": "Serwery adresowe",
+    "stunDisable": "Nie łącz się z żadnym serwerem",
+    "stunDisableHint": "Pokoje będą wtedy działać tylko między komputerami w tej samej sieci.",
+    "stunHint": "Po jednym w wierszu. Zostaw puste, aby użyć tych dołączonych do Ronina.",
+    "stunNone": "Żaden serwer nie zostanie odpytany.",
+    "turn": "Twój własny serwer przekaźnikowy",
+    "turnHint": "Ronin nie dostarcza przekaźnika. Ten jest twój, jeśli go prowadzisz.",
+    "turnPassword": "Hasło przekaźnika",
+    "turnPasswordHint": "Przechowywane otwartym tekstem w pliku ustawień tego komputera.",
+    "turnUntested": "Przekaźnik nie był jeszcze używany.",
+    "turnUser": "Nazwa użytkownika przekaźnika",
+    "turnWorking": "Przekaźnik odpowiedział."
   },
   "controlLabels": {
     "2nd": "2.",
@@ -563,20 +580,20 @@
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
   },
   "convert": {
-    "menu": "Działania na klipie",
-    "toMidi": "Konwertuj na MIDI",
-    "toAudio": "Renderuj do audio",
-    "reading": "Odczytywanie klipu…",
-    "hearing": "Szukanie nut…",
-    "rendering": "Renderowanie klipu…",
-    "writing": "Zapisywanie audio…",
-    "percent": "{{percent}}%",
+    "effects": "Efekty: {{effects}}",
     "heard": "Znaleziono {{count}} nut",
+    "hearing": "Szukanie nut…",
+    "menu": "Działania na klipie",
+    "percent": "{{percent}}%",
+    "reading": "Odczytywanie klipu…",
     "rendered": "{{name}} zrenderowano do audio",
-    "unpitched": "{{count}} uderzeń bez czytelnej wysokości dźwięku",
-    "through": "Przez {{voice}}",
+    "rendering": "Renderowanie klipu…",
     "substituted": "Ta ścieżka nie ma instrumentu, więc użyto {{voice}}",
-    "effects": "Efekty: {{effects}}"
+    "through": "Przez {{voice}}",
+    "toAudio": "Renderuj do audio",
+    "toMidi": "Konwertuj na MIDI",
+    "unpitched": "{{count}} uderzeń bez czytelnej wysokości dźwięku",
+    "writing": "Zapisywanie audio…"
   },
   "countIn": {
     "bars-1": "1 takt",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Wstecz",
-    "forward": "Dalej",
     "categories": "Kategorie",
+    "forward": "Dalej",
     "location": "Lokalizacja"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Jak długo pogłos ma wybrzmiewać po końcu.",
     "write": {
       "master": "Master",
-      "stems": "Ślady",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Ślady"
     },
     "writes": "Co zapisać",
     "writesNothing": "Nic nie wybrano — zrzut nie zapisałby żadnych plików."
@@ -1082,21 +1099,50 @@
     "percussion": "Perkusja"
   },
   "room": {
+    "answerReady": "Odeślij to osobie, która dała ci kod.",
+    "awaitAnswer": "Jej odpowiedź",
+    "awaitAnswerAction": "Wpuść ją",
+    "awaitAnswerPlaceholder": "Wklej kod, który odeśle",
+    "cause": {
+      "connected": "Połączono.",
+      "gathering": "Twoja sieć nie zdążyła dokończyć odpowiedzi.",
+      "noNetwork": "Nie znaleziono sieci, więc nie ma po czym się łączyć.",
+      "noStun": "Żaden serwer nie odpowiedział, więc ten komputer nie zna własnego adresu publicznego. Może to sprawiać zapora lub zablokowany port.",
+      "noWebrtc": "Ta wersja nie potrafi otwierać połączeń bezpośrednich.",
+      "relaying": "Połączono przez twój własny serwer przekaźnikowy.",
+      "symmetricNat": "Twoja sieć nadaje każdemu serwerowi inny adres, więc nikt nie dosięgnie cię bezpośrednio. Tu działa tylko przekaźnik.",
+      "unknown": "Nie udało się ustalić przyczyny.",
+      "unreachable": "Po tej stronie wszystko wyglądało dobrze, a drugiego komputera nie udało się osiągnąć."
+    },
+    "chatNotStored": "Czat trwa tyle, co pokój. Nic nie jest zapisywane na dysku.",
+    "chatPlaceholder": "Powiedz coś",
+    "chatSend": "Wyślij",
     "contacted": "Skontaktowano: {{servers}}",
     "contactedNone": "Nie skontaktowano się z żadnym serwerem. Kod zawiera tylko adres tej sieci.",
     "copied": "Skopiowano",
     "copy": "Kopiuj kod",
+    "join": "Dołącz do pokoju",
+    "joinAction": "Dołącz",
+    "joinPlaceholder": "Wklej tutaj otrzymany kod pokoju",
+    "leave": "Opuść pokój",
     "make": "Utwórz kod pokoju",
+    "members": "W pokoju",
     "password": "Traktuj to jak hasło. Zawiera publiczny adres twojego komputera.",
     "preparing": "Przygotowywanie kodu…",
     "preparingWhy": "Twoja sieć wciąż odpowiada. Kod utworzony wcześniej nie zdoła się połączyć.",
     "problem": {
+      "badSdp": "Ten kod nie nadawał się do użycia w tej wersji.",
       "gathering": "Twoja sieć nie odpowiedziała na czas, więc kod nie powstał. Zapora lub sieć firmowa może to blokować.",
       "noOffer": "Twoja sieć odpowiedziała, ale nie dała nic, co można umieścić w kodzie.",
       "noWebrtc": "Ta kompilacja nie otwiera połączeń peer, więc kod pokoju nie może powstać."
     },
     "retry": "Spróbuj ponownie",
-    "servers": "Zostanie użyty: {{servers}}"
+    "sendItOn": "Wyślij to jednej osobie. Dla następnej utwórz kolejny.",
+    "servers": "Zostanie użyty: {{servers}}",
+    "turnWouldHelp": "Serwer przekaźnikowy by to ominął. Dodaj go w Ustawieniach, w sekcji Współpraca.",
+    "unnamed": "Bez nazwy",
+    "unverified": "Nazwy wpisują sami używający. Ronin nie może ich sprawdzić.",
+    "you": "Ty"
   },
   "settings": {
     "about": "O programie",

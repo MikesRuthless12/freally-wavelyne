@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Low latency, shared",
       "exclusive": "Exclusive",
+      "lowLatencyShared": "Low latency, shared",
       "shared": "Shared"
     },
     "hostFailed": "These audio systems did not answer: {{hosts}}",
     "mode": "How much of the device to take",
     "modeDescription": "Lower latency costs the ability to share the device with other applications.",
     "modes": {
-      "lowLatencyShared": "Low latency, shared",
       "exclusive": "Exclusive",
+      "lowLatencyShared": "Low latency, shared",
       "shared": "Shared"
     },
     "output": "Output device",
@@ -59,8 +59,8 @@
       "shared": "other applications can still make sound"
     },
     "running": "Playing through {{device}}",
-    "smallestPeriod": "smallest period {{period}}",
     "runningPeriod": "running at {{period}}",
+    "smallestPeriod": "smallest period {{period}}",
     "systemDefault": "System default"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Browser",
     "withPitchMod": "Pitch mod",
     "withoutPitchMod": "No pitch mod"
+  },
+  "collab": {
+    "handle": "Your name in a room",
+    "handleHint": "Anyone can type any name. Nothing verifies it.",
+    "oneInTen": "Roughly one pair in ten needs a relay to connect at all.",
+    "stun": "Address servers",
+    "stunDisable": "Contact no servers",
+    "stunDisableHint": "Rooms then only work between computers on the same network.",
+    "stunHint": "One per line. Leave it empty for the ones Ronin ships with.",
+    "stunNone": "No server will be contacted.",
+    "turn": "Your own relay server",
+    "turnHint": "Ronin ships no relay. This is yours, if you run one.",
+    "turnPassword": "Relay password",
+    "turnPasswordHint": "Kept in this computer's settings file, in plain text.",
+    "turnUntested": "The relay has not been used yet.",
+    "turnUser": "Relay user name",
+    "turnWorking": "The relay answered."
   },
   "controlLabels": {
     "2nd": "2nd",
@@ -563,20 +580,20 @@
     "clearClip": "Clear the clip indicator on {{channel}}"
   },
   "convert": {
-    "menu": "Clip actions",
-    "toMidi": "Convert to MIDI",
-    "toAudio": "Render to audio",
-    "reading": "Reading the clip…",
-    "hearing": "Finding the notes…",
-    "rendering": "Rendering the clip…",
-    "writing": "Saving the audio…",
-    "percent": "{{percent}}%",
+    "effects": "Effects: {{effects}}",
     "heard": "{{count}} notes found",
+    "hearing": "Finding the notes…",
+    "menu": "Clip actions",
+    "percent": "{{percent}}%",
+    "reading": "Reading the clip…",
     "rendered": "{{name}} rendered to audio",
-    "unpitched": "{{count}} hits had no pitch to read",
-    "through": "Through {{voice}}",
+    "rendering": "Rendering the clip…",
     "substituted": "No instrument on that track, so {{voice}} was used",
-    "effects": "Effects: {{effects}}"
+    "through": "Through {{voice}}",
+    "toAudio": "Render to audio",
+    "toMidi": "Convert to MIDI",
+    "unpitched": "{{count}} hits had no pitch to read",
+    "writing": "Saving the audio…"
   },
   "countIn": {
     "bars-1": "1 bar",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Back",
-    "forward": "Forward",
     "categories": "Categories",
+    "forward": "Forward",
     "location": "Location"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "How long to let reverb ring past the end.",
     "write": {
       "master": "Master",
-      "stems": "Stems",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stems"
     },
     "writes": "What to write",
     "writesNothing": "Nothing is selected, so a bounce would write no files."
@@ -1082,21 +1099,50 @@
     "percussion": "Percussion"
   },
   "room": {
+    "answerReady": "Send this back to whoever gave you the code.",
+    "awaitAnswer": "Their answer",
+    "awaitAnswerAction": "Let them in",
+    "awaitAnswerPlaceholder": "Paste the code they send back",
+    "cause": {
+      "connected": "Connected.",
+      "gathering": "Your network did not finish answering in time.",
+      "noNetwork": "No network was found, so there is nothing to connect over.",
+      "noStun": "No server answered, so this computer does not know its own public address. A firewall or a blocked port can do this.",
+      "noWebrtc": "This build cannot open peer connections.",
+      "relaying": "Connected through your own relay server.",
+      "symmetricNat": "Your network gives every server a different address, so nothing can reach you directly. Only a relay works here.",
+      "unknown": "The cause could not be worked out.",
+      "unreachable": "Everything here looked right and the other computer could not be reached."
+    },
+    "chatNotStored": "Chat lasts as long as the room. Nothing is written to disk.",
+    "chatPlaceholder": "Say something",
+    "chatSend": "Send",
     "contacted": "Contacted: {{servers}}",
     "contactedNone": "No server was contacted. Your code carries this network’s address only.",
     "copied": "Copied",
     "copy": "Copy code",
+    "join": "Join a room",
+    "joinAction": "Join",
+    "joinPlaceholder": "Paste the room code you were sent",
+    "leave": "Leave the room",
     "make": "Create a room code",
+    "members": "In the room",
     "password": "Treat this like a password. It contains your computer’s public address.",
     "preparing": "Preparing your code…",
     "preparingWhy": "Your network is still answering. A code made before it finishes cannot connect.",
     "problem": {
+      "badSdp": "That code was not one this build could use.",
       "gathering": "Your network did not finish answering in time, so no code was made. A firewall or a corporate network can block this.",
       "noOffer": "Your network answered, but produced nothing to put in a code.",
       "noWebrtc": "This build cannot open peer connections, so a room code cannot be made."
     },
     "retry": "Try again",
-    "servers": "Will contact: {{servers}}"
+    "sendItOn": "Send this to one person. Make another for the next.",
+    "servers": "Will contact: {{servers}}",
+    "turnWouldHelp": "A relay server would get past this. Add one in Settings, under Collaboration.",
+    "unnamed": "Unnamed",
+    "unverified": "Names are typed by whoever is using them. Ronin cannot check them.",
+    "you": "You"
   },
   "settings": {
     "about": "About",

@@ -32,16 +32,16 @@
   },
   "audio": {
     "granted": {
-      "lowLatencyShared": "Độ trễ thấp, dùng chung",
       "exclusive": "Độc quyền",
+      "lowLatencyShared": "Độ trễ thấp, dùng chung",
       "shared": "Dùng chung"
     },
     "hostFailed": "Các hệ thống âm thanh này không trả lời: {{hosts}}",
     "mode": "Chiếm bao nhiêu thiết bị",
     "modeDescription": "Độ trễ thấp hơn đánh đổi khả năng chia sẻ thiết bị với ứng dụng khác.",
     "modes": {
-      "lowLatencyShared": "Độ trễ thấp, dùng chung",
       "exclusive": "Độc quyền",
+      "lowLatencyShared": "Độ trễ thấp, dùng chung",
       "shared": "Dùng chung"
     },
     "output": "Thiết bị đầu ra",
@@ -59,8 +59,8 @@
       "shared": "các ứng dụng khác vẫn có thể phát tiếng"
     },
     "running": "Đang phát qua {{device}}",
-    "smallestPeriod": "chu kỳ nhỏ nhất {{period}}",
     "runningPeriod": "đang chạy ở {{period}}",
+    "smallestPeriod": "chu kỳ nhỏ nhất {{period}}",
     "systemDefault": "Mặc định hệ thống"
   },
   "browser": {
@@ -74,6 +74,23 @@
     "title": "Trình duyệt",
     "withPitchMod": "Có điều chế cao độ",
     "withoutPitchMod": "Không điều chế cao độ"
+  },
+  "collab": {
+    "handle": "Tên của bạn trong phòng",
+    "handleHint": "Ai cũng gõ được bất kỳ tên nào. Không có gì xác minh cả.",
+    "oneInTen": "Khoảng một trong mười cặp cần máy chuyển tiếp mới kết nối được.",
+    "stun": "Máy chủ địa chỉ",
+    "stunDisable": "Không liên hệ máy chủ nào",
+    "stunDisableHint": "Khi đó phòng chỉ chạy giữa các máy trong cùng một mạng.",
+    "stunHint": "Mỗi dòng một máy. Để trống để dùng những máy Ronin kèm sẵn.",
+    "stunNone": "Sẽ không liên hệ máy chủ nào.",
+    "turn": "Máy chủ chuyển tiếp của riêng bạn",
+    "turnHint": "Ronin không kèm máy chuyển tiếp. Đây là của bạn, nếu bạn có chạy một máy.",
+    "turnPassword": "Mật khẩu chuyển tiếp",
+    "turnPasswordHint": "Được giữ trong tệp cài đặt của máy này, dưới dạng văn bản thuần.",
+    "turnUntested": "Máy chuyển tiếp chưa được dùng lần nào.",
+    "turnUser": "Tên người dùng chuyển tiếp",
+    "turnWorking": "Máy chuyển tiếp đã trả lời."
   },
   "controlLabels": {
     "2nd": "Bậc 2",
@@ -563,20 +580,20 @@
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
   },
   "convert": {
-    "menu": "Thao tác với clip",
-    "toMidi": "Chuyển thành MIDI",
-    "toAudio": "Kết xuất thành âm thanh",
-    "reading": "Đang đọc clip…",
-    "hearing": "Đang tìm các nốt…",
-    "rendering": "Đang kết xuất clip…",
-    "writing": "Đang lưu âm thanh…",
-    "percent": "{{percent}}%",
+    "effects": "Hiệu ứng: {{effects}}",
     "heard": "Tìm thấy {{count}} nốt",
+    "hearing": "Đang tìm các nốt…",
+    "menu": "Thao tác với clip",
+    "percent": "{{percent}}%",
+    "reading": "Đang đọc clip…",
     "rendered": "Đã kết xuất {{name}} thành âm thanh",
-    "unpitched": "{{count}} tiếng gõ không đọc được cao độ",
-    "through": "Qua {{voice}}",
+    "rendering": "Đang kết xuất clip…",
     "substituted": "Track đó không có nhạc cụ nên đã dùng {{voice}}",
-    "effects": "Hiệu ứng: {{effects}}"
+    "through": "Qua {{voice}}",
+    "toAudio": "Kết xuất thành âm thanh",
+    "toMidi": "Chuyển thành MIDI",
+    "unpitched": "{{count}} tiếng gõ không đọc được cao độ",
+    "writing": "Đang lưu âm thanh…"
   },
   "countIn": {
     "bars-1": "1 ô nhịp",
@@ -784,8 +801,8 @@
   },
   "explorer": {
     "back": "Quay lại",
-    "forward": "Tiến",
     "categories": "Danh mục",
+    "forward": "Tiến",
     "location": "Vị trí"
   },
   "export": {
@@ -809,8 +826,8 @@
     "tailDescription": "Để vang ngân bao lâu sau khi kết thúc.",
     "write": {
       "master": "Master",
-      "stems": "Stem",
-      "midi": "MIDI"
+      "midi": "MIDI",
+      "stems": "Stem"
     },
     "writes": "Ghi những gì",
     "writesNothing": "Chưa chọn gì — sẽ không ghi tệp nào."
@@ -1082,21 +1099,50 @@
     "percussion": "Bộ gõ"
   },
   "room": {
+    "answerReady": "Gửi cái này lại cho người đã đưa bạn mã.",
+    "awaitAnswer": "Câu trả lời của họ",
+    "awaitAnswerAction": "Cho họ vào",
+    "awaitAnswerPlaceholder": "Dán mã họ gửi lại",
+    "cause": {
+      "connected": "Đã kết nối.",
+      "gathering": "Mạng của bạn chưa trả lời xong kịp lúc.",
+      "noNetwork": "Không tìm thấy mạng nào, nên không có gì để kết nối qua.",
+      "noStun": "Không máy chủ nào trả lời, nên máy này không biết địa chỉ công khai của chính nó. Tường lửa hoặc một cổng bị chặn có thể gây ra điều đó.",
+      "noWebrtc": "Bản dựng này không mở được kết nối ngang hàng.",
+      "relaying": "Đã kết nối qua máy chủ chuyển tiếp của riêng bạn.",
+      "symmetricNat": "Mạng của bạn cấp cho mỗi máy chủ một địa chỉ khác nhau, nên không ai tới thẳng bạn được. Ở đây chỉ chuyển tiếp mới chạy.",
+      "unknown": "Không xác định được nguyên nhân.",
+      "unreachable": "Phía này trông đều ổn mà vẫn không với tới được máy kia."
+    },
+    "chatNotStored": "Trò chuyện chỉ tồn tại cùng căn phòng. Không có gì được ghi xuống đĩa.",
+    "chatPlaceholder": "Nói gì đó",
+    "chatSend": "Gửi",
     "contacted": "Đã liên hệ: {{servers}}",
     "contactedNone": "Không máy chủ nào được liên hệ. Mã của bạn chỉ mang địa chỉ của mạng này.",
     "copied": "Đã sao chép",
     "copy": "Sao chép mã",
+    "join": "Vào một phòng",
+    "joinAction": "Vào phòng",
+    "joinPlaceholder": "Dán mã phòng bạn nhận được vào đây",
+    "leave": "Rời phòng",
     "make": "Tạo mã phòng",
+    "members": "Trong phòng",
     "password": "Hãy coi đây như một mật khẩu. Nó chứa địa chỉ công khai của máy bạn.",
     "preparing": "Đang chuẩn bị mã của bạn…",
     "preparingWhy": "Mạng của bạn vẫn đang trả lời. Mã tạo trước khi xong sẽ không kết nối được.",
     "problem": {
+      "badSdp": "Mã đó không phải mã mà bản dựng này dùng được.",
       "gathering": "Mạng của bạn không trả lời xong kịp lúc, nên không có mã nào được tạo. Tường lửa hoặc mạng công ty có thể chặn việc này.",
       "noOffer": "Mạng của bạn đã trả lời, nhưng không tạo ra gì để đưa vào mã.",
       "noWebrtc": "Bản dựng này không mở được kết nối ngang hàng, nên không thể tạo mã phòng."
     },
     "retry": "Thử lại",
-    "servers": "Sẽ liên hệ: {{servers}}"
+    "sendItOn": "Gửi cái này cho một người. Tạo mã khác cho người tiếp theo.",
+    "servers": "Sẽ liên hệ: {{servers}}",
+    "turnWouldHelp": "Một máy chủ chuyển tiếp sẽ vượt qua được. Thêm một máy trong Cài đặt, mục Cộng tác.",
+    "unnamed": "Không tên",
+    "unverified": "Tên do chính người dùng tự gõ. Ronin không kiểm tra được.",
+    "you": "Bạn"
   },
   "settings": {
     "about": "Giới thiệu",

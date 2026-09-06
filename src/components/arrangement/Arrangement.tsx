@@ -22,7 +22,7 @@
  * so rather than drawing an arrangement of nothing.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SNAP_MODES, type SnapMode } from '../../lib/bars';
@@ -54,6 +54,8 @@ import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
+import { reportCursor } from '../../lib/room/cursor';
+import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
 
@@ -84,6 +86,8 @@ const STOCK_METRES = [
 
 export function Arrangement() {
   const { t } = useTranslation();
+  // ⚠ The element peers' cursors are measured against — see `PeerCursors`.
+  const surface = useRef<HTMLDivElement>(null);
   const view = useArrangement((state) => state.view);
   // ⚠ The project's opening metre. `setTimeSignature` writes mark zero, which
   // is what this field edits — a metre change part-way through is a ruler
@@ -517,7 +521,29 @@ export function Arrangement() {
           </div>
         </div>
 
-        <Timeline />
+        {/* ⛔⛔ **THE TIMELINE, AND EVERYBODY ELSE'S POINTER OVER IT** — TASK-105.
+
+            ⚠ **The wrapper exists only so the cursors have something to be
+            positioned against.** `PeerCursors` turns the fractions a peer sent
+            into pixels of *this* element, which is the one measurement that
+            makes a shared position mean the same thing on two different
+            screens.
+
+            ⛔ **`onPointerMove` is on the wrapper and not on the canvas**, so it
+            keeps working over the clips and the playhead as well — a cursor
+            that vanished whenever it crossed a clip would be worse than none.
+            ⚠ `reportCursor` throttles and does nothing at all when nobody is in
+            the room; see `CURSOR_INTERVAL_MS`. */}
+        <div
+          ref={surface}
+          className="ronin-arr-surface"
+          onPointerMove={(event) => {
+            reportCursor(surface.current, event.clientX, event.clientY);
+          }}
+        >
+          <Timeline />
+          <PeerCursors over={surface} />
+        </div>
 
         {/* ⛔ **A real horizontal scrollbar** — owner's requirement:
             *"i need to be able to see the entire workspace if i want to, not
