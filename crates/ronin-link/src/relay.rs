@@ -95,7 +95,7 @@ pub const PEER_ID_CHARS: usize = 16;
 pub const EVERYONE: &str = "*";
 
 /// ⚠ The longest [`Kind`] name, so [`MAX_ENVELOPE_BYTES`] is exact.
-const LONGEST_KIND: usize = 6;
+const LONGEST_KIND: usize = 8;
 
 /// ⛔ **What one relayed envelope is for.**
 ///
@@ -133,6 +133,36 @@ pub enum Kind {
     /// cursor sent in pixels lands somewhere else on every screen, which is
     /// worse than no cursor because it looks like it means something.
     Cursor,
+    /// ⛔⛔ **ONE PIECE OF A PROJECT** — TASK-106A. Addressed to one peer, body
+    /// is `id`, `index`, `count`, then the piece — one per line, the piece being
+    /// everything after the third newline.
+    ///
+    /// ⛔⛔ **A PROJECT DOES NOT FIT IN AN ENVELOPE, AND THAT IS THE WHOLE
+    /// REASON THIS KIND EXISTS.** [`MAX_BODY_BYTES`] is 256 KiB — sized for the
+    /// largest *gesture* — and a real arrangement is megabytes. ▶ So a snapshot
+    /// is cut into pieces and put back together by the receiver, which is the
+    /// only mechanism in this protocol that holds state between envelopes.
+    ///
+    /// ⚠ **Direct only**, like everything else that asserts something about its
+    /// sender: a joiner takes a project from the peer they pasted with, and
+    /// relaying one would let any member replace anybody's song.
+    Snapshot,
+    /// ⛔⛔ **WHICH SAMPLE PACKS THIS PEER HOLDS, AS DIGESTS** — TASK-106C.
+    /// Broadcast, body is one line per pack.
+    ///
+    /// ▶ **Owner, 2026-09-07:** *"put a symbol next to the sample packs that
+    /// both of them own that are the same"*. Two producers compare digests and
+    /// each learns which of their own folders the other also holds, byte for
+    /// byte.
+    ///
+    /// ⛔⛔ **DIGESTS, NEVER LISTINGS, AND THAT IS A DELIBERATE LIMIT.** A
+    /// pack's file names are the vendor's work and a roster of them is most of
+    /// what a catalogue is worth; two 64-character hashes say *the same* or *not
+    /// the same* and disclose neither what is in the folder nor where it sits.
+    ///
+    /// ⚠ **It marks and never moves.** Nothing in this protocol sends a sample,
+    /// and a match is not a licence to — see `ronin_explorer::pack`.
+    Packs,
     /// ⛔⛔ **A PROJECT OPERATION** — TASK-106. Broadcast, body is the operation
     /// as JSON.
     ///
@@ -146,7 +176,7 @@ pub enum Kind {
 
 impl Kind {
     /// Every kind, so a test can sweep them and a `match` cannot go stale.
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 10] = [
         Self::Hello,
         Self::Offer,
         Self::Answer,
@@ -155,6 +185,8 @@ impl Kind {
         Self::Chat,
         Self::Cursor,
         Self::Op,
+        Self::Snapshot,
+        Self::Packs,
     ];
 
     /// Its name on the wire.
@@ -169,6 +201,8 @@ impl Kind {
             Self::Chat => "chat",
             Self::Cursor => "cursor",
             Self::Op => "op",
+            Self::Snapshot => "snapshot",
+            Self::Packs => "packs",
         }
     }
 
@@ -207,8 +241,8 @@ impl Kind {
             // restriction that forced that was this function's first draft
             // saying `hello` must be a broadcast.
             Self::Hello => Routing::Either,
-            Self::Bye | Self::Chat | Self::Cursor | Self::Op => Routing::Room,
-            Self::Offer | Self::Answer | Self::Roster => Routing::Peer,
+            Self::Bye | Self::Chat | Self::Cursor | Self::Op | Self::Packs => Routing::Room,
+            Self::Offer | Self::Answer | Self::Roster | Self::Snapshot => Routing::Peer,
         }
     }
 }
@@ -247,7 +281,12 @@ impl Kind {
     pub const fn relayable(self) -> bool {
         match self {
             Self::Offer | Self::Answer | Self::Roster | Self::Hello => true,
-            Self::Bye | Self::Chat | Self::Cursor | Self::Op => false,
+            // ⛔ `packs` asserts *"these are the packs I hold"*, which is a claim
+            // about its sender — so, like `chat` and `cursor`, it must come FROM
+            // that sender and is never forwarded.
+            Self::Bye | Self::Chat | Self::Cursor | Self::Op | Self::Snapshot | Self::Packs => {
+                false
+            }
         }
     }
 }
@@ -984,6 +1023,14 @@ mod tests {
     /// ⛔ Exactly four kinds are direct-only, and they are the four that assert
     /// something about their sender. ⚠ A gate on the rule, not on an example: a
     /// fifth kind quietly becoming relayable is the whole finding again.
+    /// ⛔ A snapshot replaces the whole song, so it may only come from the peer
+    /// that sent it — never forwarded by somebody in the middle.
+    #[test]
+    fn a_snapshot_may_not_be_relayed() {
+        assert!(!Kind::Snapshot.relayable());
+        assert_eq!(Kind::Snapshot.routing(), Routing::Peer);
+    }
+
     #[test]
     fn only_the_kinds_that_introduce_peers_may_be_relayed() {
         let relayable: Vec<Kind> = Kind::ALL

@@ -50,6 +50,7 @@ fn session() -> (Project, ClipId) {
         frames: 96_000,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let op = commit(
         &mut project,

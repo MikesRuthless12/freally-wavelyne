@@ -317,6 +317,62 @@ pub struct DeviceChain {
     pub devices: Vec<Device>,
 }
 
+impl Track {
+    /// ⛔ This track as it is allowed to leave the machine — TASK-106B.
+    ///
+    /// ⚠ Only the chain carries anything that must not travel; a track's own
+    /// fields are its name, colour, gain and routing — the producer's own work.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            chain: self.chain.shared(),
+            ..self.clone()
+        }
+    }
+}
+
+impl Device {
+    /// ⛔⛔ **THIS DEVICE AS IT IS ALLOWED TO LEAVE THE MACHINE** — TASK-106B.
+    ///
+    /// ⛔⛔ **[`Self::state`] DOES NOT CROSS A ROOM**, and this is the same rule
+    /// samples get, applied to the one other place somebody else's bytes live.
+    /// ▶ Found by review: `Value::shared` swept `Chain` and `Track` into the
+    /// catch-all arm with `Bool` and `Int`, and `Project::shared` never looked at
+    /// a track's chain at all — so the mechanism built to force a decision gave
+    /// the default to the one variant that most needed one.
+    ///
+    /// ⚠ **Why an opaque blob is exactly the thing to refuse.** This field's own
+    /// documentation calls it *"a length-prefixed blob written by somebody else's
+    /// code"*, *"routinely megabytes"*. Ronin has never inspected it and cannot:
+    /// a hosted sampler's state routinely carries **absolute paths to samples**,
+    /// and some vendors embed the samples themselves. Sending it would move
+    /// exactly what TASK-106B exists to keep still, through a door marked
+    /// *"plugin settings"*.
+    ///
+    /// ⚠ **The cost is real and is the owner's to reverse.** A collaborator's
+    /// hosted plugin arrives identified but at its defaults, so plugin *settings*
+    /// are not shared even though stock-device settings are ([`Self::params`] is
+    /// a handful of numbers this build wrote and can account for). If the owner
+    /// decides vendor state should travel, this method is the one place to change.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            state: Vec::new(),
+            ..self.clone()
+        }
+    }
+}
+
+impl DeviceChain {
+    /// ⛔ Every device in this chain, as they are allowed to leave the machine.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            devices: self.devices.iter().map(Device::shared).collect(),
+        }
+    }
+}
+
 /// ⛔ **The most devices one chain may hold.**
 ///
 /// ⛔ **A bound against untrusted input, NOT a product limit** — the same

@@ -57,6 +57,7 @@ fn take(
         frames: 48_000,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let gesture = ops::record_over(project, source, track, start, length, "Take");
     match project.commit(gesture, at) {

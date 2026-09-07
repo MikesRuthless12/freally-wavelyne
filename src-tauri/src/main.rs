@@ -3725,6 +3725,10 @@ fn place_recording(
         frames: peaks.frames,
         peaks_chunk: None,
         sha256,
+        // ⚠ Derived on the way OUT by `AudioSource::shared` — TASK-106B. The
+        // path is true on THIS machine and stays here; what a room sends is the
+        // pack and file names, so the far side can go and get their own copy.
+        need: None,
     };
 
     // ⚠ How long the file is, on the project's grid. Seconds are derived from
@@ -4163,6 +4167,214 @@ fn room_diagnose(
     )
 }
 
+/// ⛔⛔ **THIS PROJECT, FOR A JOINER** — TASK-106A.
+///
+/// ⚠ **Text, not base64.** The manifest is already UTF-8 JSON, so a snapshot
+/// crosses the data channel as itself — see `Session::snapshot`.
+#[tauri::command(async)]
+fn room_snapshot(project: tauri::State<'_, Project>) -> Result<String, String> {
+    let bytes = with_session(&project, |session: &mut ronin_app::session::Session| {
+        session.snapshot()
+    })?;
+    String::from_utf8(bytes).map_err(|_| "the project could not be sent as text".to_owned())
+}
+
+/// ⛔⛔ **TAKE A PROJECT FROM A PEER** — TASK-106A, and the thing that makes
+/// every later operation mean the same on both machines.
+///
+/// ⛔ **These bytes are a stranger's.** They go through `manifest::read` — the
+/// same reader a `.ronin` from a download goes through, which refuses a newer
+/// schema by name and keeps every field this build does not understand. There
+/// is no second parser and there must never be one.
+///
+/// ⚠ **A refusal is a strike** against the peer that sent it, exactly like a
+/// malformed operation — so it comes back as `refused` rather than as an error.
+#[tauri::command(async)]
+fn room_adopt_snapshot(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    snapshot: String,
+) -> Result<ronin_app::Admitted, String> {
+    // ⚠ **Told where it may look before it adopts.** The session does the search
+    // itself so no caller can forget it, but the library is the application's to
+    // know — including the folders Ronin ships, which a fresh read of the stored
+    // document does not carry.
+    let library = audio
+        .preview_roots
+        .lock()
+        .map(|roots| roots.searchable())
+        .unwrap_or_default();
+    let outcome = with_session(&project, |session| {
+        session.set_library(library);
+        session.adopt_snapshot(snapshot.as_bytes())
+    })?;
+    match outcome {
+        Ok(()) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
+        Err(error) => Ok(ronin_app::Admitted::refused(error.to_string())),
+    }
+}
+
+/// ⛔⛔ **WHAT THIS PROJECT NEEDS AND HAS NOT GOT** — TASK-106B.
+///
+/// ▶ **Owner's rule, 2026-09-07:** a room sends the *reference* to a sample and
+/// never the sample, so a collaborator who does not own the pack has clips that
+/// cannot play. ⚠ **They must be told which ones and what they are** — the pack
+/// and the file — so they can go and get it from the other producer over Discord
+/// or buy it. A silent clip with no explanation is the only way this rule can
+/// actually hurt somebody, and this command is what prevents it.
+///
+/// ⚠ Reads state the adopt already computed; it walks nothing.
+#[tauri::command(async)]
+fn room_needs(project: tauri::State<'_, Project>) -> Result<Vec<ronin_app::Wanted>, String> {
+    with_session(&project, |session: &mut ronin_app::session::Session| {
+        session.wanted()
+    })
+}
+
+/// ⛔⛔ **THIS MACHINE'S SAMPLE PACKS, AS DIGESTS TO SEND TO THE ROOM** —
+/// TASK-106C.
+///
+/// ▶ **Owner, 2026-09-07:** *"can we check folders byte-by-byte to ensure that
+/// sample packs match … put a symbol next to the sample packs that both of them
+/// own that are the same?"*
+///
+/// ⛔⛔ **THE CHEAP PASS ONLY, WHICH IS WHY THIS IS SAFE TO CALL ON JOINING.** It
+/// reads **no file contents at all** — names and sizes off the directory entries.
+/// A producer's library is tens of gigabytes and the byte-for-byte pass belongs
+/// in [`room_pack_verdicts`], which runs it only on the packs a peer turned out
+/// to also have.
+///
+/// ⚠ **Digests only.** No name, no count, no path: see `pack::Print`.
+#[tauri::command(async)]
+fn room_pack_prints(audio: tauri::State<'_, Audio>) -> Vec<ronin_explorer::pack::Print> {
+    mine_by_pack(&audio).into_values().collect()
+}
+
+/// ⛔⛔ **WHAT THE ROOM'S DIGESTS SAY ABOUT THIS MACHINE'S PACKS** — TASK-106C.
+///
+/// ⚠ **The comparison is here rather than on the page**, so there is one
+/// definition of what *"the same pack"* means. A second one in TypeScript is a
+/// second model that can disagree with the first.
+///
+/// ⛔⛔ **AND IT ANSWERS WITH THIS MACHINE'S DEEP PRINTS, WHICH IS WHAT MAKES
+/// `Same` REACHABLE AT ALL.** ▶ Found by review: `room_pack_prints` sends only
+/// rosters, so `against` saw `(Some(mine), None)` on every comparison and could
+/// only ever answer `Probably`. The badge could never say *"also in the room"* —
+/// the expensive pass ran and its result was thrown away.
+///
+/// ⚠ So the exchange has a second round: the deep prints in [`PackAnswer::mine`]
+/// go back to the peer, who compares them against their own deep prints and
+/// reaches a real verdict. It terminates because a peer only replies to prints
+/// that told it something new.
+#[tauri::command(async)]
+fn room_pack_verdicts(
+    // ⛔⛔ **`Audio`, NOT the cache itself.** `Arc<Mutex<PeakCache>>` is a FIELD of
+    // `Audio` and is never `manage`d on its own, so asking Tauri for it as a
+    // state resolved nothing and this command failed before doing any work — the
+    // badge could never appear. ▶ Found by review; no gate could see it, because
+    // a command nothing drives is a command nothing runs.
+    audio: tauri::State<'_, Audio>,
+    theirs: Vec<ronin_explorer::pack::Print>,
+) -> ronin_app::PackAnswer {
+    use ronin_explorer::pack::Verdict;
+
+    let mut badges = Vec::new();
+    let mut deep_prints = Vec::new();
+    for (pack, mine) in mine_by_pack(&audio) {
+        // ⚠ A peer's print is matched by ROSTER, not by folder name — one producer
+        // keeps "Vengeance Essential House 3" and the other keeps "VEC3".
+        let candidates: Vec<&ronin_explorer::pack::Print> = theirs
+            .iter()
+            .filter(|each| each.roster == mine.roster)
+            .collect();
+        if candidates.is_empty() {
+            badges.push(badge(&pack, Verdict::Alone));
+            continue;
+        }
+
+        // ⛔ Only now is anything read off the disk, and only for a pack somebody
+        // else in the room turned out to hold too.
+        let Some(deep) = deep_print(&pack, &audio) else {
+            badges.push(badge(&pack, Verdict::Probably));
+            continue;
+        };
+        // ⚠ `.max()` because `Verdict` is ordered worst-to-best: one peer having a
+        // different release does not un-match the peer who has the same one.
+        let verdict = candidates
+            .iter()
+            .map(|each| deep.against(each))
+            .max()
+            .unwrap_or(Verdict::Probably);
+        badges.push(badge(&pack, verdict));
+        deep_prints.push(deep);
+    }
+    ronin_app::PackAnswer {
+        badges,
+        mine: deep_prints,
+    }
+}
+
+/// Every pack under every search root, with its cheap digest.
+///
+/// ⚠ **Packs, not roots.** A producer's root is normally the parent of dozens of
+/// packs, and a badge on the root would need two whole libraries to be identical
+/// before it ever appeared. See `pack::packs_under`.
+fn mine_by_pack(
+    audio: &Audio,
+) -> std::collections::BTreeMap<std::path::PathBuf, ronin_explorer::pack::Print> {
+    // ⚠ **The live library, not a fresh read of the stored document**, and
+    // `searchable` rather than `all` — so Ronin's own shipped packs are compared
+    // too. See `Roots::searchable`.
+    let roots = audio
+        .preview_roots
+        .lock()
+        .map(|roots| roots.searchable())
+        .unwrap_or_default();
+    let mut found = std::collections::BTreeMap::new();
+    for root in &roots {
+        for pack in ronin_explorer::pack::packs_under(root) {
+            if let Some(print) = ronin_explorer::pack::roster(&pack) {
+                found.insert(pack, print);
+            }
+        }
+    }
+    found
+}
+
+/// The byte-for-byte digest of one pack.
+///
+/// ⛔⛔ **THE CACHE LOCK IS TAKEN PER FILE, NEVER ACROSS THE PACK.** ▶ Found by
+/// review: holding it around the whole hash meant minutes on a mutex the
+/// browser's waveform drawing shares, so the explorer froze while a badge was
+/// worked out.
+///
+/// ⚠ And it hashes through `peaks::data_sha256`, which reads the audio without
+/// decoding it — the cache is consulted first, but a pack is far larger than the
+/// cache holds, so most files are hashed rather than remembered.
+fn deep_print(pack: &std::path::Path, audio: &Audio) -> Option<ronin_explorer::pack::Print> {
+    let mut hash = |path: &std::path::Path| -> Option<[u8; 32]> {
+        if let Ok(mut cache) = audio.peaks.lock() {
+            if let Some(peaks) = cache.get(path) {
+                if peaks.sha256.len() == 32 {
+                    let mut bytes = [0_u8; 32];
+                    bytes.copy_from_slice(&peaks.sha256);
+                    return Some(bytes);
+                }
+            }
+        }
+        ronin_explorer::peaks::data_sha256(path).ok().flatten()
+    };
+    ronin_explorer::pack::contents(pack, &mut hash)
+}
+
+/// One row for the browser.
+fn badge(pack: &std::path::Path, verdict: ronin_explorer::pack::Verdict) -> ronin_app::PackBadge {
+    ronin_app::PackBadge {
+        root: pack.to_string_lossy().into_owned(),
+        verdict,
+    }
+}
+
 /// ⛔ **Whether the room sidecar is up**, and starts it if it is not.
 ///
 /// ⚠ **A ping rather than a flag.** `Room::running` answers what this process
@@ -4384,6 +4596,10 @@ fn clip_to_audio_inner(
         frames: peaks.frames,
         peaks_chunk: None,
         sha256,
+        // ⚠ Derived on the way OUT by `AudioSource::shared` — TASK-106B. The
+        // path is true on THIS machine and stays here; what a room sends is the
+        // pack and file names, so the far side can go and get their own copy.
+        need: None,
     };
 
     // ⛔⛔ **A REFUSED GESTURE TAKES THE FILE WITH IT.**
@@ -5079,7 +5295,18 @@ fn sync_admit(
     project: tauri::State<'_, Project>,
     raw: String,
 ) -> Result<ronin_app::Admitted, String> {
-    let outcome = with_session(&project, |session| session.admit(&raw))?;
+    // ⚠ **The library, so a sample a peer drags in mid-session is looked for the
+    // moment it lands.** `Session::landed` does the search; this is how it knows
+    // where. See `Session::relink_missing`.
+    let library = audio
+        .preview_roots
+        .lock()
+        .map(|roots| roots.searchable())
+        .unwrap_or_default();
+    let outcome = with_session(&project, |session| {
+        session.set_library(library);
+        session.admit(&raw)
+    })?;
     match outcome {
         Ok(None) => Ok(ronin_app::Admitted::superseded()),
         Ok(Some(_)) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
@@ -7236,6 +7463,11 @@ fn main() {
             sync_sharing,
             sync_outbox,
             sync_admit,
+            room_snapshot,
+            room_adopt_snapshot,
+            room_needs,
+            room_pack_prints,
+            room_pack_verdicts,
             room_running,
             note_play,
             note_release,

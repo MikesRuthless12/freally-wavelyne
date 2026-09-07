@@ -38,6 +38,7 @@ pub mod plugins;
 pub mod prefs;
 pub mod preview;
 pub mod recipe;
+pub mod relink;
 pub mod session;
 pub mod store;
 pub mod tags;
@@ -485,6 +486,84 @@ pub struct RecordStatus {
     /// ⚠ Never silent. A take that reached the disk and not the arrangement is
     /// the exact failure this field exists to make impossible to ship again.
     pub placement_problem: Option<String>,
+}
+
+/// ⛔⛔ **ONE OF THIS MACHINE'S SAMPLE PACKS, AND WHETHER THE ROOM ALSO HAS IT**
+/// — TASK-106C.
+///
+/// ▶ **Owner, 2026-09-07:** *"put a symbol next to the sample packs that both of
+/// them own that are the same"*. This is that symbol's row.
+///
+/// ⛔ **It marks and never moves.** A match is not a licence to transfer — see
+/// `ronin_explorer::pack` for the three reasons, which the owner accepted the
+/// same day.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PackBadge {
+    /// The pack folder, as this machine knows it.
+    ///
+    /// ⚠ **Local, and never sent to a peer** — it is what the browser matches a
+    /// row against, and it is a full path.
+    pub root: String,
+    /// What the room's digests said about it.
+    ///
+    /// ⚠ **The enum, not a string.** `ts-rs` already exports it as a union, so the
+    /// page gets `"same" | "probably" | "differs" | "alone"` instead of `string`
+    /// — which matters because `Browser` builds a locale key out of it, and a
+    /// wrong value renders as a raw key with no type error to catch it.
+    pub verdict: ronin_explorer::pack::Verdict,
+}
+
+/// ⛔⛔ **THE ANSWER TO A PEER'S PACK DIGESTS** — TASK-106C.
+///
+/// ⛔⛔ **Two halves, and the second is what makes the badge work at all.**
+/// ▶ Found by review: the first draft answered only with badges, and the prints
+/// a peer sent were always cheap ones — so `Print::against` saw `(Some, None)`
+/// every time and could only ever answer `Probably`. The byte-for-byte pass ran,
+/// cost minutes, and its result was discarded.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PackAnswer {
+    /// What to draw, one row per pack on this machine.
+    pub badges: Vec<PackBadge>,
+    /// ⛔ **This machine's deep digests, to send back**, for the packs the peer
+    /// turned out to hold too. ⚠ Only these; a deep print for a pack nobody else
+    /// has would be work done for nothing and a digest disclosed for nothing.
+    pub mine: Vec<ronin_explorer::pack::Print>,
+}
+
+/// ⛔⛔ **ONE SAMPLE THE PROJECT ASKED FOR, AND WHAT THIS MACHINE HAS** —
+/// TASK-106B.
+///
+/// ⚠ **This is the row a producer reads to know what to go and buy.** A room
+/// sends the reference to a sound and never the sound, so a collaborator who
+/// does not own the pack gets silent clips — and a silent clip with no
+/// explanation is the only way the owner's rule can actually hurt somebody.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Wanted {
+    /// What the producer who used it called it.
+    pub name: String,
+    /// The pack it came out of, as the machine that had it filed it.
+    pub pack: Option<String>,
+    /// The file's own name — what to search a vendor's site for.
+    pub file: String,
+    /// ⛔ **Where a file of the right name sits whose audio is NOT the same.**
+    ///
+    /// ⚠ `None` means nothing of that name is anywhere in this library — the
+    /// producer has to obtain the pack. `Some` means they have *something*
+    /// called that and it is a different recording: a different release, or a
+    /// different bit depth. ▶ Deliberately not substituted, because that would
+    /// change the record without saying so; the path is here so they can look.
+    ///
+    /// ⚠ **There is no third state.** A sample that matched byte-for-byte has
+    /// had its path set by `relink` and is no longer missing, so it never
+    /// reaches this list — the first draft documented a `"same"` value that
+    /// could not occur.
+    pub nearby: Option<String>,
 }
 
 /// ⛔ **What became of a peer's operation** — TASK-106.

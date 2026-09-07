@@ -476,3 +476,356 @@ describe('what the sidecar answered', () => {
     expect('refusal' in parseRouted('mine\n\nRONINR1\nonly-two-fields')).toBe(true);
   });
 });
+
+/**
+ * ⛔⛔ **A PROJECT CROSSES IN PIECES, AND THE REASSEMBLY IS THE ONLY MEMORY THE
+ * PROTOCOL HAS** — TASK-106A.
+ *
+ * ⚠ **Which makes it the only place a peer can make this machine remember
+ * something.** Every other kind is read, acted on and forgotten inside one
+ * `receive`; a snapshot is held across envelopes until the last piece lands. ▶ So
+ * every bound is a test here, and each one is a strike rather than a silent
+ * discard — a peer that cannot send a project correctly is a peer to disconnect.
+ */
+describe('a project arrives in pieces', () => {
+  /** A room that records what it was handed, with no transport of its own. */
+  function receiver(events: Partial<ConstructorParameters<typeof Room>[3]> = {}) {
+    const refusals: string[] = [];
+    const transport: Transport = {
+      read: (_self, _via, _members, raw) => {
+        const read = parseRouted(`mine\n\n${raw}`);
+        return Promise.resolve(read);
+      },
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (_from, why) => refusals.push(why),
+      ...events,
+    });
+    return { room, refusals };
+  }
+
+  /** One `snapshot` envelope, as `relay.rs` would have written it. */
+  function piece(id: string, index: number, count: number, text: string): string {
+    return wire(B, A, 'snapshot', `${id}\n${index}\n${count}\n${text}`);
+  }
+
+  it('puts the pieces back in the right order', async () => {
+    const got: string[] = [];
+    const { room } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    // ⚠ Delivered out of order on purpose. A channel is ordered, but the
+    // reassembly must not be the thing that depends on it.
+    await room.receive(B, piece('t1', 2, 3, 'third'));
+    await room.receive(B, piece('t1', 0, 3, 'first'));
+    expect(got, 'handed over before the last piece arrived').toHaveLength(0);
+    await room.receive(B, piece('t1', 1, 3, 'second'));
+
+    expect(got).toEqual(['firstsecondthird']);
+  });
+
+  /**
+   * ⛔⛔ **A PROJECT'S JSON IS FULL OF NEWLINES, AND THE BODY IS NEWLINE
+   * SEPARATED.**
+   *
+   * ⚠ **This is the bug a `String.split('\n')` would ship.** The body's fourth
+   * field is *the rest*, exactly as Rust's `splitn(4, ..)` gives it — anything
+   * else cuts a manifest at the first line break inside it and reassembles a
+   * project that never existed.
+   */
+  it('does not cut a piece at the newlines inside it', async () => {
+    const got: string[] = [];
+    const { room } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    const json = '{\n  "schemaVersion": 1,\n  "name": "Some song"\n}';
+    await room.receive(B, piece('t2', 0, 1, json));
+
+    expect(got).toEqual([json]);
+  });
+
+  /** ⛔ A piece that does not say where it goes is a strike. */
+  it('refuses a piece with no place in the transfer', async () => {
+    const { room, refusals } = receiver();
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, wire(B, A, 'snapshot', 'only-one-field'));
+    expect(refusals, 'a malformed piece was accepted').toHaveLength(1);
+
+    await room.receive(B, piece('t3', 5, 3, 'past the end'));
+    expect(refusals, 'an index past the count was accepted').toHaveLength(2);
+  });
+
+  /**
+   * ⛔⛔ **ONE INDEX SENT FOR EVER MUST NOT GROW WITHOUT LIMIT.**
+   *
+   * ⚠ Every piece passes every per-piece bound, and the transfer never
+   * completes. A receiver that *added* each one would hold as much as the peer
+   * cared to send while looking entirely healthy. ▶ A repeated index replaces,
+   * and its old size comes off the total first.
+   */
+  it('replaces a repeated index rather than adding to it', async () => {
+    const got: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    for (let again = 0; again < 200; again += 1) {
+      await room.receive(B, piece('t4', 0, 2, 'x'.repeat(1_000)));
+    }
+    expect(refusals, 'a repeated index was counted as growth').toHaveLength(0);
+    expect(got, 'an incomplete transfer was handed over').toHaveLength(0);
+
+    await room.receive(B, piece('t4', 1, 2, 'end'));
+    expect(got).toEqual(['x'.repeat(1_000) + 'end']);
+  });
+
+  /** ⚠ A second transfer abandons the first rather than splicing into it. */
+  it('does not splice two transfers into one project', async () => {
+    const got: string[] = [];
+    const { room } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, piece('first', 0, 2, 'half of one project'));
+    await room.receive(B, piece('second', 0, 1, 'a whole other project'));
+
+    expect(got).toEqual(['a whole other project']);
+  });
+
+  /**
+   * ⛔⛔ **AN OPERATION THAT ARRIVES BEFORE THE PROJECT IS HELD, NOT REFUSED.**
+   *
+   * ⚠ **This is what made the strike counter dangerous.** A joiner holds no
+   * arrangement until the snapshot lands, so every operation until then names a
+   * track that is not there — and three refusals disconnects. ▶ They queue, and
+   * replay in arrival order once the project is adopted.
+   */
+  it('holds operations until the project lands, then replays them in order', async () => {
+    const applied: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onOperation: (_from, raw) => {
+        applied.push(raw);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, wire(B, '*', 'op', 'edit-one'));
+    await room.receive(B, wire(B, '*', 'op', 'edit-two'));
+    expect(applied, 'an operation was applied before the project arrived').toHaveLength(0);
+    expect(refusals, 'a held operation was counted as a strike').toHaveLength(0);
+
+    await room.receive(B, piece('t5', 0, 1, '{}'));
+
+    expect(applied).toEqual(['edit-one', 'edit-two']);
+  });
+
+  /** ⛔ A project the page refuses is the peer's strike, like anything else. */
+  it('counts a refused project against the peer that sent it', async () => {
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve('this project was saved by a newer Ronin'),
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, piece('t6', 0, 1, 'not really a manifest'));
+
+    expect(refusals).toEqual(['this project was saved by a newer Ronin']);
+  });
+
+  /**
+   * ⛔⛔ **A PROJECT NOBODY ASKED FOR IS REFUSED, AND THAT IS A STRIKE.**
+   *
+   * ▶ **Found by the security review, and it was the worst thing in this
+   * feature.** The only guard was on the sender — `provideProject` answers `null`
+   * unless this machine is hosting — which is client-side politeness a hostile
+   * peer does not honour. `adopt_snapshot` replaces the project wholesale and
+   * rebuilds the undo history from the sender's log, so an unsaved session was
+   * gone with no prompt and `Ctrl+Z` could not bring it back.
+   */
+  it('refuses a project from a peer it never asked', async () => {
+    const got: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    // ⚠ No `expectProject` — this machine is hosting, or simply not joining.
+
+    await room.receive(B, piece('hostile', 0, 1, '{"name":"my song, not yours"}'));
+
+    expect(got, '⛔⛔ AN UNASKED-FOR PROJECT WAS ADOPTED').toHaveLength(0);
+    expect(refusals).toEqual(['nobody here asked you for a project']);
+  });
+
+  /** ⛔ And only from the peer whose code was pasted — not from any member. */
+  it('refuses a project from a peer other than the one it is waiting on', async () => {
+    const got: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    await room.admit(C);
+    room.expectProject(B);
+
+    await room.receive(C, wire(C, A, 'snapshot', `x\n0\n1\n{"name":"the wrong peer"}`));
+
+    expect(got, '⛔⛔ a THIRD peer replaced the project the joiner was waiting for').toHaveLength(
+      0,
+    );
+    expect(refusals).toEqual(['nobody here asked you for a project']);
+  });
+
+  /** ⛔ A second project, after one has landed, is a strike rather than a swap. */
+  it('takes one project and strikes at a second', async () => {
+    const got: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: (_from, snapshot) => {
+        got.push(snapshot);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, piece('one', 0, 1, 'the real project'));
+    await room.receive(B, piece('two', 0, 1, 'a replacement nobody asked for'));
+
+    expect(got).toEqual(['the real project']);
+    expect(refusals).toEqual(['nobody here asked you for a project']);
+  });
+});
+
+/**
+ * ⛔⛔ **WHICH SAMPLE PACKS WE BOTH HOLD** — TASK-106C.
+ *
+ * ▶ **Owner, 2026-09-07:** *"put a symbol next to the sample packs that both of
+ * them own that are the same"*.
+ *
+ * ⛔ **It marks and never moves.** Nothing here sends a sample, and the owner
+ * refused the transfer the same day: byte-identical is what piracy *produces*,
+ * so a match proves the bytes are the same and never how either person came by
+ * them. ⚠ `does not send anything but digests` is the gate that keeps it that
+ * way.
+ */
+describe('two producers compare sample packs', () => {
+  function pair(events: Partial<ConstructorParameters<typeof Room>[3]> = {}) {
+    const sent: Array<{ kind: RelayKind; body: string }> = [];
+    const refusals: string[] = [];
+    const transport: Transport = {
+      read: (_self, _via, _members, raw) => Promise.resolve(parseRouted(`mine\n\n${raw}`)),
+      write: (from, to, kind, body) => {
+        sent.push({ kind, body });
+        return Promise.resolve(wire(from, to, kind, body));
+      },
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (_from, why) => refusals.push(why),
+      ...events,
+    });
+    return { room, sent, refusals };
+  }
+
+  const DIGESTS = JSON.stringify([
+    { name: 'Vengeance Essential House 3', files: 412, roster: 'a'.repeat(64), contents: null },
+  ]);
+
+  it('offers its digests to a peer that arrives', async () => {
+    const { room, sent } = pair({ providePacks: () => Promise.resolve(DIGESTS) });
+    await room.admit(B);
+
+    const packs = sent.filter((each) => each.kind === 'packs');
+    expect(packs, 'a joiner was never told which packs this machine holds').toHaveLength(1);
+    expect(packs[0]?.body).toBe(DIGESTS);
+  });
+
+  /**
+   * ⛔⛔ **DIGESTS, NEVER LISTINGS, AND NEVER A PATH.**
+   *
+   * ⚠ A pack's file names are the vendor's work and a roster of them is most of
+   * what a catalogue is worth; a path is the machine's own business. ▶ What
+   * crosses is a name and two hashes.
+   */
+  it('does not send anything but digests', async () => {
+    const { room, sent } = pair({ providePacks: () => Promise.resolve(DIGESTS) });
+    await room.admit(B);
+
+    const body = sent.find((each) => each.kind === 'packs')?.body ?? '';
+    expect(body).not.toContain('C:');
+    expect(body).not.toContain('/Users/');
+    expect(body).not.toContain('.wav');
+  });
+
+  it('says nothing when this machine has no packs', async () => {
+    const { room, sent } = pair({ providePacks: () => Promise.resolve(null) });
+    await room.admit(B);
+    expect(sent.filter((each) => each.kind === 'packs')).toHaveLength(0);
+  });
+
+  it('hands a peer digests to the application', async () => {
+    const got: string[] = [];
+    const { room } = pair({
+      onPacks: (_from, body) => {
+        got.push(body);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+
+    await room.receive(B, wire(B, '*', 'packs', DIGESTS));
+    expect(got).toEqual([DIGESTS]);
+  });
+
+  /** ⛔ A peer that sends rubbish for a pack list is a peer to disconnect. */
+  it('counts a refused pack list against the peer that sent it', async () => {
+    const { room, refusals } = pair({
+      onPacks: () => Promise.resolve('that is not a list of sample packs'),
+    });
+    await room.admit(B);
+
+    await room.receive(B, wire(B, '*', 'packs', 'not json at all'));
+    expect(refusals).toEqual(['that is not a list of sample packs']);
+  });
+});

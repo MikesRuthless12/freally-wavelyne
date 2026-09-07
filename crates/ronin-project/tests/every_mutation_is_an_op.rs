@@ -89,6 +89,10 @@ const ALLOWED: &[(&str, &str)] = &[
         "⛔⛔ Says who is at this machine now — TASK-106. It re-authors the LOG,          never the operations in it: each keeps the author who performed it,          which is what per-author undo reads. ⚠ It exists because a project          opened from a file carries the id of whoever SAVED it, and without          this `Ctrl+Z` did nothing at all after any open.",
     ),
     (
+        "Project::relink_audio",
+        "⛔⛔ Points a source at a file on THIS machine — TASK-106B. ⚠ Where a          machine reads a sample from is that machine's own business and is NOT          project content: two producers in one room resolve the same source to          two different paths, and neither is an edit the other should ever see.          ▶ It exists because a room sends the reference to a sample and never          the sample, so the far side has to point at its OWN copy of the pack.",
+    ),
+    (
         "Sync::wrote",
         "⛔ TASK-106's last-writer-wins table. ⚠ It records the STAMP a target          was last written at and holds no project content at all — the only question it answers is whether something newer has already written there.          Holding values would make it a second model that could disagree with          the first, which is the thing this gate exists to prevent.",
     ),
@@ -181,6 +185,11 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "CcPoint",
     "MidiSource",
     "AudioSource",
+    //  ⛔ What you must already own to hear a sample — TASK-106B. Two names
+    //  that ride inside an `AudioSource`, which is itself on this list; it holds
+    //  no project state of its own and is replaced wholesale like every other
+    //  value here.
+    "Need",
     "Clip",
     "WarpMarker",
     "Fade",

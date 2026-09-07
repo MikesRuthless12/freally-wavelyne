@@ -837,6 +837,12 @@
     "noMatch": "Qui non c'è nulla che corrisponda a «{{filter}}».",
     "none": "Nessuna cartella scelta. Scegline una per sfogliare i tuoi sample.",
     "nothingHere": "Nessun file audio in questa cartella.",
+    "pack": {
+      "alone": "solo tuo",
+      "differs": "versione diversa",
+      "probably": "verifica…",
+      "same": "anche nella stanza"
+    },
     "pick": "Scegli cartella",
     "pickWhy": "Scegli una cartella di sample da sfogliare.",
     "removeHow": "Clic destro su una cartella, o premi Canc, per smettere di sfogliarla.",
@@ -1127,6 +1133,10 @@
     "leave": "Esci dalla stanza",
     "make": "Crea un codice stanza",
     "members": "Nella stanza",
+    "needsDifferent": "hai una versione diversa",
+    "needsMore": "e altri {{more}}",
+    "needsSamples": "Sample che ti servono",
+    "needsWhy": "Ronin non invia mai sample tra computer. Procurateli da chi sta lavorando con te, o da dove hai comprato il pack: poi suoneranno automaticamente.",
     "password": "Trattalo come una password. Contiene l’indirizzo pubblico del tuo computer.",
     "preparing": "Preparazione del codice…",
     "preparingWhy": "La tua rete sta ancora rispondendo. Un codice creato prima della fine non può connettersi.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Quel codice non era utilizzabile da questa versione.",
       "gathering": "La tua rete non ha finito di rispondere in tempo, quindi non è stato creato alcun codice. Un firewall o una rete aziendale può bloccarlo.",
       "noOffer": "La tua rete ha risposto, ma non ha prodotto nulla da mettere in un codice.",
-      "noWebrtc": "Questa build non può aprire connessioni peer, quindi non è possibile creare un codice stanza."
+      "noWebrtc": "Questa build non può aprire connessioni peer, quindi non è possibile creare un codice stanza.",
+      "projectFailed": "Il progetto è arrivato ma non si è potuto aprire su questo computer. Chiedi di inviarlo di nuovo."
     },
+    "receivingProject": "Ricezione del progetto dalla stanza… il tuo arrangiamento attuale verrà sostituito.",
     "retry": "Riprova",
     "sendItOn": "Manda questo a una persona. Creane un altro per la prossima.",
     "servers": "Verrà contattato: {{servers}}",

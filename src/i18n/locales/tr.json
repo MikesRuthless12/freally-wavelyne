@@ -837,6 +837,12 @@
     "noMatch": "Burada “{{filter}}” ile eşleşen bir şey yok.",
     "none": "Henüz klasör seçilmedi. Örneklerine göz atmak için birini seç.",
     "nothingHere": "Bu klasörde ses dosyası yok.",
+    "pack": {
+      "alone": "yalnızca sende",
+      "differs": "farklı sürüm",
+      "probably": "denetleniyor…",
+      "same": "odada da var"
+    },
     "pick": "Klasör seç",
     "pickWhy": "Göz atmak için bir örnek klasörü seç.",
     "removeHow": "Göz atmayı bırakmak için bir klasöre sağ tıkla ya da Delete tuşuna bas.",
@@ -1127,6 +1133,10 @@
     "leave": "Odadan ayrıl",
     "make": "Oda kodu oluştur",
     "members": "Odada",
+    "needsDifferent": "sende farklı bir sürüm var",
+    "needsMore": "ve {{more}} tane daha",
+    "needsSamples": "İhtiyacın olan sample'lar",
+    "needsWhy": "Ronin bilgisayarlar arasında asla sample göndermez. Bunları birlikte çalıştığın kişiden ya da paketi satın aldığın yerden edin; sonrasında kendiliğinden çalacaklar.",
     "password": "Bunu bir parola gibi düşün. Bilgisayarının genel adresini içerir.",
     "preparing": "Kodun hazırlanıyor…",
     "preparingWhy": "Ağın hâlâ yanıt veriyor. Bitmeden oluşturulan bir kod bağlanamaz.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Bu kod, bu sürümün kullanabileceği bir kod değildi.",
       "gathering": "Ağın zamanında yanıt vermeyi bitirmedi, bu yüzden kod oluşturulmadı. Bir güvenlik duvarı veya kurumsal ağ bunu engelleyebilir.",
       "noOffer": "Ağın yanıt verdi ama koda konulacak bir şey üretmedi.",
-      "noWebrtc": "Bu sürüm eş bağlantıları açamıyor, bu yüzden oda kodu oluşturulamaz."
+      "noWebrtc": "Bu sürüm eş bağlantıları açamıyor, bu yüzden oda kodu oluşturulamaz.",
+      "projectFailed": "Proje ulaştı ama bu bilgisayarda açılamadı. Yeniden göndermelerini iste."
     },
+    "receivingProject": "Proje odadan alınıyor… mevcut düzenlemenin yerini alacak.",
     "retry": "Yeniden dene",
     "sendItOn": "Bunu tek bir kişiye gönder. Sonraki için yenisini oluştur.",
     "servers": "Bağlanılacak: {{servers}}",

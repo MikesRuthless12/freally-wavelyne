@@ -837,6 +837,12 @@
     "noMatch": "Tidak ada di sini yang cocok dengan “{{filter}}”.",
     "none": "Belum ada folder dipilih. Pilih satu untuk menjelajahi sampelmu.",
     "nothingHere": "Tidak ada berkas audio di folder ini.",
+    "pack": {
+      "alone": "hanya milikmu",
+      "differs": "versi berbeda",
+      "probably": "memeriksa…",
+      "same": "ada juga di ruang"
+    },
     "pick": "Pilih folder",
     "pickWhy": "Pilih folder sampel untuk dijelajahi.",
     "removeHow": "Klik kanan folder, atau tekan Delete, untuk berhenti menjelajahinya.",
@@ -1127,6 +1133,10 @@
     "leave": "Keluar dari ruang",
     "make": "Buat kode ruang",
     "members": "Di ruang ini",
+    "needsDifferent": "kamu punya versi yang berbeda",
+    "needsMore": "dan {{more}} lainnya",
+    "needsSamples": "Sample yang kamu butuhkan",
+    "needsWhy": "Ronin tidak pernah mengirim sample antar komputer. Dapatkan dari orang yang bekerja denganmu, atau dari tempat kamu membeli pack-nya, dan sample akan berbunyi otomatis.",
     "password": "Perlakukan ini seperti kata sandi. Kode ini memuat alamat publik komputermu.",
     "preparing": "Menyiapkan kodemu…",
     "preparingWhy": "Jaringanmu masih menjawab. Kode yang dibuat sebelum selesai tidak bisa terhubung.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Kode itu bukan kode yang bisa dipakai versi ini.",
       "gathering": "Jaringanmu tidak selesai menjawab tepat waktu, jadi tidak ada kode yang dibuat. Firewall atau jaringan kantor bisa memblokirnya.",
       "noOffer": "Jaringanmu menjawab, tetapi tidak menghasilkan apa pun untuk dimasukkan ke dalam kode.",
-      "noWebrtc": "Versi ini tidak dapat membuka koneksi antar-rekan, jadi kode ruang tidak bisa dibuat."
+      "noWebrtc": "Versi ini tidak dapat membuka koneksi antar-rekan, jadi kode ruang tidak bisa dibuat.",
+      "projectFailed": "Proyek sampai tetapi tidak bisa dibuka di komputer ini. Minta mereka mengirimkannya lagi."
     },
+    "receivingProject": "Menerima proyek dari ruang… aransemenmu yang sekarang akan diganti.",
     "retry": "Coba lagi",
     "sendItOn": "Kirim ini ke satu orang. Buat yang baru untuk orang berikutnya.",
     "servers": "Akan dihubungi: {{servers}}",

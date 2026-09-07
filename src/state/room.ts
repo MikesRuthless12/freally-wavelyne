@@ -41,6 +41,12 @@
 
 import { create } from 'zustand';
 
+import type { Admitted } from '../bindings/Admitted';
+import type { PackAnswer } from '../bindings/PackAnswer';
+import type { PackBadge } from '../bindings/PackBadge';
+import type { Print as PackPrint } from '../bindings/Print';
+import type { Wanted } from '../bindings/Wanted';
+import type { SeamState } from '../bindings/SeamState';
 import { callBackendResult } from '../lib/backend';
 
 import {
@@ -148,6 +154,32 @@ interface RoomState {
   /** ⚠ Whether this machine minted the code everybody else pasted. */
   readonly hosting: boolean;
   /**
+   * ⛔⛔ **A PROJECT IS ON ITS WAY FROM THE HOST** — TASK-106A.
+   *
+   * ⚠ **The panel says so**, because a joiner whose arrangement is about to be
+   * replaced should not be told they are connected and then watch their window
+   * change under them with no explanation.
+   */
+  readonly waitingForProject: boolean;
+  /**
+   * ⛔⛔ **WHAT THE ARRIVED PROJECT NEEDS AND THIS MACHINE HAS NOT GOT** —
+   * TASK-106B.
+   *
+   * ⚠ A room sends the reference to a sample and never the sample. A producer
+   * who does not own the pack must be **told which sounds and what they are**,
+   * or silent clips read as a broken app rather than as the licence boundary
+   * they are.
+   */
+  readonly wanted: readonly Wanted[];
+  /**
+   * ⛔⛔ **WHICH OF THIS MACHINE'S SAMPLE PACKS THE ROOM ALSO HAS** — TASK-106C.
+   *
+   * ▶ Owner: *"put a symbol next to the sample packs that both of them own that
+   * are the same"*. ⚠ One row per folder this producer has added; the browser
+   * draws the mark beside each.
+   */
+  readonly packs: readonly PackBadge[];
+  /**
    * ⛔ **A pasted answer was taken**, so the panel may clear its box.
    *
    * ⚠ **A signal rather than the panel guessing.** The box must survive a
@@ -189,6 +221,9 @@ const EMPTY: RoomState = {
   relayed: false,
   answerCode: null,
   hosting: false,
+  waitingForProject: false,
+  wanted: [],
+  packs: [],
   answerTaken: false,
   members: [],
   chat: [],
@@ -425,6 +460,105 @@ function begin(): Session {
       useRoom.setState((state) => ({ chat: keepRecent(state.chat, line) }));
     },
     onOperation: async (_from, raw) => (peerEdits === null ? null : peerEdits(raw)),
+
+    /**
+     * ⛔⛔ **ONLY THE PEER WHO MINTED THE CODE HANDS OVER A PROJECT** —
+     * TASK-106A.
+     *
+     * ⚠ **A joiner answers `null`, and that is the whole safety of it.** Both
+     * sides of a paste call `admit`; if a joiner also sent a snapshot, the empty
+     * template they happened to have open would replace the host's song the
+     * instant they connected.
+     */
+    provideProject: async () => {
+      if (!useRoom.getState().hosting) return null;
+      const answer = await callBackendResult<string>('room_snapshot');
+      return answer.value ?? null;
+    },
+
+    /**
+     * ⛔⛔ **A PROJECT ARRIVED.** It goes through `manifest::read` in Rust — the
+     * same reader a downloaded `.ronin` goes through — and a refusal comes back
+     * as a sentence, which the room counts as a strike.
+     */
+    onProject: async (_from, snapshot) => {
+      const answer = await callBackendResult<Admitted>('room_adopt_snapshot', { snapshot });
+      // ⛔⛔ **A FAILURE HERE IS NOT ACCEPTANCE** — found by review. `null` means
+      // *"taken"* to the relay, which then clears the wait and replays every held
+      // operation against the project that was **not** replaced. Each names a
+      // track that does not exist, each is refused, and three refusals
+      // disconnects the host — all while the panel still says a project is
+      // arriving. ⚠ It is not the peer's fault, so it is not their strike: the
+      // wait is abandoned and the producer is told.
+      if (answer.error !== undefined || answer.value === undefined) {
+        useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
+        return null;
+      }
+      if (answer.value.refused !== null) return answer.value.refused;
+      absorbProject?.(answer.value.state ?? undefined);
+      useRoom.setState({ waitingForProject: false });
+      // ⛔⛔ **ASK WHAT IS MISSING, THE MOMENT THE PROJECT LANDS** — TASK-106B.
+      // ⚠ The adopt already matched every sample against this machine's own
+      // library; this reads the answer. Nothing is walked here.
+      const needs = await callBackendResult<Wanted[]>('room_needs');
+      useRoom.setState({ wanted: needs.value ?? [] });
+      return null;
+    },
+
+    /**
+     * ⛔⛔ **WHICH SAMPLE PACKS THIS MACHINE HOLDS** — TASK-106C.
+     *
+     * ⚠ **The cheap pass only.** `room_pack_prints` reads no file contents; the
+     * byte-for-byte comparison happens in `onPacks` below, and only for the
+     * packs the peer turns out to have too.
+     */
+    providePacks: async () => {
+      const mine = await callBackendResult<PackPrint[]>('room_pack_prints');
+      if (mine.value === undefined || mine.value.length === 0) return null;
+      return JSON.stringify(mine.value);
+    },
+
+    /**
+     * ⛔⛔ **A PEER SAID WHICH PACKS THEY HOLD.**
+     *
+     * ⚠ **These bytes are a stranger's**, so they are bounded and parsed
+     * defensively before they reach Rust — a refusal is a strike, exactly like a
+     * malformed operation.
+     */
+    onPacks: async (from, body) => {
+      if (body.length > MAX_PACKS_CHARS) return 'that is more packs than a library holds';
+      let theirs: unknown;
+      try {
+        theirs = JSON.parse(body);
+      } catch {
+        return 'that is not a list of sample packs';
+      }
+      if (!Array.isArray(theirs) || theirs.length > MAX_PACKS) {
+        return 'that is not a list of sample packs';
+      }
+      const answer = await callBackendResult<PackAnswer>('room_pack_verdicts', { theirs });
+      if (answer.value === undefined) return null;
+
+      // ⛔⛔ **MERGED, NEVER REPLACED** — found by review. Each call compares this
+      // machine against **one** peer's digests, so writing the result over the
+      // whole map made the last message win: with three in the room, a pack the
+      // first peer matched flipped to "only yours" the moment somebody who does
+      // not own it said so.
+      //
+      // ⚠ The better verdict wins, which is why `Verdict` is ordered.
+      useRoom.setState((state) => ({ packs: bestOf(state.packs, answer.value?.badges ?? []) }));
+
+      // ⛔⛔ **AND ANSWER WITH THIS MACHINE'S DEEP DIGESTS**, or neither side can
+      // ever reach a real verdict — a cheap digest against a deep one is only
+      // ever "probably". ⚠ Sent only when there is something new to say, which is
+      // what makes the exchange terminate.
+      const mine = answer.value.mine;
+      if (mine.length > 0 && !toldPacks.has(from)) {
+        toldPacks.add(from);
+        await session?.room.tellPacks(from, JSON.stringify(mine));
+      }
+      return null;
+    },
     onCursor: (from, x, y) => {
       useRoom.setState((state) => {
         const now = Date.now();
@@ -600,6 +734,16 @@ export async function joinWithCode(pasted: string): Promise<void> {
     failed(null, sealed);
     return;
   }
+
+  // ⛔⛔ **SAY THAT A PROJECT IS COMING, BEFORE THE LINK EVEN OPENS** —
+  // TASK-106A. An operation can arrive the instant the channel does, and a
+  // joiner holds no arrangement yet, so anything that lands first is queued
+  // rather than refused.
+  // ⛔⛔ **NAMED, so only the peer whose code was pasted may send one.** A
+  // project is the one message that replaces everything on screen; without the
+  // peer id any member of the room could push their song over this producer's.
+  live.room.expectProject(peer);
+  useRoom.setState({ waitingForProject: true });
 
   // ⛔ **The host's id came out of the code**, so the link is keyed by the peer
   // it actually reaches from the moment it exists — see `readCode` for what the
@@ -791,6 +935,45 @@ export function sendCursor(x: number, y: number): void {
  */
 export const MAX_CHAT_LINES = 500;
 
+/**
+ * ⛔ **How many packs a peer may claim, and how much text it may take.**
+ *
+ * ⚠ A producer may add 128 folders (`MAX_ROOTS_ADDED`), and each row is a name
+ * and two 64-character hashes. These bound a hostile peer rather than a real
+ * library — the same distinction every other bound in this protocol draws.
+ */
+export const MAX_PACKS = 256;
+
+/** ⚠ See [`MAX_PACKS`]. Comfortably above 256 real rows, far below a flood. */
+export const MAX_PACKS_CHARS = 128 * 1024;
+
+/**
+ * ⚠ **Who has already been told this machine's deep digests.**
+ *
+ * ⛔ One reply per peer, and that is what makes the two-round exchange
+ * terminate rather than ping-pong.
+ */
+const toldPacks = new Set<PeerId>();
+
+/**
+ * ⛔ **The better verdict wins**, pack by pack.
+ *
+ * ⚠ `Verdict` is declared worst-to-best in `pack.rs`, so this is a rank lookup
+ * rather than a judgement — one peer having a different release must not
+ * un-match the peer who has the same one.
+ */
+function bestOf(held: readonly PackBadge[], fresh: readonly PackBadge[]): PackBadge[] {
+  const rank: Record<string, number> = { alone: 0, differs: 1, probably: 2, same: 3 };
+  const by = new Map(held.map((each) => [each.root, each]));
+  for (const each of fresh) {
+    const already = by.get(each.root);
+    if (already === undefined || (rank[each.verdict] ?? 0) > (rank[already.verdict] ?? 0)) {
+      by.set(each.root, each);
+    }
+  }
+  return [...by.values()];
+}
+
 /** ⚠ Appends, dropping the oldest past [`MAX_CHAT_LINES`]. */
 function keepRecent(lines: readonly ChatLine[], line: ChatLine): ChatLine[] {
   const next = [...lines, line];
@@ -820,6 +1003,20 @@ export async function sendChat(text: string): Promise<void> {
  * indirection, and it is the line that keeps the dependency pointing one way.
  */
 let peerEdits: ((raw: string) => Promise<string | null>) | null = null;
+
+/**
+ * ⛔ **Where an adopted project's new state goes** — TASK-106A.
+ *
+ * ⚠ Registered by `state/seam.ts` for the same reason `peerEdits` is: this
+ * module receives the bytes and the seam knows how to absorb a `SeamState`, and
+ * importing the seam here would make the two a cycle.
+ */
+let absorbProject: ((state: SeamState | undefined) => void) | null = null;
+
+/** ⛔ Tells this module how to apply a project that arrived from a peer. */
+export function whenProjectArrives(handler: (state: SeamState | undefined) => void): void {
+  absorbProject = handler;
+}
 
 /**
  * ⛔ Tells this module where a peer's operations should go.

@@ -15,6 +15,43 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — your sample packs stay yours
+
+⛔⛔ **Ronin is not a way to move sample packs between computers, and it now
+enforces that rather than promising it.** When you work with somebody, what
+crosses is the project's *reference* to a sound — never the audio, and never the
+path it lives at on your disk.
+
+▶ **If you both own the pack, it simply plays.** Ronin recognises your
+collaborator's sound in your own library by its contents, so the same pack works
+no matter where you keep it or what you renamed the folder to. You do not have
+to locate anything.
+
+▸ **If you do not own it, Ronin tells you what it is** — the pack and the file
+— and the clip stays silent until you get it, from your collaborator over
+Discord or by buying it, the way you would have anyway. ⚠ A sample of yours with
+the same name but different audio is reported as different rather than quietly
+put in its place, because that would change the record without telling you.
+
+⚠ **This holds while you are working, not just when you join.** A sample dragged
+onto a track mid-session goes out with its path removed, the same as everything
+else.
+
+### Added — a mark on the packs you both own
+
+▸ **Ronin can now tell you which of your sample packs the people you are working
+with also have** — byte for byte, not by name. A folder you both hold gets a mark
+beside it in the browser, so you know at a glance that a sound you reach for is
+one they can actually hear.
+
+⚠ It compares in two steps so it stays quick: file names and sizes first, which
+reads nothing off your disk, and the full byte-for-byte check only on the packs
+somebody else turned out to have too. A pack you both have under different folder
+names still matches.
+
+⛔ **It marks, and that is all it does.** Nothing is sent — a match tells you the
+audio is identical, and it can never tell anybody how either of you came by it.
+
 ### Fixed — the room panel was not on screen at all
 
 ⛔⛔ **The room region drew its title, its detach button and nothing else.**

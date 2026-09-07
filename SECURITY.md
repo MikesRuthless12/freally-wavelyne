@@ -143,6 +143,32 @@ somebody else can write to.
   the exemption cannot quietly widen.
 - **No AI or ML runtime, model file or inference crate is in the dependency
   graph**, and a build gate enforces that too.
+- ⛔⛔ **A room never sends a sample, and it never sends a path.** — new in
+  Phase 9. Ronin is a way to write music together; it is **not** a way to move
+  sample packs between machines, and that is enforced rather than promised.
+  What crosses the wire when you collaborate is the project's *reference* to a
+  sound — its name, its content hash, and the pack and file name you would need
+  to go and buy it. The audio itself never leaves your disk, and neither does
+  the path it sits at, which would otherwise carry your user name and the shape
+  of your library. ⚠ **This holds on both routes out**: the project a joiner
+  receives, and every edit broadcast live while a room is open. Gated by
+  `crates/ronin-app/tests/a_room_never_sends_a_sample.rs`, which also runs its
+  own assertions against the unshared project and requires them to *fail*, so
+  the gate cannot go quietly blind.
+- ▶ **If you own the same pack, it just plays.** The other half of the rule:
+  Ronin matches your collaborator's sound against your own library by content
+  hash, so the same pack filed anywhere on your disk resolves to *your* copy
+  with no work. If you do not own it, the clip is **named** — you are told the
+  pack and the file — and stays silent until you obtain it the way you would
+  have anyway. ⚠ A sample with the right name and different bytes is reported
+  as different, never substituted.
+- ⛔ **A pack match is a badge, never a transfer.** Ronin can tell two
+  collaborators that they hold byte-identical copies of a pack. It will not send
+  files on the strength of that, and the reasoning is written into
+  `crates/ronin-explorer/src/pack.rs`: byte-identical is what copying *produces*,
+  so a match can never say how either person came by the bytes; where it matches
+  there is nothing to send; and matching most of a pack does not licence the
+  rest.
 - ⛔⛔ **Ronin makes exactly one kind of network request, you have to ask for it,
   and it is shown to you** — new in Phase 9, and it is the one commitment on this
   list that collaboration could have quietly broken. Opening a room contacts a

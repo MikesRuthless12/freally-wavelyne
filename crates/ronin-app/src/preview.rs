@@ -134,6 +134,26 @@ impl Roots {
         Some(canonical)
     }
 
+    /// ⛔⛔ **EVERYWHERE A SAMPLE MAY BE LOOKED FOR** — the producer's folders
+    /// **and** the ones Ronin ships.
+    ///
+    /// ⚠ **[`Self::all`] is the wrong answer for a search**, and that is the
+    /// distinction this method exists to make. `all` is *"the folders a producer
+    /// chose"* — right for the *Add folder* list, which must not offer to remove
+    /// Ronin's own drum packs. A search wants every place a file could honestly
+    /// be, which is the same set [`Self::knows`] answers over.
+    ///
+    /// ▶ **Found by review:** `relink` and the pack badge both used `all`, so a
+    /// project built out of Ronin's own 407 shipped samples — bytes that *every*
+    /// install owns — resolved to nothing on the far side, played silent, and was
+    /// listed in the *"Samples you need"* panel as something to go and buy.
+    #[must_use]
+    pub fn searchable(&self) -> Vec<PathBuf> {
+        let mut every: Vec<PathBuf> = self.roots.clone();
+        every.extend(self.shipped.iter().cloned());
+        every
+    }
+
     /// ⛔ **Is the library at [`MAX_ROOTS_ADDED`]?**
     ///
     /// ⚠ Exists so a refusal can be *said* rather than being a click that did

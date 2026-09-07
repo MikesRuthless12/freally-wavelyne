@@ -47,7 +47,24 @@ import { callBackendResult } from '../backend';
 import type { PeerId } from './peer';
 
 /** ⛔ What one relayed envelope is for. ⚠ `relay.rs`'s `Kind`, and it agrees. */
-export type RelayKind = 'hello' | 'offer' | 'answer' | 'bye' | 'roster' | 'chat' | 'cursor' | 'op';
+export type RelayKind =
+  | 'hello'
+  | 'offer'
+  | 'answer'
+  | 'bye'
+  | 'roster'
+  | 'chat'
+  | 'cursor'
+  | 'op'
+  /** ⛔ One piece of a project — TASK-106A. See `relay.rs`'s `Kind::Snapshot`. */
+  | 'snapshot'
+  /**
+   * ⛔ **Which sample packs this peer holds, as digests** — TASK-106C.
+   *
+   * ⚠ Digests, never listings: two hashes per folder say *the same* or *not the
+   * same* and disclose neither what is in it nor where it sits.
+   */
+  | 'packs';
 
 /** ⛔ Three, and then they are gone. ▶ TASK-106: *"a peer is not trusted."* */
 export const STRIKES_ALLOWED = 3;
@@ -109,6 +126,39 @@ export const OFFER_TIMEOUT_MS = 30_000;
  */
 export const MAX_HANDLE_CHARS = 40;
 
+/**
+ * ⛔ **How much of a project goes in one envelope** — TASK-106A.
+ *
+ * ⚠ Comfortably inside `relay.rs`'s 256 KiB `MAX_BODY_BYTES`, with room for the
+ * three header lines the piece carries in front of it.
+ */
+export const SNAPSHOT_PIECE_CHARS = 200_000;
+
+/**
+ * ⛔⛔ **THE MOST OF SOMEBODY ELSE'S PROJECT THIS WILL HOLD.**
+ *
+ * ⚠ **Reassembly is the one place in this protocol that keeps state between
+ * envelopes**, which makes it the one place a peer can make this machine
+ * remember something. ▶ Sixty-four megabytes is far beyond any real arrangement
+ * and is a hard ceiling rather than a hope: past it the transfer is abandoned
+ * and the peer is struck.
+ */
+export const MAX_SNAPSHOT_CHARS = 64 * 1024 * 1024;
+
+/** ⚠ Derived, so the two bounds cannot disagree. */
+export const MAX_SNAPSHOT_PIECES = Math.ceil(MAX_SNAPSHOT_CHARS / SNAPSHOT_PIECE_CHARS);
+
+/**
+ * ⛔ **How many operations are held while a project is still arriving.**
+ *
+ * ⚠ A joiner cannot apply an operation before it has the arrangement that
+ * operation names — every one would fail `NoSuchTarget`. ▶ So they are queued
+ * and replayed in arrival order once the snapshot lands, which is a second or
+ * two. Past this the oldest go: last-writer-wins settles the state on the next
+ * write to the same target, and an unbounded queue would be worse.
+ */
+export const MAX_HELD_OPERATIONS = 500;
+
 /** A validated envelope and its routing decision. */
 export interface Routed {
   readonly verdict: Verdict;
@@ -166,6 +216,19 @@ export interface RoomEvents {
   /** ⛔ Text chat — TASK-107. */
   readonly onChat?: (line: ChatLine) => void;
   /**
+   * ⛔⛔ **THIS MACHINE'S SAMPLE PACK DIGESTS, TO SEND** — TASK-106C.
+   *
+   * ⚠ Answers `null` when there is nothing to say. The body is opaque here: the
+   * relay carries it and the application decides what a digest means, the same
+   * division `op` keeps.
+   */
+  readonly providePacks?: () => Promise<string | null>;
+  /**
+   * ⛔ **A peer said which packs they hold.** Answers a refusal sentence, or
+   * `null`. ⚠ A refusal is a strike, like any other malformed body.
+   */
+  readonly onPacks?: (from: PeerId, body: string) => Promise<string | null>;
+  /**
    * ⛔ **A peer's pointer moved** — TASK-105's live cursors.
    *
    * ⚠ `x` and `y` are fractions of the timeline, never pixels — see
@@ -192,6 +255,20 @@ export interface RoomEvents {
    * wired. A peer could send unlimited rubbish through the `op` verb.
    */
   readonly onOperation?: (from: PeerId, raw: string) => Promise<string | null>;
+  /**
+   * ⛔⛔ **WHAT THIS MACHINE WOULD HAND A JOINER** — TASK-106A.
+   *
+   * ⚠ Returns the project as text, or `null` when this peer has nothing to give
+   * — which is every peer except the one who minted the code. ▶ A joiner must
+   * not send a snapshot back to the host: it would replace the host's song with
+   * the empty template the joiner happened to have open.
+   */
+  readonly provideProject?: () => Promise<string | null>;
+  /**
+   * ⛔⛔ **A PROJECT ARRIVED FROM A PEER.** Resolve with a sentence to refuse it
+   * — a strike, like a malformed operation — or `null` when it was taken.
+   */
+  readonly onProject?: (from: PeerId, snapshot: string) => Promise<string | null>;
   /** An operation arrived for TASK-106. ⚠ Carried as `chat`'s sibling, not as chat. */
   readonly onRefused?: (from: PeerId, why: string) => void;
 }
@@ -222,6 +299,50 @@ export class Room {
    * "glare" case. The lower id wins: see [`shouldOffer`].
    */
   private readonly offered = new Set<PeerId>();
+
+  /**
+   * ⛔⛔ **A PROJECT BEING PUT BACK TOGETHER**, by the peer sending it.
+   *
+   * ⚠ **One at a time, per peer.** A second `id` from the same peer abandons the
+   * first — a transfer that was interrupted is not one to keep half of.
+   */
+  private assembling: {
+    from: PeerId;
+    id: string;
+    count: number;
+    pieces: (string | undefined)[];
+    /**
+     * ⛔⛔ **HOW MANY SLOTS ARE ACTUALLY FILLED**, counted rather than derived.
+     *
+     * ⚠ **`pieces.some(each => each === undefined)` DOES NOT WORK**, and it read
+     * as though it did. `new Array(n)` is *sparse* — its slots are holes, not
+     * `undefined` values — and every iteration method **skips holes**. So `some`
+     * returned `false` on an array with one piece in it out of two, and a
+     * project was handed over as complete after its first envelope. ▶ Found by
+     * `does not splice two transfers into one project`.
+     */
+    have: number;
+    chars: number;
+  } | null = null;
+
+  /**
+   * ⛔⛔ **OPERATIONS THAT ARRIVED BEFORE THE PROJECT DID.**
+   *
+   * ⚠ A joiner holds no arrangement until the snapshot lands, so an operation
+   * naming a track would fail `NoSuchTarget` — and, before the seam learned to
+   * tell whose fault that is, would have disconnected the sender on their third
+   * edit. ▶ Held in arrival order and replayed once the project is adopted.
+   */
+  private readonly heldOps: { from: PeerId; raw: string }[] = [];
+
+  /**
+   * ⛔ **Whether this machine is still waiting for a project.**
+   *
+   * ⚠ Set the moment a joiner is admitted by somebody who has one, and cleared
+   * when it arrives or when the transfer is abandoned. While it is set, inbound
+   * operations queue rather than apply.
+   */
+  private awaitingProject: PeerId | null = null;
 
   constructor(
     readonly me: PeerId,
@@ -265,7 +386,196 @@ export class Room {
     // when it is empty: a joiner that never hears one cannot tell "you are the
     // second person here" from "the roster is still coming".
     await this.sayTo(peer, 'roster', this.held.filter((id) => id !== peer).join('\n'));
+
+    // ⛔⛔ **AND THE PROJECT ITSELF** — TASK-106A, and it is what makes every
+    // operation after it mean the same thing on both machines.
+    //
+    // ⚠ **Only the peer that HAS one sends it.** `provideProject` answers `null`
+    // on a joiner, because a joiner sending their own empty template back would
+    // replace the host's song with it.
+    await this.handOverProject(peer);
+
+    // ⛔⛔ **AND WHICH SAMPLE PACKS THIS MACHINE HOLDS** — TASK-106C, so both
+    // producers can see which of their own folders the other also owns.
+    //
+    // ⚠ **Sent by BOTH sides**, unlike the project: the question is symmetric,
+    // and each of them draws the badge on their own library.
+    await this.sayPacks(peer);
     return true;
+  }
+
+  /**
+   * ⛔ **Say which sample packs this machine holds** — TASK-106C.
+   *
+   * ⚠ Addressed to the peer that just arrived rather than broadcast, because
+   * that is who has not heard it; the room's existing members already have.
+   */
+  private async sayPacks(peer: PeerId): Promise<void> {
+    const packs = await this.events.providePacks?.();
+    if (packs === undefined || packs === null || packs === '') return;
+    await this.sayTo(peer, 'packs', packs);
+  }
+
+  /**
+   * ⛔⛔ **CUT A PROJECT INTO PIECES AND SEND THEM.**
+   *
+   * ⚠ **A project does not fit in an envelope.** `MAX_BODY_BYTES` is sized for
+   * the largest *gesture*; a real arrangement is megabytes. ▶ Each piece carries
+   * an id, its index and the total, so a receiver can refuse a mixture of two
+   * transfers rather than splicing them into one project that never existed.
+   */
+  private async handOverProject(peer: PeerId): Promise<void> {
+    const project = await this.events.provideProject?.();
+    if (project === undefined || project === null) return;
+
+    // ⚠ Random, so two transfers from one peer cannot be taken for one.
+    const id = Math.random().toString(36).slice(2, 10);
+    const count = Math.max(1, Math.ceil(project.length / SNAPSHOT_PIECE_CHARS));
+    for (let index = 0; index < count; index += 1) {
+      const piece = project.slice(index * SNAPSHOT_PIECE_CHARS, (index + 1) * SNAPSHOT_PIECE_CHARS);
+      await this.sayTo(peer, 'snapshot', `${id}\n${index}\n${count}\n${piece}`);
+    }
+  }
+
+  /**
+   * ⛔⛔ **PUT A PROJECT BACK TOGETHER, AND REFUSE ANYTHING THAT IS NOT ONE.**
+   *
+   * ⚠ **This is the only state in the protocol that spans envelopes**, which
+   * makes it the only place a peer can make this machine remember something —
+   * so every bound is here, and every one of them is a strike.
+   */
+  private async takeProjectPiece(from: PeerId, body: string): Promise<void> {
+    // ⛔⛔ **NOBODY GETS TO REPLACE YOUR SONG UNASKED** — found by the security
+    // review, and it was the worst thing in this feature.
+    //
+    // ⛔⛔ **The only guard used to be on the SENDER**: `provideProject` answers
+    // `null` unless this machine is hosting. That is client-side politeness, and
+    // a hostile peer runs its own client. `Kind::Snapshot` being non-relayable
+    // proves only that the envelope came directly from the peer whose id is on
+    // it — and in a mesh every member holds a direct channel to every other
+    // member, so any member satisfies it.
+    //
+    // ▶ The decision belongs on the receiving side: a project is taken only when
+    // this machine **asked for one**, and only **from the peer whose code the
+    // producer pasted**. A second is a strike, because the wait is cleared the
+    // moment the first is adopted.
+    //
+    // ⚠ What it prevented: `adopt_snapshot` replaces the project wholesale and
+    // rebuilds the undo history from the sender's log — an unsaved session gone
+    // with no prompt, and `Ctrl+Z` unable to bring it back.
+    if (this.awaitingProject === null || this.awaitingProject !== from) {
+      this.strike(from, 'nobody here asked you for a project');
+      return;
+    }
+
+    const parts = splitAtMost(body, 4);
+    if (parts === null) {
+      this.strike(from, 'that is not a piece of a project');
+      return;
+    }
+    const [id = '', rawIndex = '', rawCount = '', piece = ''] = parts;
+    const index = Number(rawIndex);
+    const count = Number(rawCount);
+    if (
+      id === '' ||
+      rawIndex === '' ||
+      rawCount === '' ||
+      !Number.isInteger(index) ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > MAX_SNAPSHOT_PIECES ||
+      index < 0 ||
+      index >= count
+    ) {
+      this.strike(from, 'that piece of a project does not say where it goes');
+      return;
+    }
+
+    // ⚠ A new id, or a different sender, abandons whatever was in flight: a
+    // transfer that was interrupted is not one to keep half of.
+    if (this.assembling === null || this.assembling.id !== id || this.assembling.from !== from) {
+      this.assembling = {
+        from,
+        id,
+        count,
+        // ⚠ `fill` makes it dense. The counter below is what completeness is
+        // actually read from, but a sparse array is a trap for the next reader
+        // too.
+        pieces: new Array<string | undefined>(count).fill(undefined),
+        have: 0,
+        chars: 0,
+      };
+    }
+    const held = this.assembling;
+    if (held.count !== count) {
+      this.strike(from, 'that transfer changed its own length');
+      await this.abandonProject();
+      return;
+    }
+    // ⛔ **A repeated index REPLACES rather than adds**, and its old size comes
+    // off the total first — otherwise one index sent for ever would pass every
+    // bound while growing without limit.
+    const before = held.pieces[index];
+    held.chars -= before?.length ?? 0;
+    if (before === undefined) held.have += 1;
+    held.pieces[index] = piece;
+    held.chars += piece.length;
+    if (held.chars > MAX_SNAPSHOT_CHARS) {
+      this.strike(from, 'that project is larger than this room carries');
+      await this.abandonProject();
+      return;
+    }
+    if (held.have < held.count) return;
+
+    this.assembling = null;
+    const refused = await this.events.onProject?.(from, held.pieces.join(''));
+    if (typeof refused === 'string') {
+      this.strike(from, refused);
+      // ⛔⛔ **A REFUSED PROJECT ABANDONS THE WAIT.** ▶ Found by review: this
+      // returned with `awaitingProject` still set, and a wait that is never
+      // cleared silently swallows every peer operation for the rest of the
+      // session — no error, no clue, an arrangement that stops changing.
+      await this.abandonProject();
+      return;
+    }
+    // ⛔ The project is here, so everything that was waiting on it can land.
+    this.awaitingProject = null;
+    await this.replayHeldOperations();
+  }
+
+  /**
+   * ⛔⛔ **GIVE UP ON A PROJECT, AND LET WHAT WAS WAITING THROUGH.**
+   *
+   * ⚠ **Every abandon path has to come here.** A half-transfer left in
+   * `assembling` pins its pieces for the life of the session, and an
+   * `awaitingProject` never cleared queues every later operation for ever.
+   */
+  private async abandonProject(): Promise<void> {
+    this.assembling = null;
+    this.awaitingProject = null;
+    // ▶ What was held was held for a project that is not coming. Replaying it
+    // is honest: each operation is judged on its own, and one naming a track
+    // this machine does not have is refused as it should be.
+    await this.replayHeldOperations();
+  }
+
+  /** ⛔ Everything that arrived while the project was still on its way. */
+  private async replayHeldOperations(): Promise<void> {
+    const waiting = this.heldOps.splice(0, this.heldOps.length);
+    for (const { from, raw } of waiting) {
+      const refused = await this.events.onOperation?.(from, raw);
+      if (typeof refused === 'string') this.strike(from, refused);
+    }
+  }
+
+  /**
+   * ⛔ **Say that a project is expected**, so operations queue rather than fail.
+   *
+   * ⚠ Called by the joiner's half the moment it pastes a code — before the link
+   * has even opened — because an operation can arrive the instant it does.
+   */
+  expectProject(from: PeerId): void {
+    this.awaitingProject = from;
   }
 
   /**
@@ -298,6 +608,25 @@ export class Room {
    */
   private async greetOne(peer: PeerId): Promise<void> {
     await this.sayTo(peer, 'hello', this.handle);
+    // ⛔⛔ **AND THE PACK DIGESTS** — TASK-106C. ▶ Found by review: `sayPacks`
+    // lived only in `admit`, which is the *pasted* path, so peers introduced by
+    // the relay — the whole point of "one paste per joiner" — never compared
+    // packs with anybody but the host.
+    await this.sayPacks(peer);
+  }
+
+  /**
+   * ⛔⛔ **THE SECOND ROUND OF PACK DIGESTS** — TASK-106C.
+   *
+   * ⚠ **Without it the badge can never say "the same".** The first round carries
+   * cheap digests only; a verdict needs the byte-for-byte digest from *both*
+   * sides, so a peer that has just computed its own sends them back.
+   *
+   * ▶ It terminates because a machine only answers prints that told it something
+   * it did not already have.
+   */
+  async tellPacks(peer: PeerId, digests: string): Promise<void> {
+    await this.sayTo(peer, 'packs', digests);
   }
 
   /** ⛔ Say something to one peer. */
@@ -406,7 +735,27 @@ export class Room {
         this.events.onChat?.({ from: envelope.from, text: envelope.body, at: Date.now() });
         break;
 
+      case 'snapshot':
+        await this.takeProjectPiece(envelope.from, envelope.body);
+        break;
+
+      case 'packs': {
+        const refused = await this.events.onPacks?.(envelope.from, envelope.body);
+        if (typeof refused === 'string') this.strike(envelope.from, refused);
+        break;
+      }
+
       case 'op': {
+        // ⛔⛔ **HELD WHILE THE PROJECT IS STILL ARRIVING** — TASK-106A. A joiner
+        // has no arrangement yet, so every operation would name a track that is
+        // not there.
+        if (this.awaitingProject !== null) {
+          // ⚠ Bounded: the oldest go rather than the queue growing. See
+          // `MAX_HELD_OPERATIONS`.
+          if (this.heldOps.length >= MAX_HELD_OPERATIONS) this.heldOps.shift();
+          this.heldOps.push({ from: envelope.from, raw: envelope.body });
+          break;
+        }
         // ⛔ **The answer comes back to the same counter the envelope layer
         // uses**, so three refusals of any kind disconnects a peer — see
         // `onOperation`.
@@ -527,6 +876,16 @@ export class Room {
 
   /** Close a peer out. ⚠ Idempotent: a `bye` and a dead channel both land here. */
   forget(peer: PeerId): void {
+    // ⛔⛔ **A PEER THAT LEAVES TAKES ITS HALF-TRANSFER WITH IT** — found by
+    // review. 300 of 336 pieces of a 60 MB project stayed pinned for the life of
+    // the session, and operations held from that peer were replayed later as
+    // though it were still in the room.
+    if (this.assembling?.from === peer) this.assembling = null;
+    if (this.awaitingProject === peer) this.awaitingProject = null;
+    for (let at = this.heldOps.length - 1; at >= 0; at -= 1) {
+      if (this.heldOps[at]?.from === peer) this.heldOps.splice(at, 1);
+    }
+
     const at = this.held.indexOf(peer);
     if (at >= 0) this.held.splice(at, 1);
     this.handles.delete(peer);
@@ -583,6 +942,26 @@ export async function writeThroughSidecar(
   // the four call sites wrote `typeof wire === 'string'` to work around it.
   if (answer.error !== undefined || answer.value === undefined) return null;
   return answer.value;
+}
+
+/**
+ * ⚠ **`n` fields where the last one is the rest** — the shape `splitn` has in
+ * Rust, and the shape `String.split` does **not**: that would cut a project's
+ * JSON at every newline it happens to contain.
+ *
+ * Returns `null` when there are fewer than `n` fields.
+ */
+function splitAtMost(text: string, n: number): string[] | null {
+  const parts: string[] = [];
+  let at = 0;
+  for (let field = 0; field < n - 1; field += 1) {
+    const next = text.indexOf('\n', at);
+    if (next < 0) return null;
+    parts.push(text.slice(at, next));
+    at = next + 1;
+  }
+  parts.push(text.slice(at));
+  return parts;
 }
 
 /**

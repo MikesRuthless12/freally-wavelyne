@@ -78,6 +78,23 @@ pub struct OperationLog {
 }
 
 impl OperationLog {
+    /// ⛔⛔ **THIS LOG AS IT IS ALLOWED TO LEAVE THE MACHINE** — TASK-106B.
+    ///
+    /// ⚠ **The log is the half of the snapshot that is easy to forget.** A
+    /// project's `audioSources` map is the obvious place a sample's path lives;
+    /// the `add_audio_source` operation that PUT it there holds a second copy,
+    /// and a room sends the whole log so that per-author undo still works on the
+    /// far side. ▶ Found by `a_room_never_sends_a_sample` on its first run,
+    /// after the map had already been stripped.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            author: self.author,
+            clock: self.clock,
+            operations: self.operations.iter().map(Operation::shared).collect(),
+        }
+    }
+
     /// An empty log belonging to one author.
     #[must_use]
     pub fn new(author: AuthorId) -> Self {

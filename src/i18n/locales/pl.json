@@ -837,6 +837,12 @@
     "noMatch": "Nic tutaj nie pasuje do „{{filter}}”.",
     "none": "Nie wybrano folderu. Wybierz jeden, aby przeglądać swoje sample.",
     "nothingHere": "Brak plików dźwiękowych w tym folderze.",
+    "pack": {
+      "alone": "tylko twój",
+      "differs": "inna wersja",
+      "probably": "sprawdzanie…",
+      "same": "też w pokoju"
+    },
     "pick": "Wybierz folder",
     "pickWhy": "Wybierz folder z samplami do przeglądania.",
     "removeHow": "Kliknij folder prawym przyciskiem lub naciśnij Delete, aby przestać go przeglądać.",
@@ -1127,6 +1133,10 @@
     "leave": "Opuść pokój",
     "make": "Utwórz kod pokoju",
     "members": "W pokoju",
+    "needsDifferent": "masz inną wersję",
+    "needsMore": "i {{more}} więcej",
+    "needsSamples": "Sample, których potrzebujesz",
+    "needsWhy": "Ronin nigdy nie przesyła sampli między komputerami. Zdobądź je od osoby, z którą pracujesz, albo tam, gdzie kupiłeś pakiet — potem zagrają automatycznie.",
     "password": "Traktuj to jak hasło. Zawiera publiczny adres twojego komputera.",
     "preparing": "Przygotowywanie kodu…",
     "preparingWhy": "Twoja sieć wciąż odpowiada. Kod utworzony wcześniej nie zdoła się połączyć.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Ten kod nie nadawał się do użycia w tej wersji.",
       "gathering": "Twoja sieć nie odpowiedziała na czas, więc kod nie powstał. Zapora lub sieć firmowa może to blokować.",
       "noOffer": "Twoja sieć odpowiedziała, ale nie dała nic, co można umieścić w kodzie.",
-      "noWebrtc": "Ta kompilacja nie otwiera połączeń peer, więc kod pokoju nie może powstać."
+      "noWebrtc": "Ta kompilacja nie otwiera połączeń peer, więc kod pokoju nie może powstać.",
+      "projectFailed": "Projekt dotarł, ale nie udało się go otworzyć na tym komputerze. Poproś o ponowne wysłanie."
     },
+    "receivingProject": "Odbieranie projektu z pokoju… twoja obecna aranżacja zostanie zastąpiona.",
     "retry": "Spróbuj ponownie",
     "sendItOn": "Wyślij to jednej osobie. Dla następnej utwórz kolejny.",
     "servers": "Zostanie użyty: {{servers}}",

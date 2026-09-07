@@ -120,6 +120,7 @@ fn fixture() -> Fixture {
         frames: 480_000,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let samples_id = samples.id;
     commit(&mut project, ops::add_audio_source(samples), 4);
@@ -543,6 +544,7 @@ fn a_dropped_file_is_one_operation_and_one_undo_press() {
         frames: 96_000,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let source_id = source.id;
     let before = f.project.clip_count();

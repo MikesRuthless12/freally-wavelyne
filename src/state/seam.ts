@@ -38,7 +38,7 @@ import type { RecoveryOffer } from '../bindings/RecoveryOffer';
 import type { Admitted } from '../bindings/Admitted';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackendResult } from '../lib/backend';
-import { pumpOutbox, whenPeerEdits } from './room';
+import { pumpOutbox, whenPeerEdits, whenProjectArrives } from './room';
 import type { SnapMode } from '../lib/bars';
 
 // ── The project ─────────────────────────────────────────────────────────────
@@ -269,6 +269,17 @@ export function absorb(state: SeamState | undefined, local = true): void {
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
   useArrangement.setState({ view: state.arrangement, problem: undefined });
 }
+
+/**
+ * ⛔⛔ **A PROJECT ARRIVED FROM A PEER, AND THE WHOLE WINDOW REDRAWS** —
+ * TASK-106A.
+ *
+ * ⚠ **`local: false`**, like an inbound operation: nothing of this machine's is
+ * waiting to go out, so the outbox must not be pumped for it.
+ */
+whenProjectArrives((state) => {
+  absorb(state, false);
+});
 
 /**
  * ⛔⛔ **A PEER'S OPERATION, APPLIED** — TASK-106.

@@ -521,7 +521,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // re-exports as `RoomProblem`. ⛔ `badSdp` is TASK-102's: a *joiner* can be
   // handed a code that is well formed and carries something that is not an
   // offer, which is a failure the host's half could not have.
-  'room.problem': ['gathering', 'noOffer', 'noWebrtc', 'badSdp'],
+  'room.problem': ['gathering', 'noOffer', 'noWebrtc', 'badSdp', 'projectFailed'],
   // ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09. `RoomPanel` draws
   // `` t(`room.cause.${diagnosis.cause}`) `` where the cause crosses the pipe
   // from `ronin_link::diagnose::Cause`. ▶ A seventh cause added in Rust would
@@ -581,6 +581,15 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // member a reader skims past, and it is also in `PRESERVED` — so without
   // this entry it would be unchecked from both directions at once.
   'export.write': ['master', 'stems', 'midi'],
+  // ⛔⛔ **THE SAMPLE PACK BADGE** — TASK-106C. `Browser` builds
+  // `` t(`folders.pack.${verdict}`) `` from a verdict the BACKEND computed, so a
+  // missing member is the literal string `folders.pack.differs` sitting beside a
+  // folder name.
+  //
+  // ⚠ **All four, and `probably` is the one worth naming**: it is the state a
+  // reader skims past as "not a real answer", and it is the one a producer sees
+  // first — the byte-for-byte pass has not finished yet.
+  'folders.pack': ['same', 'probably', 'differs', 'alone'],
   // ⛔ **Every stock device's control label** — `DevicePanel` builds
   // `` t(`controlLabels.${param.labelKey}`) `` from a key the BACKEND computed,
   // so a typo here is a panel reading `controlLabels.lowMidRatioUp` in the

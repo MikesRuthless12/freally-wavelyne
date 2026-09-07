@@ -514,6 +514,10 @@ pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
                     frames: peaks.frames,
                     peaks_chunk: None,
                     sha256,
+                    // ⚠ Derived on the way OUT, by `AudioSource::shared` — the
+                    // path is still here and still true on this machine, and it
+                    // is the only place the pack's name can be read from.
+                    need: None,
                 }),
                 seconds,
             })
@@ -670,6 +674,7 @@ mod tests {
                 frames: (seconds * 48_000.0) as u64,
                 peaks_chunk: None,
                 sha256: [0; 32],
+                need: None,
             }),
             seconds,
         }

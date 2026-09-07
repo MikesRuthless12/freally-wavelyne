@@ -275,6 +275,80 @@ pub(crate) fn local_file(path: &Path) -> Result<(), PeakError> {
     Ok(())
 }
 
+/// ⛔ **The extensions [`scan`] can actually decode.**
+///
+/// ⚠ **What the decoder handles, not what a producer owns**, and it lives here
+/// because this is the one module that knows. ▶ `pack.rs`'s first draft listed
+/// six formats a producer might have; `scan` refuses everything that is not
+/// RIFF/WAVE, so a single `.mp3` in a pack made the whole fingerprint fail and
+/// the badge stick on *"checking…"* for ever.
+pub const DECODES: [&str; 2] = ["wav", "wave"];
+
+/// ⛔⛔ **THE CONTENT HASH ALONE, WITHOUT DECODING A SINGLE SAMPLE.**
+///
+/// ⚠ **Byte-for-byte identical to [`Peaks::sha256`]**, and gated to stay that
+/// way — it is the same SHA over the same frame-aligned reads of the same data
+/// chunk. What it skips is everything [`scan`] does *around* that: the per-sample
+/// float decode, the channel mix, the `is_finite` checks and two peak arrays of
+/// up to four megabytes each, all of which a caller that only wants the hash
+/// throws away.
+///
+/// ▶ It exists for TASK-106B/106C, where hashing is the whole job: a pack's
+/// fingerprint reads every file in a folder, and `relink` hashes up to
+/// `MAX_HASHED` candidates per missing sample. Decoding all of that to discard it
+/// was roughly an order of magnitude more work than the question needed.
+///
+/// # Errors
+/// The same refusals [`scan`] makes — it is not a WAVE, or not one this build
+/// reads.
+pub fn data_sha256(path: impl AsRef<Path>) -> Result<Option<[u8; 32]>, PeakError> {
+    let path = path.as_ref();
+    // ⛔ The same gate `scan` opens with, for the same reason: one of the callers
+    // is handed a path out of a `.ronin` file.
+    local_file(path)?;
+    let file = File::open(path)?;
+    let length = file.metadata()?.len();
+    let mut reader = BufReader::new(file);
+    let spec = read_header(&mut reader, length)?;
+    reader.seek(SeekFrom::Start(spec.data_at))?;
+
+    let bytes_per_sample = match spec.format {
+        Format::Pcm16 => 2_u64,
+        Format::Pcm24 => 3,
+        Format::Float32 => 4,
+    };
+    let bytes_per_frame = bytes_per_sample * u64::from(spec.channels.max(1));
+    // ⚠ The same clamp `scan` applies, and for the same reason: `channels` comes
+    // out of the file's `fmt ` chunk and 65 535 of them would size an allocation
+    // from an untrusted header.
+    let frame_bytes = (bytes_per_frame as usize).clamp(1, MAX_FRAME_BYTES);
+    let mut buffer = vec![0_u8; SCAN_FRAMES * frame_bytes];
+
+    let mut remaining = spec.data_bytes;
+    let mut hasher = Sha256::new();
+    while remaining > 0 {
+        let wanted = remaining.min(buffer.len() as u64) as usize;
+        // ⚠ Frame-aligned exactly as `scan` aligns it, or the two would hash
+        // different byte counts on a file whose data chunk ends mid-frame.
+        let wanted = wanted - (wanted % bytes_per_frame as usize);
+        if wanted == 0 {
+            break;
+        }
+        let slice = &mut buffer[..wanted];
+        match reader.read_exact(slice) {
+            Ok(()) => {}
+            // ⛔ A truncated file has no hash, the same answer `scan` gives —
+            // hashing a fragment would say two different files are the same.
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
+            Err(error) => return Err(error.into()),
+        }
+        remaining -= wanted as u64;
+        hasher.update(&*slice);
+    }
+
+    Ok(Some(hasher.finalize().into()))
+}
+
 /// ⛔ **Reads a `.wav` and computes its drawn shape.**
 ///
 /// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
@@ -863,5 +937,41 @@ mod tests {
         write_wav(&path, 1, 48_000, &[0.5_f32; 64]);
         let peaks = scan(&path).expect("a local file is exactly what this is for");
         assert!(!peaks.high.is_empty());
+    }
+
+    /// ⛔⛔ **THE FAST PATH AND THE SLOW PATH MUST AGREE, EXACTLY.**
+    ///
+    /// ⚠ **This is the whole licence for `data_sha256` to exist.** A pack's
+    /// badge compares its hash against another machine's, and `relink` decides
+    /// whether a producer owns a sample by it — so a fast path that differed from
+    /// `scan` by one byte would tell two people who own the same pack that they
+    /// do not, and there would be nothing on screen to suggest why.
+    #[test]
+    fn the_hash_only_path_matches_the_decoding_one() {
+        let dir = std::env::temp_dir().join("ronin-hash-parity");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        // ⚠ Several shapes, because the frame alignment is where the two could
+        // diverge: mono and stereo, an odd frame count, and an empty one.
+        let cases: [(&str, u16, Vec<f32>); 4] = [
+            ("mono.wav", 1, vec![0.5, -0.5, 0.25]),
+            ("stereo.wav", 2, vec![0.1, 0.2, 0.3, 0.4, 0.5, 0.6]),
+            ("odd.wav", 2, vec![0.9; 7]),
+            ("empty.wav", 1, Vec::new()),
+        ];
+        for (name, channels, samples) in cases {
+            let path = dir.join(name);
+            write_wav(&path, channels, 44_100, &samples);
+
+            let slow = scan(&path).unwrap().sha256;
+            let fast = data_sha256(&path).unwrap();
+
+            assert_eq!(
+                fast.map(|hash| hash.to_vec()).unwrap_or_default(),
+                slow,
+                "⛔⛔ `data_sha256` disagreed with `scan` on {name}. Two producers                  who own the same pack would be told they do not."
+            );
+        }
     }
 }

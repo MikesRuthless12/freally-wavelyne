@@ -121,6 +121,31 @@ pub fn write(
     serde_json::to_vec(&value).unwrap_or_default()
 }
 
+/// ⛔⛔ **THE ONLY BYTES ALLOWED ONTO A WIRE** — TASK-106B.
+///
+/// ⛔⛔ **`write` IS NOT SAFE TO SEND, AND THAT WAS NOT OBVIOUS.** The licence
+/// boundary is enforced over the typed [`Project`] by `Project::shared`, but the
+/// bytes `write` actually produces are that struct **merged with
+/// `unknown_keys`** — arbitrary unrecognised JSON that no stripping has ever
+/// looked at. ▶ Found by review: the boundary held over the model and the
+/// untyped passthrough rode out beside it.
+///
+/// ⚠ **Unknown keys are dropped here rather than stripped**, and the two cases
+/// are genuinely different:
+///
+/// - **Saving a file you own** keeps them, because FR-010 is a promise that a
+///   project written by a newer Ronin round-trips through this one without
+///   losing anything. That is [`write`].
+/// - **Handing bytes to a stranger** keeps nothing it cannot account for. A key
+///   this build does not understand cannot be checked for a path, a sample or
+///   anything else, and relaying a *peer's* unknown keys — which `adopt_snapshot`
+///   would otherwise store, write to disk and re-send — turns every machine in
+///   the room into a carrier for content none of them can read.
+#[must_use]
+pub fn write_shared(project: &Project) -> Vec<u8> {
+    write(&project.shared(), &serde_json::Map::new())
+}
+
 /// Reads a manifest chunk.
 ///
 /// ⛔ **The version is checked before the project is parsed**, so a newer file

@@ -623,6 +623,79 @@ pub struct Edit {
     pub after: Value,
 }
 
+impl Value {
+    /// ⛔⛔ **THIS VALUE AS IT IS ALLOWED TO LEAVE THE MACHINE** — TASK-106B.
+    ///
+    /// ⚠ **Only one variant carries anything a room must not send**, and it is
+    /// the one that names a file on this disk. Everything else is project
+    /// content: notes, ticks, gains, names a producer typed.
+    ///
+    /// ⛔ Written as an exhaustive match on purpose — a new variant that holds
+    /// a path will not compile until somebody has decided what it does here.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        match self {
+            Self::AudioSource(source) => Self::AudioSource(Box::new(source.shared())),
+            // ⛔⛔ **THESE TWO CARRY SOMEBODY ELSE'S BYTES TOO**, and the first
+            // draft of this match swept them into the arm below with `Bool` and
+            // `Int`. ▶ A hosted plugin's state blob is opaque, routinely
+            // megabytes, and for a sampler routinely holds absolute sample paths.
+            Self::Chain(chain) => Self::Chain(Box::new(chain.shared())),
+            Self::Track(track) => Self::Track(Box::new(track.shared())),
+            Self::Absent
+            | Self::Bool(_)
+            | Self::Int(_)
+            | Self::Real(_)
+            | Self::Text(_)
+            | Self::Ticks(_)
+            | Self::Clip(_)
+            | Self::Note(_)
+            | Self::CcLane(_)
+            | Self::DrumLane(_)
+            | Self::Comp(_)
+            | Self::Kata(_)
+            | Self::Branch(_)
+            | Self::Automation(_)
+            | Self::MidiSource(_)
+            | Self::TrackOrder(_)
+            | Self::TempoMap(_)
+            | Self::TimeSigMap(_)
+            | Self::Markers(_)
+            | Self::Settings(_) => self.clone(),
+        }
+    }
+}
+
+impl Operation {
+    /// ⛔⛔ **THIS OPERATION AS IT IS ALLOWED TO LEAVE THE MACHINE** —
+    /// TASK-106B, and it is needed in **two** places, which is why it lives here
+    /// rather than at either of them.
+    ///
+    /// 1. The snapshot a joiner adopts carries the whole log, and an
+    ///    `add_audio_source` in it holds the source **with its path**.
+    /// 2. ⛔ **Every operation broadcast live carries one too.** A producer who
+    ///    drags a sample onto a track while a room is open sends that gesture to
+    ///    everybody, and the gesture *is* the source.
+    ///
+    /// ⚠ Both halves of an edit are stripped. `before` is what was there, and
+    /// on a *replace* that is somebody's other sample.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            edits: self
+                .edits
+                .iter()
+                .map(|edit| Edit {
+                    target: edit.target,
+                    before: edit.before.shared(),
+                    after: edit.after.shared(),
+                })
+                .collect(),
+            ..self.clone()
+        }
+    }
+}
+
 impl Edit {
     /// A change at one target.
     #[must_use]

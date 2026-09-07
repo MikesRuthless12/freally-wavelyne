@@ -143,6 +143,7 @@ fn an_audio_clip_on_the_disk_becomes_a_pattern_beside_it() {
         frames: peaks.frames,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let gesture = ops::import_audio(source, audio_track, 0, PPQ * 4, "Phrase");
     let clip = clip_in(&gesture);
@@ -275,6 +276,7 @@ fn a_pattern_becomes_a_take_beside_it() {
         frames: peaks.frames,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let gesture = match ronin_project::convert::midi_to_audio(
         &project,

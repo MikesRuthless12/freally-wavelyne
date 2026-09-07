@@ -74,3 +74,33 @@
   color: var(--color-text);
   font-size: var(--text-small);
 }
+
+/* ── The pack badge ───────────────────────────────────────────────────────
+   ⛔⛔ TASK-106C. ▶ Owner, 2026-09-07: "put a symbol next to the sample packs
+   that both of them own that are the same". ⚠ Drawn only while a room is open
+   — outside one it would be answering a question nobody asked. ⛔ It marks and
+   never moves: a match says the bytes are the same and nothing about how either
+   person came by them. */
+.ronin-browser-pack {
+  border-radius: var(--radius-control);
+  flex: none;
+  font-size: var(--text-micro);
+  padding: 0 var(--space-1);
+  white-space: nowrap;
+}
+
+/* ⚠ **A word, not only a colour** — the same rule `.ronin-browser-unavailable`
+   follows two rows up, and for the same reason. */
+.ronin-browser-pack[data-verdict='same'] {
+  background: var(--color-surface-2);
+  color: var(--color-primary);
+}
+
+.ronin-browser-pack[data-verdict='probably'],
+.ronin-browser-pack[data-verdict='alone'] {
+  color: var(--color-text-3);
+}
+
+.ronin-browser-pack[data-verdict='differs'] {
+  color: var(--color-warning);
+}

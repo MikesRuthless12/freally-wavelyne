@@ -53,6 +53,7 @@ import {
   takeAnswer,
   useRoom,
 } from '../../state/room';
+import { Needed } from './Needed';
 import { Roster } from './Roster';
 import { Chat } from './Chat';
 
@@ -125,6 +126,8 @@ export function RoomPanel() {
   const [pasted, setPasted] = useState('');
   const [theirAnswer, setTheirAnswer] = useState('');
   const answerTaken = useRoom((state) => state.answerTaken);
+  const waitingForProject = useRoom((state) => state.waitingForProject);
+  const wanted = useRoom((state) => state.wanted);
 
   // ⚠ Emptied only when the answer was actually taken — see `answerTaken`.
   useEffect(() => {
@@ -335,7 +338,26 @@ export function RoomPanel() {
         </p>
       ) : null}
 
+      {/*
+        ⛔⛔ **A JOINER IS TOLD THEIR ARRANGEMENT IS ABOUT TO BE REPLACED** —
+        TASK-106A. ⚠ Watching your own window change with no explanation is
+        worse than waiting for it, and the transfer is a second or two.
+      */}
+      {waitingForProject ? (
+        <p className="ronin-room-status" data-testid="room-waiting-project" role="status">
+          {t('room.receivingProject')}
+        </p>
+      ) : null}
+
       {/* ── Who is here, and what they are saying ────────────────────────── */}
+      {/*
+        ⛔⛔ **WHAT THIS PROJECT NEEDS AND THIS MACHINE HAS NOT GOT** — TASK-106B.
+        ⚠ A room sends the reference to a sample and never the sample, so this
+        list is what stands between the rule and a producer staring at silent
+        clips wondering what broke.
+      */}
+      <Needed wanted={wanted} />
+
       {members.length > 0 ? <Roster members={members} /> : null}
       {inRoom ? (
         <>

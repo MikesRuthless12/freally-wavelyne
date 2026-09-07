@@ -183,6 +183,76 @@ impl MidiSource {
     }
 }
 
+/// ⛔⛔ **WHAT YOU MUST ALREADY OWN TO HEAR A SAMPLE.**
+///
+/// ⛔⛔ **Ronin is not a way to move sample packs between machines, and this
+/// type is the reason it cannot become one by accident** — owner's rule,
+/// 2026-09-07. A room carries the *reference* to a sample and never the sample:
+/// a guest who does not own the pack gets a clip that draws as missing **with a
+/// name**, and obtains the pack the way they would have anyway — from the host
+/// by any other means, or by buying it. ▶ Every third-party pack's licence is
+/// between the producer and whoever sold it to them; nothing this program does
+/// should put a producer on the wrong side of one.
+///
+/// ⚠ **It is deliberately not a path.** A path is the machine's own business —
+/// it carries a user's name and the shape of their disk — and it is also
+/// useless on the far side, where the same pack sits somewhere else entirely.
+/// What travels is the two names a human needs to go and find the thing, and
+/// [`AudioSource::sha256`] settles whether what they found is the same audio.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Need {
+    /// The folder the sample sat in, as the machine that had it named it —
+    /// usually the pack. `None` when it sat at the root of a search place.
+    pub pack: Option<String>,
+    /// The file's own name, with its extension.
+    pub file: String,
+}
+
+impl Need {
+    /// Reads the two names out of a path, keeping **only** the last two
+    /// segments.
+    ///
+    /// ⚠ Splits on both separators regardless of platform: a project written on
+    /// Windows is opened on Linux, and the far side must still be able to say
+    /// what is missing.
+    #[must_use]
+    pub fn of(path: &str) -> Option<Self> {
+        let mut parts = path
+            .split(['/', '\\'])
+            .filter(|s| !s.is_empty() && *s != "." && *s != "..");
+        let mut last = None;
+        let mut before = None;
+        for part in &mut parts {
+            before = last;
+            last = Some(part);
+        }
+        let file = last?;
+        // ⚠ A drive or a share root is not a pack.
+        //
+        // ⛔ **A UNC prefix does NOT contain a colon**, and the first draft's
+        // comment claimed it did. Found by review: a sample at a network share's
+        // root gave `pack: Some("<share>")`, so an internal share name crossed the
+        // wire under a type whose whole promise is that it carries no route to
+        // anywhere. ▶ A UNC path is recognised by its leading double separator,
+        // and its first two segments are the host and the share — never a pack.
+        let unc = matches!(path.get(..2), Some("//") | Some(r"\\"));
+        let depth = path
+            .split(['/', '\\'])
+            .filter(|part| !part.is_empty())
+            .count();
+        let share_root = unc && depth <= 3;
+        let pack = before
+            .filter(|p| !p.contains(':') && *p != "~" && !share_root)
+            .map(str::to_owned);
+        Some(Self {
+            pack,
+            file: file.to_owned(),
+        })
+    }
+}
+
 /// A set of samples that audio clips point at.
 ///
 /// ⚠ Shared from the first commit — this half of § 2.4b was never in doubt.
@@ -219,6 +289,49 @@ pub struct AudioSource {
     /// audio, and what makes an embedded source de-duplicable.
     #[ts(type = "number[]")]
     pub sha256: [u8; 32],
+    /// ⛔⛔ **What somebody without this file has to go and get** — see [`Need`].
+    ///
+    /// ⚠ `None` on a source that was born here (a recording, a bounce): there is
+    /// nothing to obtain. It is filled in by [`Self::shared`] on the way out of
+    /// this machine, and it is what the far side reads to name a missing clip.
+    #[serde(default)]
+    pub need: Option<Need>,
+}
+
+impl AudioSource {
+    /// ⛔⛔ **THIS SOURCE AS IT IS ALLOWED TO LEAVE THE MACHINE.**
+    ///
+    /// Three things come off, and each one is a way audio or a private detail
+    /// would otherwise cross:
+    ///
+    /// - **`path`** — the absolute path, which names a user and their disk, and
+    ///   which would not resolve on the far side anyway. ⛔ It is replaced by a
+    ///   [`Need`], never by a relative path: a relative path is something the
+    ///   far side would *try*, and `..` in one is a file read this program
+    ///   never agreed to.
+    /// - **`embedded`** — the samples of an embedded source live in a chunk of
+    ///   the `.ronin`, and **no chunk travels**. Left `true` it would promise
+    ///   audio that is not coming.
+    /// - **`peaks_chunk`** — the drawn waveform is a chunk too, so its index
+    ///   would point into a container the far side does not have.
+    ///
+    /// ⚠ `sha256` stays, and it is the whole mechanism: it is how the far side
+    /// tells *their* copy of the same pack from a different take with the same
+    /// name, without a byte of either being sent.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        let need = self
+            .need
+            .clone()
+            .or_else(|| self.path.as_deref().and_then(Need::of));
+        Self {
+            path: None,
+            embedded: false,
+            peaks_chunk: None,
+            need,
+            ..self.clone()
+        }
+    }
 }
 
 #[cfg(test)]

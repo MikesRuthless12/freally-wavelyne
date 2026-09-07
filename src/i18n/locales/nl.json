@@ -837,6 +837,12 @@
     "noMatch": "Hier komt niets overeen met “{{filter}}”.",
     "none": "Nog geen map gekozen. Kies er een om je samples te doorbladeren.",
     "nothingHere": "Geen audiobestanden in deze map.",
+    "pack": {
+      "alone": "alleen van jou",
+      "differs": "andere versie",
+      "probably": "controleren…",
+      "same": "ook in de ruimte"
+    },
     "pick": "Map kiezen",
     "pickWhy": "Kies een map met samples om door te bladeren.",
     "removeHow": "Rechtsklik op een map, of druk op Delete, om hem niet meer te doorbladeren.",
@@ -1127,6 +1133,10 @@
     "leave": "Ruimte verlaten",
     "make": "Maak een ruimtecode",
     "members": "In de ruimte",
+    "needsDifferent": "je hebt een andere versie",
+    "needsMore": "en nog {{more}}",
+    "needsSamples": "Samples die je nodig hebt",
+    "needsWhy": "Ronin stuurt nooit samples tussen computers. Haal ze op bij degene met wie je werkt, of waar je de pack hebt gekocht — daarna spelen ze vanzelf af.",
     "password": "Behandel dit als een wachtwoord. Het bevat het openbare adres van je computer.",
     "preparing": "Je code wordt voorbereid…",
     "preparingWhy": "Je netwerk antwoordt nog. Een code die eerder ontstaat, kan geen verbinding maken.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Die code was er geen die deze build kon gebruiken.",
       "gathering": "Je netwerk antwoordde niet op tijd, dus er is geen code gemaakt. Een firewall of bedrijfsnetwerk kan dit blokkeren.",
       "noOffer": "Je netwerk antwoordde, maar leverde niets op om in een code te zetten.",
-      "noWebrtc": "Deze build kan geen peerverbindingen openen, dus er kan geen ruimtecode worden gemaakt."
+      "noWebrtc": "Deze build kan geen peerverbindingen openen, dus er kan geen ruimtecode worden gemaakt.",
+      "projectFailed": "Het project kwam aan maar kon op deze computer niet worden geopend. Vraag of ze het opnieuw sturen."
     },
+    "receivingProject": "Het project wordt uit de ruimte ontvangen… je huidige arrangement wordt vervangen.",
     "retry": "Opnieuw proberen",
     "sendItOn": "Stuur dit naar één persoon. Maak een nieuwe voor de volgende.",
     "servers": "Wordt gecontacteerd: {{servers}}",

@@ -50,6 +50,7 @@ fn source(name: &str) -> AudioSource {
         frames: 48_000,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     }
 }
 

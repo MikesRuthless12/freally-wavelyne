@@ -127,6 +127,7 @@ fn session_with(name: &str, write: &dyn Fn(&PathBuf)) -> (Project, ClipId) {
         frames: FRAMES as u64,
         peaks_chunk: None,
         sha256: [0; 32],
+        need: None,
     };
     let source_id = source.id;
     let op = commit(

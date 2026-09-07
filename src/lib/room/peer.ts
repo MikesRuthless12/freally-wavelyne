@@ -174,7 +174,17 @@ export type PeerProblem =
   /** ⚠ The webview has no WebRTC at all — real on a stripped build. */
   | 'noWebrtc'
   /** ⛔ The other side's SDP was not one this build could use. */
-  | 'badSdp';
+  | 'badSdp'
+  /**
+   * ⛔⛔ **A project arrived and this machine could not take it in** — TASK-106A.
+   *
+   * ⚠ **Not the peer's fault, so not their strike.** ▶ Found by review: the
+   * failure used to be reported as acceptance, which cleared the wait, replayed
+   * every held operation against the project that had NOT been replaced, and
+   * disconnected the host on the third refusal — with the panel still saying a
+   * project was arriving.
+   */
+  | 'projectFailed';
 
 /** One end of a link, with its channel, before anybody has said anything on it. */
 export interface Half {

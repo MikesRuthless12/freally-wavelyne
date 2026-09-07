@@ -1165,6 +1165,81 @@ impl Project {
         self.log.reauthor(author);
     }
 
+    /// ⛔⛔ **THIS PROJECT AS IT IS ALLOWED TO LEAVE THE MACHINE.**
+    ///
+    /// ⛔⛔ **Ronin is not a way to move sample packs between machines** —
+    /// owner's rule, 2026-09-07. What a room sends is this, and the difference
+    /// between it and the saved project is the whole licence boundary:
+    ///
+    /// - **No audio.** The manifest never held samples — they live in chunks of
+    ///   the container, and a room sends the manifest alone. Every source is
+    ///   marked so it cannot claim otherwise; see [`AudioSource::shared`].
+    /// - **No paths.** An absolute path names a user and the shape of their
+    ///   disk. It is replaced by the two names a human needs to go and find the
+    ///   pack themselves.
+    ///
+    /// ▶ **A guest who owns the same pack hears the song**, because
+    /// `AudioSource::sha256` matches their own copy wherever it sits. A guest
+    /// who does not gets a clip that draws as missing **and says what it is**,
+    /// and they go and get it the way they would have anyway. ⚠ There is no
+    /// third case, and specifically there is no case where this program hands
+    /// somebody audio they did not already have a licence for.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        let mut copy = self.clone();
+        for source in copy.audio_sources.values_mut() {
+            *source = source.shared();
+        }
+        // ⛔⛔ **AND EVERY TRACK'S DEVICE CHAIN.** ▶ Found by review: a hosted
+        // plugin's opaque state is *"routinely megabytes"* written by somebody
+        // else's code, and a sampler's routinely carries absolute paths to
+        // samples — sometimes the samples. See `Device::shared`.
+        for track in copy.tracks.values_mut() {
+            *track = track.shared();
+        }
+        // ⚠ **And the master chain**, which is a chain that is not on a track and
+        // was therefore missed by the loop above on the first pass.
+        copy.master_chain = copy.master_chain.shared();
+        // ⛔⛔ **AND THE LOG**, which holds a second copy of every source in
+        // the `add_audio_source` operation that put it there. ▶ The gate caught
+        // this on its first run with the map already stripped — see
+        // `OperationLog::shared`.
+        copy.log = copy.log.shared();
+        copy
+    }
+
+    /// ⛔ **What this project needs and has not got**, in the order a producer
+    /// would read them.
+    ///
+    /// ⚠ A source counts as missing when there is nowhere on **this** machine to
+    /// read it from — no path and not embedded. It is the same condition the
+    /// arrangement already draws a clip as missing for; this names it, so the
+    /// producer can go and buy the pack rather than wonder what broke.
+    #[must_use]
+    pub fn missing_audio(&self) -> Vec<&AudioSource> {
+        let mut wanted: Vec<&AudioSource> = self
+            .audio_sources
+            .values()
+            .filter(|source| source.path.is_none() && !source.embedded)
+            .collect();
+        wanted.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.id.cmp(&b.id)));
+        wanted
+    }
+
+    /// ⛔ Points one audio source at a file on **this** machine.
+    ///
+    /// ⚠ On the allowlist in `tests/every_mutation_is_an_op.rs`: where a machine
+    /// reads a sample from is that machine's own business and is not project
+    /// content. Two producers in one room resolve the same source to two
+    /// different paths, and neither is an edit the other should ever see.
+    pub fn relink_audio(&mut self, id: AudioSourceId, path: String) -> bool {
+        let Some(source) = self.audio_sources.get_mut(&id) else {
+            return false;
+        };
+        source.path = Some(path);
+        true
+    }
+
     /// Records an operation in the log without applying it.
     ///
     /// ⚠ **Not project content**, which is why it is on the allowlist in

@@ -23,10 +23,10 @@
 use std::path::{Path, PathBuf};
 
 use ronin_project::history::{History, Step};
-use ronin_project::id::AuthorId;
+use ronin_project::id::{AudioSourceId, AuthorId};
 use ronin_project::io::{self as project_io, RecentProjects};
 use ronin_project::journal::{self, FlushReason, Journal, Recovery};
-use ronin_project::op::{Edit, OpKind, Operation};
+use ronin_project::op::{Edit, OpKind, Operation, Value};
 use ronin_project::project::ApplyError;
 use ronin_project::sync::{Sync, SyncError, Verdict};
 use ronin_project::template::Template;
@@ -139,6 +139,11 @@ pub enum SessionError {
     /// machine's own model saying no.
     #[error(transparent)]
     Sync(#[from] SyncError),
+    /// ⛔ **A peer's project snapshot could not be read** — TASK-106A. ⚠ Also a
+    /// strike: these bytes came from them, through the same reader a `.ronin`
+    /// goes through.
+    #[error(transparent)]
+    Snapshot(#[from] ronin_project::file::ManifestError),
 }
 
 /// ⛔ **The most operations that may wait to go out to a room.**
@@ -185,6 +190,15 @@ pub struct Session {
     /// the overwhelming majority of use. ▶ It is also bounded — see
     /// [`MAX_OUTBOX`].
     outbox: Vec<String>,
+    /// ⛔ What the last adopted project needed, and what was found on this
+    /// machine — TASK-106B. See [`Self::needed`].
+    needed: std::collections::BTreeMap<AudioSourceId, crate::relink::Found>,
+    /// ⛔ **Where this machine may look for a sample** — TASK-106B.
+    ///
+    /// ⚠ **Held rather than read**, so the search uses the same live library the
+    /// browser does (including the folders Ronin ships) instead of its own fresh
+    /// read of the stored document, which knew nothing about them.
+    library: Vec<PathBuf>,
     /// Whether a room is open. See [`Self::outbox`].
     sharing: bool,
     recent: RecentProjects,
@@ -228,6 +242,8 @@ impl Session {
             read_only: false,
             sync: Sync::new(),
             outbox: Vec::new(),
+            needed: std::collections::BTreeMap::new(),
+            library: Vec::new(),
             sharing: false,
             recent: RecentProjects::new(),
             journal_dir,
@@ -381,6 +397,24 @@ impl Session {
         // `Sync::admit` — see there. What must not happen is the echo.
         if mine {
             self.share(operation);
+            return;
+        }
+        // ⛔⛔ **A PEER'S SAMPLE IS LOOKED FOR THE MOMENT IT LANDS** — TASK-106B.
+        //
+        // ▶ Found by review. A sample dragged in mid-session is stripped on the
+        // way out by `Sync::publish`, so it arrives here with no path — and until
+        // this line it was never matched against the receiving producer's own
+        // library, however many copies of the pack they owned. The clip was
+        // silent and the panel never mentioned it.
+        //
+        // ⚠ Cheap in the ordinary case: `relink_missing` returns immediately
+        // unless the project actually has a source with nowhere to read from.
+        if operation
+            .edits
+            .iter()
+            .any(|edit| matches!(edit.after, Value::AudioSource(_)))
+        {
+            self.relink_missing();
         }
     }
 
@@ -596,6 +630,181 @@ impl Session {
         Ok(())
     }
 
+    /// ⛔⛔ **THIS PROJECT, AS BYTES A JOINER CAN BE HANDED** — TASK-106A.
+    ///
+    /// ⚠ **The manifest, not the container.** `file::to_bytes` wraps the
+    /// manifest in the binary chunk envelope a `.ronin` needs on disk; a data
+    /// channel needs none of that, and the manifest is already UTF-8 JSON. ▶ So
+    /// a snapshot travels as text and needs no base64 — which would have cost a
+    /// third of the size of every project ever sent.
+    ///
+    /// ⚠ **`unknown_keys` goes too.** FR-010: a field this build does not
+    /// understand must survive, and a joiner who dropped them would hand them
+    /// back missing the next time they saved.
+    #[must_use]
+    pub fn snapshot(&self) -> Vec<u8> {
+        // ⛔⛔ **`shared()`, NEVER the project itself** — TASK-106B, owner's
+        // rule of 2026-09-07: *this is not a sample pack trading app*. That call
+        // is the licence boundary. It takes the absolute paths off (a path names
+        // a user and their disk, and would not resolve over there anyway) and
+        // marks every source as carrying no audio, because no chunk travels —
+        // only this JSON does. What survives is `sha256`, which is how a guest
+        // who OWNS the same pack resolves it to their own copy, and a `Need`,
+        // which is how a guest who does not is told what to go and buy.
+        ronin_project::file::manifest::write_shared(&self.project)
+    }
+
+    /// ⛔⛔ **TAKE A PROJECT FROM A PEER** — TASK-106A, and it is what makes the
+    /// room mean anything.
+    ///
+    /// ▶ Until this existed, two producers who each pressed *New Project* were
+    /// editing two arrangements that merely looked alike: a template mints fresh
+    /// ids per open, so an operation naming a track id from one meant nothing in
+    /// the other, and **every** operation from a joiner failed `NoSuchTarget`.
+    ///
+    /// ⛔ **The bytes are a stranger's, and they go through the SAME reader a
+    /// `.ronin` does** — `manifest::read`, which refuses a newer schema by name
+    /// and keeps every key it does not understand. There is no second parser.
+    ///
+    /// ⚠ **It is NOT [`Self::adopt`].** A received project has no path on this
+    /// machine and has never been saved here, so it takes no `path`, touches no
+    /// recent list, and is **dirty from the first moment** — a producer who
+    /// closes the window must be asked, because there is no file to fall back
+    /// on.
+    ///
+    /// # Errors
+    /// [`SessionError::Snapshot`] when the bytes are not a project this build
+    /// can read. ⚠ A **strike** against the peer that sent them.
+    pub fn adopt_snapshot(&mut self, bytes: &[u8]) -> Result<(), SessionError> {
+        let opened = ronin_project::file::manifest::read(bytes)?;
+
+        // ⛔⛔ **STRIPPED ON THE WAY IN TOO, AND THAT WAS MISSING** — found by the
+        // security review. The boundary was enforced outbound only, so the
+        // comment below claiming *"the project that just arrived carries no paths
+        // at all"* was an assumption about an honest sender.
+        //
+        // ⛔⛔ **A peer chose which of YOUR files your machine opens.** Nothing
+        // strips `path` in `manifest::read`, so a hostile snapshot could name
+        // `…/Music/unreleased.wav`: `missing_audio` skips a source that has a
+        // path, so `relink` never looks at it and `room_needs` never mentions it,
+        // and the moment the arrangement draws, `arrangement_peaks` reads that
+        // file and playback renders it into the producer's own bounce.
+        //
+        // ⚠ `shared()` is exactly the right transform in both directions — it
+        // clears `path`, `embedded` and `peaks_chunk`, derives the `Need`, and
+        // drops a stranger's opaque plugin blobs. ▶ It makes `relink` the ONLY
+        // thing that can put a path on an adopted project.
+        self.project = opened.project.shared();
+        // ⛔⛔ **A PEER'S UNKNOWN KEYS ARE DROPPED, NOT KEPT** — TASK-106B, found
+        // by review. Keeping them would write a stranger's unrecognised JSON into
+        // this producer's `.ronin` on the next save and re-send it to everybody
+        // else in the room. ⚠ FR-010's round-trip promise is about a FILE the
+        // producer chose to open, not about relaying bytes nobody can read.
+        self.unknown_keys = serde_json::Map::new();
+        // ⛔ **The person at this machine is the person at this machine** — the
+        // same rule `adopt` carries, and for the same reason: the snapshot
+        // arrives authored by the peer who sent it, and without this every
+        // operation committed here afterwards would be attributed to them and
+        // `Ctrl+Z` would find nothing.
+        self.project.reauthor(self.author);
+        self.history = History::from_log(self.project.log().operations());
+        // ⚠ Everything derived from whatever was open before goes with it.
+        self.sync = Sync::new();
+        self.outbox.clear();
+        if self.sharing {
+            // ⚠ The table is rebuilt from the log that just arrived, so a peer's
+            // older edit cannot overwrite something already in it.
+            for operation in self.project.log().operations() {
+                self.sync.wrote(operation);
+            }
+        }
+        // ⛔⛔ **POINT EVERY SAMPLE AT THIS MACHINE'S OWN COPY** — TASK-106B, and
+        // it is the half of the owner's rule that makes the other half livable.
+        //
+        // ▶ The project that just arrived carries **no paths at all** — a room
+        // sends the reference to a sound and never the sound, so every audio
+        // source in it reads as missing. A producer who owns the same packs
+        // should not have to find anything: this matches each one against their
+        // own library by content hash and links it to *their* file, wherever
+        // they keep it and whatever they renamed the folder to.
+        //
+        // ⚠ **Here rather than at the command**, so no caller can forget it and
+        // leave a joiner staring at an arrangement of silent clips. The command
+        // is `async`, so the walk is not on the thread the interface waits on.
+        //
+        // ⚠ What it does not find stays missing **and named** — see
+        // `Project::missing_audio` — which is what a producer reads to know
+        // which pack to go and buy.
+        self.relink_missing();
+
+        // ⛔ **No path, and never saved.** See the note above.
+        self.path = None;
+        self.saved_at = None;
+        self.read_only = matches!(opened.openness, ronin_project::file::Openness::ReadOnly);
+        self.attach_journal();
+        Ok(())
+    }
+
+    /// ⛔ **Tells this session where samples may be looked for.**
+    ///
+    /// ⚠ Called whenever the producer's library changes, so a folder added *after*
+    /// joining a room still resolves what was missing.
+    pub fn set_library(&mut self, library: Vec<PathBuf>) {
+        self.library = library;
+    }
+
+    /// ⛔⛔ **POINT EVERY MISSING SAMPLE AT THIS MACHINE'S OWN COPY** — TASK-106B.
+    ///
+    /// ▶ **Found by review: this ran on ONE of the two ways a source arrives.** A
+    /// snapshot went through it; a sample the host dragged in *while the room was
+    /// open* did not. That one was stripped correctly on the way out and then sat
+    /// on the far side with no path, never matched against a library that may
+    /// well have held it, and never mentioned in the panel — a silent clip with
+    /// no explanation, which is the one outcome this whole rule exists to
+    /// prevent.
+    ///
+    /// ⚠ So it hangs off `landed`, the funnel every operation already passes
+    /// through, as well as off the bulk case in `adopt_snapshot`.
+    pub fn relink_missing(&mut self) {
+        if self.library.is_empty() || self.project.missing_audio().is_empty() {
+            return;
+        }
+        let found = crate::relink::relink(&mut self.project, &self.library);
+        self.needed.extend(found);
+    }
+
+    /// ⛔⛔ **WHAT THIS PROJECT STILL WANTS, AS THE PANEL SHOWS IT** — TASK-106B.
+    ///
+    /// ⚠ **Only what is still a problem.** A sample that resolved to this
+    /// machine's own copy is not news; it simply plays. What a producer needs
+    /// is the short list of what does not, with enough to go and get it.
+    ///
+    /// ⚠ Read from the project rather than from the search's answers, so a
+    /// sample that was missing for any other reason — a file moved since the
+    /// project was saved — is in the list too. The search only explains the ones
+    /// it looked at.
+    #[must_use]
+    pub fn wanted(&self) -> Vec<crate::Wanted> {
+        self.project
+            .missing_audio()
+            .into_iter()
+            .map(|source| crate::Wanted {
+                name: source.name.clone(),
+                pack: source.need.as_ref().and_then(|need| need.pack.clone()),
+                file: source
+                    .need
+                    .as_ref()
+                    .map_or_else(|| source.name.clone(), |need| need.file.clone()),
+                nearby: match self.needed.get(&source.id) {
+                    Some(crate::relink::Found::Different(path)) => {
+                        Some(path.to_string_lossy().into_owned())
+                    }
+                    _ => None,
+                },
+            })
+            .collect()
+    }
+
     fn adopt(
         &mut self,
         opened: ronin_project::file::Opened,
@@ -635,6 +844,11 @@ impl Session {
         // construct all of it with the project rather than after it.
         self.sync = Sync::new();
         self.outbox.clear();
+        // ⚠ **And the search's answers**, which describe the project that was just
+        // closed. ▶ Found by review — this function's own comment already records
+        // that it patches derived state field by field and that every new field
+        // has to be remembered here; `needed` was the third and was forgotten.
+        self.needed.clear();
         self.saved_at = Some(self.project.log().len());
         self.path = Some(path.to_path_buf());
         self.read_only = read_only;

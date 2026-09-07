@@ -837,6 +837,12 @@
     "noMatch": "Rien ici ne correspond à « {{filter}} ».",
     "none": "Aucun dossier choisi. Choisis-en un pour parcourir tes samples.",
     "nothingHere": "Aucun fichier audio dans ce dossier.",
+    "pack": {
+      "alone": "seulement chez toi",
+      "differs": "version différente",
+      "probably": "vérification…",
+      "same": "aussi dans la salle"
+    },
     "pick": "Choisir un dossier",
     "pickWhy": "Choisis un dossier de samples à parcourir.",
     "removeHow": "Clic droit sur un dossier, ou touche Suppr, pour cesser de le parcourir.",
@@ -1127,6 +1133,10 @@
     "leave": "Quitter la salle",
     "make": "Créer un code de salle",
     "members": "Dans la salle",
+    "needsDifferent": "tu as une version différente",
+    "needsMore": "et {{more}} de plus",
+    "needsSamples": "Samples qu'il te manque",
+    "needsWhy": "Ronin n'envoie jamais de samples d'un ordinateur à l'autre. Récupère-les auprès de la personne avec qui tu travailles, ou là où tu as acheté le pack : ils seront ensuite lus automatiquement.",
     "password": "Traite-le comme un mot de passe. Il contient l’adresse publique de ton ordinateur.",
     "preparing": "Préparation de ton code…",
     "preparingWhy": "Ton réseau répond encore. Un code créé avant la fin ne pourra pas se connecter.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Ce code n'était pas utilisable par cette version.",
       "gathering": "Ton réseau n’a pas fini de répondre à temps, donc aucun code n’a été créé. Un pare-feu ou un réseau d’entreprise peut bloquer cela.",
       "noOffer": "Ton réseau a répondu, mais n’a rien produit à mettre dans un code.",
-      "noWebrtc": "Cette version ne peut pas ouvrir de connexions pair à pair, donc aucun code de salle n’est possible."
+      "noWebrtc": "Cette version ne peut pas ouvrir de connexions pair à pair, donc aucun code de salle n’est possible.",
+      "projectFailed": "Le projet est arrivé mais n'a pas pu être ouvert sur cet ordinateur. Demande-leur de le renvoyer."
     },
+    "receivingProject": "Réception du projet depuis la salle… ton arrangement actuel sera remplacé.",
     "retry": "Réessayer",
     "sendItOn": "Envoie ceci à une personne. Crées-en un autre pour la suivante.",
     "servers": "Sera contacté : {{servers}}",

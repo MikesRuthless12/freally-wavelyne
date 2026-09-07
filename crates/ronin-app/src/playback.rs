@@ -1335,6 +1335,7 @@ mod tests {
             frames: 48_000,
             peaks_chunk: None,
             sha256: [0; 32],
+            need: None,
         };
         // ⚠ One second at 120 BPM is two beats — 1 920 ticks at 960 PPQ.
         project
@@ -1409,6 +1410,7 @@ mod tests {
             frames: u64::from(FRAMES),
             peaks_chunk: None,
             sha256: [0; 32],
+            need: None,
         };
         project
             .commit(ops::import_audio(source, id, 0, 1_920, "ramp"), 2)

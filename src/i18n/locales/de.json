@@ -837,6 +837,12 @@
     "noMatch": "Hier passt nichts zu „{{filter}}“.",
     "none": "Noch kein Ordner gewählt. Wähle einen, um deine Samples zu durchsuchen.",
     "nothingHere": "Keine Audiodateien in diesem Ordner.",
+    "pack": {
+      "alone": "nur bei dir",
+      "differs": "andere Version",
+      "probably": "wird geprüft…",
+      "same": "auch im Raum"
+    },
     "pick": "Ordner wählen",
     "pickWhy": "Wähle einen Ordner mit Samples zum Durchsuchen.",
     "removeHow": "Rechtsklick auf einen Ordner oder Entf drücken, um ihn nicht mehr zu durchsuchen.",
@@ -1127,6 +1133,10 @@
     "leave": "Raum verlassen",
     "make": "Raumcode erstellen",
     "members": "Im Raum",
+    "needsDifferent": "du hast eine andere Version",
+    "needsMore": "und {{more}} weitere",
+    "needsSamples": "Samples, die dir fehlen",
+    "needsWhy": "Ronin überträgt niemals Samples zwischen Computern. Hol sie dir bei der Person, mit der du arbeitest, oder dort, wo du das Pack gekauft hast – danach werden sie automatisch abgespielt.",
     "password": "Behandle das wie ein Passwort. Es enthält die öffentliche Adresse deines Rechners.",
     "preparing": "Code wird vorbereitet…",
     "preparingWhy": "Dein Netzwerk antwortet noch. Ein Code, der vorher entsteht, kann keine Verbindung aufbauen.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Dieser Code war keiner, den dieser Build verwenden konnte.",
       "gathering": "Dein Netzwerk hat nicht rechtzeitig geantwortet, daher wurde kein Code erstellt. Eine Firewall oder ein Firmennetzwerk kann das blockieren.",
       "noOffer": "Dein Netzwerk hat geantwortet, aber nichts geliefert, was in einen Code passt.",
-      "noWebrtc": "Dieser Build kann keine Peer-Verbindungen öffnen, daher lässt sich kein Raumcode erstellen."
+      "noWebrtc": "Dieser Build kann keine Peer-Verbindungen öffnen, daher lässt sich kein Raumcode erstellen.",
+      "projectFailed": "Das Projekt kam an, konnte auf diesem Computer aber nicht geöffnet werden. Bitte noch einmal senden lassen."
     },
+    "receivingProject": "Das Projekt wird aus dem Raum empfangen… dein aktuelles Arrangement wird ersetzt.",
     "retry": "Erneut versuchen",
     "sendItOn": "Schicke dies an eine Person. Erstelle für die nächste einen neuen.",
     "servers": "Wird kontaktiert: {{servers}}",

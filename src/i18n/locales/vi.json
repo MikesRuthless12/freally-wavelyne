@@ -837,6 +837,12 @@
     "noMatch": "Không có gì ở đây khớp với “{{filter}}”.",
     "none": "Chưa chọn thư mục. Hãy chọn một để duyệt các mẫu của bạn.",
     "nothingHere": "Không có tệp âm thanh trong thư mục này.",
+    "pack": {
+      "alone": "chỉ của bạn",
+      "differs": "phiên bản khác",
+      "probably": "đang kiểm tra…",
+      "same": "cũng có trong phòng"
+    },
     "pick": "Chọn thư mục",
     "pickWhy": "Chọn một thư mục mẫu để duyệt.",
     "removeHow": "Nhấp chuột phải vào thư mục, hoặc nhấn Delete, để ngừng duyệt nó.",
@@ -1127,6 +1133,10 @@
     "leave": "Rời phòng",
     "make": "Tạo mã phòng",
     "members": "Trong phòng",
+    "needsDifferent": "bạn có một phiên bản khác",
+    "needsMore": "và {{more}} nữa",
+    "needsSamples": "Sample bạn cần",
+    "needsWhy": "Ronin không bao giờ gửi sample giữa các máy tính. Hãy lấy từ người đang làm việc cùng bạn, hoặc từ nơi bạn đã mua gói, rồi chúng sẽ tự phát.",
     "password": "Hãy coi đây như một mật khẩu. Nó chứa địa chỉ công khai của máy bạn.",
     "preparing": "Đang chuẩn bị mã của bạn…",
     "preparingWhy": "Mạng của bạn vẫn đang trả lời. Mã tạo trước khi xong sẽ không kết nối được.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Mã đó không phải mã mà bản dựng này dùng được.",
       "gathering": "Mạng của bạn không trả lời xong kịp lúc, nên không có mã nào được tạo. Tường lửa hoặc mạng công ty có thể chặn việc này.",
       "noOffer": "Mạng của bạn đã trả lời, nhưng không tạo ra gì để đưa vào mã.",
-      "noWebrtc": "Bản dựng này không mở được kết nối ngang hàng, nên không thể tạo mã phòng."
+      "noWebrtc": "Bản dựng này không mở được kết nối ngang hàng, nên không thể tạo mã phòng.",
+      "projectFailed": "Dự án đã đến nhưng không mở được trên máy này. Hãy nhờ họ gửi lại."
     },
+    "receivingProject": "Đang nhận dự án từ phòng… bản phối hiện tại của bạn sẽ bị thay thế.",
     "retry": "Thử lại",
     "sendItOn": "Gửi cái này cho một người. Tạo mã khác cho người tiếp theo.",
     "servers": "Sẽ liên hệ: {{servers}}",

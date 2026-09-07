@@ -391,6 +391,7 @@ mod tests {
             frames: 96_000,
             peaks_chunk: None,
             sha256: [0; 32],
+            need: None,
         }
     }
 

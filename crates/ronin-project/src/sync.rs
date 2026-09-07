@@ -356,7 +356,21 @@ impl Sync {
     /// accept. ⚠ Checked here so that a message this build refuses to read is
     /// one it refuses to send — the same symmetry `relay.rs` keeps.
     pub fn publish(operation: &Operation) -> Result<String, SyncError> {
-        let text = serde_json::to_string(operation).map_err(|_| SyncError::Malformed)?;
+        // ⛔⛔ **`shared()` HERE, BECAUSE THIS IS THE ONE DOOR** — TASK-106B,
+        // owner's rule of 2026-09-07: *this is not a sample pack trading app*.
+        //
+        // ⚠ **The snapshot is not the only way a sample's path leaves.** A
+        // producer who drags a sample onto a track while a room is open
+        // broadcasts that gesture, and the gesture *is* the `AudioSource` —
+        // path, pack folder and all. Stripping only the snapshot would have left
+        // every live drag leaking it, and the gate on the snapshot would have
+        // stayed green over that.
+        //
+        // ▶ Putting it at the door rather than at the callers is deliberate:
+        // this project's most-recorded defect is a mechanism nobody calls, and a
+        // rule that has to be remembered at three call sites is that defect
+        // waiting to happen.
+        let text = serde_json::to_string(&operation.shared()).map_err(|_| SyncError::Malformed)?;
         if text.len() > MAX_MESSAGE_BYTES {
             return Err(SyncError::TooLarge {
                 got: text.len(),

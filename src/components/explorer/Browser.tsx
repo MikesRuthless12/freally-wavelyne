@@ -48,6 +48,7 @@ import {
   toggleTagRole,
   usePreview,
 } from '../../state/preview';
+import { useRoom } from '../../state/room';
 import { useMixer } from '../../state/seam';
 import { LocationBar } from './LocationBar';
 import { TagFilter } from './TagFilter';
@@ -171,6 +172,35 @@ export function Browser() {
   // ⚠ **Derived, never a second field.** § 2's closing rule — a `view` stored
   // beside the cursor is the value that can disagree with it.
   const view = current(history);
+  /**
+   * ⛔⛔ **WHICH OF THESE FOLDERS THE ROOM ALSO HAS** — TASK-106C.
+   *
+   * ⚠ **Empty outside a room**, which is what makes the badge absent rather
+   * than wrong: a mark that said *"nobody else has this"* to a producer working
+   * alone would be answering a question they had not asked.
+   */
+  const packs = useRoom((store) => store.packs);
+  const packMark = useMemo(() => {
+    const byPack = new Map(packs.map((each) => [each.root, each.verdict]));
+    // ⚠ **Resolved once per row.** The first draft called the lookup four times
+    // and `t()` twice per folder, and carried two `?? 'alone'` fallbacks that
+    // could not be reached inside the branch that had already null-checked.
+    return function mark(path: string) {
+      const verdict = byPack.get(path);
+      if (verdict === undefined) return null;
+      const label = t(`folders.pack.${verdict}`);
+      return (
+        <span
+          className="ronin-browser-pack"
+          data-testid="browser-root-pack"
+          data-verdict={verdict}
+          title={label}
+        >
+          {label}
+        </span>
+      );
+    };
+  }, [packs, t]);
   const filter = usePreview((store) => store.filter);
   const pitchMod = usePreview((store) => store.pitchMod);
   const tagFamilies = usePreview((store) => store.families);
@@ -790,6 +820,20 @@ export function Browser() {
                       {t('folders.unavailable')}
                     </span>
                   )}
+                  {/*
+                    ⛔⛔ **THE SYMBOL FOR A PACK THE ROOM ALSO HAS** — TASK-106C.
+
+                    ▶ Owner, 2026-09-07: *"put a symbol next to the sample packs
+                    that both of them own that are the same"*. ⚠ It appears only
+                    while a room is open and only for folders somebody was
+                    actually compared against — outside a room it means nothing
+                    and is not drawn.
+
+                    ⛔ **It marks and never moves.** A match says the bytes are
+                    the same; it says nothing about how either person came by
+                    them, and nothing here sends a file.
+                  */}
+                  {packMark(root.path)}
                   <span className="ronin-browser-chevron" aria-hidden="true">
                     ›
                   </span>

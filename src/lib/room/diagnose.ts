@@ -79,6 +79,10 @@ const OURS: Readonly<Record<PeerProblem, Cause>> = {
   noOffer: 'noNetwork',
   noWebrtc: 'noWebrtc',
   badSdp: 'unknown',
+  // ⚠ **Not a network fault at all** — the link was fine and the project could
+  // not be read. There is nothing for the sidecar to measure, and offering a
+  // connection diagnosis for it would send a producer to look at their router.
+  projectFailed: 'unknown',
 };
 
 /**

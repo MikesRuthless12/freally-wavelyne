@@ -837,6 +837,12 @@
     "noMatch": "Nada aqui corresponde a “{{filter}}”.",
     "none": "Nenhuma pasta escolhida. Escolha uma para navegar pelos seus samples.",
     "nothingHere": "Nenhum arquivo de áudio nesta pasta.",
+    "pack": {
+      "alone": "só seu",
+      "differs": "versão diferente",
+      "probably": "verificando…",
+      "same": "também na sala"
+    },
     "pick": "Escolher pasta",
     "pickWhy": "Escolha uma pasta de samples para navegar.",
     "removeHow": "Clique com o botão direito numa pasta, ou pressione Delete, para parar de navegá-la.",
@@ -1127,6 +1133,10 @@
     "leave": "Sair da sala",
     "make": "Criar um código de sala",
     "members": "Na sala",
+    "needsDifferent": "você tem uma versão diferente",
+    "needsMore": "e mais {{more}}",
+    "needsSamples": "Samples que você precisa",
+    "needsWhy": "O Ronin nunca envia samples entre computadores. Consiga com quem está trabalhando com você, ou onde comprou o pack, e eles vão tocar automaticamente.",
     "password": "Trate isto como uma senha. Ele contém o endereço público do seu computador.",
     "preparing": "Preparando seu código…",
     "preparingWhy": "Sua rede ainda está respondendo. Um código criado antes de terminar não consegue conectar.",
@@ -1134,8 +1144,10 @@
       "badSdp": "Esse código não era um que esta versão pudesse usar.",
       "gathering": "Sua rede não terminou de responder a tempo, então nenhum código foi criado. Um firewall ou rede corporativa pode bloquear isso.",
       "noOffer": "Sua rede respondeu, mas não produziu nada para colocar em um código.",
-      "noWebrtc": "Esta versão não consegue abrir conexões entre pares, então não é possível criar um código de sala."
+      "noWebrtc": "Esta versão não consegue abrir conexões entre pares, então não é possível criar um código de sala.",
+      "projectFailed": "O projeto chegou, mas não pôde ser aberto neste computador. Peça para enviarem de novo."
     },
+    "receivingProject": "Recebendo o projeto da sala… seu arranjo atual será substituído.",
     "retry": "Tentar de novo",
     "sendItOn": "Envie isto para uma pessoa. Crie outro para a próxima.",
     "servers": "Será contatado: {{servers}}",

@@ -837,6 +837,12 @@
     "noMatch": "Nothing here matches “{{filter}}”.",
     "none": "No folder chosen yet. Choose one to browse your samples.",
     "nothingHere": "No audio files in this folder.",
+    "pack": {
+      "alone": "only yours",
+      "differs": "different version",
+      "probably": "checking…",
+      "same": "also in the room"
+    },
     "pick": "Choose folder",
     "pickWhy": "Pick a folder of samples to browse.",
     "removeHow": "Right-click a folder, or press Delete, to stop browsing it.",
@@ -1127,6 +1133,10 @@
     "leave": "Leave the room",
     "make": "Create a room code",
     "members": "In the room",
+    "needsDifferent": "you have a different version",
+    "needsMore": "and {{more}} more",
+    "needsSamples": "Samples you need",
+    "needsWhy": "Ronin never sends samples between computers. Get these from whoever you are working with, or from wherever you bought the pack, and they will play automatically.",
     "password": "Treat this like a password. It contains your computer’s public address.",
     "preparing": "Preparing your code…",
     "preparingWhy": "Your network is still answering. A code made before it finishes cannot connect.",
@@ -1134,8 +1144,10 @@
       "badSdp": "That code was not one this build could use.",
       "gathering": "Your network did not finish answering in time, so no code was made. A firewall or a corporate network can block this.",
       "noOffer": "Your network answered, but produced nothing to put in a code.",
-      "noWebrtc": "This build cannot open peer connections, so a room code cannot be made."
+      "noWebrtc": "This build cannot open peer connections, so a room code cannot be made.",
+      "projectFailed": "The project arrived but could not be opened on this computer. Ask them to send it again."
     },
+    "receivingProject": "Receiving the project from the room… your current arrangement will be replaced.",
     "retry": "Try again",
     "sendItOn": "Send this to one person. Make another for the next.",
     "servers": "Will contact: {{servers}}",
