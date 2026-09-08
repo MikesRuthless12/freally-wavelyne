@@ -42,6 +42,7 @@ pub mod relink;
 pub mod session;
 pub mod store;
 pub mod tags;
+pub mod takewire;
 pub mod timing;
 pub mod window;
 

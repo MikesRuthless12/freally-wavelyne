@@ -128,6 +128,7 @@ fn session(name: &str, value: f32) -> std::io::Result<(Project, TrackId, std::pa
         peaks_chunk: None,
         sha256: [0; 32],
         need: None,
+        recorded: false,
     };
     // ⚠ One second at 120 BPM is two beats — 1 920 ticks at 960 PPQ.
     commit(
@@ -324,6 +325,7 @@ fn session_at(
         peaks_chunk: None,
         sha256: [0; 32],
         need: None,
+        recorded: false,
     };
     commit(
         &mut project,
@@ -479,6 +481,7 @@ fn session_wide(
         peaks_chunk: None,
         sha256: [0; 32],
         need: None,
+        recorded: false,
     };
     commit(
         &mut project,
@@ -564,6 +567,7 @@ fn stereo_session(
         peaks_chunk: None,
         sha256: [0; 32],
         need: None,
+        recorded: false,
     };
     commit(
         &mut project,

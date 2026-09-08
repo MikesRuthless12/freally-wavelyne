@@ -70,6 +70,7 @@ fn bought() -> AudioSource {
         peaks_chunk: Some(7),
         sha256: HASH,
         need: None,
+        recorded: false,
     }
 }
 
@@ -86,6 +87,7 @@ fn recorded() -> AudioSource {
         peaks_chunk: Some(11),
         sha256: [3_u8; 32],
         need: None,
+        recorded: false,
     }
 }
 

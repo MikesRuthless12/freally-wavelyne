@@ -1272,6 +1272,7 @@ mod tests {
             peaks_chunk: None,
             sha256: [0; 32],
             need: None,
+            recorded: false,
         }
     }
 

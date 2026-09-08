@@ -60,4 +60,23 @@ sha256: number[],
  * nothing to obtain. It is filled in by [`Self::shared`] on the way out of
  * this machine, and it is what the far side reads to name a missing clip.
  */
-need: Need | null, };
+need: Need | null, 
+/**
+ * ⛔⛔ **RONIN WROTE THIS FILE ITSELF** — a take this producer recorded.
+ *
+ * ▶ **Owner, 2026-09-07:** recordings may travel; bought samples may not.
+ * This is what tells the two apart, and it is set **at the moment the file
+ * is written** — proof by construction, not a guess about a path.
+ *
+ * ⚠ **Trustworthy on the machine that set it, and nowhere else.** A
+ * modified client could mark anything `recorded` and Ronin would send the
+ * bytes. That is the honest limit of the rule: *two unmodified Ronins only
+ * ever exchange takes they actually recorded*. It is not cryptographic, and
+ * nothing here pretends it is — a modified client could open its own
+ * channel anyway.
+ *
+ * ⛔ **An arriving source is never trusted with this.** `Session::adopt`
+ * clears it, so a peer cannot make this machine re-send their file onward
+ * as though it were ours.
+ */
+recorded: boolean, };

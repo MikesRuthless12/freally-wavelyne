@@ -125,6 +125,7 @@ fn an_audio_clip_is_refused_with_a_sentence_naming_the_other_editor() {
         peaks_chunk: None,
         sha256: [0; 32],
         need: None,
+        recorded: false,
     };
     let op = commit(
         &mut project,

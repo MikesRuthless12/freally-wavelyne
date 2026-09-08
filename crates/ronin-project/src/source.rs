@@ -296,6 +296,24 @@ pub struct AudioSource {
     /// this machine, and it is what the far side reads to name a missing clip.
     #[serde(default)]
     pub need: Option<Need>,
+    /// ⛔⛔ **RONIN WROTE THIS FILE ITSELF** — a take this producer recorded.
+    ///
+    /// ▶ **Owner, 2026-09-07:** recordings may travel; bought samples may not.
+    /// This is what tells the two apart, and it is set **at the moment the file
+    /// is written** — proof by construction, not a guess about a path.
+    ///
+    /// ⚠ **Trustworthy on the machine that set it, and nowhere else.** A
+    /// modified client could mark anything `recorded` and Ronin would send the
+    /// bytes. That is the honest limit of the rule: *two unmodified Ronins only
+    /// ever exchange takes they actually recorded*. It is not cryptographic, and
+    /// nothing here pretends it is — a modified client could open its own
+    /// channel anyway.
+    ///
+    /// ⛔ **An arriving source is never trusted with this.** `Session::adopt`
+    /// clears it, so a peer cannot make this machine re-send their file onward
+    /// as though it were ours.
+    #[serde(default)]
+    pub recorded: bool,
 }
 
 impl AudioSource {
@@ -320,10 +338,18 @@ impl AudioSource {
     /// name, without a byte of either being sent.
     #[must_use]
     pub fn shared(&self) -> Self {
-        let need = self
-            .need
-            .clone()
-            .or_else(|| self.path.as_deref().and_then(Need::of));
+        // ⛔⛔ **A RECORDING IS NOT SOMETHING TO GO AND BUY.** ▶ Owner,
+        // 2026-09-07. Deriving a `Need` from a take's path told the far side
+        // they needed *"Takes / Take 3.wav"* — a pack that does not exist and
+        // cannot be bought, from a folder name off somebody else's disk. The
+        // bytes come to them instead; see `recorded`.
+        let need = if self.recorded {
+            None
+        } else {
+            self.need
+                .clone()
+                .or_else(|| self.path.as_deref().and_then(Need::of))
+        };
         Self {
             path: None,
             embedded: false,

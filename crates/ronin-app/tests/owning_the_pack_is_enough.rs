@@ -102,6 +102,7 @@ fn arrived(hash: [u8; 32], pack: &str, file: &str) -> AudioSource {
             pack: Some(pack.to_owned()),
             file: file.to_owned(),
         }),
+        recorded: false,
     }
 }
 

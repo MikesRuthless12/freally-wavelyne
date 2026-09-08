@@ -518,6 +518,7 @@ pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
                     // path is still here and still true on this machine, and it
                     // is the only place the pack's name can be read from.
                     need: None,
+                    recorded: false,
                 }),
                 seconds,
             })
@@ -675,6 +676,7 @@ mod tests {
                 peaks_chunk: None,
                 sha256: [0; 32],
                 need: None,
+                recorded: false,
             }),
             seconds,
         }

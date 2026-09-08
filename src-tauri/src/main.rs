@@ -3725,10 +3725,14 @@ fn place_recording(
         frames: peaks.frames,
         peaks_chunk: None,
         sha256,
-        // ⚠ Derived on the way OUT by `AudioSource::shared` — TASK-106B. The
-        // path is true on THIS machine and stays here; what a room sends is the
-        // pack and file names, so the far side can go and get their own copy.
+        // ⚠ A recording has no pack to name — see `recorded` below.
         need: None,
+        // ⛔⛔ **RONIN JUST WROTE THIS FILE, SO RONIN KNOWS IT IS OURS.** ▶ Owner,
+        // 2026-09-07: recordings travel, bought samples do not. This is the one
+        // place the difference can be established as a fact rather than guessed
+        // from a path — `place_recording` is only ever reached from the take
+        // Ronin itself recorded into `takes_dir`.
+        recorded: true,
     };
 
     // ⚠ How long the file is, on the project's grid. Seconds are derived from
@@ -4600,6 +4604,7 @@ fn clip_to_audio_inner(
         // path is true on THIS machine and stays here; what a room sends is the
         // pack and file names, so the far side can go and get their own copy.
         need: None,
+        recorded: false,
     };
 
     // ⛔⛔ **A REFUSED GESTURE TAKES THE FILE WITH IT.**
