@@ -943,7 +943,10 @@
     "removeLine": "Diese Zeile entfernen",
     "rest": "Zwischen den Zeilen",
     "show": "Songtext",
+    "snapshotClear": "Den Text des gewählten Takes löschen",
+    "snapshotSet": "Den gewählten Take auf diesen Text setzen",
     "snapshots": "{{count}} Takes zu diesem Text aufgenommen",
+    "split": "Diese Zeile in Silben teilen",
     "start": "Songtext hinzufügen"
   },
   "mixer": {

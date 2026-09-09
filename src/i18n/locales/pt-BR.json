@@ -943,7 +943,10 @@
     "removeLine": "Remover esta linha",
     "rest": "Entre as linhas",
     "show": "Letra",
+    "snapshotClear": "Limpar a letra da take selecionada",
+    "snapshotSet": "Vincular a take selecionada a esta letra",
     "snapshots": "{{count}} tomadas gravadas com esta letra",
+    "split": "Dividir esta linha em sílabas",
     "start": "Adicionar letra"
   },
   "mixer": {

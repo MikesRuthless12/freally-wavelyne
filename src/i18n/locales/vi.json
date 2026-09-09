@@ -943,7 +943,10 @@
     "removeLine": "Bỏ dòng này",
     "rest": "Giữa các dòng",
     "show": "Lời bài hát",
+    "snapshotClear": "Xóa lời của bản thu đã chọn",
+    "snapshotSet": "Gán bản thu đã chọn cho lời này",
     "snapshots": "{{count}} bản thu theo lời này",
+    "split": "Tách dòng này thành các âm tiết",
     "start": "Thêm lời"
   },
   "mixer": {

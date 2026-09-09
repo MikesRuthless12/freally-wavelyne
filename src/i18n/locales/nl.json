@@ -943,7 +943,10 @@
     "removeLine": "Deze regel verwijderen",
     "rest": "Tussen de regels",
     "show": "Songtekst",
+    "snapshotClear": "De tekst van de geselecteerde take wissen",
+    "snapshotSet": "De geselecteerde take aan deze tekst koppelen",
     "snapshots": "{{count}} takes opgenomen op deze tekst",
+    "split": "Deze regel in lettergrepen splitsen",
     "start": "Songtekst toevoegen"
   },
   "mixer": {

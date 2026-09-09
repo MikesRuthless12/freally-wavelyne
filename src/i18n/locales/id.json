@@ -943,7 +943,10 @@
     "removeLine": "Hapus baris ini",
     "rest": "Di antara baris",
     "show": "Lirik",
+    "snapshotClear": "Hapus lirik dari take terpilih",
+    "snapshotSet": "Tautkan take terpilih ke lirik ini",
     "snapshots": "{{count}} take yang direkam dengan lirik ini",
+    "split": "Pisahkan baris ini menjadi suku kata",
     "start": "Tambahkan lirik"
   },
   "mixer": {

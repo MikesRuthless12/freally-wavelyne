@@ -943,7 +943,10 @@
     "removeLine": "Togli questa riga",
     "rest": "Tra le righe",
     "show": "Testo",
+    "snapshotClear": "Rimuovi il testo dalla take selezionata",
+    "snapshotSet": "Associa la take selezionata a questo testo",
     "snapshots": "{{count}} take registrate su queste parole",
+    "split": "Dividi questa riga in sillabe",
     "start": "Aggiungi il testo"
   },
   "mixer": {

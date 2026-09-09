@@ -943,7 +943,10 @@
     "removeLine": "Usuń ten wers",
     "rest": "Między wersami",
     "show": "Tekst piosenki",
+    "snapshotClear": "Wyczyść tekst wybranego ujęcia",
+    "snapshotSet": "Powiąż wybrane ujęcie z tym tekstem",
     "snapshots": "{{count}} podejść nagranych do tego tekstu",
+    "split": "Podziel ten wiersz na sylaby",
     "start": "Dodaj tekst"
   },
   "mixer": {

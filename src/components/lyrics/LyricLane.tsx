@@ -54,6 +54,7 @@ import { tickToX } from '../arrangement/layout';
 
 import { PrompterView } from './PrompterView';
 import { useLit } from './highlight';
+import { syllablesFor } from './syllables';
 
 /**
  * How long a line added by hand is, in ticks.
@@ -73,6 +74,9 @@ export function LyricLane() {
   // `lyricSnapshot` — updates the count without a second gesture. The same
   // pattern `ShadowTakes` uses.
   const clips = useArrangement((state) => state.clips);
+  // ⚠ Read for the snapshot buttons: which take the producer has actually
+  // pointed at. Same store the clips come from, so the two can never disagree.
+  const selection = useArrangement((state) => state.selection);
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
 
@@ -102,6 +106,23 @@ export function LyricLane() {
 
   const sheet = view.lyrics;
   const drawn = sheet?.lines ?? [];
+
+  /**
+   * ⛔ **The one take the snapshot buttons act on, or `null`.**
+   *
+   * ⚠ **Exactly one, and on this vocal.** A producer with three clips selected
+   * has not told anybody which take these words belong to, and a gesture that
+   * silently picked the first would be wrong two times in three. ⛔ And a clip on
+   * another track is not this sheet's business — `linkedTrackId` is what makes a
+   * sheet a vocal's rather than the session's.
+   */
+  const picked = (() => {
+    if (sheet === null) return null;
+    const mine = selection.filter((id) =>
+      clips.some((clip) => clip.id === id && clip.trackId === view.track),
+    );
+    return mine.length === 1 ? (mine[0] ?? null) : null;
+  })();
 
   /**
    * Moves one line along the timeline by a whole bar.
@@ -250,6 +271,47 @@ export function LyricLane() {
                 >
                   ▶
                 </button>
+                {/* ⛔⛔ **The caller `SplitSyllables` did not have.** § F-14 wants
+                    the syllable under the playhead lit, and until this button
+                    existed only an enhanced `.lrc` could ever produce one — a
+                    line the producer typed, or any plain `.txt`, highlighted
+                    whole for ever. ⚠ **The producer marks the boundaries with
+                    hyphens** (`Hel-lo dark-ness`) because syllabification is
+                    language-dependent, there is no library for it here, and this
+                    ships in eighteen locales; a guess would be wrong in most of
+                    them. ⚠ With no hyphens at all it still splits per word, so
+                    it is never a no-op on an imported sheet. */}
+                <button
+                  type="button"
+                  className="ronin-strip-button"
+                  data-testid="lyric-split"
+                  aria-label={t('lyrics.split')}
+                  title={t('lyrics.split')}
+                  disabled={
+                    syllablesFor(
+                      drawn[editing]?.text ?? '',
+                      drawn[editing]?.startTick ?? 0,
+                      drawn[editing]?.endTick ?? 0,
+                    ).length === 0
+                  }
+                  onClick={() => {
+                    const syllables = syllablesFor(
+                      drawn[editing]?.text ?? '',
+                      drawn[editing]?.startTick ?? 0,
+                      drawn[editing]?.endTick ?? 0,
+                    );
+                    // ⚠ Guarded rather than trusted: `disabled` is a property of
+                    // the render, and the line can change under a click.
+                    if (syllables.length === 0) return;
+                    void editLyrics(view.track, {
+                      kind: 'splitSyllables',
+                      line: editing,
+                      syllables,
+                    });
+                  }}
+                >
+                  ⁄
+                </button>
                 <button
                   type="button"
                   className="ronin-strip-button"
@@ -290,9 +352,64 @@ export function LyricLane() {
             >
               {confirming ? t('lyrics.confirmRemove') : '🗑'}
             </button>
+            {/* ⛔⛔ **The caller `SetSnapshot` did not have.** `ops::record_take`
+                stamps the sheet automatically when a recording lands, which is
+                the common case and the one § F-14 actually asks for — but a take
+                cut against the wrong verse, or comped from a session where the
+                words moved, could not be re-pointed by any gesture. The arm
+                existed, was gated, and no producer could reach it.
+
+                ⚠ **Set and clear are two buttons rather than one toggle**, and
+                that is deliberate: `ArrangementClip` does not carry
+                `lyric_snapshot` — the drawn clip is *"what is drawn"* and the
+                model's clip is not — so the lane cannot know which way a toggle
+                should point without a new field on a type fourteen fixtures
+                build. ⛔ Two honest verbs beat a toggle that has to guess, and
+                the count below is the feedback that says which one took. */}
+            {picked !== null && (
+              <>
+                <button
+                  type="button"
+                  className="ronin-strip-button"
+                  data-testid="lyric-snapshot-set"
+                  aria-label={t('lyrics.snapshotSet')}
+                  title={t('lyrics.snapshotSet')}
+                  onClick={() => {
+                    void editLyrics(view.track, {
+                      kind: 'setSnapshot',
+                      clip: picked,
+                      lyrics: sheet.id,
+                    });
+                  }}
+                >
+                  ⇥
+                </button>
+                <button
+                  type="button"
+                  className="ronin-strip-button"
+                  data-testid="lyric-snapshot-clear"
+                  aria-label={t('lyrics.snapshotClear')}
+                  title={t('lyrics.snapshotClear')}
+                  onClick={() => {
+                    // ⛔ `null` is the arm's own "clear it" — see `SetSnapshot`'s
+                    // `lyrics: Option<String>`. Without this the clearing half of
+                    // that variant is unreachable, which is the same defect one
+                    // level down.
+                    void editLyrics(view.track, {
+                      kind: 'setSnapshot',
+                      clip: picked,
+                      lyrics: null,
+                    });
+                  }}
+                >
+                  ⇤
+                </button>
+              </>
+            )}
             {/* ⛔ **How many takes were cut against these words** — the delete
                 guard § F-14 asks for, said out loud rather than discovered at a
-                refusal. */}
+                refusal. ⚠ It is also the feedback for the two buttons above:
+                pointing a take at this sheet moves this number. */}
             <span className="ronin-lyric-count" data-testid="lyric-snapshots">
               {t('lyrics.snapshots', { count: view.snapshots })}
             </span>

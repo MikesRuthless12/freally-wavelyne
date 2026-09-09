@@ -943,7 +943,10 @@
     "removeLine": "이 줄 삭제",
     "rest": "줄 사이",
     "show": "가사",
+    "snapshotClear": "선택한 테이크의 가사 지우기",
+    "snapshotSet": "선택한 테이크를 이 가사에 연결",
     "snapshots": "이 가사로 녹음한 테이크 {{count}}개",
+    "split": "이 줄을 음절로 나누기",
     "start": "가사 추가"
   },
   "mixer": {

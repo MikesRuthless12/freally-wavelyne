@@ -943,7 +943,10 @@
     "removeLine": "Remove this line",
     "rest": "Between lines",
     "show": "Lyrics",
+    "snapshotClear": "Clear the selected take's words",
+    "snapshotSet": "Point the selected take at these words",
     "snapshots": "{{count}} takes cut against these words",
+    "split": "Split this line into syllables",
     "start": "Add lyrics"
   },
   "mixer": {

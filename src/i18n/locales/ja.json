@@ -943,7 +943,10 @@
     "removeLine": "この行を削除",
     "rest": "行と行のあいだ",
     "show": "歌詞",
+    "snapshotClear": "選択したテイクの歌詞を消去",
+    "snapshotSet": "選択したテイクをこの歌詞に結び付ける",
     "snapshots": "この歌詞で録った {{count}} テイク",
+    "split": "この行を音節に分割",
     "start": "歌詞を追加"
   },
   "mixer": {

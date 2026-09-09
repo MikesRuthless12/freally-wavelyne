@@ -943,7 +943,10 @@
     "removeLine": "删除这一行",
     "rest": "行与行之间",
     "show": "歌词",
+    "snapshotClear": "清除所选录音的歌词",
+    "snapshotSet": "将所选录音关联到这段歌词",
     "snapshots": "按这段歌词录下的 {{count}} 条 take",
+    "split": "将该行拆分为音节",
     "start": "添加歌词"
   },
   "mixer": {

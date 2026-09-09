@@ -943,7 +943,10 @@
     "removeLine": "Supprimer cette ligne",
     "rest": "Entre les lignes",
     "show": "Paroles",
+    "snapshotClear": "Effacer les paroles de la prise sélectionnée",
+    "snapshotSet": "Associer la prise sélectionnée à ces paroles",
     "snapshots": "{{count}} prises enregistrées sur ces paroles",
+    "split": "Diviser cette ligne en syllabes",
     "start": "Ajouter des paroles"
   },
   "mixer": {

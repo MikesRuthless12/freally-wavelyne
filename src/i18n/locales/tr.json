@@ -943,7 +943,10 @@
     "removeLine": "Bu satırı kaldır",
     "rest": "Satır aralarında",
     "show": "Şarkı sözü",
+    "snapshotClear": "Seçili kaydın sözlerini temizle",
+    "snapshotSet": "Seçili kaydı bu sözlere bağla",
     "snapshots": "Bu sözlerle kaydedilen {{count}} alım",
+    "split": "Bu satırı hecelere böl",
     "start": "Şarkı sözü ekle"
   },
   "mixer": {

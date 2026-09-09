@@ -33,6 +33,7 @@ import { useMixer } from '../../state/seam';
 
 import { Arrangement } from '../arrangement/Arrangement';
 
+import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { LyricView } from '../../bindings/LyricView';
@@ -55,6 +56,31 @@ vi.mock('../../lib/backend', () => ({
 const PPQ = 960;
 const BAR = PPQ * 4;
 const TRACK = '11111111-2222-3333-4444-555555555555';
+const OTHER_TRACK = '11111111-2222-3333-4444-666666666666';
+const CLIP = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+const OTHER_CLIP = 'aaaaaaaa-bbbb-cccc-dddd-ffffffffffff';
+/** The sheet id `lyrics()` hands back — what a *set* must point a take at. */
+const SHEET = '99999999-8888-7777-6666-555555555555';
+
+/**
+ * A take on the vocal, as the arrangement draws it.
+ *
+ * ⚠ Partial and cast, the way `state/editorKeys.test.ts` does it: only `id` and
+ * `trackId` decide anything here, and spelling out sixteen drawn fields would
+ * hide which two the behaviour actually turns on.
+ */
+function clip(id: string = CLIP, trackId: string = TRACK): ArrangementClip {
+  return {
+    id,
+    trackId,
+    name: 'Take 1',
+    startTick: 0,
+    lengthTicks: BAR,
+    contentOffsetTicks: 0,
+    muted: false,
+    gainDb: 0,
+  } as unknown as ArrangementClip;
+}
 
 function track(): ArrangementTrack {
   return {
@@ -265,5 +291,122 @@ describe('the lyrics toggle in the arrangement toolbar', () => {
     expect(args, 'adding a line reached nothing').toBeDefined();
     expect(args?.track).toBe(TRACK);
     expect((args?.edit as { kind?: string } | undefined)?.kind).toBe('addLine');
+  });
+
+  /**
+   * ⛔⛔ **`SplitSyllables` HAD NO CALLER.** TASK-118 built the arm, gated it in
+   * `a_take_never_loses_its_words.rs`, and shipped it with nothing a producer
+   * could press — so syllable-level highlighting only ever existed for words
+   * imported from an enhanced `.lrc`, and every hand-typed or `.txt` line lit
+   * whole for ever. That is the seventeenth instance of this project's signature
+   * defect, and it was found because the build agent reported it in capitals
+   * rather than because a gate caught it.
+   *
+   * ▶ **Watch it go red**: delete the `lyric-split` button from `LyricLane.tsx`.
+   * `getByTestId` throws. ⛔ Deleting only the `syllablesFor` call inside its
+   * `onClick` also goes red, on the `kind` assertion — which is the half that
+   * matters, because a button that renders and dispatches nothing is exactly the
+   * failure being guarded against.
+   */
+  it('⛔⛔ the split button reaches SplitSyllables, the arm that had no caller', async () => {
+    render(<Arrangement />);
+    await settle();
+    await userEvent.click(screen.getByTestId('arrangement-lyrics'));
+    await settle();
+
+    // ⚠ The controls only appear once a line is selected, which is the gesture a
+    // producer makes: click the block, then act on it.
+    await userEvent.click(screen.getByTestId('lyric-block-0'));
+    await settle();
+
+    await userEvent.click(screen.getByTestId('lyric-split'));
+    await settle();
+
+    const args = askedWithResult('lyrics_edit');
+    expect(args, 'the split button reached nothing').toBeDefined();
+    expect(args?.track).toBe(TRACK);
+    const edit = args?.edit as
+      { kind?: string; line?: number; syllables?: { tick: number; text: string }[] } | undefined;
+    expect(edit?.kind).toBe('splitSyllables');
+    expect(edit?.line).toBe(0);
+
+    // ⛔ **The payload, not just the kind.** A dispatch carrying an empty
+    // syllable list would satisfy a kind-only assertion and change nothing in
+    // the project — the same vacuous pass this codebase has shipped before.
+    // The fixture line has no hyphens, so it splits per word: four words.
+    expect(edit?.syllables?.map((s) => s.text)).toEqual(['cold ', 'iron ', 'under ', 'doors']);
+    // ⛔ And they land inside the line the producer split, in order.
+    expect(edit?.syllables?.[0]?.tick).toBe(0);
+    expect(edit?.syllables?.at(-1)?.tick).toBeLessThan(BAR);
+  });
+
+  /**
+   * ⛔⛔ **`SetSnapshot` HAD NO CALLER EITHER.** `ops::record_take` stamps the
+   * sheet when a recording lands, so the common case worked — but a take cut
+   * against the wrong verse could not be re-pointed by any gesture, and the
+   * arm's `lyrics: None` half, its *clear*, was unreachable from the product
+   * entirely.
+   *
+   * ▶ **Watch it go red**: delete either button from `LyricLane.tsx`, or make
+   * `picked` always `null`. ⛔ The `null` assertion is the load-bearing one —
+   * a clear that sends the sheet id instead would satisfy a kind-only check and
+   * do the opposite of what the producer pressed.
+   */
+  it('⛔⛔ the snapshot buttons reach SetSnapshot, both setting and clearing', async () => {
+    render(<Arrangement />);
+    await settle();
+    await userEvent.click(screen.getByTestId('arrangement-lyrics'));
+    await settle();
+
+    // ⚠ Nothing selected: the buttons are not offered at all, because a gesture
+    // that guessed which of three takes was meant would be wrong twice in three.
+    expect(screen.queryByTestId('lyric-snapshot-set')).toBeNull();
+
+    act(() => {
+      useArrangement.setState({ clips: [clip()], selection: [CLIP] });
+    });
+    await settle();
+
+    await userEvent.click(screen.getByTestId('lyric-snapshot-set'));
+    await settle();
+    const set = askedWithResult('lyrics_edit')?.edit as
+      { kind?: string; clip?: string; lyrics?: string | null } | undefined;
+    expect(set?.kind, 'the set button reached nothing').toBe('setSnapshot');
+    expect(set?.clip).toBe(CLIP);
+    expect(set?.lyrics).toBe(SHEET);
+
+    vi.mocked(callBackendResult).mockClear();
+    await userEvent.click(screen.getByTestId('lyric-snapshot-clear'));
+    await settle();
+    const cleared = askedWithResult('lyrics_edit')?.edit as
+      { kind?: string; clip?: string; lyrics?: string | null } | undefined;
+    expect(cleared?.kind).toBe('setSnapshot');
+    expect(cleared?.clip).toBe(CLIP);
+    // ⛔ **`null`, not the sheet id.** This is the half of the arm the product
+    // could not reach, and the assertion that proves it now can.
+    expect(cleared?.lyrics).toBeNull();
+  });
+
+  it('⛔ it will not guess which take, when more than one is selected', async () => {
+    render(<Arrangement />);
+    await settle();
+    await userEvent.click(screen.getByTestId('arrangement-lyrics'));
+    await settle();
+
+    act(() => {
+      useArrangement.setState({ clips: [clip(), clip(OTHER_CLIP)], selection: [CLIP, OTHER_CLIP] });
+    });
+    await settle();
+    expect(screen.queryByTestId('lyric-snapshot-set')).toBeNull();
+
+    // ⚠ And a take on somebody else's track is not this sheet's business.
+    act(() => {
+      useArrangement.setState({
+        clips: [clip(OTHER_CLIP, OTHER_TRACK)],
+        selection: [OTHER_CLIP],
+      });
+    });
+    await settle();
+    expect(screen.queryByTestId('lyric-snapshot-set')).toBeNull();
   });
 });
