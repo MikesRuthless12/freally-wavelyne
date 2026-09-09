@@ -91,7 +91,15 @@ fn render(mixer: &Mixer, bank: &Arc<NoteBank>, blocks: usize) -> Vec<f32> {
         let from = block as u64 * SPAN;
         plan.set_span(from, from + SPAN);
         let mut output = vec![0.0_f32; frames * 2];
-        let rendered = plan.process(&input, 1, &mut output, 2, frames, &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            frames,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         for frame in 0..rendered {
             out.push(output[frame * 2]);
         }
@@ -162,7 +170,15 @@ fn a_stopped_transport_makes_no_sound_from_a_pattern() {
     for block in 0..40 {
         let from = block as u64 * SPAN;
         plan.set_span(from, from + SPAN);
-        plan.process(&input, 1, &mut output, 2, 256, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            256,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     }
     assert_eq!(peak(&output), 0.0, "a stopped transport played the pattern");
 }

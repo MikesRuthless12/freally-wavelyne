@@ -766,3 +766,73 @@
 .ronin-mixer-add:hover {
   background: var(--color-surface);
 }
+
+/* ⛔⛔ THE MASKING RADAR — TASK-123, § F-16.
+ *
+ * ⚠ **Four states, and `unheard` is one of them.** A pair nobody has listened to
+ * must not look like a pair that came back clean: green for clear and grey for
+ * unheard are different claims, and only one of them was measured. See
+ * `MaskingRadar.tsx`'s header. */
+.ronin-radar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.ronin-radar-note,
+.ronin-radar-empty {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.ronin-radar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ronin-radar-cell {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* ⛔ The colour carries the same meaning the label does, never instead of it —
+ * every row states its band or says "not heard yet" in words. */
+.ronin-radar-cell[data-state='collision'] {
+  border-color: var(--color-error);
+}
+
+.ronin-radar-cell[data-state='watch'] {
+  border-color: var(--color-warning);
+}
+
+.ronin-radar-cell[data-state='unheard'] {
+  color: var(--color-text-2);
+  border-style: dashed;
+}
+
+.ronin-radar-pair {
+  font-weight: 600;
+}
+
+.ronin-radar-band {
+  color: var(--color-text-2);
+}

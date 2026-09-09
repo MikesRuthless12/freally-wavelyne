@@ -191,6 +191,7 @@ fn render(project: &Project, track: ronin_project::TrackId, frames: usize) -> Ve
         2,
         frames,
         &ronin_audio::meter::Meters::new(4),
+        &ronin_audio::taps::Taps::none(),
     );
     output
 }

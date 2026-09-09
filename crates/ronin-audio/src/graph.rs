@@ -1775,6 +1775,15 @@ impl RenderPlan {
     /// under us; rendering part of it and saying so lets TASK-035's handler
     /// rebuild, where silently rendering a short block would be a glitch nobody
     /// could trace.
+    /// ⛔ **`taps` is REQUIRED, not an `Option` and not defaulted** — TASK-123.
+    ///
+    /// ⚠ The radar's samples leave the audio thread here and nowhere else, and
+    /// making this a parameter every caller must name is the type-system guard
+    /// that keeps it that way: a new render path cannot forget the tap, because
+    /// it will not compile. ⛔ An `Option` with a `None` default would have made
+    /// forgetting free, and *"a mechanism nobody calls"* is this project's most
+    /// recorded defect. Pass `&Taps::default()` where there is genuinely nothing
+    /// to watch — a bounce, a freeze, a test — and it costs one atomic load.
     pub fn process(
         &mut self,
         input: &[f32],
@@ -1783,6 +1792,7 @@ impl RenderPlan {
         output_channels: u16,
         frames: usize,
         meters: &crate::meter::Meters,
+        taps: &crate::taps::Taps,
     ) -> usize {
         let frames = frames.min(self.max_frames).min(if output_channels == 0 {
             0
@@ -2514,6 +2524,12 @@ impl RenderPlan {
                 // the other reason metering belongs in the plan rather than in
                 // the device callback.
                 meters.write(slot as usize, &self.scratch[out_base..out_base + frames]);
+                // ⛔ **The radar's samples, TASK-123.** The same run of scratch
+                // the meter just reduced to two numbers — a peak and an RMS —
+                // handed over whole, because a third-octave FFT needs the audio
+                // and not a summary of it. ⚠ Costs one relaxed atomic load while
+                // the radar is off, which is the default.
+                taps.push(slot as usize, &self.scratch[out_base..out_base + frames]);
             }
         }
 
@@ -2623,7 +2639,15 @@ mod tests {
         let mut plan = passthrough(0.5).build(4).expect("builds");
         let input = [1.0_f32, 1.0, 1.0, 1.0];
         let mut output = [0.0_f32; 4];
-        let rendered = plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert_eq!(rendered, 4);
         for sample in output {
             assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
@@ -2638,7 +2662,15 @@ mod tests {
         let mut plan = passthrough(1.0).build(4).expect("builds");
         let input = [0.25_f32, -0.5, 0.75, -1.0];
         let mut output = [0.0_f32; 4];
-        plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert_eq!(output, input);
     }
 
@@ -2654,7 +2686,15 @@ mod tests {
         // Interleaved stereo: [L0, R0, L1, R1].
         let input = [0.25_f32, 0.5, 0.25, 0.5];
         let mut output = [0.0_f32; 2];
-        plan.process(&input, 2, &mut output, 1, 2, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            1,
+            2,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert!((output[0] - 0.75).abs() < 1e-6);
         assert!((output[1] - 0.75).abs() < 1e-6);
     }
@@ -2785,7 +2825,8 @@ mod tests {
                 &mut output,
                 1,
                 256,
-                &crate::meter::Meters::new(0)
+                &crate::meter::Meters::new(0),
+                &crate::taps::Taps::none(),
             ),
             64
         );
@@ -2801,7 +2842,15 @@ mod tests {
         let mut plan = builder.build(4).expect("builds");
         let input = [0.5_f32; 8]; // 4 frames of stereo
         let mut output = [9.0_f32; 4];
-        plan.process(&input, 2, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert_eq!(output, [0.0; 4]);
     }
 
@@ -2813,7 +2862,15 @@ mod tests {
 
         let mut plan = builder.build(4).expect("builds");
         let mut output = [7.0_f32; 4];
-        plan.process(&[], 0, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &[],
+            0,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         // ⚠ Untouched, not zeroed. Writing outside the channels the device has
         // would be writing over somebody else's lane.
         assert_eq!(output, [7.0; 4]);
@@ -2879,7 +2936,15 @@ mod tests {
 
         let input = [1.0_f32; 64];
         let mut output = [0.0_f32; 64];
-        plan.process(&input, 1, &mut output, 1, 64, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            64,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         // 1 000 sources at 0.001 gain summed into one bus.
         assert!((output[0] - 1.0).abs() < 1e-3, "got {}", output[0]);
     }
@@ -2897,7 +2962,15 @@ mod tests {
         let mut plan = builder.build(4).expect("builds");
         let input = [0.25_f32; 4];
         let mut output = [0.0_f32; 4];
-        plan.process(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         for sample in output {
             assert!((sample - 0.5).abs() < 1e-6, "got {sample}");
         }

@@ -382,9 +382,27 @@ fn rendering_a_block_allocates_nothing() {
     // one-off allocation that only shows on the first block of a session — and
     // measuring the second block would hide it. So the *warm* call is measured
     // AND the cold one is measured separately, below.
-    plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0));
+    plan.process(
+        &input,
+        2,
+        &mut output,
+        2,
+        512,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
 
-    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
+    let (frames, counted) = armed(|| {
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            512,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        )
+    });
     assert_eq!(frames, 512);
     assert!(
         counted.is_clean(),
@@ -403,7 +421,17 @@ fn the_very_first_block_allocates_nothing_either() {
     let input = vec![0.25_f32; 512 * 2];
     let mut output = vec![0.0_f32; 512 * 2];
 
-    let (frames, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
+    let (frames, counted) = armed(|| {
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            512,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        )
+    });
     assert_eq!(frames, 512);
     assert!(
         counted.is_clean(),
@@ -421,11 +449,27 @@ fn a_hundred_blocks_allocate_nothing() {
     let mut plan = session(32, 256);
     let input = vec![0.1_f32; 256 * 2];
     let mut output = vec![0.0_f32; 256 * 2];
-    plan.process(&input, 2, &mut output, 2, 256, &Meters::new(0));
+    plan.process(
+        &input,
+        2,
+        &mut output,
+        2,
+        256,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
 
     let (_, counted) = armed(|| {
         for _ in 0..100 {
-            plan.process(&input, 2, &mut output, 2, 256, &Meters::new(0));
+            plan.process(
+                &input,
+                2,
+                &mut output,
+                2,
+                256,
+                &Meters::new(0),
+                &ronin_audio::taps::Taps::none(),
+            );
         }
     });
     assert!(
@@ -450,14 +494,30 @@ fn swapping_to_a_new_plan_allocates_nothing_and_frees_nothing() {
 
     let input = vec![0.2_f32; 128 * 2];
     let mut output = vec![0.0_f32; 128 * 2];
-    audio.render(&input, 2, &mut output, 2, 128, &Meters::new(0));
+    audio.render(
+        &input,
+        2,
+        &mut output,
+        2,
+        128,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
 
     // The scheduler builds the replacement — on this thread, before the window.
     scheduler.publish(session(9, 128));
 
     let (swapped, counted) = armed(|| {
         let swapped = audio.take_pending();
-        audio.render(&input, 2, &mut output, 2, 128, &Meters::new(0));
+        audio.render(
+            &input,
+            2,
+            &mut output,
+            2,
+            128,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        );
         swapped
     });
 
@@ -522,11 +582,27 @@ fn reading_automation_allocates_nothing() {
     let meters = Meters::new(0);
     // ⚠ Warm first, outside the window — the same rule every test here follows.
     plan.set_span(0, 800);
-    plan.process(&input, 1, &mut output, 1, 256, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        1,
+        256,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     let ((), counted) = armed(|| {
         plan.set_span(800, 1_600);
-        plan.process(&input, 1, &mut output, 1, 256, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            256,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     });
     assert!(
         counted.is_clean(),
@@ -552,10 +628,26 @@ fn playing_clips_allocates_nothing() {
 
     // ⚠ Warm first, outside the window — the same rule the capture tests
     // follow, and then the *warm* call is what is measured.
-    plan.process(&input, 1, &mut output, 2, 256, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        256,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     let ((), counted) = armed(|| {
-        plan.process(&input, 1, &mut output, 2, 256, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            256,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     });
     assert!(counted.is_clean(), "playing clips allocated: {counted:?}");
     assert!(
@@ -573,7 +665,15 @@ fn a_starved_player_allocates_nothing_either() {
     let input = vec![0.0_f32; 256];
     let mut output = vec![0.0_f32; 512];
     let meters = Meters::new(4);
-    plan.process(&input, 1, &mut output, 2, 256, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        256,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     let mut sink = vec![0.0_f32; ronin_audio::player::RING_SAMPLES];
     for slot in 0..4 {
@@ -585,7 +685,15 @@ fn a_starved_player_allocates_nothing_either() {
     }
 
     let ((), counted) = armed(|| {
-        plan.process(&input, 1, &mut output, 2, 256, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            256,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     });
     assert!(
         counted.is_clean(),
@@ -602,7 +710,15 @@ fn a_player_seek_allocates_nothing_on_the_callback_side() {
     let input = vec![0.0_f32; 256];
     let mut output = vec![0.0_f32; 512];
     let meters = Meters::new(4);
-    plan.process(&input, 1, &mut output, 2, 256, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        256,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     bank.seek_all();
     for slot in 0..4 {
@@ -612,7 +728,15 @@ fn a_player_seek_allocates_nothing_on_the_callback_side() {
     }
 
     let ((), counted) = armed(|| {
-        plan.process(&input, 1, &mut output, 2, 256, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            256,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     });
     assert!(counted.is_clean(), "taking a seek allocated: {counted:?}");
 }
@@ -625,7 +749,17 @@ fn rendering_silence_with_no_plan_allocates_nothing() {
     let (_scheduler, mut audio) = schedule::channel();
     let mut output = vec![0.0_f32; 512 * 2];
 
-    let (frames, counted) = armed(|| audio.render(&[], 0, &mut output, 2, 512, &Meters::new(0)));
+    let (frames, counted) = armed(|| {
+        audio.render(
+            &[],
+            0,
+            &mut output,
+            2,
+            512,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        )
+    });
     assert_eq!(frames, 0);
     assert!(counted.is_clean(), "silence allocated {counted:?}");
 }
@@ -639,10 +773,27 @@ fn a_clamped_block_allocates_nothing() {
     let mut plan = session(4, 64);
     let input = vec![0.1_f32; 1024 * 2];
     let mut output = vec![0.0_f32; 1024 * 2];
-    plan.process(&input, 2, &mut output, 2, 64, &Meters::new(0));
+    plan.process(
+        &input,
+        2,
+        &mut output,
+        2,
+        64,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
 
-    let (frames, counted) =
-        armed(|| plan.process(&input, 2, &mut output, 2, 1024, &Meters::new(0)));
+    let (frames, counted) = armed(|| {
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            1024,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        )
+    });
     assert_eq!(frames, 64, "it did not clamp");
     assert!(counted.is_clean(), "a clamped block allocated {counted:?}");
 }
@@ -682,6 +833,7 @@ fn the_whole_callback_body_allocates_nothing() {
         &mut transport,
         &controls,
         &meters,
+        &ronin_audio::taps::Taps::none(),
         Block {
             input: &input,
             input_channels: 1,
@@ -700,6 +852,7 @@ fn the_whole_callback_body_allocates_nothing() {
                 &mut transport,
                 &controls,
                 &meters,
+                &ronin_audio::taps::Taps::none(),
                 Block {
                     input: &input,
                     input_channels: 1,
@@ -747,6 +900,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
         &mut transport,
         &controls,
         &meters,
+        &ronin_audio::taps::Taps::none(),
         Block {
             input: &input,
             input_channels: 1,
@@ -765,6 +919,7 @@ fn a_callback_that_swaps_the_plan_mid_stream_allocates_nothing() {
             &mut transport,
             &controls,
             &meters,
+            &ronin_audio::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -812,6 +967,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
         &mut transport,
         &controls,
         &meters,
+        &ronin_audio::taps::Taps::none(),
         Block {
             input: &input,
             input_channels: 1,
@@ -830,6 +986,7 @@ fn a_looping_callback_allocates_nothing_however_many_spans_it_walks() {
                 &mut transport,
                 &controls,
                 &meters,
+                &ronin_audio::taps::Taps::none(),
                 Block {
                     input: &input,
                     input_channels: 1,
@@ -1061,6 +1218,12 @@ fn the_engine_signature_forces_a_record_tap_to_be_supplied() {
         AudioSide<Timing>,
         Transport,
         std::sync::Arc<Meters>,
+        // ⛔ **And the radar's tap bank** — TASK-123. ⚠ Named in this shape gate
+        // for the same reason the record tap is: the masking radar's samples
+        // leave the audio thread through here and nowhere else, so a change that
+        // dropped it would leave the Radar toggle drawing an empty matrix with
+        // nothing to say it had stopped being fed.
+        std::sync::Arc<ronin_audio::taps::Taps>,
         std::sync::Arc<Controls>,
         std::sync::Arc<Arm>,
         std::sync::Arc<SampleRing>,
@@ -1123,6 +1286,7 @@ fn a_take_written_through_the_ring_is_playable_afterwards() {
             &mut transport,
             &controls,
             &meters,
+            &ronin_audio::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -1181,6 +1345,7 @@ fn recording_a_block_allocates_nothing() {
         &mut transport,
         &controls,
         &meters,
+        &ronin_audio::taps::Taps::none(),
         Block {
             input: &input,
             input_channels: 2,
@@ -1203,6 +1368,7 @@ fn recording_a_block_allocates_nothing() {
             &mut transport,
             &controls,
             &meters,
+            &ronin_audio::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 2,
@@ -1281,9 +1447,27 @@ fn delivering_notes_allocates_nothing() {
     let mut output = vec![0.0_f32; 512 * 2];
     // ⚠ A cold block first, for the reason `rendering_a_block_allocates_nothing`
     // gives: a first-call initialisation only shows on the first block.
-    plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0));
+    plan.process(
+        &input,
+        2,
+        &mut output,
+        2,
+        512,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
 
-    let (_, counted) = armed(|| plan.process(&input, 2, &mut output, 2, 512, &Meters::new(0)));
+    let (_, counted) = armed(|| {
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            512,
+            &Meters::new(0),
+            &ronin_audio::taps::Taps::none(),
+        )
+    });
     assert!(counted.is_clean(), "delivering notes allocated {counted:?}");
 }
 
@@ -1360,12 +1544,28 @@ fn cost_per_block(tracks: usize, frames: usize, blocks: usize) -> f64 {
     // ⚠ Warm-up outside the timing, so the first-touch page faults on the
     // scratch are not charged to the measurement.
     for _ in 0..16 {
-        plan.process(&input, 2, &mut output, 2, frames, &meters);
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            frames,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     }
 
     let started = Instant::now();
     for _ in 0..blocks {
-        plan.process(&input, 2, &mut output, 2, frames, &meters);
+        plan.process(
+            &input,
+            2,
+            &mut output,
+            2,
+            frames,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     }
     let elapsed = started.elapsed();
 

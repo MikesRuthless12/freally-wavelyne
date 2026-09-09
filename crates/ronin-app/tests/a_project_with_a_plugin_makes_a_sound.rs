@@ -206,7 +206,15 @@ fn peak_through(mixer: &Mixer, voices: &mut dyn Voices) -> f32 {
     let input = vec![0.5_f32; 128];
     for block in 0..16 {
         let mut output = vec![0.0_f32; 256];
-        let rendered = plan.process(&input, 1, &mut output, 2, 128, &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            128,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         // ⚠ The second half only: the first blocks are the graph settling.
         if block >= 8 {
             for frame in 0..rendered {

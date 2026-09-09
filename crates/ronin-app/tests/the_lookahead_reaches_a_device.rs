@@ -169,7 +169,15 @@ fn render(project: &Project, at_tick: u64, with_index: bool) -> Vec<f32> {
     }
     let mut output = vec![0.0_f32; FRAMES * 2];
     let meters = ronin_audio::meter::Meters::new(8);
-    plan.process(&input, 1, &mut output, 2, FRAMES, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        FRAMES,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
     output
 }
 

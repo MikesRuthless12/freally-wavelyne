@@ -169,6 +169,18 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Spanish, French, Italian, Russian and Ukrainian take a space before the
   // sign, Turkish puts it in front of the number, and Arabic uses ٪.
   'convert.percent': ['hi', 'id', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'vi', 'zh-CN'],
+  // ⚠ **`Radar` IS the word in these eight**, spelled identically — it is an
+  // international loanword from the same acronym, and every one of these markets
+  // writes it exactly so. Translating it would be inventing a word to satisfy a
+  // test. ⛔ The other nine are NOT here and are still checked: Japanese,
+  // Korean, Chinese, Russian, Ukrainian, Arabic and Hindi write it in their own
+  // scripts, and Vietnamese hyphenates it as `Ra-đa`.
+  'mixer.radar': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  // ⚠ **`Slot` is the word Indonesian and Italian use for it**, borrowed and
+  // spelled identically. ⛔ The other fifteen are NOT here and are still checked —
+  // German takes `Platz`, French `Emplacement`, Turkish `Yuva`, and the
+  // non-Latin scripts all write their own.
+  'mixer.radarSlot': ['id', 'it'],
   'browser.title': ['de', 'it', 'nl'],
   // ⚠ **`Instruments` IS the French word**, spelled identically. Translating
   // it to anything else would be inventing a word to satisfy a test.

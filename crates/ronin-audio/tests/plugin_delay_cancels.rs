@@ -134,7 +134,15 @@ fn render(plan: &mut RenderPlan, blocks: usize) -> Vec<f32> {
             })
             .collect();
         let mut output = vec![0.0_f32; FRAMES];
-        let rendered = plan.process(&input, 1, &mut output, 1, FRAMES, &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            FRAMES,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         assert_eq!(rendered, FRAMES);
         collected.extend_from_slice(&output);
     }
@@ -205,7 +213,15 @@ fn the_delay_a_plan_applies_is_the_delay_the_arithmetic_asked_for() {
     let mut input = vec![0.0_f32; FRAMES];
     input[0] = 1.0;
     let mut output = vec![0.0_f32; FRAMES];
-    plan.process(&input, 1, &mut output, 1, FRAMES, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        1,
+        FRAMES,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     let peak = output.iter().position(|sample| *sample > 0.5);
     assert_eq!(
@@ -234,14 +250,30 @@ fn a_delay_line_survives_a_block_boundary() {
     let mut first = vec![0.0_f32; FRAMES];
     first[FRAMES - 1] = 1.0;
     let mut output = vec![0.0_f32; FRAMES];
-    plan.process(&first, 1, &mut output, 1, FRAMES, &meters);
+    plan.process(
+        &first,
+        1,
+        &mut output,
+        1,
+        FRAMES,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
     assert!(
         output.iter().all(|sample| *sample < 0.5),
         "it is not out yet"
     );
 
     let second = vec![0.0_f32; FRAMES];
-    plan.process(&second, 1, &mut output, 1, FRAMES, &meters);
+    plan.process(
+        &second,
+        1,
+        &mut output,
+        1,
+        FRAMES,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
     let peak = output.iter().position(|sample| *sample > 0.5);
     assert_eq!(
         peak,

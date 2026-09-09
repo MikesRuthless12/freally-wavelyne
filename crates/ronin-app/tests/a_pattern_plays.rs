@@ -153,6 +153,7 @@ fn deliver(
         2,
         256,
         &ronin_audio::meter::Meters::new(4),
+        &ronin_audio::taps::Taps::none(),
     );
 
     // ⚠ The bank is shared with the plan, exactly as it is in the shipped
@@ -428,6 +429,7 @@ fn a_stopped_transport_delivers_nothing() {
         2,
         256,
         &ronin_audio::meter::Meters::new(4),
+        &ronin_audio::taps::Taps::none(),
     );
     assert_eq!(notes.sounding(slot as usize), 0);
 }

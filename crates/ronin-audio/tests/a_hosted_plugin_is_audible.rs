@@ -163,7 +163,15 @@ fn render(mixer: &Mixer, voices: &mut dyn Voices, signal: &[f32]) -> Vec<f32> {
         let mut input = vec![0.0_f32; chunk.len()];
         input.copy_from_slice(chunk);
         let mut output = vec![0.0_f32; chunk.len() * 2];
-        let rendered = plan.process(&input, 1, &mut output, 2, chunk.len(), &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            chunk.len(),
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         for frame in 0..rendered {
             out.push(output[frame * 2]);
         }

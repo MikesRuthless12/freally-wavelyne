@@ -15,6 +15,35 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — the mixer can tell you which two tracks are fighting
+
+⛔⛔ **The Masking Radar.** Press **Radar** in the mixer and Ronin lists the pairs
+of tracks that occupy the same part of the spectrum, worst first, naming the band
+they meet in. Click a row and it takes you to one of them.
+
+▶ **It is arithmetic, and the panel says so in as many words.** Every track's
+audio is reduced to thirty-one third-octave band energies; two tracks score high
+in a band when their energies are *alike* and both are *actually present*, and a
+collision is a pair that has held that for a second and a half. iZotope charges
+for a masking meter and leans on machine learning; this is an overlap calculation
+that ships in the box, and the tooltip tells you that rather than implying
+otherwise.
+
+⛔ **Off by default, because it costs processor time**, and the button says so
+before you press it. Switching it off frees the analysers and stops the audio
+thread capturing — off really is off.
+
+⛔ **A pair Ronin has not heard is drawn as *not heard yet*, never as clear.**
+Two tracks that have produced no audio are not two tracks that came back clean,
+and a panel that reported the second when it meant the first would be making a
+claim nobody measured.
+
+⚠ **What is not there yet, said plainly.** There is no *Suggest*: the radar tells
+you where the overlap is and does not propose an EQ move, and clicking a row
+selects one of the two tracks rather than opening both. And a session with more
+than thirty-two tracks is watched only that far — the panel says so rather than
+drawing the rest as clear.
+
 ### Added — the build now refuses a feature the app cannot reach
 
 ⛔⛔ **`check-commands.mjs`: every `#[tauri::command]` must be in

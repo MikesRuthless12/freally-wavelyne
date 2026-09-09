@@ -559,3 +559,79 @@ describe('the recording controls on a strip', () => {
     expect(screen.queryByTestId('strip-notes-from-9')).toBeNull();
   });
 });
+
+describe('the Masking Radar', () => {
+  /**
+   * ⛔⛔ **THE RADAR HAS A CALLER.** § F-16 puts it at *"Mixer → Radar"*, and the
+   * arithmetic, the audio-thread tap, the analysis thread and two registered
+   * commands are all worth nothing if no button reaches them. ▶ This project's
+   * most recorded defect, eighteen instances: the whole of Phase 9 shipped
+   * unreachable because one switch case had no caller.
+   *
+   * ▶ **Watch it go red**: delete the `mixer-radar` button from `MixerRack.tsx`,
+   * or the `<MaskingRadar …/>` mount beneath it.
+   */
+  it('⛔⛔ the toggle reaches masking_enable and mounts the panel', async () => {
+    seed([strip()]);
+    render(<MixerRack />);
+
+    // ⚠ Off by default — § F-16, and the reason the tap costs one atomic load.
+    expect(screen.queryByTestId('masking-radar')).toBeNull();
+    expect(
+      callBackend.mock.calls.some(([name]) => name === 'masking_enable'),
+      'the radar was enabled before anybody pressed anything',
+    ).toBe(false);
+
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'masking_enable' || command === 'masking_state'
+          ? { on: true, behind: 0, dropped: 0, slots: 32, cells: [] }
+          : (undefined as unknown),
+      ),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('mixer-radar'));
+      await Promise.resolve();
+    });
+
+    const call = callBackend.mock.calls.find(([name]) => name === 'masking_enable');
+    expect(call, 'the Radar button reached nothing').toBeDefined();
+    expect(call?.[1]).toEqual({ on: true });
+    // ⛔ And it is actually on screen, not merely in the store.
+    await waitFor(() => {
+      expect(screen.getByTestId('masking-radar')).toBeTruthy();
+    });
+    // ⛔ § F-16 forbids calling it intelligent, smart or AI. The note is drawn.
+    expect(screen.getByTestId('masking-note').textContent).toBeTruthy();
+  });
+
+  it('⛔ an unheard pair is drawn as unheard, never as clean', async () => {
+    // ⛔⛔ [[ronin-a-correction-only-subtracts]] at the pixel. Two tracks nobody
+    // has listened to must not read the same as two that came back clear.
+    seed([strip()]);
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'masking_enable' || command === 'masking_state'
+          ? {
+              on: true,
+              behind: 0,
+              dropped: 0,
+              slots: 32,
+              cells: [
+                { a: 0, b: 1, band: null, centreHz: 0, score: 0, known: false, colliding: false },
+              ],
+            }
+          : (undefined as unknown),
+      ),
+    );
+    render(<MixerRack />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('mixer-radar'));
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('masking-cell-0-1').getAttribute('data-state')).toBe('unheard');
+    });
+  });
+});

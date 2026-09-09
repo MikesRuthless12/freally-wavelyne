@@ -235,7 +235,18 @@ pub fn render_offline(
     while done < frames {
         let wanted = block.min(frames - done);
         output[..wanted * lanes].fill(0.0);
-        let produced = plan.process(&silence, 0, &mut output, channels, wanted, meters);
+        let produced = plan.process(
+            &silence,
+            0,
+            &mut output,
+            channels,
+            wanted,
+            meters,
+            // ⛔ An offline freeze is not the mix a producer is listening to, so
+            // the radar must not see it — a frozen render would otherwise arrive
+            // as a burst of audio with no relation to the transport.
+            &crate::taps::Taps::none(),
+        );
         if produced == 0 {
             // ⛔ A plan that renders nothing would loop for ever. Stopping and
             // returning what there is beats a bounce that never finishes.

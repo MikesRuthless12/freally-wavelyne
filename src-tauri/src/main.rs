@@ -167,6 +167,21 @@ type OneShotCache = std::collections::HashMap<String, (Arc<[f32]>, f64)>;
 struct Audio {
     controls: Arc<Controls>,
     meters: Arc<Meters>,
+    /// ⛔ **The masking radar's tap bank** — TASK-123, § F-16.
+    ///
+    /// ⚠ Beside `meters` because it is the same journey: the audio thread writes,
+    /// a reader outside it looks. The difference is what crosses — a meter slot
+    /// is a peak and an RMS, and a band-energy FFT needs the samples themselves.
+    /// ⛔ Off until the producer opens the Radar, because it costs CPU.
+    taps: Arc<ronin_audio::taps::Taps>,
+    /// ⛔ **The radar's analysis state**, or `None` while it is switched off.
+    ///
+    /// ⚠ **`Option`, and built on the first press rather than at startup.** One
+    /// analyser per watched slot is five vectors of 4,096 doubles; thirty-two of
+    /// them is several megabytes held for the life of a process whose producer
+    /// may never open the panel. § F-16 says the radar is off by default, and
+    /// this is what "off" actually costs.
+    masking: Arc<std::sync::Mutex<Option<MaskingRun>>>,
     /// ⛔ **A copy of what the preview is playing**, for the waveform.
     ///
     /// ⚠ Held here rather than read back off the audio thread: the voice
@@ -394,6 +409,134 @@ const PLAYBACK_TICK_MS: u64 = 20;
 /// across a disk read would freeze the window for as long as the disk took, and
 /// Ronin draws its own titlebar — there is no OS chrome to fall back on. See
 /// `ronin_app::playback::Playback::plan`.
+/// ⛔ **The radar's running analysis** — the worker, the smoothed scores, and the
+/// last matrix it produced.
+///
+/// ⚠ Held together because they must advance together: a worker stepped without
+/// its radar produces spectra nobody scores, and a radar advanced without its
+/// worker smooths yesterday's numbers towards themselves.
+use ronin_app::masking::MaskingView;
+
+struct MaskingRun {
+    worker: ronin_app::masking::MaskingWorker,
+    radar: ronin_dsp::analysis::masking::Radar,
+    view: ronin_app::masking::MaskingView,
+}
+
+/// ⚠ Ten times a second. Far inside the tap ring's ~171 ms of history, so the
+/// worker never falls behind, and slow enough that the transforms cost little.
+const MASKING_TICK_MS: u64 = 100;
+
+/// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
+///
+/// ▶ It sleeps while the radar is off, so a producer who never opens the panel
+/// pays one wake-up every tenth of a second and nothing else. When it is on it
+/// pulls one window per watched slot, transforms it, and advances the smoothed
+/// scores by the WALL-CLOCK time that actually passed — not by a frame count,
+/// so the ~1 s smoothing means the same thing on a busy machine.
+
+/// ⛔ **Turns the radar on or off** — § F-16's "off by default, because it costs
+/// CPU".
+///
+/// ▶ Switching on builds the analysers and flips the tap bank, so the audio
+/// thread starts capturing. Switching off drops them, so the memory goes back and
+/// the audio thread returns to one atomic load per block.
+///
+/// ⚠ The sample rate is the device's, re-read here: a reopen at a different rate
+/// would otherwise leave every band edge in the wrong place.
+#[tauri::command]
+fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> {
+    let mut guard = audio
+        .masking
+        .lock()
+        .map_err(|_| "the radar is wedged".to_owned())?;
+    if on {
+        if guard.is_none() {
+            let slots = audio.taps.slots();
+            // ⚠ The rate the STREAM actually opened at, not a nominal one: a
+            // reopen after an unplug can come back at a different rate, and a
+            // band table built against the wrong one puts every edge in the
+            // wrong place. `session_rate` falls back to 48 kHz when no stream is
+            // up, which is the same default the mixer takes.
+            let rate = f64::from(session_rate(&audio));
+            *guard = Some(MaskingRun {
+                worker: ronin_app::masking::MaskingWorker::new(slots, rate),
+                radar: ronin_dsp::analysis::masking::Radar::new(slots),
+                view: ronin_app::masking::MaskingView {
+                    on: true,
+                    behind: 0,
+                    dropped: 0,
+                    #[allow(clippy::cast_possible_truncation)]
+                    slots: slots as u32,
+                    cells: Vec::new(),
+                },
+            });
+        }
+        // ⛔ The tap is flipped AFTER the worker exists, so the first blocks a
+        // producer captures are ones something is there to read.
+        audio.taps.set_enabled(true);
+    } else {
+        audio.taps.set_enabled(false);
+        *guard = None;
+    }
+    Ok(guard.as_ref().map_or(
+        ronin_app::masking::MaskingView {
+            on: false,
+            behind: 0,
+            dropped: 0,
+            slots: 0,
+            cells: Vec::new(),
+        },
+        |run| run.view.clone(),
+    ))
+}
+
+/// ⛔ **The matrix, as the analysis thread last left it.**
+///
+/// ⚠ It reads what the worker produced rather than computing anything, so a
+/// panel polling this cannot make the transforms run more often than the thread
+/// decided to.
+#[tauri::command]
+fn masking_state(audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> {
+    let guard = audio
+        .masking
+        .lock()
+        .map_err(|_| "the radar is wedged".to_owned())?;
+    Ok(guard.as_ref().map_or(
+        ronin_app::masking::MaskingView {
+            on: false,
+            behind: 0,
+            dropped: 0,
+            slots: 0,
+            cells: Vec::new(),
+        },
+        |run| run.view.clone(),
+    ))
+}
+
+fn start_masking(app: tauri::AppHandle) {
+    use tauri::Manager;
+    let _ = std::thread::Builder::new()
+        .name("ronin-masking".to_owned())
+        .spawn(move || {
+            let mut last = std::time::Instant::now();
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
+                let audio = app.state::<Audio>();
+                let dt = last.elapsed().as_secs_f64();
+                last = std::time::Instant::now();
+                let Ok(mut guard) = audio.masking.lock() else {
+                    continue;
+                };
+                let Some(run) = guard.as_mut() else {
+                    continue;
+                };
+                run.worker.step(&audio.taps, &mut run.radar, dt);
+                run.view = run.worker.view(&audio.taps, &run.radar);
+            }
+        });
+}
+
 fn start_playback(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
@@ -605,6 +748,11 @@ struct Health {
 /// banner, rather than a process that refuses to start.
 fn start_audio() -> Audio {
     let meters = Arc::new(Meters::new(METER_CHANNELS));
+    // ⛔ Built once and never rebuilt: the device thread reopens the stream on
+    // every interface change, and a bank rebuilt there would strand the reader
+    // that is already holding this one.
+    let taps = Arc::new(ronin_audio::taps::Taps::new());
+    let masking = Arc::new(std::sync::Mutex::new(None));
     let controls = Arc::new(Controls::default());
     let health = Arc::new(Mutex::new(Health::default()));
     let mixer = Arc::new(Mutex::new(Mixer::new()));
@@ -650,6 +798,10 @@ fn start_audio() -> Audio {
     let take_ring = Arc::new(SampleRing::new(1 << 18));
 
     let meters_for_thread = Arc::clone(&meters);
+    // ⛔ **The bank must reach the device thread too.** That thread rebuilds the
+    // plan on every reopen; a tap bank left behind here is a radar that goes dead
+    // after an interface is unplugged, with every test still green.
+    let taps_for_thread = Arc::clone(&taps);
     let controls_for_thread = Arc::clone(&controls);
     let health_for_thread = Arc::clone(&health);
     let mixer_for_thread = Arc::clone(&mixer);
@@ -756,6 +908,7 @@ fn start_audio() -> Audio {
                     timing_side,
                     Transport::new(48_000),
                     Arc::clone(&meters_for_thread),
+                    Arc::clone(&taps_for_thread),
                     Arc::clone(&controls_for_thread),
                     Arc::clone(&arm_for_thread),
                     Arc::clone(&ring_for_thread),
@@ -922,6 +1075,8 @@ fn start_audio() -> Audio {
         .ok();
 
     Audio {
+        taps,
+        masking,
         controls,
         meters,
         preview_held: Mutex::default(),
@@ -7589,6 +7744,8 @@ fn main() {
             // reason the device thread is not: this one needs the *project*, and
             // the project is not built until the window is.
             start_playback(app.handle().clone());
+            // ⛔ The radar's analysis thread. It idles until the panel is opened.
+            start_masking(app.handle().clone());
             Ok(())
         })
         // ⛔ **The meters do NOT go through `invoke`.** The roadmap is explicit
@@ -7846,6 +8003,9 @@ fn main() {
             lyrics_view,
             lyrics_edit,
             lyrics_import,
+            // ⛔ The Masking Radar — TASK-123. § F-16's arithmetic, reachable.
+            masking_enable,
+            masking_state,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

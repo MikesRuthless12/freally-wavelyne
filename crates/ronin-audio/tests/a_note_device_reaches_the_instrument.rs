@@ -75,7 +75,15 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
 
     let input = vec![0.0_f32; FRAMES];
     let mut output = vec![0.0_f32; FRAMES * 2];
-    plan.process(&input, 1, &mut output, 2, FRAMES, &Meters::new(4));
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        FRAMES,
+        &Meters::new(4),
+        &ronin_audio::taps::Taps::none(),
+    );
     output.iter().fold(0.0_f32, |worst, s| worst.max(s.abs()))
 }
 

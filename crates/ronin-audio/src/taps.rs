@@ -86,6 +86,27 @@ impl Taps {
         }
     }
 
+    /// ⛔ **A bank that captures nothing, and allocates nothing to do it.**
+    ///
+    /// ▶ For the render paths where there is genuinely no radar to feed — an
+    /// offline freeze, a bounce, a test. ⚠ `Vec::new()` does not touch the heap,
+    /// and [`Self::push`] returns on the disabled check before it ever looks at
+    /// the rings, so this costs exactly one relaxed atomic load per block and
+    /// **cannot** inflate [`Self::dropped`].
+    ///
+    /// ⛔ It exists so that `process` can take `taps` as a REQUIRED parameter.
+    /// An `Option<&Taps>` would have made forgetting the tap free, and a render
+    /// path that silently stopped feeding the radar is exactly the defect the
+    /// required parameter is there to prevent.
+    #[must_use]
+    pub const fn none() -> Self {
+        Self {
+            rings: Vec::new(),
+            on: AtomicBool::new(false),
+            dropped: AtomicUsize::new(0),
+        }
+    }
+
     /// ⛔ **The switch.** § F-16 says off by default because it costs CPU.
     pub fn set_enabled(&self, on: bool) {
         self.on.store(on, Ordering::Release);

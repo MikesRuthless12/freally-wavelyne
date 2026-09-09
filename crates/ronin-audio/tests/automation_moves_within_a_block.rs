@@ -48,7 +48,15 @@ fn render(plan: &mut ronin_audio::graph::RenderPlan, from: u64, to: u64) -> Vec<
     let input = vec![1.0_f32; 8];
     let mut output = vec![0.0_f32; 8];
     plan.set_span(from, to);
-    plan.process(&input, 1, &mut output, 1, 8, &Meters::new(0));
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        1,
+        8,
+        &Meters::new(0),
+        &ronin_audio::taps::Taps::none(),
+    );
     output
 }
 

@@ -202,6 +202,7 @@ fn render_from(project: &Project, track: TrackId, frames: usize, at: u64) -> Vec
         2,
         frames,
         &ronin_audio::meter::Meters::new(4),
+        &ronin_audio::taps::Taps::none(),
     );
     output
 }

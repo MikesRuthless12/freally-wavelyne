@@ -26,6 +26,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PointerDrag } from '../../lib/pointerDrag';
+import { enableMasking, useMasking } from '../../state/masking';
 import { watchMeters } from '../../state/meters';
 import {
   addTrack,
@@ -41,6 +42,8 @@ import { ChannelStripView } from './ChannelStrip';
 
 /** What *Add track* offers. ⚠ Audio and MIDI are different things to a project. */
 const KINDS = ['audio', 'midi', 'group'] as const;
+
+import { MaskingRadar } from './MaskingRadar';
 
 export function MixerRack() {
   const { t } = useTranslation();
@@ -68,6 +71,12 @@ export function MixerRack() {
   }, []);
 
   useEffect(() => watchMeters(), []);
+
+  // ⛔ **Above the `!loaded` return, because hooks are not conditional.** It was
+  // written below it first and `mixer.test.tsx` went red with "rendered more
+  // hooks than during the previous render" the moment a rack finished loading —
+  // React counts hooks per render and an early return had been skipping this one.
+  const radarOn = useMasking((state) => state.on);
 
   if (!loaded) {
     return (
@@ -113,6 +122,20 @@ export function MixerRack() {
     onOver: setOver,
     onEnd: commitReorder,
   };
+
+  // ⚠ Slot → name and slot → id, built from the strips the rack already has, so
+  // the radar names real tracks rather than meter indices. A strip with no meter
+  // slot simply does not appear.
+  const radarNames: Record<number, string> = {};
+  const radarIds: Record<number, string> = {};
+  for (const strip of strips) {
+    if (strip.meter === null || strip.meter === undefined) continue;
+    radarNames[strip.meter] = strip.name;
+    // ⚠ `trackId`, not `id` — `id` is the channel number and `selectStrip` wants
+    // a track. The master has no track id, so it is named in the radar but
+    // pressing its row selects nothing, which is the honest behaviour.
+    if (strip.trackId !== null) radarIds[strip.meter] = strip.trackId;
+  }
 
   return (
     <div
@@ -208,7 +231,31 @@ export function MixerRack() {
         >
           {t('mixer.removeTrack')}
         </button>
+
+        {/* ⛔⛔ **THE RADAR'S AFFORDANCE** — TASK-123, § F-16's "Mixer → Radar".
+            ⚠ **Off by default and the label says what it costs.** § F-16: "it
+            costs CPU and the UI says so" — pressing it builds the analysers and
+            starts the audio thread capturing; pressing it again drops both. ⛔ Not
+            a detachable region: the spec says it lives in the mixer, and adding a
+            `DetachableId` would put it in `contentFor` where it does not belong. */}
+        <button
+          type="button"
+          className="ronin-mixer-add"
+          aria-pressed={radarOn}
+          data-testid="mixer-radar"
+          title={t('mixer.radarCost')}
+          aria-label={t('mixer.radar')}
+          onClick={() => {
+            void enableMasking(!radarOn);
+          }}
+        >
+          {t('mixer.radar')}
+        </button>
       </div>
+
+      {/* ⛔ The panel itself, mounted by the rack — which is what makes it
+          reachable. `MaskingRadar` draws nothing while the radar is off. */}
+      <MaskingRadar names={radarNames} ids={radarIds} />
 
       {problem !== undefined && (
         <p className="ronin-mixer-problem" role="status" data-testid="mixer-problem">

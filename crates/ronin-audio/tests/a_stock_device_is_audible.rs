@@ -80,7 +80,15 @@ fn render(mixer: &Mixer, signal: &[f32]) -> Vec<f32> {
         let mut input = vec![0.0_f32; chunk.len()];
         input.copy_from_slice(chunk);
         let mut output = vec![0.0_f32; chunk.len() * 2];
-        let rendered = plan.process(&input, 1, &mut output, 2, chunk.len(), &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            chunk.len(),
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         for frame in 0..rendered {
             out.push(output[frame * 2]);
         }
@@ -267,7 +275,15 @@ fn steady(mixer: &Mixer, level: f32, blocks: usize) -> (f32, f32) {
     let input = vec![level; frames];
     let mut output = vec![0.0_f32; frames * 2];
     for _ in 0..blocks {
-        plan.process(&input, 1, &mut output, 2, frames, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            frames,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
     }
     (output[0], output[1])
 }

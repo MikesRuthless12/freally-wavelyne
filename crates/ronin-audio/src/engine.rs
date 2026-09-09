@@ -386,6 +386,11 @@ pub fn render_block(
     transport: &mut Transport,
     controls: &Controls,
     meters: &Meters,
+    // ⛔ **The radar's tap bank** — TASK-123. Required rather than optional for
+    // the reason `RenderPlan::process` states: a render path that forgot it would
+    // silently stop feeding the radar, and this project's most recorded defect is
+    // a mechanism nobody calls. `Taps::none()` is the honest "nothing to watch".
+    taps: &crate::taps::Taps,
     block: Block<'_>,
     record: Option<RecordTap<'_>>,
     // ⛔ `click` is the metronome's voice, OWNED BY THE STREAM. Passed in
@@ -555,6 +560,7 @@ pub fn render_block(
             output_channels,
             span.frames,
             meters,
+            taps,
         );
     }
 
@@ -798,6 +804,12 @@ impl Engine {
         mut timing: AudioSide<Timing>,
         mut transport: Transport,
         meters: Arc<Meters>,
+        // ⛔ **The radar's tap bank, TASK-123** — owned by the caller and cloned
+        // into the callback exactly as `meters` is. ⚠ It must ALSO be cloned into
+        // the device thread below: that thread rebuilds the plan on every reopen,
+        // and a bank left behind there means the radar goes dead after an
+        // interface is unplugged while every test stays green.
+        taps: Arc<crate::taps::Taps>,
         controls: Arc<Controls>,
         arm: Arc<Arm>,
         take_ring: Arc<SampleRing>,
@@ -849,6 +861,7 @@ impl Engine {
         let mut click = crate::click::Metronome::new();
         let for_callback = Arc::clone(&controls);
         let meters_for_callback = Arc::clone(&meters);
+        let taps_for_callback = Arc::clone(&taps);
         let for_errors = Arc::clone(&controls);
 
         // ── The input stream ──────────────────────────────────────────────
@@ -944,6 +957,7 @@ impl Engine {
                 &mut transport,
                 &for_callback,
                 &meters_for_callback,
+                &taps_for_callback,
                 Block {
                     input: &input_scratch[..wanted],
                     input_channels,
@@ -1229,6 +1243,7 @@ mod tests {
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -1378,6 +1393,7 @@ mod tests {
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -1520,6 +1536,7 @@ mod tests {
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -1558,6 +1575,7 @@ mod tests {
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,
@@ -1600,6 +1618,7 @@ mod tests {
             &mut harness.transport,
             &harness.controls,
             &harness.meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 2,
@@ -1790,6 +1809,7 @@ mod tests {
             &mut transport,
             &controls,
             &meters,
+            &crate::taps::Taps::none(),
             Block {
                 input: &input,
                 input_channels: 1,

@@ -314,6 +314,7 @@ impl AudioSide<RenderPlan> {
         output_channels: u16,
         frames: usize,
         meters: &crate::meter::Meters,
+        taps: &crate::taps::Taps,
     ) -> usize {
         match self.current.as_deref_mut() {
             Some(plan) => plan.process(
@@ -323,6 +324,7 @@ impl AudioSide<RenderPlan> {
                 output_channels,
                 frames,
                 meters,
+                taps,
             ),
             // ⚠ **No re-clear.** `engine::render_block` has already silenced the
             // whole buffer, so zeroing it again is a second pass over it for
@@ -356,7 +358,15 @@ mod tests {
     fn rendered_gain(audio: &mut AudioSide<RenderPlan>) -> f32 {
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
-        audio.render(&input, 1, &mut output, 1, 4, &crate::meter::Meters::new(0));
+        audio.render(
+            &input,
+            1,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         output[0]
     }
 
@@ -370,7 +380,15 @@ mod tests {
         let (_scheduler, mut audio) = channel();
         let mut output = [0.7_f32; 8];
         assert_eq!(
-            audio.render(&[], 0, &mut output, 1, 8, &crate::meter::Meters::new(0)),
+            audio.render(
+                &[],
+                0,
+                &mut output,
+                1,
+                8,
+                &crate::meter::Meters::new(0),
+                &crate::taps::Taps::none(),
+            ),
             0
         );
     }

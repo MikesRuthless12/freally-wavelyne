@@ -1791,7 +1791,15 @@ mod tests {
         let mut plan2 = mixer2.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
-        plan2.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan2.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
 
         // Unity all the way, then the master's centre pan: −3.01 dB per side.
         let (expected, _) = pan_gains(0.0);
@@ -1814,7 +1822,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 4];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
 
         let (pan, _) = pan_gains(0.0);
         let expected = 0.5 * pan;
@@ -1838,7 +1854,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [9.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert!(output[..8].iter().all(|s| s.abs() < 1e-9), "{output:?}");
     }
 
@@ -1867,7 +1891,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         output[0]
     }
 
@@ -2193,7 +2225,15 @@ mod tests {
 
         let input = [0.0_f32; 64];
         let mut output = [0.0_f32; 128];
-        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            64,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
 
         assert!(
             output[0].abs() > 0.1,
@@ -2223,7 +2263,15 @@ mod tests {
         // ⚠ Never told, which is the default and the safe direction.
         let input = [0.0_f32; 64];
         let mut output = [0.0_f32; 128];
-        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            64,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output.iter().all(|sample| sample.abs() < 1e-9),
             "a stopped transport played its clips"
@@ -2232,7 +2280,15 @@ mod tests {
         // ⛔ **And the read-ahead is still there**, so Play starts on the
         // first sample rather than on a dropout.
         plan.set_rolling(true);
-        plan.process(&input, 1, &mut output, 2, 64, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            64,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output[0].abs() > 0.1,
             "stopping drained the read-ahead: {}",
@@ -2250,7 +2306,15 @@ mod tests {
 
         let input = [1.0_f32; 16];
         let mut output = [7.0_f32; 32];
-        plan.process(&input, 1, &mut output, 2, 16, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            16,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(output.iter().all(|sample| sample.abs() < 1e-9));
     }
 
@@ -2279,7 +2343,15 @@ mod tests {
         plan.set_rolling(true);
         let input = [0.0_f32; 32];
         let mut output = [0.0_f32; 64];
-        plan.process(&input, 1, &mut output, 2, 32, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            32,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output.iter().all(|sample| sample.abs() < 1e-9),
             "a muted track played its clips"
@@ -2297,7 +2369,15 @@ mod tests {
         let mut plan = mixer.to_graph(16, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 16];
         let mut output = [3.0_f32; 32];
-        plan.process(&input, 1, &mut output, 2, 16, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            16,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(output.iter().all(|sample| sample.abs() < 1e-9));
     }
 
@@ -2318,7 +2398,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output.iter().all(|sample| sample.abs() < 1e-9),
             "an unmonitored input reached the mix: {output:?}"
@@ -2335,7 +2423,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output[0].abs() > 0.1,
             "monitoring did nothing: {}",
@@ -2363,7 +2459,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [0.75_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &meters,
+            &crate::taps::Taps::none(),
+        );
 
         let slot = mixer.index_of(track).expect("has an index");
         let reading = meters.peek(slot);
@@ -2391,7 +2495,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &crate::meter::Meters::new(4));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &crate::meter::Meters::new(4),
+            &crate::taps::Taps::none(),
+        );
         assert!(
             output.iter().all(|sample| sample.abs() < 1e-9),
             "an armed, unmonitored input reached the mix: {output:?}"
@@ -2417,7 +2529,15 @@ mod tests {
         let mut plan = mixer.to_graph(4, &mut NoVoices).expect("builds");
         let input = [1.0_f32; 4];
         let mut output = [0.0_f32; 8];
-        plan.process(&input, 1, &mut output, 2, 4, &meters);
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            4,
+            &meters,
+            &crate::taps::Taps::none(),
+        );
 
         let slot = mixer.index_of(track).expect("has an index");
         let reading = meters.peek(slot);

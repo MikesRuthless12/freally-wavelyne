@@ -127,7 +127,15 @@ fn render(
         let to = if rolling { from + SPAN } else { 0 };
         plan.set_span(from, to);
         let mut output = vec![0.0_f32; FRAMES * 2];
-        let rendered = plan.process(&input, 1, &mut output, 2, FRAMES, &meters);
+        let rendered = plan.process(
+            &input,
+            1,
+            &mut output,
+            2,
+            FRAMES,
+            &meters,
+            &ronin_audio::taps::Taps::none(),
+        );
         for frame in 0..rendered {
             out.push(output[frame * 2]);
         }
@@ -282,7 +290,15 @@ fn a_plan_with_no_live_queue_still_renders() {
     let meters = Meters::new(8);
     let input = vec![0.0_f32; FRAMES];
     let mut output = vec![0.0_f32; FRAMES * 2];
-    let rendered = plan.process(&input, 1, &mut output, 2, FRAMES, &meters);
+    let rendered = plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        FRAMES,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
     assert_eq!(rendered, FRAMES);
     assert!(output.iter().all(|sample| sample.is_finite()));
 }

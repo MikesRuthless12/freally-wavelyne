@@ -32,6 +32,8 @@ pub mod editor;
 pub mod exporting;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
+/// ⛔ The masking radar’s analysis side — TASK-123.
+pub mod masking;
 pub mod mixer;
 pub mod notecapture;
 pub mod panel;

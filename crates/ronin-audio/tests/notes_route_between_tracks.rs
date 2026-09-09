@@ -214,7 +214,15 @@ fn run(mixer: &Mixer, keys: Vec<u8>) -> (Vec<u8>, u32) {
     let meters = Meters::new(8);
     let input = vec![0.0_f32; 128];
     let mut output = vec![0.0_f32; 256];
-    plan.process(&input, 1, &mut output, 2, 128, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        128,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
     let out = match heard.lock() {
         Ok(heard) => heard.clone(),
         Err(_) => panic!("the listener's record is poisoned"),
@@ -379,7 +387,15 @@ fn a_route_to_a_track_that_is_gone_is_silence() {
     let meters = Meters::new(8);
     let input = vec![0.0_f32; 128];
     let mut output = vec![0.0_f32; 256];
-    plan.process(&input, 1, &mut output, 2, 128, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        128,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 }
 
 /// ⛔ **A STOCK NOTE DEVICE'S OUTPUT ROUTES TOO.**
@@ -462,7 +478,15 @@ fn record(mixer: &Mixer, writing: bool) -> Vec<u8> {
     let meters = Meters::new(8);
     let input = vec![0.0_f32; 128];
     let mut output = vec![0.0_f32; 256];
-    plan.process(&input, 1, &mut output, 2, 128, &meters);
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        2,
+        128,
+        &meters,
+        &ronin_audio::taps::Taps::none(),
+    );
 
     keep.drain()
         .into_iter()
