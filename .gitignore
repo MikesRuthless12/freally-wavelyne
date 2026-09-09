@@ -42,6 +42,10 @@
 # research-11.md` would not have matched. The middle wildcard is the form the
 # `*[Bb]uild-*[Pp]rompts*` line above already uses, for this exact reason.
 *[Ss]tyle-*[Rr]esearch*
+# ⛔ The Phase 9.5 plan — a 12-agent reconnaissance written down so a later
+# session need not re-run it. Planning, not product: it belongs beside the
+# roadmap and out of the published tree, like every other document here.
+/docs/phase-9-5-implementation-plan.md
 /docs/splash-spec.md
 /docs/docs-site-plan.md
 /vision.json

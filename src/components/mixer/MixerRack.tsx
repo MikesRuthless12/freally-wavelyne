@@ -26,6 +26,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PointerDrag } from '../../lib/pointerDrag';
+import { enableLoudness, useLoudness } from '../../state/loudness';
 import { enableMasking, useMasking } from '../../state/masking';
 import { watchMeters } from '../../state/meters';
 import {
@@ -43,6 +44,7 @@ import { ChannelStripView } from './ChannelStrip';
 /** What *Add track* offers. ⚠ Audio and MIDI are different things to a project. */
 const KINDS = ['audio', 'midi', 'group'] as const;
 
+import { LoudnessPanel } from './LoudnessPanel';
 import { MaskingRadar } from './MaskingRadar';
 
 export function MixerRack() {
@@ -77,6 +79,7 @@ export function MixerRack() {
   // hooks than during the previous render" the moment a rack finished loading —
   // React counts hooks per render and an early return had been skipping this one.
   const radarOn = useMasking((state) => state.on);
+  const loudnessOn = useLoudness((state) => state.on);
 
   if (!loaded) {
     return (
@@ -126,6 +129,12 @@ export function MixerRack() {
   // ⚠ Slot → name and slot → id, built from the strips the rack already has, so
   // the radar names real tracks rather than meter indices. A strip with no meter
   // slot simply does not appear.
+  // ⛔ **The master's meter slot**, which the loudness panel measures. The strip
+  // with no `trackId` IS the master — TASK-045B — and passing the slot the mixer
+  // is already drawing beats a backend guessing which channel is the master and
+  // labelling a track with total confidence.
+  const masterSlot = strips.find((s) => s.trackId === null)?.meter ?? null;
+
   const radarNames: Record<number, string> = {};
   const radarIds: Record<number, string> = {};
   for (const strip of strips) {
@@ -238,6 +247,26 @@ export function MixerRack() {
             starts the audio thread capturing; pressing it again drops both. ⛔ Not
             a detachable region: the spec says it lives in the mixer, and adding a
             `DetachableId` would put it in `contentFor` where it does not belong. */}
+        {/* ⛔⛔ **THE LOUDNESS PANEL'S AFFORDANCE** — TASK-124, § F-17's
+            "Master strip → Loudness". ⚠ Disabled with no master slot rather than
+            hidden: a session whose master has no meter slot is a real state and
+            saying nothing about it would read as the feature not existing. */}
+        <button
+          type="button"
+          className="ronin-mixer-add"
+          aria-pressed={loudnessOn}
+          disabled={masterSlot === null}
+          data-testid="mixer-loudness"
+          title={t('mixer.loudnessCost')}
+          aria-label={t('mixer.loudness')}
+          onClick={() => {
+            if (masterSlot === null) return;
+            void enableLoudness(!loudnessOn, masterSlot);
+          }}
+        >
+          {t('mixer.loudness')}
+        </button>
+
         <button
           type="button"
           className="ronin-mixer-add"
@@ -255,6 +284,7 @@ export function MixerRack() {
 
       {/* ⛔ The panel itself, mounted by the rack — which is what makes it
           reachable. `MaskingRadar` draws nothing while the radar is off. */}
+      <LoudnessPanel />
       <MaskingRadar names={radarNames} ids={radarIds} />
 
       {problem !== undefined && (

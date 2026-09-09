@@ -30,9 +30,11 @@ pub mod crash;
 pub mod drop;
 pub mod editor;
 pub mod exporting;
+/// ⛔ The masking radar’s analysis side — TASK-123.
+/// ⛔ Honest master metering and the platform table — TASK-124.
+pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
-/// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 pub mod mixer;
 pub mod notecapture;

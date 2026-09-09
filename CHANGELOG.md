@@ -15,6 +15,36 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — the master tells you what each service will do to it
+
+⛔⛔ **Honest master metering.** Press **Loudness** in the mixer and Ronin shows
+the master's integrated, short-term and momentary LUFS, its loudness range, and
+its **true peak in dBTP** — then, beside every service's published target, what
+that service would actually do to this master. A master at −9.16 LUFS against
+Spotify's −14 is turned **down 4.84 dB**, and the panel says so in those words.
+
+▶ **Everybody has LUFS. Nobody tells you what it means for where the record is
+going.** That table is the point of the feature.
+
+⛔ **True peak is not sample peak, and until now Ronin only had the second one.**
+A converter reconstructs a waveform *through* the samples, and that waveform can
+rise above the highest one — so a limiter set by sample peak clips on playback
+while the meter reads −0.1. Ronin now measures at 4× oversampling, as ITU-R
+BS.1770-4 requires, and reports it in dBTP so the unit itself tells you which
+number you are looking at.
+
+⛔ **A target is not a rule, and every row says which it is.** Most of these are
+playback normalisation a listener can switch off; two — EBU R 128 and ATSC A/85 —
+are real delivery specifications. The note is part of the row, not a tooltip you
+have to go looking for. ⚠ The table lives in `data/loudness-targets.json` with the
+date it was last checked, because these change.
+
+⛔ **Two decimals, always, and a figure nobody measured is a dash rather than a
+number.** A meter that rounds in a way that flatters is a meter that lies
+politely, and "−200.00 LUFS" is not a measurement of anything.
+
+⚠ **Off by default, because it costs processor time**, and the button says so.
+
 ### Added — the mixer can tell you which two tracks are fighting
 
 ⛔⛔ **The Masking Radar.** Press **Radar** in the mixer and Ronin lists the pairs

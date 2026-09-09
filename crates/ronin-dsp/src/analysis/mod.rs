@@ -10,6 +10,7 @@
 //! masking figure is an overlap calculation over band energies. It is not
 //! intelligent, it is not smart, and the copy that describes it says so.
 
+pub mod loudness;
 pub mod masking;
 
 /// ⛔ **The ISO third-octave band centres, 20 Hz to 20 kHz.**

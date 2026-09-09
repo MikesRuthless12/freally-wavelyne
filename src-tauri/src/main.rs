@@ -182,6 +182,10 @@ struct Audio {
     /// may never open the panel. § F-16 says the radar is off by default, and
     /// this is what "off" actually costs.
     masking: Arc<std::sync::Mutex<Option<MaskingRun>>>,
+    /// ⛔ **The master's loudness measurement** — TASK-124, or `None` when the
+    /// panel is closed. ⚠ It reads the SAME tap bank the radar does, at the
+    /// master's own meter slot, which is § F-17's "one source, one reader".
+    loudness: Arc<std::sync::Mutex<Option<LoudnessMeasure>>>,
     /// ⛔ **A copy of what the preview is playing**, for the waveform.
     ///
     /// ⚠ Held here rather than read back off the audio thread: the voice
@@ -409,6 +413,25 @@ const PLAYBACK_TICK_MS: u64 = 20;
 /// across a disk read would freeze the window for as long as the disk took, and
 /// Ronin draws its own titlebar — there is no OS chrome to fall back on. See
 /// `ronin_app::playback::Playback::plan`.
+/// ⛔ **The master's running loudness**, and which slot it is reading.
+struct LoudnessMeasure {
+    run: ronin_app::loudness::LoudnessRun,
+    slot: usize,
+    view: ronin_app::loudness::LoudnessView,
+}
+
+/// ⛔⛔ **THE TAP BANK IS SHARED, SO IT IS ON WHEN *EITHER* PANEL WANTS IT.**
+///
+/// ⚠ Two features read the same rings. A `set_enabled(false)` from whichever one
+/// closed last would silently stop feeding the other — the panel would stay open,
+/// drawing numbers that never moved again, which is the worst kind of wrong. This
+/// asks both and is the only place the switch is thrown.
+fn refresh_taps(audio: &Audio) {
+    let wanted = audio.masking.lock().is_ok_and(|guard| guard.is_some())
+        || audio.loudness.lock().is_ok_and(|guard| guard.is_some());
+    audio.taps.set_enabled(wanted);
+}
+
 /// ⛔ **The radar's running analysis** — the worker, the smoothed scores, and the
 /// last matrix it produced.
 ///
@@ -426,14 +449,6 @@ struct MaskingRun {
 /// ⚠ Ten times a second. Far inside the tap ring's ~171 ms of history, so the
 /// worker never falls behind, and slow enough that the transforms cost little.
 const MASKING_TICK_MS: u64 = 100;
-
-/// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
-///
-/// ▶ It sleeps while the radar is off, so a producer who never opens the panel
-/// pays one wake-up every tenth of a second and nothing else. When it is on it
-/// pulls one window per watched slot, transforms it, and advances the smoothed
-/// scores by the WALL-CLOCK time that actually passed — not by a frame count,
-/// so the ~1 s smoothing means the same thing on a busy machine.
 
 /// ⛔ **Turns the radar on or off** — § F-16's "off by default, because it costs
 /// CPU".
@@ -472,13 +487,17 @@ fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingVie
                 },
             });
         }
-        // ⛔ The tap is flipped AFTER the worker exists, so the first blocks a
-        // producer captures are ones something is there to read.
-        audio.taps.set_enabled(true);
     } else {
-        audio.taps.set_enabled(false);
         *guard = None;
     }
+    // ⛔ The tap is thrown AFTER the worker exists or is dropped, and it asks the
+    // other panel too — see `refresh_taps`.
+    drop(guard);
+    refresh_taps(&audio);
+    let guard = audio
+        .masking
+        .lock()
+        .map_err(|_| "the radar is wedged".to_owned())?;
     Ok(guard.as_ref().map_or(
         ronin_app::masking::MaskingView {
             on: false,
@@ -514,6 +533,13 @@ fn masking_state(audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> 
     ))
 }
 
+/// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
+///
+/// ▶ It sleeps while the radar is off, so a producer who never opens the panel
+/// pays one wake-up every tenth of a second and nothing else. When it is on it
+/// pulls one window per watched slot, transforms it, and advances the smoothed
+/// scores by the WALL-CLOCK time that actually passed — not by a frame count,
+/// so the ~1 s smoothing means the same thing on a busy machine.
 fn start_masking(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
@@ -534,6 +560,101 @@ fn start_masking(app: tauri::AppHandle) {
                 run.worker.step(&audio.taps, &mut run.radar, dt);
                 run.view = run.worker.view(&audio.taps, &run.radar);
             }
+        });
+}
+
+/// ⛔ **Turns the master loudness measurement on or off** — TASK-124.
+///
+/// ⚠ `slot` is the master strip's own meter slot, which the mixer already knows:
+/// the panel passes what it is drawing rather than the backend guessing which
+/// channel is the master. ⛔ Getting that wrong would meter a track and label it
+/// the master, which is exactly the kind of confident-and-wrong number § F-17
+/// exists to prevent.
+#[tauri::command]
+fn loudness_enable(
+    on: bool,
+    slot: u32,
+    audio: tauri::State<'_, Audio>,
+) -> Result<ronin_app::loudness::LoudnessView, String> {
+    {
+        let mut guard = audio
+            .loudness
+            .lock()
+            .map_err(|_| "the loudness meter is wedged".to_owned())?;
+        if on {
+            let rate = f64::from(session_rate(&audio));
+            let run = ronin_app::loudness::LoudnessRun::new(rate, ronin_app::masking::WINDOW)?;
+            let view = run.view(true);
+            *guard = Some(LoudnessMeasure {
+                run,
+                slot: slot as usize,
+                view,
+            });
+        } else {
+            *guard = None;
+        }
+    }
+    refresh_taps(&audio);
+    loudness_state(audio)
+}
+
+/// ⛔ **The master's figures, as the meter thread last left them.**
+#[tauri::command]
+fn loudness_state(
+    audio: tauri::State<'_, Audio>,
+) -> Result<ronin_app::loudness::LoudnessView, String> {
+    let guard = audio
+        .loudness
+        .lock()
+        .map_err(|_| "the loudness meter is wedged".to_owned())?;
+    Ok(guard.as_ref().map_or_else(
+        || {
+            // ⚠ Off, but the table still travels: the panel shows what each
+            // platform asks for before anything has been measured, which is the
+            // state a producer opens it in.
+            ronin_app::loudness::LoudnessView {
+                on: false,
+                integrated_lufs: None,
+                short_term_lufs: None,
+                momentary_lufs: None,
+                lra: None,
+                true_peak_dbtp: None,
+                platforms: ronin_app::loudness::targets()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|target| ronin_app::loudness::PlatformRow {
+                        target,
+                        change_db: None,
+                        over_true_peak: false,
+                    })
+                    .collect(),
+                targets_updated: String::new(),
+            }
+        },
+        |measure| measure.view.clone(),
+    ))
+}
+
+/// ⛔ **The master's loudness, on its own thread.**
+///
+/// ⚠ Separate from the radar's because the two are switched independently: a
+/// producer watching LUFS should not have to pay for a masking matrix, and the
+/// radar's tick is chosen for transforms rather than for a meter.
+fn start_loudness(app: tauri::AppHandle) {
+    use tauri::Manager;
+    let _ = std::thread::Builder::new()
+        .name("ronin-loudness".to_owned())
+        .spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
+            let audio = app.state::<Audio>();
+            let Ok(mut guard) = audio.loudness.lock() else {
+                continue;
+            };
+            let Some(measure) = guard.as_mut() else {
+                continue;
+            };
+            measure.run.step(&audio.taps, measure.slot);
+            measure.view = measure.run.view(true);
         });
 }
 
@@ -753,6 +874,7 @@ fn start_audio() -> Audio {
     // that is already holding this one.
     let taps = Arc::new(ronin_audio::taps::Taps::new());
     let masking = Arc::new(std::sync::Mutex::new(None));
+    let loudness = Arc::new(std::sync::Mutex::new(None));
     let controls = Arc::new(Controls::default());
     let health = Arc::new(Mutex::new(Health::default()));
     let mixer = Arc::new(Mutex::new(Mixer::new()));
@@ -1077,6 +1199,7 @@ fn start_audio() -> Audio {
     Audio {
         taps,
         masking,
+        loudness,
         controls,
         meters,
         preview_held: Mutex::default(),
@@ -7746,6 +7869,7 @@ fn main() {
             start_playback(app.handle().clone());
             // ⛔ The radar's analysis thread. It idles until the panel is opened.
             start_masking(app.handle().clone());
+            start_loudness(app.handle().clone());
             Ok(())
         })
         // ⛔ **The meters do NOT go through `invoke`.** The roadmap is explicit
@@ -8006,6 +8130,9 @@ fn main() {
             // ⛔ The Masking Radar — TASK-123. § F-16's arithmetic, reachable.
             masking_enable,
             masking_state,
+            // ⛔ Honest master metering and the platform table — TASK-124.
+            loudness_enable,
+            loudness_state,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

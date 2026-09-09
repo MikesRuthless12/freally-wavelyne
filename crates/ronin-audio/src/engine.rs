@@ -380,6 +380,14 @@ pub struct RecordTap<'a> {
 /// it.** A callback body that only exists inside a `move |data, _|` closure
 /// handed to cpal is a body no test can call: it needs a real device to run at
 /// all, and CI has none.
+// ⛔ **Nine arguments, and every one is load-bearing.** `one_door_to_the_audio_thread.rs`
+// asserts this shape on purpose: the callback body is the one place a missing
+// piece is invisible, so each collaborator is named rather than bundled into a
+// context struct that could quietly carry a `None`. ⚠ The ninth is TASK-123's
+// tap bank — see `RenderPlan::process` for why it is required rather than
+// optional. Bundling them would make forgetting one free again, which is the
+// Phase Gate 2 defect this shape exists to prevent.
+#[allow(clippy::too_many_arguments)]
 pub fn render_block(
     audio: &mut AudioSide<RenderPlan>,
     timing: &mut AudioSide<Timing>,

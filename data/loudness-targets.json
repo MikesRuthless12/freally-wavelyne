@@ -1,0 +1,90 @@
+{
+  "$comment": [
+    "⛔ THE PLATFORM TABLE — TASK-124, FR-035, § F-17.",
+    "",
+    "▶ A DATA FILE and not a constant, because these numbers change and a change",
+    "should not need a build. § F-17: 'the target values in a data file that is",
+    "easy to update as platforms change'.",
+    "",
+    "⛔ A TARGET IS NOT A RULE, and the note column is what says so. Every one of",
+    "these services normalises on PLAYBACK; none of them re-encodes a master to",
+    "hit a number, and none of them rejects one for missing it. A producer who",
+    "masters to -14 because a table said so has taken a loudness decision away",
+    "from themselves for no reason.",
+    "",
+    "⚠ These were published by the services themselves and are accurate as far as",
+    "anybody outside them can be. They are not measured by Ronin and nobody here",
+    "can verify them - which is exactly why they live in a file with a date on it",
+    "rather than in code that reads as authoritative.",
+    "",
+    "⛔ 'truePeak' is the ceiling the service asks masters to stay under, in dBTP.",
+    "Where a service publishes none the field is null and the panel says nothing",
+    "rather than inventing one."
+  ],
+  "updated": "2026-09-09",
+  "targets": [
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "lufs": -14.0,
+      "truePeak": -1.0,
+      "note": "Normalises on playback and is off for some listeners. Louder masters are turned down; quieter ones are left alone unless the listener enables the loud setting."
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music",
+      "lufs": -16.0,
+      "truePeak": -1.0,
+      "note": "Sound Check normalises on playback and can be switched off by the listener."
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "lufs": -14.0,
+      "truePeak": -1.0,
+      "note": "Turns louder uploads down and never turns quieter ones up."
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal",
+      "lufs": -14.0,
+      "truePeak": -1.0,
+      "note": "Normalisation is a listener setting."
+    },
+    {
+      "id": "amazon-music",
+      "name": "Amazon Music",
+      "lufs": -14.0,
+      "truePeak": -2.0,
+      "note": "Published guidance; normalisation applies on playback."
+    },
+    {
+      "id": "deezer",
+      "name": "Deezer",
+      "lufs": -15.0,
+      "truePeak": -1.0,
+      "note": "Normalisation is a listener setting."
+    },
+    {
+      "id": "soundcloud",
+      "name": "SoundCloud",
+      "lufs": -14.0,
+      "truePeak": -1.0,
+      "note": "Transcodes uploads; the target is guidance rather than a gate."
+    },
+    {
+      "id": "broadcast-ebu",
+      "name": "Broadcast (EBU R 128)",
+      "lufs": -23.0,
+      "truePeak": -1.0,
+      "note": "A real delivery specification rather than a playback setting. European broadcast requires it and material can be rejected for missing it."
+    },
+    {
+      "id": "broadcast-atsc",
+      "name": "Broadcast (ATSC A/85)",
+      "lufs": -24.0,
+      "truePeak": -2.0,
+      "note": "The North American broadcast equivalent. Also a delivery specification, not a playback setting."
+    }
+  ]
+}

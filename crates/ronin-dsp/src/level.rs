@@ -3,9 +3,18 @@
 //! signal are worse than either.
 //!
 //! ▶ **Honest loudness is already a Ronin identity feature.** This module is
-//! where it is actually built: BS.1770-4 K-weighting, gated integration, and a
-//! true-peak estimate that oversamples rather than reading the sample values and
-//! hoping. A device's panel says which standard its number is from.
+//! where it is actually built: BS.1770-4 K-weighting and gated integration.
+//! A device's panel says which standard its number is from.
+//!
+//! ⚠ **TRUE PEAK LIVES IN [`crate::analysis::loudness`], AND THIS SENTENCE IS A
+//! CORRECTION.** From Phase 7 until TASK-124 this header claimed *"a true-peak
+//! estimate that oversamples rather than reading the sample values and hoping"*
+//! and **no such code existed here** — the claim was written before the work and
+//! outlived the intention. ⛔ It is the second doc comment in this tree found to
+//! be describing behaviour the file did not have, and both were found by reading
+//! them against the code rather than by any gate. `analysis::loudness::TruePeak`
+//! is where the oversampling actually happens, over the shared
+//! [`crate::oversample::Oversampler`].
 //!
 //! ⚠ **The reference is stated, always.** `0 dBFS` here is a full-scale sine at
 //! amplitude 1.0, and `-20 dBFS` is the amplitude `0.1`. An analyser that draws

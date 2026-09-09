@@ -175,6 +175,32 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // test. ⛔ The other nine are NOT here and are still checked: Japanese,
   // Korean, Chinese, Russian, Ukrainian, Arabic and Hindi write it in their own
   // scripts, and Vietnamese hyphenates it as `Ra-đa`.
+  // ⚠ **`dB` is an SI-derived unit SYMBOL, not a word.** It is written `dB` in
+  // every Latin-script locale here, exactly as `Hz` and `kHz` are, and inventing
+  // a local spelling would be wrong on every other meter a producer owns.
+  // ⛔ The locales that DO write it differently are not here and are still
+  // checked: Russian and Ukrainian take `дБ`, and Arabic spells it out.
+  'mixer.loudnessChange': [
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
+  // ⚠ **`Service` IS the French word**, spelled identically, and **`Target` IS
+  // the Indonesian one** — both borrowed and in everyday use. ⛔ Every other
+  // locale is not here and is still checked.
+  'mixer.loudnessPlatform': ['fr'],
+  'mixer.loudnessTarget': ['id'],
   'mixer.radar': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
   // ⚠ **`Slot` is the word Indonesian and Italian use for it**, borrowed and
   // spelled identically. ⛔ The other fifteen are NOT here and are still checked —

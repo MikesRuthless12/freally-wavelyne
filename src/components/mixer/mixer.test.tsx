@@ -635,3 +635,104 @@ describe('the Masking Radar', () => {
     });
   });
 });
+
+describe('honest master metering', () => {
+  /**
+   * ⛔⛔ **THE LOUDNESS PANEL HAS A CALLER.** BS.1770-4, the true-peak
+   * oversampler, the loudness range and the platform table are all worth nothing
+   * if no button reaches them.
+   *
+   * ▶ **Watch it go red**: delete the `mixer-loudness` button, or the
+   * `<LoudnessPanel />` mount beneath it, or make `masterSlot` always null.
+   */
+  it('⛔⛔ the toggle reaches loudness_enable with the MASTER slot', async () => {
+    // ⚠ The master is the strip with no trackId — TASK-045B — and it is on meter
+    // slot 9 here so that passing the wrong strip's slot cannot pass by accident.
+    seed([strip({ meter: 3 }), strip({ id: 9, trackId: null, name: 'Master', meter: 9 })]);
+    render(<MixerRack />);
+
+    expect(screen.queryByTestId('loudness-panel')).toBeNull();
+
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'loudness_enable' || command === 'loudness_state'
+          ? {
+              on: true,
+              integratedLufs: -9.16,
+              shortTermLufs: -8.4,
+              momentaryLufs: -8.1,
+              lra: 4.5,
+              truePeakDbtp: 0.4,
+              targetsUpdated: '2026-09-09',
+              platforms: [
+                {
+                  target: {
+                    id: 'spotify',
+                    name: 'Spotify',
+                    lufs: -14,
+                    truePeak: -1,
+                    note: 'Normalises on playback.',
+                  },
+                  changeDb: -4.84,
+                  overTruePeak: true,
+                },
+              ],
+            }
+          : (undefined as unknown),
+      ),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('mixer-loudness'));
+      await Promise.resolve();
+    });
+
+    const call = callBackend.mock.calls.find(([name]) => name === 'loudness_enable');
+    expect(call, 'the Loudness button reached nothing').toBeDefined();
+    // ⛔ **The master's slot, not the first strip's.** Metering a track and
+    // labelling it the master is exactly the confident-and-wrong number § F-17
+    // exists to prevent.
+    expect(call?.[1]).toEqual({ on: true, slot: 9 });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('loudness-panel')).toBeTruthy();
+    });
+  });
+
+  it('⛔ two decimals, always — a figure is never rounded in a way that flatters', async () => {
+    seed([strip({ id: 9, trackId: null, name: 'Master', meter: 9 })]);
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'loudness_enable' || command === 'loudness_state'
+          ? {
+              on: true,
+              integratedLufs: -9.16,
+              shortTermLufs: null,
+              momentaryLufs: null,
+              lra: null,
+              truePeakDbtp: 0.4,
+              targetsUpdated: '2026-09-09',
+              platforms: [],
+            }
+          : (undefined as unknown),
+      ),
+    );
+    render(<MixerRack />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('mixer-loudness'));
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      // ⛔ § F-17: "Never round in a way that flatters. Two decimals, always."
+      expect(screen.getByTestId('loudness-integrated').textContent).toBe('-9.16 LUFS');
+    });
+    // ⛔ dBTP, not dBFS — the unit is the honest part.
+    expect(screen.getByTestId('loudness-truepeak').textContent).toBe('0.40 dBTP');
+    // ⛔⛔ A figure nobody measured is an em dash, NEVER a number. The meter's own
+    // silence is -200 dB and a producer shown "-200.00 LUFS" would read it as a
+    // measurement of their master.
+    expect(screen.getByTestId('loudness-short').textContent).toBe('—');
+    expect(screen.getByTestId('loudness-lra').textContent).toBe('—');
+  });
+});
