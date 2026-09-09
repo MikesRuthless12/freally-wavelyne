@@ -23,6 +23,7 @@
 
 import { AppFrame } from './components/layout/AppFrame';
 import { Eula } from './components/eula/Eula';
+import { SessionCard } from './components/share/SessionCard';
 import { Settings } from './components/settings/Settings';
 import { CutSweep } from './components/motion/Cut';
 import { StatusBar } from './components/status/StatusBar';
@@ -70,6 +71,9 @@ export default function App() {
       <Titlebar />
 
       <Settings />
+      {/* ⛔ The session card — TASK-121. Mounted here beside Settings, which is
+          what makes the whole feature reachable at all. */}
+      <SessionCard />
 
       <AppFrame />
 

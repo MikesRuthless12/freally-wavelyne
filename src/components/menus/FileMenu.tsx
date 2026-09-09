@@ -39,6 +39,7 @@ import {
   exportCompanion,
 } from '../../state/project';
 
+import { openSessionCard } from '../../state/sessionCard';
 import { useModalKeys } from '../motion/useModal';
 
 import { RecentProjectsList } from './RecentProjects';
@@ -296,6 +297,16 @@ export function FileMenu() {
             data-testid="menu-export-companion"
           >
             {t('project.exportCompanion')}
+          </button>
+
+          {/* ⛔ The session card — TASK-121, § F-31's "File → Session card". */}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={act(openSessionCard)}
+            data-testid="menu-session-card"
+          >
+            {t('project.sessionCard')}
           </button>
 
           <hr className="ronin-menu-rule" />

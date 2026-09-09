@@ -1115,6 +1115,7 @@
     "save": "Guardar",
     "saveAs": "Guardar como…",
     "saveAsDefault": "Guardar como sesión predeterminada",
+    "sessionCard": "Tarjeta de sesión…",
     "undo": "Deshacer {{gesture}}",
     "undoPlain": "Deshacer",
     "unsaved": "cambios sin guardar",
@@ -1305,6 +1306,7 @@
       "redo": "Rehacer",
       "save": "Guardar",
       "saveAs": "Guardar como",
+      "sessionCard": "Tarjeta de sesión",
       "undo": "Deshacer"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "sessionCard": {
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copyUnavailable": "Esta plataforma no permite que Ronin ponga una imagen en el portapapeles. Usa Guardar.",
+    "includeRoomCode": "Incluir el código de sala",
+    "noRoom": "No hay ninguna sala abierta, así que no hay código.",
+    "preview": "Una vista previa de la tarjeta que se guardará",
+    "roomCodeWarning": "Trátalo como una contraseña: quien lo vea puede entrar.",
+    "save": "Guardar",
+    "saved": "Guardada.",
+    "title": "Tarjeta de sesión"
   }
 }

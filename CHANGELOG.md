@@ -15,6 +15,30 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — one key turns the session into something you can post
+
+⛔⛔ **Session cards.** Press `Ctrl/Cmd+Shift+C`, or File ▸ *Session card…*, and
+Ronin draws a 1200×630 image of the session — tempo, key, how many tracks and
+clips, how long it is, the shape of the arrangement and the Ronin mark. Save it
+or copy it and post it.
+
+⛔ **The room code is off by default**, and its toggle carries the warning next to
+it rather than in a tooltip: **treat it like a password — anybody who sees it can
+join.** With no room open the toggle says so instead of sitting there greyed out
+with no explanation.
+
+⛔ **A card cannot leak your machine, and that is a property of the design rather
+than a filter.** The facts the card is built from have **nowhere to put text** —
+no project name, no track name, no sample name, no path. There is no sanitiser to
+get wrong because there is nothing to sanitise.
+
+⚠ **Save is the button that always works.** Whether this platform lets Ronin put
+an image on the clipboard is not something we can promise, so *Copy* says plainly
+when it cannot rather than looking like it worked.
+
+⚠ The shape is drawn from the whole arrangement, not the part on screen — so the
+same session makes the same card twice.
+
 ### Added — your session opens without Ronin
 
 ⛔⛔ **File ▸ Export companion folder…** turns the session into a folder of

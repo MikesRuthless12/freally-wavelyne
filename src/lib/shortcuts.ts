@@ -38,6 +38,7 @@ export type ShortcutId =
   | 'project.saveAs'
   | 'project.undo'
   | 'project.redo'
+  | 'project.sessionCard'
   | 'arrangement.home'
   | 'arrangement.end'
   // ⛔ The editor gesture set — TASK-054, FR-021. One set across the
@@ -140,6 +141,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'project.saveAs', chord: 'Mod+Shift+S', group: 'project' },
   { id: 'project.undo', chord: 'Mod+Z', group: 'project' },
   { id: 'project.redo', chord: 'Mod+Shift+Z', group: 'project' },
+  // ⛔ § F-31 names this chord: "Ctrl/Cmd+Shift+C, or File → Session card".
+  { id: 'project.sessionCard', chord: 'Mod+Shift+C', group: 'project' },
 
   // ⛔ **Home and End, and they are in THIS table** — owner's requirement at
   // Phase Gate 4. A local listener on the arrangement would be a second place

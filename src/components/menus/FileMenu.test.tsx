@@ -17,6 +17,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
+import { resetSessionCardForTest, useSessionCard } from '../../state/sessionCard';
+
 import type { ProjectSummary } from '../../bindings/ProjectSummary';
 import { useProject } from '../../state/project';
 
@@ -58,6 +60,10 @@ function summary(overrides: Partial<ProjectSummary> = {}): ProjectSummary {
     ...overrides,
   };
 }
+
+afterEach(() => {
+  resetSessionCardForTest();
+});
 
 beforeEach(() => {
   callBackend.mockClear();
@@ -289,5 +295,30 @@ describe('the File menu', () => {
 
     const asked = callBackendResult.mock.calls.map((call) => String(call[0]));
     expect(asked, 'the menu item reached nothing').toContain('export_companion');
+  });
+
+  /**
+   * ⛔⛔ **THE SESSION CARD HAS A CALLER.** § F-31 gives it two doors — a chord
+   * and a menu item — and this project has shipped a whole phase whose only door
+   * was never mounted. The chord is covered by `shortcuts.test.ts`'s registry
+   * gates; this is the menu half.
+   *
+   * ▶ **Watch it go red**: delete the `menu-session-card` button, or point its
+   * `onClick` at something else.
+   */
+  it('⛔⛔ File ▸ Session card opens the card', async () => {
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    expect(useSessionCard.getState().open).toBe(false);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('menu-session-card'));
+      await Promise.resolve();
+    });
+
+    expect(useSessionCard.getState().open, 'the menu item did not open the card').toBe(true);
+    const asked = callBackend.mock.calls.map((call) => String(call[0]));
+    expect(asked, 'the card was opened but read no facts').toContain('session_card_facts');
   });
 });

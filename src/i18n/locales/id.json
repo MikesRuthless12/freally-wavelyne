@@ -1115,6 +1115,7 @@
     "save": "Simpan",
     "saveAs": "Simpan sebagai…",
     "saveAsDefault": "Simpan sebagai sesi bawaan",
+    "sessionCard": "Kartu sesi…",
     "undo": "Batalkan {{gesture}}",
     "undoPlain": "Batalkan",
     "unsaved": "perubahan belum tersimpan",
@@ -1305,6 +1306,7 @@
       "redo": "Ulangi",
       "save": "Simpan",
       "saveAs": "Simpan sebagai",
+      "sessionCard": "Kartu sesi",
       "undo": "Batalkan"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
+  },
+  "sessionCard": {
+    "close": "Tutup",
+    "copy": "Salin",
+    "copyUnavailable": "Platform ini tidak mengizinkan Ronin menaruh gambar di papan klip. Gunakan Simpan.",
+    "includeRoomCode": "Sertakan kode ruang",
+    "noRoom": "Tidak ada ruang terbuka, jadi tidak ada kode.",
+    "preview": "Pratinjau kartu yang akan disimpan",
+    "roomCodeWarning": "Perlakukan seperti kata sandi — siapa pun yang melihatnya bisa bergabung.",
+    "save": "Simpan",
+    "saved": "Tersimpan.",
+    "title": "Kartu sesi"
   }
 }

@@ -472,3 +472,38 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* ⛔ THE SESSION CARD — TASK-121, § F-31.
+ *
+ * ⚠ The preview is scaled DOWN to fit the dialog while the canvas itself stays
+ * 1200×630. What is posted is the full-size render, never what is on screen. */
+.ronin-card-preview {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.ronin-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.ronin-card-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  margin-block: var(--space-2);
+}
+
+/* ⛔ § F-31: the warning is INLINE, on the toggle, not in a tooltip. It spans
+ * both columns so it sits under the label rather than beside it. */
+.ronin-card-warning {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-micro);
+}

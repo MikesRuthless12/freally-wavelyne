@@ -48,6 +48,8 @@ pub mod preview;
 pub mod recipe;
 pub mod relink;
 pub mod session;
+/// ⛔ The Discord session card — TASK-121.
+pub mod sessioncard;
 pub mod store;
 pub mod tags;
 pub mod takewire;

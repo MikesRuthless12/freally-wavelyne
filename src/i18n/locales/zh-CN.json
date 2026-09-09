@@ -1115,6 +1115,7 @@
     "save": "保存",
     "saveAs": "另存为…",
     "saveAsDefault": "保存为默认会话",
+    "sessionCard": "会话卡片…",
     "undo": "撤销{{gesture}}",
     "undoPlain": "撤销",
     "unsaved": "未保存的改动",
@@ -1305,6 +1306,7 @@
       "redo": "重做",
       "save": "保存",
       "saveAs": "另存为",
+      "sessionCard": "会话卡片",
       "undo": "撤销"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
+  },
+  "sessionCard": {
+    "close": "关闭",
+    "copy": "复制",
+    "copyUnavailable": "此平台不允许 Ronin 将图片放入剪贴板。请改用保存。",
+    "includeRoomCode": "包含房间代码",
+    "noRoom": "没有打开的房间，因此没有代码。",
+    "preview": "将要保存的卡片预览",
+    "roomCodeWarning": "请像对待密码一样对待它——看到的人都能加入。",
+    "save": "保存",
+    "saved": "已保存。",
+    "title": "会话卡片"
   }
 }

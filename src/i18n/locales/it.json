@@ -1115,6 +1115,7 @@
     "save": "Salva",
     "saveAs": "Salva con nome…",
     "saveAsDefault": "Salva come sessione predefinita",
+    "sessionCard": "Scheda della sessione…",
     "undo": "Annulla {{gesture}}",
     "undoPlain": "Annulla",
     "unsaved": "modifiche non salvate",
@@ -1305,6 +1306,7 @@
       "redo": "Ripeti",
       "save": "Salva",
       "saveAs": "Salva con nome",
+      "sessionCard": "Scheda della sessione",
       "undo": "Annulla"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Ingrandisci",
     "minimize": "Riduci a icona",
     "restore": "Ripristina"
+  },
+  "sessionCard": {
+    "close": "Chiudi",
+    "copy": "Copia",
+    "copyUnavailable": "Questa piattaforma non permette a Ronin di mettere un’immagine negli appunti. Usa Salva.",
+    "includeRoomCode": "Includi il codice stanza",
+    "noRoom": "Nessuna stanza aperta, quindi non c’è codice.",
+    "preview": "Un’anteprima della scheda che verrà salvata",
+    "roomCodeWarning": "Trattalo come una password: chi lo vede può entrare.",
+    "save": "Salva",
+    "saved": "Salvata.",
+    "title": "Scheda della sessione"
   }
 }

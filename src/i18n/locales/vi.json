@@ -1115,6 +1115,7 @@
     "save": "Lưu",
     "saveAs": "Lưu thành…",
     "saveAsDefault": "Lưu làm phiên mặc định",
+    "sessionCard": "Thẻ phiên…",
     "undo": "Hoàn tác {{gesture}}",
     "undoPlain": "Hoàn tác",
     "unsaved": "thay đổi chưa lưu",
@@ -1305,6 +1306,7 @@
       "redo": "Làm lại",
       "save": "Lưu",
       "saveAs": "Lưu thành",
+      "sessionCard": "Thẻ phiên",
       "undo": "Hoàn tác"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
+  },
+  "sessionCard": {
+    "close": "Đóng",
+    "copy": "Sao chép",
+    "copyUnavailable": "Nền tảng này không cho Ronin đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
+    "includeRoomCode": "Kèm mã phòng",
+    "noRoom": "Không có phòng nào đang mở nên không có mã.",
+    "preview": "Xem trước thẻ sẽ được lưu",
+    "roomCodeWarning": "Hãy coi nó như mật khẩu — ai thấy đều có thể tham gia.",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "title": "Thẻ phiên"
   }
 }

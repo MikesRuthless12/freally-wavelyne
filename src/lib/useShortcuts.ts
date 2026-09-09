@@ -18,6 +18,7 @@
  * backend or this window's own surface and works in both.
  */
 
+import { openSessionCard } from '../state/sessionCard';
 import { useEffect } from 'react';
 
 import { actionFor, isTyping } from './shortcuts';
@@ -43,6 +44,9 @@ const PROJECT_ACTIONS: Partial<Record<string, () => Promise<void>>> = {
   'project.saveAs': saveProjectAs,
   'project.undo': undo,
   'project.redo': redo,
+  // ⛔ TASK-121. Without this line the chord is in the table, shows in the
+  // shortcut sheet, and does nothing when pressed.
+  'project.sessionCard': openSessionCard,
 };
 
 /**

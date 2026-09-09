@@ -1115,6 +1115,7 @@
     "save": "Opslaan",
     "saveAs": "Opslaan als…",
     "saveAsDefault": "Als standaardsessie opslaan",
+    "sessionCard": "Sessiekaart…",
     "undo": "{{gesture}} ongedaan maken",
     "undoPlain": "Ongedaan maken",
     "unsaved": "niet-opgeslagen wijzigingen",
@@ -1305,6 +1306,7 @@
       "redo": "Opnieuw",
       "save": "Opslaan",
       "saveAs": "Opslaan als",
+      "sessionCard": "Sessiekaart",
       "undo": "Ongedaan maken"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
+  },
+  "sessionCard": {
+    "close": "Sluiten",
+    "copy": "Kopiëren",
+    "copyUnavailable": "Dit platform laat Ronin geen afbeelding op het klembord zetten. Gebruik Opslaan.",
+    "includeRoomCode": "Kamercode toevoegen",
+    "noRoom": "Er is geen kamer open, dus er is geen code.",
+    "preview": "Een voorbeeld van de kaart die wordt opgeslagen",
+    "roomCodeWarning": "Behandel het als een wachtwoord — wie het ziet, kan meedoen.",
+    "save": "Opslaan",
+    "saved": "Opgeslagen.",
+    "title": "Sessiekaart"
   }
 }

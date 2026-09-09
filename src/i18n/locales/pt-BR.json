@@ -1115,6 +1115,7 @@
     "save": "Salvar",
     "saveAs": "Salvar como…",
     "saveAsDefault": "Salvar como sessão padrão",
+    "sessionCard": "Cartão da sessão…",
     "undo": "Desfazer {{gesture}}",
     "undoPlain": "Desfazer",
     "unsaved": "alterações não salvas",
@@ -1305,6 +1306,7 @@
       "redo": "Refazer",
       "save": "Salvar",
       "saveAs": "Salvar como",
+      "sessionCard": "Cartão da sessão",
       "undo": "Desfazer"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "sessionCard": {
+    "close": "Fechar",
+    "copy": "Copiar",
+    "copyUnavailable": "Esta plataforma não deixa o Ronin colocar uma imagem na área de transferência. Use Salvar.",
+    "includeRoomCode": "Incluir o código da sala",
+    "noRoom": "Nenhuma sala aberta, então não há código.",
+    "preview": "Uma prévia do cartão que será salvo",
+    "roomCodeWarning": "Trate como uma senha: quem vir pode entrar.",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "title": "Cartão da sessão"
   }
 }

@@ -1115,6 +1115,7 @@
     "save": "Save",
     "saveAs": "Save as…",
     "saveAsDefault": "Save this as the default session",
+    "sessionCard": "Session card…",
     "undo": "Undo {{gesture}}",
     "undoPlain": "Undo",
     "unsaved": "unsaved changes",
@@ -1305,6 +1306,7 @@
       "redo": "Redo",
       "save": "Save",
       "saveAs": "Save as",
+      "sessionCard": "Session card",
       "undo": "Undo"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
+  },
+  "sessionCard": {
+    "close": "Close",
+    "copy": "Copy",
+    "copyUnavailable": "This platform will not let Ronin put an image on the clipboard. Use Save instead.",
+    "includeRoomCode": "Include the room code",
+    "noRoom": "No room is open, so there is no code to include.",
+    "preview": "A preview of the card that will be saved",
+    "roomCodeWarning": "Treat this like a password — anybody who sees it can join.",
+    "save": "Save",
+    "saved": "Saved.",
+    "title": "Session card"
   }
 }

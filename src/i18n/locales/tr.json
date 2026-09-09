@@ -1115,6 +1115,7 @@
     "save": "Kaydet",
     "saveAs": "Farklı kaydet…",
     "saveAsDefault": "Varsayılan oturum olarak kaydet",
+    "sessionCard": "Oturum kartı…",
     "undo": "{{gesture}} geri al",
     "undoPlain": "Geri al",
     "unsaved": "kaydedilmemiş değişiklikler",
@@ -1305,6 +1306,7 @@
       "redo": "Yinele",
       "save": "Kaydet",
       "saveAs": "Farklı kaydet",
+      "sessionCard": "Oturum kartı",
       "undo": "Geri al"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
+  },
+  "sessionCard": {
+    "close": "Kapat",
+    "copy": "Kopyala",
+    "copyUnavailable": "Bu platform Ronin’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
+    "includeRoomCode": "Oda kodunu ekle",
+    "noRoom": "Açık bir oda yok, bu yüzden kod da yok.",
+    "preview": "Kaydedilecek kartın önizlemesi",
+    "roomCodeWarning": "Bunu bir parola gibi görün — gören herkes katılabilir.",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "title": "Oturum kartı"
   }
 }

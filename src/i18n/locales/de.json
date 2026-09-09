@@ -1115,6 +1115,7 @@
     "save": "Speichern",
     "saveAs": "Speichern unter…",
     "saveAsDefault": "Als Standardsitzung speichern",
+    "sessionCard": "Session-Karte…",
     "undo": "{{gesture}} rückgängig",
     "undoPlain": "Rückgängig",
     "unsaved": "ungespeicherte Änderungen",
@@ -1305,6 +1306,7 @@
       "redo": "Wiederholen",
       "save": "Speichern",
       "saveAs": "Speichern unter",
+      "sessionCard": "Session-Karte",
       "undo": "Rückgängig"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
+  },
+  "sessionCard": {
+    "close": "Schließen",
+    "copy": "Kopieren",
+    "copyUnavailable": "Diese Plattform lässt Ronin kein Bild in die Zwischenablage legen. Nutze stattdessen Speichern.",
+    "includeRoomCode": "Raumcode einschließen",
+    "noRoom": "Es ist kein Raum offen, also gibt es keinen Code.",
+    "preview": "Eine Vorschau der Karte, die gespeichert wird",
+    "roomCodeWarning": "Behandle ihn wie ein Passwort — wer ihn sieht, kann beitreten.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "title": "Session-Karte"
   }
 }

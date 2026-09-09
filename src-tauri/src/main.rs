@@ -7292,6 +7292,60 @@ fn pick_open(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
         .and_then(|chosen| chosen.into_path().ok())
 }
 
+/// ⛔ **The facts the session card is allowed to know** — TASK-121, § F-31.
+///
+/// ⚠ See `ronin_app::sessioncard`: the answer type has **no `String` field at
+/// all**, so a path, a sample name or a track name cannot travel on it. That is
+/// the defence, and it is a type rather than a check.
+#[tauri::command]
+fn session_card_facts(
+    project: tauri::State<'_, Project>,
+) -> Result<ronin_app::sessioncard::SessionCardFacts, String> {
+    with_session(&project, |session| {
+        ronin_app::sessioncard::facts(session.project())
+    })
+}
+
+/// ⛔ **Writes the rendered card where the producer chooses.**
+///
+/// ⚠ **`suggested` is reduced to a bare file stem HERE, in Rust**, before it
+/// reaches the picker. The page cannot express a directory: every separator and
+/// every dot is stripped, so a card cannot be talked into writing outside the
+/// folder the producer picked. ⛔ § F-31 also forbids uploading anything, and
+/// nothing in this path can — it writes a local file and returns.
+#[tauri::command(async)]
+fn session_card_save(
+    app: tauri::AppHandle,
+    png: Vec<u8>,
+    suggested: String,
+) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    // ⛔ A bare stem: letters, digits, spaces, hyphens and underscores only.
+    let stem: String = suggested
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-' || *c == '_')
+        .take(60)
+        .collect();
+    let stem = if stem.trim().is_empty() {
+        "session-card".to_owned()
+    } else {
+        stem.trim().to_owned()
+    };
+    let Some(chosen) = app
+        .dialog()
+        .file()
+        .add_filter("PNG image", &["png"])
+        .set_file_name(format!("{stem}.png"))
+        .blocking_save_file()
+        .and_then(|chosen| chosen.into_path().ok())
+    else {
+        // ⚠ Cancelling is not a failure.
+        return Ok(None);
+    };
+    std::fs::write(&chosen, &png).map_err(|error| error.to_string())?;
+    Ok(Some(chosen.display().to_string()))
+}
+
 /// Asks where to write a project.
 fn pick_save(app: &tauri::AppHandle, suggested: &str) -> Option<std::path::PathBuf> {
     use tauri_plugin_dialog::DialogExt;
@@ -8201,6 +8255,9 @@ fn main() {
             loudness_state,
             // ⛔ The companion export — stems and MIDI any DAW opens, TASK-125.
             export_companion,
+            // ⛔ The Discord session card — TASK-121.
+            session_card_facts,
+            session_card_save,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

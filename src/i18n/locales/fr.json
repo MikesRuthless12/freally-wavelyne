@@ -1115,6 +1115,7 @@
     "save": "Enregistrer",
     "saveAs": "Enregistrer sous…",
     "saveAsDefault": "Enregistrer comme session par défaut",
+    "sessionCard": "Carte de session…",
     "undo": "Annuler {{gesture}}",
     "undoPlain": "Annuler",
     "unsaved": "modifications non enregistrées",
@@ -1305,6 +1306,7 @@
       "redo": "Rétablir",
       "save": "Enregistrer",
       "saveAs": "Enregistrer sous",
+      "sessionCard": "Carte de session",
       "undo": "Annuler"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
+  },
+  "sessionCard": {
+    "close": "Fermer",
+    "copy": "Copier",
+    "copyUnavailable": "Cette plateforme ne laisse pas Ronin mettre une image dans le presse-papiers. Utilisez Enregistrer.",
+    "includeRoomCode": "Inclure le code de salon",
+    "noRoom": "Aucun salon ouvert, donc aucun code à inclure.",
+    "preview": "Un aperçu de la carte qui sera enregistrée",
+    "roomCodeWarning": "Traitez-le comme un mot de passe : quiconque le voit peut entrer.",
+    "save": "Enregistrer",
+    "saved": "Enregistrée.",
+    "title": "Carte de session"
   }
 }

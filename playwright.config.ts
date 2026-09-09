@@ -75,6 +75,19 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${PREVIEW_PORT} --strictPort`,
     url: `http://127.0.0.1:${PREVIEW_PORT}`,
+    // ⛔⛔ **REUSE IS THE SILENT FAILURE, AND `--strictPort` DOES NOT PROTECT
+    // AGAINST IT.** When `CI` is unset Playwright attaches to whatever is
+    // already on 4173 instead of starting anything — so the `--strictPort` above
+    // sits on a command that never runs, and every spec executes against a
+    // DIFFERENT APPLICATION while reporting normally.
+    //
+    // ⚠ Recorded 2026-09-09 from the Freally MIDI Master session, which had this
+    // exact shape on its own port and ran 322 specs twice in reuse mode against
+    // a port that merely happened to be free. Both passed. Neither was evidence.
+    //
+    // ▶ `ci:local` sets `CI`, so THE GATE is safe and gets a loud port error. A
+    // bare `npx playwright test` is the unsafe one. ⛔ A passing suite in reuse
+    // mode is only evidence if you know what was on the port.
     reuseExistingServer: process.env.CI === undefined,
     timeout: 120_000,
   },

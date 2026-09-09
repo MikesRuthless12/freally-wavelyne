@@ -1115,6 +1115,7 @@
     "save": "Zapisz",
     "saveAs": "Zapisz jako…",
     "saveAsDefault": "Zapisz jako domyślną sesję",
+    "sessionCard": "Karta sesji…",
     "undo": "Cofnij {{gesture}}",
     "undoPlain": "Cofnij",
     "unsaved": "niezapisane zmiany",
@@ -1305,6 +1306,7 @@
       "redo": "Ponów",
       "save": "Zapisz",
       "saveAs": "Zapisz jako",
+      "sessionCard": "Karta sesji",
       "undo": "Cofnij"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
+  },
+  "sessionCard": {
+    "close": "Zamknij",
+    "copy": "Kopiuj",
+    "copyUnavailable": "Ta platforma nie pozwala Roninowi umieścić obrazu w schowku. Użyj Zapisz.",
+    "includeRoomCode": "Dołącz kod pokoju",
+    "noRoom": "Żaden pokój nie jest otwarty, więc nie ma kodu.",
+    "preview": "Podgląd karty, która zostanie zapisana",
+    "roomCodeWarning": "Traktuj go jak hasło — każdy, kto go zobaczy, może dołączyć.",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "title": "Karta sesji"
   }
 }

@@ -1115,6 +1115,7 @@
     "save": "保存",
     "saveAs": "名前を付けて保存…",
     "saveAsDefault": "これを既定のセッションにする",
+    "sessionCard": "セッションカード…",
     "undo": "{{gesture}} を元に戻す",
     "undoPlain": "元に戻す",
     "unsaved": "未保存の変更",
@@ -1305,6 +1306,7 @@
       "redo": "やり直す",
       "save": "保存",
       "saveAs": "名前を付けて保存",
+      "sessionCard": "セッションカード",
       "undo": "元に戻す"
     },
     "transport": {
@@ -1380,5 +1382,17 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "元のサイズに戻す"
+  },
+  "sessionCard": {
+    "close": "閉じる",
+    "copy": "コピー",
+    "copyUnavailable": "このプラットフォームでは Ronin が画像をクリップボードに置けません。代わりに保存を使ってください。",
+    "includeRoomCode": "ルームコードを含める",
+    "noRoom": "ルームが開いていないため、含めるコードがありません。",
+    "preview": "保存されるカードのプレビュー",
+    "roomCodeWarning": "パスワードと同じ扱いを — 見た人は誰でも参加できます。",
+    "save": "保存",
+    "saved": "保存しました。",
+    "title": "セッションカード"
   }
 }
