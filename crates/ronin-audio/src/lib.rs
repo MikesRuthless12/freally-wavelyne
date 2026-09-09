@@ -33,6 +33,8 @@ pub mod preview;
 pub mod rack;
 pub mod record;
 pub mod schedule;
+/// ⛔ Samples off the audio thread, for the masking radar — TASK-123.
+pub mod taps;
 pub mod transport;
 pub mod wasapi;
 pub mod wav;

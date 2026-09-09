@@ -319,6 +319,27 @@ impl Analyser {
         &self.peaks_db
     }
 
+    /// ⛔ **The RAW per-bin power, before the main-lobe sum** — what a band
+    /// reduction must add up.
+    ///
+    /// ⚠ **`bins_db` cannot be summed and this exists because of that.** Each
+    /// entry of `bins_db` is the power of the whole main lobe around that bin,
+    /// which is exactly right for reading one tone's level off a display and
+    /// exactly wrong for adding a range together: neighbouring entries share the
+    /// same power, so a sum counts it `2·lobe_half_width + 1` times over. ⛔ A
+    /// third-octave reduction built on `bins_db` therefore reports WIDER bands as
+    /// louder purely because they hold more bins — a 125 Hz tone reads loudest in
+    /// the 160 Hz band, which is how this was found.
+    ///
+    /// ⚠ Multiply the sum by [`Self::calibration`] before converting: these are
+    /// `|X[k]|²` and the calibration is what turns lobe power into amplitude
+    /// squared. Unsmoothed and instantaneous — any averaging is the caller's, and
+    /// stating it there beats two smoothers disagreeing about the same second.
+    #[must_use]
+    pub fn bins_power(&self) -> &[f64] {
+        &self.power
+    }
+
     /// ⛔ **The spectrum on the DRAWN axis**, in dBFS, `AXIS_POINTS` long.
     ///
     /// ▶ **Resampled here rather than in the front end.** The bins are linear in

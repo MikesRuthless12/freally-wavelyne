@@ -43,6 +43,8 @@
 //! `#[cfg(test)]` because `tests/` is a separate crate and twenty-three checks
 //! written twice would be twenty-three chances to disagree.
 
+/// ⛔ Watching the mix rather than changing it — the radar and the meters.
+pub mod analysis;
 pub mod audition;
 pub mod complex;
 pub mod delay;
