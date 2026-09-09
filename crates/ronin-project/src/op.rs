@@ -102,6 +102,13 @@ pub enum OpKind {
     EditSource,
     /// Tempo, metre, loop, name — something about the project itself.
     EditProject,
+    /// ⛔ **The words changed** — TASK-118, FR-025.
+    ///
+    /// ⚠ **Deliberately NOT coalescable.** Typing a line is not a continuous
+    /// drag: a producer who splits a line into syllables, then moves it, then
+    /// retypes it has made three decisions and expects three presses of undo to
+    /// take them back. See [`Self::coalesces`].
+    EditLyrics,
 }
 
 impl OpKind {
@@ -149,6 +156,7 @@ impl OpKind {
             Self::EditNotes => "op.editNotes",
             Self::EditSource => "op.editSource",
             Self::EditProject => "op.editProject",
+            Self::EditLyrics => "op.editLyrics",
         }
     }
 }
@@ -474,6 +482,21 @@ pub enum Target {
         /// Which shape.
         id: crate::id::KataId,
     },
+    /// ⛔ **One lyric track — the words for one vocal** — TASK-118, FR-025.
+    ///
+    /// ⛔ **The grain is the SHEET, not the line.** Two producers writing the
+    /// words for two different vocals must not contend — the same argument
+    /// [`Self::Kata`] makes — and a target per LINE would turn one `.lrc` import
+    /// into hundreds of targets, half of which a peer could win in the middle of
+    /// somebody else's verse.
+    ///
+    /// ⚠ A [`Value::Absent`] deletes the sheet. The surface must warn first when
+    /// takes still refer to it — see `Project::snapshots_of`, and § F-14's
+    /// *"Never lose the lyric a take was cut against."*
+    Lyrics {
+        /// Which sheet.
+        id: crate::id::LyricTrackId,
+    },
     /// A whole note, inside a pattern.
     Note {
         /// Which pattern it lives in.
@@ -529,6 +552,8 @@ pub enum Value {
     Comp(Vec<crate::takes::CompRegion>),
     /// One saved automation shape. ⚠ See [`Target::Kata`].
     Kata(Box<crate::kata::Kata>),
+    /// One lyric track. ⚠ See [`Target::Lyrics`] for why it is whole.
+    Lyrics(Box<crate::lyrics::LyricTrack>),
     /// One branch of the session. ⚠ See [`Target::Branch`].
     Branch(Box<crate::rewind::Branch>),
     /// A whole automation lane. ⚠ See [`Target::Automation`] for why it is whole.
@@ -642,6 +667,29 @@ impl Value {
             // megabytes, and for a sampler routinely holds absolute sample paths.
             Self::Chain(chain) => Self::Chain(Box::new(chain.shared())),
             Self::Track(track) => Self::Track(Box::new(track.shared())),
+            // ⛔⛔ **LYRICS CROSS WHOLE, AND THAT IS A DECISION** — TASK-118.
+            //
+            // ⚠ The exhaustive match dragged this into the open, which is what
+            // it is for, so the reasoning is written down rather than left as
+            // "it fell into the clone arm".
+            //
+            // ▶ The owner's rule of 2026-09-07 is about a **vendor's** content:
+            // *"this is not a sample pack trading/transferring app"* — a room
+            // sends the reference to a sample and never the sample, because
+            // byte-identical is what piracy produces and a hash is not proof of
+            // possession. ⛔ **None of that reasoning reaches a lyric.** A
+            // `LyricTrack` holds no path, no bought bytes and nobody else's
+            // licence: it is words the producer typed, which is the same class
+            // of thing as a track name, a marker or a note — and every one of
+            // those already crosses whole.
+            //
+            // ⛔ **And withholding them would break the feature it is part of.**
+            // A room is a co-writing session somebody opened on purpose; a peer
+            // whose lane drew empty could not sing the part, and the highlight
+            // — the whole of § F-14 — would have nothing to light. ⚠ The choice
+            // that is NOT being made here is silently sharing something the
+            // producer would not have offered; a `.ronin`'s words are the thing
+            // being worked on, not a possession that came with it.
             Self::Absent
             | Self::Bool(_)
             | Self::Int(_)
@@ -654,6 +702,7 @@ impl Value {
             | Self::DrumLane(_)
             | Self::Comp(_)
             | Self::Kata(_)
+            | Self::Lyrics(_)
             | Self::Branch(_)
             | Self::Automation(_)
             | Self::MidiSource(_)
@@ -950,7 +999,8 @@ mod tests {
                 | OpKind::MoveNotes
                 | OpKind::EditNotes
                 | OpKind::EditSource
-                | OpKind::EditProject => false,
+                | OpKind::EditProject
+                | OpKind::EditLyrics => false,
             };
             assert_eq!(
                 kind.coalesces(),
@@ -965,7 +1015,7 @@ mod tests {
     /// ⚠ A missing entry here would weaken the gate silently, so
     /// `every_kind_is_in_every_kind` counts it against the label keys — which
     /// `label_key`'s own exhaustive match already forces to be complete.
-    const EVERY_KIND: [OpKind; 18] = [
+    const EVERY_KIND: [OpKind; 19] = [
         OpKind::AddTrack,
         OpKind::RemoveTrack,
         OpKind::EditTrack,
@@ -984,6 +1034,7 @@ mod tests {
         OpKind::EditNotes,
         OpKind::EditSource,
         OpKind::EditProject,
+        OpKind::EditLyrics,
     ];
 
     #[test]

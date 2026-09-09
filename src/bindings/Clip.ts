@@ -3,6 +3,7 @@ import type { ClipContent } from "./ClipContent";
 import type { ClipId } from "./ClipId";
 import type { Fade } from "./Fade";
 import type { GainPoint } from "./GainPoint";
+import type { LyricTrackId } from "./LyricTrackId";
 import type { TrackId } from "./TrackId";
 
 /**
@@ -114,6 +115,29 @@ dcOffset: number,
  * ⚠ `serde(default)` so a `.ronin` written before it opens.
  */
 takeLane: number, 
+/**
+ * ⛔⛔ **THE WORDS THIS TAKE WAS CUT AGAINST** — TASK-118, FR-025, § F-14.
+ *
+ * ⛔ **§ F-14 calls this `Take.lyricSnapshot`, and there is no `Take`
+ * struct in this crate.** ▶ A take *is* a clip on a numbered
+ * [`Self::take_lane`] — see `takes.rs` — so the faithful place for it is
+ * here. ⚠ **That is a translation of the spec, not a transcription of it**,
+ * and it is said out loud because the alternative reading (invent a `Take`
+ * struct) would have been a second model of a thing this crate already has.
+ *
+ * ⚠ **And it makes § F-14's headline claim free.** *"The words for a take
+ * are stored with the take, so a comp carries its own lyrics"* — a comp is
+ * a list of choices over take lanes ([`crate::takes::comp_at`]), so once
+ * each take carries its own snapshot the comp carries the right words per
+ * region with nothing else written.
+ *
+ * ⛔ **A `LyricTrackId`, not a `String`.** A foreign or unparsed id cannot
+ * be stored, and `None` is a first-class *"this take was not cut against
+ * any words"* rather than an empty string that could mean either.
+ *
+ * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ */
+lyricSnapshot: LyricTrackId | null, 
 /**
  * What it points at.
  */

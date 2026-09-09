@@ -45,6 +45,8 @@ pub mod journal;
 pub mod kata;
 pub mod length;
 pub mod log;
+/// ⛔ The Lyric Lane's line-and-syllable model — TASK-118, FR-025.
+pub mod lyrics;
 pub mod op;
 pub mod ops;
 pub mod project;
@@ -60,7 +62,8 @@ pub mod transform;
 pub use clip::{Clip, ClipContent};
 pub use history::History;
 pub use id::{
-    AudioSourceId, AuthorId, BranchId, ClipId, KataId, MidiSourceId, NoteId, OpId, TrackId,
+    AudioSourceId, AuthorId, BranchId, ClipId, KataId, LyricTrackId, MidiSourceId, NoteId, OpId,
+    TrackId,
 };
 pub use length::MAX_LENGTH_MINUTES;
 pub use log::OperationLog;

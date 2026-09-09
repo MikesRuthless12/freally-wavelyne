@@ -1,0 +1,128 @@
+/**
+ * The Lyric Lane's store — TASK-118, FR-025, § F-14.
+ *
+ * ⛔⛔ **THERE IS NO TICK IN HERE, AND THAT IS THE WHOLE DESIGN.** § F-14:
+ * *"Never let the prompter lag the transport. It is driven by the same tick
+ * source as the playhead, never by a timer."* This store holds the **words**;
+ * where the playhead is arrives sixty times a second on the meter snapshot
+ * (`state/meters.ts`), which is a binary read over a custom URI scheme rather
+ * than JSON over IPC. A position that came through this store would be a
+ * position that queued behind every other `invoke` under exactly the load that
+ * makes somebody watch the prompter.
+ *
+ * ⛔ **Its own command rather than a field of `ArrangementView`.** The
+ * arrangement view is rebuilt on every seam answer, so hanging a lyric sheet off
+ * it would serialise a whole set of words per fader move — the defect
+ * `ArrangementTrack`'s own comment records for take-lane counting. The lane
+ * re-reads when the selected track or the clip list changes and never otherwise.
+ */
+
+import { create } from 'zustand';
+
+import type { LyricEdit } from '../bindings/LyricEdit';
+import type { LyricView } from '../bindings/LyricView';
+import type { SeamState } from '../bindings/SeamState';
+import { callBackend, callBackendResult } from '../lib/backend';
+
+import { absorb } from './seam';
+
+/** What the lane draws. */
+interface LyricStore {
+  /** The words for the selected track, or `null` before the first read. */
+  view: LyricView | null;
+  /**
+   * Whatever the model refused, in its own words.
+   *
+   * ⚠ `| undefined` as well as `?`, because `tsconfig.json` sets
+   * `exactOptionalPropertyTypes` — without it, clearing the slot with
+   * `{ problem: undefined }` is a type error rather than a clear.
+   */
+  problem?: string | undefined;
+}
+
+/**
+ * ⚠ The house shape — `create<T>(() => …)` with no `set`, mutated by the module
+ * functions below. See `state/seam.ts`.
+ */
+export const useLyrics = create<LyricStore>(() => ({ view: null }));
+
+/**
+ * Reads the words for one track back from the model.
+ *
+ * ⚠ `null` clears the lane rather than leaving the last track's verse under a
+ * different vocal — a prompter showing somebody else's words is worse than one
+ * showing none.
+ */
+export async function refreshLyrics(track: string | null): Promise<void> {
+  if (track === null) {
+    useLyrics.setState({ view: null });
+    return;
+  }
+  const view = await callBackend<LyricView>('lyrics_view', { track });
+  useLyrics.setState({ view: view ?? null });
+}
+
+/**
+ * Posts one lyric edit and lands the whole answer.
+ *
+ * ⛔ **Through `absorb`, like every other editing command.** A lyric change
+ * lights Undo, marks the project unsaved and reaches the room in the same round
+ * trip — the defect Phase Gate 4 found fourteen times was a command that
+ * answered with only its own half.
+ *
+ * ⚠ It re-reads the lane afterwards, because `SeamState` deliberately does not
+ * carry the sheet — see the module note.
+ */
+export async function editLyrics(track: string, edit: LyricEdit): Promise<boolean> {
+  const { value, error } = await callBackendResult<SeamState>('lyrics_edit', { track, edit });
+  if (error !== undefined) {
+    useLyrics.setState({ problem: error });
+    return false;
+  }
+  if (value === undefined) return false;
+  absorb(value);
+  await refreshLyrics(track);
+  return true;
+}
+
+/**
+ * ⛔ **Takes a `.txt` or `.lrc` in through the operating system's own picker.**
+ *
+ * ⛔ **No path is passed.** A page can hand a command any string; it cannot pick
+ * a file for somebody. See `lyrics_import` in `src-tauri/src/main.rs`.
+ *
+ * ⚠ `fromTick`/`toTick` are the section untimed text spreads across — § F-14:
+ * *"Untimed text distributes across the section and is then dragged into
+ * place."* A `.lrc` carries its own timings and ignores them.
+ */
+export async function importLyrics(
+  track: string,
+  fromTick: number,
+  toTick: number,
+): Promise<boolean> {
+  const { value, error } = await callBackendResult<SeamState | null>('lyrics_import', {
+    track,
+    fromTick,
+    toTick,
+  });
+  if (error !== undefined) {
+    useLyrics.setState({ problem: error });
+    return false;
+  }
+  // ⚠ `null` is the producer cancelling the dialog, which is not a failure and
+  // must not draw one.
+  if (value === undefined || value === null) return false;
+  absorb(value);
+  await refreshLyrics(track);
+  return true;
+}
+
+/** Clears whatever was refused last. */
+export function dismissLyricProblem(): void {
+  useLyrics.setState({ problem: undefined });
+}
+
+/** ⚠ Tests only — lets a case start from "nothing has been read". */
+export function resetLyricsForTest(): void {
+  useLyrics.setState({ view: null, problem: undefined });
+}

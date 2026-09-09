@@ -868,6 +868,8 @@
     "follow": "재생 중 플레이헤드가 보이도록 뷰를 스크롤합니다.",
     "import": "선택한 오디오 트랙의 재생 헤드 위치에 녹음을 놓습니다.",
     "input": "이 트랙이 녹음할 장치 입력을 선택합니다.",
+    "lyrics": "선택한 보컬의 가사를 재생 헤드에 맞춰 보여 줍니다.",
+    "lyricsImport": ".txt 또는 .lrc 파일을 읽어 들입니다. 가사는 프로젝트에 복사됩니다.",
     "marker": "재생 헤드 위치에 이름 있는 마커를 놓습니다.",
     "metre": "프로젝트의 박자 — 한 마디의 박 수와 한 박의 길이입니다.",
     "metronome": "메트로놈 클릭과 카운트인을 켭니다.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "언어"
   },
+  "lyrics": {
+    "addLine": "줄 추가",
+    "confirmRemove": "정말 삭제할까요?",
+    "import": ".txt 또는 .lrc 가사 파일 가져오기",
+    "lineText": "이 줄의 가사",
+    "newLine": "새 줄",
+    "noTrack": "가사를 쓸 트랙을 고르세요.",
+    "none": "이 보컬에는 아직 가사가 없습니다.",
+    "nudgeBack": "이 줄을 한 마디 앞으로",
+    "nudgeOn": "이 줄을 한 마디 뒤로",
+    "remove": "이 가사 삭제",
+    "removeLine": "이 줄 삭제",
+    "rest": "줄 사이",
+    "show": "가사",
+    "snapshots": "이 가사로 녹음한 테이크 {{count}}개",
+    "start": "가사 추가"
+  },
   "mixer": {
     "addTrack": "트랙 추가",
     "arm": "{{channel}} 녹음 대기",
@@ -958,6 +977,7 @@
     "addTrack": "트랙 추가",
     "editClip": "클립 편집",
     "editDeviceParam": "장치 컨트롤",
+    "editLyrics": "가사 변경",
     "editNotes": "노트 편집",
     "editProject": "프로젝트 변경",
     "editSource": "패턴 편집",

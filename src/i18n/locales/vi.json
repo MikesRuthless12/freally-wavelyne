@@ -868,6 +868,8 @@
     "follow": "Cuộn khung nhìn để giữ đầu phát trong tầm mắt khi đang phát.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
+    "lyrics": "Hiện lời của giọng hát đã chọn, khớp với đầu phát.",
+    "lyricsImport": "Nhận tệp .txt hoặc .lrc. Lời được chép vào dự án.",
     "marker": "Đặt một điểm đánh dấu có tên tại vị trí đầu phát.",
     "metre": "Nhịp của dự án - mỗi ô nhịp có bao nhiêu phách và mỗi phách dài bao nhiêu.",
     "metronome": "Bật tiếng đần nhịp và đếm vào.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Ngôn ngữ"
   },
+  "lyrics": {
+    "addLine": "Thêm một dòng",
+    "confirmRemove": "Bỏ thật chứ?",
+    "import": "Nhập tệp lời .txt hoặc .lrc",
+    "lineText": "Chữ của dòng này",
+    "newLine": "Dòng mới",
+    "noTrack": "Chọn một track để viết lời cho nó.",
+    "none": "Giọng hát này chưa có lời.",
+    "nudgeBack": "Đẩy dòng này sớm một ô nhịp",
+    "nudgeOn": "Đẩy dòng này muộn một ô nhịp",
+    "remove": "Bỏ lời này",
+    "removeLine": "Bỏ dòng này",
+    "rest": "Giữa các dòng",
+    "show": "Lời bài hát",
+    "snapshots": "{{count}} bản thu theo lời này",
+    "start": "Thêm lời"
+  },
   "mixer": {
     "addTrack": "Thêm track",
     "arm": "Bật sẵn sàng thu cho {{channel}}",
@@ -958,6 +977,7 @@
     "addTrack": "Thêm track",
     "editClip": "Sửa clip",
     "editDeviceParam": "Núm điều khiển thiết bị",
+    "editLyrics": "Đổi lời",
     "editNotes": "Sửa nốt",
     "editProject": "Thay đổi dự án",
     "editSource": "Sửa mẫu",

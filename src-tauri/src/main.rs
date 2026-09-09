@@ -3217,6 +3217,85 @@ fn editor_edit(
     seam_state(&audio, &project)
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// The Lyric Lane — TASK-118, FR-025, § F-14
+//
+// ⛔ **Its own view rather than a field of the arrangement's.** An
+// `ArrangementView` is rebuilt on every seam answer, so a lyric sheet hanging
+// off it would be serialised on every fader move. See `ronin_app::lyrics`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **The words for one track**, and the punch range the prompter jumps to.
+#[tauri::command]
+fn lyrics_view(
+    project: tauri::State<'_, Project>,
+    track: String,
+) -> Result<ronin_app::lyrics::LyricView, String> {
+    with_session(&project, |session| {
+        ronin_app::lyrics::view(session.project(), &track)
+    })?
+}
+
+/// ⛔ **Every edit the Lyric Lane can make.** One door, one operation.
+///
+/// ⛔ **Through `commit`, which is the whole point.** A lyric edit that wrote
+/// the project directly would be invisible to undo, to the crash journal, to
+/// Session Rewind, to the Split Sheet and to the room — four readings of one
+/// log, broken silently, and only one of them noticed.
+#[tauri::command]
+fn lyrics_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    edit: ronin_app::lyrics::LyricEdit,
+) -> Result<ronin_app::SeamState, String> {
+    let gesture = with_session(&project, |session| {
+        ronin_app::lyrics::gesture(session.project(), &track, &edit)
+    })??;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
+/// ⛔ **Takes a `.txt` or `.lrc` in, through the operating system's own picker.**
+///
+/// ⛔ **It takes no path, for the reason `arrangement_import` takes none.** A
+/// page can hand a command any string; it cannot pick a file for somebody. ⚠
+/// Cancelling is not an error — `None` says the producer changed their mind.
+///
+/// ⛔ **The file's CONTENT is taken in and stored in the project; nothing keeps
+/// the path.** The recorded rule is *"a dropped file must be taken in, not
+/// referenced"* — a lyric sheet pointing at a file in `%TEMP%` is a sheet that
+/// empties itself the next time the machine tidies up.
+#[tauri::command]
+fn lyrics_import(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    from_tick: u64,
+    to_tick: u64,
+) -> Result<Option<ronin_app::SeamState>, String> {
+    let Some(chosen) = pick_lyrics(&app) else {
+        return Ok(None);
+    };
+    let bytes =
+        std::fs::read(&chosen).map_err(|error| format!("that file could not be read: {error}"))?;
+    let name = chosen.file_name().map_or_else(
+        || "lyrics.txt".to_owned(),
+        |stem| stem.to_string_lossy().into_owned(),
+    );
+    let gesture = with_session(&project, |session| {
+        let lines = ronin_app::lyrics::read(session.project(), &bytes, &name, from_tick, to_tick)?;
+        ronin_app::lyrics::gesture(
+            session.project(),
+            &track,
+            &ronin_app::lyrics::LyricEdit::Replace { lines },
+        )
+    })??;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project).map(Some)
+}
+
 /// ⛔ **What one AUDIO clip looks like** — TASK-055A.
 ///
 /// ⚠ It carries the session's rate beside the source's, so a mismatch can be
@@ -6847,6 +6926,19 @@ fn pick_audio(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
         .and_then(|chosen| chosen.into_path().ok())
 }
 
+/// ⛔ **Asks for a lyric sheet** — TASK-118.
+///
+/// ⚠ Both extensions in one filter, because a producer with a folder of words
+/// does not sort them by whether they happen to be timed.
+fn pick_lyrics(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog()
+        .file()
+        .add_filter("Lyrics", &["txt", "lrc"])
+        .blocking_pick_file()
+        .and_then(|chosen| chosen.into_path().ok())
+}
+
 fn pick_open(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
     use tauri_plugin_dialog::DialogExt;
     app.dialog()
@@ -7749,6 +7841,11 @@ fn main() {
             project_save_default,
             project_reset_default,
             project_flush,
+            // ⛔ The Lyric Lane — TASK-118. A `#[tauri::command]` missing from
+            // this list is invisible to the page with no error anywhere.
+            lyrics_view,
+            lyrics_edit,
+            lyrics_import,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

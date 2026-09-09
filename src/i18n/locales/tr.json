@@ -868,6 +868,8 @@
     "follow": "Çalarken oynatma çizgisini görünür tutmak için görünümü kaydırır.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
+    "lyrics": "Seçili vokalin sözlerini, oynatma kafasına kilitli olarak gösterir.",
+    "lyricsImport": ".txt veya .lrc dosyası alır. Sözler projeye kopyalanır.",
     "marker": "Oynatma başlığının bulunduğu yere adlandırılmış bir işaret bırakır.",
     "metre": "Projenin ölçüsü - bir ölçüde kaç vuruş olduğu ve bir vuruşun değeri.",
     "metronome": "Metronom tıklarını ve giriş sayımını açar.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Dil"
   },
+  "lyrics": {
+    "addLine": "Bir satır ekle",
+    "confirmRemove": "Gerçekten kaldırılsın mı?",
+    "import": ".txt veya .lrc söz dosyası içe aktar",
+    "lineText": "Bu satırın sözleri",
+    "newLine": "Yeni satır",
+    "noTrack": "Sözünü yazmak için bir parça seçin.",
+    "none": "Bu vokal için henüz söz yok.",
+    "nudgeBack": "Bu satırı bir ölçü geri al",
+    "nudgeOn": "Bu satırı bir ölçü ileri al",
+    "remove": "Bu sözleri kaldır",
+    "removeLine": "Bu satırı kaldır",
+    "rest": "Satır aralarında",
+    "show": "Şarkı sözü",
+    "snapshots": "Bu sözlerle kaydedilen {{count}} alım",
+    "start": "Şarkı sözü ekle"
+  },
   "mixer": {
     "addTrack": "Parça ekle",
     "arm": "{{channel}} kanalını kayda hazırla",
@@ -958,6 +977,7 @@
     "addTrack": "Kanal ekle",
     "editClip": "Klibi düzenle",
     "editDeviceParam": "Cihaz denetimi",
+    "editLyrics": "Söz değişikliği",
     "editNotes": "Notaları düzenle",
     "editProject": "Proje değişikliği",
     "editSource": "Deseni düzenle",

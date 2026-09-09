@@ -868,6 +868,8 @@
     "follow": "Przewija widok, aby głowica była widoczna podczas odtwarzania.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
+    "lyrics": "Pokazuje tekst wybranego wokalu, zsynchronizowany z głowicą.",
+    "lyricsImport": "Wczytuje plik .txt lub .lrc. Słowa trafiają do projektu.",
     "marker": "Umieszcza nazwany znacznik w miejscu głowicy.",
     "metre": "Metrum projektu - ile miar ma takt i ile warta jest jedna miara.",
     "metronome": "Włącza kliknięcia metronomu i odliczanie.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Język"
   },
+  "lyrics": {
+    "addLine": "Dodaj wers",
+    "confirmRemove": "Na pewno usunąć?",
+    "import": "Importuj plik tekstu .txt lub .lrc",
+    "lineText": "Słowa tego wersu",
+    "newLine": "Nowy wers",
+    "noTrack": "Wybierz ścieżkę, aby napisać do niej tekst.",
+    "none": "Ten wokal nie ma jeszcze tekstu.",
+    "nudgeBack": "Przesuń ten wers o takt wcześniej",
+    "nudgeOn": "Przesuń ten wers o takt później",
+    "remove": "Usuń ten tekst",
+    "removeLine": "Usuń ten wers",
+    "rest": "Między wersami",
+    "show": "Tekst piosenki",
+    "snapshots": "{{count}} podejść nagranych do tego tekstu",
+    "start": "Dodaj tekst"
+  },
   "mixer": {
     "addTrack": "Dodaj ścieżkę",
     "arm": "Uzbrój {{channel}} do nagrania",
@@ -958,6 +977,7 @@
     "addTrack": "Dodaj ścieżkę",
     "editClip": "Edytuj klip",
     "editDeviceParam": "Pokrętło urządzenia",
+    "editLyrics": "Zmiana tekstu",
     "editNotes": "Edytuj nuty",
     "editProject": "Zmiana projektu",
     "editSource": "Edytuj wzorzec",

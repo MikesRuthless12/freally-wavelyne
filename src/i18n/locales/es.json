@@ -868,6 +868,8 @@
     "follow": "Desplaza la vista para mantener el cursor visible mientras suena.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
+    "lyrics": "Muestra la letra de la voz seleccionada, sincronizada con el cabezal.",
+    "lyricsImport": "Toma un archivo .txt o .lrc. La letra se copia al proyecto.",
     "marker": "Coloca un marcador con nombre donde está el cabezal.",
     "metre": "El compás del proyecto: cuántos pulsos tiene un compás y cuánto vale cada uno.",
     "metronome": "Activa los clics del metrónomo y la cuenta atrás.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Idioma"
   },
+  "lyrics": {
+    "addLine": "Añadir una línea",
+    "confirmRemove": "¿La quitamos?",
+    "import": "Importar un archivo de letra .txt o .lrc",
+    "lineText": "Las palabras de esta línea",
+    "newLine": "Línea nueva",
+    "noTrack": "Elige una pista para escribirle la letra.",
+    "none": "Todavía no hay letra para esta voz.",
+    "nudgeBack": "Mover esta línea un compás antes",
+    "nudgeOn": "Mover esta línea un compás después",
+    "remove": "Quitar esta letra",
+    "removeLine": "Quitar esta línea",
+    "rest": "Entre líneas",
+    "show": "Letra",
+    "snapshots": "{{count}} tomas grabadas con esta letra",
+    "start": "Añadir letra"
+  },
   "mixer": {
     "addTrack": "Añadir pista",
     "arm": "Armar {{channel}} para grabar",
@@ -958,6 +977,7 @@
     "addTrack": "Añadir pista",
     "editClip": "Editar clip",
     "editDeviceParam": "Control de dispositivo",
+    "editLyrics": "Cambio de letra",
     "editNotes": "Editar notas",
     "editProject": "Cambio de proyecto",
     "editSource": "Editar patrón",

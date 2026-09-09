@@ -868,6 +868,8 @@
     "follow": "Scorre la vista per tenere la testina visibile durante la riproduzione.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
+    "lyrics": "Mostra il testo della voce selezionata, agganciato alla testina.",
+    "lyricsImport": "Prende un file .txt o .lrc. Le parole vengono copiate nel progetto.",
     "marker": "Colloca un marcatore con un nome dove si trova la testina.",
     "metre": "Il metro del progetto: quanti movimenti ha una battuta e quanto vale ognuno.",
     "metronome": "Attiva i clic del metronomo e il conteggio iniziale.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Lingua"
   },
+  "lyrics": {
+    "addLine": "Aggiungi una riga",
+    "confirmRemove": "Lo togliamo?",
+    "import": "Importa un file di testo .txt o .lrc",
+    "lineText": "Le parole di questa riga",
+    "newLine": "Riga nuova",
+    "noTrack": "Scegli una traccia per scriverne il testo.",
+    "none": "Per questa voce non c'è ancora un testo.",
+    "nudgeBack": "Sposta questa riga una battuta prima",
+    "nudgeOn": "Sposta questa riga una battuta dopo",
+    "remove": "Togli questo testo",
+    "removeLine": "Togli questa riga",
+    "rest": "Tra le righe",
+    "show": "Testo",
+    "snapshots": "{{count}} take registrate su queste parole",
+    "start": "Aggiungi il testo"
+  },
   "mixer": {
     "addTrack": "Aggiungi traccia",
     "arm": "Abilita {{channel}} alla registrazione",
@@ -958,6 +977,7 @@
     "addTrack": "Aggiungi traccia",
     "editClip": "Modifica clip",
     "editDeviceParam": "Controllo del dispositivo",
+    "editLyrics": "Modifica del testo",
     "editNotes": "Modifica note",
     "editProject": "Modifica progetto",
     "editSource": "Modifica pattern",

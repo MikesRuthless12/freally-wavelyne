@@ -30,6 +30,8 @@ pub mod crash;
 pub mod drop;
 pub mod editor;
 pub mod exporting;
+/// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
+pub mod lyrics;
 pub mod mixer;
 pub mod notecapture;
 pub mod panel;

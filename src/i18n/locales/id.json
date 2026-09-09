@@ -868,6 +868,8 @@
     "follow": "Menggulir tampilan agar kepala pemutar tetap terlihat saat diputar.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
+    "lyrics": "Menampilkan lirik vokal terpilih, terkunci pada kepala pemutar.",
+    "lyricsImport": "Mengambil berkas .txt atau .lrc. Katanya disalin ke proyek.",
     "marker": "Letakkan penanda bernama di posisi playhead.",
     "metre": "Birama proyek - berapa ketukan dalam satu bar, dan nilai tiap ketukan.",
     "metronome": "Menyalakan bunyi metronom dan hitungan mundur.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Bahasa"
   },
+  "lyrics": {
+    "addLine": "Tambahkan satu baris",
+    "confirmRemove": "Yakin dihapus?",
+    "import": "Impor berkas lirik .txt atau .lrc",
+    "lineText": "Kata-kata baris ini",
+    "newLine": "Baris baru",
+    "noTrack": "Pilih trek untuk menuliskan liriknya.",
+    "none": "Belum ada lirik untuk vokal ini.",
+    "nudgeBack": "Geser baris ini satu bar lebih awal",
+    "nudgeOn": "Geser baris ini satu bar lebih akhir",
+    "remove": "Hapus lirik ini",
+    "removeLine": "Hapus baris ini",
+    "rest": "Di antara baris",
+    "show": "Lirik",
+    "snapshots": "{{count}} take yang direkam dengan lirik ini",
+    "start": "Tambahkan lirik"
+  },
   "mixer": {
     "addTrack": "Tambah trek",
     "arm": "Siapkan {{channel}} untuk merekam",
@@ -958,6 +977,7 @@
     "addTrack": "Tambah trek",
     "editClip": "Ubah klip",
     "editDeviceParam": "Kontrol perangkat",
+    "editLyrics": "Perubahan lirik",
     "editNotes": "Ubah not",
     "editProject": "Perubahan proyek",
     "editSource": "Ubah pola",

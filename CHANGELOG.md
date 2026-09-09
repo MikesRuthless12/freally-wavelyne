@@ -15,6 +15,34 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — your words are on the timeline, and the take remembers which ones
+
+⛔⛔ **The Lyric Lane.** Press the lyrics button in the arrangement toolbar and a
+strip opens under the ruler with your words laid out along the song. The line
+you are on is drawn in the accent colour and the syllable the playhead is over
+lights up as it passes — read from **the same tick the playhead is drawn from**,
+sixty times a second, never from a timer. A prompter that lags the transport is
+the one thing this feature must never do.
+
+▸ **Import `.txt` or `.lrc`.** A timed `.lrc` lands on the bars it was sung on —
+its `[mm:ss.xx]` stamps are converted through your project's tempo map, so a
+song that slows down at bar nine still lines up. Untimed text spreads across the
+section and you nudge each line into place, a bar at a time, one press of undo
+each. ⚠ The file's words are copied into your project; the file itself is never
+referenced again, so a sheet you dragged out of a downloads folder does not
+empty itself next week.
+
+▸ **A take remembers the words it was sung to.** When a recording lands it
+records which sheet was on screen, so a comp built from four takes carries the
+right verse in every region. ⛔ **And rewriting a line does not rewrite
+history**: the first edit after a take has landed keeps the old words for that
+take and gives you a fresh sheet to work in. Deleting a sheet that takes point at
+asks twice and tells you how many.
+
+⚠ **Not built yet**: dragging a line with the pointer (the nudge buttons are
+what moves one today), splitting a line into syllables by hand, and the floating
+and detached prompter windows — those are TASK-119.
+
 ### Changed — the credits page stopped overstating what ships
 
 ⛔⛔ **It said "926 components". 360 of those were build tools that are not in

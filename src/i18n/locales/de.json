@@ -868,6 +868,8 @@
     "follow": "Beim Abspielen mitscrollen, damit die Abspielposition sichtbar bleibt.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
+    "lyrics": "Zeigt den Text der gewählten Gesangsspur, an den Abspielkopf gekoppelt.",
+    "lyricsImport": "Nimmt eine .txt- oder .lrc-Datei auf. Der Text wird ins Projekt kopiert.",
     "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
     "metre": "Die Taktart des Projekts - wie viele Schläge ein Takt hat und was ein Schlag wert ist.",
     "metronome": "Schaltet die Metronomklicks und den Einzähler ein.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Sprache"
   },
+  "lyrics": {
+    "addLine": "Zeile hinzufügen",
+    "confirmRemove": "Wirklich entfernen?",
+    "import": "Songtextdatei (.txt oder .lrc) importieren",
+    "lineText": "Der Text dieser Zeile",
+    "newLine": "Neue Zeile",
+    "noTrack": "Wähle eine Spur, um Text dafür zu schreiben.",
+    "none": "Für diesen Gesang gibt es noch keinen Text.",
+    "nudgeBack": "Diese Zeile einen Takt früher setzen",
+    "nudgeOn": "Diese Zeile einen Takt später setzen",
+    "remove": "Diesen Text entfernen",
+    "removeLine": "Diese Zeile entfernen",
+    "rest": "Zwischen den Zeilen",
+    "show": "Songtext",
+    "snapshots": "{{count}} Takes zu diesem Text aufgenommen",
+    "start": "Songtext hinzufügen"
+  },
   "mixer": {
     "addTrack": "Spur hinzufügen",
     "arm": "{{channel}} aufnahmebereit schalten",
@@ -958,6 +977,7 @@
     "addTrack": "Spur hinzufügen",
     "editClip": "Clip ändern",
     "editDeviceParam": "Änderung am Regler",
+    "editLyrics": "Textänderung",
     "editNotes": "Noten ändern",
     "editProject": "Projekt ändern",
     "editSource": "Pattern ändern",

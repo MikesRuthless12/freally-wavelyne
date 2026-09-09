@@ -121,6 +121,10 @@ id_type!(
 id_type!(DeviceId, "one device in a chain");
 id_type!(KataId, "a saved automation shape — TASK-062, FR-023");
 id_type!(BranchId, "one fork of the session — TASK-063, FR-024");
+id_type!(
+    LyricTrackId,
+    "one lyric track — the words for one vocal, TASK-118, FR-025"
+);
 
 // ⚠ **`LaneId` and `TakeLaneId` are still deliberately NOT here**, and both
 // tasks have now been built without them. An automation lane is addressed by its
@@ -131,6 +135,14 @@ id_type!(BranchId, "one fork of the session — TASK-063, FR-024");
 // ⚠ `KataId` IS here, because a Kata is a named object a stamp REFERS to. It
 // is the one place in this model where a reference rather than a value is the
 // whole point — see `kata::Stamp`.
+//
+// ⚠ `LyricTrackId` is here for the SAME reason, and it is the second such
+// place — TASK-118. A take's `Clip::lyric_snapshot` records which sheet it was
+// cut against, and § F-14 forbids ever losing that: *"Never lose the lyric a
+// take was cut against."* A sheet addressed by its linked track's name would
+// stop meaning anything the moment the track was renamed or the take was moved
+// to another lane, and a sheet copied into the clip would be a second set of
+// words that no edit could reach.
 
 #[cfg(test)]
 mod tests {

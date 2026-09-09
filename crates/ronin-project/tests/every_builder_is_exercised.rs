@@ -336,6 +336,7 @@ fn every_source_and_clip_builder_reaches_the_project() {
         gain_points: Vec::new(),
         dc_offset: 0.0,
         take_lane: 0,
+        lyric_snapshot: None,
         content: ClipContent::Audio {
             source_id: f.samples,
             source_start_frame: 0,
@@ -725,4 +726,66 @@ fn the_master_fader_is_a_project_field_so_it_is_undoable_and_saved() {
         .project
         .commit(ops::set_master_gain(f32::NAN), 112)
         .is_err());
+}
+
+#[test]
+fn the_three_lyric_builders_are_committed_and_checked() {
+    // ⛔ TASK-118, § F-14. `ops::set_lyrics`, `ops::remove_lyrics` and
+    // `ops::set_lyric_snapshot` are the only route to `Target::Lyrics` and to
+    // `Clip::lyric_snapshot`, so without a line here the `Project::write` and
+    // `Project::check` arms behind them have never executed — which is exactly
+    // the shape this file exists to prevent.
+    let mut f = fixture();
+
+    let sheet = ronin_project::lyrics::LyricTrack {
+        id: ronin_project::LyricTrackId::new(),
+        linked_track_id: f.second_track,
+        name: "Verse A".to_owned(),
+        lines: vec![ronin_project::lyrics::LyricLine {
+            start_tick: 0,
+            end_tick: BAR,
+            text: "cold iron under the door".to_owned(),
+            syllables: vec![ronin_project::lyrics::LyricSyllable {
+                tick: 0,
+                text: "cold".to_owned(),
+            }],
+        }],
+    };
+    let sheet_id = sheet.id;
+    commit(&mut f.project, ops::set_lyrics(sheet), 120);
+    assert_eq!(
+        f.project
+            .lyric_track(sheet_id)
+            .map(|found| found.name.clone()),
+        Some("Verse A".to_owned())
+    );
+    assert_eq!(
+        f.project.lyrics_for(f.second_track).map(|found| found.id),
+        Some(sheet_id)
+    );
+
+    // ⛔ The snapshot, and the count that guards the deletion.
+    let gesture = ops::set_lyric_snapshot(&f.project, f.clip, Some(sheet_id))
+        .expect("the clip is in the project");
+    commit(&mut f.project, gesture, 121);
+    assert_eq!(
+        f.project.clip(f.clip).and_then(|clip| clip.lyric_snapshot),
+        Some(sheet_id)
+    );
+    assert_eq!(f.project.snapshots_of(sheet_id), 1);
+
+    // ⚠ And it survives the file, which is the half a `serde(skip)` would eat.
+    let bytes = ronin_project::file::to_bytes(&f.project, &serde_json::Map::new());
+    let reopened = ronin_project::file::from_bytes(&bytes).unwrap().project;
+    assert_eq!(reopened.snapshots_of(sheet_id), 1);
+
+    commit(&mut f.project, ops::remove_lyrics(sheet_id), 122);
+    assert!(f.project.lyric_track(sheet_id).is_none());
+    // ⚠ The take still names the sheet it was cut against. The model does not
+    // clear it — see `Project::write`'s `Target::Lyrics` arm for why that would
+    // make one deletion un-undoable in one press.
+    assert_eq!(
+        f.project.clip(f.clip).and_then(|clip| clip.lyric_snapshot),
+        Some(sheet_id)
+    );
 }

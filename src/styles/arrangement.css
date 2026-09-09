@@ -216,6 +216,129 @@
   grid-template-rows: var(--ruler-height) minmax(0, 1fr) var(--scrollbar-size);
 }
 
+/* ⛔ **The Lyric Lane opens a fourth row under the ruler** — TASK-118, § F-14.
+ *
+ * ⛔ **A fourth row rather than a taller ruler.** `layout.ts`'s `rowAt`,
+ * `hitTest` and `dropAt` all convert a pointer's y into a track row measured
+ * from the top of the timeline canvas; a strip added *inside* that region would
+ * make clips draw one place and get grabbed from another, which is the failure
+ * `layout.ts`'s own header names. ⚠ The row exists only while the lane does,
+ * so a session that never presses the toggle is laid out exactly as before. */
+.ronin-arr-grid[data-lyrics='true'] {
+  grid-template-rows:
+    var(--ruler-height) var(--lyric-lane-height)
+    minmax(0, 1fr) var(--scrollbar-size);
+}
+
+/* ⛔ **The Lyric Lane** — TASK-118, FR-025, § F-14. */
+.ronin-lyric-lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* ⚠ The blocks are positioned in ticks, so this is the coordinate space the
+ * timeline canvas draws in — one scroll position for the whole surface. */
+.ronin-lyric-blocks {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ronin-lyric-block {
+  position: absolute;
+  inset-block: var(--space-1);
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+/* ⛔ **The line being sung.** ⚠ A border as well as a colour, because § 9
+ * forbids meaning carried by colour alone. */
+.ronin-lyric-block[aria-current='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.ronin-lyric-block:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* ⛔ **What a vocalist reads.** § F-14: from two metres away. */
+.ronin-lyric-prompter {
+  margin: 0;
+  overflow: hidden;
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-prompter);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ronin-lyric-word {
+  color: var(--color-text-2);
+}
+
+/* ⛔⛔ **THE SYLLABLE THE PLAYHEAD IS ON** — § F-14 names `--color-primary` for
+ * exactly this. ⚠ It is also underlined: a highlight that were only a hue would
+ * be invisible to a producer who cannot separate the two, which § 9 forbids. */
+.ronin-lyric-word[data-testid='lyric-syllable-active'] {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.ronin-lyric-rest {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+}
+
+.ronin-lyric-controls {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding-inline: var(--space-2);
+}
+
+.ronin-lyric-input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+.ronin-lyric-count {
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+}
+
+.ronin-lyric-empty {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+}
+
+.ronin-lyric-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
 /* ⛔ **The horizontal scrollbar.** A wheel modifier is not a way to see how
  * long your song is; a proportional thumb is. ⚠ Drawn even when there is
  * nothing to scroll, so the layout does not jump when a project opens. */

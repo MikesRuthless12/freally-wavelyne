@@ -868,6 +868,8 @@
     "follow": "Scrolt mee zodat de afspeelkop tijdens het spelen in beeld blijft.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
+    "lyrics": "Toont de tekst van de gekozen zangpartij, vast aan de afspeelkop.",
+    "lyricsImport": "Neemt een .txt- of .lrc-bestand op. De woorden worden in het project gekopieerd.",
     "marker": "Plaatst een benoemde marker waar de afspeelkop staat.",
     "metre": "De maatsoort van het project - hoeveel tellen een maat heeft en wat een tel waard is.",
     "metronome": "Zet de metronoomklikken en het aftellen aan.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Taal"
   },
+  "lyrics": {
+    "addLine": "Een regel toevoegen",
+    "confirmRemove": "Echt verwijderen?",
+    "import": "Een .txt- of .lrc-tekstbestand importeren",
+    "lineText": "De woorden van deze regel",
+    "newLine": "Nieuwe regel",
+    "noTrack": "Kies een spoor om er tekst voor te schrijven.",
+    "none": "Nog geen tekst voor deze zangpartij.",
+    "nudgeBack": "Deze regel een maat eerder zetten",
+    "nudgeOn": "Deze regel een maat later zetten",
+    "remove": "Deze tekst verwijderen",
+    "removeLine": "Deze regel verwijderen",
+    "rest": "Tussen de regels",
+    "show": "Songtekst",
+    "snapshots": "{{count}} takes opgenomen op deze tekst",
+    "start": "Songtekst toevoegen"
+  },
   "mixer": {
     "addTrack": "Track toevoegen",
     "arm": "{{channel}} opnameklaar maken",
@@ -958,6 +977,7 @@
     "addTrack": "Track toevoegen",
     "editClip": "Clip bewerken",
     "editDeviceParam": "Apparaatregelaar",
+    "editLyrics": "Tekstwijziging",
     "editNotes": "Noten bewerken",
     "editProject": "Projectwijziging",
     "editSource": "Patroon bewerken",

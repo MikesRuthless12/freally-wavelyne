@@ -55,6 +55,8 @@ import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
 import { reportCursor } from '../../lib/room/cursor';
+import { Glyph } from '../glyphs/Glyph';
+import { LyricLane } from '../lyrics/LyricLane';
 import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
@@ -138,6 +140,24 @@ export function Arrangement() {
    */
   const [draggingHeader, setDraggingHeader] = useState<string | null>(null);
   const [overHeader, setOverHeader] = useState<string | null>(null);
+
+  /**
+   * ⛔⛔ **WHETHER THE LYRIC LANE IS DRAWN** — TASK-118, FR-025, § F-14.
+   *
+   * ⛔ **This is the whole reachability of the feature, and it is deliberately
+   * NOT a `contentFor('lyrics')` case.** ▶ `regionContent.tsx` records what
+   * happened the last time a phase's surface was written as a panel nothing
+   * mounted: `contentFor('room')` had no caller and **all of Phase 9 was
+   * unreachable** while every gate stayed green. The lane is a row of a
+   * component that is already on screen in every session, and
+   * `lyricwiring.test.tsx` renders this component and asserts the
+   * `lyrics_view` call actually happens.
+   *
+   * ⚠ Off by default: a producer who is not writing words should not lose a
+   * strip of timeline to them, and § F-14's *"never require the second window"*
+   * only asks that every mode work on one screen.
+   */
+  const [showLyrics, setShowLyrics] = useState(false);
 
   useEffect(() => {
     // ⚠ `refreshArrangement` reads the clips too — see its note.
@@ -466,6 +486,34 @@ export function Arrangement() {
           ⇱
         </button>
 
+        {/* ⛔⛔ **THE LYRIC LANE'S ONE AFFORDANCE** — TASK-118, § F-14.
+
+            ⚠ **A toggle with `aria-pressed`, like Follow**, because it is a mode
+            and not an action: a producer has to be able to see whether the lane
+            is on without pressing it to find out.
+
+            ⛔ **`title` AND `aria-label` AND `data-hint`, like every other
+            button in this strip** — the file's own convention, because a bare
+            glyph with only an aria-label costs a sighted producer the feature.
+
+            ⚠ The `lyrics` glyph is one of TASK-017A's twelve and has been drawn
+            by NOTHING since it was made — silhouette-gated against every other
+            glyph at 16 px and never once rendered. This is its first caller. */}
+        <button
+          type="button"
+          className="ronin-strip-button"
+          aria-pressed={showLyrics}
+          aria-label={t('lyrics.show')}
+          title={t('lyrics.show')}
+          data-hint={t('hints.lyrics')}
+          data-testid="arrangement-lyrics"
+          onClick={() => {
+            setShowLyrics(!showLyrics);
+          }}
+        >
+          <Glyph name="lyrics" size={18} />
+        </button>
+
         {/* ⛔ **Where the playhead is, where the track ends, and the ceiling.**
             TASK-045A wants the limit said out loud rather than discovered at a
             refused drop; the owner wanted the other two beside it. It runs its
@@ -493,9 +541,31 @@ export function Arrangement() {
         </p>
       )}
 
-      <div className="ronin-arr-grid">
+      {/* ⚠ **The row count is on the element, not in the component.** With the
+          lane hidden the grid is the three rows it has always been; with it
+          shown a fourth `--lyric-lane-height` row opens under the ruler. Doing
+          it by a CSS attribute rather than by an inline style keeps every
+          measurement in `tokens.css`, which `tokens.defined.test.ts` checks. */}
+      <div className="ronin-arr-grid" data-lyrics={showLyrics}>
         <div className="ronin-arr-corner" aria-hidden="true" />
         <Ruler />
+
+        {/* ⛔⛔ **THE PRODUCTION CALL SITE OF THE LYRIC LANE** — TASK-118.
+
+            ⚠ **Its own grid row, sized `auto`**, so the lane takes what it needs
+            and the timeline keeps the `minmax(0, 1fr)` it had. ⛔ The row is
+            inserted between the ruler and the headers rather than anywhere
+            below, because `layout.ts`'s `rowAt`, `hitTest` and `dropAt` all
+            convert a pointer's y into a track row measured from the top of the
+            **canvas** — a row added inside that region would make clips draw one
+            place and get grabbed from another, which is the exact failure that
+            file's header names. */}
+        {showLyrics && (
+          <>
+            <div className="ronin-arr-corner" aria-hidden="true" />
+            <LyricLane />
+          </>
+        )}
 
         <div className="ronin-arr-headers" data-testid="arrangement-headers">
           {/* ⚠ Virtualised: only the rows on screen exist as elements, and they

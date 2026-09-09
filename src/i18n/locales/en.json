@@ -868,6 +868,8 @@
     "follow": "Scroll to keep the playhead in view while it plays.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
+    "lyrics": "Show the words for the selected vocal, locked to the playhead.",
+    "lyricsImport": "Take in a .txt or .lrc file. The words are copied into the project.",
     "marker": "Drop a named marker where the playhead is.",
     "metre": "The project's time signature — how many beats a bar has, and what a beat is worth.",
     "metronome": "Turn the metronome clicks and the count-in on.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Language"
   },
+  "lyrics": {
+    "addLine": "Add a line",
+    "confirmRemove": "Remove them?",
+    "import": "Import a .txt or .lrc lyric file",
+    "lineText": "The words of this line",
+    "newLine": "New line",
+    "noTrack": "Select a track to write words for it.",
+    "none": "No words for this vocal yet.",
+    "nudgeBack": "Move this line a bar earlier",
+    "nudgeOn": "Move this line a bar later",
+    "remove": "Remove these lyrics",
+    "removeLine": "Remove this line",
+    "rest": "Between lines",
+    "show": "Lyrics",
+    "snapshots": "{{count}} takes cut against these words",
+    "start": "Add lyrics"
+  },
   "mixer": {
     "addTrack": "Add track",
     "arm": "Arm {{channel}} for recording",
@@ -958,6 +977,7 @@
     "addTrack": "Add track",
     "editClip": "Edit clip",
     "editDeviceParam": "Device control",
+    "editLyrics": "Lyrics change",
     "editNotes": "Edit notes",
     "editProject": "Project change",
     "editSource": "Edit pattern",

@@ -629,6 +629,7 @@ pub fn place_pattern(
         gain_points: Vec::new(),
         dc_offset: 0.0,
         take_lane: 0,
+        lyric_snapshot: None,
         content: ClipContent::Midi {
             source_id: source,
             transpose_semis: 0,
@@ -670,6 +671,7 @@ pub fn blank_clip(
         gain_points: Vec::new(),
         dc_offset: 0.0,
         take_lane: 0,
+        lyric_snapshot: None,
         content: ClipContent::Blank,
     }
 }
@@ -702,6 +704,7 @@ pub fn audio_clip(
         gain_points: Vec::new(),
         dc_offset: 0.0,
         take_lane: 0,
+        lyric_snapshot: None,
         content: ClipContent::Audio {
             source_id: source,
             source_start_frame: 0,
@@ -1581,6 +1584,63 @@ pub fn remove_kata(id: crate::id::KataId) -> Gesture {
     )
 }
 
+/// ⛔ **Writes a lyric sheet** — TASK-118, FR-025, § F-14.
+///
+/// ⛔ **The same builder writes the first import and every later edit**, so
+/// there is no second path from the lane to the words — and every one of them
+/// lands in the log, which is what makes a mistyped line one press of undo. ⚠
+/// [`crate::OpKind::EditLyrics`] rather than `EditTrack`, so the Undo label says
+/// *"Lyrics"* and the Split Sheet can tell a written line from a moved clip.
+#[must_use]
+pub fn set_lyrics(lyrics: crate::lyrics::LyricTrack) -> Gesture {
+    (
+        OpKind::EditLyrics,
+        vec![edit(
+            Target::Lyrics { id: lyrics.id },
+            Value::Lyrics(Box::new(lyrics)),
+        )],
+    )
+}
+
+/// ⛔ **Deletes a lyric sheet.**
+///
+/// ⚠ **The GUARD is the surface's**, not this builder's — the same split
+/// [`remove_kata`] makes. § F-14: *"Never lose the lyric a take was cut
+/// against."* Ask `Project::snapshots_of` first; this does what it is told.
+#[must_use]
+pub fn remove_lyrics(id: crate::id::LyricTrackId) -> Gesture {
+    (
+        OpKind::EditLyrics,
+        vec![edit(Target::Lyrics { id }, Value::Absent)],
+    )
+}
+
+/// ⛔ **Records which sheet a take was cut against** — § F-14, TASK-118.
+///
+/// ⚠ **A whole-clip replace**, for exactly the reason [`set_clip_color`] is one:
+/// the field is an `Option`, and [`Value`] has no variant meaning "an id, or
+/// nothing". ⛔ A new [`ClipField`] could not express it either —
+/// [`Value::Absent`] on a `ClipField` already means *remove the clip's field*,
+/// so `None` and "unset" would be the same message.
+#[must_use]
+pub fn set_lyric_snapshot(
+    project: &Project,
+    id: ClipId,
+    snapshot: Option<crate::id::LyricTrackId>,
+) -> Option<Gesture> {
+    let clip = project.clip(id)?;
+    Some((
+        OpKind::EditLyrics,
+        vec![edit(
+            Target::Clip { id },
+            Value::Clip(Box::new(Clip {
+                lyric_snapshot: snapshot,
+                ..clip.clone()
+            })),
+        )],
+    ))
+}
+
 /// ⛔ **A shape drawn from a lane's own points** — § F-12's *Save as Kata…*.
 ///
 /// ⚠ The span's points are normalised to 0-to-1 on both axes, which is what
@@ -1922,6 +1982,26 @@ pub fn record_take(
     }) {
         let (_, mut lane_edit) = set_take_lane(id, lane);
         edits.append(&mut lane_edit);
+    }
+
+    // ⛔⛔ **THE TAKE REMEMBERS THE WORDS IT WAS SUNG AGAINST** — TASK-118,
+    // FR-025, § F-14: *"the words for a take are stored with the take, so a comp
+    // carries its own lyrics."*
+    //
+    // ⛔ **Here, and not at a button.** A snapshot a producer had to remember to
+    // take is a snapshot they will not have when they need it — and § F-14's
+    // rule is absolute: *"Never lose the lyric a take was cut against."* The one
+    // moment the sheet on screen and the performance are certainly the same
+    // thing is the moment the take lands, so that is where it is recorded.
+    //
+    // ⚠ It stamps the clip in the SAME operation, so undoing a take does not
+    // leave a snapshot behind and does not cost a second press.
+    if let Some(sheet) = project.lyrics_for(track_id) {
+        for held in &mut edits {
+            if let Value::Clip(clip) = &mut held.after {
+                clip.lyric_snapshot = Some(sheet.id);
+            }
+        }
     }
 
     if let Some(held) = project.track(track_id) {

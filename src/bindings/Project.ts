@@ -7,6 +7,7 @@ import type { ClipId } from "./ClipId";
 import type { DeviceChain } from "./DeviceChain";
 import type { Kata } from "./Kata";
 import type { LoopSpan } from "./LoopSpan";
+import type { LyricTrack } from "./LyricTrack";
 import type { Marker } from "./Marker";
 import type { MidiSource } from "./MidiSource";
 import type { MidiSourceId } from "./MidiSourceId";
@@ -33,6 +34,23 @@ export type Project = { schemaVersion: number, id: ProjectId, name: string, crea
  * ⚠ `serde(default)` so a `.ronin` written before it opens.
  */
 katas: Array<Kata>, 
+/**
+ * ⛔ **The lyric sheets** — TASK-118, FR-025, § F-14.
+ *
+ * ⛔ **On the PROJECT, not on a track**, for the reason the Katas are. A
+ * sheet names the vocal it belongs to
+ * ([`crate::lyrics::LyricTrack::linked_track_id`]) and a *take* refers to
+ * it by id ([`crate::clip::Clip::lyric_snapshot`]) — so a sheet nested
+ * inside a track would be one that no other take could ever point at, and
+ * § F-14's *"never lose the lyric a take was cut against"* would die the
+ * first time somebody moved a take.
+ *
+ * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * [`SCHEMA_VERSION`] does not move for this, exactly as it did not for
+ * `katas` and `branches` — FR-010 forbids refusing a file for a field it
+ * could not have had.
+ */
+lyrics: Array<LyricTrack>, 
 /**
  * ⛔ **The branches of this session** — TASK-063, FR-024.
  *

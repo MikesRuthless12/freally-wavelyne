@@ -236,6 +236,18 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // one still means a write through `apply` against `Target::Kata`.
     "Kata",
     "KataPoint",
+    // ⚠ **The words for one vocal, and the two things it is made of** —
+    // TASK-118, FR-025. Exactly the same argument as `Kata` above: a
+    // `LyricTrack` rides in the project's own list and is reachable only behind
+    // a shared reference — `Project::lyrics_for` and `Project::lyric_track` both
+    // answer `&LyricTrack` — so changing one word still means a write through
+    // `apply` against `Target::Lyrics`. ⛔ Public fields are what let
+    // `ronin_app::lyrics::gesture` build the next version of a sheet **without
+    // touching the project**, which is how the fork that protects a sung take is
+    // built: it clones, edits the clone, and hands it to `ops::set_lyrics`.
+    "LyricTrack",
+    "LyricLine",
+    "LyricSyllable",
     // ⚠ One placement of a Kata on a lane. It rides INSIDE `AutomationLane`,
     // which rides inside `Track`. ⛔ It carries a Kata's ID and never its
     // points, which is the whole feature — see `kata::Stamp`.

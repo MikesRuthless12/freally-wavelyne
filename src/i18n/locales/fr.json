@@ -868,6 +868,8 @@
     "follow": "Fait défiler la vue pour garder la tête de lecture visible pendant la lecture.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
+    "lyrics": "Affiche les paroles de la voix sélectionnée, calées sur la tête de lecture.",
+    "lyricsImport": "Prend un fichier .txt ou .lrc. Les paroles sont copiées dans le projet.",
     "marker": "Place un repère nommé à la position de la tête de lecture.",
     "metre": "La mesure du projet : combien de temps dans une mesure, et ce que vaut un temps.",
     "metronome": "Active les clics du métronome et le décompte.",
@@ -925,6 +927,23 @@
   "language": {
     "label": "Langue"
   },
+  "lyrics": {
+    "addLine": "Ajouter une ligne",
+    "confirmRemove": "On les supprime ?",
+    "import": "Importer un fichier de paroles .txt ou .lrc",
+    "lineText": "Les mots de cette ligne",
+    "newLine": "Nouvelle ligne",
+    "noTrack": "Choisissez une piste pour y écrire des paroles.",
+    "none": "Pas encore de paroles pour cette voix.",
+    "nudgeBack": "Reculer cette ligne d’une mesure",
+    "nudgeOn": "Avancer cette ligne d’une mesure",
+    "remove": "Supprimer ces paroles",
+    "removeLine": "Supprimer cette ligne",
+    "rest": "Entre les lignes",
+    "show": "Paroles",
+    "snapshots": "{{count}} prises enregistrées sur ces paroles",
+    "start": "Ajouter des paroles"
+  },
   "mixer": {
     "addTrack": "Ajouter une piste",
     "arm": "Armer {{channel}} pour l’enregistrement",
@@ -958,6 +977,7 @@
     "addTrack": "Ajouter une piste",
     "editClip": "Modifier le clip",
     "editDeviceParam": "Réglage d’un appareil",
+    "editLyrics": "Modification des paroles",
     "editNotes": "Modifier des notes",
     "editProject": "Changement de projet",
     "editSource": "Modifier le motif",

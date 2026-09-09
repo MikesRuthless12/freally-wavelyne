@@ -208,6 +208,10 @@ pub fn take_gesture(
         gain_points: Vec::new(),
         dc_offset: 0.0,
         take_lane: 0,
+        // ⚠ **No words**, and a captured MIDI take is the one case where that is
+        // certainly right: § F-14's snapshot is the sheet a *vocal* was sung
+        // against, and nobody sang this.
+        lyric_snapshot: None,
         content: ClipContent::Midi {
             source_id: source.id,
             transpose_semis: 0,

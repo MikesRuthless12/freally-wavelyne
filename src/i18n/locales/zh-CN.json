@@ -868,6 +868,8 @@
     "follow": "播放时滚动视图，使播放头保持可见。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
+    "lyrics": "显示所选人声的歌词，跟着播放头走。",
+    "lyricsImport": "读入 .txt 或 .lrc 文件。词会复制进工程。",
     "marker": "在播放头所在位置放置一个具名标记。",
     "metre": "项目的拍号 — 每小节几拍，以及一拍有多长。",
     "metronome": "开启节拍器声和预备拍。",
@@ -925,6 +927,23 @@
   "language": {
     "label": "语言"
   },
+  "lyrics": {
+    "addLine": "添加一行",
+    "confirmRemove": "真的删除？",
+    "import": "导入 .txt 或 .lrc 歌词文件",
+    "lineText": "这一行的词",
+    "newLine": "新的一行",
+    "noTrack": "选一条轨道来给它写词。",
+    "none": "这条人声还没有歌词。",
+    "nudgeBack": "把这一行往前挪一小节",
+    "nudgeOn": "把这一行往后挪一小节",
+    "remove": "删除这段歌词",
+    "removeLine": "删除这一行",
+    "rest": "行与行之间",
+    "show": "歌词",
+    "snapshots": "按这段歌词录下的 {{count}} 条 take",
+    "start": "添加歌词"
+  },
   "mixer": {
     "addTrack": "添加音轨",
     "arm": "将 {{channel}} 设为录音待命",
@@ -958,6 +977,7 @@
     "addTrack": "添加轨道",
     "editClip": "编辑片段",
     "editDeviceParam": "设备控件",
+    "editLyrics": "歌词改动",
     "editNotes": "编辑音符",
     "editProject": "项目改动",
     "editSource": "编辑样式",

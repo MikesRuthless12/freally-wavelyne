@@ -407,6 +407,22 @@ pub struct Project {
     /// ⚠ `serde(default)` so a `.ronin` written before it opens.
     #[serde(default)]
     katas: Vec<crate::kata::Kata>,
+    /// ⛔ **The lyric sheets** — TASK-118, FR-025, § F-14.
+    ///
+    /// ⛔ **On the PROJECT, not on a track**, for the reason the Katas are. A
+    /// sheet names the vocal it belongs to
+    /// ([`crate::lyrics::LyricTrack::linked_track_id`]) and a *take* refers to
+    /// it by id ([`crate::clip::Clip::lyric_snapshot`]) — so a sheet nested
+    /// inside a track would be one that no other take could ever point at, and
+    /// § F-14's *"never lose the lyric a take was cut against"* would die the
+    /// first time somebody moved a take.
+    ///
+    /// ⚠ `serde(default)` so a `.ronin` written before it opens.
+    /// [`SCHEMA_VERSION`] does not move for this, exactly as it did not for
+    /// `katas` and `branches` — FR-010 forbids refusing a file for a field it
+    /// could not have had.
+    #[serde(default)]
+    lyrics: Vec<crate::lyrics::LyricTrack>,
     /// ⛔ **The branches of this session** — TASK-063, FR-024.
     ///
     /// ⛔ **Part of the FILE.** § F-10: *"the branch list is part of the file."*
@@ -606,6 +622,7 @@ impl Project {
             master_chain: DeviceChain::default(),
             scenes: Vec::new(),
             katas: Vec::new(),
+            lyrics: Vec::new(),
             branches: Vec::new(),
             settings: ProjectSettings::default(),
             master_gain_db: 0.0,
@@ -939,6 +956,54 @@ impl Project {
             .flat_map(|track| track.automation.iter())
             .flat_map(|lane| lane.stamps.iter())
             .filter(|stamp| stamp.kata == id)
+            .count()
+    }
+
+    /// ⛔ **One lyric sheet** — TASK-118, FR-025.
+    ///
+    /// ⚠ A take's snapshot holds only the id, so this is what turns a reference
+    /// into words — the one lookup that lets a comp draw the right verse.
+    #[must_use]
+    pub fn lyric_track(&self, id: crate::id::LyricTrackId) -> Option<&crate::lyrics::LyricTrack> {
+        self.lyrics.iter().find(|found| found.id == id)
+    }
+
+    /// Every lyric sheet, in the order they were made.
+    #[must_use]
+    pub fn lyrics(&self) -> &[crate::lyrics::LyricTrack] {
+        &self.lyrics
+    }
+
+    /// ⛔ **The sheet a track is being sung from now**, if there is one.
+    ///
+    /// ⛔⛔ **THE LAST ONE LINKED TO THE TRACK, NOT THE FIRST.** A track
+    /// accumulates sheets over a session, and that is not an accident — § F-14:
+    /// *"Never lose the lyric a take was cut against."* Rewriting a verse that
+    /// takes already point at **forks** a new sheet rather than overwriting the
+    /// old one (see `ronin_app::lyrics::gesture`), so the older sheets survive
+    /// for exactly as long as the takes that refer to them do.
+    ///
+    /// ⚠ So *"the current words"* is the newest, and the lane draws that.
+    /// Answering the FIRST would draw the verse the producer rewrote an hour
+    /// ago, for ever, and every edit would appear to do nothing.
+    #[must_use]
+    pub fn lyrics_for(&self, track: TrackId) -> Option<&crate::lyrics::LyricTrack> {
+        self.lyrics
+            .iter()
+            .rev()
+            .find(|found| found.linked_track_id == track)
+    }
+
+    /// ⛔ **How many takes were cut against one sheet** — § F-14's delete guard.
+    ///
+    /// ⚠ *"Never lose the lyric a take was cut against."* The count is what lets
+    /// the surface warn before deleting a sheet a take still points at, exactly
+    /// as [`Self::stamps_of`] does for a Kata.
+    #[must_use]
+    pub fn snapshots_of(&self, id: crate::id::LyricTrackId) -> usize {
+        self.clips
+            .values()
+            .filter(|clip| clip.lyric_snapshot == Some(id))
             .count()
     }
 
@@ -1523,6 +1588,37 @@ impl Project {
                 }
 
                 previous.map_or(Value::Absent, |kata| Value::Kata(Box::new(kata)))
+            }
+
+            Target::Lyrics { id } => {
+                let at = self.lyrics.iter().position(|found| found.id == *id);
+                let previous = at.map(|index| self.lyrics[index].clone());
+
+                match &edit.after {
+                    Value::Lyrics(lyrics) => {
+                        let fresh = (**lyrics).clone();
+                        match at {
+                            Some(index) => self.lyrics[index] = fresh,
+                            // ⚠ Appended rather than sorted, for the reason a
+                            // Kata is: a producer remembers their sheets in the
+                            // order they wrote them.
+                            None => self.lyrics.push(fresh),
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            // ⚠ **The takes that pointed at it are left alone**,
+                            // and that is deliberate. Clearing every snapshot
+                            // here would make deleting a sheet un-undoable in
+                            // one press — the removal is one edit, and the
+                            // clip edits it silently made would not be in it.
+                            // The surface warns first; see `snapshots_of`.
+                            self.lyrics.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |lyrics| Value::Lyrics(Box::new(lyrics)))
             }
 
             Target::Automation { track, target } => {
@@ -2309,6 +2405,47 @@ impl<'a> Staged<'a> {
                 Ok(())
             }
 
+            (Target::Lyrics { id }, Value::Lyrics(lyrics)) => {
+                // ⛔⛔ **NOTHING ABOVE MAKES THIS ARM COMPILE-ENFORCED.** The
+                // outer match ends in `(target, value) => Err(WrongValue)`, so a
+                // missing arm here is not a build failure — it is every lyric
+                // edit refused at runtime, in the shipped product, with the
+                // model, the command and the lane all correct. ▶ That is why
+                // `lyrics_take_snapshot.rs` commits through `Project::commit`,
+                // which is the only thing that runs this line.
+                check_identity(*id, lyrics.id, "lyric track")?;
+                check_name(&lyrics.name)?;
+                // ⛔ **A `.ronin` is untrusted input**, and a rewrite that takes
+                // point at forks a sheet rather than overwriting one — so this
+                // list grows with the session and needs a ceiling, exactly as
+                // the branch list does.
+                if self.project.lyrics.len() >= crate::lyrics::MAX_LYRIC_TRACKS
+                    && !self.project.lyrics.iter().any(|held| held.id == *id)
+                {
+                    return Err(ApplyError::OutOfRange {
+                        what: "the lyric tracks".to_owned(),
+                        detail: format!(
+                            "a session holds at most {}",
+                            crate::lyrics::MAX_LYRIC_TRACKS
+                        ),
+                    });
+                }
+                // ⛔ **The sheet's own track must exist**, or a `.ronin` leaves
+                // words linked to nothing and the lane under every track draws
+                // somebody else's verse.
+                self.require_track(lyrics.linked_track_id)?;
+                if !crate::lyrics::is_valid(lyrics) {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a lyric track".to_owned(),
+                        detail: format!(
+                            "its lines are out of order, overlapping, or past the {} it may hold",
+                            crate::lyrics::MAX_LINES
+                        ),
+                    });
+                }
+                Ok(())
+            }
+
             (Target::Automation { track, target }, Value::Automation(lane)) => {
                 self.require_track(*track)?;
                 // ⛔ **The lane's own target must match where it lands**, for the
@@ -2650,6 +2787,7 @@ fn value_name(value: &Value) -> &'static str {
         Value::Automation(_) => "an automation lane",
         Value::Comp(_) => "a comp",
         Value::Kata(_) => "an automation shape",
+        Value::Lyrics(_) => "a lyric track",
         Value::Branch(_) => "a branch",
         Value::MidiSource(_) => "a pattern",
         Value::AudioSource(_) => "a set of samples",
@@ -3213,6 +3351,7 @@ mod identity_tests {
             gain_points: Vec::new(),
             dc_offset: 0.0,
             take_lane: 0,
+            lyric_snapshot: None,
             content: ClipContent::Midi {
                 source_id,
                 transpose_semis: 0,

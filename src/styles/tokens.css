@@ -213,6 +213,17 @@
   --text-body: 0.9375rem; /* Body */
   --text-small: 0.8125rem; /* Track names, device labels */
 
+  /* ⛔ **What a vocalist reads from two metres away** — § F-14, TASK-118.
+   *
+   * ▶ § F-14, verbatim: *"a vocalist reads this from two metres away, so the
+   * minimum prompter type size is much larger than the app's body size and is
+   * its own token."* ⚠ **Its own token rather than `--text-h2`** precisely
+   * because the two are free to move apart: shrinking the app's headings must
+   * never shrink the words somebody is singing off a screen behind a
+   * microphone. 1.375rem is 22 px at the default scale, which is a little over
+   * twice `--text-small`. */
+  --text-prompter: 1.375rem;
+
   /* ⛔ **The device grid's column** — `build-stock-plugins-prompts.md` § 3.4.
    *
    * ▶ *"A single column grid, `--device-col` wide, with devices sized in whole
@@ -354,6 +365,14 @@
   --track-height-max: 320px;
   --lane-height: 40px; /* automation lanes */
   --ruler-height: 28px;
+
+  /* ⛔ **The Lyric Lane's own row** — TASK-118, § F-14.
+   *
+   * ⚠ Two things stacked: a strip of line blocks at `--text-small`, and the
+   * prompter line under it at `--text-prompter` (22 px of type plus its
+   * leading), with `--space-1` of air. Anything less clips the prompter, which
+   * is the one thing in the lane that has to be readable across a room. */
+  --lyric-lane-height: 72px;
   --titlebar-height: 32px; /* the borderless custom titlebar */
 
   /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**

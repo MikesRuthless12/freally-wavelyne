@@ -6,6 +6,7 @@ import type { ClipField } from "./ClipField";
 import type { ClipId } from "./ClipId";
 import type { DeviceId } from "./DeviceId";
 import type { KataId } from "./KataId";
+import type { LyricTrackId } from "./LyricTrackId";
 import type { MidiSourceField } from "./MidiSourceField";
 import type { MidiSourceId } from "./MidiSourceId";
 import type { NoteField } from "./NoteField";
@@ -115,7 +116,11 @@ id: BranchId, } | { "at": "kata",
 /**
  * Which shape.
  */
-id: KataId, } | { "at": "note", 
+id: KataId, } | { "at": "lyrics", 
+/**
+ * Which sheet.
+ */
+id: LyricTrackId, } | { "at": "note", 
 /**
  * Which pattern it lives in.
  */
