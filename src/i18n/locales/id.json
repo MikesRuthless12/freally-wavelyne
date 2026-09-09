@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Kosongkan daftar",
     "dismiss": "Tutup",
+    "exportCompanion": "Ekspor folder pendamping…",
     "file": "Berkas",
     "flushWindow": "Pekerjaanmu dicatat sambil jalan. Mati listrik paling banyak menghabiskan {{seconds}} detik.",
     "forget": "Lupakan",

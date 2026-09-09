@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Listeyi temizle",
     "dismiss": "Kapat",
+    "exportCompanion": "Yardımcı klasörü dışa aktar…",
     "file": "Dosya",
     "flushWindow": "Çalışman ilerledikçe kaydediliyor. Bir elektrik kesintisi en fazla {{seconds}} saniyeye mal olur.",
     "forget": "Unut",

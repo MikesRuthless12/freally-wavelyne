@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Lijst wissen",
     "dismiss": "Sluiten",
+    "exportCompanion": "Begeleidende map exporteren…",
     "file": "Bestand",
     "flushWindow": "Je werk wordt onderweg vastgelegd. Een stroomstoring kost hoogstens {{seconds}} seconden.",
     "forget": "Vergeten",

@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Svuota l'elenco",
     "dismiss": "Chiudi",
+    "exportCompanion": "Esporta cartella di accompagnamento…",
     "file": "File",
     "flushWindow": "Il tuo lavoro viene registrato mentre procedi. Un blackout costerebbe al massimo {{seconds}} secondi.",
     "forget": "Dimentica",

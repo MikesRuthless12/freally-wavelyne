@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Liste leeren",
     "dismiss": "Schließen",
+    "exportCompanion": "Begleitordner exportieren…",
     "file": "Datei",
     "flushWindow": "Deine Arbeit wird laufend protokolliert. Ein Stromausfall kostet höchstens {{seconds}} Sekunden.",
     "forget": "Entfernen",

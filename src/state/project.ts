@@ -211,3 +211,18 @@ export async function resetDefaultSession(): Promise<boolean> {
 export async function flushJournal(reason: FlushReason): Promise<void> {
   await callBackend('project_flush', { reason });
 }
+
+/**
+ * ⛔ **Exports the session as a folder any DAW can open** — TASK-125, § F-29.
+ *
+ * ▶ *"A collaborator without Ronin must never be stuck."* The backend asks for
+ * the destination through the operating system's own picker, renders every part,
+ * and writes the stems, the MIDI, a tempo map and a README beside them.
+ *
+ * ⚠ **Cancelling the picker is not a failure**, and this does not report one:
+ * the command answers `null` and nothing happens, which is what a producer who
+ * pressed Escape meant.
+ */
+export async function exportCompanion(): Promise<void> {
+  await callBackendResult<unknown>('export_companion');
+}

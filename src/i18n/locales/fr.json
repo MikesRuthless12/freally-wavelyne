@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Vider la liste",
     "dismiss": "Ignorer",
+    "exportCompanion": "Exporter un dossier compagnon…",
     "file": "Fichier",
     "flushWindow": "Ton travail est journalisé au fil de l'eau. Une coupure de courant coûterait au plus {{seconds}} secondes.",
     "forget": "Oublier",

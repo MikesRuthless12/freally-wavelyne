@@ -15,6 +15,30 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — your session opens without Ronin
+
+⛔⛔ **File ▸ Export companion folder…** turns the session into a folder of
+ordinary files: a full-length stem per track, a MIDI file per part, all the parts
+in one type-1 `.mid`, a tempo map and a README that explains the lot.
+**Project files are hostage-taking everywhere else.** A collaborator without
+Ronin drops the stems at bar 1 and they line up.
+
+▶ **Every stem is the whole song long**, so nothing has to be nudged into place.
+
+⛔ **A muted part is rendered and named, never quietly dropped.** Handing somebody
+a correctly-named, correctly-lengthed silent file is the worst way to omit a
+track, because it looks right — so Ronin renders it anyway and lists it under
+*MUTED PARTS* in the README, for you to mute again if you want what was playing.
+
+⛔ **The README says what is NOT in the folder, too.** Ronin renders these stems
+without any VST 3 or CLAP that was on the session — Ronin's own devices are
+included, plug-ins are not — and a collaborator who gets a part that does not
+sound right deserves to be told why rather than left guessing. That limit is
+written into the file every export produces.
+
+⚠ **A session longer than ten minutes cannot be exported this way yet**, and says
+so rather than producing something truncated.
+
 ### Added — the master tells you what each service will do to it
 
 ⛔⛔ **Honest master metering.** Press **Loudness** in the mixer and Ronin shows

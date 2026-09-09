@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "امسح القائمة",
     "dismiss": "إغلاق",
+    "exportCompanion": "تصدير مجلد مرافق…",
     "file": "ملف",
     "flushWindow": "يُسجَّل عملك أولًا بأول. انقطاع الكهرباء يكلّف {{seconds}} ثانية على الأكثر.",
     "forget": "أزل",

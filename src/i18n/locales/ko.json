@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "목록 비우기",
     "dismiss": "닫기",
+    "exportCompanion": "동반 폴더 내보내기…",
     "file": "파일",
     "flushWindow": "작업은 진행하는 대로 기록됩니다. 정전이 나도 최대 {{seconds}}초만 잃습니다.",
     "forget": "목록에서 지우기",

@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Vaciar la lista",
     "dismiss": "Descartar",
+    "exportCompanion": "Exportar carpeta complementaria…",
     "file": "Archivo",
     "flushWindow": "Tu trabajo se registra sobre la marcha. Un corte de luz costaría como máximo {{seconds}} segundos.",
     "forget": "Olvidar",

@@ -7180,6 +7180,72 @@ fn pick_plugin(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
         .and_then(|chosen| chosen.into_path().ok())
 }
 
+/// ⛔⛔ **THE COMPANION EXPORT** — TASK-125, FR-065, § F-29.
+///
+/// ▶ *"A collaborator without Ronin must never be stuck."* Renders the session
+/// into a folder of ordinary files — stems, MIDI, a tempo map and a README that
+/// says what is in it and what is not.
+///
+/// ⚠ **`async`, because it renders.** A synchronous `#[tauri::command]` runs on
+/// the UI thread and this is N full offline passes; the recorded defect is
+/// `preview_device`, where nine seconds of render froze the whole window.
+///
+/// ⚠ Cancelling the picker is not a failure — it answers `None`, and the menu
+/// item simply does nothing, which is what a producer who pressed Escape meant.
+#[tauri::command(async)]
+fn export_companion(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<ronin_app::companion::CompanionReport>, String> {
+    let Some(chosen) = pick_folder(&app) else {
+        return Ok(None);
+    };
+    let rate = session_rate(&audio);
+    let players = audio
+        .players
+        .lock()
+        .map(|bank| Arc::clone(&bank))
+        .map_err(|_| "the player bank is wedged".to_owned())?;
+    let notes = audio
+        .notes
+        .lock()
+        .map(|bank| Arc::clone(&bank))
+        .map_err(|_| "the note bank is wedged".to_owned())?;
+    let mixer = audio
+        .mixer
+        .lock()
+        .map(|mixer| mixer.clone())
+        .map_err(|_| "the mixer is wedged".to_owned())?;
+    let projection = audio
+        .projection
+        .lock()
+        .map(|projection| projection.clone())
+        .map_err(|_| "the projection is wedged".to_owned())?;
+
+    // ⛔ **A COPY of the project, and the lock is given back before rendering.**
+    // Every command a producer presses goes through `with_session`; holding it
+    // across N offline passes would freeze the window for the whole export, and
+    // Ronin draws its own titlebar — there is no OS chrome to fall back on.
+    let copy = with_session(&project, |session| session.project().clone())?;
+    let folder = chosen.join(format!("{}.ronin.export", copy.name()));
+
+    let mut playback = ronin_app::playback::Playback::new(rate);
+    playback.reproject(&copy);
+    ronin_app::companion::export(
+        &copy,
+        &mixer,
+        &mut playback,
+        &players,
+        &notes,
+        &projection,
+        rate,
+        &folder,
+    )
+    .map(Some)
+    .map_err(|error| error.to_string())
+}
+
 /// ⛔ **Asks for a FOLDER, through the operating system's own picker.**
 fn pick_folder(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
     use tauri_plugin_dialog::DialogExt;
@@ -8133,6 +8199,8 @@ fn main() {
             // ⛔ Honest master metering and the platform table — TASK-124.
             loudness_enable,
             loudness_state,
+            // ⛔ The companion export — stems and MIDI any DAW opens, TASK-125.
+            export_companion,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {

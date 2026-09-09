@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Wyczyść listę",
     "dismiss": "Zamknij",
+    "exportCompanion": "Eksportuj folder towarzyszący…",
     "file": "Plik",
     "flushWindow": "Twoja praca jest zapisywana na bieżąco. Zanik zasilania kosztowałby najwyżej {{seconds}} sekund.",
     "forget": "Zapomnij",

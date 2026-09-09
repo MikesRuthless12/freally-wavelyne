@@ -36,6 +36,7 @@ import {
   saveProjectAs,
   undo,
   useProject,
+  exportCompanion,
 } from '../../state/project';
 
 import { useModalKeys } from '../motion/useModal';
@@ -282,6 +283,19 @@ export function FileMenu() {
             data-testid="menu-save-as"
           >
             {t('project.saveAs')}
+          </button>
+
+          {/* ⛔⛔ **THE COMPANION EXPORT** — TASK-125, FR-065, § F-29.
+              *"Project files are hostage-taking everywhere else."* One press
+              turns the session into a folder of ordinary stems, MIDI, a tempo
+              map and a README, so a collaborator without Ronin is never stuck. */}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={act(exportCompanion)}
+            data-testid="menu-export-companion"
+          >
+            {t('project.exportCompanion')}
           </button>
 
           <hr className="ronin-menu-rule" />

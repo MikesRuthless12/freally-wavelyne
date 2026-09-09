@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Xoá danh sách",
     "dismiss": "Bỏ qua",
+    "exportCompanion": "Xuất thư mục đi kèm…",
     "file": "Tệp",
     "flushWindow": "Công việc của bạn được ghi nhật ký liên tục. Mất điện chỉ tốn nhiều nhất {{seconds}} giây.",
     "forget": "Quên",

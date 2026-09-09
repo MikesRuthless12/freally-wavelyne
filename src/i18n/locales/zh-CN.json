@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "清空列表",
     "dismiss": "关闭",
+    "exportCompanion": "导出配套文件夹…",
     "file": "文件",
     "flushWindow": "你的工作会随手记录。断电最多只会损失 {{seconds}} 秒。",
     "forget": "从列表移除",

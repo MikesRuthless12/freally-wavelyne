@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Clear the list",
     "dismiss": "Dismiss",
+    "exportCompanion": "Export companion folder…",
     "file": "File",
     "flushWindow": "Your work is journalled as you go. A power cut could cost at most {{seconds}} seconds.",
     "forget": "Forget",

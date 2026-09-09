@@ -12,7 +12,7 @@
  * dropping `data-present` turns `a missing project greys out` red.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -263,5 +263,31 @@ describe('the File menu', () => {
     expect(asked).toContain('project_summary');
     expect(asked).toContain('project_recent');
     expect(asked).toContain('project_recovery_offer');
+  });
+
+  /**
+   * ⛔⛔ **THE COMPANION EXPORT HAS A CALLER** — TASK-125, § F-29.
+   *
+   * ▶ The renderer, the SMF writer, the tempo map and the README are worth
+   * nothing if no menu item reaches them. `bounce::render` sat in this tree with
+   * only a test calling it; this is what stops the companion export joining it.
+   *
+   * ▶ **Watch it go red**: delete the `menu-export-companion` button from
+   * `FileMenu.tsx`, or empty `exportCompanion()` in `state/project.ts`.
+   */
+  it('⛔⛔ File ▸ Export companion folder reaches export_companion', async () => {
+    render(<FileMenu />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+
+    const item = screen.getByTestId('menu-export-companion');
+    expect(item).toBeEnabled();
+
+    await act(async () => {
+      fireEvent.click(item);
+      await Promise.resolve();
+    });
+
+    const asked = callBackendResult.mock.calls.map((call) => String(call[0]));
+    expect(asked, 'the menu item reached nothing').toContain('export_companion');
   });
 });

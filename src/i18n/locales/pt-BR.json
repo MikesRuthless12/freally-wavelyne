@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "Limpar a lista",
     "dismiss": "Dispensar",
+    "exportCompanion": "Exportar pasta complementar…",
     "file": "Arquivo",
     "flushWindow": "Seu trabalho é registrado enquanto você toca. Uma queda de energia custaria no máximo {{seconds}} segundos.",
     "forget": "Esquecer",

@@ -751,3 +751,408 @@ mod tests {
         let _ = read(&file(480, &track));
     }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ THE WRITER — TASK-125, § F-29
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **One note on its way OUT, in ticks.**
+///
+/// ⚠ **Ticks, and the asymmetry with [`Note`] is deliberate.** The reader
+/// converts to seconds once because a preview needs a time; the writer takes
+/// ticks because the project stores ticks, and converting to seconds and back
+/// would put a rounding error into a file format that does not need one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OutNote {
+    /// Where it starts, in ticks from the start of the song.
+    pub start_tick: u64,
+    /// How long it lasts, in ticks.
+    pub length_ticks: u64,
+    /// MIDI pitch, 0–127.
+    pub pitch: u8,
+    /// Velocity, 1–127. ⚠ Zero would be a note-off in disguise.
+    pub velocity: u8,
+}
+
+/// One part of the song — a named MIDI track.
+#[derive(Clone, Debug, Default)]
+pub struct OutTrack {
+    /// What the producer calls it. Written as a track-name meta event.
+    pub name: String,
+    /// Its notes. ⚠ Need not be sorted; [`write`] sorts.
+    pub notes: Vec<OutNote>,
+}
+
+/// ⛔ **A whole song, ready to be written as a type-1 file.**
+#[derive(Clone, Debug, Default)]
+pub struct OutSong {
+    /// Ticks per quarter note. ⚠ The project's own, so nothing is re-quantised.
+    pub ppq: u16,
+    /// Tempo changes, as `(tick, bpm)`. A song with none is written at 120.
+    pub tempo: Vec<(u64, f64)>,
+    /// Time-signature changes, as `(tick, numerator, denominator)`.
+    pub time_sig: Vec<(u64, u8, u8)>,
+    /// One entry per part.
+    pub tracks: Vec<OutTrack>,
+}
+
+/// A variable-length quantity, as SMF stores every delta time.
+fn push_varlen(out: &mut Vec<u8>, mut value: u32) {
+    let mut buffer = [0_u8; 5];
+    let mut count = 0;
+    loop {
+        buffer[count] = u8::try_from(value & 0x7F).unwrap_or(0);
+        count += 1;
+        value >>= 7;
+        if value == 0 {
+            break;
+        }
+    }
+    // ⚠ Written most-significant first with the continuation bit on every byte
+    // but the last, which is why it is collected backwards and then reversed.
+    for index in (0..count).rev() {
+        let last = index == 0;
+        out.push(if last {
+            buffer[index]
+        } else {
+            buffer[index] | 0x80
+        });
+    }
+}
+
+/// Wraps a run of events in a chunk with its length.
+fn push_chunk(out: &mut Vec<u8>, tag: &[u8; 4], body: &[u8]) {
+    out.extend_from_slice(tag);
+    out.extend_from_slice(&u32::try_from(body.len()).unwrap_or(u32::MAX).to_be_bytes());
+    out.extend_from_slice(body);
+}
+
+/// The gap since the last event, advancing the cursor.
+fn delta(tick: u64, last: &mut u64) -> u32 {
+    let gap = tick.saturating_sub(*last);
+    *last = tick;
+    u32::try_from(gap).unwrap_or(u32::MAX)
+}
+
+/// ⛔ **Writes a type-1 Standard MIDI File.**
+///
+/// ▶ **Format 1, and that is the whole point of § F-29's `midi/` folder.**
+/// Format 0 flattens every part onto one track, which is exactly the information
+/// a collaborator opening this in another DAW needs kept: *"one per MIDI track"*.
+/// Track 0 carries the tempo map and nothing else, as the format requires.
+///
+/// ⚠ **The tempo map is written once, on track 0.** A tempo event on a note
+/// track is legal and ignored by roughly half the DAWs that will open this.
+#[must_use]
+pub fn write(song: &OutSong) -> Vec<u8> {
+    let ppq = if song.ppq == 0 { 960 } else { song.ppq };
+    let mut out = Vec::new();
+
+    // ⚠ Track 0 is the tempo map, so the count is parts plus one.
+    let tracks = u16::try_from(song.tracks.len().saturating_add(1)).unwrap_or(u16::MAX);
+    let mut header = Vec::with_capacity(6);
+    header.extend_from_slice(&1_u16.to_be_bytes());
+    header.extend_from_slice(&tracks.to_be_bytes());
+    header.extend_from_slice(&ppq.to_be_bytes());
+    push_chunk(&mut out, b"MThd", &header);
+
+    push_chunk(&mut out, b"MTrk", &tempo_track(song));
+    for track in &song.tracks {
+        push_chunk(&mut out, b"MTrk", &note_track(track));
+    }
+    out
+}
+
+/// Track 0: the tempo map and the time signatures.
+fn tempo_track(song: &OutSong) -> Vec<u8> {
+    let mut events: Vec<(u64, Vec<u8>)> = Vec::new();
+
+    // ⚠ A song with no tempo mark is written at 120, which is what every DAW
+    // assumes for a file that omits one. Writing nothing would be legal and
+    // would leave the reader guessing.
+    let tempo = if song.tempo.is_empty() {
+        vec![(0_u64, 120.0_f64)]
+    } else {
+        song.tempo.clone()
+    };
+    for (tick, bpm) in tempo {
+        // ⛔ Microseconds per quarter note, which is what the format stores —
+        // never BPM. A bpm at or below zero would divide badly, so it is clamped
+        // to something a file can actually hold.
+        let safe = if bpm.is_finite() && bpm > 1.0 {
+            bpm
+        } else {
+            120.0
+        };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let micros = (60_000_000.0 / safe) as u32;
+        let bytes = micros.to_be_bytes();
+        events.push((tick, vec![0xFF, 0x51, 0x03, bytes[1], bytes[2], bytes[3]]));
+    }
+    for &(tick, numerator, denominator) in &song.time_sig {
+        // ⛔ The denominator is stored as a POWER OF TWO, not the number itself.
+        // A 4 becomes 2 and an 8 becomes 3; writing the number is the classic
+        // error and produces a file that reads as 4/4 whatever was meant.
+        let power = match denominator {
+            1 => 0,
+            2 => 1,
+            8 => 3,
+            16 => 4,
+            32 => 5,
+            _ => 2,
+        };
+        events.push((tick, vec![0xFF, 0x58, 0x04, numerator.max(1), power, 24, 8]));
+    }
+    events.sort_by_key(|(tick, _)| *tick);
+
+    let mut body = Vec::new();
+    let mut last = 0_u64;
+    for (tick, bytes) in events {
+        push_varlen(&mut body, delta(tick, &mut last));
+        body.extend_from_slice(&bytes);
+    }
+    body.extend_from_slice(&[0x00, 0xFF, 0x2F, 0x00]);
+    body
+}
+
+/// One part's notes, as note-on and note-off pairs.
+fn note_track(track: &OutTrack) -> Vec<u8> {
+    let mut body = Vec::new();
+
+    if !track.name.is_empty() {
+        let name = track.name.as_bytes();
+        let len = name.len().min(127);
+        body.extend_from_slice(&[0x00, 0xFF, 0x03]);
+        push_varlen(&mut body, u32::try_from(len).unwrap_or(0));
+        body.extend_from_slice(&name[..len]);
+    }
+
+    // ⛔ **Every edge, sorted, rather than note after note.** A track written as
+    // on-off-on-off per note is wrong the moment two notes overlap — which is
+    // every chord — because the second note's on would land after the first
+    // note's off in file order regardless of when it is actually played.
+    let mut edges: Vec<(u64, u8, u8, u8)> = Vec::new();
+    for note in &track.notes {
+        let pitch = note.pitch.min(127);
+        let velocity = note.velocity.clamp(1, 127);
+        edges.push((note.start_tick, 0x90, pitch, velocity));
+        edges.push((
+            note.start_tick.saturating_add(note.length_ticks.max(1)),
+            0x80,
+            pitch,
+            0,
+        ));
+    }
+    // ⚠ Note-offs before note-ons at the same tick, so a repeated pitch is
+    // released before it is struck again — otherwise the second strike is
+    // silenced by the first note's off.
+    edges.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)));
+
+    let mut last = 0_u64;
+    for (tick, status, pitch, velocity) in edges {
+        push_varlen(&mut body, delta(tick, &mut last));
+        body.extend_from_slice(&[status, pitch, velocity]);
+    }
+    body.extend_from_slice(&[0x00, 0xFF, 0x2F, 0x00]);
+    body
+}
+
+#[cfg(test)]
+mod writer_tests {
+    use super::*;
+
+    fn song() -> OutSong {
+        OutSong {
+            ppq: 480,
+            tempo: vec![(0, 174.0)],
+            time_sig: vec![(0, 7, 8)],
+            tracks: vec![OutTrack {
+                name: "Bass".to_owned(),
+                notes: vec![
+                    OutNote {
+                        start_tick: 0,
+                        length_ticks: 480,
+                        pitch: 36,
+                        velocity: 100,
+                    },
+                    OutNote {
+                        start_tick: 480,
+                        length_ticks: 240,
+                        pitch: 43,
+                        velocity: 80,
+                    },
+                ],
+            }],
+        }
+    }
+
+    #[test]
+    fn what_is_written_reads_back_as_the_same_notes() {
+        // ⛔⛔ THE GATE THAT MAKES ONE MODULE ONE DEFINITION. The reader in this
+        // file is what a producer's DAW stands in for, and a writer nobody reads
+        // back is a writer that can be confidently wrong about the format.
+        let bytes = write(&song());
+        let read_back = read(&bytes).expect("what we wrote is a MIDI file we can read");
+        assert_eq!(
+            read_back.notes.len(),
+            2,
+            "the notes did not survive the round trip"
+        );
+        assert_eq!(read_back.notes[0].key, 36);
+        assert_eq!(read_back.notes[1].key, 43);
+        // ⚠ At 174 BPM a 480-tick quarter is ~0.345 s. The point is not the exact
+        // figure but that the TEMPO reached the file: a writer that dropped the
+        // tempo event would read back at 120 and this would be ~0.5 s.
+        let quarter = 60.0 / 174.0;
+        assert!(
+            (read_back.notes[1].start - quarter).abs() < 0.01,
+            "the second note landed at {} s, not {quarter} s — the tempo did not reach the file",
+            read_back.notes[1].start
+        );
+    }
+
+    #[test]
+    fn a_chord_does_not_silence_itself() {
+        // ⛔ THE OVERLAP BUG THIS WRITER IS SORTED TO AVOID. Three notes struck
+        // together and released together must all survive; a writer emitting
+        // on-off per note in turn would interleave them wrongly.
+        let chord = OutSong {
+            ppq: 480,
+            tempo: vec![(0, 120.0)],
+            time_sig: vec![],
+            tracks: vec![OutTrack {
+                name: "Keys".to_owned(),
+                notes: vec![
+                    OutNote {
+                        start_tick: 0,
+                        length_ticks: 960,
+                        pitch: 60,
+                        velocity: 90,
+                    },
+                    OutNote {
+                        start_tick: 0,
+                        length_ticks: 960,
+                        pitch: 64,
+                        velocity: 90,
+                    },
+                    OutNote {
+                        start_tick: 0,
+                        length_ticks: 960,
+                        pitch: 67,
+                        velocity: 90,
+                    },
+                ],
+            }],
+        };
+        let read_back = read(&write(&chord)).expect("a chord is readable");
+        assert_eq!(
+            read_back.notes.len(),
+            3,
+            "the chord lost notes in the round trip"
+        );
+        let mut pitches: Vec<u8> = read_back.notes.iter().map(|n| n.key).collect();
+        pitches.sort_unstable();
+        assert_eq!(pitches, vec![60, 64, 67]);
+    }
+
+    #[test]
+    fn a_repeated_pitch_is_released_before_it_is_struck_again() {
+        // ⛔ Two notes on the same pitch, back to back. If the note-off for the
+        // first is written AFTER the note-on for the second, the second is
+        // silenced instantly and a DAW shows one note where there were two.
+        let repeated = OutSong {
+            ppq: 480,
+            tempo: vec![(0, 120.0)],
+            time_sig: vec![],
+            tracks: vec![OutTrack {
+                name: "Hat".to_owned(),
+                notes: vec![
+                    OutNote {
+                        start_tick: 0,
+                        length_ticks: 480,
+                        pitch: 42,
+                        velocity: 100,
+                    },
+                    OutNote {
+                        start_tick: 480,
+                        length_ticks: 480,
+                        pitch: 42,
+                        velocity: 100,
+                    },
+                ],
+            }],
+        };
+        let read_back = read(&write(&repeated)).expect("readable");
+        assert_eq!(
+            read_back.notes.len(),
+            2,
+            "a repeated pitch collapsed to one note"
+        );
+    }
+
+    #[test]
+    fn it_is_a_type_one_file_with_a_track_per_part_plus_the_tempo_map() {
+        // ⛔ Format 1, not 0. Format 0 flattens the parts, which is the one thing
+        // § F-29's midi/ folder exists to keep apart.
+        let two_parts = OutSong {
+            ppq: 960,
+            tempo: vec![(0, 90.0)],
+            time_sig: vec![],
+            tracks: vec![
+                OutTrack {
+                    name: "Drums".to_owned(),
+                    notes: vec![],
+                },
+                OutTrack {
+                    name: "Bass".to_owned(),
+                    notes: vec![],
+                },
+            ],
+        };
+        let bytes = write(&two_parts);
+        assert_eq!(&bytes[0..4], b"MThd");
+        assert_eq!(
+            u16::from_be_bytes([bytes[8], bytes[9]]),
+            1,
+            "not a type-1 file"
+        );
+        assert_eq!(
+            u16::from_be_bytes([bytes[10], bytes[11]]),
+            3,
+            "two parts should be three tracks — the tempo map is track 0"
+        );
+        assert_eq!(
+            u16::from_be_bytes([bytes[12], bytes[13]]),
+            960,
+            "the division was not kept"
+        );
+    }
+
+    #[test]
+    fn a_long_gap_survives_the_variable_length_encoding() {
+        // ⛔ A delta over 127 needs more than one byte, and a varlen writer that
+        // truncated would put the note in the wrong bar. Two whole minutes at
+        // 960 ppq and 120 BPM is far past every byte boundary that matters.
+        let far = OutSong {
+            ppq: 960,
+            tempo: vec![(0, 120.0)],
+            time_sig: vec![],
+            tracks: vec![OutTrack {
+                name: "Late".to_owned(),
+                notes: vec![OutNote {
+                    start_tick: 960 * 240,
+                    length_ticks: 960,
+                    pitch: 60,
+                    velocity: 100,
+                }],
+            }],
+        };
+        let read_back = read(&write(&far)).expect("readable");
+        assert_eq!(read_back.notes.len(), 1);
+        assert!(
+            (read_back.notes[0].start - 120.0).abs() < 0.05,
+            "the late note landed at {} s rather than 120 s",
+            read_back.notes[0].start
+        );
+    }
+}

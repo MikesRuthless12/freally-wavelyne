@@ -1092,6 +1092,7 @@
   "project": {
     "clearRecent": "リストを消去",
     "dismiss": "閉じる",
+    "exportCompanion": "付属フォルダーを書き出す…",
     "file": "ファイル",
     "flushWindow": "作業は進めながら記録されています。停電で失われるのは最大 {{seconds}} 秒です。",
     "forget": "履歴から削除",
