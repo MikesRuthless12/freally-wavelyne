@@ -106,6 +106,12 @@ const GATES = [
     args: ['scripts/check-product-names.mjs'],
   },
   {
+    id: 'commands',
+    title: 'Every command is reachable',
+    command: 'node',
+    args: ['scripts/check-commands.mjs'],
+  },
+  {
     id: 'denylist',
     title: 'No AI · no telemetry · no HTTP',
     command: 'node',

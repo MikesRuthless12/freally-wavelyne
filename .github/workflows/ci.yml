@@ -348,7 +348,7 @@ jobs:
       # treats a missing tool as a failure rather than a skip — which is the
       # behaviour we want, and it means the install step is load-bearing.
       - name: The supply-chain gates
-        run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny,parity
+        run: node scripts/ci-local.mjs --only=names,commands,denylist,licences,npm-audit,cargo-deny,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ⛔⛔ **DEFERRED TO v1.0.0 BY THE OWNER, 2026-09-02, AND THIS JOB IS THE DEBT.**

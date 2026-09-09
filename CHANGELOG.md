@@ -15,6 +15,30 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — the build now refuses a feature the app cannot reach
+
+⛔⛔ **`check-commands.mjs`: every `#[tauri::command]` must be in
+`generate_handler!`.** This is a gate against **the defect this project has
+shipped more often than any other** — a mechanism that outlived its only caller,
+seventeen recorded instances. A command missing from that roster **compiles,
+passes clippy, passes `cargo test`, and does not exist to the page**: no error,
+no warning, no failing test, just a feature that silently is not there in the
+shipped app. An entire phase was once unreachable this way.
+
+▸ **It fails in both directions** — a command nobody registered, and a name left
+in the roster after its function was renamed away. ▸ **It cannot match its own
+text.** The obvious version of this check greps for the command's name and so
+matches the `fn` declaration itself, passing over the very thing it was written
+to catch; this compares two *sets*, so there is no substring search to fool.
+▸ **And it refuses to report a clean sweep of nothing**: if either side parses to
+fewer than a hundred entries the parse has broken, and the gate fails rather than
+saying "clean". A gate that passes when it found nothing is worse than no gate,
+because it is believed.
+
+⚠ It runs in `npm run ci:local` and in CI's supply-chain job. It was watched
+going red in both directions before it was committed, and the tree it guards is
+currently clean at **163 declared, 163 registered**.
+
 ### Added — your words are on the timeline, and the take remembers which ones
 
 ⛔⛔ **The Lyric Lane.** Press the lyrics button in the arrangement toolbar and a
