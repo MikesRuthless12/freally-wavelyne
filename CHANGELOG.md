@@ -40,8 +40,40 @@ take and gives you a fresh sheet to work in. Deleting a sheet that takes point a
 asks twice and tells you how many.
 
 ⚠ **Not built yet**: dragging a line with the pointer (the nudge buttons are
-what moves one today), splitting a line into syllables by hand, and the floating
-and detached prompter windows — those are TASK-119.
+what moves one today) and splitting a line into syllables by hand.
+
+### Added — a prompter you can read from across the room
+
+⛔⛔ **Three ways to see the words, and none of them needs a second screen.**
+The lyrics glyph in the arrangement toolbar still opens them **inline** in the
+lane. Beside Record there are now two more: **Prompter**, which raises a large
+floating prompter over the session, and **⇱**, which moves it into a **window of
+its own** for a second display. All three draw the same words from the same
+tick — the one the playhead is drawn from — so a lane and a prompter can never
+disagree about which line you are on.
+
+▸ **Type sized for a microphone stand, not a desk.** The smallest the prompter
+goes is more than three times the size of the application's body text, and the
+slider only goes up from there. That floor is enforced twice, in the code and in
+the stylesheet, and it is *measured* in a real browser rather than declared —
+because a size that is written down and never applied looks exactly like one
+that works.
+
+▸ **Mirror, for teleprompter glass.** The words come out backwards on the screen
+so the glass turns them the right way round for the singer. ⚠ The controls are
+never mirrored: a slider you cannot aim is worse than no slider.
+
+▸ **High contrast** — white on black in both themes, 21:1, which is well past
+the strictest accessibility bar there is. The syllable you are on keeps its
+accent colour and its underline.
+
+▸ **Scroll speed**, and it is honest about what it does: the transport decides
+*when* a line becomes current, so the control changes only how quickly the
+column travels to it — from an instant cut to a slow glide. Nothing here is
+driven by a clock.
+
+`Esc` puts the floating prompter away. The detached window's ⇲ hides it, so it
+comes back exactly where and how you left it.
 
 ### Changed — the credits page stopped overstating what ships
 

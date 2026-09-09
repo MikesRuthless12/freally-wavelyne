@@ -121,17 +121,70 @@ export const ARRANGEMENT_REGION = {
 } as const;
 
 /**
+ * ⛔⛔ **THE PROMPTER AS A WINDOW ON THE SINGER'S SCREEN** — TASK-119, § F-14.
+ *
+ * ▶ § F-14's third display mode: *"a detached window for a second display"*.
+ *
+ * ⚠ **Not in [`PANELS`]**, exactly like the arrangement above and for a
+ * different reason: the prompter is not a region of the application's layout at
+ * all. It has no place inside the frame to be shown or hidden — its inline mode
+ * is a row of the Lyric Lane and its floating mode is a layer over everything —
+ * so a titlebar button would be a switch for a rectangle that does not exist.
+ *
+ * ⚠ It carries no `shortcut`, for the same reason `ARRANGEMENT_REGION` does
+ * not: `shortcuts.ts` records that an entry with no handler is a defect.
+ *
+ * ⚠ **The `lyrics` glyph**, which is the one the Lyric Lane's own toggle wears.
+ * The detached window is the same words in another place, so it is the same
+ * mark — a second glyph would say it was a second feature.
+ */
+export const PROMPTER_REGION = {
+  id: 'prompter',
+  glyph: 'lyrics',
+  labelKey: 'regions.prompter',
+  hintKey: 'regions.prompterHint',
+} as const;
+
+/** The name, glyph and one-line description a detached window draws itself from. */
+export interface RegionMeta {
+  readonly glyph: GlyphName;
+  readonly labelKey: string;
+  readonly hintKey: string;
+}
+
+/**
+ * ⛔⛔ **EVERY DETACHABLE REGION HAS ONE, AND `tsc` IS WHAT SAYS SO.**
+ *
+ * ⚠ **This used to be a `find` returning `| undefined`**, and `PanelWindow`
+ * answered the `undefined` with `return null` — so a region added to
+ * `DETACHABLE_IDS` without an entry here compiled clean, opened a real window,
+ * and drew **nothing at all**, with no error in any console. That is the shape
+ * of defect that made the whole of Phase 9 unreachable, one layer down.
+ *
+ * ⛔ `satisfies Record<DetachableId, RegionMeta>` is the fix and it is a
+ * compile-time one: the next region cannot reach a window until it has a name.
+ * A gate would have had to remember to check; this cannot be forgotten.
+ */
+const REGION_META = {
+  // ⚠ Built from `PANELS` rather than retyped, so the titlebar's name for a
+  // region and its detached window's name cannot drift apart.
+  ...(Object.fromEntries(PANELS.map((panel) => [panel.id, panel])) as Record<
+    PanelId,
+    PanelDescriptor
+  >),
+  arrangement: ARRANGEMENT_REGION,
+  prompter: PROMPTER_REGION,
+} satisfies Record<DetachableId, RegionMeta>;
+
+/**
  * ⛔ **Every region that can be a window**, for the two places that draw one:
  * the detached window's own header, and the region header's detach button.
  *
- * ⚠ `PANELS` plus the arrangement — see [`ARRANGEMENT_REGION`] for why the two
- * lists are different.
+ * ⚠ `PANELS` plus the arrangement and the prompter — see [`ARRANGEMENT_REGION`]
+ * and [`PROMPTER_REGION`] for why the lists are different.
  */
-export function regionMeta(
-  id: DetachableId,
-): { glyph: GlyphName; labelKey: string; hintKey: string } | undefined {
-  if (id === 'arrangement') return ARRANGEMENT_REGION;
-  return PANELS.find((entry) => entry.id === id);
+export function regionMeta(id: DetachableId): RegionMeta {
+  return REGION_META[id];
 }
 
 /** Shows or hides a region, and remembers it. */

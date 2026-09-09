@@ -884,6 +884,8 @@
     "previewPlay": "Memutar yang dimuat, dan menghentikannya.",
     "previewReverse": "Memutarnya mundur, dari akhir.",
     "previewStop": "Menghentikannya dan mengembalikan kepala putar ke awal.",
+    "prompter": "Menampilkan teleprompter besar di atas sesi. Esc menutupnya.",
+    "prompterWindow": "Memindahkan teleprompter ke jendela sendiri, untuk layar kedua.",
     "recentClear": "Kosongkan daftar ini. Ini catatan apa yang sedang kamu kerjakan.",
     "recentForget": "Keluarkan proyek ini dari daftar. Berkasnya tidak disentuh.",
     "recentOpen": "Buka proyek ini.",
@@ -1092,6 +1094,15 @@
     "unsaved": "perubahan belum tersimpan",
     "untitled": "Tanpa judul"
   },
+  "prompter": {
+    "close": "Tutup teleprompter",
+    "contrast": "Kontras tinggi",
+    "mirror": "Cermin",
+    "open": "Teleprompter",
+    "size": "Ukuran huruf",
+    "speed": "Kecepatan gulir",
+    "window": "Teleprompter di jendela sendiri"
+  },
   "recording": {
     "countIn": "Hitungan awal",
     "countInDescription": "Mati secara bawaan: Rekam mulai merekam begitu Anda menekannya."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Aransemen",
     "arrangementHint": "Garis waktu — setiap trek, klip, dan jalur otomasi dalam proyek.",
-    "pending": "Belum ada apa-apa di sini — {{region}} masih dibangun."
+    "pending": "Belum ada apa-apa di sini — {{region}} masih dibangun.",
+    "prompter": "Teleprompter",
+    "prompterHint": "Lirik seukuran baca, terkunci pada kepala main — untuk layar penyanyi."
   },
   "report": {
     "copied": "Tersalin.",

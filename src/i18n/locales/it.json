@@ -884,6 +884,8 @@
     "previewPlay": "Riproduce ciò che è caricato, e lo ferma.",
     "previewReverse": "Lo riproduce al contrario, dalla fine.",
     "previewStop": "Lo ferma e riporta la testina all'inizio.",
+    "prompter": "Mostra il grande suggeritore sopra la sessione. Esc lo chiude.",
+    "prompterWindow": "Sposta il suggeritore in una finestra propria, per un secondo schermo.",
     "recentClear": "Svuota questo elenco. È il registro di ciò su cui hai lavorato.",
     "recentForget": "Togli questo progetto dall'elenco. Il file resta intatto.",
     "recentOpen": "Apri questo progetto.",
@@ -1092,6 +1094,15 @@
     "unsaved": "modifiche non salvate",
     "untitled": "Senza titolo"
   },
+  "prompter": {
+    "close": "Chiudi il suggeritore",
+    "contrast": "Contrasto elevato",
+    "mirror": "Specchio",
+    "open": "Suggeritore",
+    "size": "Dimensione del testo",
+    "speed": "Velocità di scorrimento",
+    "window": "Suggeritore in una finestra propria"
+  },
   "recording": {
     "countIn": "Preconteggio",
     "countInDescription": "Disattivato di default: la registrazione parte nel momento in cui premi."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arrangiamento",
     "arrangementHint": "La linea temporale: ogni traccia, clip e corsia di automazione del progetto.",
-    "pending": "Ancora niente qui — {{region}} è in costruzione."
+    "pending": "Ancora niente qui — {{region}} è in costruzione.",
+    "prompter": "Suggeritore",
+    "prompterHint": "Il testo a dimensione di lettura, agganciato alla testina — per lo schermo del cantante."
   },
   "report": {
     "copied": "Copiato.",

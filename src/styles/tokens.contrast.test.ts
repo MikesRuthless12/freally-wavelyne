@@ -145,6 +145,15 @@ const EXEMPT_FROM_CONTRAST = new Set([
   // never against a ground, so a ratio against one would be a number with no
   // meaning.
   '--fader-grip',
+  // ⛔⛔ **THE HIGH-CONTRAST PROMPTER'S PAIR** — TASK-119, § F-14. They are
+  // drawn against **each other** and against nothing else: white words on a
+  // black stage that covers the region entirely, so a ratio against
+  // `--color-surface` would describe a combination that never reaches a
+  // screen. ⚠ The pair itself is 21:1 and is measured *as rendered* by
+  // `e2e/prompter.spec.ts`, which is the check that can actually fail if the
+  // mode stops applying.
+  '--prompter-ink',
+  '--prompter-ground',
   // The two surfaces are grounds, not foregrounds; `--color-bg` covers the
   // ground role in GROUNDS.
 ]);

@@ -25,6 +25,7 @@
 @import './menus.css';
 @import './preview.css';
 @import './room.css';
+@import './prompter.css';
 
 /*
  * ⛔ `@theme inline` rather than `@theme`.

@@ -884,6 +884,8 @@
     "previewPlay": "Spielt ab, was geladen ist, und stoppt es.",
     "previewReverse": "Spielt es rückwärts, vom Ende her.",
     "previewStop": "Stoppt und setzt den Abspielkopf an den Anfang zurück.",
+    "prompter": "Blendet den großen Teleprompter über der Session ein. Esc schließt ihn.",
+    "prompterWindow": "Verschiebt den Teleprompter in ein eigenes Fenster für einen zweiten Bildschirm.",
     "recentClear": "Diese Liste leeren. Sie hält fest, woran du gearbeitet hast.",
     "recentForget": "Dieses Projekt aus der Liste nehmen. Die Datei bleibt unberührt.",
     "recentOpen": "Dieses Projekt öffnen.",
@@ -1092,6 +1094,15 @@
     "unsaved": "ungespeicherte Änderungen",
     "untitled": "Ohne Titel"
   },
+  "prompter": {
+    "close": "Teleprompter schließen",
+    "contrast": "Hoher Kontrast",
+    "mirror": "Spiegeln",
+    "open": "Teleprompter",
+    "size": "Schriftgröße",
+    "speed": "Scrollgeschwindigkeit",
+    "window": "Teleprompter im eigenen Fenster"
+  },
   "recording": {
     "countIn": "Einzähler",
     "countInDescription": "Standardmäßig aus: Aufnahme beginnt in dem Moment, in dem Sie drücken."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "Die Zeitleiste — jede Spur, jeder Clip und jede Automationsspur im Projekt.",
-    "pending": "Noch nichts hier — {{region}} wird noch gebaut."
+    "pending": "Noch nichts hier — {{region}} wird noch gebaut.",
+    "prompter": "Teleprompter",
+    "prompterHint": "Der Text in Lesegröße, an den Abspielkopf gekoppelt — für den Bildschirm der Sängerin."
   },
   "report": {
     "copied": "Kopiert.",

@@ -39,6 +39,7 @@ import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/l
 
 import { Arrangement } from '../arrangement/Arrangement';
 import { SessionRewind } from '../history/SessionRewind';
+import { FloatingPrompter } from '../lyrics/PrompterView';
 import { TransportBar } from '../transport/TransportBar';
 
 import { Region } from './Region';
@@ -248,6 +249,20 @@ export function AppFrame() {
       >
         {contentFor('mixer')}
       </Region>
+
+      {/* ⛔⛔ **§ F-14'S FLOATING PROMPTER, AND ITS ONLY MOUNT POINT** —
+          TASK-119.
+
+          ⛔ **Here rather than inside the arrangement**, and that is what makes
+          § F-14's ⛔ *"never require the second window"* true: the large prompter
+          has to be able to cover the whole frame, and it has to survive the
+          arrangement being detached to another display. A layer mounted inside
+          the region it covers would leave with it.
+
+          ⚠ It draws nothing at all until the transport bar's button is pressed —
+          `FloatingPrompter` reads the flag itself so this frame does not
+          re-render its whole layout when a singer raises the words. */}
+      <FloatingPrompter />
     </main>
   );
 }

@@ -884,6 +884,8 @@
     "previewPlay": "Yüklü olanı çalar ve durdurur.",
     "previewReverse": "Sondan başlayarak geriye doğru çalar.",
     "previewStop": "Durdurur ve oynatma kafasını başa döndürür.",
+    "prompter": "Büyük telesufleyi oturumun üzerine getirir. Esc kapatır.",
+    "prompterWindow": "Telesufleyi ikinci bir ekran için kendi penceresine taşır.",
     "recentClear": "Bu listeyi boşalt. Neler üzerinde çalıştığının kaydıdır.",
     "recentForget": "Bu projeyi listeden çıkar. Dosyanın kendisine dokunulmaz.",
     "recentOpen": "Bu projeyi aç.",
@@ -1092,6 +1094,15 @@
     "unsaved": "kaydedilmemiş değişiklikler",
     "untitled": "Adsız"
   },
+  "prompter": {
+    "close": "Telesufleyi kapat",
+    "contrast": "Yüksek karşıtlık",
+    "mirror": "Ayna",
+    "open": "Telesufle",
+    "size": "Yazı boyutu",
+    "speed": "Kaydırma hızı",
+    "window": "Telesufle kendi penceresinde"
+  },
   "recording": {
     "countIn": "Geri sayım",
     "countInDescription": "Varsayılan olarak kapalı: Kayıt, düğmeye bastığınız anda başlar."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Düzenleme",
     "arrangementHint": "Zaman çizelgesi — projedeki her parça, klip ve otomasyon şeridi.",
-    "pending": "Burada henüz bir şey yok — {{region}} hâlâ yapılıyor."
+    "pending": "Burada henüz bir şey yok — {{region}} hâlâ yapılıyor.",
+    "prompter": "Telesufle",
+    "prompterHint": "Sözler okuma boyutunda, oynatma kafasına kilitli — şarkıcının ekranı için."
   },
   "report": {
     "copied": "Kopyalandı.",

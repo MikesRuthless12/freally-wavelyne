@@ -47,7 +47,10 @@ import { useTranslation } from 'react-i18next';
 
 import { useAudioStatus } from '../../state/audio';
 import { useTransportPhase } from '../../state/meters';
+import { detachPanel } from '../../state/panels';
+import { toggleFloatingPrompter, usePrompter } from '../../state/prompter';
 import { useMixer } from '../../state/seam';
+import { Glyph } from '../glyphs/Glyph';
 
 import { Beat } from './Beat';
 import { CountIn } from './CountIn';
@@ -158,6 +161,10 @@ export function TransportBar() {
     };
   }, [pending]);
 
+  // ⚠ Read here rather than inside the button, so the label and `aria-pressed`
+  // are the same fact — § F-34's *"the button IS the state"*.
+  const floating = usePrompter((store) => store.floating);
+
   const rolling = state === 'playing' || state === 'recording' || state === 'countingIn';
   const capturing = state === 'recording' || state === 'countingIn';
 
@@ -246,6 +253,61 @@ export function TransportBar() {
           }}
         >
           …
+        </button>
+
+        {/* ⛔⛔ **THE PROMPTER'S TWO AFFORDANCES, AND THEY LIVE HERE ON
+            PURPOSE** — TASK-119, § F-14.
+
+            ▶ § F-14's three display modes are *inline in the lane*, *a large
+            floating prompter* and *a detached window*. The first is the lyrics
+            glyph in the arrangement's own toolbar (TASK-118); these are the
+            other two.
+
+            ⛔ **They are in the transport bar rather than in the Lyric Lane, and
+            the reason is reachability.** The lane is a row of the arrangement
+            that only exists once a project is open and the toggle has been
+            pressed — so a prompter opened from inside it would be a prompter a
+            vocalist could not reach with the session already rolling, and
+            `detach-prompter` would not exist for `panels.test.tsx`'s
+            *"offers every detachable region a way out"* loop to find. This bar
+            is drawn in every session, which is exactly the claim § F-14's ⛔
+            *"never require the second window"* needs: **Float** is the full-size
+            prompter on one screen and it is one press away, always.
+
+            ⚠ **Neither is disabled with the engine closed**, unlike Play and
+            Record. Reading the words is not making a sound. */}
+        <button
+          type="button"
+          className="ronin-transport-button"
+          data-role="prompter"
+          aria-pressed={floating}
+          aria-label={floating ? t('prompter.close') : t('prompter.open')}
+          title={floating ? t('prompter.close') : t('prompter.open')}
+          data-hint={t('hints.prompter')}
+          data-testid="prompter-float"
+          onClick={toggleFloatingPrompter}
+        >
+          <Glyph name="lyrics" size={16} />
+        </button>
+        {/* ⛔ **`detach-prompter` is the id `Region` gives every other detachable
+            region's button**, and `panels.test.tsx` loops `DETACHABLE_IDS`
+            looking for exactly that name. ⚠ Deliberately the same convention:
+            the prompter has no `Region` header to carry one, and inventing a
+            second name would have taken it out of that loop — which is the one
+            gate that can see a region nobody can get out of. */}
+        <button
+          type="button"
+          className="ronin-transport-button"
+          data-role="prompter-window"
+          aria-label={t('prompter.window')}
+          title={t('prompter.window')}
+          data-hint={t('hints.prompterWindow')}
+          data-testid="detach-prompter"
+          onClick={() => {
+            void detachPanel('prompter');
+          }}
+        >
+          ⇱
         </button>
 
         {/* ⛔ **The metronome, which had no control anywhere.** The project

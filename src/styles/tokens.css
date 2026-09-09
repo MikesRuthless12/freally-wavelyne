@@ -102,6 +102,24 @@
   --color-error: #f87171; /* Clipping, failure, disconnected */
   --color-info: #60a5fa; /* Neutral notice */
 
+  /* ⛔⛔ **THE HIGH-CONTRAST PROMPTER'S OWN PAIR** — TASK-119, § F-14.
+   *
+   * ▶ § F-14 asks for *"a high-contrast mode"* on a surface a vocalist reads
+   * *"from two metres away"*. ⛔ **These two are drawn against EACH OTHER and
+   * never against a ground**, which is why they carry no `--color-` prefix and
+   * why `tokens.contrast.test.ts` exempts them by name: a ratio against
+   * `--color-surface` would be a number about a combination that never appears
+   * on screen. The pair measures 21:1, and `e2e/prompter.spec.ts` measures it
+   * as rendered rather than trusting these two lines.
+   *
+   * ⛔ **The same answer in both themes, deliberately.** A light-theme
+   * remapping would make "high contrast" mean two different pictures depending
+   * on a setting that has nothing to do with the room the singer is standing
+   * in — and white on black is what every prompter in the world does. ⚠ It is
+   * a mode a producer switches on for a take, not the application's theme. */
+  --prompter-ink: #ffffff;
+  --prompter-ground: #000000;
+
   --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
   --glow-primary: 0 0 24px rgb(168 85 247 / 0.35);
 
@@ -223,6 +241,52 @@
    * microphone. 1.375rem is 22 px at the default scale, which is a little over
    * twice `--text-small`. */
   --text-prompter: 1.375rem;
+
+  /* ⛔⛔ **THE FLOOR OF THE PROMPTER'S TYPE SIZE, AND IT IS NOT
+   * `--text-prompter`** — TASK-119, § F-14.
+   *
+   * ⚠ **Two tokens, because they answer two questions.** `--text-prompter`
+   * above sizes the one line inside the 72 px lane, where the words share the
+   * screen with a timeline; this one is the smallest the *prompter* may be in
+   * the floating and detached modes, where the words are the only thing on
+   * screen and a vocalist is two metres from it with a microphone in the way.
+   * ⛔ Collapsing them would mean either a lane that no longer fits its row or
+   * a prompter nobody can read across a live room.
+   *
+   * ▶ 3rem is 48 px at the default scale — **3.2× `--text-body`** — which is
+   * roughly the angular size of 12 px read at arm's length. ⚠ The number is not
+   * gated; `e2e/prompter.spec.ts` measures the *rendered* `font-size` against
+   * the *rendered* body size in a real layout engine, because a token that
+   * exists and is never applied passes every check this repository has. */
+  --text-prompter-min: 3rem;
+
+  /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**
+   *
+   * ▶ How large the producer has set the prompter, written inline by
+   * `PrompterView` from the stored preference. ⚠ The stylesheet still applies
+   * `max(var(--text-prompter-min), …)` over it: a floor enforced only in
+   * TypeScript is a floor one `setState` away from being gone, and this is the
+   * one measurement a singer cannot work around. See `--preview-progress` for
+   * why a JavaScript-written property is declared rather than exempted. */
+  --prompter-size: 4rem;
+
+  /* ⛔ **HOW FAR THE COLUMN TRAVELS PER FRAME — AND IT IS NOT A CLOCK.**
+   *
+   * ▶ § F-14's *"scroll speed"*, translated: the transport owns when a line
+   * becomes current, so the only honest degree of freedom left is how long the
+   * column takes to *travel* to it. ⛔ **Which line is lit is never eased** —
+   * that is computed from the playhead tick on the frame it moved. This is a
+   * `transition-duration` on a transform and nothing else. ⚠ 120 ms is under
+   * two frames of a 60 Hz redraw at the default, so the words are there before
+   * a singer's eye has finished moving; the control's ceiling is 400 ms. */
+  --prompter-glide: 120ms;
+
+  /* ⛔ **WHICH LINE OF THE SHOWN WINDOW IS THE ONE BEING SUNG** — an index,
+   * written inline by `PrompterView` and turned into a travel by one `calc` in
+   * `prompter.css`. ⚠ Declared rather than exempted, like `--preview-progress`:
+   * a property that only ever arrives from JavaScript is one typo away from a
+   * column that silently never moves, with the `var()` fallback hiding it. */
+  --prompter-at: 0;
 
   /* ⛔ **The device grid's column** — `build-stock-plugins-prompts.md` § 3.4.
    *

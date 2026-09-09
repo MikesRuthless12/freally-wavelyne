@@ -884,6 +884,8 @@
     "previewPlay": "Phát thứ đang nạp, và dừng nó.",
     "previewReverse": "Phát ngược, từ cuối về đầu.",
     "previewStop": "Dừng và đưa đầu phát về đầu.",
+    "prompter": "Mở máy nhắc chữ lớn trên phiên làm việc. Esc để đóng.",
+    "prompterWindow": "Đưa máy nhắc chữ sang cửa sổ riêng, cho màn hình thứ hai.",
     "recentClear": "Xoá danh sách này. Đây là ghi chép về những gì bạn đang làm.",
     "recentForget": "Bỏ dự án này khỏi danh sách. Tệp vẫn nguyên vẹn.",
     "recentOpen": "Mở dự án này.",
@@ -1092,6 +1094,15 @@
     "unsaved": "thay đổi chưa lưu",
     "untitled": "Chưa đặt tên"
   },
+  "prompter": {
+    "close": "Đóng máy nhắc chữ",
+    "contrast": "Tương phản cao",
+    "mirror": "Lật gương",
+    "open": "Máy nhắc chữ",
+    "size": "Cỡ chữ",
+    "speed": "Tốc độ cuộn",
+    "window": "Máy nhắc chữ ở cửa sổ riêng"
+  },
   "recording": {
     "countIn": "Đếm vào",
     "countInDescription": "Mặc định tắt: Ghi bắt đầu ngay khi bạn nhấn."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Bố cục",
     "arrangementHint": "Dòng thời gian — mọi track, clip và làn tự động hoá trong dự án.",
-    "pending": "Chưa có gì ở đây — {{region}} vẫn đang được xây dựng."
+    "pending": "Chưa có gì ở đây — {{region}} vẫn đang được xây dựng.",
+    "prompter": "Máy nhắc chữ",
+    "prompterHint": "Lời hát cỡ đọc được, khóa theo đầu phát — cho màn hình của ca sĩ."
   },
   "report": {
     "copied": "Đã sao chép.",

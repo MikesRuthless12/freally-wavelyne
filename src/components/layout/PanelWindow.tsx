@@ -64,7 +64,11 @@ export function PanelWindow({ region }: { region: DetachableId }) {
   // per-machine preferences only one window draws. See `useShortcuts`.
   useShortcuts(useEulaAccepted(), false);
 
-  if (panel === undefined) return null;
+  // ⛔ **There is no `panel === undefined` branch any more, and its absence is
+  // the point.** It used to be here, answering a `regionMeta` that could return
+  // nothing — which meant a region added to `DETACHABLE_IDS` without a name
+  // opened a window that drew an empty rectangle and said nothing. `regionMeta`
+  // is now total over `DetachableId`, so `tsc` refuses the omission instead.
   const title = t(panel.labelKey);
 
   return (

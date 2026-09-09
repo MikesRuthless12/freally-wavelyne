@@ -884,6 +884,8 @@
     "previewPlay": "播放已载入的内容，并停止它。",
     "previewReverse": "从结尾开始倒着播放。",
     "previewStop": "停止并把播放头回到开头。",
+    "prompter": "在会话上方打开大号提词器。按 Esc 关闭。",
+    "prompterWindow": "把提词器移到单独窗口，用于第二块屏幕。",
     "recentClear": "清空这个列表。它记录着你都在做些什么。",
     "recentForget": "把这个项目从列表里移除。文件本身不受影响。",
     "recentOpen": "打开这个项目。",
@@ -1092,6 +1094,15 @@
     "unsaved": "未保存的改动",
     "untitled": "未命名"
   },
+  "prompter": {
+    "close": "关闭提词器",
+    "contrast": "高对比度",
+    "mirror": "镜像",
+    "open": "提词器",
+    "size": "字号",
+    "speed": "滚动速度",
+    "window": "在单独窗口中显示提词器"
+  },
   "recording": {
     "countIn": "预备拍",
     "countInDescription": "默认关闭：按下录音键的那一刻即开始录音。"
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "编曲",
     "arrangementHint": "时间线 — 工程中的每条音轨、片段和自动化通道。",
-    "pending": "这里还没有内容 —— {{region}} 仍在开发中。"
+    "pending": "这里还没有内容 —— {{region}} 仍在开发中。",
+    "prompter": "提词器",
+    "prompterHint": "跟随播放头的大字歌词——给歌手自己的屏幕。"
   },
   "report": {
     "copied": "已复制。",

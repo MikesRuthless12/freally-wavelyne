@@ -21,6 +21,7 @@ import { ExplorerPanel } from '../explorer/ExplorerPanel';
 import { MixerRack } from '../mixer/MixerRack';
 import { RoomPanel } from '../room/RoomPanel';
 import { SessionRewind } from '../history/SessionRewind';
+import { PrompterView } from '../lyrics/PrompterView';
 
 import type { DetachableId } from '../../state/preferences';
 
@@ -77,7 +78,40 @@ export function contentFor(id: DetachableId): React.ReactNode {
     // drawing a promise.
     case 'room':
       return <RoomPanel />;
-    default:
-      return null;
+    // ⛔⛔ **THE PROMPTER ON THE SINGER'S OWN SCREEN — TASK-119, § F-14.**
+    //
+    // ▶ § F-14's third display mode: *"a detached window for a second display"*.
+    //
+    // ⛔ **It needed no new channel, and that is why it was safe to build.**
+    // This product grants no Tauri capabilities and `app.emit` reaches nobody —
+    // `state/windows.ts` records the event version being written, wired,
+    // unit-tested green and doing nothing at all in the shipped binary. What
+    // this window gets instead is `connectWindows`, which every window runs and
+    // which takes an unconditional `watchMeters()`: the transport tick rides
+    // that snapshot and `apply()` hands this window the selected track. ⚠ Had
+    // the tick needed an event, the honest answer would have been to ship the
+    // two modes that work and say so.
+    case 'prompter':
+      return <PrompterView mode="window" />;
+    default: {
+      // ⛔⛔ **A DETACHABLE REGION WITH NO CONTENTS IS NOW ACTUALLY A COMPILE
+      // ERROR** — TASK-119.
+      //
+      // ⚠ **The comment at the head of this switch claimed exactly that for four
+      // phases and it was FALSE.** The arm read `default: return null`, and
+      // `contentFor`'s return type is `React.ReactNode`, which `null` satisfies —
+      // so adding an id to `DETACHABLE_IDS` compiled clean, opened a real window
+      // and drew `Region`'s honest empty state, for ever, with nothing anywhere
+      // going red. That is one layer down from the defect that made the whole of
+      // Phase 9 unreachable, in the very file whose comment records it.
+      //
+      // ⛔ Binding `id` to `never` is what makes the claim true: once every
+      // member of the union has a case, the parameter is `never` here, and a new
+      // member that has not got one fails `tsc`. ▶ Watched: deleting the
+      // `prompter` arm reports *"Type '"prompter"' is not assignable to type
+      // 'never'"*.
+      const unreached: never = id;
+      return unreached;
+    }
   }
 }

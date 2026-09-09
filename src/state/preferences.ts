@@ -76,8 +76,26 @@ export type PanelId = (typeof PANEL_IDS)[number];
  * builds the detached-region bitmask by position in that list. A list that
  * disagreed would light the wrong region's bit in every window — and
  * `awayFromMask` reads this one.
+ *
+ * ⛔⛔ **`prompter` IS THE SIXTH AND IT IS APPENDED** — TASK-119, § F-14.
+ *
+ * § F-14's three display modes are *"inline in the lane · a large floating
+ * prompter · a detached window for a second display"*, and only the third one
+ * needs a region: the words on the screen the singer is actually looking at.
+ *
+ * ⚠ **Not in `PANEL_IDS`**, for the same reason the arrangement is not — the
+ * prompter has no titlebar show/hide button. It is opened from the transport
+ * bar, where a vocalist's hand already is, and § F-14's ⛔ *"never require the
+ * second window"* is what makes that safe: the floating mode is the full-size
+ * answer on one screen and is reachable without ever pressing it.
+ *
+ * ⛔ **Appended, never inserted.** The mask is positional, so a `prompter`
+ * slipped in before `arrangement` would hide the timeline in every window —
+ * ▶ and `across.test.ts`'s *"the arrangement's own bit"* assertion went red on
+ * this change, because it had been reading "the last one" rather than the
+ * arrangement by name.
  */
-export const DETACHABLE_IDS = [...PANEL_IDS, 'arrangement'] as const;
+export const DETACHABLE_IDS = [...PANEL_IDS, 'arrangement', 'prompter'] as const;
 
 /** One of Ronin's regions that can live in its own window. */
 export type DetachableId = (typeof DETACHABLE_IDS)[number];
@@ -225,6 +243,95 @@ export interface Preferences {
    * offline cannot make a silent network request.
    */
   readonly collaboration: CollaborationSettings;
+  /**
+   * ⛔⛔ **HOW THE PROMPTER IS DRAWN** — TASK-119, § F-14.
+   *
+   * ▶ § F-14 asks for *"font size, scroll speed, mirror, and a high-contrast
+   * mode"*. ⚠ **Per machine, like every other preference, and that is the right
+   * side of the line here more than anywhere else**: the type size a singer
+   * needs is a fact about the room, the screen and their eyes, not about the
+   * song. A collaborator opening the same project on a laptop must not inherit
+   * 120 px type chosen for a television across a live room.
+   */
+  readonly prompter: PrompterSettings;
+}
+
+/**
+ * ⛔ **What the producer set on the prompter itself.**
+ *
+ * ⚠ Four fields and no `mode`. Which of § F-14's three display modes is open is
+ * a *session* fact — the same reasoning `panel_detach` records for detachment —
+ * and a stored one would reopen a floating prompter over the arrangement of
+ * somebody who closed it last night.
+ */
+export interface PrompterSettings {
+  /**
+   * The type size, in CSS pixels, **already through [`clampPrompterSize`]**.
+   *
+   * ⛔ Branded so it cannot be written from a raw slider value. See the clamp.
+   */
+  readonly size: PrompterSize;
+  /**
+   * ⛔ **How long the column takes to travel to the new line, in milliseconds.**
+   *
+   * ▶ § F-14's *"scroll speed"*, translated rather than transcribed. The
+   * transport decides *when* a line becomes current; this decides only how the
+   * pixels get there. ⛔ It is a `transition-duration`, never a clock — a
+   * "speed" that advanced the words would be § F-14's forbidden *"prompter that
+   * lags the transport"* with a control on it.
+   */
+  readonly glideMs: number;
+  /**
+   * ⛔ **Mirrored left-to-right**, for a prompter read off beam-splitter glass.
+   *
+   * ⚠ It is the whole point of the mode that the words come out backwards on
+   * the screen: the glass reverses them again on the way to the singer.
+   */
+  readonly mirror: boolean;
+  /** White on black rather than the theme's own colours — see `--prompter-ink`. */
+  readonly contrast: boolean;
+}
+
+/**
+ * ⛔⛔ **THE SMALLEST THE PROMPTER MAY BE, IN CSS PIXELS.**
+ *
+ * ▶ § F-14: *"a vocalist reads this from two metres away, so the minimum
+ * prompter type size is much larger than the app's body size"*. `--text-body`
+ * is 15 px; this is 48, which is `--text-prompter-min` at the default scale.
+ *
+ * ⚠ **Mirrored by hand into `tokens.css` and that is deliberate**, exactly as
+ * `MAX_FADER_DB` is: the stylesheet applies the floor a second time with
+ * `max()`, so neither side alone can lose it. ⛔ Neither number is gated — the
+ * gate measures the *rendered* size, because a constant that agrees with a
+ * token proves only that two lines were typed by the same hand.
+ */
+export const PROMPTER_MIN_PX = 48;
+
+/** The largest the prompter may be — beyond this one word fills a 720 px window. */
+export const PROMPTER_MAX_PX = 160;
+
+/** The longest the column may take to travel. See `glideMs`. */
+export const PROMPTER_GLIDE_MAX_MS = 400;
+
+/**
+ * ⛔ **A type size that has been through the floor**, and there is no other way
+ * to make one.
+ *
+ * ⚠ **A brand rather than a plain `number`.** The failure this removes is not
+ * hypothetical: a slider hands back whatever it is dragged to, and one
+ * `setState` that forgot the clamp would put 11 px type on a stage with nothing
+ * to say so — § F-14's one hard measurement, lost silently. With the brand, the
+ * only value `PrompterSettings.size` accepts is one this function made.
+ */
+export type PrompterSize = number & { readonly prompterFloorApplied: unique symbol };
+
+/** Puts a raw number through the floor and the ceiling. */
+export function clampPrompterSize(raw: number): PrompterSize {
+  // ⚠ `Number.isFinite` first: a hand-edited `"size": null` arrives as `NaN`
+  // through `Math.min`, and `NaN` px is a font-size the browser ignores
+  // entirely — which is the app's body size, on a stage.
+  if (!Number.isFinite(raw)) return PROMPTER_MIN_PX as PrompterSize;
+  return Math.min(Math.max(Math.round(raw), PROMPTER_MIN_PX), PROMPTER_MAX_PX) as PrompterSize;
 }
 
 /**
@@ -364,6 +471,12 @@ export const DEFAULTS: Preferences = {
   // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
   // which would look like an account somebody chose not to make.
   collaboration: { stun: [], stunDisabled: false, turn: null, handle: '' },
+  // ⚠ **64 px, which is a third again over the floor**, so the very first thing
+  // a producer sees is already a prompter rather than a size they have to go and
+  // fix. ⛔ Mirror and high contrast are OFF: both are answers to a specific
+  // rig — beam-splitter glass, a bright live room — and neither is what somebody
+  // who has never opened the control wants.
+  prompter: { size: clampPrompterSize(64), glideMs: 120, mirror: false, contrast: false },
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -515,6 +628,35 @@ export function parsePreferences(raw: unknown): Preferences {
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
     collaboration: readCollaboration(source.collaboration),
+    prompter: readPrompter(source.prompter),
+  };
+}
+
+/**
+ * ⛔ **The prompter's settings from a stored document, clamped rather than
+ * merely type-checked.**
+ *
+ * ⚠ **The same care `readSizes` takes, and for the sharper reason.** A
+ * hand-edited `"size": 9` is a prompter a singer cannot read with nothing on
+ * screen to say why, and a `"glideMs": 90000` is words that arrive a minute and
+ * a half after the bar they belong to. Both are reachable with a text editor and
+ * neither has a way back through the interface.
+ */
+function readPrompter(source: unknown): PrompterSettings {
+  if (!isRecord(source)) return DEFAULTS.prompter;
+  const glide = source.glideMs;
+  return {
+    // ⛔ Through the one clamp, which is the only thing that can make a
+    // `PrompterSize` — see [`clampPrompterSize`].
+    size: clampPrompterSize(typeof source.size === 'number' ? source.size : DEFAULTS.prompter.size),
+    glideMs:
+      typeof glide === 'number' && Number.isFinite(glide)
+        ? Math.min(Math.max(Math.round(glide), 0), PROMPTER_GLIDE_MAX_MS)
+        : DEFAULTS.prompter.glideMs,
+    // ⚠ `=== true`, so a hand-edited `"mirror": "yes"` is not a yes. The safe
+    // direction is the plain picture.
+    mirror: source.mirror === true,
+    contrast: source.contrast === true,
   };
 }
 

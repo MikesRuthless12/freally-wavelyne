@@ -366,7 +366,21 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// from the front end alone would have shifted every later region's bit by one
 /// and lit the wrong one in every window, which is the failure the paragraph
 /// above describes. ⚠ The two lists move together or not at all.
-pub const DETACHABLE: [&str; 5] = ["explorer", "editor", "mixer", "room", "arrangement"];
+/// ⛔⛔ **`prompter` IS APPENDED, NEVER INSERTED — TASK-119.** § F-14's third
+/// display mode is *"a detached window for a second display"*, and a prompter
+/// is a region in exactly the sense this list means: one surface, in a window
+/// of its own, on the screen the singer is looking at. ⚠ It goes **last**
+/// because `broadcast_panels` packs `1 << index` over this array — putting it
+/// anywhere else would shift the arrangement's bit and hide the timeline in
+/// every window, which is the failure the `generators` paragraph above records.
+pub const DETACHABLE: [&str; 6] = [
+    "explorer",
+    "editor",
+    "mixer",
+    "room",
+    "arrangement",
+    "prompter",
+];
 
 /// ⛔ **The window label prefix every detached panel carries.**
 ///
@@ -834,10 +848,16 @@ mod tests {
         // detach from the app"*.
         assert!(is_detachable("arrangement"));
 
+        // ⛔ **AND THE PROMPTER, SINCE TASK-119.** § F-14's third display mode
+        // is a window on a second display, and a `panel_detach` that refused it
+        // would be a button that opened nothing with no error anywhere.
+        assert!(is_detachable("prompter"));
+
         // ⚠ **And the list is still a list.** The point of having one is that a
         // page cannot name a region nobody wrote.
         assert!(!is_detachable("transport"));
         assert!(!is_detachable("titlebar"));
+        assert!(!is_detachable("lyrics"), "the region is called `prompter`");
     }
 
     #[test]

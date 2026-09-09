@@ -884,6 +884,8 @@
     "previewPlay": "불러온 것을 재생하고, 멈춥니다.",
     "previewReverse": "끝에서부터 거꾸로 재생합니다.",
     "previewStop": "정지하고 재생 위치를 처음으로 되돌립니다.",
+    "prompter": "세션 위에 큰 프롬프터를 띄웁니다. Esc로 닫습니다.",
+    "prompterWindow": "프롬프터를 두 번째 화면용 별도 창으로 옮깁니다.",
     "recentClear": "이 목록을 비웁니다. 무엇을 작업해 왔는지의 기록입니다.",
     "recentForget": "이 프로젝트를 목록에서 뺍니다. 파일 자체는 그대로입니다.",
     "recentOpen": "이 프로젝트를 엽니다.",
@@ -1092,6 +1094,15 @@
     "unsaved": "저장되지 않은 변경",
     "untitled": "제목 없음"
   },
+  "prompter": {
+    "close": "프롬프터 닫기",
+    "contrast": "고대비",
+    "mirror": "좌우 반전",
+    "open": "프롬프터",
+    "size": "글자 크기",
+    "speed": "스크롤 속도",
+    "window": "프롬프터를 별도 창으로"
+  },
   "recording": {
     "countIn": "카운트인",
     "countInDescription": "기본값은 꺼짐입니다. 녹음 버튼을 누르는 순간 녹음이 시작됩니다."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "어레인지",
     "arrangementHint": "타임라인 — 프로젝트의 모든 트랙, 클립, 오토메이션 레인.",
-    "pending": "아직 아무것도 없습니다 — {{region}} 은(는) 아직 만드는 중입니다."
+    "pending": "아직 아무것도 없습니다 — {{region}} 은(는) 아직 만드는 중입니다.",
+    "prompter": "프롬프터",
+    "prompterHint": "재생 헤드에 맞춰 움직이는, 읽기 좋은 크기의 가사 — 보컬의 화면을 위해."
   },
   "report": {
     "copied": "복사했습니다.",

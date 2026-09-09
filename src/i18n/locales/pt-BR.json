@@ -884,6 +884,8 @@
     "previewPlay": "Toca o que está carregado, e para.",
     "previewReverse": "Toca de trás para frente, a partir do fim.",
     "previewStop": "Para e devolve o cursor ao começo.",
+    "prompter": "Abre o teleprompter grande sobre a sessão. Esc o fecha.",
+    "prompterWindow": "Leva o teleprompter para uma janela própria, para uma segunda tela.",
     "recentClear": "Esvaziar esta lista. Ela registra o que você vem fazendo.",
     "recentForget": "Tirar este projeto da lista. O arquivo não é tocado.",
     "recentOpen": "Abrir este projeto.",
@@ -1092,6 +1094,15 @@
     "unsaved": "alterações não salvas",
     "untitled": "Sem título"
   },
+  "prompter": {
+    "close": "Fechar o teleprompter",
+    "contrast": "Alto contraste",
+    "mirror": "Espelhar",
+    "open": "Teleprompter",
+    "size": "Tamanho do texto",
+    "speed": "Velocidade de rolagem",
+    "window": "Teleprompter em uma janela própria"
+  },
   "recording": {
     "countIn": "Contagem",
     "countInDescription": "Desligada por padrão: Gravar começa a gravar no instante em que você aperta."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arranjo",
     "arrangementHint": "A linha do tempo — cada faixa, clipe e trilha de automação do projeto.",
-    "pending": "Ainda não há nada aqui — {{region}} ainda está sendo construído."
+    "pending": "Ainda não há nada aqui — {{region}} ainda está sendo construído.",
+    "prompter": "Teleprompter",
+    "prompterHint": "A letra em tamanho de leitura, presa ao cursor de reprodução — para a tela do cantor."
   },
   "report": {
     "copied": "Copiado.",

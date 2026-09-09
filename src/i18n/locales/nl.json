@@ -884,6 +884,8 @@
     "previewPlay": "Speelt af wat geladen is, en stopt het.",
     "previewReverse": "Speelt het achteruit, vanaf het eind.",
     "previewStop": "Stopt het en zet de afspeelkop terug op het begin.",
+    "prompter": "Zet de grote teleprompter over de sessie. Esc sluit hem.",
+    "prompterWindow": "Verplaatst de teleprompter naar een eigen venster, voor een tweede scherm.",
     "recentClear": "Deze lijst legen. Het is een overzicht van waar je aan hebt gewerkt.",
     "recentForget": "Dit project uit de lijst halen. Het bestand blijft ongemoeid.",
     "recentOpen": "Dit project openen.",
@@ -1092,6 +1094,15 @@
     "unsaved": "niet-opgeslagen wijzigingen",
     "untitled": "Naamloos"
   },
+  "prompter": {
+    "close": "Teleprompter sluiten",
+    "contrast": "Hoog contrast",
+    "mirror": "Spiegelen",
+    "open": "Teleprompter",
+    "size": "Tekstgrootte",
+    "speed": "Schuifsnelheid",
+    "window": "Teleprompter in een eigen venster"
+  },
   "recording": {
     "countIn": "Aftellen",
     "countInDescription": "Standaard uit: Opnemen begint op het moment dat je erop drukt."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "De tijdlijn — elke track, clip en automatiseringsbaan in het project.",
-    "pending": "Hier nog niets — {{region}} wordt nog gebouwd."
+    "pending": "Hier nog niets — {{region}} wordt nog gebouwd.",
+    "prompter": "Teleprompter",
+    "prompterHint": "De tekst op leesgrootte, vast aan de afspeelkop — voor het scherm van de zanger."
   },
   "report": {
     "copied": "Gekopieerd.",

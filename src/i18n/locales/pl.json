@@ -884,6 +884,8 @@
     "previewPlay": "Odtwarza to, co wczytane, i zatrzymuje.",
     "previewReverse": "Odtwarza wstecz, od końca.",
     "previewStop": "Zatrzymuje i cofa głowicę na początek.",
+    "prompter": "Pokazuje duży teleprompter nad sesją. Esc go zamyka.",
+    "prompterWindow": "Przenosi teleprompter do własnego okna, na drugi ekran.",
     "recentClear": "Opróżnij tę listę. To zapis tego, nad czym pracowałeś.",
     "recentForget": "Usuń ten projekt z listy. Sam plik pozostaje nietknięty.",
     "recentOpen": "Otwórz ten projekt.",
@@ -1092,6 +1094,15 @@
     "unsaved": "niezapisane zmiany",
     "untitled": "Bez tytułu"
   },
+  "prompter": {
+    "close": "Zamknij teleprompter",
+    "contrast": "Wysoki kontrast",
+    "mirror": "Lustro",
+    "open": "Teleprompter",
+    "size": "Wielkość tekstu",
+    "speed": "Szybkość przewijania",
+    "window": "Teleprompter we własnym oknie"
+  },
   "recording": {
     "countIn": "Odliczanie",
     "countInDescription": "Domyślnie wyłączone: nagrywanie zaczyna się w chwili naciśnięcia."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Aranżacja",
     "arrangementHint": "Oś czasu — każda ścieżka, klip i pas automatyki w projekcie.",
-    "pending": "Jeszcze nic tu nie ma — {{region}} jest w budowie."
+    "pending": "Jeszcze nic tu nie ma — {{region}} jest w budowie.",
+    "prompter": "Teleprompter",
+    "prompterHint": "Tekst w rozmiarze do czytania, zsynchronizowany z głowicą — na ekran wokalisty."
   },
   "report": {
     "copied": "Skopiowano.",

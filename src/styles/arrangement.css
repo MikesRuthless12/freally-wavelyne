@@ -295,7 +295,12 @@
 /* ⛔⛔ **THE SYLLABLE THE PLAYHEAD IS ON** — § F-14 names `--color-primary` for
  * exactly this. ⚠ It is also underlined: a highlight that were only a hue would
  * be invisible to a producer who cannot separate the two, which § 9 forbids. */
-.ronin-lyric-word[data-testid='lyric-syllable-active'] {
+/* ⚠ **`data-active`, not the testid it used to select on** — TASK-119. The same
+ * word is drawn in three places now (the lane, the floating prompter, the
+ * detached window) and each carries its own testid so `getByTestId` has one
+ * answer per surface; styling off one of those names would have lit the lane and
+ * left the prompter grey. The state is an attribute of its own for that reason. */
+.ronin-lyric-word[data-active='true'] {
   color: var(--color-primary);
   text-decoration: underline;
 }

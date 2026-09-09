@@ -884,6 +884,8 @@
     "previewPlay": "Plays what is loaded, and stops it.",
     "previewReverse": "Plays it backwards, from the end.",
     "previewStop": "Stops it and returns the playhead to the start.",
+    "prompter": "Raises the large prompter over the session. Esc puts it away.",
+    "prompterWindow": "Moves the prompter to a window of its own, for a second display.",
     "recentClear": "Empty this list. It is a record of what you have been working on.",
     "recentForget": "Take this project out of the list. The file itself is untouched.",
     "recentOpen": "Open this project.",
@@ -1092,6 +1094,15 @@
     "unsaved": "unsaved changes",
     "untitled": "Untitled"
   },
+  "prompter": {
+    "close": "Close the prompter",
+    "contrast": "High contrast",
+    "mirror": "Mirror",
+    "open": "Prompter",
+    "size": "Type size",
+    "speed": "Scroll speed",
+    "window": "Prompter in its own window"
+  },
   "recording": {
     "countIn": "Count-in",
     "countInDescription": "Off by default: Record starts recording the moment you press it."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "The timeline — every track, clip and automation lane in the project.",
-    "pending": "Nothing here yet — {{region}} is still being built."
+    "pending": "Nothing here yet — {{region}} is still being built.",
+    "prompter": "Prompter",
+    "prompterHint": "The words at reading size, locked to the playhead — for the singer's own screen."
   },
   "report": {
     "copied": "Copied.",

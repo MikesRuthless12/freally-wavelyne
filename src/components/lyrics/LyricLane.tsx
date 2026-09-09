@@ -15,22 +15,19 @@
  * # ⛔⛔ THE TICK SOURCE IS THE PLAYHEAD'S OWN
  *
  * § F-14: *"Never let the prompter lag the transport. It is driven by the same
- * tick source as the playhead, never by a timer."* So this subscribes to
+ * tick source as the playhead, never by a timer."* ⚠ **The subscription moved to
+ * `highlight.ts` in TASK-119** and nothing else about it changed: `useLit` reads
  * `onSnapshot` in `state/meters.ts` — the **binary meter snapshot**, read on the
  * frame loop over a custom URI scheme, which is where `Timeline`, `Ruler` and
  * `Readout` all get the playhead from. ⛔ **There is no `setInterval`, no
- * `setTimeout`, no `Date.now()` and no interpolation anywhere in this file**, and
- * `lyricsync.test.tsx` installs fake timers and never advances them so a version
- * that grew one cannot pass.
+ * `setTimeout`, no `Date.now()` and no interpolation in this file or in that
+ * one**, and `lyricsync.test.tsx` installs fake timers and never advances them so
+ * a version that grew one cannot pass.
  *
- * # ⛔ It must not re-render React sixty times a second
- *
- * `meters.ts:271` records what that cost the arrangement: two hundred `Row`
- * objects rebuilt twelve thousand times a second and both canvases
- * re-registering their frame loops. So the subscriber computes two **numbers** —
- * which line, which syllable — and writes them through `setState` only when they
- * actually change. A stopped transport costs nothing; a rolling one costs one
- * render per syllable, which is exactly what a moving highlight is worth.
+ * ⛔ **One answer for three surfaces.** The lane, § F-14's floating prompter and
+ * its detached window all ask which line is being sung, and TASK-119 made that
+ * one function rather than three — a lane lighting one line while the prompter
+ * over it lit another is a bug the producer with both open is certain to find.
  *
  * # ⛔ The highlight is computed, never stored
  *
@@ -41,11 +38,10 @@
  * boundaries a vocalist is watching.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { LyricLine } from '../../bindings/LyricLine';
-import { SUBTICKS_PER_TICK, locateTick } from '../../state/arrangement';
+import { locateTick } from '../../state/arrangement';
 import {
   dismissLyricProblem,
   editLyrics,
@@ -53,9 +49,11 @@ import {
   refreshLyrics,
   useLyrics,
 } from '../../state/lyrics';
-import { onSnapshot } from '../../state/meters';
 import { useArrangement, useMixer } from '../../state/seam';
 import { tickToX } from '../arrangement/layout';
+
+import { PrompterView } from './PrompterView';
+import { useLit } from './highlight';
 
 /**
  * How long a line added by hand is, in ticks.
@@ -65,38 +63,6 @@ import { tickToX } from '../arrangement/layout';
  * that `line_at` can never find, because a line's span is half-open.
  */
 const NEW_LINE_TICKS = 3840;
-
-/**
- * ⛔ **Which line and which syllable are lit at a tick.**
- *
- * ⛔ **The same arithmetic `ronin_project::lyrics` holds**, and it is written
- * out here rather than round-tripped because the answer is needed on the frame
- * the playhead moved — an `invoke` per frame is exactly the shape `prd.md` § 2.4
- * names as the mistake the meter path exists to avoid. ⚠ `lyrics_sync.rs` gates
- * the Rust side against a swept range of ticks, and `lyricsync.test.tsx` gates
- * this one against the rendered highlight; neither re-implements the other's
- * check, they both assert the bracketing property.
- */
-function litAt(lines: LyricLine[], tick: number): { line: number; syllable: number } {
-  let line = -1;
-  for (let index = 0; index < lines.length; index += 1) {
-    const found = lines[index];
-    if (found !== undefined && tick >= found.startTick && tick < found.endTick) {
-      line = index;
-      break;
-    }
-  }
-  if (line < 0) return { line: -1, syllable: -1 };
-  const syllables = lines[line]?.syllables ?? [];
-  let syllable = -1;
-  for (let index = 0; index < syllables.length; index += 1) {
-    // ⛔ `<=`, not `<`. A syllable is lit from the tick it is sung on, and every
-    // boundary a `.lrc` produces is an exact one.
-    if ((syllables[index]?.tick ?? 0) <= tick) syllable = index;
-    else break;
-  }
-  return { line, syllable };
-}
 
 export function LyricLane() {
   const { t } = useTranslation();
@@ -110,34 +76,19 @@ export function LyricLane() {
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
 
-  const [line, setLine] = useState(-1);
-  const [syllable, setSyllable] = useState(-1);
   const [editing, setEditing] = useState<number | null>(null);
   /** Whether *Remove these lyrics* has been asked once. See the button. */
   const [confirming, setConfirming] = useState(false);
-  /** ⚠ The lines the frame callback reads, without re-subscribing per render. */
-  const lines = useRef<LyricLine[]>([]);
-  lines.current = view?.lyrics?.lines ?? [];
+
+  // ⛔ **The highlight comes from `highlight.ts`, which the prompter also
+  // reads** — TASK-119. It was a subscription of this lane's own until the
+  // floating and detached modes arrived; two copies of the tick arithmetic would
+  // be a lane lighting one line while the prompter over it lit another.
+  const { line } = useLit(view?.lyrics?.lines ?? []);
 
   useEffect(() => {
     void refreshLyrics(selected);
   }, [selected, clips]);
-
-  useEffect(() => {
-    // ⛔⛔ **THE ONE SUBSCRIPTION, AND IT IS THE PLAYHEAD'S.** `onSnapshot` also
-    // holds the poller open for as long as this lane is mounted — it is
-    // reference-counted, so the arrangement and this asking for it is one loop.
-    return onSnapshot((snapshot) => {
-      const tick = snapshot.transport.position / SUBTICKS_PER_TICK;
-      const lit = litAt(lines.current, tick);
-      // ⚠ **Primitives, and React bails out when they are equal.** Selecting the
-      // reading object instead would re-render sixty times a second with the
-      // transport stopped, because `decodeSnapshot` builds a fresh `transport`
-      // on every read and `Object.is` never matches.
-      setLine(lit.line);
-      setSyllable(lit.syllable);
-    });
-  }, []);
 
   if (view === null) {
     return (
@@ -151,7 +102,6 @@ export function LyricLane() {
 
   const sheet = view.lyrics;
   const drawn = sheet?.lines ?? [];
-  const current = line >= 0 ? drawn[line] : undefined;
 
   /**
    * Moves one line along the timeline by a whole bar.
@@ -175,20 +125,6 @@ export function LyricLane() {
     // guessing would put the text field over somebody else's words.
     setEditing(null);
   };
-
-  /**
-   * ⛔ **Where the prompter is pointed** — § F-14's punch auto-advance.
-   *
-   * *"Arming a punch range scrolls the prompter to that range's first line and
-   * holds it until the punch begins."* ⚠ It moves the **focus**, never the
-   * highlight: the words a producer is about to sing are shown early, and
-   * nothing is lit until the playhead is actually on them. A highlight that ran
-   * ahead would be the prompter lying about where the song is.
-   */
-  const punch = view.punch;
-  const waiting = punch !== null && (current === undefined || current.startTick < punch.fromTick);
-  const focused = waiting ? drawn.findIndex((entry) => entry.endTick > punch.fromTick) : line;
-  const shown = focused >= 0 ? drawn[focused] : undefined;
 
   return (
     <div className="ronin-lyric-lane" data-testid="lyric-lane">
@@ -218,37 +154,17 @@ export function LyricLane() {
         })}
       </div>
 
-      {/* ⛔ **What a vocalist actually reads**, at `--text-prompter` — § F-14:
-          *"a vocalist reads this from two metres away"*, so the type size is its
-          own token rather than the app's body size. */}
-      <p className="ronin-lyric-prompter" data-testid="lyric-prompter">
-        {shown === undefined ? (
-          <span className="ronin-lyric-rest">
-            {sheet === null ? t('lyrics.none') : t('lyrics.rest')}
-          </span>
-        ) : shown.syllables.length === 0 ? (
-          // ⚠ A line with no syllables highlights whole. An imported `.txt` has
-          // no timings in it, and inventing them would be a guess.
-          <span
-            className="ronin-lyric-word"
-            data-testid={focused === line ? 'lyric-syllable-active' : 'lyric-syllable'}
-          >
-            {shown.text}
-          </span>
-        ) : (
-          shown.syllables.map((word, index) => (
-            <span
-              key={`${word.tick}-${index}`}
-              className="ronin-lyric-word"
-              data-testid={
-                focused === line && index === syllable ? 'lyric-syllable-active' : 'lyric-syllable'
-              }
-            >
-              {word.text}
-            </span>
-          ))
-        )}
-      </p>
+      {/* ⛔⛔ **THE INLINE MODE, AND IT IS THE SAME COMPONENT THE FLOATING AND
+          DETACHED ONES ARE** — TASK-119, § F-14's three display modes.
+
+          ⚠ **The words used to be written out here.** They are not any more,
+          because there are three surfaces now and Build Philosophy § 5 allows
+          one answer to *"what is being sung"*. `PrompterView` keeps this
+          element's class and its testids exactly as TASK-118 left them —
+          `lyricsync.test.tsx` reads them by name — and adds nothing to the lane:
+          the size, mirror and contrast controls belong to the two modes where
+          the words are the only thing on screen. */}
+      <PrompterView mode="inline" />
 
       <div className="ronin-lyric-controls">
         {sheet === null ? (

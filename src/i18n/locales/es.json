@@ -884,6 +884,8 @@
     "previewPlay": "Reproduce lo que está cargado, y lo detiene.",
     "previewReverse": "Lo reproduce al revés, desde el final.",
     "previewStop": "Lo detiene y devuelve el cabezal al principio.",
+    "prompter": "Muestra el teleapuntador grande sobre la sesión. Esc lo cierra.",
+    "prompterWindow": "Lleva el teleapuntador a su propia ventana, para una segunda pantalla.",
     "recentClear": "Vaciar esta lista. Es un registro de lo que has estado haciendo.",
     "recentForget": "Quitar este proyecto de la lista. El archivo no se toca.",
     "recentOpen": "Abrir este proyecto.",
@@ -1092,6 +1094,15 @@
     "unsaved": "cambios sin guardar",
     "untitled": "Sin título"
   },
+  "prompter": {
+    "close": "Cerrar el teleapuntador",
+    "contrast": "Alto contraste",
+    "mirror": "Espejo",
+    "open": "Teleapuntador",
+    "size": "Tamaño del texto",
+    "speed": "Velocidad de desplazamiento",
+    "window": "Teleapuntador en su propia ventana"
+  },
   "recording": {
     "countIn": "Cuenta atrás",
     "countInDescription": "Desactivada por defecto: Grabar empieza a grabar en cuanto lo pulsas."
@@ -1099,7 +1110,9 @@
   "regions": {
     "arrangement": "Arreglo",
     "arrangementHint": "La línea de tiempo: cada pista, clip y carril de automatización del proyecto.",
-    "pending": "Aquí todavía no hay nada — {{region}} aún se está construyendo."
+    "pending": "Aquí todavía no hay nada — {{region}} aún se está construyendo.",
+    "prompter": "Teleapuntador",
+    "prompterHint": "La letra a tamaño de lectura, enganchada al cabezal — para la pantalla del cantante."
   },
   "report": {
     "copied": "Copiado.",

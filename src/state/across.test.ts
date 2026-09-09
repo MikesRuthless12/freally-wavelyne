@@ -172,11 +172,22 @@ describe('two windows agreeing', () => {
       expect(away[id]).toBe(at === 2);
     });
 
-    // ⚠ **And the arrangement's own bit**, which is the last one and the one a
-    // list that stopped at five would silently never read.
-    const timeline = awayFromMask(1 << (DETACHABLE_IDS.length - 1));
+    // ⚠ **And the arrangement's own bit.** ⛔ It stopped being the last one in
+    // TASK-119, when `prompter` was appended after it — and this assertion went
+    // red for exactly that, which is the gate doing its job. It is read by name
+    // now rather than by "the end of the list", so the next region appended
+    // cannot quietly take the check away from the timeline.
+    const timeline = awayFromMask(1 << DETACHABLE_IDS.indexOf('arrangement'));
     expect(timeline.arrangement).toBe(true);
     expect(timeline.mixer).toBe(false);
+
+    // ⛔ **And the LAST bit is still read**, whichever region holds it — the
+    // half of the old assertion that was actually about the mask rather than
+    // about the arrangement. A `DETACHABLE_IDS` that stopped one short of
+    // `window.rs`'s list would leave a region that can be detached and can never
+    // be reported as out.
+    const last = DETACHABLE_IDS[DETACHABLE_IDS.length - 1] ?? 'prompter';
+    expect(awayFromMask(1 << (DETACHABLE_IDS.length - 1))[last]).toBe(true);
   });
 
   it('⛔ the mask bit order is the same on both sides', () => {
