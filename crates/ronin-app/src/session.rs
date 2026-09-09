@@ -144,6 +144,62 @@ pub enum SessionError {
     /// goes through.
     #[error(transparent)]
     Snapshot(#[from] ronin_project::file::ManifestError),
+    /// ⛔⛔ **A PEER'S TAKE WAS REFUSED** — TASK-106D.
+    ///
+    /// ⚠ **A variant rather than a `String`, for the reason [`Self::Sync`] is
+    /// one.** The caller has to decide *strike or no strike*, and a match arm is
+    /// a decision the compiler asks for while a string comparison is one
+    /// somebody remembers. ▶ Every [`TakeError`] is the peer being wrong — bytes
+    /// that are not the take they said, a size nothing records, a sample this
+    /// project never held — so this whole variant is a strike.
+    #[error(transparent)]
+    Take(#[from] TakeError),
+}
+
+/// ⛔⛔ **WHY A TAKE FROM A PEER WAS NOT WRITTEN** — TASK-106D.
+///
+/// ⚠ **Every variant is a refusal and none is a best effort.** These bytes came
+/// off a data channel from somebody running their own client; a receiver that
+/// salvaged what it could would turn a hostile or corrupt transfer into a `.wav`
+/// on a producer's disk that their arrangement then plays and renders.
+///
+/// ⚠ **Each one has its own sentence**, the rule [`SyncError`] already keeps: a
+/// producer reading *"that take is not the recording this project names"* knows
+/// something a generic failure does not tell them.
+#[derive(Debug, thiserror::Error)]
+pub enum TakeError {
+    /// ⛔ Larger than [`crate::takewire::MAX_TAKE_BYTES`], and **named**, so a
+    /// producer can send it another way rather than watch a room stall.
+    #[error("that take is {got} bytes and a room carries at most {limit}")]
+    TooLarge {
+        /// How big it turned out to be.
+        got: usize,
+        /// The bound it broke.
+        limit: usize,
+    },
+    /// ⛔ There is no such sample in the open project — or there is one and it is
+    /// not a take this machine may send.
+    #[error("this project has no sample by that id, so there is nothing that take belongs to")]
+    NoSuchSource,
+    /// ⛔⛔ **The sample already has a file on this machine**, so nothing may
+    /// overwrite it. ⚠ This is also the flood bound: a peer gets one take per
+    /// sample, and a sample closes the moment its bytes land.
+    #[error("that sample already has a file on this machine")]
+    AlreadyHere,
+    /// ⛔ This machine has nowhere to put a take.
+    #[error("this machine has no writable takes folder")]
+    NoTakesFolder,
+    /// ⛔ The read or the write itself failed, carrying the reason.
+    #[error("that take could not be written: {0}")]
+    NotWritten(String),
+    /// ⛔⛔ **THE BYTES ARE NOT THE TAKE THE PROJECT RECORDS.**
+    ///
+    /// ⚠ **Content-addressed, which is what makes this checkable at all.** The
+    /// project carries the SHA of the take's audio data; the file that just
+    /// landed is hashed the same way and must agree, or a peer has substituted
+    /// their own audio for a clip in somebody else's arrangement.
+    #[error("that take is not the recording this project names — its audio does not match")]
+    NotThatTake,
 }
 
 /// ⛔ **The most operations that may wait to go out to a room.**
@@ -783,11 +839,27 @@ impl Session {
     /// sample that was missing for any other reason — a file moved since the
     /// project was saved — is in the list too. The search only explains the ones
     /// it looked at.
+    ///
+    /// ⛔⛔ **A SOURCE WITH NO `Need` IS NOT SOMETHING TO GO AND BUY** —
+    /// TASK-106D. ⚠ `AudioSource::shared` gives every sample a `Need` on the way
+    /// out **except** a recording, because telling a collaborator to obtain
+    /// *"Takes / Take 3.wav"* is nonsense — it is a take, and its bytes are on
+    /// their way. ▶ Without this filter the panel's own sentence (*"get these
+    /// from whoever you are working with, or from wherever you bought the
+    /// pack"*) sat over the host's vocal take for the seconds before it landed,
+    /// which is the panel contradicting the feature.
+    ///
+    /// ⚠ **It costs nothing real.** A missing source has no `path` at all — see
+    /// `Project::missing_audio` — so the only way to be missing *and* carry no
+    /// `Need` is to have arrived from a peer as a recording. A take of this
+    /// producer's own whose file was deleted still has its path and was never in
+    /// this list.
     #[must_use]
     pub fn wanted(&self) -> Vec<crate::Wanted> {
         self.project
             .missing_audio()
             .into_iter()
+            .filter(|source| source.need.is_some())
             .map(|source| crate::Wanted {
                 name: source.name.clone(),
                 pack: source.need.as_ref().and_then(|need| need.pack.clone()),
@@ -803,6 +875,179 @@ impl Session {
                 },
             })
             .collect()
+    }
+
+    /// ⛔⛔ **THE TAKES THIS MACHINE MAY SEND A ROOM** — TASK-106D.
+    ///
+    /// ▶ **Owner, 2026-09-07:** *a room sends the REFERENCE, never the sample* —
+    /// with one exception, and this function is the whole of it. A take the
+    /// producer recorded here is the one thing they unambiguously own, so it
+    /// travels; a pack they bought never does, and the download-on-hash-match
+    /// idea was refused in writing because byte-identical is what piracy
+    /// produces.
+    ///
+    /// ⛔⛔ **TWO CONDITIONS, AND THE SECOND IS THE ONE THAT MATTERS.**
+    ///
+    /// 1. `recorded` — set by construction in `place_recording`, at the moment
+    ///    Ronin wrote the file. ⚠ Trustworthy only on the machine that set it,
+    ///    which is why [`ronin_project::AudioSource::shared`] clears it in both
+    ///    directions.
+    /// 2. ⛔⛔ **The file is inside THIS machine's takes folder.** Without this,
+    ///    `recorded: true` in an opened `.ronin` is a *read-any-file-and-
+    ///    broadcast-it* primitive: a hand-edited project — or one a peer
+    ///    emailed — could name `…/Documents/private.wav` and this machine would
+    ///    put its bytes on the wire. ▶ Canonicalised on both sides, so
+    ///    `Takes/../..` and a symlink out give the same answer as a plain path
+    ///    outside.
+    ///
+    /// ⚠ **The honest limit, said again because it is easy to overclaim.** A
+    /// modified client could mark a bought kick `recorded` and write it into its
+    /// own takes folder. The rule this supports is exactly *two unmodified
+    /// Ronins only ever exchange takes they actually recorded*; it is not
+    /// cryptographic and nothing here pretends it is.
+    #[must_use]
+    pub fn takes_to_send(&self, takes_dir: &Path) -> Vec<AudioSourceId> {
+        let Ok(root) = takes_dir.canonicalize() else {
+            return Vec::new();
+        };
+        let mut ids: Vec<AudioSourceId> = self
+            .project
+            .audio_sources()
+            .filter(|source| source.recorded)
+            .filter(|source| {
+                source
+                    .path
+                    .as_ref()
+                    .and_then(|path| Path::new(path).canonicalize().ok())
+                    .is_some_and(|path| path.starts_with(&root))
+            })
+            .map(|source| source.id)
+            .collect();
+        // ⚠ Sorted, so the order two machines send in is the order a gate can
+        // assert rather than whatever a map happened to iterate in.
+        ids.sort();
+        ids
+    }
+
+    /// ⛔ **One take's bytes, ready to encode** — TASK-106D.
+    ///
+    /// ⚠ **It re-asks [`Self::takes_to_send`] rather than trusting its caller.**
+    /// The id comes back through the page, and a page can hand a command any
+    /// string; the containment check is the whole licence boundary, so it lives
+    /// on the read and not only on the listing.
+    ///
+    /// # Errors
+    /// [`TakeError::NoSuchSource`] when the id is not one this machine may send,
+    /// [`TakeError::TooLarge`] when the file grew past the bound, and
+    /// [`TakeError::NotWritten`] carrying the reader's own sentence.
+    pub fn take_bytes(&self, id: AudioSourceId, takes_dir: &Path) -> Result<Vec<u8>, SessionError> {
+        if !self.takes_to_send(takes_dir).contains(&id) {
+            return Err(TakeError::NoSuchSource.into());
+        }
+        let path = self
+            .project
+            .audio_source(id)
+            .and_then(|source| source.path.clone())
+            .ok_or(TakeError::NoSuchSource)?;
+        // ⛔ **The size is asked before the bytes are read**, not after: reading
+        // a file to find out it was too big is how a bound becomes an allocation
+        // somebody else chose. ▶ `metadata` is one syscall.
+        let size = std::fs::metadata(&path)
+            .map_err(|error| TakeError::NotWritten(error.to_string()))?
+            .len();
+        if size > crate::takewire::MAX_TAKE_BYTES as u64 {
+            return Err(TakeError::TooLarge {
+                got: usize::try_from(size).unwrap_or(usize::MAX),
+                limit: crate::takewire::MAX_TAKE_BYTES,
+            }
+            .into());
+        }
+        std::fs::read(&path).map_err(|error| TakeError::NotWritten(error.to_string()).into())
+    }
+
+    /// ⛔⛔ **A TAKE ARRIVED FROM A PEER: WRITE IT, AND POINT THE CLIP AT IT** —
+    /// TASK-106D.
+    ///
+    /// ⛔⛔ **THESE BYTES ARE A STRANGER'S AND THIS FUNCTION WRITES A FILE**, so
+    /// it is the most dangerous thing in the room feature and every step is a
+    /// refusal rather than a fix-up:
+    ///
+    /// - **The id was parsed before it got here**, into an [`AudioSourceId`] —
+    ///   a UUID. ⛔ That is what makes path traversal *structurally* impossible
+    ///   rather than sanitised: the filename is that id, whose `Display` is hex
+    ///   and hyphens, plus a scrubbed stem. See [`crate::takewire::file_name`].
+    /// - **It must name a source this project holds and is missing.** A source
+    ///   that already has a file is refused, which is also the flood bound: one
+    ///   take per source, and the source closes the moment its bytes land.
+    /// - **`create_new`**, so nothing ever overwrites an existing take — not a
+    ///   peer's second attempt, not two peers, not a collision.
+    /// - ⛔⛔ **The audio is hashed and must match what the project records.**
+    ///   `AudioSource::sha256` is over the sample **data**, so this is
+    ///   `data_sha256` and not a hash of the file — two files with different
+    ///   metadata and the same audio are the same take, which is what that field
+    ///   is for. ▶ Without it a peer substitutes their own audio for a clip in
+    ///   somebody else's arrangement and it renders into their bounce.
+    /// - **A file that fails any of it is removed**, so a refusal leaves the
+    ///   takes folder exactly as it was.
+    ///
+    /// ⚠ **`relink_audio`, not `relink`.** `relink` only ever looks at sources
+    /// carrying a `Need`, and a take has none by construction — calling it here
+    /// would be a silent no-op that looked wired.
+    ///
+    /// # Errors
+    /// [`SessionError::Take`], and every variant of it is a **strike**.
+    pub fn take_in(
+        &mut self,
+        id: AudioSourceId,
+        bytes: &[u8],
+        takes_dir: &Path,
+    ) -> Result<(), SessionError> {
+        if bytes.len() > crate::takewire::MAX_TAKE_BYTES {
+            return Err(TakeError::TooLarge {
+                got: bytes.len(),
+                limit: crate::takewire::MAX_TAKE_BYTES,
+            }
+            .into());
+        }
+        let source = self
+            .project
+            .audio_source(id)
+            .ok_or(TakeError::NoSuchSource)?;
+        if source.path.is_some() || source.embedded {
+            return Err(TakeError::AlreadyHere.into());
+        }
+        let wanted_sha = source.sha256;
+        let name = crate::takewire::file_name(&source.name, id);
+
+        std::fs::create_dir_all(takes_dir).map_err(|_| TakeError::NoTakesFolder)?;
+        let path = takes_dir.join(&name);
+        {
+            use std::io::Write as _;
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+                .map_err(|error| TakeError::NotWritten(error.to_string()))?;
+            file.write_all(bytes)
+                .and_then(|()| file.flush())
+                .map_err(|error| TakeError::NotWritten(error.to_string()))?;
+        }
+
+        // ⛔⛔ **HASHED FROM THE FILE THAT LANDED, NOT FROM THE BUFFER.** ⚠ It is
+        // the same read the arrangement will make, through the same decoder, so
+        // bytes this build cannot open as audio are refused here rather than
+        // drawing as a clip that plays nothing.
+        let landed = ronin_explorer::peaks::data_sha256(&path).ok().flatten();
+        if landed != Some(wanted_sha) {
+            // ⚠ A refusal leaves nothing behind: a peer must not be able to fill
+            // a producer's disk with files their project never points at.
+            let _ = std::fs::remove_file(&path);
+            return Err(TakeError::NotThatTake.into());
+        }
+
+        self.project
+            .relink_audio(id, path.to_string_lossy().into_owned());
+        Ok(())
     }
 
     fn adopt(

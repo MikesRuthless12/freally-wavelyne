@@ -163,6 +163,24 @@ pub enum Kind {
     /// ⚠ **It marks and never moves.** Nothing in this protocol sends a sample,
     /// and a match is not a licence to — see `ronin_explorer::pack`.
     Packs,
+    /// ⛔⛔ **ONE PIECE OF A TAKE THIS PEER RECORDED** — TASK-106D. Addressed to
+    /// one peer, body is `source id`, `index`, `count`, then the piece — the
+    /// same four-field shape [`Kind::Snapshot`] uses, and for the same reason.
+    ///
+    /// ⛔⛔ **THIS IS THE ONE KIND THAT CARRIES AUDIO, AND IT IS THE ONLY ONE
+    /// THAT EVER WILL.** ▶ **Owner, 2026-09-07:** a room sends the *reference*
+    /// to a sample and never the sample — except for a take the sending machine
+    /// recorded itself, which is the one thing a producer unambiguously owns.
+    /// A bought pack has no route out of a room at all, and the
+    /// download-on-hash-match idea was refused in writing because byte-identical
+    /// is what piracy produces.
+    ///
+    /// ⚠ **Direct only, and that matters more here than anywhere else.** The
+    /// body asserts *"I recorded this"*, which is a claim about its sender, so
+    /// it has to come from that sender — relaying one would let any member of a
+    /// room push audio onto anybody's disk in a third peer's name. See
+    /// [`Self::relayable`].
+    Take,
     /// ⛔⛔ **A PROJECT OPERATION** — TASK-106. Broadcast, body is the operation
     /// as JSON.
     ///
@@ -176,7 +194,7 @@ pub enum Kind {
 
 impl Kind {
     /// Every kind, so a test can sweep them and a `match` cannot go stale.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Hello,
         Self::Offer,
         Self::Answer,
@@ -187,6 +205,7 @@ impl Kind {
         Self::Op,
         Self::Snapshot,
         Self::Packs,
+        Self::Take,
     ];
 
     /// Its name on the wire.
@@ -203,6 +222,7 @@ impl Kind {
             Self::Op => "op",
             Self::Snapshot => "snapshot",
             Self::Packs => "packs",
+            Self::Take => "take",
         }
     }
 
@@ -242,7 +262,9 @@ impl Kind {
             // saying `hello` must be a broadcast.
             Self::Hello => Routing::Either,
             Self::Bye | Self::Chat | Self::Cursor | Self::Op | Self::Packs => Routing::Room,
-            Self::Offer | Self::Answer | Self::Roster | Self::Snapshot => Routing::Peer,
+            Self::Offer | Self::Answer | Self::Roster | Self::Snapshot | Self::Take => {
+                Routing::Peer
+            }
         }
     }
 }
@@ -284,9 +306,16 @@ impl Kind {
             // ⛔ `packs` asserts *"these are the packs I hold"*, which is a claim
             // about its sender — so, like `chat` and `cursor`, it must come FROM
             // that sender and is never forwarded.
-            Self::Bye | Self::Chat | Self::Cursor | Self::Op | Self::Snapshot | Self::Packs => {
-                false
-            }
+            // ⛔⛔ `take` carries AUDIO and asserts *"I recorded this"*. A
+            // relayed one would let any member of a room push bytes onto
+            // anybody's disk in a third peer's name — TASK-106D.
+            Self::Bye
+            | Self::Chat
+            | Self::Cursor
+            | Self::Op
+            | Self::Snapshot
+            | Self::Packs
+            | Self::Take => false,
         }
     }
 }
@@ -1029,6 +1058,37 @@ mod tests {
     fn a_snapshot_may_not_be_relayed() {
         assert!(!Kind::Snapshot.relayable());
         assert_eq!(Kind::Snapshot.routing(), Routing::Peer);
+    }
+
+    /// ⛔⛔ **A TAKE IS THE ONE KIND THAT CARRIES AUDIO, AND IT MAY NOT BE
+    /// RELAYED** — TASK-106D.
+    ///
+    /// ⚠ **A relayed one would be worse than a relayed snapshot.** The body says
+    /// *"I recorded this"* and the receiver writes it to disk under a name it
+    /// derives from a source in the project; forwarded, any member of a room
+    /// could put bytes on anybody's disk in a third peer's name, and the peer
+    /// blamed for a bad transfer would be the one that never sent it.
+    ///
+    /// ▶ **Watch it go red**: move `Self::Take` into the `true` arm of
+    /// [`Kind::relayable`] and this test and
+    /// [`only_the_kinds_that_introduce_peers_may_be_relayed`] both fail.
+    #[test]
+    fn a_take_may_not_be_relayed() {
+        assert!(!Kind::Take.relayable());
+        assert_eq!(Kind::Take.routing(), Routing::Peer);
+        // ⚠ And it is addressed: a broadcast take would send every take to
+        // everybody in the room rather than to the peer that just joined.
+        let take = Envelope {
+            from: C.to_owned(),
+            to: A.to_owned(),
+            kind: Kind::Take,
+            body: "id\n0\n1\nZm9v".to_owned(),
+        };
+        assert_eq!(
+            take.route(A, &ids(&[B, C, D]), B),
+            Route::Forged,
+            "⛔ a take handed over by somebody other than its sender was accepted"
+        );
     }
 
     #[test]

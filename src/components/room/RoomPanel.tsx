@@ -128,6 +128,8 @@ export function RoomPanel() {
   const answerTaken = useRoom((state) => state.answerTaken);
   const waitingForProject = useRoom((state) => state.waitingForProject);
   const wanted = useRoom((state) => state.wanted);
+  const takesExpected = useRoom((state) => state.takesExpected);
+  const takesTaken = useRoom((state) => state.takesTaken);
 
   // ⚠ Emptied only when the answer was actually taken — see `answerTaken`.
   useEffect(() => {
@@ -357,6 +359,32 @@ export function RoomPanel() {
         clips wondering what broke.
       */}
       <Needed wanted={wanted} />
+
+      {/*
+        ⛔⛔ **AND THE HALF THAT DOES TRAVEL** — TASK-106D. ⚠ Without this line
+        the feature is invisible and reads as a bug: a clip that was silent
+        starts playing a few seconds after joining, and the only thing on screen
+        talking about missing audio is the list above, which says samples never
+        cross. ▶ A take is not something to go and buy, and this is where it is
+        accounted for instead.
+        ⚠ **The number is rendered beside the sentence, not inside it** — the
+        same reason `Needed` gives: a `{{count}}` puts all eighteen catalogues on
+        i18next's plural rules for a number that reads fine on its own.
+      */}
+      {takesExpected > 0 ? (
+        <section
+          className="ronin-room-needed"
+          data-testid="room-takes"
+          data-state={takesTaken < takesExpected ? 'arriving' : 'here'}
+          role="status"
+        >
+          <h3 className="ronin-room-needed-title">
+            {takesTaken < takesExpected ? t('room.takesArriving') : t('room.takesArrived')}{' '}
+            <span className="ronin-room-needed-count">{takesTaken}</span>
+          </h3>
+          <p className="ronin-room-needed-why">{t('room.takesWhy')}</p>
+        </section>
+      ) : null}
 
       {members.length > 0 ? <Roster members={members} /> : null}
       {inRoom ? (

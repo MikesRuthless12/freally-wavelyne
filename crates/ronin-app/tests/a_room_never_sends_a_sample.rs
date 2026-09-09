@@ -75,6 +75,11 @@ fn bought() -> AudioSource {
 }
 
 /// A take recorded into the project itself — its samples live in a chunk.
+/// ⛔⛔ **AND IT SAYS SO NOW.** ⚠ This fixture was called `recorded()` and
+/// carried `recorded: false`, so
+/// [`nothing_that_leaves_this_machine_claims_to_be_a_recording`] would have been
+/// vacuous over it — a gate whose whole subject was absent from its own fixture.
+/// ▶ Found while building TASK-106D's transfer half.
 fn recorded() -> AudioSource {
     AudioSource {
         id: AudioSourceId::new(),
@@ -87,7 +92,7 @@ fn recorded() -> AudioSource {
         peaks_chunk: Some(11),
         sha256: [3_u8; 32],
         need: None,
-        recorded: false,
+        recorded: true,
     }
 }
 
@@ -267,6 +272,88 @@ fn a_guest_adopting_the_snapshot_is_told_what_they_need() {
         "⛔⛔ a missing clip must be NAMED. A guest who is not told what the \
          sample is cannot go and buy it, and a silent clip with no explanation \
          is the failure this whole rule would otherwise cause. Got: {names:?}"
+    );
+}
+
+/// ⛔⛔ **NOTHING THAT LEAVES THIS MACHINE CLAIMS TO BE A RECORDING** —
+/// TASK-106D.
+///
+/// ▶ **The field's own doc comment said so and no code did it.** `recorded`
+/// decides whether a file's *bytes* may cross a room; a marker that survived the
+/// wire would let a peer make this machine list their file as one of **our**
+/// takes and offer it onward to a third producer — which is exactly the
+/// sample-pack relay the owner refused in writing.
+///
+/// ⚠ **Two directions in one test**, because `shared()` is on both doors: what
+/// goes out of `Session::snapshot`, and what `Session::adopt_snapshot` puts into
+/// the project on the way in. ▶ **Watch it go red**: delete `recorded: false,`
+/// from `AudioSource::shared` in `crates/ronin-project/src/source.rs`.
+#[test]
+fn nothing_that_leaves_this_machine_claims_to_be_a_recording() {
+    let session = session_with_both();
+    let text = snapshot_text(&session);
+    let document: serde_json::Value = serde_json::from_str(&text).expect("the manifest is JSON");
+
+    let mut seen = 0;
+    for source in sources_of(&document) {
+        seen += 1;
+        assert_eq!(
+            source.get("recorded"),
+            Some(&serde_json::Value::Bool(false)),
+            "⛔⛔ a source left this machine claiming to be a recording. The far \
+             side would then offer its bytes onward as though they were theirs."
+        );
+    }
+    assert_eq!(seen, 2, "the fixture should have put two sources in");
+
+    // ⛔⛔ **AND THE LOG CARRIES A SECOND COPY OF EVERY SOURCE**, inside the
+    // `add_audio_source` operation that created it. ▶ That is where the path
+    // stripping was found leaking on its first run, after the map had already
+    // been cleaned — so the whole text is checked, not only the map.
+    assert!(
+        !text.replace(' ', "").contains("\"recorded\":true"),
+        "⛔⛔ `recorded: true` appears somewhere in the snapshot. The log holds a \
+         second copy of every source and it was missed."
+    );
+
+    // ⛔ **The way IN, which is the direction that matters.** A guest who adopts
+    // this must not end up holding the host's take as one of their own.
+    let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    guest
+        .adopt_snapshot(&session.snapshot())
+        .expect("the snapshot is read");
+    assert!(
+        guest
+            .project()
+            .audio_sources()
+            .all(|source| !source.recorded),
+        "⛔⛔ AN ARRIVING SOURCE KEPT ITS `recorded` MARKER. This machine would \
+         re-send somebody else's file onward as though it were ours."
+    );
+}
+
+/// ⛔⛔ **THE GATE ABOVE CAN SEE A RECORDING WHEN THERE IS ONE.**
+///
+/// ⚠ The same assertion, run against the project **as saved**, and required to
+/// fail. ▶ Without it, a fixture that quietly stopped marking anything
+/// `recorded` would leave the test above green over a boundary that had stopped
+/// working — which is this project's most-repeated way of shipping a defect.
+#[test]
+fn the_gate_can_see_a_recording_when_there_is_one() {
+    let session = session_with_both();
+    let saved = String::from_utf8(ronin_project::file::manifest::write(
+        session.project(),
+        &serde_json::Map::new(),
+    ))
+    .expect("a manifest is UTF-8");
+    let document: serde_json::Value = serde_json::from_str(&saved).expect("the manifest is JSON");
+    assert!(
+        sources_of(&document)
+            .iter()
+            .any(|source| source.get("recorded") == Some(&serde_json::Value::Bool(true))),
+        "⛔⛔ THE GATE IS BLIND. The saved project holds no recording, so \
+         `nothing_that_leaves_this_machine_claims_to_be_a_recording` would pass \
+         over a `shared()` that had stopped clearing anything."
     );
 }
 

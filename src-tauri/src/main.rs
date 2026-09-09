@@ -2403,6 +2403,9 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                             &take.path,
                             track_id,
                             start_tick,
+                            // ⛔ This machine wrote this file, seconds ago, into
+                            // its own takes folder. That is the whole warrant.
+                            Provenance::Recorded,
                         ) {
                             Ok(()) => {
                                 // ⚠ The engine re-reads the project, so the new
@@ -3646,6 +3649,26 @@ fn arrangement_peaks(
     Ok(peaks)
 }
 
+/// ⛔⛔ **WHETHER RONIN WROTE THIS FILE, OR SOMEBODY HANDED IT TO US** —
+/// TASK-106D.
+///
+/// ⚠ **A required parameter rather than a default**, and that is the entire
+/// design. `AudioSource::recorded` decides whether a file's *bytes* may leave
+/// this machine in a room, and it was set to `true` by construction inside
+/// [`place_recording`] on the strength of a comment saying only the recorder
+/// ever got there. ▶ [`arrangement_import`] did too, with a file out of a native
+/// picker. A `bool` with a default is the shape that let that happen; an enum
+/// the compiler demands at both call sites is the shape that cannot.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Provenance {
+    /// ⛔ Ronin's own recorder wrote it, into Ronin's own takes folder. It may
+    /// travel — see `Session::takes_to_send`.
+    Recorded,
+    /// ⛔ The producer chose it off their disk. ⚠ It may be a bought sample and
+    /// this machine has no way to know, so its bytes never cross a room.
+    Imported,
+}
+
 /// ⛔ **Puts a finished recording on a track.** The one path, and both the
 /// import command and the recorder go through it.
 ///
@@ -3665,6 +3688,10 @@ fn place_recording(
     file: &std::path::Path,
     track_id: ronin_project::TrackId,
     start_tick: u64,
+    // ⛔⛔ **AND WHERE THE FILE CAME FROM, WHICH IS NOT OPTIONAL.** See
+    // [`Provenance`] — this parameter exists because the comment below used to
+    // say this function was only ever reached by a recording, and it was wrong.
+    provenance: Provenance,
 ) -> Result<(), String> {
     let path = file.to_string_lossy().into_owned();
     let kind = with_session(project, |session| {
@@ -3730,9 +3757,19 @@ fn place_recording(
         // ⛔⛔ **RONIN JUST WROTE THIS FILE, SO RONIN KNOWS IT IS OURS.** ▶ Owner,
         // 2026-09-07: recordings travel, bought samples do not. This is the one
         // place the difference can be established as a fact rather than guessed
-        // from a path — `place_recording` is only ever reached from the take
-        // Ronin itself recorded into `takes_dir`.
-        recorded: true,
+        // from a path.
+        //
+        // ⛔⛔ **AND IT USED TO BE `true` UNCONDITIONALLY, WHICH WAS WRONG.**
+        // ▶ Found while building TASK-106D's transfer. The comment here claimed
+        // *"`place_recording` is only ever reached from the take Ronin itself
+        // recorded into `takes_dir`"* — and `arrangement_import` has called it
+        // since TASK-049 with a file the producer picked in a native dialog,
+        // which is exactly a **bought sample**. So every imported `.wav` was
+        // marked as this machine's own recording: it lost its `Need`, so a
+        // collaborator was never told which pack to buy, and the moment a take
+        // transfer existed its bytes would have crossed the room. The one rule
+        // this phase is built around, broken by a default.
+        recorded: provenance == Provenance::Recorded,
     };
 
     // ⚠ How long the file is, on the project's grid. Seconds are derived from
@@ -4214,6 +4251,100 @@ fn room_adopt_snapshot(
     })?;
     match outcome {
         Ok(()) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
+        Err(error) => Ok(ronin_app::Admitted::refused(error.to_string())),
+    }
+}
+
+/// ⛔⛔ **THE TAKES THIS MACHINE WOULD HAND A JOINER** — TASK-106D.
+///
+/// ▶ **Owner, 2026-09-07:** a room sends the *reference* to a sample and never
+/// the sample — **except** a take this producer recorded, which is the one thing
+/// they unambiguously own. ⚠ Everything that decides which those are lives in
+/// [`ronin_app::session::Session::takes_to_send`], including the containment
+/// check that makes `recorded: true` in a hand-edited project harmless.
+///
+/// ⚠ **Ids only, and the bytes come one at a time.** A command that answered
+/// with every take's text at once would hold four times 32 MiB of base64 in one
+/// IPC reply.
+#[tauri::command(async)]
+fn room_takes_to_send(project: tauri::State<'_, Project>) -> Result<Vec<String>, String> {
+    let Some(dir) = ronin_app::takes_dir() else {
+        // ⚠ No takes folder is not an error: a machine that has never recorded
+        // anything has nothing to send, and saying so as a failure would put a
+        // problem on a joiner's panel that is not one.
+        return Ok(Vec::new());
+    };
+    with_session(&project, |session| {
+        session
+            .takes_to_send(&dir)
+            .into_iter()
+            .map(|id| id.to_string())
+            .collect()
+    })
+}
+
+/// ⛔⛔ **ONE TAKE, AS TEXT A ROOM CAN CARRY** — TASK-106D, and it is
+/// [`ronin_app::takewire::encode`]'s production caller.
+///
+/// ⚠ **`async`, because it reads a file.** A synchronous command runs on the UI
+/// thread and this one is up to 32 MiB off a disk — see `preview_device` for the
+/// nine seconds that taught this.
+#[tauri::command(async)]
+fn room_take_text(project: tauri::State<'_, Project>, id: String) -> Result<String, String> {
+    // ⛔ **Parsed, never trusted.** The id came back through the page; an
+    // `AudioSourceId` is a UUID or it is a refusal, and the session checks again
+    // that this particular one is a take this machine may send.
+    let id = ronin_project::AudioSourceId::parse(&id).ok_or("that is not a sample id")?;
+    let dir = ronin_app::takes_dir().ok_or("this machine has no takes folder")?;
+    let bytes = with_session(&project, |session| session.take_bytes(id, &dir))?
+        .map_err(|error| error.to_string())?;
+    Ok(ronin_app::takewire::encode(&bytes))
+}
+
+/// ⛔⛔ **A TAKE ARRIVED FROM A PEER** — TASK-106D, and it is
+/// [`ronin_app::takewire::decode`]'s production caller.
+///
+/// ⛔⛔ **THIS IS THE ONLY COMMAND IN THE PRODUCT THAT WRITES A FILE FROM BYTES
+/// A STRANGER SENT.** Everything that makes that survivable is in
+/// [`ronin_app::session::Session::take_in`]: the id is a parsed UUID so the
+/// filename cannot traverse anywhere, the source must be one this project holds
+/// and is missing, the write is `create_new`, and the audio that landed is
+/// hashed and must match what the project already records.
+///
+/// ⚠ **A refusal is a strike**, exactly like a malformed operation — so it comes
+/// back as `refused` rather than as an error, and three of them disconnect the
+/// peer.
+#[tauri::command(async)]
+fn room_take_in(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    id: String,
+    text: String,
+) -> Result<ronin_app::Admitted, String> {
+    let Some(id) = ronin_project::AudioSourceId::parse(&id) else {
+        return Ok(ronin_app::Admitted::refused(
+            "that take does not name a sample".to_owned(),
+        ));
+    };
+    let Some(bytes) = ronin_app::takewire::decode(&text) else {
+        return Ok(ronin_app::Admitted::refused(
+            "that take is not in the encoding a room sends takes in".to_owned(),
+        ));
+    };
+    let Some(dir) = ronin_app::takes_dir() else {
+        // ⚠ **Not the peer's fault**, so not their strike — see `Admitted`.
+        return Ok(ronin_app::Admitted::failed(
+            "this machine has no writable takes folder, so the take could not be kept".to_owned(),
+        ));
+    };
+    let outcome = with_session(&project, |session| session.take_in(id, &bytes, &dir))?;
+    match outcome {
+        // ⚠ The engine re-reads the project, so the clip that was silent is in
+        // the plan — the same thing `place_recording` does with a local take.
+        Ok(()) => {
+            let _ = reproject(&audio, &project);
+            Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?))
+        }
         Err(error) => Ok(ronin_app::Admitted::refused(error.to_string())),
     }
 }
@@ -4811,7 +4942,18 @@ fn arrangement_import(
     let Some(chosen) = pick_audio(&app) else {
         return Ok(None);
     };
-    place_recording(&audio, &project, &chosen, track_id, start_tick)?;
+    // ⛔⛔ **IMPORTED, NOT RECORDED.** The producer picked this in a file dialog,
+    // so it is as likely to be a bought sample as anything else on their disk —
+    // and a room may never send one. ▶ It carried `Provenance::Recorded` by
+    // omission until TASK-106D.
+    place_recording(
+        &audio,
+        &project,
+        &chosen,
+        track_id,
+        start_tick,
+        Provenance::Imported,
+    )?;
     seam_state(&audio, &project).map(Some)
 }
 
@@ -7471,6 +7613,9 @@ fn main() {
             room_snapshot,
             room_adopt_snapshot,
             room_needs,
+            room_takes_to_send,
+            room_take_text,
+            room_take_in,
             room_pack_prints,
             room_pack_verdicts,
             room_running,

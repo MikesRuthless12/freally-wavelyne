@@ -180,6 +180,20 @@ interface RoomState {
    */
   readonly packs: readonly PackBadge[];
   /**
+   * ⛔⛔ **HOW MANY OF THE HOST'S TAKES HAVE LANDED, AND HOW MANY ARE COMING** —
+   * TASK-106D.
+   *
+   * ⚠ **Without this the feature is invisible and reads as a bug.** A clip that
+   * was silent starts playing a few seconds after a producer joined, with
+   * nothing on screen to say why — and, worse, the `Needed` panel is the only
+   * thing talking about missing audio, so the obvious reading is that the
+   * licence boundary is broken. ▶ A take is not something to go and buy, and
+   * this is where it is accounted for instead.
+   */
+  readonly takesExpected: number;
+  /** ⚠ How many of [`takesExpected`] have been written and linked. */
+  readonly takesTaken: number;
+  /**
    * ⛔ **A pasted answer was taken**, so the panel may clear its box.
    *
    * ⚠ **A signal rather than the panel guessing.** The box must survive a
@@ -224,6 +238,8 @@ const EMPTY: RoomState = {
   waitingForProject: false,
   wanted: [],
   packs: [],
+  takesExpected: 0,
+  takesTaken: 0,
   answerTaken: false,
   members: [],
   chat: [],
@@ -474,6 +490,58 @@ function begin(): Session {
       if (!useRoom.getState().hosting) return null;
       const answer = await callBackendResult<string>('room_snapshot');
       return answer.value ?? null;
+    },
+
+    /**
+     * ⛔⛔ **THE TAKES THIS MACHINE RECORDED, TO HAND A JOINER** — TASK-106D.
+     *
+     * ▶ **Owner, 2026-09-07:** a room sends the reference to a sample and never
+     * the sample — **except** a take this producer recorded, which is the one
+     * thing they unambiguously own.
+     *
+     * ⛔ **Hosting only, exactly like `provideProject`.** A joiner sending their
+     * own takes back would be writing files into the host's takes folder for a
+     * project the host already has.
+     *
+     * ⚠ Everything that decides which sources qualify — the `recorded` marker
+     * AND the check that the file really is inside this machine's own takes
+     * folder — is in `Session::takes_to_send`. Nothing here judges anything.
+     */
+    provideTakes: async () => {
+      if (!useRoom.getState().hosting) return [];
+      const mine = await callBackendResult<string[]>('room_takes_to_send');
+      return mine.value ?? [];
+    },
+
+    /** ⛔ One take's bytes as text. ⚠ `null` when Rust will not send it. */
+    provideTakeText: async (id) => {
+      const text = await callBackendResult<string>('room_take_text', { id });
+      return text.value ?? null;
+    },
+
+    /**
+     * ⛔⛔ **A TAKE ARRIVED FROM THE PEER WHOSE PROJECT THIS IS** — TASK-106D.
+     *
+     * ⛔⛔ **THE ANSWER COMES BACK AS THE COMMAND'S RETURN VALUE, NOT AS AN
+     * EVENT.** ▶ `app.emit` reaches nobody in this product — no capabilities are
+     * granted — so a push would be the seventeenth dead mechanism. The new
+     * arrangement rides `Admitted.state` into `absorbProject`, the same route
+     * `onProject` uses.
+     */
+    onTake: async (_from, id, text) => {
+      useRoom.setState((state) => ({ takesExpected: state.takesExpected + 1 }));
+      const answer = await callBackendResult<Admitted>('room_take_in', { id, text });
+      // ⚠ **A failure here is not the peer's fault and not their strike** — the
+      // same distinction `onProject` had to learn. The take is simply not there.
+      if (answer.error !== undefined || answer.value === undefined) return null;
+      if (answer.value.refused !== null) return answer.value.refused;
+      absorbProject?.(answer.value.state ?? undefined);
+      useRoom.setState((state) => ({ takesTaken: state.takesTaken + 1 }));
+      // ⛔ **And the wanted list is re-read**, because a take that landed is no
+      // longer something the producer is being told to go and get.
+      const needs = await callBackendResult<Wanted[]>('room_needs');
+      useRoom.setState({ wanted: needs.value ?? [] });
+      return null;
     },
 
     /**

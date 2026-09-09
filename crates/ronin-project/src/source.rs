@@ -309,9 +309,29 @@ pub struct AudioSource {
     /// nothing here pretends it is — a modified client could open its own
     /// channel anyway.
     ///
-    /// ⛔ **An arriving source is never trusted with this.** `Session::adopt`
-    /// clears it, so a peer cannot make this machine re-send their file onward
-    /// as though it were ours.
+    /// ⛔⛔ **AN ARRIVING SOURCE IS NEVER TRUSTED WITH THIS, AND
+    /// [`Self::shared`] IS WHERE THAT HAPPENS.**
+    ///
+    /// ⚠ **It used to be a comment naming `Session::adopt`, and that code did
+    /// not exist.** ▶ Found by the TASK-106D scout: thirty sites touched this
+    /// field and not one cleared it on an inbound path, so a peer's `recorded`
+    /// marker survived the wire in both directions and this machine would have
+    /// offered to re-send their file as though it were ours. A doc comment
+    /// describing an intention is the *declared number* failure mode applied to
+    /// a security property.
+    ///
+    /// ⛔ `shared()` clears it, and `shared()` is on **both** doors — the
+    /// snapshot out (`Session::snapshot`), the operation out (`Sync::publish`)
+    /// and the snapshot in (`Session::adopt_snapshot`). Each machine therefore
+    /// vouches only for what it recorded itself.
+    ///
+    /// ⚠ **Opening a `.ronin` somebody emailed you does NOT clear it**, and
+    /// that is deliberate rather than forgotten: clearing it there would also
+    /// clear it on the producer's own saved project, so their own takes would
+    /// stop travelling after a reopen. What makes the emailed case safe is the
+    /// second half of the rule — `Session::takes_to_send` sends a file only when
+    /// it is inside **this** machine's takes folder, which somebody else's
+    /// absolute paths are not.
     #[serde(default)]
     pub recorded: bool,
 }
@@ -350,12 +370,34 @@ impl AudioSource {
                 .clone()
                 .or_else(|| self.path.as_deref().and_then(Need::of))
         };
+        // ⛔⛔ **FIELD BY FIELD, NOT `..self.clone()`, AND THAT IS THE POINT.**
+        //
+        // ⚠ **`recorded` is the field that proves why.** It was added to this
+        // struct with a doc comment saying an arriving source never keeps it,
+        // and because this function ended in a struct-update expression it
+        // crossed the wire in both directions from the day it was written and
+        // nobody noticed. ▶ Spelling every field makes a new one a **compile
+        // error** here rather than a silent licence decision — the type system
+        // asking the question instead of a gate that has to remember to.
         Self {
+            id: self.id,
+            name: self.name.clone(),
             path: None,
             embedded: false,
+            channels: self.channels,
+            sample_rate: self.sample_rate,
+            frames: self.frames,
             peaks_chunk: None,
+            sha256: self.sha256,
             need,
-            ..self.clone()
+            // ⛔⛔ **THIS MACHINE VOUCHES ONLY FOR WHAT IT RECORDED ITSELF.**
+            // ▶ Owner, 2026-09-07. Outbound it is redundant — a take we send is
+            // ours whether or not the far side is told so, and the far side has
+            // no use for the claim. Inbound it is the whole rule: without it a
+            // peer could make this machine list their file as one of *our*
+            // takes and offer it onward to a third producer, which is exactly
+            // the sample-pack relay this phase exists not to be.
+            recorded: false,
         }
     }
 }

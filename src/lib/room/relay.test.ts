@@ -20,9 +20,19 @@
  * whether the page asks for the right things in the right order.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { Room, STRIKES_ALLOWED, parseRouted } from './relay';
+import {
+  MAX_TAKES_CHARS_PER_ROOM,
+  MAX_TAKE_BYTES,
+  Room,
+  STRIKES_ALLOWED,
+  TAKE_PIECE_CHARS,
+  parseRouted,
+} from './relay';
 import type { Read, RelayKind, Transport } from './relay';
 import type { PeerId } from './peer';
 
@@ -745,6 +755,291 @@ describe('a project arrives in pieces', () => {
  * them. ⚠ `does not send anything but digests` is the gate that keeps it that
  * way.
  */
+/**
+ * ⛔⛔ **A TAKE YOU RECORDED CROSSES A ROOM; A SAMPLE YOU BOUGHT DOES NOT** —
+ * TASK-106D.
+ *
+ * ▶ **Owner, 2026-09-07:** a room sends the *reference* to a sample and never
+ * the sample. The one exception is a take the sending machine recorded itself.
+ * ⚠ **Nothing in this file decides which those are** — that lives in Rust, in
+ * `Session::takes_to_send`, with the containment check that makes a hand-edited
+ * `recorded: true` harmless. What is answerable here is the part Rust cannot
+ * see: whether the page sends them in the right order, and what it does with
+ * take pieces a hostile peer sends.
+ *
+ * ⛔ **The reassembly is the second piece of state the protocol keeps between
+ * envelopes**, and unlike a snapshot it ends in a **file on a producer's disk**.
+ * So every bound below is a strike, and each one names the line to delete.
+ */
+describe('a take crosses a room and a sample does not', () => {
+  function receiver(events: Partial<ConstructorParameters<typeof Room>[3]> = {}) {
+    const refusals: string[] = [];
+    const transport: Transport = {
+      read: (_self, _via, _members, raw) => Promise.resolve(parseRouted(`mine\n\n${raw}`)),
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (_from, why) => refusals.push(why),
+      ...events,
+    });
+    return { room, refusals };
+  }
+
+  /** One `snapshot` envelope, so a receiver can be got into the *took a project* state. */
+  function project(id: string, index: number, count: number, text: string): string {
+    return wire(B, A, 'snapshot', `${id}\n${index}\n${count}\n${text}`);
+  }
+
+  /** One `take` envelope, as `relay.rs` would have written it. */
+  function take(source: string, index: number, count: number, text: string, from: PeerId = B) {
+    return wire(from, A, 'take', `${source}\n${index}\n${count}\n${text}`);
+  }
+
+  const SOURCE = '0f9a2b1c-3d4e-4f50-8a6b-7c8d9e0f1a2b';
+
+  /** ⚠ Gets A to the state a real joiner reaches: it asked B, and B delivered. */
+  async function joined(room: Room): Promise<void> {
+    await room.admit(B);
+    room.expectProject(B);
+    await room.receive(B, project('p1', 0, 1, '{"schemaVersion":1}'));
+  }
+
+  /**
+   * ⛔⛔ **THE TAKES GO AFTER THE PROJECT, AND THAT ORDERING IS THE FEATURE.**
+   *
+   * ⚠ A take names an audio source; the far side has no such source until the
+   * snapshot has landed. ▶ **Watch it go red**: move `await
+   * this.handOverTakes(peer)` above `await this.handOverProject(peer)` in
+   * `Room.admit` and the ordering assertion fails; delete the call and the
+   * length assertion fails.
+   */
+  it('sends every recorded take after the project, in pieces', async () => {
+    const sent: Array<{ kind: RelayKind; body: string }> = [];
+    const transport: Transport = {
+      read: (_self, _via, _members, raw) => Promise.resolve(parseRouted(`mine\n\n${raw}`)),
+      write: (from, to, kind, body) => {
+        sent.push({ kind, body });
+        return Promise.resolve(wire(from, to, kind, body));
+      },
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      provideProject: () => Promise.resolve('x'.repeat(250_000)),
+      provideTakes: () => Promise.resolve([SOURCE]),
+      provideTakeText: () => Promise.resolve('t'.repeat(450_000)),
+    });
+
+    await room.admit(B);
+
+    const kinds = sent.map((each) => each.kind);
+    const lastSnapshot = kinds.lastIndexOf('snapshot');
+    const firstTake = kinds.indexOf('take');
+    expect(firstTake, 'no take was ever sent').toBeGreaterThan(-1);
+    expect(
+      lastSnapshot,
+      '⛔⛔ a take went out before the project it names had finished arriving',
+    ).toBeLessThan(firstTake);
+
+    const takes = sent.filter((each) => each.kind === 'take');
+    expect(takes, '450 000 characters should be three pieces of 200 000').toHaveLength(3);
+    expect(takes.map((each) => each.body.split('\n').slice(0, 3).join('/'))).toEqual([
+      `${SOURCE}/0/3`,
+      `${SOURCE}/1/3`,
+      `${SOURCE}/2/3`,
+    ]);
+  });
+
+  /**
+   * ⛔⛔ **A TAKE FROM A PEER WHOSE PROJECT THIS IS NOT IS A STRIKE.**
+   *
+   * ⚠ `Kind::Take` being non-relayable proves only that it came directly from
+   * the peer whose id is on it — and in a four-peer mesh everybody satisfies
+   * that. ▶ **Watch it go red**: delete the `this.tookProjectFrom !== from`
+   * guard in `Room.takeTakePiece`; `onTake` is called and this fails on both
+   * assertions.
+   */
+  it('refuses a take from a peer it never took a project from', async () => {
+    const taken: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: (_from, _id, text) => {
+        taken.push(text);
+        return Promise.resolve(null);
+      },
+    });
+    await joined(room);
+
+    await room.admit(C);
+    await room.receive(C, take(SOURCE, 0, 1, 'Zm9v', C));
+
+    expect(
+      refusals,
+      '⛔⛔ ANY MEMBER OF A ROOM COULD WRITE FILES INTO THIS \
+MACHINE’S TAKES FOLDER',
+    ).toHaveLength(1);
+    expect(taken, 'a stranger’s take reached the backend').toHaveLength(0);
+  });
+
+  /** ⛔ A piece that does not say where it goes is a strike, like a project's. */
+  it('refuses a piece of a take with no place in the transfer', async () => {
+    const { room, refusals } = receiver({ onProject: () => Promise.resolve(null) });
+    await joined(room);
+
+    await room.receive(B, wire(B, A, 'take', 'only-one-field'));
+    expect(refusals, 'a malformed take piece was accepted').toHaveLength(1);
+
+    await room.receive(B, take(SOURCE, 9, 2, 'past the end'));
+    expect(refusals, 'an index past the count was accepted').toHaveLength(2);
+
+    // ⛔⛔ **AND A COUNT NO TAKE COULD HAVE.** ⚠ `MAX_TAKE_PIECES` is what stops
+    // a peer declaring a million pieces and having `new Array(count)` sized from
+    // a number they chose. ▶ The two assertions above pass without it, because
+    // `index >= count` catches them — this one is the only thing that reads it.
+    await room.receive(B, take(SOURCE, 0, 9_000_000, 'a piece of a million'));
+    expect(refusals, 'a peer sized an array with a number of their own choosing').toHaveLength(3);
+  });
+
+  /**
+   * ⛔⛔ **A PER-TRANSFER CEILING IS NOT ENOUGH: THE ROOM HAS ITS OWN.**
+   *
+   * ⚠ Four peers sending takes at the ceiling for hours is unbounded writing
+   * with every individual message inside every other bound. ▶ **Watch it go
+   * red**: delete the `this.takeChars > MAX_TAKES_CHARS_PER_ROOM` check in
+   * `Room.takeTakePiece` — the run below never produces a refusal and `onTake`
+   * keeps being called.
+   */
+  it('stops taking takes past the room ceiling', async () => {
+    let handed = 0;
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: () => {
+        handed += 1;
+        return Promise.resolve(null);
+      },
+    });
+    await joined(room);
+
+    // ⚠ Complete one-piece transfers, each perfectly well formed, over and over.
+    // Nothing about any single one of them is wrong.
+    const piece = 'z'.repeat(TAKE_PIECE_CHARS);
+    const rounds = Math.ceil(MAX_TAKES_CHARS_PER_ROOM / TAKE_PIECE_CHARS) + 2;
+    for (let round = 0; round < rounds; round += 1) {
+      await room.receive(B, take(`${SOURCE}-${round}`, 0, 1, piece));
+      if (refusals.length > 0) break;
+    }
+
+    expect(refusals.length, '⛔⛔ A ROOM WOULD TAKE TAKE AUDIO FOR EVER').toBeGreaterThan(0);
+    expect(
+      handed * TAKE_PIECE_CHARS,
+      'more take audio was handed over than the room ceiling allows',
+    ).toBeLessThanOrEqual(MAX_TAKES_CHARS_PER_ROOM);
+  });
+
+  /**
+   * ⛔⛔ **A PEER THAT LEAVES TAKES ITS HALF-TRANSFER WITH IT.**
+   *
+   * ▶ The exact bug review found in the snapshot half — 300 of 336 pieces of a
+   * 60 MB project pinned for the life of the session. ⚠ And the second half of
+   * it: a peer that leaves is no longer the peer whose project this is, so a
+   * take arriving afterwards is a strike rather than a splice.
+   *
+   * ▶ **Watch it go red**: delete the `this.takeAssembling?.from === peer` line
+   * from `Room.forget` and the last assertion fails, because the abandoned half
+   * is spliced onto the new piece.
+   */
+  it('drops a half-finished take when its sender leaves', async () => {
+    const taken: string[] = [];
+    const { room } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: (_from, _id, text) => {
+        taken.push(text);
+        return Promise.resolve(null);
+      },
+    });
+    await joined(room);
+
+    await room.receive(B, take(SOURCE, 0, 2, 'first half'));
+    room.forget(B);
+
+    // ⚠ B comes back — a reconnect — and takes a project again, so it is once
+    // more allowed to send takes.
+    await room.admit(B);
+    room.expectProject(B);
+    await room.receive(B, project('p2', 0, 1, '{"schemaVersion":1}'));
+    await room.receive(B, take(SOURCE, 1, 2, 'second half'));
+
+    expect(
+      taken,
+      '⛔⛔ a half-transfer survived its sender leaving and was spliced onto a \
+new one — the take handed over is a file that never existed',
+    ).toHaveLength(0);
+  });
+
+  /**
+   * ⛔⛔ **A TAKE THAT ARRIVES BEFORE THE PROJECT IS HELD, NOT REFUSED.**
+   *
+   * ⚠ `state/room.ts` starts each `receive` without awaiting the last, so a take
+   * piece can reach this class while `room_adopt_snapshot` is still running. ▶ A
+   * strike there would disconnect the host for being fast. Held in arrival order
+   * and replayed the moment the project lands — the `heldOps` rule, for takes.
+   */
+  it('holds a take that arrives before the project it names', async () => {
+    const taken: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: (_from, _id, text) => {
+        taken.push(text);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    await room.receive(B, take(SOURCE, 0, 1, 'Zm9v'));
+    expect(refusals, '⛔ the host was struck for sending a take promptly').toHaveLength(0);
+    expect(taken, 'a take was taken before the project it names').toHaveLength(0);
+
+    await room.receive(B, project('p1', 0, 1, '{"schemaVersion":1}'));
+    expect(taken, '⛔⛔ a take held for a project was never replayed').toEqual(['Zm9v']);
+  });
+
+  /**
+   * ⛔⛔ **THE PAGE AND THE CRATE AGREE ON THE BOUND.**
+   *
+   * ⚠ **The two are written down twice on purpose** — the page cannot import a
+   * Rust constant — and there was no gate that they agreed. ▶ Disagreement is a
+   * take the sender chunks happily and the receiver refuses, with nothing on
+   * screen to say why. This reads the crate.
+   */
+  it('bounds a take at exactly what the crate bounds it at', () => {
+    const source = readFileSync(
+      join(__dirname, '../../../crates/ronin-app/src/takewire.rs'),
+      'utf8',
+    );
+    const found = /MAX_TAKE_BYTES: usize = ([0-9 *_]+);/.exec(source);
+    expect(
+      found,
+      'the crate no longer declares MAX_TAKE_BYTES the way this gate reads it',
+    ).not.toBe(null);
+    const declared = (found?.[1] ?? '')
+      .split('*')
+      .map((part) => Number(part.replace(/[ _]/g, '')))
+      .reduce((total, each) => total * each, 1);
+    expect(declared, '⛔⛔ the page and the crate disagree about how big a take may be').toBe(
+      MAX_TAKE_BYTES,
+    );
+  });
+});
+
 describe('two producers compare sample packs', () => {
   function pair(events: Partial<ConstructorParameters<typeof Room>[3]> = {}) {
     const sent: Array<{ kind: RelayKind; body: string }> = [];

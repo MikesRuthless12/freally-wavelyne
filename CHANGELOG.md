@@ -39,6 +39,38 @@ so those rows show no author rather than a guess.
 any lockfile, so nothing had ever put it there, and the licence asks for exactly
 that one thing.
 
+### Added — the take you just recorded reaches the other producer
+
+⛔⛔ **A recording travels; a sample pack does not.** A take is the one thing you
+unambiguously own, so when somebody joins your room the takes you recorded go
+with the project and their clips play. Everything you bought stays where it is,
+and the list of what to go and get is unchanged.
+
+▶ **Ronin knows a take is yours because it wrote the file**, at the moment it
+wrote it — not by guessing from a path. And it only ever sends a file that is
+actually sitting in its own Takes folder, so a project somebody emails you cannot
+turn your machine into a way to send *their* files on.
+
+▸ **A take that arrives is not yours to pass along.** Each machine vouches only
+for what it recorded itself. ⚠ This was written down as a rule before it was
+true: the code that was supposed to clear the marker did not exist, so a take
+from one collaborator would have been offered onward to a third as though you had
+recorded it. It is enforced now, in both directions, with a gate over it.
+
+▸ **The panel says how many takes have landed**, beside the list of samples that
+have not. A clip that starts playing a few seconds after you join is the feature
+working, and there was nothing on screen to say so.
+
+### Fixed — an imported sample was marked as your own recording
+
+⛔⛔ **Every audio file you imported through the arrangement was recorded in the
+project as a take Ronin made.** It shared one code path with the recorder and the
+path set the marker unconditionally, with a comment claiming only the recorder
+ever reached it. Two things followed: a collaborator was never told which pack
+one of your imported samples came from, so they could not go and buy it; and once
+takes began to travel, a bought sample would have travelled with them. Importing
+and recording are now told apart by the type system rather than by a comment.
+
 ### Added — your sample packs stay yours
 
 ⛔⛔ **Ronin is not a way to move sample packs between computers, and it now

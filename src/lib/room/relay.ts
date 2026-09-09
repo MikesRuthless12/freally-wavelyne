@@ -64,7 +64,20 @@ export type RelayKind =
    * ⚠ Digests, never listings: two hashes per folder say *the same* or *not the
    * same* and disclose neither what is in it nor where it sits.
    */
-  | 'packs';
+  | 'packs'
+  /**
+   * ⛔⛔ **ONE PIECE OF A TAKE THE SENDER RECORDED** — TASK-106D.
+   *
+   * ⛔⛔ **THE ONE KIND THAT CARRIES AUDIO, AND THE ONLY ONE THAT EVER WILL.**
+   * ▶ Owner, 2026-09-07: a room sends the reference to a sample and never the
+   * sample — except a take the sending machine recorded itself, which is the one
+   * thing a producer unambiguously owns. Everything that decides which those are
+   * lives in Rust, in `Session::takes_to_send`.
+   *
+   * ⚠ Addressed and never relayed, like `snapshot`: the body asserts *"I
+   * recorded this"*, so it must come from whoever says it.
+   */
+  | 'take';
 
 /** ⛔ Three, and then they are gone. ▶ TASK-106: *"a peer is not trusted."* */
 export const STRIKES_ALLOWED = 3;
@@ -147,6 +160,55 @@ export const MAX_SNAPSHOT_CHARS = 64 * 1024 * 1024;
 
 /** ⚠ Derived, so the two bounds cannot disagree. */
 export const MAX_SNAPSHOT_PIECES = Math.ceil(MAX_SNAPSHOT_CHARS / SNAPSHOT_PIECE_CHARS);
+
+/**
+ * ⛔ **How much of a take goes in one envelope** — TASK-106D. ⚠ The same slice a
+ * snapshot uses, and for the same reason: comfortably inside `relay.rs`'s 256
+ * KiB `MAX_BODY_BYTES`, with room for the three header lines in front of it.
+ */
+export const TAKE_PIECE_CHARS = 200_000;
+
+/**
+ * ⛔ **The largest take a room carries, in bytes.**
+ *
+ * ⛔⛔ **`ronin_app::takewire::MAX_TAKE_BYTES` MIRRORS THIS EXACTLY**, the way
+ * `MAX_BODY_BYTES` and `sync::MAX_MESSAGE_BYTES` mirror each other. ⚠ The page
+ * cannot import a Rust constant and Rust cannot import this one, so the number
+ * is written down twice on purpose — and `the_page_and_the_crate_agree_on_the_take_bound`
+ * in `relay.test.ts` reads both files and requires them equal, because two
+ * bounds that disagree means a take that the sender chunks and the receiver
+ * refuses, with nothing on screen to say why.
+ */
+export const MAX_TAKE_BYTES = 32 * 1024 * 1024;
+
+/**
+ * ⚠ **Derived from the encoding, not chosen.** Base64 is four characters per
+ * three bytes with the last group padded, so this is exactly what
+ * `takewire::encode` produces for a take at the bound — a hand-picked number
+ * would be either a ceiling the sender can exceed or one no take can reach.
+ */
+export const MAX_TAKE_CHARS = Math.ceil(MAX_TAKE_BYTES / 3) * 4;
+
+/** ⚠ Derived, so the two bounds cannot disagree. */
+export const MAX_TAKE_PIECES = Math.ceil(MAX_TAKE_CHARS / TAKE_PIECE_CHARS);
+
+/**
+ * ⛔⛔ **THE MOST TAKE AUDIO THIS MACHINE WILL TAKE IN FOR THE LIFE OF A ROOM.**
+ *
+ * ⛔⛔ **A PER-TRANSFER BOUND IS NOT ENOUGH, AND THAT IS THE WHOLE REASON THIS
+ * EXISTS.** `MAX_TAKE_CHARS` bounds one take; a room holds four peers and a
+ * session lasts hours. Four peers each sending takes at the ceiling, repeatedly,
+ * is unbounded writing onto a producer's disk with every individual message
+ * inside every existing bound — the same shape as the repeated-index growth the
+ * snapshot half was found doing.
+ *
+ * ⚠ **Four takes at the ceiling**, which is about twelve minutes of stereo
+ * 16-bit audio and far beyond a jam. ▶ It is a running total across every peer
+ * and it is never reset while the room is open: a peer that leaves and rejoins
+ * does not get a fresh allowance, because that is exactly what a peer trying to
+ * exceed it would do.
+ */
+export const MAX_TAKES_CHARS_PER_ROOM = 4 * MAX_TAKE_CHARS;
 
 /**
  * ⛔ **How many operations are held while a project is still arriving.**
@@ -269,6 +331,36 @@ export interface RoomEvents {
    * — a strike, like a malformed operation — or `null` when it was taken.
    */
   readonly onProject?: (from: PeerId, snapshot: string) => Promise<string | null>;
+  /**
+   * ⛔⛔ **THE TAKES THIS MACHINE MAY HAND A JOINER** — TASK-106D.
+   *
+   * ⚠ **Two calls, not one, and deliberately.** This answers the *ids*; the
+   * bytes come one at a time through [`provideTakeText`], because a single
+   * answer carrying four takes at the ceiling would be a hundred and eighty
+   * megabytes of base64 in one IPC reply.
+   *
+   * ⚠ Answers an empty list on a joiner, for the reason `provideProject`
+   * answers `null`: the peer who minted the code is the one with the song.
+   */
+  readonly provideTakes?: () => Promise<readonly string[]>;
+  /**
+   * ⛔ **One take, as the text an envelope carries.** ⚠ `null` when this machine
+   * will not send it after all — the containment check lives in Rust and is
+   * re-asked on the read, so a take that moved out of the takes folder between
+   * the listing and the read is refused here rather than sent.
+   */
+  readonly provideTakeText?: (id: string) => Promise<string | null>;
+  /**
+   * ⛔⛔ **A TAKE ARRIVED FROM A PEER.** Resolve with a sentence to refuse it — a
+   * strike, like a malformed operation — or `null` when it was taken.
+   *
+   * ⚠ **The page never looks inside it.** The text goes straight to
+   * `room_take_in`, where the id is parsed into a UUID, the bytes are decoded,
+   * the file is written with `create_new` and the audio that landed is hashed
+   * against what the project already records. ▶ A page that decoded it first
+   * would be a second decoder for the most untrusted input in the product.
+   */
+  readonly onTake?: (from: PeerId, id: string, text: string) => Promise<string | null>;
   /** An operation arrived for TASK-106. ⚠ Carried as `chat`'s sibling, not as chat. */
   readonly onRefused?: (from: PeerId, why: string) => void;
 }
@@ -336,6 +428,65 @@ export class Room {
   private readonly heldOps: { from: PeerId; raw: string }[] = [];
 
   /**
+   * ⛔⛔ **A TAKE BEING PUT BACK TOGETHER** — TASK-106D. Same shape as
+   * [`assembling`], including the counted `have`, because `new Array(n)` is
+   * sparse and `.some()` skips holes — the defect that handed a project over
+   * after its first envelope.
+   *
+   * ⚠ **The transfer id IS the audio source id**, unlike a snapshot's random
+   * one. There is exactly one take per sample, so a second transfer for the same
+   * sample is a retry and abandoning the first is right; and the id has to
+   * travel anyway, so a separate random one would be a second thing to carry and
+   * to get wrong.
+   */
+  private takeAssembling: {
+    from: PeerId;
+    id: string;
+    count: number;
+    pieces: (string | undefined)[];
+    have: number;
+    chars: number;
+  } | null = null;
+
+  /**
+   * ⛔⛔ **TAKE PIECES THAT ARRIVED BEFORE THE PROJECT DID.**
+   *
+   * ⚠ **The `heldOps` problem again, and it is not hypothetical here.** The
+   * sender chunks the project and then the takes, but `state/room.ts` starts
+   * each `receive` without awaiting the last one — so a take piece can reach
+   * this class while `room_adopt_snapshot` is still running, and the sample it
+   * names is not in the project yet. ▶ Held in arrival order and replayed once
+   * the project lands, exactly as operations are.
+   *
+   * ⚠ Bounded by [`takeChars`] rather than by a count of its own: what a peer
+   * can make this machine hold is measured in characters, and one bound over
+   * both the held and the assembled is one bound to keep right.
+   */
+  private readonly heldTakes: { from: PeerId; body: string }[] = [];
+
+  /**
+   * ⛔⛔ **HOW MUCH TAKE AUDIO THIS ROOM HAS PUT IN FRONT OF THIS MACHINE.**
+   *
+   * ⚠ **Running, across every peer, for the life of the room** — see
+   * [`MAX_TAKES_CHARS_PER_ROOM`]. It is never reduced when a transfer completes
+   * or when a peer leaves, because a bound that a peer can clear by leaving and
+   * rejoining is not a bound.
+   */
+  private takeChars = 0;
+
+  /**
+   * ⛔⛔ **WHOSE PROJECT THIS MACHINE IS HOLDING.**
+   *
+   * ⚠ **`awaitingProject` says who owes us one; this says who already gave us
+   * one**, and a take may only come from that peer. ▶ Without it, `snapshot`'s
+   * whole finding comes back under a new verb: in a mesh every member holds a
+   * direct channel to every other, so *"it came from the peer whose id is on
+   * it"* is satisfied by anybody in the room, and any of them could write files
+   * into this producer's takes folder.
+   */
+  private tookProjectFrom: PeerId | null = null;
+
+  /**
    * ⛔ **Whether this machine is still waiting for a project.**
    *
    * ⚠ Set the moment a joiner is admitted by somebody who has one, and cleared
@@ -394,6 +545,12 @@ export class Room {
     // on a joiner, because a joiner sending their own empty template back would
     // replace the host's song with it.
     await this.handOverProject(peer);
+
+    // ⛔⛔ **AND THE TAKES THIS MACHINE RECORDED** — TASK-106D, owner's rule of
+    // 2026-09-07: *recordings travel; bought samples do not*. ⚠ **After the
+    // project, never before**: a take names a sample the far side does not hold
+    // until the snapshot has landed.
+    await this.handOverTakes(peer);
 
     // ⛔⛔ **AND WHICH SAMPLE PACKS THIS MACHINE HOLDS** — TASK-106C, so both
     // producers can see which of their own folders the other also owns.
@@ -540,7 +697,156 @@ export class Room {
     }
     // ⛔ The project is here, so everything that was waiting on it can land.
     this.awaitingProject = null;
+    // ⛔⛔ **AND A TAKE MAY NOW COME FROM THIS PEER, AND ONLY THIS PEER** —
+    // TASK-106D. See [`tookProjectFrom`].
+    this.tookProjectFrom = from;
     await this.replayHeldOperations();
+    await this.replayHeldTakes();
+  }
+
+  /**
+   * ⛔⛔ **AND THE TAKES THIS MACHINE RECORDED** — TASK-106D.
+   *
+   * ⛔⛔ **AFTER THE PROJECT, ALWAYS.** A take names an audio source, and the
+   * far side has no such source until the snapshot has landed — so a take sent
+   * first is a take for a sample that does not exist yet. ▶ The ordering is
+   * asserted by `sends every recorded take after the project, in pieces`, and
+   * the receiver holds pieces that arrive early anyway, because `receive` is not
+   * serialised.
+   *
+   * ⚠ **The bytes are read one take at a time**, so a producer with four long
+   * takes never has all four in memory at once.
+   */
+  private async handOverTakes(peer: PeerId): Promise<void> {
+    const ids = await this.events.provideTakes?.();
+    if (ids === undefined) return;
+    for (const id of ids) {
+      const text = await this.events.provideTakeText?.(id);
+      // ⚠ `null` is this machine changing its mind — the containment check is
+      // re-asked on the read — and it must not stop the takes after it.
+      if (text === undefined || text === null || text === '') continue;
+      const count = Math.max(1, Math.ceil(text.length / TAKE_PIECE_CHARS));
+      for (let index = 0; index < count; index += 1) {
+        const piece = text.slice(index * TAKE_PIECE_CHARS, (index + 1) * TAKE_PIECE_CHARS);
+        await this.sayTo(peer, 'take', `${id}\n${index}\n${count}\n${piece}`);
+      }
+    }
+  }
+
+  /**
+   * ⛔⛔ **PUT A TAKE BACK TOGETHER, AND REFUSE ANYTHING THAT IS NOT ONE.**
+   *
+   * ⛔⛔ **THIS IS THE ONLY PLACE IN THE PRODUCT WHERE A PEER'S BYTES BECOME A
+   * FILE**, so every bound here is a strike and none is a best effort. The page
+   * bounds the *transfer*; `Session::take_in` bounds what the bytes are allowed
+   * to be.
+   */
+  private async takeTakePiece(from: PeerId, body: string): Promise<void> {
+    // ⛔⛔ **ONLY FROM THE PEER WHOSE PROJECT THIS IS.** ⚠ A take names a sample
+    // in the project this machine adopted; a take from anybody else is a peer
+    // writing files into a producer's takes folder for a song they had no part
+    // in. ▶ `Kind::Take` being non-relayable proves only that the envelope came
+    // directly from the peer whose id is on it, and in a mesh that is everybody.
+    if (this.tookProjectFrom === null || this.tookProjectFrom !== from) {
+      // ⚠ Unless the project from that same peer is still on its way, in which
+      // case this is early rather than wrong — see [`heldTakes`].
+      if (this.awaitingProject === from) {
+        this.takeChars += body.length;
+        if (this.takeChars > MAX_TAKES_CHARS_PER_ROOM) {
+          this.strike(from, 'that is more take audio than this room carries');
+          return;
+        }
+        this.heldTakes.push({ from, body });
+        return;
+      }
+      this.strike(from, 'nobody here took a project from you');
+      return;
+    }
+
+    const parts = splitAtMost(body, 4);
+    if (parts === null) {
+      this.strike(from, 'that is not a piece of a take');
+      return;
+    }
+    const [id = '', rawIndex = '', rawCount = '', piece = ''] = parts;
+    const index = Number(rawIndex);
+    const count = Number(rawCount);
+    if (
+      id === '' ||
+      rawIndex === '' ||
+      rawCount === '' ||
+      !Number.isInteger(index) ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > MAX_TAKE_PIECES ||
+      index < 0 ||
+      index >= count
+    ) {
+      this.strike(from, 'that piece of a take does not say where it goes');
+      return;
+    }
+
+    // ⛔⛔ **THE ROOM'S RUNNING TOTAL, COUNTED BEFORE ANYTHING IS KEPT.** ⚠ A
+    // per-transfer ceiling bounds one take; four peers sending takes for hours
+    // is unbounded with every message inside every other bound.
+    this.takeChars += piece.length;
+    if (this.takeChars > MAX_TAKES_CHARS_PER_ROOM) {
+      this.strike(from, 'that is more take audio than this room carries');
+      this.takeAssembling = null;
+      return;
+    }
+
+    // ⚠ A different sample, or a different sender, abandons whatever was in
+    // flight: an interrupted transfer is not one to keep half of.
+    if (
+      this.takeAssembling === null ||
+      this.takeAssembling.id !== id ||
+      this.takeAssembling.from !== from
+    ) {
+      this.takeAssembling = {
+        from,
+        id,
+        count,
+        pieces: new Array<string | undefined>(count).fill(undefined),
+        have: 0,
+        chars: 0,
+      };
+    }
+    const held = this.takeAssembling;
+    if (held.count !== count) {
+      this.strike(from, 'that take changed its own length');
+      this.takeAssembling = null;
+      return;
+    }
+    // ⛔ A repeated index REPLACES, and its old size comes off this transfer's
+    // total first — the room's running total above is deliberately not refunded,
+    // because that is what a peer sending one index for ever would be relying on.
+    const before = held.pieces[index];
+    held.chars -= before?.length ?? 0;
+    if (before === undefined) held.have += 1;
+    held.pieces[index] = piece;
+    held.chars += piece.length;
+    if (held.chars > MAX_TAKE_CHARS) {
+      this.strike(from, 'that take is larger than this room carries');
+      this.takeAssembling = null;
+      return;
+    }
+    if (held.have < held.count) return;
+
+    this.takeAssembling = null;
+    const refused = await this.events.onTake?.(from, id, held.pieces.join(''));
+    if (typeof refused === 'string') this.strike(from, refused);
+  }
+
+  /** ⛔ Every take piece that arrived while the project was still on its way. */
+  private async replayHeldTakes(): Promise<void> {
+    const waiting = this.heldTakes.splice(0, this.heldTakes.length);
+    for (const { from, body } of waiting) {
+      // ⚠ Their length was counted when they were held; counting it again on
+      // the replay would charge a peer twice for the same bytes.
+      this.takeChars -= body.length;
+      await this.takeTakePiece(from, body);
+    }
   }
 
   /**
@@ -553,6 +859,10 @@ export class Room {
   private async abandonProject(): Promise<void> {
     this.assembling = null;
     this.awaitingProject = null;
+    // ⛔⛔ **AND THE TAKES HELD FOR IT.** ⚠ They name samples in a project that
+    // is not coming, so replaying them would be a refusal each and three strikes
+    // for a peer whose only mistake was a transfer this machine gave up on.
+    this.heldTakes.splice(0, this.heldTakes.length);
     // ▶ What was held was held for a project that is not coming. Replaying it
     // is honest: each operation is judged on its own, and one naming a track
     // this machine does not have is refused as it should be.
@@ -764,6 +1074,10 @@ export class Room {
         break;
       }
 
+      case 'take':
+        await this.takeTakePiece(envelope.from, envelope.body);
+        break;
+
       case 'cursor': {
         // ⚠ **Two finite numbers in 0..1, or nothing happens.** This body
         // came from a peer, and `Number('')` is 0 — so a malformed cursor
@@ -775,6 +1089,21 @@ export class Room {
         if (rawX === '' || rawY === '' || !Number.isFinite(x) || !Number.isFinite(y)) break;
         if (x < 0 || x > 1 || y < 0 || y > 1) break;
         this.events.onCursor?.(envelope.from, x, y);
+        break;
+      }
+
+      default: {
+        // ⛔⛔ **A KIND ADDED TO `RelayKind` AND FORGOTTEN HERE IS A COMPILE
+        // ERROR NOW.** ▶ This switch's own comment said *"every arm is
+        // reachable; there is no default"*, which was true and was not a
+        // guarantee: there is no `switch-exhaustiveness-check` in
+        // `eslint.config.js`, so a new verb compiled fine and was handled by
+        // nobody — a whole feature that sends and is never received, which is
+        // this project's most-recorded defect wearing a protocol's clothes.
+        // ⚠ The `never` binding is the TypeScript half of `relay.rs`'s exhaustive
+        // `match`, and it costs nothing at runtime.
+        const unreachable: never = envelope.kind;
+        void unreachable;
         break;
       }
     }
@@ -882,6 +1211,16 @@ export class Room {
     // though it were still in the room.
     if (this.assembling?.from === peer) this.assembling = null;
     if (this.awaitingProject === peer) this.awaitingProject = null;
+    // ⛔⛔ **AND THE TAKE HALF, FOR THE SAME REASON** — 300 of 336 pieces of a
+    // project stayed pinned for the life of the session when this was missing on
+    // the snapshot side. ⚠ `takeChars` is deliberately NOT reduced: a peer that
+    // left and rejoined would otherwise get a fresh allowance, which is exactly
+    // what a peer trying to exceed the room's ceiling would do.
+    if (this.takeAssembling?.from === peer) this.takeAssembling = null;
+    if (this.tookProjectFrom === peer) this.tookProjectFrom = null;
+    for (let at = this.heldTakes.length - 1; at >= 0; at -= 1) {
+      if (this.heldTakes[at]?.from === peer) this.heldTakes.splice(at, 1);
+    }
     for (let at = this.heldOps.length - 1; at >= 0; at -= 1) {
       if (this.heldOps[at]?.from === peer) this.heldOps.splice(at, 1);
     }

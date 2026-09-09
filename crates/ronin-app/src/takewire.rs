@@ -26,6 +26,18 @@
 /// another way rather than watch a room stall.
 pub const MAX_TAKE_BYTES: usize = 32 * 1024 * 1024;
 
+/// ⛔⛔ **THE LONGEST TEXT THAT COULD BE A TAKE**, derived from
+/// [`MAX_TAKE_BYTES`] and the encoding rather than chosen beside it.
+///
+/// ⚠ **It exists so the bound is reached before an allocator is.** ▶ The
+/// project's own rule for untrusted input: *length-prefix and bounds-check
+/// before the length reaches an allocator*. [`decode`] sizes a `Vec` from the
+/// text's length, and that length is a number a peer chose.
+///
+/// ⛔ `src/lib/room/relay.ts` mirrors this — see `MAX_TAKE_CHARS` there, and
+/// `bounds a take at exactly what the crate bounds it at`, which reads this file.
+pub const MAX_TAKE_CHARS: usize = MAX_TAKE_BYTES.div_ceil(3) * 4;
+
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /// Encodes bytes for the wire.
@@ -65,6 +77,14 @@ pub fn encode(bytes: &[u8]) -> String {
 #[must_use]
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let raw = text.as_bytes();
+    // ⛔⛔ **BEFORE THE `with_capacity` BELOW, NOT AFTER IT.** ⚠ The length is a
+    // number a peer chose, and an untrusted length reaching an allocator is an
+    // *abort* no handler can catch — the rule this project keeps for every
+    // stranger's bytes. ▶ `Session::take_in` bounds the decoded size as well;
+    // this one is here so no caller can be the one that forgot.
+    if raw.len() > MAX_TAKE_CHARS {
+        return None;
+    }
     if !raw.len().is_multiple_of(4) {
         return None;
     }
@@ -106,6 +126,87 @@ pub fn decode(text: &str) -> Option<Vec<u8>> {
         out.extend_from_slice(&triple[1..=bytes]);
     }
     Some(out)
+}
+
+/// ⛔ **How much of a peer's name for a take may reach a filename.**
+///
+/// ⚠ **Short on purpose.** The whole path has to stay inside the operating
+/// system's limit once the takes folder, a hyphenated UUID and `.wav` are added,
+/// and a name is a label for a producer scrolling their Takes folder rather than
+/// a record of anything — the record is the project.
+pub const MAX_TAKE_NAME_CHARS: usize = 48;
+
+/// ⛔⛔ **WHAT A TAKE FROM A PEER IS CALLED ON THIS DISK.**
+///
+/// ⛔⛔ **THE PEER NAMES THE SOUND; THIS MACHINE NAMES THE FILE.** ▶ `name` is
+/// `AudioSource::name` out of a snapshot a stranger sent, so it is attacker
+/// text, and `id` is an [`AudioSourceId`] this machine already parsed — a
+/// hyphenated UUID, which is hex and hyphens and nothing else. The id is what
+/// makes the result unique and what makes it *land where it is meant to*; the
+/// name is decoration, and it is decoration that gets scrubbed.
+///
+/// ⚠ **The obvious design writes `takes_dir.join(peer_supplied_name)` and is a
+/// write-anywhere primitive.** Eight shapes have to be answered and every one of
+/// them is a real Windows or POSIX behaviour rather than a hypothetical:
+///
+/// | shape | what it would do | what happens here |
+/// |---|---|---|
+/// | `../../.ssh/authorized_keys` | escapes the folder | `.` and both separators are not in the kept set |
+/// | `C:\Windows\System32\x` | absolute, ignores the join | the drive letter's `:` is dropped, and the id is appended anyway |
+/// | `\host\share\x` | a UNC path has **no colon**, which is how a previous check in this tree was fooled | separators are dropped, so there is no prefix left to be one |
+/// | `CON`, `NUL`, `LPT1` | opens a *device*, not a file — even with an extension | refused as a stem, and the id follows it regardless |
+/// | `take.` / `take ` | Windows silently strips trailing dots and spaces, so two names become one | trimmed before use |
+/// | `` (empty), `...` | no stem at all | falls back to `take` |
+/// | a 4 000-character name | blows the path limit | [`MAX_TAKE_NAME_CHARS`] |
+/// | a name that is an existing take | overwrites somebody's recording | the id makes it unique, and the writer uses `create_new` as well |
+///
+/// ⛔ **Kept, rather than denied.** A denylist of separators is a list somebody
+/// has to keep complete; this keeps letters, digits, space, hyphen and
+/// underscore and drops everything else, so a shape nobody thought of is
+/// dropped by default.
+#[must_use]
+pub fn file_name(name: &str, id: ronin_project::AudioSourceId) -> String {
+    let kept: String = name
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, ' ' | '-' | '_') {
+                character
+            } else {
+                // ⚠ Replaced rather than removed, so `a/b` cannot become `ab`
+                // and read as a name the producer never gave anything.
+                ' '
+            }
+        })
+        .take(MAX_TAKE_NAME_CHARS)
+        .collect();
+    // ⚠ Trailing dots and spaces come off *after* the scrub, because the scrub
+    // can produce them: `take.` becomes `take ` here before this runs.
+    let stem = kept.trim().trim_end_matches(['.', ' ']).trim();
+    let stem = if stem.is_empty() || is_device_name(stem) {
+        "take"
+    } else {
+        stem
+    };
+    format!("{stem}-{id}.wav")
+}
+
+/// ⛔ **Windows opens these as devices, not as files, with or without an
+/// extension.** ⚠ Case-insensitive, and `COM1`–`COM9`/`LPT1`–`LPT9` as well as
+/// the four bare ones. ▶ It is checked on every platform: a project written on
+/// Windows is opened on Linux and back again, and a file called `AUX.wav` that
+/// only exists on one of them is a project that stops opening when it moves.
+fn is_device_name(stem: &str) -> bool {
+    const BARE: [&str; 4] = ["con", "prn", "aux", "nul"];
+    let lower = stem.to_ascii_lowercase();
+    if BARE.contains(&lower.as_str()) {
+        return true;
+    }
+    let numbered = |prefix: &str| {
+        lower
+            .strip_prefix(prefix)
+            .is_some_and(|rest| matches!(rest, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"))
+    };
+    numbered("com") || numbered("lpt")
 }
 
 #[cfg(test)]
@@ -161,6 +262,121 @@ mod tests {
         ] {
             assert_eq!(decode(bad), None, "⛔ `{bad}` was accepted");
         }
+    }
+
+    /// ⛔⛔ **NOTHING A PEER CALLS A TAKE CAN NAME A FILE OUTSIDE THE FOLDER.**
+    ///
+    /// ⚠ **The assertion is on the JOINED PATH, not on the string.** A test that
+    /// checked the name for a `..` would be a test of the denylist somebody
+    /// wrote; this asks the operating system's own path type where the file
+    /// would actually land, which is the question that matters.
+    ///
+    /// ▶ **Watch it go red**: return `format!("{name}.wav")` from
+    /// [`file_name`] — every row below escapes, and the parent assertion fails
+    /// on the first one.
+    #[test]
+    fn nothing_a_peer_calls_a_take_escapes_the_takes_folder() {
+        let id = ronin_project::AudioSourceId::new();
+        let dir = std::path::Path::new("/takes");
+        for hostile in [
+            "../../.ssh/authorized_keys",
+            r"..\..\Startup\evil",
+            "/etc/passwd",
+            r"C:\Windows\System32\drivers\etc\hosts",
+            // ⛔⛔ A UNC prefix has NO COLON, which is how a check in this tree
+            // was fooled once already — see `Need::of`.
+            r"\attacker\share\payload",
+            "//attacker/share/payload",
+            "take\u{0}.wav",
+            "take\nsecond line",
+            "",
+            "...",
+            "   ",
+            &"n".repeat(4_000),
+        ] {
+            let made = file_name(hostile, id);
+            let landed = dir.join(&made);
+            assert_eq!(
+                landed.parent(),
+                Some(dir),
+                "⛔⛔ `{hostile}` named a file outside the takes folder: {made}"
+            );
+            assert!(
+                made.ends_with(&format!("-{id}.wav")),
+                "⛔ `{hostile}` produced `{made}`, which does not carry the id \
+                 that makes it unique"
+            );
+            assert!(
+                made.len() < 160,
+                "⛔ `{hostile}` produced a {} character name",
+                made.len()
+            );
+        }
+    }
+
+    /// ⛔ **A Windows device name is not a file, and `CON.wav` opens the
+    /// console.** ⚠ Checked on every platform: the project moves between them.
+    #[test]
+    fn a_reserved_device_name_is_not_used_as_a_stem() {
+        let id = ronin_project::AudioSourceId::new();
+        for reserved in ["CON", "con", "PRN", "aux", "NUL", "com1", "LPT9"] {
+            let made = file_name(reserved, id);
+            assert_eq!(
+                made,
+                format!("take-{id}.wav"),
+                "⛔ `{reserved}` was kept as a filename stem"
+            );
+        }
+        // ⚠ And the near misses are NOT reserved — a gate that refused these too
+        // would be renaming ordinary takes for no reason.
+        for fine in ["console", "com0", "com10", "lpt", "nula"] {
+            assert!(
+                file_name(fine, id).starts_with(fine),
+                "⛔ `{fine}` is not a device name and was renamed anyway"
+            );
+        }
+    }
+
+    /// ⛔ **Windows silently strips a trailing dot or space**, so `take.` and
+    /// `take` are one file — and two different takes would fight over it.
+    #[test]
+    fn a_trailing_dot_or_space_comes_off_here_rather_than_in_the_filesystem() {
+        let id = ronin_project::AudioSourceId::new();
+        for awkward in ["Vocal take 3.", "Vocal take 3 ", "Vocal take 3. . ."] {
+            assert_eq!(
+                file_name(awkward, id),
+                format!("Vocal take 3-{id}.wav"),
+                "⛔ `{awkward}` kept a trailing dot or space"
+            );
+        }
+    }
+
+    /// ⛔⛔ **A TEXT LONGER THAN ANY TAKE IS REFUSED BEFORE IT IS SIZED.**
+    ///
+    /// ⚠ **The length is the attack, not the content.** `decode` sizes a `Vec`
+    /// from it, and every character of the input below is a perfectly valid one
+    /// — there is nothing else about it to refuse. ▶ Watch it go red: delete the
+    /// `raw.len() > MAX_TAKE_CHARS` check and this decodes 24 MiB of zeroes.
+    #[test]
+    fn a_text_longer_than_any_take_is_refused_before_it_is_sized() {
+        let past = "A".repeat(MAX_TAKE_CHARS + 4);
+        assert_eq!(
+            decode(&past),
+            None,
+            "⛔⛔ a peer's length reached an allocator"
+        );
+        // ⚠ **And the bound is reachable rather than theoretical.** A text of
+        // exactly [`MAX_TAKE_CHARS`] still decodes, so this is not a check that
+        // refuses everything. ▶ It comes back one byte over [`MAX_TAKE_BYTES`]
+        // because the ceiling is a whole number of four-character groups and an
+        // unpadded one carries three bytes; that last byte is refused by
+        // `Session::take_in`, which is where the *decoded* size is bounded.
+        let inside = "A".repeat(MAX_TAKE_CHARS);
+        let decoded = decode(&inside).map(|bytes| bytes.len());
+        assert!(
+            decoded.is_some_and(|len| len >= MAX_TAKE_BYTES),
+            "⛔ a take at exactly the bound was refused: {decoded:?}"
+        );
     }
 
     /// ⚠ Padding in the middle of a transfer is refused too.

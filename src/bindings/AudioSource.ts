@@ -75,8 +75,28 @@ need: Need | null,
  * nothing here pretends it is — a modified client could open its own
  * channel anyway.
  *
- * ⛔ **An arriving source is never trusted with this.** `Session::adopt`
- * clears it, so a peer cannot make this machine re-send their file onward
- * as though it were ours.
+ * ⛔⛔ **AN ARRIVING SOURCE IS NEVER TRUSTED WITH THIS, AND
+ * [`Self::shared`] IS WHERE THAT HAPPENS.**
+ *
+ * ⚠ **It used to be a comment naming `Session::adopt`, and that code did
+ * not exist.** ▶ Found by the TASK-106D scout: thirty sites touched this
+ * field and not one cleared it on an inbound path, so a peer's `recorded`
+ * marker survived the wire in both directions and this machine would have
+ * offered to re-send their file as though it were ours. A doc comment
+ * describing an intention is the *declared number* failure mode applied to
+ * a security property.
+ *
+ * ⛔ `shared()` clears it, and `shared()` is on **both** doors — the
+ * snapshot out (`Session::snapshot`), the operation out (`Sync::publish`)
+ * and the snapshot in (`Session::adopt_snapshot`). Each machine therefore
+ * vouches only for what it recorded itself.
+ *
+ * ⚠ **Opening a `.ronin` somebody emailed you does NOT clear it**, and
+ * that is deliberate rather than forgotten: clearing it there would also
+ * clear it on the producer's own saved project, so their own takes would
+ * stop travelling after a reopen. What makes the emailed case safe is the
+ * second half of the rule — `Session::takes_to_send` sends a file only when
+ * it is inside **this** machine's takes folder, which somebody else's
+ * absolute paths are not.
  */
 recorded: boolean, };
