@@ -266,6 +266,30 @@
 }
 
 /* ── Credits ───────────────────────────────────────────────────────────────*/
+
+/*
+ * ⛔ § F-30's six categories, each under its own heading.
+ *
+ * ⚠ Before this the panel was one flat list of 926 rows, and three of the six
+ * required categories — the plug-in SDK, the codecs, the icon set — were in it
+ * without being *visible* as categories. A reader could not tell they were
+ * represented, which on the page that is the evidence behind "100 % free
+ * forever" is the same as their not being there.
+ */
+.ronin-credits-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+}
+
+.ronin-credits-group-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
 .ronin-credits {
   margin: 0;
   padding: 0;
@@ -285,6 +309,25 @@
   min-width: 0;
   overflow: hidden;
   color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * ⛔ The author, which § F-30 asks for by name — *"every third-party
+ * component, its licence and its author"* — and which this panel did not show
+ * at all until TASK-122.
+ *
+ * ⚠ It is empty for every npm package, because `package-lock.json` carries no
+ * author field and the alternatives are a platform-dependent `node_modules`
+ * read or a network call. An empty cell is the honest rendering of "the graph
+ * does not say"; the column still holds its width so the rows stay aligned.
+ */
+.ronin-credit-authors {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

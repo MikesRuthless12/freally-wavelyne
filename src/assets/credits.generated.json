@@ -1,14 +1,13 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 926,
+    "total": 927,
     "byLicence": {
-      "LicenseRef-AllRightsReserved": 2,
+      "MIT": 705,
+      "Apache-2.0": 101,
+      "BSD-3-Clause": 10,
       "0BSD": 1,
       "Unlicense": 12,
-      "BSD-3-Clause": 10,
-      "Apache-2.0": 101,
-      "MIT": 704,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
@@ -22,33 +21,86 @@
       "MIT-0": 1,
       "Python-2.0": 1,
       "CC-BY-4.0": 1,
-      "BlueOak-1.0.0": 1
+      "BlueOak-1.0.0": 1,
+      "LicenseRef-AllRightsReserved": 2
     }
   },
   "entries": [
     {
-      "kind": "asset",
-      "name": "Freally Ronin application mark",
-      "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "kind": "sdk",
+      "name": "com-scrape-types",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
       "authors": [
-        "Mike Weaver, trading as Havoc Software"
+        "Micah Johnston <micahrjohnston@gmail.com>"
       ],
-      "url": "scripts/generate-icon.mjs",
-      "note": "Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed."
+      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
-      "kind": "asset",
-      "name": "Freally Ronin splash artwork",
-      "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "kind": "sdk",
+      "name": "VST 3 Plug-In SDK",
+      "version": "3.8.0",
+      "licence": "MIT",
+      "taken": "MIT",
       "authors": [
-        "Mike Weaver, trading as Havoc Software"
+        "Steinberg Media Technologies GmbH"
       ],
-      "url": "images/FreallyRoninSplashScreenLogo.png",
-      "note": "Owner-supplied. See ATTRIBUTION.md for provenance and rights."
+      "url": "docs/legal/vst3-sdk.md",
+      "note": "Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Ronin ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md."
+    },
+    {
+      "kind": "sdk",
+      "name": "vst3",
+      "version": "0.3.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Micah Johnston <micahrjohnston@gmail.com>"
+      ],
+      "url": "https://github.com/coupler-rs/vst3-rs"
+    },
+    {
+      "kind": "codec",
+      "name": "flacenc",
+      "version": "0.5.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Yotaro Kubo <yotaro@ieee.org>"
+      ],
+      "url": "https://github.com/yotarok/flacenc-rs/"
+    },
+    {
+      "kind": "codec",
+      "name": "opus-pure",
+      "version": "0.2.1",
+      "licence": "BSD-3-Clause",
+      "taken": "BSD-3-Clause",
+      "authors": [],
+      "url": "https://github.com/stephenberry/opus-pure"
+    },
+    {
+      "kind": "codec",
+      "name": "rusty_mp3",
+      "version": "0.7.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
+    },
+    {
+      "kind": "codec",
+      "name": "rusty_vorbis",
+      "version": "0.1.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
     },
     {
       "kind": "crate",
@@ -706,17 +758,6 @@
         "Robbert van der Helm <mail@robbertvanderhelm.nl"
       ],
       "url": "https://github.com/micahrj/clap-sys"
-    },
-    {
-      "kind": "crate",
-      "name": "com-scrape-types",
-      "version": "0.1.1",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "Micah Johnston <micahrjohnston@gmail.com>"
-      ],
-      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
       "kind": "crate",
@@ -1476,17 +1517,6 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/rust-lang/cc-rs"
-    },
-    {
-      "kind": "crate",
-      "name": "flacenc",
-      "version": "0.5.1",
-      "licence": "Apache-2.0",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Yotaro Kubo <yotaro@ieee.org>"
-      ],
-      "url": "https://github.com/yotarok/flacenc-rs/"
     },
     {
       "kind": "crate",
@@ -3013,15 +3043,6 @@
     },
     {
       "kind": "crate",
-      "name": "opus-pure",
-      "version": "0.2.1",
-      "licence": "BSD-3-Clause",
-      "taken": "BSD-3-Clause",
-      "authors": [],
-      "url": "https://github.com/stephenberry/opus-pure"
-    },
-    {
-      "kind": "crate",
       "name": "ordered-stream",
       "version": "0.2.0",
       "licence": "MIT OR Apache-2.0",
@@ -3602,28 +3623,6 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/rustversion"
-    },
-    {
-      "kind": "crate",
-      "name": "rusty_mp3",
-      "version": "0.7.0",
-      "licence": "Apache-2.0",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Mata Network <https://www.mata.network>"
-      ],
-      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
-    },
-    {
-      "kind": "crate",
-      "name": "rusty_vorbis",
-      "version": "0.1.1",
-      "licence": "Apache-2.0",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Mata Network <https://www.mata.network>"
-      ],
-      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
     },
     {
       "kind": "crate",
@@ -4918,17 +4917,6 @@
     },
     {
       "kind": "crate",
-      "name": "vst3",
-      "version": "0.3.0",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "Micah Johnston <micahrjohnston@gmail.com>"
-      ],
-      "url": "https://github.com/coupler-rs/vst3-rs"
-    },
-    {
-      "kind": "crate",
       "name": "vswhom",
       "version": "0.1.0",
       "licence": "MIT",
@@ -6059,6 +6047,15 @@
         "turbocooler <turbocooler@cocaine.ninja>"
       ],
       "url": "https://github.com/z-galaxy/zbus/"
+    },
+    {
+      "kind": "iconset",
+      "name": "lucide-react",
+      "version": "1.34.0",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [],
+      "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.34.0.tgz"
     },
     {
       "kind": "npm",
@@ -8877,15 +8874,6 @@
     },
     {
       "kind": "npm",
-      "name": "lucide-react",
-      "version": "1.34.0",
-      "licence": "ISC",
-      "taken": "ISC",
-      "authors": [],
-      "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.34.0.tgz"
-    },
-    {
-      "kind": "npm",
       "name": "lz-string",
       "version": "1.5.0",
       "licence": "MIT",
@@ -9785,6 +9773,30 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/zustand/-/zustand-5.0.15.tgz"
+    },
+    {
+      "kind": "asset",
+      "name": "Freally Ronin application mark",
+      "version": "1",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver, trading as Havoc Software"
+      ],
+      "url": "scripts/generate-icon.mjs",
+      "note": "Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed."
+    },
+    {
+      "kind": "asset",
+      "name": "Freally Ronin splash artwork",
+      "version": "1",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver, trading as Havoc Software"
+      ],
+      "url": "images/FreallyRoninSplashScreenLogo.png",
+      "note": "Owner-supplied. See ATTRIBUTION.md for provenance and rights."
     }
   ]
 }

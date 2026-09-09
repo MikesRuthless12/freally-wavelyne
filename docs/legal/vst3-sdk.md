@@ -189,14 +189,35 @@ which are hand-maintained lists that can drift:
 
 | Where | What it carries |
 |---|---|
-| `THIRD-PARTY-NOTICES.md` | ⛔ **Generated from the build.** `vst3`, `com-scrape-types` and their MIT/Apache-2.0 text land there because they are in the graph — not because somebody remembered |
-| `src/assets/credits.generated.json` | The same set, as the About box reads it |
+| `THIRD-PARTY-NOTICES.md` | ⛔ **Generated from the build.** The SDK is its own row under *Plug-in SDKs*, with the notice below the table, beside `vst3` and `com-scrape-types` — which land there because they are in the graph, not because somebody remembered |
+| `src/assets/credits.generated.json` | The same three rows, as Settings → Credits reads them; the notice is the SDK row's `note` |
 | `ATTRIBUTION.md` | The human-readable intent, and the pointer to this file |
+
+### ⛔⛔ CORRECTED 2026-09-09 — this section described something that was not there
+
+**Until TASK-122, neither generated file contained the word *Steinberg* at all,**
+and neither named the SDK. What the graph carries is the *binding crate*, so
+what landed was `vst3 0.3.0 | MIT OR Apache-2.0` — an identifier in a table,
+with no holder and no notice anywhere near it. ⚠ The row above also claimed the
+crates' *"MIT/Apache-2.0 text"* landed there; it did not and does not. Both
+files are identifier tables, not licence texts.
+
+▶ The fix was to stop relying on the graph for something the graph does not
+know. `scripts/check-licences.mjs` now carries the SDK as an explicit entry —
+name, MIT, `Steinberg Media Technologies GmbH` as the author, and the copyright
+line verbatim in its note — and re-labels `vst3` and `com-scrape-types` into the
+same `sdk` category, which § F-30 requires to exist. ⛔ It is a **generated**
+entry in a generator, not a hand-edit of a generated file: the drift gate
+(`node scripts/check-licences.mjs --check`) still owns both outputs, and
+`src/components/settings/credits.categories.test.ts` fails if the SDK row, its
+licence or its author goes missing.
 
 ⚠ **Ronin ships no Steinberg source**, so the "substantial portions" clause bites
 through the binding crate rather than directly. `vst3` 0.3.0 carries Steinberg's
 notice in its own generated source; reproducing that crate's notices reproduces
-Steinberg's. Recorded here so the reasoning survives the next audit.
+Steinberg's. Recorded here so the reasoning survives the next audit. ⚠ The
+notice is now reproduced directly as well, which does not depend on that
+argument holding.
 
 ---
 

@@ -13,9 +13,32 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**926 components** — 0BSD: 1 · Apache-2.0: 101 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 10 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 704 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
+**567 components ship inside Freally Ronin.** A further 360 are build
+tooling — marked *(build only)* below — and never reach the installed
+application. 927 in total.
 
-## Rust crates (550)
+0BSD: 1 · Apache-2.0: 101 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 10 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 705 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
+
+## Plug-in SDKs (3)
+
+| Component | Version | Licence |
+|---|---|---|
+| com-scrape-types | 0.1.1 | MIT OR Apache-2.0 |
+| VST 3 Plug-In SDK | 3.8.0 | MIT |
+| vst3 | 0.3.0 | MIT OR Apache-2.0 |
+
+- **VST 3 Plug-In SDK** — Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Ronin ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.
+
+## Audio codecs (4)
+
+| Component | Version | Licence |
+|---|---|---|
+| flacenc | 0.5.1 | Apache-2.0 |
+| opus-pure | 0.2.1 | BSD-3-Clause |
+| rusty_mp3 | 0.7.0 | Apache-2.0 |
+| rusty_vorbis | 0.1.1 | Apache-2.0 |
+
+## Rust crates (544)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -78,7 +101,6 @@ Ronin's licence restricts any right you have under theirs.
 | clack-host | 0.1.1 | MIT OR Apache-2.0 |
 | clang-sys | 1.9.1 | Apache-2.0 |
 | clap-sys | 0.5.0 | MIT/Apache-2.0 |
-| com-scrape-types | 0.1.1 | MIT OR Apache-2.0 |
 | combine | 4.6.7 | MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT |
 | cookie | 0.18.2 | MIT OR Apache-2.0 |
@@ -145,7 +167,6 @@ Ronin's licence restricts any right you have under theirs.
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
 | field-offset | 0.3.6 | MIT OR Apache-2.0 |
 | find-msvc-tools | 0.1.11 | MIT OR Apache-2.0 |
-| flacenc | 0.5.1 | Apache-2.0 |
 | flate2 | 1.1.9 | MIT OR Apache-2.0 |
 | fnv | 1.0.7 | Apache-2.0 / MIT |
 | foldhash | 0.2.0 | Zlib |
@@ -288,7 +309,6 @@ Ronin's licence restricts any right you have under theirs.
 | oboe-sys | 0.6.1 | Apache-2.0 |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 |
 | option-ext | 0.2.0 | MPL-2.0 |
-| opus-pure | 0.2.1 | BSD-3-Clause |
 | ordered-stream | 0.2.0 | MIT OR Apache-2.0 |
 | pango | 0.18.3 | MIT |
 | pango-sys | 0.18.0 | MIT |
@@ -342,8 +362,6 @@ Ronin's licence restricts any right you have under theirs.
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | rustversion | 1.0.23 | MIT OR Apache-2.0 |
-| rusty_mp3 | 0.7.0 | Apache-2.0 |
-| rusty_vorbis | 0.1.1 | Apache-2.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
 | schemars | 0.8.22 | MIT |
 | schemars | 0.9.0 | MIT |
@@ -460,7 +478,6 @@ Ronin's licence restricts any right you have under theirs.
 | uuid | 1.25.0 | Apache-2.0 OR MIT |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
 | version-compare | 0.2.1 | MIT |
-| vst3 | 0.3.0 | MIT OR Apache-2.0 |
 | vswhom | 0.1.0 | MIT |
 | vswhom-sys | 0.1.3 | MIT |
 | walkdir | 2.5.0 | Unlicense/MIT |
@@ -570,7 +587,13 @@ Ronin's licence restricts any right you have under theirs.
 | zvariant_derive | 5.15.0 | MIT |
 | zvariant_utils | 4.2.0 | MIT |
 
-## npm packages (374)
+## Icon sets (1)
+
+| Component | Version | Licence |
+|---|---|---|
+| lucide-react | 1.34.0 | ISC |
+
+## npm packages (373)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -856,7 +879,6 @@ Ronin's licence restricts any right you have under theirs.
 | loupe *(build only)* | 3.2.1 | MIT |
 | lru-cache *(build only)* | 10.4.3 | ISC |
 | lru-cache *(build only)* | 5.1.1 | ISC |
-| lucide-react | 1.34.0 | ISC |
 | lz-string *(build only)* | 1.5.0 | MIT |
 | magic-string *(build only)* | 0.30.21 | MIT |
 | min-indent *(build only)* | 1.0.1 | MIT |
@@ -955,3 +977,6 @@ Ronin's licence restricts any right you have under theirs.
 |---|---|---|
 | Freally Ronin application mark | 1 | LicenseRef-AllRightsReserved |
 | Freally Ronin splash artwork | 1 | LicenseRef-AllRightsReserved |
+
+- **Freally Ronin application mark** — Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.
+- **Freally Ronin splash artwork** — Owner-supplied. See ATTRIBUTION.md for provenance and rights.

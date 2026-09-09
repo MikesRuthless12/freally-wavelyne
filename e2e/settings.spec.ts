@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -254,6 +256,39 @@ test.describe('the Settings modal', () => {
     // the real dependency graph, so the count is a real number.
     await expect(page.getByTestId('credits-count')).toBeVisible();
     await expect(page.getByTestId('credits-list').locator('li').first()).toBeVisible();
+
+    // ⛔⛔ **THE HEADLINE COUNTS WHAT SHIPS.** It said "926 components" while 360
+    // of them were Babel, ESLint and Playwright — tooling that is not in the
+    // installed application at all. The expected number is computed here from
+    // the same file the page reads, so this asserts the *rendering*, not a
+    // constant somebody typed twice.
+    // ⚠ `import.meta.url`, not `__dirname` — the spec runs as an ES module.
+    const generated = JSON.parse(
+      readFileSync(new URL('../src/assets/credits.generated.json', import.meta.url), 'utf8'),
+    ) as { entries: Array<{ name: string; dev?: boolean }> };
+    const shipped = generated.entries.filter((entry) => entry.dev !== true).length;
+    const buildOnly = generated.entries.length - shipped;
+    expect(buildOnly).toBeGreaterThan(0); // otherwise the next line proves nothing
+    await expect(page.getByTestId('credits-count')).toContainText(String(shipped));
+    await expect(page.getByTestId('credits-build-only')).toContainText(String(buildOnly));
+
+    // ⛔ § F-30's six categories are visible AS categories. Three of them — the
+    // plug-in SDK, the codecs, the icon set — were in the list without a reader
+    // being able to tell, which is the same as their not being there.
+    for (const kind of ['sdk', 'codec', 'crate', 'iconset', 'npm', 'asset']) {
+      await expect(page.getByTestId(`credits-group-${kind}`)).toBeVisible();
+    }
+
+    // ⛔ The author, which § F-30 asks for and the panel never rendered. The SDK
+    // row is the one that matters: `docs/legal/vst3-sdk.md` § 5 claims this file
+    // discharges the notice, and until TASK-122 the holder was named nowhere in
+    // it.
+    await expect(
+      page
+        .getByTestId('credits-group-sdk')
+        .locator('li', { hasText: 'VST 3 Plug-In SDK' })
+        .locator('.ronin-credit-authors'),
+    ).toHaveText('Steinberg Media Technologies GmbH');
   });
 
   test('tells the truth in About', async ({ page }) => {

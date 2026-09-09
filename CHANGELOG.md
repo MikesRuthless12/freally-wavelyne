@@ -15,6 +15,30 @@ verified but not published.
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Changed — the credits page stopped overstating what ships
+
+⛔⛔ **It said "926 components". 360 of those were build tools that are not in
+Ronin at all** — the compilers and test runners the project is built with, which
+never reach your machine. Settings → Credits now says the two numbers plainly:
+**567 components ship inside Freally Ronin**, and a further 360 only ever ran on
+the machine that built it. This is the page that exists so you can check the
+"100 % free forever, no AI" claim for yourself, so a number that flattered us
+was the worst thing it could carry.
+
+▸ **The list is grouped, and you can see what each thing is.** Plug-in SDKs,
+audio codecs, Rust crates, icon sets, npm packages, and the artwork Ronin's owner
+drew — six headings, because "which of these is the codec?" was not answerable
+from a flat list of nine hundred rows.
+
+▸ **Every component that names an author now shows one**, which is what the
+promise of a credits page actually means. ⚠ npm packages do not name theirs
+anywhere Ronin can read without asking a server, and Ronin does not ask servers,
+so those rows show no author rather than a guess.
+
+▸ **The VST 3 Plug-In SDK is listed, with its copyright notice** — it is not in
+any lockfile, so nothing had ever put it there, and the licence asks for exactly
+that one thing.
+
 ### Added — your sample packs stay yours
 
 ⛔⛔ **Ronin is not a way to move sample packs between computers, and it now

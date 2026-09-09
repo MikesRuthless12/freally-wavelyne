@@ -234,6 +234,76 @@ function evaluateNode(expression) {
   return { ok: false, reason: `"${leaf}" is not on the allowlist` };
 }
 
+// ── § F-30's six categories ─────────────────────────────────────────────────
+
+/**
+ * ⛔ **The six categories § F-30 requires, declared once and used everywhere.**
+ *
+ * *"Never omit a category — Rust crates, npm packages, the VST3 SDK, codecs,
+ * icon sets, and the owner-supplied artwork all appear."* Until this list
+ * existed the graph carried exactly **three** kinds — `crate`, `npm`, `asset` —
+ * so three of the six were present only as indistinguishable rows in a
+ * 926-line list, and the credits page never rendered `kind` at all. The
+ * requirement was unmet in a way nothing could see: the components *were*
+ * there, and no reader could tell.
+ *
+ * ⛔ **The notices tables are built from this list**, not from a literal
+ * `['crate', 'npm', 'asset']` written beside it. That literal was the trap — a
+ * new kind that nobody thought to add to it would have dropped every entry
+ * carrying it out of `THIRD-PARTY-NOTICES.md` in silence, with every gate
+ * green. The coverage guard below refuses to write when the grouped rows and
+ * the credits disagree, so that drop cannot happen quietly.
+ *
+ * ⚠ The order is the order they render in, in both files: the SDK and the
+ * codecs first because they are the components a reader comes here doubting,
+ * then the bulk, then the owner's own artwork.
+ */
+const CREDIT_KINDS = [
+  { id: 'sdk', title: 'Plug-in SDKs' },
+  { id: 'codec', title: 'Audio codecs' },
+  { id: 'crate', title: 'Rust crates' },
+  { id: 'iconset', title: 'Icon sets' },
+  { id: 'npm', title: 'npm packages' },
+  { id: 'asset', title: 'Artwork and assets' },
+];
+
+/**
+ * ⛔ **A component is RE-LABELLED, never listed twice.**
+ *
+ * The codecs and the icon set are ordinary entries in the two lockfiles; what
+ * was missing is that a reader could not tell which rows they were. The fix is
+ * to change the `kind` of the row that is already there — appending a second
+ * row would put the same component on the page twice, and a duplicate on the
+ * page that *is* the evidence behind "100 % free forever" is precisely the kind
+ * of thing that gets quoted back at us.
+ *
+ * ⚠ Keyed `<kind>:<name>`, so a crate and an npm package of the same name
+ * cannot collide. Every key must match something in the graph — `the
+ * re-label matches nothing` below fails the build when a component named here
+ * leaves the tree, on the same argument `check-denylist.mjs` makes about its
+ * own allowlist: an exemption whose subject is gone is a lie nobody notices.
+ */
+const RELABELLED = new Map([
+  ['crate:vst3', 'sdk'],
+  ['crate:com-scrape-types', 'sdk'],
+  ['crate:flacenc', 'codec'],
+  ['crate:opus-pure', 'codec'],
+  ['crate:rusty_mp3', 'codec'],
+  ['crate:rusty_vorbis', 'codec'],
+  ['npm:lucide-react', 'iconset'],
+]);
+
+/** Every `<kind>:<name>` key in [[RELABELLED]] that actually matched a dependency. */
+const relabelsUsed = new Set();
+
+function categorise(dependency) {
+  const key = `${dependency.kind}:${dependency.name}`;
+  const kind = RELABELLED.get(key);
+  if (kind === undefined) return dependency;
+  relabelsUsed.add(key);
+  return { ...dependency, kind };
+}
+
 // ── The Rust half ───────────────────────────────────────────────────────────
 
 function rustDependencies() {
@@ -285,9 +355,48 @@ const OWNER_ASSETS = [
   },
 ];
 
+/**
+ * ⛔ **The plug-in SDK, which is in no lockfile and must still be named.**
+ *
+ * `docs/legal/vst3-sdk.md` § 5 records that the MIT notice is discharged in
+ * `THIRD-PARTY-NOTICES.md` and in `credits.generated.json` *"because they are
+ * in the graph"*. ⚠ **They were not.** What the graph carries is the binding
+ * crate — `vst3 0.3.0 | MIT OR Apache-2.0` — and a reader of either generated
+ * file found neither the SDK's name nor the notice its licence asks for. The
+ * legal doc described a state of affairs that did not exist, and § F-30 names
+ * the VST3 SDK as one of the six categories that must appear. Both are fixed
+ * by the row below and by re-labelling the two binding crates `sdk`.
+ *
+ * ⚠ **The version is the SDK revision the binding was generated from**, not a
+ * crates.io version: `vst3 0.3.0`'s own `SDKVersionString` is `"VST 3.8.0"`,
+ * which is the chain of custody `docs/legal/vst3-sdk.md` § 2 walks and pins.
+ * Ronin vendors no SDK source and takes no trademark grant — see § 4 of that
+ * file, which is why nothing here is a logo and nothing is a product name.
+ */
+const PLUGIN_SDKS = [
+  {
+    kind: 'sdk',
+    name: 'VST 3 Plug-In SDK',
+    version: '3.8.0',
+    licence: 'MIT',
+    authors: ['Steinberg Media Technologies GmbH'],
+    url: 'docs/legal/vst3-sdk.md',
+    note:
+      'Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT ' +
+      'licence asks for exactly that and nothing more. Ronin ships no SDK source: the interfaces ' +
+      'reach this binary through the pre-generated bindings inside the vst3 crate, revision ' +
+      'v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.',
+  },
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 
-const dependencies = [...rustDependencies(), ...npmDependencies(), ...OWNER_ASSETS];
+const dependencies = [
+  ...rustDependencies(),
+  ...npmDependencies(),
+  ...PLUGIN_SDKS,
+  ...OWNER_ASSETS,
+].map(categorise);
 
 for (const [licence, reason] of Object.entries(NPM_ONLY)) {
   // ⛔ An extra that is now in deny.toml is a duplicate, and a duplicate is the
@@ -328,12 +437,74 @@ for (const dependency of dependencies) {
   });
 }
 
-credits.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+// ⚠ Sorted by the **declared** category order rather than alphabetically by
+// `kind`, so the JSON, the page and the notices file all read in the same
+// order and a diff of the generated file is about what changed rather than
+// about where a name happens to fall in the alphabet.
+const kindOrder = new Map(CREDIT_KINDS.map(({ id }, index) => [id, index]));
+credits.sort(
+  (a, b) =>
+    (kindOrder.get(a.kind) ?? CREDIT_KINDS.length) -
+      (kindOrder.get(b.kind) ?? CREDIT_KINDS.length) || a.name.localeCompare(b.name),
+);
+
+// ── ⛔ The two guards that make an omitted category a build failure ──────────
+
+for (const key of RELABELLED.keys()) {
+  if (!relabelsUsed.has(key)) {
+    fail(
+      `the re-label for "${key}" matches nothing in the graph — the component has left the tree. ` +
+        'Delete the entry, or find what replaced it: a category kept alive by a name that is no ' +
+        'longer there is a category that is silently empty.',
+    );
+  }
+}
+
+for (const { id } of CREDIT_KINDS) {
+  if (!credits.some((entry) => entry.kind === id)) {
+    fail(
+      `§ F-30 category "${id}" has no components. "Never omit a category" is a rule, so this is a ` +
+        'failure rather than an empty heading nobody notices.',
+    );
+  }
+}
 
 // ── The two generated files ─────────────────────────────────────────────────
 
 const summary = {};
 for (const entry of credits) summary[entry.taken] = (summary[entry.taken] ?? 0) + 1;
+
+/**
+ * ⛔ **What SHIPS and what only builds are two numbers, not one.**
+ *
+ * 360 of these entries are `dev: true` — Babel, ESLint, Playwright, the whole
+ * tool-chain — and none of them is inside the installed application. The
+ * notices file already marked them per row; the headline still counted them,
+ * and so did the credits page. A number that overstates what ships is the
+ * worst defect this page can carry, because this page exists to be quoted.
+ */
+const shipped = credits.filter((entry) => entry.dev !== true).length;
+const buildOnly = credits.length - shipped;
+
+const groups = CREDIT_KINDS.map(({ id, title }) => ({
+  title,
+  entries: credits.filter((entry) => entry.kind === id),
+}));
+
+// ⛔ **Every credit reaches a table, or nothing is written.** This is the guard
+// the old literal `['crate', 'npm', 'asset']` needed and did not have: a kind
+// missing from `CREDIT_KINDS` silently vanished from the notices file while the
+// JSON, the page and every gate stayed green.
+const rows = groups.reduce((total, group) => total + group.entries.length, 0);
+if (rows !== credits.length) {
+  const orphaned = [...new Set(credits.map((entry) => entry.kind))].filter(
+    (kind) => !kindOrder.has(kind),
+  );
+  fail(
+    `the notices tables would carry ${rows} of ${credits.length} components — ` +
+      `${orphaned.join(', ')} is not in CREDIT_KINDS, so those rows would be dropped in silence.`,
+  );
+}
 
 const creditsJson = `${JSON.stringify(
   {
@@ -363,26 +534,33 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Ronin's licence restricts any right you have under theirs.
 
-**${credits.length} components** — ${Object.entries(summary)
+**${shipped} components ship inside Freally Ronin.** A further ${buildOnly} are build
+tooling — marked *(build only)* below — and never reach the installed
+application. ${credits.length} in total.
+
+${Object.entries(summary)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([licence, count]) => `${licence}: ${count}`)
   .join(' · ')}
 
-${['crate', 'npm', 'asset']
-  .map((kind) => {
-    const group = credits.filter((entry) => entry.kind === kind);
-    if (group.length === 0) return '';
-    const title = { crate: 'Rust crates', npm: 'npm packages', asset: 'Artwork and assets' }[kind];
+${groups
+  .map(({ title, entries }) => {
+    if (entries.length === 0) return '';
+    const notes = entries.filter((entry) => entry.note !== undefined);
     return [
-      `## ${title} (${group.length})`,
+      `## ${title} (${entries.length})`,
       '',
       '| Component | Version | Licence |',
       '|---|---|---|',
-      ...group.map(
+      ...entries.map(
         (entry) =>
           `| ${entry.name}${entry.dev === true ? ' *(build only)*' : ''} | ${entry.version} | ${entry.licence} |`,
       ),
       '',
+      // ⚠ The notes carry the reproduced notices — the one condition a
+      // permissive licence attaches. A table of identifiers discharges
+      // nothing; this is where the text that was promised actually is.
+      ...(notes.length === 0 ? [] : [...notes.map((e) => `- **${e.name}** — ${e.note}`), '']),
     ].join('\n');
   })
   .filter((section) => section !== '')
