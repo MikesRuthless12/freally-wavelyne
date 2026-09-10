@@ -26,7 +26,7 @@ import { callBackend } from '../../lib/backend';
 import { isInteractive } from '../../lib/dragRegion';
 import { useBuild } from '../../state/build';
 
-import { FileMenu } from '../menus/FileMenu';
+import { MenuBar } from '../menus/MenuBar';
 
 import { PanelButtons } from './PanelButtons';
 import { WindowControls } from './WindowControls';
@@ -167,16 +167,21 @@ export function Titlebar() {
         </span>
       </span>
 
-      {/* ⛔ **The File menu, beside the identity rather than under it.** Ronin
-          draws its own titlebar, so there is no OS menu bar to hang this on —
-          and a producer looks for *File* at the top left of the window on every
-          platform, which is exactly where this is. */}
-      <FileMenu />
+      {/* ⛔ **TWO stretches now, so the menu bar sits in the MIDDLE.**
+          ▶ Owner, 2026-09-09: *"can you center the menus, along with the
+          session's name, in the center of the app in between the 'No master.'
+          and the right side with the hide/show icon buttons?"*
 
-      {/* ⛔ `flex-1` and nothing else. This is the stretch that makes the bar
-          meet the window's edge at every width — § F-35's "no fixed pixel width
-          on anything that can be the last item in a row", applied to the gap
-          rather than to an item. */}
+          ⚠ A pair of equal `flex-1` gaps centres the bar **between its
+          neighbours**, which is what was asked for and is not the same as
+          centring it in the window — the identity block on the left is much
+          wider than the buttons on the right. Absolute-positioning it at 50 %
+          would centre it in the window and let it slide under the identity in
+          German at 1280 px, which is the width the locale sweep runs at. */}
+      <span className="flex-1" aria-hidden="true" />
+
+      <MenuBar />
+
       <span className="flex-1" aria-hidden="true" />
 
       <PanelButtons />

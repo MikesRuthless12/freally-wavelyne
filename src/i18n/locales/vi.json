@@ -860,11 +860,13 @@
     "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
     "drumGrid": "Nhấp một bước để đặt tiếng gõ; kéo ngang để lấp đầy một hàng. Một lượt kéo là một lần hoàn tác.",
+    "editMenu": "Hoàn tác, làm lại và các công cụ nốt.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
     "fit": "Thu nhỏ cho đến khi toàn bộ bản phối vừa màn hình.",
     "foldersFilter": "Thu hẹp thư mục bạn đang xem. Không tìm trong thư mục con.",
     "foldersPick": "Mở hộp chọn thư mục. Chỉ duyệt được thư mục bạn đã chọn.",
     "follow": "Cuộn khung nhìn để giữ đầu phát trong tầm mắt khi đang phát.",
+    "helpMenu": "Phím tắt, ghi công, và bản dựng này là gì.",
     "import": "Đặt một bản ghi lên track âm thanh đang chọn, tại đầu phát.",
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
     "lyrics": "Hiện lời của giọng hát đã chọn, khớp với đầu phát.",
@@ -906,7 +908,10 @@
     "tool": "Con trỏ làm gì: chọn, cắt hoặc vẽ.",
     "trackColour": "Đổi màu track này. Các clip không có màu riêng sẽ theo nó.",
     "trackKind": "Chọn loại track mà nút Thêm track sẽ tạo.",
+    "trackMenu": "Thêm một track, hoặc mở bộ trộn.",
+    "transportMenu": "Di chuyển đầu phát và chọn một công cụ.",
     "velocityLane": "Mỗi nốt được nhấn mạnh đến đâu. Kéo qua các thanh để tạo hình câu nhạc.",
+    "viewMenu": "Hiện hoặc ẩn các vùng, và đổi giao diện.",
     "windowClose": "Đóng cửa sổ và thoát.",
     "windowMaximize": "Cho cửa sổ chiếm toàn màn hình.",
     "windowMinimize": "Thu cửa sổ xuống thanh tác vụ.",
@@ -947,6 +952,13 @@
     "snapshots": "{{count}} bản thu theo lời này",
     "split": "Tách dòng này thành các âm tiết",
     "start": "Thêm lời"
+  },
+  "menu": {
+    "edit": "Chỉnh sửa",
+    "help": "Trợ giúp",
+    "track": "Track",
+    "transport": "Transport",
+    "view": "Xem"
   },
   "mixer": {
     "addTrack": "Thêm track",
@@ -1219,6 +1231,21 @@
     "unverified": "Tên do chính người dùng tự gõ. Ronin không kiểm tra được.",
     "you": "Bạn"
   },
+  "sessionCard": {
+    "clips_other": "{{count}} đoạn",
+    "close": "Đóng",
+    "codeTooLong": "Mã phòng này quá dài để đặt lên ảnh, và việc ép cho vừa sẽ công khai địa chỉ mạng của bạn. Hãy chia sẻ mã riêng.",
+    "copy": "Sao chép",
+    "copyUnavailable": "Nền tảng này không cho Ronin đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
+    "includeRoomCode": "Kèm mã phòng",
+    "noRoom": "Không có phòng nào đang mở nên không có mã.",
+    "preview": "Xem trước thẻ sẽ được lưu",
+    "roomCodeWarning": "Hãy coi đây như mật khẩu — ai nhìn thấy đều có thể tham gia, và mã này cũng chứa địa chỉ mạng của bạn.",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "title": "Thẻ phiên",
+    "tracks_other": "{{count}} track"
+  },
   "settings": {
     "about": "Giới thiệu",
     "action": "Hành động",
@@ -1382,20 +1409,5 @@
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
-  },
-  "sessionCard": {
-    "clips_other": "{{count}} đoạn",
-    "close": "Đóng",
-    "codeTooLong": "Mã phòng này quá dài để đặt lên ảnh, và việc ép cho vừa sẽ công khai địa chỉ mạng của bạn. Hãy chia sẻ mã riêng.",
-    "copy": "Sao chép",
-    "copyUnavailable": "Nền tảng này không cho Ronin đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
-    "includeRoomCode": "Kèm mã phòng",
-    "noRoom": "Không có phòng nào đang mở nên không có mã.",
-    "preview": "Xem trước thẻ sẽ được lưu",
-    "roomCodeWarning": "Hãy coi đây như mật khẩu — ai nhìn thấy đều có thể tham gia, và mã này cũng chứa địa chỉ mạng của bạn.",
-    "save": "Lưu",
-    "saved": "Đã lưu.",
-    "title": "Thẻ phiên",
-    "tracks_other": "{{count}} track"
   }
 }

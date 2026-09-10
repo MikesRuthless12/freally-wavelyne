@@ -862,11 +862,13 @@
     "ccLane": "Desenhe uma curva de controlador sobre a frase. Uma passada é um desfazer.",
     "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
     "drumGrid": "Clique num passo para colocar um golpe; arraste para preencher uma linha. Uma passada é um desfazer.",
+    "editMenu": "Desfazer, refazer e as ferramentas de notas.",
     "fileMenu": "Novo, abrir, salvar, desfazer e os projetos em que você vem trabalhando.",
     "fit": "Afaste o zoom até todo o arranjo caber na tela.",
     "foldersFilter": "Restringe a pasta que você está vendo. Não busca dentro de subpastas.",
     "foldersPick": "Abre um seletor. Só as pastas que você escolher são navegáveis.",
     "follow": "Rola a visão para manter o cursor à vista durante a reprodução.",
+    "helpMenu": "Atalhos, créditos e o que é esta compilação.",
     "import": "Coloca uma gravação na faixa de áudio selecionada, no cursor de reprodução.",
     "input": "Escolha qual entrada do dispositivo esta faixa capta.",
     "lyrics": "Mostra a letra do vocal selecionado, presa ao cursor de reprodução.",
@@ -908,7 +910,10 @@
     "tool": "O que o ponteiro faz: selecionar, cortar ou desenhar.",
     "trackColour": "Muda a cor desta faixa. Clipes sem cor própria a acompanham.",
     "trackKind": "Escolha que tipo de faixa Adicionar faixa vai criar.",
+    "trackMenu": "Adicionar uma faixa ou abrir o mixer.",
+    "transportMenu": "Mover o cursor e escolher uma ferramenta.",
     "velocityLane": "Com que força cada nota foi tocada. Arraste pelas barras para moldar uma frase.",
+    "viewMenu": "Mostrar ou ocultar as regiões e mudar a aparência.",
     "windowClose": "Fechar a janela e sair.",
     "windowMaximize": "Fazer a janela ocupar a tela inteira.",
     "windowMinimize": "Enviar a janela para a barra de tarefas.",
@@ -949,6 +954,13 @@
     "snapshots": "{{count}} tomadas gravadas com esta letra",
     "split": "Dividir esta linha em sílabas",
     "start": "Adicionar letra"
+  },
+  "menu": {
+    "edit": "Editar",
+    "help": "Ajuda",
+    "track": "Faixa",
+    "transport": "Transporte",
+    "view": "Exibir"
   },
   "mixer": {
     "addTrack": "Adicionar faixa",
@@ -1221,6 +1233,25 @@
     "unverified": "Os nomes são digitados por quem os usa. O Ronin não tem como conferir.",
     "you": "Você"
   },
+  "sessionCard": {
+    "clips_many": "{{count}} clipes",
+    "clips_one": "{{count}} clipe",
+    "clips_other": "{{count}} clipes",
+    "close": "Fechar",
+    "codeTooLong": "Este código de sala é longo demais para uma imagem, e ajustá-lo publicaria o seu endereço de rede. Compartilhe o código à parte.",
+    "copy": "Copiar",
+    "copyUnavailable": "Esta plataforma não deixa o Ronin colocar uma imagem na área de transferência. Use Salvar.",
+    "includeRoomCode": "Incluir o código da sala",
+    "noRoom": "Nenhuma sala aberta, então não há código.",
+    "preview": "Uma prévia do cartão que será salvo",
+    "roomCodeWarning": "Trate isto como uma senha — quem vir pode entrar, e o código também contém o seu endereço de rede.",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "title": "Cartão da sessão",
+    "tracks_many": "{{count}} faixas",
+    "tracks_one": "{{count}} faixa",
+    "tracks_other": "{{count}} faixas"
+  },
   "settings": {
     "about": "Sobre",
     "action": "Ação",
@@ -1384,24 +1415,5 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
-  },
-  "sessionCard": {
-    "clips_many": "{{count}} clipes",
-    "clips_one": "{{count}} clipe",
-    "clips_other": "{{count}} clipes",
-    "close": "Fechar",
-    "codeTooLong": "Este código de sala é longo demais para uma imagem, e ajustá-lo publicaria o seu endereço de rede. Compartilhe o código à parte.",
-    "copy": "Copiar",
-    "copyUnavailable": "Esta plataforma não deixa o Ronin colocar uma imagem na área de transferência. Use Salvar.",
-    "includeRoomCode": "Incluir o código da sala",
-    "noRoom": "Nenhuma sala aberta, então não há código.",
-    "preview": "Uma prévia do cartão que será salvo",
-    "roomCodeWarning": "Trate isto como uma senha — quem vir pode entrar, e o código também contém o seu endereço de rede.",
-    "save": "Salvar",
-    "saved": "Salvo.",
-    "title": "Cartão da sessão",
-    "tracks_many": "{{count}} faixas",
-    "tracks_one": "{{count}} faixa",
-    "tracks_other": "{{count}} faixas"
   }
 }

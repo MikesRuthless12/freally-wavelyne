@@ -14,10 +14,12 @@
  * leaves them at the top of the document with no idea where they were.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSettingsOpen } from '../../state/layout';
+
+import type { SettingsSectionId } from '../../state/layout';
 import { useModalKeys } from '../motion/useModal';
 import { useCut } from '../motion/useCut';
 
@@ -43,7 +45,10 @@ import { ShortcutsSection } from './ShortcutsSection';
  * is at least honest about it. Each names what has to exist first.
  */
 interface SectionEntry {
-  readonly id: string;
+  // ⛔ The store's union, not `string`. A page added here without a name in
+  // `SettingsSectionId` is a compile error rather than a menu item that opens
+  // the wrong screen.
+  readonly id: SettingsSectionId;
   readonly labelKey: string;
   /**
    * What to draw for it.
@@ -86,8 +91,6 @@ const SECTIONS = [
   { id: 'about', labelKey: 'settings.about', Panel: AboutSection },
 ] as const satisfies readonly SectionEntry[];
 
-type SectionId = (typeof SECTIONS)[number]['id'];
-
 export function Settings() {
   // ⚠ Read here rather than taken as props: the button that opens this lives
   // in the titlebar and there is no component above both.
@@ -97,7 +100,11 @@ export function Settings() {
     setOpen(false);
   }, [setOpen]);
   const { t } = useTranslation();
-  const [section, setSection] = useState<SectionId>('general');
+  // ⚠ From the store, so the Help menu can open Settings AT a page.
+  // See `useSettingsOpen` — this was `useState` and the tab strip was its
+  // only writer.
+  const section = useSettingsOpen((state) => state.section);
+  const setSection = useSettingsOpen((state) => state.setSection);
   // ⚠ Falls back to the first entry rather than rendering nothing: `section`
   // comes from state this component owns, so it cannot normally miss — but a
   // blank body under a lit tab is the one failure that looks like a hang.

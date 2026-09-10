@@ -860,11 +860,13 @@
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
     "drumGrid": "点击步进放置一击；横向拖动可填满整行。一次划动就是一次撤销。",
+    "editMenu": "撤销、重做以及音符工具。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
     "fit": "缩小直到整个编排都在屏幕上。",
     "foldersFilter": "缩小你正在查看的文件夹。不会搜索子文件夹。",
     "foldersPick": "打开文件夹选择器。只能浏览你选择的文件夹。",
     "follow": "播放时滚动视图，使播放头保持可见。",
+    "helpMenu": "快捷键、鸣谢，以及此版本的信息。",
     "import": "在播放头处将录音放到所选音频轨道上。",
     "input": "选择此音轨录制设备的哪一路输入。",
     "lyrics": "显示所选人声的歌词，跟着播放头走。",
@@ -906,7 +908,10 @@
     "tool": "指针的作用：选择、切割或绘制。",
     "trackColour": "为此轨道重新着色。没有自身颜色的片段会跟随它。",
     "trackKind": "选择“添加轨道”将创建哪种轨道。",
+    "trackMenu": "添加音轨，或打开混音器。",
+    "transportMenu": "移动播放头并选择工具。",
     "velocityLane": "每个音符的力度。在柱条上拖动即可塑造乐句。",
+    "viewMenu": "显示或隐藏各区域，并更改外观。",
     "windowClose": "关闭窗口并退出。",
     "windowMaximize": "让窗口铺满屏幕。",
     "windowMinimize": "把窗口收进任务栏。",
@@ -947,6 +952,13 @@
     "snapshots": "按这段歌词录下的 {{count}} 条 take",
     "split": "将该行拆分为音节",
     "start": "添加歌词"
+  },
+  "menu": {
+    "edit": "编辑",
+    "help": "帮助",
+    "track": "音轨",
+    "transport": "走带",
+    "view": "视图"
   },
   "mixer": {
     "addTrack": "添加音轨",
@@ -1219,6 +1231,21 @@
     "unverified": "名字由使用者自己输入，Ronin 无法核实。",
     "you": "你"
   },
+  "sessionCard": {
+    "clips_other": "{{count}} 个片段",
+    "close": "关闭",
+    "codeTooLong": "此房间代码太长，无法放在图片上，强行放入会公开你的网络地址。请单独分享代码。",
+    "copy": "复制",
+    "copyUnavailable": "此平台不允许 Ronin 将图片放入剪贴板。请改用保存。",
+    "includeRoomCode": "包含房间代码",
+    "noRoom": "没有打开的房间，因此没有代码。",
+    "preview": "将要保存的卡片预览",
+    "roomCodeWarning": "请像对待密码一样对待它——看到的人都能加入，而且该代码还包含你的网络地址。",
+    "save": "保存",
+    "saved": "已保存。",
+    "title": "会话卡片",
+    "tracks_other": "{{count}} 个音轨"
+  },
   "settings": {
     "about": "关于",
     "action": "操作",
@@ -1382,20 +1409,5 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
-  },
-  "sessionCard": {
-    "clips_other": "{{count}} 个片段",
-    "close": "关闭",
-    "codeTooLong": "此房间代码太长，无法放在图片上，强行放入会公开你的网络地址。请单独分享代码。",
-    "copy": "复制",
-    "copyUnavailable": "此平台不允许 Ronin 将图片放入剪贴板。请改用保存。",
-    "includeRoomCode": "包含房间代码",
-    "noRoom": "没有打开的房间，因此没有代码。",
-    "preview": "将要保存的卡片预览",
-    "roomCodeWarning": "请像对待密码一样对待它——看到的人都能加入，而且该代码还包含你的网络地址。",
-    "save": "保存",
-    "saved": "已保存。",
-    "title": "会话卡片",
-    "tracks_other": "{{count}} 个音轨"
   }
 }

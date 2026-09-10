@@ -861,11 +861,13 @@
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
     "drumGrid": "Klik een stap voor een slag; sleep om een rij te vullen. Eén veeg is één keer ongedaan maken.",
+    "editMenu": "Ongedaan maken, opnieuw, en de notengereedschappen.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
     "fit": "Zoom uit tot het hele arrangement op het scherm past.",
     "foldersFilter": "Beperkt de map die je bekijkt. Zoekt niet in submappen.",
     "foldersPick": "Opent een mapkiezer. Alleen gekozen mappen zijn doorbladerbaar.",
     "follow": "Scrolt mee zodat de afspeelkop tijdens het spelen in beeld blijft.",
+    "helpMenu": "Sneltoetsen, credits, en wat deze build is.",
     "import": "Zet een opname op de geselecteerde audiotrack, bij de afspeelkop.",
     "input": "Kies welke apparaatingang dit spoor opneemt.",
     "lyrics": "Toont de tekst van de gekozen zangpartij, vast aan de afspeelkop.",
@@ -907,7 +909,10 @@
     "tool": "Wat de aanwijzer doet: selecteren, knippen of tekenen.",
     "trackColour": "Verkleurt deze track. Clips zonder eigen kleur volgen hem.",
     "trackKind": "Kies wat voor track Track toevoegen aanmaakt.",
+    "trackMenu": "Een track toevoegen, of de mixer openen.",
+    "transportMenu": "De afspeelkop verplaatsen en een gereedschap kiezen.",
     "velocityLane": "Hoe hard elke noot is aangeslagen. Sleep over de balken om een frase te vormen.",
+    "viewMenu": "Regio’s tonen of verbergen, en het uiterlijk wijzigen.",
     "windowClose": "Venster sluiten en afsluiten.",
     "windowMaximize": "Het venster het hele scherm laten vullen.",
     "windowMinimize": "Het venster naar de taakbalk sturen.",
@@ -948,6 +953,13 @@
     "snapshots": "{{count}} takes opgenomen op deze tekst",
     "split": "Deze regel in lettergrepen splitsen",
     "start": "Songtekst toevoegen"
+  },
+  "menu": {
+    "edit": "Bewerken",
+    "help": "Help",
+    "track": "Track",
+    "transport": "Transport",
+    "view": "Beeld"
   },
   "mixer": {
     "addTrack": "Track toevoegen",
@@ -1220,6 +1232,23 @@
     "unverified": "Namen worden getypt door wie ze gebruikt. Ronin kan ze niet controleren.",
     "you": "Jij"
   },
+  "sessionCard": {
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
+    "close": "Sluiten",
+    "codeTooLong": "Deze ruimtecode is te lang voor een afbeelding, en hem passend maken zou je netwerkadres publiceren. Deel de code apart.",
+    "copy": "Kopiëren",
+    "copyUnavailable": "Dit platform laat Ronin geen afbeelding op het klembord zetten. Gebruik Opslaan.",
+    "includeRoomCode": "Kamercode toevoegen",
+    "noRoom": "Er is geen kamer open, dus er is geen code.",
+    "preview": "Een voorbeeld van de kaart die wordt opgeslagen",
+    "roomCodeWarning": "Behandel dit als een wachtwoord — wie het ziet kan meedoen, en de code bevat ook je netwerkadres.",
+    "save": "Opslaan",
+    "saved": "Opgeslagen.",
+    "title": "Sessiekaart",
+    "tracks_one": "{{count}} track",
+    "tracks_other": "{{count}} tracks"
+  },
   "settings": {
     "about": "Over",
     "action": "Actie",
@@ -1383,22 +1412,5 @@
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
-  },
-  "sessionCard": {
-    "clips_one": "{{count}} clip",
-    "clips_other": "{{count}} clips",
-    "close": "Sluiten",
-    "codeTooLong": "Deze ruimtecode is te lang voor een afbeelding, en hem passend maken zou je netwerkadres publiceren. Deel de code apart.",
-    "copy": "Kopiëren",
-    "copyUnavailable": "Dit platform laat Ronin geen afbeelding op het klembord zetten. Gebruik Opslaan.",
-    "includeRoomCode": "Kamercode toevoegen",
-    "noRoom": "Er is geen kamer open, dus er is geen code.",
-    "preview": "Een voorbeeld van de kaart die wordt opgeslagen",
-    "roomCodeWarning": "Behandel dit als een wachtwoord — wie het ziet kan meedoen, en de code bevat ook je netwerkadres.",
-    "save": "Opslaan",
-    "saved": "Opgeslagen.",
-    "title": "Sessiekaart",
-    "tracks_one": "{{count}} track",
-    "tracks_other": "{{count}} tracks"
   }
 }

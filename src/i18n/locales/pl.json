@@ -863,11 +863,13 @@
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
+    "editMenu": "Cofnij, ponów i narzędzia nut.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
     "fit": "Oddal widok, aż cała aranżacja zmieści się na ekranie.",
     "foldersFilter": "Zawęża oglądany folder. Nie przeszukuje podfolderów.",
     "foldersPick": "Otwiera wybór folderu. Przeglądać można tylko wybrane foldery.",
     "follow": "Przewija widok, aby głowica była widoczna podczas odtwarzania.",
+    "helpMenu": "Skróty, podziękowania i czym jest ta kompilacja.",
     "import": "Umieszcza nagranie na wybranej ścieżce dźwiękowej, przy głowicy.",
     "input": "Wybierz, które wejście urządzenia rejestruje ta ścieżka.",
     "lyrics": "Pokazuje tekst wybranego wokalu, zsynchronizowany z głowicą.",
@@ -909,7 +911,10 @@
     "tool": "Co robi wskaźnik: zaznacza, tnie lub rysuje.",
     "trackColour": "Zmienia kolor tej ścieżki. Klipy bez własnego koloru podążają za nią.",
     "trackKind": "Wybierz, jaki rodzaj ścieżki utworzy przycisk Dodaj ścieżkę.",
+    "trackMenu": "Dodaj ścieżkę lub otwórz mikser.",
+    "transportMenu": "Przesuń głowicę i wybierz narzędzie.",
     "velocityLane": "Jak mocno zagrano każdą nutę. Przeciągnij po słupkach, aby ukształtować frazę.",
+    "viewMenu": "Pokaż lub ukryj obszary i zmień wygląd.",
     "windowClose": "Zamknij okno i zakończ.",
     "windowMaximize": "Rozciągnij okno na cały ekran.",
     "windowMinimize": "Zwiń okno do paska zadań.",
@@ -950,6 +955,13 @@
     "snapshots": "{{count}} podejść nagranych do tego tekstu",
     "split": "Podziel ten wiersz na sylaby",
     "start": "Dodaj tekst"
+  },
+  "menu": {
+    "edit": "Edycja",
+    "help": "Pomoc",
+    "track": "Ścieżka",
+    "transport": "Transport",
+    "view": "Widok"
   },
   "mixer": {
     "addTrack": "Dodaj ścieżkę",
@@ -1222,6 +1234,27 @@
     "unverified": "Nazwy wpisują sami używający. Ronin nie może ich sprawdzić.",
     "you": "Ty"
   },
+  "sessionCard": {
+    "clips_few": "{{count}} klipy",
+    "clips_many": "{{count}} klipów",
+    "clips_one": "{{count}} klip",
+    "clips_other": "{{count}} klipy",
+    "close": "Zamknij",
+    "codeTooLong": "Ten kod pokoju jest za długi na obraz, a dopasowanie go opublikowałoby twój adres sieciowy. Udostępnij kod osobno.",
+    "copy": "Kopiuj",
+    "copyUnavailable": "Ta platforma nie pozwala Roninowi umieścić obrazu w schowku. Użyj Zapisz.",
+    "includeRoomCode": "Dołącz kod pokoju",
+    "noRoom": "Żaden pokój nie jest otwarty, więc nie ma kodu.",
+    "preview": "Podgląd karty, która zostanie zapisana",
+    "roomCodeWarning": "Traktuj to jak hasło — każdy, kto go zobaczy, może dołączyć, a kod zawiera też twój adres sieciowy.",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "title": "Karta sesji",
+    "tracks_few": "{{count}} ścieżki",
+    "tracks_many": "{{count}} ścieżek",
+    "tracks_one": "{{count}} ścieżka",
+    "tracks_other": "{{count}} ścieżki"
+  },
   "settings": {
     "about": "O programie",
     "action": "Czynność",
@@ -1385,26 +1418,5 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
-  },
-  "sessionCard": {
-    "clips_few": "{{count}} klipy",
-    "clips_many": "{{count}} klipów",
-    "clips_one": "{{count}} klip",
-    "clips_other": "{{count}} klipy",
-    "close": "Zamknij",
-    "codeTooLong": "Ten kod pokoju jest za długi na obraz, a dopasowanie go opublikowałoby twój adres sieciowy. Udostępnij kod osobno.",
-    "copy": "Kopiuj",
-    "copyUnavailable": "Ta platforma nie pozwala Roninowi umieścić obrazu w schowku. Użyj Zapisz.",
-    "includeRoomCode": "Dołącz kod pokoju",
-    "noRoom": "Żaden pokój nie jest otwarty, więc nie ma kodu.",
-    "preview": "Podgląd karty, która zostanie zapisana",
-    "roomCodeWarning": "Traktuj to jak hasło — każdy, kto go zobaczy, może dołączyć, a kod zawiera też twój adres sieciowy.",
-    "save": "Zapisz",
-    "saved": "Zapisano.",
-    "title": "Karta sesji",
-    "tracks_few": "{{count}} ścieżki",
-    "tracks_many": "{{count}} ścieżek",
-    "tracks_one": "{{count}} ścieżka",
-    "tracks_other": "{{count}} ścieżki"
   }
 }

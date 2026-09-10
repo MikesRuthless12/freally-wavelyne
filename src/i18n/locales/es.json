@@ -862,11 +862,13 @@
     "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
     "comp": "Arrastra sobre una toma para elegirla en esos compases. Nada se recorta y un deshacer revierte la elección.",
     "drumGrid": "Pulsa un paso para colocar un golpe; arrastra para rellenar una fila. Un barrido es un deshacer.",
+    "editMenu": "Deshacer, rehacer y las herramientas de notas.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
     "fit": "Aleja hasta que todo el arreglo quepa en pantalla.",
     "foldersFilter": "Acota la carpeta que estás viendo. No busca dentro de subcarpetas.",
     "foldersPick": "Abre un selector. Solo se exploran las carpetas que elijas.",
     "follow": "Desplaza la vista para mantener el cursor visible mientras suena.",
+    "helpMenu": "Atajos, créditos y qué es esta compilación.",
     "import": "Pone una grabación en la pista de audio seleccionada, en el cabezal.",
     "input": "Elige qué entrada del dispositivo captura esta pista.",
     "lyrics": "Muestra la letra de la voz seleccionada, sincronizada con el cabezal.",
@@ -908,7 +910,10 @@
     "tool": "Qué hace el puntero: seleccionar, cortar o dibujar.",
     "trackColour": "Cambia el color de esta pista. Los clips sin color propio la siguen.",
     "trackKind": "Elige qué tipo de pista creará Añadir pista.",
+    "trackMenu": "Añadir una pista o abrir el mezclador.",
+    "transportMenu": "Mover el cabezal y elegir una herramienta.",
     "velocityLane": "Con qué fuerza se tocó cada nota. Arrastra por las barras para dar forma a la frase.",
+    "viewMenu": "Mostrar u ocultar las regiones y cambiar el aspecto.",
     "windowClose": "Cerrar la ventana y salir.",
     "windowMaximize": "Hacer que la ventana ocupe toda la pantalla.",
     "windowMinimize": "Enviar la ventana a la barra de tareas.",
@@ -949,6 +954,13 @@
     "snapshots": "{{count}} tomas grabadas con esta letra",
     "split": "Dividir esta línea en sílabas",
     "start": "Añadir letra"
+  },
+  "menu": {
+    "edit": "Editar",
+    "help": "Ayuda",
+    "track": "Pista",
+    "transport": "Transporte",
+    "view": "Ver"
   },
   "mixer": {
     "addTrack": "Añadir pista",
@@ -1221,6 +1233,25 @@
     "unverified": "Los nombres los escribe quien los usa. Ronin no puede comprobarlos.",
     "you": "Tú"
   },
+  "sessionCard": {
+    "clips_many": "{{count}} clips",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
+    "close": "Cerrar",
+    "codeTooLong": "Este código de sala es demasiado largo para una imagen, y ajustarlo publicaría tu dirección de red. Comparte el código aparte.",
+    "copy": "Copiar",
+    "copyUnavailable": "Esta plataforma no permite que Ronin ponga una imagen en el portapapeles. Usa Guardar.",
+    "includeRoomCode": "Incluir el código de sala",
+    "noRoom": "No hay ninguna sala abierta, así que no hay código.",
+    "preview": "Una vista previa de la tarjeta que se guardará",
+    "roomCodeWarning": "Trátalo como una contraseña: cualquiera que lo vea puede unirse, y el código también contiene tu dirección de red.",
+    "save": "Guardar",
+    "saved": "Guardada.",
+    "title": "Tarjeta de sesión",
+    "tracks_many": "{{count}} pistas",
+    "tracks_one": "{{count}} pista",
+    "tracks_other": "{{count}} pistas"
+  },
   "settings": {
     "about": "Acerca de",
     "action": "Acción",
@@ -1384,24 +1415,5 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
-  },
-  "sessionCard": {
-    "clips_many": "{{count}} clips",
-    "clips_one": "{{count}} clip",
-    "clips_other": "{{count}} clips",
-    "close": "Cerrar",
-    "codeTooLong": "Este código de sala es demasiado largo para una imagen, y ajustarlo publicaría tu dirección de red. Comparte el código aparte.",
-    "copy": "Copiar",
-    "copyUnavailable": "Esta plataforma no permite que Ronin ponga una imagen en el portapapeles. Usa Guardar.",
-    "includeRoomCode": "Incluir el código de sala",
-    "noRoom": "No hay ninguna sala abierta, así que no hay código.",
-    "preview": "Una vista previa de la tarjeta que se guardará",
-    "roomCodeWarning": "Trátalo como una contraseña: cualquiera que lo vea puede unirse, y el código también contiene tu dirección de red.",
-    "save": "Guardar",
-    "saved": "Guardada.",
-    "title": "Tarjeta de sesión",
-    "tracks_many": "{{count}} pistas",
-    "tracks_one": "{{count}} pista",
-    "tracks_other": "{{count}} pistas"
   }
 }

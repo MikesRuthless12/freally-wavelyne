@@ -861,11 +861,13 @@
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
+    "editMenu": "Rückgängig, Wiederholen und die Notenwerkzeuge.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
     "fit": "Herauszoomen, bis das ganze Arrangement zu sehen ist.",
     "foldersFilter": "Grenzt den angezeigten Ordner ein. Es wird nicht in Unterordner gesucht.",
     "foldersPick": "Öffnet eine Ordnerauswahl. Nur gewählte Ordner sind durchsuchbar.",
     "follow": "Beim Abspielen mitscrollen, damit die Abspielposition sichtbar bleibt.",
+    "helpMenu": "Tastenkürzel, Danksagungen und Angaben zu diesem Build.",
     "import": "Legt eine Aufnahme an der Position des Abspielkopfs auf die gewählte Audiospur.",
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
     "lyrics": "Zeigt den Text der gewählten Gesangsspur, an den Abspielkopf gekoppelt.",
@@ -907,7 +909,10 @@
     "tool": "Was der Zeiger tut: auswählen, schneiden oder zeichnen.",
     "trackColour": "Färbt diese Spur um. Clips ohne eigene Farbe folgen ihr.",
     "trackKind": "Wählen Sie, welche Art von Spur „Spur hinzufügen“ anlegt.",
+    "trackMenu": "Eine Spur hinzufügen oder den Mixer öffnen.",
+    "transportMenu": "Den Abspielkopf bewegen und ein Werkzeug wählen.",
     "velocityLane": "Wie hart jede Note angeschlagen wurde. Ziehe über die Balken, um eine Phrase zu formen.",
+    "viewMenu": "Bereiche ein- oder ausblenden und das Aussehen ändern.",
     "windowClose": "Fenster schließen und beenden.",
     "windowMaximize": "Fenster auf Bildschirmgröße vergrößern.",
     "windowMinimize": "Fenster in die Taskleiste legen.",
@@ -948,6 +953,13 @@
     "snapshots": "{{count}} Takes zu diesem Text aufgenommen",
     "split": "Diese Zeile in Silben teilen",
     "start": "Songtext hinzufügen"
+  },
+  "menu": {
+    "edit": "Bearbeiten",
+    "help": "Hilfe",
+    "track": "Spur",
+    "transport": "Transport",
+    "view": "Ansicht"
   },
   "mixer": {
     "addTrack": "Spur hinzufügen",
@@ -1220,6 +1232,23 @@
     "unverified": "Namen werden von den Nutzenden selbst eingetippt. Ronin kann sie nicht prüfen.",
     "you": "Du"
   },
+  "sessionCard": {
+    "clips_one": "{{count}} Clip",
+    "clips_other": "{{count}} Clips",
+    "close": "Schließen",
+    "codeTooLong": "Dieser Raumcode ist zu lang für ein Bild, und ihn passend zu machen würde deine Netzwerkadresse veröffentlichen. Teile den Code separat.",
+    "copy": "Kopieren",
+    "copyUnavailable": "Diese Plattform lässt Ronin kein Bild in die Zwischenablage legen. Nutze stattdessen Speichern.",
+    "includeRoomCode": "Raumcode einschließen",
+    "noRoom": "Es ist kein Raum offen, also gibt es keinen Code.",
+    "preview": "Eine Vorschau der Karte, die gespeichert wird",
+    "roomCodeWarning": "Behandle ihn wie ein Passwort — wer ihn sieht, kann beitreten, und der Code enthält auch deine Netzwerkadresse.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "title": "Session-Karte",
+    "tracks_one": "{{count}} Spur",
+    "tracks_other": "{{count}} Spuren"
+  },
   "settings": {
     "about": "Über",
     "action": "Aktion",
@@ -1383,22 +1412,5 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
-  },
-  "sessionCard": {
-    "clips_one": "{{count}} Clip",
-    "clips_other": "{{count}} Clips",
-    "close": "Schließen",
-    "codeTooLong": "Dieser Raumcode ist zu lang für ein Bild, und ihn passend zu machen würde deine Netzwerkadresse veröffentlichen. Teile den Code separat.",
-    "copy": "Kopieren",
-    "copyUnavailable": "Diese Plattform lässt Ronin kein Bild in die Zwischenablage legen. Nutze stattdessen Speichern.",
-    "includeRoomCode": "Raumcode einschließen",
-    "noRoom": "Es ist kein Raum offen, also gibt es keinen Code.",
-    "preview": "Eine Vorschau der Karte, die gespeichert wird",
-    "roomCodeWarning": "Behandle ihn wie ein Passwort — wer ihn sieht, kann beitreten, und der Code enthält auch deine Netzwerkadresse.",
-    "save": "Speichern",
-    "saved": "Gespeichert.",
-    "title": "Session-Karte",
-    "tracks_one": "{{count}} Spur",
-    "tracks_other": "{{count}} Spuren"
   }
 }

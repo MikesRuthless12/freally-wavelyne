@@ -118,6 +118,26 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── The menu titles that keep their English word ─────────────────────────
+  //
+  // ⛔ Same decision as the control labels below, applied to the menu bar added
+  // on 2026-09-09. **`Transport` is the DAW word**, not a translation gap: it
+  // is what Cubase, Studio One and Reaper put on that menu in German, French,
+  // Dutch, Polish, Turkish and Vietnamese, and what a producer in those
+  // languages already reads everywhere else.
+  //
+  // ⚠ Latin-script only, exactly as below. Japanese gets `トランスポート`,
+  // Korean `트랜스포트`, Russian `Транспорт`, Chinese `走带` — none of them keeps
+  // the Latin text, and none of them is listed here.
+  'menu.transport': ['de', 'fr', 'id', 'nl', 'pl', 'tr', 'vi'],
+  // ⚠ `Track` is the same jargon call; Dutch and Vietnamese both use it.
+  'menu.track': ['nl', 'vi'],
+  // ⚠ Indonesian genuinely uses `Edit`; it is the ordinary Indonesian verb, not
+  // an untranslated string.
+  'menu.edit': ['id'],
+  // ⚠ Dutch uses `Help` for exactly this menu, as Windows itself does in Dutch.
+  'menu.help': ['nl'],
+
   // ── The control labels that keep their English word ──────────────────────
   //
   // ⛔ **ONE decision, not 106 excuses: pro audio is an English-jargon field.**

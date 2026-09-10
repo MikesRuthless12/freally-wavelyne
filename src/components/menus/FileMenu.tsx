@@ -26,7 +26,6 @@ import {
   newProject,
   openProject,
   openReadOnly,
-  redo,
   refreshProject,
   refreshRecent,
   refreshRecovery,
@@ -34,7 +33,6 @@ import {
   saveAsDefaultSession,
   saveProject,
   saveProjectAs,
-  undo,
   useProject,
   exportCompanion,
 } from '../../state/project';
@@ -43,35 +41,6 @@ import { openSessionCard } from '../../state/sessionCard';
 import { useModalKeys } from '../motion/useModal';
 
 import { RecentProjectsList } from './RecentProjects';
-
-/**
- * The gesture an undo would reverse, in the producer's language.
- *
- * ⚠ Rust sends a **key**, not a sentence. It has no locale, and eighteen
- * catalogues live on this side of the seam.
- */
-function useGesture(): (key: string | null | undefined, fallback: string) => string {
-  const { t } = useTranslation();
-  return useCallback(
-    (key, fallback) => {
-      // ⛔ **A separate key when there is no gesture, not an empty one.**
-      // `project.undo` is a *sentence about a gesture* — `"Undo {{gesture}}"` in
-      // English, `"Отменить: {{gesture}}"` in Russian, `"{{gesture}} を元に戻す"` in
-      // Japanese. Rendering it with nothing to name leaves a dangling colon, a
-      // stranded object particle, or a lowercase fragment, in fourteen of the
-      // eighteen catalogues.
-      //
-      // ⚠ Interpolating an empty string and collapsing whitespace was tried
-      // first and is not enough: it removes the space and never the
-      // punctuation, so Russian read `"Отменить:"` and Japanese `"を元に戻す"`.
-      // ⛔ The label a menu item carries when it names nothing is its own
-      // string in every language, and eighteen translations is the price.
-      if (key === null || key === undefined) return t(`${fallback}Plain`);
-      return t(fallback, { gesture: t(key) });
-    },
-    [t],
-  );
-}
 
 /**
  * ⛔ The recovery offer, and it is an **offer**.
@@ -166,7 +135,6 @@ function Problem() {
 
 export function FileMenu() {
   const { t } = useTranslation();
-  const gesture = useGesture();
   const summary = useProject((state) => state.summary);
   const [open, setOpen] = useState(false);
 
@@ -208,7 +176,6 @@ export function FileMenu() {
     [close],
   );
 
-  const dirty = summary?.dirty === true;
   const readOnly = summary?.readOnly === true;
 
   return (
@@ -224,27 +191,6 @@ export function FileMenu() {
       >
         {t('project.file')}
       </button>
-
-      {/* ⛔ **The dirty marker is a shape as well as a colour** — Part D: no
-          colour-only meaning. The bullet is what a producer reads at a glance
-          and it is the same mark every editor uses. */}
-      <span className="ronin-project-name" data-testid="project-name">
-        {summary?.name ?? t('project.untitled')}
-        {dirty && (
-          <span
-            className="ronin-dirty"
-            aria-label={t('project.unsaved')}
-            data-testid="project-dirty"
-          >
-            {'•'}
-          </span>
-        )}
-        {readOnly && (
-          <span className="ronin-read-only" data-testid="project-read-only">
-            {t('project.readOnly')}
-          </span>
-        )}
-      </span>
 
       {open && (
         <div
@@ -310,25 +256,6 @@ export function FileMenu() {
           </button>
 
           <hr className="ronin-menu-rule" />
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(undo)}
-            disabled={summary?.canUndo !== true}
-            data-testid="menu-undo"
-          >
-            {gesture(summary?.undoLabelKey, 'project.undo')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(redo)}
-            disabled={summary?.canRedo !== true}
-            data-testid="menu-redo"
-          >
-            {gesture(summary?.redoLabelKey, 'project.redo')}
-          </button>
 
           <hr className="ronin-menu-rule" />
 

@@ -862,11 +862,13 @@
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
     "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
+    "editMenu": "Annuler, rétablir et les outils de notes.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
     "fit": "Dézoome jusqu’à ce que tout l’arrangement tienne à l’écran.",
     "foldersFilter": "Restreint le dossier affiché. Ne cherche pas dans les sous-dossiers.",
     "foldersPick": "Ouvre un sélecteur. Seuls les dossiers choisis sont parcourables.",
     "follow": "Fait défiler la vue pour garder la tête de lecture visible pendant la lecture.",
+    "helpMenu": "Raccourcis, crédits, et ce qu’est cette version.",
     "import": "Place un enregistrement sur la piste audio sélectionnée, à la tête de lecture.",
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
     "lyrics": "Affiche les paroles de la voix sélectionnée, calées sur la tête de lecture.",
@@ -908,7 +910,10 @@
     "tool": "Ce que fait le pointeur : sélectionner, couper ou dessiner.",
     "trackColour": "Recolore cette piste. Les clips sans couleur propre la suivent.",
     "trackKind": "Choisissez le type de piste que « Ajouter une piste » créera.",
+    "trackMenu": "Ajouter une piste, ou ouvrir le mélangeur.",
+    "transportMenu": "Déplacer la tête de lecture et choisir un outil.",
     "velocityLane": "La force de chaque note. Faites glisser sur les barres pour façonner une phrase.",
+    "viewMenu": "Afficher ou masquer les régions, et changer l’apparence.",
     "windowClose": "Fermer la fenêtre et quitter.",
     "windowMaximize": "Agrandir la fenêtre à tout l'écran.",
     "windowMinimize": "Réduire la fenêtre dans la barre des tâches.",
@@ -949,6 +954,13 @@
     "snapshots": "{{count}} prises enregistrées sur ces paroles",
     "split": "Diviser cette ligne en syllabes",
     "start": "Ajouter des paroles"
+  },
+  "menu": {
+    "edit": "Édition",
+    "help": "Aide",
+    "track": "Piste",
+    "transport": "Transport",
+    "view": "Affichage"
   },
   "mixer": {
     "addTrack": "Ajouter une piste",
@@ -1221,6 +1233,25 @@
     "unverified": "Les noms sont saisis par ceux qui les portent. Ronin ne peut pas les vérifier.",
     "you": "Toi"
   },
+  "sessionCard": {
+    "clips_many": "{{count}} clips",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
+    "close": "Fermer",
+    "codeTooLong": "Ce code de salon est trop long pour une image, et le faire tenir publierait ton adresse réseau. Partage le code séparément.",
+    "copy": "Copier",
+    "copyUnavailable": "Cette plateforme ne laisse pas Ronin mettre une image dans le presse-papiers. Utilisez Enregistrer.",
+    "includeRoomCode": "Inclure le code de salon",
+    "noRoom": "Aucun salon ouvert, donc aucun code à inclure.",
+    "preview": "Un aperçu de la carte qui sera enregistrée",
+    "roomCodeWarning": "Traite-le comme un mot de passe — quiconque le voit peut rejoindre, et le code contient aussi ton adresse réseau.",
+    "save": "Enregistrer",
+    "saved": "Enregistrée.",
+    "title": "Carte de session",
+    "tracks_many": "{{count}} pistes",
+    "tracks_one": "{{count}} piste",
+    "tracks_other": "{{count}} pistes"
+  },
   "settings": {
     "about": "À propos",
     "action": "Action",
@@ -1384,24 +1415,5 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
-  },
-  "sessionCard": {
-    "clips_many": "{{count}} clips",
-    "clips_one": "{{count}} clip",
-    "clips_other": "{{count}} clips",
-    "close": "Fermer",
-    "codeTooLong": "Ce code de salon est trop long pour une image, et le faire tenir publierait ton adresse réseau. Partage le code séparément.",
-    "copy": "Copier",
-    "copyUnavailable": "Cette plateforme ne laisse pas Ronin mettre une image dans le presse-papiers. Utilisez Enregistrer.",
-    "includeRoomCode": "Inclure le code de salon",
-    "noRoom": "Aucun salon ouvert, donc aucun code à inclure.",
-    "preview": "Un aperçu de la carte qui sera enregistrée",
-    "roomCodeWarning": "Traite-le comme un mot de passe — quiconque le voit peut rejoindre, et le code contient aussi ton adresse réseau.",
-    "save": "Enregistrer",
-    "saved": "Enregistrée.",
-    "title": "Carte de session",
-    "tracks_many": "{{count}} pistes",
-    "tracks_one": "{{count}} piste",
-    "tracks_other": "{{count}} pistes"
   }
 }

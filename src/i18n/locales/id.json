@@ -860,11 +860,13 @@
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
+    "editMenu": "Urungkan, ulangi, dan alat not.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
     "fit": "Perkecil sampai seluruh aransemen muat di layar.",
     "foldersFilter": "Mempersempit folder yang kamu lihat. Tidak mencari ke subfolder.",
     "foldersPick": "Membuka pemilih folder. Hanya folder pilihanmu yang bisa dijelajahi.",
     "follow": "Menggulir tampilan agar kepala pemutar tetap terlihat saat diputar.",
+    "helpMenu": "Pintasan, kredit, dan tentang build ini.",
     "import": "Menaruh rekaman pada trek audio terpilih, di posisi playhead.",
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
     "lyrics": "Menampilkan lirik vokal terpilih, terkunci pada kepala pemutar.",
@@ -906,7 +908,10 @@
     "tool": "Apa yang dilakukan penunjuk: memilih, memotong, atau menggambar.",
     "trackColour": "Ubah warna trek ini. Klip tanpa warna sendiri mengikutinya.",
     "trackKind": "Pilih jenis trek yang akan dibuat oleh Tambah trek.",
+    "trackMenu": "Tambah trek, atau buka mixer.",
+    "transportMenu": "Pindahkan playhead dan pilih alat.",
     "velocityLane": "Seberapa keras tiap not ditekan. Seret di batang untuk membentuk frasa.",
+    "viewMenu": "Tampilkan atau sembunyikan region, dan ubah tampilan.",
     "windowClose": "Tutup jendela dan keluar.",
     "windowMaximize": "Buat jendela memenuhi layar.",
     "windowMinimize": "Kirim jendela ke bilah tugas.",
@@ -947,6 +952,13 @@
     "snapshots": "{{count}} take yang direkam dengan lirik ini",
     "split": "Pisahkan baris ini menjadi suku kata",
     "start": "Tambahkan lirik"
+  },
+  "menu": {
+    "edit": "Edit",
+    "help": "Bantuan",
+    "track": "Trek",
+    "transport": "Transport",
+    "view": "Tampilan"
   },
   "mixer": {
     "addTrack": "Tambah trek",
@@ -1219,6 +1231,21 @@
     "unverified": "Nama diketik sendiri oleh pemakainya. Ronin tidak bisa memeriksanya.",
     "you": "Kamu"
   },
+  "sessionCard": {
+    "clips_other": "{{count}} klip",
+    "close": "Tutup",
+    "codeTooLong": "Kode ruang ini terlalu panjang untuk gambar, dan memaksanya muat akan menerbitkan alamat jaringanmu. Bagikan kodenya secara terpisah.",
+    "copy": "Salin",
+    "copyUnavailable": "Platform ini tidak mengizinkan Ronin menaruh gambar di papan klip. Gunakan Simpan.",
+    "includeRoomCode": "Sertakan kode ruang",
+    "noRoom": "Tidak ada ruang terbuka, jadi tidak ada kode.",
+    "preview": "Pratinjau kartu yang akan disimpan",
+    "roomCodeWarning": "Perlakukan ini seperti kata sandi — siapa pun yang melihatnya bisa bergabung, dan kode ini juga memuat alamat jaringanmu.",
+    "save": "Simpan",
+    "saved": "Tersimpan.",
+    "title": "Kartu sesi",
+    "tracks_other": "{{count}} trek"
+  },
   "settings": {
     "about": "Tentang",
     "action": "Tindakan",
@@ -1382,20 +1409,5 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
-  },
-  "sessionCard": {
-    "clips_other": "{{count}} klip",
-    "close": "Tutup",
-    "codeTooLong": "Kode ruang ini terlalu panjang untuk gambar, dan memaksanya muat akan menerbitkan alamat jaringanmu. Bagikan kodenya secara terpisah.",
-    "copy": "Salin",
-    "copyUnavailable": "Platform ini tidak mengizinkan Ronin menaruh gambar di papan klip. Gunakan Simpan.",
-    "includeRoomCode": "Sertakan kode ruang",
-    "noRoom": "Tidak ada ruang terbuka, jadi tidak ada kode.",
-    "preview": "Pratinjau kartu yang akan disimpan",
-    "roomCodeWarning": "Perlakukan ini seperti kata sandi — siapa pun yang melihatnya bisa bergabung, dan kode ini juga memuat alamat jaringanmu.",
-    "save": "Simpan",
-    "saved": "Tersimpan.",
-    "title": "Kartu sesi",
-    "tracks_other": "{{count}} trek"
   }
 }

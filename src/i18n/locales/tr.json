@@ -861,11 +861,13 @@
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
     "drumGrid": "Bir vuruş koymak için adıma tıkla; bir satırı doldurmak için sürükle. Bir geçiş bir geri almadır.",
+    "editMenu": "Geri al, yinele ve nota araçları.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
     "fit": "Tüm düzenleme ekrana sığana kadar uzaklaştır.",
     "foldersFilter": "Baktığın klasörü daraltır. Alt klasörlerde arama yapmaz.",
     "foldersPick": "Klasör seçici açar. Yalnızca seçtiğin klasörlere göz atılır.",
     "follow": "Çalarken oynatma çizgisini görünür tutmak için görünümü kaydırır.",
+    "helpMenu": "Kısayollar, katkılar ve bu sürüm hakkında.",
     "import": "Seçili ses parçasına, oynatma başlığının olduğu yere bir kayıt koyar.",
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
     "lyrics": "Seçili vokalin sözlerini, oynatma kafasına kilitli olarak gösterir.",
@@ -907,7 +909,10 @@
     "tool": "İşaretçinin yaptığı: seçmek, kesmek ya da çizmek.",
     "trackColour": "Bu parçanın rengini değiştirir. Kendi rengi olmayan klipler onu izler.",
     "trackKind": "Parça ekle düğmesinin hangi tür parça oluşturacağını seçin.",
+    "trackMenu": "Parça ekle veya mikseri aç.",
+    "transportMenu": "Oynatma başlığını taşı ve bir araç seç.",
     "velocityLane": "Her notaya ne kadar sert vurulduğu. Bir cümleyi biçimlendirmek için çubuklar üzerinde sürükle.",
+    "viewMenu": "Bölgeleri göster veya gizle, görünümü değiştir.",
     "windowClose": "Pencereyi kapat ve çık.",
     "windowMaximize": "Pencereyi ekranı kaplayacak şekilde büyüt.",
     "windowMinimize": "Pencereyi görev çubuğuna indir.",
@@ -948,6 +953,13 @@
     "snapshots": "Bu sözlerle kaydedilen {{count}} alım",
     "split": "Bu satırı hecelere böl",
     "start": "Şarkı sözü ekle"
+  },
+  "menu": {
+    "edit": "Düzen",
+    "help": "Yardım",
+    "track": "Parça",
+    "transport": "Transport",
+    "view": "Görünüm"
   },
   "mixer": {
     "addTrack": "Parça ekle",
@@ -1220,6 +1232,23 @@
     "unverified": "Adları kullananların kendisi yazar. Ronin bunları doğrulayamaz.",
     "you": "Sen"
   },
+  "sessionCard": {
+    "clips_one": "{{count}} klip",
+    "clips_other": "{{count}} klip",
+    "close": "Kapat",
+    "codeTooLong": "Bu oda kodu bir görsele sığmayacak kadar uzun ve sığdırmak ağ adresini yayınlar. Kodu ayrıca paylaş.",
+    "copy": "Kopyala",
+    "copyUnavailable": "Bu platform Ronin’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
+    "includeRoomCode": "Oda kodunu ekle",
+    "noRoom": "Açık bir oda yok, bu yüzden kod da yok.",
+    "preview": "Kaydedilecek kartın önizlemesi",
+    "roomCodeWarning": "Bunu bir parola gibi düşün — gören herkes katılabilir ve kod ağ adresini de taşır.",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "title": "Oturum kartı",
+    "tracks_one": "{{count}} parça",
+    "tracks_other": "{{count}} parça"
+  },
   "settings": {
     "about": "Hakkında",
     "action": "Eylem",
@@ -1383,22 +1412,5 @@
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
-  },
-  "sessionCard": {
-    "clips_one": "{{count}} klip",
-    "clips_other": "{{count}} klip",
-    "close": "Kapat",
-    "codeTooLong": "Bu oda kodu bir görsele sığmayacak kadar uzun ve sığdırmak ağ adresini yayınlar. Kodu ayrıca paylaş.",
-    "copy": "Kopyala",
-    "copyUnavailable": "Bu platform Ronin’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
-    "includeRoomCode": "Oda kodunu ekle",
-    "noRoom": "Açık bir oda yok, bu yüzden kod da yok.",
-    "preview": "Kaydedilecek kartın önizlemesi",
-    "roomCodeWarning": "Bunu bir parola gibi düşün — gören herkes katılabilir ve kod ağ adresini de taşır.",
-    "save": "Kaydet",
-    "saved": "Kaydedildi.",
-    "title": "Oturum kartı",
-    "tracks_one": "{{count}} parça",
-    "tracks_other": "{{count}} parça"
   }
 }

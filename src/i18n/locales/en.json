@@ -861,11 +861,13 @@
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
     "drumGrid": "Click a step to place a hit; drag across to fill a row. One sweep is one press of undo.",
+    "editMenu": "Undo, redo, and the note tools.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
     "fit": "Zoom out until the whole arrangement is on screen.",
     "foldersFilter": "Narrows the folder you are looking at. It does not search into subfolders.",
     "foldersPick": "Opens a folder chooser. Only folders you pick can be browsed.",
     "follow": "Scroll to keep the playhead in view while it plays.",
+    "helpMenu": "Shortcuts, credits, and what this build is.",
     "import": "Put a recording on the selected audio track, at the playhead.",
     "input": "Choose which device input this track captures.",
     "lyrics": "Show the words for the selected vocal, locked to the playhead.",
@@ -907,7 +909,10 @@
     "tool": "What the pointer does: select, cut, or draw.",
     "trackColour": "Recolour this track. Clips without a colour of their own follow it.",
     "trackKind": "Choose what kind of track Add track will create.",
+    "trackMenu": "Add a track, or open the mixer.",
+    "transportMenu": "Move the playhead and choose a tool.",
     "velocityLane": "How hard each note was struck. Drag across the bars to shape a phrase.",
+    "viewMenu": "Show or hide the regions, and change how Ronin looks.",
     "windowClose": "Close the window and quit.",
     "windowMaximize": "Make the window fill the screen.",
     "windowMinimize": "Send the window down to the taskbar.",
@@ -948,6 +953,13 @@
     "snapshots": "{{count}} takes cut against these words",
     "split": "Split this line into syllables",
     "start": "Add lyrics"
+  },
+  "menu": {
+    "edit": "Edit",
+    "help": "Help",
+    "track": "Track",
+    "transport": "Transport",
+    "view": "View"
   },
   "mixer": {
     "addTrack": "Add track",
@@ -1220,6 +1232,23 @@
     "unverified": "Names are typed by whoever is using them. Ronin cannot check them.",
     "you": "You"
   },
+  "sessionCard": {
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
+    "close": "Close",
+    "codeTooLong": "This room code is too long to put on a picture, and making it fit would publish your network address. Share the code separately.",
+    "copy": "Copy",
+    "copyUnavailable": "This platform will not let Ronin put an image on the clipboard. Use Save instead.",
+    "includeRoomCode": "Include the room code",
+    "noRoom": "No room is open, so there is no code to include.",
+    "preview": "A preview of the card that will be saved",
+    "roomCodeWarning": "Treat this like a password — anybody who sees it can join, and the code also carries your network address.",
+    "save": "Save",
+    "saved": "Saved.",
+    "title": "Session card",
+    "tracks_one": "{{count}} track",
+    "tracks_other": "{{count}} tracks"
+  },
   "settings": {
     "about": "About",
     "action": "Action",
@@ -1383,22 +1412,5 @@
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
-  },
-  "sessionCard": {
-    "clips_one": "{{count}} clip",
-    "clips_other": "{{count}} clips",
-    "close": "Close",
-    "codeTooLong": "This room code is too long to put on a picture, and making it fit would publish your network address. Share the code separately.",
-    "copy": "Copy",
-    "copyUnavailable": "This platform will not let Ronin put an image on the clipboard. Use Save instead.",
-    "includeRoomCode": "Include the room code",
-    "noRoom": "No room is open, so there is no code to include.",
-    "preview": "A preview of the card that will be saved",
-    "roomCodeWarning": "Treat this like a password — anybody who sees it can join, and the code also carries your network address.",
-    "save": "Save",
-    "saved": "Saved.",
-    "title": "Session card",
-    "tracks_one": "{{count}} track",
-    "tracks_other": "{{count}} tracks"
   }
 }

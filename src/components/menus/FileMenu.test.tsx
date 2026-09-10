@@ -23,6 +23,7 @@ import type { ProjectSummary } from '../../bindings/ProjectSummary';
 import { useProject } from '../../state/project';
 
 import { FileMenu } from './FileMenu';
+import { MenuBar } from './MenuBar';
 
 const { callBackend, callBackendResult, hasBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -82,7 +83,9 @@ describe('the File menu', () => {
     // accent from the body colour still has to be able to see the project is
     // dirty.
     useProject.setState({ summary: summary({ name: 'Night session', dirty: true }) });
-    render(<FileMenu />);
+    // ⚠ The bar, not the File menu: the name moved out of it on 2026-09-09
+    // so it could sit after all six menus rather than between File and Edit.
+    render(<MenuBar />);
 
     expect(screen.getByTestId('project-name')).toHaveTextContent('Night session');
     expect(screen.getByTestId('project-dirty')).toBeInTheDocument();
@@ -90,7 +93,7 @@ describe('the File menu', () => {
 
   it('shows no unsaved marker on a project with nothing to save', () => {
     useProject.setState({ summary: summary({ dirty: false }) });
-    render(<FileMenu />);
+    render(<MenuBar />);
     expect(screen.queryByTestId('project-dirty')).not.toBeInTheDocument();
   });
 
@@ -110,8 +113,10 @@ describe('the File menu', () => {
     useProject.setState({
       summary: summary({ canUndo: false, undoLabelKey: null, canRedo: false, redoLabelKey: null }),
     });
-    render(<FileMenu />);
-    fireEvent.click(screen.getByTestId('file-menu-button'));
+    // ⛔ Undo and Redo live in **Edit** now, where they belong. The assertion
+    // is unchanged — only the menu that carries them moved.
+    render(<MenuBar />);
+    fireEvent.click(screen.getByTestId('edit-menu-button'));
 
     for (const id of ['menu-undo', 'menu-redo']) {
       const item = screen.getByTestId(id);
@@ -125,8 +130,8 @@ describe('the File menu', () => {
 
   it('greys out undo until there is something to undo, and names the gesture', () => {
     useProject.setState({ summary: summary({ canUndo: true, undoLabelKey: 'op.addTrack' }) });
-    render(<FileMenu />);
-    fireEvent.click(screen.getByTestId('file-menu-button'));
+    render(<MenuBar />);
+    fireEvent.click(screen.getByTestId('edit-menu-button'));
 
     const undo = screen.getByTestId('menu-undo');
     expect(undo).toBeEnabled();
@@ -143,7 +148,7 @@ describe('the File menu', () => {
     // schema and drop everything it did not understand. *Save as* stays, because
     // writing a copy somewhere else is the producer's call.
     useProject.setState({ summary: summary({ readOnly: true, path: '/songs/newer.ronin' }) });
-    render(<FileMenu />);
+    render(<MenuBar />);
 
     expect(screen.getByTestId('project-read-only')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('file-menu-button'));

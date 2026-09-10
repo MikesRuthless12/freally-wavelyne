@@ -862,11 +862,13 @@
     "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
     "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
     "drumGrid": "Clicca un passo per un colpo; trascina per riempire una riga. Una passata è un annulla.",
+    "editMenu": "Annulla, ripeti e gli strumenti per le note.",
     "fileMenu": "Nuovo, apri, salva, annulla e i progetti su cui hai lavorato.",
     "fit": "Riduci lo zoom finché tutto l’arrangiamento sta nello schermo.",
     "foldersFilter": "Restringe la cartella che stai guardando. Non cerca nelle sottocartelle.",
     "foldersPick": "Apre un selettore. Si sfogliano solo le cartelle che scegli.",
     "follow": "Scorre la vista per tenere la testina visibile durante la riproduzione.",
+    "helpMenu": "Scorciatoie, crediti e cos’è questa build.",
     "import": "Mette una registrazione sulla traccia audio selezionata, alla testina.",
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
     "lyrics": "Mostra il testo della voce selezionata, agganciato alla testina.",
@@ -908,7 +910,10 @@
     "tool": "Cosa fa il puntatore: selezionare, tagliare o disegnare.",
     "trackColour": "Ricolora questa traccia. I clip senza un colore proprio la seguono.",
     "trackKind": "Scegli che tipo di traccia creerà Aggiungi traccia.",
+    "trackMenu": "Aggiungi una traccia o apri il mixer.",
+    "transportMenu": "Sposta la testina e scegli uno strumento.",
     "velocityLane": "Con quanta forza è stata suonata ogni nota. Trascina sulle barre per modellare una frase.",
+    "viewMenu": "Mostra o nascondi le regioni e cambia l’aspetto.",
     "windowClose": "Chiudi la finestra ed esci.",
     "windowMaximize": "Ingrandisci la finestra a tutto schermo.",
     "windowMinimize": "Riduci la finestra nella barra delle applicazioni.",
@@ -949,6 +954,13 @@
     "snapshots": "{{count}} take registrate su queste parole",
     "split": "Dividi questa riga in sillabe",
     "start": "Aggiungi il testo"
+  },
+  "menu": {
+    "edit": "Modifica",
+    "help": "Aiuto",
+    "track": "Traccia",
+    "transport": "Trasporto",
+    "view": "Vista"
   },
   "mixer": {
     "addTrack": "Aggiungi traccia",
@@ -1221,6 +1233,25 @@
     "unverified": "I nomi li scrive chi li usa. Ronin non può verificarli.",
     "you": "Tu"
   },
+  "sessionCard": {
+    "clips_many": "{{count}} clip",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clip",
+    "close": "Chiudi",
+    "codeTooLong": "Questo codice stanza è troppo lungo per un’immagine, e farlo entrare pubblicherebbe il tuo indirizzo di rete. Condividi il codice a parte.",
+    "copy": "Copia",
+    "copyUnavailable": "Questa piattaforma non permette a Ronin di mettere un’immagine negli appunti. Usa Salva.",
+    "includeRoomCode": "Includi il codice stanza",
+    "noRoom": "Nessuna stanza aperta, quindi non c’è codice.",
+    "preview": "Un’anteprima della scheda che verrà salvata",
+    "roomCodeWarning": "Trattalo come una password: chiunque lo veda può entrare, e il codice contiene anche il tuo indirizzo di rete.",
+    "save": "Salva",
+    "saved": "Salvata.",
+    "title": "Scheda della sessione",
+    "tracks_many": "{{count}} tracce",
+    "tracks_one": "{{count}} traccia",
+    "tracks_other": "{{count}} tracce"
+  },
   "settings": {
     "about": "Informazioni",
     "action": "Azione",
@@ -1384,24 +1415,5 @@
     "maximize": "Ingrandisci",
     "minimize": "Riduci a icona",
     "restore": "Ripristina"
-  },
-  "sessionCard": {
-    "clips_many": "{{count}} clip",
-    "clips_one": "{{count}} clip",
-    "clips_other": "{{count}} clip",
-    "close": "Chiudi",
-    "codeTooLong": "Questo codice stanza è troppo lungo per un’immagine, e farlo entrare pubblicherebbe il tuo indirizzo di rete. Condividi il codice a parte.",
-    "copy": "Copia",
-    "copyUnavailable": "Questa piattaforma non permette a Ronin di mettere un’immagine negli appunti. Usa Salva.",
-    "includeRoomCode": "Includi il codice stanza",
-    "noRoom": "Nessuna stanza aperta, quindi non c’è codice.",
-    "preview": "Un’anteprima della scheda che verrà salvata",
-    "roomCodeWarning": "Trattalo come una password: chiunque lo veda può entrare, e il codice contiene anche il tuo indirizzo di rete.",
-    "save": "Salva",
-    "saved": "Salvata.",
-    "title": "Scheda della sessione",
-    "tracks_many": "{{count}} tracce",
-    "tracks_one": "{{count}} traccia",
-    "tracks_other": "{{count}} tracce"
   }
 }

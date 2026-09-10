@@ -264,19 +264,56 @@ interface ViewportState {
  * carry it anyway. § F-34's *"the button IS the state"* holds structurally for
  * the five regions; this is the sixth.
  */
+/**
+ * ⛔ The Settings pages, by id. `Settings.tsx` asserts its own `SECTIONS` list
+ * satisfies this, so a page added there without a name here is a compile error
+ * rather than a menu item that opens the wrong screen.
+ */
+export type SettingsSectionId =
+  | 'general'
+  | 'appearance'
+  | 'audio'
+  | 'midi'
+  | 'recording'
+  | 'export'
+  | 'plugins'
+  | 'language'
+  | 'collaboration'
+  | 'shortcuts'
+  | 'credits'
+  | 'about';
+
 interface SettingsState {
   readonly open: boolean;
+  readonly section: SettingsSectionId;
   readonly setOpen: (open: boolean) => void;
   readonly toggle: () => void;
+  readonly setSection: (section: SettingsSectionId) => void;
+  readonly openAt: (section: SettingsSectionId) => void;
 }
 
 export const useSettingsOpen = create<SettingsState>((set) => ({
   open: false,
+  // ⛔⛔ **THE SECTION LIVES HERE, NOT IN `Settings.tsx`'s `useState`.**
+  //
+  // ▶ It was component state, so the tab strip was its only writer — the same
+  // defect recorded on `useEditorFace` below, from the same direction. The Help
+  // menu has an obvious answer to *"which page do I want?"* (Shortcuts,
+  // Credits, About) and no way to say so; it would have had to open Settings on
+  // `general` and leave the producer to hunt.
+  section: 'general',
   setOpen: (open) => {
     set({ open });
   },
   toggle: () => {
     set((state) => ({ open: !state.open }));
+  },
+  setSection: (section) => {
+    set({ section });
+  },
+  /** Opens Settings **at** a page — the one thing a menu item needs. */
+  openAt: (section) => {
+    set({ open: true, section });
   },
 }));
 
