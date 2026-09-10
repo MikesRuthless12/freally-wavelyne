@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { callBackend } from '../../lib/backend';
 import { roomBudget } from '../../lib/room/voice';
 import { liveHalves } from '../../state/room';
+import { startCamera, startScreen, stopCamera, stopScreen, useTiles } from '../../state/tiles';
 import { holdTalk, setPushToTalk, startVoice, stopVoice, useVoice } from '../../state/voice';
 
 import type { Consent } from '../../bindings/Consent';
@@ -34,8 +35,30 @@ async function consent(yes: boolean): Promise<void> {
   await callBackend('media_consent_set', { yes });
 }
 
+/**
+ * ⛔⛔ **SCREEN SHARE IS OUT ON macOS, AND THE BUTTON SAYS SO RATHER THAN
+ * FAILING** — owner's decision, 2026-09-09.
+ *
+ * ▶ `objc2-web-kit`'s `WKMediaCaptureType` has no display-capture variant and
+ * the Cocoa route is private SPI in a notarised binary. ⚠ A button that threw
+ * `NotAllowedError` on one platform would read as a bug on the producer's
+ * machine; a named sentence reads as what it is — a limit somebody chose.
+ *
+ * ⚠ **`userAgent`, not `platform`** — the latter is deprecated and already
+ * frozen or absent in some engines, which would make this silently false on the
+ * very platform it is about.
+ */
+function screenShareIsOut(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Mac OS X|Macintosh/i.test(navigator.userAgent);
+}
+
 export function Voice({ peers }: { readonly peers: number }) {
   const { t } = useTranslation();
+  const cameraOn = useTiles((state) => state.cameraOn);
+  const screenOn = useTiles((state) => state.screenOn);
+  const cameraProblem = useTiles((state) => state.cameraProblem);
+  const screenProblem = useTiles((state) => state.screenProblem);
   const on = useVoice((state) => state.on);
   const problem = useVoice((state) => state.problem);
   const granted = useVoice((state) => state.granted);
@@ -103,6 +126,51 @@ export function Voice({ peers }: { readonly peers: number }) {
           {on ? t('room.micOff') : t('room.micOn')}
         </button>
 
+        {/* ⛔ TASK-110 — the camera. ⚠ Same consent path as the microphone:
+            `webview.rs`'s handler is gated on it and denies by default. */}
+        <button
+          type="button"
+          className="ronin-button"
+          data-testid="room-camera"
+          data-on={String(cameraOn)}
+          aria-pressed={cameraOn}
+          onClick={() => {
+            void (async () => {
+              const halves = liveHalves();
+              if (cameraOn) await stopCamera(halves, consent);
+              else await startCamera(halves, consent);
+            })();
+          }}
+        >
+          {cameraOn ? t('room.cameraOff') : t('room.cameraOn')}
+        </button>
+
+        {/* ⛔⛔ TASK-111 — the shared screen, or the sentence saying why not.
+            ⚠ No consent call: `getDisplayMedia` shows the OS's own picker, and
+            choosing a window in it IS the consent. */}
+        {screenShareIsOut() ? (
+          <span className="ronin-voice-outofreach" data-testid="room-screen-out">
+            {t('room.screenNotOnMac')}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="ronin-button"
+            data-testid="room-screen"
+            data-on={String(screenOn)}
+            aria-pressed={screenOn}
+            onClick={() => {
+              void (async () => {
+                const halves = liveHalves();
+                if (screenOn) await stopScreen(halves);
+                else await startScreen(halves);
+              })();
+            }}
+          >
+            {screenOn ? t('room.screenOff') : t('room.screenOn')}
+          </button>
+        )}
+
         <label className="ronin-voice-ptt">
           <input
             type="checkbox"
@@ -125,10 +193,23 @@ export function Voice({ peers }: { readonly peers: number }) {
         </p>
       ) : null}
 
-      {/* ⛔ The named cause. Never a spinner, never "something went wrong". */}
+      {/* ⛔ The named cause. Never a spinner, never "something went wrong".
+          ⚠ Three separate lines rather than one: a camera that failed and a
+          microphone that failed are two different things to fix, and a producer
+          reading one message would not know which control it was about. */}
       {problem !== null ? (
         <p className="ronin-voice-problem" data-testid="room-voice-problem">
           {t(`room.voiceProblem.${problem}`)}
+        </p>
+      ) : null}
+      {cameraProblem !== null ? (
+        <p className="ronin-voice-problem" data-testid="room-camera-problem">
+          {t(`room.voiceProblem.${cameraProblem}`)}
+        </p>
+      ) : null}
+      {screenProblem !== null ? (
+        <p className="ronin-voice-problem" data-testid="room-screen-problem">
+          {t(`room.voiceProblem.${screenProblem}`)}
         </p>
       ) : null}
 

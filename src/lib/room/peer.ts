@@ -30,6 +30,7 @@
  * paste.
  */
 
+import { pinVp8 } from './video';
 import { boundOpus } from './voice';
 
 import { callBackendResult } from '../backend';
@@ -263,11 +264,18 @@ export interface Half {
  * `replaceTrack` for ever, and the failure is silent.
  */
 function declareMedia(connection: RTCPeerConnection): RoomMedia {
-  return {
+  const media = {
     voice: connection.addTransceiver('audio', { direction: 'sendrecv' }),
     camera: connection.addTransceiver('video', { direction: 'sendrecv' }),
     screen: connection.addTransceiver('video', { direction: 'sendrecv' }),
   };
+  // ⛔⛔ **VP8 BEFORE THE OFFER IS MADE** — owner's decision, 2026-09-09. Codec
+  // preference is written into the SDP, so this is the only moment it can be
+  // said. ▶ See `pinVp8`: the patent rule cannot be enforced by declining to
+  // link H.264, because it is in the OS webview.
+  pinVp8(media.camera);
+  pinVp8(media.screen);
+  return media;
 }
 
 /**
@@ -305,6 +313,10 @@ function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
   for (const transceiver of [voice, camera, screen]) {
     transceiver.direction = 'sendrecv';
   }
+  // ⛔ The answerer pins it too, and before `createAnswer` for the same reason
+  // the direction is set here — both are written into the answer's SDP.
+  pinVp8(camera);
+  pinVp8(screen);
   return { voice, camera, screen };
 }
 
@@ -316,6 +328,15 @@ export interface MediaCaps {
   readonly maxFramerate?: number;
   /** ⚠ `1` is full size; `2` is half in each dimension. */
   readonly scaleResolutionDownBy?: number;
+  /**
+   * ⛔⛔ **HOW TO DEGRADE UNDER LOAD, AND IT IS ON `parameters`, NOT ON AN
+   * ENCODING.**
+   *
+   * ▶ A face and a shared screen want **opposite** answers — see
+   * `degradationFor` in `video.ts`. ⚠ The default is `balanced`, which drops
+   * resolution and turns a shared piano roll into mush.
+   */
+  readonly degradationPreference?: RTCDegradationPreference;
 }
 
 /**
@@ -341,6 +362,12 @@ export async function applyCaps(sender: RTCRtpSender, caps: MediaCaps): Promise<
     if (caps.maxFramerate !== undefined) encoding.maxFramerate = caps.maxFramerate;
     if (caps.scaleResolutionDownBy !== undefined) {
       encoding.scaleResolutionDownBy = caps.scaleResolutionDownBy;
+    }
+    if (caps.degradationPreference !== undefined) {
+      // ⚠ On the parameters object rather than the encoding — a different level
+      // of the same structure, and putting it on the encoding is silently
+      // ignored rather than rejected.
+      parameters.degradationPreference = caps.degradationPreference;
     }
     await sender.setParameters(parameters);
     return true;

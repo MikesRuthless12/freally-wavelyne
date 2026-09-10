@@ -1188,6 +1188,8 @@
     "awaitAnswer": "Sa réponse",
     "awaitAnswerAction": "La faire entrer",
     "awaitAnswerPlaceholder": "Colle le code qu'on te renvoie",
+    "cameraOff": "Éteindre la caméra",
+    "cameraOn": "Caméra",
     "cause": {
       "connected": "Connecté.",
       "gathering": "Ton réseau n'a pas fini de répondre à temps.",
@@ -1228,6 +1230,7 @@
     "password": "Traite-le comme un mot de passe. Il contient l’adresse publique de ton ordinateur.",
     "preparing": "Préparation de ton code…",
     "preparingWhy": "Ton réseau répond encore. Un code créé avant la fin ne pourra pas se connecter.",
+    "presenting": "{{who}} partage son écran",
     "problem": {
       "badSdp": "Ce code n'était pas utilisable par cette version.",
       "gathering": "Ton réseau n’a pas fini de répondre à temps, donc aucun code n’a été créé. Un pare-feu ou un réseau d’entreprise peut bloquer cela.",
@@ -1238,6 +1241,9 @@
     "pushToTalk": "Maintenir une touche pour parler",
     "receivingProject": "Réception du projet depuis la salle… ton arrangement actuel sera remplacé.",
     "retry": "Réessayer",
+    "screenNotOnMac": "Le partage d'écran n'est pas disponible sur macOS dans cette version.",
+    "screenOff": "Arrêter le partage",
+    "screenOn": "Partager votre écran",
     "sendItOn": "Envoie ceci à une personne. Crées-en un autre pour la suivante.",
     "servers": "Sera contacté : {{servers}}",
     "splitSheet": "Répartition des droits",

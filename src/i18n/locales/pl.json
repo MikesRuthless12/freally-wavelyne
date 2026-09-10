@@ -1189,6 +1189,8 @@
     "awaitAnswer": "Jej odpowiedź",
     "awaitAnswerAction": "Wpuść ją",
     "awaitAnswerPlaceholder": "Wklej kod, który odeśle",
+    "cameraOff": "Wyłącz kamerę",
+    "cameraOn": "Kamera",
     "cause": {
       "connected": "Połączono.",
       "gathering": "Twoja sieć nie zdążyła dokończyć odpowiedzi.",
@@ -1229,6 +1231,7 @@
     "password": "Traktuj to jak hasło. Zawiera publiczny adres twojego komputera.",
     "preparing": "Przygotowywanie kodu…",
     "preparingWhy": "Twoja sieć wciąż odpowiada. Kod utworzony wcześniej nie zdoła się połączyć.",
+    "presenting": "{{who}} udostępnia ekran",
     "problem": {
       "badSdp": "Ten kod nie nadawał się do użycia w tej wersji.",
       "gathering": "Twoja sieć nie odpowiedziała na czas, więc kod nie powstał. Zapora lub sieć firmowa może to blokować.",
@@ -1239,6 +1242,9 @@
     "pushToTalk": "Przytrzymaj klawisz, aby mówić",
     "receivingProject": "Odbieranie projektu z pokoju… twoja obecna aranżacja zostanie zastąpiona.",
     "retry": "Spróbuj ponownie",
+    "screenNotOnMac": "Udostępnianie ekranu nie jest dostępne na macOS w tej wersji.",
+    "screenOff": "Zakończ udostępnianie",
+    "screenOn": "Udostępnij ekran",
     "sendItOn": "Wyślij to jednej osobie. Dla następnej utwórz kolejny.",
     "servers": "Zostanie użyty: {{servers}}",
     "splitSheet": "Podział praw autorskich",

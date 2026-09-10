@@ -583,3 +583,64 @@
   border-color: var(--color-primary);
   color: var(--color-text);
 }
+
+/* ── The faces and the shared screen — TASK-110, TASK-111 ───────────────────*/
+.ronin-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ⚠ Wraps rather than scrolling: four faces at 320 px will not fit a room panel
+   side by side, and a horizontal scrollbar hides whoever is at the end. */
+.ronin-tiles-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ronin-tile {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ⚠ 16:9, declared rather than left to the stream: a tile that resized itself
+   when a camera changed mode would shuffle every other tile on the row. */
+.ronin-tile-video {
+  aspect-ratio: 16 / 9;
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* ⛔⛔ `contain` for a shared screen and `cover` for a face, and the difference
+   is the whole point. Cropping a piano roll to fill a box removes exactly the
+   edges somebody is pointing at; letterboxing a face wastes space for nothing. */
+.ronin-tile-video[data-fit='contain'] {
+  object-fit: contain;
+}
+
+.ronin-tile-video[data-fit='cover'] {
+  object-fit: cover;
+}
+
+.ronin-tile-name {
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  padding: 0 var(--space-1);
+  position: absolute;
+}
+
+/* ⛔ A limit somebody chose, drawn where the control would be — see
+   `screenShareIsOut`. */
+.ronin-voice-outofreach {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+}

@@ -1187,6 +1187,8 @@
     "awaitAnswer": "Hun antwoord",
     "awaitAnswerAction": "Binnenlaten",
     "awaitAnswerPlaceholder": "Plak de code die ze terugsturen",
+    "cameraOff": "Camera uitzetten",
+    "cameraOn": "Camera",
     "cause": {
       "connected": "Verbonden.",
       "gathering": "Je netwerk was niet op tijd klaar met antwoorden.",
@@ -1227,6 +1229,7 @@
     "password": "Behandel dit als een wachtwoord. Het bevat het openbare adres van je computer.",
     "preparing": "Je code wordt voorbereid…",
     "preparingWhy": "Je netwerk antwoordt nog. Een code die eerder ontstaat, kan geen verbinding maken.",
+    "presenting": "{{who}} deelt het scherm",
     "problem": {
       "badSdp": "Die code was er geen die deze build kon gebruiken.",
       "gathering": "Je netwerk antwoordde niet op tijd, dus er is geen code gemaakt. Een firewall of bedrijfsnetwerk kan dit blokkeren.",
@@ -1237,6 +1240,9 @@
     "pushToTalk": "Toets ingedrukt houden om te spreken",
     "receivingProject": "Het project wordt uit de ruimte ontvangen… je huidige arrangement wordt vervangen.",
     "retry": "Opnieuw proberen",
+    "screenNotOnMac": "Scherm delen is in deze versie niet beschikbaar op macOS.",
+    "screenOff": "Delen stoppen",
+    "screenOn": "Je scherm delen",
     "sendItOn": "Stuur dit naar één persoon. Maak een nieuwe voor de volgende.",
     "servers": "Wordt gecontacteerd: {{servers}}",
     "splitSheet": "Verdeling van rechten",

@@ -57,6 +57,7 @@ import { Needed } from './Needed';
 import { Roster } from './Roster';
 import { Chat } from './Chat';
 import { SplitSheet } from './SplitSheet';
+import { Tiles } from './Tiles';
 import { Voice } from './Voice';
 
 /**
@@ -400,6 +401,9 @@ export function RoomPanel() {
             the budget is arithmetic over.
           */}
           <Voice peers={Math.max(0, members.length - 1)} />
+          {/* ⛔ TASK-110 / TASK-111 — the faces and whoever is presenting.
+              ⚠ Draws nothing at all until somebody turns something on. */}
+          <Tiles members={members} />
           <Chat
             members={members}
             onSend={(text) => {

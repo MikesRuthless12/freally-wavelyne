@@ -138,6 +138,13 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ Dutch uses `Help` for exactly this menu, as Windows itself does in Dutch.
   'menu.help': ['nl'],
 
+  // ⚠ `Camera` is the ordinary word in Dutch and Vietnamese — both spell it
+  // exactly this way — so it is a real translation rather than a gap. ▶ Same
+  // call as `menu.transport` above: the other sixteen catalogues all differ,
+  // including `Kamera`, `Cámara` and `カメラ`, so this is not a catalogue nobody
+  // has got round to.
+  'room.cameraOn': ['nl', 'vi'],
+
   // ── The control labels that keep their English word ──────────────────────
   //
   // ⛔ **ONE decision, not 106 excuses: pro audio is an English-jargon field.**

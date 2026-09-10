@@ -1187,6 +1187,8 @@
     "awaitAnswer": "Their answer",
     "awaitAnswerAction": "Let them in",
     "awaitAnswerPlaceholder": "Paste the code they send back",
+    "cameraOff": "Turn camera off",
+    "cameraOn": "Camera",
     "cause": {
       "connected": "Connected.",
       "gathering": "Your network did not finish answering in time.",
@@ -1227,6 +1229,7 @@
     "password": "Treat this like a password. It contains your computer’s public address.",
     "preparing": "Preparing your code…",
     "preparingWhy": "Your network is still answering. A code made before it finishes cannot connect.",
+    "presenting": "{{who}} is sharing their screen",
     "problem": {
       "badSdp": "That code was not one this build could use.",
       "gathering": "Your network did not finish answering in time, so no code was made. A firewall or a corporate network can block this.",
@@ -1237,6 +1240,9 @@
     "pushToTalk": "Hold a key to talk",
     "receivingProject": "Receiving the project from the room… your current arrangement will be replaced.",
     "retry": "Try again",
+    "screenNotOnMac": "Screen sharing is not available on macOS in this version.",
+    "screenOff": "Stop sharing",
+    "screenOn": "Share your screen",
     "sendItOn": "Send this to one person. Make another for the next.",
     "servers": "Will contact: {{servers}}",
     "splitSheet": "Split Sheet",

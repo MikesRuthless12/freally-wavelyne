@@ -1186,6 +1186,8 @@
     "awaitAnswer": "Jawaban mereka",
     "awaitAnswerAction": "Izinkan masuk",
     "awaitAnswerPlaceholder": "Tempel kode yang mereka kirim balik",
+    "cameraOff": "Matikan kamera",
+    "cameraOn": "Kamera",
     "cause": {
       "connected": "Terhubung.",
       "gathering": "Jaringanmu tidak selesai menjawab tepat waktu.",
@@ -1226,6 +1228,7 @@
     "password": "Perlakukan ini seperti kata sandi. Kode ini memuat alamat publik komputermu.",
     "preparing": "Menyiapkan kodemu…",
     "preparingWhy": "Jaringanmu masih menjawab. Kode yang dibuat sebelum selesai tidak bisa terhubung.",
+    "presenting": "{{who}} sedang berbagi layar",
     "problem": {
       "badSdp": "Kode itu bukan kode yang bisa dipakai versi ini.",
       "gathering": "Jaringanmu tidak selesai menjawab tepat waktu, jadi tidak ada kode yang dibuat. Firewall atau jaringan kantor bisa memblokirnya.",
@@ -1236,6 +1239,9 @@
     "pushToTalk": "Tahan tombol untuk bicara",
     "receivingProject": "Menerima proyek dari ruang… aransemenmu yang sekarang akan diganti.",
     "retry": "Coba lagi",
+    "screenNotOnMac": "Berbagi layar tidak tersedia di macOS pada versi ini.",
+    "screenOff": "Berhenti berbagi",
+    "screenOn": "Bagikan layarmu",
     "sendItOn": "Kirim ini ke satu orang. Buat yang baru untuk orang berikutnya.",
     "servers": "Akan dihubungi: {{servers}}",
     "splitSheet": "Pembagian hak cipta",

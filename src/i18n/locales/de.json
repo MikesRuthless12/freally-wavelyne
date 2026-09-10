@@ -1187,6 +1187,8 @@
     "awaitAnswer": "Ihre Antwort",
     "awaitAnswerAction": "Hereinlassen",
     "awaitAnswerPlaceholder": "Den zurückgesendeten Code einfügen",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera",
     "cause": {
       "connected": "Verbunden.",
       "gathering": "Dein Netzwerk hat nicht rechtzeitig zu Ende geantwortet.",
@@ -1227,6 +1229,7 @@
     "password": "Behandle das wie ein Passwort. Es enthält die öffentliche Adresse deines Rechners.",
     "preparing": "Code wird vorbereitet…",
     "preparingWhy": "Dein Netzwerk antwortet noch. Ein Code, der vorher entsteht, kann keine Verbindung aufbauen.",
+    "presenting": "{{who}} teilt den Bildschirm",
     "problem": {
       "badSdp": "Dieser Code war keiner, den dieser Build verwenden konnte.",
       "gathering": "Dein Netzwerk hat nicht rechtzeitig geantwortet, daher wurde kein Code erstellt. Eine Firewall oder ein Firmennetzwerk kann das blockieren.",
@@ -1237,6 +1240,9 @@
     "pushToTalk": "Taste halten zum Sprechen",
     "receivingProject": "Das Projekt wird aus dem Raum empfangen… dein aktuelles Arrangement wird ersetzt.",
     "retry": "Erneut versuchen",
+    "screenNotOnMac": "Bildschirmfreigabe ist auf macOS in dieser Version nicht verfügbar.",
+    "screenOff": "Teilen beenden",
+    "screenOn": "Bildschirm teilen",
     "sendItOn": "Schicke dies an eine Person. Erstelle für die nächste einen neuen.",
     "servers": "Wird kontaktiert: {{servers}}",
     "splitSheet": "Urheberanteile",

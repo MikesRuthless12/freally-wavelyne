@@ -1188,6 +1188,8 @@
     "awaitAnswer": "La sua risposta",
     "awaitAnswerAction": "Falla entrare",
     "awaitAnswerPlaceholder": "Incolla il codice che ti rimandano",
+    "cameraOff": "Spegni la videocamera",
+    "cameraOn": "Videocamera",
     "cause": {
       "connected": "Connesso.",
       "gathering": "La tua rete non ha finito di rispondere in tempo.",
@@ -1228,6 +1230,7 @@
     "password": "Trattalo come una password. Contiene l’indirizzo pubblico del tuo computer.",
     "preparing": "Preparazione del codice…",
     "preparingWhy": "La tua rete sta ancora rispondendo. Un codice creato prima della fine non può connettersi.",
+    "presenting": "{{who}} sta condividendo lo schermo",
     "problem": {
       "badSdp": "Quel codice non era utilizzabile da questa versione.",
       "gathering": "La tua rete non ha finito di rispondere in tempo, quindi non è stato creato alcun codice. Un firewall o una rete aziendale può bloccarlo.",
@@ -1238,6 +1241,9 @@
     "pushToTalk": "Tieni premuto un tasto per parlare",
     "receivingProject": "Ricezione del progetto dalla stanza… il tuo arrangiamento attuale verrà sostituito.",
     "retry": "Riprova",
+    "screenNotOnMac": "La condivisione dello schermo non è disponibile su macOS in questa versione.",
+    "screenOff": "Interrompi la condivisione",
+    "screenOn": "Condividi lo schermo",
     "sendItOn": "Manda questo a una persona. Creane un altro per la prossima.",
     "servers": "Verrà contattato: {{servers}}",
     "splitSheet": "Ripartizione dei crediti",

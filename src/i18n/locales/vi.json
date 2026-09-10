@@ -1186,6 +1186,8 @@
     "awaitAnswer": "Câu trả lời của họ",
     "awaitAnswerAction": "Cho họ vào",
     "awaitAnswerPlaceholder": "Dán mã họ gửi lại",
+    "cameraOff": "Tắt camera",
+    "cameraOn": "Camera",
     "cause": {
       "connected": "Đã kết nối.",
       "gathering": "Mạng của bạn chưa trả lời xong kịp lúc.",
@@ -1226,6 +1228,7 @@
     "password": "Hãy coi đây như một mật khẩu. Nó chứa địa chỉ công khai của máy bạn.",
     "preparing": "Đang chuẩn bị mã của bạn…",
     "preparingWhy": "Mạng của bạn vẫn đang trả lời. Mã tạo trước khi xong sẽ không kết nối được.",
+    "presenting": "{{who}} đang chia sẻ màn hình",
     "problem": {
       "badSdp": "Mã đó không phải mã mà bản dựng này dùng được.",
       "gathering": "Mạng của bạn không trả lời xong kịp lúc, nên không có mã nào được tạo. Tường lửa hoặc mạng công ty có thể chặn việc này.",
@@ -1236,6 +1239,9 @@
     "pushToTalk": "Giữ phím để nói",
     "receivingProject": "Đang nhận dự án từ phòng… bản phối hiện tại của bạn sẽ bị thay thế.",
     "retry": "Thử lại",
+    "screenNotOnMac": "Chia sẻ màn hình không khả dụng trên macOS ở phiên bản này.",
+    "screenOff": "Ngừng chia sẻ",
+    "screenOn": "Chia sẻ màn hình",
     "sendItOn": "Gửi cái này cho một người. Tạo mã khác cho người tiếp theo.",
     "servers": "Sẽ liên hệ: {{servers}}",
     "splitSheet": "Phân chia bản quyền",

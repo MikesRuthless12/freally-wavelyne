@@ -76,6 +76,7 @@ import { diagnose } from '../lib/room/diagnose';
 import type { Diagnosis } from '../lib/room/diagnose';
 import { CURSOR_STALE_MS } from '../lib/room/cursor';
 import { usePreferences } from './preferences';
+import { closeTiles } from './tiles';
 import { closeVoice } from './voice';
 
 export { STUN_SERVERS };
@@ -1232,6 +1233,7 @@ export async function leaveRoom(): Promise<void> {
   // light stays on, the producer has no control that turns it off, and the
   // obvious reading is that the application is listening to them.
   closeVoice();
+  closeTiles();
   void callBackendResult('sync_sharing', { sharing: false });
   const live = session;
   await live?.room.leave();

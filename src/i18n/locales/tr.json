@@ -1187,6 +1187,8 @@
     "awaitAnswer": "Onun yanıtı",
     "awaitAnswerAction": "İçeri al",
     "awaitAnswerPlaceholder": "Geri gönderdikleri kodu yapıştır",
+    "cameraOff": "Kamerayı kapat",
+    "cameraOn": "Kamera",
     "cause": {
       "connected": "Bağlandı.",
       "gathering": "Ağın zamanında yanıt vermeyi bitiremedi.",
@@ -1227,6 +1229,7 @@
     "password": "Bunu bir parola gibi düşün. Bilgisayarının genel adresini içerir.",
     "preparing": "Kodun hazırlanıyor…",
     "preparingWhy": "Ağın hâlâ yanıt veriyor. Bitmeden oluşturulan bir kod bağlanamaz.",
+    "presenting": "{{who}} ekranını paylaşıyor",
     "problem": {
       "badSdp": "Bu kod, bu sürümün kullanabileceği bir kod değildi.",
       "gathering": "Ağın zamanında yanıt vermeyi bitirmedi, bu yüzden kod oluşturulmadı. Bir güvenlik duvarı veya kurumsal ağ bunu engelleyebilir.",
@@ -1237,6 +1240,9 @@
     "pushToTalk": "Konuşmak için bir tuşu basılı tut",
     "receivingProject": "Proje odadan alınıyor… mevcut düzenlemenin yerini alacak.",
     "retry": "Yeniden dene",
+    "screenNotOnMac": "Ekran paylaşımı bu sürümde macOS’ta kullanılamıyor.",
+    "screenOff": "Paylaşmayı durdur",
+    "screenOn": "Ekranını paylaş",
     "sendItOn": "Bunu tek bir kişiye gönder. Sonraki için yenisini oluştur.",
     "servers": "Bağlanılacak: {{servers}}",
     "splitSheet": "Telif payları",
