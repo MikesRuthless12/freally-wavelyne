@@ -148,9 +148,22 @@ impl MediaConsent {
     /// question is always *what happened to the ask I just made*.
     pub fn set_wanted(&self, yes: bool) {
         self.wanted.store(yes, Ordering::Relaxed);
-        if yes {
-            self.asked.store(true, Ordering::Relaxed);
-            if let Ok(mut outcome) = self.outcome.lock() {
+        if !yes {
+            return;
+        }
+        self.asked.store(true, Ordering::Relaxed);
+        if let Ok(mut outcome) = self.outcome.lock() {
+            // ⛔⛔ **`GrantedByHost` SURVIVES A FRESH ASK, AND THAT IS macOS.**
+            //
+            // ▶ On macOS `install` records it once at start-up and there is no
+            // handler to record anything again — so clearing it here made
+            // `outcome()` derive `HandlerNeverRan`, and **every macOS producer
+            // was told Ronin's permission handler was broken while their
+            // microphone worked perfectly.**
+            //
+            // ⚠ Only the states a handler writes are cleared, because only those
+            // can be written again.
+            if *outcome != Consent::GrantedByHost {
                 *outcome = Consent::Unasked;
             }
         }
@@ -246,6 +259,27 @@ pub fn install(
                 // not have `ICoreWebView2PermissionRequestedEventArgs2`.
                 let allow = asked.wanted();
                 unsafe {
+                    // ⛔⛔ **DO NOT LET WEBVIEW2 REMEMBER THIS DECISION.**
+                    //
+                    // ▶ `ICoreWebView2PermissionRequestedEventArgs2::SavesInProfile`
+                    // defaults to **TRUE**, so a state set here is written into
+                    // the user-data profile and every later request for the same
+                    // origin and kind is answered from it **without raising this
+                    // event at all**. ⚠ That would mean Ronin's consent is
+                    // consulted exactly once, ever — and the published promise
+                    // *"refused by default and gated on Ronin's own consent"*
+                    // would hold for one request and then never again, across
+                    // restarts, for the life of the profile.
+                    //
+                    // ⚠ `cast` rather than a hard dependency: the interface is
+                    // newer than the base one, and a runtime without it simply
+                    // does not persist anything we would be turning off.
+                    if let Ok(saving) = windows_core::Interface::cast::<
+                        webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2PermissionRequestedEventArgs3,
+                    >(&args)
+                    {
+                        let _ = saving.SetSavesInProfile(false);
+                    }
                     args.SetState(if allow {
                         COREWEBVIEW2_PERMISSION_STATE_ALLOW
                     } else {
@@ -279,7 +313,10 @@ pub fn install(
     window: &tauri::WebviewWindow,
     consent: std::sync::Arc<MediaConsent>,
 ) -> Result<(), String> {
-    use webkit2gtk::{PermissionRequestExt, WebViewExt, WebViewExtManual};
+    use glib::object::Cast;
+    use webkit2gtk::{
+        PermissionRequestExt, UserMediaPermissionRequestExt, WebViewExt, WebViewExtManual,
+    };
 
     window
         .with_webview(move |webview| {
@@ -291,16 +328,46 @@ pub fn install(
                 settings.set_enable_mediasource(true);
             }
             view.connect_permission_request(move |_, request| {
+                // ⛔⛔ **ONLY A MICROPHONE OR A CAMERA, AND THAT FILTER IS NOT
+                // OPTIONAL.**
+                //
+                // ▶ The first draft called `allow()` for **any** request kind
+                // whenever the microphone was on. ⚠ WebKitGTK routes far more
+                // through this signal than Windows does: geolocation, pointer
+                // lock, notifications, `WebKitDeviceInfoPermissionRequest` —
+                // which yields `enumerateDevices()` with **full hardware labels
+                // for every camera and microphone on the machine** — and a
+                // user-media request for a **display**, which would have
+                // authorised screen capture on the strength of microphone
+                // consent, bypassing `startCapture('screen')` entirely.
+                //
+                // ⛔ The Windows arm restricts itself to two kinds and says that
+                // refusing others *"would be this file claiming a policy it does
+                // not have"*. The same reasoning applies here, and the asymmetry
+                // was the bug.
+                let Some(media) = request.downcast_ref::<webkit2gtk::UserMediaPermissionRequest>()
+                else {
+                    // ⚠ `false` hands it back to WebKitGTK, whose default is to
+                    // refuse — which is the right answer for a kind this
+                    // application never asks for.
+                    return false;
+                };
+                if media.is_for_display_device() {
+                    // ⛔ A screen share is `getDisplayMedia`, which shows the
+                    // OS's own picker and is its own consent. It must never be
+                    // granted by the device permission.
+                    media.deny();
+                    return true;
+                }
+
                 // ⛔ Gated on Ronin's own consent, exactly as on Windows.
                 if consent.wanted() {
-                    request.allow();
+                    media.allow();
                     consent.record(Consent::Allowed);
                 } else {
-                    request.deny();
+                    media.deny();
                     consent.record(Consent::Denied);
                 }
-                // ⚠ `true` means *handled*. Returning `false` hands it back to
-                // WebKitGTK, whose default is to refuse.
                 true
             });
         })
@@ -395,17 +462,38 @@ mod tests {
         );
     }
 
-    /// ⛔ macOS has its own word for "the host grants it and we install nothing".
+    /// ⛔⛔ **macOS: THE PLATFORM'S ANSWER SURVIVES A FRESH ASK.**
+    ///
+    /// ▶ `install` records this once at start-up on macOS and no handler ever
+    /// records again. ⚠ The first draft cleared it in `set_wanted`, so the very
+    /// first press of the microphone button derived `HandlerNeverRan` — and
+    /// **every macOS producer was told Ronin's handler was broken while their
+    /// microphone worked**. ⛔ The old test dodged it by building a *fresh*
+    /// `MediaConsent`, which is exactly the sequence the product does not run.
     #[test]
-    fn granted_by_the_host_is_not_the_same_as_nobody_asked() {
+    fn the_hosts_grant_survives_the_producer_asking() {
         let consent = MediaConsent::default();
+        // ▶ What `install` does on macOS, at start-up.
         consent.record(Consent::GrantedByHost);
+        assert_eq!(consent.outcome(), Consent::GrantedByHost);
+
+        // ▶ What the producer does next, which is the path that was broken.
         consent.set_wanted(true);
-        // ⚠ `set_wanted(true)` clears the outcome, so record the platform answer
-        // the way `install` does — at start-up, before any ask.
-        let fresh = MediaConsent::default();
-        fresh.record(Consent::GrantedByHost);
-        assert_eq!(fresh.outcome(), Consent::GrantedByHost);
-        assert_ne!(fresh.outcome(), Consent::Unasked);
+        assert_eq!(
+            consent.outcome(),
+            Consent::GrantedByHost,
+            "⛔⛔ pressing the microphone button must not turn the platform's \
+             own grant into a report that Ronin is broken"
+        );
+
+        // ⛔ **THE NEGATIVE CONTROL.** On a platform that DOES install a
+        // handler, a fresh ask must still clear the last answer — or a stale
+        // `Allowed` would hide a handler that has since stopped running.
+        let windows = MediaConsent::default();
+        windows.set_wanted(true);
+        windows.record(Consent::Allowed);
+        windows.set_wanted(false);
+        windows.set_wanted(true);
+        assert_eq!(windows.outcome(), Consent::HandlerNeverRan);
     }
 }

@@ -384,3 +384,53 @@ fn the_search_really_does_find_it_when_it_runs() {
         "⛔ it should have resolved to the guest's own copy, by content hash"
     );
 }
+
+/// ⛔⛔ **A HOSTILE SNAPSHOT CANNOT ASK FOR UNBOUNDED WORK** — the security
+/// review of 2026-09-10.
+///
+/// ▶ `MAX_HASHED` bounds the hashing **per source**, and nothing bounded the
+/// number of sources — which the peer who sent the snapshot chooses. ⚠ Within
+/// the transport's own 64 MiB ceiling a snapshot holds on the order of half a
+/// million sources; give each a common file name and a distinct pack and every
+/// one selects a different 64 candidates to hash.
+///
+/// ⛔ TASK-116A moved that off the audio thread's lock and **said in its own doc
+/// that it could still spin a core forever**. This is the other half.
+#[test]
+fn a_search_is_bounded_by_the_number_of_sources_a_peer_can_name() {
+    let mut session =
+        ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None);
+
+    // ▶ Twice the bound, every one of them missing and every one with a distinct
+    // pack — which is what defeats `settle`'s ordering and makes each source a
+    // fresh 64 hashes.
+    let asked = relink::MAX_WANTED * 2;
+    for index in 0..asked {
+        let mut hash = [0_u8; 32];
+        hash[0] = u8::try_from(index % 256).unwrap_or(0);
+        hash[1] = u8::try_from((index / 256) % 256).unwrap_or(0);
+        let source = arrived(hash, &format!("Pack {index}"), "kick.wav");
+        if session.commit(ops::add_audio_source(source), 0).is_err() {
+            panic!("the fixture source did not go in");
+        }
+    }
+
+    let project = session.project().clone();
+    assert_eq!(
+        project.missing_audio().len(),
+        asked,
+        "⛔ THE GATE IS BLIND — the fixture did not actually produce {asked}          missing sources, so the bound below is not being tested"
+    );
+
+    let work = relink::Relinkable::of(&project, vec![scratch("bounded/library")]);
+    let found = work.search();
+
+    assert!(
+        found.len() <= relink::MAX_WANTED,
+        "⛔⛔ a peer named {asked} missing sources and the search looked for {},          which is more than MAX_WANTED — the work one message can ask for is          unbounded again",
+        found.len()
+    );
+    // ⚠ And it did NOT refuse outright: an honest project with many missing
+    // samples must still get as many resolved as the budget allows.
+    assert_eq!(found.len(), relink::MAX_WANTED);
+}

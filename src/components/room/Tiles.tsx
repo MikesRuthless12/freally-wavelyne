@@ -28,6 +28,7 @@ import { displayName, peerColour } from '../../lib/room/cursor';
 import type { PeerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 
+import type { MediaSlot } from '../../lib/room/peer';
 import type { Member } from '../../state/room';
 
 /** One `<video>`, wired to a track that can arrive and leave at any moment. */
@@ -77,26 +78,80 @@ function Tile({
   );
 }
 
+/**
+ * ⛔⛔ **THE THING THAT ACTUALLY MAKES A VOICE AUDIBLE.**
+ *
+ * ▶ **A received `MediaStreamTrack` is not played by existing.** It has to be
+ * attached to a media element. ⚠ Chromium has historically rendered remote audio
+ * tracks that were never attached, which is why this was missed — but **WKWebView
+ * and WebKitGTK do not**, so on macOS and Linux the room would have been
+ * completely silent with every meter and roster row working perfectly.
+ *
+ * ⛔ **Not `muted`, unlike the video tiles.** Their `muted` is an autoplay
+ * concession and costs nothing because voice arrives on its own transceiver;
+ * this element is that transceiver's only sink, so muting it would silence the
+ * room.
+ *
+ * ⚠ **Hidden, not absent.** There is nothing to look at — the roster row is
+ * where a producer sees who is talking — but the element has to be in the
+ * document to play.
+ */
+function VoiceOf({ track, peer }: { readonly track: MediaStreamTrack; readonly peer: string }) {
+  const element = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = element.current;
+    if (audio === null) return;
+    audio.srcObject = new MediaStream([track]);
+    // ⚠ `play()` rejects on some engines until the page has been interacted
+    // with. Swallowed: the producer pressed a button to be in this room at all,
+    // and an unhandled rejection here would reach the console on every join.
+    void audio.play().catch(() => undefined);
+    return () => {
+      audio.srcObject = null;
+    };
+  }, [track]);
+
+  return <audio ref={element} autoPlay data-testid={`room-voice-${peer}`} hidden />;
+}
+
 export function Tiles({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
   const media = useRoom((state) => state.media);
 
   // ⚠ One helper: the two differed only in which slot they read, and a pair of
   // near-identical `flatMap`s is where a fix to one silently misses the other.
-  const sending = (slot: 'camera' | 'screen') =>
+  const sending = (slot: MediaSlot) =>
     members.flatMap((member) => {
       const track = media.get(member.id)?.[slot];
       return track == null ? [] : [{ member, track }];
     });
   const faces = sending('camera');
   const presenting = sending('screen');
+  const voices = sending('voice');
 
   // ⚠ Nothing at all rather than an empty frame: a room where nobody has turned
   // a camera on should look like a room, not like a broken video call.
-  if (faces.length === 0 && presenting.length === 0) return null;
+  //
+  // ⛔⛔ **BUT THE VOICES STILL HAVE TO BE MOUNTED.** ▶ Returning `null` when
+  // only microphones are on would mean a room where everybody can talk and
+  // nobody is heard — which is exactly the state this component was in before
+  // `VoiceOf` existed.
+  if (faces.length === 0 && presenting.length === 0) {
+    return (
+      <>
+        {voices.map(({ member, track }) => (
+          <VoiceOf key={`voice-${member.id}`} track={track} peer={member.id} />
+        ))}
+      </>
+    );
+  }
 
   return (
     <section className="ronin-tiles" data-testid="room-tiles">
+      {voices.map(({ member, track }) => (
+        <VoiceOf key={`voice-${member.id}`} track={track} peer={member.id} />
+      ))}
       {/*
         ⛔⛔ **THE SHARED SCREEN COMES FIRST AND IS BIGGER.** ▶ § 2.5:
         *"sharing a DAW is sharing text and grid lines. Legibility matters."*

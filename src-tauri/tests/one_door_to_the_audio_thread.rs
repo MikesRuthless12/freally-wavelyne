@@ -66,6 +66,8 @@ use tauri_plugin_single_instance as _;
 use ts_rs as _;
 #[cfg(windows)]
 use webview2_com as _;
+#[cfg(windows)]
+use windows_core as _;
 
 /// The one function allowed to hand a plan over.
 const DOOR: &str = "fn publish_plan(";

@@ -39,6 +39,8 @@ use tauri_plugin_single_instance as _;
 use ts_rs as _;
 #[cfg(windows)]
 use webview2_com as _;
+#[cfg(windows)]
+use windows_core as _;
 
 /// The two commands TASK-099A adds, and the inner function each one wraps.
 const COMMANDS: [(&str, &str); 2] = [

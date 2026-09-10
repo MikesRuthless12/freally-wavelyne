@@ -412,7 +412,14 @@ function transportFor(halves: Map<PeerId, Half>, pending: Map<PeerId, Half>): Tr
       if (half === undefined) return false;
       if (!(await settle(half.connection, answer))) return false;
       pending.delete(to);
-      halves.set(to, half);
+      // ⛔⛔ **THROUGH `hold`, NOT `halves.set`.** ▶ `hold` is documented as the
+      // only writer of `halves` precisely so that everything a live link needs
+      // happens in one place — and since the cleanup pass that includes
+      // `placeLocal`, the send direction. ⚠ Writing the map directly here meant
+      // a relay-formed link this machine OFFERED never got the local tracks: a
+      // third peer joined and never heard or saw the offerer, permanently,
+      // because there is no renegotiation path to recover it.
+      hold(to, half);
       return true;
     },
 
@@ -465,7 +472,8 @@ function listen(peer: PeerId, half: Half): void {
   // not enter `halves` by any route but `hold`, so this is the single place that
   // can promise every link is heard.
   updateMedia(peer, () => NO_MEDIA);
-  half.connection.addEventListener('track', (event: RTCTrackEvent) => {
+
+  const receive = (event: RTCTrackEvent) => {
     // ⛔ **Routed by transceiver identity, not by track kind.** Two of the three
     // slots are `video`, so `kind` cannot tell a camera from a screen share —
     // and guessing would put a face where a presentation belongs.
@@ -489,7 +497,19 @@ function listen(peer: PeerId, half: Half): void {
     track.addEventListener('ended', () => {
       write(false);
     });
-  });
+  };
+
+  // ⛔⛔ **THE ALREADY-FIRED EVENTS FIRST.** ▶ `track` fires inside the task that
+  // resolves `setRemoteDescription`, so on every path where the link is built
+  // before `hold` runs — `answerFor`, `joinWithCode`, `takeAnswer` — they have
+  // ALL fired by now. ⚠ Subscribing without draining meant no remote camera or
+  // voice ever appeared, for the life of the connection, on three of the four
+  // paths. See `Half.arrived`.
+  //
+  // ⚠ Both statements are synchronous, so no event can slip between them — and
+  // `receive` is idempotent per slot in any case.
+  for (const event of half.arrived) receive(event);
+  half.connection.addEventListener('track', receive);
 }
 
 /** ⛔ Which slot a transceiver is, or `null` when it is none of them. */
@@ -559,6 +579,19 @@ function flushWhenOpen(peer: PeerId, half: Half, queued: Map<PeerId, string[]>):
  */
 export function liveHalves(): readonly Half[] {
   return [...(session?.halves.values() ?? [])];
+}
+
+/**
+ * ⛔ **For `remotemedia.test.ts` only** — `hold` is private and must stay so.
+ *
+ * ⚠ It exists because the defect it gates could not be reached any other way:
+ * `track` fires inside `setRemoteDescription`, so the ordering only shows up
+ * when a `Half` whose events have ALREADY fired is handed to `hold`. ▶ Not a
+ * backdoor into `halves`: it takes a half and returns nothing, exactly as `hold`
+ * does, and there is no session behind it in a test.
+ */
+export function holdForTest(peer: PeerId, half: Half): void {
+  hold(peer, half);
 }
 
 /** ⛔ Listen to a link **and** hold it. The only writer of `halves`. */

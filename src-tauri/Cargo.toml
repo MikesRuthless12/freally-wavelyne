@@ -126,6 +126,14 @@ ts-rs.workspace = true
 # uses is a `-D warnings` build failure in this workspace, which is the right
 # answer.
 webview2-com = "0.38"
+# ⚠ **Also already in `Cargo.lock` at 0.61.2, via `webview2-com` itself** — so
+# this adds nothing to the graph either. It is here for one thing: the
+# `Interface::cast` that reaches `ICoreWebView2PermissionRequestedEventArgs3` to
+# turn OFF `SavesInProfile`. ⛔ Without that, WebView2 writes the first
+# permission decision into its profile and answers every later request from it
+# **without raising the event**, so Ronin's consent would be consulted once and
+# then never again, across restarts.
+windows-core = "0.61"
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 # ⛔ WebKitGTK's media settings default to OFF in many distribution builds, and

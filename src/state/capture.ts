@@ -107,6 +107,15 @@ let meter: MicMeter | GatedMic | null = null;
 const starting = new Set<MediaSlot>();
 
 /**
+ * ⛔ **Bumped by every teardown, so an in-flight `startCapture` knows it lost.**
+ *
+ * ⚠ A slot awaiting `getUserMedia` is in [`starting`], not in `live`, so
+ * `closeCapture` cannot stop it by iterating what is open. ▶ This is how a
+ * capture that resolves *after* the room closed learns not to become live.
+ */
+let generation = 0;
+
+/**
  * ⛔⛔ **THE ONLY WRITER OF RONIN'S CONSENT, AND IT IS DERIVED.**
  *
  * ▶ `webview.rs`'s permission handler is gated on this. ⚠ Sending `live.size > 0`
@@ -119,7 +128,15 @@ const starting = new Set<MediaSlot>();
  * device permission open.
  */
 async function tellRust(): Promise<void> {
-  const devices = live.has('voice') || live.has('camera');
+  // ⛔⛔ **`starting` COUNTS, AND THAT IS THE WHOLE FIX.** ▶ The permission
+  // handler reads this **during** `getUserMedia`, so a consent pushed after the
+  // call resolves is a consent the handler never saw: it took the DENY branch
+  // every time and the device could **never** open in an installed build.
+  //
+  // ⚠ Counting what is *being asked for* as well as what is open keeps the
+  // value derived — nobody passes it in — while making it true at the moment it
+  // is read. `startCapture` adds to `starting` synchronously, before any await.
+  const devices = [...live.keys(), ...starting].some((slot) => slot !== 'screen');
   await callBackend('media_consent_set', { yes: devices });
 }
 
@@ -186,10 +203,20 @@ function mark(slot: MediaSlot, on: boolean, problem: CaptureProblem | null): voi
 export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<void> {
   if (useCapture.getState().on[slot] || starting.has(slot)) return;
   starting.add(slot);
+  // ⛔⛔ **THE ERA, SO A TEARDOWN CANNOT BE OVERTAKEN.** ▶ `closeCapture` only
+  // knows about what is in `live`, and a slot still awaiting `getUserMedia` is
+  // not. ⚠ Without this, clicking the camera and leaving the room before the
+  // stream resolved left the hardware light on **outside any room, with no
+  // control in the interface that could turn it off** — the panel is only
+  // mounted inside a room.
+  const era = generation;
+  let stream: MediaStream | null = null;
   try {
     useCapture.setState((state) => ({ problem: { ...state.problem, [slot]: null } }));
 
-    let stream: MediaStream;
+    // ⛔⛔ **CONSENT FIRST, BEFORE THE OS IS ASKED ANYTHING.** See `tellRust`.
+    await tellRust();
+
     try {
       const devices = requireMediaDevices();
       stream =
@@ -200,22 +227,22 @@ export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<
             );
     } catch (error) {
       mark(slot, false, problemFor(error));
-      await tellRust();
       return;
     }
 
     const track = stream.getTracks()[0];
     if (track === undefined) {
-      for (const each of stream.getTracks()) each.stop();
       mark(slot, false, 'noDevice');
-      await tellRust();
       return;
     }
 
+    // ⚠ **Everything from here can throw**, and an orphaned stream is a light
+    // that stays on — so the `catch` below stops the tracks rather than letting
+    // the reference go.
+    if (era !== generation) return;
     live.set(slot, stream);
-    await tellRust();
 
-    if (slot === 'voice') await openMicExtras(stream, track);
+    if (slot === 'voice') openMicExtras(stream, track);
     if (slot === 'camera') await narrowCamera(track);
     if (slot === 'screen') {
       // ⛔⛔ **THE OS's OWN "STOP SHARING" IS A REAL CONTROL AND IT IS NOT
@@ -227,20 +254,33 @@ export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<
     }
 
     await place(liveHalves(), slot, outgoing(slot), capsFor(slot));
+
+    // ⛔ **Re-checked after the awaits.** The producer may have pressed stop, or
+    // left the room, while this was in flight — and marking the slot on then
+    // would leave the panel saying it is sending with nothing in `live`.
+    if (era !== generation || !live.has(slot)) return;
     mark(slot, true, null);
+    stream = null;
+  } catch (problem) {
+    mark(slot, false, problemFor(problem));
   } finally {
     starting.delete(slot);
+    // ⚠ Anything still held here never became live: stop it, or its light stays
+    // on for the session.
+    if (stream !== null && live.get(slot) !== stream) {
+      for (const track of stream.getTracks()) track.stop();
+    }
+    await tellRust();
   }
 }
 
 /** ⚠ The meter, the gate, and what the engine actually granted. */
-async function openMicExtras(stream: MediaStream, track: MediaStreamTrack): Promise<void> {
+function openMicExtras(stream: MediaStream, track: MediaStreamTrack): void {
   useCapture.setState({ granted: grantedFrom(track) });
   context = new AudioContext();
   meter = useCapture.getState().noiseGate
     ? attachGate(context, stream)
     : attachMeter(context, stream);
-  await Promise.resolve();
 }
 
 /** ⚠ Re-applied to the track: a camera can change mode after it opens. */
@@ -256,6 +296,7 @@ async function narrowCamera(track: MediaStreamTrack): Promise<void> {
 
 /** ⛔ Close a slot, stop its tracks — which is what turns the light out. */
 export async function stopCapture(slot: MediaSlot): Promise<void> {
+  generation += 1;
   await place(liveHalves(), slot, null, capsFor(slot));
   if (slot === 'voice') releaseMic();
   for (const track of live.get(slot)?.getTracks() ?? []) track.stop();
@@ -287,8 +328,19 @@ function releaseMic(): void {
  * which is what stops `wanted` being left true in Rust with nothing open.
  */
 export async function closeCapture(): Promise<void> {
+  // ⛔ **First**, so anything still awaiting `getUserMedia` never becomes live.
+  generation += 1;
   for (const slot of [...live.keys()]) await stopCapture(slot);
-  useCapture.setState({ ...EMPTY, muted: new Set() });
+  // ⚠ **The producer's own choices survive the room.** Only what is *capturing*
+  // is reset — the noise gate and push-to-talk are settings they chose, and
+  // silently discarding them on leaving would be a preference that forgets.
+  useCapture.setState({
+    on: NOTHING_ON,
+    problem: NO_PROBLEM,
+    granted: null,
+    talking: false,
+    muted: new Set(),
+  });
   await tellRust();
 }
 
@@ -359,6 +411,7 @@ export function gateIsOpen(): boolean {
 
 /** ⚠ For tests: forget everything without touching a device that is not there. */
 export function resetCaptureForTest(): void {
+  generation += 1;
   meter?.stop();
   meter = null;
   context = null;

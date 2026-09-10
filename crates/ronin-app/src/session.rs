@@ -819,6 +819,16 @@ impl Session {
         // ⚠ Everything derived from whatever was open before goes with it.
         self.sync = Sync::new();
         self.outbox.clear();
+        // ⛔⛔ **AND THE SEARCH'S ANSWERS** — found by the code review of
+        // 2026-09-10. ▶ `adopt` clears this and its own comment records that
+        // forgetting it *there* was itself a review finding: *"this function
+        // patches derived state field by field and every new field has to be
+        // remembered here."* ⚠ `adopt_snapshot` replaces the whole project and
+        // was not clearing it, so `needed` accumulated entries describing a
+        // project that no longer exists — harmless today only because
+        // `AudioSourceId` is a UUID and nothing matches, which is luck rather
+        // than design.
+        self.needed.clear();
         if self.sharing {
             // ⚠ The table is rebuilt from the log that just arrived, so a peer's
             // older edit cannot overwrite something already in it.

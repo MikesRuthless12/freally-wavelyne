@@ -44,12 +44,30 @@ pub const MAX_VISITED: usize = 200_000;
 /// but nothing legitimate is forty deep, and a symlink loop is.
 pub const MAX_DEPTH: usize = 12;
 
-/// ⛔ **How many candidates with the right name may be hashed.**
+/// ⛔ **How many candidates with the right name may be hashed, PER SOURCE.**
 ///
 /// ⚠ Hashing is the expensive half. A name like `kick.wav` appears in every pack
 /// a producer owns, so the name narrows the search but does not end it; this
 /// bounds what that costs when it narrows badly.
 pub const MAX_HASHED: usize = 64;
+
+/// ⛔⛔ **HOW MANY SOURCES ONE SEARCH MAY LOOK FOR AT ALL.**
+///
+/// ▶ **[`MAX_HASHED`] bounds the work per source, and until this existed nothing
+/// bounded the number of sources** — which a peer chooses. A snapshot may carry
+/// on the order of half a million `AudioSource` entries within the transport's
+/// own 64 MiB ceiling; give each a common file name and a *distinct* pack, and
+/// `settle`'s pack ordering picks a different 64 candidates for every one. That
+/// is ~10⁷ whole-file SHA-256 reads from one message.
+///
+/// ⛔ **TASK-116A moved that off the audio thread's lock and said so** — *"off
+/// the lock it can no longer silence the audio thread, and it could still spin a
+/// core forever."* This is the second half: it can no longer do that either.
+///
+/// ⚠ **Far above any real project.** A song with more than this many distinct
+/// missing samples is not a session anybody is going to rescue by hashing; the
+/// panel's *"go and buy these"* list is bounded at twenty as it is.
+pub const MAX_WANTED: usize = 512;
 
 /// What a search found for one source.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -135,6 +153,17 @@ impl Relinkable {
         if wanted.is_empty() {
             return Self::default();
         }
+        // ⛔⛔ **THE TOTAL, NOT ONLY THE PER-SOURCE COST.** See [`MAX_WANTED`]:
+        // the number of missing sources is a hostile peer's to choose, and every
+        // one of them costs up to [`MAX_HASHED`] whole-file reads.
+        //
+        // ⚠ **Truncated rather than refused.** A project really can arrive with
+        // more missing samples than this — a producer who owns none of the packs
+        // — and refusing to resolve *any* of them would punish the honest case
+        // for the hostile one. What is not searched for stays missing **and
+        // named**, which is what `room_needs` already reports.
+        let mut wanted = wanted;
+        wanted.truncate(MAX_WANTED);
         Self { wanted, roots }
     }
 

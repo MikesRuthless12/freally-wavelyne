@@ -58,6 +58,8 @@ use tauri_plugin_single_instance as _;
 use ts_rs as _;
 #[cfg(windows)]
 use webview2_com as _;
+#[cfg(windows)]
+use windows_core as _;
 
 /// `main.rs`, as a string.
 ///

@@ -277,6 +277,38 @@ export interface Half {
    * can be deleted and this cannot be forgotten.
    */
   readonly media: RoomMedia;
+  /**
+   * ⛔⛔ **EVERY `track` EVENT THIS CONNECTION HAS ALREADY FIRED.**
+   *
+   * ▶ **The spec fires `track` inside the task that resolves
+   * `setRemoteDescription`**, immediately before the promise settles — so a
+   * listener attached in the `await` continuation is *too late*, and on three of
+   * the four paths that build a link it was.
+   *
+   * ⛔ **A missed `track` is missed for ever.** `replaceTrack` on the far side
+   * never fires a second one; it only unmutes the receiver track that already
+   * arrived. So the symptom is a room where nobody's camera or voice ever
+   * appears, permanently, with no error anywhere — and neither the room's fake
+   * connection nor the e2e could see it, because neither goes through `listen`.
+   *
+   * ⚠ **So the listener goes on at CONSTRUCTION and buffers here**, and
+   * `state/room.ts`'s `listen` drains this before subscribing for the rest.
+   */
+  readonly arrived: readonly RTCTrackEvent[];
+}
+
+/**
+ * ⛔ **Starts catching `track` events immediately, into an array the `Half`
+ * carries.**
+ *
+ * ⚠ Called before any `setRemoteDescription`, which is the whole point.
+ */
+function catchTracks(connection: RTCPeerConnection): RTCTrackEvent[] {
+  const arrived: RTCTrackEvent[] = [];
+  connection.addEventListener('track', (event: RTCTrackEvent) => {
+    arrived.push(event);
+  });
+  return arrived;
 }
 
 /**
@@ -478,6 +510,8 @@ export async function offerTo(
   let connection: RTCPeerConnection | null = null;
   try {
     connection = make({ iceServers: iceServers(config) });
+    // ⛔ Before anything else: see `Half.arrived`.
+    const arrived = catchTracks(connection);
     // ⚠ Named for what it carries, so a packet capture and the code agree.
     const channel = connection.createDataChannel('ronin');
     // ⛔⛔ **BEFORE `createOffer`, AND ALL THREE.** See [`RoomMedia`]: there is no
@@ -504,7 +538,7 @@ export async function offerTo(
     // encoder setting** — the only real ceiling is the `a=fmtp:` line, and it is
     // a contract written into the SDP a producer pastes. ▶ Here rather than at
     // the caller, so neither of the two paths that make a `Half` can forget it.
-    return { half: { connection, channel, sdp: boundOpus(sdp), media } };
+    return { half: { connection, channel, sdp: boundOpus(sdp), media, arrived } };
   } catch {
     connection?.close();
     return { problem: 'noWebrtc' };
@@ -528,6 +562,8 @@ export async function answerFor(
   let connection: RTCPeerConnection | null = null;
   try {
     connection = make({ iceServers: iceServers(config) });
+    // ⛔⛔ **BEFORE `setRemoteDescription`, WHICH IS WHERE THE EVENTS FIRE.**
+    const arrived = catchTracks(connection);
     const peer = connection;
     // ⚠ Waited for **before** the remote description is set, because the event
     // can fire during `setRemoteDescription` on a fast path.
@@ -559,7 +595,7 @@ export async function answerFor(
     const channel = await arriving;
     // ⛔ The same ceiling on the answer. An offer bounded and an answer that is
     // not leaves the ceiling in one direction only.
-    return { half: { connection, channel, sdp: boundOpus(sdp), media } };
+    return { half: { connection, channel, sdp: boundOpus(sdp), media, arrived } };
   } catch {
     connection?.close();
     // ⚠ **`badSdp` rather than `noWebrtc`**, because the input here came from

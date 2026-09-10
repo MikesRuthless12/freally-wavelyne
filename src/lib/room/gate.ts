@@ -189,6 +189,12 @@ export function attachGate(
   const analyser = context.createAnalyser();
   analyser.fftSize = METER_FFT;
   const gain = context.createGain();
+  // ⛔⛔ **SHUT AT CONSTRUCTION.** ▶ `createGain()` defaults to 1, and `decide`
+  // only schedules a ramp when the decision CHANGES — so on a quiet input the
+  // branch never ran and the gate reported itself closed while passing an air
+  // conditioner to every peer at full level. ⚠ It only began attenuating after
+  // the producer spoke once and stopped.
+  gain.gain.value = 0;
   const destination = context.createMediaStreamDestination();
 
   source.connect(analyser);
@@ -227,6 +233,10 @@ export function attachGate(
       source.disconnect();
       analyser.disconnect();
       gain.disconnect();
+      // ⚠ **The destination's own track too.** `releaseMic` closes the context
+      // and it dies with it, but `setNoiseGate(false)` rebuilds the graph with
+      // the context still open — and the orphaned track would leak.
+      for (const track of destination.stream.getTracks()) track.stop();
     },
   };
 }
