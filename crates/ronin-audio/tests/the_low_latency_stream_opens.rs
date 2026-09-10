@@ -20,7 +20,14 @@
 // answer on trust would be asserting nothing.
 #![allow(unsafe_code)]
 
-use std::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicU32, Ordering};
+// ⚠ **Windows only, because its one use is.** `AtomicI32` carries the thread
+// priority `the_render_thread_is_scheduled_as_pro_audio` reads back, and that
+// test is `#[cfg(target_os = "windows")]` — so an ungated import is an unused
+// one everywhere else, and `-D warnings` makes that a red Linux gate that no
+// Windows run can see.
+#[cfg(target_os = "windows")]
+use std::sync::atomic::AtomicI32;
 use std::sync::Arc;
 
 use ronin_audio::device::{Direction, ShareMode, LOW_LATENCY_STREAM_IS_BUILT};
@@ -201,6 +208,15 @@ fn a_low_latency_stream_opens_and_renders() {
         // ⛔ **Dropping it stops the device**, and the thread is joined before
         // this returns — so a hang here is a real deadlock rather than a slow
         // test.
+        //
+        // ⚠ **`drop_non_drop` is allowed because the type is only `Drop` on
+        // Windows.** Off Windows `wasapi::LowLatencyStream` is the uninhabited
+        // stub whose `open` never answers `Ok`, so `acquire` above has already
+        // taken the `continue` and this line is unreachable — but clippy still
+        // type-checks it and `-D warnings` turns that into a red Linux gate.
+        // ▶ The drop is load-bearing on the platform this test is about, so the
+        // lint is silenced rather than the call removed.
+        #[allow(clippy::drop_non_drop)]
         drop(stream);
 
         assert!(
