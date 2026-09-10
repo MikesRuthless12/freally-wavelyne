@@ -67,10 +67,12 @@ describe('the splash window keeps one schedule', () => {
     //      and not the arc would hold the figure at its opening size while it
     //      climbed, which is a worse artefact than the one being fixed.
     expect(
-      // ⚠ The two jump tracks by name, not `ronin-leap[\w-]*` — that also
-      // matched `ronin-leap-out`, the exit fade, which is a different
+      // ⚠ The two jump tracks by name, not `wavelyne-leap[\w-]*` — that also
+      // matched `wavelyne-leap-out`, the exit fade, which is a different
       // animation on a different element and correctly has no hold.
-      [...CSS.matchAll(/animation:\s*(?:ronin-leap|ronin-leap-arc)\s[^;]*;/g)].map((m) => m[0]),
+      [...CSS.matchAll(/animation:\s*(?:wavelyne-leap|wavelyne-leap-arc)\s[^;]*;/g)].map(
+        (m) => m[0],
+      ),
       'a leap animation runs without the hold delay',
     ).toEqual([
       expect.stringContaining('var(--leap-hold)'),
@@ -83,10 +85,10 @@ describe('the splash window keeps one schedule', () => {
     //      the snap. ⚠ Without the `translate(-50%, -50%)` the image lays out
     //      with its top-left corner on the window centre, not its middle.
     expect(CSS, 'the arc has no resting pose').toMatch(
-      /\.ronin-leap-arc\s*\{[^}]*transform:\s*translateY\(51%\)/,
+      /\.wavelyne-leap-arc\s*\{[^}]*transform:\s*translateY\(51%\)/,
     );
     expect(CSS, 'the figure has no resting pose').toMatch(
-      /\.ronin-leap\s*\{[^}]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.1333\)/,
+      /\.wavelyne-leap\s*\{[^}]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.1333\)/,
     );
   });
 
@@ -115,7 +117,7 @@ describe('the splash window keeps one schedule', () => {
   it('⛔ paints no background but transparent, on any layer', () => {
     // ⛔ THE rule this window exists for. Every `background` in the file must be
     // the word `transparent`; a colour, a gradient or an image is a rectangle
-    // painted over whatever the user has on screen behind the Ronin.
+    // painted over whatever the user has on screen behind the Wavelyne.
     const painted = [...CSS.matchAll(/background(?:-color)?:\s*([^;]+);/g)]
       .map((match) => match[1]?.trim() ?? '')
       .filter((value) => value !== 'transparent');

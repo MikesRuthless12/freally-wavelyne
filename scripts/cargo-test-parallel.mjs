@@ -39,7 +39,7 @@
  *
  * ## ⛔ Two floors this cannot go under, and neither is a bug
  *
- * 1. **`ronin-synth` is ~60 s and must stay that way.** It is imported and
+ * 1. **`wavelyne-synth` is ~60 s and must stay that way.** It is imported and
  *    gated byte for byte against `Freally MIDI Master` — editing a test in it to
  *    make it faster is the fork `the_synth_is_not_forked` exists to prevent.
  * 2. **The build is still serial**, because it genuinely is one dependency
@@ -79,7 +79,7 @@ const CORES = cpus().length || 4;
  * replaced, which is the whole reason this file measures before it claims.
  *
  * ⚠ **So the lanes are few and the cores are shared explicitly.** Four binaries
- * at once, each told through `RONIN_TEST_LANES` how much of the machine it may
+ * at once, each told through `WAVELYNE_TEST_LANES` how much of the machine it may
  * use. The two heavy binaries saturate the box on their own; the value of
  * concurrency here is the sixty-odd small ones that would otherwise each pay
  * process startup in single file.
@@ -90,9 +90,9 @@ const environment = {
   ...process.env,
   CI: 'true',
   FORCE_COLOR: '1',
-  // ⚠ Read by `ronin_dsp::testing::in_parallel`. A binary run directly, without
+  // ⚠ Read by `wavelyne_dsp::testing::in_parallel`. A binary run directly, without
   // this runner, still sees no variable and takes the whole machine.
-  RONIN_TEST_LANES: String(Math.max(2, Math.floor(CORES / LANES))),
+  WAVELYNE_TEST_LANES: String(Math.max(2, Math.floor(CORES / LANES))),
 };
 
 /** Build every test binary, once, and collect their paths. */
@@ -127,8 +127,8 @@ function build() {
     // ⛔⛔ **`target.test`, AND LEAVING IT OUT HUNG THE RUN FOR TEN MINUTES.**
     //
     // ▶ `cargo test --no-run` reports an `executable` for every artifact it
-    // built, **including the application binaries** — `freally-ronin.exe` and
-    // `ronin-hostproc.exe`. The first draft ran them: the Tauri app opened a
+    // built, **including the application binaries** — `freally-wavelyne.exe` and
+    // `wavelyne-hostproc.exe`. The first draft ran them: the Tauri app opened a
     // window and sat there, and the plugin sidecar blocked on a pipe that was
     // never going to carry anything. 541 seconds in one lane, for a binary that
     // is not a test.
@@ -142,8 +142,8 @@ function build() {
     // Verified against cargo's own output:
     //
     // ```text
-    // freally-ronin.exe            target.test = true   profile.test = false
-    // ronin_hostproc-ecd94429.exe  target.test = true   profile.test = true
+    // freally-wavelyne.exe            target.test = true   profile.test = false
+    // wavelyne_hostproc-ecd94429.exe  target.test = true   profile.test = true
     // ```
     //
     // `profile.test` is *"is this artifact the harness?"*, which is the question.
@@ -191,7 +191,7 @@ function run(unit) {
     const executable = unit.path;
     // ⚠ **`--test-threads` is left alone.** Each binary decides for itself, and
     // the ones that matter already parallelise their own hot loops through
-    // `ronin_dsp::testing::in_parallel`.
+    // `wavelyne_dsp::testing::in_parallel`.
     const child = spawn(executable, [], { cwd: unit.cwd, env: environment });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
@@ -212,7 +212,7 @@ async function main() {
   const results = [];
 
   // ⚠ **A shared cursor, not fixed slices.** The binaries are wildly uneven —
-  // `ronin-synth` is a minute and a dozen others are milliseconds — so a lane
+  // `wavelyne-synth` is a minute and a dozen others are milliseconds — so a lane
   // takes the next one when it is free. Static slices would leave one lane
   // holding the two slow ones while the rest finished, which is the same
   // mistake `in_parallel` made on its first draft.

@@ -1308,16 +1308,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "freally-ronin"
+name = "freally-wavelyne"
 version = "0.5.5"
 dependencies = [
- "ronin-app",
- "ronin-audio",
- "ronin-dsp",
- "ronin-explorer",
- "ronin-host",
- "ronin-ledger",
- "ronin-project",
+ "wavelyne-app",
+ "wavelyne-audio",
+ "wavelyne-dsp",
+ "wavelyne-explorer",
+ "wavelyne-host",
+ "wavelyne-ledger",
+ "wavelyne-project",
  "serde",
  "serde_json",
  "tauri",
@@ -2800,6 +2800,134 @@ dependencies = [
 ]
 
 [[package]]
+name = "wavelyne-app"
+version = "0.5.5"
+dependencies = [
+ "wavelyne-audio",
+ "wavelyne-dsp",
+ "wavelyne-explorer",
+ "wavelyne-host",
+ "wavelyne-midiex",
+ "wavelyne-project",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-audio"
+version = "0.5.5"
+dependencies = [
+ "cpal",
+ "flacenc",
+ "midir",
+ "wavelyne-dsp",
+ "rusty_mp3",
+ "rusty_vorbis",
+ "serde",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "wavelyne-dsp"
+version = "0.5.5"
+dependencies = [
+ "wavelyne-factory",
+ "wavelyne-synth",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-explorer"
+version = "0.5.5"
+dependencies = [
+ "serde",
+ "sha2",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-factory"
+version = "0.5.5"
+dependencies = [
+ "wavelyne-synth",
+ "serde",
+]
+
+[[package]]
+name = "wavelyne-host"
+version = "0.5.5"
+dependencies = [
+ "clack-extensions",
+ "clack-host",
+ "libloading 0.8.9",
+ "wavelyne-project",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "vst3",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "wavelyne-hostproc"
+version = "0.5.5"
+dependencies = [
+ "wavelyne-host",
+]
+
+[[package]]
+name = "wavelyne-ledger"
+version = "0.5.5"
+dependencies = [
+ "wavelyne-project",
+ "serde",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-link"
+version = "0.5.5"
+dependencies = [
+ "miniz_oxide",
+ "opus-pure",
+ "wavelyne-audio",
+ "rusty_mp3",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "wavelyne-midiex"
+version = "0.5.5"
+
+[[package]]
+name = "wavelyne-project"
+version = "0.5.5"
+dependencies = [
+ "serde",
+ "serde_json",
+ "syn 2.0.119",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "uuid",
+]
+
+[[package]]
+name = "wavelyne-synth"
+version = "0.5.5"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pango"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3291,134 +3419,6 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "windows-sys 0.60.2",
-]
-
-[[package]]
-name = "ronin-app"
-version = "0.5.5"
-dependencies = [
- "ronin-audio",
- "ronin-dsp",
- "ronin-explorer",
- "ronin-host",
- "ronin-midiex",
- "ronin-project",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
- "ts-rs",
-]
-
-[[package]]
-name = "ronin-audio"
-version = "0.5.5"
-dependencies = [
- "cpal",
- "flacenc",
- "midir",
- "ronin-dsp",
- "rusty_mp3",
- "rusty_vorbis",
- "serde",
- "thiserror 2.0.20",
- "ts-rs",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "ronin-dsp"
-version = "0.5.5"
-dependencies = [
- "ronin-factory",
- "ronin-synth",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
- "ts-rs",
-]
-
-[[package]]
-name = "ronin-explorer"
-version = "0.5.5"
-dependencies = [
- "serde",
- "sha2",
- "ts-rs",
-]
-
-[[package]]
-name = "ronin-factory"
-version = "0.5.5"
-dependencies = [
- "ronin-synth",
- "serde",
-]
-
-[[package]]
-name = "ronin-host"
-version = "0.5.5"
-dependencies = [
- "clack-extensions",
- "clack-host",
- "libloading 0.8.9",
- "ronin-project",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
- "ts-rs",
- "vst3",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "ronin-hostproc"
-version = "0.5.5"
-dependencies = [
- "ronin-host",
-]
-
-[[package]]
-name = "ronin-ledger"
-version = "0.5.5"
-dependencies = [
- "ronin-project",
- "serde",
- "ts-rs",
-]
-
-[[package]]
-name = "ronin-link"
-version = "0.5.5"
-dependencies = [
- "miniz_oxide",
- "opus-pure",
- "ronin-audio",
- "rusty_mp3",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "ronin-midiex"
-version = "0.5.5"
-
-[[package]]
-name = "ronin-project"
-version = "0.5.5"
-dependencies = [
- "serde",
- "serde_json",
- "syn 2.0.119",
- "thiserror 2.0.20",
- "ts-rs",
- "uuid",
-]
-
-[[package]]
-name = "ronin-synth"
-version = "0.5.5"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]

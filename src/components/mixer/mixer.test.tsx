@@ -127,7 +127,7 @@ describe('the mixer rack', () => {
 
   it('⛔ draws the rack in the order the PROJECT says, master last', () => {
     // ⛔ TASK-045D, owner's requirement. The order is the project's, so the
-    // rack, the arrangement's track headers and the `.ronin` file all read one
+    // rack, the arrangement's track headers and the `.wavelyne` file all read one
     // answer. The seam already puts the master last — this proves the rack
     // does not re-sort it into some order of its own, which would be a second
     // answer to "what order are the tracks in".
@@ -139,7 +139,7 @@ describe('the mixer rack', () => {
     ]);
     const rack = screen.getByTestId('mixer-rack');
     const order = [...rack.querySelectorAll('[aria-label]')]
-      .filter((node) => node.classList.contains('ronin-strip'))
+      .filter((node) => node.classList.contains('wavelyne-strip'))
       .map((node) => node.getAttribute('aria-label'));
     expect(order).toEqual(['Bass', 'Kick', 'Master']);
   });
@@ -164,7 +164,7 @@ describe('the mixer rack', () => {
 
   it('⛔ posts a mute as a PROJECT operation, naming the track', () => {
     // ⛔ TASK-045B. It used to name a channel number and write straight into
-    // `ronin_audio::mixer::Mixer` — so nothing in the interface ever committed
+    // `wavelyne_audio::mixer::Mixer` — so nothing in the interface ever committed
     // an operation, Undo stayed greyed out and the journal was always empty.
     render(<MixerRack />);
     seed([strip({ id: 3, trackId: TRACK_A, mute: false })]);
@@ -336,7 +336,7 @@ describe('the mixer rack', () => {
 
   it('⛔ caps how long a track may be named', () => {
     // ⛔ Owner's requirement. Past the cap a name is an ellipsis in every
-    // header that draws it. ⚠ `ronin_project::op::MAX_NAME_LEN` is 512 *bytes*
+    // header that draws it. ⚠ `wavelyne_project::op::MAX_NAME_LEN` is 512 *bytes*
     // and is a different limit for a different reason — see `state/mixer.ts`.
     render(<MixerRack />);
     seed([strip({ id: 1, trackId: TRACK_A, name: 'Kick' })]);

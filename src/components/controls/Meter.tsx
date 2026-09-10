@@ -106,7 +106,7 @@ export function Meter({
   const latched = clipped ?? state.clipped;
 
   return (
-    <div className="ronin-meter-wrap">
+    <div className="wavelyne-meter-wrap">
       <div
         // ⛔ `meter` with the value on it. The picture below is `aria-hidden`;
         // this element is what is announced.
@@ -117,16 +117,16 @@ export function Meter({
         aria-valuenow={Math.round(state.level * 10) / 10}
         aria-valuetext={`${readout} dBFS`}
         data-testid={testId}
-        className="ronin-meter"
+        className="wavelyne-meter"
       >
         <span
-          className="ronin-meter-bar"
+          className="wavelyne-meter-bar"
           aria-hidden="true"
           data-band={bandOf(state.level)}
           style={{ height: `${positionOf(state.level) * 100}%` }}
         />
         <span
-          className="ronin-meter-peak"
+          className="wavelyne-meter-peak"
           aria-hidden="true"
           style={{ bottom: `${positionOf(state.peak) * 100}%` }}
         />
@@ -138,7 +138,7 @@ export function Meter({
           ever. */}
       <button
         type="button"
-        className="ronin-meter-clip"
+        className="wavelyne-meter-clip"
         data-clipped={latched}
         aria-pressed={latched}
         aria-label={t('controls.clearClip', { channel: label })}

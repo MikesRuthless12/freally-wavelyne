@@ -7,7 +7,7 @@ import type { Unit } from "./Unit";
  */
 export type ParamSpec = { 
 /**
- * Stable across versions. ⛔ It is in the `.ronin` file and in a recipe
+ * Stable across versions. ⛔ It is in the `.wavelyne` file and in a recipe
  * string, so renaming one silently changes what a saved preset recalls.
  */
 id: string, 

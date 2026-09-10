@@ -20,7 +20,7 @@ midiChannel: number | null,
  * ▶ **The field Live has and this model did not.** A plugin that generates
  * notes — an arpeggiator, a chord device, Freally MIDI Master — writes them
  * to its event output port during `process`, and every commercial DAW lets
- * a producer point another track at that stream. Ronin drained those notes
+ * a producer point another track at that stream. Wavelyne drained those notes
  * from the plugin, encoded them, sent them across the pipe and decoded
  * them, and then **had nowhere to put them**: a four-stage pipeline with no
  * consumer.
@@ -31,7 +31,7 @@ midiChannel: number | null,
  * which is what a producer means by "that track's output".
  *
  * ⛔ **A cycle is refused**, by the same topological sort that refuses an
- * audio routing cycle — see `ronin_audio::mixer::Mixer::to_graph`. Two
+ * audio routing cycle — see `wavelyne_audio::mixer::Mixer::to_graph`. Two
  * tracks each taking the other's notes has no order to render in.
  *
  * ⚠ **Additive, not exclusive.** The track still plays its own clips. A

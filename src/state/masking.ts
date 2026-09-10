@@ -2,7 +2,7 @@
  * The Masking Radar's store — TASK-123, FR-037, § F-16.
  *
  * ⛔⛔ **NOTHING IS COMPUTED HERE.** The arithmetic is
- * `ronin_dsp::analysis::masking`, stepped on its own thread; this asks for the
+ * `wavelyne_dsp::analysis::masking`, stepped on its own thread; this asks for the
  * matrix that thread's scores reduce to. A second opinion in TypeScript would be
  * the first thing to disagree with the first — the same rule `state/lyrics.ts`
  * follows about the playhead.

@@ -2,7 +2,7 @@
  * Bars, beats and the snap grid — **tick arithmetic, and no tempo anywhere in
  * it.**
  *
- * ⛔ **This is not a second copy of `ronin_project::timeline`.** That module
+ * ⛔ **This is not a second copy of `wavelyne_project::timeline`.** That module
  * answers *how many seconds is this tick*, which needs the tempo map. This one
  * answers *which bar is this tick*, which needs only the time-signature map: a
  * bar is `numerator × (4 / denominator) × ppq` ticks whatever the tempo is

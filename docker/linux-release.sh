@@ -9,7 +9,7 @@
 # the Linux application builds, packages, and does not die on startup.
 set -euo pipefail
 
-BINARY=target/release/freally-ronin
+BINARY=target/release/freally-wavelyne
 OUT=${OUT_DIR:-/out}
 
 echo "▶ Building the Linux bundles"

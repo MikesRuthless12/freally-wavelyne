@@ -69,8 +69,8 @@ function MicLevel() {
   }, []);
 
   return (
-    <div className="ronin-mic-level" data-testid="room-mic-level">
-      <div ref={bar} className="ronin-mic-level-bar" />
+    <div className="wavelyne-mic-level" data-testid="room-mic-level">
+      <div ref={bar} className="wavelyne-mic-level-bar" />
     </div>
   );
 }
@@ -132,17 +132,17 @@ export function Voice({ peers }: { readonly peers: number }) {
   const gap = mediaGap();
 
   return (
-    <section className="ronin-voice" data-testid="room-voice">
+    <section className="wavelyne-voice" data-testid="room-voice">
       {gap !== null ? (
-        <p className="ronin-voice-problem" data-testid="room-media-gap">
+        <p className="wavelyne-voice-problem" data-testid="room-media-gap">
           {t(`room.mediaGap.${gap}`)}
         </p>
       ) : null}
 
-      <div className="ronin-voice-row">
+      <div className="wavelyne-voice-row">
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           data-testid="room-mic"
           data-on={String(on.voice)}
           aria-pressed={on.voice}
@@ -155,7 +155,7 @@ export function Voice({ peers }: { readonly peers: number }) {
 
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           data-testid="room-camera"
           data-on={String(on.camera)}
           aria-pressed={on.camera}
@@ -172,13 +172,13 @@ export function Voice({ peers }: { readonly peers: number }) {
             notarised binary. ⚠ A button that threw would read as a bug on the
             producer's machine instead of a limit somebody chose. */}
         {IS_APPLE ? (
-          <span className="ronin-voice-outofreach" data-testid="room-screen-out">
+          <span className="wavelyne-voice-outofreach" data-testid="room-screen-out">
             {t('room.screenNotOnMac')}
           </span>
         ) : (
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-screen"
             data-on={String(on.screen)}
             aria-pressed={on.screen}
@@ -195,8 +195,8 @@ export function Voice({ peers }: { readonly peers: number }) {
           decoration that reads as a fault. */}
       {on.voice ? <MicLevel /> : null}
 
-      <div className="ronin-voice-row">
-        <label className="ronin-voice-ptt">
+      <div className="wavelyne-voice-row">
+        <label className="wavelyne-voice-ptt">
           <input
             type="checkbox"
             data-testid="room-ptt"
@@ -212,7 +212,7 @@ export function Voice({ peers }: { readonly peers: number }) {
             ships OFF: whether a WebAudio graph between the microphone and the
             sender defeats the engine's own echo canceller is UNPROVEN, and can
             only be answered by listening. A producer turns it on knowingly. */}
-        <label className="ronin-voice-ptt">
+        <label className="wavelyne-voice-ptt">
           <input
             type="checkbox"
             data-testid="room-noise-gate"
@@ -226,11 +226,15 @@ export function Voice({ peers }: { readonly peers: number }) {
       </div>
 
       {on.voice && noiseGate ? (
-        <p className="ronin-voice-talking">{t('room.noiseGateWhy', { at: OPEN_DB })}</p>
+        <p className="wavelyne-voice-talking">{t('room.noiseGateWhy', { at: OPEN_DB })}</p>
       ) : null}
 
       {on.voice && pushToTalk ? (
-        <p className="ronin-voice-talking" data-testid="room-talking" data-live={String(talking)}>
+        <p
+          className="wavelyne-voice-talking"
+          data-testid="room-talking"
+          data-live={String(talking)}
+        >
           {talking ? t('room.talking') : t('room.holdToTalk')}
         </p>
       ) : null}
@@ -239,7 +243,7 @@ export function Voice({ peers }: { readonly peers: number }) {
           failed and a microphone that failed are two different things to fix. */}
       {(['voice', 'camera', 'screen'] as const).map((slot) =>
         problem[slot] === null ? null : (
-          <p key={slot} className="ronin-voice-problem" data-testid={`room-${slot}-problem`}>
+          <p key={slot} className="wavelyne-voice-problem" data-testid={`room-${slot}-problem`}>
             {t(`room.voiceProblem.${problem[slot]}`)}
           </p>
         ),
@@ -249,25 +253,25 @@ export function Voice({ peers }: { readonly peers: number }) {
           would train a producer to stop reading these lines, which costs exactly
           the case they exist for. */}
       {granted !== null && !granted.echoCancellation ? (
-        <p className="ronin-voice-warning" data-testid="room-no-aec">
+        <p className="wavelyne-voice-warning" data-testid="room-no-aec">
           {t('room.noEchoCancellation')}
         </p>
       ) : null}
 
       {!vp8 ? (
-        <p className="ronin-voice-warning" data-testid="room-no-vp8">
+        <p className="wavelyne-voice-warning" data-testid="room-no-vp8">
           {t('room.noVp8')}
         </p>
       ) : null}
 
       {handled === 'handlerNeverRan' || handled === 'runtimeTooOld' ? (
-        <p className="ronin-voice-warning" data-testid="room-consent-broken">
+        <p className="wavelyne-voice-warning" data-testid="room-consent-broken">
           {t(`room.consent.${handled}`)}
         </p>
       ) : null}
 
       {/* ⚠ Arithmetic over the peers, not a number in a table. */}
-      <p className="ronin-voice-budget" data-testid="room-voice-budget">
+      <p className="wavelyne-voice-budget" data-testid="room-voice-budget">
         {t('room.voiceBudget', { up: Math.round(roomBudget(peers) / 1000) })}
       </p>
     </section>

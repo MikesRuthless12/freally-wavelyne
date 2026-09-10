@@ -4,7 +4,7 @@
  * ⛔ **Nothing works until the user chooses Agree.** No project opens, nothing
  * plays, nothing exports, nothing saves. This is full-window, above everything,
  * and it has **no dismiss and no `Esc`** — the two things every other modal in
- * Ronin has, deliberately absent here.
+ * Wavelyne has, deliberately absent here.
  *
  * ⛔ **The text is `EULA.md`'s text**, rendered from the file the repository
  * ships. Never a second copy in a component.
@@ -67,22 +67,22 @@ export function Eula({
 
   if (review) {
     return (
-      <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-scrim">
+      <div className="wavelyne-modal-scrim wavelyne-eula-scrim" data-testid="eula-scrim">
         <div
           ref={keys.ref}
           role="dialog"
           aria-modal="true"
           aria-label={t('eula.title')}
           data-testid="eula"
-          className="ronin-modal ronin-eula"
+          className="wavelyne-modal wavelyne-eula"
           onKeyDown={keys.onKeyDown}
         >
-          <header className="ronin-modal-header" data-fluid-row>
-            <h2 className="ronin-modal-title">{t('eula.title')}</h2>
-            <span className="ronin-region-fill" aria-hidden="true" />
+          <header className="wavelyne-modal-header" data-fluid-row>
+            <h2 className="wavelyne-modal-title">{t('eula.title')}</h2>
+            <span className="wavelyne-region-fill" aria-hidden="true" />
             <button
               type="button"
-              className="ronin-modal-close"
+              className="wavelyne-modal-close"
               aria-label={t('settings.close')}
               data-testid="eula-close"
               onClick={onClose}
@@ -95,9 +95,9 @@ export function Eula({
             role="document"
             aria-label={t('eula.title')}
             data-testid="eula-text"
-            className="ronin-eula-body"
+            className="wavelyne-eula-body"
           >
-            <pre className="ronin-eula-pre">{EULA_TEXT}</pre>
+            <pre className="wavelyne-eula-pre">{EULA_TEXT}</pre>
           </div>
         </div>
       </div>
@@ -106,7 +106,7 @@ export function Eula({
 
   if (declined) {
     return (
-      <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-declined">
+      <div className="wavelyne-modal-scrim wavelyne-eula-scrim" data-testid="eula-declined">
         <div
           // ⛔ The trap belongs here too. `App`'s `if (!accepted) return` gates
           // the **shortcut dispatcher**, not focusable controls — so without
@@ -118,16 +118,16 @@ export function Eula({
           role="dialog"
           aria-modal="true"
           aria-label={t('eula.declinedTitle')}
-          className="ronin-modal ronin-eula ronin-eula-inert"
+          className="wavelyne-modal wavelyne-eula wavelyne-eula-inert"
           onKeyDown={keys.onKeyDown}
         >
-          <h2 className="ronin-modal-title">{t('eula.declinedTitle')}</h2>
-          <p className="ronin-field-description">{t('eula.declinedBody')}</p>
+          <h2 className="wavelyne-modal-title">{t('eula.declinedTitle')}</h2>
+          <p className="wavelyne-field-description">{t('eula.declinedBody')}</p>
           {/* ⚠ A single button. The application is inert, not broken, and there
               is exactly one thing to do from here. */}
           <button
             type="button"
-            className="ronin-eula-agree"
+            className="wavelyne-eula-agree"
             data-testid="eula-reopen"
             onClick={() => {
               setDeclined(false);
@@ -142,22 +142,22 @@ export function Eula({
   }
 
   return (
-    <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-scrim">
+    <div className="wavelyne-modal-scrim wavelyne-eula-scrim" data-testid="eula-scrim">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('eula.title')}
         ref={keys.ref}
         data-testid="eula"
-        className="ronin-modal ronin-eula"
+        className="wavelyne-modal wavelyne-eula"
         // ⛔ The trap and the focus handling, but **no `Esc`** — `useModalKeys`
         // was passed no `onClose`, so there is deliberately no way out. § F-27:
         // a first-run gate a stray key press gets past is not a gate.
         onKeyDown={keys.onKeyDown}
       >
-        <header className="ronin-modal-header" data-fluid-row>
-          <h2 className="ronin-modal-title">{t('eula.title')}</h2>
-          <span className="ronin-region-fill" aria-hidden="true" />
+        <header className="wavelyne-modal-header" data-fluid-row>
+          <h2 className="wavelyne-modal-title">{t('eula.title')}</h2>
+          <span className="wavelyne-region-fill" aria-hidden="true" />
         </header>
 
         {/* ⚠ `tabIndex={0}`: a scrollable region has to be reachable from the
@@ -169,24 +169,24 @@ export function Eula({
           role="document"
           aria-label={t('eula.title')}
           data-testid="eula-text"
-          className="ronin-eula-body"
+          className="wavelyne-eula-body"
           onScroll={checkEnd}
         >
           {/* ⛔ The file's text, verbatim. It is Markdown and it is shown as
               plain text on purpose: rendering it would mean a Markdown renderer
               deciding what a legal document looks like, and any renderer bug
               becomes a clause nobody can read. */}
-          <pre className="ronin-eula-pre">{EULA_TEXT}</pre>
+          <pre className="wavelyne-eula-pre">{EULA_TEXT}</pre>
         </div>
 
-        <footer className="ronin-eula-actions" data-fluid-row>
-          <span className="ronin-field-description" data-testid="eula-hint">
+        <footer className="wavelyne-eula-actions" data-fluid-row>
+          <span className="wavelyne-field-description" data-testid="eula-hint">
             {reachedEnd ? t('eula.readIt') : t('eula.scrollToEnd')}
           </span>
-          <span className="ronin-region-fill" aria-hidden="true" />
+          <span className="wavelyne-region-fill" aria-hidden="true" />
           <button
             type="button"
-            className="ronin-eula-decline"
+            className="wavelyne-eula-decline"
             data-testid="eula-decline"
             onClick={() => {
               declineEula();
@@ -197,7 +197,7 @@ export function Eula({
           </button>
           <button
             type="button"
-            className="ronin-eula-agree"
+            className="wavelyne-eula-agree"
             data-testid="eula-agree"
             disabled={!reachedEnd}
             onClick={() => {

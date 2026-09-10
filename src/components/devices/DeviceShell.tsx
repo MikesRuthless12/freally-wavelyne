@@ -61,7 +61,7 @@ export interface DeviceShellProps {
    * ⚠ A data attribute rather than a style: the sizes are tokens, so a theme
    * or a rack layout can change what *compact* means without touching a
    * component. ⚠ `undefined` is the ordinary width — what a hosted plugin's
-   * panel gets, because Ronin has no declaration for a stranger's controls.
+   * panel gets, because Wavelyne has no declaration for a stranger's controls.
    */
   readonly width?: string | undefined;
 }
@@ -81,7 +81,7 @@ export function DeviceShell({
 
   return (
     <section
-      className="ronin-device"
+      className="wavelyne-device"
       data-enabled={enabled}
       /* ⛔ **The width the DEVICE declared** — TASK-101, `Face::width`. A
          token drives what each one means, so a theme can change the sizes
@@ -90,12 +90,12 @@ export function DeviceShell({
       data-testid={testId}
       aria-label={name}
     >
-      <header className="ronin-device-header">
+      <header className="wavelyne-device-header">
         {/* ⛔⛔ **ONE DOT, TOP LEFT, AND IT IS THE SWITCH** — owner, 2026-09-05.
             ⚠ **It used to be an `aria-hidden` `<span>` beside a `Bypass`
             button**: a picture of the state next to the control for it. The
             owner asked for the picture to BE the control, so the span became a
-            real `<button>` — the same `.ronin-device-power` the card and the
+            real `<button>` — the same `.wavelyne-device-power` the card and the
             group bar draw, so one dot means one thing everywhere in the rack.
 
             ⛔ **`aria-pressed` and a label, because filled-against-hollow is a
@@ -111,7 +111,7 @@ export function DeviceShell({
             compensated, so nothing else on the track moves (§ F-34). */}
         <button
           type="button"
-          className="ronin-device-power"
+          className="wavelyne-device-power"
           data-testid="device-power"
           data-on={enabled ? 'true' : 'false'}
           aria-pressed={enabled}
@@ -119,18 +119,18 @@ export function DeviceShell({
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(!enabled)}
         />
-        <h3 className="ronin-device-name" title={whatItIs}>
+        <h3 className="wavelyne-device-name" title={whatItIs}>
           {name}
         </h3>
       </header>
 
-      <div className="ronin-device-body">{children}</div>
+      <div className="wavelyne-device-body">{children}</div>
 
       {/* ⛔ Only when there is something honest to report. A footer that said
           "0 samples" on every device would be noise, and noise is what a
           producer learns to stop reading. */}
       {latencySamples > 0 && (
-        <footer className="ronin-device-footer" data-testid="device-latency">
+        <footer className="wavelyne-device-footer" data-testid="device-latency">
           {t('devices.latency', {
             samples: latencySamples,
             ms: latencyMs.toFixed(2),

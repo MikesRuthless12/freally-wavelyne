@@ -11,30 +11,30 @@ acknowledgement within 72 hours and an assessment within seven days.
 
 ## What is in scope
 
-Freally Ronin parses untrusted input in twelve places, and all twelve are in
+Freally Wavelyne parses untrusted input in twelve places, and all twelve are in
 scope:
 
 | Surface | Why it matters |
 |---|---|
-| **`.ronin` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
+| **`.wavelyne` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
 | **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
-| **Files DROPPED on the window** | ⚠ **In scope from `v0.4.0`.** The operating system hands Ronin the paths; the page is told only the file NAMES and what kind they are, and asks for the import by a track and a tick. ⛔ **No path ever crosses from the webview** — the rule `no_command_opens_a_path_from_the_page.rs` enforces, met by giving the drop command no path parameter at all. A dropped file is then read by the same bounded readers below |
+| **Files DROPPED on the window** | ⚠ **In scope from `v0.4.0`.** The operating system hands Wavelyne the paths; the page is told only the file NAMES and what kind they are, and asks for the import by a track and a tick. ⛔ **No path ever crosses from the webview** — the rule `no_command_opens_a_path_from_the_page.rs` enforces, met by giving the drop command no path parameter at all. A dropped file is then read by the same bounded readers below |
 | **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
 | **Plugin state blobs** | Written by third-party plugins, restored by us. ⚠ **In scope from Phase 6.** A state blob is bounded at 64 MiB **before** anything is allocated for it, on the way out of the file and again on the way back from a plugin — and it is handed to the plugin inside a process of its own, so a plugin whose own parser can be exploited by one takes only that process down |
-| **Everything a plugin sandbox says** | ⚠ **In scope from Phase 6.** `ronin-hostproc` is a process Ronin started, running somebody else's code, and its output is exactly as untrusted as a project file. Every frame length, channel count, frame count and event count is checked against a constant **before** a buffer is reserved, and a malformed block is refused on the control channel rather than taking either process down |
+| **Everything a plugin sandbox says** | ⚠ **In scope from Phase 6.** `wavelyne-hostproc` is a process Wavelyne started, running somebody else's code, and its output is exactly as untrusted as a project file. Every frame length, channel count, frame count and event count is checked against a constant **before** a buffer is reserved, and a malformed block is refused on the control channel rather than taking either process down |
 | **Recipe strings** | Pasted from Discord by design. ⚠ **In scope from Phase 7.** The line's length is checked **before anything is allocated**; the base64 is decoded into a buffer bounded by that check; an unknown device is refused **by name** rather than guessed at; and every value is checked against its own control's range and **refused rather than clamped**, because a clamp turns a corrupted line into a device that looks right and sounds wrong. ⛔ A `NaN` parses as a number and is refused too — one that reached a filter's state would silence the track for the rest of the session with nothing on the panel to say why. A recipe carries only numbers, so there is structurally nowhere to put a path, a sample or anything else from the sender's machine |
-| **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.ronin`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Ronin is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
-| **Room codes** | Pasted from anywhere. ⚠ **In scope from Phase 9.** A room code is a **compressed** string from a stranger in a chat window, which makes it the one untrusted input in this product where the decoder itself is the risk. ⛔ It is parsed **in a process of its own** — `ronin-room` — so a code that kills that decoder is a reconnect rather than your unsaved session. The length it claims to expand to is refused against a **64 KiB** ceiling **while it is still compressed**, and the decompressor is *also* given that limit, because the first number is one the sender chose. A code from a newer Ronin is refused **by name** rather than expanded and misread, and a checksum tells a half-copied code from a damaged one so you are told which |
-| **Peer messages** | Sent by another person over the internet, in real time. ⚠ **In scope from Phase 9.** ⛔⛔ **This is the most reachable untrusted parser in the product** — not because it is the most complex, but because a room relays: once three people are connected, a peer can put bytes in front of *your* parser without you ever having agreed to hear from them, because the host forwards on their behalf. ▶ So an envelope is parsed **in `ronin-room`**, the same process a room code is, and for the same reason. Its length is refused before it is split, the body before it is copied, and every peer id must be exactly sixteen lowercase hex characters. ⛔ A `hello` cannot be a `bye`, an `offer` cannot be sprayed at the whole room, and an envelope addressed to somebody this machine does not hold is **dropped rather than forwarded** — a relay that guessed would be an amplifier. ⛔ **Three malformed messages and the peer is disconnected**, and that counts a refusal at either layer: a bad envelope and a bad *operation* land in the same counter |
+| **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.wavelyne`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Wavelyne is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
+| **Room codes** | Pasted from anywhere. ⚠ **In scope from Phase 9.** A room code is a **compressed** string from a stranger in a chat window, which makes it the one untrusted input in this product where the decoder itself is the risk. ⛔ It is parsed **in a process of its own** — `wavelyne-room` — so a code that kills that decoder is a reconnect rather than your unsaved session. The length it claims to expand to is refused against a **64 KiB** ceiling **while it is still compressed**, and the decompressor is *also* given that limit, because the first number is one the sender chose. A code from a newer Wavelyne is refused **by name** rather than expanded and misread, and a checksum tells a half-copied code from a damaged one so you are told which |
+| **Peer messages** | Sent by another person over the internet, in real time. ⚠ **In scope from Phase 9.** ⛔⛔ **This is the most reachable untrusted parser in the product** — not because it is the most complex, but because a room relays: once three people are connected, a peer can put bytes in front of *your* parser without you ever having agreed to hear from them, because the host forwards on their behalf. ▶ So an envelope is parsed **in `wavelyne-room`**, the same process a room code is, and for the same reason. Its length is refused before it is split, the body before it is copied, and every peer id must be exactly sixteen lowercase hex characters. ⛔ A `hello` cannot be a `bye`, an `offer` cannot be sprayed at the whole room, and an envelope addressed to somebody this machine does not hold is **dropped rather than forwarded** — a relay that guessed would be an amplifier. ⛔ **Three malformed messages and the peer is disconnected**, and that counts a refusal at either layer: a bad envelope and a bad *operation* land in the same counter |
 | **Project operations from a peer** | ⚠ **In scope from Phase 9.** An operation is what actually changes your song, so a peer's is the one untrusted input that reaches the project model. ⛔ It is bounded at 256 KiB **before** the JSON parser is handed it, bounded again at 1,024 edits, and refused outright if it claims to come from **you** — accepting that would put a stranger's edit on your undo stack, so `Ctrl+Z` would take back a change you never made. ⚠ Applying it cannot corrupt the model: it goes through the same all-or-nothing `Project::apply` your own gestures do, and last-writer-wins decides conflicts by a total order both machines compute without talking |
-| **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.ronin` hands Ronin a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Ronin with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
+| **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.wavelyne` hands Wavelyne a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Wavelyne with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
 boundary, the auto-updater's signature verification, and anything that causes
-Ronin to make a network request the user did not initiate.
+Wavelyne to make a network request the user did not initiate.
 
 ⛔ **The plugin sandbox, said exactly.** From Phase 6 every hosted plugin runs in
-a `ronin-hostproc` process of its own, with a working directory of its own and
+a `wavelyne-hostproc` process of its own, with a working directory of its own and
 no elevation requested. ⛔ **The application binary cannot load a plugin at all**
 — the loaders sit behind a Cargo feature that only the sandbox binary turns on,
 so the process you run does not link `dlopen` for a `.vst3` or a `.clap` and
@@ -50,43 +50,43 @@ build first for the phrase to mean anything more, and this section will say so
 when it does.
 
 ⚠ **The installer carries two more executables, and you should know their
-names.** From Phase 7 `ronin-hostproc.exe` is packaged beside the application as
-a Tauri sidecar, and from Phase 9 `ronin-room.exe` is too — so an installed copy
-contains **three** Ronin binaries rather than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
+names.** From Phase 7 `wavelyne-hostproc.exe` is packaged beside the application as
+a Tauri sidecar, and from Phase 9 `wavelyne-room.exe` is too — so an installed copy
+contains **three** Wavelyne binaries rather than one. ⛔ Before Phase 7 it was in no installer at all — which meant no
 plugin could load in a released build, and is why the packaging is now asserted
 by a test rather than assumed. If your endpoint protection flags a child process
-spawning from Ronin's install directory, that child is this binary, and it is the
+spawning from Wavelyne's install directory, that child is this binary, and it is the
 thing the paragraphs above describe.
 
 ⚠ **It starts in two situations, not one.** Loading a plugin starts one that
 lives as long as the device does. **Scanning starts one per candidate file** — a
 short-lived process per `.vst3` and `.clap` on your machine, which for a real
-library is dozens of them in quick succession, and is how Ronin asks a plugin
+library is dozens of them in quick succession, and is how Wavelyne asks a plugin
 what it is without loading it into itself. ⚠ **Since 2026-09-04 those scan
 processes run with no console window** (`CREATE_NO_WINDOW`), because a first scan
 otherwise flashed one terminal per plugin across the screen. Endpoint protection
 sometimes reads *"many short-lived hidden children"* as suspicious; that is what
 it is looking at, it happens only while a scan is running, and the count matches
 the number of plugin files in your folders. ⚠ It is signed and shipped by us on the same terms as the
-application — anything of that name found **outside** Ronin's install directory
+application — anything of that name found **outside** Wavelyne's install directory
 did not come from us, and is worth reporting.
 
-⚠ **The second sidecar, `ronin-room`, and when it runs.** From Phase 9 the
+⚠ **The second sidecar, `wavelyne-room`, and when it runs.** From Phase 9 the
 collaboration work — room codes now, media capture and encode later — happens in
 a process of its own for the same reason the plugin work does: it is where
 untrusted input is parsed and where a network stack will eventually live, and
 neither belongs in the process holding your unsaved project. ⛔ **It is started
 on demand and never at launch**: no room, no process, and no firewall prompt on a
-machine where nobody has ever opened one. ⚠ **It talks to Ronin over a pipe, not
+machine where nobody has ever opened one. ⚠ **It talks to Wavelyne over a pipe, not
 a port** — nothing else on your machine can connect to it, because there is
-nothing to connect to — and it exits the moment Ronin does, because the pipe
+nothing to connect to — and it exits the moment Wavelyne does, because the pipe
 closing is its signal to go.
 
-⚠ **The webview is a boundary too, and it is treated as one.** Ronin's interface
+⚠ **The webview is a boundary too, and it is treated as one.** Wavelyne's interface
 runs in a WebView with a strict CSP and no remote content, but a command it can
 call is a command that must not be persuaded to do something the person at the
 keyboard did not ask for. ⛔ **So a file path that arrives from the interface is
-only ever accepted if Ronin already has a record of it** — the open project, a
+only ever accepted if Wavelyne already has a record of it** — the open project, a
 row in the recent list, or the one just chosen in a native dialog. Anything else
 has to come through the file picker, because a page can pass any string and
 cannot pick a file for somebody.
@@ -116,7 +116,7 @@ somebody else can write to.
 - **Roughly one peer pair in ten cannot connect.** No TURN relay is shipped. This
   is a documented limitation, not a defect.
 - **Binaries may be unsigned**, so Windows SmartScreen and macOS Gatekeeper will
-  warn. ⚠ Open question — a certificate costs money and Ronin has a $0 running
+  warn. ⚠ Open question — a certificate costs money and Wavelyne has a $0 running
   cost by design. Every rung's release notes carry the exact click-through
   steps, and the decision is recorded rather than deferred silently.
 - **A third-party plugin misbehaving inside its sandbox.** Report it to us anyway
@@ -131,13 +131,13 @@ somebody else can write to.
   **every absolute path and every IP address is removed before the file is
   written** — so a report never carries your user name, a project name or a
   peer's address. *Open a pre-filled issue* hands a URL to **your browser**;
-  Ronin itself makes no request. `docs/runbooks/crash.md` says exactly what a
+  Wavelyne itself makes no request. `docs/runbooks/crash.md` says exactly what a
   report contains.
-- **No part of Ronin can reach an HTTP client except the collaboration crate**,
+- **No part of Wavelyne can reach an HTTP client except the collaboration crate**,
   and a build gate enforces it by walking the dependency graph rather than by
   searching for names. ⚠ Said precisely, because it is checkable: the Tauri
   application framework links an HTTP library into every application built with
-  it, for its own internal asset handling. Nothing in Ronin can reach it and it
+  it, for its own internal asset handling. Nothing in Wavelyne can reach it and it
   is not used to contact anything — and `scripts/check-denylist.mjs` cuts
   exactly that one edge and then fails if **any other** client is reachable, so
   the exemption cannot quietly widen.
@@ -152,14 +152,14 @@ somebody else can write to.
   line each.
 
   ⛔ **A room has no accounts, and nothing could ever sign a message** — there is
-  no server and no registration. So the identity Ronin uses is the one thing it
+  no server and no registration. So the identity Wavelyne uses is the one thing it
   can actually know: **the connection the bytes physically arrived on**. The
   first message down a connection introduces who is speaking, and after that
   **neither half of that pair may change** — a connection cannot rename itself,
-  and a fresh connection cannot claim somebody Ronin is already hearing from.
+  and a fresh connection cannot claim somebody Wavelyne is already hearing from.
 
   ⚠ **What that does not cover, said plainly rather than discovered later:** an
-  identity Ronin has **never seen** is believed the first time it speaks. With no
+  identity Wavelyne has **never seen** is believed the first time it speaks. With no
   accounts there is nothing better available, and pretending otherwise would be
   worse than the limit.
 
@@ -197,9 +197,9 @@ somebody else can write to.
   claim or refuse to yield.
 
 - ⛔⛔ **Your camera and microphone are off until you press something, and
-  Ronin refuses them by default** — new in Phase 9.5.
+  Wavelyne refuses them by default** — new in Phase 9.5.
 
-  ▶ Ronin installs its **own** permission handler on the webview, and that
+  ▶ Wavelyne installs its **own** permission handler on the webview, and that
   handler is gated on a consent this application holds — not on the operating
   system's dialog. It starts at *no*. Pressing **Talk** or **Camera** in the room
   panel is what changes it, and closing the room or turning the control off sets
@@ -208,7 +208,7 @@ somebody else can write to.
   ⚠ **Why the handler exists at all, stated plainly.** An embedded webview is not
   a browser: without a handler, `getUserMedia` in the shipped application hung
   with **no dialog and no error** — measured against
-  `target/release/freally-ronin.exe` on 2026-09-10. A request that never resolves
+  `target/release/freally-wavelyne.exe` on 2026-09-10. A request that never resolves
   is not a refusal, and a product should not be ambiguous about whether it is
   listening to you.
 
@@ -217,7 +217,7 @@ somebody else can write to.
   peer-to-peer connection everything else uses. There is no server in the path,
   and there is no *"improve the product"* copy.
 
-  ⚠ **A shared screen never carries system audio.** Ronin asks for video only.
+  ⚠ **A shared screen never carries system audio.** Wavelyne asks for video only.
   Whatever is playing on your desktop — including music you did not write — stays
   on your machine.
 
@@ -225,13 +225,13 @@ somebody else can write to.
   machine received. Nothing is sent, and they are not told.
 
   ⛔ **What we cannot promise.** The echo canceller, the noise suppressor and the
-  codecs are the webview's, not ours — so Ronin can report **what the engine
+  codecs are the webview's, not ours — so Wavelyne can report **what the engine
   granted** (and does, under the microphone button) but cannot prove what it then
   did with the audio. That is a smaller claim than *"echo is cancelled"*, and it
   is the largest true one available.
 
 - ⛔⛔ **A room never sends a sample, and it never sends a path.** — new in
-  Phase 9. Ronin is a way to write music together; it is **not** a way to move
+  Phase 9. Wavelyne is a way to write music together; it is **not** a way to move
   sample packs between machines, and that is enforced rather than promised.
   What crosses the wire when you collaborate is the project's *reference* to a
   sound — its name, its content hash, and the pack and file name you would need
@@ -239,24 +239,24 @@ somebody else can write to.
   the path it sits at, which would otherwise carry your user name and the shape
   of your library. ⚠ **This holds on both routes out**: the project a joiner
   receives, and every edit broadcast live while a room is open. Gated by
-  `crates/ronin-app/tests/a_room_never_sends_a_sample.rs`, which also runs its
+  `crates/wavelyne-app/tests/a_room_never_sends_a_sample.rs`, which also runs its
   own assertions against the unshared project and requires them to *fail*, so
   the gate cannot go quietly blind.
 - ▶ **If you own the same pack, it just plays.** The other half of the rule:
-  Ronin matches your collaborator's sound against your own library by content
+  Wavelyne matches your collaborator's sound against your own library by content
   hash, so the same pack filed anywhere on your disk resolves to *your* copy
   with no work. If you do not own it, the clip is **named** — you are told the
   pack and the file — and stays silent until you obtain it the way you would
   have anyway. ⚠ A sample with the right name and different bytes is reported
   as different, never substituted.
-- ⛔ **A pack match is a badge, never a transfer.** Ronin can tell two
+- ⛔ **A pack match is a badge, never a transfer.** Wavelyne can tell two
   collaborators that they hold byte-identical copies of a pack. It will not send
   files on the strength of that, and the reasoning is written into
-  `crates/ronin-explorer/src/pack.rs`: byte-identical is what copying *produces*,
+  `crates/wavelyne-explorer/src/pack.rs`: byte-identical is what copying *produces*,
   so a match can never say how either person came by the bytes; where it matches
   there is nothing to send; and matching most of a pack does not licence the
   rest.
-- ⛔⛔ **Ronin makes exactly one kind of network request, you have to ask for it,
+- ⛔⛔ **Wavelyne makes exactly one kind of network request, you have to ask for it,
   and it is shown to you** — new in Phase 9, and it is the one commitment on this
   list that collaboration could have quietly broken. Opening a room contacts a
   **STUN server**, which is how a computer behind a router learns its own public
@@ -274,7 +274,7 @@ somebody else can write to.
   answer alike, because an answer carries the joiner's address exactly as an
   offer carries the host's.
 - ⚠ **If you configure your own TURN relay, its password is stored in your
-  preferences file in plain text.** Ronin has no keychain, and inventing one for
+  preferences file in plain text.** Wavelyne has no keychain, and inventing one for
   a single field would be a security mechanism nobody reviewed. ▶ It is your
   credential for your own server, kept per machine beside every other preference;
   it is never sent anywhere but to that server, never written to a crash report,
@@ -291,7 +291,7 @@ somebody else can write to.
   applies to the plugin sandbox's own output too — the thing on the other end of
   a pipe is not always the thing we shipped.
 - **A path that came from the interface never becomes a plugin we load.** Every
-  plugin Ronin opens comes out of the scan — whose folders you chose through the
+  plugin Wavelyne opens comes out of the scan — whose folders you chose through the
   operating system's own picker — or out of a *Locate…* you performed yourself.
   ⛔ A source-level gate proves it: a command that takes a `path` and reaches the
   disk or the shell with it fails the build unless it is on a list, and that list

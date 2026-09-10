@@ -230,7 +230,7 @@ export function setRackCollapsed(collapsed: boolean): void {
  * same audio/midi track and then crash"*.
  *
  * ⛔ **Every add spawns a sandbox process.** `device_add` puts the device in the
- * project and then calls `load_device`, which starts `ronin-hostproc` and waits
+ * project and then calls `load_device`, which starts `wavelyne-hostproc` and waits
  * for it to hand back a descriptor. Fifteen clicks in a second is fifteen
  * process spawns racing each other, on a command that runs on the **UI
  * thread** — the same shape that made ▶ freeze the app for nine seconds.
@@ -308,7 +308,7 @@ export async function moveDevice(track: string, device: string, to: number): Pro
  *
  * ⚠ **The backend moves them together**, because a group scattered through a
  * chain would switch off two devices with something else between them that is
- * still on — see `ronin_project::groups`.
+ * still on — see `wavelyne_project::groups`.
  */
 export async function groupDevices(
   track: string | null,
@@ -394,7 +394,7 @@ export async function openDeviceEditor(track: string, device: string): Promise<v
 }
 
 /**
- * ⛔ **Open one of Ronin's own devices' panels** — Phase 7.
+ * ⛔ **Open one of Wavelyne's own devices' panels** — Phase 7.
  *
  * ⚠ **`null` is an answer, not a failure.** A hosted plugin opens its own
  * window and a device this build does not have is a placeholder in the rack;
@@ -430,7 +430,7 @@ export function closeDevicePanel(): void {
  * `await` `device_set_param` and then `openDevicePanel`, so **every
  * pointermove cost two commands**, the second of which rebuilds every control
  * of the panel from the model. `device_set_param` now answers with both — see
- * `ronin_app::ParamChanged` — which keeps the one authority and halves the
+ * `wavelyne_app::ParamChanged` — which keeps the one authority and halves the
  * traffic.
  *
  * ⚠ **`panelFor` is set from the device asked for**, not from whatever was open:

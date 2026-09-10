@@ -64,13 +64,13 @@ hasEditor: boolean,
 /**
  * ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101, declared by the device
  * itself. ⚠ A hosted plugin has no spec and gets [`Face::default`], which
- * is a plain face: Ronin knows nothing about a stranger's controls, and
+ * is a plain face: Wavelyne knows nothing about a stranger's controls, and
  * inventing a picture for one would be drawing an animation.
  */
 face: Face, 
 /**
  * ⛔ **Which producer-defined group it is in** — TASK-102, or `None`.
- * ⚠ The rack draws one header over each run; see `ronin_project::groups`.
+ * ⚠ The rack draws one header over each run; see `wavelyne_project::groups`.
  */
 group: number | null, 
 /**

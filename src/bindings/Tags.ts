@@ -15,7 +15,7 @@ typeId: string,
  */
 family: string, 
 /**
- * ⛔ **Ronin's axis** — what a part *needs*. Never empty; see the module
+ * ⛔ **Wavelyne's axis** — what a part *needs*. Never empty; see the module
  * note on `Percussion`.
  */
 roles: Array<Role>, };

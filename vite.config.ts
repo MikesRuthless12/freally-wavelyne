@@ -41,7 +41,7 @@ export default defineConfig({
     },
   },
   build: {
-    // The system webview on the oldest OS Ronin supports. Tauri 2's floor is
+    // The system webview on the oldest OS Wavelyne supports. Tauri 2's floor is
     // Edge WebView2 on Windows, WKWebView on macOS 10.15+, WebKitGTK on Linux.
     target: ['es2022', 'chrome110', 'safari15'],
     sourcemap: false,

@@ -32,7 +32,7 @@
  * # ⛔ The highlight is computed, never stored
  *
  * `LyricView` carries no `activeSyllable` and never will — Build Philosophy § 5.
- * The rule here is the same one `ronin_project::lyrics::line_at` and
+ * The rule here is the same one `wavelyne_project::lyrics::line_at` and
  * `syllable_at` hold: a line covers `[startTick, endTick)`, and a syllable is lit
  * from its own tick until the next one's. Two rules would disagree at exactly the
  * boundaries a vocalist is watching.
@@ -96,8 +96,8 @@ export function LyricLane() {
 
   if (view === null) {
     return (
-      <div className="ronin-lyric-lane" data-testid="lyric-lane">
-        <p className="ronin-lyric-empty" data-testid="lyric-empty">
+      <div className="wavelyne-lyric-lane" data-testid="lyric-lane">
+        <p className="wavelyne-lyric-empty" data-testid="lyric-empty">
           {t('lyrics.noTrack')}
         </p>
       </div>
@@ -148,8 +148,8 @@ export function LyricLane() {
   };
 
   return (
-    <div className="ronin-lyric-lane" data-testid="lyric-lane">
-      <div className="ronin-lyric-blocks">
+    <div className="wavelyne-lyric-lane" data-testid="lyric-lane">
+      <div className="wavelyne-lyric-blocks">
         {drawn.map((entry, index) => {
           const left = tickToX(entry.startTick, scrollTicks, pixelsPerTick);
           const width = Math.max(2, (entry.endTick - entry.startTick) * pixelsPerTick);
@@ -158,7 +158,7 @@ export function LyricLane() {
             <button
               key={`${entry.startTick}-${index}`}
               type="button"
-              className="ronin-lyric-block"
+              className="wavelyne-lyric-block"
               aria-current={index === line}
               style={{ insetInlineStart: `${left}px`, width: `${width}px` }}
               title={entry.text}
@@ -187,11 +187,11 @@ export function LyricLane() {
           the words are the only thing on screen. */}
       <PrompterView mode="inline" />
 
-      <div className="ronin-lyric-controls">
+      <div className="wavelyne-lyric-controls">
         {sheet === null ? (
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             data-testid="lyric-link"
             aria-label={t('lyrics.start')}
             title={t('lyrics.start')}
@@ -205,7 +205,7 @@ export function LyricLane() {
           <>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-testid="lyric-add-line"
               aria-label={t('lyrics.addLine')}
               title={t('lyrics.addLine')}
@@ -226,7 +226,7 @@ export function LyricLane() {
                 <input
                   key={`${editing}-${drawn[editing]?.text ?? ''}`}
                   type="text"
-                  className="ronin-lyric-input"
+                  className="wavelyne-lyric-input"
                   defaultValue={drawn[editing]?.text ?? ''}
                   aria-label={t('lyrics.lineText')}
                   data-testid="lyric-line-text"
@@ -248,7 +248,7 @@ export function LyricLane() {
                     keyboard. */}
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-nudge-back"
                   aria-label={t('lyrics.nudgeBack')}
                   title={t('lyrics.nudgeBack')}
@@ -261,7 +261,7 @@ export function LyricLane() {
                 </button>
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-nudge-on"
                   aria-label={t('lyrics.nudgeOn')}
                   title={t('lyrics.nudgeOn')}
@@ -283,7 +283,7 @@ export function LyricLane() {
                     it is never a no-op on an imported sheet. */}
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-split"
                   aria-label={t('lyrics.split')}
                   title={t('lyrics.split')}
@@ -314,7 +314,7 @@ export function LyricLane() {
                 </button>
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-remove-line"
                   aria-label={t('lyrics.removeLine')}
                   title={t('lyrics.removeLine')}
@@ -336,7 +336,7 @@ export function LyricLane() {
                 can give. Same shape as `ShadowTakes`' *Delete take*. */}
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-testid="lyric-unlink"
               aria-label={confirming ? t('lyrics.confirmRemove') : t('lyrics.remove')}
               title={confirming ? t('lyrics.confirmRemove') : t('lyrics.remove')}
@@ -370,7 +370,7 @@ export function LyricLane() {
               <>
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-snapshot-set"
                   aria-label={t('lyrics.snapshotSet')}
                   title={t('lyrics.snapshotSet')}
@@ -386,7 +386,7 @@ export function LyricLane() {
                 </button>
                 <button
                   type="button"
-                  className="ronin-strip-button"
+                  className="wavelyne-strip-button"
                   data-testid="lyric-snapshot-clear"
                   aria-label={t('lyrics.snapshotClear')}
                   title={t('lyrics.snapshotClear')}
@@ -410,7 +410,7 @@ export function LyricLane() {
                 guard § F-14 asks for, said out loud rather than discovered at a
                 refusal. ⚠ It is also the feedback for the two buttons above:
                 pointing a take at this sheet moves this number. */}
-            <span className="ronin-lyric-count" data-testid="lyric-snapshots">
+            <span className="wavelyne-lyric-count" data-testid="lyric-snapshots">
               {t('lyrics.snapshots', { count: view.snapshots })}
             </span>
           </>
@@ -418,7 +418,7 @@ export function LyricLane() {
 
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           data-testid="lyric-import"
           aria-label={t('lyrics.import')}
           title={t('lyrics.import')}
@@ -436,11 +436,11 @@ export function LyricLane() {
         </button>
 
         {problem !== undefined && (
-          <span className="ronin-lyric-problem" role="status" data-testid="lyric-problem">
+          <span className="wavelyne-lyric-problem" role="status" data-testid="lyric-problem">
             {problem}
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               aria-label={t('project.dismiss')}
               onClick={dismissLyricProblem}
             >

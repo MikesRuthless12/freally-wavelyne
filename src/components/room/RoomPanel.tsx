@@ -79,15 +79,15 @@ function Copyable({ code, testId }: { readonly code: string; readonly testId: st
         A screen reader reaches it before the copy button, which is the same
         order a sighted producer's eye takes.
       */}
-      <p className="ronin-room-warning" data-testid={`${testId}-password`}>
+      <p className="wavelyne-room-warning" data-testid={`${testId}-password`}>
         {t('room.password')}
       </p>
-      <output className="ronin-room-code" data-testid={testId}>
+      <output className="wavelyne-room-code" data-testid={testId}>
         {code}
       </output>
       <button
         type="button"
-        className="ronin-button"
+        className="wavelyne-button"
         data-testid={`${testId}-copy`}
         onClick={() => {
           void navigator.clipboard
@@ -144,13 +144,13 @@ export function RoomPanel() {
   const inRoom = members.length > 1;
 
   return (
-    <div className="ronin-room" data-testid="room-panel">
+    <div className="wavelyne-room" data-testid="room-panel">
       {/* ── Nothing has been asked for yet ─────────────────────────────── */}
       {phase === 'idle' ? (
         <>
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-make"
             onClick={() => {
               void makeRoomCode();
@@ -164,14 +164,14 @@ export function RoomPanel() {
             that could only *create* a room is a feature exactly one person in
             any pair can use.
           */}
-          <label className="ronin-field-label" htmlFor="room-join">
+          <label className="wavelyne-field-label" htmlFor="room-join">
             {t('room.join')}
           </label>
           <textarea
             id="room-join"
             rows={2}
             spellCheck={false}
-            className="ronin-room-paste"
+            className="wavelyne-room-paste"
             placeholder={t('room.joinPlaceholder')}
             value={pasted}
             data-testid="room-join"
@@ -181,7 +181,7 @@ export function RoomPanel() {
           />
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             disabled={pasted.trim() === ''}
             data-testid="room-join-go"
             onClick={() => {
@@ -197,7 +197,7 @@ export function RoomPanel() {
             substituted their own STUN server in Settings must see theirs here,
             or this line is reassurance about something that is not happening.
           */}
-          <p className="ronin-room-servers" data-testid="room-servers">
+          <p className="wavelyne-room-servers" data-testid="room-servers">
             {stun.length === 0
               ? t('room.contactedNone')
               : t('room.servers', { servers: stun.join(', ') })}
@@ -212,7 +212,7 @@ export function RoomPanel() {
         until the network has finished answering waits happily.
       */}
       {phase === 'preparing' ? (
-        <p className="ronin-room-status" data-testid="room-preparing" role="status">
+        <p className="wavelyne-room-status" data-testid="room-preparing" role="status">
           <strong>{t('room.preparing')}</strong> {t('room.preparingWhy')}
         </p>
       ) : null}
@@ -221,16 +221,16 @@ export function RoomPanel() {
       {phase === 'ready' && hosting && code !== null ? (
         <>
           <Copyable code={code} testId="room-code" />
-          <p className="ronin-room-status">{t('room.sendItOn')}</p>
+          <p className="wavelyne-room-status">{t('room.sendItOn')}</p>
 
-          <label className="ronin-field-label" htmlFor="room-answer">
+          <label className="wavelyne-field-label" htmlFor="room-answer">
             {t('room.awaitAnswer')}
           </label>
           <textarea
             id="room-answer"
             rows={2}
             spellCheck={false}
-            className="ronin-room-paste"
+            className="wavelyne-room-paste"
             placeholder={t('room.awaitAnswerPlaceholder')}
             value={theirAnswer}
             data-testid="room-answer"
@@ -240,7 +240,7 @@ export function RoomPanel() {
           />
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             disabled={theirAnswer.trim() === ''}
             data-testid="room-answer-go"
             onClick={() => {
@@ -261,7 +261,7 @@ export function RoomPanel() {
             nothing change at all.
           */}
           {refusal !== null ? (
-            <p className="ronin-room-problem" data-testid="room-answer-problem" role="alert">
+            <p className="wavelyne-room-problem" data-testid="room-answer-problem" role="alert">
               {refusal}
             </p>
           ) : null}
@@ -271,7 +271,7 @@ export function RoomPanel() {
       {/* ── The joiner's half: their answer, to send back ────────────────── */}
       {phase === 'ready' && !hosting && answerCode !== null ? (
         <>
-          <p className="ronin-room-status" data-testid="room-answer-ready">
+          <p className="wavelyne-room-status" data-testid="room-answer-ready">
             {t('room.answerReady')}
           </p>
           <Copyable code={answerCode} testId="room-answer-code" />
@@ -285,7 +285,7 @@ export function RoomPanel() {
       */}
       {phase === 'failed' ? (
         <>
-          <p className="ronin-room-problem" data-testid="room-problem" role="alert">
+          <p className="wavelyne-room-problem" data-testid="room-problem" role="alert">
             {/*
               ⛔ **Two fields, two meanings** — see `RoomProblem`. One of our own
               failures is a translated key built by template; a sentence from the
@@ -307,7 +307,7 @@ export function RoomPanel() {
           */}
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-retry"
             onClick={() => {
               if (hosting) {
@@ -330,7 +330,7 @@ export function RoomPanel() {
         exactly the spinner this forbids.
       */}
       {diagnosis !== null ? (
-        <p className="ronin-room-diagnosis" data-testid="room-diagnosis" role="status">
+        <p className="wavelyne-room-diagnosis" data-testid="room-diagnosis" role="status">
           {t(`room.cause.${diagnosis.cause}`)}
           {diagnosis.turnWouldHelp ? ` ${t('room.turnWouldHelp')}` : ''}
         </p>
@@ -356,7 +356,7 @@ export function RoomPanel() {
       {phase !== 'idle' && phase !== 'failed' && members.length <= 1 ? (
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           data-testid="room-start-over"
           onClick={() => {
             // ⛔⛔ **`leaveRoom`, NOT `resetRoom`, AND THE DIFFERENCE IS A TRAP.**
@@ -381,7 +381,7 @@ export function RoomPanel() {
 
       {/* ⛔⛔ WHICH SERVER WAS CONTACTED, ON SCREEN — § F-07. */}
       {phase === 'ready' ? (
-        <p className="ronin-room-contacted" data-testid="room-contacted">
+        <p className="wavelyne-room-contacted" data-testid="room-contacted">
           {contacted.length === 0
             ? t('room.contactedNone')
             : t('room.contacted', { servers: contacted.join(', ') })}
@@ -394,7 +394,7 @@ export function RoomPanel() {
         worse than waiting for it, and the transfer is a second or two.
       */}
       {waitingForProject ? (
-        <p className="ronin-room-status" data-testid="room-waiting-project" role="status">
+        <p className="wavelyne-room-status" data-testid="room-waiting-project" role="status">
           {t('room.receivingProject')}
         </p>
       ) : null}
@@ -421,16 +421,16 @@ export function RoomPanel() {
       */}
       {takesExpected > 0 ? (
         <section
-          className="ronin-room-needed"
+          className="wavelyne-room-needed"
           data-testid="room-takes"
           data-state={takesTaken < takesExpected ? 'arriving' : 'here'}
           role="status"
         >
-          <h3 className="ronin-room-needed-title">
+          <h3 className="wavelyne-room-needed-title">
             {takesTaken < takesExpected ? t('room.takesArriving') : t('room.takesArrived')}{' '}
-            <span className="ronin-room-needed-count">{takesTaken}</span>
+            <span className="wavelyne-room-needed-count">{takesTaken}</span>
           </h3>
-          <p className="ronin-room-needed-why">{t('room.takesWhy')}</p>
+          <p className="wavelyne-room-needed-why">{t('room.takesWhy')}</p>
         </section>
       ) : null}
 
@@ -456,7 +456,7 @@ export function RoomPanel() {
             }}
           />
           {/*
-            ⛔ **TASK-115A — the caller `crates/ronin-ledger` never had.** It
+            ⛔ **TASK-115A — the caller `crates/wavelyne-ledger` never had.** It
             renders "not derived yet" until TASK-115 fills the derivation in;
             what is proven here is the path from the crate to the screen, red
             then green, before one line of arithmetic exists.
@@ -475,7 +475,7 @@ export function RoomPanel() {
           <SplitSheet />
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-leave"
             onClick={() => {
               void leaveRoom();

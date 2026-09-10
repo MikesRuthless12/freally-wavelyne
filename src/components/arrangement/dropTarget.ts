@@ -56,7 +56,7 @@ export interface CanvasBox {
 /**
  * ⛔ **How tall the phantom row below the last track is.**
  *
- * ⚠ **It mirrors `DEFAULT_TRACK_HEIGHT` in `ronin_project::track`**, because
+ * ⚠ **It mirrors `DEFAULT_TRACK_HEIGHT` in `wavelyne_project::track`**, because
  * that is the height the track a drop CREATES will actually have. A target drawn
  * at another height would be a promise the drop does not keep.
  */

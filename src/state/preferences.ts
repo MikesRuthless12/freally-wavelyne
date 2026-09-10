@@ -6,7 +6,7 @@
  * (`product-vision.md` § Layout system: "the machine winning when a project's
  * layout does not fit").
  *
- * ## ⚠ Ronin is not the only writer of this file
+ * ## ⚠ Wavelyne is not the only writer of this file
  *
  * `src-tauri` writes the window's geometry into the same document, on the way
  * out, under `window`. So every write here is a **read-modify-write of the
@@ -46,7 +46,7 @@ import type { ThemeChoice } from './theme';
 
 /** The regions the titlebar's button row shows and hides. */
 // ⛔⛔ **NO `generators`.** Owner's decision, 2026-09-02: *"i don't need
-// generators as a part of Freally Ronin ... go ahead and take them out
+// generators as a part of Freally Wavelyne ... go ahead and take them out
 // completely, we don't need them whatsoever"* — Freally MIDI Master ships as
 // a stock plugin instead. ⚠ The panel outlived that decision by two days and
 // drew *"Nothing here yet — Generators is still being built"* over a feature
@@ -56,7 +56,7 @@ import type { ThemeChoice } from './theme';
 // file still carrying `generators: true` reads fine and simply drops it.
 export const PANEL_IDS = ['explorer', 'editor', 'mixer', 'room'] as const;
 
-/** One of Ronin's togglable regions. */
+/** One of Wavelyne's togglable regions. */
 export type PanelId = (typeof PANEL_IDS)[number];
 
 /**
@@ -97,7 +97,7 @@ export type PanelId = (typeof PANEL_IDS)[number];
  */
 export const DETACHABLE_IDS = [...PANEL_IDS, 'arrangement', 'prompter'] as const;
 
-/** One of Ronin's regions that can live in its own window. */
+/** One of Wavelyne's regions that can live in its own window. */
 export type DetachableId = (typeof DETACHABLE_IDS)[number];
 
 /**
@@ -360,14 +360,14 @@ export interface CollaborationSettings {
   /**
    * ⚠ **The producer's own TURN relay, or `null`** — FR-C09, TASK-104.
    *
-   * ⛔ **Not shipped, and never Ronin's own.** § F-07: a relay *"costs bandwidth
+   * ⛔ **Not shipped, and never Wavelyne's own.** § F-07: a relay *"costs bandwidth
    * forever, scaling with users, and that bill would be Mike's"*. Roughly one
    * pair in ten needs one, and this is where they put theirs.
    *
    * ⛔⛔ **THE CREDENTIAL IS STORED IN THE PREFERENCES FILE, IN PLAIN TEXT**, and
    * that is written down here rather than discovered. It is the producer's own
    * credential for their own server, kept per machine beside every other
-   * preference; Ronin has no keychain and inventing one for this single field
+   * preference; Wavelyne has no keychain and inventing one for this single field
    * would be a security mechanism nobody reviewed. ▶ `SECURITY.md` says so too.
    */
   readonly turn: TurnCredentials | null;
@@ -480,7 +480,7 @@ export const DEFAULTS: Preferences = {
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
-const BROWSER_KEY = 'freally-ronin.preferences';
+const BROWSER_KEY = 'freally-wavelyne.preferences';
 
 /**
  * ⛔ **The longest handle a peer may announce.**

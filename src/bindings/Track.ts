@@ -51,7 +51,7 @@ chain: DeviceChain,
  *
  * ⚠ **Beside the chain rather than inside it**, because `DeviceChain` is
  * `#[serde(transparent)]` over its `Vec` and a second field there would
- * change the shape of every `.ronin` ever written. ⚠ `serde(default)`, so
+ * change the shape of every `.wavelyne` ever written. ⚠ `serde(default)`, so
  * an older build opens a project with groups in it and a newer build opens
  * one without.
  */
@@ -114,7 +114,7 @@ frozen: boolean,
  * the only thing that says a track is a kit; when a drum instrument exists,
  * this is what it will set.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 drumKit: boolean, 
 /**
@@ -135,7 +135,7 @@ drumLanes: Array<DrumLane>,
  * parameter would be two answers to where the fader is, and whichever a
  * reader found first would win. Checked on apply.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 automation: Array<AutomationLane>, 
 /**

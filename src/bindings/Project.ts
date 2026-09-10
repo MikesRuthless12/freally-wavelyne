@@ -23,7 +23,7 @@ import type { TrackId } from "./TrackId";
 /**
  * ⛔ **The project.** One file, one operation log, one way in.
  */
-export type Project = { schemaVersion: number, id: ProjectId, name: string, createdAt: number, modifiedAt: number, roninVersion: string, tempoMap: Array<TempoMark>, timeSigMap: Array<TimeSigMark>, sampleRate: number, ppq: number, loopSpan: LoopSpan, markers: Array<Marker>, tracks: { [key in TrackId]?: Track }, trackOrder: Array<TrackId>, clips: { [key in ClipId]?: Clip }, midiSources: { [key in MidiSourceId]?: MidiSource }, audioSources: { [key in AudioSourceId]?: AudioSource }, masterChain: DeviceChain, scenes: Array<Scene>, 
+export type Project = { schemaVersion: number, id: ProjectId, name: string, createdAt: number, modifiedAt: number, wavelyneVersion: string, tempoMap: Array<TempoMark>, timeSigMap: Array<TimeSigMark>, sampleRate: number, ppq: number, loopSpan: LoopSpan, markers: Array<Marker>, tracks: { [key in TrackId]?: Track }, trackOrder: Array<TrackId>, clips: { [key in ClipId]?: Clip }, midiSources: { [key in MidiSourceId]?: MidiSource }, audioSources: { [key in AudioSourceId]?: AudioSource }, masterChain: DeviceChain, scenes: Array<Scene>, 
 /**
  * ⛔ **The saved automation shapes** — TASK-062, FR-023.
  *
@@ -31,7 +31,7 @@ export type Project = { schemaVersion: number, id: ProjectId, name: string, crea
  * any parameter of any track — that is the whole idea — so it cannot live
  * inside one of them.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 katas: Array<Kata>, 
 /**
@@ -45,7 +45,7 @@ katas: Array<Kata>,
  * § F-14's *"never lose the lyric a take was cut against"* would die the
  * first time somebody moved a take.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  * [`SCHEMA_VERSION`] does not move for this, exactly as it did not for
  * `katas` and `branches` — FR-010 forbids refusing a file for a field it
  * could not have had.
@@ -58,14 +58,14 @@ lyrics: Array<LyricTrack>,
  * A branch a producer made and could not find after reopening is a branch
  * they will not trust the feature enough to make again.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 branches: Array<Branch>, settings: ProjectSettings, 
 /**
  * ⛔ **The master fader and pan** — see [`crate::op::ProjectField`].
  *
  * ⚠ `serde(default)` for the same reason `length_ticks` has one: a
- * `.ronin` written before these existed opens at unity and centred, which
+ * `.wavelyne` written before these existed opens at unity and centred, which
  * is what it sounded like when it was saved.
  */
 masterGainDb: number, masterPan: number, 
@@ -73,7 +73,7 @@ masterGainDb: number, masterPan: number,
  * ⛔ **How far the timeline runs** — TASK-045A, owner's requirement.
  *
  * ⚠ `serde(default)` because it arrives in schema 1 after the first
- * projects were written: a `.ronin` saved before this field existed opens
+ * projects were written: a `.wavelyne` saved before this field existed opens
  * with a zero here, and [`Self::length_ticks`] answers with the default
  * length rather than with a timeline of nothing. ⛔ FR-010 — never refuse a
  * file for a field it could not have had.

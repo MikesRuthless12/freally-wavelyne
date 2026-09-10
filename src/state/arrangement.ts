@@ -36,7 +36,7 @@ import { landDrop } from './drop';
 export { useArrangement, DEFAULT_PIXELS_PER_TICK, TOOLS, type Tool } from './seam';
 
 /**
- * ⛔ **Subticks per tick, mirrored from `ronin_audio::transport`.**
+ * ⛔ **Subticks per tick, mirrored from `wavelyne_audio::transport`.**
  *
  * ⚠ The playhead arrives in subticks because that is the unit the transport
  * counts in; the arrangement draws in ticks. A mirrored constant is safe here
@@ -910,7 +910,7 @@ export function resetArrangementForTest(): void {
 /**
  * ⛔ **Puts a recording on a track** — TASK-049.
  *
- * ⚠ `path` is what a drag from Ronin's own File Explorer will carry. Until that
+ * ⚠ `path` is what a drag from Wavelyne's own File Explorer will carry. Until that
  * panel exists, `undefined` opens the native picker — the same property that
  * makes a picker's result trustworthy anywhere else in the product: a page can
  * hand a command any string, but it cannot pick a file for somebody.

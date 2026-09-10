@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>Ronin DSP in a browser — TASK-098A</title>
+<title>Wavelyne DSP in a browser — TASK-098A</title>
 <body style="font: 14px system-ui; padding: 2rem">
-  <h1>Can Ronin's DSP run in a browser?</h1>
+  <h1>Can Wavelyne's DSP run in a browser?</h1>
   <p id="state">idle</p>
   <pre id="out"></pre>
   <script type="module">
@@ -15,7 +15,7 @@
     async function run() {
       // ⛔ Compiled on the MAIN thread — a worklet cannot fetch.
       const bytes = await (
-        await fetch('./target/wasm32-unknown-unknown/release/ronin_web_spike.wasm')
+        await fetch('./target/wasm32-unknown-unknown/release/wavelyne_web_spike.wasm')
       ).arrayBuffer();
       const module = await WebAssembly.compile(bytes);
       say(`module         ${bytes.byteLength} bytes`);
@@ -25,7 +25,7 @@
       say(`base latency   ${(context.baseLatency * 1000).toFixed(2)} ms`);
       await context.audioWorklet.addModule('./worklet.js');
 
-      const node = new AudioWorkletNode(context, 'ronin', {
+      const node = new AudioWorkletNode(context, 'wavelyne', {
         outputChannelCount: [2],
         processorOptions: { module, voices: 12 },
       });
@@ -50,7 +50,7 @@
               : 'VERDICT: it ran and produced silence.',
           );
           state.textContent = 'done';
-          window.__roninSpike = { blocks, peak: event.data.peak, elapsed };
+          window.__wavelyneSpike = { blocks, peak: event.data.peak, elapsed };
         }
       };
       node.connect(context.destination);
@@ -66,6 +66,6 @@
       { once: true },
     );
     // ⚠ Autoplay policy needs a gesture; automation clicks the body.
-    window.__roninStart = run;
+    window.__wavelyneStart = run;
   </script>
 </body>

@@ -55,8 +55,8 @@ export function CompLanes() {
 
   if (view === undefined || track === undefined) {
     return (
-      <div className="ronin-comp" data-testid="comp-lanes">
-        <p className="ronin-region-empty" data-testid="comp-empty">
+      <div className="wavelyne-comp" data-testid="comp-lanes">
+        <p className="wavelyne-region-empty" data-testid="comp-empty">
           {t('editor.compNoTrack')}
         </p>
       </div>
@@ -70,13 +70,13 @@ export function CompLanes() {
   };
 
   return (
-    <div className="ronin-comp" data-testid="comp-lanes">
-      <div data-fluid-row className="ronin-roll-tools">
-        <span className="ronin-roll-name" data-testid="comp-track">
+    <div className="wavelyne-comp" data-testid="comp-lanes">
+      <div data-fluid-row className="wavelyne-roll-tools">
+        <span className="wavelyne-roll-name" data-testid="comp-track">
           {track.name}
         </span>
-        <span className="ronin-comp-hint">{t('hints.comp')}</span>
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-comp-hint">{t('hints.comp')}</span>
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {Array.from({ length: lanes }, (_, lane) => {
@@ -84,7 +84,7 @@ export function CompLanes() {
         return (
           <div
             key={lane}
-            className="ronin-comp-lane"
+            className="wavelyne-comp-lane"
             style={{ height: `${LANE_HEIGHT}px` }}
             data-testid={`comp-lane-${lane}`}
             role="application"
@@ -125,7 +125,7 @@ export function CompLanes() {
               setDragging(null);
             }}
           >
-            <span className="ronin-comp-name">{t('editor.takeLane', { lane: lane + 1 })}</span>
+            <span className="wavelyne-comp-name">{t('editor.takeLane', { lane: lane + 1 })}</span>
 
             {onLane.map((clip) => {
               // ⛔ **Drawn as chosen or not**, from the SAME comp the planner
@@ -135,7 +135,7 @@ export function CompLanes() {
               return (
                 <span
                   key={clip.id}
-                  className="ronin-comp-clip"
+                  className="wavelyne-comp-clip"
                   data-testid={`comp-clip-${clip.id}`}
                   data-chosen={heard ? 'true' : 'false'}
                   style={{
@@ -150,7 +150,7 @@ export function CompLanes() {
 
             {dragging?.lane === lane && (
               <span
-                className="ronin-comp-swipe"
+                className="wavelyne-comp-swipe"
                 data-testid="comp-swipe"
                 style={{
                   left: `${tickToX(Math.min(dragging.from, dragging.to), scrollTicks, pixelsPerTick)}px`,
@@ -162,7 +162,7 @@ export function CompLanes() {
         );
       })}
 
-      {/* ⛔ **The takes nobody chose, and what they cost** — TASK-060. Ronin
+      {/* ⛔ **The takes nobody chose, and what they cost** — TASK-060. Wavelyne
           never throws one away; the honest way to bound that is to say the
           number. */}
       <ShadowTakes />

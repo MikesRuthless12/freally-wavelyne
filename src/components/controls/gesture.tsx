@@ -1,5 +1,5 @@
 /**
- * The one gesture every continuous control in Ronin shares.
+ * The one gesture every continuous control in Wavelyne shares.
  *
  * ⛔ **One implementation.** `product-vision.md` § Component philosophy: *"Every
  * knob is the same knob. One `Knob` component, one gesture."* The Fader is the
@@ -28,7 +28,7 @@
  *
  * - **Grip zones.** Grabbing the outer ring is coarse and grabbing near the
  *   centre is fine, exactly like a real hand on a real shaft. ⚠ Discoverable
- *   through the cursor changing, or it is a secret — see `.ronin-knob` in
+ *   through the cursor changing, or it is a secret — see `.wavelyne-knob` in
  *   `controls.css`.
  * - **Detents with resistance, not snapping.** A bipolar control resists
  *   leaving its centre: the value sticks through a few pixels of travel and
@@ -147,7 +147,7 @@ export interface DragValueResult {
  * anybody typed on purpose, and a control that accepted them would silently set
  * a gain to zero or to nothing at all.
  *
- * ⚠ A comma is a decimal point. Most of the eighteen languages Ronin ships in
+ * ⚠ A comma is a decimal point. Most of the eighteen languages Wavelyne ships in
  * write `0,5`, and rejecting it would make the typed editor useless in them.
  */
 export function parseTyped(text: string): number | null {

@@ -3,7 +3,7 @@
 //! # Why this is a source-level gate
 //!
 //! `SECURITY.md`: *a file path that arrives from the interface is only ever
-//! accepted if Ronin already has a record of it* — the open project, the one
+//! accepted if Wavelyne already has a record of it* — the open project, the one
 //! just chosen in a native dialog, or a recent row. A page can hand a command
 //! any string; it cannot pick a file for somebody. `Session::knows` is what
 //! enforces that, and it is enforced by being **called**, which no type can
@@ -30,7 +30,7 @@
 //!    been named that way. ⚠ The rule was always *"a filesystem path from the
 //!    page"*; only the **check** was about the word `path`.
 //!
-//! ⛔ Both of the first two parameters were **unused by Ronin's own front end**. `state/*.ts`
+//! ⛔ Both of the first two parameters were **unused by Wavelyne's own front end**. `state/*.ts`
 //! passed `null` or nothing in every case, because the drag source that would
 //! have supplied one does not exist yet. They were pure attack surface, and
 //! each survived a full phase because nothing looked.
@@ -57,15 +57,15 @@ use std::fs;
 // `record_opens_before_it_rolls.rs` carries, and for the same reason. ⛔ Not an
 // `#[allow]`: keeping the lint on means a dependency that becomes genuinely
 // unused by the binary is still a build failure.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;
@@ -83,7 +83,7 @@ use windows_core as _;
 /// `Session::knows` on the string before it acts, and the test proves the call
 /// is there rather than trusting this list.
 const GATED: &[&str] = &[
-    // Refuses a path Ronin has no record of, then opens it.
+    // Refuses a path Wavelyne has no record of, then opens it.
     "project_open",
     // The follow-up to `project_open`'s refusal, on a file it already recorded.
     "project_open_read_only",
@@ -95,7 +95,7 @@ const GATED: &[&str] = &[
     // and for the same reason: a page cannot open a picker or choose a folder
     // for somebody. ⚠ `Roots::knows` canonicalises before comparing, so `..`
     // and a symlink out of the tree are both refused; the tests for that are in
-    // `ronin_app::preview`.
+    // `wavelyne_app::preview`.
     "preview_file",
     "preview_browse",
     // ⛔ **TASK-092's indexer**, and it is registered here LATE. It shipped in
@@ -413,7 +413,7 @@ fn arrangement_import_takes_no_path() {
         !names_a_path(signature),
         "⛔ `arrangement_import` takes a path again. It persists what it is given \
          into `AudioSource.path`, which every later draw of that clip re-opens — so a \
-         string from the page becomes a file Ronin opens for the life of the project."
+         string from the page becomes a file Wavelyne opens for the life of the project."
     );
     assert!(
         body.contains("pick_audio("),

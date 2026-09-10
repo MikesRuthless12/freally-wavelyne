@@ -103,7 +103,7 @@ const FOUR_FOUR: TimeSigMark[] = [{ tick: 0, numerator: 4, denominator: 4 }];
 describe('the ruler', () => {
   it('counts bars from one, never from zero', () => {
     // ⚠ Bar 0 beat 0 is an off-by-one waiting to reach a ruler, a locator and a
-    // bounce range. `ronin_audio::transport` counts from one too.
+    // bounce range. `wavelyne_audio::transport` counts from one too.
     expect(barBeatAt(0, PPQ, FOUR_FOUR)).toEqual({ bar: 1, beat: 1 });
     expect(barBeatAt(BAR, PPQ, FOUR_FOUR)).toEqual({ bar: 2, beat: 1 });
     expect(barBeatAt(BAR + PPQ * 2, PPQ, FOUR_FOUR)).toEqual({ bar: 2, beat: 3 });

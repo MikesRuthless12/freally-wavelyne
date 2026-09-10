@@ -1,4 +1,4 @@
-# Freally Ronin — the Linux release build, reproducibly, on a Windows machine.
+# Freally Wavelyne — the Linux release build, reproducibly, on a Windows machine.
 #
 # ⛔ WHY THIS EXISTS. Only Windows is available on the development machine, so
 # the Linux half of REL-0.1.0 — AppImage and deb, built, launched and hashed —
@@ -15,8 +15,8 @@
 # ⚠ The toolchain versions are read from `rust-toolchain.toml` and `.nvmrc`, so
 # this image cannot drift from CI by having its own opinion.
 #
-# Build:  docker build -f docker/linux-release.Dockerfile -t ronin-linux .
-# Run:    docker run --rm -v "$PWD/out:/out" ronin-linux
+# Build:  docker build -f docker/linux-release.Dockerfile -t wavelyne-linux .
+# Run:    docker run --rm -v "$PWD/out:/out" wavelyne-linux
 
 FROM ubuntu:22.04
 

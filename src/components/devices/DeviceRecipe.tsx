@@ -19,7 +19,7 @@
  * § F-18: *"a preview of what will change is shown before applying."* The
  * backend parses and validates the line and answers what would move; this
  * component shows it and offers *Apply*. A line that fails validation produces a
- * sentence and no button — see `ronin_app::recipe`, where every refusal is
+ * sentence and no button — see `wavelyne_app::recipe`, where every refusal is
  * written in words a producer can act on.
  */
 
@@ -79,10 +79,10 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
   const moved = preview?.changes.filter((change) => change.moves) ?? [];
 
   return (
-    <div className="ronin-device-recipe">
+    <div className="wavelyne-device-recipe">
       <button
         type="button"
-        className="ronin-device-recipe-open"
+        className="wavelyne-device-recipe-open"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         data-testid="device-recipe-open"
@@ -91,8 +91,8 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
       </button>
 
       {open && (
-        <div className="ronin-device-recipe-body">
-          <label className="ronin-device-recipe-row">
+        <div className="wavelyne-device-recipe-body">
+          <label className="wavelyne-device-recipe-row">
             <span>{t('devices.recipeYours')}</span>
             {/* ⚠ Read-only and selectable: a producer whose webview refuses the
                 clipboard can still take the line with the keyboard. */}
@@ -108,12 +108,12 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
             </button>
           </label>
 
-          <label className="ronin-device-recipe-row">
+          <label className="wavelyne-device-recipe-row">
             <span>{t('devices.recipePaste')}</span>
             <input
               type="text"
               value={pasted}
-              placeholder="ronin:1:…"
+              placeholder="wavelyne:1:…"
               onChange={(event) => {
                 setPasted(event.currentTarget.value);
                 // ⚠ A preview of the previous line must not survive the line
@@ -137,7 +137,7 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
               wrong with the line rather than saying it is invalid. */}
           {refusal !== undefined && (
             <p
-              className="ronin-device-recipe-refusal"
+              className="wavelyne-device-recipe-refusal"
               role="alert"
               data-testid="device-recipe-refusal"
             >
@@ -146,10 +146,10 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
           )}
 
           {preview !== undefined && (
-            <div className="ronin-device-recipe-preview" data-testid="device-recipe-changes">
+            <div className="wavelyne-device-recipe-preview" data-testid="device-recipe-changes">
               {!preview.matches ? (
                 <p
-                  className="ronin-device-recipe-refusal"
+                  className="wavelyne-device-recipe-refusal"
                   role="alert"
                   data-testid="device-recipe-other"
                 >
@@ -162,10 +162,10 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
                   <ul>
                     {moved.map((change) => (
                       <li key={change.name}>
-                        <span className="ronin-device-recipe-control">{change.name}</span>
-                        <span className="ronin-device-recipe-from">{change.from}</span>
+                        <span className="wavelyne-device-recipe-control">{change.name}</span>
+                        <span className="wavelyne-device-recipe-from">{change.from}</span>
                         <span aria-hidden="true">→</span>
-                        <span className="ronin-device-recipe-to">{change.to}</span>
+                        <span className="wavelyne-device-recipe-to">{change.to}</span>
                       </li>
                     ))}
                   </ul>

@@ -167,7 +167,7 @@ describe('⛔ the Bypass button is gone and the dot is the whole switch', () => 
     expect(switches).toHaveLength(1);
     // ⚠ And it is the DOT — a round control with no label of its own, which is
     // what the owner asked for: *"just...the one dot on the top left"*.
-    expect(switches[0]?.className).toContain('ronin-device-power');
+    expect(switches[0]?.className).toContain('wavelyne-device-power');
     expect(switches[0]?.textContent).toBe('');
   });
 
@@ -263,7 +263,7 @@ describe("⛔ the open panel's header carries the same one dot", () => {
         return panel.onBypass.mock.calls.length > 0;
       });
     expect(switches).toHaveLength(1);
-    expect(switches[0]?.className).toContain('ronin-device-power');
+    expect(switches[0]?.className).toContain('wavelyne-device-power');
     expect(switches[0]?.textContent).toBe('');
   });
 
@@ -363,7 +363,7 @@ describe('⛔ Open is offered only where opening shows more than the card', () =
     }
   });
 
-  it('⛔ a hosted plugin opens where Ronin can show its window, and says so where it cannot', () => {
+  it('⛔ a hosted plugin opens where Wavelyne can show its window, and says so where it cannot', () => {
     // ⛔ `hasEditor` already answers the whole question — `descriptor.has_editor
     // && Embedding::can_show_editors()`. ✅ TASK-100 built the missing halves,
     // so the second half is `cfg!(windows)`: a GUI plugin on Windows keeps its
@@ -384,8 +384,8 @@ describe('⛔ Open is offered only where opening shows more than the card', () =
     expect(screen.getByTestId(`device-no-editor-${ID}`).textContent ?? '').not.toBe('');
   });
 
-  it("⚠ and that sentence is never printed under one of Ronin's own devices", () => {
-    // ⛔ Every stock device has `hasEditor: false` — Ronin's own open a panel in
+  it("⚠ and that sentence is never printed under one of Wavelyne's own devices", () => {
+    // ⛔ Every stock device has `hasEditor: false` — Wavelyne's own open a panel in
     // the rack, not a window — so a test of `hasEditor` alone would print
     // *"This device has no window of its own"* under all sixty-nine of them.
     show({ hasEditor: false });

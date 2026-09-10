@@ -12,7 +12,7 @@
  * automatically — charter rule 3, and what the EULA promises.
  *
  * ⚠ **A class component, and it has to be.** `componentDidCatch` has no hook
- * equivalent; React has never shipped one. This is the one place in Ronin where
+ * equivalent; React has never shipped one. This is the one place in Wavelyne where
  * a class is not a style choice.
  *
  * ⛔ **It sits outside `App`, in `main.tsx`.** The window is borderless, so

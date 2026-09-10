@@ -200,7 +200,10 @@ describe('two windows agreeing', () => {
     // ⚠ **`DETACHABLE_IDS`, not `PANEL_IDS`, since 2026-09-02.** The arrangement
     // detaches and cannot be hidden, so the two lists are different lengths on
     // purpose — and this gate reads the one the mask is actually built from.
-    const source = readFileSync(join(__dirname, '../../crates/ronin-app/src/window.rs'), 'utf8');
+    const source = readFileSync(
+      join(__dirname, '../../crates/wavelyne-app/src/window.rs'),
+      'utf8',
+    );
     const listed = /pub const DETACHABLE: \[&str; \d+\] = \[([^\]]*)\]/.exec(source);
     expect(listed, 'DETACHABLE is gone from window.rs').not.toBeNull();
     const order = (listed?.[1] ?? '')

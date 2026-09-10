@@ -97,9 +97,9 @@ export function DrumGrid() {
   const shadeOf = (note: EditorNote): number => Math.max(0.25, note.velocity / 127);
 
   return (
-    <div className="ronin-drums" data-testid="drum-grid">
-      <div data-fluid-row className="ronin-roll-tools">
-        <span className="ronin-roll-name" data-testid="drum-grid-name">
+    <div className="wavelyne-drums" data-testid="drum-grid">
+      <div data-fluid-row className="wavelyne-roll-tools">
+        <span className="wavelyne-roll-name" data-testid="drum-grid-name">
           {view.name}
         </span>
 
@@ -107,7 +107,7 @@ export function DrumGrid() {
             voices this kit actually uses. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={folded}
           data-testid="drum-fold"
           title={t('editor.foldVoices')}
@@ -123,7 +123,7 @@ export function DrumGrid() {
             the same phrase either way without changing anything. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="drum-as-roll"
           title={t('editor.asPianoRoll')}
           onClick={() => {
@@ -133,29 +133,29 @@ export function DrumGrid() {
           {t('editor.asPianoRoll')}
         </button>
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
-      <div className="ronin-drums-body" data-testid="drum-grid-body">
+      <div className="wavelyne-drums-body" data-testid="drum-grid-body">
         {rows.map((row) => {
           const muted = row.lane?.muted ?? false;
           return (
             <div
               key={row.pitch}
-              className="ronin-drums-row"
+              className="wavelyne-drums-row"
               style={{ height: `${LANE_HEIGHT}px` }}
               data-testid={`drum-row-${row.pitch}`}
               data-muted={muted ? 'true' : 'false'}
             >
-              <div className="ronin-drums-head">
-                <span className="ronin-drums-name">{laneName(row.pitch, row.lane)}</span>
+              <div className="wavelyne-drums-head">
+                <span className="wavelyne-drums-name">{laneName(row.pitch, row.lane)}</span>
 
                 {/* ⛔ **A LANE mute** — the rest of the kit still plays. That is
                     the whole point of muting one voice, and it is why this is
                     not the track's mute. */}
                 <button
                   type="button"
-                  className="ronin-drums-mute"
+                  className="wavelyne-drums-mute"
                   aria-pressed={muted}
                   data-testid={`drum-mute-${row.pitch}`}
                   title={t('editor.muteVoice')}
@@ -178,7 +178,7 @@ export function DrumGrid() {
                     roll has no idea about. ⚠ Numbered, because the number IS
                     the producer's label. */}
                 <select
-                  className="ronin-drums-choke"
+                  className="wavelyne-drums-choke"
                   value={row.lane?.chokeGroup ?? ''}
                   aria-label={t('editor.chokeGroup')}
                   data-testid={`drum-choke-${row.pitch}`}
@@ -203,7 +203,7 @@ export function DrumGrid() {
                 </select>
               </div>
 
-              <div className="ronin-drums-steps">
+              <div className="wavelyne-drums-steps">
                 {Array.from({ length: steps }, (_, index) => {
                   const note = noteInCell(view.notes, row.pitch, index, step);
                   const key = `${row.pitch}:${index}`;
@@ -211,7 +211,7 @@ export function DrumGrid() {
                     <button
                       key={key}
                       type="button"
-                      className="ronin-drums-cell"
+                      className="wavelyne-drums-cell"
                       data-testid={`drum-cell-${row.pitch}-${index}`}
                       data-on={note === undefined ? 'false' : 'true'}
                       // ⚠ **The beat this step falls on**, so the CSS can mark

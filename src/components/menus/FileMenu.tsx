@@ -1,7 +1,7 @@
 /**
  * The File menu — TASK-041 and TASK-041A.
  *
- * ⛔ **Ronin draws its own titlebar, so it draws its own menu.** There is no OS
+ * ⛔ **Wavelyne draws its own titlebar, so it draws its own menu.** There is no OS
  * menu bar to hang this on: the window is borderless from TASK-016 and every
  * piece of chrome a producer sees is drawn here.
  *
@@ -12,7 +12,7 @@
  * changes.
  *
  * ⛔ **All four states are designed**: no project on disk yet, a project with
- * unsaved changes, a read-only project from a newer Ronin, and a recovery
+ * unsaved changes, a read-only project from a newer Wavelyne, and a recovery
  * waiting to be accepted.
  */
 
@@ -47,7 +47,7 @@ import { RecentProjectsList } from './RecentProjects';
  *
  * The producer accepts or discards. Replaying a journal over somebody's saved
  * file without asking is the version of this feature that destroys work instead
- * of saving it — `ronin_project::journal` says so at length.
+ * of saving it — `wavelyne_project::journal` says so at length.
  */
 function Recovery() {
   const { t } = useTranslation();
@@ -61,22 +61,22 @@ function Recovery() {
 
   return (
     <div
-      className="ronin-recovery"
+      className="wavelyne-recovery"
       role="alertdialog"
       ref={keys.ref}
       onKeyDown={keys.onKeyDown}
       data-testid="recovery-offer"
     >
-      <h2 className="ronin-recovery-title">{t('project.recoveryTitle')}</h2>
-      <p className="ronin-recovery-body">
+      <h2 className="wavelyne-recovery-title">{t('project.recoveryTitle')}</h2>
+      <p className="wavelyne-recovery-body">
         {t('project.recoveryBody', { name: recovery.name, count: Number(recovery.replayed) })}
       </p>
       {/* ⚠ Said out loud, because the producer is about to decide. */}
-      <p className="ronin-recovery-note">{t('project.recoveryUntouched')}</p>
-      <div className="ronin-recovery-actions">
+      <p className="wavelyne-recovery-note">{t('project.recoveryUntouched')}</p>
+      <div className="wavelyne-recovery-actions">
         <button
           type="button"
-          className="ronin-button-primary"
+          className="wavelyne-button-primary"
           onClick={() => void acceptRecovery()}
           data-testid="recovery-accept"
         >
@@ -84,7 +84,7 @@ function Recovery() {
         </button>
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           onClick={() => void discardRecovery()}
           data-testid="recovery-discard"
         >
@@ -107,13 +107,13 @@ function Problem() {
   if (problem === undefined) return null;
 
   return (
-    <div className="ronin-problem" role="alert" data-testid="project-problem">
-      <p className="ronin-problem-message">{problem.message}</p>
-      <div className="ronin-problem-actions">
+    <div className="wavelyne-problem" role="alert" data-testid="project-problem">
+      <p className="wavelyne-problem-message">{problem.message}</p>
+      <div className="wavelyne-problem-actions">
         {problem.path !== undefined && (
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             onClick={() => void openReadOnly(problem.path as string)}
             data-testid="problem-read-only"
           >
@@ -122,7 +122,7 @@ function Problem() {
         )}
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           onClick={dismissProblem}
           data-testid="problem-dismiss"
         >
@@ -179,10 +179,10 @@ export function FileMenu() {
   const readOnly = summary?.readOnly === true;
 
   return (
-    <div className="ronin-file-menu">
+    <div className="wavelyne-file-menu">
       <button
         type="button"
-        className="ronin-menu-button"
+        className="wavelyne-menu-button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
@@ -194,7 +194,7 @@ export function FileMenu() {
 
       {open && (
         <div
-          className="ronin-menu-popover"
+          className="wavelyne-menu-popover"
           role="menu"
           ref={keys.ref}
           onKeyDown={keys.onKeyDown}
@@ -215,7 +215,7 @@ export function FileMenu() {
             type="button"
             role="menuitem"
             onClick={act(saveProject)}
-            // ⛔ Never savable in place when it came from a newer Ronin: a save
+            // ⛔ Never savable in place when it came from a newer Wavelyne: a save
             // would write this build's schema and drop what it did not
             // understand. *Save As* is still there.
             disabled={readOnly}
@@ -235,7 +235,7 @@ export function FileMenu() {
           {/* ⛔⛔ **THE COMPANION EXPORT** — TASK-125, FR-065, § F-29.
               *"Project files are hostage-taking everywhere else."* One press
               turns the session into a folder of ordinary stems, MIDI, a tempo
-              map and a README, so a collaborator without Ronin is never stuck. */}
+              map and a README, so a collaborator without Wavelyne is never stuck. */}
           <button
             type="button"
             role="menuitem"
@@ -255,9 +255,9 @@ export function FileMenu() {
             {t('project.sessionCard')}
           </button>
 
-          <hr className="ronin-menu-rule" />
+          <hr className="wavelyne-menu-rule" />
 
-          <hr className="ronin-menu-rule" />
+          <hr className="wavelyne-menu-rule" />
 
           <button
             type="button"
@@ -280,16 +280,16 @@ export function FileMenu() {
             {t('project.resetDefault')}
           </button>
 
-          <hr className="ronin-menu-rule" />
+          <hr className="wavelyne-menu-rule" />
 
-          <h3 className="ronin-menu-heading">{t('project.recent')}</h3>
+          <h3 className="wavelyne-menu-heading">{t('project.recent')}</h3>
           <RecentProjectsList />
 
           {/* ⚠ **The size of the asterisk on "your work is always saved"**,
               stated rather than implied — the number comes from Rust so it
               cannot drift from what the journal actually does. */}
           {summary !== undefined && (
-            <p className="ronin-menu-note" data-testid="flush-window">
+            <p className="wavelyne-menu-note" data-testid="flush-window">
               {t('project.flushWindow', {
                 seconds: Math.round(Number(summary.flushIntervalMs) / 1000),
               })}

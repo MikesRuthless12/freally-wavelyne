@@ -29,37 +29,37 @@ export function ConvertBar() {
   if (step !== null) {
     const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
     return (
-      <p className="ronin-convert" role="status" data-testid="convert-progress">
-        <span className="ronin-convert-what">{t(`convert.${step}`)}</span>
+      <p className="wavelyne-convert" role="status" data-testid="convert-progress">
+        <span className="wavelyne-convert-what">{t(`convert.${step}`)}</span>
         {/*
           ⛔ **A real `progressbar`, with its numbers on it.** A styled div is
           invisible to a screen reader, and this is the one control in the
           feature that says how long the wait is.
         */}
         <span
-          className="ronin-convert-track"
+          className="wavelyne-convert-track"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
           aria-label={t(`convert.${step}`)}
         >
-          <span className="ronin-convert-fill" style={{ inlineSize: `${percent}%` }} />
+          <span className="wavelyne-convert-fill" style={{ inlineSize: `${percent}%` }} />
         </span>
         {/* ⚠ **The number in words as well as in the bar** — Part D: never
             colour or shape alone. */}
-        <span className="ronin-convert-percent">{t('convert.percent', { percent })}</span>
+        <span className="wavelyne-convert-percent">{t('convert.percent', { percent })}</span>
       </p>
     );
   }
 
   if (error !== null) {
     return (
-      <p className="ronin-convert" role="status" data-testid="convert-error">
-        <span className="ronin-convert-what">{error}</span>
+      <p className="wavelyne-convert" role="status" data-testid="convert-error">
+        <span className="wavelyne-convert-what">{error}</span>
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-label={t('project.dismiss')}
           onClick={dismiss}
         >
@@ -72,8 +72,8 @@ export function ConvertBar() {
   if (result === null) return null;
 
   return (
-    <p className="ronin-convert" role="status" data-testid="convert-result">
-      <span className="ronin-convert-what">
+    <p className="wavelyne-convert" role="status" data-testid="convert-result">
+      <span className="wavelyne-convert-what">
         {result.voice === null
           ? t('convert.heard', { count: result.notes })
           : t('convert.rendered', { name: result.name })}
@@ -83,7 +83,7 @@ export function ConvertBar() {
           the tempting failure is a fallback pitch, which hands a producer a
           melody their recording does not contain. */}
       {result.unpitched > 0 && (
-        <span className="ronin-convert-note" data-testid="convert-unpitched">
+        <span className="wavelyne-convert-note" data-testid="convert-unpitched">
           {t('convert.unpitched', { count: result.unpitched })}
         </span>
       )}
@@ -92,7 +92,7 @@ export function ConvertBar() {
           own.** A render that silently chose a different sound from the one on
           the track is a bug the producer cannot see. */}
       {result.voice !== null && (
-        <span className="ronin-convert-note" data-testid="convert-voice">
+        <span className="wavelyne-convert-note" data-testid="convert-voice">
           {result.voiceIsDefault
             ? t('convert.substituted', { voice: result.voice })
             : t('convert.through', { voice: result.voice })}
@@ -100,14 +100,14 @@ export function ConvertBar() {
       )}
 
       {result.effects.length > 0 && (
-        <span className="ronin-convert-note" data-testid="convert-effects">
+        <span className="wavelyne-convert-note" data-testid="convert-effects">
           {t('convert.effects', { effects: result.effects.join(', ') })}
         </span>
       )}
 
       <button
         type="button"
-        className="ronin-strip-button"
+        className="wavelyne-strip-button"
         aria-label={t('project.dismiss')}
         onClick={dismiss}
       >

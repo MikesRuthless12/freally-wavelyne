@@ -1,7 +1,7 @@
 /**
  * ⛔⛔ **DRIVING THE SHIPPED BINARY, WRITTEN ONCE.**
  *
- * ▶ Two scripts launch `target/release/freally-ronin.exe` and attach to it over
+ * ▶ Two scripts launch `target/release/freally-wavelyne.exe` and attach to it over
  * the Chrome DevTools Protocol: `scripts/live-to-do.mjs`, which photographs it,
  * and `scripts/probe-webview.mjs`, which interrogates it. ⚠ The second was
  * written by copying the first, and the copied part is **the load-bearing
@@ -31,7 +31,7 @@ export const READY_MS = 40_000;
 
 /** Where the built application is, for both callers. */
 export function shippedExe() {
-  return join(ROOT, 'target', 'release', 'freally-ronin.exe');
+  return join(ROOT, 'target', 'release', 'freally-wavelyne.exe');
 }
 
 /**

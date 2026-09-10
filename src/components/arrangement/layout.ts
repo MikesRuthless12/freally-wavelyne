@@ -110,7 +110,7 @@ export function xToTick(x: number, scrollTicks: number, pixelsPerTick: number): 
  *
  * ⚠ **`row` is `null` below the last track**, which is not a refusal: the
  * roadmap's rule is that empty ground *does* create a track of the file's own
- * kind, named after it. It is a refusal only for a file Ronin cannot read — see
+ * kind, named after it. It is a refusal only for a file Wavelyne cannot read — see
  * `state/drop.ts`'s `acceptsDrop`.
  *
  * ⚠ The tick is **unsnapped**; the caller snaps it with the grid it is drawing,

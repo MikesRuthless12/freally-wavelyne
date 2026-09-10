@@ -18,7 +18,7 @@ readOnly: boolean,
 /**
  * ⛔ This is the plugin's *own* bypass.
  *
- * ⚠ Ronin does **not** drive it from the device card. `Device.enabled` is
+ * ⚠ Wavelyne does **not** drive it from the device card. `Device.enabled` is
  * the host's bypass and it keeps the plugin loaded and its latency in the
  * compensation graph (TASK-071A); a plugin's internal bypass may do
  * anything at all, including changing its reported latency. Knowing which

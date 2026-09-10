@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "Dalam pengembangan. Tidak ada unduhan sampai versi 1.0.0.",
     "subtitle": "DAW dengan kolaborasi peer-to-peer bawaan.",
     "tagline": "Empat produser. Satu sesi. Tanpa tuan."
@@ -45,7 +45,7 @@
       "shared": "Berbagi"
     },
     "output": "Perangkat keluaran",
-    "outputDescription": "Antarmuka mana yang dipakai Ronin. Mengubahnya membuka ulang aliran.",
+    "outputDescription": "Antarmuka mana yang dipakai Wavelyne. Mengubahnya membuka ulang aliran.",
     "reading": "Membaca perangkat audio…",
     "reasons": {
       "exclusiveAsked": "Anda memintanya — aplikasi lain menjadi senyap",
@@ -87,10 +87,10 @@
     "stun": "Server alamat",
     "stunDisable": "Jangan hubungi server mana pun",
     "stunDisableHint": "Ruang kemudian hanya bekerja antar komputer di jaringan yang sama.",
-    "stunHint": "Satu per baris. Kosongkan untuk memakai bawaan Ronin.",
+    "stunHint": "Satu per baris. Kosongkan untuk memakai bawaan Wavelyne.",
     "stunNone": "Tidak ada server yang akan dihubungi.",
     "turn": "Server relai milikmu sendiri",
-    "turnHint": "Ronin tidak menyertakan relai. Ini milikmu, kalau kamu menjalankan satu.",
+    "turnHint": "Wavelyne tidak menyertakan relai. Ini milikmu, kalau kamu menjalankan satu.",
     "turnPassword": "Kata sandi relai",
     "turnPasswordHint": "Disimpan sebagai teks biasa di berkas pengaturan komputer ini.",
     "turnUntested": "Relai belum pernah dipakai.",
@@ -797,7 +797,7 @@
     "agree": "Setuju",
     "decline": "Tolak",
     "declinedBody": "Tidak ada yang hilang. Baca lagi perjanjiannya dan setujui kapan saja.",
-    "declinedTitle": "Freally Ronin tidak berjalan",
+    "declinedTitle": "Freally Wavelyne tidak berjalan",
     "readAgain": "Baca perjanjian lagi",
     "readIt": "Anda telah membaca seluruh perjanjian.",
     "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
@@ -1075,11 +1075,11 @@
     "folderMissing": "Sedang tidak ada",
     "foldersRemaining": "Tersisa {{left}} folder milikmu.",
     "indexing": "Mengindeks {{done}} dari {{total}} — {{name}}",
-    "noEngine": "Ronin tidak menjalankan mesin audionya, jadi tidak ada yang bisa dipindai.",
+    "noEngine": "Wavelyne tidak menjalankan mesin audionya, jadi tidak ada yang bisa dipindai.",
     "noTrack": "Pilih trek dulu.",
     "none": "Belum ada plugin yang ditemukan. Periksa folder di Pengaturan, lalu pindai ulang.",
     "noneForLane": "Tidak ada plugin Anda yang cocok untuk trek ini. Trek audio tidak dapat menerima instrumen atau efek MIDI — pilih trek MIDI untuk melihatnya.",
-    "paths": "Tempat Ronin mencari plugin",
+    "paths": "Tempat Wavelyne mencari plugin",
     "pathsHelp": "Folder standar bisa dimatikan tetapi tidak bisa diubah. Tambahkan sampai lima folder milikmu.",
     "progress": "Memeriksa {{name}} — {{done}} dari {{total}}",
     "removeFolder": "Hapus",
@@ -1121,7 +1121,7 @@
     "recentEmpty": "Belum ada apa-apa. Proyek yang kamu buka atau simpan akan muncul di sini.",
     "recentMissing": "tidak lagi di tempatnya",
     "recoveryAccept": "Pulihkan pekerjaanku",
-    "recoveryBody": "Ronin tidak tertutup dengan bersih. {{count}} perubahan pada {{name}} tercatat dan bisa dikembalikan.",
+    "recoveryBody": "Wavelyne tidak tertutup dengan bersih. {{count}} perubahan pada {{name}} tercatat dan bisa dikembalikan.",
     "recoveryDiscard": "Buang",
     "recoveryTitle": "Ada pekerjaan yang belum tersimpan dari sebelumnya",
     "recoveryUntouched": "Proyek tersimpanmu tidak berubah. Tidak ada yang ditulis sampai kamu menyimpan.",
@@ -1165,7 +1165,7 @@
     "dismissNotice": "Tutup",
     "explanation": "Sebuah panel berhenti digambar. Pemutaran tidak berhenti dan tidak ada yang hilang — mesin audio tidak menjalankan kode yang gagal itu.",
     "lastPage": "Baru-baru ini sebuah panel berhenti digambar.",
-    "lastPanic": "Freally Ronin tertutup tak terduga terakhir kali.",
+    "lastPanic": "Freally Wavelyne tertutup tak terduga terakhir kali.",
     "none": "Tidak ada laporan di komputer ini.",
     "openFolder": "Buka folder laporan",
     "openIssue": "Buka laporan terisi di peramban",
@@ -1203,8 +1203,8 @@
     "chatPlaceholder": "Katakan sesuatu",
     "chatSend": "Kirim",
     "consent": {
-      "handlerNeverRan": "Ronin meminta mikrofon dan penangan izinnya sendiri tidak pernah berjalan. Itu bug di Ronin, bukan pilihanmu.",
-      "runtimeTooOld": "Webview di komputer ini terlalu lama sehingga Ronin tidak bisa meminta mikrofon dengan benar. Memperbaruinya seharusnya mengatasi ini."
+      "handlerNeverRan": "Wavelyne meminta mikrofon dan penangan izinnya sendiri tidak pernah berjalan. Itu bug di Wavelyne, bukan pilihanmu.",
+      "runtimeTooOld": "Webview di komputer ini terlalu lama sehingga Wavelyne tidak bisa meminta mikrofon dengan benar. Memperbaruinya seharusnya mengatasi ini."
     },
     "contacted": "Dihubungi: {{servers}}",
     "contactedNone": "Tidak ada server yang dihubungi. Kodemu hanya membawa alamat jaringan ini.",
@@ -1237,7 +1237,7 @@
     "needsDifferent": "kamu punya versi yang berbeda",
     "needsMore": "dan {{more}} lainnya",
     "needsSamples": "Sample yang kamu butuhkan",
-    "needsWhy": "Ronin tidak pernah mengirim sample antar komputer. Dapatkan dari orang yang bekerja denganmu, atau dari tempat kamu membeli pack-nya, dan sample akan berbunyi otomatis.",
+    "needsWhy": "Wavelyne tidak pernah mengirim sample antar komputer. Dapatkan dari orang yang bekerja denganmu, atau dari tempat kamu membeli pack-nya, dan sample akan berbunyi otomatis.",
     "noEchoCancellation": "Komputer ini tidak memberikan peredam gema, jadi yang lain mungkin mendengar diri mereka lewat speakermu. Headphone mengatasinya.",
     "noVp8": "Versi ini tidak bisa mengunci codec VP8, jadi ruang mungkin memakai H.264. Video tetap berjalan.",
     "noiseGate": "Gerbang derau",
@@ -1277,10 +1277,10 @@
     "turnWouldHelp": "Server relai akan mengatasi ini. Tambahkan satu di Pengaturan, di bagian Kolaborasi.",
     "unmutePeer": "Bunyikan",
     "unnamed": "Tanpa nama",
-    "unverified": "Nama diketik sendiri oleh pemakainya. Ronin tidak bisa memeriksanya.",
+    "unverified": "Nama diketik sendiri oleh pemakainya. Wavelyne tidak bisa memeriksanya.",
     "voiceBudget": "Suara memakan sekitar {{up}} kbps ke atas dan sama banyaknya ke bawah.",
     "voiceProblem": {
-      "refused": "Ronin ditolak aksesnya ke mikrofon. Izinkan lalu tekan Bicara lagi.",
+      "refused": "Wavelyne ditolak aksesnya ke mikrofon. Izinkan lalu tekan Bicara lagi.",
       "noDevice": "Tidak ada mikrofon yang ditemukan di komputer ini.",
       "inUse": "Program lain sedang memakai mikrofon. Tutup lalu coba lagi.",
       "unsupported": "Tidak ada mikrofon di sini yang bisa memenuhi kebutuhan ruang.",
@@ -1294,7 +1294,7 @@
     "close": "Tutup",
     "codeTooLong": "Kode ruang ini terlalu panjang untuk gambar, dan memaksanya muat akan menerbitkan alamat jaringanmu. Bagikan kodenya secara terpisah.",
     "copy": "Salin",
-    "copyUnavailable": "Platform ini tidak mengizinkan Ronin menaruh gambar di papan klip. Gunakan Simpan.",
+    "copyUnavailable": "Platform ini tidak mengizinkan Wavelyne menaruh gambar di papan klip. Gunakan Simpan.",
     "includeRoomCode": "Sertakan kode ruang",
     "noRoom": "Tidak ada ruang terbuka, jadi tidak ada kode.",
     "preview": "Pratinjau kartu yang akan disimpan",
@@ -1322,7 +1322,7 @@
     "creditsKindNpm": "Paket npm",
     "creditsKindSdk": "SDK plugin",
     "creditsLoading": "Membaca daftar komponen…",
-    "creditsShipped": "{{count}} komponen ikut terpasang di Freally Ronin — semuanya gratis dan berlisensi permisif.",
+    "creditsShipped": "{{count}} komponen ikut terpasang di Freally Wavelyne — semuanya gratis dan berlisensi permisif.",
     "export": "Ekspor",
     "general": "Umum",
     "language": "Bahasa",
@@ -1409,7 +1409,7 @@
     "triplet": "Triol"
   },
   "splash": {
-    "loading": "Freally Ronin sedang dimulai"
+    "loading": "Freally Wavelyne sedang dimulai"
   },
   "splitter": {
     "resize": "Ubah ukuran {{region}}"

@@ -194,7 +194,7 @@ export function abandonPending(): void {
  *
  * ⛔⛔ **AND IT BELONGS TO THE SPACE BAR ALONE — see {@link togglePlayback}.**
  * ▶ Owner's requirement, 2026-08-27, written into
- * `ronin_audio::transport::Transport::press_stop`: *"once stops, twice goes
+ * `wavelyne_audio::transport::Transport::press_stop`: *"once stops, twice goes
  * home. The first press leaves the playhead where it stopped, which is what
  * makes 'listen to that again' work."* `Controls::stop` maps to `press_stop`,
  * not to `Transport::stop`, so the engine has a decided position on the Stop
@@ -563,7 +563,7 @@ export async function record(): Promise<void> {
  * `mode` is `off`, `seconds` or `bars`. ⚠ **The choice crosses, not a
  * distance**: the engine holds the mode and the amount and resolves them when
  * Record is pressed, which is the only moment the tempo and the position are
- * both known. See `ronin_audio::transport::CountIn`.
+ * both known. See `wavelyne_audio::transport::CountIn`.
  *
  * ⛔ **Off is the default**, because Record means record on the press. A
  * count-in happens only when a producer has asked for one in Settings.

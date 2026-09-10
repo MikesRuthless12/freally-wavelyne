@@ -1,5 +1,5 @@
 [package]
-name = "ronin-factory"
+name = "wavelyne-factory"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -28,11 +28,11 @@ serde = { workspace = true }
 
 # ⛔ **Renamed, so the imported files stay byte-identical.** They say
 # `use synth::patch::Patch;` because upstream the crate is called `synth`; here
-# it is `ronin-synth`. Renaming the dependency costs one line and keeps 4,687
+# it is `wavelyne-synth`. Renaming the dependency costs one line and keeps 4,687
 # lines diffable against the upstream — rewriting 60-odd `use` statements would
 # make every one of those files permanently un-comparable, which is exactly the
 # drift the gate exists to catch.
-synth = { package = "ronin-synth", path = "../synth" }
+synth = { package = "wavelyne-synth", path = "../synth" }
 
 [lints]
 workspace = true

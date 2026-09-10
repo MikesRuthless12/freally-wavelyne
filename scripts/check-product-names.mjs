@@ -8,7 +8,7 @@
  *      nobody proofreads a string they have read forty times, and the docs site
  *      is published from `main`.
  *   2. **A competitor's trademark used as if it were ours.** Naming FL Studio
- *      or Ableton to say what Ronin is measured against is fair and the README
+ *      or Ableton to say what Wavelyne is measured against is fair and the README
  *      does it. Writing "Freally Ableton", claiming a ™ on somebody else's mark,
  *      or putting one in a product name, window title or package name is not.
  *
@@ -38,7 +38,7 @@ const FAMILY = 'Freally';
 
 /** The five products, spelled correctly, once. */
 const PRODUCTS = [
-  'Freally Ronin',
+  'Freally Wavelyne',
   'Freally MIDI Master',
   'Freally Secretarium',
   'Freally Teleprompt',
@@ -51,22 +51,22 @@ const SUFFIXES = PRODUCTS.map((p) => p.slice(FAMILY.length + 1));
 /**
  * Identifier spellings that are correct and must not be flagged.
  *
- * ⚠ `freally-ronin` is the crate, the npm package, the repository and the
- * binary; `FreallyRonin` is the asset filename; `freally_ronin` is what Tauri
+ * ⚠ `freally-wavelyne` is the crate, the npm package, the repository and the
+ * binary; `FreallyWavelyne` is the asset filename; `freally_wavelyne` is what Tauri
  * derives for Android. None of them is a misspelling and all three would fail a
  * naive "the name is two words" check.
  */
 const IDENTIFIER_FORMS = [
   /freally-[a-z-]+/g,
   /freally_[a-z_]+/g,
-  /FreallyRonin[A-Za-z]*/g,
-  /com\.havocsoftware\.[a-z-]+/g,
+  /FreallyWavelyne[A-Za-z]*/g,
+  /com\.freally\.[a-z-]+/g,
 ];
 
 /**
  * Marks that belong to other people.
  *
- * ⚠ Being on this list is not a ban. The README says Ronin's piano roll is
+ * ⚠ Being on this list is not a ban. The README says Wavelyne's piano roll is
  * measured against FL Studio's and Ableton's, and it should — that is honest
  * positioning and it is how anybody understands what the product is. What is
  * checked is the *construction* the mark appears in.
@@ -142,8 +142,8 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
     copyrighted: new RegExp(`(?:\u00a9|\\(c\\)|Copyright)[^\\n]{0,40}${escaped}`, flags),
     // ⛔ …unless the mark IS the holder, which makes it a reproduced notice.
     holder: holderOf(escaped, flags),
-    // "our Ableton", "Ronin's FL Studio" — ownership language.
-    owned: new RegExp(`\\b(?:our|Ronin's|Havoc Software's)\\s+${escaped}\\b`, flags),
+    // "our Ableton", "Wavelyne's FL Studio" — ownership language.
+    owned: new RegExp(`\\b(?:our|Wavelyne's|Freally's)\\s+${escaped}\\b`, flags),
     // In an identity field, where the string *is* the product's name.
     fields: IDENTITY_FIELDS.map((field) => ({
       field,
@@ -157,7 +157,7 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
  *
  * `Copyright (c) 2025, Steinberg Media Technologies GmbH` is an attribution —
  * the thing a permissive licence requires in exchange for the code, and the
- * thing `docs/legal/vst3-sdk.md` exists to record. `© 2026 Havoc Software,
+ * thing `docs/legal/vst3-sdk.md` exists to record. `© 2026 Freally,
  * Steinberg` would be a claim, and still fails.
  *
  * ⚠ **Deliberately narrow.** The mark must follow the year immediately, with at
@@ -234,7 +234,7 @@ function fail(file, line, detail) {
     ];
     const refused = [
       // ⛔ Ours, with their mark tacked on: a claim.
-      'Copyright (c) 2026 Havoc Software and Steinberg',
+      'Copyright (c) 2026 Freally and Steinberg',
       // ⛔ Their mark in a sentence under a copyright line, not in the holder
       // position.
       'Copyright: this file describes the Steinberg interfaces',
@@ -276,7 +276,7 @@ for (const file of files) {
     const lineNumber = index + 1;
 
     // Identifier spellings are correct by construction; blank them before any
-    // word-level checking so `freally-ronin` is never read as a typo.
+    // word-level checking so `freally-wavelyne` is never read as a typo.
     let line = rawLine;
     for (const pattern of IDENTIFIER_FORMS) line = line.replaceAll(pattern, ' ');
 
@@ -320,7 +320,7 @@ for (const file of files) {
           candidate.startsWith(suffix) &&
           // ⚠ The boundary is "not a letter or digit", not a list of whatever
           // punctuation somebody thought of. Enumerating it missed `<` in
-          // `Freally Ronin</title>`, `*` in `**Freally Secretarium**` and `/` in
+          // `Freally Wavelyne</title>`, `*` in `**Freally Secretarium**` and `/` in
           // a source path — three failures on three correct spellings, which is
           // exactly how a name gate teaches people to ignore it.
           /^[^A-Za-z0-9]|^$/.test(candidate.slice(suffix.length)),

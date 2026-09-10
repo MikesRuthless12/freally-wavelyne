@@ -426,7 +426,7 @@ export function Ruler() {
   return (
     <div
       ref={box}
-      className="ronin-arr-ruler"
+      className="wavelyne-arr-ruler"
       data-testid="arrangement-ruler"
       role="slider"
       tabIndex={0}
@@ -441,7 +441,7 @@ export function Ruler() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <canvas ref={canvas} className="ronin-arr-surface" />
+      <canvas ref={canvas} className="wavelyne-arr-surface" />
     </div>
   );
 }

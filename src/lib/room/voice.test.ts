@@ -4,7 +4,7 @@
  * ⚠ **What is NOT here, said first.** Echo cancellation ships with **no
  * automated evidence that it works** — the canceller is inside the webview where
  * no test in this repository can reach it, and the roadmap's 34.5 / 7.5 / 27.0 dB
- * table is Freally MIDI Master's recorded finding rather than Ronin's acceptance
+ * table is Freally MIDI Master's recorded finding rather than Wavelyne's acceptance
  * criterion. ▶ That is a deliberate reduction in evidence, signed by the owner
  * on 2026-09-09, and pretending otherwise with a test that measured something
  * easier would be worse than the gap.

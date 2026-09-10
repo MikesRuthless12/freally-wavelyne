@@ -287,7 +287,7 @@ describe('the horizontal scrollbar', () => {
     widen(bar);
 
     expect(bar).toHaveAttribute('aria-valuenow', '0');
-    expect(bar).toHaveAttribute('aria-controls', 'ronin-arrangement-canvas');
+    expect(bar).toHaveAttribute('aria-controls', 'wavelyne-arrangement-canvas');
 
     act(() => {
       scrollToEnd();

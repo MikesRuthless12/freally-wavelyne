@@ -4,7 +4,7 @@
  * ⛔ **Every `invoke` in the product goes through here.** Two reasons, and the
  * second is the expensive one:
  *
- * 1. Ronin runs in three places — inside Tauri, inside `vite dev` in a browser,
+ * 1. Wavelyne runs in three places — inside Tauri, inside `vite dev` in a browser,
  *    and inside Playwright's Chromium. Only the first has a backend, and "no
  *    backend" is a **real state** that has to be rendered rather than a crash
  *    to be caught. A component that calls `invoke` directly gets an unhandled
@@ -23,7 +23,7 @@
  * Is there a Rust side to talk to?
  *
  * ⚠ `__TAURI_INTERNALS__` rather than `__TAURI__`: the latter only exists when
- * `withGlobalTauri` is on, which Ronin does not set. This is the object the
+ * `withGlobalTauri` is on, which Wavelyne does not set. This is the object the
  * runtime injects unconditionally.
  */
 export function hasBackend(): boolean {
@@ -82,7 +82,7 @@ export async function callBackendResult<T>(
     return { value: await invoke<T>(command, args) };
   } catch (reason) {
     // ⚠ Tauri rejects with whatever the command's `Err` serialised to, which
-    // for Ronin is always a `String`. Anything else is still shown rather than
+    // for Wavelyne is always a `String`. Anything else is still shown rather than
     // hidden — an unreadable reason beats a silent button.
     return { error: typeof reason === 'string' ? reason : String(reason) };
   }

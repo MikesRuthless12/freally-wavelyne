@@ -9,7 +9,7 @@
  *
  * `navigator.clipboard.write` with an image is **unverified in this product's
  * webviews** — no capability is granted anywhere in the tree and nothing else in
- * Ronin writes an image to a clipboard. ▶ So Save is the button that always
+ * Wavelyne writes an image to a clipboard. ▶ So Save is the button that always
  * works, and Copy **reports its own refusal in words** rather than failing
  * silently. ⛔ A Copy button that looks fine and does nothing is this project's
  * signature defect wearing a different hat.
@@ -70,7 +70,7 @@ export function SessionCard() {
   // should be told why it is not there.
   const roomCode = useRoom((state) => state.code);
   // ⛔⛔ **A ROOM CODE IS THE WHOLE SDP OFFER, AND IT CARRIES THE PRODUCER'S
-  // PUBLIC IP.** `ronin_link::code` says so in its own header. A few kilobytes
+  // PUBLIC IP.** `wavelyne_link::code` says so in its own header. A few kilobytes
   // cannot go on a 1200-pixel picture, and making it fit would publish that
   // address permanently on the one artefact meant to be posted in public — so
   // the toggle is offered only for a code short enough to read off the card.
@@ -159,17 +159,17 @@ export function SessionCard() {
   };
 
   return (
-    <div className="ronin-modal-scrim" data-testid="session-card">
+    <div className="wavelyne-modal-scrim" data-testid="session-card">
       <div
         ref={keys.ref}
-        className="ronin-modal ronin-modal-card"
+        className="wavelyne-modal wavelyne-modal-card"
         role="dialog"
         aria-modal="true"
         aria-label={t('sessionCard.title')}
         onKeyDown={keys.onKeyDown}
       >
-        <header className="ronin-modal-header" data-fluid-row>
-          <h2 className="ronin-modal-title">{t('sessionCard.title')}</h2>
+        <header className="wavelyne-modal-header" data-fluid-row>
+          <h2 className="wavelyne-modal-title">{t('sessionCard.title')}</h2>
           {/*
             ⚠ **Which session, beside the heading.** ▶ *"Session card"* names the
             kind of thing this dialog makes and says nothing about what is in it
@@ -178,25 +178,25 @@ export function SessionCard() {
             tempo, key, size and the mark), so this is the only place it appears.
           */}
           {summary?.name ? (
-            <span className="ronin-card-which" data-testid="session-card-which">
+            <span className="wavelyne-card-which" data-testid="session-card-which">
               {summary.name}
             </span>
           ) : null}
-          <span className="ronin-region-fill" aria-hidden="true" />
+          <span className="wavelyne-region-fill" aria-hidden="true" />
         </header>
 
-        <div className="ronin-card-body">
+        <div className="wavelyne-card-body">
           <canvas
             ref={canvas}
             width={CARD_WIDTH}
             height={CARD_HEIGHT}
-            className="ronin-card-preview"
+            className="wavelyne-card-preview"
             data-testid="session-card-canvas"
             aria-label={t('sessionCard.preview')}
           />
 
           {/* ⛔ § F-31: off by default, and the warning is INLINE. */}
-          <label className="ronin-card-toggle">
+          <label className="wavelyne-card-toggle">
             <input
               type="checkbox"
               checked={includeRoomCode && codeFits}
@@ -207,7 +207,7 @@ export function SessionCard() {
               }}
             />
             <span>{t('sessionCard.includeRoomCode')}</span>
-            <span className="ronin-card-warning" data-testid="session-card-warning">
+            <span className="wavelyne-card-warning" data-testid="session-card-warning">
               {roomCode === null
                 ? t('sessionCard.noRoom')
                 : codeFits
@@ -217,17 +217,21 @@ export function SessionCard() {
           </label>
 
           {copyRefused !== null && (
-            <p role="status" className="ronin-card-warning" data-testid="session-card-copy-refused">
+            <p
+              role="status"
+              className="wavelyne-card-warning"
+              data-testid="session-card-copy-refused"
+            >
               {copyRefused}
             </p>
           )}
           {saved && (
-            <p role="status" className="ronin-card-warning" data-testid="session-card-saved">
+            <p role="status" className="wavelyne-card-warning" data-testid="session-card-saved">
               {t('sessionCard.saved')}
             </p>
           )}
           {problem !== undefined && (
-            <p role="alert" className="ronin-card-warning" data-testid="session-card-problem">
+            <p role="alert" className="wavelyne-card-warning" data-testid="session-card-problem">
               {problem}
             </p>
           )}
@@ -237,10 +241,10 @@ export function SessionCard() {
             instead of floating against its edge. ⚠ These carried NO class at
             all and rendered as bare text — they were `<button>` elements that
             did not look like buttons. */}
-        <footer className="ronin-card-actions" data-fluid-row>
+        <footer className="wavelyne-card-actions" data-fluid-row>
           <button
             type="button"
-            className="ronin-dialog-button-primary"
+            className="wavelyne-dialog-button-primary"
             data-testid="session-card-save"
             onClick={save}
           >
@@ -248,7 +252,7 @@ export function SessionCard() {
           </button>
           <button
             type="button"
-            className="ronin-dialog-button"
+            className="wavelyne-dialog-button"
             data-testid="session-card-copy"
             onClick={copy}
           >
@@ -256,7 +260,7 @@ export function SessionCard() {
           </button>
           <button
             type="button"
-            className="ronin-dialog-button"
+            className="wavelyne-dialog-button"
             data-testid="session-card-close"
             onClick={closeSessionCard}
           >

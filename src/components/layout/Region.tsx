@@ -1,7 +1,7 @@
 /**
  * A region's shell: a header with its glyph and name, and its contents below.
  *
- * ⚠ **The empty state is honest.** Ronin's regions have nothing to show until
+ * ⚠ **The empty state is honest.** Wavelyne's regions have nothing to show until
  * the phases that fill them, and both dishonest options are worse than saying
  * so: a fake track list is a lie, and a blank grey rectangle is a bug report.
  * `prd.md` § 8 requires an empty state per screen; this is it, and it says what
@@ -78,9 +78,9 @@ export function Region({
           somebody remembering to add it to a list. */}
       {/* ⛔ **No `data-hint` here.** It is on the `<section>` below, so the
           whole region answers with it — see the note there. */}
-      <header data-fluid-row className="ronin-region-header">
+      <header data-fluid-row className="wavelyne-region-header">
         <Glyph name={glyph} size={14} />
-        <h2 className="ronin-region-title" title={title}>
+        <h2 className="wavelyne-region-title" title={title}>
           {title}
         </h2>
         {/* ⛔ **Detach this region into its own window** — TASK-063A, FR-008.
@@ -90,7 +90,7 @@ export function Region({
         {detach !== undefined && (
           <button
             type="button"
-            className="ronin-region-detach"
+            className="wavelyne-region-detach"
             data-testid={`detach-${detach}`}
             title={t('panels.detach')}
             aria-label={t('panels.detach')}
@@ -105,12 +105,12 @@ export function Region({
         {/* ⛔ The stretch that takes the leftover width. § F-35: no fixed pixel
             width on anything that can be the last item in a row — the gutter,
             every time. */}
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </header>
 
-      <div className="ronin-region-body">
+      <div className="wavelyne-region-body">
         {children ?? (
-          <p className="ronin-region-empty">{t('regions.pending', { region: title })}</p>
+          <p className="wavelyne-region-empty">{t('regions.pending', { region: title })}</p>
         )}
       </div>
     </>
@@ -118,11 +118,11 @@ export function Region({
 
   // ⚠ Two branches rather than one element with a computed class. § F-22's
   // reduced-motion path is a *different tree*, and this is what that looks like
-  // in code — there is no `.ronin-cut` in the reduced branch at all, so the mask
+  // in code — there is no `.wavelyne-cut` in the reduced branch at all, so the mask
   // layer cannot be mounted-but-not-animated. It is also what
   // `classes.defined.test.ts` can see: a class assembled in a ternary is
   // invisible to it and both would be reported as unused.
-  if (cut.className === 'ronin-fade') {
+  if (cut.className === 'wavelyne-fade') {
     return (
       <section
         aria-label={title}
@@ -144,7 +144,7 @@ export function Region({
         // fallback for the region's whole body, not a new answer over the top
         // of one.
         data-hint={hint}
-        className="ronin-region ronin-fade"
+        className="wavelyne-region wavelyne-fade"
       >
         {contents}
       </section>
@@ -161,7 +161,7 @@ export function Region({
       // for, so the status bar can answer both from anywhere within it.
       data-region={title}
       data-hint={hint}
-      className="ronin-region ronin-cut"
+      className="wavelyne-region wavelyne-cut"
     >
       {contents}
     </section>

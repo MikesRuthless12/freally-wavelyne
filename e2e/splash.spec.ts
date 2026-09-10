@@ -126,7 +126,7 @@ test.describe('the splash page', () => {
   test('⛔ paints no background of any colour, anywhere', async ({ page }) => {
     // ⛔ THE test for this window. It sits over the desktop; a background on
     // `html`, on `body`, or on either layer inside is a rectangle of colour
-    // around the Ronin — exactly what it was rejected for having.
+    // around the Wavelyne — exactly what it was rejected for having.
     await page.goto('/splash.html');
     const backgrounds = await page.evaluate(() => {
       const of = (node: Element | null) =>
@@ -135,8 +135,8 @@ test.describe('the splash page', () => {
         of(document.documentElement),
         of(document.body),
         of(document.getElementById('splash-root')),
-        of(document.querySelector('.ronin-leap-stage')),
-        of(document.querySelector('.ronin-leap-arc')),
+        of(document.querySelector('.wavelyne-leap-stage')),
+        of(document.querySelector('.wavelyne-leap-arc')),
         of(document.querySelector('[data-testid="splash-figure"]')),
       ];
     });
@@ -191,7 +191,7 @@ test.describe('the splash page', () => {
   });
 
   test('⛔ stands still before it leaps — it does not drift into the jump', async ({ page }) => {
-    // ⛔ Owner's report, 2026-08-25: *"the very beginning of it the Ronin kind
+    // ⛔ Owner's report, 2026-08-25: *"the very beginning of it the Wavelyne kind
     // of jitters from left to right before jumping"*, and the instruction:
     // *"ensure that it is just in one spot before jumping into the air"*. The
     // hold is what makes that true, and this is what proves the hold is real
@@ -357,7 +357,7 @@ test.describe('the splash page', () => {
     expect(images.length, 'no artwork was requested at all').toBeGreaterThan(0);
     for (const url of images) {
       expect(url, 'the source artwork reached the startup path').not.toContain(
-        'FreallyRoninSplashScreenLogo',
+        'FreallyWavelyneSplashScreenLogo',
       );
     }
   });

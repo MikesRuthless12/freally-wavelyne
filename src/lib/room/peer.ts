@@ -12,7 +12,7 @@
  * ⚠ **A deliberate deviation, carried forward from TASK-101 and still true.**
  * § F-07 says *"PeerJS owns `RTCPeerConnection`, the data channels and the media
  * elements in the webview"*, and says in the same paragraph that **the public
- * broker is off by default and Ronin must work completely with it disabled.**
+ * broker is off by default and Wavelyne must work completely with it disabled.**
  *
  * ⛔ Those two cannot both hold: PeerJS's `Peer` cannot allocate an id without
  * reaching a broker, so the broker-free path — the one that *is* the feature —
@@ -125,7 +125,7 @@ export const DEFAULT_ICE: IceConfig = { stun: STUN_SERVERS, turn: null };
  * ⚠ **`crypto.getRandomValues`, not `Math.random`.** A peer id is not a secret,
  * but it is the key a roster and a routing table are held by — and
  * `Math.random` is seeded per page in some engines, which would give two peers
- * that opened Ronin at the same moment the same id and make the room's routing
+ * that opened Wavelyne at the same moment the same id and make the room's routing
  * table silently address one of them twice.
  */
 export function newPeerId(): PeerId {
@@ -224,7 +224,7 @@ export interface RoomMedia {
    * ⛔⛔ **WHETHER THE PATENT RULE IS ACTUALLY BEING ENFORCED ON THIS LINK.**
    *
    * ▶ `setCodecPreferences` is the only enforceable form of *"H.264 is out"* —
-   * Ronin cannot decline to link it, because it is inside the OS webview. ⚠ So
+   * Wavelyne cannot decline to link it, because it is inside the OS webview. ⚠ So
    * `false` means this connection **may negotiate H.264**, and that is a fact a
    * producer is entitled to rather than one to swallow.
    *
@@ -362,7 +362,7 @@ export function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
   const [camera, screen] = video;
   if (voice === undefined || camera === undefined || screen === undefined) {
     // ⛔ An offer from a build older than TASK-109A, or from something that is
-    // not Ronin. ⚠ Refused by name rather than half-wired: a `Half` with two of
+    // not Wavelyne. ⚠ Refused by name rather than half-wired: a `Half` with two of
     // three slots would typecheck and fail at the third `replaceTrack`.
     return null;
   }
@@ -513,7 +513,7 @@ export async function offerTo(
     // ⛔ Before anything else: see `Half.arrived`.
     const arrived = catchTracks(connection);
     // ⚠ Named for what it carries, so a packet capture and the code agree.
-    const channel = connection.createDataChannel('ronin');
+    const channel = connection.createDataChannel('wavelyne');
     // ⛔⛔ **BEFORE `createOffer`, AND ALL THREE.** See [`RoomMedia`]: there is no
     // renegotiation path in this product, so a slot that is not in this offer can
     // never carry anything for the life of the connection.
@@ -721,7 +721,7 @@ export function contactedIn(sdp: string, config: IceConfig = DEFAULT_ICE): strin
  * ⛔⛔ **`relayedIn` USED TO LIVE HERE, AND IT WAS A SECOND CANDIDATE PARSER.**
  *
  * ⚠ It read `line.includes(' typ relay')` off the raw SDP while
- * `crates/ronin-link/src/diagnose.rs` reads the same lines properly — requiring
+ * `crates/wavelyne-link/src/diagnose.rs` reads the same lines properly — requiring
  * field 6 to be literally `typ` and taking the kind from field 7. Two detectors
  * for one fact, disagreeing about what a candidate line even is, in a file whose
  * sibling's header argues at length that exactly this must not exist.

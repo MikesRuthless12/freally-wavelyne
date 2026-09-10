@@ -93,7 +93,7 @@ const GATES = [
     id: 'oneshots',
     title: 'Bake the instrument one-shots',
     command: 'cargo',
-    args: ['run', '--release', '-p', 'ronin-dsp', '--bin', 'bake-oneshots'],
+    args: ['run', '--release', '-p', 'wavelyne-dsp', '--bin', 'bake-oneshots'],
   },
   { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
@@ -202,7 +202,7 @@ const GATES = [
     command: 'node',
     args: ['scripts/host-conformance.mjs'],
     // ⛔ **TASK-075.** The half that needs no plugin runs everywhere: the
-    // shipped `ronin-hostproc` answering over a real pipe, refusing a hostile
+    // shipped `wavelyne-hostproc` answering over a real pipe, refusing a hostile
     // block without dying, and naming a plugin that is not there. ⚠ The pinned
     // plugins are *reported* as absent rather than skipped silently — a harness
     // that printed a green tick over nothing is worse than no harness — and

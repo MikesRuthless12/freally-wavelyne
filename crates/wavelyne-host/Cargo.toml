@@ -1,0 +1,103 @@
+[package]
+name = "wavelyne-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "Plugin scanning, sandbox supervision and the parameter model."
+
+[dependencies]
+# ⚠ Every type here crosses the Tauri seam — the scan's results, the parameter
+# model, the device rack's cards — so the front end's interface is generated
+# from these structs rather than typed a second time beside them.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ⚠ The sandbox's CONTROL channel, and only that. A gesture crosses at human
+# rates and a self-describing format means a sandbox from a slightly different
+# build says "unknown field" instead of reading a `u32` at the wrong offset.
+# ⛔ Audio does not go through it — `proto::AudioMessage` is packed binary,
+# because a JSON number per sample is ninety-four thousand of them a second.
+serde_json.workspace = true
+
+# ⛔ **Every error names something.** `prd.md` § 12 promises a hung plugin is
+# "bypassed and reported by name"; an error type that cannot say which plugin
+# cannot keep that promise.
+thiserror.workspace = true
+
+# ⛔ **`PluginIdentity` and `Domain` are the FILE's types, and they are reused
+# rather than mirrored.** A second identity struct here would be a second answer
+# to "is this the same plugin", and the two would drift on the first update.
+#
+# ⚠ The direction matters: `wavelyne-project` depends on nothing internal, and
+# `wavelyne-audio` depends on THIS crate for its device node. A dependency the
+# other way would be a cycle.
+wavelyne-project.workspace = true
+
+# ⛔ **The plugin formats, and they are OPTIONAL on purpose.**
+#
+# Only `wavelyne-hostproc` turns `hosting` on. The application binary a producer
+# runs is built from `src-tauri`, which does not — so it does not link a plugin
+# loader at all and **cannot** open somebody else's shared library. That is a
+# property of the build rather than a rule somebody follows.
+#
+# ⚠ Both are MIT / Apache-2.0 and both are pure Rust. See
+# `docs/legal/vst3-sdk.md` for the licence that had to be read before the second
+# one could be written.
+clack-host = { version = "0.1", optional = true }
+clack-extensions = { version = "0.1", optional = true, features = [
+  "clack-host",
+  "audio-ports",
+  "note-ports",
+  "params",
+  "state",
+  "latency",
+  "gui",
+] }
+
+# ⛔ **Pinned EXACTLY, and the reason is the ABI.** `vst3` ships pre-generated
+# bindings — no SDK checkout, no `build.rs`, no C++ toolchain — and a minor bump
+# that regenerated them against a newer SDK would change the COM vtables this
+# host calls through. That is a crash inside somebody else's plugin, not a
+# compile error. The revision behind 0.3.0 is VST 3.8.0; both are recorded in
+# `docs/legal/vst3-sdk.md`.
+vst3 = { version = "=0.3.0", optional = true }
+
+# ⚠ How a `.vst3` is opened at all. CLAP goes through `clack-host`, which loads
+# its own; VST 3's module contract is a bare `GetPluginFactory` symbol, so the
+# `dlopen` is the host's to do. ISC, and already in the graph through
+# `clack-host`.
+libloading = { version = "0.8", optional = true }
+
+# ⛔⛔ **THE SANDBOX NEEDS A WINDOW OF ITS OWN** — TASK-100.
+#
+# ▶ A plugin's editor is a child of a window somebody pumps messages for. Wavelyne
+# parented it into the HOST's window, across a process boundary, with no pump
+# anywhere — so it never painted and the two input queues attached and froze the
+# DAW. ⚠ The sandbox owns a top-level window now, on a thread that pumps.
+#
+# ⚠ Windows only, and only with `hosting`: nothing else in the product links it.
+[target.'cfg(target_os = "windows")'.dependencies.windows]
+version = "0.61"
+optional = true
+features = [
+    # The window class, the window, and the pump.
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Foundation",
+    # `GetModuleHandleW`, for the window class's instance.
+    "Win32_System_LibraryLoader",
+    # ⚠ `WNDCLASSW` carries an `HBRUSH`, an `HICON` and an `HCURSOR`, so the
+    # class type itself lives behind Gdi even though nothing here draws.
+    "Win32_Graphics_Gdi",
+]
+
+[features]
+default = []
+# Everything that can open somebody else's shared library.
+hosting = ["dep:clack-host", "dep:clack-extensions", "dep:vst3", "dep:libloading", "dep:windows"]
+
+[lints]
+workspace = true

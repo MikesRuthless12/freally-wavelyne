@@ -2,7 +2,7 @@
 //! `plugin/src/synth/presets/mod.rs`, lines 73 to 246.**
 //!
 //! ▶ `docs/product-roadmap.md` TASK-195 asks for *"all the instruments that
-//! 'Freally MIDI Master' has inside of 'Freally Ronin'"*, and the reason that
+//! 'Freally MIDI Master' has inside of 'Freally Wavelyne'"*, and the reason that
 //! is cheap is that `PresetId::build` is a **pure function over enums** — no
 //! dataset read, no registry, no model lookup. So it lifts out wholesale, and
 //! the only thing that had to change is where it lives.

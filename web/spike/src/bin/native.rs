@@ -12,9 +12,9 @@ fn main() {
     let voices: usize = args.next().and_then(|a| a.parse().ok()).unwrap_or(8);
     let blocks: usize = args.next().and_then(|a| a.parse().ok()).unwrap_or(64);
 
-    let mut out = [0.0_f64; ronin_web_spike::SAMPLES];
-    if !ronin_web_spike::render_into(voices, blocks, &mut out) {
-        eprintln!("{} is not in this build", ronin_web_spike::INSTRUMENT);
+    let mut out = [0.0_f64; wavelyne_web_spike::SAMPLES];
+    if !wavelyne_web_spike::render_into(voices, blocks, &mut out) {
+        eprintln!("{} is not in this build", wavelyne_web_spike::INSTRUMENT);
         std::process::exit(2);
     }
 

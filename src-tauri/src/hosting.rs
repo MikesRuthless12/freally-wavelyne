@@ -4,26 +4,26 @@
 //! a VST 3 or a CLAP would scan, load, activate, report its latency and open its
 //! own editor — and **never once process a block of audio**. `DeviceRack` held
 //! `Vec<Box<dyn StockDevice>>`, `GraphBuilder` could only call
-//! `ronin_dsp::registry::build`, `ronin_app::mixer` hit `let DeviceKind::Stock
+//! `wavelyne_dsp::registry::build`, `wavelyne_app::mixer` hit `let DeviceKind::Stock
 //! { .. } else { continue }` and dropped every hosted device on the floor. Every
 //! piece was correct. Nothing joined them, and what the producer heard was the
 //! track without their plugin on it.
 //!
 //! ⚠ **The eighth time this project has found that exact shape** — see
-//! `ronin_host::sandbox`'s header, `graph::add_stock_device`'s note about the
+//! `wavelyne_host::sandbox`'s header, `graph::add_stock_device`'s note about the
 //! door, and `one_door_to_a_plugin.rs`.
 //!
 //! # Why the join lives HERE and cannot live in either crate
 //!
-//! ⛔ **`ronin-audio` must not depend on `ronin-host`.**
+//! ⛔ **`wavelyne-audio` must not depend on `wavelyne-host`.**
 //! `src-tauri/tests/the_app_cannot_load_a_plugin.rs` reasons about what the
-//! shipped binary can reach: the plugin *loaders* sit behind `ronin-host`'s
-//! `hosting` feature, which only `ronin-hostproc` turns on, so the application a
+//! shipped binary can reach: the plugin *loaders* sit behind `wavelyne-host`'s
+//! `hosting` feature, which only `wavelyne-hostproc` turns on, so the application a
 //! producer runs cannot open somebody else's shared library. Widening
-//! `ronin-audio`'s dependency list to make this convenient would make that
+//! `wavelyne-audio`'s dependency list to make this convenient would make that
 //! argument stop being true.
 //!
-//! ▶ So the engine declares a *shape* — [`ronin_audio::rack::ForeignDevice`] —
+//! ▶ So the engine declares a *shape* — [`wavelyne_audio::rack::ForeignDevice`] —
 //! and this binary, which already depends on both, is what supplies one. The
 //! engine still cannot open a shared library, and now it can run what something
 //! else opened.
@@ -31,11 +31,11 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use ronin_audio::graph::{CHANNELS, MAX_BLOCK_FRAMES};
-use ronin_audio::rack::ForeignDevice;
-use ronin_host::device::{Event, EventList, ProcessBlock, TransportInfo};
-use ronin_host::sandbox::VoiceCell;
-use ronin_project::id::DeviceId;
+use wavelyne_audio::graph::{CHANNELS, MAX_BLOCK_FRAMES};
+use wavelyne_audio::rack::ForeignDevice;
+use wavelyne_host::device::{Event, EventList, ProcessBlock, TransportInfo};
+use wavelyne_host::sandbox::VoiceCell;
+use wavelyne_project::id::DeviceId;
 
 /// ⛔ **Every loaded plugin's audio half, by device.**
 ///
@@ -111,7 +111,7 @@ impl Scratch {
         Self {
             inputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
             outputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
-            events_in: Vec::with_capacity(ronin_host::device::MAX_BLOCK_EVENTS),
+            events_in: Vec::with_capacity(wavelyne_host::device::MAX_BLOCK_EVENTS),
             events_out: EventList::new(),
         }
     }
@@ -146,23 +146,23 @@ impl HostedVoice {
 
 /// ⛔ The engine's note, as a plugin's event.
 ///
-/// ⚠ **Channel zero.** Ronin's own note type carries no MIDI channel — a track
+/// ⚠ **Channel zero.** Wavelyne's own note type carries no MIDI channel — a track
 /// is the channel — and inventing one here would be a number with no meaning
 /// that a plugin's channel filter could act on.
-fn as_event(note: &ronin_dsp::device::TimedNote) -> Option<Event> {
+fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
     let sample_offset = note.frame;
     match note.message {
-        ronin_dsp::device::NoteMessage::On { note, velocity } => Some(Event::NoteOn {
+        wavelyne_dsp::device::NoteMessage::On { note, velocity } => Some(Event::NoteOn {
             sample_offset,
             channel: 0,
             key: note,
             velocity: f64::from(velocity),
         }),
-        // ⚠ **Release velocity 0.0**, because Ronin's own note-off carries
+        // ⚠ **Release velocity 0.0**, because Wavelyne's own note-off carries
         // none. ⛔ Not 1.0: a plugin that maps release velocity to a release
         // time would give every note the longest tail it has, which is audible
         // and wrong in one direction rather than neutral.
-        ronin_dsp::device::NoteMessage::Off { note } => Some(Event::NoteOff {
+        wavelyne_dsp::device::NoteMessage::Off { note } => Some(Event::NoteOff {
             sample_offset,
             channel: 0,
             key: note,
@@ -193,7 +193,7 @@ const MAX_KEY: u8 = 127;
 /// ⛔ **Dropped rather than clamped**, because a note nobody asked for at pitch
 /// 127 is as wrong as one at 72 — and out-of-range is a plugin misbehaving,
 /// which is a thing to ignore rather than to guess at.
-fn as_note(event: &Event) -> Option<ronin_dsp::device::TimedNote> {
+fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
     #[allow(clippy::cast_possible_truncation)]
     match *event {
         Event::NoteOn {
@@ -201,20 +201,20 @@ fn as_note(event: &Event) -> Option<ronin_dsp::device::TimedNote> {
             key,
             velocity,
             ..
-        } if key <= MAX_KEY => Some(ronin_dsp::device::TimedNote {
+        } if key <= MAX_KEY => Some(wavelyne_dsp::device::TimedNote {
             frame: sample_offset,
-            message: ronin_dsp::device::NoteMessage::On {
+            message: wavelyne_dsp::device::NoteMessage::On {
                 note: key,
                 velocity: velocity as f32,
             },
         }),
         Event::NoteOff {
             sample_offset, key, ..
-        } if key <= MAX_KEY => Some(ronin_dsp::device::TimedNote {
+        } if key <= MAX_KEY => Some(wavelyne_dsp::device::TimedNote {
             frame: sample_offset,
             // ⚠ The release velocity is dropped, because there is nowhere in
-            // Ronin's note type to keep it. See `as_event` for the other end.
-            message: ronin_dsp::device::NoteMessage::Off { note: key },
+            // Wavelyne's note type to keep it. See `as_event` for the other end.
+            message: wavelyne_dsp::device::NoteMessage::Off { note: key },
         }),
         _ => None,
     }
@@ -231,9 +231,9 @@ impl ForeignDevice for HostedVoice {
     fn process_foreign(
         &mut self,
         samples: &mut [f64],
-        notes: &[ronin_dsp::device::TimedNote],
-        events_out: &mut Vec<ronin_dsp::device::TimedNote>,
-        context: ronin_dsp::device::Context,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: wavelyne_dsp::device::Context,
     ) {
         let frames = samples.len() / CHANNELS;
 
@@ -362,18 +362,18 @@ impl ForeignDevice for HostedVoice {
 /// ⛔⛔ **THE APPLICATION'S ANSWER TO "WHOSE PLUGINS?"**
 ///
 /// ⚠ Borrows the map for as long as one plan is being built, which is a
-/// UI-thread operation. See [`ronin_audio::mixer::Voices`].
+/// UI-thread operation. See [`wavelyne_audio::mixer::Voices`].
 pub struct HostedVoices<'a> {
     /// The loaded plugins.
     pub voices: &'a VoiceMap,
 }
 
-impl ronin_audio::mixer::Voices for HostedVoices<'_> {
+impl wavelyne_audio::mixer::Voices for HostedVoices<'_> {
     fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn ForeignDevice>> {
         let id = DeviceId::from_bytes(key);
         let map = self.voices.lock().ok()?;
         let shared = map.get(&id)?;
-        // ⛔ **Not loaded is a real answer**, not a failure: a `.ronin` file
+        // ⛔ **Not loaded is a real answer**, not a failure: a `.wavelyne` file
         // opened on a machine without this plugin plays with that device silent
         // and its recorded latency still keeping the track aligned. See
         // `HostedSlot::latency`.
@@ -391,7 +391,7 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
     }
 }
 
-/// ⛔⛔ **THE TRANSPORT A HOSTED PLUGIN IS HANDED, FROM RONIN'S OWN.**
+/// ⛔⛔ **THE TRANSPORT A HOSTED PLUGIN IS HANDED, FROM WAVELYNE'S OWN.**
 ///
 /// ▶ Owner, 2026-09-04: *"does the playahead on VST3's & CLAP's match my DAW's
 /// playahead?"* — the beat position always did. Five fields beside it did not:
@@ -402,7 +402,7 @@ impl ronin_audio::mixer::Voices for HostedVoices<'_> {
 /// ⚠ **Lifted out of the audio callback so it can be gated.** It was ten lines
 /// of struct literal inside a closure inside `process`, which is why nothing
 /// ever checked it.
-fn transport_from(context: &ronin_dsp::device::Context<'_>) -> TransportInfo {
+fn transport_from(context: &wavelyne_dsp::device::Context<'_>) -> TransportInfo {
     // ⚠ **One tick-to-beat conversion, used by three fields.** They were three
     // separate expressions and two of them were the constant `0.0`.
     #[allow(clippy::cast_precision_loss)]
@@ -463,7 +463,7 @@ mod tests {
     /// them.
     #[test]
     fn the_transport_a_plugin_gets_is_the_one_the_producer_sees() {
-        let context = ronin_dsp::device::Context {
+        let context = wavelyne_dsp::device::Context {
             tempo_bpm: 140.0,
             // ⚠ Two bars of 7/8 at 960 ppq: 7 eighths is 3.5 beats, so 3360 ticks.
             playhead_ticks: 3360,
@@ -477,7 +477,7 @@ mod tests {
             // If this comes back as 1.5, somebody has reintroduced the second
             // seconds clock that CLAP was being told to trust.
             position_seconds: 9.0,
-            ..ronin_dsp::device::Context::default()
+            ..wavelyne_dsp::device::Context::default()
         };
         let transport = super::transport_from(&context);
 
@@ -494,7 +494,7 @@ mod tests {
         // ⚠ It was `0.0`, then briefly `beats * 60 / tempo` — which is right only
         // while the tempo is constant and disagrees with the seconds the producer
         // reads the moment the map ramps. The value itself is
-        // `Transport::seconds()`'s job and is gated in `ronin-audio`; what this
+        // `Transport::seconds()`'s job and is gated in `wavelyne-audio`; what this
         // asserts is that nothing here recomputes it.
         assert!(
             (transport.position_seconds - 9.0).abs() < 1e-9,
@@ -516,14 +516,14 @@ mod tests {
     /// format flags then declare valid.
     #[test]
     fn a_session_with_no_loop_says_so_rather_than_sending_zero_to_zero() {
-        let transport = super::transport_from(&ronin_dsp::device::Context::default());
+        let transport = super::transport_from(&wavelyne_dsp::device::Context::default());
         assert!(!transport.looping);
         assert!((transport.loop_start_beats - 0.0).abs() < f64::EPSILON);
         assert!((transport.loop_end_beats - 0.0).abs() < f64::EPSILON);
     }
     use std::fs;
 
-    use ronin_audio::rack::ForeignDevice;
+    use wavelyne_audio::rack::ForeignDevice;
 
     use super::*;
 
@@ -551,9 +551,9 @@ mod tests {
     #[test]
     fn a_note_device_is_not_refused_for_having_no_audio() {
         let mut device = empty();
-        let notes = [ronin_dsp::device::TimedNote {
+        let notes = [wavelyne_dsp::device::TimedNote {
             frame: 0,
-            message: ronin_dsp::device::NoteMessage::On {
+            message: wavelyne_dsp::device::NoteMessage::On {
                 note: 60,
                 velocity: 1.0,
             },
@@ -565,7 +565,7 @@ mod tests {
             &mut [],
             &notes,
             &mut events,
-            ronin_dsp::device::Context::default(),
+            wavelyne_dsp::device::Context::default(),
         );
 
         // ⚠ With an empty cell the honest answer is silence either way, so the
@@ -700,7 +700,7 @@ mod tests {
             &mut samples,
             &[],
             &mut events,
-            ronin_dsp::device::Context::default(),
+            wavelyne_dsp::device::Context::default(),
         );
 
         assert!(
@@ -723,7 +723,7 @@ mod tests {
             &mut samples,
             &[],
             &mut events,
-            ronin_dsp::device::Context::default(),
+            wavelyne_dsp::device::Context::default(),
         );
 
         assert!(samples.iter().all(|sample| *sample == 0.0));
@@ -745,7 +745,7 @@ mod tests {
                 &mut samples,
                 &[],
                 &mut events,
-                ronin_dsp::device::Context::default(),
+                wavelyne_dsp::device::Context::default(),
             );
         }
 

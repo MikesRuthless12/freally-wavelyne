@@ -1,5 +1,5 @@
 {
-  "name": "freally-ronin",
+  "name": "freally-wavelyne",
   "private": true,
   "version": "0.5.5",
   "type": "module",
@@ -25,6 +25,7 @@
     "ci:all": "node scripts/ci-all.mjs",
     "check:commands": "node scripts/check-commands.mjs",
     "check:relay-kinds": "node scripts/check-relay-kinds.mjs",
+    "icons:web": "node scripts/make-web-icons.mjs",
     "probe:webview": "node scripts/probe-webview.mjs",
     "probe:consent": "node scripts/probe-consent.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",

@@ -20,9 +20,9 @@
   --leave-duration: 420ms;
 
   /*
-   * ⛔ **The Ronin stands still for this long before it jumps.**
+   * ⛔ **The Wavelyne stands still for this long before it jumps.**
    *
-   * Owner's report, 2026-08-25: *"the very beginning of it the Ronin kind of
+   * Owner's report, 2026-08-25: *"the very beginning of it the Wavelyne kind of
    * jitters from left to right before jumping"*. It was two faults stacked, and
    * the hold is the answer to the second:
    *
@@ -71,7 +71,7 @@ body {
 
 /* The layer the fade is applied to — see the exit rule at the foot of this
  * file for why it is not the figure itself. */
-.ronin-leap-stage {
+.wavelyne-leap-stage {
   position: absolute;
   inset: 0;
   background: transparent;
@@ -122,7 +122,7 @@ body {
  * choppy: every `cubic-bezier` segment starts and ends at zero velocity, so the
  * figure hesitated at each join.
  */
-.ronin-leap-arc {
+.wavelyne-leap-arc {
   position: absolute;
   inset: 0;
   background: transparent;
@@ -134,11 +134,11 @@ body {
   will-change: transform;
 }
 
-.ronin-leap-stage[data-playing='true'] .ronin-leap-arc {
-  animation: ronin-leap-arc var(--leap-duration) linear var(--leap-hold) both;
+.wavelyne-leap-stage[data-playing='true'] .wavelyne-leap-arc {
+  animation: wavelyne-leap-arc var(--leap-duration) linear var(--leap-hold) both;
 }
 
-.ronin-leap {
+.wavelyne-leap {
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 50%;
@@ -167,11 +167,11 @@ body {
   backface-visibility: hidden;
 }
 
-.ronin-leap[data-playing='true'] {
-  animation: ronin-leap var(--leap-duration) linear var(--leap-hold) both;
+.wavelyne-leap[data-playing='true'] {
+  animation: wavelyne-leap var(--leap-duration) linear var(--leap-hold) both;
 }
 
-@keyframes ronin-leap-arc {
+@keyframes wavelyne-leap-arc {
   0% {
     transform: translateY(51%);
   }
@@ -257,7 +257,7 @@ body {
   }
 }
 
-@keyframes ronin-leap {
+@keyframes wavelyne-leap {
   0% {
     transform: translate(-50%, -50%) scale(0.1333);
   }
@@ -348,14 +348,14 @@ body {
  * there is no arc and no scaling at all: the figure is simply there, at the
  * size it would have ended at, and the window closes on the same schedule.
  */
-.ronin-leap[data-reduced='true'] {
+.wavelyne-leap[data-reduced='true'] {
   height: 84%;
   transform: translate(-50%, -50%);
   animation: none;
   opacity: 1;
 }
 
-.ronin-leap-stage[data-reduced='true'] .ronin-leap-arc {
+.wavelyne-leap-stage[data-reduced='true'] .wavelyne-leap-arc {
   /* ⚠ Overrides the 0 % base pose above, not just the animation. Under reduced
    * motion the figure is simply *there*, at the size it would have ended at —
    * so neither the arc's offset nor the jump's opening scale applies. */
@@ -373,11 +373,11 @@ body {
  * snapping it out of its final pose to an untransformed one for the length of
  * the fade. The parent is not animated, so it can simply fade.
  */
-.ronin-leap-stage[data-leaving='true'] {
-  animation: ronin-leap-out var(--leave-duration) ease-in both;
+.wavelyne-leap-stage[data-leaving='true'] {
+  animation: wavelyne-leap-out var(--leave-duration) ease-in both;
 }
 
-@keyframes ronin-leap-out {
+@keyframes wavelyne-leap-out {
   from {
     opacity: 1;
   }

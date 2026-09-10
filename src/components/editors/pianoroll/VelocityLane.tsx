@@ -140,7 +140,7 @@ export function VelocityLane() {
   return (
     <div
       ref={box}
-      className="ronin-roll-velocity"
+      className="wavelyne-roll-velocity"
       data-testid="roll-velocity-lane"
       role="application"
       aria-label={t('editor.velocity')}
@@ -160,7 +160,7 @@ export function VelocityLane() {
         pending.current.clear();
       }}
     >
-      <canvas ref={canvas} className="ronin-roll-surface" />
+      <canvas ref={canvas} className="wavelyne-roll-surface" />
     </div>
   );
 }

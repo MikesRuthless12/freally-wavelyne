@@ -66,7 +66,7 @@ describe('the capture panel', () => {
   });
 
   it('⛔⛔ never leaves a standing grant behind a failed ask', async () => {
-    // ▶ `webview.rs`'s handler is gated on Ronin's consent. A `wanted` left true
+    // ▶ `webview.rs`'s handler is gated on Wavelyne's consent. A `wanted` left true
     // after nothing opened means the next `getUserMedia` from anywhere is granted
     // with the producer pressing nothing.
     render(<Voice peers={1} />);

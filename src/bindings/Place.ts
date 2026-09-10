@@ -8,7 +8,7 @@
  * browser is not one flat list of files: it is a small number of **places**
  * you navigate into, and the folders a producer has added are places too.
  *
- * ⚠ **These are Ronin's own four buckets, not invented ones.** `Instruments`
+ * ⚠ **These are Wavelyne's own four buckets, not invented ones.** `Instruments`
  * is `Category::Instrument`; `Audio Effects` is the core effects and the
  * signature ones together, because a producer reaching for a compressor does
  * not care which list a spec put it in; `MIDI Effects` is `Category::NoteEffect`;

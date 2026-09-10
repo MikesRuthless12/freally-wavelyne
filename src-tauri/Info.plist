@@ -5,7 +5,7 @@
   ⛔⛔ WITHOUT THESE, macOS DOES NOT DENY THE CAPTURE. IT KILLS THE PROCESS.
   TCC terminates an application that reaches for a camera or a microphone with
   no usage description in its bundle — so the symptom is not a refused stream
-  and a message, it is Freally Ronin vanishing the instant somebody presses the
+  and a message, it is Freally Wavelyne vanishing the instant somebody presses the
   microphone button, with a crash report nobody can read.
 
   ⚠ Tauri merges this file into the generated Info.plist for macOS bundles. It
@@ -22,16 +22,16 @@
   recorded in docs/product-roadmap.md's Phase 9.5 decision block.
 
   ⚠ THE PROSE MATTERS. macOS shows these sentences verbatim in the system
-  permission dialog, and they are the only place Ronin can say why it is
+  permission dialog, and they are the only place Wavelyne can say why it is
   asking. Both name the collaborator rather than the feature, because "for
   WebRTC" is not a reason a producer can weigh.
 -->
 <plist version="1.0">
   <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Freally Ronin uses your microphone so the other producers in your session can hear you talk. Your voice goes straight to them and never to a server.</string>
+    <string>Freally Wavelyne uses your microphone so the other producers in your session can hear you talk. Your voice goes straight to them and never to a server.</string>
 
     <key>NSCameraUsageDescription</key>
-    <string>Freally Ronin uses your camera so the other producers in your session can see you. Your video goes straight to them and never to a server.</string>
+    <string>Freally Wavelyne uses your camera so the other producers in your session can see you. Your video goes straight to them and never to a server.</string>
   </dict>
 </plist>

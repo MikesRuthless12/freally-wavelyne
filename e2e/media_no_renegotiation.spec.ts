@@ -55,7 +55,7 @@ test.describe('media needs no renegotiation', () => {
 
       // ▶ `peer.ts`'s `offerTo`, line for line: the channel, then all three
       // transceivers `sendrecv`, then the offer.
-      host.createDataChannel('ronin');
+      host.createDataChannel('wavelyne');
       const voice = host.addTransceiver('audio', { direction: 'sendrecv' });
       const camera = host.addTransceiver('video', { direction: 'sendrecv' });
       host.addTransceiver('video', { direction: 'sendrecv' });
@@ -122,7 +122,7 @@ test.describe('media needs no renegotiation', () => {
       const host = new RTCPeerConnection();
       const guest = new RTCPeerConnection();
 
-      host.createDataChannel('ronin');
+      host.createDataChannel('wavelyne');
       host.addTransceiver('video', { direction: 'sendrecv' });
       await host.setLocalDescription(await host.createOffer());
       await guest.setRemoteDescription(host.localDescription as RTCSessionDescription);

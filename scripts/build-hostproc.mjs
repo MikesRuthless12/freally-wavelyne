@@ -2,11 +2,11 @@
 // ⛔⛔ **BUILD THE SANDBOX BINARY AND PUT IT WHERE THE BUNDLER LOOKS.**
 //
 // ▶ **Phase 6 built a plugin host that no installer contained.** `tauri.conf.json`
-// declared no `externalBin` and no `bundle.resources`, so `ronin-hostproc` was
+// declared no `externalBin` and no `bundle.resources`, so `wavelyne-hostproc` was
 // never copied into an `.msi`, an `.nsis`, a `.dmg`, a `.deb` or an
 // `.AppImage`. Every VST 3 and every CLAP failed with
 //
-//     …/ronin-hostproc.exe: The system cannot find the file specified. (os error 2)
+//     …/wavelyne-hostproc.exe: The system cannot find the file specified. (os error 2)
 //
 // and it failed in the *shipped* application only — `scripts/host-conformance.mjs`
 // and every test run out of `target/debug/`, where cargo had already put the
@@ -15,8 +15,8 @@
 //
 // ⚠ **Tauri's sidecar naming is the whole reason this script exists.** A
 // sidecar is declared without an extension and stored WITH a target triple —
-// `binaries/ronin-hostproc-x86_64-pc-windows-msvc.exe` — and is unpacked beside
-// the main executable *without* it. `ronin_host::sandbox::hostproc_candidates`
+// `binaries/wavelyne-hostproc-x86_64-pc-windows-msvc.exe` — and is unpacked beside
+// the main executable *without* it. `wavelyne_host::sandbox::hostproc_candidates`
 // looks beside the executable first, so the two halves already agree; what was
 // missing was anything to do the copy.
 //
@@ -43,12 +43,12 @@ const root = resolve(here, '..');
  * `externalBin` names.
  */
 const SIDECARS = [
-  { crate: 'ronin-hostproc', bin: 'ronin-hostproc' },
-  // ⛔ **The collaboration sidecar** — TASK-099. It lives in `ronin-link`
+  { crate: 'wavelyne-hostproc', bin: 'wavelyne-hostproc' },
+  // ⛔ **The collaboration sidecar** — TASK-099. It lives in `wavelyne-link`
   // because that is the only crate permitted a network stack, and it is a
   // separate process because `src-tauri` must not link the codecs that crate
   // carries. See `src-tauri/src/room.rs`.
-  { crate: 'ronin-link', bin: 'ronin-room' },
+  { crate: 'wavelyne-link', bin: 'wavelyne-room' },
 ];
 
 /**
@@ -79,7 +79,7 @@ const extension = windows ? '.exe' : '';
 // `cargo test` or `cargo clippy`, not only `tauri build`. ⚠ That is how PR #16
 // failed CI on macOS and Linux with
 //
-//     resource path `binaries/ronin-hostproc-aarch64-apple-darwin` doesn't exist
+//     resource path `binaries/wavelyne-hostproc-aarch64-apple-darwin` doesn't exist
 //
 // while `ci:local` was green on the machine that wrote this: a previous manual
 // run had left the Windows sidecar staged, and every local run since had been
@@ -97,7 +97,7 @@ const into = join(root, 'src-tauri', 'binaries');
 mkdirSync(into, { recursive: true });
 
 for (const { crate, bin } of SIDECARS) {
-  // ⚠ **`--bin` as well as `-p`.** `ronin-link` has two binaries and building
+  // ⚠ **`--bin` as well as `-p`.** `wavelyne-link` has two binaries and building
   // the whole crate would build MixSir's as well — minutes, every quality-gate
   // run, for a file nothing here copies.
   const args = debug

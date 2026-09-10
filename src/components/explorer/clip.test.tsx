@@ -101,7 +101,7 @@ describe('a .mid draws as a CLIP, not as a waveform', () => {
     render(<PreviewPlayer />);
 
     expect(screen.queryByTestId('preview-clip')).toBeTruthy();
-    expect(document.querySelector('.ronin-preview-outline')).toBeNull();
+    expect(document.querySelector('.wavelyne-preview-outline')).toBeNull();
   });
 
   it('a higher note draws HIGHER, so the strip reads like a piano roll', () => {

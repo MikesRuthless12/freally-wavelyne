@@ -3,7 +3,7 @@
  *
  * ⚠ jsdom has no `matchMedia`, and anything that asks about
  * `prefers-color-scheme` or `prefers-reduced-motion` throws without it — the
- * two queries Ronin cares about most.
+ * two queries Wavelyne cares about most.
  *
  * ⚠ **It reports `false` for everything, and that is the whole stub.** An
  * earlier version had a `setMatchingMedia()` helper and a mutable set behind

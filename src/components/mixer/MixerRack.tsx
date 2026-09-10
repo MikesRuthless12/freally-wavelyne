@@ -83,7 +83,7 @@ export function MixerRack() {
 
   if (!loaded) {
     return (
-      <p className="ronin-region-empty" data-testid="mixer-empty">
+      <p className="wavelyne-region-empty" data-testid="mixer-empty">
         {t('mixer.noEngine')}
       </p>
     );
@@ -148,7 +148,7 @@ export function MixerRack() {
 
   return (
     <div
-      className="ronin-mixer"
+      className="wavelyne-mixer"
       data-testid="mixer-rack"
       // ⛔ **Delete removes the selected track** — owner's requirement,
       // TASK-045C. On the rack rather than on each strip, because a strip that
@@ -176,7 +176,7 @@ export function MixerRack() {
     >
       {/* ⛔ `data-fluid-row`: the rack must meet the panel's trailing edge at
           every width, which `resize.spec.ts` sweeps at eight of them. */}
-      <div data-fluid-row className="ronin-mixer-strips">
+      <div data-fluid-row className="wavelyne-mixer-strips">
         {strips.map((strip) => (
           <ChannelStripView
             key={strip.id}
@@ -186,12 +186,12 @@ export function MixerRack() {
             dropTarget={strip.trackId !== null && strip.trackId === over}
           />
         ))}
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
-      <div className="ronin-mixer-actions">
-        <label className="ronin-mixer-kind">
-          <span className="ronin-strip-input-label">{t('mixer.trackKind')}</span>
+      <div className="wavelyne-mixer-actions">
+        <label className="wavelyne-mixer-kind">
+          <span className="wavelyne-strip-input-label">{t('mixer.trackKind')}</span>
           <select
             value={kind}
             aria-label={t('mixer.trackKind')}
@@ -211,7 +211,7 @@ export function MixerRack() {
 
         <button
           type="button"
-          className="ronin-mixer-add"
+          className="wavelyne-mixer-add"
           data-testid="mixer-add-track"
           data-hint={t('hints.addTrack')}
           onClick={() => {
@@ -229,7 +229,7 @@ export function MixerRack() {
             shortcut is one that half the people who need it never find. */}
         <button
           type="button"
-          className="ronin-mixer-add"
+          className="wavelyne-mixer-add"
           data-role="remove"
           disabled={selected === null}
           data-testid="mixer-remove-track"
@@ -253,7 +253,7 @@ export function MixerRack() {
             saying nothing about it would read as the feature not existing. */}
         <button
           type="button"
-          className="ronin-mixer-add"
+          className="wavelyne-mixer-add"
           aria-pressed={loudnessOn}
           disabled={masterSlot === null}
           data-testid="mixer-loudness"
@@ -269,7 +269,7 @@ export function MixerRack() {
 
         <button
           type="button"
-          className="ronin-mixer-add"
+          className="wavelyne-mixer-add"
           aria-pressed={radarOn}
           data-testid="mixer-radar"
           title={t('mixer.radarCost')}
@@ -288,7 +288,7 @@ export function MixerRack() {
       <MaskingRadar names={radarNames} ids={radarIds} />
 
       {problem !== undefined && (
-        <p className="ronin-mixer-problem" role="status" data-testid="mixer-problem">
+        <p className="wavelyne-mixer-problem" role="status" data-testid="mixer-problem">
           {problem}
           {/* ⛔ **A refusal a producer cannot clear stays on screen for ever.**
               `dismissMixerProblem` was written and never wired, so the rack was
@@ -298,7 +298,7 @@ export function MixerRack() {
               always had the button. */}
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('project.dismiss')}
             data-testid="mixer-problem-dismiss"
             onClick={dismissMixerProblem}

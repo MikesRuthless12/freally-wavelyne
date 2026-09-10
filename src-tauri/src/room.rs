@@ -2,17 +2,17 @@
 //!
 //! ▶ **Roadmap TASK-099:** *"A crash in the media or network stack must be a
 //! **reconnect**, not a lost session."* That sentence is this module: it starts
-//! `ronin-room`, notices when it is not there any more, and starts another one.
+//! `wavelyne-room`, notices when it is not there any more, and starts another one.
 //!
-//! # ⛔⛔ WHY THE APPLICATION CANNOT JUST CALL `ronin_link::code`
+//! # ⛔⛔ WHY THE APPLICATION CANNOT JUST CALL `wavelyne_link::code`
 //!
-//! ⚠ **Because `src-tauri` may not depend on `ronin-link` at all.** That crate
+//! ⚠ **Because `src-tauri` may not depend on `wavelyne-link` at all.** That crate
 //! links an MP3 encoder and an Opus codec for MixSir, and
 //! `build-mixsir-prompts.md` § 3.1 is explicit: *"the encoder goes in the
 //! SIDECAR. This is not a preference."* A dependency here would put two codecs
 //! the application never calls inside the binary a producer runs, and would
 //! also make `scripts/check-denylist.mjs`'s *"no HTTP client outside
-//! `ronin-link`"* argument weaker by making that crate reachable from the app.
+//! `wavelyne-link`"* argument weaker by making that crate reachable from the app.
 //!
 //! ▶ **So the room code crosses a process boundary**, which is also where it
 //! wants to be: a pasted code is compressed input from a stranger, and a sidecar
@@ -43,16 +43,16 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 
 /// ⛔ The binary this supervises, without a platform's extension.
-pub const ROOM_BINARY: &str = "ronin-room";
+pub const ROOM_BINARY: &str = "wavelyne-room";
 
 /// ⚠ **An override, for a conformance run and for a packaged layout that moved
-/// the binary** — the same escape hatch `ronin_host::sandbox::HOSTPROC_ENV` is,
+/// the binary** — the same escape hatch `wavelyne_host::sandbox::HOSTPROC_ENV` is,
 /// and named the same way so there is one convention.
-pub const ROOM_ENV: &str = "RONIN_ROOM";
+pub const ROOM_ENV: &str = "WAVELYNE_ROOM";
 
 /// The largest answer this will read back.
 ///
-/// ⚠ **The sidecar's own frame limit, mirrored** — `ronin_link::ipc::
+/// ⚠ **The sidecar's own frame limit, mirrored** — `wavelyne_link::ipc::
 /// MAX_FRAME_BYTES`. ⛔ Reading back less than the sidecar will write is a hang
 /// rather than an error, so this number is not free to drift below it.
 const MAX_ANSWER_BYTES: usize = 512 * 1024;
@@ -101,16 +101,16 @@ impl std::fmt::Debug for Room {
     }
 }
 
-/// Where `ronin-room` could be, given a directory to start from.
+/// Where `wavelyne-room` could be, given a directory to start from.
 ///
 /// ⚠ **Two places, and the second is not a fallback for a broken install** —
 /// beside the application is where the bundler puts it, one level up is where
 /// `cargo` puts it relative to a test binary. The same two
-/// `ronin_host::sandbox::hostproc_candidates` looks in, for the same reason.
+/// `wavelyne_host::sandbox::hostproc_candidates` looks in, for the same reason.
 #[must_use]
 pub fn room_candidates(directory: &std::path::Path) -> Vec<PathBuf> {
     // ⚠ **Named from [`ROOM_BINARY`]**, so the crate, the bundle entry and the
-    // lookup cannot drift apart — the drift that made `ronin-hostproc` missing
+    // lookup cannot drift apart — the drift that made `wavelyne-hostproc` missing
     // from every installer for a whole phase.
     let name = if cfg!(windows) {
         format!("{ROOM_BINARY}.exe")
@@ -151,7 +151,7 @@ impl Room {
     /// ⛔⛔ **ASK THE SIDECAR SOMETHING, STARTING IT IF IT IS NOT THERE.**
     ///
     /// `kind` is what to ask and `expect` is the only answer that is not a
-    /// surprise — both are `ronin_link::ipc::Kind` byte values, see
+    /// surprise — both are `wavelyne_link::ipc::Kind` byte values, see
     /// [`self::kind`]. The payload and the answer are both text.
     ///
     /// ⛔ **An answer of the wrong kind is a refusal.** A sidecar that replied
@@ -261,7 +261,7 @@ impl Room {
     }
 }
 
-/// ⛔ **The frame kinds, mirrored from `ronin_link::ipc::Kind`.**
+/// ⛔ **The frame kinds, mirrored from `wavelyne_link::ipc::Kind`.**
 ///
 /// ⚠ **Mirrored rather than imported, because the dependency is the thing being
 /// avoided** — see this module's header. ▶ `the_room_sidecar_answers` drives the
@@ -331,14 +331,14 @@ fn spawn() -> Result<Child, String> {
         // running from a terminal has and a producer does not. The file name is
         // enough for anybody diagnosing an installation.
         eprintln!(
-            "ronin: the room sidecar could not start ({}): {error}",
+            "wavelyne: the room sidecar could not start ({}): {error}",
             binary.display()
         );
         format!("the room sidecar ({ROOM_BINARY}) could not start: {error}")
     })
 }
 
-/// `[u32 length][u8 kind][payload]`, the shape `ronin_link::ipc` reads.
+/// `[u32 length][u8 kind][payload]`, the shape `wavelyne_link::ipc` reads.
 ///
 /// ⚠ **Written twice on purpose, like [`self::kind`] and for the same
 /// reason** — this module may not import that crate. ▶
@@ -410,8 +410,8 @@ mod tests {
         if sidecar().is_none() {
             // ⚠ Loud, so an empty run cannot read as a pass — HANDOFF trap 15.
             println!(
-                "⚠ SKIPPED: ronin-room is not built. \
-                 Run `cargo build -p ronin-link --bin ronin-room` first."
+                "⚠ SKIPPED: wavelyne-room is not built. \
+                 Run `cargo build -p wavelyne-link --bin wavelyne-room` first."
             );
             return;
         }
@@ -426,7 +426,7 @@ mod tests {
         let code = room
             .ask(kind::MAKE_CODE, kind::CODE, "v=0\r\n")
             .expect("an offer encodes");
-        assert!(code.starts_with("RONIN1"));
+        assert!(code.starts_with("WAVELYNE1"));
         let first = room.child_id().expect("a sidecar is running");
 
         // ⛔ **The bad paste.**

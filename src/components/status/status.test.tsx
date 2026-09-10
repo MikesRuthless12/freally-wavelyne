@@ -277,7 +277,7 @@ describe('the region context', () => {
     // alone. TASK-045I put the hint on the whole region, correctly, and from
     // that moment a **stationary** mouse almost always answers. "The pointer
     // wins" then meant a mouse abandoned mid-screen silenced the keyboard for
-    // the rest of the session — blank for exactly the people Ronin's
+    // the rest of the session — blank for exactly the people Wavelyne's
     // full-keyboard commitment is for.
     render(<Harness />);
 

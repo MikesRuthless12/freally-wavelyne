@@ -11,7 +11,7 @@
  * ## ⛔ Not one line of DSP lives here
  *
  * The points arrive from the backend as `(hz, db)` pairs, sampled from the
- * device's own `curve_db_at` on `ronin_dsp::fft`'s drawn axis. This component
+ * device's own `curve_db_at` on `wavelyne_dsp::fft`'s drawn axis. This component
  * turns them into a path and nothing else. A front end that computed a filter's
  * response from its controls would be a second answer to a question the DSP
  * already answers — and the two would part company the first time a Q was read
@@ -27,9 +27,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../bindings/CurvePoint';
 
-/** The bottom of the drawn frequency axis. ⚠ `ronin_dsp::fft::AXIS_LOW_HZ`. */
+/** The bottom of the drawn frequency axis. ⚠ `wavelyne_dsp::fft::AXIS_LOW_HZ`. */
 const LOW_HZ = 20;
-/** And the top. ⚠ `ronin_dsp::fft::AXIS_HIGH_HZ`. */
+/** And the top. ⚠ `wavelyne_dsp::fft::AXIS_HIGH_HZ`. */
 const HIGH_HZ = 20_000;
 
 /**
@@ -98,7 +98,7 @@ export function DeviceCurve({ curve, name }: DeviceCurveProps) {
     .join(' ');
 
   return (
-    <figure className="ronin-device-curve">
+    <figure className="wavelyne-device-curve">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
@@ -107,7 +107,7 @@ export function DeviceCurve({ curve, name }: DeviceCurveProps) {
       >
         {/* ⛔ The grid is at real frequencies and real decibels — see the
             module note on what an uncalibrated grid is. */}
-        <g className="ronin-device-curve-grid">
+        <g className="wavelyne-device-curve-grid">
           {GRID_HZ.map((hz) => (
             <line key={`hz-${hz}`} x1={xOf(hz)} y1={0} x2={xOf(hz)} y2={HEIGHT} />
           ))}
@@ -122,12 +122,12 @@ export function DeviceCurve({ curve, name }: DeviceCurveProps) {
             />
           ))}
         </g>
-        <path className="ronin-device-curve-line" d={path} />
+        <path className="wavelyne-device-curve-line" d={path} />
       </svg>
       {/* ⚠ **The labels are real text, not painted into the SVG.** A screen
           reader gets them, a producer can select them, and they scale with the
           interface's own type rather than with the drawing. */}
-      <figcaption className="ronin-device-curve-scale">
+      <figcaption className="wavelyne-device-curve-scale">
         <span>{labelHz(GRID_HZ[0] ?? LOW_HZ)}</span>
         <span>{t('devices.curveRange', { range: RANGE_DB })}</span>
         <span>{labelHz(GRID_HZ[GRID_HZ.length - 1] ?? HIGH_HZ)}</span>

@@ -140,7 +140,7 @@ describe('§ 3 — folders are listed by name, with the path only as a title', (
     // carries the unplugged mark, and asserting on `textContent` would make this
     // gate about the mark's wording instead of about the path staying off screen.
     const roots = within(screen.getByTestId('browser-roots')).getAllByRole('button');
-    const names = roots.map((r) => r.querySelector('.ronin-browser-name')?.textContent);
+    const names = roots.map((r) => r.querySelector('.wavelyne-browser-name')?.textContent);
     expect(names).toEqual(['Orchid', 'Splice']);
     // ⛔ The path is a string that pushes every row off a 280px rail. It rides
     // on the title, for the case where two folders share a name.

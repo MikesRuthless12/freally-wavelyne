@@ -57,33 +57,33 @@ export function MaskingRadar({
   if (view === null || !view.on) return null;
 
   return (
-    <section className="ronin-radar" data-testid="masking-radar" aria-label={t('mixer.radar')}>
+    <section className="wavelyne-radar" data-testid="masking-radar" aria-label={t('mixer.radar')}>
       {/* ⛔ § F-16: "Never call itself intelligent, smart or AI. It is an overlap
           calculation and the tooltip says exactly that." */}
-      <p className="ronin-radar-note" data-testid="masking-note">
+      <p className="wavelyne-radar-note" data-testid="masking-note">
         {t('mixer.radarNote')}
       </p>
 
       {/* ⛔ The session is wider than the bank watches. Said out loud rather than
           drawing those tracks as clean. */}
       {view.dropped > 0 && (
-        <p className="ronin-radar-note" role="status" data-testid="masking-dropped">
+        <p className="wavelyne-radar-note" role="status" data-testid="masking-dropped">
           {t('mixer.radarDropped', { count: view.slots })}
         </p>
       )}
       {/* ⚠ The analysis fell behind its own rings, so these numbers are stale. */}
       {view.behind > 0 && (
-        <p className="ronin-radar-note" role="status" data-testid="masking-behind">
+        <p className="wavelyne-radar-note" role="status" data-testid="masking-behind">
           {t('mixer.radarBehind')}
         </p>
       )}
 
       {view.cells.length === 0 ? (
-        <p className="ronin-radar-empty" data-testid="masking-empty">
+        <p className="wavelyne-radar-empty" data-testid="masking-empty">
           {t('mixer.radarNothing')}
         </p>
       ) : (
-        <ul className="ronin-radar-list">
+        <ul className="wavelyne-radar-list">
           {view.cells.map((cell) => {
             const state = severity(cell);
             const a = names[cell.a] ?? t('mixer.radarSlot', { slot: cell.a });
@@ -92,7 +92,7 @@ export function MaskingRadar({
               <li key={`${cell.a}-${cell.b}`}>
                 <button
                   type="button"
-                  className="ronin-radar-cell"
+                  className="wavelyne-radar-cell"
                   data-state={state}
                   data-testid={`masking-cell-${cell.a}-${cell.b}`}
                   title={
@@ -108,10 +108,10 @@ export function MaskingRadar({
                     if (id !== undefined) selectStrip(id);
                   }}
                 >
-                  <span className="ronin-radar-pair">
+                  <span className="wavelyne-radar-pair">
                     {a} · {b}
                   </span>
-                  <span className="ronin-radar-band">
+                  <span className="wavelyne-radar-band">
                     {state === 'unheard'
                       ? t('mixer.radarUnheard')
                       : t('mixer.radarBand', { hz: Math.round(cell.centreHz) })}

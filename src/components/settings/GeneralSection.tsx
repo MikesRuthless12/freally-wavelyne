@@ -37,36 +37,36 @@ export function GeneralSection() {
   const showNotice = latest !== undefined && latest.name !== dismissed;
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
       {!hasBackend() && (
         // ⚠ A real state: in a browser there is no crashes folder to read.
         // Rendering nothing here would read as "no crashes have happened".
-        <p className="ronin-field-description" data-testid="general-no-backend">
+        <p className="wavelyne-field-description" data-testid="general-no-backend">
           {t('settings.noBackend')}
         </p>
       )}
 
       {hasBackend() && reports !== null && reports.length === 0 && (
-        <p className="ronin-field-description" data-testid="general-no-crashes">
+        <p className="wavelyne-field-description" data-testid="general-no-crashes">
           {t('report.none')}
         </p>
       )}
 
       {showNotice && (
-        <div className="ronin-crash-notice" role="status" data-testid="crash-notice">
-          <p className="ronin-field-label">
+        <div className="wavelyne-crash-notice" role="status" data-testid="crash-notice">
+          <p className="wavelyne-field-label">
             {t(latest.kind === 'panic' ? 'report.lastPanic' : 'report.lastPage')}
           </p>
-          <p className="ronin-field-description" data-testid="crash-notice-name">
+          <p className="wavelyne-field-description" data-testid="crash-notice-name">
             {latest.name}
           </p>
-          <div className="ronin-crash-actions">
+          <div className="wavelyne-crash-actions">
             <button
               type="button"
-              className="ronin-shortcut-chord"
+              className="wavelyne-shortcut-chord"
               data-testid="crash-open-folder"
               onClick={() => {
-                // ⛔ The operating system's own file manager. Ronin opens no
+                // ⛔ The operating system's own file manager. Wavelyne opens no
                 // connection and reads nothing it was not asked to.
                 void callBackend('crash_open_folder');
               }}
@@ -75,7 +75,7 @@ export function GeneralSection() {
             </button>
             <button
               type="button"
-              className="ronin-shortcut-chord"
+              className="wavelyne-shortcut-chord"
               data-testid="crash-dismiss"
               onClick={() => {
                 // ⛔ Against **this** crash, by name. A global "do not show
@@ -90,7 +90,7 @@ export function GeneralSection() {
       )}
 
       {/* ⛔ The claim the whole feature rests on, said where the reports are. */}
-      <p className="ronin-field-description" data-testid="general-privacy">
+      <p className="wavelyne-field-description" data-testid="general-privacy">
         {t('report.privacy')}
       </p>
     </div>

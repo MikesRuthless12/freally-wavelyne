@@ -6,7 +6,7 @@
 //! with
 //!
 //! ```text
-//! …/ronin-hostproc.exe: The system cannot find the file specified. (os error 2)
+//! …/wavelyne-hostproc.exe: The system cannot find the file specified. (os error 2)
 //! ```
 //!
 //! and passed everywhere else, because `cargo test`, `cargo run` and
@@ -28,15 +28,15 @@
 
 // ⚠ An integration test binary links the whole crate's dependency list; these
 // are named rather than the lint weakened.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use tauri as _;
 use tauri_plugin_dialog as _;
@@ -66,17 +66,17 @@ fn config() -> serde_json::Value {
 /// ⛔⛔ **EVERY SIDECAR THE BUNDLE HAS TO CARRY**, without an extension — which
 /// is how a Tauri sidecar is named — and what is broken when one is missing.
 ///
-/// ⚠ **A list, because there are two of them now.** `ronin-room` arrived with
+/// ⚠ **A list, because there are two of them now.** `wavelyne-room` arrived with
 /// TASK-099, and a gate that checked only the first would have let the second
 /// ship the way the first did: declared nowhere, copied by nothing, and failing
 /// with `os error 2` in the release build alone.
 const SIDECARS: [(&str, &str); 2] = [
     (
-        "ronin-hostproc",
+        "wavelyne-hostproc",
         "every VST 3 and CLAP fails in the shipped application with `os error 2`",
     ),
     (
-        "ronin-room",
+        "wavelyne-room",
         "no room code can be made or read in the shipped application",
     ),
 ];
@@ -187,7 +187,7 @@ fn ci_stages_the_sandbox_before_anything_that_builds_this_crate() {
     // `cargo clippy` and `cargo test`, not only of `tauri build` — and it is
     // how PR #16 failed **all three** `quality` jobs at once with
     //
-    //     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
+    //     resource path `binaries/wavelyne-hostproc-<triple>` doesn't exist
     //
     // ⛔ **while `ci:local` was green**, because the machine that added the
     // declaration had a sidecar left staged by an earlier manual run.
@@ -239,7 +239,7 @@ fn the_bundle_declares_the_instrument_one_shots_and_ci_bakes_them_first() {
     // — 22 MB that `bake-oneshots` reproduces exactly from Secretarium's
     // engines. ⚠ So a fresh clone has none of them, and three things break at
     // once: `tauri.conf.json` declares them under `bundle.resources`, two gates
-    // in `ronin-dsp` read them, and the browser's ▶ plays silence without them.
+    // in `wavelyne-dsp` read them, and the browser's ▶ plays silence without them.
     //
     // ⛔ **This is the `externalBin` lesson repeated deliberately.** That one
     // cost three red `quality` jobs while `ci:local` was green on a leftover
@@ -308,7 +308,7 @@ fn the_bundle_declares_the_instrument_one_shots_and_ci_bakes_them_first() {
 /// macOS does not deny the capture — it KILLS the process.** TCC terminates an
 /// application that reaches for a device with no usage description in its
 /// bundle, so the symptom is not a refused stream and a message: it is Freally
-/// Ronin vanishing the instant somebody presses the microphone button.
+/// Wavelyne vanishing the instant somebody presses the microphone button.
 ///
 /// ⛔⛔ **AND A PLIST NOTHING REFERENCES IS THE DEFECT THIS FILE IS NAMED FOR.**
 /// ⚠ `Info.plist` sitting in `src-tauri/` looks exactly like a configured
@@ -353,7 +353,7 @@ fn the_bundle_asks_for_a_camera_the_way_macos_requires() {
         );
     }
     // ⚠ **The prose, not only the key.** An empty string satisfies the key and
-    // shows a producer a blank dialog — and the sentence is the only place Ronin
+    // shows a producer a blank dialog — and the sentence is the only place Wavelyne
     // can say why it is asking.
     for said in ["hear you talk", "see you"] {
         assert!(

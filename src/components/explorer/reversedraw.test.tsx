@@ -15,7 +15,7 @@
  * different and wrong claim about what is happening.
  *
  * ⛔ **And the mirror is on the `<path>`, not on the `<svg>`.**
- * `.ronin-preview-svg-played` is clipped with
+ * `.wavelyne-preview-svg-played` is clipped with
  * `clip-path: inset(0 calc(100% - var(--preview-progress)) 0 0)`, and a CSS
  * transform on the element maps the *result* of that clip — so an element-level
  * mirror would fill the played tint from the wrong side and make the two layers
@@ -51,7 +51,7 @@ describe('⛔ the preview strip says which way it is playing', () => {
       <PreviewStrip path={PATH} placeholder="nothing" progress={0} reversed onPress={() => {}} />,
     );
 
-    const outlines = document.querySelectorAll('.ronin-preview-outline');
+    const outlines = document.querySelectorAll('.wavelyne-preview-outline');
     expect(outlines.length).toBeGreaterThan(0);
     for (const outline of outlines) {
       expect(outline.getAttribute('transform')).toBe(`translate(${VIEW_W},0) scale(-1,1)`);
@@ -61,7 +61,7 @@ describe('⛔ the preview strip says which way it is playing', () => {
   it('draws it the way round it is when reverse is off', () => {
     render(<PreviewStrip path={PATH} placeholder="nothing" progress={0} onPress={() => {}} />);
 
-    for (const outline of document.querySelectorAll('.ronin-preview-outline')) {
+    for (const outline of document.querySelectorAll('.wavelyne-preview-outline')) {
       expect(outline.getAttribute('transform')).toBeNull();
     }
   });
@@ -74,7 +74,7 @@ describe('⛔ the preview strip says which way it is playing', () => {
       <PreviewStrip path={PATH} placeholder="nothing" progress={50} reversed onPress={() => {}} />,
     );
 
-    for (const svg of document.querySelectorAll('.ronin-preview-svg')) {
+    for (const svg of document.querySelectorAll('.wavelyne-preview-svg')) {
       expect(svg.getAttribute('transform')).toBeNull();
       expect((svg as SVGElement).style.transform).toBe('');
     }
@@ -86,7 +86,7 @@ describe('⛔ the preview strip says which way it is playing', () => {
     // to see that.
     render(<PreviewStrip clip={CLIP} path="" placeholder="nothing" progress={0} reversed />);
 
-    const notes = document.querySelectorAll('.ronin-preview-note');
+    const notes = document.querySelectorAll('.wavelyne-preview-note');
     expect(notes.length).toBe(2);
     // ⚠ The transform is on the group, so no note carries one of its own.
     for (const note of notes) {

@@ -67,9 +67,13 @@ export function PreviewPlayer() {
   const hasSound = outline !== '' || (loaded?.clip?.notes.length ?? 0) > 0;
 
   return (
-    <section className="ronin-preview" data-testid="preview-player">
-      <header className="ronin-preview-header" data-fluid-row aria-label={t('preview.waveform')}>
-        <h3 className="ronin-preview-title" data-testid="preview-title">
+    <section className="wavelyne-preview" data-testid="preview-player">
+      <header
+        className="wavelyne-preview-header"
+        data-fluid-row
+        aria-label={t('preview.waveform')}
+      >
+        <h3 className="wavelyne-preview-title" data-testid="preview-title">
           {loaded ? loaded.label : t('preview.nothing')}
         </h3>
       </header>
@@ -79,7 +83,7 @@ export function PreviewPlayer() {
           will. Saying the first about the second is what shipped for one
           build, when clicking a compressor answered "load a sample into it". */}
       {refusal !== null ? (
-        <p className="ronin-preview-refusal" data-testid="preview-refusal">
+        <p className="wavelyne-preview-refusal" data-testid="preview-refusal">
           {refusal === 'needsSample'
             ? t('preview.needsSample')
             : refusal === 'noVoice'
@@ -107,10 +111,10 @@ export function PreviewPlayer() {
         onDrag={(fraction) => void previewScrub(fraction)}
       />
 
-      <div className="ronin-preview-bar" data-fluid-row>
+      <div className="wavelyne-preview-bar" data-fluid-row>
         <button
           type="button"
-          className="ronin-preview-button"
+          className="wavelyne-preview-button"
           data-testid="preview-playstop"
           disabled={!hasSound}
           aria-label={state.playing ? t('preview.pause') : t('preview.play')}
@@ -129,7 +133,7 @@ export function PreviewPlayer() {
             comparison again wants stop. */}
         <button
           type="button"
-          className="ronin-preview-button"
+          className="wavelyne-preview-button"
           data-testid="preview-stop"
           disabled={!hasSound}
           aria-label={t('preview.stop')}
@@ -147,7 +151,7 @@ export function PreviewPlayer() {
             using a screen reader needs read back to them. */}
         <button
           type="button"
-          className="ronin-preview-button"
+          className="wavelyne-preview-button"
           data-testid="preview-reverse"
           disabled={!hasSound}
           aria-pressed={state.reverse}
@@ -162,7 +166,7 @@ export function PreviewPlayer() {
         </button>
         <button
           type="button"
-          className="ronin-preview-button"
+          className="wavelyne-preview-button"
           data-testid="preview-forward"
           disabled={!hasSound}
           aria-pressed={!state.reverse}
@@ -180,7 +184,7 @@ export function PreviewPlayer() {
             a toggle that reports its state, not a button that latches. */}
         <button
           type="button"
-          className="ronin-preview-button"
+          className="wavelyne-preview-button"
           data-testid="preview-loop"
           disabled={!hasSound}
           aria-pressed={state.looping}
@@ -194,10 +198,10 @@ export function PreviewPlayer() {
           ⟳
         </button>
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
 
         {/* ⚠ Owner instruction: *"seconds / total seconds"*, in FMM's format. */}
-        <span className="ronin-preview-time" data-testid="preview-time">
+        <span className="wavelyne-preview-time" data-testid="preview-time">
           {formatSeconds(elapsed)} / {formatSeconds(total)}
         </span>
       </div>

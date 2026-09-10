@@ -4,7 +4,7 @@
  * ⛔ *"Two places that both know a shortcut is how a shortcut starts lying."*
  * Every row here comes from `SHORTCUTS` and every chord from `useChords()`,
  * which is what the dispatcher calls. There is no second list of bindings
- * anywhere in Ronin, and there cannot be one that disagrees.
+ * anywhere in Wavelyne, and there cannot be one that disagrees.
  *
  * ⛔ **Conflicts are refused rather than resolved.** `actionFor` returns the
  * *first* match, so binding two actions to one chord silently makes the second
@@ -34,16 +34,16 @@ export function ShortcutsSection() {
   const [conflict, setConflict] = useState<{ id: ShortcutId; with: ShortcutId } | null>(null);
 
   return (
-    <div className="ronin-settings-group">
-      <p className="ronin-field-description">{t('settings.shortcutsDescription')}</p>
+    <div className="wavelyne-settings-group">
+      <p className="wavelyne-field-description">{t('settings.shortcutsDescription')}</p>
 
-      <table className="ronin-shortcut-table">
+      <table className="wavelyne-shortcut-table">
         <thead>
           <tr>
             <th scope="col">{t('settings.action')}</th>
             <th scope="col">{t('settings.shortcut')}</th>
             <th scope="col">
-              <span className="ronin-visually-hidden">{t('settings.reset')}</span>
+              <span className="wavelyne-visually-hidden">{t('settings.reset')}</span>
             </th>
           </tr>
         </thead>
@@ -54,13 +54,13 @@ export function ShortcutsSection() {
             const isCapturing = capturing === shortcut.id;
             return (
               <tr key={shortcut.id}>
-                <th scope="row" className="ronin-shortcut-action">
+                <th scope="row" className="wavelyne-shortcut-action">
                   {t(`shortcuts.${shortcut.id}`)}
                 </th>
                 <td>
                   <button
                     type="button"
-                    className="ronin-shortcut-chord"
+                    className="wavelyne-shortcut-chord"
                     data-capturing={isCapturing}
                     data-testid={`shortcut-${shortcut.id}`}
                     aria-label={t('settings.rebind', { action: t(`shortcuts.${shortcut.id}`) })}
@@ -101,7 +101,7 @@ export function ShortcutsSection() {
                 <td>
                   <button
                     type="button"
-                    className="ronin-shortcut-reset"
+                    className="wavelyne-shortcut-reset"
                     data-testid={`shortcut-reset-${shortcut.id}`}
                     // ⚠ Disabled rather than hidden. A button that appears and
                     // disappears as you edit makes the row jump under the
@@ -127,7 +127,7 @@ export function ShortcutsSection() {
       {conflict !== null && (
         // ⛔ Names the action that already owns the chord. "That shortcut is
         // taken" without saying by what leaves the user hunting the table.
-        <p role="alert" className="ronin-shortcut-conflict" data-testid="shortcut-conflict">
+        <p role="alert" className="wavelyne-shortcut-conflict" data-testid="shortcut-conflict">
           {t('settings.conflict', { action: t(`shortcuts.${conflict.with}`) })}
         </p>
       )}

@@ -65,17 +65,17 @@ export function NumberField({
   };
 
   return (
-    <div className="ronin-field-row">
-      <span className="ronin-field-text">
-        <label className="ronin-field-label" htmlFor={id}>
+    <div className="wavelyne-field-row">
+      <span className="wavelyne-field-text">
+        <label className="wavelyne-field-label" htmlFor={id}>
           {label}
         </label>
         {description !== undefined && (
-          <span className="ronin-field-description">{description}</span>
+          <span className="wavelyne-field-description">{description}</span>
         )}
       </span>
 
-      <span className="ronin-number-wrap">
+      <span className="wavelyne-number-wrap">
         <input
           id={id}
           type="number"
@@ -86,7 +86,7 @@ export function NumberField({
           step={step}
           disabled={disabled}
           data-testid={testId}
-          className="ronin-number"
+          className="wavelyne-number"
           onChange={(event) => {
             setText(event.target.value);
           }}
@@ -98,7 +98,7 @@ export function NumberField({
           onBlur={commit}
         />
         {unit !== undefined && (
-          <span className="ronin-number-unit" aria-hidden="true">
+          <span className="wavelyne-number-unit" aria-hidden="true">
             {unit}
           </span>
         )}

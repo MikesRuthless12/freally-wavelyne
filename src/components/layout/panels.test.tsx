@@ -169,7 +169,7 @@ describe('detachable panels', () => {
   });
 
   it('⚠ a detached window can be moved, because nothing else can move it', () => {
-    // ⚠ Every Ronin window is borderless. A panel that drew no drag region
+    // ⚠ Every Wavelyne window is borderless. A panel that drew no drag region
     // would be a rectangle a producer could not put on the other display —
     // which is the entire point of the feature.
     render(<PanelWindow region="room" />);

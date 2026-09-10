@@ -6,7 +6,7 @@
  * same audio/midi track and then crash the app"*.
  *
  * ⚠ **This is about the process count, not the click count.** `device_add`
- * starts a `ronin-hostproc` sandbox and waits for it; fifteen of those racing
+ * starts a `wavelyne-hostproc` sandbox and waits for it; fifteen of those racing
  * on the UI thread is what took the app down. The guard drops the extras rather
  * than queueing them, because a producer leaning on the button wants one more
  * device and not fifteen.

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "Đang phát triển. Không có bản tải xuống cho đến phiên bản 1.0.0.",
     "subtitle": "Một DAW tích hợp sẵn cộng tác ngang hàng.",
     "tagline": "Bốn nhà sản xuất. Một phiên làm việc. Không chủ."
@@ -45,7 +45,7 @@
       "shared": "Dùng chung"
     },
     "output": "Thiết bị đầu ra",
-    "outputDescription": "Ronin phát qua giao diện nào. Thay đổi sẽ mở lại luồng.",
+    "outputDescription": "Wavelyne phát qua giao diện nào. Thay đổi sẽ mở lại luồng.",
     "reading": "Đang đọc các thiết bị âm thanh…",
     "reasons": {
       "exclusiveAsked": "bạn đã yêu cầu — các ứng dụng khác im lặng",
@@ -87,10 +87,10 @@
     "stun": "Máy chủ địa chỉ",
     "stunDisable": "Không liên hệ máy chủ nào",
     "stunDisableHint": "Khi đó phòng chỉ chạy giữa các máy trong cùng một mạng.",
-    "stunHint": "Mỗi dòng một máy. Để trống để dùng những máy Ronin kèm sẵn.",
+    "stunHint": "Mỗi dòng một máy. Để trống để dùng những máy Wavelyne kèm sẵn.",
     "stunNone": "Sẽ không liên hệ máy chủ nào.",
     "turn": "Máy chủ chuyển tiếp của riêng bạn",
-    "turnHint": "Ronin không kèm máy chuyển tiếp. Đây là của bạn, nếu bạn có chạy một máy.",
+    "turnHint": "Wavelyne không kèm máy chuyển tiếp. Đây là của bạn, nếu bạn có chạy một máy.",
     "turnPassword": "Mật khẩu chuyển tiếp",
     "turnPasswordHint": "Được giữ trong tệp cài đặt của máy này, dưới dạng văn bản thuần.",
     "turnUntested": "Máy chuyển tiếp chưa được dùng lần nào.",
@@ -797,7 +797,7 @@
     "agree": "Đồng ý",
     "decline": "Từ chối",
     "declinedBody": "Không có gì bị mất. Hãy đọc lại thoả thuận và chấp nhận bất cứ lúc nào.",
-    "declinedTitle": "Freally Ronin chưa chạy",
+    "declinedTitle": "Freally Wavelyne chưa chạy",
     "readAgain": "Đọc lại thoả thuận",
     "readIt": "Bạn đã đọc toàn bộ thoả thuận.",
     "scrollToEnd": "Đọc đến hết để tiếp tục.",
@@ -1075,11 +1075,11 @@
     "folderMissing": "Hiện không có",
     "foldersRemaining": "Còn {{left}} thư mục của bạn.",
     "indexing": "Đang lập chỉ mục {{done}} trên {{total}} — {{name}}",
-    "noEngine": "Ronin không chạy bộ máy âm thanh, nên không có gì để quét.",
+    "noEngine": "Wavelyne không chạy bộ máy âm thanh, nên không có gì để quét.",
     "noTrack": "Hãy chọn một track trước.",
     "none": "Chưa tìm thấy plugin nào. Kiểm tra các thư mục trong Cài đặt rồi quét lại.",
     "noneForLane": "Không plugin nào của bạn phù hợp với track này. Track audio không nhận nhạc cụ hay hiệu ứng MIDI — hãy chọn một track MIDI.",
-    "paths": "Nơi Ronin tìm plugin",
+    "paths": "Nơi Wavelyne tìm plugin",
     "pathsHelp": "Các thư mục chuẩn có thể tắt nhưng không thể sửa. Thêm tối đa năm thư mục của bạn.",
     "progress": "Đang xem {{name}} — {{done}} trên {{total}}",
     "removeFolder": "Gỡ bỏ",
@@ -1121,7 +1121,7 @@
     "recentEmpty": "Chưa có gì. Các dự án bạn mở hoặc lưu sẽ hiện ở đây.",
     "recentMissing": "không còn ở chỗ cũ",
     "recoveryAccept": "Khôi phục công việc của tôi",
-    "recoveryBody": "Ronin đã không đóng đúng cách. {{count}} thay đổi với {{name}} đã được ghi lại và có thể lấy về.",
+    "recoveryBody": "Wavelyne đã không đóng đúng cách. {{count}} thay đổi với {{name}} đã được ghi lại và có thể lấy về.",
     "recoveryDiscard": "Bỏ",
     "recoveryTitle": "Còn công việc chưa lưu từ lần trước",
     "recoveryUntouched": "Dự án đã lưu của bạn chưa hề thay đổi. Không có gì được ghi cho tới khi bạn lưu.",
@@ -1165,7 +1165,7 @@
     "dismissNotice": "Bỏ qua",
     "explanation": "Một bảng đã ngừng hiển thị. Việc phát không dừng lại và không có gì bị mất — bộ máy âm thanh không chạy phần mã bị lỗi.",
     "lastPage": "Gần đây một bảng đã ngừng hiển thị.",
-    "lastPanic": "Lần trước Freally Ronin đã đóng bất ngờ.",
+    "lastPanic": "Lần trước Freally Wavelyne đã đóng bất ngờ.",
     "none": "Không có báo cáo nào trên máy này.",
     "openFolder": "Mở thư mục báo cáo",
     "openIssue": "Mở báo cáo đã điền sẵn trong trình duyệt",
@@ -1203,8 +1203,8 @@
     "chatPlaceholder": "Nói gì đó",
     "chatSend": "Gửi",
     "consent": {
-      "handlerNeverRan": "Ronin đã xin micrô nhưng trình xử lý quyền của chính nó chưa từng chạy. Đó là lỗi của Ronin, không phải lựa chọn của bạn.",
-      "runtimeTooOld": "Webview trên máy này quá cũ để Ronin xin micrô đúng cách. Cập nhật nó sẽ khắc phục."
+      "handlerNeverRan": "Wavelyne đã xin micrô nhưng trình xử lý quyền của chính nó chưa từng chạy. Đó là lỗi của Wavelyne, không phải lựa chọn của bạn.",
+      "runtimeTooOld": "Webview trên máy này quá cũ để Wavelyne xin micrô đúng cách. Cập nhật nó sẽ khắc phục."
     },
     "contacted": "Đã liên hệ: {{servers}}",
     "contactedNone": "Không máy chủ nào được liên hệ. Mã của bạn chỉ mang địa chỉ của mạng này.",
@@ -1237,7 +1237,7 @@
     "needsDifferent": "bạn có một phiên bản khác",
     "needsMore": "và {{more}} nữa",
     "needsSamples": "Sample bạn cần",
-    "needsWhy": "Ronin không bao giờ gửi sample giữa các máy tính. Hãy lấy từ người đang làm việc cùng bạn, hoặc từ nơi bạn đã mua gói, rồi chúng sẽ tự phát.",
+    "needsWhy": "Wavelyne không bao giờ gửi sample giữa các máy tính. Hãy lấy từ người đang làm việc cùng bạn, hoặc từ nơi bạn đã mua gói, rồi chúng sẽ tự phát.",
     "noEchoCancellation": "Máy này không cung cấp khử tiếng vọng, nên người khác có thể nghe thấy chính họ qua loa của bạn. Dùng tai nghe sẽ hết.",
     "noVp8": "Bản dựng này không ghim được codec VP8, nên phòng có thể dùng H.264. Video vẫn hoạt động.",
     "noiseGate": "Cổng chặn ồn",
@@ -1277,10 +1277,10 @@
     "turnWouldHelp": "Một máy chủ chuyển tiếp sẽ vượt qua được. Thêm một máy trong Cài đặt, mục Cộng tác.",
     "unmutePeer": "Bật tiếng",
     "unnamed": "Không tên",
-    "unverified": "Tên do chính người dùng tự gõ. Ronin không kiểm tra được.",
+    "unverified": "Tên do chính người dùng tự gõ. Wavelyne không kiểm tra được.",
     "voiceBudget": "Giọng nói tốn khoảng {{up}} kbps lên và tương tự xuống.",
     "voiceProblem": {
-      "refused": "Ronin bị từ chối micrô. Hãy cho phép rồi bấm Nói lại.",
+      "refused": "Wavelyne bị từ chối micrô. Hãy cho phép rồi bấm Nói lại.",
       "noDevice": "Không tìm thấy micrô nào trên máy này.",
       "inUse": "Một chương trình khác đang giữ micrô. Hãy đóng nó rồi thử lại.",
       "unsupported": "Không micrô nào ở đây đáp ứng được yêu cầu của phòng.",
@@ -1294,7 +1294,7 @@
     "close": "Đóng",
     "codeTooLong": "Mã phòng này quá dài để đặt lên ảnh, và việc ép cho vừa sẽ công khai địa chỉ mạng của bạn. Hãy chia sẻ mã riêng.",
     "copy": "Sao chép",
-    "copyUnavailable": "Nền tảng này không cho Ronin đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
+    "copyUnavailable": "Nền tảng này không cho Wavelyne đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
     "includeRoomCode": "Kèm mã phòng",
     "noRoom": "Không có phòng nào đang mở nên không có mã.",
     "preview": "Xem trước thẻ sẽ được lưu",
@@ -1322,7 +1322,7 @@
     "creditsKindNpm": "Gói npm",
     "creditsKindSdk": "SDK plug-in",
     "creditsLoading": "Đang đọc danh sách thành phần…",
-    "creditsShipped": "{{count}} thành phần nằm bên trong Freally Ronin — tất cả đều miễn phí và có giấy phép thoáng.",
+    "creditsShipped": "{{count}} thành phần nằm bên trong Freally Wavelyne — tất cả đều miễn phí và có giấy phép thoáng.",
     "export": "Xuất",
     "general": "Chung",
     "language": "Ngôn ngữ",
@@ -1409,7 +1409,7 @@
     "triplet": "Chùm ba"
   },
   "splash": {
-    "loading": "Freally Ronin đang khởi động"
+    "loading": "Freally Wavelyne đang khởi động"
   },
   "splitter": {
     "resize": "Đổi kích thước {{region}}"

@@ -41,13 +41,13 @@ export function Selector<T extends string>({
   const id = useId();
 
   return (
-    <div className="ronin-field-row">
-      <span className="ronin-field-text">
-        <label className="ronin-field-label" htmlFor={id}>
+    <div className="wavelyne-field-row">
+      <span className="wavelyne-field-text">
+        <label className="wavelyne-field-label" htmlFor={id}>
           {label}
         </label>
         {description !== undefined && (
-          <span className="ronin-field-description">{description}</span>
+          <span className="wavelyne-field-description">{description}</span>
         )}
       </span>
 
@@ -56,7 +56,7 @@ export function Selector<T extends string>({
         value={value}
         disabled={disabled}
         data-testid={testId}
-        className="ronin-select"
+        className="wavelyne-select"
         onChange={(event) => {
           // ⚠ The cast is safe because the options are the only source of
           // values a `<select>` can produce, and they are typed `T`.

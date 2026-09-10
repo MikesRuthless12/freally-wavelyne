@@ -63,17 +63,21 @@ function Tile({
   }, [track]);
 
   return (
-    <figure className="ronin-tile" data-testid={testid} style={{ borderColor: peerColour(colour) }}>
+    <figure
+      className="wavelyne-tile"
+      data-testid={testid}
+      style={{ borderColor: peerColour(colour) }}
+    >
       <video
         ref={element}
         autoPlay
         playsInline
         // ⛔ See the header: this is about autoplay, not about losing the sound.
         muted
-        className="ronin-tile-video"
+        className="wavelyne-tile-video"
         data-fit={contain ? 'contain' : 'cover'}
       />
-      <figcaption className="ronin-tile-name">{label}</figcaption>
+      <figcaption className="wavelyne-tile-name">{label}</figcaption>
     </figure>
   );
 }
@@ -148,7 +152,7 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
   }
 
   return (
-    <section className="ronin-tiles" data-testid="room-tiles">
+    <section className="wavelyne-tiles" data-testid="room-tiles">
       {voices.map(({ member, track }) => (
         <VoiceOf key={`voice-${member.id}`} track={track} peer={member.id} />
       ))}
@@ -171,7 +175,7 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
         />
       ))}
 
-      <div className="ronin-tiles-faces">
+      <div className="wavelyne-tiles-faces">
         {faces.map(({ member, track }) => (
           <Tile
             key={`camera-${member.id}`}

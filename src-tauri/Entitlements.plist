@@ -11,7 +11,7 @@
   ⛔ Referenced from bundle.macOS.entitlements in tauri.conf.json, which is the
   ONLY reader of this file. See Info.plist's header on why that matters.
 
-  ⚠ NOTHING ELSE IS IN HERE. No network client, no file access, no JIT: Ronin
+  ⚠ NOTHING ELSE IS IN HERE. No network client, no file access, no JIT: Wavelyne
   reaches the network through the OS webview's own process and reads files
   through paths the producer chose in a native picker. An entitlement granted
   "just in case" is a permission nobody reviewed.

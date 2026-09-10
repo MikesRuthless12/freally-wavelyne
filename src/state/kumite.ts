@@ -23,7 +23,7 @@
  *
  * # ⛔ NOTHING HERE ENFORCES ANYTHING
  *
- * Every refusal happens in `ronin_project::kumite`, reached from `Sync::admit`.
+ * Every refusal happens in `wavelyne_project::kumite`, reached from `Sync::admit`.
  * ▶ A check on this side would be a second, looser opinion than the one that is
  * enforced — see `state/takeover.ts` for the same rule and the same reason.
  */

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Freally Ronin",
-  "identifier": "com.havocsoftware.freally-ronin",
+  "productName": "Freally Wavelyne",
+  "identifier": "com.freally.wavelyne",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Freally Ronin",
+        "title": "Freally Wavelyne",
         "width": 1440,
         "height": 900,
         "minWidth": 1280,
@@ -33,7 +33,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis", "dmg", "appimage", "deb"],
-    "externalBin": ["binaries/ronin-hostproc", "binaries/ronin-room"],
+    "externalBin": ["binaries/wavelyne-hostproc", "binaries/wavelyne-room"],
     "resources": ["assets/oneshots/*.wav", "assets/kits/**/*"],
     "icon": [
       "icons/32x32.png",
@@ -42,10 +42,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "copyright": "© 2026 Mike Weaver, trading as Havoc Software. All Rights Reserved.",
+    "copyright": "© 2026 Mike Weaver. All Rights Reserved.",
     "category": "Music",
     "shortDescription": "A DAW where four producers work in the same session at once.",
-    "longDescription": "Freally Ronin is a free, cross-platform DAW with native peer-to-peer collaboration. Arrangement view, piano roll, mixer, VST3 and CLAP hosting, and its own instruments. Free permanently, offline-first, and contains no AI.",
+    "longDescription": "Freally Wavelyne is a free, cross-platform DAW with native peer-to-peer collaboration. Arrangement view, piano roll, mixer, VST3 and CLAP hosting, and its own instruments. Free permanently, offline-first, and contains no AI.",
     "licenseFile": "../LICENSE",
     "linux": {
       "deb": {

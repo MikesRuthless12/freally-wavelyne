@@ -161,13 +161,13 @@ export function DeviceCardView({
 
   return (
     // ⚠ **An `<article>`, not an `<li>`.** The rack already wraps each card in
-    // an `<li className="ronin-chain-slot">` that also holds the card's drop
+    // an `<li className="wavelyne-chain-slot">` that also holds the card's drop
     // gap — and since Phase 7 its panel — so a card that was itself an `<li>`
     // made an `<li>` inside an `<li>`. That is invalid, React said so on every
     // render, and a screen reader announces the list length wrong because of
     // it. The list item is the SLOT; the card is what is in it.
     <article
-      className="ronin-device-card"
+      className="wavelyne-device-card"
       data-testid={`device-card-${card.id}`}
       data-index={index}
       data-enabled={card.enabled ? 'true' : 'false'}
@@ -186,7 +186,7 @@ export function DeviceCardView({
       {...dragMember(reorder.group, card.id)}
       onPointerDown={(event) => startPointerDrag(event, card.id, reorder)}
     >
-      <div className="ronin-device-card-head">
+      <div className="wavelyne-device-card-head">
         {/* ⛔⛔ **THE ON/OFF DOT** — owner instruction, 2026-09-04: *"a purple
             dot that is filled in when it is on and if you click it, that it
             turns it off and is a hollow purple circle."*
@@ -205,7 +205,7 @@ export function DeviceCardView({
           and now that this is the ONLY affordance for the act, it is the only
           thing standing between a keyboard user and a bypass they cannot reach.
           ⚠ And it is drawn for a hosted plugin too — a VST 3 is switched off the
-          same way Ronin's own devices are.
+          same way Wavelyne's own devices are.
 
           ⚠ **The tooltip is the sentence the removed button carried**, because
           *why bypass is not remove* is the thing a producer actually needs told:
@@ -214,7 +214,7 @@ export function DeviceCardView({
           `title` is the explanation beside it (§ F-34). */}
         <button
           type="button"
-          className="ronin-device-power"
+          className="wavelyne-device-power"
           data-testid={`device-power-${card.id}`}
           data-on={card.enabled ? 'true' : 'false'}
           aria-pressed={card.enabled}
@@ -225,32 +225,32 @@ export function DeviceCardView({
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
             eighteen catalogues. */}
-        <span className="ronin-device-badge" data-format={card.badge}>
+        <span className="wavelyne-device-badge" data-format={card.badge}>
           {card.badge}
         </span>
-        <span className="ronin-device-name" title={card.vendor}>
+        <span className="wavelyne-device-name" title={card.vendor}>
           {card.name}
         </span>
         {/* ⚠ **The maker, quietly.** It is what tells two plugins both called
             "Compressor" apart, and a hosted card has little else of its own. */}
-        {card.vendor === '' ? null : <span className="ronin-device-vendor">{card.vendor}</span>}
+        {card.vendor === '' ? null : <span className="wavelyne-device-vendor">{card.vendor}</span>}
         {card.presetName !== null && card.presetName !== '' ? (
-          <span className="ronin-device-preset">{card.presetName}</span>
+          <span className="wavelyne-device-preset">{card.presetName}</span>
         ) : null}
       </div>
 
       {/* ⛔ **The face.** Everything below the title bar lives in one element so
           the head can be tinted and bordered as a real header — see
-          `.ronin-device-card-body`. */}
-      <div className="ronin-device-card-body">
+          `.wavelyne-device-card-body`. */}
+      <div className="wavelyne-device-card-body">
         {card.missing ? (
-          <p className="ronin-device-missing" data-testid={`device-missing-${card.id}`}>
+          <p className="wavelyne-device-missing" data-testid={`device-missing-${card.id}`}>
             {t('devices.missing', { name: card.name })}
           </p>
         ) : null}
 
         {card.foundByName ? (
-          <p className="ronin-device-guess" data-testid={`device-guess-${card.id}`}>
+          <p className="wavelyne-device-guess" data-testid={`device-guess-${card.id}`}>
             {t('devices.foundByName')}
           </p>
         ) : null}
@@ -266,7 +266,7 @@ export function DeviceCardView({
           stays, as text, beside the other two things a card says about itself
           (`missing`, `foundByName`).
           ⚠ **Only ever hosted.** `hasEditor` is `false` for every stock device —
-          Ronin's own open a panel in the rack, not a window — so testing it
+          Wavelyne's own open a panel in the rack, not a window — so testing it
           without the badge would print this under all sixty-nine of them.
           ⚠ Where this actually shows: a hosted plugin that declares no editor,
           and every hosted plugin on macOS and Linux, where
@@ -274,18 +274,18 @@ export function DeviceCardView({
           false.
 
           ⚠ **Two classes, and the first one is deliberate.**
-          `.ronin-device-guess` is the *quiet note a card makes about itself* —
+          `.wavelyne-device-guess` is the *quiet note a card makes about itself* —
           `--color-text-3` at `--text-small` — and it is one of the two the rack
           already hides when it is collapsed. Wearing it means this sentence
           looks right and collapses right the day it ships, rather than
           rendering at body size and staying visible in a collapsed rack.
-          `.ronin-device-no-editor` is the hook for its own rule. ▶ `devices.css`
+          `.wavelyne-device-no-editor` is the hook for its own rule. ▶ `devices.css`
           is not this round's file; the rule to add is a copy of
-          `.ronin-device-guess` plus this class in the collapsed-rack selector,
+          `.wavelyne-device-guess` plus this class in the collapsed-rack selector,
           after which the first class comes off. */}
         {card.badge !== 'STOCK' && !card.missing && !card.hasEditor ? (
           <p
-            className="ronin-device-guess ronin-device-no-editor"
+            className="wavelyne-device-guess wavelyne-device-no-editor"
             data-testid={`device-no-editor-${card.id}`}
           >
             {t('devices.noEditor')}
@@ -317,13 +317,13 @@ export function DeviceCardView({
           cannot move anything. It names the maker and the format, and the way
           into the real interface is the widest thing on the card. */}
         {card.badge !== 'STOCK' && !card.missing ? (
-          <div className="ronin-device-plate" data-testid={`device-plate-${card.id}`}>
+          <div className="wavelyne-device-plate" data-testid={`device-plate-${card.id}`}>
             {card.vendor === '' ? card.badge : card.vendor}
           </div>
         ) : null}
 
         {card.knobs.length > 0 && !card.missing ? (
-          <div className="ronin-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
+          <div className="wavelyne-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
             {card.knobs.map(({ at, param }) => (
               <Knob
                 key={param.id}
@@ -360,7 +360,7 @@ export function DeviceCardView({
         {/* ⛔ **The delay this device costs, and nobody else shows it well.**
           Both numbers, because samples is what the graph compensates and
           milliseconds is what a producer feels. */}
-        <p className="ronin-device-latency" data-testid={`device-latency-${card.id}`}>
+        <p className="wavelyne-device-latency" data-testid={`device-latency-${card.id}`}>
           {t('devices.latency', {
             samples: card.latencySamples,
             ms: card.latencyMs.toFixed(1),
@@ -370,7 +370,7 @@ export function DeviceCardView({
         {/* ⛔ **No `Bypass` here any more** — the dot in the head is the whole
             switch; see its note. What is left in this row are the three acts
             that are NOT the switch: open it, start it again, take it off. */}
-        <div className="ronin-device-card-actions">
+        <div className="wavelyne-device-card-actions">
           {card.missing ? (
             <button
               type="button"
@@ -410,7 +410,7 @@ export function DeviceCardView({
 
           <button
             type="button"
-            className="ronin-device-remove"
+            className="wavelyne-device-remove"
             data-testid={`device-remove-${card.id}`}
             onClick={() => onRemove(card.id)}
             title={t('devices.removeWhy')}

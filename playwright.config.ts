@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  * tree-shaken locale catalog — is exactly the class of bug this suite has to be
  * able to see, and a dev-server run is blind to all of it.
  *
- * ⚠ **Chromium only.** Ronin renders in the operating system's own webview:
+ * ⚠ **Chromium only.** Wavelyne renders in the operating system's own webview:
  * WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux. Playwright
  * cannot drive any of those. Chromium is the closest proxy for the layout and
  * scripting behaviour, and the things it cannot answer — real HiDPI, real

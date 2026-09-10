@@ -55,7 +55,7 @@ export function dismissProblem(): void {
  *
  * ⛔ **`callBackendResult`, not `callBackend`** — the narrow second door. Every
  * failure here is a sentence a producer can act on: *"this project was saved by
- * Ronin 9.9.9 using project format 2, and this Ronin reads format 1"* tells them
+ * Wavelyne 9.9.9 using project format 2, and this Wavelyne reads format 1"* tells them
  * to open it read-only, and *"the file ends before its directory does"* tells
  * them the file is damaged. Folding those into `undefined` leaves a menu item
  * that appears to do nothing, which is the failure mode this application is
@@ -125,7 +125,7 @@ export async function openProject(path?: string): Promise<void> {
 }
 
 /**
- * Opens a project a newer Ronin wrote, read-only.
+ * Opens a project a newer Wavelyne wrote, read-only.
  *
  * ⚠ Reachable only from the problem the refusal produced, which is what stops a
  * newer project being opened, edited and saved back with half its fields gone.
@@ -177,7 +177,7 @@ export async function revealProject(path: string): Promise<void> {
   if (error !== undefined) useProject.setState({ problem: { message: error, path } });
 }
 
-/** Takes the crash recovery. ⚠ The `.ronin` on disk is untouched until a save. */
+/** Takes the crash recovery. ⚠ The `.wavelyne` on disk is untouched until a save. */
 export async function acceptRecovery(): Promise<void> {
   // ⚠ A recovery replaces the model wholesale, so the caches go with it.
   if ((await post('project_recovery_accept')) !== undefined) forgetLoadedContent();
@@ -204,7 +204,7 @@ export async function resetDefaultSession(): Promise<boolean> {
  * Tells Rust something finished, so the journal reaches the platter now.
  *
  * ⚠ The front end names the **boundary**; the interval is Rust's business. See
- * `ronin_project::journal::FlushReason` for which reasons sync and why an
+ * `wavelyne_project::journal::FlushReason` for which reasons sync and why an
  * `fsync` per operation would stall the UI during exactly the gesture the
  * journal protects.
  */
@@ -215,7 +215,7 @@ export async function flushJournal(reason: FlushReason): Promise<void> {
 /**
  * ⛔ **Exports the session as a folder any DAW can open** — TASK-125, § F-29.
  *
- * ▶ *"A collaborator without Ronin must never be stuck."* The backend asks for
+ * ▶ *"A collaborator without Wavelyne must never be stuck."* The backend asks for
  * the destination through the operating system's own picker, renders every part,
  * and writes the stems, the MIDI, a tempo map and a README beside them.
  *

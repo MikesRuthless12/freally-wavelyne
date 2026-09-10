@@ -28,11 +28,11 @@ export function Toggle({
   testId?: string;
 }) {
   return (
-    <label className="ronin-toggle-row">
-      <span className="ronin-toggle-text">
-        <span className="ronin-toggle-label">{label}</span>
+    <label className="wavelyne-toggle-row">
+      <span className="wavelyne-toggle-text">
+        <span className="wavelyne-toggle-label">{label}</span>
         {description !== undefined && (
-          <span className="ronin-toggle-description">{description}</span>
+          <span className="wavelyne-toggle-description">{description}</span>
         )}
       </span>
 
@@ -43,12 +43,12 @@ export function Toggle({
         aria-label={label}
         disabled={disabled}
         data-testid={testId}
-        className="ronin-toggle"
+        className="wavelyne-toggle"
         onClick={() => {
           onChange(!checked);
         }}
       >
-        <span className="ronin-toggle-knob" aria-hidden="true" />
+        <span className="wavelyne-toggle-knob" aria-hidden="true" />
       </button>
     </label>
   );

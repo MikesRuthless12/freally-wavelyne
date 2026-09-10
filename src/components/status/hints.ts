@@ -31,7 +31,7 @@
  * `relatedTarget` is what distinguishes "left the window" from "moved from one
  * element to the next", which fires the same event and must not clear.
  *
- * ⛔ **Focus is tracked too, and that is not decoration.** Ronin's commitment
+ * ⛔ **Focus is tracked too, and that is not decoration.** Wavelyne's commitment
  * is full keyboard operation. A status bar that only answers to a mouse is a
  * status bar that is blank for exactly the people who most need to be told what
  * the control they have landed on does.

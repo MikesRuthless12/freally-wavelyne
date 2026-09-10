@@ -223,11 +223,11 @@ export function AutomationPanel() {
   };
 
   return (
-    <div className="ronin-auto" data-testid="automation-panel">
-      <div className="ronin-auto-head">
+    <div className="wavelyne-auto" data-testid="automation-panel">
+      <div className="wavelyne-auto-head">
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={shown}
           data-testid="auto-show"
           title={t('editor.automation')}
@@ -241,7 +241,7 @@ export function AutomationPanel() {
         {shown && (
           <>
             <select
-              className="ronin-roll-select"
+              className="wavelyne-roll-select"
               value={nameOf(target)}
               aria-label={t('editor.parameter')}
               data-testid="auto-target"
@@ -257,12 +257,12 @@ export function AutomationPanel() {
               ))}
             </select>
 
-            <div className="ronin-roll-group" role="group" aria-label={t('editor.tool')}>
+            <div className="wavelyne-roll-group" role="group" aria-label={t('editor.tool')}>
               {TOOLS.map((each) => (
                 <button
                   key={each}
                   type="button"
-                  className="ronin-roll-button"
+                  className="wavelyne-roll-button"
                   aria-pressed={tool === each}
                   data-testid={`auto-tool-${each}`}
                   title={t(`editor.autoTools.${each}`)}
@@ -278,7 +278,7 @@ export function AutomationPanel() {
             {/* ⛔ **Read / write / latch / touch** — FR-021. A track setting, not
                 a global one: a producer writes one part at a time. */}
             <select
-              className="ronin-roll-select"
+              className="wavelyne-roll-select"
               value={view.automationMode}
               aria-label={t('editor.automationMode')}
               data-testid="auto-mode"
@@ -299,7 +299,7 @@ export function AutomationPanel() {
 
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               disabled={lane === undefined}
               data-testid="auto-clear"
               title={t('editor.clearAutomation')}
@@ -315,7 +315,7 @@ export function AutomationPanel() {
                 it reaches every stamp. */}
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               disabled={lane === undefined || lane.points.length === 0}
               data-testid="kata-save"
               title={t('editor.saveKata')}
@@ -339,10 +339,10 @@ export function AutomationPanel() {
 
             {/* ⛔ **The Kata browser.** Stamping one is a REFERENCE — editing
                 the shape changes every stamp of it, everywhere. */}
-            <label className="ronin-roll-field">
-              <span className="ronin-strip-input-label">{t('editor.kata')}</span>
+            <label className="wavelyne-roll-field">
+              <span className="wavelyne-strip-input-label">{t('editor.kata')}</span>
               <select
-                className="ronin-roll-select"
+                className="wavelyne-roll-select"
                 value=""
                 data-testid="kata-picker"
                 onChange={(event) => {
@@ -382,7 +382,7 @@ export function AutomationPanel() {
                 the link. */}
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               disabled={(lane?.stamps.length ?? 0) === 0}
               data-testid="kata-detach"
               title={t('editor.detachKata')}
@@ -399,7 +399,7 @@ export function AutomationPanel() {
       {shown && (
         <div
           ref={box}
-          className="ronin-auto-surface"
+          className="wavelyne-auto-surface"
           role="application"
           data-testid="auto-surface"
           aria-label={t('editor.automationFor', {
@@ -477,7 +477,7 @@ export function AutomationPanel() {
             traced.current = new Map();
           }}
         >
-          <canvas ref={canvas} className="ronin-roll-surface" />
+          <canvas ref={canvas} className="wavelyne-roll-surface" />
         </div>
       )}
     </div>

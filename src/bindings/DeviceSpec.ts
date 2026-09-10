@@ -13,7 +13,7 @@ import type { Status } from "./Status";
 export type DeviceSpec = { 
 /**
  * What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
- * in every `.ronin` file that ever used the device.
+ * in every `.wavelyne` file that ever used the device.
  */
 typeId: string, 
 /**
@@ -65,7 +65,7 @@ params: Array<ParamSpec>,
  * instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
  * `Salvage` — had a `Sample` row in their spec that no control could
  * express, and were `Declared` for exactly that reason. The panel draws a
- * drop target per slot, the `.ronin` file stores a path against the slot's
+ * drop target per slot, the `.wavelyne` file stores a path against the slot's
  * `id`, and the host decodes off-thread and calls
  * [`StockDevice::load_sample`]. See [`crate::sample`].
  */

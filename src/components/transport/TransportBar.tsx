@@ -169,11 +169,15 @@ export function TransportBar() {
   const capturing = state === 'recording' || state === 'countingIn';
 
   return (
-    <section className="ronin-transport" aria-label={t('transport.label')} data-testid="transport">
-      <div className="ronin-transport-buttons">
+    <section
+      className="wavelyne-transport"
+      aria-label={t('transport.label')}
+      data-testid="transport"
+    >
+      <div className="wavelyne-transport-buttons">
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="play"
           // ⚠ `aria-pressed`, so the state is carried to a screen reader by the
           // same fact a sighted user sees lit.
@@ -196,7 +200,7 @@ export function TransportBar() {
         </button>
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="stop"
           aria-label={t('transport.stop')}
           title={t('transport.stop')}
@@ -212,7 +216,7 @@ export function TransportBar() {
         </button>
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="record"
           // ⚠ Lit through the count-in as well: the take is committed the
           // moment Record is pressed, even though nothing is written yet.
@@ -235,14 +239,14 @@ export function TransportBar() {
             void record();
           }}
         >
-          <span className="ronin-transport-dot" aria-hidden="true" />
+          <span className="wavelyne-transport-dot" aria-hidden="true" />
         </button>
         {/* ⚠ **Still useful now the arrangement exists.** A take that has been
             recorded but not yet placed on a track is a file, and a producer who
             wants it in another application needs to find it. */}
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="takes"
           aria-label={t('transport.showTakes')}
           title={t('transport.showTakes')}
@@ -278,7 +282,7 @@ export function TransportBar() {
             Record. Reading the words is not making a sound. */}
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="prompter"
           aria-pressed={floating}
           aria-label={floating ? t('prompter.close') : t('prompter.open')}
@@ -297,7 +301,7 @@ export function TransportBar() {
             gate that can see a region nobody can get out of. */}
         <button
           type="button"
-          className="ronin-transport-button"
+          className="wavelyne-transport-button"
           data-role="prompter-window"
           aria-label={t('prompter.window')}
           title={t('prompter.window')}
@@ -323,7 +327,7 @@ export function TransportBar() {
           `CountIn`. */}
       <CountIn />
 
-      <output className="ronin-transport-state" data-testid="transport-state">
+      <output className="wavelyne-transport-state" data-testid="transport-state">
         {t(`transport.state.${state}`)}
       </output>
 
@@ -332,7 +336,7 @@ export function TransportBar() {
           only there when something is armed is one a producer does not think to
           look for when nothing is. */}
       <output
-        className="ronin-transport-armed"
+        className="wavelyne-transport-armed"
         data-armed={armed !== null}
         data-testid="transport-armed"
       >
@@ -344,14 +348,14 @@ export function TransportBar() {
           only appears when something is wrong is one nobody trusts when it is
           absent. */}
       {take?.writing === true && (
-        <output className="ronin-transport-take" data-testid="transport-take">
+        <output className="wavelyne-transport-take" data-testid="transport-take">
           {t('transport.writing', { dropped: take.dropped })}
         </output>
       )}
 
       {/* ⚠ The finished take names its file, so it can be found on disk. */}
       {take != null && !take.writing && take.lastTake !== null && (
-        <output className="ronin-transport-take" data-testid="transport-last-take">
+        <output className="wavelyne-transport-take" data-testid="transport-last-take">
           {t('transport.lastTake', { path: take.lastTake })}
         </output>
       )}
@@ -360,7 +364,11 @@ export function TransportBar() {
           The recorder used to write a file and stop there, and a producer had
           no way at all to tell that their performance had not been placed. */}
       {take?.placementProblem != null && (
-        <output className="ronin-transport-warning" role="alert" data-testid="transport-unplaced">
+        <output
+          className="wavelyne-transport-warning"
+          role="alert"
+          data-testid="transport-unplaced"
+        >
           {t('transport.notPlaced', { reason: take.placementProblem })}
         </output>
       )}
@@ -368,13 +376,13 @@ export function TransportBar() {
       {/* ⛔ Truncation is reported, never silently swallowed. The take is still
           valid and still playable; this says what happened to it. */}
       {take?.truncatedBy != null && (
-        <output className="ronin-transport-warning" data-testid="transport-truncated">
+        <output className="wavelyne-transport-warning" data-testid="transport-truncated">
           {t('transport.truncated', { reason: take.truncatedBy })}
         </output>
       )}
 
       {error !== null && (
-        <output className="ronin-transport-warning" role="alert" data-testid="transport-error">
+        <output className="wavelyne-transport-warning" role="alert" data-testid="transport-error">
           {error}
         </output>
       )}

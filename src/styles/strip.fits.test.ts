@@ -1,7 +1,7 @@
 /**
  * ⛔ **A fixed-width strip must be able to contain its own controls.**
  *
- * The channel strip is one of the few things in Ronin with a hard pixel width,
+ * The channel strip is one of the few things in Wavelyne with a hard pixel width,
  * and its button row is the only place where a fixed width meets § F-35's hard
  * hit-target floor. Those two constraints can contradict each other, and when
  * they did, the mute button rendered **outside its own strip** — over the
@@ -101,19 +101,19 @@ describe('the channel strip fits its own controls', () => {
     // ⛔ HANDOFF trap 15: a gate that cannot find what it measures must fail,
     // not pass. If the strip stops being fixed-width, or the buttons move, this
     // goes red and somebody re-derives the sum rather than deleting the test.
-    expect(rule('.ronin-strip', 'width')).toMatch(/^\d+px$/);
-    expect(rule('.ronin-strip-button', 'min-width')).toBe('var(--hit-target-min)');
-    expect(rule('.ronin-strip-buttons', 'gap')).toBe('var(--space-1)');
+    expect(rule('.wavelyne-strip', 'width')).toMatch(/^\d+px$/);
+    expect(rule('.wavelyne-strip-button', 'min-width')).toBe('var(--hit-target-min)');
+    expect(rule('.wavelyne-strip-buttons', 'gap')).toBe('var(--space-1)');
   });
 
   it('has room for a hit target at the floor, inside the padding and the border', () => {
     // ⛔ The invariant. Below this, a control CANNOT be drawn inside the strip
     // at all and something has to give — the width, or the floor, and the floor
     // does not move.
-    const width = resolve(rule('.ronin-strip', 'width'));
-    const [, horizontal] = rule('.ronin-strip', 'padding').split(/\s+/);
+    const width = resolve(rule('.wavelyne-strip', 'width'));
+    const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
     const padding = resolve(horizontal ?? '0px');
-    const border = 1; // ⚠ `.ronin-strip` declares `1px solid`, both sides.
+    const border = 1; // ⚠ `.wavelyne-strip` declares `1px solid`, both sides.
     const content = width - padding * 2 - border * 2;
 
     const floor = token('--hit-target-min');
@@ -128,33 +128,33 @@ describe('the channel strip fits its own controls', () => {
   it('wraps the button row, because the buttons do not fit on one line', () => {
     // ⛔ **The actual bug.** Four buttons at the floor need 108px and the strip
     // has 62px. Without `flex-wrap`, a flex row does not shrink past its items'
-    // `min-width` — it overflows, and `.ronin-strip`'s `align-items: center`
+    // `min-width` — it overflows, and `.wavelyne-strip`'s `align-items: center`
     // sends half of that overflow out each side. The mute button landed over the
     // neighbouring strip, and off the panel entirely for the first track.
-    const width = resolve(rule('.ronin-strip', 'width'));
-    const [, horizontal] = rule('.ronin-strip', 'padding').split(/\s+/);
+    const width = resolve(rule('.wavelyne-strip', 'width'));
+    const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
     const content = width - resolve(horizontal ?? '0px') * 2 - 2;
 
-    const buttons = [...STRIP_TSX.matchAll(/className="ronin-strip-button"/g)].length;
+    const buttons = [...STRIP_TSX.matchAll(/className="wavelyne-strip-button"/g)].length;
     expect(buttons, 'no strip buttons found — has the class been renamed?').toBeGreaterThan(0);
 
     const floor = token('--hit-target-min');
-    const gap = resolve(rule('.ronin-strip-buttons', 'gap'));
+    const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
     const onOneLine = buttons * floor + (buttons - 1) * gap;
 
     if (onOneLine > content) {
       expect(
-        rule('.ronin-strip-buttons', 'flex-wrap'),
+        rule('.wavelyne-strip-buttons', 'flex-wrap'),
         `${buttons} buttons need ${onOneLine}px on one line and the strip has ` +
           `${content}px, so the row MUST wrap or it will overflow by ` +
           `${onOneLine - content}px — half of it out of each side of the strip`,
       ).toBe('wrap');
 
-      // ⚠ And it needs a width to wrap against. `.ronin-strip` centres its
+      // ⚠ And it needs a width to wrap against. `.wavelyne-strip` centres its
       // children, so without this the row sizes to `max-content` and wrapping
       // is a no-op — which looks like a fix and is not one.
       expect(
-        rule('.ronin-strip-buttons', 'align-self'),
+        rule('.wavelyne-strip-buttons', 'align-self'),
         'a wrapping row inside a centring column must stretch, or it sizes to ' +
           'its content and never wraps',
       ).toBe('stretch');
@@ -165,13 +165,13 @@ describe('the channel strip fits its own controls', () => {
     // ⚠ Wrapping is only a fix while at least one button fits per row, and the
     // report says how the row actually breaks — so adding a fifth button shows
     // up as a number here rather than as a surprise on somebody's screen.
-    const width = resolve(rule('.ronin-strip', 'width'));
-    const [, horizontal] = rule('.ronin-strip', 'padding').split(/\s+/);
+    const width = resolve(rule('.wavelyne-strip', 'width'));
+    const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
     const content = width - resolve(horizontal ?? '0px') * 2 - 2;
 
-    const buttons = [...STRIP_TSX.matchAll(/className="ronin-strip-button"/g)].length;
+    const buttons = [...STRIP_TSX.matchAll(/className="wavelyne-strip-button"/g)].length;
     const floor = token('--hit-target-min');
-    const gap = resolve(rule('.ronin-strip-buttons', 'gap'));
+    const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
 
     const perRow = Math.max(1, Math.floor((content + gap) / (floor + gap)));
     const rows = Math.ceil(buttons / perRow);

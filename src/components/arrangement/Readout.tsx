@@ -57,7 +57,7 @@ export function Readout({ view }: Props) {
 
   return (
     <span
-      className="ronin-arr-length"
+      className="wavelyne-arr-length"
       data-testid="arrangement-length"
       // ⚠ `role="status"` would announce every tenth of a second, which is the
       // opposite of helpful. The ruler carries the accessible playhead value as

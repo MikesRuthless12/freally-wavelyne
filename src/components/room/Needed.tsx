@@ -3,7 +3,7 @@
  *
  * ▶ **Owner's rule, 2026-09-07:** *"they can use their own sample packs from
  * their own cpu, but they cannot cross the network and download each other's
- * samples"*. Ronin is not a way to move sample packs between machines, so a
+ * samples"*. Wavelyne is not a way to move sample packs between machines, so a
  * collaborator who does not own a pack has clips that cannot play.
  *
  * ⚠ **This list is the whole reason that is acceptable.** A silent clip with no
@@ -31,52 +31,55 @@ export function Needed({ wanted }: { readonly wanted: readonly Wanted[] }) {
   const more = wanted.length - shown.length;
 
   return (
-    <section className="ronin-room-needed" data-testid="room-needed">
+    <section className="wavelyne-room-needed" data-testid="room-needed">
       {/*
         ⚠ **The number is rendered beside the sentence, not inside it.** A
         `{{count}}` would put every catalogue on i18next's plural rules, and
         Arabic alone has six categories — six strings, in eighteen languages, for
         a number that reads perfectly well on its own.
       */}
-      <h3 className="ronin-room-needed-title">
-        {t('room.needsSamples')} <span className="ronin-room-needed-count">{wanted.length}</span>
+      <h3 className="wavelyne-room-needed-title">
+        {t('room.needsSamples')}{' '}
+        <span className="wavelyne-room-needed-count">{wanted.length}</span>
       </h3>
       {/*
         ⚠ **Said once, at the top, rather than per row.** A producer needs to
         know that this is a licence boundary and not a failure — otherwise the
         obvious reading is that the transfer went wrong.
       */}
-      <p className="ronin-room-needed-why">{t('room.needsWhy')}</p>
-      <ul className="ronin-room-needed-list">
+      <p className="wavelyne-room-needed-why">{t('room.needsWhy')}</p>
+      <ul className="wavelyne-room-needed-list">
         {shown.map((each, at) => (
           <li
             // ⚠ The index, because a `Wanted` has no id and two host recordings
             // both called "Take 1" produce the same pack/file pair. ▶ Found by
             // review: React silently keeps one of a duplicate key's rows.
             key={`${at}:${each.pack ?? ''}/${each.file}`}
-            className="ronin-room-needed-row"
+            className="wavelyne-room-needed-row"
             data-state={each.nearby === null ? 'absent' : 'different'}
           >
-            <span className="ronin-room-needed-file">{each.file}</span>
+            <span className="wavelyne-room-needed-file">{each.file}</span>
             {each.pack === null ? null : (
-              <span className="ronin-room-needed-pack">{each.pack}</span>
+              <span className="wavelyne-room-needed-pack">{each.pack}</span>
             )}
             {/*
               ⛔ **A near miss is worth its own sentence.** A file of that name
               IS here and its audio is not the same — a different release, or a
-              different bit depth. ⚠ Ronin does not substitute it, because that
+              different bit depth. ⚠ Wavelyne does not substitute it, because that
               would change the record without saying so; but a producer who is
               not told it exists will hunt for a file they already have.
             */}
             {each.nearby === null ? null : (
-              <span className="ronin-room-needed-near" title={each.nearby}>
+              <span className="wavelyne-room-needed-near" title={each.nearby}>
                 {t('room.needsDifferent')}
               </span>
             )}
           </li>
         ))}
       </ul>
-      {more > 0 ? <p className="ronin-room-needed-more">{t('room.needsMore', { more })}</p> : null}
+      {more > 0 ? (
+        <p className="wavelyne-room-needed-more">{t('room.needsMore', { more })}</p>
+      ) : null}
     </section>
   );
 }

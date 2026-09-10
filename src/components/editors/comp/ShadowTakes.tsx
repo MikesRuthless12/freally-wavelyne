@@ -1,7 +1,7 @@
 /**
  * ⛔ **Shadow Takes** — TASK-060, FR-019.
  *
- * ⛔ **RONIN NEVER THROWS A TAKE AWAY.** F-13: *"Never prune automatically, by
+ * ⛔ **WAVELYNE NEVER THROWS A TAKE AWAY.** F-13: *"Never prune automatically, by
  * age, by count or by size. Never lose shadows on save/reload, on flatten, or on
  * export. Never hide the storage cost."* Comping does not delete, re-recording
  * does not delete, saving does not delete. The only way a take is ever lost is
@@ -53,10 +53,10 @@ export function ShadowTakes() {
   if (shadows === null) return null;
 
   return (
-    <div className="ronin-shadows" data-testid="shadow-takes">
+    <div className="wavelyne-shadows" data-testid="shadow-takes">
       <button
         type="button"
-        className="ronin-shadows-head"
+        className="wavelyne-shadows-head"
         aria-expanded={open}
         data-testid="shadow-toggle"
         onClick={() => {
@@ -69,17 +69,21 @@ export function ShadowTakes() {
         <span data-testid="shadow-count">
           {t('editor.shadowTakes', { count: shadows.takes.length })}
         </span>
-        <span className="ronin-shadows-size" data-testid="shadow-size">
+        <span className="wavelyne-shadows-size" data-testid="shadow-size">
           {t('editor.shadowSize', { megabytes: megabytes(shadows.bytes) })}
         </span>
       </button>
 
       {open && (
-        <ul className="ronin-shadows-list" data-testid="shadow-list">
+        <ul className="wavelyne-shadows-list" data-testid="shadow-list">
           {shadows.takes.map((take) => (
-            <li key={take.clip} className="ronin-shadows-take" data-testid={`shadow-${take.clip}`}>
-              <span className="ronin-shadows-name">{take.name}</span>
-              <span className="ronin-shadows-lane">
+            <li
+              key={take.clip}
+              className="wavelyne-shadows-take"
+              data-testid={`shadow-${take.clip}`}
+            >
+              <span className="wavelyne-shadows-name">{take.name}</span>
+              <span className="wavelyne-shadows-lane">
                 {t('editor.takeLane', { lane: take.lane + 1 })}
               </span>
 
@@ -88,7 +92,7 @@ export function ShadowTakes() {
                   undo — over exactly the take's own span. */}
               <button
                 type="button"
-                className="ronin-roll-button"
+                className="wavelyne-roll-button"
                 data-testid={`shadow-choose-${take.clip}`}
                 onClick={() => {
                   void arrangementEdit({
@@ -106,12 +110,12 @@ export function ShadowTakes() {
               {/* ⛔ **The ONLY way a take is ever lost, and it confirms.** */}
               {confirming === take.clip ? (
                 <>
-                  <span className="ronin-shadows-warn" role="status">
+                  <span className="wavelyne-shadows-warn" role="status">
                     {t('editor.deleteTakeConfirm')}
                   </span>
                   <button
                     type="button"
-                    className="ronin-roll-button"
+                    className="wavelyne-roll-button"
                     data-testid={`shadow-delete-yes-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
@@ -122,7 +126,7 @@ export function ShadowTakes() {
                   </button>
                   <button
                     type="button"
-                    className="ronin-roll-button"
+                    className="wavelyne-roll-button"
                     data-testid={`shadow-delete-no-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
@@ -134,7 +138,7 @@ export function ShadowTakes() {
               ) : (
                 <button
                   type="button"
-                  className="ronin-roll-button"
+                  className="wavelyne-roll-button"
                   data-testid={`shadow-delete-${take.clip}`}
                   onClick={() => {
                     setConfirming(take.clip);

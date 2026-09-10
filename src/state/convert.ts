@@ -157,7 +157,7 @@ export function dismiss(): void {
  *
  * `onto` is a MIDI track to put it on, or `undefined` for **a new track of its
  * own** — which arrives inside the same gesture, so the whole conversion is one
- * press of undo. See `ronin_project::convert::Beside`.
+ * press of undo. See `wavelyne_project::convert::Beside`.
  */
 export async function clipToMidi(clip: string, onto?: string): Promise<void> {
   await run('clip_to_midi', 'reading', clip, onto);

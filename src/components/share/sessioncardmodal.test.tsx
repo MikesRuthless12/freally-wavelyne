@@ -125,10 +125,10 @@ describe('the session card is a modal, and behaves like one', () => {
     openWithFacts();
     render(<SessionCard />);
 
-    // ⛔ `.ronin-modal` alone is `height: min(620px, 100%)` — right for Settings,
+    // ⛔ `.wavelyne-modal` alone is `height: min(620px, 100%)` — right for Settings,
     // which fills it, and a third of dead white space around this card.
     const dialog = screen.getByRole('dialog');
-    expect(dialog.className).toContain('ronin-modal-card');
+    expect(dialog.className).toContain('wavelyne-modal-card');
   });
 });
 

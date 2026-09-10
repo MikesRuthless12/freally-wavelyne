@@ -2,7 +2,7 @@
  * Turning the peaks `preview_shape` returns into something drawable.
  *
  * ⚠ **Ported from Freally MIDI Master's `Explorer/waveform.ts`**, deliberately
- * unchanged in its arithmetic: the owner asked for Ronin's browser to be like
+ * unchanged in its arithmetic: the owner asked for Wavelyne's browser to be like
  * FMM's, and two implementations of one drawing is how two products that are
  * supposed to look alike stop looking alike.
  *

@@ -7,7 +7,7 @@
 //!
 //! ▶ **A fork would not fail anything.** It compiles, its own tests pass, and
 //! the only symptom is that a sound saved in `Freally MIDI Master` opens on a
-//! different patch in Ronin — which nobody notices until somebody compares, and
+//! different patch in Wavelyne — which nobody notices until somebody compares, and
 //! by then the two copies have diverged in a dozen places. So the gate is here,
 //! beside the code, rather than in somebody's memory.
 //!
@@ -34,7 +34,7 @@ use std::path::{Path, PathBuf};
 
 // ⚠ An integration test binary links the whole crate's dependency list. This
 // one drives the *files* rather than the API, so every one of them is a `_`.
-use ronin_factory as _;
+use wavelyne_factory as _;
 use serde as _;
 use synth as _;
 
@@ -261,7 +261,7 @@ fn the_import_is_the_shape_it_was_imported_as() {
 
     // ⚠ **Nothing under `src/` beyond the import, the derivation and the two
     // files this crate authors.** A new module here is a catalogue being
-    // written in Ronin, which is the fork this crate exists to prevent.
+    // written in Wavelyne, which is the fork this crate exists to prevent.
     let mut present: Vec<String> = fs::read_dir(ours())
         .expect("cannot list src")
         .flatten()

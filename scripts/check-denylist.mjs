@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * The charter gate: **no AI, no telemetry, and no HTTP client outside
- * `ronin-link`.**
+ * `wavelyne-link`.**
  *
- * ⛔ Charter rules 2 and 3 are the two claims Ronin will be judged on, and they
+ * ⛔ Charter rules 2 and 3 are the two claims Wavelyne will be judged on, and they
  * are the two a README cannot defend. "It contains no AI" and "it does not
  * phone home" are properties of the dependency graph, and this script is what
  * makes them properties rather than promises.
@@ -12,12 +12,12 @@
  *   1. any ML or inference runtime, in either lockfile;
  *   2. any model file extension anywhere in the tree;
  *   3. any analytics, telemetry or crash-reporting SDK;
- *   4. any HTTP client reachable from a Ronin crate other than `ronin-link`.
+ *   4. any HTTP client reachable from a Wavelyne crate other than `wavelyne-link`.
  *
  * ⚠ (4) is a graph question, not a name question. It cuts the allowlisted
  * carriers out of the dependency graph and then asks what is still reachable —
  * so `reqwest`, which Tauri links for its own asset protocol, does not read as
- * Ronin making an HTTP request, while `reqwest` added to `ronin-audio` does.
+ * Wavelyne making an HTTP request, while `reqwest` added to `wavelyne-audio` does.
  *
  * ⛔ Every allowlist entry carries a reason, and a second pass fails when an
  * entry outlives the dependency it excuses. An allowlist nobody prunes stops
@@ -156,7 +156,7 @@ const MODEL_FILE_EXTENSIONS = [
 ];
 
 /** The one crate permitted to reach the network. */
-const NETWORK_CRATE = 'ronin-link';
+const NETWORK_CRATE = 'wavelyne-link';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The allowlist
@@ -168,7 +168,7 @@ const NETWORK_CRATE = 'ronin-link';
  *
  * `carrier` entries are different in kind from the rest: they do not say "this
  * dependency is fine", they say "reaching **this named package** through that
- * one is not Ronin's doing".
+ * one is not Wavelyne's doing".
  *
  * ⛔ **The carrier cuts ONE EDGE, not the whole subtree.** Removing the carrier
  * node entirely was the first attempt and it is a hole: everything Tauri
@@ -184,7 +184,7 @@ const ALLOWLIST = [
     category: 'http-client',
     carrier: 'tauri',
     reason:
-      'Tauri 2 links reqwest into every app for its own asset protocol and updater machinery — it is not optional and it is not reachable from any Ronin crate. ⛔ Ronin enables no HTTP plugin and no updater endpoint before v1.0.0b, and the packet-capture row in Live-To-Do.md is what proves the socket stays shut. If this ever appears outside the `tauri` subtree, that is the real finding.',
+      'Tauri 2 links reqwest into every app for its own asset protocol and updater machinery — it is not optional and it is not reachable from any Wavelyne crate. ⛔ Wavelyne enables no HTTP plugin and no updater endpoint before v1.0.0b, and the packet-capture row in Live-To-Do.md is what proves the socket stays shut. If this ever appears outside the `tauri` subtree, that is the real finding.',
   },
   {
     name: 'hyper',
@@ -366,7 +366,7 @@ for (const entry of ALLOWLIST) {
 const CATEGORY_TITLES = {
   ai: '⛔ CHARTER RULE 2 — no AI, none',
   telemetry: '⛔ CHARTER RULE 3 — nothing phones home',
-  network: '⛔ CHARTER RULE 3 — no HTTP client outside ronin-link',
+  network: '⛔ CHARTER RULE 3 — no HTTP client outside wavelyne-link',
   'stale-allowlist': '⛔ THE ALLOWLIST HAS AN ENTRY THAT OUTLIVED ITS REASON',
 };
 

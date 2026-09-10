@@ -31,7 +31,7 @@ import { PluginsSection } from './PluginsSection';
 /**
  * ⛔ **What `browser_place` answers**, set per test.
  *
- * ⚠ Ronin's own devices reach the browser through this now, not through the
+ * ⚠ Wavelyne's own devices reach the browser through this now, not through the
  * scan index — they have their own places. A test about finding `Vise` by the
  * word *compressor* has to go where that list is.
  */
@@ -58,13 +58,13 @@ const { callBackend, hasBackend, theDefaultBackend } = vi.hoisted(() => {
     // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
     // row to click and every test below selects nothing — which is the shape a
     // gate takes when it silently stops checking. The four places are what
-    // `ronin_app::preview::home` answers.
+    // `wavelyne_app::preview::home` answers.
     if (command === 'preview_browse') {
       return Promise.resolve(folderListing);
     }
     if (command === 'browser_place') {
       // ⚠ The real `browser_place` branches on the place too — `plugin_rows`
-      // for *Plugins*, `devices_in` for Ronin's own.
+      // for *Plugins*, `devices_in` for Wavelyne's own.
       return Promise.resolve(_args?.['place'] === 'plugins' ? scannedRows : placeRows);
     }
     if (command === 'browser_home') {
@@ -119,7 +119,7 @@ function state(extra: Partial<PluginsState> = {}): PluginsState {
 
 function show(value: PluginsState): void {
   usePlugins.setState({ state: value, loaded: true, problem: undefined });
-  // ⚠ **And the browser's answer with it.** `ronin_app::preview::plugin_rows`
+  // ⚠ **And the browser's answer with it.** `wavelyne_app::preview::plugin_rows`
   // is what this mirrors: the stock format is dropped, and the row carries the
   // uid the host loads by.
   scannedRows = value.index.plugins
@@ -282,7 +282,7 @@ describe('the plugins tab', () => {
     render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-midiEffects'));
     expect(await screen.findByTestId('browser-wrong-lane')).toBeInTheDocument();
-    // ⛔ **And the device is still listed.** Hiding Ronin's own is the thing the
+    // ⛔ **And the device is still listed.** Hiding Wavelyne's own is the thing the
     // owner ruled out; the notice is the whole of the change.
     expect(await screen.findByTestId('browser-devices')).toHaveTextContent('Arpeggiator');
   });
@@ -392,7 +392,7 @@ describe('the plugins tab', () => {
    * ⚠ **The rule itself is NOT re-implemented here.** This overrides the
    * backend's answer with a value that is deliberately unlike the descriptor's,
    * so the only way to pass is to render what the backend said. The rule has
-   * five gates of its own in `ronin-project`.
+   * five gates of its own in `wavelyne-project`.
    */
   it('⛔ draws the name the backend sent, not the raw descriptor name', async () => {
     show(
@@ -587,13 +587,13 @@ describe('the plugins tab', () => {
     expect(screen.queryByTestId('plugin-b')).toBeNull();
   });
 
-  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", async () => {
+  it("⛔ finds one of Wavelyne's own by what it IS, not only by what it is called", async () => {
     // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
     // only thing making an evocative name usable, and shipping the names
     // without it makes the whole set worse than generic ones."* `Vise` is a
     // compressor and nothing about the word says so.
     //
-    // ⚠ **Asked of a PLACE, not of the plugin list.** Ronin's own devices reach
+    // ⚠ **Asked of a PLACE, not of the plugin list.** Wavelyne's own devices reach
     // the browser through `browser_place` now — the scan index carries them for
     // the rack's sake, but the browser draws them from the roster, under
     // *Audio Effects*. The rule is the same; the list moved.
@@ -621,17 +621,17 @@ describe('the plugins tab', () => {
     expect(screen.queryByTestId('browser-device-chamber')).toBeNull();
   });
 
-  it("⛔ keeps Ronin's own OUT of Plugins, and labels a real one by its format", async () => {
+  it("⛔ keeps Wavelyne's own OUT of Plugins, and labels a real one by its format", async () => {
     // ⛔⛔ **TWO RULES, AND THE SECOND IS WHY THE FIRST MATTERS.**
     //
     // ▶ *Plugins* means somebody else's plugins — Ableton draws the same line.
-    // The scan index carries Ronin's own seventy-five as well, because that is
+    // The scan index carries Wavelyne's own seventy-five as well, because that is
     // what made the roster reachable at all; leaving them in this list would
     // show every one of them twice and make *Plugins* the only place anybody
     // needed.
     //
     // ⚠ **And the format is drawn from a record, not a ternary.** A two-branch
-    // expression over a three-variant type labelled all seventy-five of Ronin's
+    // expression over a three-variant type labelled all seventy-five of Wavelyne's
     // own "CLAP" the moment they reached a list — the defect this test was
     // written for, kept here on the format that still appears.
     show(
@@ -640,7 +640,7 @@ describe('the plugins tab', () => {
           plugins: [
             {
               descriptor: {
-                identity: { uid: 'vise', name: 'Vise', vendor: 'Ronin', version: '0.1.0' },
+                identity: { uid: 'vise', name: 'Vise', vendor: 'Wavelyne', version: '0.1.0' },
                 format: 'stock' as const,
                 path: '',
                 domain: 'audio' as const,
@@ -671,7 +671,7 @@ describe('the plugins tab', () => {
     expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
     expect(
       screen.queryByTestId('plugin-vise'),
-      "Ronin's own device is listed under Plugins, where it would appear twice",
+      "Wavelyne's own device is listed under Plugins, where it would appear twice",
     ).toBeNull();
   });
 

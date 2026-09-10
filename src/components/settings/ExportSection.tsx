@@ -1,13 +1,13 @@
 /**
  * Settings → Export — TASK-097A.
  *
- * ⛔ **`ronin_audio::export` builds the encoder; this is where a producer
+ * ⛔ **`wavelyne_audio::export` builds the encoder; this is where a producer
  * chooses what it does.** The section holds the **defaults** a bounce starts
  * from; the export dialog can override any of them for one bounce.
  *
  * ⛔⛔ **EVERY LIST HERE COMES FROM RUST, AND NONE IS TYPED TWICE.**
  * ▶ TASK-097A: the rates are *"the same list
- * `ronin-audio::device::PREFERRED_RATES` already names, from that one place
+ * `wavelyne-audio::device::PREFERRED_RATES` already names, from that one place
  * rather than typed a second time here."* ⚠ A picker with its own copy will
  * offer a rate the engine refuses — and the failure arrives at the *end of a
  * bounce* rather than in the menu.
@@ -55,14 +55,14 @@ export function ExportSection() {
   const ditherApplies = (chosen?.lossless ?? true) && settings.depth !== 32;
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
       {/* ── Format ─────────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-format">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-format">
             {t('export.format')}
           </label>
-          <span className="ronin-field-description">{t('export.formatDescription')}</span>
+          <span className="wavelyne-field-description">{t('export.formatDescription')}</span>
         </span>
         <select
           id="export-format"
@@ -89,9 +89,9 @@ export function ExportSection() {
       </div>
 
       {/* ── Sample rate ────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-rate">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-rate">
             {t('export.sampleRate')}
           </label>
         </span>
@@ -113,15 +113,15 @@ export function ExportSection() {
       </div>
 
       {/* ── Bit depth ──────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-depth">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-depth">
             {t('export.depth')}
           </label>
           {chosen !== undefined && !chosen.lossless ? (
             /* ⚠ **A lossy format has no bit depth**, and saying so is better
                than a control that silently does nothing. */
-            <span className="ronin-field-description" data-testid="export-depth-note">
+            <span className="wavelyne-field-description" data-testid="export-depth-note">
               {t('export.depthLossy')}
             </span>
           ) : null}
@@ -144,12 +144,12 @@ export function ExportSection() {
       </div>
 
       {/* ── Dither ─────────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-dither">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-dither">
             {t('export.dither')}
           </label>
-          <span className="ronin-field-description" data-testid="export-dither-note">
+          <span className="wavelyne-field-description" data-testid="export-dither-note">
             {t('export.ditherDescription')}
           </span>
         </span>
@@ -166,10 +166,10 @@ export function ExportSection() {
       </div>
 
       {/* ── What to write ──────────────────────────────────────────── */}
-      <fieldset className="ronin-field-row" data-testid="export-writes">
-        <legend className="ronin-field-label">{t('export.writes')}</legend>
+      <fieldset className="wavelyne-field-row" data-testid="export-writes">
+        <legend className="wavelyne-field-label">{t('export.writes')}</legend>
         {(['master', 'stems', 'midi'] as const).map((what) => (
-          <label key={what} className="ronin-field-inline">
+          <label key={what} className="wavelyne-field-inline">
             <input
               type="checkbox"
               data-testid={`export-write-${what}`}
@@ -184,19 +184,23 @@ export function ExportSection() {
         {/* ⛔ **A bounce that writes nothing is a button that runs and produces
             nothing.** Said before it starts rather than after. */}
         {!settings.writes.master && !settings.writes.stems && !settings.writes.midi ? (
-          <span className="ronin-field-warning" role="alert" data-testid="export-writes-nothing">
+          <span
+            className="wavelyne-field-warning"
+            role="alert"
+            data-testid="export-writes-nothing"
+          >
             {t('export.writesNothing')}
           </span>
         ) : null}
       </fieldset>
 
       {/* ── Stem naming ────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-pattern">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-pattern">
             {t('export.stemPattern')}
           </label>
-          <span className="ronin-field-description">{t('export.stemPatternHint')}</span>
+          <span className="wavelyne-field-description">{t('export.stemPatternHint')}</span>
         </span>
         <input
           id="export-pattern"
@@ -210,14 +214,14 @@ export function ExportSection() {
       </div>
 
       {/* ── Folder ─────────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-folder">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-folder">
             {t('export.folder')}
           </label>
           {/* ⚠ Empty means *ask each time*, which is the honest default: this
               product has no opinion about where somebody's bounces live. */}
-          <span className="ronin-field-description">{t('export.folderDescription')}</span>
+          <span className="wavelyne-field-description">{t('export.folderDescription')}</span>
         </span>
         <input
           id="export-folder"
@@ -232,9 +236,9 @@ export function ExportSection() {
       </div>
 
       {/* ── Normalise ──────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-normalise">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-normalise">
             {t('export.normalise')}
           </label>
         </span>
@@ -250,15 +254,15 @@ export function ExportSection() {
       </div>
 
       {/* ── Tail ───────────────────────────────────────────────────── */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="export-tail">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="export-tail">
             {t('export.tail')}
           </label>
           {/* ⛔ **The setting whose absence truncates every bounce.** A reverb
               over the last chord is part of the music; a bounce that stops at
               the final note cuts it dead, and it reads as a broken file. */}
-          <span className="ronin-field-description">{t('export.tailDescription')}</span>
+          <span className="wavelyne-field-description">{t('export.tailDescription')}</span>
         </span>
         <input
           id="export-tail"

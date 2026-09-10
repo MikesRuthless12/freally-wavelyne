@@ -20,7 +20,7 @@
  * startup, so it must not pull React in behind it.
  *
  * ⚠ **Seconds and bars are one mechanism.** The mode and the amount travel to
- * the engine as one choice — `ronin_audio::transport::CountIn` — and
+ * the engine as one choice — `wavelyne_audio::transport::CountIn` — and
  * `Transport::record` turns it into a distance at the moment Record is pressed,
  * which is the only moment the tempo and the position are both known. Two
  * mechanisms would be two answers to "how long is the count-in".

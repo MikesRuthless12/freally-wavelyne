@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Draws Ronin's application mark and writes `images/icon-source.png` (1024²).
+ * Draws Wavelyne's application mark and writes `images/icon-source.png` (1024²).
  *
- * ⛔ **The splash artwork is not the icon.** `images/FreallyRoninSplashScreenLogo.png`
+ * ⛔ **The splash artwork is not the icon.** `images/FreallyWavelyneSplashScreenLogo.png`
  * is a full-body figure at 1024×1536; cropped to a square and shrunk to the
  * 16 px a taskbar actually renders, it is mud. The mark is what survives that
  * shrink: the product's own line — *a dark studio with one blade of light in

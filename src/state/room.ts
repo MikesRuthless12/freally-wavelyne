@@ -10,7 +10,7 @@
  *
  * | `lib/room/peer.ts` | `RTCPeerConnection`, ICE gathering, the codes |
  * | `lib/room/relay.ts` | ⛔ the mesh — who offers to whom, and when |
- * | `crates/ronin-link/src/relay.rs` | ⛔⛔ the routing rules and every parser |
+ * | `crates/wavelyne-link/src/relay.rs` | ⛔⛔ the routing rules and every parser |
  * | **this file** | the store a panel draws, and the connections nobody else owns |
  *
  * ## ⛔⛔ ONE CODE PER JOINER, AND THAT IS A DEVIATION WORTH READING
@@ -746,7 +746,7 @@ function begin(): Session {
 
     /**
      * ⛔⛔ **A PROJECT ARRIVED.** It goes through `manifest::read` in Rust — the
-     * same reader a downloaded `.ronin` goes through — and a refusal comes back
+     * same reader a downloaded `.wavelyne` goes through — and a refusal comes back
      * as a sentence, which the room counts as a strike.
      */
     onProject: async (_from, snapshot) => {
@@ -944,7 +944,7 @@ export async function makeRoomCode(): Promise<void> {
     contacted: contactedIn(made.half.sdp, ice()),
   });
   // ⚠ **Asked, not parsed here.** Whether a relay candidate came back is a
-  // question about candidate lines, and `ronin_link::diagnose` is the one thing
+  // question about candidate lines, and `wavelyne_link::diagnose` is the one thing
   // that reads those — see the note where `relayedIn` used to be.
   noteWhetherRelayed(made.half.sdp);
 }

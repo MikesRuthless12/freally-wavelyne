@@ -199,15 +199,15 @@ export function AudioClipEditor() {
   };
 
   return (
-    <div className="ronin-editor" data-testid="audio-editor">
-      <div data-fluid-row className="ronin-roll-tools">
-        <span className="ronin-roll-name" data-testid="audio-editor-name">
+    <div className="wavelyne-editor" data-testid="audio-editor">
+      <div data-fluid-row className="wavelyne-roll-tools">
+        <span className="wavelyne-roll-name" data-testid="audio-editor-name">
           {view.name}
         </span>
 
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={view.reversed}
           data-testid="audio-reverse"
           title={t('editor.reverse')}
@@ -220,7 +220,7 @@ export function AudioClipEditor() {
 
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={view.normalized}
           data-testid="audio-normalize"
           title={t('editor.normalize')}
@@ -238,7 +238,7 @@ export function AudioClipEditor() {
             takes them off again. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={transients !== undefined}
           disabled={scanning}
           data-testid="audio-transients"
@@ -257,7 +257,7 @@ export function AudioClipEditor() {
             TASK-063A's neighbourhood, carried from TASK-055A. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={view.looping}
           data-testid="audio-loop"
           title={t('editor.repeat')}
@@ -273,7 +273,7 @@ export function AudioClipEditor() {
             constant it was handed — see `Clip::dc_offset`. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={view.dcOffset !== 0}
           data-testid="audio-remove-dc"
           title={t('editor.removeDc')}
@@ -289,7 +289,7 @@ export function AudioClipEditor() {
             of nothing is a press that changes no sound. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           disabled={selection === undefined}
           data-testid="audio-silence"
           title={t('editor.silence')}
@@ -302,7 +302,7 @@ export function AudioClipEditor() {
 
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="audio-clear-envelope"
           title={t('editor.clearEnvelope')}
           onClick={() => {
@@ -312,18 +312,18 @@ export function AudioClipEditor() {
           {t('editor.clearEnvelope')}
         </button>
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {/* ⛔ **A rate change is SAID, not hidden.** It used to be a warning,
           because a 44.1 kHz file in a 48 kHz session played sharp; the
-          conversion is built now — see `ronin_explorer::resample` — so this is
+          conversion is built now — see `wavelyne_explorer::resample` — so this is
           a statement of fact rather than a problem. ⚠ It stays because a
           resampled file is not a native one, and a producer chasing the last
           half-decibel of a master is entitled to know which of their sources
           are being converted. */}
       {view.sourceRate !== view.sessionRate && view.sessionRate > 0 && (
-        <p className="ronin-editor-problem" role="status" data-testid="audio-rate-warning">
+        <p className="wavelyne-editor-problem" role="status" data-testid="audio-rate-warning">
           {t('editor.rateMismatch', {
             source: view.sourceRate,
             session: view.sessionRate,
@@ -332,7 +332,7 @@ export function AudioClipEditor() {
       )}
 
       {problem !== undefined && (
-        <p className="ronin-editor-problem" role="status" data-testid="audio-editor-problem">
+        <p className="wavelyne-editor-problem" role="status" data-testid="audio-editor-problem">
           {problem}
           <button type="button" onClick={dismissEditorProblem}>
             {t('project.dismiss')}
@@ -342,7 +342,7 @@ export function AudioClipEditor() {
 
       <div
         ref={box}
-        className="ronin-roll-canvas"
+        className="wavelyne-roll-canvas"
         data-testid="audio-editor-canvas"
         role="application"
         aria-label={t('editor.waveform', { name: view.name })}
@@ -441,7 +441,7 @@ export function AudioClipEditor() {
           pending.current = new Map();
         }}
       >
-        <canvas ref={canvas} className="ronin-roll-surface" />
+        <canvas ref={canvas} className="wavelyne-roll-surface" />
       </div>
     </div>
   );

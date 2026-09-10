@@ -9,7 +9,7 @@ import type { Verdict } from "./Verdict";
  * them own that are the same"*. This is that symbol's row.
  *
  * ⛔ **It marks and never moves.** A match is not a licence to transfer — see
- * `ronin_explorer::pack` for the three reasons, which the owner accepted the
+ * `wavelyne_explorer::pack` for the three reasons, which the owner accepted the
  * same day.
  */
 export type PackBadge = { 

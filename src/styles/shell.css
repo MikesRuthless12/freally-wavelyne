@@ -1,8 +1,8 @@
 /*
  * The shell's own classes — the handful of things a utility cannot say.
  *
- * ⛔ Everything here is namespaced `ronin-`, and `classes.defined.test.ts`
- * enforces that in both directions: a `ronin-` class used but not declared is
+ * ⛔ Everything here is namespaced `wavelyne-`, and `classes.defined.test.ts`
+ * enforces that in both directions: a `wavelyne-` class used but not declared is
  * an orphan, and one declared but not used is dead CSS. The namespace is what
  * makes both checks possible at all — without it there is no way to tell a
  * typo'd Tailwind utility (silent, no styles) from one of ours.
@@ -15,11 +15,11 @@
  * The titlebar's drag region.
  *
  * ⚠ The dragging itself is a Tauri command, not CSS — `data-tauri-drag-region`
- * is a core permission Ronin does not grant, and `-webkit-app-region` is
+ * is a core permission Wavelyne does not grant, and `-webkit-app-region` is
  * Electron's, not the webview's. What is left for CSS is the two things that
  * make a bar *feel* like chrome rather than like a paragraph.
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-drag-region {
+.wavelyne-drag-region {
   /* ⛔ A drag that selects the wordmark on the way past leaves the text
    * highlighted and the window where it was. */
   user-select: none;
@@ -35,7 +35,7 @@
  * inset from the edge cannot be hit that way at all (Fitts's law is the whole
  * reason the OS draws them flush).
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-window-button {
+.wavelyne-window-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -49,7 +49,7 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-window-button:hover {
+.wavelyne-window-button:hover {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -57,7 +57,7 @@
 /* ⛔ The one filled hover in the shell. It is also not colour-only meaning: the
  * glyph is an ✕ whether or not the fill is there, and the button carries an
  * `aria-label`. */
-.ronin-window-button[data-danger='true']:hover {
+.wavelyne-window-button[data-danger='true']:hover {
   background: var(--color-error);
   color: var(--color-bg);
 }
@@ -67,7 +67,7 @@
  * window's edge, where the top and trailing halves of it are clipped away — so
  * the one control that most needs a visible focus state would show three
  * quarters of one. */
-.ronin-window-button:focus-visible {
+.wavelyne-window-button:focus-visible {
   outline-offset: calc(-1 * var(--space-1));
 }
 
@@ -83,13 +83,13 @@
  * is § F-35's fluid distribution: the buttons share the leftover width instead
  * of leaving it in a gutter at the end.
  * ───────────────────────────────────────────────────────────────────── */
-.ronin-panel-row {
+.wavelyne-panel-row {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.ronin-panel-button {
+.wavelyne-panel-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -113,14 +113,14 @@
 }
 
 /* HOVER — the glyph steps to full text colour and the surface appears. */
-.ronin-panel-button:hover {
+.wavelyne-panel-button:hover {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
 /* ON — lit. Glyph in the brand colour, a raised surface, an inset ring, and
  * the glow at 40 %. Four signals, only one of which is hue. */
-.ronin-panel-button[aria-pressed='true'] {
+.wavelyne-panel-button[aria-pressed='true'] {
   background: var(--color-surface-2);
   border-color: var(--color-primary);
   box-shadow: var(--glow-primary);
@@ -129,7 +129,7 @@
 
 /* DISABLED — § F-34 says the tooltip must say *why*, which is the component's
  * job; this is only the appearance. */
-.ronin-panel-button:disabled {
+.wavelyne-panel-button:disabled {
   opacity: 0.4;
 }
 
@@ -147,7 +147,7 @@
  * the case the locale sweep is pointed at. The `flex-1` spacer beside it cannot
  * help: there is nothing left for it to give up.
  * ──────────────────────────────────────────────────────────────────────── */
-.ronin-identity {
+.wavelyne-identity {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -158,7 +158,7 @@
  * the brightest thing on the bar; the tagline beside it is the secondary tier,
  * and the difference between them is what makes the pair read as one line with
  * an emphasis rather than as two labels. */
-.ronin-app-name {
+.wavelyne-app-name {
   flex: none;
   color: var(--color-text);
   font-family: var(--font-display);
@@ -176,7 +176,7 @@
  * ⛔ `flex: 0 1 auto` with `min-width: 0` — the one child allowed to give up
  * space. Everything else on the titlebar has a job that needs its width.
  */
-.ronin-tagline {
+.wavelyne-tagline {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -186,7 +186,7 @@
   text-overflow: ellipsis;
 }
 
-.ronin-tagline::before {
+.wavelyne-tagline::before {
   content: '·';
   margin-inline-end: var(--space-2);
   color: var(--color-text-3);
@@ -196,7 +196,7 @@
  * THE STATUS BAR — one thin strip, edge to edge, across the bottom.
  *
  * ⛔ **It spans the whole window and it is the last thing in the column.** It
- * sits outside `.ronin-frame`, so the frame's `flex: 1` takes every pixel above
+ * sits outside `.wavelyne-frame`, so the frame's `flex: 1` takes every pixel above
  * it and this takes a fixed `--statusbar-height` below — which is what makes it
  * a *chrome* strip rather than a panel. A status bar inside the frame would be
  * squeezed by a splitter drag, and a status bar that stopped short of either
@@ -207,7 +207,7 @@
  * the strip and shove the arrangement upward — the layout must not depend on
  * which control the pointer happens to be over.
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-statusbar {
+.wavelyne-statusbar {
   display: flex;
   flex: none;
   align-items: center;
@@ -235,7 +235,7 @@
  * strip pushes the window wider — which the locale sweep finds as a horizontal
  * scrollbar in German at 1280 px rather than as a truncated sentence.
  */
-.ronin-status-line {
+.wavelyne-status-line {
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -253,7 +253,7 @@
  * these is what gives up space when the window narrows; a device name that
  * pushed the layout would make the whole strip reflow as the device changed.
  */
-.ronin-status-engine {
+.wavelyne-status-engine {
   display: flex;
   flex: none;
   align-items: center;
@@ -267,7 +267,7 @@
 /* ⛔ Monospace for anything that counts. A proportional face changes width as
  * the digits change and the whole line shuffles sideways — the same reason the
  * preview player's time readout is specified as mono. */
-.ronin-status-number {
+.wavelyne-status-number {
   color: var(--color-text-3);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -275,14 +275,14 @@
 
 /* ⚠ A non-zero xrun count is the warning tone AND it is still a number, so it
  * is not colour-only meaning: the count itself is the information. */
-.ronin-status-number[data-hot='true'] {
+.wavelyne-status-number[data-hot='true'] {
   color: var(--color-warning);
 }
 
 /* ⛔ § F-35's floor still applies to a control in a 22 px strip: the button
  * overhangs the strip rather than shrinking below a hittable size, exactly as
  * the panel buttons do in a 32 px titlebar. */
-.ronin-status-resume {
+.wavelyne-status-resume {
   min-height: var(--hit-target-min);
   padding-inline: var(--space-2);
   border: 1px solid var(--color-warning);
@@ -292,6 +292,6 @@
   font-size: var(--text-micro);
 }
 
-.ronin-status-resume:hover {
+.wavelyne-status-resume:hover {
   background: var(--color-surface-2);
 }

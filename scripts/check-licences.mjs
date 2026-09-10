@@ -79,7 +79,8 @@ const NPM_ONLY = {
   'Python-2.0': 'The PSF licence. Permissive, and reached only through build tooling.',
   Unlicense: 'A public-domain dedication. Permissive in every direction.',
   WTFPL: 'A public-domain dedication with a rude name. Permissive.',
-  'LicenseRef-AllRightsReserved': "Ronin's own crates and the front-end package. Not third party.",
+  'LicenseRef-AllRightsReserved':
+    "Wavelyne's own crates and the front-end package. Not third party.",
 };
 
 const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
@@ -89,13 +90,13 @@ const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
  * licence expression, so `GPL-3.0-or-later` and `(MIT OR GPL-2.0)` both trip.
  */
 const DENIED_PREFIXES = [
-  ['GPL-', 'strong copyleft — Ronin is proprietary and All Rights Reserved'],
+  ['GPL-', 'strong copyleft — Wavelyne is proprietary and All Rights Reserved'],
   ['LGPL-', 'weak copyleft with linking obligations a closed binary cannot meet'],
   ['AGPL-', 'network copyleft'],
   ['SSPL-', 'not copyleft in the usual sense, and just as unusable'],
   [
     'CC-BY-NC',
-    'non-commercial — Ronin’s users may release commercially, and a NC dependency makes that a lie',
+    'non-commercial — Wavelyne’s users may release commercially, and a NC dependency makes that a lie',
   ],
   ['CC-BY-SA', 'share-alike'],
   ['BUSL-', 'source-available with a commercial-use restriction'],
@@ -337,19 +338,19 @@ function npmDependencies() {
 const OWNER_ASSETS = [
   {
     kind: 'asset',
-    name: 'Freally Ronin splash artwork',
+    name: 'Freally Wavelyne splash artwork',
     version: '1',
     licence: 'LicenseRef-AllRightsReserved',
-    authors: ['Mike Weaver, trading as Havoc Software'],
-    url: 'images/FreallyRoninSplashScreenLogo.png',
+    authors: ['Mike Weaver'],
+    url: 'images/FreallyWavelyneSplashScreenLogo.png',
     note: 'Owner-supplied. See ATTRIBUTION.md for provenance and rights.',
   },
   {
     kind: 'asset',
-    name: 'Freally Ronin application mark',
+    name: 'Freally Wavelyne application mark',
     version: '1',
     licence: 'LicenseRef-AllRightsReserved',
-    authors: ['Mike Weaver, trading as Havoc Software'],
+    authors: ['Mike Weaver'],
     url: 'scripts/generate-icon.mjs',
     note: 'Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.',
   },
@@ -370,7 +371,7 @@ const OWNER_ASSETS = [
  * ⚠ **The version is the SDK revision the binding was generated from**, not a
  * crates.io version: `vst3 0.3.0`'s own `SDKVersionString` is `"VST 3.8.0"`,
  * which is the chain of custody `docs/legal/vst3-sdk.md` § 2 walks and pins.
- * Ronin vendors no SDK source and takes no trademark grant — see § 4 of that
+ * Wavelyne vendors no SDK source and takes no trademark grant — see § 4 of that
  * file, which is why nothing here is a logo and nothing is a product name.
  */
 const PLUGIN_SDKS = [
@@ -383,7 +384,7 @@ const PLUGIN_SDKS = [
     url: 'docs/legal/vst3-sdk.md',
     note:
       'Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT ' +
-      'licence asks for exactly that and nothing more. Ronin ships no SDK source: the interfaces ' +
+      'licence asks for exactly that and nothing more. Wavelyne ships no SDK source: the interfaces ' +
       'reach this binary through the pre-generated bindings inside the vst3 crate, revision ' +
       'v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.',
   },
@@ -525,16 +526,16 @@ const noticesMd = `# Third-party notices
 Run \`npm run check:licences\` to regenerate; \`npm run ci:local\` fails if this
 file and the dependency graph disagree.
 
-Freally Ronin incorporates the components below. **Every one of them is free of
+Freally Wavelyne incorporates the components below. **Every one of them is free of
 charge and permissively licensed** — that is a build gate (\`deny.toml\` and this
 script), not a promise. GPL and LGPL dependencies are denied outright, and a
 dependency whose licence cannot be read is a build failure rather than a
 warning.
 
 Each component remains governed by its own licence, and nothing in Freally
-Ronin's licence restricts any right you have under theirs.
+Wavelyne's licence restricts any right you have under theirs.
 
-**${shipped} components ship inside Freally Ronin.** A further ${buildOnly} are build
+**${shipped} components ship inside Freally Wavelyne.** A further ${buildOnly} are build
 tooling — marked *(build only)* below — and never reach the installed
 application. ${credits.length} in total.
 

@@ -85,7 +85,7 @@ export function ClipMenu({ target, onClose }: Props) {
   return (
     <div
       ref={box}
-      className="ronin-clip-menu"
+      className="wavelyne-clip-menu"
       role="menu"
       aria-label={t('convert.menu')}
       data-testid="clip-menu"
@@ -94,7 +94,7 @@ export function ClipMenu({ target, onClose }: Props) {
       // right ones with no scroll arithmetic to get wrong.
       //
       // ⛔⛔ **`left`/`top`, NOT `insetInlineStart`/`insetBlockStart`.** The
-      // logical properties flip with the writing direction, and Ronin sets
+      // logical properties flip with the writing direction, and Wavelyne sets
       // `dir="rtl"` for Arabic — so `insetInlineStart: 640px` resolved to
       // `right: 640px` and drew the menu on the far side of the window from the
       // pointer, off-screen entirely for a click on the right half. ⚠ A client

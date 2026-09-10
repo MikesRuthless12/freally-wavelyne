@@ -13,7 +13,7 @@
  * ## ⚠ What was left behind, and why
  *
  * FMM's `typedNote` takes a `chordRow` — its chord mode replaces the home row
- * with scale degrees (its TASK-173). ⛔ Ronin has no chord mode, and porting the
+ * with scale degrees (its TASK-173). ⛔ Wavelyne has no chord mode, and porting the
  * parameter would be a branch nothing can ever take. It arrives with the
  * feature, if the feature arrives.
  */
@@ -207,7 +207,7 @@ export function clampStart(startNote: number, octaves: number): number {
  *
  * ⚠ **Sharps, never flats.** A key is one physical thing and `C#`/`D♭` are two
  * names for it; a board that showed both would be a board a player has to read
- * twice. Every DAW picks one, and the sharp is the one Ronin's piano roll, its
+ * twice. Every DAW picks one, and the sharp is the one Wavelyne's piano roll, its
  * scale highlighting and `Freally MIDI Master`'s keyboard already use — which
  * matters more than the choice itself.
  */

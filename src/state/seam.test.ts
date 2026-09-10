@@ -201,7 +201,7 @@ describe('a mixer edit', () => {
    * ⛔ **A mixer success must not cancel the read-only offer.**
    *
    * ⚠ `useProject.problem` is not a transient refusal — *"that project was
-   * saved by a newer Ronin"* is rendered with the `problem-read-only` button
+   * saved by a newer Wavelyne"* is rendered with the `problem-read-only` button
    * beside it, and that button is the **only** route to `openReadOnly`.
    *
    * ⛔ `absorb` used to clear it, which was harmless while only project
@@ -212,7 +212,10 @@ describe('a mixer edit', () => {
    * asserted the wrong behaviour — found by the Phase Gate 4 code review.
    */
   it("⛔ leaves the project's refusal alone — it is an offer, not a complaint", async () => {
-    const offer = { message: 'that project was saved by a newer Ronin', path: '/songs/new.ronin' };
+    const offer = {
+      message: 'that project was saved by a newer Wavelyne',
+      path: '/songs/new.wavelyne',
+    };
     useProject.setState({ problem: offer });
     callBackend.mockImplementation(() => Promise.resolve(answer()));
 

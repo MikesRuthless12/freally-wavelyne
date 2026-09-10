@@ -1,5 +1,5 @@
 /**
- * ⛔ **Every keyboard shortcut in Ronin, dispatched from ONE listener.**
+ * ⛔ **Every keyboard shortcut in Wavelyne, dispatched from ONE listener.**
  *
  * ⛔ **A hook rather than the body of `App`, because there are now two windows
  * that need it** — TASK-063A, FR-008. A detached piano roll whose `Mod+U` did
@@ -76,7 +76,7 @@ function ownsSpace(target: EventTarget | null): boolean {
 }
 
 export function useShortcuts(accepted: boolean, ownsChrome = true): void {
-  // ⛔ **One dispatcher, reading the one table.** Every shortcut in Ronin
+  // ⛔ **One dispatcher, reading the one table.** Every shortcut in Wavelyne
   // arrives here and is looked up in `SHORTCUTS`; nothing else attaches a
   // `keydown` listener of its own. Two listeners that both think they own a
   // chord is how a key starts doing two things, or one thing twice.

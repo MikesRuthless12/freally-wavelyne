@@ -19,7 +19,7 @@
  *
  * ## The layout is mirrored by hand, and that is checked
  *
- * ⛔ There is no generator holding this and `crates/ronin-audio/src/meter.rs`
+ * ⛔ There is no generator holding this and `crates/wavelyne-audio/src/meter.rs`
  * together — `ts-rs` describes JSON shapes and the whole point here is that
  * this is not JSON. Instead, `meter.rs`'s `snapshot_layout_is_exactly_this`
  * builds a buffer and asserts its exact bytes, and `meterBridge.test.ts` decodes
@@ -138,14 +138,14 @@ export interface Signals {
   readonly convertPermille: number;
 }
 
-/** No drag is in flight. ⚠ Mirrors `ronin_audio::meter::drop_state`. */
+/** No drag is in flight. ⚠ Mirrors `wavelyne_audio::meter::drop_state`. */
 export const DROP_NONE = 0;
 /** A drag is over the window and has not been released. */
 export const DROP_OVER = 1;
 /** Files were released and nothing has taken them yet. */
 export const DROP_DROPPED = 2;
 
-/** Nothing is converting. ⚠ Mirrors `ronin_audio::meter::convert_state`. */
+/** Nothing is converting. ⚠ Mirrors `wavelyne_audio::meter::convert_state`. */
 export const CONVERT_NONE = 0;
 /** Reading the clip's samples off the disk. */
 export const CONVERT_READING = 1;
@@ -188,7 +188,7 @@ export interface TransportReading {
 /**
  * What the transport is doing, as the engine published it.
  *
- * ⛔ **Mirrored by hand from `ronin_audio::transport::State::code`**, which
+ * ⛔ **Mirrored by hand from `wavelyne_audio::transport::State::code`**, which
  * writes the numbers out for exactly this reason: an implicit discriminant is
  * the declaration order, and a variant added in the middle would silently make
  * this decode a record light onto a transport that is only playing.

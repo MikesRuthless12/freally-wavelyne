@@ -8,7 +8,7 @@
  *
  * ⚠ **Seconds and bars are the same mechanism.** The choice here is a mode and
  * an amount, and it reaches the engine as exactly that — see
- * `ronin_audio::transport::CountIn`. Two mechanisms would be two answers to
+ * `wavelyne_audio::transport::CountIn`. Two mechanisms would be two answers to
  * "how long is the count-in".
  *
  * ⛔ **And it is not resolved here, or anywhere on this side.** Until Phase 5
@@ -45,13 +45,13 @@ export function RecordingSection() {
   }, [chosen]);
 
   return (
-    <div className="ronin-settings-group">
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="count-in">
+    <div className="wavelyne-settings-group">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="count-in">
             {t('recording.countIn')}
           </label>
-          <span className="ronin-field-description">{t('recording.countInDescription')}</span>
+          <span className="wavelyne-field-description">{t('recording.countInDescription')}</span>
         </span>
         <select
           id="count-in"

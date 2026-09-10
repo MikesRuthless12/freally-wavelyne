@@ -40,7 +40,7 @@ import { ShortcutsSection } from './ShortcutsSection';
  * The sections, in `prd.md` § 8.8's order.
  *
  * ⚠ **Five of them have no subsystem yet and say so.** The alternative was
- * drawing controls for an audio device Ronin cannot open — a settings panel
+ * drawing controls for an audio device Wavelyne cannot open — a settings panel
  * whose knobs change nothing is worse than an empty one, because the empty one
  * is at least honest about it. Each names what has to exist first.
  */
@@ -122,18 +122,18 @@ export function Settings() {
       aria-modal="true"
       aria-label={t('settings.title')}
       data-testid="settings"
-      className="ronin-modal"
+      className="wavelyne-modal"
       onMouseDown={(event) => {
         event.stopPropagation();
       }}
       onKeyDown={onKeyDown}
     >
-      <header data-fluid-row className="ronin-modal-header">
-        <h2 className="ronin-modal-title">{t('settings.title')}</h2>
-        <span className="ronin-region-fill" aria-hidden="true" />
+      <header data-fluid-row className="wavelyne-modal-header">
+        <h2 className="wavelyne-modal-title">{t('settings.title')}</h2>
+        <span className="wavelyne-region-fill" aria-hidden="true" />
         <button
           type="button"
-          className="ronin-modal-close"
+          className="wavelyne-modal-close"
           aria-label={t('settings.close')}
           title={t('settings.close')}
           data-testid="settings-close"
@@ -143,10 +143,10 @@ export function Settings() {
         </button>
       </header>
 
-      <div className="ronin-modal-body">
+      <div className="wavelyne-modal-body">
         {/* ⚠ `tablist`, so a screen reader announces "5 of 10" rather than
                 reading ten unrelated buttons. */}
-        <nav role="tablist" aria-orientation="vertical" className="ronin-settings-nav">
+        <nav role="tablist" aria-orientation="vertical" className="wavelyne-settings-nav">
           {SECTIONS.map((entry) => (
             <button
               key={entry.id}
@@ -154,7 +154,7 @@ export function Settings() {
               role="tab"
               aria-selected={section === entry.id}
               data-testid={`settings-tab-${entry.id}`}
-              className="ronin-settings-tab"
+              className="wavelyne-settings-tab"
               onClick={() => {
                 setSection(entry.id);
               }}
@@ -168,7 +168,7 @@ export function Settings() {
           role="tabpanel"
           aria-label={t(active.labelKey)}
           data-testid={`settings-panel-${section}`}
-          className="ronin-settings-panel"
+          className="wavelyne-settings-panel"
         >
           {Panel === undefined ? <PendingSection section={t(active.labelKey)} /> : <Panel />}
         </div>
@@ -182,10 +182,10 @@ export function Settings() {
   //
   // ⚠ A click on the ground closes it, which is what every user tries first.
   // The dialog stops the event, so a click inside does not.
-  if (cut.className === 'ronin-fade') {
+  if (cut.className === 'wavelyne-fade') {
     return (
       <div
-        className="ronin-modal-scrim ronin-fade"
+        className="wavelyne-modal-scrim wavelyne-fade"
         data-cut={cut.direction}
         data-testid="settings-scrim"
         onMouseDown={onClose}
@@ -197,7 +197,7 @@ export function Settings() {
 
   return (
     <div
-      className="ronin-modal-scrim ronin-cut"
+      className="wavelyne-modal-scrim wavelyne-cut"
       data-cut={cut.direction}
       data-testid="settings-scrim"
       onMouseDown={onClose}

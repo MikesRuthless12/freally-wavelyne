@@ -74,7 +74,7 @@ describe('the preview player', () => {
     usePreview.setState({ state: state({ position: 24_000 }) });
     render(<PreviewPlayer />);
     // ⚠ 24 000 frames at 48 kHz is half a second; 96 000 is two.
-    // ⚠ Freally MIDI Master's format, which is what the owner asked Ronin's
+    // ⚠ Freally MIDI Master's format, which is what the owner asked Wavelyne's
     // browser to look like.
     expect(screen.getByTestId('preview-time')).toHaveTextContent('0:00.5 / 0:02.0');
   });

@@ -2,7 +2,7 @@
  * TASK-097A — Settings ▸ Export, and the two progress numbers.
  *
  * ⛔⛔ **THE GATE THIS FILE EXISTS FOR IS THE ONE ABOUT THE LISTS.** TASK-097A
- * says the rates are *"the same list `ronin-audio::device::PREFERRED_RATES`
+ * says the rates are *"the same list `wavelyne-audio::device::PREFERRED_RATES`
  * already names, **from that one place** rather than typed a second time
  * here."* A picker with its own copy will offer a rate the engine refuses —
  * and the failure arrives at the **end of a bounce** rather than in the menu.

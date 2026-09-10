@@ -57,12 +57,12 @@ state: number[],
 params: Array<number>, 
 /**
  * ⛔ **The samples this device is playing**, by
- * `ronin_dsp::device::DeviceSpec::samples` slot index.
+ * `wavelyne_dsp::device::DeviceSpec::samples` slot index.
  *
  * ▶ **An [`AudioSourceId`], not a path, and that choice carries a lot.**
  * The project already knows how to hold audio somebody points at: a source
  * carries its content hash, its channel count, its rate, its waveform
- * peaks, whether it is embedded in the `.ronin` file — and, ⛔ crucially,
+ * peaks, whether it is embedded in the `.wavelyne` file — and, ⛔ crucially,
  * what to do when the file has MOVED, which is to keep the reference and
  * draw it as missing rather than refuse to open the project. A raw path
  * here would be a second way to own audio, with none of that, and the
@@ -79,7 +79,7 @@ samples: Array<AudioSourceId | null>,
  * ⚠ **`serde(default)`, so every project written before this loads** — and
  * so every project written after it opens on a build that has never heard
  * of a group. `None` is a device that is in none, which is what every
- * device in every existing `.ronin` is. See [`DeviceGroup`].
+ * device in every existing `.wavelyne` is. See [`DeviceGroup`].
  */
 group: number | null, 
 /**

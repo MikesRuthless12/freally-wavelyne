@@ -40,7 +40,7 @@ import { extractFigure } from './lib/figure.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(ROOT, 'images', 'FreallyRoninSplashScreenLogo.png');
+const SOURCE = join(ROOT, 'images', 'FreallyWavelyneSplashScreenLogo.png');
 const OUT = join(ROOT, 'src', 'assets', 'splash');
 
 /**

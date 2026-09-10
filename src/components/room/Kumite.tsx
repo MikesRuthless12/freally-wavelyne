@@ -59,8 +59,8 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
   const running = schedule.length > 0;
 
   return (
-    <div className="ronin-kumite" data-testid="room-kumite">
-      <h3 className="ronin-kumite-title">{t('room.kumite')}</h3>
+    <div className="wavelyne-kumite" data-testid="room-kumite">
+      <h3 className="wavelyne-kumite-title">{t('room.kumite')}</h3>
 
       {running ? (
         <>
@@ -70,24 +70,24 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
             (the bars) and what is not (the clock), which is the whole design in
             one line.
           */}
-          <p className="ronin-kumite-rule" data-testid="room-kumite-rule">
+          <p className="wavelyne-kumite-rule" data-testid="room-kumite-rule">
             {t('room.kumiteRule')}
           </p>
-          <ol className="ronin-kumite-list">
+          <ol className="wavelyne-kumite-list">
             {schedule.map((turn) => {
               const holder = members.find((member) => member.id === turn.holder);
               return (
                 <li
                   key={String(turn.index)}
-                  className="ronin-kumite-turn"
+                  className="wavelyne-kumite-turn"
                   data-testid={`room-kumite-turn-${turn.index}`}
                 >
                   <span
-                    className="ronin-kumite-dot"
+                    className="wavelyne-kumite-dot"
                     style={{ background: peerColour(holder?.colour ?? 1) }}
                     aria-hidden="true"
                   />
-                  <span className="ronin-kumite-who">
+                  <span className="wavelyne-kumite-who">
                     {holder === undefined ? t('room.someone') : displayName(holder)}
                   </span>
                   {/*
@@ -96,7 +96,7 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
                     — the metre can change anywhere — and the windows were fixed
                     at Start. ▶ This is a label; `barOf` is not a permission.
                   */}
-                  <span className="ronin-kumite-bars">
+                  <span className="wavelyne-kumite-bars">
                     {t('room.kumiteBars', {
                       from: barBeatAt(Number(turn.fromTick), ppq, metre).bar,
                       // ⚠ One tick back: `toTick` is exclusive, so the window
@@ -110,7 +110,7 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
           </ol>
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-kumite-stop"
             onClick={() => {
               void stopBattle();
@@ -121,12 +121,12 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
         </>
       ) : (
         <>
-          <p className="ronin-kumite-hint" data-testid="room-kumite-hint">
+          <p className="wavelyne-kumite-hint" data-testid="room-kumite-hint">
             {t('room.kumiteHint', { bars: BARS_PER_TURN, rounds: ROUNDS })}
           </p>
           <button
             type="button"
-            className="ronin-button"
+            className="wavelyne-button"
             data-testid="room-kumite-start"
             onClick={() => {
               // ⛔ **The roster order IS the turn order**, and it is fixed for
@@ -146,7 +146,7 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
       )}
 
       {problem === null ? null : (
-        <p className="ronin-kumite-problem" data-testid="room-kumite-problem" role="status">
+        <p className="wavelyne-kumite-problem" data-testid="room-kumite-problem" role="status">
           {problem}
         </p>
       )}
@@ -165,6 +165,6 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
  * on the arrangement view this panel already reads.
  *
  * ⚠ The windows Rust enforces are in ticks and were fixed when the battle
- * started — see `crates/ronin-project/src/kumite.rs` on why they must never be
+ * started — see `crates/wavelyne-project/src/kumite.rs` on why they must never be
  * recomputed from a metre that can change. This is display, and only display.
  */

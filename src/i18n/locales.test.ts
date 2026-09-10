@@ -48,7 +48,7 @@ const PRESERVED = new Set<string>([
   // Expansion 2', 'Factory Expansion 3' and 'Factory Expansion 4'"* — the first
   // stays unnumbered and the rest count from two.
   //
-  // ⚠ A producer who buys *Factory Expansion 3* and opens Ronin in Japanese has
+  // ⚠ A producer who buys *Factory Expansion 3* and opens Wavelyne in Japanese has
   // to be able to find the thing they bought under the name they bought it
   // under. Translating the shelf would break that in seventeen languages at
   // once, and nothing would say so.
@@ -80,7 +80,7 @@ const PRESERVED = new Set<string>([
   // German DAW puts on this menu. A translation would be a word nobody uses.
   'settings.export',
 
-  'app.name', // "Freally Ronin" — the product's name, in every language.
+  'app.name', // "Freally Wavelyne" — the product's name, in every language.
   // ⚠ MIDI is an acronym and a standard's name. It is "MIDI" in all eighteen,
   // and `build-prompts-guide.md` names it as the example of what belongs here.
   'settings.midi',
@@ -626,7 +626,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // machine — and telling somebody "no microphone" there would send them to buy
   // hardware they already own.
   'room.voiceProblem': ['refused', 'noDevice', 'inUse', 'unsupported', 'unavailable', 'unknown'],
-  // ⛔⛔ **WHAT RONIN'S OWN PERMISSION HANDLER DID** — TASK-109A. ⚠ Only the two
+  // ⛔⛔ **WHAT WAVELYNE'S OWN PERMISSION HANDLER DID** — TASK-109A. ⚠ Only the two
   // states that are BUGS are drawn: `unasked`, `allowed` and `denied` are
   // ordinary and need no sentence, and a message beside every normal session
   // would train a producer to stop reading this line.
@@ -639,7 +639,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'room.mediaGap': ['insecureContext', 'noMediaDevices', 'noWebrtc'],
   // ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09. `RoomPanel` draws
   // `` t(`room.cause.${diagnosis.cause}`) `` where the cause crosses the pipe
-  // from `ronin_link::diagnose::Cause`. ▶ A seventh cause added in Rust would
+  // from `wavelyne_link::diagnose::Cause`. ▶ A seventh cause added in Rust would
   // otherwise render as `room.cause.whatever` in the middle of the panel, and
   // nothing on this side would notice — the same trap `audio.reasons` carries.
   // ⚠ The nine are Rust's six plus the three this side can decide alone.
@@ -678,7 +678,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'lowLatencyOpened',
     'lowLatencyTooSlow',
     'lowLatencyUnknown',
-    // ⛔ **The sixth, added the same day the gate was** — TASK-097B. Ronin can
+    // ⛔ **The sixth, added the same day the gate was** — TASK-097B. Wavelyne can
     // decide the low-latency rung and cannot open it, and saying so is the whole
     // reason `negotiate` is separate from `offered`.
     'lowLatencyNotBuilt',
@@ -711,7 +711,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // middle of a compressor.
   //
   // ⚠ **Read from English rather than pasted**, which is only safe because
-  // `ronin-app`'s `the_english_catalog_names_every_control_in_the_roster`
+  // `wavelyne-app`'s `the_english_catalog_names_every_control_in_the_roster`
   // holds English to the registry itself. Those two gates together mean the
   // chain runs registry → English → the other seventeen with nothing able to
   // drift in between; either one alone would be vacuous.

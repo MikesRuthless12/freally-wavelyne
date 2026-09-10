@@ -61,7 +61,7 @@ export interface ProjectStore {
    * ⛔ The last thing that went wrong, in the producer's words.
    *
    * ⚠ Kept in state rather than thrown, because "this project was saved by a
-   * newer Ronin" is a **sentence with an action attached** — open it read-only —
+   * newer Wavelyne" is a **sentence with an action attached** — open it read-only —
    * not a failure to swallow.
    */
   readonly problem?: { readonly message: string; readonly path?: string | undefined } | undefined;
@@ -125,7 +125,7 @@ export interface ArrangementStore {
   /**
    * ⛔ The last refusal, in the producer's words.
    *
-   * ⚠ Kept rather than thrown: *"118.4 minutes in, and a Ronin project runs to
+   * ⚠ Kept rather than thrown: *"118.4 minutes in, and a Wavelyne project runs to
    * 120 minutes"* is a sentence with an action attached, and folding it into
    * `undefined` leaves a drag that appears to do nothing.
    */
@@ -161,7 +161,7 @@ export const useArrangement = create<ArrangementStore>(() => ({
  * ⛔ **`useProject.problem` is deliberately NOT cleared here, and that is the
  * whole point of the exception.** It is not a transient refusal — it is a
  * sentence **with an action attached**. *"That project was saved by a newer
- * Ronin"* is rendered with the `problem-read-only` button beside it, and that
+ * Wavelyne"* is rendered with the `problem-read-only` button beside it, and that
  * button is the **only** route to `openReadOnly`. Clearing it from here meant
  * any unrelated success took the offer away: opening the Mixer panel calls
  * `refreshMixer`, which lands here, which wiped the banner and the only way to
@@ -255,7 +255,7 @@ export function absorb(state: SeamState | undefined, local = true): void {
   // still do nothing and still say nothing. So the stores that would have been
   // updated are told, through the `problem` each of them already carries.
   if (!isSeamState(state)) {
-    const problem = 'Ronin could not read the answer to that. Nothing has changed.';
+    const problem = 'Wavelyne could not read the answer to that. Nothing has changed.';
     useMixer.setState({ problem });
     useArrangement.setState({ problem });
     return;
@@ -289,7 +289,7 @@ whenProjectArrives((state) => {
  * line instead of a cycle.
  *
  * ⛔ **The raw string is passed straight through.** Nothing on this side reads
- * an operation: `sync_admit` hands it to `ronin_project::sync`, which bounds it,
+ * an operation: `sync_admit` hands it to `wavelyne_project::sync`, which bounds it,
  * orders it against everything already applied, and keeps the peer's own author
  * id — which is what leaves it out of this producer's `Ctrl+Z`.
  *

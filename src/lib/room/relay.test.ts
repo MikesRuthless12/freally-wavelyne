@@ -12,7 +12,7 @@
  * ## ⚠ What the fake transport is, and what it is NOT standing in for
  *
  * ⛔ **The routing rules are not reimplemented here.** The one-hop rule, the
- * bounds and the refusals live in `crates/ronin-link/src/relay.rs` and are
+ * bounds and the refusals live in `crates/wavelyne-link/src/relay.rs` and are
  * proven there — `the_relay_does_not_loop` and `the_fourth_peer_costs_one_paste`
  * among twenty-two others, plus `the_room_sidecar_answers.rs` driving the real
  * spawned process. ▶ The fake below is a **test double for the sidecar**, doing
@@ -43,7 +43,7 @@ const D: PeerId = '0000000000000d44';
 
 /** ⚠ The same five-part line format `relay.rs` writes. */
 function wire(from: PeerId, to: string, kind: RelayKind, body: string): string {
-  return `RONINR1\n${from}\n${to}\n${kind}\n${body}`;
+  return `OSCILLATER1\n${from}\n${to}\n${kind}\n${body}`;
 }
 
 /**
@@ -280,7 +280,7 @@ describe('a peer is not trusted', () => {
     const refusals: string[] = [];
     const dropped: PeerId[] = [];
     const transport: Transport = {
-      read: () => Promise.resolve({ refusal: 'that is not a Ronin relay envelope' }),
+      read: () => Promise.resolve({ refusal: 'that is not a Wavelyne relay envelope' }),
       write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
       send: () => {},
       offer: () => Promise.resolve(null),
@@ -460,7 +460,7 @@ ${raw}`),
 describe('what the sidecar answered', () => {
   /** ⚠ The split, over the shape `relay_read` actually returns. */
   it('reads a verdict, a forward list and an envelope back', () => {
-    const said = `forward\n${C},${D}\nRONINR1\n${B}\n${C}\noffer\nv=0\r\na=x\r\n`;
+    const said = `forward\n${C},${D}\nOSCILLATER1\n${B}\n${C}\noffer\nv=0\r\na=x\r\n`;
     const read = parseRouted(said);
     expect('routed' in read).toBe(true);
     if (!('routed' in read)) return;
@@ -474,16 +474,16 @@ describe('what the sidecar answered', () => {
 
   /** ⚠ An empty forward list is not a peer called "". */
   it('reads an empty forward list as nobody', () => {
-    const read = parseRouted(`mine\n\nRONINR1\n${B}\n${A}\nanswer\nv=0`);
+    const read = parseRouted(`mine\n\nOSCILLATER1\n${B}\n${A}\nanswer\nv=0`);
     expect('routed' in read && read.routed.onward).toEqual([]);
   });
 
   /** ⛔ Anything that is not that shape is a refusal, never a half-envelope. */
   it('treats a sentence as a refusal', () => {
-    expect(parseRouted('that is not a Ronin relay envelope')).toEqual({
-      refusal: 'that is not a Ronin relay envelope',
+    expect(parseRouted('that is not a Wavelyne relay envelope')).toEqual({
+      refusal: 'that is not a Wavelyne relay envelope',
     });
-    expect('refusal' in parseRouted('mine\n\nRONINR1\nonly-two-fields')).toBe(true);
+    expect('refusal' in parseRouted('mine\n\nOSCILLATER1\nonly-two-fields')).toBe(true);
   });
 });
 
@@ -665,14 +665,14 @@ describe('a project arrives in pieces', () => {
   /** ⛔ A project the page refuses is the peer's strike, like anything else. */
   it('counts a refused project against the peer that sent it', async () => {
     const { room, refusals } = receiver({
-      onProject: () => Promise.resolve('this project was saved by a newer Ronin'),
+      onProject: () => Promise.resolve('this project was saved by a newer Wavelyne'),
     });
     await room.admit(B);
     room.expectProject(B);
 
     await room.receive(B, piece('t6', 0, 1, 'not really a manifest'));
 
-    expect(refusals).toEqual(['this project was saved by a newer Ronin']);
+    expect(refusals).toEqual(['this project was saved by a newer Wavelyne']);
   });
 
   /**
@@ -1022,7 +1022,7 @@ new one — the take handed over is a file that never existed',
    */
   it('bounds a take at exactly what the crate bounds it at', () => {
     const source = readFileSync(
-      join(__dirname, '../../../crates/ronin-app/src/takewire.rs'),
+      join(__dirname, '../../../crates/wavelyne-app/src/takewire.rs'),
       'utf8',
     );
     const found = /MAX_TAKE_BYTES: usize = ([0-9 *_]+);/.exec(source);

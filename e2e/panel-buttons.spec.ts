@@ -139,7 +139,7 @@ test.describe('the panel button row', () => {
     await expect
       .poll(async () =>
         page.evaluate(() => {
-          const raw = localStorage.getItem('freally-ronin.preferences');
+          const raw = localStorage.getItem('freally-wavelyne.preferences');
           return raw === null ? null : (JSON.parse(raw) as { panels?: Record<string, boolean> });
         }),
       )

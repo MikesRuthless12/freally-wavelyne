@@ -1,5 +1,5 @@
 /**
- * ⛔⛔ **DOES RONIN'S DSP SOUND THE SAME IN WEBASSEMBLY?** — TASK-098A.
+ * ⛔⛔ **DOES WAVELYNE'S DSP SOUND THE SAME IN WEBASSEMBLY?** — TASK-098A.
  *
  * ▶ **The gate that matters most, and it is not the voice count.** A voice
  * figure is a performance answer and can be worked on. Output that differs from
@@ -27,7 +27,7 @@ const voices = Number(process.argv[2] ?? 8);
 const blocks = Number(process.argv[3] ?? 64);
 
 /** ⛔ The compiled module, as `wasm32-unknown-unknown` left it. */
-const wasmPath = join(here, 'target/wasm32-unknown-unknown/release/ronin_web_spike.wasm');
+const wasmPath = join(here, 'target/wasm32-unknown-unknown/release/wavelyne_web_spike.wasm');
 
 /**
  * ⚠ **No imports supplied, deliberately.** If the module needs any, this throws

@@ -10,7 +10,7 @@
  *
  * **Two halves, and the first one needs nothing installed:**
  *
- * 1. ⛔ **The SANDBOX's own contract.** The shipped `ronin-hostproc` binary is
+ * 1. ⛔ **The SANDBOX's own contract.** The shipped `wavelyne-hostproc` binary is
  *    spawned over a real pipe and made to answer a ping, refuse a hostile block
  *    without dying, report a plugin that is not there **by name**, and describe
  *    a file that is not a plugin without taking the process down. Every one of
@@ -32,7 +32,7 @@
  *
  * ## ⚠ Where the plugins come from
  *
- * `RONIN_PLUGIN_CACHE`, or `plugins/` beside the repository. Put the files
+ * `WAVELYNE_PLUGIN_CACHE`, or `plugins/` beside the repository. Put the files
  * there by hand — the manifest below records what each one is and what its
  * SHA256 must be, so a file that was tampered with on the way is caught before
  * it is ever loaded.
@@ -136,7 +136,7 @@ if (argv.includes('--list')) {
  * tree already had the folder.
  */
 function cacheDir() {
-  const path = process.env.RONIN_PLUGIN_CACHE ?? join(ROOT, 'plugins');
+  const path = process.env.WAVELYNE_PLUGIN_CACHE ?? join(ROOT, 'plugins');
   mkdirSync(path, { recursive: true });
   return path;
 }
@@ -144,12 +144,12 @@ function cacheDir() {
 /**
  * The sandbox binary this harness drives.
  *
- * ⛔ **The one the installer ships**, not a test double. `RONIN_HOSTPROC` wins
+ * ⛔ **The one the installer ships**, not a test double. `WAVELYNE_HOSTPROC` wins
  * so a packaged layout can point at it; otherwise `target/<profile>/`.
  */
 function hostprocPath() {
-  if (process.env.RONIN_HOSTPROC !== undefined) return process.env.RONIN_HOSTPROC;
-  const name = process.platform === 'win32' ? 'ronin-hostproc.exe' : 'ronin-hostproc';
+  if (process.env.WAVELYNE_HOSTPROC !== undefined) return process.env.WAVELYNE_HOSTPROC;
+  const name = process.platform === 'win32' ? 'wavelyne-hostproc.exe' : 'wavelyne-hostproc';
   for (const profile of ['release', 'debug']) {
     const candidate = join(ROOT, 'target', profile, name);
     if (existsSync(candidate)) return candidate;
@@ -168,7 +168,7 @@ function record(name, ok, detail) {
 // Half one: the sandbox's own contract. Needs no plugin.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Frame a control request the way `ronin_host::proto` does. */
+/** Frame a control request the way `wavelyne_host::proto` does. */
 function frame(kind, payload) {
   const header = Buffer.alloc(5);
   header.writeUInt32LE(payload.length, 0);
@@ -248,7 +248,7 @@ async function sandboxContract() {
   record('⛔ answers a ping over a real pipe', pong !== undefined);
 
   // 2. A plugin that is not there is refused BY NAME, and the process survives.
-  const missing = join(cacheDir(), 'ronin-conformance-no-such-plugin.clap');
+  const missing = join(cacheDir(), 'wavelyne-conformance-no-such-plugin.clap');
   const refusal = await driveSandbox([
     { op: 'load', format: 'clap', path: missing, uid: '' },
     { op: 'ping' },
@@ -257,7 +257,7 @@ async function sandboxContract() {
   const failed = answers.find((r) => r?.re === 'failed');
   record(
     '⛔ names a plugin that is not there',
-    failed !== undefined && String(failed.message).includes('ronin-conformance-no-such-plugin'),
+    failed !== undefined && String(failed.message).includes('wavelyne-conformance-no-such-plugin'),
     failed?.message,
   );
   record(
@@ -277,7 +277,7 @@ async function sandboxContract() {
   );
 
   // 4. A file that is not a plugin is described as a failure, not a crash.
-  const notAPlugin = join(cacheDir(), 'ronin-conformance-not-a-plugin.clap');
+  const notAPlugin = join(cacheDir(), 'wavelyne-conformance-not-a-plugin.clap');
   try {
     writeFileSync(notAPlugin, 'this is not a shared library');
     const described = spawnSync(hostprocPath(), ['--describe', 'clap', notAPlugin], {

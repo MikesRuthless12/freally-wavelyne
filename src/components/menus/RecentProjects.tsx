@@ -49,23 +49,23 @@ function Row({ entry }: { readonly entry: RecentProject }) {
   const { t, i18n } = useTranslation();
 
   return (
-    <li className="ronin-recent-row" data-present={entry.present} data-testid="recent-row">
+    <li className="wavelyne-recent-row" data-present={entry.present} data-testid="recent-row">
       <button
         type="button"
-        className="ronin-recent-open"
+        className="wavelyne-recent-open"
         // ⛔ Greyed out, not removed. See the module note.
         disabled={!entry.present}
         onClick={() => void openProject(entry.path)}
         data-hint={t('hints.recentOpen')}
         data-testid="recent-open"
       >
-        <span className="ronin-recent-name">{entry.name}</span>
+        <span className="wavelyne-recent-name">{entry.name}</span>
         {/* ⚠ The path is shown as well as the name, because two projects called
             "Untitled" in two folders are the commonest pair in this list. */}
-        <span className="ronin-recent-path" title={entry.path}>
+        <span className="wavelyne-recent-path" title={entry.path}>
           {entry.path}
         </span>
-        <span className="ronin-recent-when">
+        <span className="wavelyne-recent-when">
           {entry.present
             ? when(Number(entry.lastOpened), i18n.language)
             : t('project.recentMissing')}
@@ -74,7 +74,7 @@ function Row({ entry }: { readonly entry: RecentProject }) {
 
       <button
         type="button"
-        className="ronin-recent-action"
+        className="wavelyne-recent-action"
         onClick={() => void revealProject(entry.path)}
         // ⚠ Enabled even when the file is missing: revealing where it *was* is
         // how somebody works out which drive to plug in.
@@ -87,7 +87,7 @@ function Row({ entry }: { readonly entry: RecentProject }) {
 
       <button
         type="button"
-        className="ronin-recent-action"
+        className="wavelyne-recent-action"
         onClick={() => void forgetRecent(entry.path)}
         aria-label={t('project.forget')}
         data-hint={t('hints.recentForget')}
@@ -107,22 +107,22 @@ export function RecentProjectsList() {
   // recent projects and a blank rectangle reads as a bug.
   if (recent.entries.length === 0) {
     return (
-      <p className="ronin-recent-empty" data-testid="recent-empty">
+      <p className="wavelyne-recent-empty" data-testid="recent-empty">
         {t('project.recentEmpty')}
       </p>
     );
   }
 
   return (
-    <div className="ronin-recent">
-      <ul className="ronin-recent-list" data-testid="recent-list">
+    <div className="wavelyne-recent">
+      <ul className="wavelyne-recent-list" data-testid="recent-list">
         {recent.entries.map((entry) => (
           <Row key={entry.path} entry={entry} />
         ))}
       </ul>
       <button
         type="button"
-        className="ronin-recent-action"
+        className="wavelyne-recent-action"
         onClick={() => void clearRecent()}
         data-hint={t('hints.recentClear')}
         data-testid="recent-clear"

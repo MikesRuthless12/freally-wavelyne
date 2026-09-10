@@ -15,7 +15,7 @@
  * here would nest [`DeviceChain`] inside itself. ⚠ That breaks four things at
  * once: the chain is `#[serde(transparent)]` over its `Vec`, the render order
  * becomes a tree walk four pieces of code have to agree about, `Note*
- * Instrument? Audio*` has to be re-derived across levels, and **a `.ronin`
+ * Instrument? Audio*` has to be re-derived across levels, and **a `.wavelyne`
  * written by this build would not open on one that does not know groups** —
  * which the roadmap names as a format break.
  *

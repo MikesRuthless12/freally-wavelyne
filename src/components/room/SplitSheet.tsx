@@ -7,7 +7,7 @@
  *
  * # ⛔ THIS PANEL EXISTED BEFORE THE DERIVATION DID, ON PURPOSE
  *
- * `crates/ronin-ledger` was a workspace member from the first commit with an
+ * `crates/wavelyne-ledger` was a workspace member from the first commit with an
  * empty `[dependencies]` and **no crate declaring it** — nine phases of a
  * mechanism with no caller, which is the defect this project has recorded more
  * often than any other. ⚠ So the order was inverted: the path from the crate to
@@ -30,7 +30,7 @@
  * timestamps. ▶ That is a type-system guard, not an oversight: a derived fact
  * with no string field cannot carry a file path or a plugin state blob out of
  * the process whatever the derivation is later taught to read, and it has no
- * `Deserialize`, so it can never arrive from a `.ronin`, a peer or the page.
+ * `Deserialize`, so it can never arrive from a `.wavelyne`, a peer or the page.
  *
  * ⛔ **So names are resolved HERE, at the edge, from ids.** Track ids against the
  * arrangement this machine already holds; author ids against the channel binding
@@ -108,8 +108,8 @@ export function SplitSheet() {
     ids.map((id) => nameByTrack.get(id) ?? id.slice(0, 8)).join(', ');
 
   return (
-    <section className="ronin-split-sheet" data-testid="split-sheet">
-      <h3 className="ronin-split-sheet-title">{t('room.splitSheet')}</h3>
+    <section className="wavelyne-split-sheet" data-testid="split-sheet">
+      <h3 className="wavelyne-split-sheet-title">{t('room.splitSheet')}</h3>
 
       {/*
         ⛔ **ONE CHAIN, BECAUSE THE STATES ARE EXCLUSIVE.**
@@ -120,25 +120,25 @@ export function SplitSheet() {
         about who wrote the music.
       */}
       {sheet === null ? null : sheet.contributions.length === 0 ? (
-        <p className="ronin-split-sheet-empty" data-testid="split-sheet-empty">
+        <p className="wavelyne-split-sheet-empty" data-testid="split-sheet-empty">
           {t('room.splitSheetEmpty')}
         </p>
       ) : (
         <>
-          <ul className="ronin-split-sheet-list">
+          <ul className="wavelyne-split-sheet-list">
             {sheet.contributions.map((row) => (
               <li
                 key={row.author}
-                className="ronin-split-sheet-row"
+                className="wavelyne-split-sheet-row"
                 data-testid={`split-sheet-row-${row.author}`}
               >
-                <span className="ronin-split-sheet-author">{nameOf(row.author)}</span>
+                <span className="wavelyne-split-sheet-author">{nameOf(row.author)}</span>
                 {/*
                   ⚠ The share is computed here from two integers rather than sent
                   as a float, so the number on screen and the number in the log
                   cannot drift. A zero denominator reads as 0 %, never as NaN.
                 */}
-                <span className="ronin-split-sheet-share" data-testid="split-sheet-share">
+                <span className="wavelyne-split-sheet-share" data-testid="split-sheet-share">
                   {sheet.totalOperations > 0
                     ? Math.round((row.operations / sheet.totalOperations) * 100)
                     : 0}
@@ -149,13 +149,13 @@ export function SplitSheet() {
                   and no such field exists on a `Track`; inferring one from the
                   drum kit would put a confidently wrong word in a signed document.
                 */}
-                <span className="ronin-split-sheet-parts">{partsOf(row.parts)}</span>
+                <span className="wavelyne-split-sheet-parts">{partsOf(row.parts)}</span>
                 {/*
                   ⚠ **What the numbers actually are**, so nobody reads the share
                   as a settled percentage of a song. It is a fraction of the
                   operations in this log and nothing more.
                 */}
-                <span className="ronin-split-sheet-counts">
+                <span className="wavelyne-split-sheet-counts">
                   {t('room.splitSheetCounts', {
                     notes: row.notes,
                     clips: row.clips,
@@ -174,7 +174,7 @@ export function SplitSheet() {
             people bring to that conversation, and saying so is the difference
             between a useful record and a false claim.
           */}
-          <p className="ronin-split-sheet-caveat" data-testid="split-sheet-caveat">
+          <p className="wavelyne-split-sheet-caveat" data-testid="split-sheet-caveat">
             {t('room.splitSheetCaveat')}
           </p>
         </>

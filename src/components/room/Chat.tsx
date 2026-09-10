@@ -11,7 +11,7 @@
  * | *"Stored nowhere afterwards"* | ⛔⛔ **nothing writes it to disk.** Not `localStorage`, not the preferences document, not the project file — and `leaveRoom` sets the store back to `EMPTY` |
  *
  * ⚠ **That last one is a property of what this file does NOT do**, which is the
- * hardest kind to keep: every other panel in Ronin persists something, so the
+ * hardest kind to keep: every other panel in Wavelyne persists something, so the
  * natural thing to reach for here is the thing the task forbids. ▶ It is written
  * down so that adding persistence has to be a decision rather than a reflex.
  *
@@ -65,8 +65,8 @@ export function Chat({
   };
 
   return (
-    <div className="ronin-chat" data-testid="room-chat">
-      <ul className="ronin-chat-log">
+    <div className="wavelyne-chat" data-testid="room-chat">
+      <ul className="wavelyne-chat-log">
         {lines.map((line, index) => {
           const who = members.find((member) => member.id === line.from);
           return (
@@ -76,11 +76,11 @@ export function Chat({
               // index is stable for the life of a line. Two identical messages
               // a second apart would otherwise collide on any content key.
               key={`${line.at}-${index}`}
-              className="ronin-chat-line"
+              className="wavelyne-chat-line"
               data-testid="room-chat-line"
             >
               <span
-                className="ronin-chat-who"
+                className="wavelyne-chat-who"
                 style={who === undefined ? undefined : { color: peerColour(who.colour) }}
               >
                 {/*
@@ -99,15 +99,15 @@ export function Chat({
                 that is the whole defence: a chat line is a stranger's string and
                 the one thing it must never become is part of this document.
               */}
-              <span className="ronin-chat-text">{line.text}</span>
+              <span className="wavelyne-chat-text">{line.text}</span>
             </li>
           );
         })}
         <div ref={foot} />
       </ul>
 
-      <div className="ronin-chat-entry">
-        <label className="ronin-visually-hidden" htmlFor="room-chat-input">
+      <div className="wavelyne-chat-entry">
+        <label className="wavelyne-visually-hidden" htmlFor="room-chat-input">
           {t('room.chatPlaceholder')}
         </label>
         <input
@@ -121,7 +121,7 @@ export function Chat({
             setDraft(event.target.value);
           }}
           onKeyDown={(event) => {
-            // ⚠ **Enter sends, and the event is stopped.** Ronin binds bare keys
+            // ⚠ **Enter sends, and the event is stopped.** Wavelyne binds bare keys
             // to the transport — space is play — and a chat box that let its
             // keys through would start playback while somebody typed.
             if (event.key === 'Enter') {
@@ -133,7 +133,7 @@ export function Chat({
         />
         <button
           type="button"
-          className="ronin-button"
+          className="wavelyne-button"
           disabled={draft.trim() === ''}
           data-testid="room-chat-send"
           onClick={send}
@@ -143,7 +143,7 @@ export function Chat({
       </div>
 
       {/* ⛔ TASK-107's third claim, said where somebody typing can read it. */}
-      <p className="ronin-chat-note" data-testid="room-chat-note">
+      <p className="wavelyne-chat-note" data-testid="room-chat-note">
         {t('room.chatNotStored')}
       </p>
     </div>

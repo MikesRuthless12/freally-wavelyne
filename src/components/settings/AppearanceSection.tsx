@@ -25,7 +25,7 @@ export function AppearanceSection() {
   const update = usePreferences((state) => state.update);
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
       <Selector<ThemeChoice>
         label={t('settings.theme')}
         description={t('settings.themeDescription')}
@@ -56,12 +56,12 @@ export function AppearanceSection() {
           "second scaling mechanism" the whole single-source gate exists to
           prevent. What is useful is being able to *see* it, because "everything
           is too small" and "the window is narrow" look identical otherwise. */}
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <span className="ronin-field-label">{t('settings.scale')}</span>
-          <span className="ronin-field-description">{t('settings.scaleDescription')}</span>
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <span className="wavelyne-field-label">{t('settings.scale')}</span>
+          <span className="wavelyne-field-description">{t('settings.scaleDescription')}</span>
         </span>
-        <span className="ronin-readout" data-testid="settings-scale">
+        <span className="wavelyne-readout" data-testid="settings-scale">
           {`${Math.round(scale * 100)}% · ${Math.round(typeScaleFor(scale) * 100)}%`}
         </span>
       </div>

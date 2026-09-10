@@ -4,7 +4,7 @@
 // ▶ **This project has found six defects that only the shipped application
 // could show**, every one of them with a green suite behind it. `ci:local`
 // proves the code; this proves the product — it launches
-// `target/release/freally-ronin.exe`, drives it over the Chrome DevTools
+// `target/release/freally-wavelyne.exe`, drives it over the Chrome DevTools
 // Protocol, and writes an annotated walkthrough a person can follow by hand.
 //
 // ▶ **The red box is the point.** A screenshot with a caption is a screenshot;
@@ -143,7 +143,7 @@ async function figure(page, name, selector, { optional = false } = {}) {
 }
 
 async function main() {
-  const exe = join(root, 'target', 'release', 'freally-ronin.exe');
+  const exe = join(root, 'target', 'release', 'freally-wavelyne.exe');
   if (!existsSync(exe)) {
     throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
   }
@@ -175,7 +175,7 @@ async function main() {
     steps.push({
       title: 'The window opens',
       figure: await figure(page, '01-window', '[data-testid="app-identity"]'),
-      look: `The title bar reads **Freally Ronin v${VERSION}**. If it says any other version, the build is stale.`,
+      look: `The title bar reads **Freally Wavelyne v${VERSION}**. If it says any other version, the build is stale.`,
     });
 
     steps.push({
@@ -215,11 +215,11 @@ async function main() {
       await page.waitForTimeout(400);
     }
     steps.push({
-      title: 'The File Explorer finds Ronin’s own devices',
+      title: 'The File Explorer finds Wavelyne’s own devices',
       figure: await figure(page, '06-explorer', '[data-testid="plugins-filter"]', {
         optional: true,
       }),
-      look: '⛔ The list under the boxed filter must show **Vise · Ronin · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.',
+      look: '⛔ The list under the boxed filter must show **Vise · Wavelyne · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.',
     });
 
     if ((await filter.count()) > 0) {
@@ -231,7 +231,7 @@ async function main() {
       figure: await figure(page, '06b-roster', '[data-testid="plugins-filter"]', {
         optional: true,
       }),
-      look: 'Scroll the list. **Sixty-nine** devices say `Ronin`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Outpost`, `Ember` and `Salvage`. Each has a written reason in the changelog.',
+      look: 'Scroll the list. **Sixty-nine** devices say `Wavelyne`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Outpost`, `Ember` and `Salvage`. Each has a written reason in the changelog.',
     });
 
     // ⛔ The owner's own bug: the rescan that could not find the sandbox.
@@ -266,7 +266,7 @@ async function main() {
       figure: await figure(page, '06c-rescan', '[data-testid="plugins-rescan"]', {
         optional: true,
       }),
-      look: '⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …ronin-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**',
+      look: '⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …wavelyne-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**',
     });
 
     steps.push({
@@ -293,7 +293,7 @@ async function main() {
       look: 'The **status bar** now explains it: *the project’s time signature — how many beats a bar has, and what a beat is worth.* That sentence belongs down there and nowhere else.',
     });
 
-    // ⛔ Add one of Ronin's own devices to a track, which is the other half of
+    // ⛔ Add one of Wavelyne's own devices to a track, which is the other half of
     // "reachable": it has to be in the list AND it has to load.
     // ⚠ **A track has to be selected first**, and the product says so: the
     // button's own tooltip reads "Select a track first." A walkthrough that
@@ -338,12 +338,12 @@ async function main() {
       figure: await figure(page, '14-browser-place', '[data-testid="browser-devices"]', {
         optional: true,
       }),
-      look: 'Every instrument Ronin has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.',
+      look: 'Every instrument Wavelyne has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.',
     });
 
     // ⛔ **One that can actually be heard**, not merely the first ▶.
     //
-    // ⚠ Most of Ronin's instruments are samplers: their ▶ answers *"load a
+    // ⚠ Most of Wavelyne's instruments are samplers: their ▶ answers *"load a
     // sample into it"*, which is a true answer and a useless screenshot under a
     // caption promising a waveform. This step drove `Armory` for one build and
     // pictured the refusal. Six devices sound unaided; take one of those.
@@ -418,7 +418,7 @@ async function main() {
     `## ▶▶▶ HOW TO TEST \`v${VERSION}\` BY HAND — driven, boxed and captioned`,
     '',
     `⚠ Written by \`scripts/live-to-do.mjs\` on ${new Date().toISOString()}, by`,
-    'launching `target/release/freally-ronin.exe` and driving it. Every figure is a',
+    'launching `target/release/freally-wavelyne.exe` and driving it. Every figure is a',
     'real screenshot of that binary, and **every red box is drawn from the**',
     "**element's own bounding box** — so a box cannot point at the wrong thing.",
     '',

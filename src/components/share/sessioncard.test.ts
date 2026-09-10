@@ -98,7 +98,7 @@ describe('the session card', () => {
     expect(all).toContain('48 clips');
     // 222 seconds is 3:42.
     expect(all).toContain('3:42');
-    expect(all).toContain('RONIN');
+    expect(all).toContain('WAVELYNE');
   });
 
   it('⛔⛔ never draws the room code unless it was explicitly enabled', () => {
@@ -115,12 +115,12 @@ describe('the session card', () => {
     drawSessionCard(off.ctx, card({ roomCode: null }), DARK, labels());
 
     const on = recorder();
-    drawSessionCard(on.ctx, card({ roomCode: 'RONIN-7Q4X' }), DARK, labels());
+    drawSessionCard(on.ctx, card({ roomCode: 'WAVELYNE-7Q4X' }), DARK, labels());
 
     expect(on.painted.length, 'enabling the code did not add exactly one drawn string').toBe(
       off.painted.length + 1,
     );
-    expect(on.painted).toEqual([...off.painted, 'RONIN-7Q4X']);
+    expect(on.painted).toEqual([...off.painted, 'WAVELYNE-7Q4X']);
     // ⚠ And the off case painted nothing extra at all — not the code, not an
     // empty string, not "null".
     expect(off.painted.every((text) => text.trim() !== '')).toBe(true);
@@ -208,7 +208,7 @@ describe('the session card', () => {
   });
 
   it('⛔⛔ never draws a room code that is too long to read off the picture', () => {
-    // ⛔⛔ **A RONIN ROOM CODE IS THE WHOLE SDP OFFER.** `ronin_link::code` says
+    // ⛔⛔ **A WAVELYNE ROOM CODE IS THE WHOLE SDP OFFER.** `wavelyne_link::code` says
     // it in its own header: *"the code contains the host's public IP address"*,
     // and *"a four-peer SDP with every candidate a laptop can gather is a few
     // kilobytes"*. The toggle drew that at 28px on a 1200-pixel canvas — off the
@@ -220,7 +220,7 @@ describe('the session card', () => {
     // artefact designed to be posted in public. ▶ So it is not drawn at all, and
     // this asserts the painted list is IDENTICAL to the no-code case — nothing
     // partial, nothing truncated, nothing extra.
-    const realistic = `RONIN1 ${'aZ9_-bY8'.repeat(250)}`;
+    const realistic = `WAVELYNE1 ${'aZ9_-bY8'.repeat(250)}`;
     expect(realistic.length).toBeGreaterThan(1_000);
 
     const none = recorder();
@@ -229,13 +229,13 @@ describe('the session card', () => {
     drawSessionCard(long.ctx, card({ roomCode: realistic }), DARK, labels());
 
     expect(long.painted).toEqual(none.painted);
-    expect(long.painted.join(' | ')).not.toContain('RONIN1');
+    expect(long.painted.join(' | ')).not.toContain('WAVELYNE1');
   });
 
   it('⚠ still draws a code short enough to read', () => {
     // ⛔ Anti-vacuity for the test above: a rule that dropped EVERY code would
     // pass it while quietly deleting the feature.
-    const short = 'RONIN-7Q4X';
+    const short = 'WAVELYNE-7Q4X';
     expect(fitsOnCard(short)).toBe(true);
     expect(fitsOnCard('x'.repeat(MAX_CODE_CHARS_ON_CARD))).toBe(true);
     expect(fitsOnCard('x'.repeat(MAX_CODE_CHARS_ON_CARD + 1))).toBe(false);
@@ -260,7 +260,7 @@ describe('the session card', () => {
     (wide.ctx as unknown as { measureText: (text: string) => { width: number } }).measureText = (
       text: string,
     ) => ({ width: text.length * 200 });
-    drawSessionCard(wide.ctx, card({ roomCode: 'RONIN-7Q4X' }), DARK, labels());
+    drawSessionCard(wide.ctx, card({ roomCode: 'WAVELYNE-7Q4X' }), DARK, labels());
 
     const none = recorder();
     drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
@@ -286,6 +286,6 @@ describe('the session card', () => {
     expect(all).toContain('120');
     expect(all).toContain('0 tracks');
     expect(all).toContain('0:00');
-    expect(all).toContain('RONIN');
+    expect(all).toContain('WAVELYNE');
   });
 });

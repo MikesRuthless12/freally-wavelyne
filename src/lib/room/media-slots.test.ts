@@ -4,7 +4,7 @@
  * ▶ `e2e/media_no_renegotiation.spec.ts` proves the *technique* in a real
  * Chromium: a transceiver made by `setRemoteDescription` really does default to
  * `recvonly`, and `replaceTrack` really does need no renegotiation. ⛔ **What it
- * cannot prove is that Ronin does it** — it retypes the sequence rather than
+ * cannot prove is that Wavelyne does it** — it retypes the sequence rather than
  * calling `declareMedia` and `recoverMedia`, so those two could drift and it
  * would stay green. That is the *"a STUB is not the code under test"* lesson
  * this repository has already recorded.
@@ -123,7 +123,7 @@ describe('recovering them on the answering side', () => {
 
   it('⛔ refuses an offer that is missing a slot, rather than half-wiring one', () => {
     // ▶ An offer from a build older than TASK-109A, or from something that is not
-    // Ronin. ⚠ A `Half` with two of three slots would typecheck and fail at the
+    // Wavelyne. ⚠ A `Half` with two of three slots would typecheck and fail at the
     // third `replaceTrack`.
     const peer = connection([transceiver('audio', 'recvonly'), transceiver('video', 'recvonly')]);
     expect(recoverMedia(peer)).toBeNull();

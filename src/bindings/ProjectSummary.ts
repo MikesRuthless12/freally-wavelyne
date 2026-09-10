@@ -19,11 +19,11 @@ name: string,
  */
 path: string | null, 
 /**
- * ⛔ Whether there are changes the `.ronin` on disk does not have.
+ * ⛔ Whether there are changes the `.wavelyne` on disk does not have.
  */
 dirty: boolean, 
 /**
- * Whether it may be edited. ⚠ False for a project a newer Ronin wrote.
+ * Whether it may be edited. ⚠ False for a project a newer Wavelyne wrote.
  */
 readOnly: boolean, 
 /**

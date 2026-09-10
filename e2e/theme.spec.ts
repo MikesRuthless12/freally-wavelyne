@@ -58,7 +58,7 @@ test.describe('the theme', () => {
     await expect
       .poll(async () =>
         page.evaluate(() => {
-          const raw = localStorage.getItem('freally-ronin.preferences');
+          const raw = localStorage.getItem('freally-wavelyne.preferences');
           return raw === null ? null : (JSON.parse(raw) as { theme?: string }).theme;
         }),
       )

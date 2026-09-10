@@ -9,7 +9,7 @@
  * changed* agreement asks again. That is the promise the EULA itself makes, and
  * it has to be true.
  *
- * ## ⚠ Why this is front-end code and `crates/ronin-app/src/eula.rs` is not
+ * ## ⚠ Why this is front-end code and `crates/wavelyne-app/src/eula.rs` is not
  *
  * The roadmap names a Rust module. It is not here, and the reason is the rule
  * the roadmap cares about more: **one reader of the file, one implementation of

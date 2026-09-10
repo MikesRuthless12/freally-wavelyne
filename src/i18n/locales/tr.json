@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "Geliştirme aşamasında. Sürüm 1.0.0'a kadar indirme yok.",
     "subtitle": "Eşler arası iş birliği yerleşik gelen bir DAW.",
     "tagline": "Dört prodüktör. Tek oturum. Efendisiz."
@@ -45,7 +45,7 @@
       "shared": "Paylaşımlı"
     },
     "output": "Çıkış aygıtı",
-    "outputDescription": "Ronin'in hangi arabirimden çaldığı. Değiştirmek akışı yeniden açar.",
+    "outputDescription": "Wavelyne'in hangi arabirimden çaldığı. Değiştirmek akışı yeniden açar.",
     "reading": "Ses aygıtları okunuyor…",
     "reasons": {
       "exclusiveAsked": "siz istediniz — diğer uygulamalar susar",
@@ -87,10 +87,10 @@
     "stun": "Adres sunucuları",
     "stunDisable": "Hiçbir sunucuya bağlanma",
     "stunDisableHint": "O zaman odalar yalnızca aynı ağdaki bilgisayarlar arasında çalışır.",
-    "stunHint": "Her satıra bir tane. Ronin'in kendi sunucuları için boş bırak.",
+    "stunHint": "Her satıra bir tane. Wavelyne'in kendi sunucuları için boş bırak.",
     "stunNone": "Hiçbir sunucuyla bağlantı kurulmayacak.",
     "turn": "Kendi aktarma sunucun",
-    "turnHint": "Ronin aktarma sunucusu içermez. Bir tane işletiyorsan bu seninkidir.",
+    "turnHint": "Wavelyne aktarma sunucusu içermez. Bir tane işletiyorsan bu seninkidir.",
     "turnPassword": "Aktarma parolası",
     "turnPasswordHint": "Bu bilgisayarın ayar dosyasında düz metin olarak saklanır.",
     "turnUntested": "Aktarma sunucusu henüz kullanılmadı.",
@@ -798,7 +798,7 @@
     "agree": "Kabul ediyorum",
     "decline": "Reddet",
     "declinedBody": "Hiçbir şey kaybolmadı. Sözleşmeyi yeniden okuyup istediğiniz zaman kabul edebilirsiniz.",
-    "declinedTitle": "Freally Ronin çalışmıyor",
+    "declinedTitle": "Freally Wavelyne çalışmıyor",
     "readAgain": "Sözleşmeyi yeniden oku",
     "readIt": "Sözleşmenin tamamını okudunuz.",
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
@@ -1076,11 +1076,11 @@
     "folderMissing": "Şu anda yok",
     "foldersRemaining": "Kendinize ait {{left}} klasör hakkınız kaldı.",
     "indexing": "{{total}} dosyadan {{done}} dizinleniyor — {{name}}",
-    "noEngine": "Ronin ses motorunu çalıştırmıyor, bu yüzden taranacak bir şey yok.",
+    "noEngine": "Wavelyne ses motorunu çalıştırmıyor, bu yüzden taranacak bir şey yok.",
     "noTrack": "Önce bir parça seçin.",
     "none": "Henüz eklenti bulunamadı. Ayarlar’daki klasörleri denetleyip yeniden tarayın.",
     "noneForLane": "Eklentilerinizin hiçbiri bu kanala uymuyor. Ses kanalı enstrüman veya MIDI efekti alamaz — görmek için bir MIDI kanalı seçin.",
-    "paths": "Ronin eklentileri nerede arıyor",
+    "paths": "Wavelyne eklentileri nerede arıyor",
     "pathsHelp": "Standart klasörler kapatılabilir ama değiştirilemez. Kendinizden en çok beş tane ekleyin.",
     "progress": "{{name}} inceleniyor — {{total}} içinden {{done}}",
     "removeFolder": "Kaldır",
@@ -1122,7 +1122,7 @@
     "recentEmpty": "Henüz bir şey yok. Açtığın veya kaydettiğin projeler burada listelenir.",
     "recentMissing": "artık eski yerinde değil",
     "recoveryAccept": "Çalışmamı kurtar",
-    "recoveryBody": "Ronin düzgün kapanmadı. {{name}} üzerinde {{count}} değişiklik kaydedildi ve geri getirilebilir.",
+    "recoveryBody": "Wavelyne düzgün kapanmadı. {{name}} üzerinde {{count}} değişiklik kaydedildi ve geri getirilebilir.",
     "recoveryDiscard": "At",
     "recoveryTitle": "Geçen seferden kaydedilmemiş çalışma var",
     "recoveryUntouched": "Kaydettiğin proje değişmedi. Sen kaydedene kadar hiçbir şey yazılmaz.",
@@ -1166,7 +1166,7 @@
     "dismissNotice": "Kapat",
     "explanation": "Bir panel çizilmeyi bıraktı. Çalma durmadı ve hiçbir şey kaybolmadı — ses motoru, başarısız olan kodun hiçbirini çalıştırmaz.",
     "lastPage": "Yakın zamanda bir panel çizilmeyi bıraktı.",
-    "lastPanic": "Geçen sefer Freally Ronin beklenmedik şekilde kapandı.",
+    "lastPanic": "Geçen sefer Freally Wavelyne beklenmedik şekilde kapandı.",
     "none": "Bu bilgisayarda rapor yok.",
     "openFolder": "Rapor klasörünü aç",
     "openIssue": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
@@ -1204,8 +1204,8 @@
     "chatPlaceholder": "Bir şeyler söyle",
     "chatSend": "Gönder",
     "consent": {
-      "handlerNeverRan": "Ronin mikrofonu istedi ve kendi izin işleyicisi hiç çalışmadı. Bu, senin seçimin değil, Ronin’de bir hata.",
-      "runtimeTooOld": "Bu bilgisayardaki webview, Ronin’in mikrofonu düzgün istemesi için fazla eski. Güncellemek bunu çözmeli."
+      "handlerNeverRan": "Wavelyne mikrofonu istedi ve kendi izin işleyicisi hiç çalışmadı. Bu, senin seçimin değil, Wavelyne’de bir hata.",
+      "runtimeTooOld": "Bu bilgisayardaki webview, Wavelyne’in mikrofonu düzgün istemesi için fazla eski. Güncellemek bunu çözmeli."
     },
     "contacted": "Bağlanılan: {{servers}}",
     "contactedNone": "Hiçbir sunucuya bağlanılmadı. Kodun yalnızca bu ağın adresini taşıyor.",
@@ -1238,7 +1238,7 @@
     "needsDifferent": "sende farklı bir sürüm var",
     "needsMore": "ve {{more}} tane daha",
     "needsSamples": "İhtiyacın olan sample'lar",
-    "needsWhy": "Ronin bilgisayarlar arasında asla sample göndermez. Bunları birlikte çalıştığın kişiden ya da paketi satın aldığın yerden edin; sonrasında kendiliğinden çalacaklar.",
+    "needsWhy": "Wavelyne bilgisayarlar arasında asla sample göndermez. Bunları birlikte çalıştığın kişiden ya da paketi satın aldığın yerden edin; sonrasında kendiliğinden çalacaklar.",
     "noEchoCancellation": "Bu bilgisayar yankı engellemesi vermedi; diğerleri kendilerini hoparlörlerinden duyabilir. Kulaklık bunu çözer.",
     "noVp8": "Bu sürüm VP8 kodeğini sabitleyemedi, bu yüzden bir oda H.264 kullanabilir. Video yine de çalışır.",
     "noiseGate": "Gürültü kapısı",
@@ -1278,10 +1278,10 @@
     "turnWouldHelp": "Bir aktarma sunucusu bunu aşardı. Ayarlar'da İş Birliği bölümünden ekle.",
     "unmutePeer": "Susturmayı kaldır",
     "unnamed": "Adsız",
-    "unverified": "Adları kullananların kendisi yazar. Ronin bunları doğrulayamaz.",
+    "unverified": "Adları kullananların kendisi yazar. Wavelyne bunları doğrulayamaz.",
     "voiceBudget": "Ses yaklaşık {{up}} kbps yükleme ve aynı kadar indirme kullanır.",
     "voiceProblem": {
-      "refused": "Ronin’e mikrofon reddedildi. İzin verip yeniden Konuş’a bas.",
+      "refused": "Wavelyne’e mikrofon reddedildi. İzin verip yeniden Konuş’a bas.",
       "noDevice": "Bu bilgisayarda mikrofon bulunamadı.",
       "inUse": "Başka bir program mikrofonu kullanıyor. Kapatıp yeniden dene.",
       "unsupported": "Buradaki hiçbir mikrofon bir odanın ihtiyacını karşılayamıyor.",
@@ -1296,7 +1296,7 @@
     "close": "Kapat",
     "codeTooLong": "Bu oda kodu bir görsele sığmayacak kadar uzun ve sığdırmak ağ adresini yayınlar. Kodu ayrıca paylaş.",
     "copy": "Kopyala",
-    "copyUnavailable": "Bu platform Ronin’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
+    "copyUnavailable": "Bu platform Wavelyne’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
     "includeRoomCode": "Oda kodunu ekle",
     "noRoom": "Açık bir oda yok, bu yüzden kod da yok.",
     "preview": "Kaydedilecek kartın önizlemesi",
@@ -1325,7 +1325,7 @@
     "creditsKindNpm": "npm paketleri",
     "creditsKindSdk": "Eklenti SDK’ları",
     "creditsLoading": "Bileşen listesi okunuyor…",
-    "creditsShipped": "{{count}} bileşen Freally Ronin içinde geliyor; hepsi ücretsiz ve serbest lisanslı.",
+    "creditsShipped": "{{count}} bileşen Freally Wavelyne içinde geliyor; hepsi ücretsiz ve serbest lisanslı.",
     "export": "Dışa aktarma",
     "general": "Genel",
     "language": "Dil",
@@ -1412,7 +1412,7 @@
     "triplet": "Triole"
   },
   "splash": {
-    "loading": "Freally Ronin başlatılıyor"
+    "loading": "Freally Wavelyne başlatılıyor"
   },
   "splitter": {
     "resize": "{{region}} boyutunu değiştir"

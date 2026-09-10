@@ -241,7 +241,7 @@ export async function silenceSelection(): Promise<boolean> {
 /**
  * ⛔ **Finds the hits in the open clip** — transient markers.
  *
- * ⛔ **The detector is `ronin_explorer::onsets`, and there is one of it.**
+ * ⛔ **The detector is `wavelyne_explorer::onsets`, and there is one of it.**
  * TASK-055A pointed its transients at TASK-094's onset code rather than write a
  * second one; this asks that one.
  *

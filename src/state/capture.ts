@@ -116,7 +116,7 @@ const starting = new Set<MediaSlot>();
 let generation = 0;
 
 /**
- * ⛔⛔ **THE ONLY WRITER OF RONIN'S CONSENT, AND IT IS DERIVED.**
+ * ⛔⛔ **THE ONLY WRITER OF WAVELYNE'S CONSENT, AND IT IS DERIVED.**
  *
  * ▶ `webview.rs`'s permission handler is gated on this. ⚠ Sending `live.size > 0`
  * rather than a value a caller chose is what makes *"the camera stopped, so

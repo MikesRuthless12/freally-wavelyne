@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "En développement. Aucun téléchargement avant la version 1.0.0.",
     "subtitle": "Une DAW avec la collaboration pair-à-pair intégrée.",
     "tagline": "Quatre producteurs. Une seule session. Sans maître."
@@ -45,7 +45,7 @@
       "shared": "Partagé"
     },
     "output": "Périphérique de sortie",
-    "outputDescription": "Par quelle interface Ronin joue. Le changer rouvre le flux.",
+    "outputDescription": "Par quelle interface Wavelyne joue. Le changer rouvre le flux.",
     "reading": "Lecture des périphériques audio…",
     "reasons": {
       "exclusiveAsked": "vous l'avez demandé — les autres applications sont muettes",
@@ -87,10 +87,10 @@
     "stun": "Serveurs d'adresse",
     "stunDisable": "Ne contacter aucun serveur",
     "stunDisableHint": "Les salles ne fonctionnent alors qu'entre ordinateurs du même réseau.",
-    "stunHint": "Un par ligne. Laisse vide pour ceux fournis avec Ronin.",
+    "stunHint": "Un par ligne. Laisse vide pour ceux fournis avec Wavelyne.",
     "stunNone": "Aucun serveur ne sera contacté.",
     "turn": "Ton propre serveur relais",
-    "turnHint": "Ronin ne fournit aucun relais. Celui-ci est le tien, si tu en as un.",
+    "turnHint": "Wavelyne ne fournit aucun relais. Celui-ci est le tien, si tu en as un.",
     "turnPassword": "Mot de passe du relais",
     "turnPasswordHint": "Conservé en clair dans le fichier de réglages de cet ordinateur.",
     "turnUntested": "Le relais n'a pas encore servi.",
@@ -799,7 +799,7 @@
     "agree": "Accepter",
     "decline": "Refuser",
     "declinedBody": "Rien n’a été perdu. Relisez le contrat et acceptez-le quand vous voulez.",
-    "declinedTitle": "Freally Ronin ne fonctionne pas",
+    "declinedTitle": "Freally Wavelyne ne fonctionne pas",
     "readAgain": "Relire le contrat",
     "readIt": "Vous avez lu tout le contrat.",
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
@@ -1077,11 +1077,11 @@
     "folderMissing": "Absent pour le moment",
     "foldersRemaining": "Il vous reste {{left}} dossiers à vous.",
     "indexing": "Indexation {{done}} sur {{total}} — {{name}}",
-    "noEngine": "Ronin n’exécute pas son moteur audio, il n’y a donc rien à analyser.",
+    "noEngine": "Wavelyne n’exécute pas son moteur audio, il n’y a donc rien à analyser.",
     "noTrack": "Sélectionnez d’abord une piste.",
     "none": "Aucun module trouvé pour l’instant. Vérifiez les dossiers dans les Réglages, puis relancez l’analyse.",
     "noneForLane": "Aucun de vos plugins ne convient à cette piste. Une piste audio n'accepte ni instruments ni effets MIDI — sélectionnez une piste MIDI pour les voir.",
-    "paths": "Où Ronin cherche les modules",
+    "paths": "Où Wavelyne cherche les modules",
     "pathsHelp": "Les dossiers standard peuvent être désactivés mais pas modifiés. Ajoutez jusqu’à cinq dossiers à vous.",
     "progress": "Examen de {{name}} — {{done}} sur {{total}}",
     "removeFolder": "Retirer",
@@ -1123,7 +1123,7 @@
     "recentEmpty": "Rien pour l'instant. Les projets que tu ouvres ou enregistres apparaîtront ici.",
     "recentMissing": "plus à sa place",
     "recoveryAccept": "Récupérer mon travail",
-    "recoveryBody": "Ronin ne s'est pas fermé proprement. {{count}} modifications de {{name}} ont été journalisées et peuvent être récupérées.",
+    "recoveryBody": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications de {{name}} ont été journalisées et peuvent être récupérées.",
     "recoveryDiscard": "Abandonner",
     "recoveryTitle": "Il reste du travail non enregistré de la dernière fois",
     "recoveryUntouched": "Ton projet enregistré n'a pas été modifié. Rien n'est écrit tant que tu n'enregistres pas.",
@@ -1167,7 +1167,7 @@
     "dismissNotice": "Masquer",
     "explanation": "Un panneau ne s’affiche plus. La lecture ne s’est pas arrêtée et rien n’a été perdu : le moteur audio n’exécute rien du code en cause.",
     "lastPage": "Un panneau a récemment cessé de s’afficher.",
-    "lastPanic": "Freally Ronin s’est fermé de façon inattendue la dernière fois.",
+    "lastPanic": "Freally Wavelyne s’est fermé de façon inattendue la dernière fois.",
     "none": "Aucun rapport sur cette machine.",
     "openFolder": "Ouvrir le dossier des rapports",
     "openIssue": "Ouvrir un rapport pré-rempli dans votre navigateur",
@@ -1205,8 +1205,8 @@
     "chatPlaceholder": "Dis quelque chose",
     "chatSend": "Envoyer",
     "consent": {
-      "handlerNeverRan": "Ronin a demandé le micro et son propre gestionnaire d'autorisations ne s'est jamais exécuté. C'est un bogue de Ronin, pas un choix de votre part.",
-      "runtimeTooOld": "La webview de cet ordinateur est trop ancienne pour que Ronin demande correctement le micro. La mettre à jour devrait régler cela."
+      "handlerNeverRan": "Wavelyne a demandé le micro et son propre gestionnaire d'autorisations ne s'est jamais exécuté. C'est un bogue de Wavelyne, pas un choix de votre part.",
+      "runtimeTooOld": "La webview de cet ordinateur est trop ancienne pour que Wavelyne demande correctement le micro. La mettre à jour devrait régler cela."
     },
     "contacted": "Contacté : {{servers}}",
     "contactedNone": "Aucun serveur n’a été contacté. Ton code ne porte que l’adresse de ce réseau.",
@@ -1239,7 +1239,7 @@
     "needsDifferent": "tu as une version différente",
     "needsMore": "et {{more}} de plus",
     "needsSamples": "Samples qu'il te manque",
-    "needsWhy": "Ronin n'envoie jamais de samples d'un ordinateur à l'autre. Récupère-les auprès de la personne avec qui tu travailles, ou là où tu as acheté le pack : ils seront ensuite lus automatiquement.",
+    "needsWhy": "Wavelyne n'envoie jamais de samples d'un ordinateur à l'autre. Récupère-les auprès de la personne avec qui tu travailles, ou là où tu as acheté le pack : ils seront ensuite lus automatiquement.",
     "noEchoCancellation": "Cette machine n'a pas fourni d'annulation d'écho : les autres risquent de s'entendre via vos haut-parleurs. Un casque règle le problème.",
     "noVp8": "Cette version n'a pas pu imposer le codec VP8 ; une salle peut donc utiliser H.264 à la place. La vidéo fonctionne toujours.",
     "noiseGate": "Porte de bruit",
@@ -1279,10 +1279,10 @@
     "turnWouldHelp": "Un serveur relais passerait outre. Ajoutes-en un dans Réglages, sous Collaboration.",
     "unmutePeer": "Réactiver",
     "unnamed": "Sans nom",
-    "unverified": "Les noms sont saisis par ceux qui les portent. Ronin ne peut pas les vérifier.",
+    "unverified": "Les noms sont saisis par ceux qui les portent. Wavelyne ne peut pas les vérifier.",
     "voiceBudget": "La voix coûte environ {{up}} kbit/s en émission et autant en réception.",
     "voiceProblem": {
-      "refused": "Le micro a été refusé à Ronin. Autorisez-le et appuyez de nouveau sur Parler.",
+      "refused": "Le micro a été refusé à Wavelyne. Autorisez-le et appuyez de nouveau sur Parler.",
       "noDevice": "Aucun micro n'a été trouvé sur cet ordinateur.",
       "inUse": "Un autre programme occupe le micro. Fermez-le et réessayez.",
       "unsupported": "Aucun micro ici ne peut faire ce qu'une salle demande.",
@@ -1298,7 +1298,7 @@
     "close": "Fermer",
     "codeTooLong": "Ce code de salon est trop long pour une image, et le faire tenir publierait ton adresse réseau. Partage le code séparément.",
     "copy": "Copier",
-    "copyUnavailable": "Cette plateforme ne laisse pas Ronin mettre une image dans le presse-papiers. Utilisez Enregistrer.",
+    "copyUnavailable": "Cette plateforme ne laisse pas Wavelyne mettre une image dans le presse-papiers. Utilisez Enregistrer.",
     "includeRoomCode": "Inclure le code de salon",
     "noRoom": "Aucun salon ouvert, donc aucun code à inclure.",
     "preview": "Un aperçu de la carte qui sera enregistrée",
@@ -1328,7 +1328,7 @@
     "creditsKindNpm": "Paquets npm",
     "creditsKindSdk": "SDK de plug-ins",
     "creditsLoading": "Lecture de la liste des composants…",
-    "creditsShipped": "{{count}} composants sont intégrés à Freally Ronin — tous gratuits et sous licence permissive.",
+    "creditsShipped": "{{count}} composants sont intégrés à Freally Wavelyne — tous gratuits et sous licence permissive.",
     "export": "Exportation",
     "general": "Général",
     "language": "Langue",
@@ -1415,7 +1415,7 @@
     "triplet": "Triolets"
   },
   "splash": {
-    "loading": "Freally Ronin démarre"
+    "loading": "Freally Wavelyne démarre"
   },
   "splitter": {
     "resize": "Redimensionner {{region}}"

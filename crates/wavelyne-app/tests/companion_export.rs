@@ -1,0 +1,461 @@
+//! ⛔⛔ **§ F-29's GATE: "track count, lengths and tempo map all match the
+//! project."**
+//!
+//! ▶ *"A collaborator without Wavelyne must never be stuck."* This drives the real
+//! `wavelyne_app::companion::export` — the function the Tauri command calls — into a
+//! temporary folder and then reads back what a producer would actually receive.
+//!
+//! ⚠ **It reads the FILES, not the return value.** A report saying "12 stems"
+//! over a folder holding four is exactly the kind of confident-and-wrong number
+//! this project keeps finding, so every count here is taken from `read_dir`.
+
+use std::sync::Arc;
+
+use wavelyne_app::companion;
+use wavelyne_app::mixer::Projection;
+use wavelyne_app::playback::Playback;
+use wavelyne_audio::mixer::Mixer;
+use wavelyne_audio::notes::NoteBank;
+use wavelyne_audio::player::PlayerBank;
+use wavelyne_project::project::Project;
+use wavelyne_project::source::{MidiSource, Note};
+use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
+use wavelyne_project::{ops, AuthorId, NoteId};
+
+// ⚠ An integration test binary links the whole crate's dependency list.
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_midiex as _;
+use serde as _;
+use serde_json as _;
+use thiserror as _;
+use ts_rs as _;
+
+const RATE: u32 = 48_000;
+
+fn note(start_tick: u64, length_ticks: u64, pitch: u8) -> Note {
+    Note {
+        id: NoteId::new(),
+        start_tick,
+        length_ticks,
+        pitch,
+        velocity: 100,
+        release_velocity: 64,
+        channel: 0,
+        author: AuthorId::nil(),
+    }
+}
+
+fn commit(
+    project: &mut Project,
+    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
+    at: i64,
+) {
+    match project.commit(gesture, at) {
+        Ok(Some(_)) => {}
+        Ok(None) => panic!("the gesture changed nothing"),
+        Err(error) => panic!("the project refused the gesture: {error}"),
+    }
+}
+
+struct Rig {
+    project: Project,
+    mixer: Mixer,
+    projection: Projection,
+    playback: Playback,
+    players: Arc<PlayerBank>,
+    notes: Arc<NoteBank>,
+}
+
+impl Rig {
+    /// `tracks` MIDI parts, each one bar of quarter notes with an instrument.
+    fn new(tracks: usize) -> Self {
+        let mut project = Project::new(AuthorId::nil(), "Cold Iron", 0);
+        let ppq = u64::from(project.ppq());
+        let length = ppq * 4;
+
+        for index in 0..tracks {
+            let track = Track::new(TrackKind::Midi, format!("Part {}", index + 1));
+            let id = track.id;
+            commit(&mut project, ops::add_track(track), 1);
+
+            let pitch = 48 + u8::try_from(index).unwrap_or(0) * 7;
+            let mut source = MidiSource::empty(format!("Part {}", index + 1), length);
+            for beat in 0..4 {
+                let one = note(beat * ppq, ppq * 3 / 4, pitch);
+                source.notes.insert(one.id, one);
+            }
+            let source_id = source.id;
+            commit(&mut project, ops::add_midi_source(source), 2);
+            commit(
+                &mut project,
+                ops::place_pattern(id, source_id, 0, length, "Verse"),
+                3,
+            );
+
+            let Some(track) = project.track(id) else {
+                panic!("the track vanished after it was added");
+            };
+            let instrument = Device {
+                id: wavelyne_project::id::DeviceId::new(),
+                kind: DeviceKind::Stock {
+                    type_id: "factory.grandpiano".to_owned(),
+                },
+                domain: Domain::Instrument,
+                enabled: true,
+                params: Vec::new(),
+                group: None,
+                preset_name: None,
+                state: Vec::new(),
+                latency_samples: 0,
+                samples: Vec::new(),
+            };
+            match wavelyne_project::chain::add_device(track, instrument, 0) {
+                Ok(gesture) => commit(&mut project, gesture, 4),
+                Err(refusal) => panic!("the chain refused an instrument: {refusal:?}"),
+            }
+        }
+
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let mut playback = Playback::new(RATE);
+        playback.reproject(&project);
+        let slots = playback.slots_needed().max(1);
+        projection.wire_streams(&project, &mut mixer, &playback);
+
+        Self {
+            project,
+            mixer,
+            projection,
+            playback,
+            players: Arc::new(PlayerBank::new(slots)),
+            notes: Arc::new(NoteBank::new(slots)),
+        }
+    }
+
+    fn export(&mut self, into: &std::path::Path) -> companion::CompanionReport {
+        match companion::export(
+            &self.project,
+            &self.mixer,
+            &mut self.playback,
+            &self.players,
+            &self.notes,
+            &self.projection,
+            RATE,
+            into,
+        ) {
+            Ok(report) => report,
+            Err(error) => panic!("the companion export refused: {error}"),
+        }
+    }
+}
+
+/// A folder nobody else is using.
+fn temp(name: &str) -> std::path::PathBuf {
+    let mut path = std::env::temp_dir();
+    path.push(format!("wavelyne-companion-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&path);
+    path
+}
+
+fn files_in(dir: &std::path::Path) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    out.sort();
+    out
+}
+
+#[test]
+fn the_folder_holds_a_stem_per_track_a_midi_per_part_and_the_documents() {
+    // ⛔ § F-29's own gate: "track count, lengths and tempo map all match."
+    let into = temp("shape");
+    let mut rig = Rig::new(3);
+    let report = rig.export(&into);
+
+    let stems = files_in(&into.join("stems"));
+    assert_eq!(stems.len(), 3, "expected a stem per track, found {stems:?}");
+    // ⚠ Numbered so a folder listing sorts the way the arrangement reads.
+    assert!(
+        stems[0].starts_with("01-"),
+        "the stems are not numbered: {stems:?}"
+    );
+    assert!(stems[0].ends_with(".wav"), "a stem is not a WAV: {stems:?}");
+
+    let midi = files_in(&into.join("midi"));
+    assert_eq!(
+        midi.len(),
+        3,
+        "expected a MIDI file per part, found {midi:?}"
+    );
+
+    let root = files_in(&into);
+    assert!(
+        root.contains(&"README.txt".to_owned()),
+        "no README: {root:?}"
+    );
+    assert!(
+        root.contains(&"tempo-map.txt".to_owned()),
+        "no tempo map: {root:?}"
+    );
+    assert!(
+        root.iter().any(|name| name.ends_with(".mid")),
+        "the combined type-1 file is missing: {root:?}"
+    );
+
+    // ⛔ And the REPORT agrees with the disk. A count that disagrees with what
+    // was written is the confident-and-wrong number this file exists to catch.
+    assert_eq!(report.stems, 3);
+    assert_eq!(report.midi, 3);
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn every_stem_is_the_same_length_so_they_line_up_at_bar_one() {
+    // ⛔ § F-29: "one per track, full length". A collaborator drops them all at
+    // bar 1 and expects them to line up; a stem trimmed to its own content would
+    // put every part in the wrong place.
+    let into = temp("length");
+    let mut rig = Rig::new(2);
+    rig.export(&into);
+
+    let mut sizes = Vec::new();
+    for name in files_in(&into.join("stems")) {
+        let path = into.join("stems").join(&name);
+        let Ok(meta) = std::fs::metadata(&path) else {
+            panic!("{name} was reported but is not on disk");
+        };
+        assert!(
+            meta.len() > 1_000,
+            "{name} is {} bytes — too small to be audio",
+            meta.len()
+        );
+        sizes.push(meta.len());
+    }
+    assert!(sizes.len() >= 2);
+    assert!(
+        sizes.windows(2).all(|pair| pair[0] == pair[1]),
+        "the stems are different lengths: {sizes:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn a_muted_track_is_rendered_and_named_rather_than_silently_omitted() {
+    // ⛔⛔ § F-29: "Never silently omit a muted or frozen track; render it and
+    // label it." ⚠ `audible_with` puts mute BEFORE solo, so the obvious
+    // implementation hands over a correctly-named, correctly-lengthed SILENT
+    // file — which is omitting it in the worst way, because the file looks right.
+    let into = temp("muted");
+    let mut rig = Rig::new(2);
+
+    // Mute the first part on the mixer, the way a producer would.
+    let first = rig.project.tracks()[0].id;
+    let Some(channel) = rig.projection.channel_of(first) else {
+        panic!("the first track has no channel");
+    };
+    // ⚠ Written through the channel directly, the way `mixer.rs`'s own tests do.
+    // ⛔ There is deliberately no `set_mute` setter: `Channel::mute` is DERIVED
+    // from a project op (`mixer_set_mute` commits `TrackField::Muted` and
+    // reprojects), and a public setter beside it would be a seventh way to write
+    // a field whose authority is the project.
+    match rig.mixer.get_mut(channel) {
+        Some(strip) => strip.mute = true,
+        None => panic!("the first track has no channel to mute"),
+    }
+
+    let report = rig.export(&into);
+
+    // ⛔ The stem still exists...
+    let stems = files_in(&into.join("stems"));
+    assert_eq!(
+        stems.len(),
+        2,
+        "a muted track was dropped from the export: {stems:?}"
+    );
+
+    // ...and the producer is TOLD which parts were muted, in the report and in
+    // the README, so nobody is surprised by what a collaborator can hear.
+    assert_eq!(
+        report.rendered_muted.len(),
+        1,
+        "the muted part was not reported: {:?}",
+        report.rendered_muted
+    );
+    let Ok(readme) = std::fs::read_to_string(into.join("README.txt")) else {
+        panic!("no README to read");
+    };
+    assert!(
+        readme.contains("MUTED PARTS"),
+        "the README does not mention the muted part"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn the_readme_says_that_plugins_are_missing() {
+    // ⛔⛔ THE HONEST PARAGRAPH, GATED. `bounce` passes `NoVoices`, so every stem
+    // is rendered without any VST 3 or CLAP on the session. That is a real limit
+    // of the export path, and a collaborator receiving a part that does not sound
+    // like it did must be told why rather than left to wonder.
+    let into = temp("readme");
+    let mut rig = Rig::new(1);
+    rig.export(&into);
+
+    let Ok(readme) = std::fs::read_to_string(into.join("README.txt")) else {
+        panic!("no README to read");
+    };
+    assert!(
+        readme.contains("Plug-ins"),
+        "the README does not say that plug-ins are missing"
+    );
+    assert!(
+        readme.contains("WHAT IS NOT HERE"),
+        "the README has no section saying what is absent"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn the_tempo_map_carries_the_projects_own_tempo() {
+    // ⛔ § F-29: "a tempo map". A collaborator lining this up against a grid
+    // needs the real figure, not a default.
+    let into = temp("tempo");
+    let mut rig = Rig::new(1);
+    rig.export(&into);
+
+    let Ok(map) = std::fs::read_to_string(into.join("tempo-map.txt")) else {
+        panic!("no tempo map to read");
+    };
+    let expected = rig.project.tempo_map().first().map_or(120.0, |m| m.bpm);
+    assert!(
+        map.contains(&format!("{expected:.2}")),
+        "the tempo map does not carry {expected:.2} BPM:\n{map}"
+    );
+    assert!(
+        map.contains("Time signatures"),
+        "the tempo map has no time-signature section"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn a_project_name_cannot_escape_the_folder_the_producer_chose() {
+    // ⛔⛔ **THE SECURITY REVIEW FOUND THIS, AND THE TEST BELOW COULD NOT.**
+    //
+    // ▶ `a_track_named_with_slashes_does_not_escape_the_folder` drives *track*
+    // names — and it hands `export` an `into` path it built itself. The one line
+    // that derived `into` from attacker text lived in `main.rs`, outside its
+    // reach: `chosen.join(format!("{}.wavelyne.export", copy.name()))`, with the
+    // project name **raw**.
+    //
+    // ⚠ **The project name is attacker text.** `room_adopt_snapshot` takes a
+    // snapshot straight from the page; `Project::shared` clears `path`,
+    // `embedded` and `peaks_chunk` but not `name`; and the only constraint
+    // anywhere is a 512-byte length cap.
+    //
+    // ⛔ **On Windows `join` does not merely append.** An absolute or
+    // drive-prefixed name REPLACES the folder the producer picked in the native
+    // dialog — so `\\host\share\loot` would have opened an SMB session to a
+    // machine the attacker names and written the producer's rendered stems onto
+    // it. Every shape below is driven, not reasoned about.
+    let chosen = temp("folder-escape");
+
+    for hostile in [
+        "../../evil",
+        "..\\..\\evil",
+        "a/b",
+        "a\\b",
+        "C:\\Windows\\Temp\\loot",
+        "\\\\attacker.example\\share\\loot",
+        "C:relative",
+        "\\Windows\\loot",
+        "..",
+        ".",
+        "",
+        "   ",
+        "CON",
+        "nul",
+    ] {
+        let project = Project::new(AuthorId::nil(), hostile, 0);
+        let folder = companion::folder_in(&chosen, &project);
+
+        // ⛔ **It is INSIDE the chosen folder**, whatever the name said.
+        assert_eq!(
+            folder.parent(),
+            Some(chosen.as_path()),
+            "the name {hostile:?} moved the export out of the chosen folder: {folder:?}"
+        );
+
+        // ⛔ **And the leaf is ONE component** — not a path that
+        // `create_dir_all` would walk.
+        let leaf = folder
+            .file_name()
+            .unwrap_or_else(|| panic!("{hostile:?} produced no leaf at all: {folder:?}"));
+        let leaf = leaf.to_string_lossy();
+        assert!(
+            !leaf.contains('/') && !leaf.contains('\\') && !leaf.contains(".."),
+            "the name {hostile:?} left a path in the leaf: {leaf:?}"
+        );
+        assert!(
+            leaf.ends_with(".wavelyne.export"),
+            "the name {hostile:?} lost the suffix: {leaf:?}"
+        );
+        assert_eq!(
+            std::path::Path::new(&*leaf).components().count(),
+            1,
+            "the name {hostile:?} made the leaf more than one component: {leaf:?}"
+        );
+    }
+
+    // ⚠ **Anti-vacuity: an ordinary name still reads as itself.** A scrub that
+    // returned a constant would pass every assertion above.
+    let ordinary = Project::new(AuthorId::nil(), "Night Drive", 0);
+    let folder = companion::folder_in(&chosen, &ordinary);
+    assert_eq!(
+        folder
+            .file_name()
+            .map(|leaf| leaf.to_string_lossy().into_owned()),
+        Some("Night Drive.wavelyne.export".to_owned()),
+        "a perfectly good project name was mangled"
+    );
+}
+
+#[test]
+fn a_track_named_with_slashes_does_not_escape_the_folder() {
+    // ⛔ Track names are free text and travel to somebody else's machine. A part
+    // called "../../etc/passwd" must become a file inside `stems/`, not a path.
+    let into = temp("names");
+    let mut rig = Rig::new(1);
+    let first = rig.project.tracks()[0].id;
+    commit(
+        &mut rig.project,
+        ops::rename_track(first, "../../evil: name?"),
+        9,
+    );
+    rig.export(&into);
+
+    let stems = files_in(&into.join("stems"));
+    assert_eq!(stems.len(), 1, "the renamed part did not land: {stems:?}");
+    assert!(
+        !stems[0].contains(".."),
+        "a track name escaped into the file name: {stems:?}"
+    );
+    assert!(
+        !stems[0].contains('/') && !stems[0].contains('\\'),
+        "a track name became a path: {stems:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}

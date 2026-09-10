@@ -2,7 +2,7 @@
  * ⛔ **Copy recipe / Paste recipe** — TASK-084, `build-prompts-guide.md` § F-18.
  *
  * ▶ The format, the validation and every refusal are gated in
- * `ronin_dsp::preset` and `ronin_app::recipe`. What is gated here is the part
+ * `wavelyne_dsp::preset` and `wavelyne_app::recipe`. What is gated here is the part
  * only the interface can get wrong: **that nothing is applied until a producer
  * has read what would change, and that a refusal is shown rather than
  * swallowed.**
@@ -16,7 +16,7 @@ import type { RecipePreview } from '../../bindings/RecipePreview';
 
 import { DeviceRecipe } from './DeviceRecipe';
 
-const LINE = 'ronin:1:hilt:MTAwLDAuNw';
+const LINE = 'wavelyne:1:hilt:MTAwLDAuNw';
 
 function preview(overrides: Partial<RecipePreview> = {}): RecipePreview {
   return {
@@ -82,7 +82,7 @@ describe('the recipe control', () => {
   });
 
   it('shows the backend sentence when a line is refused', async () => {
-    // ⛔ The refusal is what `ronin_dsp::preset` wrote, which names what is
+    // ⛔ The refusal is what `wavelyne_dsp::preset` wrote, which names what is
     // wrong. "Invalid" would tell a producer nothing about whether to ask for
     // the line again.
     const said = 'that recipe sets Low Cut to 90000, and it goes from 20 to 2000';
@@ -90,7 +90,7 @@ describe('the recipe control', () => {
       <DeviceRecipe recipe={LINE} onPreview={vi.fn().mockResolvedValue(said)} onApply={vi.fn()} />,
     );
     await userEvent.click(screen.getByTestId('device-recipe-open'));
-    await userEvent.type(screen.getByTestId('device-recipe-input'), 'ronin:1:hilt:bad');
+    await userEvent.type(screen.getByTestId('device-recipe-input'), 'wavelyne:1:hilt:bad');
     await userEvent.click(screen.getByTestId('device-recipe-preview'));
     expect(await screen.findByTestId('device-recipe-refusal')).toHaveTextContent(said);
     expect(screen.queryByTestId('device-recipe-apply')).toBeNull();

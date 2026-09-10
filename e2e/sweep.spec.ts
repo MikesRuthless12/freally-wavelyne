@@ -13,7 +13,7 @@ import { chooseLanguage, chooseTheme, openApp } from './support';
  * *something*, that nothing overflows the window, and that no string came out
  * as its own key.
  *
- * ⚠ It runs at 1280×720 — the minimum window Ronin supports. German, Russian
+ * ⚠ It runs at 1280×720 — the minimum window Wavelyne supports. German, Russian
  * and Vietnamese are where strings clip, and they clip at the smallest size
  * first.
  */

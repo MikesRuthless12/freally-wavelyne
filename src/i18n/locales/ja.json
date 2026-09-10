@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "開発中です。バージョン 1.0.0 までダウンロードはありません。",
     "subtitle": "ピアツーピアの共同制作を内蔵した DAW。",
     "tagline": "4人のプロデューサー、ひとつのセッション、主なし。"
@@ -45,7 +45,7 @@
       "shared": "共有"
     },
     "output": "出力デバイス",
-    "outputDescription": "Ronin が再生するインターフェース。変更するとストリームを開き直します。",
+    "outputDescription": "Wavelyne が再生するインターフェース。変更するとストリームを開き直します。",
     "reading": "オーディオデバイスを読み込んでいます…",
     "reasons": {
       "exclusiveAsked": "あなたが要求しました — 他のアプリは無音になります",
@@ -87,10 +87,10 @@
     "stun": "アドレスサーバー",
     "stunDisable": "どのサーバーにも接続しない",
     "stunDisableHint": "その場合、ルームは同じネットワーク上のパソコン同士でしか機能しません。",
-    "stunHint": "1 行に 1 つ。空にすると Ronin 同梱のものを使います。",
+    "stunHint": "1 行に 1 つ。空にすると Wavelyne 同梱のものを使います。",
     "stunNone": "どのサーバーにも接続しません。",
     "turn": "あなた自身の中継サーバー",
-    "turnHint": "Ronin は中継サーバーを同梱していません。運用しているならここに入力します。",
+    "turnHint": "Wavelyne は中継サーバーを同梱していません。運用しているならここに入力します。",
     "turnPassword": "中継のパスワード",
     "turnPasswordHint": "このパソコンの設定ファイルに平文で保存されます。",
     "turnUntested": "中継サーバーはまだ使われていません。",
@@ -797,7 +797,7 @@
     "agree": "同意する",
     "decline": "同意しない",
     "declinedBody": "失われたものはありません。いつでも契約を読み直して同意できます。",
-    "declinedTitle": "Freally Ronin は動作していません",
+    "declinedTitle": "Freally Wavelyne は動作していません",
     "readAgain": "契約をもう一度読む",
     "readIt": "契約をすべて読みました。",
     "scrollToEnd": "続けるには最後まで読んでください。",
@@ -1075,11 +1075,11 @@
     "folderMissing": "現在は見つかりません",
     "foldersRemaining": "自分のフォルダーはあと {{left}} 個追加できます。",
     "indexing": "{{total}} 件中 {{done}} 件をインデックス中 — {{name}}",
-    "noEngine": "Ronin はオーディオエンジンを動かしていないため、スキャンするものがありません。",
+    "noEngine": "Wavelyne はオーディオエンジンを動かしていないため、スキャンするものがありません。",
     "noTrack": "先にトラックを選択してください。",
     "none": "まだプラグインは見つかっていません。設定でフォルダーを確認してから再スキャンしてください。",
     "noneForLane": "このトラックに合うプラグインはありません。オーディオトラックにはインストゥルメントや MIDI エフェクトを置けません — MIDI トラックを選択してください。",
-    "paths": "Ronin がプラグインを探す場所",
+    "paths": "Wavelyne がプラグインを探す場所",
     "pathsHelp": "標準フォルダーはオフにできますが変更はできません。自分のフォルダーを五つまで追加できます。",
     "progress": "{{name}} を確認中 — {{total}} 件中 {{done}} 件",
     "removeFolder": "削除",
@@ -1121,7 +1121,7 @@
     "recentEmpty": "まだ何もありません。開いたり保存したプロジェクトがここに並びます。",
     "recentMissing": "元の場所にありません",
     "recoveryAccept": "作業を復元する",
-    "recoveryBody": "Ronin が正常に終了しませんでした。{{name}} への変更 {{count}} 件が記録されており、復元できます。",
+    "recoveryBody": "Wavelyne が正常に終了しませんでした。{{name}} への変更 {{count}} 件が記録されており、復元できます。",
     "recoveryDiscard": "破棄",
     "recoveryTitle": "前回の未保存の作業があります",
     "recoveryUntouched": "保存済みのプロジェクトは変更されていません。保存するまで何も書き込まれません。",
@@ -1165,7 +1165,7 @@
     "dismissNotice": "閉じる",
     "explanation": "パネルの描画が止まりました。再生は止まっておらず、失われたものもありません — オーディオエンジンは失敗したコードを一切実行していません。",
     "lastPage": "最近、パネルの描画が止まりました。",
-    "lastPanic": "前回、Freally Ronin が予期せず終了しました。",
+    "lastPanic": "前回、Freally Wavelyne が予期せず終了しました。",
     "none": "このコンピューターにレポートはありません。",
     "openFolder": "レポートのフォルダーを開く",
     "openIssue": "内容を入れた報告をブラウザーで開く",
@@ -1203,8 +1203,8 @@
     "chatPlaceholder": "何か話しかける",
     "chatSend": "送信",
     "consent": {
-      "handlerNeverRan": "Ronin はマイクを要求しましたが、Ronin 自身の権限ハンドラーが一度も動きませんでした。これはあなたの選択ではなく Ronin の不具合です。",
-      "runtimeTooOld": "このコンピューターの webview が古すぎて、Ronin が正しくマイクを要求できません。更新すれば解決するはずです。"
+      "handlerNeverRan": "Wavelyne はマイクを要求しましたが、Wavelyne 自身の権限ハンドラーが一度も動きませんでした。これはあなたの選択ではなく Wavelyne の不具合です。",
+      "runtimeTooOld": "このコンピューターの webview が古すぎて、Wavelyne が正しくマイクを要求できません。更新すれば解決するはずです。"
     },
     "contacted": "接続先: {{servers}}",
     "contactedNone": "サーバーには接続していません。コードにはこのネットワークのアドレスだけが入ります。",
@@ -1237,7 +1237,7 @@
     "needsDifferent": "別のバージョンをお持ちです",
     "needsMore": "ほか {{more}} 件",
     "needsSamples": "必要なサンプル",
-    "needsWhy": "Ronin がコンピューター間でサンプルを送ることはありません。一緒に作業している人から、またはパックを購入した場所から入手してください。そのあとは自動的に鳴ります。",
+    "needsWhy": "Wavelyne がコンピューター間でサンプルを送ることはありません。一緒に作業している人から、またはパックを購入した場所から入手してください。そのあとは自動的に鳴ります。",
     "noEchoCancellation": "このコンピューターはエコーキャンセルを提供しませんでした。相手にはスピーカーから自分の声が返って聞こえるかもしれません。ヘッドホンで解決します。",
     "noVp8": "このビルドは VP8 コーデックを固定できなかったため、ルームが H.264 を使う可能性があります。ビデオは動作します。",
     "noiseGate": "ノイズゲート",
@@ -1277,10 +1277,10 @@
     "turnWouldHelp": "中継サーバーがあれば越えられます。設定の「コラボレーション」で追加してください。",
     "unmutePeer": "ミュート解除",
     "unnamed": "名前なし",
-    "unverified": "名前は使っている本人が入力したものです。Ronin には確認できません。",
+    "unverified": "名前は使っている本人が入力したものです。Wavelyne には確認できません。",
     "voiceBudget": "音声はおよそ上り {{up}} kbps、下りも同じだけ使います。",
     "voiceProblem": {
-      "refused": "Ronin はマイクを拒否されました。許可してからもう一度「話す」を押してください。",
+      "refused": "Wavelyne はマイクを拒否されました。許可してからもう一度「話す」を押してください。",
       "noDevice": "このコンピューターにマイクが見つかりませんでした。",
       "inUse": "ほかのプログラムがマイクを使用しています。閉じてからやり直してください。",
       "unsupported": "ここにあるマイクでは、ルームに必要な条件を満たせません。",
@@ -1294,7 +1294,7 @@
     "close": "閉じる",
     "codeTooLong": "このルームコードは画像に載せるには長すぎ、収めようとするとネットワークアドレスを公開してしまいます。コードは別途共有してください。",
     "copy": "コピー",
-    "copyUnavailable": "このプラットフォームでは Ronin が画像をクリップボードに置けません。代わりに保存を使ってください。",
+    "copyUnavailable": "このプラットフォームでは Wavelyne が画像をクリップボードに置けません。代わりに保存を使ってください。",
     "includeRoomCode": "ルームコードを含める",
     "noRoom": "ルームが開いていないため、含めるコードがありません。",
     "preview": "保存されるカードのプレビュー",
@@ -1322,7 +1322,7 @@
     "creditsKindNpm": "npm パッケージ",
     "creditsKindSdk": "プラグイン SDK",
     "creditsLoading": "コンポーネント一覧を読み込み中…",
-    "creditsShipped": "{{count}} 個のコンポーネントが Freally Ronin に含まれています。すべて無料で寛容なライセンスです。",
+    "creditsShipped": "{{count}} 個のコンポーネントが Freally Wavelyne に含まれています。すべて無料で寛容なライセンスです。",
     "export": "書き出し",
     "general": "一般",
     "language": "言語",
@@ -1409,7 +1409,7 @@
     "triplet": "3連符"
   },
   "splash": {
-    "loading": "Freally Ronin を起動しています"
+    "loading": "Freally Wavelyne を起動しています"
   },
   "splitter": {
     "resize": "{{region}} のサイズを変更"

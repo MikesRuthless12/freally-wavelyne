@@ -3,7 +3,7 @@
  *
  * ⛔ *"One factor, one place. A second scaling mechanism somewhere else is how
  * two controls in the same row end up different heights."* Nothing else in
- * Ronin may write `--ui-scale`, and `uiScale.test.ts` fails the build if
+ * Wavelyne may write `--ui-scale`, and `uiScale.test.ts` fails the build if
  * anything does.
  *
  * ## The two rates, and why there are two

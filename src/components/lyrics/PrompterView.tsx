@@ -114,7 +114,7 @@ function Words({
   if (line.syllables.length === 0) {
     return (
       <span
-        className="ronin-lyric-word"
+        className="wavelyne-lyric-word"
         data-active={syllable >= 0}
         data-testid={syllable >= 0 ? `${prefix}-syllable-active` : `${prefix}-syllable`}
       >
@@ -127,7 +127,7 @@ function Words({
       {line.syllables.map((word, index) => (
         <span
           key={`${word.tick}-${index}`}
-          className="ronin-lyric-word"
+          className="wavelyne-lyric-word"
           data-active={index === syllable}
           data-testid={index === syllable ? `${prefix}-syllable-active` : `${prefix}-syllable`}
         >
@@ -199,9 +199,9 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
     // not to redesign the lane.
     case 'inline':
       return (
-        <p className="ronin-lyric-prompter" data-testid="lyric-prompter">
+        <p className="wavelyne-lyric-prompter" data-testid="lyric-prompter">
           {current === undefined ? (
-            <span className="ronin-lyric-rest">{rest}</span>
+            <span className="wavelyne-lyric-rest">{rest}</span>
           ) : (
             <Words line={current} syllable={litSyllable} prefix="lyric" />
           )}
@@ -209,7 +209,7 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
       );
     case 'floating':
       return (
-        <div className="ronin-prompter-float" data-testid="prompter-float-layer">
+        <div className="wavelyne-prompter-float" data-testid="prompter-float-layer">
           <Stage
             mode={mode}
             lines={lines}
@@ -276,7 +276,7 @@ function Stage({
 
   return (
     <section
-      className="ronin-prompter"
+      className="wavelyne-prompter"
       data-testid="prompter-view"
       data-mode={mode}
       data-mirror={settings.mirror}
@@ -293,17 +293,17 @@ function Stage({
         } as React.CSSProperties
       }
     >
-      <div className="ronin-prompter-stage">
-        <div className="ronin-prompter-column">
+      <div className="wavelyne-prompter-stage">
+        <div className="wavelyne-prompter-column">
           {shown.length === 0 ? (
-            <p className="ronin-prompter-line" data-current="true" data-testid="prompter-line">
+            <p className="wavelyne-prompter-line" data-current="true" data-testid="prompter-line">
               {rest}
             </p>
           ) : (
             shown.map((line, index) => (
               <p
                 key={`${line.startTick}-${from + index}`}
-                className="ronin-prompter-line"
+                className="wavelyne-prompter-line"
                 data-current={from + index === focus}
                 data-testid={from + index === focus ? 'prompter-line' : 'prompter-line-context'}
               >
@@ -321,10 +321,10 @@ function Stage({
       {/* ⛔ **The controls are NOT mirrored and NOT scaled**, and both are
           deliberate. A mirrored slider is a control nobody can aim, and a ✕ at
           64 px is a button that has eaten the words it closes. Only
-          `.ronin-prompter-line` takes the type size and the flip. */}
-      <div className="ronin-prompter-controls" data-testid="prompter-controls">
-        <label className="ronin-prompter-control">
-          <span className="ronin-prompter-control-name">{t('prompter.size')}</span>
+          `.wavelyne-prompter-line` takes the type size and the flip. */}
+      <div className="wavelyne-prompter-controls" data-testid="prompter-controls">
+        <label className="wavelyne-prompter-control">
+          <span className="wavelyne-prompter-control-name">{t('prompter.size')}</span>
           <input
             type="range"
             min={PROMPTER_MIN_PX}
@@ -338,8 +338,8 @@ function Stage({
             }}
           />
         </label>
-        <label className="ronin-prompter-control">
-          <span className="ronin-prompter-control-name">{t('prompter.speed')}</span>
+        <label className="wavelyne-prompter-control">
+          <span className="wavelyne-prompter-control-name">{t('prompter.speed')}</span>
           <input
             type="range"
             min={0}
@@ -355,7 +355,7 @@ function Stage({
         </label>
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-pressed={settings.mirror}
           aria-label={t('prompter.mirror')}
           title={t('prompter.mirror')}
@@ -368,7 +368,7 @@ function Stage({
         </button>
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-pressed={settings.contrast}
           aria-label={t('prompter.contrast')}
           title={t('prompter.contrast')}
@@ -385,7 +385,7 @@ function Stage({
         {mode === 'floating' && (
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('prompter.close')}
             title={t('prompter.close')}
             data-testid="prompter-close"
@@ -406,7 +406,7 @@ function Stage({
  * frame would otherwise have to subscribe to the prompter store and re-render
  * the whole application layout every time a singer pressed the button.
  *
- * ⛔ It draws **over** the arrangement and **under** `.ronin-modal-scrim` — see
+ * ⛔ It draws **over** the arrangement and **under** `.wavelyne-modal-scrim` — see
  * `prompter.css`. Settings, the agreement and a confirmation all still cover it,
  * because a prompter that covered the EULA would be a product that cannot be
  * agreed to.

@@ -171,7 +171,7 @@ export function Arrangement() {
 
   if (view === undefined) {
     return (
-      <p className="ronin-region-empty" data-testid="arrangement-empty">
+      <p className="wavelyne-region-empty" data-testid="arrangement-empty">
         {t('arrangement.noProject')}
       </p>
     );
@@ -220,10 +220,10 @@ export function Arrangement() {
   };
 
   return (
-    <div className="ronin-arrangement" data-testid="arrangement">
-      <div data-fluid-row className="ronin-arr-toolbar">
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.snap')}</span>
+    <div className="wavelyne-arrangement" data-testid="arrangement">
+      <div data-fluid-row className="wavelyne-arr-toolbar">
+        <label className="wavelyne-arr-field">
+          <span className="wavelyne-strip-input-label">{t('arrangement.snap')}</span>
           <select
             value={snap}
             aria-label={t('arrangement.snap')}
@@ -241,12 +241,12 @@ export function Arrangement() {
           </select>
         </label>
 
-        <div className="ronin-arr-tools" role="group" aria-label={t('arrangement.tool')}>
+        <div className="wavelyne-arr-tools" role="group" aria-label={t('arrangement.tool')}>
           {TOOLS.map((option) => (
             <button
               key={option}
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="tool"
               aria-pressed={tool === option}
               aria-label={t(`tool.${option}`)}
@@ -262,7 +262,7 @@ export function Arrangement() {
           ))}
         </div>
 
-        <div className="ronin-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
+        <div className="wavelyne-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
           {/* ⚠ **`title` as well as `aria-label`**, like every other glyph
               button in this row. Without it the only explanation of a bare `−`
               was the status-bar hint, which a producer has to already be
@@ -270,7 +270,7 @@ export function Arrangement() {
               zoom out"* is what that costs. */}
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('arrangement.zoomOut')}
             title={t('arrangement.zoomOut')}
             data-hint={t('hints.zoom')}
@@ -284,7 +284,7 @@ export function Arrangement() {
           </button>
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('arrangement.zoomIn')}
             title={t('arrangement.zoomIn')}
             data-hint={t('hints.zoom')}
@@ -309,7 +309,7 @@ export function Arrangement() {
               answer that needs no remembered gesture at all. */}
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('arrangement.fit')}
             title={t('arrangement.fit')}
             data-hint={t('hints.fit')}
@@ -335,7 +335,7 @@ export function Arrangement() {
             above. A press always means *follow, now*. */}
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-pressed={following}
           aria-label={t('arrangement.follow')}
           title={t('arrangement.follow')}
@@ -351,8 +351,8 @@ export function Arrangement() {
         {/* ⛔ **Tempo and metre live on the timeline, not in a dialog.** § 6:
             everything is in ticks and seconds are derived, so this is the one
             number that decides what a bar is worth. */}
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.tempo')}</span>
+        <label className="wavelyne-arr-field">
+          <span className="wavelyne-strip-input-label">{t('arrangement.tempo')}</span>
           {/* ⛔ **It commits when the producer has FINISHED typing**, not on
               every keystroke. Retyping 120 as 128 committed three operations —
               three undo presses to take back — and passed through 12 BPM on the
@@ -365,7 +365,7 @@ export function Arrangement() {
           <input
             key={view.tempoMap[0]?.bpm ?? 120}
             type="number"
-            className="ronin-arr-number"
+            className="wavelyne-arr-number"
             min={5}
             max={999}
             step={0.1}
@@ -393,14 +393,14 @@ export function Arrangement() {
             has carried the map since Phase 3, `bars.ts` reads it and the ruler
             draws it — and **nothing in the interface could change it**. TASK-051
             was ticked for both. */}
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.metre')}</span>
+        <label className="wavelyne-arr-field">
+          <span className="wavelyne-strip-input-label">{t('arrangement.metre')}</span>
           {/* ⚠ A picker, not two number fields. The denominators a DAW
               supports are a short list, and free-typing invites 4/5 — which the
               model refuses, so the producer would be told no by a field that let
               them type it. */}
           <select
-            className="ronin-arr-select"
+            className="wavelyne-arr-select"
             value={`${signature.numerator}/${signature.denominator}`}
             aria-label={t('arrangement.metre')}
             data-hint={t('hints.metre')}
@@ -437,7 +437,7 @@ export function Arrangement() {
             reaches for while listening, and one undoable step. */}
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-label={t('arrangement.reroll')}
           title={t('arrangement.reroll')}
           data-hint={t('hints.reroll')}
@@ -451,7 +451,7 @@ export function Arrangement() {
 
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-label={t('arrangement.addMarker')}
           title={t('arrangement.addMarker')}
           data-hint={t('hints.marker')}
@@ -473,7 +473,7 @@ export function Arrangement() {
             command any string, but it cannot pick a file for somebody. */}
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-label={t('arrangement.importAudio')}
           title={t('arrangement.importAudio')}
           data-hint={t('hints.import')}
@@ -501,7 +501,7 @@ export function Arrangement() {
             glyph at 16 px and never once rendered. This is its first caller. */}
         <button
           type="button"
-          className="ronin-strip-button"
+          className="wavelyne-strip-button"
           aria-pressed={showLyrics}
           aria-label={t('lyrics.show')}
           title={t('lyrics.show')}
@@ -520,7 +520,7 @@ export function Arrangement() {
             own frame loop — see `Readout`. */}
         <Readout view={view} />
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {/* ⛔ **What a clip conversion is doing, and what it found** — TASK-099A.
@@ -528,11 +528,11 @@ export function Arrangement() {
       <ConvertBar />
 
       {problem !== undefined && (
-        <p className="ronin-arr-problem" role="status" data-testid="arrangement-problem">
+        <p className="wavelyne-arr-problem" role="status" data-testid="arrangement-problem">
           {problem}
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             aria-label={t('project.dismiss')}
             onClick={dismissArrangementProblem}
           >
@@ -546,8 +546,8 @@ export function Arrangement() {
           shown a fourth `--lyric-lane-height` row opens under the ruler. Doing
           it by a CSS attribute rather than by an inline style keeps every
           measurement in `tokens.css`, which `tokens.defined.test.ts` checks. */}
-      <div className="ronin-arr-grid" data-lyrics={showLyrics}>
-        <div className="ronin-arr-corner" aria-hidden="true" />
+      <div className="wavelyne-arr-grid" data-lyrics={showLyrics}>
+        <div className="wavelyne-arr-corner" aria-hidden="true" />
         <Ruler />
 
         {/* ⛔⛔ **THE PRODUCTION CALL SITE OF THE LYRIC LANE** — TASK-118.
@@ -562,17 +562,17 @@ export function Arrangement() {
             file's header names. */}
         {showLyrics && (
           <>
-            <div className="ronin-arr-corner" aria-hidden="true" />
+            <div className="wavelyne-arr-corner" aria-hidden="true" />
             <LyricLane />
           </>
         )}
 
-        <div className="ronin-arr-headers" data-testid="arrangement-headers">
+        <div className="wavelyne-arr-headers" data-testid="arrangement-headers">
           {/* ⚠ Virtualised: only the rows on screen exist as elements, and they
               are offset by the scroll rather than scrolled natively — one
               scroll position for the whole surface. */}
           <div
-            className="ronin-arr-headers-inner"
+            className="wavelyne-arr-headers-inner"
             style={{ height: `${totalHeight(rows)}px`, transform: `translateY(${-scrollY}px)` }}
           >
             {visible.map((row) => (
@@ -606,7 +606,7 @@ export function Arrangement() {
             the room; see `CURSOR_INTERVAL_MS`. */}
         <div
           ref={surface}
-          className="ronin-arr-surface"
+          className="wavelyne-arr-surface"
           onPointerMove={(event) => {
             reportCursor(surface.current, event.clientX, event.clientY);
           }}
@@ -620,7 +620,7 @@ export function Arrangement() {
             just with zoom."* ⚠ In the timeline's own grid column, so its
             width is the timeline's width and the thumb cannot be measured
             against anything else. */}
-        <div className="ronin-arr-corner" aria-hidden="true" />
+        <div className="wavelyne-arr-corner" aria-hidden="true" />
         <Scrollbar />
       </div>
     </div>

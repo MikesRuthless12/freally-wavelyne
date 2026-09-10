@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 const TARGET = 'wasm32-unknown-unknown';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const wasmPath = join(here, `target/${TARGET}/release/ronin_web_spike.wasm`);
+const wasmPath = join(here, `target/${TARGET}/release/wavelyne_web_spike.wasm`);
 
 // ⛔⛔ **THE TARGET IS A PREREQUISITE, AND IT SAYS SO.**
 //

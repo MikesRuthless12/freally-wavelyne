@@ -10,9 +10,9 @@
  * *Copy to clipboard*, *Save a copy*, and *Open a pre-filled GitHub issue in
  * your browser*.
  *
- * ⛔ **That last one hands the text to the browser through a URL. Ronin itself
+ * ⛔ **That last one hands the text to the browser through a URL. Wavelyne itself
  * never makes the request** — which is exactly what keeps the
- * no-HTTP-client-outside-`ronin-link` gate honest and the charter's third rule
+ * no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third rule
  * true.
  */
 
@@ -23,7 +23,7 @@ import { callBackend, hasBackend } from '../../lib/backend';
 import { useModalKeys } from '../motion/useModal';
 
 /** Where a pre-filled issue goes. ⚠ The repository, and nothing else. */
-const ISSUES_URL = 'https://github.com/MikesRuthless12/freally-ronin/issues/new';
+const ISSUES_URL = 'https://github.com/MikesRuthless12/freally-wavelyne/issues/new';
 
 /**
  * How much of a report fits in a URL.
@@ -80,7 +80,7 @@ export function ReportDialog({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `freally-ronin-report.txt`;
+    link.download = `freally-wavelyne-report.txt`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -96,7 +96,7 @@ export function ReportDialog({
     // path or a project name to hide, and an issue title is the one part of a
     // public report nobody can edit away afterwards.
     const url = `${ISSUES_URL}?title=${encodeURIComponent(t('report.title'))}&body=${encodeURIComponent(body)}`;
-    // ⛔ Handed to the operating system, which hands it to the browser. Ronin
+    // ⛔ Handed to the operating system, which hands it to the browser. Wavelyne
     // opens no connection.
     if (hasBackend()) {
       void callBackend('open_external', { url });
@@ -106,43 +106,43 @@ export function ReportDialog({
   };
 
   return (
-    <div className="ronin-modal-scrim" data-testid="report-scrim">
+    <div className="wavelyne-modal-scrim" data-testid="report-scrim">
       <div
         ref={keys.ref}
         role="alertdialog"
         aria-modal="true"
         aria-label={t('report.title')}
         data-testid="report"
-        className="ronin-modal"
+        className="wavelyne-modal"
         onKeyDown={keys.onKeyDown}
       >
-        <header className="ronin-modal-header" data-fluid-row>
-          <h2 className="ronin-modal-title">{t('report.title')}</h2>
-          <span className="ronin-region-fill" aria-hidden="true" />
+        <header className="wavelyne-modal-header" data-fluid-row>
+          <h2 className="wavelyne-modal-title">{t('report.title')}</h2>
+          <span className="wavelyne-region-fill" aria-hidden="true" />
         </header>
 
-        <div className="ronin-settings-panel">
+        <div className="wavelyne-settings-panel">
           {/* ⚠ The honest description. "Crash" is the wrong word for something
               that left the transport running. */}
-          <p className="ronin-field-description" data-testid="report-explanation">
+          <p className="wavelyne-field-description" data-testid="report-explanation">
             {t('report.explanation')}
           </p>
-          <p className="ronin-field-description" data-testid="report-privacy">
+          <p className="wavelyne-field-description" data-testid="report-privacy">
             {t('report.privacy')}
           </p>
 
           {/* ⛔ The whole thing, before anything happens to it — and the same
               bytes that are on disk, because there is only one report. */}
-          <pre className="ronin-eula-pre" data-testid="report-text">
+          <pre className="wavelyne-eula-pre" data-testid="report-text">
             {report ?? t('report.preparing')}
           </pre>
         </div>
 
-        <footer className="ronin-eula-actions" data-fluid-row>
-          <span className="ronin-field-description" data-testid="report-copied">
+        <footer className="wavelyne-eula-actions" data-fluid-row>
+          <span className="wavelyne-field-description" data-testid="report-copied">
             {copied ? t('report.copied') : ''}
           </span>
-          <span className="ronin-region-fill" aria-hidden="true" />
+          <span className="wavelyne-region-fill" aria-hidden="true" />
           {/* ⛔ **No way to send what has not been redacted.** Without a report
               back from Rust there is no redactor, and a *Copy* button over the
               raw error is exactly the leak this dialog promises not to be. The
@@ -151,7 +151,7 @@ export function ReportDialog({
             <>
               <button
                 type="button"
-                className="ronin-eula-decline"
+                className="wavelyne-eula-decline"
                 data-testid="report-copy"
                 onClick={copy}
               >
@@ -159,7 +159,7 @@ export function ReportDialog({
               </button>
               <button
                 type="button"
-                className="ronin-eula-decline"
+                className="wavelyne-eula-decline"
                 data-testid="report-save"
                 onClick={save}
               >
@@ -167,7 +167,7 @@ export function ReportDialog({
               </button>
               <button
                 type="button"
-                className="ronin-eula-decline"
+                className="wavelyne-eula-decline"
                 data-testid="report-issue"
                 onClick={openIssue}
               >
@@ -177,7 +177,7 @@ export function ReportDialog({
           )}
           <button
             type="button"
-            className="ronin-eula-agree"
+            className="wavelyne-eula-agree"
             data-testid="report-dismiss"
             onClick={onDismiss}
           >

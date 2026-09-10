@@ -1,4 +1,4 @@
-# Freally Ronin — CI
+# Freally Wavelyne — CI
 #
 # ⛔ EVERY ACTION IS PINNED TO A FULL COMMIT SHA, NOT A TAG.
 #
@@ -166,9 +166,16 @@ jobs:
   # executes whatever a fork's pull request tells it to, on the machine it is
   # installed on. This repository is private; if it is ever made public again,
   # **remove the runner first**.
+  # ⛔⛔ **THE `wavelyne` LABEL IS NEW AND THE MACHINE STILL ANSWERS TO THE OLD
+  # ONE.** The product was renamed from Freally Ronin on 2026-09-10 and this line
+  # was renamed with it — but a runner's labels live on the **runner**, not in
+  # this file. ⚠ Until the self-hosted Windows runner is re-registered with
+  # `wavelyne` (or the label added alongside `ronin`), every job below **queues
+  # for ever** rather than failing, because a `runs-on` nobody matches is not an
+  # error. ▶ `.github/runner/entrypoint.sh` is where the label is set.
   gates-windows:
     name: gates · windows
-    runs-on: [self-hosted, windows, ronin]
+    runs-on: [self-hosted, windows, wavelyne]
     # ⛔ A hung job holds the *only* Windows runner and every later run queues
     # behind it. There is no second machine to fall back to.
     timeout-minutes: 90
@@ -204,7 +211,7 @@ jobs:
       # for the host triple — a plain `cargo clippy` or `cargo test`, not only
       # `tauri build`. ⚠ PR #16 failed on all three operating systems with
       #
-      #     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
+      #     resource path `binaries/wavelyne-hostproc-<triple>` doesn't exist
       #
       # ⛔ **And `ci:local` was green over it**, because the machine that wrote
       # the declaration had a staged sidecar left behind by an earlier manual
@@ -225,7 +232,7 @@ jobs:
       # an input the run would test stale audio and stay green. It is 15 seconds
       # once the crate is compiled.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       # ⛔ One command, and the list of gates lives in the runner.
       # `--only=` is *selection*, not definition.
@@ -234,7 +241,7 @@ jobs:
 
       # ⛔ **The plugin-host conformance harness** — TASK-075, Phase 6.
       #
-      # ⚠ It drives the SHIPPED `ronin-hostproc` binary over a real pipe, so
+      # ⚠ It drives the SHIPPED `wavelyne-hostproc` binary over a real pipe, so
       # the binary has to exist. The staging step above built it.
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
@@ -294,7 +301,7 @@ jobs:
 
       # ⛔ A build input, reproduced rather than cached. See the Windows job.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
         run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
@@ -418,7 +425,7 @@ jobs:
         run: node scripts/build-hostproc.mjs --debug
 
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
         run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
@@ -483,7 +490,7 @@ jobs:
           # ⛔ **Free, like the gates job.** The installer this machine builds is
           # the one the owner installs by hand anyway.
           - os: windows
-            runner: [self-hosted, windows, ronin]
+            runner: [self-hosted, windows, wavelyne]
           # ⛔⛔ **macOS IS NOT IN THIS MATRIX** — deferred to v1.0.0, and it
           # builds its `.dmg` inside the `macos` job above so that one dispatch
           # pays the 10× multiplier once rather than twice. Do not re-add it
@@ -523,7 +530,7 @@ jobs:
 
       # ⛔ A build input, reproduced rather than cached. See `gates · windows`.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: Build the installers
         run: npm run tauri:build
@@ -540,7 +547,7 @@ jobs:
         if: matrix.os == 'linux'
         run: |
           set -euo pipefail
-          binary=target/release/freally-ronin
+          binary=target/release/freally-wavelyne
           test -x "$binary" || { echo "no release binary at $binary"; exit 1; }
           xvfb-run --auto-servernum "$binary" > launch.log 2>&1 &
           pid=$!

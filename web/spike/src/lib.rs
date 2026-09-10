@@ -1,4 +1,4 @@
-//! ⛔⛔ **CAN RONIN'S DSP RUN IN A BROWSER, AND DOES IT SOUND THE SAME?**
+//! ⛔⛔ **CAN WAVELYNE'S DSP RUN IN A BROWSER, AND DOES IT SOUND THE SAME?**
 //!
 //! TASK-098A. ▶ **Two questions, and the second one is the one that decides.**
 //! A voice count is a performance answer and can be worked on. Output that
@@ -18,7 +18,7 @@
 
 #![allow(unsafe_code)]
 
-use ronin_dsp::device::{Block, Context, NoteMessage, TimedNote};
+use wavelyne_dsp::device::{Block, Context, NoteMessage, TimedNote};
 
 /// ⛔ **The instrument under test.**
 ///
@@ -42,7 +42,7 @@ pub const SAMPLES: usize = BLOCK * 2;
 /// ⚠ **The same function on both sides**, so a difference is the platform's.
 #[must_use]
 pub fn render_into(voices: usize, blocks: usize, out: &mut [f64]) -> bool {
-    let Some(mut device) = ronin_dsp::registry::build(INSTRUMENT, RATE, BLOCK) else {
+    let Some(mut device) = wavelyne_dsp::registry::build(INSTRUMENT, RATE, BLOCK) else {
         return false;
     };
 
@@ -117,7 +117,7 @@ pub extern "C" fn render(voices: u32, blocks: u32) -> u32 {
 /// with a sentence rather than with zeros.
 #[no_mangle]
 pub extern "C" fn instrument_exists() -> u32 {
-    u32::from(ronin_dsp::registry::build(INSTRUMENT, RATE, BLOCK).is_some())
+    u32::from(wavelyne_dsp::registry::build(INSTRUMENT, RATE, BLOCK).is_some())
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -130,7 +130,7 @@ pub extern "C" fn instrument_exists() -> u32 {
 // wavetables; timing it would be timing the constructor.
 
 /// The instrument, built once.
-static mut VOICE: Option<Box<dyn ronin_dsp::device::StockDevice>> = None;
+static mut VOICE: Option<Box<dyn wavelyne_dsp::device::StockDevice>> = None;
 /// Its scratch block.
 static mut SCRATCH: [f64; SAMPLES] = [0.0; SAMPLES];
 
@@ -140,7 +140,7 @@ static mut SCRATCH: [f64; SAMPLES] = [0.0; SAMPLES];
 /// Single-threaded by construction — an `AudioWorklet` has one thread.
 #[no_mangle]
 pub extern "C" fn prepare(voices: u32) -> u32 {
-    let Some(mut device) = ronin_dsp::registry::build(INSTRUMENT, RATE, BLOCK) else {
+    let Some(mut device) = wavelyne_dsp::registry::build(INSTRUMENT, RATE, BLOCK) else {
         return 0;
     };
 

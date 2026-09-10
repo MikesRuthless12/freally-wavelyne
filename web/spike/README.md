@@ -15,11 +15,11 @@ artefact is not.
 
 ## What was measured, 2026-09-03
 
-### 1. Does Ronin's DSP compile to WebAssembly?
+### 1. Does Wavelyne's DSP compile to WebAssembly?
 
-✅ **Yes, first try, with no source changes.** `cargo build -p ronin-dsp
+✅ **Yes, first try, with no source changes.** `cargo build -p wavelyne-dsp
 --target wasm32-unknown-unknown --release` succeeds, and that pulls in
-`ronin-synth` (Secretarium's engines) and `ronin-factory` (the 248 instruments)
+`wavelyne-synth` (Secretarium's engines) and `wavelyne-factory` (the 248 instruments)
 with it. ⚠ The DSP takes no dependency on an operating system — that was
 designed in, and this is the first time it has been worth anything.
 
@@ -158,8 +158,8 @@ page sends it audio and gets audio back.
 
 | Piece | Where |
 |---|---|
-| The helper process | `crates/ronin-hostproc` |
-| The wire format — audio **and** events, both directions | `crates/ronin-host/src/proto.rs` |
+| The helper process | `crates/wavelyne-hostproc` |
+| The wire format — audio **and** events, both directions | `crates/wavelyne-host/src/proto.rs` |
 | An audio half that something other than the desktop app can drive | `Sandbox::take_voice` / `SandboxVoice` |
 
 ▶ **What was unproven is the TRANSPORT from a browser tab**, because a page has
@@ -185,7 +185,7 @@ thousand was still under 11%.
 
 ⚠ **This is a floor and one hop.** TCP rather than WebSocket, because framing
 adds bytes and not syscalls; and the full path is page → bridge → plugin →
-bridge → page, where the plugin hop is `ronin-host`'s existing pipe. That pipe
+bridge → page, where the plugin hop is `wavelyne-host`'s existing pipe. That pipe
 runs **one block behind by design** — `SandboxState::total_latency` already
 declares it and PDC already compensates for it — so the honest total is
 **~2.67 ms + 0.05 ms**, and the bridge adds about 2% to what the desktop already
@@ -203,4 +203,4 @@ somebody's mix.
 
 - ⛔ **A real WebSocket, from a real tab**, rather than the TCP floor.
 - ⛔ **A real plugin at the far end** rather than an echo — this measured the
-  transport, and `ronin-host`'s own gates measure the hosting.
+  transport, and `wavelyne-host`'s own gates measure the hosting.

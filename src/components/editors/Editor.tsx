@@ -153,13 +153,13 @@ export function Editor() {
     // width is the space a tab strip is *supposed* to have. Carrying it made
     // the sweep report a 3 192 px gutter at 3 840 px, which is the attribute
     // being wrong rather than the layout.
-    <div className="ronin-editor-tabs" role="tablist">
+    <div className="wavelyne-editor-tabs" role="tablist">
       {EDITOR_TABS.map((each) => (
         <button
           key={each}
           type="button"
           role="tab"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-selected={tab === each}
           data-testid={`editor-tab-${each}`}
           onClick={() => setTab(each)}
@@ -175,7 +175,7 @@ export function Editor() {
   // plugin to an empty track must not have to open a clip first.
   if (tab === 'rack') {
     return (
-      <div className="ronin-editor" data-testid="editor-rack">
+      <div className="wavelyne-editor" data-testid="editor-rack">
         {tabs}
         <DeviceRack />
       </div>
@@ -187,7 +187,7 @@ export function Editor() {
   // this, so both being set is a bug rather than a state to render.
   if (audio !== undefined) {
     return (
-      <div className="ronin-editor" data-testid="editor-audio">
+      <div className="wavelyne-editor" data-testid="editor-audio">
         {tabs}
         <AudioClipEditor />
       </div>
@@ -200,7 +200,7 @@ export function Editor() {
   // the other.
   if (view?.drumKit === true) {
     return (
-      <div className="ronin-editor" data-testid="editor-drums">
+      <div className="wavelyne-editor" data-testid="editor-drums">
         {tabs}
         <DrumGrid />
         <AutomationPanel />
@@ -211,13 +211,13 @@ export function Editor() {
 
   if (view === undefined) {
     return (
-      <div className="ronin-editor">
+      <div className="wavelyne-editor">
         {tabs}
         {/* ⚠ EITHER editor's refusal. A clip the waveform editor would not
             open leaves nothing showing, so its sentence has to appear on the
             empty panel or it appears nowhere. */}
         {(problem ?? audioProblem) !== undefined && (
-          <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+          <p className="wavelyne-editor-problem" role="status" data-testid="editor-problem">
             {problem ?? audioProblem}
             <button
               type="button"
@@ -230,7 +230,7 @@ export function Editor() {
             </button>
           </p>
         )}
-        <p className="ronin-region-empty" data-testid="editor-empty">
+        <p className="wavelyne-region-empty" data-testid="editor-empty">
           {t('editor.nothingOpen')}
         </p>
         {/* ⛔⛔ **THE KEYBOARD IS HERE TOO, AND THIS IS THE WHOLE OF FIX #16.**
@@ -259,12 +259,12 @@ export function Editor() {
   }
 
   return (
-    <div className="ronin-editor" data-testid="editor">
+    <div className="wavelyne-editor" data-testid="editor">
       {tabs}
       {/* ⛔ `data-fluid-row` — the no-gutter gate sweeps every row carrying it
           at eight widths, so this toolbar joins by existing. */}
-      <div data-fluid-row className="ronin-roll-tools">
-        <span className="ronin-roll-name" data-testid="editor-name">
+      <div data-fluid-row className="wavelyne-roll-tools">
+        <span className="wavelyne-roll-name" data-testid="editor-name">
           {view.name}
         </span>
 
@@ -279,7 +279,7 @@ export function Editor() {
             it lands on `select`, which is the mode where Delete deletes. */}
         <button
           type="button"
-          className="ronin-roll-button ronin-roll-pencil"
+          className="wavelyne-roll-button wavelyne-roll-pencil"
           aria-pressed={tool === 'draw'}
           data-testid="roll-pencil"
           title={`${t('editor.tools.pencil')} (${pencilChord})`}
@@ -289,15 +289,15 @@ export function Editor() {
           }}
         >
           <Glyph name="pencil" />
-          <span className="ronin-visually-hidden">{t('editor.tools.pencil')}</span>
+          <span className="wavelyne-visually-hidden">{t('editor.tools.pencil')}</span>
         </button>
 
-        <div className="ronin-roll-group" role="group" aria-label={t('editor.tool')}>
+        <div className="wavelyne-roll-group" role="group" aria-label={t('editor.tool')}>
           {TOOLS.map((each) => (
             <button
               key={each}
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               aria-pressed={tool === each}
               data-testid={`roll-tool-${each}`}
               title={t(`editor.tools.${each}`)}
@@ -317,7 +317,7 @@ export function Editor() {
             repeats exactly as a sample does. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={view.looping}
           data-testid="roll-loop"
           title={t('editor.repeat')}
@@ -328,10 +328,10 @@ export function Editor() {
           {t('editor.repeat')}
         </button>
 
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.snap')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.snap')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             value={snap}
             data-testid="roll-snap"
             onChange={(event) => {
@@ -348,10 +348,10 @@ export function Editor() {
 
         {/* ⛔ **The scale picker writes through to the PROJECT** — FR-021, and
             Build Philosophy § 5. It is not the panel's opinion. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.scale')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.scale')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             value={String(view.scale.root)}
             data-testid="roll-scale-root"
             onChange={(event) => {
@@ -371,7 +371,7 @@ export function Editor() {
         </label>
 
         <select
-          className="ronin-roll-select"
+          className="wavelyne-roll-select"
           value={view.scale.kind}
           aria-label={t('editor.scaleKind')}
           data-testid="roll-scale-kind"
@@ -393,7 +393,7 @@ export function Editor() {
         {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={folded}
           data-testid="roll-fold"
           title={t('editor.fold')}
@@ -406,7 +406,7 @@ export function Editor() {
 
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-pressed={velocityLane}
           data-testid="roll-velocity"
           title={t('editor.velocity')}
@@ -420,10 +420,10 @@ export function Editor() {
         {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
             pattern already has is always showing, because a curve a producer
             cannot see is a curve they cannot find out is there. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.addCcLane')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.addCcLane')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             value=""
             data-testid="roll-cc-picker"
             onChange={(event) => {
@@ -450,7 +450,7 @@ export function Editor() {
             the TRACK, because the kit is the track's — see `Track::drum_kit`. */}
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="roll-as-drums"
           title={t('editor.drumKit')}
           onClick={() => {
@@ -463,12 +463,12 @@ export function Editor() {
         {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
             press and ONE press of undo. ⚠ An empty selection means the whole
             pattern, decided at the seam so no surface can disagree. */}
-        <div className="ronin-roll-group" role="group" aria-label={t('editor.transform')}>
+        <div className="wavelyne-roll-group" role="group" aria-label={t('editor.transform')}>
           {TRANSFORMS.map((each) => (
             <button
               key={each}
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               data-testid={`roll-transform-${each}`}
               title={t(`editor.transforms.${each}`)}
               onClick={() => {
@@ -484,10 +484,10 @@ export function Editor() {
             key.** A shortcut that guessed the factor would be one that did the
             wrong thing quickly — which is why these two are here and not in
             `shortcuts.ts`. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.transforms.stretch')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.transforms.stretch')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             value=""
             data-testid="roll-stretch"
             onChange={(event) => {
@@ -504,11 +504,11 @@ export function Editor() {
           </select>
         </label>
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {problem !== undefined && (
-        <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+        <p className="wavelyne-editor-problem" role="status" data-testid="editor-problem">
           {problem}
           <button type="button" onClick={dismissEditorProblem}>
             {t('project.dismiss')}
@@ -517,12 +517,12 @@ export function Editor() {
       )}
 
       {view.truncated && (
-        <p className="ronin-editor-problem" role="status" data-testid="editor-truncated">
+        <p className="wavelyne-editor-problem" role="status" data-testid="editor-truncated">
           {t('editor.truncated')}
         </p>
       )}
 
-      <div className="ronin-roll-body">
+      <div className="wavelyne-roll-body">
         <PianoRoll />
         {/* ⛔ **Automation, under whichever editor is open** — TASK-058. A
             parameter belongs to a TRACK, and the clip a producer has open is

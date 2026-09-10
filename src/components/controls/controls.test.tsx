@@ -321,7 +321,7 @@ describe('the fader scale', () => {
         {...optional}
       />,
     );
-    return [...screen.getByTestId('scale').querySelectorAll('.ronin-fader-tick')];
+    return [...screen.getByTestId('scale').querySelectorAll('.wavelyne-fader-tick')];
   }
 
   it("⛔ emphasises exactly one mark at the mixer's real unity", () => {

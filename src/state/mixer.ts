@@ -6,11 +6,11 @@
  * so a fader move is undoable, saved, journalled and — in Phase 9 — broadcast,
  * exactly like every other change in the product.
  *
- * ⚠ **This replaced a rack that edited `ronin_audio::mixer::Mixer` directly.**
+ * ⚠ **This replaced a rack that edited `wavelyne_audio::mixer::Mixer` directly.**
  * Nothing in the interface committed a project operation, so Undo and Redo were
  * permanently greyed out, the unsaved marker never appeared and the journal was
  * always empty — with a full set of green tests proving the model could do all
- * of it. See `crates/ronin-app/src/mixer.rs`.
+ * of it. See `crates/wavelyne-app/src/mixer.rs`.
  *
  * ⛔ **One direction.** Nothing here edits a local copy and hopes the two
  * agree — Build Philosophy §5, resolved by not having two.
@@ -33,7 +33,7 @@ export { useMixer } from './seam';
 /**
  * The top of the fader's travel, in decibels.
  *
- * ⚠ **A mirror of `ronin_audio::mixer::MAX_FADER_DB`, and the duplication is
+ * ⚠ **A mirror of `wavelyne_audio::mixer::MAX_FADER_DB`, and the duplication is
  * safe by construction rather than by discipline.** The engine clamps every
  * gain it is given, so a drift here changes how far this slider *travels* and
  * cannot change what the audio does. That is the difference between a mirrored
@@ -44,7 +44,7 @@ export const MAX_FADER_DB = 6;
 /**
  * The bottom of the travel, and the point at which the fader is off.
  *
- * ⚠ Mirrors `ronin_audio::mixer::MIN_FADER_DB`. See above — and note that the
+ * ⚠ Mirrors `wavelyne_audio::mixer::MIN_FADER_DB`. See above — and note that the
  * engine treats this value as **exactly** silent, so a fader at the bottom
  * produces zero rather than a very small number.
  */
@@ -54,7 +54,7 @@ export const MIN_FADER_DB = -96;
  * The longest a track may be named, in characters — **owner's requirement**.
  *
  * ⚠ **This is a product limit, not a safety one, and they are different
- * numbers on purpose.** `ronin_project::op::MAX_NAME_LEN` is 512 *bytes* and
+ * numbers on purpose.** `wavelyne_project::op::MAX_NAME_LEN` is 512 *bytes* and
  * exists because a project file is untrusted input; it says nothing about what
  * is usable. A track header is 196 px wide, so a name past this is an ellipsis
  * and nothing else — and a name nobody can read is a name nobody can pick out
@@ -112,7 +112,7 @@ export function dismissMixerProblem(): void {
  *
  * ⚠ `track` is `null` for the master, which is a project **field** rather than
  * a `Track` — it is the one channel nobody adds, removes, arms or folds into a
- * group. See `ronin_project::op::ProjectField::MasterGainDb`.
+ * group. See `wavelyne_project::op::ProjectField::MasterGainDb`.
  */
 export async function setGain(track: string | null, gainDb: number): Promise<void> {
   await change('mixer_set_gain', { track, gainDb });
@@ -216,7 +216,7 @@ export async function removeTrack(track: string): Promise<void> {
  *
  * ⚠ One operation for the whole drag, so one undo press puts the order back.
  * The order is the **project's**, which is what the arrangement's track headers
- * and the `.ronin` file read too.
+ * and the `.wavelyne` file read too.
  */
 export async function reorderTracks(order: readonly string[]): Promise<void> {
   await change('mixer_reorder_tracks', { order: [...order] });

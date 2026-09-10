@@ -1,0 +1,21 @@
+[package]
+name = "wavelyne-ledger"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The authorship ledger and the Split Sheet export."
+
+[dependencies]
+# ⛔ TASK-115: the ledger is a READING of the operation log, so it depends on
+# the crate that owns it. ⚠ One direction only — `wavelyne-project` must never
+# depend on this, or the log would know about its own interpretations.
+wavelyne-project = { path = "../wavelyne-project" }
+serde.workspace = true
+ts-rs.workspace = true
+
+[lints]
+workspace = true

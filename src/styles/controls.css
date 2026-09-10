@@ -4,7 +4,7 @@
  * ⚠ `product-vision.md` § Component philosophy: **controls are physical;
  * surfaces are not.** Knobs and faders get real gradients, a real shadow and a
  * real bearing; panels, headers and menus stay flat. This file is where that
- * one exception lives, and it is deliberately the only place in Ronin with a
+ * one exception lives, and it is deliberately the only place in Wavelyne with a
  * gradient in it.
  *
  * ⛔ Every size derives from `--ui-scale` with `--hit-target-min` as a floor.
@@ -12,7 +12,7 @@
  */
 
 /* ── The knob ──────────────────────────────────────────────────────────────*/
-.ronin-knob-wrap {
+.wavelyne-knob-wrap {
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -20,7 +20,7 @@
   gap: var(--space-1);
 }
 
-.ronin-knob {
+.wavelyne-knob {
   /* ⛔ The cap's gradient stops live in `tokens.css`, where every token in
    * this product is declared and where `tokens.defined.test.ts` can see them.
    * See `--knob-cap-top` there for why the knob looks the way it does. */
@@ -34,7 +34,7 @@
   touch-action: none;
 }
 
-.ronin-knob svg {
+.wavelyne-knob svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -44,50 +44,50 @@
  * above, the same direction every other lit thing in the product uses. ⚠ A
  * shaped ellipse rather than a `drop-shadow` filter: a filter blurs the shape
  * it is given, and the shape it was given was a flat disc. */
-.ronin-knob-shadow {
+.wavelyne-knob-shadow {
   fill: rgb(0 0 0 / 34%);
 }
 
 /* ⚠ A hairline of the panel's own colour, so the rim reads as a machined edge
  * rather than as an outline drawn round a circle. The FILL is the bevel
  * gradient; this is only its edge. */
-.ronin-knob-rim {
+.wavelyne-knob-rim {
   stroke: color-mix(in srgb, var(--color-border) 70%, transparent);
   stroke-width: 0.6;
 }
 
-.ronin-knob-cap {
+.wavelyne-knob-cap {
   stroke: rgb(0 0 0 / 22%);
   stroke-width: 0.5;
 }
 
 /* The specular sliver. Subtle on purpose: enough to say there is a light, not
  * enough to make the cap look like glass. */
-.ronin-knob-gloss {
+.wavelyne-knob-gloss {
   fill: rgb(255 255 255 / 12%);
 }
 
 /* ⚠ The ends of travel, so a producer can find them without reading a number. */
-.ronin-knob-tick {
+.wavelyne-knob-tick {
   stroke: var(--color-text-3);
   stroke-width: 1.2;
   stroke-linecap: round;
 }
 
 /* The detent, drawn brighter: it is a destination rather than a boundary. */
-.ronin-knob-tick-centre {
+.wavelyne-knob-tick-centre {
   stroke: var(--color-text-2);
   stroke-width: 1.6;
 }
 
-.ronin-knob-track {
+.wavelyne-knob-track {
   fill: none;
   stroke: var(--color-border);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
-.ronin-knob-fill {
+.wavelyne-knob-fill {
   fill: none;
   stroke: var(--color-primary);
   stroke-width: 3;
@@ -96,18 +96,18 @@
 
 /* ⛔ The pointer, and it is the knob's cap: the one part that must not blend
  * into the body behind it. Same report as the fader's, 2026-08-26. */
-.ronin-knob-pointer {
+.wavelyne-knob-pointer {
   stroke: var(--fader-cap);
   stroke-width: 3.5;
   stroke-linecap: round;
 }
 
-.ronin-knob[data-dragging='true'] .ronin-knob-fill {
+.wavelyne-knob[data-dragging='true'] .wavelyne-knob-fill {
   stroke: var(--color-primary-hot);
 }
 
-.ronin-knob-readout,
-.ronin-fader-readout {
+.wavelyne-knob-readout,
+.wavelyne-fader-readout {
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: calc(var(--text-micro) * var(--ui-type-scale));
@@ -117,13 +117,13 @@
 /* ⚠ The readout is brighter while the control is held — "a value readout that
  * appears on grab". It is always in the accessibility tree; this only changes
  * how loudly it is drawn. */
-.ronin-knob-readout[data-dragging='true'],
-.ronin-fader-readout[data-dragging='true'] {
+.wavelyne-knob-readout[data-dragging='true'],
+.wavelyne-fader-readout[data-dragging='true'] {
   color: var(--color-text);
 }
 
 /* ── The fader ─────────────────────────────────────────────────────────────*/
-.ronin-fader-wrap {
+.wavelyne-fader-wrap {
   position: relative;
   display: inline-flex;
   flex-direction: column;
@@ -131,7 +131,7 @@
   gap: var(--space-1);
 }
 
-.ronin-fader {
+.wavelyne-fader {
   position: relative;
   /* ⛔ § F-35: below 120 px of travel a fader cannot be set.
    * ⚠ Wider than the groove, because the cap overhangs it on both sides — that
@@ -151,7 +151,7 @@
  * made legible by its fill. It is made legible the way a real one is: a dark
  * well, a shadow cast into it from above, and a bright lower lip catching the
  * light. See `tokens.css`. */
-.ronin-fader-track {
+.wavelyne-fader-track {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 50%;
@@ -167,7 +167,7 @@
 
 /* How far up the fader is set. ⚠ Inside the groove, and narrower than it, so
  * the well's own edges stay visible the whole way up. */
-.ronin-fader-fill {
+.wavelyne-fader-fill {
   position: absolute;
   inset-block-end: 1px;
   inset-inline-start: 50%;
@@ -177,20 +177,20 @@
   background: var(--color-primary);
 }
 
-.ronin-fader[data-dragging='true'] .ronin-fader-fill {
+.wavelyne-fader[data-dragging='true'] .wavelyne-fader-fill {
   background: var(--color-primary-hot);
 }
 
 /* ── The scale ─────────────────────────────────────────────────────────────
  * ⚠ Behind the cap and outside the groove, so the cap can travel the whole
  * slot without covering the marks a producer is aiming at. */
-.ronin-fader-scale {
+.wavelyne-fader-scale {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.ronin-fader-tick {
+.wavelyne-fader-tick {
   position: absolute;
   inset-inline-start: 50%;
   height: 1px;
@@ -203,7 +203,7 @@
 }
 
 /* ⚠ Unity. The one mark a producer looks for without reading a number. */
-.ronin-fader-tick[data-strong='true'] {
+.wavelyne-fader-tick[data-strong='true'] {
   height: 2px;
   background: var(--color-text-3);
 }
@@ -212,7 +212,7 @@
  * ⛔ **The part that must be unmistakably not-the-background**, and the part
  * `tokens.contrast.test.ts` measures. `--fader-cap` is checked against all
  * three grounds in both themes — see the token and `Fader.tsx`. */
-.ronin-fader-cap {
+.wavelyne-fader-cap {
   position: absolute;
   inset-inline-start: 50%;
   display: flex;
@@ -240,7 +240,7 @@
 
 /* The grip. ⚠ Drawn only on the cap, never against a ground — which is why it
  * is exempt from the contrast gate rather than measured by it. */
-.ronin-fader-grip {
+.wavelyne-fader-grip {
   width: 60%;
   height: 2px;
   border-radius: 1px;
@@ -248,28 +248,28 @@
   opacity: 0.65;
 }
 
-.ronin-fader[data-dragging='true'] .ronin-fader-cap {
+.wavelyne-fader[data-dragging='true'] .wavelyne-fader-cap {
   border-color: var(--color-primary);
   box-shadow:
     0 1px 0 rgb(255 255 255 / 30%) inset,
     0 4px 10px rgb(0 0 0 / 65%);
 }
 
-.ronin-fader:focus-visible {
+.wavelyne-fader:focus-visible {
   border-radius: var(--radius-control);
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 /* ── The meter ─────────────────────────────────────────────────────────────*/
-.ronin-meter-wrap {
+.wavelyne-meter-wrap {
   display: inline-flex;
   flex-direction: column-reverse;
   align-items: center;
   gap: var(--space-1);
 }
 
-.ronin-meter {
+.wavelyne-meter {
   position: relative;
   width: calc(var(--space-3) * var(--ui-scale));
   height: calc(120px * var(--ui-scale));
@@ -279,23 +279,23 @@
   background: var(--color-bg);
 }
 
-.ronin-meter-bar {
+.wavelyne-meter-bar {
   position: absolute;
   inset-block-end: 0;
   inset-inline: 0;
   background: var(--meter-low);
 }
 
-.ronin-meter-bar[data-band='mid'] {
+.wavelyne-meter-bar[data-band='mid'] {
   background: var(--meter-mid);
 }
 
-.ronin-meter-bar[data-band='hot'] {
+.wavelyne-meter-bar[data-band='hot'] {
   background: var(--meter-hot);
 }
 
 /* The peak marker — a line, so it is a shape and not only a colour. */
-.ronin-meter-peak {
+.wavelyne-meter-peak {
   position: absolute;
   inset-inline: 0;
   height: 2px;
@@ -305,7 +305,7 @@
 /* ⛔ The latch. It is a **marker**, not a red tint: clipping has to be visible
  * to somebody who cannot see the difference between the top of the ladder and
  * the rest of it. */
-.ronin-meter-clip {
+.wavelyne-meter-clip {
   width: calc(var(--space-3) * var(--ui-scale));
   min-width: var(--hit-target-min);
   min-height: var(--space-3);
@@ -316,15 +316,15 @@
   background: var(--color-surface-2);
 }
 
-.ronin-meter-clip[data-clipped='true'] {
+.wavelyne-meter-clip[data-clipped='true'] {
   border-color: var(--meter-clip);
   background: var(--meter-hot);
   box-shadow: 0 0 0 1px var(--meter-clip) inset;
 }
 
 /* ── The toggle ────────────────────────────────────────────────────────────*/
-.ronin-toggle-row,
-.ronin-field-row {
+.wavelyne-toggle-row,
+.wavelyne-field-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -332,27 +332,27 @@
   padding-block: var(--space-2);
 }
 
-.ronin-toggle-text,
-.ronin-field-text {
+.wavelyne-toggle-text,
+.wavelyne-field-text {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 2px;
 }
 
-.ronin-toggle-label,
-.ronin-field-label {
+.wavelyne-toggle-label,
+.wavelyne-field-label {
   color: var(--color-text);
   font-size: calc(var(--text-body) * var(--ui-type-scale));
 }
 
-.ronin-toggle-description,
-.ronin-field-description {
+.wavelyne-toggle-description,
+.wavelyne-field-description {
   color: var(--color-text-2);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
-.ronin-toggle {
+.wavelyne-toggle {
   position: relative;
   flex: none;
   width: calc(var(--space-8) - var(--space-4));
@@ -366,14 +366,14 @@
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-toggle[aria-checked='true'] {
+.wavelyne-toggle[aria-checked='true'] {
   border-color: var(--color-primary);
   background: var(--color-primary);
 }
 
 /* ⛔ The knob's POSITION is the other half of the state. Colour alone would
  * leave this unreadable for anybody who cannot separate the two hues. */
-.ronin-toggle-knob {
+.wavelyne-toggle-knob {
   position: absolute;
   inset-block-start: 2px;
   inset-inline-start: 2px;
@@ -384,18 +384,18 @@
   transition: inset-inline-start var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-toggle[aria-checked='true'] .ronin-toggle-knob {
+.wavelyne-toggle[aria-checked='true'] .wavelyne-toggle-knob {
   inset-inline-start: calc(100% - var(--hit-target-min) + 4px);
   background: var(--color-bg);
 }
 
-.ronin-toggle:disabled {
+.wavelyne-toggle:disabled {
   opacity: 0.4;
 }
 
 /* ── Fields ────────────────────────────────────────────────────────────────*/
-.ronin-select,
-.ronin-number {
+.wavelyne-select,
+.wavelyne-number {
   min-height: var(--hit-target-min);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
@@ -405,32 +405,32 @@
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
-.ronin-select:disabled,
-.ronin-number:disabled {
+.wavelyne-select:disabled,
+.wavelyne-number:disabled {
   opacity: 0.5;
 }
 
-.ronin-number-wrap {
+.wavelyne-number-wrap {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: var(--space-2);
 }
 
-.ronin-number {
+.wavelyne-number {
   width: calc(var(--space-8) + var(--space-4));
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
-.ronin-number-unit {
+.wavelyne-number-unit {
   color: var(--color-text-2);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
 /* ⚠ The typed-value editor sits over the control it belongs to, so the value
  * appears where the eye already is. */
-.ronin-typed-value {
+.wavelyne-typed-value {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 50%;
@@ -451,7 +451,7 @@
  *
  * ⚠ Three of these sit inside one fieldset, so they wrap as a group rather
  * than each taking a row of its own in a narrow Settings panel. */
-.ronin-field-inline {
+.wavelyne-field-inline {
   align-items: center;
   display: inline-flex;
   gap: var(--space-1, 0.25rem);
@@ -464,7 +464,7 @@
  * ⚠ `--color-warning` rather than `--color-error`: nothing has gone wrong yet.
  * A bounce with nothing selected is a setting that would produce no files, and
  * saying so now is cheaper than saying it after forty minutes. */
-.ronin-field-warning {
+.wavelyne-field-warning {
   color: var(--color-warning);
   display: block;
   font-size: var(--text-small, 0.8125rem);

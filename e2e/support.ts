@@ -48,7 +48,7 @@ export async function openApp(page: Page): Promise<void> {
  */
 export async function seedPreferences(page: Page, patch: Record<string, unknown>): Promise<void> {
   await page.addInitScript((seed: Record<string, unknown>) => {
-    const KEY = 'freally-ronin.preferences';
+    const KEY = 'freally-wavelyne.preferences';
     let document: Record<string, unknown> = {};
     try {
       const raw = localStorage.getItem(KEY);
@@ -130,7 +130,7 @@ export async function acceptAgreement(page: Page): Promise<void> {
 /**
  * Is anything actually **painted** inside this box that was not there before?
  *
- * ⛔ The assertion the rest of the suite could not make. Ronin's modals and
+ * ⛔ The assertion the rest of the suite could not make. Wavelyne's modals and
  * regions appear through a CSS **mask**, and a mask does not affect hit
  * testing — so an element wiped to fully transparent stays `visible` to
  * Playwright, stays clickable, and passes every attribute assertion, while the

@@ -17,7 +17,7 @@
  * # ⛔⛔ THE RETURN IS THE SPACE BAR'S. IT IS NOT `stop()`'s.
  *
  * ▶ **Owner's requirement, 2026-08-27**, written into
- * `ronin_audio::transport::Transport::press_stop`: *"Stop, as a producer
+ * `wavelyne_audio::transport::Transport::press_stop`: *"Stop, as a producer
  * presses it: once stops, twice goes home. The first press leaves the playhead
  * where it stopped, which is what makes 'listen to that again' work."*
  *

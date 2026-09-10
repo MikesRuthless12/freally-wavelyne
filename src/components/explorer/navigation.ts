@@ -48,7 +48,7 @@ export const HISTORY_LIMIT = 50;
  * spelling AND in count**, and neither one knew about the other.
  *
  * ⚠ **The generated type wins, always.** `Place::ALL` in
- * `crates/ronin-app/src/preview.rs` is the roster's own answer to *"what places
+ * `crates/wavelyne-app/src/preview.rs` is the roster's own answer to *"what places
  * are there"*; anything hand-written here is a copy that can only drift from
  * it, and the copy was already wrong — it had four entries against the
  * product's five, so a history built on it could not represent Drum Packs at

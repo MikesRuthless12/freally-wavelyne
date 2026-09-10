@@ -25,7 +25,7 @@ test.describe('the window', () => {
     // A literal `0.0.1` here makes the release that bumps the version fail a
     // smoke test, and the obvious fix is to edit the number — which finds
     // nothing and teaches nobody anything.
-    await expect(page.getByTestId('app-name')).toHaveText(/^Freally Ronin v\d+\.\d+\.\d+$/);
+    await expect(page.getByTestId('app-name')).toHaveText(/^Freally Wavelyne v\d+\.\d+\.\d+$/);
     // ⛔ And it is a real version. Outside Tauri there is no `build_info` to
     // ask, so this is the one assertion that proves the build-time fallback
     // exists at all — without it the bar reads "vundefined" in the browser.
@@ -136,7 +136,7 @@ test.describe('the status bar', () => {
   test('follows the keyboard as well as the pointer', async ({ page }) => {
     await openApp(page);
     const line = page.getByTestId('status-hint');
-    // ⛔ Ronin's commitment is *full* keyboard operation. A status bar that only
+    // ⛔ Wavelyne's commitment is *full* keyboard operation. A status bar that only
     // answers to a mouse is blank for exactly the people who most need to be
     // told what the control they have landed on does.
     await page.getByTestId('window-close').focus();

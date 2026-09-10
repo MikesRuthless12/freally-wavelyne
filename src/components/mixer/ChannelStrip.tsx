@@ -145,7 +145,7 @@ export function ChannelStripView({
 
   return (
     <section
-      className="ronin-strip"
+      className="wavelyne-strip"
       data-kind={strip.kind}
       // ⛔ Dimmed by the engine's answer, not by `mute`. See the module comment.
       data-audible={strip.audible}
@@ -183,7 +183,7 @@ export function ChannelStripView({
       {renaming && track !== null ? (
         <input
           ref={nameField}
-          className="ronin-strip-rename"
+          className="wavelyne-strip-rename"
           defaultValue={strip.name}
           // ⛔ **A track name has a length** — owner's requirement. See
           // `MAX_TRACK_NAME_LEN`: past it a name is an ellipsis in every header
@@ -210,7 +210,7 @@ export function ChannelStripView({
         />
       ) : (
         <header
-          className="ronin-strip-name"
+          className="wavelyne-strip-name"
           title={strip.name}
           onDoubleClick={() => {
             if (track !== null) setRenaming(true);
@@ -234,7 +234,7 @@ export function ChannelStripView({
         testId={`strip-pan-${strip.id}`}
       />
 
-      <div className="ronin-strip-body">
+      <div className="wavelyne-strip-body">
         <Fader
           label={t('mixer.gain', { channel: strip.name })}
           value={strip.gainDb}
@@ -258,10 +258,10 @@ export function ChannelStripView({
           means nothing — a lit button that does nothing is § F-34's decorative
           control. */}
       {!isMaster && track !== null && (
-        <div className="ronin-strip-buttons">
+        <div className="wavelyne-strip-buttons">
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             data-role="mute"
             aria-pressed={strip.mute}
             aria-label={t('mixer.mute', { channel: strip.name })}
@@ -276,7 +276,7 @@ export function ChannelStripView({
           </button>
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             data-role="solo"
             aria-pressed={strip.solo}
             aria-label={t('mixer.solo', { channel: strip.name })}
@@ -298,7 +298,7 @@ export function ChannelStripView({
               small room gets feedback the moment they arm. */}
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             data-role="arm"
             aria-pressed={strip.armed}
             aria-label={t('mixer.arm', { channel: strip.name })}
@@ -313,7 +313,7 @@ export function ChannelStripView({
           </button>
           <button
             type="button"
-            className="ronin-strip-button"
+            className="wavelyne-strip-button"
             data-role="monitor"
             aria-pressed={strip.monitor}
             aria-label={t('mixer.monitor', { channel: strip.name })}
@@ -334,8 +334,8 @@ export function ChannelStripView({
           clips, so a producer layering an arpeggio over a written part gets
           both. */}
       {!isMaster && track !== null && sources.length > 0 && (
-        <label className="ronin-strip-input">
-          <span className="ronin-strip-input-label">{t('mixer.notesFrom')}</span>
+        <label className="wavelyne-strip-input">
+          <span className="wavelyne-strip-input-label">{t('mixer.notesFrom')}</span>
           <select
             value={strip.notesFrom ?? ''}
             aria-label={t('mixer.notesFromFor', { channel: strip.name })}
@@ -361,8 +361,8 @@ export function ChannelStripView({
           rack; patching a device input straight to it would bypass every strip
           and every fader above it. */}
       {!isMaster && track !== null && (
-        <label className="ronin-strip-input">
-          <span className="ronin-strip-input-label">{t('mixer.input')}</span>
+        <label className="wavelyne-strip-input">
+          <span className="wavelyne-strip-input-label">{t('mixer.input')}</span>
           <select
             value={strip.input === null ? '' : String(strip.input)}
             aria-label={t('mixer.inputFor', { channel: strip.name })}

@@ -52,24 +52,24 @@ export function TagFilter({
   if (axes.families.length === 0 && axes.roles.length === 0) return null;
 
   return (
-    <div className="ronin-tagfilter" data-testid="tag-filter">
+    <div className="wavelyne-tagfilter" data-testid="tag-filter">
       {/*
         ⛔ **Each axis is its own group with its own name**, because a screen
         reader meeting eleven pills followed by five more has no way to know it
         crossed a boundary — and the boundary is the whole point of the feature.
       */}
       <div
-        className="ronin-tagfilter-axis"
+        className="wavelyne-tagfilter-axis"
         role="group"
         aria-label={t('tags.familyAxis')}
         data-testid="tag-filter-families"
       >
-        <span className="ronin-tagfilter-label">{t('tags.familyAxis')}</span>
+        <span className="wavelyne-tagfilter-label">{t('tags.familyAxis')}</span>
         {axes.families.map((family) => (
           <button
             key={family}
             type="button"
-            className="ronin-browser-pill"
+            className="wavelyne-browser-pill"
             data-testid={`tag-family-${family}`}
             // ⚠ `aria-pressed`, so what a sighted producer sees lit is the same
             // fact a screen reader is told — the rule the pitch-mod pills and
@@ -88,17 +88,17 @@ export function TagFilter({
       </div>
 
       <div
-        className="ronin-tagfilter-axis"
+        className="wavelyne-tagfilter-axis"
         role="group"
         aria-label={t('tags.roleAxis')}
         data-testid="tag-filter-roles"
       >
-        <span className="ronin-tagfilter-label">{t('tags.roleAxis')}</span>
+        <span className="wavelyne-tagfilter-label">{t('tags.roleAxis')}</span>
         {axes.roles.map((row) => (
           <button
             key={row.role}
             type="button"
-            className="ronin-browser-pill"
+            className="wavelyne-browser-pill"
             data-testid={`tag-role-${row.role}`}
             aria-pressed={roles.includes(row.role)}
             onClick={() => {
@@ -123,7 +123,7 @@ export function TagFilter({
       {active ? (
         <button
           type="button"
-          className="ronin-tagfilter-clear"
+          className="wavelyne-tagfilter-clear"
           data-testid="tag-filter-clear"
           onClick={onClear}
         >

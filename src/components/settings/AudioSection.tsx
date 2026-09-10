@@ -1,5 +1,5 @@
 /**
- * Settings → Audio — the output device, and how much of it Ronin takes.
+ * Settings → Audio — the output device, and how much of it Wavelyne takes.
  *
  * ⛔⛔ **THIS PANEL DID NOT EXIST, AND THAT IS WHY TASK-097B STAYED
  * UNTICKED.** `{ id: 'audio', labelKey: 'settings.audio' }` was a tab with no
@@ -50,7 +50,7 @@ function period(frames: number | null, rate: number): string | null {
  * ⛔ **What the panel draws when there is nothing to ask.**
  *
  * ⚠ No devices, no failures, nothing running, and the polite default mode — see
- * `ronin_app::audio::AudioSettings`, which says the same thing from the other
+ * `wavelyne_app::audio::AudioSettings`, which says the same thing from the other
  * side. The controls still render, because a panel that renders nothing is
  * indistinguishable from one that is broken.
  */
@@ -115,8 +115,8 @@ export function AudioSection() {
   // stick: every path through `refresh` sets state — see the note there.
   if (!state) {
     return (
-      <div className="ronin-settings-group">
-        <p className="ronin-field-description">{t('audio.reading')}</p>
+      <div className="wavelyne-settings-group">
+        <p className="wavelyne-field-description">{t('audio.reading')}</p>
       </div>
     );
   }
@@ -154,10 +154,10 @@ export function AudioSection() {
   const periodLabel = measured === null ? 'audio.smallestPeriod' : 'audio.runningPeriod';
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
       {/* ⛔ **`Selector`, not a hand-rolled `<select>`.** The first draft typed
-          the markup out twice and neither picker carried `className="ronin-select"`
-          — so both skipped the `.ronin-select` rules (hit target, border, radius,
+          the markup out twice and neither picker carried `className="wavelyne-select"`
+          — so both skipped the `.wavelyne-select` rules (hit target, border, radius,
           surface, disabled opacity) and did not match the theme picker one panel
           over. ⚠ A visual defect found by `/simplify`'s reuse pass. */}
       <Selector
@@ -192,7 +192,7 @@ export function AudioSection() {
       {/* ⛔ **What was actually GRANTED, and why.** Not what was asked for —
           see the file header. */}
       {state.granted && (
-        <p className="ronin-field-description" data-testid="audio-granted">
+        <p className="wavelyne-field-description" data-testid="audio-granted">
           {t(`audio.granted.${state.granted.mode}`)}
           {' — '}
           {t(`audio.reasons.${state.granted.reason}`)}
@@ -203,7 +203,7 @@ export function AudioSection() {
           producer who unplugged their interface gets the default and has to be
           told, rather than seeing their choice still lit. */}
       {state.running && (
-        <p className="ronin-field-description" data-testid="audio-running">
+        <p className="wavelyne-field-description" data-testid="audio-running">
           {t('audio.running', { device: state.running })}
           {shown === null ? '' : ` · ${t(periodLabel, { period: shown })}`}
         </p>
@@ -214,7 +214,7 @@ export function AudioSection() {
           no sound card, and drawing the two the same way would tell somebody
           with a driver problem that they have no hardware. */}
       {state.failures.length > 0 && (
-        <p className="ronin-field-description" data-testid="audio-failures">
+        <p className="wavelyne-field-description" data-testid="audio-failures">
           {t('audio.hostFailed', {
             hosts: state.failures.map((failure) => failure.host).join(', '),
           })}

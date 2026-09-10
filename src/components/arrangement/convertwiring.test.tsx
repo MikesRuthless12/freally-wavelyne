@@ -2,8 +2,8 @@
  * ⛔⛔ **THE CONVERSION HAS A CALLER** — TASK-099A.
  *
  * ▶ **This project's signature defect, fifteen instances deep**: a correct
- * mechanism with nothing calling it. `crates/ronin-midiex` had twenty-two gates
- * and no caller for two days; `ronin_project::convert` plans a gesture nothing
+ * mechanism with nothing calling it. `crates/wavelyne-midiex` had twenty-two gates
+ * and no caller for two days; `wavelyne_project::convert` plans a gesture nothing
  * committed; `state/convert.ts` is a courier. Each has gates of its own, and a
  * producer would still right-click a clip and watch nothing happen if the
  * canvas never asked.
@@ -293,7 +293,7 @@ describe('right-clicking a clip', () => {
 
   it('⛔ is positioned in PHYSICAL pixels, so it does not mirror in Arabic', () => {
     // ▶ **Found by `/code-review`.** `insetInlineStart` flips with the writing
-    // direction, and Ronin sets `dir=\"rtl\"` for Arabic — so a client x of 640
+    // direction, and Wavelyne sets `dir=\"rtl\"` for Arabic — so a client x of 640
     // resolved to `right: 640px` and drew the menu on the far side of the window
     // from the pointer. A client coordinate is physical.
     surface();

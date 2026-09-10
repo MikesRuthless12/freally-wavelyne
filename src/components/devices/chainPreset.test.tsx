@@ -2,7 +2,7 @@
  * ⛔ **Save a whole rack, and recall one** — TASK-084A.
  *
  * ▶ The format, the bounds checks and the version warning are gated in
- * `ronin_project::chain_preset`. What is gated here is what only the interface
+ * `wavelyne_project::chain_preset`. What is gated here is what only the interface
  * can get wrong: **that a cancelled dialog is not treated as an answer**, and
  * that what a recall could not promise is shown rather than swallowed.
  */

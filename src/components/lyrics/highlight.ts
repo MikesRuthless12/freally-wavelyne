@@ -40,7 +40,7 @@ export interface Lit {
 /**
  * ⛔ **Which line and which syllable are lit at a tick.**
  *
- * ⛔ **The same arithmetic `ronin_project::lyrics` holds**, and it is written
+ * ⛔ **The same arithmetic `wavelyne_project::lyrics` holds**, and it is written
  * out here rather than round-tripped because the answer is needed on the frame
  * the playhead moved — an `invoke` per frame is exactly the shape `prd.md` § 2.4
  * names as the mistake the meter path exists to avoid. ⚠ `lyrics_sync.rs` gates

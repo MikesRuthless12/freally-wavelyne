@@ -4,7 +4,7 @@ import type { OpenedClip } from "./OpenedClip";
 /**
  * ⛔ **Where the producer's attention is** — TASK-063A, FR-008.
  *
- * ⛔ **Neither half belongs in the `.ronin`.** A selection is not a property
+ * ⛔ **Neither half belongs in the `.wavelyne`.** A selection is not a property
  * of the song: saving it would make opening a project on another machine change
  * what that machine is looking at, and would put a cursor position in a document
  * two people are editing at once. So it lives for the length of the session,

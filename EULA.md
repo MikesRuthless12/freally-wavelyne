@@ -1,13 +1,13 @@
-# Freally Ronin — End User License Agreement (EULA)
+# Freally Wavelyne — End User License Agreement (EULA)
 
-**Software:** Freally Ronin ("the Software")
-**Licensor:** Mike Weaver <freallyproducts@gmail.com>, trading as Havoc Software ("the Licensor")
+**Software:** Freally Wavelyne ("the Software")
+**Licensor:** Mike Weaver <freallyproducts@gmail.com> ("the Licensor")
 **Effective date:** ______ *(to be set on release)*
 
 By installing, copying, or using the Software, you ("the User") agree to this
 Agreement. If you do not agree, do not install or use the Software.
 
-> **You cannot use Freally Ronin until you have read this Agreement and accepted
+> **You cannot use Freally Wavelyne until you have read this Agreement and accepted
 > its terms.** The Software presents this text the first time it opens and will
 > not play, record, generate, export, or save anything until you choose
 > **Agree**. Choosing **Decline** is not a penalty and costs you nothing that was

@@ -26,7 +26,7 @@ name: string,
  */
 path: string | null, 
 /**
- * Whether the samples are inside the `.ronin` file rather than beside it.
+ * Whether the samples are inside the `.wavelyne` file rather than beside it.
  */
 embedded: boolean, 
 /**
@@ -62,15 +62,15 @@ sha256: number[],
  */
 need: Need | null, 
 /**
- * ⛔⛔ **RONIN WROTE THIS FILE ITSELF** — a take this producer recorded.
+ * ⛔⛔ **WAVELYNE WROTE THIS FILE ITSELF** — a take this producer recorded.
  *
  * ▶ **Owner, 2026-09-07:** recordings may travel; bought samples may not.
  * This is what tells the two apart, and it is set **at the moment the file
  * is written** — proof by construction, not a guess about a path.
  *
  * ⚠ **Trustworthy on the machine that set it, and nowhere else.** A
- * modified client could mark anything `recorded` and Ronin would send the
- * bytes. That is the honest limit of the rule: *two unmodified Ronins only
+ * modified client could mark anything `recorded` and Wavelyne would send the
+ * bytes. That is the honest limit of the rule: *two unmodified Oscillates only
  * ever exchange takes they actually recorded*. It is not cryptographic, and
  * nothing here pretends it is — a modified client could open its own
  * channel anyway.
@@ -91,7 +91,7 @@ need: Need | null,
  * and the snapshot in (`Session::adopt_snapshot`). Each machine therefore
  * vouches only for what it recorded itself.
  *
- * ⚠ **Opening a `.ronin` somebody emailed you does NOT clear it**, and
+ * ⚠ **Opening a `.wavelyne` somebody emailed you does NOT clear it**, and
  * that is deliberate rather than forgotten: clearing it there would also
  * clear it on the producer's own saved project, so their own takes would
  * stop travelling after a reopen. What makes the emailed case safe is the

@@ -1,0 +1,54 @@
+//! # `wavelyne-audio`
+//!
+//! The audio graph, the transport, the mixer, recording and comping.
+//!
+//! ⛔ Build Philosophy §3: the audio thread allocates nothing, locks nothing and
+//! blocks nothing. No `Vec::push`, no `Box`, no `Mutex`, no channel that can
+//! block, no `println!`, no file I/O, no `String`. The gate is
+//! `tests/audio_thread.rs` — a counting global allocator armed only while
+//! `process` runs — and it is written in Phase 2, before the graph gets
+//! complicated enough to make retrofitting it an audit of twelve phases.
+//!
+//! ⚠ **Phase 2 is filling this in**, module by module, in roadmap order.
+
+pub mod arrangement;
+pub mod automation;
+pub mod capture;
+pub mod click;
+pub mod device;
+pub mod engine;
+pub mod engineperiod;
+pub mod export;
+pub mod freeze;
+pub mod graph;
+pub mod latency;
+pub mod live;
+pub mod meter;
+pub mod midi;
+pub mod mixer;
+pub mod notes;
+pub mod pdc;
+pub mod player;
+pub mod preview;
+pub mod rack;
+pub mod record;
+pub mod schedule;
+/// ⛔ Samples off the audio thread, for the masking radar — TASK-123.
+pub mod taps;
+pub mod transport;
+pub mod wasapi;
+pub mod wav;
+
+/// The crate name, so a workspace-wide test can prove every member is reachable
+/// and not merely listed in `Cargo.toml`.
+pub const CRATE_NAME: &str = "wavelyne-audio";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn crate_is_reachable() {
+        assert_eq!(CRATE_NAME, "wavelyne-audio");
+    }
+}

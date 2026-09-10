@@ -109,7 +109,7 @@ async function probe() {
  * **embedded** webview the host application is what decides whether it opens,
  * and the documented failure is that it **denies with no prompt and no error**
  * unless a permission handler is installed. ⛔ So the only honest way to know
- * whether Ronin needs to install one on Windows is to ask for a microphone in
+ * whether Wavelyne needs to install one on Windows is to ask for a microphone in
  * the shipped binary and see what comes back.
  *
  * ⚠ **Bounded, because a prompt is a legitimate answer that never settles.** If
@@ -212,7 +212,7 @@ any kind**. ⚠ An embedded webview leaves the request hanging unless the host
 answers it, and every catch arm in \`src/lib/room/\` would have folded that into
 a generic problem — a camera button that does nothing, with nothing in any log.
 
-✅ **\`refused\` is a PASS here.** Ronin's own consent starts at *no*, so the
+✅ **\`refused\` is a PASS here.** Wavelyne's own consent starts at *no*, so the
 handler denying is the handler **working**. \`granted\` appears once the producer
 has pressed the microphone button; \`noDevice\` means the permission layer let the
 call through and the machine has no microphone. ⛔ **\`prompted\` is the failure**,

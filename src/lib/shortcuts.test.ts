@@ -98,7 +98,7 @@ describe('matching a chord', () => {
 
   it('does not confuse the two primary modifiers on Apple keyboards', () => {
     // On macOS `Ctrl+1` and `⌘1` are different chords that mean different
-    // things, and Ronin binds the second.
+    // things, and Wavelyne binds the second.
     const event = keydown({ key: '1', code: 'Digit1', ctrlKey: true, metaKey: true });
     expect(matchesChord(event, 'Mod+1')).toBe(false);
   });
@@ -180,7 +180,7 @@ describe('a chord whose key is a plus sign', () => {
 
 describe('⛔ Space, and the reason the table spells it as a word', () => {
   // ⛔⛔ **§ 9 gate 10's other half.** `removal.test.tsx` proves the browser row
-  // lets the key go; this proves there is something for it to reach. Ronin had
+  // lets the key go; this proves there is something for it to reach. Wavelyne had
   // NO `Space` binding at all before EXP-04 — the space bar did nothing
   // anywhere in the product — so a gate that only watched the row would have
   // been green over a transport that still could not hear it.

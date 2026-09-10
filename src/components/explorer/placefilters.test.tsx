@@ -80,8 +80,8 @@ const effect = (
 /**
  * ⛔⛔ **THE SIXTEEN, BY THEIR OWN NAMES.**
  *
- * ⚠ **Ronin's actual note devices**, taken from `Category::NoteEffect` in
- * `crates/ronin-dsp/src/registry.rs` — whose own gate asserts there are exactly
+ * ⚠ **Wavelyne's actual note devices**, taken from `Category::NoteEffect` in
+ * `crates/wavelyne-dsp/src/registry.rs` — whose own gate asserts there are exactly
  * sixteen of them, which is the number the owner read off the home screen. A
  * fixture of invented names would make this test agree with nothing.
  */
@@ -387,7 +387,7 @@ const settle = async (): Promise<void> => {
 const shown = (): string[] =>
   within(screen.getByTestId('browser-devices'))
     .queryAllByRole('option')
-    .map((row) => row.querySelector('.ronin-browser-name')?.textContent?.trim() ?? '');
+    .map((row) => row.querySelector('.wavelyne-browser-name')?.textContent?.trim() ?? '');
 
 /** The number the home screen prints beside a place. */
 const countOn = (place: string): string =>

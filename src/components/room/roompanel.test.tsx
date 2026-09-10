@@ -86,11 +86,11 @@ describe('a code that could never be copied', () => {
   });
 
   it('⚠ THE NEGATIVE CONTROL — a real code is still a code', async () => {
-    callBackendResult.mockResolvedValueOnce({ value: 'RONIN-ABCD-EFGH' });
+    callBackendResult.mockResolvedValueOnce({ value: 'WAVELYNE-ABCD-EFGH' });
     const said = await codeFor('me00000000000000', 'v=0');
     // ⛔ A `codeFor` that refused everything would pass the case above and make
     // the whole feature unreachable — which is worse than the bug it fixes.
-    expect(said.code).toBe('RONIN-ABCD-EFGH');
+    expect(said.code).toBe('WAVELYNE-ABCD-EFGH');
     expect(said.refusal).toBeUndefined();
   });
 });

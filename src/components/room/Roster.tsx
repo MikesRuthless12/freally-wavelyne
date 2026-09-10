@@ -43,7 +43,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
   const muted = useCapture((state) => state.muted);
 
   return (
-    <div className="ronin-roster" data-testid="room-roster">
+    <div className="wavelyne-roster" data-testid="room-roster">
       {/*
         ⚠ **The count is a number beside a label, not a plural key.** Every
         catalogue in this project carries only `_one` and `_other`, and Russian,
@@ -51,14 +51,18 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
         then fail to find — rendering the raw key in the middle of the roster.
         ▶ A label and a digit is correct in all eighteen and needs no rule.
       */}
-      <h3 className="ronin-roster-title">
-        {t('room.members')} <span className="ronin-roster-count">{members.length}</span>
+      <h3 className="wavelyne-roster-title">
+        {t('room.members')} <span className="wavelyne-roster-count">{members.length}</span>
       </h3>
-      <ul className="ronin-roster-list">
+      <ul className="wavelyne-roster-list">
         {members.map((member, index) => (
-          <li key={member.id} className="ronin-roster-row" data-testid={`room-member-${member.id}`}>
+          <li
+            key={member.id}
+            className="wavelyne-roster-row"
+            data-testid={`room-member-${member.id}`}
+          >
             <span
-              className="ronin-roster-dot"
+              className="wavelyne-roster-dot"
               data-peer={member.colour}
               style={{ background: peerColour(member.colour) }}
               // ⚠ The dot is decoration; the name beside it is the information.
@@ -66,9 +70,9 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
               // empty element between every two names.
               aria-hidden="true"
             />
-            <span className="ronin-roster-name">{displayName(member)}</span>
+            <span className="wavelyne-roster-name">{displayName(member)}</span>
             {/* ⚠ Index 0 is always this machine — see `withColours`. */}
-            {index === 0 ? <span className="ronin-roster-you">{t('room.you')}</span> : null}
+            {index === 0 ? <span className="wavelyne-roster-you">{t('room.you')}</span> : null}
             {/*
               ⛔⛔ **SILENCE ONE PERSON — TASK-109, and it is a LOCAL act.**
 
@@ -83,7 +87,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
             {index > 0 && media.get(member.id)?.voice != null ? (
               <button
                 type="button"
-                className="ronin-roster-mute"
+                className="wavelyne-roster-mute"
                 data-testid={`room-mute-${member.id}`}
                 aria-pressed={muted.has(member.id)}
                 onClick={() => {
@@ -100,7 +104,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
         ⛔⛔ **THE SENTENCE THAT KEEPS THIS HONEST.** ▶ TASK-105: *"the UI never
         implies otherwise."*
       */}
-      <p className="ronin-roster-unverified" data-testid="room-unverified">
+      <p className="wavelyne-roster-unverified" data-testid="room-unverified">
         {t('room.unverified')}
       </p>
     </div>
@@ -131,7 +135,7 @@ export function PeerCursor({
 
   return (
     <div
-      className="ronin-peer-cursor"
+      className="wavelyne-peer-cursor"
       data-testid={`peer-cursor-${member.id}`}
       style={{
         // ⛔⛔ **`left`/`top`, NOT `insetInlineStart`.** ⚠ `x` came from
@@ -150,7 +154,7 @@ export function PeerCursor({
       <svg width="12" height="18" viewBox="0 0 12 18" focusable="false">
         <path d="M0 0 L0 14 L3.5 10.5 L6 17 L8.5 16 L6 9.5 L11 9.5 Z" fill="currentColor" />
       </svg>
-      <span className="ronin-peer-cursor-name">{name}</span>
+      <span className="wavelyne-peer-cursor-name">{name}</span>
     </div>
   );
 }

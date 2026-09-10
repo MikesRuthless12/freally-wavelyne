@@ -1,9 +1,9 @@
 /**
- * The Ronin, cut out of the splash artwork — **once**, for both the application
+ * The Wavelyne, cut out of the splash artwork — **once**, for both the application
  * icon and the splash screen.
  *
  * ⚠ **The artwork already carries its own matte.**
- * `FreallyRoninSplashScreenLogo.png` is RGBA and two thirds of it is already
+ * `FreallyWavelyneSplashScreenLogo.png` is RGBA and two thirds of it is already
  * alpha 0. The near-black rectangle everybody sees is not a background — it is
  * every image viewer in the world compositing transparency onto black.
  *

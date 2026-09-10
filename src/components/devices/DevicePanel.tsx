@@ -157,16 +157,16 @@ export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: Devic
           about the whole device rather than any one knob. */}
       {recipe !== undefined && <DeviceRecipe {...recipe} />}
       {panel.params.length === 0 ? (
-        <p className="ronin-region-empty">{t('devices.noControls')}</p>
+        <p className="wavelyne-region-empty">{t('devices.noControls')}</p>
       ) : (
-        <div className="ronin-device-grid">
+        <div className="wavelyne-device-grid">
           {panel.params.map((param, index) => (
-            <div className="ronin-device-cell" key={param.id}>
+            <div className="wavelyne-device-cell" key={param.id}>
               <Control param={param} index={index} onParam={onParam} />
               {/* ⚠ The unit is beside the label rather than only inside the
                   readout, so a producer can see what a control IS without
                   grabbing it. § 3.4: unit strings are never translated. */}
-              <span className="ronin-device-unit">{param.unit}</span>
+              <span className="wavelyne-device-unit">{param.unit}</span>
             </div>
           ))}
         </div>

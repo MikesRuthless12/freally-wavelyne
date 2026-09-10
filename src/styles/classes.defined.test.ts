@@ -9,7 +9,7 @@
  *      `bg-[#1a1a1a]` or a `p-[13px]` is a hard-coded value wearing a utility's
  *      clothes: it breaks the light theme exactly as a raw hex in a stylesheet
  *      would, and ESLint's hex rule cannot see inside a class string.
- *   2. ⛔ **Our own classes are namespaced `ronin-`, and every one of them is
+ *   2. ⛔ **Our own classes are namespaced `wavelyne-`, and every one of them is
  *      declared in a stylesheet.** Anything not so namespaced is Tailwind's.
  *      Without the namespace there is no way to tell a typo'd utility (silent,
  *      no styles) from a project class (should exist) — which is what makes an
@@ -88,12 +88,12 @@ describe('classes.defined', () => {
     expect(offenders, `hard-coded values in class names:\n${offenders.join('\n')}`).toEqual([]);
   });
 
-  it('declares every ronin- class it uses', () => {
+  it('declares every wavelyne- class it uses', () => {
     const declared = declaredClasses();
     const orphans: string[] = [];
     for (const { file, value } of strings) {
       for (const name of classNames(value)) {
-        if (!name.startsWith('ronin-')) continue;
+        if (!name.startsWith('wavelyne-')) continue;
         if (!declared.has(name)) orphans.push(`${file}: .${name}`);
       }
     }
@@ -102,27 +102,27 @@ describe('classes.defined', () => {
 
   it('namespaces every class it declares', () => {
     // ⛔ The direction that makes the mechanism self-enforcing. Both checks
-    // below are conditioned on `ronin-`, so a class declared as `.transport-bar`
+    // below are conditioned on `wavelyne-`, so a class declared as `.transport-bar`
     // is silently assumed to be Tailwind's and neither check ever sees it —
     // and once two or three unnamespaced classes exist, the orphan check can
     // never be turned on retroactively.
-    const unnamespaced = [...declaredClasses()].filter((name) => !name.startsWith('ronin-'));
+    const unnamespaced = [...declaredClasses()].filter((name) => !name.startsWith('wavelyne-'));
     expect(
       unnamespaced,
-      `project classes must be namespaced \`ronin-\`: ${unnamespaced.join(', ')}`,
+      `project classes must be namespaced \`wavelyne-\`: ${unnamespaced.join(', ')}`,
     ).toEqual([]);
   });
 
-  it('declares no ronin- class that nothing uses', () => {
+  it('declares no wavelyne- class that nothing uses', () => {
     // The other direction. A rule left behind by a deleted component is dead
     // CSS that the next person has to decide about.
     const used = new Set<string>();
     for (const { value } of strings) {
       for (const name of classNames(value)) {
-        if (name.startsWith('ronin-')) used.add(name);
+        if (name.startsWith('wavelyne-')) used.add(name);
       }
     }
-    const unused = [...declaredClasses()].filter((c) => c.startsWith('ronin-') && !used.has(c));
+    const unused = [...declaredClasses()].filter((c) => c.startsWith('wavelyne-') && !used.has(c));
     expect(unused, `declared but unused: ${unused.join(', ')}`).toEqual([]);
   });
 });

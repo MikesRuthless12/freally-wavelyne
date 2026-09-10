@@ -1,4 +1,4 @@
-# Ronin's audio thread has a hard rule (Build Philosophy §3): it allocates
+# Wavelyne's audio thread has a hard rule (Build Philosophy §3): it allocates
 # nothing, locks nothing, blocks nothing. Clippy cannot enforce that on its own
 # — the counting allocator in Phase 2 is what actually does — but the settings
 # below stop the two easiest ways to get there by accident.

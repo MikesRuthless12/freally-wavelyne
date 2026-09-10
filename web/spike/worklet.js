@@ -1,4 +1,4 @@
-// ⛔⛔ **RONIN'S DSP, INSIDE AN AudioWorklet** — TASK-098A.
+// ⛔⛔ **WAVELYNE'S DSP, INSIDE AN AudioWorklet** — TASK-098A.
 //
 // ⚠ **Three plumbing facts `build-web-runtime-prompts.md` § 3 already records,
 // so they are not rediscovered:**
@@ -8,7 +8,7 @@
 //      `Response` is not.
 //   2. There are no threads in a worklet. One core, one block at a time.
 //   3. The block is 128 frames and that is not negotiable.
-class RoninProcessor extends AudioWorkletProcessor {
+class WavelyneProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
     const { module, voices } = options.processorOptions;
@@ -65,4 +65,4 @@ class RoninProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('ronin', RoninProcessor);
+registerProcessor('wavelyne', WavelyneProcessor);

@@ -62,7 +62,7 @@ import { current } from './navigation';
  * error here instead of silently rendering as whichever branch loses.
  */
 const BADGE: Record<PluginFormat, string> = {
-  stock: 'Ronin',
+  stock: 'Wavelyne',
   vst3: 'VST3',
   clap: 'CLAP',
 };
@@ -89,7 +89,7 @@ const BADGE: Record<PluginFormat, string> = {
 function PitchModMark({ label }: { label: string }) {
   return (
     <svg
-      className="ronin-browser-pitchmod"
+      className="wavelyne-browser-pitchmod"
       viewBox="0 0 16 8"
       role="img"
       aria-label={label}
@@ -191,7 +191,7 @@ export function Browser() {
       const label = t(`folders.pack.${verdict}`);
       return (
         <span
-          className="ronin-browser-pack"
+          className="wavelyne-browser-pack"
           data-testid="browser-root-pack"
           data-verdict={verdict}
           title={label}
@@ -236,7 +236,7 @@ export function Browser() {
   const allPlugins = usePlugins((store) => store.state?.index.plugins);
   // ⛔⛔ **`Plugins` MEANS SOMEBODY ELSE'S PLUGINS.**
   //
-  // ▶ The scan index carries Ronin's own seventy-five too — that is the fix
+  // ▶ The scan index carries Wavelyne's own seventy-five too — that is the fix
   // that made the roster reachable at all. Now that they have their own places,
   // leaving them here would list every one of them twice and make *Plugins* the
   // only place a producer ever needed. ⚠ Ableton draws the same line.
@@ -362,6 +362,27 @@ export function Browser() {
   // ⛔ The whole rack view, because a drop has to ask which gaps will take this
   // device — TASK-103D. See `gapRefusal`.
   const rack = useRack((store) => store.view);
+  /**
+   * ⛔⛔ **WHY THE ADD DID NOTHING, WHERE THE ADD WAS CLICKED.**
+   *
+   * ▶ **Found by measurement, 2026-09-10**, not reported — the owner could not
+   * have reported it, which is the point. Adding an instrument to an **audio**
+   * track is refused by Rust with a real sentence: *"an instrument or a note
+   * device needs a MIDI track, not an audio one"*. `addDeviceOnce` stores it
+   * with `useRack.setState({ refusal })`.
+   *
+   * ⛔ **And the only thing that draws it is `DeviceRack`** — which is mounted
+   * only when the editor is on the *rack* face. Add from the browser while the
+   * editor is on **Clip**, which is where it starts, and the producer gets no
+   * device, no sound, no message and no change of any kind. ⚠ The sentence was
+   * written somewhere nobody was standing.
+   *
+   * ⚠ **Shown here rather than by revealing the rack.** `addDeviceOnce` reveals
+   * the rack only on success, deliberately: *"a producer whose drop was refused
+   * must not be moved to a rack that did not change."* That reasoning is right,
+   * and it is exactly why the refusal has to come to the browser instead.
+   */
+  const addRefusal = useRack((store) => store.refusal);
 
   useEffect(() => {
     void refreshHome();
@@ -565,14 +586,14 @@ export function Browser() {
     devices.some((device) => device.pitchMod),
     () => (
       <div
-        className="ronin-browser-pills"
+        className="wavelyne-browser-pills"
         role="group"
         aria-label={t('browser.pitchModLabel')}
         data-testid="browser-pitchmod-pills"
       >
         <button
           type="button"
-          className="ronin-browser-pill"
+          className="wavelyne-browser-pill"
           data-testid="browser-pitchmod-any"
           aria-pressed={pitchMod === null}
           onClick={() => setPitchModFilter(null)}
@@ -581,7 +602,7 @@ export function Browser() {
         </button>
         <button
           type="button"
-          className="ronin-browser-pill"
+          className="wavelyne-browser-pill"
           data-testid="browser-pitchmod-with"
           aria-pressed={pitchMod === true}
           /* ⚠ Pressing the pill that is already down clears it. That is the
@@ -593,7 +614,7 @@ export function Browser() {
         </button>
         <button
           type="button"
-          className="ronin-browser-pill"
+          className="wavelyne-browser-pill"
           data-testid="browser-pitchmod-without"
           aria-pressed={pitchMod === false}
           onClick={() => setPitchModFilter(pitchMod === false ? null : false)}
@@ -654,7 +675,7 @@ export function Browser() {
 
   return (
     <section
-      className="ronin-browser"
+      className="wavelyne-browser"
       data-testid="browser"
       aria-label={t('browser.title')}
       // ⛔⛔ **`Space` BELONGS TO THE TRANSPORT, NOT TO A ROW** — § 7.
@@ -710,19 +731,19 @@ export function Browser() {
           exact thing the owner asked to be sure of. One scroller lets the
           categories take the room they need and puts the folders below them.
         */
-        <div className="ronin-browser-scroll" data-testid="browser-categories">
+        <div className="wavelyne-browser-scroll" data-testid="browser-categories">
           {/*
             ⚠ **Sticky headings, because two lists share one scroller.** Without
             them an unlabelled row of folder names halfway down reads as more
             categories.
           */}
-          <h3 className="ronin-browser-heading">{t('explorer.categories')}</h3>
-          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-places">
+          <h3 className="wavelyne-browser-heading">{t('explorer.categories')}</h3>
+          <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-places">
             {places.map((row) => (
               <li key={row.place}>
                 <button
                   type="button"
-                  className="ronin-browser-row"
+                  className="wavelyne-browser-row"
                   data-testid={`browser-place-${row.place}`}
                   onClick={() => void go({ kind: 'place', place: row.place })}
                 >
@@ -730,10 +751,10 @@ export function Browser() {
                     ⛔ **`-full` does not clip.** *"I want to ensure that you can
                     always read the Instrument categories."* The name takes the
                     width it needs and the decoration gives way — the plain
-                    `ronin-browser-name` ellipses, which is right for a file and
+                    `wavelyne-browser-name` ellipses, which is right for a file and
                     wrong for one of five permanent destinations.
                   */}
-                  <span className="ronin-browser-name ronin-browser-name-full">
+                  <span className="wavelyne-browser-name wavelyne-browser-name-full">
                     {t(row.labelKey)}
                   </span>
                   {/*
@@ -741,10 +762,10 @@ export function Browser() {
                     `devices_in(place).len()` in `preview.rs` — a browser count
                     that drifts from the roster is the 132,192-preset claim again.
                   */}
-                  <span className="ronin-browser-count" data-testid="browser-place-count">
+                  <span className="wavelyne-browser-count" data-testid="browser-place-count">
                     {row.count}
                   </span>
-                  <span className="ronin-browser-chevron" aria-hidden="true">
+                  <span className="wavelyne-browser-chevron" aria-hidden="true">
                     ›
                   </span>
                 </button>
@@ -752,12 +773,12 @@ export function Browser() {
             ))}
           </ul>
 
-          <h3 className="ronin-browser-heading">{t('folders.title')}</h3>
+          <h3 className="wavelyne-browser-heading">{t('folders.title')}</h3>
 
           {/* ⛔ **Add folder, then the folders by NAME below it.** */}
           <button
             type="button"
-            className="ronin-browser-add"
+            className="wavelyne-browser-add"
             data-testid="browser-add-folder"
             data-hint={t('hints.foldersPick')}
             onClick={() => void addFolder()}
@@ -765,12 +786,12 @@ export function Browser() {
             {t('folders.pick')}
           </button>
 
-          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-roots">
+          <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-roots">
             {home.roots.map((root) => (
               <li key={root.path}>
                 <button
                   type="button"
-                  className="ronin-browser-row"
+                  className="wavelyne-browser-row"
                   data-testid="browser-root"
                   // ⛔⛔ **MARKED WHEN THE DRIVE IS GONE, NEVER REMOVED.**
                   //
@@ -809,14 +830,14 @@ export function Browser() {
                     }
                   }}
                 >
-                  <span className="ronin-browser-name">{root.name}</span>
+                  <span className="wavelyne-browser-name">{root.name}</span>
                   {/*
                     ⚠ **A word, not only a colour.** Greying the row would say
                     "unavailable" to everyone who can see the grey and to nobody
                     else — and the folder's own name is the thing next to it.
                   */}
                   {root.available ? null : (
-                    <span className="ronin-browser-unavailable" data-testid="browser-root-gone">
+                    <span className="wavelyne-browser-unavailable" data-testid="browser-root-gone">
                       {t('folders.unavailable')}
                     </span>
                   )}
@@ -834,14 +855,14 @@ export function Browser() {
                     them, and nothing here sends a file.
                   */}
                   {packMark(root.path)}
-                  <span className="ronin-browser-chevron" aria-hidden="true">
+                  <span className="wavelyne-browser-chevron" aria-hidden="true">
                     ›
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="ronin-browser-note">
+          <p className="wavelyne-browser-note">
             {home.roots.length > 0 ? t('folders.removeHow') : t('folders.none')}
           </p>
         </div>
@@ -860,22 +881,24 @@ export function Browser() {
            navigates with the same listing, preview, waveform and drag every other
            folder uses — no second mechanism, and every sample is auditionable the
            moment the pack opens. */
-        <ul className="ronin-browser-list" data-composite-rows data-testid="browser-kits">
+        <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-kits">
           {home.kits
             .filter((kit) => keep(kit.name, kit.id))
             .map((kit) => (
               <li key={kit.id}>
                 <button
                   type="button"
-                  className="ronin-browser-row"
+                  className="wavelyne-browser-row"
                   data-kind="folder"
                   data-testid={`browser-kit-${kit.id}`}
                   title={kit.path}
                   onClick={() => void go({ kind: 'folder', path: kit.path })}
                 >
-                  <span className="ronin-browser-name">{kit.name}</span>
-                  <span className="ronin-browser-count">{t('kits.pads', { count: kit.pads })}</span>
-                  <span className="ronin-browser-chevron" aria-hidden="true">
+                  <span className="wavelyne-browser-name">{kit.name}</span>
+                  <span className="wavelyne-browser-count">
+                    {t('kits.pads', { count: kit.pads })}
+                  </span>
+                  <span className="wavelyne-browser-chevron" aria-hidden="true">
                     ›
                   </span>
                 </button>
@@ -894,13 +917,13 @@ export function Browser() {
              selected, was told *"No plugins found yet — check the folders in
              Settings, then rescan"* while the category row beside it still read
              *Plugins 12*. The plugins are there; the lane cannot take them. */
-          <p className="ronin-region-empty" data-testid="plugins-none">
+          <p className="wavelyne-region-empty" data-testid="plugins-none">
             {(allPlugins ?? []).some((plugin) => plugin.descriptor.format !== 'stock')
               ? t('plugins.noneForLane')
               : t('plugins.none')}
           </p>
         ) : (
-          <ul className="ronin-browser-list" data-composite-rows data-testid="browser-plugins">
+          <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-plugins">
             {scanned
               .filter(({ row, descriptor }) =>
                 // ⚠ Searched on the name as SHOWN plus the raw one, so typing
@@ -915,24 +938,24 @@ export function Browser() {
               .map(({ row, descriptor }) => (
                 <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
                   <span
-                    className="ronin-browser-row"
+                    className="wavelyne-browser-row"
                     data-testid={`plugin-${descriptor.identity.uid}`}
                   >
                     {/* ⛔ **The format's own name, from a record rather than a
                         ternary.** A two-branch expression over a three-variant
-                        type labelled all seventy-five of Ronin's own "CLAP" the
+                        type labelled all seventy-five of Wavelyne's own "CLAP" the
                         moment they reached a list. */}
-                    <span className="ronin-device-badge" data-format={descriptor.format}>
+                    <span className="wavelyne-device-badge" data-format={descriptor.format}>
                       {BADGE[descriptor.format]}
                     </span>
                     {/* ⚠ `row.name`, which Rust has already collapsed — see the
                         memo above. */}
-                    <span className="ronin-browser-name">{row.name}</span>
-                    <span className="ronin-browser-count">{descriptor.identity.vendor}</span>
+                    <span className="wavelyne-browser-name">{row.name}</span>
+                    <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
                   </span>
                   <button
                     type="button"
-                    className="ronin-browser-add-device"
+                    className="wavelyne-browser-add-device"
                     data-testid={`plugin-add-${descriptor.identity.uid}`}
                     disabled={track === null}
                     title={track === null ? t('plugins.noTrack') : t('plugins.add')}
@@ -959,8 +982,21 @@ export function Browser() {
               holds; it reports it. */}
           {lane === 'audio' &&
           (home.places.find((row) => row.place === view.place)?.needsNotes ?? false) ? (
-            <p className="ronin-browser-wrong-lane" data-testid="browser-wrong-lane">
+            <p className="wavelyne-browser-wrong-lane" data-testid="browser-wrong-lane">
               {t('browser.needsMidiLane')}
+            </p>
+          ) : null}
+          {/* ⛔ **The refusal Rust gave, verbatim.** See `addRefusal` above for
+              why it is drawn here. ⚠ Rust's own sentence rather than a string
+              chosen here: § 2.4a's rule produces the words, and a second copy in
+              the front end is the one that would be wrong. */}
+          {addRefusal !== undefined && addRefusal !== '' ? (
+            <p
+              className="wavelyne-browser-wrong-lane"
+              role="status"
+              data-testid="browser-add-refusal"
+            >
+              {addRefusal}
             </p>
           ) : null}
           {/*
@@ -975,7 +1011,7 @@ export function Browser() {
           {pitchModFilter.control}
           {tagFilter.control}
           <ul
-            className="ronin-browser-list"
+            className="wavelyne-browser-list"
             data-composite-rows
             data-testid="browser-devices"
             role="listbox"
@@ -998,7 +1034,7 @@ export function Browser() {
               .map((device) => (
                 <li key={device.typeId}>
                   <span
-                    className="ronin-browser-row"
+                    className="wavelyne-browser-row"
                     data-testid={`browser-device-${device.typeId}`}
                     title={device.whatItIs}
                     role="option"
@@ -1013,7 +1049,37 @@ export function Browser() {
                         dragIntoRack(device.typeId, device.domain),
                       )
                     }
-                    onClick={() => setSelected(device.typeId)}
+                    // ⛔⛔ **CLICKING THE ROW PLAYS IT — THE OWNER'S FIRST CLICK.**
+                    //
+                    // ▶ **Owner, 2026-09-10:** *"ensure that all Factory packs
+                    // including the Instruments play on first click, and it does
+                    // not just not play anything when you click a file in the
+                    // File Explorer."*
+                    //
+                    // ⛔ **Measured against the shipped binary before it was
+                    // changed**: clicking `606 Closed Hat` marked the row
+                    // selected and left the preview strip reading *"Nothing
+                    // loaded"* — no sound, no refusal, nothing. The row only
+                    // ever called `setSelected`, so the ▶ button beside it was
+                    // the single way to hear anything, and a producer clicking
+                    // the name got silence that looked like a broken build.
+                    //
+                    // ⚠ **The file list next door already worked this way**, and
+                    // the owner's own binding of 2026-08-25 is the rule for
+                    // both: *"selecting anything plays it at once."* A device
+                    // row and a file row disagreeing about what a click means is
+                    // the browser having two rules for one gesture.
+                    //
+                    // ⚠ **`onFocus` still only selects.** Focus arrives from tab
+                    // and from arrow keys as well as from the mouse, and
+                    // `walkFiles`/the key handler below already decide what
+                    // those play — firing a preview from here too is the *"every
+                    // `.wav` playing twice per arrow press"* defect TASK-091
+                    // records, arriving from the other direction.
+                    onClick={() => {
+                      setSelected(device.typeId);
+                      void previewDevice(device.typeId, device.name, device.needsSample);
+                    }}
                     onFocus={() => setSelected(device.typeId)}
                     onKeyDown={(event) => {
                       // ⚠ **→ forwards, ← backwards**, on whichever row is
@@ -1029,7 +1095,7 @@ export function Browser() {
                       }
                     }}
                   >
-                    <span className="ronin-browser-name">{device.name}</span>
+                    <span className="wavelyne-browser-name">{device.name}</span>
                     {device.pitchMod ? <PitchModMark label={t('browser.withPitchMod')} /> : null}
                   </span>
                   {/* ⛔ **Only where there is something to hear** — an effect has
@@ -1042,7 +1108,7 @@ export function Browser() {
                   {device.canHear || device.needsSample ? (
                     <button
                       type="button"
-                      className="ronin-browser-hear"
+                      className="wavelyne-browser-hear"
                       data-can-hear={device.canHear ? 'true' : 'false'}
                       data-testid={`plugin-preview-${device.typeId}`}
                       aria-label={t('preview.hear')}
@@ -1057,7 +1123,7 @@ export function Browser() {
                   ) : null}
                   <button
                     type="button"
-                    className="ronin-browser-add-device"
+                    className="wavelyne-browser-add-device"
                     data-testid={`plugin-add-${device.typeId}`}
                     disabled={track === null}
                     title={track === null ? t('plugins.noTrack') : t('plugins.add')}
@@ -1071,7 +1137,7 @@ export function Browser() {
         </>
       ) : (
         <ul
-          className="ronin-browser-list"
+          className="wavelyne-browser-list"
           data-composite-rows
           data-testid="browser-files"
           // ⛔⛔ **A LISTBOX, BECAUSE TASK-091A DRIVES IT FROM THE KEYBOARD.**
@@ -1090,11 +1156,11 @@ export function Browser() {
             <li>
               <button
                 type="button"
-                className="ronin-browser-row"
+                className="wavelyne-browser-row"
                 data-testid="browser-up"
                 onClick={() => void go({ kind: 'folder', path: listing.parent ?? '' })}
               >
-                <span className="ronin-browser-name">{t('folders.up')}</span>
+                <span className="wavelyne-browser-name">{t('folders.up')}</span>
               </button>
             </li>
           ) : null}
@@ -1102,7 +1168,7 @@ export function Browser() {
             <li key={entry.path}>
               <button
                 type="button"
-                className="ronin-browser-row"
+                className="wavelyne-browser-row"
                 role="option"
                 aria-selected={selectedFile === entry.path}
                 data-selected={selectedFile === entry.path ? 'true' : undefined}
@@ -1134,9 +1200,9 @@ export function Browser() {
                     : previewEntry(entry));
                 }}
               >
-                <span className="ronin-browser-name">{entry.name}</span>
+                <span className="wavelyne-browser-name">{entry.name}</span>
                 {entry.kind === 'folder' ? (
-                  <span className="ronin-browser-chevron" aria-hidden="true">
+                  <span className="wavelyne-browser-chevron" aria-hidden="true">
                     ›
                   </span>
                 ) : null}

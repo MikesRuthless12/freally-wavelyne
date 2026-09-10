@@ -2,7 +2,7 @@
  * ⛔ **What Settings ▸ Export can offer, and what a bounce in flight reports.**
  *
  * ▶ TASK-097A. ⚠ **The options come from Rust and are never typed here** — see
- * `ronin_app::exporting`. A picker with its own copy of the rate list will
+ * `wavelyne_app::exporting`. A picker with its own copy of the rate list will
  * offer a rate the engine refuses, and the failure arrives at the end of a
  * bounce rather than in the menu.
  */

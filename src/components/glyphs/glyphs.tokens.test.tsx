@@ -12,7 +12,7 @@
  * 2. ⛔ **The geometry names no colour at all.** Not "uses the right one" —
  *    has none, so the decision cannot be made in two places.
  * 3. ⛔ **No package reaches this directory.** Lucide is fine everywhere else
- *    in Ronin; this row is the app's signature and § F-34 says it is drawn
+ *    in Wavelyne; this row is the app's signature and § F-34 says it is drawn
  *    in-house. An import is how that quietly stops being true when somebody
  *    needs a thirteenth glyph in a hurry.
  *

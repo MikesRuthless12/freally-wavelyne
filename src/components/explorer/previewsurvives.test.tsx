@@ -7,7 +7,7 @@
  * exactly one preview. 19: selecting a `.mid` after a `.wav` plays the `.mid`.
  *
  * ⚠ **Gate 16 is Rust** — *"an audio file draws a waveform with something in
- * it"* is a claim about `ronin_explorer::peaks`, and `peaks.rs` asserts it
+ * it"* is a claim about `wavelyne_explorer::peaks`, and `peaks.rs` asserts it
  * against real samples rather than against a mocked backend that can only
  * return what this file told it to.
  *
@@ -319,25 +319,37 @@ describe('gate 15 — the preview survives navigation', () => {
   });
 });
 
-describe('gate 17 — selecting a device loads nothing into the preview player', () => {
-  // ⛔⛔ **HALF OF THIS GATE IS DELIBERATELY DEFERRED, AND HERE IS WHY.**
+describe('gate 17 — clicking a device row auditions it', () => {
+  // ⛔⛔ **THIS GATE IS REVERSED, AND BOTH REASONS ARE WRITTEN DOWN.**
   //
-  // ▶ § 4A: *"an instrument or a device loads NOTHING — it is auditioned in the
-  // Generators panel or the piano roll, by being played, not here."* ⚠ **The
-  // Generators panel does not exist yet.** It is TASK-088 and after, which the
-  // owner moved to the LAST three tasks of Phase 8 so the plugin boundary is
-  // settled before they are coded.
+  // ▶ **Owner, 2026-09-10:** *"ensure that all 'Factory packs' including the
+  // 'Instruments' play on first click, and it does not just not play anything
+  // when you click a file in the 'File Explorer'."*
   //
-  // ⛔ So removing the browser's ▶ button and its ←/→ audition now would leave
-  // an instrument un-hearable **anywhere in the product** until the end of the
-  // phase. Owner's decision, 2026-09-03: keep them working, and gate the half
-  // that is genuinely the defect — that **merely selecting** a row does not
-  // load anything.
+  // ⛔ **What this gate used to assert, and why it was right at the time.**
+  // § 4A said *"an instrument or a device loads NOTHING — it is auditioned in
+  // the Generators panel or the piano roll, by being played, not here"*, so the
+  // browser row deliberately stayed silent and the ▶ button carried audition
+  // until that panel arrived.
   //
-  // ▶ **When the Generators panel lands, close this**: delete the ▶ and the
-  // arrow audition, and turn the two `it.skip`s below into real gates.
+  // ⛔⛔ **THE PANEL IT DEFERRED TO IS NOT COMING.** Owner's decision of
+  // 2026-09-02 took the generators OUT of this product — Freally MIDI Master
+  // ships as a stock plugin instead. So the sentence *"it is auditioned in the
+  // Generators panel"* names a surface that will never exist, and the old gate
+  // was holding the browser silent on behalf of a replacement that had already
+  // been cancelled. ⚠ That is the reversal's real justification: not merely a
+  // newer instruction, but a premise that has since evaporated.
+  //
+  // ⛔ **Measured, before it was changed** (`scripts/probe-explorer.mjs`, against
+  // the shipped 0.5.5 binary): clicking `606 Closed Hat` left the preview strip
+  // reading *"Nothing loaded"* with no refusal — silence indistinguishable from
+  // a broken build. ⚠ The file list one pane over already auditioned on click,
+  // so the browser held two rules for one gesture.
+  //
+  // ⚠ **What has NOT changed**: gate 18 still forbids a second preview per
+  // gesture, and `onFocus` still only selects. A click auditions once.
 
-  it('⛔ clicking a device row selects it and loads NOTHING', () => {
+  it('⛔ clicking a device row selects it AND auditions it', () => {
     useBrowser.setState({
       home: HOME,
       devices: [
@@ -362,9 +374,51 @@ describe('gate 17 — selecting a device loads nothing into the preview player',
 
     fireEvent.click(screen.getByTestId('browser-device-crucible'));
 
-    // ⚠ Selected — and silent. Selection is not audition.
+    // ⛔ **Once**, not twice. `onClick` and `onFocus` both fire on a mouse
+    // click, and if both auditioned this would be TASK-091's *"every `.wav`
+    // playing twice per arrow press"* arriving by a new route — the negative
+    // control lives in the assertion rather than in a second test.
+    expect(times('preview_device')).toBe(1);
+
+    // ⚠ And it is THIS row that was auditioned.
+    expect(
+      screen.getByTestId('browser-device-crucible').getAttribute('data-selected'),
+    ).toBe('true');
+  });
+
+  it('⛔ focusing a row WITHOUT clicking it stays silent', () => {
+    // ⛔⛔ **THE NEGATIVE CONTROL, AND IT IS THE ONE THAT MATTERS.**
+    //
+    // ⚠ Focus arrives from Tab and from the ↑/↓ walk as well as from a mouse.
+    // The walk decides for itself what to play — *"↑/↓ move the selection AND
+    // play it"* — so an audition fired from `onFocus` too would double every
+    // arrow press. ⛔ Without this test, moving the preview into `onFocus`
+    // would leave the gate above just as green.
+    useBrowser.setState({
+      home: HOME,
+      devices: [
+        {
+          typeId: 'crucible',
+          name: 'Crucible',
+          whatItIs: 'front panel for the modelled synthesis engines',
+          domain: 'instrument',
+          canHear: true,
+          needsSample: false,
+          pitchMod: true,
+          family: 'Keys',
+          roles: ['chords', 'melody'],
+        },
+      ],
+      history: {
+        entries: [{ kind: 'categories' }, { kind: 'place', place: 'instruments' }],
+        cursor: 1,
+      },
+    });
+    render(<Browser />);
+
+    fireEvent.focus(screen.getByTestId('browser-device-crucible'));
+
     expect(times('preview_device')).toBe(0);
-    expect(usePreview.getState().loaded).toBeNull();
   });
 
   it.skip('⛔ DEFERRED to TASK-088 — the ▶ button is gone from the browser', () => {

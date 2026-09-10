@@ -1,6 +1,6 @@
 <div align="center">
 
-# Freally Ronin
+# Freally Wavelyne
 
 **A DAW where four producers work in the same session at once.**
 
@@ -16,7 +16,7 @@ Windows · macOS · Linux
 
 > **Status: in development. Downloads are coming — they are not here yet.**
 >
-> **What Ronin is:** a **standalone desktop application** for Windows, macOS and
+> **What Wavelyne is:** a **standalone desktop application** for Windows, macOS and
 > Linux. It installs, it runs offline, and it needs no browser and no account.
 >
 > ⚠ **A browser build is planned and is not built.** The question *"can this
@@ -40,7 +40,7 @@ Windows · macOS · Linux
 > (`scripts/check-denylist.mjs`), not left as a promise.
 >
 > **It does not phone home.** No telemetry, no analytics, no crash reporting.
-> The only network traffic Ronin makes is a collaboration connection you opened,
+> The only network traffic Wavelyne makes is a collaboration connection you opened,
 > a STUN lookup that Settings names, and an update check you pressed.
 >
 > **Documentation:** *(GitHub Pages site goes live at `v1.0.0b`. No installer,
@@ -52,7 +52,7 @@ Windows · macOS · Linux
 ⚠ **"What's in it" below describes the finished product.** This is what is
 actually built, so nobody has to guess which half they are reading.
 
-**Done — the shell.** Ronin opens a borderless window it draws itself, in both
+**Done — the shell.** Wavelyne opens a borderless window it draws itself, in both
 themes and all 18 languages: the panel system with its twelve in-house glyphs,
 the resizable layout frame, the Settings modal, the keyboard shortcut table, the
 core controls, the splash, the first-run agreement, and local crash reporting
@@ -64,7 +64,7 @@ allocation, lock or syscall in the callback — enforced by a counting allocator
 armed around the callback rather than by inspection. The shell and the sound are
 the two halves of the `v0.1.0` rung.
 
-**Done — it keeps your work.** The `.ronin` project file, the operation log
+**Done — it keeps your work.** The `.wavelyne` project file, the operation log
 every change goes through, unlimited per-author undo, save and open with a
 session history, a default session `New Project` opens, and crash recovery to
 the moment of the crash. A corrupt or hostile project file errors with a reason
@@ -88,7 +88,7 @@ it, in one direction.
 the waveform editor, all sharing one set of gestures. Clips play: the arrangement
 you build is one you can hear.
 
-**Done — plugin hosting.** Ronin loads the **VST 3 and CLAP** plugins you already
+**Done — plugin hosting.** Wavelyne loads the **VST 3 and CLAP** plugins you already
 own, each in a **process of its own**, and it scans for them without ever making
 you wait. A device rack shows what is on a track, what format each device is, how
 much delay it costs you in samples *and* milliseconds, and lets you bypass,
@@ -121,7 +121,7 @@ that you click into, a **Choose folder** button, and the folders you have added
 listed by name; click one and you get its tree. The ← and → above the list
 navigate: back to the categories, forward into the folder you were last in. The
 filter searches what a device *is* as well as what it is called, so `compressor`
-finds `Vise`. ⚠ *Plugins* means the plugins **you** installed — Ronin's own live
+finds `Vise`. ⚠ *Plugins* means the plugins **you** installed — Wavelyne's own live
 in their own places, as they do in Ableton.
 
 ⛔ **Six of them do something no plugin can**, because a plugin cannot see the
@@ -161,7 +161,7 @@ you loop.
 
 **Done — the browser follows the lane you have selected.** An audio lane does
 not offer you instrument plugins, because it has no notes to give them; a
-category that does not fit says so instead of going blank. ⚠ Ronin's own audio
+category that does not fit says so instead of going blank. ⚠ Wavelyne's own audio
 effects are never hidden — they belong on both kinds of track. And a track header
 now says **MIDI** or **Audio** in a word, so you know what you can put on it
 before you go looking.
@@ -209,7 +209,7 @@ four-person room is three exchanges rather than six.
 somebody else's, even while their edits are arriving.
 
 ⚠ **One thing is missing and it matters:** a person joining does **not** receive
-your project. Until that lands, both machines have to open the same `.ronin` file
+your project. Until that lands, both machines have to open the same `.wavelyne` file
 before the edits mean the same thing — so the room works today between two copies
 of one song, not as a way to hand somebody a song. That is the next piece of work
 and this paragraph will go when it is done.
@@ -221,7 +221,7 @@ another track *sounds like* rather than what it is playing (`Quarry`), audio
 that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
 (`Ember`). One needs the producer's sample library, which is the File Explorer's
-job (`Salvage`). One plays external hardware over a MIDI port, and Ronin has no
+job (`Salvage`). One plays external hardware over a MIDI port, and Wavelyne has no
 MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
 live — the curve is real and calibrated, the moving needle is not built. **A
 sampler cannot be rendered to audio yet**, because nothing carries the file you
@@ -236,7 +236,7 @@ Every DAW is single-player software. Making a record with someone in another
 country still means exporting stems, uploading them, waiting, re-importing, and
 losing the thread — and six months later nobody remembers who wrote the bassline.
 
-Freally Ronin is a full DAW built around the opposite assumption. You paste a
+Freally Wavelyne is a full DAW built around the opposite assumption. You paste a
 room code into Discord and up to three other producers drop into your session:
 you see their cameras, you hear them, their cursors move on your timeline, and
 when you are finished it prints a **split sheet** saying who wrote what.
@@ -309,7 +309,7 @@ nothing anybody can switch off.
 ## Building from source
 
 This is a supported path, not a workaround — until `v1.0.0` it is the only way
-to run Ronin, so it is expected to work on a clean machine.
+to run Wavelyne, so it is expected to work on a clean machine.
 
 **You need**
 
@@ -323,7 +323,7 @@ to run Ronin, so it is expected to work on a clean machine.
   `patchelf` on Debian and Ubuntu.
 
 ⛔ **There is no C++ in this repository, and hosting VST 3 did not add any.**
-Steinberg relicensed the VST 3 SDK to MIT with 3.8, and the Rust bindings Ronin
+Steinberg relicensed the VST 3 SDK to MIT with 3.8, and the Rust bindings Wavelyne
 uses ship pre-generated — so there is no SDK to vendor, no bridge to build and
 no extra toolchain on any of the three runners. What the licence says, read from
 the file inside the pinned revision rather than from a news article, is recorded
@@ -346,10 +346,10 @@ Every claim on this page is a property of the build, not a setting:
 | Claim | What enforces it |
 |---|---|
 | No AI, no model, no inference | `scripts/check-denylist.mjs` fails the build on any ML runtime or model file |
-| Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Ronin component** except the collaboration sidecar |
+| Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Wavelyne component** except the collaboration sidecar |
 | Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
 | Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
-| A plugin cannot take the DAW down with it | Every hosted plugin runs in a `ronin-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
+| A plugin cannot take the DAW down with it | Every hosted plugin runs in a `wavelyne-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
 
 The component list in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is
 generated from the actual dependency graph on every build, so it cannot drift
@@ -357,13 +357,13 @@ from what is linked.
 
 ## Licence
 
-**Proprietary — All Rights Reserved.** © Mike Weaver, trading as Havoc Software.
+**Proprietary — All Rights Reserved.** © Mike Weaver.
 The source is published for transparency, evaluation and contribution; it is not
 open source. See [`LICENSE`](LICENSE), [`EULA.md`](EULA.md),
 [`CONTRIBUTING.md`](CONTRIBUTING.md) and the plain-language
 [disclaimer](docs/legal/disclaimer.md).
 
-**What you make with it is yours.** Ronin's author claims no ownership of, and
+**What you make with it is yours.** Wavelyne's author claims no ownership of, and
 asserts no licence over, the projects, MIDI, audio or renders you create with it.
 Use them for anything lawful, including commercial release, with no royalty and
 no attribution requirement.

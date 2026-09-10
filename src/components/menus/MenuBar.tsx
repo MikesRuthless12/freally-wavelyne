@@ -48,17 +48,21 @@ function ProjectName() {
   const readOnly = summary?.readOnly === true;
 
   return (
-    <span className="ronin-project-name" data-testid="project-name">
+    <span className="wavelyne-project-name" data-testid="project-name">
       {summary?.name ?? t('project.untitled')}
       {/* ⛔ **The dirty marker is a shape as well as a colour** — Part D: no
           colour-only meaning. */}
       {dirty && (
-        <span className="ronin-dirty" aria-label={t('project.unsaved')} data-testid="project-dirty">
+        <span
+          className="wavelyne-dirty"
+          aria-label={t('project.unsaved')}
+          data-testid="project-dirty"
+        >
           {'•'}
         </span>
       )}
       {readOnly && (
-        <span className="ronin-read-only" data-testid="project-read-only">
+        <span className="wavelyne-read-only" data-testid="project-read-only">
           {t('project.readOnly')}
         </span>
       )}
@@ -82,7 +86,7 @@ export function MenuBar() {
   };
 
   return (
-    <div className="ronin-menu-bar" data-testid="menu-bar">
+    <div className="wavelyne-menu-bar" data-testid="menu-bar">
       {/* ⚠ `FileMenu` keeps its own component: it also owns the crash-recovery
           offer and the open-problem notice, which are not menu concerns and
           must render whether or not the menu is open. */}
@@ -112,7 +116,7 @@ export function MenuBar() {
             >
               {gesture(summary?.redoLabelKey, 'project.redo')}
             </MenuItem>
-            <hr className="ronin-menu-rule" />
+            <hr className="wavelyne-menu-rule" />
             <MenuItem
               onSelect={act(() => runFromMenu('editor.selectAll'))}
               testId="menu-select-all"
@@ -128,7 +132,7 @@ export function MenuBar() {
             >
               {t('shortcuts.editor.duplicateInPlace')}
             </MenuItem>
-            <hr className="ronin-menu-rule" />
+            <hr className="wavelyne-menu-rule" />
             <MenuItem onSelect={act(() => runFromMenu('editor.quantize'))} testId="menu-quantize">
               {t('shortcuts.editor.quantize')}
             </MenuItem>
@@ -166,7 +170,7 @@ export function MenuBar() {
             <MenuItem onSelect={act(() => togglePanel('room'))} testId="menu-view-room">
               {t('panels.room')}
             </MenuItem>
-            <hr className="ronin-menu-rule" />
+            <hr className="wavelyne-menu-rule" />
             <MenuItem
               onSelect={act(() => openSettingsAt('appearance'))}
               testId="menu-view-appearance"
@@ -197,7 +201,7 @@ export function MenuBar() {
             <MenuItem onSelect={act(() => addTrackNamed('group'))} testId="menu-track-add-group">
               {t('mixer.kind.group')}
             </MenuItem>
-            <hr className="ronin-menu-rule" />
+            <hr className="wavelyne-menu-rule" />
             <MenuItem onSelect={act(() => togglePanel('mixer'))} testId="menu-track-mixer">
               {t('panels.mixer')}
             </MenuItem>
@@ -214,7 +218,7 @@ export function MenuBar() {
             <MenuItem onSelect={act(() => runFromMenu('arrangement.end'))} testId="menu-end">
               {t('shortcuts.arrangement.end')}
             </MenuItem>
-            <hr className="ronin-menu-rule" />
+            <hr className="wavelyne-menu-rule" />
             <MenuItem
               onSelect={act(() => runFromMenu('arrangement.pointer'))}
               testId="menu-pointer"
@@ -252,7 +256,7 @@ export function MenuBar() {
           ⚠ Drawn as a rule rather than typed as a character: a literal `|`
           would land in the accessibility tree and in every screen reader's
           reading of the titlebar. */}
-      <span className="ronin-menu-separator" aria-hidden="true" />
+      <span className="wavelyne-menu-separator" aria-hidden="true" />
 
       <ProjectName />
     </div>

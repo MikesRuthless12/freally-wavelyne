@@ -913,7 +913,7 @@ export function Timeline() {
   // not as code, because the real implementation shares nothing with it: Rust
   // takes `WindowEvent::DragDrop`, runs the paths through `local_file`, and needs
   // the arrangement's scroll and zoom to turn a pointer position into a track and
-  // a tick — a seam that does not exist. **Which of the two designs Ronin gets is
+  // a tick — a seam that does not exist. **Which of the two designs Wavelyne gets is
   // the owner's decision**; both are written up in HANDOFF.md.
 
   return (
@@ -922,8 +922,8 @@ export function Timeline() {
       // ⚠ An id, because the scrollbar's `aria-controls` needs one to name
       // the surface it moves. A screen reader that cannot connect the two reads
       // a slider that scrolls nothing in particular.
-      id="ronin-arrangement-canvas"
-      className="ronin-arr-canvas"
+      id="wavelyne-arrangement-canvas"
+      className="wavelyne-arr-canvas"
       data-testid="arrangement-canvas"
       data-tool={tool}
       tabIndex={0}
@@ -938,7 +938,7 @@ export function Timeline() {
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
     >
-      <canvas ref={canvas} className="ronin-arr-surface" />
+      <canvas ref={canvas} className="wavelyne-arr-surface" />
       {/* ⛔ **TASK-099A.** It draws nothing until something is right-clicked. */}
       <ClipMenu target={clipMenu} onClose={closeClipMenu} />
     </div>

@@ -2,7 +2,7 @@
  * ⛔⛔ **THE SESSION CARD, DRAWN** — TASK-121, FR-061, § F-31.
  *
  * A 1200×630 PNG — the size chat clients preview well — carrying the tempo, the
- * key, the track count, the arrangement's shape and the Ronin mark.
+ * key, the track count, the arrangement's shape and the Wavelyne mark.
  *
  * # ⛔ What this function CANNOT draw, by construction
  *
@@ -128,8 +128,8 @@ const BPM_GAP = 18;
 /**
  * ⛔⛔ **HOW LONG A ROOM CODE MAY BE BEFORE IT MAY NOT GO ON A CARD AT ALL.**
  *
- * ▶ **Ronin's room code is not a short join token — it is the whole SDP offer.**
- * `ronin_link::code` says it in its own header: *"the code contains the host's
+ * ▶ **Wavelyne's room code is not a short join token — it is the whole SDP offer.**
+ * `wavelyne_link::code` says it in its own header: *"the code contains the host's
  * public IP address"*, and *"a four-peer SDP with every candidate a laptop can
  * gather is a few kilobytes"*. `MAX_CODE_CHARS` over there is derived from a
  * **64 KiB** payload.
@@ -230,7 +230,7 @@ export function drawSessionCard(
   // does not have.
   ctx.fillStyle = palette.accent;
   ctx.font = '700 44px system-ui, sans-serif';
-  ctx.fillText('RONIN', 80, CARD_HEIGHT - 60);
+  ctx.fillText('WAVELYNE', 80, CARD_HEIGHT - 60);
 
   // ── The room code, only if asked, and only if it fits ───────────────────
   // ⛔ § F-31: off by default. There is no branch here that can draw it
@@ -255,7 +255,7 @@ export function drawSessionCard(
 /**
  * Where the mark ends and the code's room begins, in pixels.
  *
- * ⚠ `RONIN` is drawn at x=80 in a 700-weight 44px face. This is comfortably
+ * ⚠ `WAVELYNE` is drawn at x=80 in a 700-weight 44px face. This is comfortably
  * past its right edge, so a code can never sit on top of it.
  */
 const CODE_LEFT_EDGE = 300;

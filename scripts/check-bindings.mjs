@@ -117,7 +117,7 @@ if (drift.length > 0) {
 // ⛔⛔ **NO TWO RUST TYPES MAY LAND ON ONE BINDING FILE.**
 //
 // ▶ This is the gate for a defect that got past the one above **twice**.
-// `ronin_dsp::device::Domain` and `ronin_project::track::Domain` both generated
+// `wavelyne_dsp::device::Domain` and `wavelyne_project::track::Domain` both generated
 // `src/bindings/Domain.ts`, so whichever crate's tests ran last won — and the
 // check above, which regenerates everything in one go and then compares, sees a
 // consistent tree either way. What it reports is drift on a tree nobody
@@ -128,7 +128,7 @@ if (drift.length > 0) {
 // writes a type's file whenever the type is reachable from something that *is*
 // exported, so a non-exported `Domain` reached by an exported `DeviceSpec` is
 // still written. The first fix removed the word, the ordering happened to
-// favour the project crate, and it came back the next time a `ronin-dsp` test
+// favour the project crate, and it came back the next time a `wavelyne-dsp` test
 // ran last.
 //
 // ⛔ So the rule is enforced on the SOURCE rather than on the output: every
@@ -170,9 +170,9 @@ for (const dir of ['crates', 'engine', 'src-tauri'].map((d) => join(ROOT, d))) {
       // the type that field belonged to, and attributed the NEXT type in the
       // file to an attribute that was never on it.
       //
-      // ⛔ So `ronin-project::kumite::Verdict` — which has no `TS` derive at all
+      // ⛔ So `wavelyne-project::kumite::Verdict` — which has no `TS` derive at all
       // and writes nothing — was reported as colliding with
-      // `ronin-explorer::pack::Verdict`. ⚠ A gate that names the wrong file is
+      // `wavelyne-explorer::pack::Verdict`. ⚠ A gate that names the wrong file is
       // worse than one that says nothing: the fix it asks for is a change to
       // code that was never wrong.
       if (!attrs.split(',').some((part) => part.trim() === 'export')) continue;

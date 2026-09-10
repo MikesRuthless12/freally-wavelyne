@@ -49,7 +49,7 @@ export function ExplorerPanel() {
   // engine behind it, and `says honestly that there is no engine` is the gate.
   if (!loaded) {
     return (
-      <p className="ronin-region-empty" data-testid="plugins-empty">
+      <p className="wavelyne-region-empty" data-testid="plugins-empty">
         {t('plugins.noEngine')}
       </p>
     );
@@ -59,8 +59,12 @@ export function ExplorerPanel() {
   const blocked = state?.index.blocked ?? [];
 
   return (
-    <section className="ronin-plugins" data-testid="plugins-tab" aria-label={t('plugins.title')}>
-      <header className="ronin-plugins-head" data-fluid-row aria-label={t('plugins.filter')}>
+    <section
+      className="wavelyne-plugins"
+      data-testid="plugins-tab"
+      aria-label={t('plugins.title')}
+    >
+      <header className="wavelyne-plugins-head" data-fluid-row aria-label={t('plugins.filter')}>
         {/* ⚠ Owner instruction: *"you should be able to filter the
             instruments/samples from the folders you are viewing"*. One box,
             over whichever list the browser is showing. */}
@@ -88,7 +92,7 @@ export function ExplorerPanel() {
       </header>
 
       {scanning !== null ? (
-        <p className="ronin-plugins-progress" role="status" data-testid="plugins-progress">
+        <p className="wavelyne-plugins-progress" role="status" data-testid="plugins-progress">
           {t('plugins.progress', {
             done: scanning.done,
             total: scanning.total,
@@ -111,9 +115,9 @@ export function ExplorerPanel() {
         hears *"four thousand of eleven thousand"* rather than *"busy"*.
       */}
       {indexing !== null ? (
-        <p className="ronin-plugins-progress" role="status" data-testid="index-progress">
+        <p className="wavelyne-plugins-progress" role="status" data-testid="index-progress">
           <progress
-            className="ronin-index-bar"
+            className="wavelyne-index-bar"
             data-testid="index-bar"
             value={indexing.done}
             max={Math.max(indexing.total, 1)}
@@ -127,12 +131,12 @@ export function ExplorerPanel() {
       ) : null}
 
       {problem !== undefined ? (
-        <p className="ronin-plugins-problem" role="alert" data-testid="plugins-problem">
+        <p className="wavelyne-plugins-problem" role="alert" data-testid="plugins-problem">
           {problem}
         </p>
       ) : null}
 
-      <div className="ronin-plugins-scroll">
+      <div className="wavelyne-plugins-scroll">
         <Browser />
 
         {/* ⛔ **A blocked plugin is shown, never hidden.** Two crashes puts a
@@ -140,13 +144,13 @@ export function ExplorerPanel() {
             *Try again*. ⚠ A rescan now also forgives blocks earned while the
             sandbox binary was missing — those were never the plugin's fault. */}
         {blocked.length > 0 ? (
-          <section className="ronin-plugins-blocked" data-testid="plugins-blocked">
+          <section className="wavelyne-plugins-blocked" data-testid="plugins-blocked">
             <h3>{t('plugins.blocked')}</h3>
             <ul>
               {blocked.map((entry) => (
                 <li key={entry.path}>
-                  <span className="ronin-plugin-name">{entry.path}</span>
-                  <span className="ronin-plugin-vendor">
+                  <span className="wavelyne-plugin-name">{entry.path}</span>
+                  <span className="wavelyne-plugin-vendor">
                     {t('plugins.blockedWhy', {
                       failures: entry.failures,
                       reason: entry.reason,

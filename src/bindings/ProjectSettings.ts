@@ -16,7 +16,7 @@ metronome: boolean,
 /**
  * ⛔ **The session's scale** — FR-021. See [`Scale`].
  *
- * ⚠ `serde(default)` is what lets a `.ronin` written before this field
+ * ⚠ `serde(default)` is what lets a `.wavelyne` written before this field
  * existed open in this build. A project file is a document a producer may
  * have made months ago, and a missing field must be a default rather than
  * a refusal.
@@ -25,7 +25,7 @@ scale: Scale,
 /**
  * ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
  *
- * ▶ **`ronin_dsp::device::Context::seed` is documented as *"the project's
+ * ▶ **`wavelyne_dsp::device::Context::seed` is documented as *"the project's
  * seed. Every device that draws noise takes its stream from this and its
  * own domain"*, and there was nothing to take it from.** Six note devices —
  * `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — call
@@ -38,7 +38,7 @@ scale: Scale,
  * cannot get back."* Changing this number is an edit in the log like any
  * other, so `Ctrl+Z` puts the take back exactly.
  *
- * ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.ronin`
+ * ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.wavelyne`
  * written before this field opens at seed 0 and sounds exactly as it did,
  * which is the only behaviour that does not change somebody's finished mix
  * when they update.

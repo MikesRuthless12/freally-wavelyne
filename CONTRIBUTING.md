@@ -1,6 +1,6 @@
-# Contributing to Freally Ronin
+# Contributing to Freally Wavelyne
 
-Freally Ronin is **proprietary and All Rights Reserved**, and its source is
+Freally Wavelyne is **proprietary and All Rights Reserved**, and its source is
 published for transparency, evaluation and contribution. Contributions are
 welcome under the terms in [`LICENSE`](LICENSE) — please read that first,
 especially the CONTRIBUTIONS paragraph, because submitting a pull request grants
@@ -14,7 +14,7 @@ the Owner a licence to use your work.
 2. **Translations.** All 18 locale catalogs live in `src/i18n/locales/`. A fix to
    a clumsy string in your language is one of the most valuable things you can
    send.
-3. **Host and hardware reports.** "This plugin does not load in Ronin on Fedora"
+3. **Host and hardware reports.** "This plugin does not load in Wavelyne on Fedora"
    is something CI cannot discover.
 4. **Documentation fixes.**
 

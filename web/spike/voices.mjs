@@ -6,7 +6,7 @@
  * `AudioWorklet` that is a glitch rather than a slow render.
  *
  * ⚠ **Node measures the COMPILED CODE; a browser measures the WORKLET.** This
- * script answers "how fast is Ronin's DSP as WebAssembly" without a device clock
+ * script answers "how fast is Wavelyne's DSP as WebAssembly" without a device clock
  * or a graph in the way. The browser number will be worse — a worklet shares a
  * thread with the rest of the audio graph — so what comes out here is a
  * **ceiling**, and it is the honest first question: if the ceiling is too low,
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const wasmPath = join(here, 'target/wasm32-unknown-unknown/release/ronin_web_spike.wasm');
+const wasmPath = join(here, 'target/wasm32-unknown-unknown/release/wavelyne_web_spike.wasm');
 const bytes = readFileSync(wasmPath);
 
 /** ⛔ 128 frames at 48 kHz, in milliseconds. The deadline, not a target. */

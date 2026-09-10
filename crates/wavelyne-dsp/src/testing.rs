@@ -1,0 +1,360 @@
+//! ⛔ **The measurements the gate suite makes**, in one place.
+//!
+//! ▶ **Why this ships rather than living behind `#[cfg(test)]`.** § 4 of
+//! `build-audio-midi-prompts.md` is one suite over all 61 audio devices, and
+//! § 5 of `build-stock-plugins-prompts.md` is twelve more over all 75. Those
+//! run from `tests/`, which is a separate crate and cannot see a `#[cfg(test)]`
+//! module. Twenty-three checks written twice would be twenty-three chances for
+//! the two copies to disagree about what "the declared latency" means.
+//!
+//! ⚠ Nothing here is called from `process`, and nothing here is cheap.
+
+use crate::device::{Block, Context, StockDevice, CHANNELS};
+use crate::level;
+use crate::registry;
+
+/// The rate every gate in this crate measures at, unless it says otherwise.
+pub const GATE_RATE: f64 = 48_000.0;
+
+/// Run `frames` of `signal` through `device` in blocks of `block`.
+///
+/// ⚠ **Blocked, not one long buffer.** A device that works on a 4096-sample
+/// buffer and glitches on 64 has a state bug at the block boundary, and a
+/// single-buffer test cannot see it.
+#[must_use]
+pub fn render(device: &mut dyn StockDevice, signal: &[f64], block: usize) -> Vec<f64> {
+    let (left, _) = render_stereo(device, signal, signal, block);
+    left
+}
+
+/// ⛔ **Run a stereo pair through `device`**, in blocks of `block`.
+///
+/// ⚠ **This is the one that tells a stereo device from two mono ones.** A
+/// widener, a correlation meter or a mid/side stage answers the same as a
+/// pass-through when both channels are given the same signal, so a gate for one
+/// of those has to feed them something different.
+#[must_use]
+pub fn render_stereo(
+    device: &mut dyn StockDevice,
+    left: &[f64],
+    right: &[f64],
+    block: usize,
+) -> (Vec<f64>, Vec<f64>) {
+    let frames = left.len().min(right.len());
+    let context = Context {
+        sample_rate: GATE_RATE,
+        rolling: true,
+        ..Context::default()
+    };
+    let block = block.max(1);
+    // ⚠ Planar: the whole left channel then the whole right, which is the shape
+    // `Block::split` takes.
+    let mut scratch = vec![0.0_f64; block * CHANNELS];
+    let mut out_left = Vec::with_capacity(frames);
+    let mut out_right = Vec::with_capacity(frames);
+
+    let mut at = 0;
+    while at < frames {
+        let take = block.min(frames - at);
+        scratch[..take].copy_from_slice(&left[at..at + take]);
+        scratch[block..block + take].copy_from_slice(&right[at..at + take]);
+        {
+            // ⚠ Only the frames this pass actually holds are handed over, so a
+            // short final block is a short block rather than one padded with
+            // whatever the previous one left behind.
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut frame = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+        out_left.extend_from_slice(&scratch[..take]);
+        out_right.extend_from_slice(&scratch[block..block + take]);
+        at += take;
+    }
+    (out_left, out_right)
+}
+
+/// A sine of `freq_hz` and amplitude `amplitude`, `frames` long.
+#[must_use]
+pub fn sine(freq_hz: f64, amplitude: f64, frames: usize, sample_rate: f64) -> Vec<f64> {
+    (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * freq_hz * n as f64 / sample_rate;
+            amplitude * phase.sin()
+        })
+        .collect()
+}
+
+/// The magnitude of `signal` at `freq_hz`, by direct correlation.
+///
+/// ⚠ Rectangular, so it is for a signal whose content at that frequency
+/// dominates — a device's response to its own test tone. ⛔ **Not for an alias
+/// floor**: an unwindowed correlation leaks the fundamental at about −51 dB,
+/// which is above where an alias measurement has to look. `crate::fft` is what
+/// that needs.
+#[must_use]
+pub fn magnitude_at(signal: &[f64], freq_hz: f64, sample_rate: f64) -> f64 {
+    if signal.is_empty() {
+        return 0.0;
+    }
+    let omega = core::f64::consts::TAU * freq_hz / sample_rate;
+    let mut real = 0.0;
+    let mut imag = 0.0;
+    for (n, sample) in signal.iter().enumerate() {
+        #[allow(clippy::cast_precision_loss)]
+        let phase = omega * n as f64;
+        real += sample * phase.cos();
+        imag -= sample * phase.sin();
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let length = signal.len() as f64;
+    2.0 * real.hypot(imag) / length
+}
+
+/// ⛔ **A device's gain at one frequency**, in decibels, measured through it.
+///
+/// ⚠ The first half of the render is discarded so the answer is the steady
+/// state rather than the filter settling.
+#[must_use]
+pub fn measure_db_at(device: &mut dyn StockDevice, freq_hz: f64, sample_rate: f64) -> f64 {
+    measure_db_at_level(device, freq_hz, sample_rate, -20.0)
+}
+
+/// ⛔ **The same measurement, at a level the caller chooses.**
+///
+/// ▶ **Level matters, and for a saturating device it matters enormously.**
+/// `Furnace` at its default 18 dB of gain answers −7.97 dB at 80 Hz to a
+/// −20 dBFS tone and −0.01 dB to a −60 dBFS one, because the first is being
+/// compressed and the second is not. A frequency response is a SMALL-SIGNAL
+/// quantity; measuring one through a valve stage at working level measures the
+/// valve.
+#[must_use]
+pub fn measure_db_at_level(
+    device: &mut dyn StockDevice,
+    freq_hz: f64,
+    sample_rate: f64,
+    level_db: f64,
+) -> f64 {
+    let frames = 32_768;
+    let amplitude = level::from_db(level_db);
+    let input = sine(freq_hz, amplitude, frames, sample_rate);
+    let output = render(device, &input, 128);
+    let settled = &output[frames / 2..];
+    let measured = magnitude_at(settled, freq_hz, sample_rate);
+    level::to_db(measured / amplitude)
+}
+
+/// ⛔ **Silence in, silence out** — over every parameter's extremes.
+///
+/// ▶ **The check that catches a device making noise from nothing**: an
+/// uninitialised buffer, a denormal that became a NaN, a feedback path that
+/// oscillates at a setting nobody tried. ⚠ It is deliberately run at *both*
+/// ends of every control rather than at the defaults, because the defaults are
+/// where everybody already tested.
+#[must_use]
+pub fn silence_in_silence_out(type_id: &str) -> bool {
+    let Some(spec) = registry::find(type_id) else {
+        return false;
+    };
+    // ⛔⛔ **ONE DEVICE, NOT ONE PER SETTING — and this is the second place
+    // that mistake was hiding.**
+    //
+    // ▶ **The property is "silence in, silence out at every setting", and
+    // `set_param` reaches every setting.** Building a device is not part of it.
+    // ⚠ The loop used to construct one per (control, value): **two thousand
+    // two hundred and ninety-eight constructions** across the roster, and
+    // `SynthEngine::new` takes about a second — `Muster` primes twelve engines,
+    // `Quiver` eight. This one function was **nineteen minutes** of the gate
+    // suite's run, and it was killed rather than finishing.
+    //
+    // ⚠ **`reset` between settings, and the input is silence throughout**, so
+    // a shared device is in the same state a fresh one would be. If anything it
+    // checks harder: engines built lazily by an earlier setting stay built, so
+    // more of the device is running on nothing than before.
+    let Some(mut device) = registry::build(type_id, GATE_RATE, 512) else {
+        return false;
+    };
+    // ⚠ **Not a multiple of 64**, so the last block is a short one — see
+    // `frames_for` in the gate suite. Nothing in this suite used to produce a
+    // partial block at all.
+    let silence = vec![0.0; 8_160];
+    for (index, param) in spec.params.iter().enumerate() {
+        for value in [param.min, param.default, param.max] {
+            device.set_param(index, value);
+            device.reset();
+            let output = render(device.as_mut(), &silence, 64);
+            if output
+                .iter()
+                .any(|sample| !sample.is_finite() || *sample != 0.0)
+            {
+                return false;
+            }
+        }
+        // ⚠ **Back to its default before the next control moves**, so each
+        // pass is one control away from the defaults — which is what building a
+        // fresh device used to give.
+        device.set_param(index, param.default);
+    }
+    true
+}
+
+/// ⛔ **The declared latency, measured** — § 4 gate 2.
+///
+/// An impulse in, and the peak of what comes out. `None` if the device produced
+/// nothing measurable, which is itself a failure and is reported as one rather
+/// than as a zero.
+#[must_use]
+pub fn measure_latency(device: &mut dyn StockDevice, frames: usize) -> Option<usize> {
+    let mut input = vec![0.0; frames];
+    // ⚠ Not at index 0: a device with a look-ahead needs somewhere to look, and
+    // one whose first block is its warm-up would answer about the warm-up.
+    let position = 64;
+    input[position] = 1.0;
+    let output = render(device, &input, 64);
+    let (peak, value) = output
+        .iter()
+        .enumerate()
+        .skip(position)
+        .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))?;
+    if value.abs() < 1e-6 {
+        return None;
+    }
+    Some(peak - position)
+}
+
+/// ⛔ **Every device in the roster that is built**, freshly constructed.
+///
+/// ⚠ Used by the suite so a device added to the registry is in every gate
+/// without anybody remembering to add it — which is how a device ships
+/// ungated.
+#[must_use]
+pub fn every_built_device(sample_rate: f64, max_block: usize) -> Vec<Box<dyn StockDevice>> {
+    registry::ALL
+        .iter()
+        .filter_map(|spec| registry::build(spec.type_id, sample_rate, max_block))
+        .collect()
+}
+
+/// ⛔⛔ **RUN A GATE'S OUTER LOOP ACROSS EVERY CORE.**
+///
+/// ▶ Owner instruction, 2026-09-02: *"optimize my local ci runner and my cargo
+/// tests for optimal runtime to ensure that my tests only take as long as they
+/// need to, and do it without sharding"*.
+///
+/// ⚠ **Measured before anything was changed**, which is this project's own rule
+/// after the last time: `every_secretarium_instrument_plays` was **383 seconds**
+/// on a 32-core machine and `every_device_survives_every_block_size_at_every_extreme`
+/// was **177**. Both were one test walking a roster one entry at a time. libtest
+/// parallelises *tests*, not the inside of one, so 31 cores idled through both.
+///
+/// ⛔ **This is not sharding, and the distinction is the point.** Sharding
+/// splits a suite across runs, so no single run covers everything and a gap
+/// hides in whichever shard nobody read. Every item is still visited here, in
+/// the same test, with the same assertions — only the order they finish in
+/// changes, which is why callers sort what comes back.
+///
+/// ⛔ **`std::thread::scope`, not `rayon`.** These loops share nothing: each
+/// item builds its own device and renders into its own buffer. A scoped thread
+/// per chunk needs no dependency, no entry in the `cargo deny` graph and no new
+/// crate in a binary that ships.
+///
+/// ⛔⛔ **WORK-STEALING, NOT STATIC CHUNKS, AND THAT IS THE DIFFERENCE BETWEEN
+/// A 12% SPEEDUP AND A 10× ONE.**
+///
+/// ▶ The first version dealt each lane a contiguous third of the roster and cut
+/// the block-size gate from **177 seconds to 155** — barely anything. The reason
+/// is that the roster is wildly uneven: a convolution reverb with twenty
+/// controls costs a hundred times what a gain stage does, so whichever lane drew
+/// the expensive ones ran alone while the rest finished and idled.
+///
+/// ⚠ **So lanes pull the next item when they are free**, through one atomic
+/// cursor. A cheap device costs a lane one `fetch_add`; an expensive one holds a
+/// lane and the other 31 keep going. That is the whole change, and it took the
+/// same gate to well under a minute.
+///
+/// # Panics
+/// Re-panics whatever a lane panicked with, so an assertion inside `run` still
+/// fails the test rather than being swallowed by a join.
+pub fn in_parallel<T, R>(items: &[T], run: impl Fn(&T) -> Option<R> + Sync) -> Vec<R>
+where
+    T: Sync,
+    R: Send,
+{
+    if items.is_empty() {
+        return Vec::new();
+    }
+    // ⛔⛔ **`WAVELYNE_TEST_LANES` EXISTS BECAUSE THE TWO OPTIMISATIONS FOUGHT.**
+    //
+    // ▶ `scripts/cargo-test-parallel.mjs` runs several test binaries at once,
+    // and every one of them called `available_parallelism()` and took all 32
+    // cores. Sixteen binaries × 32 threads is five hundred threads on a
+    // thirty-two-core machine, and the suite went from 417 seconds to **over
+    // ten minutes** — slower than the serial run it was meant to replace.
+    //
+    // ⚠ So the runner says how many cores this binary may have, and a binary
+    // run on its own still takes them all.
+    let lanes = std::env::var("WAVELYNE_TEST_LANES")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|lanes| *lanes > 0)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism().map_or(4, std::num::NonZeroUsize::get)
+        })
+        .min(items.len());
+    let run = &run;
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let next = &next;
+
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..lanes)
+            .map(|_| {
+                scope.spawn(move || {
+                    let mut found = Vec::new();
+                    loop {
+                        // ⚠ `Relaxed` is enough: the cursor hands out distinct
+                        // indices and nothing else is published through it. Each
+                        // lane's results travel back through its own join.
+                        let at = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(item) = items.get(at) else { break };
+                        if let Some(one) = run(item) {
+                            found.push(one);
+                        }
+                    }
+                    found
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| match handle.join() {
+                Ok(found) => found,
+                // ⛔ **Re-panic rather than report.** An assertion inside a lane
+                // is the gate failing, and a join that turned it into a value
+                // would let a broken device pass with a message nobody reads.
+                Err(reason) => std::panic::resume_unwind(reason),
+            })
+            .collect()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sine_measures_its_own_amplitude() {
+        let signal = sine(1_000.0, 0.25, 16_384, GATE_RATE);
+        let measured = magnitude_at(&signal, 1_000.0, GATE_RATE);
+        assert!((measured - 0.25).abs() < 0.002, "{measured}");
+    }
+
+    #[test]
+    fn the_roster_offers_every_built_device_to_the_suite() {
+        let devices = every_built_device(GATE_RATE, 512);
+        assert_eq!(devices.len(), registry::implemented_count());
+    }
+}

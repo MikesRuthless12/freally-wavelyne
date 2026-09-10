@@ -83,7 +83,7 @@ export function PeerCursors({ over }: { readonly over: React.RefObject<HTMLEleme
 
   const now = Date.now();
   return (
-    <div className="ronin-peer-cursors" aria-hidden="true" data-testid="peer-cursors">
+    <div className="wavelyne-peer-cursors" aria-hidden="true" data-testid="peer-cursors">
       {[...cursors.entries()].map(([id, at]) => {
         if (id === me) return null;
         const member = members.find((each) => each.id === id);

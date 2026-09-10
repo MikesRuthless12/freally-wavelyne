@@ -21,7 +21,7 @@
 //! neither does the call.
 //!
 //! ⛔ **`scripts/probe-webview.mjs` proved it against the shipped Windows
-//! binary on 2026-09-10.** In `target/release/freally-ronin.exe`, with
+//! binary on 2026-09-10.** In `target/release/freally-wavelyne.exe`, with
 //! `isSecureContext === true` and `navigator.mediaDevices` a real object,
 //! `getUserMedia({ audio: true })`:
 //!
@@ -51,7 +51,7 @@
 //! # ⛔⛔ AND TAURI CAPABILITIES HAVE NOTHING TO DO WITH ANY OF THIS
 //!
 //! ⚠ `src-tauri/capabilities/` does not exist and `gen/schemas/capabilities.json`
-//! is `{}` — **which is correct.** A capability file gates Ronin's own commands,
+//! is `{}` — **which is correct.** A capability file gates Wavelyne's own commands,
 //! not the OS's camera. ▶ Adding one would look like progress and change nothing,
 //! which is the most expensive kind of wrong turn.
 
@@ -77,7 +77,7 @@ pub enum Consent {
     Allowed,
     /// The handler ran and refused, because the producer had not.
     Denied,
-    /// ⛔⛔ **THE ASK HAPPENED AND RONIN'S HANDLER WAS NEVER CALLED.**
+    /// ⛔⛔ **THE ASK HAPPENED AND WAVELYNE'S HANDLER WAS NEVER CALLED.**
     ///
     /// ⚠ This is a **bug in this file**, not a producer's choice, and it is the
     /// state the probe measured before this module existed. ▶ Seeing it under
@@ -91,7 +91,7 @@ pub enum Consent {
     /// the macOS build, which is the cross-platform trap this project has
     /// already been bitten by — see `[[ronin-cfg-feature-of-another-crate]]`.
     #[allow(dead_code)]
-    /// ✅ **This platform's host grants it and Ronin installs no handler** —
+    /// ✅ **This platform's host grants it and Wavelyne installs no handler** —
     /// macOS, where `wry` already implements
     /// `requestMediaCapturePermissionForOrigin`.
     ///
@@ -158,7 +158,7 @@ impl MediaConsent {
             // ▶ On macOS `install` records it once at start-up and there is no
             // handler to record anything again — so clearing it here made
             // `outcome()` derive `HandlerNeverRan`, and **every macOS producer
-            // was told Ronin's permission handler was broken while their
+            // was told Wavelyne's permission handler was broken while their
             // microphone worked perfectly.**
             //
             // ⚠ Only the states a handler writes are cleared, because only those
@@ -238,7 +238,7 @@ pub fn install(
             // is deliberately dropped: the handler lives as long as the webview,
             // and there is no point in this product's life at which it should be
             // removed.
-            // ⛔⛔ **CLEAR ANY SAVED DECISION, OR RONIN'S CONSENT IS OVERRULED
+            // ⛔⛔ **CLEAR ANY SAVED DECISION, OR WAVELYNE'S CONSENT IS OVERRULED
             // FOR EVER** — found on 2026-09-10 by driving the shipped binary.
             //
             // ▶ WebView2 saves a permission decision into its user-data profile
@@ -250,7 +250,7 @@ pub fn install(
             // because the handler genuinely never runs.
             //
             // ⛔ **A producer cannot recover from that inside the application.**
-            // Nothing in Ronin's interface reaches the profile, so the door is
+            // Nothing in Wavelyne's interface reaches the profile, so the door is
             // shut and the button that should open it is the one being ignored.
             //
             // ⚠ **Reset to DEFAULT, not to ALLOW.** DEFAULT means *"ask me"* —
@@ -298,7 +298,7 @@ pub fn install(
                     return Ok(());
                 }
 
-                // ⛔⛔ **GATED ON RONIN'S OWN CONSENT, NEVER A BLANKET ALLOW.**
+                // ⛔⛔ **GATED ON WAVELYNE'S OWN CONSENT, NEVER A BLANKET ALLOW.**
                 // ▶ The producer pressed something in this application; the OS
                 // dialog is not the consent, this is.
                 //
@@ -315,9 +315,9 @@ pub fn install(
                     // defaults to **TRUE**, so a state set here is written into
                     // the user-data profile and every later request for the same
                     // origin and kind is answered from it **without raising this
-                    // event at all**. ⚠ That would mean Ronin's consent is
+                    // event at all**. ⚠ That would mean Wavelyne's consent is
                     // consulted exactly once, ever — and the published promise
-                    // *"refused by default and gated on Ronin's own consent"*
+                    // *"refused by default and gated on Wavelyne's own consent"*
                     // would hold for one request and then never again, across
                     // restarts, for the life of the profile.
                     //
@@ -419,7 +419,7 @@ pub fn install(
                 // build was repaired. ▶ The method arrived in a later WebKitGTK
                 // than this project pins.
                 //
-                // ▶ **Naming the two kinds Ronin actually asks for is better than
+                // ▶ **Naming the two kinds Wavelyne actually asks for is better than
                 // naming the one it refuses**: a screen-capture request is
                 // neither an audio nor a video *device*, so it falls out
                 // automatically — and so does any kind a future WebKitGTK adds.
@@ -431,7 +431,7 @@ pub fn install(
                     return true;
                 }
 
-                // ⛔ Gated on Ronin's own consent, exactly as on Windows.
+                // ⛔ Gated on Wavelyne's own consent, exactly as on Windows.
                 if consent.wanted() {
                     media.allow();
                     consent.record(Consent::Allowed);
@@ -459,7 +459,7 @@ pub fn install(
     _window: &tauri::WebviewWindow,
     consent: std::sync::Arc<MediaConsent>,
 ) -> Result<(), String> {
-    // ⚠ Its own variant: on this platform the host grants it and Ronin installs
+    // ⚠ Its own variant: on this platform the host grants it and Wavelyne installs
     // no handler, which is neither "nobody asked" nor "our handler failed".
     consent.record(Consent::GrantedByHost);
     Ok(())
@@ -538,7 +538,7 @@ mod tests {
     /// ▶ `install` records this once at start-up on macOS and no handler ever
     /// records again. ⚠ The first draft cleared it in `set_wanted`, so the very
     /// first press of the microphone button derived `HandlerNeverRan` — and
-    /// **every macOS producer was told Ronin's handler was broken while their
+    /// **every macOS producer was told Wavelyne's handler was broken while their
     /// microphone worked**. ⛔ The old test dodged it by building a *fresh*
     /// `MediaConsent`, which is exactly the sequence the product does not run.
     #[test]
@@ -554,7 +554,7 @@ mod tests {
             consent.outcome(),
             Consent::GrantedByHost,
             "⛔⛔ pressing the microphone button must not turn the platform's \
-             own grant into a report that Ronin is broken"
+             own grant into a report that Wavelyne is broken"
         );
 
         // ⛔ **THE NEGATIVE CONTROL.** On a platform that DOES install a

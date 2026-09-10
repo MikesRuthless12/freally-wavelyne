@@ -49,7 +49,7 @@ pub enum ReedKind {
     ChurchOrgan,
     /// Accordion with three reed banks (musette tuning).
     Accordion,
-    /// Reed organ / pump organ — dark, slow, droning.
+    /// Reed organ / pump organ — dark, slow, doscillateg.
     Harmonium,
     /// Diatonic harmonica: single reed, strong breath, pitch bend.
     Harmonica,

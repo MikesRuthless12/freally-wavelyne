@@ -7,7 +7,7 @@
  *
  * ⛔ **Every failure here is a silent one.** A dot that is drawn and does
  * nothing, a dot that says *on* while the device is bypassed, a dot that only
- * appears on Ronin's own devices and not on a VST 3 — none of them throws, and a
+ * appears on Wavelyne's own devices and not on a VST 3 — none of them throws, and a
  * screenshot of the rack looks right in all three.
  */
 
@@ -98,7 +98,7 @@ describe('the on/off dot', () => {
 
   it('⛔ a hosted VST 3 gets one too', () => {
     // ▶ The owner asked for it on *"each audio effect/midi effect/vst/clap"*.
-    // A dot that appeared only on Ronin's own devices would be the rack telling
+    // A dot that appeared only on Wavelyne's own devices would be the rack telling
     // a producer their plugin is a different kind of thing.
     const onBypass = show({ badge: 'VST3', vendor: 'Example', enabled: true });
     fireEvent.click(screen.getByTestId('device-power-device-1'));

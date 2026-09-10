@@ -23,9 +23,9 @@ import { expect, test } from '@playwright/test';
  * | *"Never require the broker"* | ⛔ **every request the page makes is recorded**, and no PeerJS or signalling host is among them |
  * | *"which server was contacted is displayed"* | the disclosed list is on screen before anything is pressed, and it is the one Settings holds |
  * | The joiner's half exists at all | TASK-101 shipped a panel that could only *create* a room — half a feature, and invisible unless something looks |
- * | ⛔ **The approach needs no server** | two `RTCPeerConnection`s, in this real Chromium, form a data channel through nothing but the STUN list Ronin discloses |
+ * | ⛔ **The approach needs no server** | two `RTCPeerConnection`s, in this real Chromium, form a data channel through nothing but the STUN list Wavelyne discloses |
  *
- * ⛔ **That last one is the one worth having.** It proves the *transport* Ronin
+ * ⛔ **That last one is the one worth having.** It proves the *transport* Wavelyne
  * chose can carry a room with no broker and no signalling server — which is the
  * technical claim underneath the promise — using the browser's own WebRTC and
  * the same servers the panel names.
@@ -91,7 +91,7 @@ test.describe('the room needs no broker', () => {
     // ⛔ And the button is refused until something is pasted, rather than
     // sending an empty code to the sidecar.
     await expect(page.getByTestId('room-join-go')).toBeDisabled();
-    await page.getByTestId('room-join').fill('RONIN1 AAAAAAAA');
+    await page.getByTestId('room-join').fill('WAVELYNE1 AAAAAAAA');
     await expect(page.getByTestId('room-join-go')).toBeEnabled();
   });
 
@@ -126,7 +126,7 @@ test.describe('the room needs no broker', () => {
     // ⛔⛔ **THE TECHNICAL CLAIM UNDER THE PROMISE.** ⚠ Raw `RTCPeerConnection`
     // in this real Chromium, offer and answer handed across in the page — which
     // is what a copy-paste is, minus the human — and the only network anything
-    // touches is the STUN list Ronin discloses. ▶ No broker, no signalling
+    // touches is the STUN list Wavelyne discloses. ▶ No broker, no signalling
     // server, nothing to keep running.
     await openApp(page);
 
@@ -148,7 +148,7 @@ test.describe('the room needs no broker', () => {
         });
       };
 
-      const channel = host.createDataChannel('ronin');
+      const channel = host.createDataChannel('wavelyne');
       const opened = new Promise<string>((resolve) => {
         channel.addEventListener('open', () => {
           channel.send('hello');

@@ -100,7 +100,7 @@ describe('a producer-defined group in the rack', () => {
   it('⛔⛔ its ONE dot switches the whole group', () => {
     // ⚠ **The group's own switch, never the members'.** A dot that wrote the
     // members would destroy the one device inside the group a producer had
-    // bypassed on purpose — see `ronin_project::groups::set_group_enabled`.
+    // bypassed on purpose — see `wavelyne_project::groups::set_group_enabled`.
     rack([group(1)], [card('b', 1), card('c', 1)]);
     render(<DeviceRack />);
 

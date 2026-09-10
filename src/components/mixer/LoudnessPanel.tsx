@@ -42,7 +42,7 @@ export function LoudnessPanel() {
 
   return (
     <section
-      className="ronin-loudness"
+      className="wavelyne-loudness"
       data-testid="loudness-panel"
       aria-label={t('mixer.loudness')}
     >
@@ -54,12 +54,12 @@ export function LoudnessPanel() {
           figure stays visible and qualified rather than vanishing, because a
           producer needs to know it is there AND that it is short. */}
       {!view.complete && (
-        <p role="status" className="ronin-loudness-warning" data-testid="loudness-incomplete">
+        <p role="status" className="wavelyne-loudness-warning" data-testid="loudness-incomplete">
           {t('mixer.loudnessIncomplete')}
         </p>
       )}
 
-      <dl className="ronin-loudness-figures">
+      <dl className="wavelyne-loudness-figures">
         <div>
           <dt>{t('mixer.loudnessIntegrated')}</dt>
           <dd data-testid="loudness-integrated">{fixed(view.integratedLufs, 'LUFS')}</dd>
@@ -80,7 +80,7 @@ export function LoudnessPanel() {
         </div>
       </dl>
 
-      <table className="ronin-loudness-table" data-testid="loudness-platforms">
+      <table className="wavelyne-loudness-table" data-testid="loudness-platforms">
         <caption>{t('mixer.loudnessCaption')}</caption>
         <thead>
           <tr>
@@ -96,7 +96,7 @@ export function LoudnessPanel() {
                 {row.target.name}
                 {/* ⛔ § F-17: the note is what says a target is not a rule. It is
                     part of the row, not a tooltip somebody has to find. */}
-                <span className="ronin-loudness-note">{row.target.note}</span>
+                <span className="wavelyne-loudness-note">{row.target.note}</span>
               </th>
               <td>{fixed(row.target.lufs, 'LUFS')}</td>
               <td data-testid={`loudness-change-${row.target.id}`}>
@@ -105,7 +105,7 @@ export function LoudnessPanel() {
                   : t('mixer.loudnessChange', { db: row.changeDb.toFixed(2) })}
                 {row.overTruePeak && (
                   <span
-                    className="ronin-loudness-over"
+                    className="wavelyne-loudness-over"
                     data-testid={`loudness-over-${row.target.id}`}
                   >
                     {t('mixer.loudnessOverPeak')}
@@ -118,7 +118,7 @@ export function LoudnessPanel() {
       </table>
 
       {view.targetsUpdated !== '' && (
-        <p className="ronin-loudness-note" data-testid="loudness-updated">
+        <p className="wavelyne-loudness-note" data-testid="loudness-updated">
           {t('mixer.loudnessUpdated', { date: view.targetsUpdated })}
         </p>
       )}

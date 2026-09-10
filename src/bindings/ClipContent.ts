@@ -42,7 +42,7 @@ warpMarkers: Array<WarpMarker>,
  * producer's sample library is not ours to edit, and reversing a clip
  * must be one press of undo rather than a lost original.
  *
- * ⚠ `serde(default)` so a `.ronin` written before this field opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before this field opens.
  */
 reversed: boolean, 
 /**

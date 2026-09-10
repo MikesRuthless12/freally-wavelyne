@@ -68,10 +68,10 @@ export function SessionRewind() {
 
   if (!open) {
     return (
-      <div className="ronin-rewind" data-testid="session-rewind">
+      <div className="wavelyne-rewind" data-testid="session-rewind">
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-expanded={false}
           data-testid="rewind-toggle"
           onClick={() => {
@@ -85,11 +85,11 @@ export function SessionRewind() {
   }
 
   return (
-    <div className="ronin-rewind" data-testid="session-rewind">
-      <div data-fluid-row className="ronin-rewind-head">
+    <div className="wavelyne-rewind" data-testid="session-rewind">
+      <div data-fluid-row className="wavelyne-rewind-head">
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           aria-expanded
           data-testid="rewind-toggle"
           onClick={() => {
@@ -100,7 +100,7 @@ export function SessionRewind() {
           {t('history.sessionRewind')}
         </button>
 
-        <span className="ronin-rewind-count" data-testid="rewind-count">
+        <span className="wavelyne-rewind-count" data-testid="rewind-count">
           {t('history.moments', { count: moments.length })}
         </span>
 
@@ -111,7 +111,7 @@ export function SessionRewind() {
           <>
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               data-testid="rewind-return"
               onClick={returnToNow}
             >
@@ -120,7 +120,7 @@ export function SessionRewind() {
 
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               data-testid="rewind-undo"
               onClick={() => {
                 // ⚠ **An ordinary undo**, which is redoable — § F-10. Nothing
@@ -134,7 +134,7 @@ export function SessionRewind() {
 
             <button
               type="button"
-              className="ronin-roll-button"
+              className="wavelyne-roll-button"
               data-testid="rewind-branch"
               onClick={() => {
                 void callBackendResult<Parameters<typeof absorb>[0]>('session_branch', {
@@ -151,7 +151,7 @@ export function SessionRewind() {
           </>
         )}
 
-        <span className="ronin-region-fill" aria-hidden="true" />
+        <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
       {/* ⛔ **A track of operations, clustered by time, coloured by author.**
@@ -160,7 +160,7 @@ export function SessionRewind() {
           carries the colour. */}
       <input
         type="range"
-        className="ronin-rewind-slider"
+        className="wavelyne-rewind-slider"
         min={0}
         max={Math.max(0, moments.length - 1)}
         value={
@@ -187,11 +187,11 @@ export function SessionRewind() {
         }}
       />
 
-      <div className="ronin-rewind-strip" data-testid="rewind-strip">
+      <div className="wavelyne-rewind-strip" data-testid="rewind-strip">
         {moments.map((moment) => (
           <span
             key={moment.id}
-            className="ronin-rewind-moment"
+            className="wavelyne-rewind-moment"
             data-testid={`rewind-moment-${moment.lamport}`}
             data-here={moment.lamport === at ? 'true' : 'false'}
             // ⚠ Coloured by author, from the id itself: two peers get two

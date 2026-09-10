@@ -2,7 +2,7 @@
  * The master loudness store — TASK-124, FR-035, § F-17.
  *
  * ⛔⛔ **NOTHING IS COMPUTED HERE.** BS.1770-4 is
- * `ronin_dsp::analysis::loudness` and `ronin_dsp::level`, stepped on its own
+ * `wavelyne_dsp::analysis::loudness` and `wavelyne_dsp::level`, stepped on its own
  * thread. This asks for the figures that thread has folded. § F-17: *"never let
  * the meter and the number disagree — one source, one reader."*
  *

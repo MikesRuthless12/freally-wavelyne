@@ -7,7 +7,7 @@
  * # ⛔⛔ NOTHING HERE ENFORCES ANYTHING, AND THAT IS DELIBERATE
  *
  * ⚠ **This module draws a picture and sends four commands.** Every refusal
- * happens in `ronin_project::takeover`, reached from `Sync::admit` for a peer's
+ * happens in `wavelyne_project::takeover`, reached from `Sync::admit` for a peer's
  * operation and from `Session::commit` for this producer's own. ▶ A check here
  * would be a **second, looser opinion** than the one that is enforced — and the
  * two would disagree the first time somebody edited one of them.
@@ -21,7 +21,7 @@
  * handles are keyed by. ⚠ **There is no `AuthorId` anywhere on this side of the
  * seam**, and a grant keyed on one could not be issued from this panel at all
  * without inventing a second peer→author table beside the one Rust already
- * keeps. See `crates/ronin-project/src/takeover.rs`'s header.
+ * keeps. See `crates/wavelyne-project/src/takeover.rs`'s header.
  */
 
 import { create } from 'zustand';

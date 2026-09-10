@@ -61,8 +61,8 @@ export function cutDurationMs(token = '--duration-cut'): number {
 export interface CutState {
   /** Is the element still on screen? `false` once the exit has finished. */
   readonly rendered: boolean;
-  /** The class that carries the animation — `ronin-cut` or `ronin-fade`. */
-  readonly className: 'ronin-cut' | 'ronin-fade';
+  /** The class that carries the animation — `wavelyne-cut` or `wavelyne-fade`. */
+  readonly className: 'wavelyne-cut' | 'wavelyne-fade';
   /** Which way it is going. */
   readonly direction: 'in' | 'out';
   /** ⛔ Whether it cuts at a panel's speed — see [[useCut]]. */
@@ -73,7 +73,7 @@ export interface CutState {
  * The cut, for an element that cannot take a wrapper.
  *
  * ⚠ A region is a flex child whose size comes from a selector on its parent
- * (`.ronin-column > .ronin-region`). Wrapping it in a `<Cut>` would put a div
+ * (`.wavelyne-column > .wavelyne-region`). Wrapping it in a `<Cut>` would put a div
  * between the two and silently break the layout, so the hook exists and `<Cut>`
  * is built on it — **one implementation, two shapes**, rather than two
  * implementations.
@@ -129,8 +129,8 @@ export function useCut(show: boolean, panel = false): CutState {
     rendered: show || leaving,
     // ⛔ Two class names, never one with a conditional suffix. § F-22: reduced
     // motion is a different path, and `motion.css` has no reduced variant of
-    // `.ronin-cut` — so the mask layer cannot be mounted-but-not-animated.
-    className: reduced ? 'ronin-fade' : 'ronin-cut',
+    // `.wavelyne-cut` — so the mask layer cannot be mounted-but-not-animated.
+    className: reduced ? 'wavelyne-fade' : 'wavelyne-cut',
     direction: show ? 'in' : 'out',
     /**
      * ⛔ **Whether this is a panel's cut** — a workaday toggle rather than a

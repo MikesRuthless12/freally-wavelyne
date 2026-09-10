@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "开发中。1.0.0 版本之前不提供下载。",
     "subtitle": "内置点对点协作的 DAW。",
     "tagline": "四位制作人，同一个工程，无主。"
@@ -45,7 +45,7 @@
       "shared": "共享"
     },
     "output": "输出设备",
-    "outputDescription": "Ronin 通过哪个接口播放。更改会重新打开音频流。",
+    "outputDescription": "Wavelyne 通过哪个接口播放。更改会重新打开音频流。",
     "reading": "正在读取音频设备…",
     "reasons": {
       "exclusiveAsked": "你要求的 — 其他应用会静音",
@@ -87,10 +87,10 @@
     "stun": "地址服务器",
     "stunDisable": "不联系任何服务器",
     "stunDisableHint": "这样房间就只能在同一网络的电脑之间使用。",
-    "stunHint": "每行一个。留空则使用 Ronin 自带的。",
+    "stunHint": "每行一个。留空则使用 Wavelyne 自带的。",
     "stunNone": "不会联系任何服务器。",
     "turn": "你自己的中继服务器",
-    "turnHint": "Ronin 不附带中继服务器。如果你自己运行了一个，填在这里。",
+    "turnHint": "Wavelyne 不附带中继服务器。如果你自己运行了一个，填在这里。",
     "turnPassword": "中继密码",
     "turnPasswordHint": "以明文保存在这台电脑的设置文件里。",
     "turnUntested": "中继服务器还没有用过。",
@@ -797,7 +797,7 @@
     "agree": "同意",
     "decline": "拒绝",
     "declinedBody": "什么都没有丢失。你可以随时重新阅读协议并接受。",
-    "declinedTitle": "Freally Ronin 未在运行",
+    "declinedTitle": "Freally Wavelyne 未在运行",
     "readAgain": "重新阅读协议",
     "readIt": "你已读完整份协议。",
     "scrollToEnd": "请读到最后再继续。",
@@ -1075,11 +1075,11 @@
     "folderMissing": "当前不存在",
     "foldersRemaining": "你还可以添加 {{left}} 个自己的文件夹。",
     "indexing": "正在索引 {{total}} 个中的 {{done}} 个 — {{name}}",
-    "noEngine": "Ronin 没有在运行音频引擎，所以没有可扫描的内容。",
+    "noEngine": "Wavelyne 没有在运行音频引擎，所以没有可扫描的内容。",
     "noTrack": "请先选择一条轨道。",
     "none": "还没有找到插件。请在设置中检查文件夹，然后重新扫描。",
     "noneForLane": "您的插件都不适合这条轨道。音频轨道无法使用乐器或 MIDI 效果 — 请选择 MIDI 轨道查看。",
-    "paths": "Ronin 在哪里查找插件",
+    "paths": "Wavelyne 在哪里查找插件",
     "pathsHelp": "标准文件夹可以关闭，但不能修改。最多可以添加五个你自己的文件夹。",
     "progress": "正在查看 {{name}} — 第 {{done}} 个，共 {{total}} 个",
     "removeFolder": "移除",
@@ -1121,7 +1121,7 @@
     "recentEmpty": "还没有内容。你打开或保存的项目会列在这里。",
     "recentMissing": "已不在原处",
     "recoveryAccept": "恢复我的工作",
-    "recoveryBody": "Ronin 上次没有正常关闭。对 {{name}} 的 {{count}} 处改动已记录，可以找回。",
+    "recoveryBody": "Wavelyne 上次没有正常关闭。对 {{name}} 的 {{count}} 处改动已记录，可以找回。",
     "recoveryDiscard": "丢弃",
     "recoveryTitle": "上次还有未保存的工作",
     "recoveryUntouched": "你保存的项目没有被改动。在你保存之前不会写入任何内容。",
@@ -1165,7 +1165,7 @@
     "dismissNotice": "忽略",
     "explanation": "有一个面板停止绘制了。播放并没有中断，也没有丢失任何东西 —— 音频引擎不会运行出错的那部分代码。",
     "lastPage": "最近有一个面板停止绘制。",
-    "lastPanic": "上一次 Freally Ronin 意外关闭了。",
+    "lastPanic": "上一次 Freally Wavelyne 意外关闭了。",
     "none": "这台机器上没有报告。",
     "openFolder": "打开报告文件夹",
     "openIssue": "在浏览器中打开已填好的报告",
@@ -1203,8 +1203,8 @@
     "chatPlaceholder": "说点什么",
     "chatSend": "发送",
     "consent": {
-      "handlerNeverRan": "Ronin 请求了麦克风，但它自己的权限处理程序从未运行。这是 Ronin 的缺陷，不是你的选择。",
-      "runtimeTooOld": "这台电脑上的 webview 太旧，Ronin 无法正常请求麦克风。更新后应可解决。"
+      "handlerNeverRan": "Wavelyne 请求了麦克风，但它自己的权限处理程序从未运行。这是 Wavelyne 的缺陷，不是你的选择。",
+      "runtimeTooOld": "这台电脑上的 webview 太旧，Wavelyne 无法正常请求麦克风。更新后应可解决。"
     },
     "contacted": "已联系：{{servers}}",
     "contactedNone": "没有联系任何服务器。你的房间码只包含本网络的地址。",
@@ -1237,7 +1237,7 @@
     "needsDifferent": "你有另一个版本",
     "needsMore": "还有 {{more}} 个",
     "needsSamples": "你需要的采样",
-    "needsWhy": "Ronin 从不在电脑之间传输采样。请向与你合作的人索取，或到你购买音色包的地方获取，之后就会自动播放。",
+    "needsWhy": "Wavelyne 从不在电脑之间传输采样。请向与你合作的人索取，或到你购买音色包的地方获取，之后就会自动播放。",
     "noEchoCancellation": "这台电脑没有提供回声消除，其他人可能会通过你的扬声器听到自己。戴耳机即可解决。",
     "noVp8": "此版本无法锁定 VP8 编解码器，房间可能改用 H.264。视频仍可使用。",
     "noiseGate": "噪声门",
@@ -1277,10 +1277,10 @@
     "turnWouldHelp": "中继服务器可以绕过这个问题。请在“设置”的“协作”里添加一个。",
     "unmutePeer": "取消静音",
     "unnamed": "未命名",
-    "unverified": "名字由使用者自己输入，Ronin 无法核实。",
+    "unverified": "名字由使用者自己输入，Wavelyne 无法核实。",
     "voiceBudget": "语音上行约 {{up}} kbps，下行相同。",
     "voiceProblem": {
-      "refused": "Ronin 被拒绝使用麦克风。请允许后再次点击讲话。",
+      "refused": "Wavelyne 被拒绝使用麦克风。请允许后再次点击讲话。",
       "noDevice": "在这台电脑上未找到麦克风。",
       "inUse": "另一个程序正在占用麦克风。请关闭后重试。",
       "unsupported": "这里没有麦克风能满足房间的要求。",
@@ -1294,7 +1294,7 @@
     "close": "关闭",
     "codeTooLong": "此房间代码太长，无法放在图片上，强行放入会公开你的网络地址。请单独分享代码。",
     "copy": "复制",
-    "copyUnavailable": "此平台不允许 Ronin 将图片放入剪贴板。请改用保存。",
+    "copyUnavailable": "此平台不允许 Wavelyne 将图片放入剪贴板。请改用保存。",
     "includeRoomCode": "包含房间代码",
     "noRoom": "没有打开的房间，因此没有代码。",
     "preview": "将要保存的卡片预览",
@@ -1322,7 +1322,7 @@
     "creditsKindNpm": "npm 包",
     "creditsKindSdk": "插件 SDK",
     "creditsLoading": "正在读取组件列表…",
-    "creditsShipped": "{{count}} 个组件随 Freally Ronin 一起发布，全部免费且采用宽松许可。",
+    "creditsShipped": "{{count}} 个组件随 Freally Wavelyne 一起发布，全部免费且采用宽松许可。",
     "export": "导出",
     "general": "常规",
     "language": "语言",
@@ -1409,7 +1409,7 @@
     "triplet": "三连音"
   },
   "splash": {
-    "loading": "Freally Ronin 正在启动"
+    "loading": "Freally Wavelyne 正在启动"
   },
   "splitter": {
     "resize": "调整 {{region}} 大小"

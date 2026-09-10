@@ -66,7 +66,7 @@ export function DeviceRack() {
   // ⛔ **The device's own line, fetched when its panel opens** — TASK-084.
   //
   // ⚠ **Not derived in this file from the panel's values.** The format, the
-  // version and the encoding all live in `ronin_dsp::preset`, and a second
+  // version and the encoding all live in `wavelyne_dsp::preset`, and a second
   // writer here would produce lines the reader there stopped accepting the
   // first time either changed.
   const [line, setLine] = useState<string | undefined>(undefined);
@@ -115,7 +115,7 @@ export function DeviceRack() {
 
   if (track === null) {
     return (
-      <p className="ronin-region-empty" data-testid="rack-no-track">
+      <p className="wavelyne-region-empty" data-testid="rack-no-track">
         {t('devices.noTrack')}
       </p>
     );
@@ -147,17 +147,17 @@ export function DeviceRack() {
 
   return (
     <section
-      className="ronin-device-rack"
+      className="wavelyne-device-rack"
       data-testid="device-rack"
       data-collapsed={collapsed ? 'true' : 'false'}
       aria-label={t('devices.rack')}
     >
-      <header className="ronin-device-rack-head">
+      <header className="wavelyne-device-rack-head">
         <h2>{t('devices.rack')}</h2>
         {/* ⛔ **The chain's whole delay, in one place.** It is what the mixer
             compensates every other track by, and a producer who cannot see it
             cannot tell a latent chain from a slow machine. */}
-        <span className="ronin-device-rack-latency" data-testid="rack-latency">
+        <span className="wavelyne-device-rack-latency" data-testid="rack-latency">
           {t('devices.chainLatency', {
             samples: view.totalLatencySamples,
             ms: view.totalLatencyMs.toFixed(1),
@@ -175,7 +175,7 @@ export function DeviceRack() {
         )}
         {/* ⛔⛔ **MAKE A GROUP OF WHAT IS TICKED** — TASK-102.
             ⚠ **Only once two are ticked**, because a group of one is not a
-            group — `ronin_project::groups` refuses it, and a button that can
+            group — `wavelyne_project::groups` refuses it, and a button that can
             only fail is one this project does not draw. */}
         {picking.length > 1 ? (
           <button
@@ -202,13 +202,13 @@ export function DeviceRack() {
       </header>
 
       {refusal !== undefined && refusal !== '' ? (
-        <p className="ronin-device-refusal" role="status" data-testid="rack-refusal">
+        <p className="wavelyne-device-refusal" role="status" data-testid="rack-refusal">
           {refusal}
         </p>
       ) : null}
 
       {view.cards.length === 0 ? (
-        <p className="ronin-region-empty" data-testid="rack-empty">
+        <p className="wavelyne-region-empty" data-testid="rack-empty">
           {t('devices.empty')}
         </p>
       ) : null}
@@ -217,8 +217,8 @@ export function DeviceRack() {
           dragged out of the Plugins tab can land anywhere § 2.4a allows — and
           the ones it does not allow say why, before the drop rather than after
           it (§ F-34). */}
-      <ol className="ronin-device-list">
-        <li className="ronin-chain-gap-row">
+      <ol className="wavelyne-device-list">
+        <li className="wavelyne-chain-gap-row">
           <ChainDropTarget
             index={0}
             group={PLUGIN_DRAG_GROUP}
@@ -227,7 +227,7 @@ export function DeviceRack() {
           />
         </li>
         {view.cards.map((card, index) => (
-          <li className="ronin-chain-slot" key={card.id}>
+          <li className="wavelyne-chain-slot" key={card.id}>
             {/* ⛔⛔ **THE GROUP HEADING, WHERE THE DOMAIN CHANGES.**
 
                 ▶ Owner instruction, 2026-09-02: the cards *"be grouped"*.
@@ -259,7 +259,7 @@ export function DeviceRack() {
                   const group = view.groups.find((held) => held.id === card.group);
                   return group === undefined ? null : (
                     <div
-                      className="ronin-device-groupbar"
+                      className="wavelyne-device-groupbar"
                       data-testid={`device-groupbar-${group.id}`}
                       data-on={group.enabled ? 'true' : 'false'}
                     >
@@ -269,7 +269,7 @@ export function DeviceRack() {
                           device inside it the producer had bypassed. */}
                       <button
                         type="button"
-                        className="ronin-device-power"
+                        className="wavelyne-device-power"
                         data-testid={`group-power-${group.id}`}
                         data-on={group.enabled ? 'true' : 'false'}
                         aria-pressed={group.enabled}
@@ -279,7 +279,7 @@ export function DeviceRack() {
                       />
                       <button
                         type="button"
-                        className="ronin-device-groupfold"
+                        className="wavelyne-device-groupfold"
                         data-testid={`group-fold-${group.id}`}
                         aria-expanded={!group.collapsed}
                         aria-label={t('devices.groupCollapse')}
@@ -289,14 +289,14 @@ export function DeviceRack() {
                         {group.collapsed ? '\u203a' : '\u2039'}
                       </button>
                       <span
-                        className="ronin-device-groupname"
+                        className="wavelyne-device-groupname"
                         data-testid={`group-name-${group.id}`}
                       >
                         {group.name}
                       </span>
                       <button
                         type="button"
-                        className="ronin-device-groupundo"
+                        className="wavelyne-device-groupundo"
                         data-testid={`group-ungroup-${group.id}`}
                         onClick={() => void ungroupDevices(track, group.id)}
                       >
@@ -308,7 +308,7 @@ export function DeviceRack() {
               : null}
             {view.cards[index - 1]?.domain !== card.domain ? (
               <h4
-                className="ronin-device-group"
+                className="wavelyne-device-group"
                 data-testid={`device-group-${card.domain}`}
                 data-domain={card.domain}
               >
@@ -324,7 +324,7 @@ export function DeviceRack() {
                 {/* ⛔ **The tick that picks a card for a group.** ⚠ A real
                 checkbox with a label: it is a state a screen reader has to be
                 able to read, and § 9 forbids meaning by appearance alone. */}
-                <label className="ronin-device-pick" data-testid={`device-pick-${card.id}`}>
+                <label className="wavelyne-device-pick" data-testid={`device-pick-${card.id}`}>
                   <input
                     type="checkbox"
                     checked={picking.includes(card.id)}
@@ -346,7 +346,7 @@ export function DeviceRack() {
                   onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
                   onRemove={(id) => void removeDevice(track, id)}
                   // ⛔ **`Open` means two different things and the device decides
-                  //     which.** One of Ronin's own opens its panel in the rack;
+                  //     which.** One of Wavelyne's own opens its panel in the rack;
                   //     a hosted plugin opens its OWN window, because that window
                   //     is the vendor's and drawing our own controls over it would
                   //     be a second opinion about the plugin's state.

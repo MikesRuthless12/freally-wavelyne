@@ -15,9 +15,9 @@
  * ⛔ **THE GEOMETRY IS THE PAGE'S, AND RUST CLAMPS IT.** The stroke is a
  * pointer path and this is the surface that knows where the pointer went, so
  * this is the one implementation of the angle, the crossing and the fade
- * length. ⚠ `ronin_project::cut` holds the same constants for its own
+ * length. ⚠ `wavelyne_project::cut` holds the same constants for its own
  * `supportable`, and `ops::cut` clamps what arrives here to `MAX_CROSSFADE_MS`
- * — because a `.ronin` and a page are both untrusted, and a duration that came
+ * — because a `.wavelyne` and a page are both untrusted, and a duration that came
  * from nowhere must not become a two-hour fade.
  */
 

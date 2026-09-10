@@ -2,7 +2,7 @@
  * The room panel — TASK-101.
  *
  * ⚠ **Seven classes, and six of them are one rule each.** The panel is a column
- * of short paragraphs and two buttons; the buttons wear `.ronin-button`, which
+ * of short paragraphs and two buttons; the buttons wear `.wavelyne-button`, which
  * `controls.css` already owns, so nothing here restates a control.
  *
  * ⛔ **No `--color-error` on the warning.** It is not an error — the code is
@@ -11,7 +11,7 @@
  * one line they learn to ignore.
  */
 
-.ronin-room {
+.wavelyne-room {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -21,7 +21,7 @@
 }
 
 /* "Preparing your code…" and the sentence saying why. */
-.ronin-room-status {
+.wavelyne-room-status {
   color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
@@ -39,7 +39,7 @@
  * file says why. ⚠ The left border is what stops it reading as one more
  * paragraph: this is the only line on the panel a producer must not skim.
  */
-.ronin-room-warning {
+.wavelyne-room-warning {
   color: var(--color-warning);
   font-size: var(--text-small);
   font-weight: 600;
@@ -61,7 +61,7 @@
  * ⚠ **It wraps and breaks anywhere.** A code is longer than any panel; one that
  * refused to wrap would push the copy button off the edge of a detached window.
  */
-.ronin-room-code {
+.wavelyne-room-code {
   font-family: var(--font-mono);
   font-size: var(--text-small);
   color: var(--color-text);
@@ -75,7 +75,7 @@
 }
 
 /* ⛔ A diagnosis, never a spinner — § F-07's fourth prohibition. */
-.ronin-room-problem {
+.wavelyne-room-problem {
   color: var(--color-error);
   font-size: var(--text-small);
   margin: 0;
@@ -89,8 +89,8 @@
  * a broken promise."* ⚠ Quiet, because it is a disclosure rather than a
  * warning — but present, because the promise is what makes it worth reading.
  */
-.ronin-room-contacted,
-.ronin-room-servers {
+.wavelyne-room-contacted,
+.wavelyne-room-servers {
   color: var(--color-text-3);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -108,7 +108,7 @@
  * whole thing. ⛔ That matters here more than it looks: `code.rs`'s commonest
  * refusal is *"incomplete — copy all of it, including the last group"*.
  */
-.ronin-room-paste {
+.wavelyne-room-paste {
   align-self: stretch;
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
@@ -125,11 +125,11 @@
  * ⛔ **The named cause — TASK-104, FR-C09.**
  *
  * ⚠ **Not styled as an error**, for the same reason the password warning is
- * not: a symmetric NAT is not a fault in Ronin and not a mistake the producer
+ * not: a symmetric NAT is not a fault in Wavelyne and not a mistake the producer
  * made. It is information they need in order to act, and red would make it the
  * line they learn to skip.
  */
-.ronin-room-diagnosis {
+.wavelyne-room-diagnosis {
   color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
@@ -138,7 +138,7 @@
 
 /* ── Who is here — TASK-105 ─────────────────────────────────────────────── */
 
-.ronin-roster {
+.wavelyne-roster {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -146,19 +146,19 @@
   min-width: 0;
 }
 
-.ronin-roster-title {
+.wavelyne-roster-title {
   color: var(--color-text-2);
   font-size: var(--text-small);
   font-weight: 600;
   margin: 0;
 }
 
-.ronin-roster-count {
+.wavelyne-roster-count {
   color: var(--color-text-3);
   font-family: var(--font-mono);
 }
 
-.ronin-roster-list {
+.wavelyne-roster-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -167,7 +167,7 @@
   padding: 0;
 }
 
-.ronin-roster-row {
+.wavelyne-roster-row {
   align-items: center;
   display: flex;
   gap: var(--space-2);
@@ -181,14 +181,14 @@
  * not a theme decision — see `lib/room/cursor.ts` for why there is exactly one
  * function that produces it.
  */
-.ronin-roster-dot {
+.wavelyne-roster-dot {
   block-size: 10px;
   border-radius: 50%;
   flex: none;
   inline-size: 10px;
 }
 
-.ronin-roster-name {
+.wavelyne-roster-name {
   color: var(--color-text);
   font-size: var(--text-small);
   overflow: hidden;
@@ -196,7 +196,7 @@
   white-space: nowrap;
 }
 
-.ronin-roster-you {
+.wavelyne-roster-you {
   color: var(--color-text-3);
   font-size: var(--text-micro);
 }
@@ -206,7 +206,7 @@
  * interface never to imply a handle is verified. ⚠ Quiet, and always present —
  * a disclosure that appears only sometimes is one nobody learns to trust.
  */
-.ronin-roster-unverified {
+.wavelyne-roster-unverified {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
@@ -221,14 +221,14 @@
  * is the one they are working on. ⚠ Set on the layer *and* on each cursor, so
  * neither one alone can be removed and leave the surface dead.
  */
-.ronin-peer-cursors {
+.wavelyne-peer-cursors {
   inset: 0;
   pointer-events: none;
   position: absolute;
   overflow: hidden;
 }
 
-.ronin-peer-cursor {
+.wavelyne-peer-cursor {
   pointer-events: none;
   position: absolute;
   /* ⚠ The hotspot is the tip of the arrow, so the drawing hangs down-right of
@@ -237,7 +237,7 @@
   will-change: transform;
 }
 
-.ronin-peer-cursor-name {
+.wavelyne-peer-cursor-name {
   background: currentcolor;
   border-radius: var(--radius-control);
   color: var(--color-bg);
@@ -254,7 +254,7 @@
  * layer is absolutely positioned against this, so a cursor's fractions become
  * pixels of the timeline and of nothing else.
  */
-.ronin-arr-surface {
+.wavelyne-arr-surface {
   min-height: 0;
   min-width: 0;
   position: relative;
@@ -262,7 +262,7 @@
 
 /* ── Text chat — TASK-107 ───────────────────────────────────────────────── */
 
-.ronin-chat {
+.wavelyne-chat {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -276,26 +276,26 @@
  * roster off the top of the region.
  */
 
-.ronin-chat-line {
+.wavelyne-chat-line {
   display: flex;
   gap: var(--space-2);
   min-width: 0;
 }
 
 /* ⛔ The same `--peer-N` the roster dot and the cursor use. */
-.ronin-chat-who {
+.wavelyne-chat-who {
   flex: none;
   font-size: var(--text-small);
   font-weight: 600;
 }
 
-.ronin-chat-entry {
+.wavelyne-chat-entry {
   display: flex;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.ronin-chat-note {
+.wavelyne-chat-note {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
@@ -312,9 +312,9 @@
  * region — what you need to buy, what you are sending, and who wrote what — and
  * three cards that looked *almost* the same would read as a rendering fault
  * rather than as a family. ⚠ Written once so they cannot drift. */
-.ronin-room-needed,
-.ronin-voice,
-.ronin-split-sheet {
+.wavelyne-room-needed,
+.wavelyne-voice,
+.wavelyne-split-sheet {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   display: flex;
@@ -323,7 +323,7 @@
   padding: var(--space-2);
 }
 
-.ronin-room-needed-title {
+.wavelyne-room-needed-title {
   align-items: center;
   color: var(--color-text);
   display: flex;
@@ -333,7 +333,7 @@
   margin: 0;
 }
 
-.ronin-room-needed-count {
+.wavelyne-room-needed-count {
   background: var(--color-surface-2);
   border-radius: var(--radius-control);
   color: var(--color-text-2);
@@ -341,7 +341,7 @@
   padding: 0 var(--space-1);
 }
 
-.ronin-room-needed-why {
+.wavelyne-room-needed-why {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
@@ -351,9 +351,9 @@
 /* ⛔ **ONE SHAPE, THREE PLACES.** The chat log, the needed-samples list and the
  * Split Sheet are the same scrolling list, and the `12rem` was written out three
  * times — so a change to one silently left the other two behind. */
-.ronin-chat-log,
-.ronin-room-needed-list,
-.ronin-split-sheet-list {
+.wavelyne-chat-log,
+.wavelyne-room-needed-list,
+.wavelyne-split-sheet-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -364,7 +364,7 @@
   padding: 0;
 }
 
-.ronin-room-needed-row {
+.wavelyne-room-needed-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -372,9 +372,9 @@
 }
 
 /* ⛔ The same row text in three lists. */
-.ronin-chat-text,
-.ronin-room-needed-file,
-.ronin-split-sheet-author {
+.wavelyne-chat-text,
+.wavelyne-room-needed-file,
+.wavelyne-split-sheet-author {
   color: var(--color-text);
   font-size: var(--text-small);
   min-width: 0;
@@ -383,17 +383,17 @@
 
 /* ⚠ The pack is the actionable half — it is what a producer searches a
    vendor's site for — so it is legible rather than a whisper. */
-.ronin-room-needed-pack {
+.wavelyne-room-needed-pack {
   color: var(--color-text-2);
   font-size: var(--text-small);
 }
 
-.ronin-room-needed-near {
+.wavelyne-room-needed-near {
   color: var(--color-text-3);
   font-size: var(--text-micro);
 }
 
-.ronin-room-needed-more {
+.wavelyne-room-needed-more {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
@@ -401,11 +401,11 @@
 
 /* ── The Split Sheet — TASK-115A ────────────────────────────────────────────
  *
- * ⛔ It borrows `.ronin-room-needed`'s shape deliberately: both are a bordered
+ * ⛔ It borrows `.wavelyne-room-needed`'s shape deliberately: both are a bordered
  * card of rows inside the room panel, and two cards that sit under each other
  * looking almost the same is worse than two that look the same on purpose. */
 
-.ronin-split-sheet-title {
+.wavelyne-split-sheet-title {
   color: var(--color-text);
   font-size: var(--text-small);
   font-weight: 600;
@@ -417,14 +417,14 @@
    both mean "there is no row below this". They differ in what they SAY.
    ⚠ There is one left: the "not derived yet" case went with the `derived` flag,
    which could not vary once the derivation always ran. */
-.ronin-split-sheet-empty {
+.wavelyne-split-sheet-empty {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
 }
 
-.ronin-split-sheet-row {
+.wavelyne-split-sheet-row {
   align-items: baseline;
   display: flex;
   gap: var(--space-2);
@@ -434,14 +434,14 @@
 /* ⚠ Tabular figures, and it is not decoration: these are percentages in a
    column that people compare down, and proportional digits make 11 % and 88 %
    different widths. */
-.ronin-split-sheet-share {
+.wavelyne-split-sheet-share {
   color: var(--color-text-2);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
   margin-inline-start: auto;
 }
 
-.ronin-split-sheet-parts {
+.wavelyne-split-sheet-parts {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   min-width: 0;
@@ -452,7 +452,7 @@
  *
  * ⚠ A plain list rather than a table: three rows, each a glyph and a sentence,
  * and a table would put a header row over a thing with no columns. */
-.ronin-can-list {
+.wavelyne-can-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -461,20 +461,20 @@
   padding: 0;
 }
 
-.ronin-can-row {
+.wavelyne-can-row {
   color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
 /* ⛔ The failing row is the one somebody came here to read, so it is the one
    that is legible rather than a whisper. */
-.ronin-can-row[data-ok='false'] {
+.wavelyne-can-row[data-ok='false'] {
   color: var(--color-text);
 }
 
 /* ── Voice — TASK-109 ───────────────────────────────────────────────────────*/
 
-.ronin-voice-row {
+.wavelyne-voice-row {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -483,13 +483,13 @@
 
 /* ⛔ The button says what it IS, not only what it does — a lit microphone is
    the one control in this product whose state a producer must never misread. */
-.ronin-voice [data-on='true'] {
+.wavelyne-voice [data-on='true'] {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-bg);
 }
 
-.ronin-voice-ptt {
+.wavelyne-voice-ptt {
   align-items: center;
   color: var(--color-text-2);
   display: flex;
@@ -499,27 +499,27 @@
 
 /* ⚠ Live and not-live are the same size and position, so the line does not
    jump under a producer's eye while they hold a key. */
-.ronin-voice-talking {
+.wavelyne-voice-talking {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
 }
 
-.ronin-voice-talking[data-live='true'] {
+.wavelyne-voice-talking[data-live='true'] {
   color: var(--color-primary);
   font-weight: 600;
 }
 
 /* ⛔ A named failure is the thing somebody came to this panel to read. */
-.ronin-voice-problem,
-.ronin-voice-warning {
+.wavelyne-voice-problem,
+.wavelyne-voice-warning {
   color: var(--color-text);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
 }
 
-.ronin-voice-budget {
+.wavelyne-voice-budget {
   color: var(--color-text-3);
   font-size: var(--text-micro);
   margin: 0;
@@ -530,7 +530,7 @@
  * ⚠ Pushed to the end of the row so the NAME stays where the eye expects it
  * whether or not somebody is sending voice. A control that appeared mid-row
  * would shuffle every name across the moment a peer unmuted. */
-.ronin-roster-mute {
+.wavelyne-roster-mute {
   background: none;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -543,13 +543,13 @@
 
 /* ⛔ Silenced reads as ON, not as absent: a producer wondering why they cannot
    hear somebody must be able to see that they did this. */
-.ronin-roster-mute[aria-pressed='true'] {
+.wavelyne-roster-mute[aria-pressed='true'] {
   border-color: var(--color-primary);
   color: var(--color-text);
 }
 
 /* ── The faces and the shared screen — TASK-110, TASK-111 ───────────────────*/
-.ronin-tiles {
+.wavelyne-tiles {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -557,13 +557,13 @@
 
 /* ⚠ Wraps rather than scrolling: four faces at 320 px will not fit a room panel
    side by side, and a horizontal scrollbar hides whoever is at the end. */
-.ronin-tiles-faces {
+.wavelyne-tiles-faces {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
 }
 
-.ronin-tile {
+.wavelyne-tile {
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -574,7 +574,7 @@
 
 /* ⚠ 16:9, declared rather than left to the stream: a tile that resized itself
    when a camera changed mode would shuffle every other tile on the row. */
-.ronin-tile-video {
+.wavelyne-tile-video {
   aspect-ratio: 16 / 9;
   display: block;
   max-width: 100%;
@@ -584,15 +584,15 @@
 /* ⛔⛔ `contain` for a shared screen and `cover` for a face, and the difference
    is the whole point. Cropping a piano roll to fill a box removes exactly the
    edges somebody is pointing at; letterboxing a face wastes space for nothing. */
-.ronin-tile-video[data-fit='contain'] {
+.wavelyne-tile-video[data-fit='contain'] {
   object-fit: contain;
 }
 
-.ronin-tile-video[data-fit='cover'] {
+.wavelyne-tile-video[data-fit='cover'] {
   object-fit: cover;
 }
 
-.ronin-tile-name {
+.wavelyne-tile-name {
   background: var(--color-surface);
   color: var(--color-text-2);
   font-size: var(--text-micro);
@@ -604,7 +604,7 @@
 
 /* ⛔ A limit somebody chose, drawn where the control would be — see
    `screenShareIsOut`. */
-.ronin-voice-outofreach {
+.wavelyne-voice-outofreach {
   color: var(--color-text-3);
   font-size: var(--text-micro);
 }
@@ -613,7 +613,7 @@
  *
  * ⚠ Written by an animation frame rather than by React: a meter is the one
  * thing in an interface that should read rather than subscribe. */
-.ronin-mic-level {
+.wavelyne-mic-level {
   background: var(--color-surface-2);
   block-size: 4px;
   border-radius: var(--radius-control);
@@ -621,7 +621,7 @@
   width: 100%;
 }
 
-.ronin-mic-level-bar {
+.wavelyne-mic-level-bar {
   background: var(--color-primary);
   block-size: 100%;
   width: 0;
@@ -629,7 +629,7 @@
 
 /* ⛔ A gate that is SHUT is the state a producer needs to see — it is the one
    that means nobody can hear them. */
-.ronin-mic-level-bar[data-open='false'] {
+.wavelyne-mic-level-bar[data-open='false'] {
   background: var(--color-text-3);
 }
 
@@ -642,7 +642,7 @@
  * state — `tokens.contrast.test.ts` measures the former and nothing could
  * measure "you can tell these two rows apart" from a hue alone.
  */
-.ronin-takeover {
+.wavelyne-takeover {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -650,20 +650,20 @@
   min-width: 0;
 }
 
-.ronin-takeover-title {
+.wavelyne-takeover-title {
   color: var(--color-text-2);
   font-size: var(--text-small);
   font-weight: 600;
   margin: 0;
 }
 
-.ronin-takeover-hint {
+.wavelyne-takeover-hint {
   color: var(--color-text-3);
   font-size: var(--text-small);
   margin: 0;
 }
 
-.ronin-takeover-list {
+.wavelyne-takeover-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -679,7 +679,7 @@
   padding: 0;
 }
 
-.ronin-takeover-row {
+.wavelyne-takeover-row {
   align-items: center;
   border-inline-start: 2px solid transparent;
   display: flex;
@@ -688,11 +688,11 @@
   padding-inline-start: var(--space-1);
 }
 
-.ronin-takeover-row[data-held='yes'] {
+.wavelyne-takeover-row[data-held='yes'] {
   border-inline-start-color: var(--color-primary);
 }
 
-.ronin-takeover-track {
+.wavelyne-takeover-track {
   color: var(--color-text);
   flex: 1 1 auto;
   font-size: var(--text-small);
@@ -702,14 +702,14 @@
 }
 
 /* ⚠ Inline colour from `peerColour`, exactly as the roster does. */
-.ronin-takeover-dot {
+.wavelyne-takeover-dot {
   block-size: 10px;
   border-radius: 50%;
   flex: none;
   inline-size: 10px;
 }
 
-.ronin-takeover-holder {
+.wavelyne-takeover-holder {
   color: var(--color-text-2);
   font-size: var(--text-small);
   overflow: hidden;
@@ -717,7 +717,7 @@
   white-space: nowrap;
 }
 
-.ronin-takeover-pick {
+.wavelyne-takeover-pick {
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -731,7 +731,7 @@
  * `Takeover.tsx`. ⛔ A focusable element with no focus ring is a keyboard trap
  * you cannot see you are in.
  */
-.ronin-takeover:focus-visible {
+.wavelyne-takeover:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -743,7 +743,7 @@
  * same reason: turn order is the whole model, and a screen reader has to hear
  * it.
  */
-.ronin-kumite {
+.wavelyne-kumite {
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -751,7 +751,7 @@
   min-width: 0;
 }
 
-.ronin-kumite-title {
+.wavelyne-kumite-title {
   color: var(--color-text-2);
   font-size: var(--text-small);
   font-weight: 600;
@@ -763,20 +763,20 @@
  * into invisibility: a producer who misreads the countdown as the rule reads a
  * refused write as a bug.
  */
-.ronin-kumite-rule,
-.ronin-kumite-hint {
+.wavelyne-kumite-rule,
+.wavelyne-kumite-hint {
   color: var(--color-text-3);
   font-size: var(--text-small);
   margin: 0;
 }
 
-.ronin-kumite-problem {
+.wavelyne-kumite-problem {
   color: var(--color-warning);
   font-size: var(--text-small);
   margin: 0;
 }
 
-.ronin-kumite-list {
+.wavelyne-kumite-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -787,7 +787,7 @@
   padding: 0;
 }
 
-.ronin-kumite-turn {
+.wavelyne-kumite-turn {
   align-items: center;
   display: flex;
   gap: var(--space-2);
@@ -795,14 +795,14 @@
 }
 
 /* ⚠ Inline colour from `peerColour`, exactly as the roster does. */
-.ronin-kumite-dot {
+.wavelyne-kumite-dot {
   block-size: 10px;
   border-radius: 50%;
   flex: none;
   inline-size: 10px;
 }
 
-.ronin-kumite-who {
+.wavelyne-kumite-who {
   color: var(--color-text);
   flex: 1 1 auto;
   font-size: var(--text-small);
@@ -811,7 +811,7 @@
   white-space: nowrap;
 }
 
-.ronin-kumite-bars {
+.wavelyne-kumite-bars {
   color: var(--color-text-3);
   font-family: var(--font-mono);
   font-size: var(--text-small);
@@ -824,13 +824,13 @@
  * settled percentage of a song would take a wrong number into a real
  * conversation about money.
  */
-.ronin-split-sheet-counts {
+.wavelyne-split-sheet-counts {
   color: var(--color-text-3);
   font-family: var(--font-mono);
   font-size: var(--text-small);
 }
 
-.ronin-split-sheet-caveat {
+.wavelyne-split-sheet-caveat {
   color: var(--color-text-3);
   font-size: var(--text-small);
   margin: 0;

@@ -1,7 +1,7 @@
 /**
  * § F-24 — OS-native typography.
  *
- * ⛔ Ronin ships no font file and references no font CDN. The system stack is
+ * ⛔ Wavelyne ships no font file and references no font CDN. The system stack is
  * guaranteed present for every script the OS supports, so no locale can render
  * a box instead of a character — and there is nothing to license, vendor,
  * subset or ship. This is the one deliberate divergence from Freally MIDI
@@ -44,7 +44,7 @@ const GENERICS = new Set([
 ]);
 
 /**
- * ⚠ `system-ui` and its `ui-*` siblings are generics too, and Ronin puts them
+ * ⚠ `system-ui` and its `ui-*` siblings are generics too, and Wavelyne puts them
  * **first** on purpose — they are the whole point of the stack. The rule that
  * matters is the *last* entry, and that nothing follows the terminal generic.
  */

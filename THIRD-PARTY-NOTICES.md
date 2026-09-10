@@ -4,16 +4,16 @@
 Run `npm run check:licences` to regenerate; `npm run ci:local` fails if this
 file and the dependency graph disagree.
 
-Freally Ronin incorporates the components below. **Every one of them is free of
+Freally Wavelyne incorporates the components below. **Every one of them is free of
 charge and permissively licensed** — that is a build gate (`deny.toml` and this
 script), not a promise. GPL and LGPL dependencies are denied outright, and a
 dependency whose licence cannot be read is a build failure rather than a
 warning.
 
 Each component remains governed by its own licence, and nothing in Freally
-Ronin's licence restricts any right you have under theirs.
+Wavelyne's licence restricts any right you have under theirs.
 
-**567 components ship inside Freally Ronin.** A further 360 are build
+**567 components ship inside Freally Wavelyne.** A further 360 are build
 tooling — marked *(build only)* below — and never reach the installed
 application. 927 in total.
 
@@ -27,7 +27,7 @@ application. 927 in total.
 | VST 3 Plug-In SDK | 3.8.0 | MIT |
 | vst3 | 0.3.0 | MIT OR Apache-2.0 |
 
-- **VST 3 Plug-In SDK** — Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Ronin ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.
+- **VST 3 Plug-In SDK** — Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Wavelyne ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.
 
 ## Audio codecs (4)
 
@@ -975,8 +975,8 @@ application. 927 in total.
 
 | Component | Version | Licence |
 |---|---|---|
-| Freally Ronin application mark | 1 | LicenseRef-AllRightsReserved |
-| Freally Ronin splash artwork | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne application mark | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne splash artwork | 1 | LicenseRef-AllRightsReserved |
 
-- **Freally Ronin application mark** — Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.
-- **Freally Ronin splash artwork** — Owner-supplied. See ATTRIBUTION.md for provenance and rights.
+- **Freally Wavelyne application mark** — Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.
+- **Freally Wavelyne splash artwork** — Owner-supplied. See ATTRIBUTION.md for provenance and rights.

@@ -1,8 +1,8 @@
 /**
  * ⛔⛔ **THE SPLIT SHEET REACHES THE SCREEN** — TASK-115A's gate.
  *
- * ▶ This is the test the crate never had. `crates/ronin-ledger`'s only test
- * asserted `CRATE_NAME == "ronin-ledger"` — a string constant against its own
+ * ▶ This is the test the crate never had. `crates/wavelyne-ledger`'s only test
+ * asserted `CRATE_NAME == "wavelyne-ledger"` — a string constant against its own
  * literal, which is the self-matching shape recorded in
  * `[[ronin-gates-that-match-their-own-text]]`. It could not have gone red for
  * anything a producer would ever notice, and for nine phases it did not.

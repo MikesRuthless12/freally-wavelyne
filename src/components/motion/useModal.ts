@@ -1,5 +1,5 @@
 /**
- * The keyboard contract every modal in Ronin owes its user.
+ * The keyboard contract every modal in Wavelyne owes its user.
  *
  * ⛔ **One implementation, three dialogs.** Settings solved this properly —
  * focus the first thing on the way in, trap `Tab` inside, restore focus on the

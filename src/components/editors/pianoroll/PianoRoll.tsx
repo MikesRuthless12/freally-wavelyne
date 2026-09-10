@@ -12,7 +12,7 @@
  * a part is a roll you stop writing parts in.
  *
  * ⚠ **Everything it edits is in ticks from the start of the SOURCE.** A pattern
- * placed thirty-two times is one source — see `ronin_app::editor`.
+ * placed thirty-two times is one source — see `wavelyne_app::editor`.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -308,7 +308,7 @@ export function PianoRoll() {
   return (
     <div
       ref={box}
-      className="ronin-roll-canvas"
+      className="wavelyne-roll-canvas"
       data-testid="pianoroll-canvas"
       data-tool={tool}
       tabIndex={0}
@@ -325,7 +325,7 @@ export function PianoRoll() {
       }}
       onWheel={onWheel}
     >
-      <canvas ref={canvas} className="ronin-roll-surface" />
+      <canvas ref={canvas} className="wavelyne-roll-surface" />
     </div>
   );
 }

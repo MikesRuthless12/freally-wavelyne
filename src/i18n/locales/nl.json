@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Freally Ronin",
+    "name": "Freally Wavelyne",
     "noDownloads": "In ontwikkeling. Er zijn geen downloads tot versie 1.0.0.",
     "subtitle": "Een DAW met ingebouwde peer-to-peer-samenwerking.",
     "tagline": "Vier producers. Eén sessie. Geen meester."
@@ -45,7 +45,7 @@
       "shared": "Gedeeld"
     },
     "output": "Uitvoerapparaat",
-    "outputDescription": "Via welke interface Ronin afspeelt. Wijzigen heropent de stream.",
+    "outputDescription": "Via welke interface Wavelyne afspeelt. Wijzigen heropent de stream.",
     "reading": "Audioapparaten worden gelezen…",
     "reasons": {
       "exclusiveAsked": "je vroeg erom — andere programma’s zijn stil",
@@ -87,10 +87,10 @@
     "stun": "Adresservers",
     "stunDisable": "Geen servers benaderen",
     "stunDisableHint": "Ruimtes werken dan alleen tussen computers op hetzelfde netwerk.",
-    "stunHint": "Eén per regel. Laat leeg voor die van Ronin zelf.",
+    "stunHint": "Eén per regel. Laat leeg voor die van Wavelyne zelf.",
     "stunNone": "Er wordt geen server benaderd.",
     "turn": "Je eigen relayserver",
-    "turnHint": "Ronin levert geen relay mee. Dit is die van jou, als je er een draait.",
+    "turnHint": "Wavelyne levert geen relay mee. Dit is die van jou, als je er een draait.",
     "turnPassword": "Relaywachtwoord",
     "turnPasswordHint": "Wordt in het instellingenbestand van deze computer bewaard, als platte tekst.",
     "turnUntested": "De relay is nog niet gebruikt.",
@@ -798,7 +798,7 @@
     "agree": "Akkoord",
     "decline": "Weigeren",
     "declinedBody": "Er is niets verloren gegaan. Lees de overeenkomst opnieuw en ga akkoord wanneer u wilt.",
-    "declinedTitle": "Freally Ronin draait niet",
+    "declinedTitle": "Freally Wavelyne draait niet",
     "readAgain": "Overeenkomst opnieuw lezen",
     "readIt": "U hebt de hele overeenkomst gelezen.",
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
@@ -1076,11 +1076,11 @@
     "folderMissing": "Op dit moment niet aanwezig",
     "foldersRemaining": "Nog {{left}} eigen mappen over.",
     "indexing": "Indexeren {{done}} van {{total}} — {{name}}",
-    "noEngine": "Ronin draait zijn audiomotor niet, dus er valt niets te doorzoeken.",
+    "noEngine": "Wavelyne draait zijn audiomotor niet, dus er valt niets te doorzoeken.",
     "noTrack": "Selecteer eerst een spoor.",
     "none": "Nog geen plug-ins gevonden. Controleer de mappen in Instellingen en doorzoek opnieuw.",
     "noneForLane": "Geen van je plug-ins past bij deze track. Een audiotrack kan geen instrumenten of MIDI-effecten bevatten — selecteer een MIDI-track om ze te zien.",
-    "paths": "Waar Ronin naar plug-ins zoekt",
+    "paths": "Waar Wavelyne naar plug-ins zoekt",
     "pathsHelp": "De standaardmappen kun je uitzetten maar niet wijzigen. Voeg maximaal vijf eigen mappen toe.",
     "progress": "Bekijkt {{name}} — {{done}} van {{total}}",
     "removeFolder": "Verwijderen",
@@ -1122,7 +1122,7 @@
     "recentEmpty": "Nog niets. Projecten die je opent of opslaat verschijnen hier.",
     "recentMissing": "niet meer waar het stond",
     "recoveryAccept": "Mijn werk terughalen",
-    "recoveryBody": "Ronin is niet netjes afgesloten. {{count}} wijzigingen aan {{name}} zijn vastgelegd en kunnen terug.",
+    "recoveryBody": "Wavelyne is niet netjes afgesloten. {{count}} wijzigingen aan {{name}} zijn vastgelegd en kunnen terug.",
     "recoveryDiscard": "Weggooien",
     "recoveryTitle": "Er is niet-opgeslagen werk van de vorige keer",
     "recoveryUntouched": "Je opgeslagen project is niet gewijzigd. Er wordt niets geschreven tot je opslaat.",
@@ -1166,7 +1166,7 @@
     "dismissNotice": "Sluiten",
     "explanation": "Een paneel wordt niet meer getekend. Het afspelen ging door en er is niets verloren gegaan — de audio-engine voert niets uit van de code die faalde.",
     "lastPage": "Onlangs stopte een paneel met tekenen.",
-    "lastPanic": "Freally Ronin is de vorige keer onverwacht afgesloten.",
+    "lastPanic": "Freally Wavelyne is de vorige keer onverwacht afgesloten.",
     "none": "Geen rapporten op deze computer.",
     "openFolder": "De rapportmap openen",
     "openIssue": "Een vooringevuld rapport in uw browser openen",
@@ -1204,8 +1204,8 @@
     "chatPlaceholder": "Zeg iets",
     "chatSend": "Versturen",
     "consent": {
-      "handlerNeverRan": "Ronin vroeg om de microfoon en de eigen toestemmingsafhandeling liep nooit. Dat is een fout in Ronin, geen keuze van jou.",
-      "runtimeTooOld": "De webview op deze computer is te oud om Ronin netjes om een microfoon te laten vragen. Bijwerken zou dit oplossen."
+      "handlerNeverRan": "Wavelyne vroeg om de microfoon en de eigen toestemmingsafhandeling liep nooit. Dat is een fout in Wavelyne, geen keuze van jou.",
+      "runtimeTooOld": "De webview op deze computer is te oud om Wavelyne netjes om een microfoon te laten vragen. Bijwerken zou dit oplossen."
     },
     "contacted": "Gecontacteerd: {{servers}}",
     "contactedNone": "Er is geen server gecontacteerd. Je code bevat alleen het adres van dit netwerk.",
@@ -1238,7 +1238,7 @@
     "needsDifferent": "je hebt een andere versie",
     "needsMore": "en nog {{more}}",
     "needsSamples": "Samples die je nodig hebt",
-    "needsWhy": "Ronin stuurt nooit samples tussen computers. Haal ze op bij degene met wie je werkt, of waar je de pack hebt gekocht — daarna spelen ze vanzelf af.",
+    "needsWhy": "Wavelyne stuurt nooit samples tussen computers. Haal ze op bij degene met wie je werkt, of waar je de pack hebt gekocht — daarna spelen ze vanzelf af.",
     "noEchoCancellation": "Deze computer leverde geen echo-onderdrukking, dus de anderen horen zichzelf mogelijk via je luidsprekers. Een koptelefoon lost dit op.",
     "noVp8": "Deze versie kon de VP8-codec niet vastzetten, dus een ruimte gebruikt mogelijk H.264. Video werkt nog steeds.",
     "noiseGate": "Ruispoort",
@@ -1278,10 +1278,10 @@
     "turnWouldHelp": "Een relayserver zou hier langs komen. Voeg er een toe bij Instellingen, onder Samenwerken.",
     "unmutePeer": "Dempen opheffen",
     "unnamed": "Naamloos",
-    "unverified": "Namen worden getypt door wie ze gebruikt. Ronin kan ze niet controleren.",
+    "unverified": "Namen worden getypt door wie ze gebruikt. Wavelyne kan ze niet controleren.",
     "voiceBudget": "Spraak kost ongeveer {{up}} kbps omhoog en evenveel omlaag.",
     "voiceProblem": {
-      "refused": "Ronin kreeg geen toegang tot de microfoon. Sta het toe en druk opnieuw op Spreken.",
+      "refused": "Wavelyne kreeg geen toegang tot de microfoon. Sta het toe en druk opnieuw op Spreken.",
       "noDevice": "Er is geen microfoon op deze computer gevonden.",
       "inUse": "Een ander programma gebruikt de microfoon. Sluit het en probeer opnieuw.",
       "unsupported": "Geen enkele microfoon hier kan wat een ruimte nodig heeft.",
@@ -1296,7 +1296,7 @@
     "close": "Sluiten",
     "codeTooLong": "Deze ruimtecode is te lang voor een afbeelding, en hem passend maken zou je netwerkadres publiceren. Deel de code apart.",
     "copy": "Kopiëren",
-    "copyUnavailable": "Dit platform laat Ronin geen afbeelding op het klembord zetten. Gebruik Opslaan.",
+    "copyUnavailable": "Dit platform laat Wavelyne geen afbeelding op het klembord zetten. Gebruik Opslaan.",
     "includeRoomCode": "Kamercode toevoegen",
     "noRoom": "Er is geen kamer open, dus er is geen code.",
     "preview": "Een voorbeeld van de kaart die wordt opgeslagen",
@@ -1325,7 +1325,7 @@
     "creditsKindNpm": "npm-pakketten",
     "creditsKindSdk": "Plug-in-SDK’s",
     "creditsLoading": "Componentenlijst wordt gelezen…",
-    "creditsShipped": "{{count}} componenten zitten in Freally Ronin — allemaal gratis en met een permissieve licentie.",
+    "creditsShipped": "{{count}} componenten zitten in Freally Wavelyne — allemaal gratis en met een permissieve licentie.",
     "export": "Exporteren",
     "general": "Algemeen",
     "language": "Taal",
@@ -1412,7 +1412,7 @@
     "triplet": "Triolen"
   },
   "splash": {
-    "loading": "Freally Ronin wordt gestart"
+    "loading": "Freally Wavelyne wordt gestart"
   },
   "splitter": {
     "resize": "Formaat van {{region}} wijzigen"

@@ -22,7 +22,7 @@ export function LanguageSection() {
   const update = usePreferences((state) => state.update);
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
       <Selector
         label={t('language.label')}
         description={t('settings.languageDescription')}

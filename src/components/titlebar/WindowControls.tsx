@@ -1,5 +1,5 @@
 /**
- * − □/❐ ✕ — the window controls Ronin draws for itself.
+ * − □/❐ ✕ — the window controls Wavelyne draws for itself.
  *
  * ⚠ **Order and side follow the operating system, not the locale.** Minimise,
  * maximise, close, on the trailing edge, on all three platforms: Windows and
@@ -126,7 +126,7 @@ function ControlButton({
   label: string;
   /**
    * The sentence, for the status bar and the tooltip. "Close the window and
-   * quit Freally Ronin."
+   * quit Freally Wavelyne."
    *
    * ⚠ **Two strings, not one, and they are not redundant.** `aria-label` is
    * the control's *identity* and a screen reader says it on every focus move,
@@ -157,7 +157,7 @@ function ControlButton({
       // template string is invisible to it — it would report the class as
       // declared-but-unused and the gate would be turned off to shut it up.
       data-danger={danger}
-      className="ronin-window-button"
+      className="wavelyne-window-button"
     >
       {children}
     </button>

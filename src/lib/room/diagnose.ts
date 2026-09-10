@@ -8,7 +8,7 @@
  *
  * ## ⛔ This file decides nothing
  *
- * ⚠ **Every rule is in `crates/ronin-link/src/diagnose.rs`**, where the
+ * ⚠ **Every rule is in `crates/wavelyne-link/src/diagnose.rs`**, where the
  * symmetric-NAT test is a real measurement over candidate lines and has its own
  * gates. ▶ A second implementation here would be the copy without
  * `two_mappings_for_one_local_port_is_symmetric_nat` in front of it — and this

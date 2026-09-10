@@ -109,13 +109,13 @@ export function takeDrop(): DragNow | null {
 /**
  * ⛔ **Whether these files may land on this kind of lane.**
  *
- * ⛔⛔ **The same rule `ronin_app::drop::accepts` enforces**, and the two are
+ * ⛔⛔ **The same rule `wavelyne_app::drop::accepts` enforces**, and the two are
  * held together by a test on each side driving the same table. ▶ The page draws
  * the refusal *before* the button is released and Rust refuses the import after
  * it; two spellings of one rule is how a cursor that says yes meets an importer
  * that says no.
  *
- * ⚠ `null` for the track kind means empty ground, which accepts anything Ronin
+ * ⚠ `null` for the track kind means empty ground, which accepts anything Wavelyne
  * can read — that is where a drop makes a track of the file's own kind.
  */
 export function acceptsDrop(files: readonly DropCandidate[], trackKind: string | null): boolean {

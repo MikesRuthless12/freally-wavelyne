@@ -40,16 +40,16 @@
 use std::fs;
 
 // ⚠ An integration test binary links the whole crate's dependency list — see
-// the note in `ronin-audio`'s `audio_thread.rs`.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+// the note in `wavelyne-audio`'s `audio_thread.rs`.
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;
@@ -65,7 +65,7 @@ use windows_core as _;
 ///
 /// ⚠ `match` rather than `expect`: `allow-expect-in-tests` covers `#[test]`
 /// functions and `#[cfg(test)]` modules, and an integration test's free helper
-/// is neither — the same note `ronin-audio`'s `audio_thread.rs` carries. The
+/// is neither — the same note `wavelyne-audio`'s `audio_thread.rs` carries. The
 /// message is better anyway, because it names the io error.
 fn source() -> String {
     match fs::read_to_string("src/main.rs") {

@@ -2,7 +2,7 @@
  * The File menu, and the four states it has to draw.
  *
  * ⛔ **The tests that matter here are the ones about a state nobody looks at on
- * the happy path**: a project a newer Ronin wrote, and a recovery offer after a
+ * the happy path**: a project a newer Wavelyne wrote, and a recovery offer after a
  * crash. Both are reachable only by doing something unusual, and both are the
  * moment a producer is most likely to lose work.
  *
@@ -102,7 +102,7 @@ describe('the File menu', () => {
    *
    * ⚠ `project.undo` is `"Undo {{gesture}}"`, and with nothing to undo the
    * label used to be rendered with **no interpolation at all** — so a producer
-   * who had just opened Ronin read a literal `Undo {{gesture}}` in the File
+   * who had just opened Wavelyne read a literal `Undo {{gesture}}` in the File
    * menu. Found by driving the shipped binary at Phase Gate 4.
    *
    * ⛔ `locales.test.ts` cannot catch this: it proves all eighteen catalogues
@@ -144,10 +144,10 @@ describe('the File menu', () => {
   });
 
   it('a read-only project cannot be saved in place', () => {
-    // ⛔ A save from a project a newer Ronin wrote would write this build's
+    // ⛔ A save from a project a newer Wavelyne wrote would write this build's
     // schema and drop everything it did not understand. *Save as* stays, because
     // writing a copy somewhere else is the producer's call.
-    useProject.setState({ summary: summary({ readOnly: true, path: '/songs/newer.ronin' }) });
+    useProject.setState({ summary: summary({ readOnly: true, path: '/songs/newer.wavelyne' }) });
     render(<MenuBar />);
 
     expect(screen.getByTestId('project-read-only')).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe('the File menu', () => {
       summary: summary(),
       recovery: {
         name: 'Night session',
-        path: '/songs/night.ronin',
+        path: '/songs/night.wavelyne',
         replayed: 12,
         endedMidRecord: true,
         skipped: 0,
@@ -196,8 +196,8 @@ describe('the File menu', () => {
       summary: summary(),
       problem: {
         message:
-          'this project was saved by Ronin 9.9.9 using project format 2, and this Ronin reads format 1. It can be opened read-only.',
-        path: '/songs/newer.ronin',
+          'this project was saved by Wavelyne 9.9.9 using project format 2, and this Wavelyne reads format 1. It can be opened read-only.',
+        path: '/songs/newer.wavelyne',
       },
     });
     render(<FileMenu />);
@@ -234,8 +234,8 @@ describe('the File menu', () => {
       summary: summary(),
       recent: {
         entries: [
-          { path: '/here/one.ronin', name: 'One', lastOpened: 1, present: true },
-          { path: '/gone/two.ronin', name: 'Two', lastOpened: 1, present: false },
+          { path: '/here/one.wavelyne', name: 'One', lastOpened: 1, present: true },
+          { path: '/gone/two.wavelyne', name: 'Two', lastOpened: 1, present: false },
         ],
       },
     });

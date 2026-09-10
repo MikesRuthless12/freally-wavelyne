@@ -15,7 +15,7 @@
  */
 export type SampleSlot = { 
 /**
- * ⛔ Stable for ever: it is the key a `.ronin` file stores the path under.
+ * ⛔ Stable for ever: it is the key a `.wavelyne` file stores the path under.
  */
 id: string, 
 /**

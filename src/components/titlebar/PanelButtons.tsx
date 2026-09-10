@@ -89,7 +89,7 @@ function ImageButton({
       data-hint={line}
       disabled={disabledReason !== undefined}
       data-testid={testId}
-      className="ronin-panel-button"
+      className="wavelyne-panel-button"
     >
       <Glyph name={glyph} size={18} />
     </button>
@@ -122,7 +122,7 @@ export function PanelButtons() {
       role="group"
       aria-label={t('panels.group')}
       data-testid="panel-buttons"
-      className="ronin-panel-row"
+      className="wavelyne-panel-row"
     >
       {/*
         ⛔⛔ **A COLLAPSED REGION IS MARKED, NOT DISABLED** — TASK-116.

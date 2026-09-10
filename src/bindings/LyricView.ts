@@ -10,7 +10,7 @@ import type { PunchSpan } from "./PunchSpan";
  * transport"*: a highlight computed when this view was built would be a
  * highlight from whenever the last edit happened. The lane recomputes it every
  * frame from the published playhead, through the same tick arithmetic
- * `ronin_project::lyrics::line_at` and `syllable_at` hold.
+ * `wavelyne_project::lyrics::line_at` and `syllable_at` hold.
  */
 export type LyricView = { 
 /**

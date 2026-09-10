@@ -10,7 +10,7 @@ import type { TimeSigMark } from "./TimeSigMark";
  * ⛔ **Every edit the arrangement can make, as one door.**
  *
  * ⚠ Internally tagged and `camelCase`, like every other type that crosses the
- * seam — see `ronin_project::op` for why the wire shape is decided once.
+ * seam — see `wavelyne_project::op` for why the wire shape is decided once.
  */
 export type ArrangementEdit = { "do": "moveClips", 
 /**

@@ -32,7 +32,7 @@
  *
  * ⚠ `product-vision.md` § Component philosophy already licensed this: *controls
  * are physical; surfaces are not.* This file and the knob are the only places in
- * Ronin with a gradient, and that is deliberate.
+ * Wavelyne with a gradient, and that is deliberate.
  */
 
 import { useValueControl } from './gesture';
@@ -132,7 +132,7 @@ export function Fader({
   ].sort((a, b) => b.at - a.at);
 
   return (
-    <div className="ronin-fader-wrap">
+    <div className="wavelyne-fader-wrap">
       <div
         {...handlers}
         role="slider"
@@ -146,25 +146,25 @@ export function Fader({
         aria-describedby={id}
         data-testid={testId}
         data-dragging={dragging}
-        className="ronin-fader"
+        className="wavelyne-fader"
       >
         {/* ⚠ The scale sits behind the groove and outside it, so the cap can
             travel over the slot without covering the marks a producer is
             aiming at. */}
-        <span className="ronin-fader-scale" aria-hidden="true">
+        <span className="wavelyne-fader-scale" aria-hidden="true">
           {marks.map((mark) => (
             <span
               key={mark.at}
-              className="ronin-fader-tick"
+              className="wavelyne-fader-tick"
               data-strong={mark.strong}
               style={{ bottom: `calc(${mark.at * 100}% - ${mark.at * CAP_HEIGHT}px)` }}
             />
           ))}
         </span>
 
-        <span className="ronin-fader-track" aria-hidden="true" />
+        <span className="wavelyne-fader-track" aria-hidden="true" />
         <span
-          className="ronin-fader-fill"
+          className="wavelyne-fader-fill"
           aria-hidden="true"
           style={{ height: `${fraction * 100}%` }}
         />
@@ -172,15 +172,15 @@ export function Fader({
             the track in both writing directions — a fader is not mirrored in
             RTL, because it is a picture of a physical object. */}
         <span
-          className="ronin-fader-cap"
+          className="wavelyne-fader-cap"
           aria-hidden="true"
           style={{ bottom: `calc(${fraction * 100}% - ${fraction * CAP_HEIGHT}px)` }}
         >
-          <span className="ronin-fader-grip" />
+          <span className="wavelyne-fader-grip" />
         </span>
       </div>
 
-      <span id={id} className="ronin-fader-readout" data-dragging={dragging}>
+      <span id={id} className="wavelyne-fader-readout" data-dragging={dragging}>
         {format(value)}
       </span>
 

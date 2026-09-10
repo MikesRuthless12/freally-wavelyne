@@ -2,7 +2,7 @@
 #
 # ⛔ THIS IS A BUILD GATE, NOT A JUDGEMENT CALL.
 #
-# Freally Ronin is a **proprietary, All-Rights-Reserved** product that is given
+# Freally Wavelyne is a **proprietary, All-Rights-Reserved** product that is given
 # away free of charge. A copyleft dependency arriving transitively is therefore
 # not a style disagreement — it is a legal problem, and the worst possible day
 # to discover it is release day, when the fix is "rewrite the feature".
@@ -18,7 +18,7 @@
 # because a build went red, the fix is upstream of here.
 
 [graph]
-# Every target Ronin ships to. A dependency that is GPL only on Linux is still
+# Every target Wavelyne ships to. A dependency that is GPL only on Linux is still
 # a GPL dependency, so all five are in the graph.
 targets = [
   "x86_64-pc-windows-msvc",
@@ -58,14 +58,14 @@ yanked = "deny"
 # ⛔ A gate that is permanently red for reasons the team cannot act on is a gate
 # the team stops reading — and the day it goes red for a real reason, nobody
 # will notice. So the scope is narrowed to the decisions that *are* ours: if
-# Ronin picks up an unmaintained crate directly, this fails. If Tauri did, it is
+# Wavelyne picks up an unmaintained crate directly, this fails. If Tauri did, it is
 # recorded here and revisited on every Tauri upgrade instead of blocking.
 #
 # ⚠ The GTK3 half is worth knowing about beyond the advisory. `prd.md` § 2.2
 # says never to link GTK3 into a process that hosts plugins, which is why
 # dialogs use `rfd` with the XDG portal backend. Tauri's Linux webview pulls
 # GTK3 in regardless — that is a constraint of the shell, and Phase 6's answer
-# is that plugins run in `ronin-hostproc`, a separate process with no webview
+# is that plugins run in `wavelyne-hostproc`, a separate process with no webview
 # in it at all.
 unmaintained = "workspace"
 
@@ -82,7 +82,7 @@ version = 2
 
 # ── The allowlist ───────────────────────────────────────────────────────────
 # Permissive, or weak-copyleft at file scope only (MPL-2.0). Nothing here
-# reaches into Ronin's own source.
+# reaches into Wavelyne's own source.
 allow = [
   "MIT",
   "Apache-2.0",
@@ -92,7 +92,7 @@ allow = [
   "ISC",
   "MPL-2.0",       # File-scope copyleft. `symphonia` is here, and it is fine:
                    # the obligation is to publish changes to *those files*, and
-                   # Ronin does not change them.
+                   # Wavelyne does not change them.
   "Unicode-3.0",
   "Unicode-DFS-2016",
   "Zlib",
@@ -113,7 +113,7 @@ allow = [
 # ⛔ So the explicit denial is asserted somewhere it can carry its reason:
 # `scripts/check-licences.mjs` fails by name on GPL-*, LGPL-*, AGPL-*, SSPL-*
 # and CC-BY-NC-*, over **both** `Cargo.lock` and `package-lock.json`. That
-# second half matters — cargo-deny never sees the npm tree at all, and Ronin's
+# second half matters — cargo-deny never sees the npm tree at all, and Wavelyne's
 # front end is half the product.
 #
 # ⚠ There is no "but it is only a build dependency" case. A GPL build tool whose
@@ -127,7 +127,7 @@ allow = [
 # permissive text it half-resembles.
 confidence-threshold = 0.93
 
-# ⚠ Ronin's own crates carry `LicenseRef-AllRightsReserved`, which is not on the
+# ⚠ Wavelyne's own crates carry `LicenseRef-AllRightsReserved`, which is not on the
 # allowlist and must not be — allowing that string globally would also allow a
 # *third-party* crate that happened to use it. `private.ignore` is the precise
 # tool: it skips crates that are `publish = false`, which is every crate in this
@@ -151,7 +151,7 @@ multiple-versions = "warn"
 wildcards = "deny"
 # ⚠ A workspace path dependency has no version requirement and reads as a
 # wildcard. The rule is about *registry* dependencies, where `"*"` means "any
-# future breaking release, silently" — it is not about `crates/ronin-audio`.
+# future breaking release, silently" — it is not about `crates/wavelyne-audio`.
 allow-wildcard-paths = true
 highlight = "all"
 

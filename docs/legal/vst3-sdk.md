@@ -18,9 +18,9 @@ the terms are not recorded from a news article, they are recorded from the
 | **Date** | `Copyright (c) 2025, Steinberg Media Technologies GmbH` |
 | **Permits use in a proprietary, closed-source product?** | ⛔ **Yes.** "without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies" |
 | **At no charge?** | ⛔ **Yes.** "free of charge". No registration, no signature, no agreement to return, no royalty |
-| **What it requires** | **One thing only**: the copyright notice and the permission notice reproduced in copies or substantial portions. § 5 below is where Ronin does that |
+| **What it requires** | **One thing only**: the copyright notice and the permission notice reproduced in copies or substantial portions. § 5 below is where Wavelyne does that |
 | **Attribution required?** | Yes — the notice, and nothing more. No credit screen, no "built with", no link |
-| **A logo required?** | ⛔ **No.** See § 4 — the trademark is a **separate** grant that Ronin does not take |
+| **A logo required?** | ⛔ **No.** See § 4 — the trademark is a **separate** grant that Wavelyne does not take |
 | **Registration required?** | ⛔ **No.** The GPLv3-or-proprietary dual model, and the signed agreement that went with it, are **gone** |
 
 ✅ **Phase 6 is unblocked, and no fallback is needed.** The roadmap's contingency
@@ -31,11 +31,11 @@ the terms are not recorded from a news article, they are recorded from the
 ## 2. What was actually read
 
 ⚠ **The revision that matters is the one the binary derives from, not the one at
-the top of the default branch.** Ronin does **not** vendor the C++ SDK (§ 3), so
+the top of the default branch.** Wavelyne does **not** vendor the C++ SDK (§ 3), so
 the chain of custody is:
 
 ```
-Ronin  →  vst3 0.3.0 (crates.io, MIT OR Apache-2.0)
+Wavelyne  →  vst3 0.3.0 (crates.io, MIT OR Apache-2.0)
           └── src/bindings.rs, pre-generated, shipped in the crate source
               └── generated from steinbergmedia/vst3_pluginterfaces
                   └── SDKVersionString = "VST 3.8.0"
@@ -100,14 +100,14 @@ SOFTWARE.
 
 ### What is **not** covered by that file
 
-⚠ The SDK is not one licence end to end, and the parts Ronin does not use are
+⚠ The SDK is not one licence end to end, and the parts Wavelyne does not use are
 the parts with the other terms:
 
-| Part of the SDK | Licence | Does Ronin use it? |
+| Part of the SDK | Licence | Does Wavelyne use it? |
 |---|---|---|
 | `pluginterfaces/` — the COM interface headers | **MIT**, above | ⛔ **Yes, and only this.** It is the whole of what `vst3` 0.3.0 was generated from |
-| `base/`, `public.sdk/` — the C++ helper layer | MIT | ⛔ **No.** Ronin writes its own host code in Rust |
-| `vstgui/` | BSD-like (VSTGUI's own) | ⛔ **No.** A hosted plugin brings its own GUI; Ronin never draws one |
+| `base/`, `public.sdk/` — the C++ helper layer | MIT | ⛔ **No.** Wavelyne writes its own host code in Rust |
+| `vstgui/` | BSD-like (VSTGUI's own) | ⛔ **No.** A hosted plugin brings its own GUI; Wavelyne never draws one |
 | `public.sdk/samples/vst/mda-vst3/` | BSD-like (`mda` originals) | ⛔ **No.** Example plugins |
 
 **Which means the BSD-like corners of the SDK are not a question for this
@@ -153,20 +153,20 @@ nothing about.
 > - Use of branding is not required under MIT license, but if you choose to use it, trademark compliance is mandatory.
 > - Non-compliance with logo guidelines does not affect your MIT rights (but may result in trademark violations).
 
-### ⛔ Ronin's decision: take the code grant, decline the trademark grant
+### ⛔ Wavelyne's decision: take the code grant, decline the trademark grant
 
 **The logo is not shipped and the guidelines are therefore not entered into.**
 That is a choice, and it is the cheap one: the branding is explicitly optional,
 taking it would bind this product to a document that can be revised without
-Ronin's involvement, and the only thing it buys is a logo on a splash screen.
+Wavelyne's involvement, and the only thing it buys is a logo on a splash screen.
 
 **The rules that fall out of that decision, and they are enforceable:**
 
 1. ⛔ **No VST logo** — not on the splash, not in About, not on the docs site,
    not in the README.
 2. ⛔ **"VST" never appears in a product or company name**, or in any name-shaped
-   position. That is prohibited outright above, not merely discouraged. Ronin,
-   Havoc Software and every device name stay clear of it.
+   position. That is prohibited outright above, not merely discouraged. Wavelyne,
+   Freally and every device name stay clear of it.
 3. ✅ **Naming the format factually is not trademark use of the kind above.**
    "Loads VST3 and CLAP plugins" describes what the software does — the same
    sentence every host writes — and no logo accompanies it. That is the line
@@ -212,7 +212,7 @@ entry in a generator, not a hand-edit of a generated file: the drift gate
 `src/components/settings/credits.categories.test.ts` fails if the SDK row, its
 licence or its author goes missing.
 
-⚠ **Ronin ships no Steinberg source**, so the "substantial portions" clause bites
+⚠ **Wavelyne ships no Steinberg source**, so the "substantial portions" clause bites
 through the binding crate rather than directly. `vst3` 0.3.0 carries Steinberg's
 notice in its own generated source; reproducing that crate's notices reproduces
 Steinberg's. Recorded here so the reasoning survives the next audit. ⚠ The

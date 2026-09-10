@@ -8,7 +8,7 @@
  * including the ones that look like they do not need to.
  */
 
-.ronin-modal-scrim {
+.wavelyne-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -43,14 +43,14 @@
  * `backdrop-filter` is not motion, but it is a heavy compositing effect on a
  * low-powered machine, and the scrim alone already says "this is modal". */
 @media (prefers-reduced-motion: reduce) {
-  .ronin-modal-scrim {
+  .wavelyne-modal-scrim {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgb(0 0 0 / 62%);
   }
 }
 
-.ronin-modal {
+.wavelyne-modal {
   position: relative;
   z-index: 51;
   display: flex;
@@ -64,7 +64,7 @@
   box-shadow: var(--shadow-float);
 }
 
-.ronin-modal-header {
+.wavelyne-modal-header {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -73,13 +73,13 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.ronin-modal-title {
+.wavelyne-modal-title {
   margin: 0;
   color: var(--color-text);
   font-size: calc(var(--text-h2) * var(--ui-type-scale));
 }
 
-.ronin-modal-close {
+.wavelyne-modal-close {
   display: inline-flex;
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
@@ -91,19 +91,19 @@
   color: var(--color-text-2);
 }
 
-.ronin-modal-close:hover {
+.wavelyne-modal-close:hover {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.ronin-modal-body {
+.wavelyne-modal-body {
   display: flex;
   min-height: 0;
   flex: 1;
 }
 
 /* ── The section list ──────────────────────────────────────────────────────*/
-.ronin-settings-nav {
+.wavelyne-settings-nav {
   display: flex;
   overflow-y: auto;
   width: calc(var(--space-8) * 3);
@@ -115,7 +115,7 @@
   background: var(--color-bg);
 }
 
-.ronin-settings-tab {
+.wavelyne-settings-tab {
   min-height: var(--hit-target-min);
   padding: var(--space-2) var(--space-3);
   border: 0;
@@ -127,27 +127,27 @@
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
-.ronin-settings-tab:hover {
+.wavelyne-settings-tab:hover {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
 /* ⛔ The selected section differs in background AND in a leading rule, not in
  * colour alone. */
-.ronin-settings-tab[aria-selected='true'] {
+.wavelyne-settings-tab[aria-selected='true'] {
   background: var(--color-surface-2);
   box-shadow: inset 2px 0 0 var(--color-primary);
   color: var(--color-primary);
 }
 
-.ronin-settings-panel {
+.wavelyne-settings-panel {
   min-width: 0;
   flex: 1;
   overflow-y: auto;
   padding: var(--space-4) var(--space-5);
 }
 
-.ronin-settings-group {
+.wavelyne-settings-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -159,7 +159,7 @@
  * ⚠ No fixed width: § F-35 forbids a pixel width on anything that can be the
  * last item in a row, and a settings section always is.
  */
-.ronin-settings-section {
+.wavelyne-settings-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -173,7 +173,7 @@
  * shouts as loudly as the setting it explains makes the panel harder to read
  * rather than easier.
  */
-.ronin-settings-help {
+.wavelyne-settings-help {
   color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
@@ -183,20 +183,20 @@
  * ⛔ A refusal, in the producer's own words. `--color-error`, because a folder
  * that would not be added is a thing that did not happen.
  */
-.ronin-settings-problem {
+.wavelyne-settings-problem {
   color: var(--color-error);
   font-size: var(--text-small);
   margin: 0;
 }
 
-.ronin-readout {
+.wavelyne-readout {
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
   font-variant-numeric: tabular-nums;
 }
 
-.ronin-about-name {
+.wavelyne-about-name {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-display);
@@ -204,26 +204,26 @@
 }
 
 /* ── Shortcuts ─────────────────────────────────────────────────────────────*/
-.ronin-shortcut-table {
+.wavelyne-shortcut-table {
   width: 100%;
   border-collapse: collapse;
   text-align: start;
 }
 
-.ronin-shortcut-table th,
-.ronin-shortcut-table td {
+.wavelyne-shortcut-table th,
+.wavelyne-shortcut-table td {
   padding: var(--space-2) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   text-align: start;
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
-.ronin-shortcut-action {
+.wavelyne-shortcut-action {
   color: var(--color-text);
   font-weight: 400;
 }
 
-.ronin-shortcut-chord {
+.wavelyne-shortcut-chord {
   min-width: calc(var(--space-8) + var(--space-4));
   min-height: var(--hit-target-min);
   padding: var(--space-1) var(--space-3);
@@ -237,13 +237,13 @@
 
 /* ⛔ Capturing differs in the ring as well as the colour, and the button's text
  * changes to "Press a key" — three signals, one of which is words. */
-.ronin-shortcut-chord[data-capturing='true'] {
+.wavelyne-shortcut-chord[data-capturing='true'] {
   border-color: var(--color-primary);
   box-shadow: var(--glow-primary);
   color: var(--color-primary);
 }
 
-.ronin-shortcut-reset {
+.wavelyne-shortcut-reset {
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
   border: 0;
@@ -252,11 +252,11 @@
   color: var(--color-text-2);
 }
 
-.ronin-shortcut-reset:disabled {
+.wavelyne-shortcut-reset:disabled {
   opacity: 0.3;
 }
 
-.ronin-shortcut-conflict {
+.wavelyne-shortcut-conflict {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-error);
@@ -276,27 +276,27 @@
  * represented, which on the page that is the evidence behind "100 % free
  * forever" is the same as their not being there.
  */
-.ronin-credits-group {
+.wavelyne-credits-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   margin-block-start: var(--space-3);
 }
 
-.ronin-credits-group-title {
+.wavelyne-credits-group-title {
   margin: 0;
   color: var(--color-text);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
   font-weight: 600;
 }
 
-.ronin-credits {
+.wavelyne-credits {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ronin-credit {
+.wavelyne-credit {
   display: flex;
   gap: var(--space-3);
   padding-block: 2px;
@@ -304,7 +304,7 @@
   font-size: calc(var(--text-micro) * var(--ui-type-scale));
 }
 
-.ronin-credit-name {
+.wavelyne-credit-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -323,7 +323,7 @@
  * read or a network call. An empty cell is the honest rendering of "the graph
  * does not say"; the column still holds its width so the rows stay aligned.
  */
-.ronin-credit-authors {
+.wavelyne-credit-authors {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -332,8 +332,8 @@
   white-space: nowrap;
 }
 
-.ronin-credit-version,
-.ronin-credit-licence {
+.wavelyne-credit-version,
+.wavelyne-credit-licence {
   color: var(--color-text-2);
   font-family: var(--font-mono);
 }
@@ -347,7 +347,7 @@
  * gets written. Rather than carve an exception into a gate that guards
  * something else entirely, this uses the older form, which works identically
  * and needs no exception. */
-.ronin-visually-hidden {
+.wavelyne-visually-hidden {
   position: absolute;
   overflow: hidden;
   width: 1px;
@@ -362,12 +362,12 @@
  * The first-run agreement — § F-27.
  *
  * ⛔ Above everything, including the splash and the titlebar. It is the one
- * surface in Ronin that is deliberately impossible to get past: no dismiss, no
+ * surface in Wavelyne that is deliberately impossible to get past: no dismiss, no
  * `Esc`, and a scrim that covers the window rather than dimming it.
  * ───────────────────────────────────────────────────────────────────────── */
-/* ⚠ Worn **with** `.ronin-modal-scrim`, which carries the six declarations the
+/* ⚠ Worn **with** `.wavelyne-modal-scrim`, which carries the six declarations the
  * two share. Only the two that differ live here — and both are deliberate. */
-.ronin-eula-scrim {
+.wavelyne-eula-scrim {
   /* ⛔ Above everything, including the splash and the titlebar. */
   z-index: 300;
   /* ⚠ Opaque, not translucent. A first-run gate you can read the application
@@ -375,17 +375,17 @@
   background: var(--color-bg);
 }
 
-/* ⚠ Worn with `.ronin-modal`. The float's border, radius, surface and shadow
+/* ⚠ Worn with `.wavelyne-modal`. The float's border, radius, surface and shadow
  * are the product's, not this dialog's — written out again, a change to the
  * float had to be made in two places and one of them would be missed. */
-.ronin-eula {
+.wavelyne-eula {
   width: min(820px, 100%);
   height: min(680px, 100%);
 }
 
-.ronin-eula-inert {
-  /* ⚠ `height` and not just `min-height`: it beats both `.ronin-modal`'s
-   * `min(620px, 100%)` and `.ronin-eula`'s, so the declined card is the size of
+.wavelyne-eula-inert {
+  /* ⚠ `height` and not just `min-height`: it beats both `.wavelyne-modal`'s
+   * `min(620px, 100%)` and `.wavelyne-eula`'s, so the declined card is the size of
    * its own words rather than a full-height dialog with three lines in it. */
   height: auto;
   gap: var(--space-3);
@@ -393,7 +393,7 @@
   text-align: center;
 }
 
-.ronin-eula-body {
+.wavelyne-eula-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -404,7 +404,7 @@
  * rendering it would put a Markdown parser between a legal document and the
  * person agreeing to it, and any renderer bug becomes a clause nobody can
  * read. `pre-wrap` keeps the line breaks the file has and still wraps. */
-.ronin-eula-pre {
+.wavelyne-eula-pre {
   margin: 0;
   color: var(--color-text-2);
   font-family: var(--font-mono);
@@ -414,7 +414,7 @@
   word-break: break-word;
 }
 
-.ronin-eula-actions {
+.wavelyne-eula-actions {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -423,15 +423,15 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* ⚠ `.ronin-dialog-button` is the SAME rule under a name that says what it is.
+/* ⚠ `.wavelyne-dialog-button` is the SAME rule under a name that says what it is.
  * The `eula` names are historical — the crash report already borrows them, and
- * the session card would have had to borrow `ronin-eula-agree` for its **Save**
+ * the session card would have had to borrow `wavelyne-eula-agree` for its **Save**
  * button. Joining the selector list rather than duplicating it means the shape
  * cannot drift between the dialogs that use either name. */
-.ronin-eula-agree,
-.ronin-eula-decline,
-.ronin-dialog-button,
-.ronin-dialog-button-primary {
+.wavelyne-eula-agree,
+.wavelyne-eula-decline,
+.wavelyne-dialog-button,
+.wavelyne-dialog-button-primary {
   min-height: var(--hit-target-min);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border);
@@ -441,8 +441,8 @@
   font-size: var(--text-small);
 }
 
-.ronin-eula-agree,
-.ronin-dialog-button-primary {
+.wavelyne-eula-agree,
+.wavelyne-dialog-button-primary {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-bg);
@@ -450,7 +450,7 @@
 
 /* ⛔ Disabled until the text has been read to the end, and it looks disabled —
  * a button that is greyed and still pressable is worse than either. */
-.ronin-eula-agree:disabled {
+.wavelyne-eula-agree:disabled {
   border-color: var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text-3);
@@ -465,7 +465,7 @@
  * somebody about a blank panel is how they learn to ignore the notice that
  * matters.
  * ────────────────────────────────────────────────────────────────── */
-.ronin-crash-notice {
+.wavelyne-crash-notice {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -475,7 +475,7 @@
   background: var(--color-surface-2);
 }
 
-.ronin-crash-actions {
+.wavelyne-crash-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -488,11 +488,11 @@
 
 /* ⛔⛔ **THE CARD IS SIZED BY ITS CONTENT, NOT BY SETTINGS' SHELL.**
  *
- * `.ronin-modal` is `height: min(620px, 100%)` — a fixed frame that is right for
+ * `.wavelyne-modal` is `height: min(620px, 100%)` — a fixed frame that is right for
  * Settings, which has a nav and panels that fill it. The session card dropped
  * its four children straight into that frame, so it rendered 900×620 around
  * ~500px of content: a third of the dialog was dead white space, and with
- * `.ronin-modal` carrying no padding of its own the title sat flush in the
+ * `.wavelyne-modal` carrying no padding of its own the title sat flush in the
  * corner and the actions hard against the edge. Found by driving the shipped
  * app on 2026-09-09; every one of 153 e2e tests was green over it. */
 /*
@@ -501,7 +501,7 @@
  * a strip of artwork in the middle of a lot of empty panel. ⛔ 560 is the width
  * at which the preview, its one toggle and the two buttons read as one object.
  */
-.ronin-modal-card {
+.wavelyne-modal-card {
   width: min(560px, 100%);
   height: auto;
   max-height: min(560px, 100%);
@@ -509,13 +509,13 @@
 
 /* ⚠ The card dialog's own heading: one step down from a settings modal, because
    what matters here is the picture underneath it, not the label above it. */
-.ronin-modal-card .ronin-modal-title {
+.wavelyne-modal-card .wavelyne-modal-title {
   font-size: calc(var(--text-h3) * var(--ui-type-scale));
 }
 
 /* ⚠ The project's name beside the heading, quiet enough not to compete with it
    and long enough to be worth truncating. */
-.ronin-card-which {
+.wavelyne-card-which {
   overflow: hidden;
   color: var(--color-text-3);
   font-size: var(--text-small);
@@ -524,7 +524,7 @@
 }
 
 /* The padded, scrolling middle — the card's equivalent of a settings panel. */
-.ronin-card-body {
+.wavelyne-card-body {
   overflow-y: auto;
   min-height: 0;
   flex: 1;
@@ -532,7 +532,7 @@
   padding: var(--space-3);
 }
 
-.ronin-card-preview {
+.wavelyne-card-preview {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -541,7 +541,7 @@
   border-radius: var(--radius-control);
 }
 
-.ronin-card-actions {
+.wavelyne-card-actions {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -551,7 +551,7 @@
   gap: var(--space-2);
 }
 
-.ronin-card-toggle {
+.wavelyne-card-toggle {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-2);
@@ -561,7 +561,7 @@
 
 /* ⛔ § F-31: the warning is INLINE, on the toggle, not in a tooltip. It spans
  * both columns so it sits under the label rather than beside it. */
-.ronin-card-warning {
+.wavelyne-card-warning {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--color-warning);

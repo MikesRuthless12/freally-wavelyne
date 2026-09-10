@@ -2,7 +2,7 @@
  * A draggable, **keyboard-operable** boundary between two regions.
  *
  * ⛔ **Keyboard first.** A splitter you can only drag is a layout a keyboard
- * user cannot change, and Ronin's accessibility commitment is *full* keyboard
+ * user cannot change, and Wavelyne's accessibility commitment is *full* keyboard
  * operation rather than most of it. Arrow keys move by 8 px, `Home` collapses,
  * `End` restores — the roadmap's own contract for TASK-018.
  *
@@ -129,7 +129,7 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       data-hint={t('hints.splitter', { region: label })}
       data-testid={`splitter-${id}`}
       data-orientation={orientation}
-      className="ronin-splitter"
+      className="wavelyne-splitter"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}

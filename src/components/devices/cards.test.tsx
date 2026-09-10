@@ -123,7 +123,7 @@ const ID = '22222222-2222-4222-8222-222222222222';
 describe('a device card', () => {
   it('opens the plugin’s view', async () => {
     // ⛔ *"needs to be able to go into the veiw of the plugin"*. ⚠ What Open
-    // MEANS is the rack's decision — one of Ronin's own opens its panel inline,
+    // MEANS is the rack's decision — one of Wavelyne's own opens its panel inline,
     // a hosted plugin opens the vendor's own window — and the card's job is only
     // to ask. See `DeviceRack`'s `onOpenEditor`.
     const user = userEvent.setup();

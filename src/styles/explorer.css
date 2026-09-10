@@ -7,7 +7,7 @@
  * do not say where you are.
  */
 
-.ronin-explorer-bar {
+.wavelyne-explorer-bar {
   display: grid;
   /* ⚠ The arrows take exactly what they need and the name takes the rest, so a
      long folder name grows into the space instead of pushing an arrow off. */
@@ -19,7 +19,7 @@
   background: var(--color-surface);
 }
 
-.ronin-explorer-arrow {
+.wavelyne-explorer-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -34,19 +34,19 @@
   cursor: pointer;
 }
 
-.ronin-explorer-arrow:hover:not(:disabled) {
+.wavelyne-explorer-arrow:hover:not(:disabled) {
   background: var(--color-surface);
   border-color: var(--color-primary);
 }
 
 /* ⛔ **Disabled, not hidden** — § 2 rule 4. It stays in place and stays the same
    size, so the name between the arrows never shifts when an end is reached. */
-.ronin-explorer-arrow:disabled {
+.wavelyne-explorer-arrow:disabled {
   color: var(--color-text-3);
   cursor: default;
 }
 
-.ronin-explorer-where {
+.wavelyne-explorer-where {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -66,7 +66,7 @@
  * stay auditionable — a producer browsing for a sound has not necessarily
  * chosen where it goes yet, and emptying the page would answer a question they
  * were not asking. */
-.ronin-browser-wrong-lane {
+.wavelyne-browser-wrong-lane {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-block-end: 1px solid var(--color-border);
@@ -81,7 +81,7 @@
    — outside one it would be answering a question nobody asked. ⛔ It marks and
    never moves: a match says the bytes are the same and nothing about how either
    person came by them. */
-.ronin-browser-pack {
+.wavelyne-browser-pack {
   border-radius: var(--radius-control);
   flex: none;
   font-size: var(--text-micro);
@@ -89,18 +89,18 @@
   white-space: nowrap;
 }
 
-/* ⚠ **A word, not only a colour** — the same rule `.ronin-browser-unavailable`
+/* ⚠ **A word, not only a colour** — the same rule `.wavelyne-browser-unavailable`
    follows two rows up, and for the same reason. */
-.ronin-browser-pack[data-verdict='same'] {
+.wavelyne-browser-pack[data-verdict='same'] {
   background: var(--color-surface-2);
   color: var(--color-primary);
 }
 
-.ronin-browser-pack[data-verdict='probably'],
-.ronin-browser-pack[data-verdict='alone'] {
+.wavelyne-browser-pack[data-verdict='probably'],
+.wavelyne-browser-pack[data-verdict='alone'] {
   color: var(--color-text-3);
 }
 
-.ronin-browser-pack[data-verdict='differs'] {
+.wavelyne-browser-pack[data-verdict='differs'] {
   color: var(--color-warning);
 }

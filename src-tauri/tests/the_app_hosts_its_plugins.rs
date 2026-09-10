@@ -7,7 +7,7 @@
 //! latency back into the project (`one_door_to_a_plugin.rs` is the gate on that)
 //! and opened its own editor. Every step was green. And the signal went straight
 //! past it, because nothing in the engine could hold a device the engine had not
-//! built — see `crates/ronin-audio/tests/a_hosted_plugin_is_audible.rs`, which
+//! built — see `crates/wavelyne-audio/tests/a_hosted_plugin_is_audible.rs`, which
 //! is the same claim from below the seam.
 //!
 //! ⚠ **That test is not enough on its own**, and the reason is the whole point
@@ -27,7 +27,7 @@
 //! 1. ⛔ **No plan is built without naming whose plugins.** `to_graph` requires
 //!    a `&mut dyn Voices`; a caller with none writes `&mut NoVoices` where a
 //!    reviewer can see it. ⚠ This rule used to be "no `to_graph(` in
-//!    `src/main.rs`", and it missed `ronin_app::bounce` entirely.
+//!    `src/main.rs`", and it missed `wavelyne_app::bounce` entirely.
 //! 2. ⛔ **`load_device` installs the loaded plugin's voice** where the graph
 //!    can find it. Loading without installing is a plugin that is running and
 //!    inaudible — the original defect exactly.
@@ -47,16 +47,16 @@
 use std::fs;
 
 // ⚠ An integration test binary links the whole crate's dependency list — see
-// the note in `ronin-audio`'s `audio_thread.rs`.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+// the note in `wavelyne-audio`'s `audio_thread.rs`.
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;
@@ -99,7 +99,7 @@ fn body(source: &str, name: &str) -> String {
 ///
 /// ▶ **This test used to count substrings in `main.rs`, and it MISSED ONE.**
 /// `Mixer::to_graph` had a second, defaulting form that rendered every hosted
-/// plugin as a missing-plugin placeholder, and `ronin_app::bounce::render`
+/// plugin as a missing-plugin placeholder, and `wavelyne_app::bounce::render`
 /// called it — so every export and every stem a producer bounced came out
 /// **without the plugins they mixed with**. That is the defect TASK-088D exists
 /// to fix, alive in the export path, and the gate could not see it: it read one
@@ -111,9 +111,9 @@ fn body(source: &str, name: &str) -> String {
 /// decision.
 #[test]
 fn a_plan_cannot_be_built_without_saying_whose_plugins() {
-    let mixer = match fs::read_to_string("../crates/ronin-audio/src/mixer.rs") {
+    let mixer = match fs::read_to_string("../crates/wavelyne-audio/src/mixer.rs") {
         Ok(text) => text,
-        Err(error) => panic!("ronin-audio's mixer is where it was: {error}"),
+        Err(error) => panic!("wavelyne-audio's mixer is where it was: {error}"),
     };
 
     // ⚠ **Proves it found something first.**
@@ -139,7 +139,7 @@ fn a_plan_cannot_be_built_without_saying_whose_plugins() {
 /// ⛔⛔ **AND NO CRATE BUILDS A PLAN WITHOUT NAMING ITS VOICES.**
 ///
 /// ⚠ **Every crate, not just this binary.** The defect above lived in
-/// `ronin-app`, which the old gate never opened.
+/// `wavelyne-app`, which the old gate never opened.
 #[test]
 fn every_plan_built_anywhere_names_its_voices() {
     let mut checked = 0;
@@ -279,23 +279,23 @@ fn the_device_thread_can_rebuild_a_plan_with_the_plugins_in_it() {
 /// ⛔ **The engine still cannot open a shared library.**
 ///
 /// ⚠ **The reason `hosting.rs` exists at all**, restated as a check. If the
-/// convenient thing had been done — `ronin-audio` depending on `ronin-host` —
+/// convenient thing had been done — `wavelyne-audio` depending on `wavelyne-host` —
 /// then `the_app_cannot_load_a_plugin.rs`'s argument about what the shipped
 /// binary can reach would quietly stop being true.
 #[test]
 fn the_engine_did_not_gain_a_dependency_on_the_host() {
-    let manifest = match fs::read_to_string("../crates/ronin-audio/Cargo.toml") {
+    let manifest = match fs::read_to_string("../crates/wavelyne-audio/Cargo.toml") {
         Ok(text) => text,
-        Err(error) => panic!("ronin-audio's manifest is where it was: {error}"),
+        Err(error) => panic!("wavelyne-audio's manifest is where it was: {error}"),
     };
     assert!(
-        manifest.contains("ronin-dsp"),
+        manifest.contains("wavelyne-dsp"),
         "the manifest does not name the crate it certainly depends on, so this gate is not \
          reading what it thinks it is"
     );
     assert!(
-        !manifest.contains("ronin-host"),
-        "`ronin-audio` now depends on `ronin-host`, which is the shortcut `src/hosting.rs` \
+        !manifest.contains("wavelyne-host"),
+        "`wavelyne-audio` now depends on `wavelyne-host`, which is the shortcut `src/hosting.rs` \
          exists to avoid"
     );
 }

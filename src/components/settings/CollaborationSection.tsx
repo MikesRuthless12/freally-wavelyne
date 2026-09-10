@@ -8,7 +8,7 @@
  *
  * ## ⛔⛔ THE DISCLOSURE IS THE POINT OF THIS SCREEN
  *
- * ⚠ **Ronin's own Settings say `No account, no telemetry, no automatic
+ * ⚠ **Wavelyne's own Settings say `No account, no telemetry, no automatic
  * connections of any kind`** — that string is in this very dialog, in eighteen
  * languages. ▶ Opening a room *does* make a network request, and the only way
  * both sentences can be true is if the second one is never automatic and the
@@ -74,10 +74,10 @@ export function CollaborationSection() {
   const turn = settings.turn;
 
   return (
-    <div className="ronin-settings-group">
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="room-handle">
+    <div className="wavelyne-settings-group">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="room-handle">
             {t('collab.handle')}
           </label>
           {/*
@@ -86,7 +86,7 @@ export function CollaborationSection() {
             implies otherwise — there is no account, so there is nothing that
             could verify one.
           */}
-          <span className="ronin-field-description">{t('collab.handleHint')}</span>
+          <span className="wavelyne-field-description">{t('collab.handleHint')}</span>
         </span>
         <input
           id="room-handle"
@@ -100,12 +100,12 @@ export function CollaborationSection() {
         />
       </div>
 
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="stun-servers">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="stun-servers">
             {t('collab.stun')}
           </label>
-          <span className="ronin-field-description">{t('collab.stunHint')}</span>
+          <span className="wavelyne-field-description">{t('collab.stunHint')}</span>
         </span>
         <textarea
           id="stun-servers"
@@ -122,15 +122,15 @@ export function CollaborationSection() {
       </div>
 
       {/* ⚠ What would actually be used, including when the box is empty. */}
-      <p className="ronin-field-description" data-testid="stun-effective">
+      <p className="wavelyne-field-description" data-testid="stun-effective">
         {effective.length === 0
           ? t('collab.stunNone')
           : t('room.servers', { servers: effective.join(', ') })}
       </p>
 
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="stun-disabled">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="stun-disabled">
             {t('collab.stunDisable')}
           </label>
           {/*
@@ -138,7 +138,7 @@ export function CollaborationSection() {
             that "advertises offline" can be *proved* rather than believed: with
             this on, opening a room contacts nobody at all.
           */}
-          <span className="ronin-field-description">{t('collab.stunDisableHint')}</span>
+          <span className="wavelyne-field-description">{t('collab.stunDisableHint')}</span>
         </span>
         <input
           id="stun-disabled"
@@ -157,7 +157,7 @@ export function CollaborationSection() {
         saying so is the honest half: a line that showed the configured list
         before anything happened would be reporting a request nobody made.
       */}
-      <p className="ronin-field-description" data-testid="stun-contacted">
+      <p className="wavelyne-field-description" data-testid="stun-contacted">
         {contacted.length === 0
           ? t('room.contactedNone')
           : t('room.contacted', { servers: contacted.join(', ') })}
@@ -183,10 +183,10 @@ export function CollaborationSection() {
         while the window is open, and a stale cached answer about what the
         machine can do would be worse than no answer.
       */}
-      <div className="ronin-field-text" data-testid="media-support">
-        <span className="ronin-field-label">{t('collab.canDo')}</span>
-        <span className="ronin-field-description">{t('collab.canDoWhy')}</span>
-        <ul className="ronin-can-list">
+      <div className="wavelyne-field-text" data-testid="media-support">
+        <span className="wavelyne-field-label">{t('collab.canDo')}</span>
+        <span className="wavelyne-field-description">{t('collab.canDoWhy')}</span>
+        <ul className="wavelyne-can-list">
           {(
             [
               // ⛔ Ordered so the fact that EXPLAINS the others comes first. A
@@ -198,7 +198,12 @@ export function CollaborationSection() {
               ['webrtc', 'collab.canWebrtc', support.webrtc],
             ] as const
           ).map(([id, key, ok]) => (
-            <li key={id} className="ronin-can-row" data-testid={`can-${id}`} data-ok={String(ok)}>
+            <li
+              key={id}
+              className="wavelyne-can-row"
+              data-testid={`can-${id}`}
+              data-ok={String(ok)}
+            >
               {/* ⚠ The glyph is decorative — `data-ok` is what a probe reads,
                   and the label says which fact it is in the producer's own
                   language. A tick with no name is not an answer. */}
@@ -208,14 +213,14 @@ export function CollaborationSection() {
         </ul>
       </div>
 
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="turn-url">
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <label className="wavelyne-field-label" htmlFor="turn-url">
             {t('collab.turn')}
           </label>
-          <span className="ronin-field-description">{t('collab.turnHint')}</span>
+          <span className="wavelyne-field-description">{t('collab.turnHint')}</span>
           {/* ⚠ § F-07's own estimate, said before anybody needs it. */}
-          <span className="ronin-field-description">{t('collab.oneInTen')}</span>
+          <span className="wavelyne-field-description">{t('collab.oneInTen')}</span>
         </span>
         <input
           id="turn-url"
@@ -245,9 +250,9 @@ export function CollaborationSection() {
 
       {turn !== null ? (
         <>
-          <div className="ronin-field-row">
-            <span className="ronin-field-text">
-              <label className="ronin-field-label" htmlFor="turn-user">
+          <div className="wavelyne-field-row">
+            <span className="wavelyne-field-text">
+              <label className="wavelyne-field-label" htmlFor="turn-user">
                 {t('collab.turnUser')}
               </label>
             </span>
@@ -262,18 +267,18 @@ export function CollaborationSection() {
               }}
             />
           </div>
-          <div className="ronin-field-row">
-            <span className="ronin-field-text">
-              <label className="ronin-field-label" htmlFor="turn-password">
+          <div className="wavelyne-field-row">
+            <span className="wavelyne-field-text">
+              <label className="wavelyne-field-label" htmlFor="turn-password">
                 {t('collab.turnPassword')}
               </label>
               {/*
-                ⛔⛔ **SAID OUT LOUD: THIS IS STORED IN PLAIN TEXT.** Ronin has
+                ⛔⛔ **SAID OUT LOUD: THIS IS STORED IN PLAIN TEXT.** Wavelyne has
                 no keychain, and inventing one for a single field would be a
                 security mechanism nobody reviewed. ▶ A producer who knows where
                 their credential lives can decide whether to put it there.
               */}
-              <span className="ronin-field-description">{t('collab.turnPasswordHint')}</span>
+              <span className="wavelyne-field-description">{t('collab.turnPasswordHint')}</span>
             </span>
             <input
               id="turn-password"
@@ -287,7 +292,7 @@ export function CollaborationSection() {
             />
           </div>
           {/* ⚠ Whether the relay is actually being used, not whether it is configured. */}
-          <p className="ronin-field-description" data-testid="turn-working">
+          <p className="wavelyne-field-description" data-testid="turn-working">
             {relayed ? t('collab.turnWorking') : t('collab.turnUntested')}
           </p>
         </>

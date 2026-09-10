@@ -18,7 +18,7 @@
  * argument `rust-toolchain.toml` already makes about the compiler. ⚠ A
  * hand-installed distro accumulates whatever its owner apt-got at 2am — and a
  * gate that passes because of something a previous command left behind is this
- * project's signature defect. See `ronin-externalbin-is-a-build-input`.
+ * project's signature defect. See `wavelyne-externalbin-is-a-build-input`.
  *
  * ## ⛔⛔ WHY THE BUILD RUNS IN A VOLUME AND NOT IN A BIND MOUNT
  *
@@ -48,7 +48,7 @@
  * 5 GB Linux + 5–6 GB Windows + Windows itself is 14–15 GB of 16, which leaves
  * the owner's own machine with nothing.
  *
- * ⚠⚠ Ronin's workspace is larger than the project those numbers came from.
+ * ⚠⚠ Wavelyne's workspace is larger than the project those numbers came from.
  * Treat 7 GB as a validated starting point, not a proven ceiling — this script
  * reports the peak it actually saw, so the second run is measured rather than
  * assumed.
@@ -57,7 +57,7 @@
  *
  * ⚠ `--only=fmt,clippy` looks harmless and **fails**:
  *
- *     resource path `binaries/ronin-hostproc-x86_64-unknown-linux-gnu` doesn't exist
+ *     resource path `binaries/wavelyne-hostproc-x86_64-unknown-linux-gnu` doesn't exist
  *
  * ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build script
  * refuse to build `src-tauri` **at all** unless the sidecar is staged for the
@@ -66,7 +66,7 @@
  * has removed a *build input*, not a check. `--only=hostproc,clippy`.
  *
  * ⚠ This is the same defect that made PR #16 fail on all three operating systems
- * while `ci:local` stayed green — see `ronin-externalbin-is-a-build-input`.
+ * while `ci:local` stayed green — see `wavelyne-externalbin-is-a-build-input`.
  *
  * Usage:
  *     npm run ci:linux
@@ -84,19 +84,19 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The image `.github/runner/Dockerfile` produces. */
-const IMAGE = 'ronin-ci-linux:latest';
+const IMAGE = 'wavelyne-ci-linux:latest';
 /** ⛔ Where `target/` and `node_modules/` survive between runs. Deleting this
  *  volume is the "clean checkout" button, and costs a full cold build. */
-const VOLUME = 'ronin-ci-linux-work';
+const VOLUME = 'wavelyne-ci-linux-work';
 /** ⚠ Playwright's Chromium, kept out of the image on purpose — see the
  *  Dockerfile. Downloaded once into this volume, a no-op every run after. */
-const PW_VOLUME = 'ronin-ci-linux-playwright';
+const PW_VOLUME = 'wavelyne-ci-linux-playwright';
 /** ⚠ Cargo's downloaded crate index and sources. `target/` lives in the work
  *  volume; THIS is the other half, and without it every run re-downloads the
  *  registry. Separate so a cold-build wipe does not discard it. */
-const CARGO_VOLUME = 'ronin-ci-linux-cargo';
+const CARGO_VOLUME = 'wavelyne-ci-linux-cargo';
 /** ⚠ Named so `docker stats` can find it while it runs. */
-const CONTAINER = 'ronin-ci-linux-run';
+const CONTAINER = 'wavelyne-ci-linux-run';
 
 /** ⚠ See the header. Not the 32 `nproc` reports — that is the VM's view. */
 const MEMORY = '7g';
@@ -153,7 +153,7 @@ function recipeSha() {
 function imageSha() {
   const out = spawnSync(
     'docker',
-    ['image', 'inspect', '--format', '{{index .Config.Labels "ronin.recipe"}}', IMAGE],
+    ['image', 'inspect', '--format', '{{index .Config.Labels "wavelyne.recipe"}}', IMAGE],
     { encoding: 'utf8' },
   );
   return out.status === 0 ? out.stdout.trim() : null;
@@ -236,17 +236,17 @@ rsync -a --delete \
 #   <common>/worktrees/<wt>/commondir -> where the object store lives
 #   <common>/worktrees/<wt>/gitdir    -> back-reference, for git worktree list
 # NOTE: no dollar-brace in this string either - String.raw still interpolates
-# it, which is why RONIN_WT is always passed (empty for an ordinary clone)
+# it, which is why WAVELYNE_WT is always passed (empty for an ordinary clone)
 # rather than defaulted here under set -u.
-if [ -n "$RONIN_WT" ]; then
+if [ -n "$WAVELYNE_WT" ]; then
   echo "── rebuilding the repository (source is a worktree) ─────────────────────"
   rsync -a --delete /srcgit/ /work/.gitcommon/
   printf 'gitdir: /work/.gitcommon/worktrees/%s
-' "$RONIN_WT" > /work/.git
+' "$WAVELYNE_WT" > /work/.git
   printf '/work/.gitcommon
-' > "/work/.gitcommon/worktrees/$RONIN_WT/commondir"
+' > "/work/.gitcommon/worktrees/$WAVELYNE_WT/commondir"
   printf '/work/.git
-' > "/work/.gitcommon/worktrees/$RONIN_WT/gitdir"
+' > "/work/.gitcommon/worktrees/$WAVELYNE_WT/gitdir"
 fi
 
 cd /work
@@ -387,7 +387,7 @@ async function main() {
     // ⚠ Always passed, empty for an ordinary clone: the recipe runs under
     // `set -u`, where reading an unset variable is a fatal error.
     '-e',
-    `RONIN_WT=${WT ? WT.name : ''}`,
+    `WAVELYNE_WT=${WT ? WT.name : ''}`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.

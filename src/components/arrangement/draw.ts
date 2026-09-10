@@ -564,7 +564,7 @@ function paintContent(
  * ⛔ **How many repetitions of a looped pattern one frame may draw.**
  *
  * ⚠ A one-tick pattern under a two-hour clip is ten million repetitions, and a
- * hostile `.ronin` can ask for exactly that. This is a bound on the WORK, so it
+ * hostile `.wavelyne` can ask for exactly that. This is a bound on the WORK, so it
  * has to be a count — but it is applied to the repeats that are ON THE CANVAS,
  * never to the first ones in the clip. See `paintNotes`.
  */

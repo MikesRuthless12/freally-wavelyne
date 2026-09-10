@@ -1,9 +1,9 @@
-//! # `ronin-factory`
+//! # `wavelyne-factory`
 //!
 //! ⛔⛔ **THE FACTORY LIBRARY, IMPORTED — NOT A SECOND CATALOGUE.**
 //!
 //! ▶ Owner instruction, 2026-09-01: *"i don't care what it takes, i want all
-//! the instruments that 'Freally MIDI Master' has inside of 'Freally Ronin' and
+//! the instruments that 'Freally MIDI Master' has inside of 'Freally Wavelyne' and
 //! we will get them to work eventually the same exact way that they work now"*,
 //! so that *"you can use just the DAW instead of the VST"*. And on 2026-09-02:
 //! *"i need you to update all 225 instruments that you should have right now
@@ -92,7 +92,7 @@ pub mod engine_map;
 /// ⛔⛔ **THE FACTORY EXPANSIONS — 1,400 pitchable instruments as data.**
 ///
 /// ▶ Owner instruction, 2026-09-05: *"you need to get the factory expansions
-/// from 'Freally MIDI Master' so i can test them in my DAW (Freally Ronin)"*,
+/// from 'Freally MIDI Master' so i can test them in my DAW (Freally Wavelyne)"*,
 /// of *"those are Factory Expansions that I made last night"*.
 ///
 /// ⚠ **The SECOND arrival of the same import**, and it landed the same way the
@@ -122,4 +122,4 @@ pub use tone::Tone;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.
-pub const CRATE_NAME: &str = "ronin-factory";
+pub const CRATE_NAME: &str = "wavelyne-factory";

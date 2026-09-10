@@ -1,0 +1,637 @@
+//! # `wavelyne-app`
+//!
+//! The application layer behind the Tauri seam — what the commands *answer*,
+//! separated from the macro plumbing that exposes them.
+//!
+//! The front end never talks to `wavelyne-audio` or `wavelyne-project` directly.
+//! Every call crosses this seam, which is what makes the command surface
+//! something a ts-rs drift gate can check.
+//!
+//! ⚠ **Where the `#[tauri::command]` wrappers live, and why it is not here.**
+//! `tauri::generate_context!` reads `tauri.conf.json` and the permission
+//! manifest that `tauri_build::build()` produced, and it resolves both relative
+//! to *the crate being compiled*. Only `src-tauri` runs that build script, so
+//! only `src-tauri` can host the wrappers. Keeping the answers here rather than
+//! there is the useful half of the split anyway: this crate has no `tauri`
+//! dependency, so it compiles and tests in a fraction of the time and without a
+//! window.
+//!
+//! ⚠ A meter never comes back through this seam. Build Philosophy §5: a readout
+//! that can lie will, and a meter through a JSON IPC channel lies under load —
+//! meters read a shared-memory ring instead, from Phase 2.
+
+pub mod arrangement;
+pub mod audio;
+pub mod bounce;
+/// ⛔ Turning a clip into the other kind, on real samples — TASK-099A.
+pub mod clipconvert;
+/// ⛔ The companion export — stems and MIDI any DAW can open, TASK-125.
+pub mod companion;
+pub mod crash;
+/// ⛔ What a file dragged onto the arrangement becomes — TASK-049.
+pub mod drop;
+pub mod editor;
+pub mod exporting;
+/// ⛔ The masking radar’s analysis side — TASK-123.
+/// ⛔ Honest master metering and the platform table — TASK-124.
+pub mod loudness;
+/// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
+pub mod lyrics;
+pub mod masking;
+pub mod mixer;
+pub mod notecapture;
+pub mod panel;
+pub mod playback;
+pub mod plugins;
+pub mod prefs;
+pub mod preview;
+pub mod recipe;
+pub mod relink;
+pub mod session;
+/// ⛔ The Discord session card — TASK-121.
+pub mod sessioncard;
+pub mod store;
+pub mod tags;
+pub mod takewire;
+pub mod timing;
+pub mod window;
+
+use serde::Serialize;
+use ts_rs::TS;
+
+/// What the front end is told about the build it is running inside.
+///
+/// ⛔ Every field here is a fact about *this build*. Nothing about the machine,
+/// the user or the session belongs in it — charter rule 3, and the legal and
+/// privacy matrix packet-captures a whole session to check.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct BuildInfo {
+    /// The version, read from `Cargo.toml` at compile time so it cannot drift
+    /// from the tag the way a hand-maintained constant does.
+    pub version: &'static str,
+    /// The target triple this binary was compiled for.
+    pub target: &'static str,
+}
+
+impl BuildInfo {
+    /// The build's own facts.
+    #[must_use]
+    pub fn current() -> Self {
+        Self {
+            version: env!("CARGO_PKG_VERSION"),
+            target: current_target(),
+        }
+    }
+}
+
+/// The target triple, resolved at compile time.
+///
+/// `std` has no stable way to ask, and a build script that writes one is a
+/// build script to keep working; the five triples Wavelyne ships to are named here
+/// and anything else is honest about not knowing.
+const fn current_target() -> &'static str {
+    if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+        "x86_64-pc-windows-msvc"
+    } else if cfg!(all(target_os = "windows", target_arch = "aarch64")) {
+        "aarch64-pc-windows-msvc"
+    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+        "x86_64-apple-darwin"
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        "aarch64-apple-darwin"
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        "x86_64-unknown-linux-gnu"
+    } else {
+        "unknown"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn build_info_reports_the_crate_version() {
+        // ⛔ Not a tautology: `wavelyne-app` and `freally-wavelyne` both inherit
+        // `version.workspace`, so this fails the moment one of them stops doing
+        // that — which is how a bundle ends up carrying the previous version
+        // number, the classic release bug and step 2 of the release build.
+        assert_eq!(BuildInfo::current().version, env!("CARGO_PKG_VERSION"));
+    }
+
+    #[test]
+    fn build_info_carries_nothing_about_the_machine() {
+        // Charter rule 3. If a field is ever added that names the user, the
+        // host or a path, this test is where it should become a conversation.
+        let json = serde_json::to_string(&BuildInfo::current()).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let object = value.as_object().unwrap();
+        let mut keys: Vec<&str> = object.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["target", "version"]);
+    }
+
+    #[test]
+    fn the_target_triple_is_one_wavelyne_ships_to() {
+        assert_ne!(
+            current_target(),
+            "unknown",
+            "this build is for a target the packaging matrix does not cover"
+        );
+    }
+}
+
+/// What the audio engine is actually doing.
+///
+/// ⛔ **Every field is what happened, not what was asked for.** Build Philosophy
+/// §5, and it is why `wavelyne_audio::engine::Controls` publishes rather than
+/// echoes: a UI drawing the position it requested would be a playhead that
+/// predicts, which § 5 forbids by name.
+///
+/// ⚠ `running: false` with a `failure` is a real, renderable state — a laptop
+/// mid-driver-update, a container with no ALSA, a Mac that has not been given
+/// permission. None of them is a reason for the application not to start.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct AudioStatus {
+    /// Is a device open and rendering?
+    pub running: bool,
+    /// Why not, if not. ⚠ Text, because there is nothing actionable to match on.
+    pub failure: Option<String>,
+    /// What the output device is called.
+    ///
+    /// ⛔ **The banner names it.** TASK-035: "the audio device stopped" tells a
+    /// producer with three interfaces nothing at all.
+    pub device: Option<String>,
+    /// The rate it opened at. ⚠ `0` when nothing is open.
+    pub sample_rate: u32,
+    /// The playhead, in subticks, as the audio thread last published it.
+    #[ts(type = "number")]
+    pub position: u64,
+    /// ⛔ Device gaps. Never smoothed, never reset except by the user.
+    pub xruns: u32,
+    /// Has the stream stopped on its own? ⚠ An interface unplugged mid-session.
+    pub stopped: bool,
+    /// How many inputs the open device has. ⚠ `0` when nothing is open.
+    ///
+    /// ⛔ **What the input picker offers**, so it cannot offer a channel the
+    /// hardware does not have.
+    pub input_channels: u16,
+    /// `stopped`, `playing`, `recording` or `countingIn`.
+    ///
+    /// ⛔ **What the transport IS, not what was asked for.** A count-in is its
+    /// own state rather than a flag on recording, because during it the
+    /// metronome clicks and the recorder does not — and the button has to say
+    /// so.
+    pub transport: String,
+}
+
+/// One mixer strip, as the UI draws it.
+///
+/// ⚠ **A projection of `wavelyne_audio::mixer::Channel`, not a second copy of
+/// it.** The engine owns the mixer; this is what the seam hands across for
+/// drawing, rebuilt from the engine on every read. There is no path that lets
+/// the UI's copy drift, because the UI has no copy — it has this frame's answer.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelStrip {
+    /// Stable across graph rebuilds.
+    pub id: u32,
+    /// ⛔ **The project track this strip draws** — `None` for the master.
+    ///
+    /// ⚠ **This is the strip's real identity.** TASK-045B: a track is a project
+    /// entity and the mixer is a projection of it, so every gesture the rack
+    /// makes names a `TrackId` and becomes an `Operation`. The `id` above is the
+    /// engine's channel, which is what decides the meter slot and nothing else.
+    ///
+    /// ⛔ `None` is also how the front end knows which strip cannot be deleted
+    /// or dragged: the master has no `Track` behind it, everything sums into it,
+    /// and a rack without one has nowhere to put the audio.
+    pub track_id: Option<String>,
+    /// The group this strip is folded into, if any. ⚠ TASK-050.
+    pub parent_id: Option<String>,
+    /// The track's name. ⛔ One name — a track *is* its mixer channel.
+    pub name: String,
+    /// `audio`, `midi`, `group` or `master`.
+    ///
+    /// ⚠ **Audio and MIDI are distinct here**, not both "track": the arrangement
+    /// draws them in different colours and in different shapes (TASK-046), and a
+    /// drop of the wrong kind onto one is refused (TASK-049). One name for both
+    /// would put that distinction in a second place.
+    pub kind: String,
+    /// Fader position, in decibels.
+    pub gain_db: f32,
+    /// −1.0 hard left … 1.0 hard right.
+    pub pan: f32,
+    /// Silenced by its own button.
+    pub mute: bool,
+    /// Lit by its own button.
+    pub solo: bool,
+    /// ⛔ Whether it can actually be **heard**, which is not the same as
+    /// `!mute`: solo, a muted group and a soloed descendant all change it. The
+    /// engine works it out so the UI cannot get the rule wrong a second time.
+    pub audible: bool,
+    /// Which meter slot draws this strip, if any.
+    pub meter: Option<u32>,
+    /// ⛔ Which device input this strip captures, if any.
+    ///
+    /// ⚠ **Patched is not monitored.** A producer who has chosen input 3 and
+    /// left monitoring off wants the take recorded and their room quiet — see
+    /// `monitor`.
+    pub input: Option<u16>,
+    /// Is the input being passed through to the output?
+    ///
+    /// ⛔ **Defaults false and must stay that way.** A strip that monitored the
+    /// moment an input was chosen puts a microphone into the monitors at
+    /// whatever volume they happen to be on.
+    pub monitor: bool,
+    /// Is this the strip that records?
+    ///
+    /// ⚠ **One at a time in Phase 2.** `Arm` is a single tap in the engine;
+    /// many armed tracks needs the taps carried in the render plan, which is
+    /// TASK-059's territory. Arming a second strip disarms the first.
+    pub armed: bool,
+    /// ⛔⛔ **WHICH TRACK'S PLUGIN OUTPUT THIS ONE ALSO PLAYS** — TASK-088C,
+    /// and what Live draws as **"MIDI From"**.
+    ///
+    /// ⚠ **A `TrackId` as a string**, like [`Self::parent_id`], because the
+    /// front end names tracks that way everywhere. `None` is the ordinary case:
+    /// the track plays its own clips and nobody else's.
+    pub notes_from: Option<String>,
+}
+
+/// ⛔⛔ **WHAT SETTINGS ▸ AUDIO DRAWS** — TASK-097B.
+///
+/// ⚠ **The devices AND what the ladder would do with them.** A picker that
+/// listed hardware without saying which rung it would get has told the producer
+/// half of what they need: the trade between latency and sharing the device is
+/// theirs to make.
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct AudioDevices {
+    /// Every output this machine has.
+    pub outputs: Vec<wavelyne_audio::device::DeviceInfo>,
+    /// Every input.
+    pub inputs: Vec<wavelyne_audio::device::DeviceInfo>,
+    /// ⛔ **Every host that refused to answer.** ⚠ An empty device list with a
+    /// non-empty this is a broken machine; both empty is a machine with no sound
+    /// card, which is a normal CI runner. Showing the two the same way would
+    /// tell a producer with a driver problem that they have no hardware.
+    pub failures: Vec<wavelyne_audio::device::HostFailure>,
+    /// ⛔ **The one that is actually open**, which is not always the one asked
+    /// for — a device that was unplugged falls back to the default.
+    pub running: Option<String>,
+    /// What the producer chose.
+    pub settings: crate::audio::AudioSettings,
+    /// ⛔ **Which rung the ladder would grant, and WHY.** `None` when there is
+    /// no device to ask. ⚠ **For a device that is OPEN this is what the engine
+    /// took**, not what the ladder predicted — the two can differ in both
+    /// directions, so a running device is asked rather than guessed about.
+    pub granted: Option<wavelyne_audio::device::Granted>,
+    /// ⛔⛔ **THE PERIOD THE OPEN STREAM IS ACTUALLY RUNNING AT**, in frames —
+    /// `None` unless a low-latency stream is playing.
+    ///
+    /// ⚠ **A measurement, and the panel prefers it.** `DeviceInfo::min_period_frames`
+    /// is what the driver *advertises*; this is what
+    /// `InitializeSharedAudioStream` granted. ▶ Showing the advertised figure
+    /// beside a running stream is the project's own *“a declared number is not a
+    /// measurement”* rule, on the one screen this task exists to make honest.
+    pub granted_period_frames: Option<u32>,
+    /// ⛔ **The rate `granted` was decided against**, so the panel's millisecond
+    /// figure is about the same stream. ⚠ The panel used to divide by the
+    /// device's first *advertised* rate, which put 2.9 ms beside a decision made
+    /// at 48 kHz — two numbers about one device that could not both be right.
+    pub sample_rate: u32,
+}
+
+/// ⛔ **Everything a single edit can change, in one answer.**
+///
+/// ⚠ **One round trip, and that is a feel decision rather than an optimisation.**
+/// Owner's requirement, 2026-08-26: pressing a button has to feel instantaneous.
+/// Every gesture in the arrangement or the mixer can change three separate
+/// things — the project's dirty state and undo label, the rack (a solo press
+/// changes `audible` on every strip), and the arrangement itself — and asking
+/// for them one at a time meant three sequential IPC hops before anything
+/// visibly moved.
+///
+/// ⛔ **It is still what happened, not what was asked for.** Every field here is
+/// read back out of the model *after* the operation applied, so a refused edit
+/// answers with the state that actually stands. Build Philosophy § 5.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct SeamState {
+    /// ⛔ **Which answer this is** — TASK-063A, FR-008.
+    ///
+    /// ⛔ **Because there are now two ways this state reaches a window**: the
+    /// reply to the gesture that caused it, and the broadcast every OTHER
+    /// window hears. Those travel on different paths and there is no ordering
+    /// guarantee between them, so a window that absorbed both blindly could
+    /// take a stale one last and draw a fader back where it used to be.
+    ///
+    /// ⚠ Monotonic per process, and it counts ANSWERS rather than edits — a
+    /// plain read bumps it too. That is all it has to do: `absorb` drops
+    /// anything older than the newest it has seen.
+    #[ts(type = "number")]
+    pub serial: u64,
+    /// What the File menu and the title draw from.
+    pub summary: session::ProjectSummary,
+    /// What the arrangement's ruler and track headers draw from.
+    pub arrangement: arrangement::ArrangementView,
+    /// The rack.
+    pub mixer: MixerState,
+}
+
+/// ⛔⛔ **WHAT ONE KNOB MOVEMENT ANSWERS** — the seam and the panel, together.
+///
+/// ▶ Owner report, 2026-09-06: *"playing with the knobs for an instrument did
+/// nothing and it froze my app."* The page used to call `device_set_param` and
+/// then `device_panel` — **two commands per pointermove**, the second of which
+/// rebuilds every control of the panel from the model.
+///
+/// ⚠ **The panel is still RUST's answer, not the page's guess.** That is the
+/// property the second call existed for: a value is clamped by `ParamSpec` and
+/// its readout formatted by it, so a page that patched its own state locally
+/// would be the second answer Build Philosophy § 5 rules against. Answering
+/// both from one command keeps one authority and halves the traffic.
+///
+/// ⚠ **A struct rather than a field on [`SeamState`].** The open panel belongs
+/// to one screen; every other committing command would have had to carry it.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct ParamChanged {
+    /// The whole seam, as every other committing command answers.
+    pub seam: SeamState,
+    /// ⚠ `None` for a hosted plugin, which draws its own window.
+    pub panel: Option<crate::panel::DevicePanelView>,
+}
+
+/// The whole rack.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct MixerState {
+    /// Every strip, master last.
+    pub strips: Vec<ChannelStrip>,
+}
+
+/// ⛔ **The transport and the recorder, in one answer.**
+///
+/// ⚠ Owner's requirement, 2026-08-26: Play, Stop and Record have to feel
+/// instantaneous. Every transport command answers with this, so a press is one
+/// round trip rather than a command followed by two separate reads — and,
+/// failing those, by the next one-second poll.
+///
+/// ⛔ **Still what the engine PUBLISHED**, never what was asked for. The button
+/// acknowledges the press itself; what it draws is the engine's answer, which
+/// arrives one audio block later. Build Philosophy § 5.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct TransportState {
+    /// What the engine is doing.
+    pub audio: AudioStatus,
+    /// What the recorder is doing.
+    pub record: RecordStatus,
+}
+
+/// The folder takes are written into.
+///
+/// ⚠ **Beside the application's data, not inside a project** — there is no
+/// project model until Phase 3. TASK-041A moves them into the `.wavelyne` container
+/// when there is one to move them into; until then a take is a file a producer
+/// can find, which is better than a take that only exists in memory.
+#[must_use]
+pub fn takes_dir() -> Option<std::path::PathBuf> {
+    store::sub_dir("Takes")
+}
+
+/// ⛔⛔ **THE FOLDER A DROPPED FILE IS TAKEN INTO WHEN IT CANNOT BE LEFT WHERE
+/// IT IS.**
+///
+/// ▶ Owner report, 2026-09-05: a stem dragged in from `Freally MIDI Master`
+/// landed as a clip and played nothing, because the file it named lived in
+/// `%TEMP%` and `%TEMP%` is emptied. See [`drop::must_be_copied_in`] for the
+/// whole reasoning and for why the rule is narrow.
+///
+/// ⚠ **Beside the takes and the renders**, for their reason: nothing a Tauri
+/// command writes to may be a folder the webview chose, and a producer has to be
+/// able to find these — a project now depends on them.
+#[must_use]
+pub fn imports_dir() -> Option<std::path::PathBuf> {
+    store::sub_dir("Imports")
+}
+
+/// ⛔ **The folder rendered clips are written into** — TASK-099A.
+///
+/// ⚠ **Beside the takes rather than in a folder the page named**, and for the
+/// same reason: nothing a Tauri command writes to may be chosen by the webview.
+/// ▶ A producer can find these, which matters — a render is a file their
+/// project now depends on.
+#[must_use]
+pub fn renders_dir() -> Option<std::path::PathBuf> {
+    store::sub_dir("Renders")
+}
+
+/// What the UI is told about recording.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct RecordStatus {
+    /// Is a channel armed?
+    pub armed: bool,
+    /// Is a take being written right now?
+    pub writing: bool,
+    /// Where the last take went, if there was one.
+    pub last_take: Option<String>,
+    /// How many frames it holds.
+    #[ts(type = "number")]
+    pub last_frames: u64,
+    /// ⛔ Why the last take is shorter than the performance was, if it is.
+    ///
+    /// ⚠ A disk that filled. The take is still valid and still playable — this
+    /// is what the UI says *about* it, never a reason to hide it.
+    pub truncated_by: Option<String>,
+    /// ⛔ Samples the audio thread had nowhere to put — a gap in the take.
+    ///
+    /// Never smoothed and never hidden at zero: a producer needs to know this is
+    /// zero as much as they need to know it is four hundred.
+    #[ts(type = "number")]
+    pub dropped: u64,
+    /// ⛔ **Where the take being written begins, in ticks.**
+    ///
+    /// ⛔ **So the arrangement can draw the take while it is being recorded** —
+    /// owner's requirement, 2026-08-26: *"I want it to draw an empty clip when
+    /// recording even if nobody is saying anything."* A producer watching a take
+    /// go by needs to see it going by, and a clip that only appears when Stop is
+    /// pressed is the difference between watching a take and waiting for one.
+    ///
+    /// ⚠ It does not change for the life of a take, so the once-a-second poll
+    /// that carries it is plenty — this is not a frame-rate value. The *end* of
+    /// the drawn clip is the playhead, which already arrives at frame rate in
+    /// the meter snapshot.
+    #[ts(type = "number")]
+    pub record_from_tick: u64,
+    /// ⛔ **The file is closed and the clip is being placed.**
+    ///
+    /// ⚠ `writing` goes false the instant Stop is pressed, because the take is
+    /// handed to a worker thread; the clip does not exist until that worker has
+    /// finished. A front end that refreshed on `writing` alone would ask for the
+    /// arrangement before the clip was in it and draw a track with nothing on it.
+    pub finishing: bool,
+    /// ⛔ **Which track the last take landed on**, by name.
+    ///
+    /// ⛔ **This is the seam that did nothing.** The recorder wrote a `.wav`,
+    /// the status named the file, and **nothing put it on a track** — a producer
+    /// recorded a take and the arrangement stayed empty. Every piece worked and
+    /// the seam between them was missing, which is the same shape as the
+    /// recording tap that was never passed and the meter slot only the master
+    /// ever got.
+    pub placed_on: Option<String>,
+    /// ⛔ Why the last take did **not** become a clip, if it did not.
+    ///
+    /// ⚠ Never silent. A take that reached the disk and not the arrangement is
+    /// the exact failure this field exists to make impossible to ship again.
+    pub placement_problem: Option<String>,
+}
+
+/// ⛔⛔ **ONE OF THIS MACHINE'S SAMPLE PACKS, AND WHETHER THE ROOM ALSO HAS IT**
+/// — TASK-106C.
+///
+/// ▶ **Owner, 2026-09-07:** *"put a symbol next to the sample packs that both of
+/// them own that are the same"*. This is that symbol's row.
+///
+/// ⛔ **It marks and never moves.** A match is not a licence to transfer — see
+/// `wavelyne_explorer::pack` for the three reasons, which the owner accepted the
+/// same day.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PackBadge {
+    /// The pack folder, as this machine knows it.
+    ///
+    /// ⚠ **Local, and never sent to a peer** — it is what the browser matches a
+    /// row against, and it is a full path.
+    pub root: String,
+    /// What the room's digests said about it.
+    ///
+    /// ⚠ **The enum, not a string.** `ts-rs` already exports it as a union, so the
+    /// page gets `"same" | "probably" | "differs" | "alone"` instead of `string`
+    /// — which matters because `Browser` builds a locale key out of it, and a
+    /// wrong value renders as a raw key with no type error to catch it.
+    pub verdict: wavelyne_explorer::pack::Verdict,
+}
+
+/// ⛔⛔ **THE ANSWER TO A PEER'S PACK DIGESTS** — TASK-106C.
+///
+/// ⛔⛔ **Two halves, and the second is what makes the badge work at all.**
+/// ▶ Found by review: the first draft answered only with badges, and the prints
+/// a peer sent were always cheap ones — so `Print::against` saw `(Some, None)`
+/// every time and could only ever answer `Probably`. The byte-for-byte pass ran,
+/// cost minutes, and its result was discarded.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PackAnswer {
+    /// What to draw, one row per pack on this machine.
+    pub badges: Vec<PackBadge>,
+    /// ⛔ **This machine's deep digests, to send back**, for the packs the peer
+    /// turned out to hold too. ⚠ Only these; a deep print for a pack nobody else
+    /// has would be work done for nothing and a digest disclosed for nothing.
+    pub mine: Vec<wavelyne_explorer::pack::Print>,
+}
+
+/// ⛔⛔ **ONE SAMPLE THE PROJECT ASKED FOR, AND WHAT THIS MACHINE HAS** —
+/// TASK-106B.
+///
+/// ⚠ **This is the row a producer reads to know what to go and buy.** A room
+/// sends the reference to a sound and never the sound, so a collaborator who
+/// does not own the pack gets silent clips — and a silent clip with no
+/// explanation is the only way the owner's rule can actually hurt somebody.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Wanted {
+    /// What the producer who used it called it.
+    pub name: String,
+    /// The pack it came out of, as the machine that had it filed it.
+    pub pack: Option<String>,
+    /// The file's own name — what to search a vendor's site for.
+    pub file: String,
+    /// ⛔ **Where a file of the right name sits whose audio is NOT the same.**
+    ///
+    /// ⚠ `None` means nothing of that name is anywhere in this library — the
+    /// producer has to obtain the pack. `Some` means they have *something*
+    /// called that and it is a different recording: a different release, or a
+    /// different bit depth. ▶ Deliberately not substituted, because that would
+    /// change the record without saying so; the path is here so they can look.
+    ///
+    /// ⚠ **There is no third state.** A sample that matched byte-for-byte has
+    /// had its path set by `relink` and is no longer missing, so it never
+    /// reaches this list — the first draft documented a `"same"` value that
+    /// could not occur.
+    pub nearby: Option<String>,
+}
+
+/// ⛔ **What became of a peer's operation** — TASK-106.
+///
+/// ⚠ **Three outcomes and not two, because the third is somebody else's fault
+/// and the other two are not.** A page that could not tell them apart counted
+/// this machine's own refusals against the peer that happened to be talking.
+#[derive(Debug, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Admitted {
+    /// The new state, when it was applied. `None` when it was superseded.
+    pub state: Option<crate::SeamState>,
+    /// ⛔ **A sentence, and the peer is to blame for it.** ⚠ This one is a strike.
+    pub refused: Option<String>,
+    /// ⚠ **A sentence, and the peer is NOT to blame.** Never a strike.
+    pub failed: Option<String>,
+}
+
+impl Admitted {
+    /// It applied.
+    #[must_use]
+    pub fn applied(state: crate::SeamState) -> Self {
+        Self {
+            state: Some(state),
+            refused: None,
+            failed: None,
+        }
+    }
+
+    /// ⚠ Ordinary traffic: something newer had already written there.
+    #[must_use]
+    pub const fn superseded() -> Self {
+        Self {
+            state: None,
+            refused: None,
+            failed: None,
+        }
+    }
+
+    /// ⛔ The peer sent something that is not an operation.
+    #[must_use]
+    pub const fn refused(why: String) -> Self {
+        Self {
+            state: None,
+            refused: Some(why),
+            failed: None,
+        }
+    }
+
+    /// ⚠ This machine could not take it. Not the peer's doing.
+    #[must_use]
+    pub const fn failed(why: String) -> Self {
+        Self {
+            state: None,
+            refused: None,
+            failed: Some(why),
+        }
+    }
+}

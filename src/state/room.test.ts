@@ -28,7 +28,7 @@ import { makeRoomCode, resetRoomForTest, useRoom } from './room';
 
 vi.mock('../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
-  callBackendResult: vi.fn(() => Promise.resolve({ value: 'RONIN1 TEST' })),
+  callBackendResult: vi.fn(() => Promise.resolve({ value: 'WAVELYNE1 TEST' })),
 }));
 
 const backend = vi.mocked(callBackendResult);
@@ -155,7 +155,7 @@ describe('⛔ TASK-101 — the room code', () => {
   beforeEach(() => {
     resetRoomForTest();
     backend.mockReset();
-    backend.mockResolvedValue({ value: 'RONIN1 TEST' });
+    backend.mockResolvedValue({ value: 'WAVELYNE1 TEST' });
   });
 
   afterEach(() => {
@@ -216,7 +216,7 @@ describe('⛔ TASK-101 — the room code', () => {
     await makeRoomCode();
 
     expect(useRoom.getState().phase).toBe('ready');
-    expect(useRoom.getState().code).toBe('RONIN1 TEST');
+    expect(useRoom.getState().code).toBe('WAVELYNE1 TEST');
     expect(useRoom.getState().problem).toBeNull();
   });
 

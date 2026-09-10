@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the application icon source — `images/icon-source.png`, 1024², the
- * Ronin cut out of the splash artwork with nothing behind him.
+ * Wavelyne cut out of the splash artwork with nothing behind him.
  *
  * ⛔ **Owner instruction, 2026-08-24: the splash figure IS the icon.** That
  * supersedes `scripts/generate-icon.mjs`, which draws an abstract mark instead
@@ -28,7 +28,7 @@ import { extractFigure } from './lib/figure.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(ROOT, 'images', 'FreallyRoninSplashScreenLogo.png');
+const SOURCE = join(ROOT, 'images', 'FreallyWavelyneSplashScreenLogo.png');
 const OUT = join(ROOT, 'images', 'icon-source.png');
 
 /** The icon source's edge. What `tauri icon` downscales every size from. */

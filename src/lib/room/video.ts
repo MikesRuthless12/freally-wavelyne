@@ -27,7 +27,7 @@
  * # ⛔⛔ VP8 IS PINNED, AND THE COST IS ACCEPTED
  *
  * ▶ Owner's decision, 2026-09-09. The roadmap forbids H.264 on patent grounds,
- * and under the webview architecture **Ronin cannot decline to link it** — it is
+ * and under the webview architecture **Wavelyne cannot decline to link it** — it is
  * in the OS webview, and two Windows peers will very likely negotiate it because
  * both have hardware for it. ⚠ `setCodecPreferences` is **the only enforceable
  * form of that rule**.
@@ -143,7 +143,7 @@ export function degradationFor(slot: 'camera' | 'screen'): RTCDegradationPrefere
  *
  * ⚠ **VP8 is moved to the FRONT rather than being the only entry.** A list with
  * one codec in it means a peer whose build has no VP8 negotiates *nothing* and
- * sees a black tile with no explanation; a preference means Ronin's choice wins
+ * sees a black tile with no explanation; a preference means Wavelyne's choice wins
  * wherever both ends can honour it, which is every ordinary case.
  *
  * Answers whether the preference could be expressed at all, so a caller can say

@@ -10,7 +10,7 @@
 //! ⚠ **These duplicate the upstream's assertions on purpose.** A gate that
 //! exists only in the other repository is a gate this repository does not have.
 
-use ronin_factory::{
+use wavelyne_factory::{
     library_size, presets_for, Articulation, Collection, Family, Genre, Instrument, PresetId, Tone,
     VARIATIONS_PER_COMBO,
 };
@@ -29,7 +29,7 @@ fn there_are_two_hundred_and_forty_eight_factory_instruments_and_four_expansions
     // open hat, 909 tom, 707 cowbell and the rest), plus `SoloStrings`,
     // `Whistle` and a modal `CelestaBar`.
     //
-    // ▶ **And Ronin's own previous roster was 197**, walked out of each engine's
+    // ▶ **And Wavelyne's own previous roster was 197**, walked out of each engine's
     // `Kind::ALL` rather than taken from the taxonomy — which is why it could
     // not see a `SubBass`, a `SawLead` or a `WarmPad` at all. That walk is gone.
     //

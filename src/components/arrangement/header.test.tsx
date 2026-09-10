@@ -116,11 +116,11 @@ describe('a track header', () => {
     render(<TrackHeader track={track()} />);
 
     const name = screen.getByText('Kick');
-    const line = name.closest('.ronin-track-line');
+    const line = name.closest('.wavelyne-track-line');
     expect(line).not.toBeNull();
     // ⚠ The buttons are a SIBLING of the name's line, not a neighbour inside it.
-    expect(line?.querySelector('.ronin-track-buttons')).toBeNull();
-    expect(line?.parentElement?.querySelector('.ronin-track-buttons')).not.toBeNull();
+    expect(line?.querySelector('.wavelyne-track-buttons')).toBeNull();
+    expect(line?.parentElement?.querySelector('.wavelyne-track-buttons')).not.toBeNull();
   });
 
   it('⛔ caps how long a track may be named', () => {

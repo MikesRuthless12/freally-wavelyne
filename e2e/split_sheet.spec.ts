@@ -25,7 +25,7 @@ import { expect, test } from '@playwright/test';
  * A Split Sheet names people and the share of a work they wrote. ⚠ **Drawn
  * outside a room it would be a credit document about a session that never
  * happened** — and an underived sheet renders "not worked out yet", which over
- * a solo project reads as *Ronin is about to tell me who else wrote this*. ▶
+ * a solo project reads as *Wavelyne is about to tell me who else wrote this*. ▶
  * That it is absent until there is a room to be absent from is the honest
  * behaviour, and it is answerable without a single line of Rust.
  */

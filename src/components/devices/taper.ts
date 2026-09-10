@@ -9,7 +9,7 @@
  * amount for every value. Keeping it out of the component makes it something a
  * reader can find and a test can hold on to.
  *
- * ⛔ `panel.test.tsx` asserts the SAME figures `ronin-dsp`'s `device.rs`
+ * ⛔ `panel.test.tsx` asserts the SAME figures `wavelyne-dsp`'s `device.rs`
  * asserts, to the same precision: two languages, one answer.
  */
 

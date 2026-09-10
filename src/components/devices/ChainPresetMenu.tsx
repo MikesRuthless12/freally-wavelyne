@@ -59,7 +59,7 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
   }
 
   return (
-    <div className="ronin-chain-preset">
+    <div className="wavelyne-chain-preset">
       <button
         type="button"
         disabled={!hasDevices}
@@ -73,7 +73,7 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
       </button>
 
       {naming && (
-        <span className="ronin-chain-preset-name">
+        <span className="wavelyne-chain-preset-name">
           <input
             type="text"
             value={name}
@@ -98,7 +98,7 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
           later hears something wrong should be able to remember reading this. */}
       {warnings.length > 0 && (
         <ul
-          className="ronin-chain-preset-warnings"
+          className="wavelyne-chain-preset-warnings"
           role="status"
           data-testid="chain-preset-warnings"
         >

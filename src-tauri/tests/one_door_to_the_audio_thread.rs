@@ -21,8 +21,8 @@
 //!   humanising every project identically.
 //! - ⛔ `set_live`, the notes a producer plays by hand. Without it the virtual
 //!   keyboard and every MIDI port are **silent** — which is what shipped, and
-//!   for a starker reason than the others: `ronin_audio::midi` was built,
-//!   tested, and referenced by no crate outside `ronin-audio`, so nothing in
+//!   for a starker reason than the others: `wavelyne_audio::midi` was built,
+//!   tested, and referenced by no crate outside `wavelyne-audio`, so nothing in
 //!   the product ever opened a port. There was no path at all from a gesture to
 //!   an instrument.
 //!
@@ -49,15 +49,15 @@ use std::path::Path;
 
 // ⚠ Workspace dependencies this test does not use — it reads `main.rs` as
 // text, which is the only way to assert "exactly one caller".
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;

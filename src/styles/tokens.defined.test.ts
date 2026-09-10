@@ -87,7 +87,7 @@ describe('tokens.defined', () => {
     expect(missing, `undeclared tokens referenced:\n${missing.join('\n')}`).toEqual([]);
   });
 
-  it('maps every --light-* token onto a --color-* or Ronin token', () => {
+  it('maps every --light-* token onto a --color-* or Wavelyne token', () => {
     // ⛔ A `--light-*` value that nothing maps is a colour that was written and
     // never applied: the light theme silently keeps the dark value.
     const explicitLight = declarationsIn(css, ":root[data-theme='light']");

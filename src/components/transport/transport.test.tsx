@@ -297,7 +297,7 @@ describe('the transport', () => {
     // the same text node as the dots, so it vanished the moment the transport
     // stopped — found by driving the built app, 2026-08-27.
     expect(dots).toHaveTextContent('M');
-    expect(dots.querySelectorAll('.ronin-beat-dot')).toHaveLength(2);
+    expect(dots.querySelectorAll('.wavelyne-beat-dot')).toHaveLength(2);
 
     atBeat(0, 'playing');
     const downbeat = lit();

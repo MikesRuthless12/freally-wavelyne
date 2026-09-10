@@ -38,10 +38,10 @@ export function LocationBar({ history, name, onBack, onForward }: LocationBarPro
   const ahead = canGoForward(history);
 
   return (
-    <div className="ronin-explorer-bar" data-testid="explorer-bar">
+    <div className="wavelyne-explorer-bar" data-testid="explorer-bar">
       <button
         type="button"
-        className="ronin-explorer-arrow"
+        className="wavelyne-explorer-arrow"
         onClick={onBack}
         disabled={!back}
         aria-label={t('explorer.back')}
@@ -56,7 +56,7 @@ export function LocationBar({ history, name, onBack, onForward }: LocationBarPro
         re-announce the arrows every move.
       */}
       <span
-        className="ronin-explorer-where"
+        className="wavelyne-explorer-where"
         data-testid="explorer-location"
         aria-live="polite"
         aria-label={t('explorer.location')}
@@ -67,7 +67,7 @@ export function LocationBar({ history, name, onBack, onForward }: LocationBarPro
 
       <button
         type="button"
-        className="ronin-explorer-arrow"
+        className="wavelyne-explorer-arrow"
         onClick={onForward}
         disabled={!ahead}
         aria-label={t('explorer.forward')}

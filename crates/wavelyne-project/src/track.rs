@@ -1,0 +1,939 @@
+//! Tracks, and the device chain on each of them.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::id::{AudioSourceId, DeviceId, TrackId};
+
+/// What a track carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum TrackKind {
+    /// Samples in, samples out.
+    Audio,
+    /// Notes in, an instrument turns them into samples.
+    Midi,
+    /// A bus other tracks feed. ⚠ A real bus with its own chain — FR-016.
+    Group,
+    /// The one every other track eventually reaches.
+    Master,
+}
+
+/// What a device consumes and produces — ⛔ `prd.md` § 2.4a.
+///
+/// ⛔ **This is the one that EXPORTS the binding.** `wavelyne_dsp::device::Domain`
+/// is the same three variants and deliberately not shared; it derives `TS`
+/// without `export` so the two do not race to write the same file. See its
+/// note, and `tests/domains_agree.rs`, which holds them to each other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum Domain {
+    /// Notes in, notes out — an arpeggiator, a chord device.
+    Note,
+    /// Notes in, audio out.
+    Instrument,
+    /// Audio in, audio out.
+    Audio,
+}
+
+/// What kind of thing a device is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+// ⛔ `rename_all_fields` as well as `rename_all` — see `clip::ClipContent`.
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum DeviceKind {
+    /// One of Wavelyne's own.
+    Stock {
+        /// Which one.
+        type_id: String,
+    },
+    /// A hosted VST3.
+    Vst3 {
+        /// Enough to find it again, and to name it when it is missing.
+        identity: PluginIdentity,
+    },
+    /// A hosted CLAP.
+    Clap {
+        /// Enough to find it again, and to name it when it is missing.
+        identity: PluginIdentity,
+    },
+}
+
+/// Enough about a plugin to find it again, or to name it when it is gone.
+///
+/// ⛔ Stored so a missing plugin becomes a **named placeholder that keeps its
+/// state** rather than a hole — `prd.md` § 2.6 and § 12.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PluginIdentity {
+    /// The format's own identifier.
+    pub uid: String,
+    /// What it calls itself.
+    pub name: String,
+    /// Who made it.
+    pub vendor: String,
+    /// Which version was in use when the project was saved.
+    pub version: String,
+}
+
+impl DeviceChain {
+    /// ⛔ **Where the instrument is, if there is one.**
+    ///
+    /// ⚠ The same question was asked three ways — `refusal_at` with `any`,
+    /// `drop_refusal_at` with `any`, and `add_device` with `position` because it
+    /// needs the index to swap at. One predicate, and the swap-versus-insert
+    /// asymmetry reads off it instead of off three copies.
+    #[must_use]
+    pub fn instrument_index(&self) -> Option<usize> {
+        self.devices
+            .iter()
+            .position(|device| device.domain == Domain::Instrument)
+    }
+}
+
+/// ⛔ **Does `rest` say `name` again, as a whole name rather than a prefix?**
+///
+/// ⚠ `Bassline` contains `Bass` and is not `Bass` said twice. The occurrence has
+/// to sit on a boundary at both ends — start/end of the string, or a character
+/// that is not alphanumeric.
+fn says_it_again(rest: &str, name: &str) -> bool {
+    rest.match_indices(name).any(|(at, _)| {
+        let before_ok = at == 0
+            || !rest[..at]
+                .chars()
+                .next_back()
+                .is_some_and(char::is_alphanumeric);
+        let after = at + name.len();
+        let after_ok = after == rest.len()
+            || !rest[after..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric);
+        before_ok && after_ok
+    })
+}
+
+impl PluginIdentity {
+    /// ⛔⛔ **THE NAME TO SHOW, WITH A REPEATED ONE COLLAPSED.**
+    ///
+    /// ▶ Owner, 2026-09-04: *"for any plugin that looks like this for the name
+    /// of the plugin window, could you replace it with just the main name:
+    /// `Soundlab 8BIT/1 - Soundlab 8BIT` replaces with `Soundlab 8BIT`"*, then
+    /// the limit that makes it safe: *"don't just take the name before the
+    /// slash, but if it repeats the main name anywhere twice then take out
+    /// everything from the `/` forward because some VST's might have a `/` in
+    /// their name"*.
+    ///
+    /// ⛔ **So the slash is not the rule — the REPEAT is.** `Soundlab 8BIT/1 -
+    /// Soundlab 8BIT` says its name twice and collapses; a plugin genuinely
+    /// called `Filter/Delay` says two different things and is left exactly as it
+    /// is.
+    ///
+    /// ⛔⛔ **HERE, NOT IN THE WIN32 WINDOW.** It was written in
+    /// `wavelyne-host::hostwindow`, a module behind `#![cfg(all(windows, feature =
+    /// "hosting"))]` — so the *caption* collapsed while the browser row, the
+    /// rack card and the mixer strip, all reading this same `name`, still showed
+    /// the doubled one. A producer could not match the window to the row it came
+    /// from, and macOS and Linux would each have needed it written again.
+    ///
+    /// ⚠ **The stored `name` is untouched.** It is what the plugin calls itself
+    /// and what a `.wavelyne` file carries; this is a presentation rule.
+    #[must_use]
+    pub fn display_name(&self) -> String {
+        Self::collapse_repeat(&self.name)
+    }
+
+    /// ⚠ The rule itself, over a bare string, so it can be tested without
+    /// building an identity and so the sandbox can apply it to a caption.
+    #[must_use]
+    pub fn collapse_repeat(name: &str) -> String {
+        // ⛔⛔ **FROM THE RIGHTMOST SLASH, AND THE REPEAT MUST BE A WHOLE NAME.**
+        //
+        // ⛔ The first draft did `split_once('/')` — the LEFTMOST slash — and then
+        // asked only whether the tail `contains` the head. It was wrong twice,
+        // and both are exactly the case the owner warned about:
+        //
+        // - `Mid/Side EQ/1 - Mid/Side EQ` → head `Mid`, and `Side EQ/1 - Mid/Side
+        //   EQ` does contain `Mid`, so it answered **`Mid`**. Taking the rightmost
+        //   slash gives the longest candidate, which is the real name.
+        // - `Bass/Bassline` → head `Bass`, and `Bassline` contains `Bass`, so it
+        //   answered **`Bass`** and truncated a genuine two-part name. A repeat
+        //   has to be the whole name again, not the start of a longer word.
+        for (index, _) in name.rmatch_indices('/') {
+            let head = name[..index].trim();
+            if head.is_empty() {
+                continue;
+            }
+            if says_it_again(&name[index + 1..], head) {
+                return head.to_owned();
+            }
+        }
+        name.to_owned()
+    }
+}
+
+/// ⛔⛔ **A PRODUCER-DEFINED GROUP OF DEVICES** — TASK-102.
+///
+/// ▶ **Owner, 2026-09-04:** *"you need to be able to group them together, save
+/// the groups, delete them, add an effect to a group, etc., collapse them by
+/// their groups, etc., just like Ableton"*, and — on the dot — *"when you group
+/// the effects/plugins together that it's just one dot that fills and is hollow
+/// when it is on and off for the entire group."*
+///
+/// # ⛔ Why membership and not nesting
+///
+/// Ableton's rack is a device that CONTAINS devices, and modelling it that way
+/// here would nest [`DeviceChain`] inside itself. ⚠ That breaks four things at
+/// once: the chain is `#[serde(transparent)]` over its `Vec`, the render order
+/// becomes a tree walk four pieces of code have to agree about, `Note*
+/// Instrument? Audio*` has to be re-derived across levels, and **a `.wavelyne`
+/// written by this build would not open on one that does not know groups** —
+/// which the roadmap names as a format break.
+///
+/// ▶ **So a group is a NAME over a contiguous run of the flat chain.** Every
+/// device carries [`Device::group`]; the run is what the rack draws a header
+/// over. An older build reads the devices in the same order, in the same chain,
+/// and simply does not draw the header — the music is identical.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DeviceGroup {
+    /// Its identity, unique within the track.
+    pub id: DeviceGroupId,
+    /// What the producer called it.
+    pub name: String,
+    /// ⛔⛔ **ONE SWITCH FOR THE WHOLE GROUP** — the owner's dot.
+    ///
+    /// ⚠ **It does not touch the members' own switches.** A producer who
+    /// switches a group off and on again gets back exactly what they had,
+    /// including the one device inside it they had bypassed on purpose — which
+    /// a bulk write over the members would have destroyed.
+    pub enabled: bool,
+    /// Whether the rack draws it folded. ⚠ A view state that lives in the
+    /// project because *"collapse them by their groups"* is a property of the
+    /// arrangement a producer built, not of the window they built it in.
+    pub collapsed: bool,
+}
+
+/// A group's identity within one track's chain.
+///
+/// ⚠ **A plain number rather than a `Ulid`.** It is unique within one chain and
+/// meaningless outside it, it is written into every member device, and a group
+/// is created by a producer pressing a button rather than by two machines
+/// agreeing — see `crate::id` for where the opposite argument applies.
+pub type DeviceGroupId = u32;
+
+/// One device in a chain.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Device {
+    /// Its identity.
+    pub id: DeviceId,
+    /// What it is.
+    pub kind: DeviceKind,
+    /// What it consumes and produces. See [`DeviceChain::is_valid`].
+    pub domain: Domain,
+    /// Whether it is switched on.
+    pub enabled: bool,
+    /// The plugin's own opaque state.
+    ///
+    /// ⛔ **Untrusted on the way back in.** It is a length-prefixed blob written
+    /// by somebody else's code, and § 2.7 says every one of those is
+    /// bounds-checked before it reaches an allocator.
+    #[ts(type = "number[]")]
+    pub state: Vec<u8>,
+    /// ⛔ **A stock device's controls**, in its `DeviceSpec::params` order.
+    ///
+    /// ▶ **Two representations because they are two different things.** A
+    /// stock device's state is a handful of numbers — which is what lets
+    /// TASK-084 put it in a line somebody pastes into Discord. A hosted
+    /// plugin's is [`Self::state`]: an opaque vendor blob, routinely megabytes,
+    /// which no serialiser could make pasteable without truncating it.
+    ///
+    /// ⚠ **`serde(default)`, so every project written before Phase 7 loads.**
+    /// An empty list means "the defaults", which is what a device a producer
+    /// added and did not touch actually is.
+    #[serde(default)]
+    pub params: Vec<f64>,
+    /// ⛔ **The samples this device is playing**, by
+    /// `wavelyne_dsp::device::DeviceSpec::samples` slot index.
+    ///
+    /// ▶ **An [`AudioSourceId`], not a path, and that choice carries a lot.**
+    /// The project already knows how to hold audio somebody points at: a source
+    /// carries its content hash, its channel count, its rate, its waveform
+    /// peaks, whether it is embedded in the `.wavelyne` file — and, ⛔ crucially,
+    /// what to do when the file has MOVED, which is to keep the reference and
+    /// draw it as missing rather than refuse to open the project. A raw path
+    /// here would be a second way to own audio, with none of that, and the
+    /// second one would be the one that loses a producer's kit.
+    ///
+    /// ⚠ **`serde(default)` and short lists are ordinary.** A slot nobody has
+    /// filled is `None` or simply past the end, which is what a sampler a
+    /// producer has just added actually is.
+    #[serde(default)]
+    pub samples: Vec<Option<AudioSourceId>>,
+    /// ⛔⛔ **WHICH PRODUCER-DEFINED GROUP THIS DEVICE IS IN** — TASK-102.
+    ///
+    /// ⚠ **`serde(default)`, so every project written before this loads** — and
+    /// so every project written after it opens on a build that has never heard
+    /// of a group. `None` is a device that is in none, which is what every
+    /// device in every existing `.wavelyne` is. See [`DeviceGroup`].
+    #[serde(default)]
+    pub group: Option<DeviceGroupId>,
+    /// Which preset it is showing, when it knows.
+    pub preset_name: Option<String>,
+    /// How much delay it introduces, for graph-wide compensation.
+    pub latency_samples: u32,
+}
+
+/// ⛔ **One ordered list, well-typed by [`Domain`]** — `prd.md` § 2.4a.
+///
+/// The chain is valid only if it reads `Note* Instrument? Audio*`, which makes
+/// "you cannot put an arpeggiator after a reverb" a property of the type rather
+/// than a rule somebody remembers to check.
+///
+/// ⚠ **Three separate lists was the obvious alternative and it is worse.**
+/// With three lists, "where does this device go" is answered by whichever list
+/// the drop landed in, reordering across a boundary is a special case, and the
+/// render order becomes a concatenation four pieces of code have to agree about.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, Default)]
+// ⚠ Transparent over its `Vec`, and `ts-rs` needs telling — see `log::Lamport`.
+#[serde(transparent)]
+// ⚠ `as`, not `type`. `type` writes the TypeScript text verbatim and generates
+// no import, so the binding referred to a `Device` the file had never heard of
+// and `tsc` rejected it. `as` tells ts-rs the shape, which keeps the dependency
+// tracking that writes the import line.
+#[ts(export, export_to = "../../../src/bindings/", as = "Vec<Device>")]
+pub struct DeviceChain {
+    /// The devices, in render order.
+    pub devices: Vec<Device>,
+}
+
+impl Track {
+    /// ⛔ This track as it is allowed to leave the machine — TASK-106B.
+    ///
+    /// ⚠ Only the chain carries anything that must not travel; a track's own
+    /// fields are its name, colour, gain and routing — the producer's own work.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            chain: self.chain.shared(),
+            ..self.clone()
+        }
+    }
+}
+
+impl Device {
+    /// ⛔⛔ **THIS DEVICE AS IT IS ALLOWED TO LEAVE THE MACHINE** — TASK-106B.
+    ///
+    /// ⛔⛔ **[`Self::state`] DOES NOT CROSS A ROOM**, and this is the same rule
+    /// samples get, applied to the one other place somebody else's bytes live.
+    /// ▶ Found by review: `Value::shared` swept `Chain` and `Track` into the
+    /// catch-all arm with `Bool` and `Int`, and `Project::shared` never looked at
+    /// a track's chain at all — so the mechanism built to force a decision gave
+    /// the default to the one variant that most needed one.
+    ///
+    /// ⚠ **Why an opaque blob is exactly the thing to refuse.** This field's own
+    /// documentation calls it *"a length-prefixed blob written by somebody else's
+    /// code"*, *"routinely megabytes"*. Wavelyne has never inspected it and cannot:
+    /// a hosted sampler's state routinely carries **absolute paths to samples**,
+    /// and some vendors embed the samples themselves. Sending it would move
+    /// exactly what TASK-106B exists to keep still, through a door marked
+    /// *"plugin settings"*.
+    ///
+    /// ⚠ **The cost is real and is the owner's to reverse.** A collaborator's
+    /// hosted plugin arrives identified but at its defaults, so plugin *settings*
+    /// are not shared even though stock-device settings are ([`Self::params`] is
+    /// a handful of numbers this build wrote and can account for). If the owner
+    /// decides vendor state should travel, this method is the one place to change.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            state: Vec::new(),
+            ..self.clone()
+        }
+    }
+}
+
+impl DeviceChain {
+    /// ⛔ Every device in this chain, as they are allowed to leave the machine.
+    #[must_use]
+    pub fn shared(&self) -> Self {
+        Self {
+            devices: self.devices.iter().map(Device::shared).collect(),
+        }
+    }
+}
+
+/// ⛔ **The most devices one chain may hold.**
+///
+/// ⛔ **A bound against untrusted input, NOT a product limit** — the same
+/// distinction `wavelyne_audio::graph::MAX_NODES` draws at length. A `.wavelyne` file
+/// is untrusted (§ 2.7), and every device in a chain is a node in the render
+/// plan and, for a hosted one, a process. A file claiming ten thousand devices
+/// on a track is a scan of ten thousand plugin loads.
+///
+/// ⚠ Sixty-four is more than any real strip: Ableton's own racks are nested
+/// rather than long, and a producer with more than a handful on one track is
+/// looking at a rack they cannot read.
+pub const MAX_CHAIN_LENGTH: usize = 64;
+
+impl DeviceChain {
+    /// Whether the chain reads `Note* Instrument? Audio*` **and is a length
+    /// this host will build**.
+    ///
+    /// ⛔ The one rule in § 2.4a, checked in exactly one place. `apply` refuses
+    /// any operation that would leave a chain failing this, so an invalid chain
+    /// cannot reach the scheduler — or the file.
+    ///
+    /// ⛔ **The length is checked HERE rather than only where a device is
+    /// added**, because a chain also arrives by being *read*: `chain::inserted`
+    /// guarded the gesture and nothing guarded the file.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        if self.devices.len() > MAX_CHAIN_LENGTH {
+            return false;
+        }
+        let mut seen_instrument = false;
+        let mut seen_audio = false;
+        for device in &self.devices {
+            match device.domain {
+                Domain::Note => {
+                    if seen_instrument || seen_audio {
+                        return false;
+                    }
+                }
+                Domain::Instrument => {
+                    if seen_instrument || seen_audio {
+                        return false;
+                    }
+                    seen_instrument = true;
+                }
+                Domain::Audio => seen_audio = true,
+            }
+        }
+        true
+    }
+
+    /// The sum of every enabled device's latency.
+    #[must_use]
+    pub fn latency_samples(&self) -> u64 {
+        self.devices
+            .iter()
+            .filter(|device| device.enabled)
+            .map(|device| u64::from(device.latency_samples))
+            .sum()
+    }
+}
+
+/// Where a track takes its input from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct InputRouting {
+    /// Which device input, when one is chosen.
+    pub device_input: Option<u16>,
+    /// Which MIDI channel to accept, or all of them.
+    pub midi_channel: Option<u8>,
+    /// ⛔⛔ **TAKE THIS TRACK'S NOTES FROM ANOTHER TRACK'S PLUGIN OUTPUT** —
+    /// TASK-088C. Live spells it **"MIDI From → track → Plug-in Output"**.
+    ///
+    /// ▶ **The field Live has and this model did not.** A plugin that generates
+    /// notes — an arpeggiator, a chord device, Freally MIDI Master — writes them
+    /// to its event output port during `process`, and every commercial DAW lets
+    /// a producer point another track at that stream. Wavelyne drained those notes
+    /// from the plugin, encoded them, sent them across the pipe and decoded
+    /// them, and then **had nowhere to put them**: a four-stage pipeline with no
+    /// consumer.
+    ///
+    /// ⚠ **A whole track, not a device.** Live routes from the track's plugin
+    /// output rather than from one plugin in the chain, and so does this: what
+    /// arrives is what leaves that track's note chain and instrument together,
+    /// which is what a producer means by "that track's output".
+    ///
+    /// ⛔ **A cycle is refused**, by the same topological sort that refuses an
+    /// audio routing cycle — see `wavelyne_audio::mixer::Mixer::to_graph`. Two
+    /// tracks each taking the other's notes has no order to render in.
+    ///
+    /// ⚠ **Additive, not exclusive.** The track still plays its own clips. A
+    /// producer layering an arpeggio over a written part is the ordinary case,
+    /// and making this replace the clips would be a routing choice silently
+    /// muting a part.
+    pub notes_from: Option<TrackId>,
+}
+
+/// Where a track sends its output.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct OutputRouting {
+    /// The bus it feeds. `None` means the master.
+    pub to_track: Option<TrackId>,
+}
+
+/// One send from a track to a bus.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Send {
+    /// Where it goes.
+    pub to_track: TrackId,
+    /// How much, in decibels.
+    pub gain_db: f32,
+    /// Whether it is taken before the fader.
+    pub pre_fader: bool,
+}
+
+/// A track.
+///
+/// ⚠ **No `clips` field**, and that is deliberate — clips live in one flat map
+/// on [`crate::Project`]. See [`crate::Project::clips`] for the reason.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Track {
+    /// Its identity.
+    pub id: TrackId,
+    /// What it carries.
+    pub kind: TrackKind,
+    /// What the producer calls it.
+    pub name: String,
+    /// Its colour, as `0x00RRGGBB`.
+    pub color: u32,
+    /// How tall it draws, in pixels.
+    pub height: u32,
+    /// The group it is folded into, if any.
+    pub parent_id: Option<TrackId>,
+    /// Its devices, in render order.
+    pub chain: DeviceChain,
+    /// ⛔⛔ **THE GROUPS OVER THAT CHAIN** — TASK-102.
+    ///
+    /// ⚠ **Beside the chain rather than inside it**, because `DeviceChain` is
+    /// `#[serde(transparent)]` over its `Vec` and a second field there would
+    /// change the shape of every `.wavelyne` ever written. ⚠ `serde(default)`, so
+    /// an older build opens a project with groups in it and a newer build opens
+    /// one without.
+    #[serde(default)]
+    pub device_groups: Vec<DeviceGroup>,
+    /// Where it takes input from.
+    pub input: InputRouting,
+    /// Where it sends output.
+    pub output: OutputRouting,
+    /// Its sends.
+    pub sends: Vec<Send>,
+    /// Fader position, in decibels.
+    pub gain_db: f32,
+    /// Pan, −1.0 hard left to 1.0 hard right.
+    pub pan: f32,
+    /// Whether it is muted.
+    pub muted: bool,
+    /// Whether it is soloed.
+    pub soloed: bool,
+    /// Whether it is armed for recording.
+    pub armed: bool,
+    /// Whether its input is monitored.
+    ///
+    /// ⛔ **False by default, and it stays that way.** A microphone in front of
+    /// the monitors feeds back the moment an input is selected — the Phase 2
+    /// gate names this exactly.
+    pub monitor: bool,
+    /// Whether it has been rendered to audio to save CPU.
+    pub frozen: bool,
+    /// ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
+    ///
+    /// ⛔ **It is a property of the TRACK, not of a pattern.** A choke group
+    /// says "the open hat silences the closed hat", which is a fact about the
+    /// KIT — and two patterns on one track that disagreed about the kit would
+    /// be two answers to the same question. It is also how a producer thinks:
+    /// *this is my drum track*.
+    ///
+    /// ⚠ It decides which editor a clip on this track opens — see
+    /// `components/editors/routing.ts`. Until Phase 7's instruments land it is
+    /// the only thing that says a track is a kit; when a drum instrument exists,
+    /// this is what it will set.
+    ///
+    /// ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+    #[serde(default)]
+    pub drum_kit: bool,
+    /// ⛔ **The kit's lanes**, by pitch — TASK-057.
+    ///
+    /// ⚠ **Only the lanes a producer has TOUCHED.** A kit is 128 possible
+    /// pitches and a drum grid draws the ones with notes in them; storing 128
+    /// rows of defaults in every project would be 128 rows nobody reads. A
+    /// pitch with no entry here is an unnamed, unmuted, unchoked lane.
+    ///
+    /// ⚠ In pitch order, and one entry per pitch — checked on apply.
+    #[serde(default)]
+    pub drum_lanes: Vec<DrumLane>,
+    /// ⛔ **Its automation** — TASK-058, FR-021.
+    ///
+    /// ⚠ **In target order, one lane per parameter.** Two lanes for one
+    /// parameter would be two answers to where the fader is, and whichever a
+    /// reader found first would win. Checked on apply.
+    ///
+    /// ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+    #[serde(default)]
+    pub automation: Vec<crate::automation::AutomationLane>,
+    /// ⛔ **How this track follows its automation while a control is touched.**
+    ///
+    /// ⚠ A track setting rather than a global one, because a producer writes
+    /// one part at a time — and a global mode would arm every track at once.
+    #[serde(default)]
+    pub automation_mode: crate::automation::AutomationMode,
+    /// ⛔ **The comp** — which take lane plays over which span — TASK-059.
+    ///
+    /// ⛔ **A list of CHOICES, not a copy.** See `crate::takes`. ⚠ Sorted,
+    /// non-overlapping and never empty-spanned; checked on apply, and
+    /// `takes::swipe` is the only thing that should ever build one.
+    #[serde(default)]
+    pub comp: Vec<crate::takes::CompRegion>,
+    /// ⛔ How long a crossfade sits at each comp seam, in ticks.
+    ///
+    /// ⚠ Not zero by default: a hard cut between two takes of one line
+    /// clicks. See `takes::DEFAULT_COMP_CROSSFADE`.
+    #[serde(default = "default_comp_crossfade")]
+    #[ts(type = "number")]
+    pub comp_crossfade_ticks: u64,
+}
+
+/// ⚠ A named function because `serde(default = ...)` takes a path, and the
+/// value has to be the one `takes` publishes rather than a second copy of it.
+fn default_comp_crossfade() -> u64 {
+    crate::takes::DEFAULT_COMP_CROSSFADE
+}
+
+/// ⛔ **One voice of a drum kit** — TASK-057, FR-021.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DrumLane {
+    /// Which MIDI pitch this voice is.
+    pub pitch: u8,
+    /// What the producer calls it. ⚠ Empty means "use the pitch's name".
+    pub name: String,
+    /// ⛔ **Silenced.** ⚠ A lane mute, not a track mute — the rest of the kit
+    /// still plays, which is the whole point of muting one voice.
+    pub muted: bool,
+    /// ⛔ **Which choke group it belongs to**, or `None`.
+    ///
+    /// ⛔ **A voice in a group silences every other voice in that group.** It is
+    /// what makes a closed hat cut off an open one, and it is the one thing a
+    /// drum kit needs that a piano roll has no idea about. ⚠ Groups are
+    /// numbered rather than named: the number is a producer's own label and
+    /// there is nothing for a name to say that "1" does not.
+    pub choke_group: Option<u8>,
+}
+
+impl Track {
+    /// A new track of the given kind, with Wavelyne's defaults.
+    #[must_use]
+    pub fn new(kind: TrackKind, name: impl Into<String>) -> Self {
+        Self {
+            id: TrackId::new(),
+            kind,
+            name: name.into(),
+            color: DEFAULT_TRACK_COLOR,
+            height: DEFAULT_TRACK_HEIGHT,
+            parent_id: None,
+            chain: DeviceChain::default(),
+            // ⚠ A new track has no groups, which is what every track in every
+            // project written before TASK-102 also has.
+            device_groups: Vec::new(),
+            input: InputRouting::default(),
+            output: OutputRouting::default(),
+            sends: Vec::new(),
+            gain_db: 0.0,
+            pan: 0.0,
+            muted: false,
+            soloed: false,
+            armed: false,
+            // ⛔ See the field. Never true by default.
+            monitor: false,
+            frozen: false,
+            drum_kit: false,
+            drum_lanes: Vec::new(),
+            automation: Vec::new(),
+            automation_mode: crate::automation::AutomationMode::Read,
+            comp: Vec::new(),
+            comp_crossfade_ticks: crate::takes::DEFAULT_COMP_CROSSFADE,
+        }
+    }
+}
+
+/// The colour a track opens at.
+pub const DEFAULT_TRACK_COLOR: u32 = 0x0055_8899;
+/// How tall a track opens, in pixels.
+pub const DEFAULT_TRACK_HEIGHT: u32 = 96;
+
+/// ⛔ **What a drum kit actually sounds** — TASK-057, FR-021.
+///
+/// ⛔ **ONE function, used by the editor and by whatever plays it.** A grid that
+/// drew a lane as silent while the engine played it would be the defect Build
+/// Philosophy § 5 is written against, and the only way to stop that is for both
+/// to ask the same question here.
+///
+/// ⚠ A pitch with no lane is an ordinary voice: unnamed, unmuted, unchoked.
+#[must_use]
+pub fn kit_plays(lanes: &[DrumLane], pitch: u8) -> bool {
+    !lanes.iter().any(|lane| lane.pitch == pitch && lane.muted)
+}
+
+/// The lane for one pitch, if the kit has named it.
+#[must_use]
+pub fn lane_for(lanes: &[DrumLane], pitch: u8) -> Option<&DrumLane> {
+    lanes.iter().find(|lane| lane.pitch == pitch)
+}
+
+/// ⛔ **Which notes a choke group silences** — TASK-057, FR-021.
+///
+/// ⛔ **A voice in a group cuts every OTHER voice in that group that is still
+/// sounding.** That is what makes a closed hat stop an open one, and it is the
+/// one thing a drum kit needs that a piano roll has no idea about.
+///
+/// Takes notes in time order and answers each one's end tick, shortened to the
+/// next note in the same choke group. ⚠ A note is never LENGTHENED — a choke
+/// can only cut something short.
+///
+/// ⚠ The answer is (id, end tick) rather than mutated notes, because a choke
+/// is not an edit: it is how the kit sounds, and rewriting the notes would put
+/// the kit's behaviour into the producer's music where undo could take it back.
+#[must_use]
+pub fn choked_ends(
+    lanes: &[DrumLane],
+    notes: &[crate::source::Note],
+) -> Vec<(crate::id::NoteId, u64)> {
+    let mut order: Vec<usize> = (0..notes.len()).collect();
+    order.sort_by_key(|at| notes[*at].start_tick);
+
+    let mut out = Vec::with_capacity(notes.len());
+    for (place, at) in order.iter().enumerate() {
+        let note = &notes[*at];
+        let mut end = note.start_tick.saturating_add(note.length_ticks);
+        let Some(group) = lane_for(lanes, note.pitch).and_then(|lane| lane.choke_group) else {
+            out.push((note.id, end));
+            continue;
+        };
+        // ⚠ Only notes that start LATER can choke this one, and only the
+        // first of them matters — anything after it is past the cut already.
+        for later in &order[place + 1..] {
+            let other = &notes[*later];
+            if other.start_tick <= note.start_tick {
+                continue;
+            }
+            if lane_for(lanes, other.pitch).and_then(|lane| lane.choke_group) != Some(group) {
+                continue;
+            }
+            end = end.min(other.start_tick);
+            break;
+        }
+        out.push((note.id, end));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+
+    use super::PluginIdentity;
+
+    /// ⛔⛔ **THE TWO THE OWNER NAMED, AND THE ONE THAT MUST SURVIVE.**
+    #[test]
+    fn a_name_that_repeats_itself_is_collapsed() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Soundlab 8BIT/1 - Soundlab 8BIT"),
+            "Soundlab 8BIT"
+        );
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Freally MIDI Master/1 - Freally MIDI Master"),
+            "Freally MIDI Master"
+        );
+    }
+
+    /// ⛔ **A slash is not the rule; the repeat is.** A plugin whose real name
+    /// contains a slash keeps every character of it — which is the whole reason
+    /// this is not `split_once('/').0`.
+    #[test]
+    fn a_slash_in_a_real_name_is_left_alone() {
+        for name in [
+            "Filter/Delay",
+            "Mid/Side Compressor",
+            "A/B - Something Else",
+            // ⛔⛔ **THE THREE THE FIRST DRAFT GOT WRONG**, all found by review
+            // rather than by this test — which had picked exactly the inputs
+            // that dodge the defect. A prefix is not a repeat.
+            "Bass/Bassline",
+            "Comp/Compressor",
+            "Filter/FilterBank",
+        ] {
+            assert_eq!(PluginIdentity::collapse_repeat(name), name, "{name}");
+        }
+    }
+
+    /// ⛔⛔ **A NAME THAT CONTAINS A SLASH *AND* REPEATS ITSELF.**
+    ///
+    /// ▶ The owner's constraint was *"some VST's might have a `/` in their
+    /// name"*, and this is where the two rules meet: the head has to be taken
+    /// from the **rightmost** slash, or `Mid/Side EQ/1 - Mid/Side EQ` collapses
+    /// to `Mid`.
+    #[test]
+    fn a_slashed_name_that_repeats_keeps_all_of_itself() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Mid/Side EQ/1 - Mid/Side EQ"),
+            "Mid/Side EQ"
+        );
+        assert_eq!(PluginIdentity::collapse_repeat("A/B/1 - A/B"), "A/B");
+    }
+
+    /// ⚠ An ordinary name passes through untouched.
+    #[test]
+    fn an_ordinary_name_is_untouched() {
+        assert_eq!(
+            PluginIdentity::collapse_repeat("Soundlab CL-2A"),
+            "Soundlab CL-2A"
+        );
+        assert_eq!(PluginIdentity::collapse_repeat(""), "");
+    }
+
+    /// ⛔ **And the identity answers with the collapsed one**, which is what
+    /// every list, card and window caption actually reads.
+    #[test]
+    fn the_identity_shows_the_collapsed_name() {
+        let identity = PluginIdentity {
+            uid: "com.soundlab.8bit".to_owned(),
+            name: "Soundlab 8BIT/1 - Soundlab 8BIT".to_owned(),
+            vendor: "Soundlab".to_owned(),
+            version: "1".to_owned(),
+        };
+        assert_eq!(identity.display_name(), "Soundlab 8BIT");
+        assert_eq!(
+            identity.name, "Soundlab 8BIT/1 - Soundlab 8BIT",
+            "the stored name is what the plugin calls itself and is untouched"
+        );
+    }
+    use super::*;
+
+    fn device(domain: Domain) -> Device {
+        Device {
+            id: DeviceId::new(),
+            kind: DeviceKind::Stock {
+                type_id: "eq".to_owned(),
+            },
+            domain,
+            enabled: true,
+            state: Vec::new(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            group: None,
+            preset_name: None,
+            latency_samples: 0,
+        }
+    }
+
+    fn chain(domains: &[Domain]) -> DeviceChain {
+        DeviceChain {
+            devices: domains.iter().copied().map(device).collect(),
+        }
+    }
+
+    #[test]
+    fn a_chain_longer_than_this_host_will_build_is_not_valid() {
+        // ⛔ **§ 2.7: a `.wavelyne` file is untrusted, and a chain arrives by
+        // being READ as well as by being edited.** `chain::inserted` guarded
+        // the gesture; nothing guarded the file, so a project claiming ten
+        // thousand devices on a track was ten thousand nodes in the render plan
+        // and — for hosted ones — ten thousand processes.
+        let device = |domain| Device {
+            id: crate::id::DeviceId::new(),
+            kind: DeviceKind::Stock {
+                type_id: "wavelyne.gain".to_owned(),
+            },
+            domain,
+            enabled: true,
+            state: Vec::new(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            group: None,
+            preset_name: None,
+            latency_samples: 0,
+        };
+        let mut chain = DeviceChain::default();
+        for _ in 0..MAX_CHAIN_LENGTH {
+            chain.devices.push(device(Domain::Audio));
+        }
+        assert!(chain.is_valid(), "the limit itself is allowed");
+
+        chain.devices.push(device(Domain::Audio));
+        assert!(
+            !chain.is_valid(),
+            "one past it is refused — and `Project::apply` is what acts on that"
+        );
+    }
+
+    #[test]
+    fn an_empty_chain_is_valid() {
+        // ⚠ An audio track simply has no instrument and no note devices, so it
+        // needs no separate model — § 2.4a.
+        assert!(chain(&[]).is_valid());
+    }
+
+    #[test]
+    fn note_then_instrument_then_audio_is_the_valid_shape() {
+        assert!(chain(&[
+            Domain::Note,
+            Domain::Note,
+            Domain::Instrument,
+            Domain::Audio,
+            Domain::Audio
+        ])
+        .is_valid());
+    }
+
+    #[test]
+    fn an_arpeggiator_after_a_reverb_is_not_representable() {
+        // ⛔ The sentence § 2.4a uses, as a test.
+        assert!(!chain(&[Domain::Audio, Domain::Note]).is_valid());
+    }
+
+    #[test]
+    fn a_note_device_after_the_instrument_is_refused() {
+        assert!(!chain(&[Domain::Instrument, Domain::Note]).is_valid());
+    }
+
+    #[test]
+    fn two_instruments_in_one_chain_are_refused() {
+        // ⚠ `Note* Instrument? Audio*` — at most one.
+        assert!(!chain(&[Domain::Instrument, Domain::Instrument]).is_valid());
+    }
+
+    #[test]
+    fn a_chain_of_audio_alone_is_valid() {
+        assert!(chain(&[Domain::Audio, Domain::Audio]).is_valid());
+    }
+
+    #[test]
+    fn latency_counts_only_the_devices_that_are_switched_on() {
+        // ⛔ A readout that can lie will. A bypassed plugin contributes no
+        // latency, and compensating for it would push the whole track late.
+        let mut c = chain(&[Domain::Audio, Domain::Audio]);
+        c.devices[0].latency_samples = 512;
+        c.devices[1].latency_samples = 128;
+        assert_eq!(c.latency_samples(), 640);
+        c.devices[0].enabled = false;
+        assert_eq!(c.latency_samples(), 128);
+    }
+
+    #[test]
+    fn a_new_track_never_monitors_its_input() {
+        // ⛔ Feedback the moment an input is selected. This default is the only
+        // thing preventing it.
+        assert!(!Track::new(TrackKind::Audio, "Vocal").monitor);
+    }
+}

@@ -6,7 +6,7 @@ import type { PluginIdentity } from "./PluginIdentity";
 /**
  * What a device is, before it is loaded.
  *
- * ⚠ Separate from [`ronin_project::track::PluginIdentity`], which is what the
+ * ⚠ Separate from [`wavelyne_project::track::PluginIdentity`], which is what the
  * **file** stores. This is what the *scan* found: everything the identity has,
  * plus the things that are true of this machine right now and must never be
  * written into a project — where the file is, and what it can do.
@@ -23,7 +23,7 @@ format: PluginFormat,
 /**
  * Where it is on **this** machine.
  *
- * ⛔ **Never written into a `.ronin` file.** A path is a fact about one
+ * ⛔ **Never written into a `.wavelyne` file.** A path is a fact about one
  * computer; a project that carries one opens with a broken device on every
  * other machine, and the same mistake was already paid for once with
  * `AudioSource.path` at Phase Gate 4.

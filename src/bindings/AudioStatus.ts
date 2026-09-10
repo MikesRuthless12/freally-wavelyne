@@ -4,7 +4,7 @@
  * What the audio engine is actually doing.
  *
  * ⛔ **Every field is what happened, not what was asked for.** Build Philosophy
- * §5, and it is why `ronin_audio::engine::Controls` publishes rather than
+ * §5, and it is why `wavelyne_audio::engine::Controls` publishes rather than
  * echoes: a UI drawing the position it requested would be a playhead that
  * predicts, which § 5 forbids by name.
  *

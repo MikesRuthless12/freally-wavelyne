@@ -19,7 +19,7 @@
 //!
 //! ⛔ **So the ordering is asserted over the source itself.** `main.rs` is a
 //! binary and an integration test cannot call into it, and the commands need a
-//! live audio device besides. The same technique `ronin-project`'s
+//! live audio device besides. The same technique `wavelyne-project`'s
 //! `every_mutation_is_an_op` uses for a rule no signature can express: read the
 //! code and check the claim.
 //!
@@ -46,15 +46,15 @@ use std::path::Path;
 // documented way to say "linked, deliberately not used here". ⛔ They are not an
 // `#[allow]`: keeping the lint on means a dependency that becomes genuinely
 // unused by the binary is still a build failure.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;

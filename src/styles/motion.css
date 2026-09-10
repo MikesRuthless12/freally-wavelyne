@@ -26,7 +26,7 @@
  *
  * There is deliberately **no reduced-motion variant of the wipe** in this file.
  * The component does not mount the wipe layer at all under the setting and uses
- * `.ronin-fade-*` instead. Shortening the duration would still move a blade
+ * `.wavelyne-fade-*` instead. Shortening the duration would still move a blade
  * across the screen, just briefly, which is the thing the setting exists to
  * prevent.
  */
@@ -55,7 +55,7 @@
  * blank window. It was found by *looking at a screenshot*. `motion.cut.test.tsx`
  * now pins both ends, and `settings.spec.ts` compares real pixels.
  */
-@keyframes ronin-cut-in {
+@keyframes wavelyne-cut-in {
   from {
     -webkit-mask-position: 0% 0%;
     mask-position: 0% 0%;
@@ -67,7 +67,7 @@
   }
 }
 
-@keyframes ronin-cut-out {
+@keyframes wavelyne-cut-out {
   from {
     -webkit-mask-position: 100% 100%;
     mask-position: 100% 100%;
@@ -80,9 +80,9 @@
 }
 
 /*
- * ⛔ **The mask is carried by the DIRECTION, not by the class.** A `.ronin-cut`
+ * ⛔ **The mask is carried by the DIRECTION, not by the class.** A `.wavelyne-cut`
  * with no `data-cut` is not cutting, and it must not be masked — the gradient's
- * resting position is its transparent third, so an unanimated `.ronin-cut` is
+ * resting position is its transparent third, so an unanimated `.wavelyne-cut` is
  * not "unmasked", it is **invisible**. That is exactly the bug that shipped for
  * a whole task: every modal and the splash faded to nothing while staying
  * clickable, because a mask does not affect hit-testing.
@@ -92,8 +92,8 @@
  * only — which the splash does, being the first thing on the screen with nothing
  * behind it to be revealed from.
  */
-.ronin-cut[data-cut='in'],
-.ronin-cut[data-cut='out'] {
+.wavelyne-cut[data-cut='in'],
+.wavelyne-cut[data-cut='out'] {
   -webkit-mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
   mask-image: linear-gradient(var(--cut-angle), transparent 49.5%, rgb(0 0 0 / 100%) 50.5%);
   -webkit-mask-size: 300% 300%;
@@ -102,12 +102,12 @@
   mask-repeat: no-repeat;
 }
 
-.ronin-cut[data-cut='in'] {
-  animation: ronin-cut-in var(--duration-cut) var(--ease-blade) both;
+.wavelyne-cut[data-cut='in'] {
+  animation: wavelyne-cut-in var(--duration-cut) var(--ease-blade) both;
 }
 
-.ronin-cut[data-cut='out'] {
-  animation: ronin-cut-out var(--duration-cut) var(--ease-blade) both;
+.wavelyne-cut[data-cut='out'] {
+  animation: wavelyne-cut-out var(--duration-cut) var(--ease-blade) both;
 }
 
 /* ⛔⛔ **A PANEL CUTS FASTER THAN A MOMENT** — owner, 2026-09-06: *"the mixer
@@ -116,15 +116,15 @@
 
    ⚠ **`data-panel-cut`, set by `Region`**, so it is the region that opts in
    rather than a selector here having to know which classes are panels. */
-.ronin-cut[data-panel-cut='true'][data-cut='in'] {
+.wavelyne-cut[data-panel-cut='true'][data-cut='in'] {
   animation-duration: var(--duration-panel);
 }
 
-.ronin-cut[data-panel-cut='true'][data-cut='out'] {
+.wavelyne-cut[data-panel-cut='true'][data-cut='out'] {
   animation-duration: var(--duration-panel);
 }
 
-.ronin-fade[data-panel-cut='true'] {
+.wavelyne-fade[data-panel-cut='true'] {
   animation-duration: var(--duration-panel);
 }
 
@@ -135,7 +135,7 @@
  * full-screen overlay that eats clicks for 260 ms is a modal that cannot be
  * dismissed by the first person who tries.
  * ───────────────────────────────────────────────────────────────────────── */
-@keyframes ronin-blade-sweep {
+@keyframes wavelyne-blade-sweep {
   from {
     transform: translate(-60%, -60%) rotate(var(--cut-tilt));
   }
@@ -145,7 +145,7 @@
   }
 }
 
-.ronin-blade {
+.wavelyne-blade {
   position: absolute;
   inset: -50%;
   z-index: 2;
@@ -157,7 +157,7 @@
     transparent 50.8%
   );
   opacity: 0.9;
-  animation: ronin-blade-sweep var(--duration-cut) var(--ease-blade) both;
+  animation: wavelyne-blade-sweep var(--duration-cut) var(--ease-blade) both;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -167,7 +167,7 @@
  * makes the swap look like the cut *caused* it rather than like a flash that
  * happened to coincide with one.
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-sweep {
+.wavelyne-sweep {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -178,7 +178,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
  * The reduced-motion path — a cross-fade, and no blade anywhere.
  * ───────────────────────────────────────────────────────────────────────── */
-@keyframes ronin-fade-in {
+@keyframes wavelyne-fade-in {
   from {
     opacity: 0;
   }
@@ -188,7 +188,7 @@
   }
 }
 
-@keyframes ronin-fade-out {
+@keyframes wavelyne-fade-out {
   from {
     opacity: 1;
   }
@@ -198,10 +198,10 @@
   }
 }
 
-.ronin-fade[data-cut='in'] {
-  animation: ronin-fade-in var(--duration-fast) var(--ease-standard) both;
+.wavelyne-fade[data-cut='in'] {
+  animation: wavelyne-fade-in var(--duration-fast) var(--ease-standard) both;
 }
 
-.ronin-fade[data-cut='out'] {
-  animation: ronin-fade-out var(--duration-fast) var(--ease-standard) both;
+.wavelyne-fade[data-cut='out'] {
+  animation: wavelyne-fade-out var(--duration-fast) var(--ease-standard) both;
 }

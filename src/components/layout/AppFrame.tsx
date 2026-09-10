@@ -117,11 +117,11 @@ export function AppFrame() {
     // the one region a screen-reader user jumps to. It also gives the locale
     // sweep something to measure that contains translated prose and no control
     // whose label depends on the theme.
-    <main ref={frame} style={sizes} data-testid="app-frame" className="ronin-frame">
-      <div className="ronin-frame-body">
+    <main ref={frame} style={sizes} data-testid="app-frame" className="wavelyne-frame">
+      <div className="wavelyne-frame-body">
         {leftColumn && (
           <>
-            <div className="ronin-column">
+            <div className="wavelyne-column">
               {shown.explorer && (
                 <Region
                   glyph="fileExplorer"
@@ -148,7 +148,7 @@ export function AppFrame() {
           </>
         )}
 
-        <div className="ronin-centre">
+        <div className="wavelyne-centre">
           {/* ⛔ **The transport moved here in Phase 4**, as `AppFrame` said it
               would when it lived above the mixer rack. It belongs to the
               application rather than to any one panel, and it sits over the

@@ -3,12 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Freally Ronin</title>
+    <title>Freally Wavelyne</title>
     <!--
-      ⛔ No font link, no CDN, no analytics tag, no favicon fetched from
-      anywhere. § F-24: the UI uses the operating system's own font stack, which
-      is why there is nothing to load here. `fonts.test.ts` asserts it.
+      ⛔ No font link, no CDN, no analytics tag. § F-24: the UI uses the
+      operating system's own font stack, which is why there is nothing to load
+      here. `fonts.test.ts` asserts it.
+
+      ⚠ **The icons below are OURS and are served from our own origin** — they
+      are not a fetch from anywhere. ▶ The desktop build never asks for them
+      (Tauri uses the window icon from `src-tauri/icons/`); they exist for a
+      browser tab and for the docs site, and `scripts/make-web-icons.mjs`
+      generates every one of them from the same source artwork the desktop icons
+      come from, so the tab and the taskbar cannot drift apart.
     -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div id="root"></div>

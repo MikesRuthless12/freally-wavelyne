@@ -21,8 +21,8 @@ if [[ ! -f .runner ]]; then
   ./config.sh \
     --url "$RUNNER_URL" \
     --token "$RUNNER_TOKEN" \
-    --name "${RUNNER_NAME:-ronin-linux}" \
-    --labels "${RUNNER_LABELS:-ronin}" \
+    --name "${RUNNER_NAME:-wavelyne-linux}" \
+    --labels "${RUNNER_LABELS:-wavelyne}" \
     --work _work \
     --unattended \
     --replace

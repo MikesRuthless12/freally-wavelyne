@@ -3,7 +3,7 @@
  *
  * ⛔ **Glyphs, the way FL Studio's toolbar has glyphs**: a row of small
  * pictograms you learn once and then hit without reading. Drawn in-house and
- * unique to Ronin. No emoji, no icon font, no raster, and ⛔ **no lucide icon**
+ * unique to Wavelyne. No emoji, no icon font, no raster, and ⛔ **no lucide icon**
  * — lucide is fine elsewhere, this row is the app's signature.
  *
  * ## ⚠ Why this is data and not JSX
@@ -258,11 +258,11 @@ export const GLYPHS = {
    * A gear — six flat-topped teeth around a hub.
    *
    * ⚠ **Owner instruction, 2026-08-24, and it overrides § F-34's table**,
-   * which called for the Ronin's crossguard seen end-on. § F-34 has been
+   * which called for the Wavelyne's crossguard seen end-on. § F-34 has been
    * amended to match rather than left to disagree with the code. The reasoning
    * behind the change is the one that beats brand distinctiveness on a toolbar:
    * a gear is the shape a hand goes to for settings without reading anything,
-   * and a tsuba is not — however much more the tsuba belongs to Ronin.
+   * and a tsuba is not — however much more the tsuba belongs to Wavelyne.
    *
    * ⚠ **Six teeth, not eight.** At 16 px an eight-tooth gear's teeth are about
    * a pixel and a half wide and thin away to a plain disc, which is the shape

@@ -16,7 +16,7 @@
  *    in the editor — and if the editor is in another window, that is the window
  *    it has to open in.
  *
- * ⛔ **NEITHER BELONGS IN THE `.ronin`.** A selection is not a property of the
+ * ⛔ **NEITHER BELONGS IN THE `.wavelyne`.** A selection is not a property of the
  * song: saving it would make opening a project on another machine change what
  * that machine is looking at.
  *

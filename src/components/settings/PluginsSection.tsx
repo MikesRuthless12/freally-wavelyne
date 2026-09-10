@@ -18,7 +18,7 @@
  *
  * ⛔ **Browse opens the operating system's own folder picker** — and it costs no
  * capability. The roadmap expected this to be *"the first permission this
- * application grants"*; it is not, because Ronin calls `DialogExt` from inside a
+ * application grants"*; it is not, because Wavelyne calls `DialogExt` from inside a
  * Rust command rather than using the plugin's JavaScript bridge. Same native
  * picker, nothing new exposed to the webview. See `plugins_add_folder`.
  */
@@ -46,7 +46,7 @@ export function PluginsSection() {
 
   if (!loaded) {
     return (
-      <p className="ronin-region-empty" data-testid="plugin-paths-empty">
+      <p className="wavelyne-region-empty" data-testid="plugin-paths-empty">
         {t('plugins.noEngine')}
       </p>
     );
@@ -58,20 +58,20 @@ export function PluginsSection() {
 
   return (
     <section
-      className="ronin-settings-section"
+      className="wavelyne-settings-section"
       data-testid="plugin-paths"
       aria-label={t('plugins.paths')}
     >
       <h3>{t('plugins.paths')}</h3>
-      <p className="ronin-settings-help">{t('plugins.pathsHelp')}</p>
+      <p className="wavelyne-settings-help">{t('plugins.pathsHelp')}</p>
 
       {problem !== undefined ? (
-        <p className="ronin-settings-problem" role="alert" data-testid="plugin-paths-problem">
+        <p className="wavelyne-settings-problem" role="alert" data-testid="plugin-paths-problem">
           {problem}
         </p>
       ) : null}
 
-      <ul className="ronin-plugin-paths">
+      <ul className="wavelyne-plugin-paths">
         {folders.map((folder) => (
           <li
             key={folder.path}
@@ -92,10 +92,10 @@ export function PluginsSection() {
               />
               {/* ⛔ The full path IS the label. A nickname is a second name for a
                   path and the two drift the first time a folder moves. */}
-              <span className="ronin-plugin-path">{folder.path}</span>
+              <span className="wavelyne-plugin-path">{folder.path}</span>
             </label>
             {folder.missing ? (
-              <span className="ronin-plugin-path-missing">{t('plugins.folderMissing')}</span>
+              <span className="wavelyne-plugin-path-missing">{t('plugins.folderMissing')}</span>
             ) : null}
             {folder.source === 'user' ? (
               <button
@@ -106,7 +106,7 @@ export function PluginsSection() {
                 {t('plugins.removeFolder')}
               </button>
             ) : (
-              <span className="ronin-plugin-path-standard">{t('plugins.standardFolder')}</span>
+              <span className="wavelyne-plugin-path-standard">{t('plugins.standardFolder')}</span>
             )}
           </li>
         ))}
@@ -122,7 +122,7 @@ export function PluginsSection() {
       >
         {t('plugins.addFolder')}
       </button>
-      <p className="ronin-settings-help" data-testid="plugin-path-remaining">
+      <p className="wavelyne-settings-help" data-testid="plugin-path-remaining">
         {t('plugins.foldersRemaining', { left: remaining })}
       </p>
     </section>

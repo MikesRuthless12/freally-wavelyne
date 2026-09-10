@@ -8,7 +8,7 @@
  * producer's own machine, and the page sends it audio and gets audio back.
  *
  * ⚠ **Most of that already exists**, which is why this is a spike and not a
- * phase. `ronin-hostproc` IS that helper process; `proto.rs` IS that wire
+ * phase. `wavelyne-hostproc` IS that helper process; `proto.rs` IS that wire
  * format, audio *and* events, both directions; and `Sandbox` now splits into a
  * control half and an audio half, so something other than the desktop
  * application can drive the audio end. ▶ **What is unproven is the TRANSPORT
@@ -16,7 +16,7 @@
  *
  * # What this measures, and why it is the deciding number
  *
- * ⛔ **A browser tab cannot use a pipe.** `ronin-host` talks to `ronin-hostproc`
+ * ⛔ **A browser tab cannot use a pipe.** `wavelyne-host` talks to `wavelyne-hostproc`
  * over stdio; a page has no such thing. The only transports a tab has to
  * localhost are WebSocket, WebTransport and `fetch` — and all three sit on a TCP
  * (or QUIC) loopback socket.
@@ -32,7 +32,7 @@
  *
  * ⛔ **And this is only ONE HOP of the two.** The full path is
  * page → bridge → plugin → bridge → page, and the plugin hop is
- * `ronin-host`'s existing pipe, which the sandbox already runs one block behind
+ * `wavelyne-host`'s existing pipe, which the sandbox already runs one block behind
  * by design. ▶ **The total is this number plus one block**, and the report says
  * so rather than quietly reporting half the journey.
  *
@@ -50,7 +50,7 @@ const BUDGET_MS = (128 / 48000) * 1000;
 const ROUNDS = 2000;
 const WARMUP = 200;
 
-/** ⚠ The bridge, standing in for `ronin-hostproc`: it echoes a block back. */
+/** ⚠ The bridge, standing in for `wavelyne-hostproc`: it echoes a block back. */
 const server = createServer((socket) => {
   // ⛔ **Nagle off.** A 1 kB write held back for an ACK is 40 ms, and every
   // real-time protocol on loopback turns this off first.
@@ -125,7 +125,7 @@ const late = times.filter((ms) => ms > BUDGET_MS).length;
 console.log(`over budget     ${late} of ${ROUNDS} (${((late / ROUNDS) * 100).toFixed(2)}%)`);
 console.log('');
 console.log('⚠ ONE HOP. The full path is page → bridge → plugin → bridge → page,');
-console.log("  and the plugin hop is ronin-host's pipe, which runs one block");
+console.log("  and the plugin hop is wavelyne-host's pipe, which runs one block");
 console.log(`  behind by design — so the total is this + ${BUDGET_MS.toFixed(2)} ms.`);
 console.log('⚠ TCP, not WebSocket: framing adds bytes, not syscalls. A floor.');
 console.log('');

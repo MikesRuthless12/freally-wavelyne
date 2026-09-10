@@ -1,5 +1,5 @@
 [package]
-name = "ronin-synth"
+name = "wavelyne-synth"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -22,7 +22,7 @@ description = "The Freally Secretarium DSP core."
 # is the origin: it is the same code *already adapted to a Freally workspace* —
 # rustfmt'd to the shared config and carrying the scoped `#![allow]` block that
 # lets 32k lines of imported DSP pass `clippy -D warnings` without giving our
-# own code any slack. Ronin runs the same gate, so that work is already done.
+# own code any slack. Wavelyne runs the same gate, so that work is already done.
 #
 # ⛔ **Freally Secretarium stays the upstream.** A DSP fix goes to `havoc_dsp`
 # and flows to all three products. NEVER patch a copy: every factory sound is a

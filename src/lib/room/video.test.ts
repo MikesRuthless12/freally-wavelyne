@@ -95,7 +95,7 @@ afterEach(() => {
 
 describe('pinning VP8', () => {
   it('⛔⛔ moves VP8 to the FRONT and keeps the rest', () => {
-    // ▶ **The only enforceable form of the patent rule** — Ronin cannot decline
+    // ▶ **The only enforceable form of the patent rule** — Wavelyne cannot decline
     // to link H.264 because it is in the OS webview.
     //
     // ⚠ **A preference, not a lone entry.** A list with only VP8 in it means a

@@ -78,7 +78,7 @@ muted: boolean,
  * ⚠ **In ticks from the start of the CLIP**, not the source and not the
  * timeline — so it moves with the clip and survives a trim from the left.
  *
- * ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+ * ⚠ Empty means unity everywhere. `serde(default)` so an older `.wavelyne`
  * opens.
  */
 gainPoints: Array<GainPoint>, 
@@ -97,7 +97,7 @@ gainPoints: Array<GainPoint>,
  * placement's level — and because [`ClipContent`] is `Eq`, which a float
  * would take away from it.
  *
- * ⚠ Zero is "no removal", which is what an older `.ronin` defaults to —
+ * ⚠ Zero is "no removal", which is what an older `.wavelyne` defaults to —
  * so a file written before this field opens and sounds as it did.
  */
 dcOffset: number, 
@@ -112,7 +112,7 @@ dcOffset: number,
  * ⚠ Zero is the ordinary case: a clip on the track's first row, which is
  * what every clip in a session that has never been comped is.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 takeLane: number, 
 /**
@@ -135,7 +135,7 @@ takeLane: number,
  * be stored, and `None` is a first-class *"this take was not cut against
  * any words"* rather than an empty string that could mean either.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 lyricSnapshot: LyricTrackId | null, 
 /**

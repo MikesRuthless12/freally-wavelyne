@@ -29,7 +29,7 @@ path: string,
  *
  * ⚠ **`0` when the platform would not say**, which makes the entry
  * conservatively **stale** rather than wrongly fresh — the same choice
- * `ronin_host::scan::CacheKey` makes, for the same reason.
+ * `wavelyne_host::scan::CacheKey` makes, for the same reason.
  */
 modified: number, 
 /**

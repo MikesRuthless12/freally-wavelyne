@@ -25,7 +25,7 @@ import { PANEL_IDS, usePreferences } from '../state/preferences';
 export const IS_APPLE: boolean =
   typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform ?? '');
 
-/** Everything in Ronin that a key can do. ⚠ Phase 1's share; it grows per phase. */
+/** Everything in Wavelyne that a key can do. ⚠ Phase 1's share; it grows per phase. */
 export type ShortcutId =
   | 'panel.explorer'
   | 'panel.editor'

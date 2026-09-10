@@ -13,7 +13,7 @@
  * is that the detached panel *is* the panel.
  *
  * ⛔ **A titlebar of its own, because the window has no decorations.** Every
- * Ronin window is borderless — see `Titlebar` — so a detached panel that drew
+ * Wavelyne window is borderless — see `Titlebar` — so a detached panel that drew
  * no bar would be a rectangle that cannot be moved and cannot be closed. This
  * is the small version: drag anywhere, and one button that puts the region back
  * where it came from.
@@ -76,7 +76,7 @@ export function PanelWindow({ region }: { region: DetachableId }) {
       <header
         data-testid="panel-titlebar"
         data-hint={t('panels.attachHint')}
-        className="ronin-drag-region ronin-panel-titlebar"
+        className="wavelyne-drag-region wavelyne-panel-titlebar"
         onMouseDown={(event) => {
           // ⛔ Left button only: starting the OS move loop on a right-click
           // swallows the system menu Windows puts there.
@@ -85,11 +85,11 @@ export function PanelWindow({ region }: { region: DetachableId }) {
           void callBackend('window_start_drag');
         }}
       >
-        <span className="ronin-panel-title">{title}</span>
+        <span className="wavelyne-panel-title">{title}</span>
         <span className="flex-1" aria-hidden="true" />
         <button
           type="button"
-          className="ronin-region-detach"
+          className="wavelyne-region-detach"
           data-testid="panel-attach"
           title={t('panels.attach')}
           aria-label={t('panels.attach')}

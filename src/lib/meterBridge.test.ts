@@ -2,7 +2,7 @@
  * The cross-language layout gate, TypeScript half.
  *
  * ⛔ **The buffer below is a byte-for-byte copy of the one
- * `crates/ronin-audio/src/meter.rs`'s `snapshot_layout_is_exactly_this` builds
+ * `crates/wavelyne-audio/src/meter.rs`'s `snapshot_layout_is_exactly_this` builds
  * and asserts.** There is no generator holding the two sides together — `ts-rs`
  * describes JSON shapes and this path exists precisely because it is not JSON —
  * so this literal *is* the contract. Move a field in Rust and its test goes red;

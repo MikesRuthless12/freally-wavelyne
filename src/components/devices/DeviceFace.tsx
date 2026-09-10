@@ -7,7 +7,7 @@
  *
  * ⛔ **NOT 75 bespoke components.** That is Ableton's literal approach and it is
  * the wrong shape here: 75 hand-built faces drift, and this project has one pair
- * of hands. Each device **declares** what its face is — `ronin_dsp::face::Face`,
+ * of hands. Each device **declares** what its face is — `wavelyne_dsp::face::Face`,
  * on the spec, gated by `the_roster_does_not_wear_one_face` — and this file is
  * the one place that turns a declaration into pixels.
  *
@@ -57,15 +57,15 @@ function GainReduction({ db, label }: { readonly db: number; readonly label: str
   const amount = Math.min(Math.abs(db), REDUCTION_FLOOR_DB);
   const share = amount / REDUCTION_FLOOR_DB;
   return (
-    <div className="ronin-face ronin-face-reduction" data-testid="face-gain-reduction">
-      <div className="ronin-face-meter" role="img" aria-label={label}>
+    <div className="wavelyne-face wavelyne-face-reduction" data-testid="face-gain-reduction">
+      <div className="wavelyne-face-meter" role="img" aria-label={label}>
         <div
-          className="ronin-face-meter-fill"
+          className="wavelyne-face-meter-fill"
           data-testid="face-reduction-fill"
           style={{ height: `${(share * 100).toFixed(2)}%` }}
         />
       </div>
-      <span className="ronin-face-readout" data-testid="face-reduction-readout">
+      <span className="wavelyne-face-readout" data-testid="face-reduction-readout">
         {amount.toFixed(1)} dB
       </span>
     </div>
@@ -84,15 +84,15 @@ function StereoField({ value, label }: { readonly value: number; readonly label:
   // ⚠ −1 is hard left of the scale, +1 hard right; 0 is the middle.
   const at = ((clamped + 1) / 2) * 100;
   return (
-    <div className="ronin-face ronin-face-stereo" data-testid="face-stereo-field">
-      <div className="ronin-face-scale" role="img" aria-label={label}>
+    <div className="wavelyne-face wavelyne-face-stereo" data-testid="face-stereo-field">
+      <div className="wavelyne-face-scale" role="img" aria-label={label}>
         <div
-          className="ronin-face-needle"
+          className="wavelyne-face-needle"
           data-testid="face-stereo-needle"
           style={{ left: `${at.toFixed(2)}%` }}
         />
       </div>
-      <span className="ronin-face-readout" data-testid="face-stereo-readout">
+      <span className="wavelyne-face-readout" data-testid="face-stereo-readout">
         {clamped.toFixed(2)}
       </span>
     </div>

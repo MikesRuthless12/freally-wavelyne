@@ -155,8 +155,8 @@ describe('the report dialog', () => {
   });
 
   it('hands a GitHub URL to the operating system rather than fetching it', () => {
-    // ⛔ § F-28: "Ronin itself never makes the request." That is what keeps the
-    // no-HTTP-client-outside-`ronin-link` gate honest.
+    // ⛔ § F-28: "Wavelyne itself never makes the request." That is what keeps the
+    // no-HTTP-client-outside-`wavelyne-link` gate honest.
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
     fireEvent.click(screen.getByTestId('report-issue'));
@@ -182,14 +182,14 @@ describe('the report dialog', () => {
 });
 
 describe('what the report dialog is allowed to show and send', () => {
-  const PRIVATE = String.raw`at load (C:\Users\Ægir Þórsson\Music\my track (final).ronin:12)`;
+  const PRIVATE = String.raw`at load (C:\Users\Ægir Þórsson\Music\my track (final).wavelyne:12)`;
 
   /** Makes the backend answer `crash_write_page` with a redacted report. */
   function withRedaction(): void {
     callBackend.mockImplementation((command: string) =>
       Promise.resolve(
         command === 'crash_write_page'
-          ? 'Freally Ronin crash report\n\nboom\n\nat load <path>'
+          ? 'Freally Wavelyne crash report\n\nboom\n\nat load <path>'
           : undefined,
       ),
     );

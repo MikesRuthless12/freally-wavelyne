@@ -3,7 +3,7 @@
  *
  * ⛔ All 18 catalogs are imported statically and bundled. They are small, and a
  * lazily-fetched catalog is a network request — charter rule 3 says the only
- * traffic Ronin makes is a peer connection the user opened. A DAW that reaches
+ * traffic Wavelyne makes is a peer connection the user opened. A DAW that reaches
  * for a JSON file to render its own menus is a DAW that does not work offline.
  */
 

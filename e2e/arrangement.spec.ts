@@ -12,7 +12,7 @@ import { openApp } from './support';
  *
  * ⚠ **What CANNOT be tested here is tested where the data is.** FR-013's
  * 200 tracks × 2 000 clips live in Rust, and
- * `crates/ronin-app/tests/two_hundred_tracks.rs` measures the windowed query
+ * `crates/wavelyne-app/tests/two_hundred_tracks.rs` measures the windowed query
  * against a real 400 000-clip project. The drawing's own bound — that a frame
  * costs what is on screen rather than what is in the session — is asserted in
  * `src/components/arrangement/arrangement.test.ts` through a recording canvas
@@ -77,7 +77,7 @@ test.describe('the arrangement', () => {
     const record = page.getByTestId('transport-record');
     await expect(record).toBeVisible();
     await expect(record).toHaveAttribute('data-capturing', 'false');
-    await expect(record.locator('.ronin-transport-dot')).toHaveCount(1);
+    await expect(record.locator('.wavelyne-transport-dot')).toHaveCount(1);
   });
 
   test('⛔ carries the metronome, its beat dots and the count-in', async ({ page }) => {

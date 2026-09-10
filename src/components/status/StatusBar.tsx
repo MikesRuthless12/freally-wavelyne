@@ -62,36 +62,36 @@ export function StatusBar() {
     <footer
       aria-label={t('status.label')}
       data-testid="status-bar"
-      className="ronin-statusbar"
+      className="wavelyne-statusbar"
       data-fluid-row
     >
       {/* ⚠ The region is its own element rather than being pasted into the
           sentence, so it can be styled apart and so a test can read either
           half without parsing a separator out of a translated string. */}
       {region !== null && (
-        <span className="ronin-status-region" data-testid="status-region" aria-hidden="true">
+        <span className="wavelyne-status-region" data-testid="status-region" aria-hidden="true">
           {region}
         </span>
       )}
-      <p className="ronin-status-line" data-testid="status-hint" aria-hidden="true">
+      <p className="wavelyne-status-line" data-testid="status-hint" aria-hidden="true">
         {line}
       </p>
       {/* ⛔ § F-35: the stretch that takes the leftover width, so the strip meets
           the window's trailing edge at every size instead of leaving a gutter
           there. */}
-      <span className="ronin-region-fill" aria-hidden="true" />
+      <span className="wavelyne-region-fill" aria-hidden="true" />
 
       {/* ⚠ Nothing at all outside Tauri, rather than a placeholder. `vite dev`
           and Playwright have no engine, and a greyed-out "—" would be a readout
           about a device that does not exist. */}
       {status !== null && (
-        <span className="ronin-status-engine" data-testid="status-engine">
+        <span className="wavelyne-status-engine" data-testid="status-engine">
           {status.running ? (
             <>
               <span data-testid="status-device">{status.device ?? ''}</span>
               {/* ⚠ Monospace, because these digits change and a proportional
                   face makes the whole line shuffle sideways when they do. */}
-              <span className="ronin-status-number">
+              <span className="wavelyne-status-number">
                 {t('status.sampleRate', {
                   rate: (status.sampleRate / 1000).toFixed(1),
                 })}
@@ -101,7 +101,7 @@ export function StatusBar() {
                   to know it is 40 — a readout that only appears when something
                   is wrong is one nobody trusts when it is absent. */}
               <span
-                className="ronin-status-number"
+                className="wavelyne-status-number"
                 data-hot={status.xruns > 0}
                 data-testid="status-xruns"
               >
@@ -118,7 +118,7 @@ export function StatusBar() {
               </span>
               <button
                 type="button"
-                className="ronin-status-resume"
+                className="wavelyne-status-resume"
                 data-testid="status-resume"
                 data-hint={t('hints.resume')}
                 onClick={() => {

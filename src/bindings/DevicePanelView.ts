@@ -45,13 +45,13 @@ latencyMs: number,
 params: Array<PanelParam>, 
 /**
  * ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101. The panel draws the
- * picture this names and nothing else; see `ronin_dsp::face::Face`.
+ * picture this names and nothing else; see `wavelyne_dsp::face::Face`.
  */
 face: Face, 
 /**
  * ⛔ **The response it applies**, or empty for a device that draws none.
  *
- * ⚠ Sampled on `ronin_dsp::fft`'s drawn axis so it lines up with a
+ * ⚠ Sampled on `wavelyne_dsp::fft`'s drawn axis so it lines up with a
  * spectrum — see [`CurvePoint`].
  */
 curve: Array<CurvePoint>, 
@@ -66,16 +66,16 @@ curve: Array<CurvePoint>,
 reductionDb: number | null, 
 /**
  * ⛔ **What it last measured the correlation to be**, `-1.0 ..= 1.0`, or
- * `None`. See `ronin_dsp::device::StockDevice::correlation`.
+ * `None`. See `wavelyne_dsp::device::StockDevice::correlation`.
  */
 correlation: number | null, 
 /**
  * ⛔ **How many notes it has moved**, or `None`. See
- * `ronin_dsp::device::StockDevice::moved_notes`.
+ * `wavelyne_dsp::device::StockDevice::moved_notes`.
  */
 movedNotes: number | null, 
 /**
  * ⛔ **How many notes it refused for want of a voice**, or `None`. See
- * `ronin_dsp::device::StockDevice::voice_overflow`.
+ * `wavelyne_dsp::device::StockDevice::voice_overflow`.
  */
 voiceOverflow: number | null, };

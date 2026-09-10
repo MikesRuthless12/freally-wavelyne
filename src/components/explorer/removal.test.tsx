@@ -7,14 +7,14 @@
  * browser row reaches the transport handler.
  *
  * ⛔⛔ **GATE 10 IS THE ONE THIS FILE EXISTS FOR, AND IT WAS RED WHEN IT WAS
- * WRITTEN.** Ronin had **no `Space` binding at all** — not a broken one, none —
+ * WRITTEN.** Wavelyne had **no `Space` binding at all** — not a broken one, none —
  * so the space bar did nothing anywhere in the product, and every browser row
  * was a `<button>` that swallowed it into its own activation. Both halves were
  * built in the same commit as this file: the binding in `SHORTCUTS`, and the
  * row standing down from a key that was never a row's to take.
  *
  * ⚠ **The bounds of § 6 are NOT gated here.** They are Rust —
- * `MAX_ROOTS_ADDED` and `MAX_ROOTS_CARRIED` in `crates/ronin-app/src/preview.rs`
+ * `MAX_ROOTS_ADDED` and `MAX_ROOTS_CARRIED` in `crates/wavelyne-app/src/preview.rs`
  * — and `the_two_bounds_move_together` is the assertion § 9 gate 6 asks for.
  * Gating a constant twice in two languages is two numbers that can disagree.
  *

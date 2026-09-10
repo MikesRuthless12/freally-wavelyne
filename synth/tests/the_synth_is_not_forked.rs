@@ -173,8 +173,8 @@ fn the_import_still_looks_like_an_import() {
 /// is `Freally MIDI Master`'s **Phase 4.8**, which has not landed. TASK-077
 /// anticipated exactly this: *"If Phase 7 arrives before that phase has landed,
 /// import what exists and do not wait. The crate is the same crate at 225
-/// instruments or at 975 and the count is not a Ronin dependency. What must
-/// never happen is Ronin authoring the missing ones itself to get ahead."*
+/// instruments or at 975 and the count is not a Wavelyne dependency. What must
+/// never happen is Wavelyne authoring the missing ones itself to get ahead."*
 ///
 /// ⛔ So the number is pinned here rather than asserted at 37: this is what is
 /// on the machine, the import is honest about it, and re-importing after 4.8
@@ -188,7 +188,7 @@ fn every_engine_the_crate_declares_is_reachable() {
     // what a wavetable needs makes the other 36 unreachable."* So the count is
     // pinned here, where it is a property of the import rather than of a panel
     // that has not been written yet.
-    let kinds = ronin_synth::engine_kind::EngineKind::ALL;
+    let kinds = wavelyne_synth::engine_kind::EngineKind::ALL;
     assert_eq!(
         kinds.len(),
         ENGINES_IMPORTED,
@@ -212,7 +212,7 @@ fn the_crate_makes_a_sound() {
     // never asked for a sample would be the mechanism-with-no-caller defect at
     // its largest. This is the smallest possible proof that the import works:
     // a note in, audio out.
-    use ronin_synth::engine::SynthEngine;
+    use wavelyne_synth::engine::SynthEngine;
 
     let mut engine = SynthEngine::new(48_000.0);
     engine.note_on(60, 1.0);

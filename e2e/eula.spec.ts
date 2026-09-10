@@ -60,7 +60,7 @@ test.describe('the first-run agreement', () => {
   });
 
   test('cannot be dismissed — no Esc, no click outside', async ({ page }) => {
-    // ⛔ The two things every other modal in Ronin has, deliberately absent.
+    // ⛔ The two things every other modal in Wavelyne has, deliberately absent.
     await firstRun(page);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('eula')).toBeVisible();
@@ -138,7 +138,7 @@ test.describe('the first-run agreement', () => {
     // real case: somebody who agreed to last year's text and then updated.
     await page.addInitScript(() => {
       localStorage.setItem(
-        'freally-ronin.preferences',
+        'freally-wavelyne.preferences',
         JSON.stringify({
           eula: { versionHash: 'deadbeefdeadbeef', acceptedAt: 1, appVersion: '0.0.1' },
         }),
@@ -161,7 +161,7 @@ test.describe('the first-run agreement', () => {
     await expect
       .poll(async () =>
         page.evaluate(() => {
-          const raw = localStorage.getItem('freally-ronin.preferences');
+          const raw = localStorage.getItem('freally-wavelyne.preferences');
           return raw === null
             ? null
             : ((JSON.parse(raw) as { eula?: { versionHash?: string } }).eula?.versionHash ?? null);
@@ -208,7 +208,7 @@ test.describe('the first-run agreement', () => {
     const english = await page.getByTestId('eula-agree').innerText();
     await page.evaluate(() => {
       localStorage.setItem(
-        'freally-ronin.preferences',
+        'freally-wavelyne.preferences',
         JSON.stringify({ locale: 'ja', panels: {}, panelSizes: {}, shortcuts: {} }),
       );
     });

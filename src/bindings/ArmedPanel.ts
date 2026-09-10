@@ -45,7 +45,7 @@ pitchMod: boolean,
  *
  * ⚠ **The TRACK's, not a fifth device parameter.** `Freally MIDI Master`'s
  * rack carries Gain and Pan because a generator there has no mixer strip;
- * Ronin has one, and a second gain beside it would be two controls that do
+ * Wavelyne has one, and a second gain beside it would be two controls that do
  * the same thing and drift. So the rack draws the strip's own values and
  * moves them through `mixer_set_gain` / `mixer_set_pan`.
  */

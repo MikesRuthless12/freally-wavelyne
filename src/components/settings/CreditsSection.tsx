@@ -79,7 +79,7 @@ export function CreditsSection() {
       .catch(() => {
         // ⛔ A real state, rendered as one. The generated file is committed, so
         // this only happens if the bundle is broken — and a blank panel would
-        // read as "Ronin uses nothing", which is the opposite of the claim this
+        // read as "Wavelyne uses nothing", which is the opposite of the claim this
         // page exists to support.
         if (!cancelled) setFailed(true);
       });
@@ -90,8 +90,8 @@ export function CreditsSection() {
 
   if (failed) {
     return (
-      <div className="ronin-settings-group">
-        <p className="ronin-field-description" role="alert">
+      <div className="wavelyne-settings-group">
+        <p className="wavelyne-field-description" role="alert">
           {t('settings.creditsFailed')}
         </p>
       </div>
@@ -100,10 +100,10 @@ export function CreditsSection() {
 
   if (credits === null) {
     return (
-      <div className="ronin-settings-group">
+      <div className="wavelyne-settings-group">
         {/* ⚠ A loading state that says what it is loading. `prd.md` § 8:
             skeletons never lie about content. */}
-        <p className="ronin-field-description">{t('settings.creditsLoading')}</p>
+        <p className="wavelyne-field-description">{t('settings.creditsLoading')}</p>
       </div>
     );
   }
@@ -119,11 +119,11 @@ export function CreditsSection() {
   );
 
   return (
-    <div className="ronin-settings-group">
-      <p className="ronin-field-description" data-testid="credits-count">
+    <div className="wavelyne-settings-group">
+      <p className="wavelyne-field-description" data-testid="credits-count">
         {t('settings.creditsShipped', { count: shipped })}
       </p>
-      <p className="ronin-field-description" data-testid="credits-build-only">
+      <p className="wavelyne-field-description" data-testid="credits-build-only">
         {t('settings.creditsBuildOnly', { count: credits.length - shipped })}
       </p>
       <div data-testid="credits-list">
@@ -133,22 +133,22 @@ export function CreditsSection() {
           return (
             <section
               key={kind}
-              className="ronin-credits-group"
+              className="wavelyne-credits-group"
               data-testid={`credits-group-${kind}`}
             >
-              <h3 className="ronin-credits-group-title">
+              <h3 className="wavelyne-credits-group-title">
                 {isCreditKind(kind) ? t(CREDIT_KIND_LABEL[kind]) : kind} ({entries.length})
               </h3>
-              <ul className="ronin-credits">
+              <ul className="wavelyne-credits">
                 {entries.map((credit) => (
                   <li
                     key={`${credit.kind}:${credit.name}@${credit.version}`}
-                    className="ronin-credit"
+                    className="wavelyne-credit"
                   >
-                    <span className="ronin-credit-name">{credit.name}</span>
-                    <span className="ronin-credit-authors">{authorOf(credit)}</span>
-                    <span className="ronin-credit-version">{credit.version}</span>
-                    <span className="ronin-credit-licence">{credit.licence}</span>
+                    <span className="wavelyne-credit-name">{credit.name}</span>
+                    <span className="wavelyne-credit-authors">{authorOf(credit)}</span>
+                    <span className="wavelyne-credit-version">{credit.version}</span>
+                    <span className="wavelyne-credit-licence">{credit.licence}</span>
                   </li>
                 ))}
               </ul>

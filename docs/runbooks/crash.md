@@ -26,7 +26,7 @@ almost everybody says "it crashed" for both.
 
 **Collect the file, then ask.**
 
-Ronin keeps the newest **20** reports and drops the rest. That window is short:
+Wavelyne keeps the newest **20** reports and drops the rest. That window is short:
 an afternoon of work can push the report you actually want out of it. Asking
 somebody to "try to make it happen again" before they send you what already
 happened is how the evidence gets deleted while you wait.
@@ -37,9 +37,9 @@ happened is how the evidence gets deleted while you wait.
 
 | | |
 |---|---|
-| **Windows** | `%APPDATA%\Freally Ronin\crashes\` |
-| **macOS** | `~/Library/Application Support/Freally Ronin/crashes/` |
-| **Linux** | `~/.local/share/Freally Ronin/crashes/` |
+| **Windows** | `%APPDATA%\Freally Wavelyne\crashes\` |
+| **macOS** | `~/Library/Application Support/Freally Wavelyne/crashes/` |
+| **Linux** | `~/.local/share/Freally Wavelyne/crashes/` |
 
 In the application: **Settings → General → Open the reports folder.**
 
@@ -72,7 +72,7 @@ Absolute paths are replaced with `<path>` and addresses with `<address>` before
 the file is written — `crash.rs`'s redaction, which is fuzzed against long and
 unusual paths in several scripts.
 
-⚠ **Relative paths are kept on purpose.** `src/main.rs:42` is Ronin's own source
+⚠ **Relative paths are kept on purpose.** `src/main.rs:42` is Wavelyne's own source
 and names nobody; without it a report is a list of hexadecimal addresses.
 
 ---
@@ -85,17 +85,17 @@ and names nobody; without it a report is a list of hexadecimal addresses.
    was dismissed.** The file is still there — look for `page-…` rather than
    `panic-…`.
 3. ⚠ **The machine has no application-data directory.** Rare, and almost always
-   a container or a locked-down corporate profile. Ronin cannot write a report
+   a container or a locked-down corporate profile. Wavelyne cannot write a report
    at all in that case, and it does not pretend to have.
 
 ---
 
-## What Ronin never does
+## What Wavelyne never does
 
 ⛔ **Nothing is ever transmitted automatically.** No telemetry, no analytics, no
 crash uploader. A report is written locally, shown to the user in full, and
 leaves their machine only if they choose to send it.
 
 ⚠ *Open a pre-filled issue in your browser* hands the text to **their browser**
-through a URL. ⛔ Ronin itself never makes the request — which is what keeps the
+through a URL. ⛔ Wavelyne itself never makes the request — which is what keeps the
 "nothing phones home" claim true and testable rather than merely stated.

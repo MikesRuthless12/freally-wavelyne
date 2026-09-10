@@ -3,7 +3,7 @@
 /**
  * ⛔⛔ **WHAT YOU MUST ALREADY OWN TO HEAR A SAMPLE.**
  *
- * ⛔⛔ **Ronin is not a way to move sample packs between machines, and this
+ * ⛔⛔ **Wavelyne is not a way to move sample packs between machines, and this
  * type is the reason it cannot become one by accident** — owner's rule,
  * 2026-09-07. A room carries the *reference* to a sample and never the sample:
  * a guest who does not own the pack gets a clip that draws as missing **with a

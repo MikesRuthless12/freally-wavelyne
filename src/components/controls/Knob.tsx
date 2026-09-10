@@ -2,7 +2,7 @@
  * The knob. ⛔ **There is one, and this is it.**
  *
  * *"Two knob components is how two knobs start behaving differently."* Every
- * rotary control in Ronin — a filter cutoff, a send amount, a device
+ * rotary control in Wavelyne — a filter cutoff, a send amount, a device
  * parameter — is this component with a different range and label.
  *
  * ⚠ **SVG, not canvas.** A canvas knob has to be redrawn at the right device
@@ -101,7 +101,7 @@ export function Knob({
    * ⚠ **Where the detent tick goes**, or `null` for a control that has none.
    *
    * ⛔ **From the `detent` PROP, not re-derived from `defaultValue`.** The panel
-   * already decides where a detent is — `ronin_app::panel::panel_param`, which
+   * already decides where a detent is — `wavelyne_app::panel::panel_param`, which
    * answers `None` for a selector and for a control whose default sits at an
    * end — and the gesture layer already snaps to it. Working it out again here
    * would be a second answer to one question, and the tick would be the one
@@ -110,7 +110,7 @@ export function Knob({
   const detentFraction = detent === undefined || max <= min ? null : (detent - min) / (max - min);
 
   return (
-    <div className="ronin-knob-wrap">
+    <div className="wavelyne-knob-wrap">
       <div
         {...handlers}
         role="slider"
@@ -125,7 +125,7 @@ export function Knob({
         aria-describedby={id}
         data-testid={testId}
         data-dragging={dragging}
-        className="ronin-knob"
+        className="wavelyne-knob"
         style={{ width: size, height: size }}
       >
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -147,8 +147,8 @@ export function Knob({
           </defs>
 
           {/* The track, and the filled part of it. */}
-          <path d={arc(0, 1, 21)} className="ronin-knob-track" />
-          {fraction > 0 && <path d={arc(0, fraction, 21)} className="ronin-knob-fill" />}
+          <path d={arc(0, 1, 21)} className="wavelyne-knob-track" />
+          {fraction > 0 && <path d={arc(0, fraction, 21)} className="wavelyne-knob-fill" />}
 
           {/* ⚠ **Ticks at the ends of travel, and at the detent.** The two
               settings a producer actually aims for, findable without reading
@@ -158,14 +158,14 @@ export function Knob({
             y1={tickInner(0)[1]}
             x2={tickOuter(0)[0]}
             y2={tickOuter(0)[1]}
-            className="ronin-knob-tick"
+            className="wavelyne-knob-tick"
           />
           <line
             x1={tickInner(1)[0]}
             y1={tickInner(1)[1]}
             x2={tickOuter(1)[0]}
             y2={tickOuter(1)[1]}
-            className="ronin-knob-tick"
+            className="wavelyne-knob-tick"
           />
           {detentFraction !== null && (
             <line
@@ -173,7 +173,7 @@ export function Knob({
               y1={tickInner(detentFraction)[1]}
               x2={tickOuter(detentFraction)[0]}
               y2={tickOuter(detentFraction)[1]}
-              className="ronin-knob-tick ronin-knob-tick-centre"
+              className="wavelyne-knob-tick wavelyne-knob-tick-centre"
             />
           )}
 
@@ -181,12 +181,18 @@ export function Knob({
               light direction for the whole product, and it is from above — two
               light sources on one panel is what makes a UI look assembled from
               parts rather than built. */}
-          <ellipse cx="24" cy="25.5" rx="15" ry="14.4" className="ronin-knob-shadow" />
-          <circle cx="24" cy="24" r="15" fill={`url(#${id}-rim)`} className="ronin-knob-rim" />
-          <circle cx="24" cy="24" r="13.2" fill={`url(#${id}-cap)`} className="ronin-knob-cap" />
+          <ellipse cx="24" cy="25.5" rx="15" ry="14.4" className="wavelyne-knob-shadow" />
+          <circle cx="24" cy="24" r="15" fill={`url(#${id}-rim)`} className="wavelyne-knob-rim" />
+          <circle
+            cx="24"
+            cy="24"
+            r="13.2"
+            fill={`url(#${id}-cap)`}
+            className="wavelyne-knob-cap"
+          />
           {/* A specular sliver on the upper edge. Subtle: it says "there is a
               light" without turning the cap into glass. */}
-          <ellipse cx="24" cy="17.7" rx="7.8" ry="3.6" className="ronin-knob-gloss" />
+          <ellipse cx="24" cy="17.7" rx="7.8" ry="3.6" className="wavelyne-knob-gloss" />
 
           {/* ⛔ The indicator is a stroke to the rim. A dot near the centre is
               two pixels at 28 px and its angle is a guess. */}
@@ -195,7 +201,7 @@ export function Knob({
             y1={baseY}
             x2={tipX}
             y2={tipY}
-            className="ronin-knob-pointer"
+            className="wavelyne-knob-pointer"
             data-angle={(fraction * SWEEP).toFixed(2)}
           />
         </svg>
@@ -204,7 +210,7 @@ export function Knob({
       {/* ⚠ The readout appears on grab and is always in the accessibility tree.
           `product-vision.md` § Component philosophy: "a value readout that
           appears on grab". */}
-      <span id={id} className="ronin-knob-readout" data-dragging={dragging} data-fine={fine}>
+      <span id={id} className="wavelyne-knob-readout" data-dragging={dragging} data-fine={fine}>
         {format(value, fine)}
       </span>
 

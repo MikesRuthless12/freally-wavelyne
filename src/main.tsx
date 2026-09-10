@@ -57,7 +57,7 @@ void loadPreferences().then(async () => {
   // ⛔ **`initialLocale` decides, not this line.** "The stored choice wins over
   // the machine's" is that function's rule and it is stated there; re-deciding
   // it here made the parameter unreachable and meant a corrupted `locale` — a
-  // language Ronin does not ship — was handed straight to i18next instead of
+  // language Wavelyne does not ship — was handed straight to i18next instead of
   // falling back to English.
   const chosen = initialLocale(locale);
   if (chosen !== i18n.language) void i18n.changeLanguage(chosen);

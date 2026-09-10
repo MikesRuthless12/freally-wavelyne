@@ -19,8 +19,8 @@
  *
  * ## ⛔ Nothing here could sound a note until the live seam existed
  *
- * `ronin_audio::midi` was built, tested and referenced by no crate outside
- * `ronin-audio` — nothing in the product ever opened a MIDI port — and
+ * `wavelyne_audio::midi` was built, tested and referenced by no crate outside
+ * `wavelyne-audio` — nothing in the product ever opened a MIDI port — and
  * `NoteBank` is filled only by the playback worker, from clips. So there was no
  * path from a gesture to an instrument at all. `note_play` / `note_release` /
  * `note_all_off` are that path, and a hardware controller will share it.
@@ -119,17 +119,17 @@ export function Keyboard() {
   const update = usePreferences((state) => state.update);
 
   return (
-    <div className="ronin-keys-shell" data-testid="keyboard-shell">
+    <div className="wavelyne-keys-shell" data-testid="keyboard-shell">
       {/* ⛔ **The toggle stays whether the board is open or not.** A control
           that disappeared with the thing it controls would leave a closed
           keyboard with no way back — which is how a persisted "off" becomes a
           feature the producer has lost rather than one they put away. */}
       <button
         type="button"
-        className="ronin-keys-toggle"
+        className="wavelyne-keys-toggle"
         data-testid="keys-toggle"
         aria-expanded={open}
-        aria-controls="ronin-virtual-keyboard"
+        aria-controls="wavelyne-virtual-keyboard"
         title={open ? t('editor.keys.hide') : t('editor.keys.show')}
         onClick={() => {
           update({ keyboardOpen: !open });
@@ -309,7 +309,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
   const highest = clampStart(start + 12, octaves);
 
   return (
-    <div className="ronin-keys" id="ronin-virtual-keyboard" data-testid="virtual-keyboard">
+    <div className="wavelyne-keys" id="wavelyne-virtual-keyboard" data-testid="virtual-keyboard">
       {/* ⛔⛔ **THE SOUND RACK, ABOVE THE BOARD** — owner instruction,
           2026-08-29: *"it needs to be above the virtual piano, so that you can
           change the [reverb, delay and drive] separately as well as the pitch
@@ -333,10 +333,10 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
         }}
       />
 
-      <div data-fluid-row className="ronin-keys-bar">
+      <div data-fluid-row className="wavelyne-keys-bar">
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="keys-down"
           disabled={lowest === start}
           title={t('editor.keys.down')}
@@ -346,12 +346,12 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
         >
           −
         </button>
-        <span className="ronin-keys-range" data-testid="keys-range">
+        <span className="wavelyne-keys-range" data-testid="keys-range">
           {t('editor.keys.range', { octaves })}
         </span>
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="keys-up"
           disabled={highest === start}
           title={t('editor.keys.up')}
@@ -361,10 +361,10 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
         >
           +
         </button>
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.keys.octaves')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.keys.octaves')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             data-testid="keys-octaves"
             value={octaves}
             onChange={(event) => {
@@ -384,7 +384,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
 
       <div
         ref={surface}
-        className="ronin-keys-board"
+        className="wavelyne-keys-board"
         data-testid="keys-board"
         role="application"
         aria-label={t('editor.keys.board')}
@@ -402,7 +402,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
             // what `classes.defined.test.ts` can see: that gate reads
             // `className="…"` literals, so a ternary hides both class names
             // from it and they report as orphans.
-            className="ronin-key"
+            className="wavelyne-key"
             data-note={key.note}
             data-black={key.black}
             data-held={held.has(key.note)}
@@ -436,7 +436,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
               second announcement per key would make the board unreadable.
             */}
             <span
-              className="ronin-key-name"
+              className="wavelyne-key-name"
               // ⚠ **A data attribute, not a second class name** — the house style
               // the key itself uses, and the one `classes.defined.test.ts` can
               // see. A ternary over two class strings hides both from that gate

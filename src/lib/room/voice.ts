@@ -159,7 +159,7 @@ export interface VoiceGranted {
  *
  * ▶ The canceller lives inside the webview. No Rust test and no Playwright
  * assertion can measure how much echo it removes — the roadmap's 34.5 / 7.5 /
- * 27.0 dB table is **Freally MIDI Master's recorded finding, not Ronin's
+ * 27.0 dB table is **Freally MIDI Master's recorded finding, not Wavelyne's
  * acceptance criterion**, and the `aec3` allocator requirement is **abandoned
  * rather than met**.
  *

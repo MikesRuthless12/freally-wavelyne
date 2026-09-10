@@ -1,5 +1,5 @@
 /**
- * The titlebar Ronin draws instead of the operating system's.
+ * The titlebar Wavelyne draws instead of the operating system's.
  *
  * `prd.md` § 8.2 lays out what eventually lives here — mark, panel buttons,
  * transport, master meter, − □ ✕. Phase 1 builds the frame and the two ends of
@@ -32,7 +32,7 @@ import { PanelButtons } from './PanelButtons';
 import { WindowControls } from './WindowControls';
 
 /**
- * Ronin's mark: a dark ground with one blade of light through it.
+ * Wavelyne's mark: a dark ground with one blade of light through it.
  *
  * ⛔ Drawn here, from the tokens, like `scripts/generate-icon.mjs` draws the
  * application icon from the same idea. Nothing traced, nothing borrowed
@@ -138,7 +138,7 @@ export function Titlebar() {
       // which for a borderless window is the one thing a user cannot guess. A
       // control inside the bar carries its own and `closest` prefers it.
       data-hint={t('hints.titlebar')}
-      className="ronin-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ps-[var(--space-3)]"
+      className="wavelyne-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ps-[var(--space-3)]"
     >
       {/* ⛔ **The application's identity, and the only place it appears.** It
           was in the footer until 2026-08-25, as an extruded wordmark with a
@@ -147,14 +147,14 @@ export function Titlebar() {
           desktop application puts it and where a user looks for it — and moving
           it here is what let the bottom of the window become a status strip
           instead of a second banner. */}
-      <span className="ronin-identity" data-testid="app-identity">
+      <span className="wavelyne-identity" data-testid="app-identity">
         <Mark />
         {/* ⚠ **The `v` is not a translated string, deliberately.** It is the
             universal marker in front of a version number, like `Hz` in front of
             a sample rate — prose around it is translated, this is notation. A
             catalogue key for it would be seventeen copies of the letter `v` and
             a locale gate that had to be told to ignore them. */}
-        <span className="ronin-app-name" data-testid="app-name">
+        <span className="wavelyne-app-name" data-testid="app-name">
           {`${t('app.name')} v${version}`}
         </span>
         {/* ⚠ **It shrinks and ellipses rather than pushing the bar wider.** The
@@ -162,7 +162,7 @@ export function Titlebar() {
             German, and the window's floor is 1280 px — so the failure it must
             not have is a horizontal scrollbar, which is exactly what the locale
             sweep looks for. */}
-        <span className="ronin-tagline" data-testid="app-tagline">
+        <span className="wavelyne-tagline" data-testid="app-tagline">
           {t('app.tagline')}
         </span>
       </span>

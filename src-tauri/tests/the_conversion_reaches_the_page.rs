@@ -16,21 +16,21 @@
 //! the `?`-carrying body — and this asserts it stays there.
 //!
 //! ⚠ **It cannot be tested any other way from here.** The writers are inside
-//! Tauri commands over managed state; `ronin-app` cannot reach them. What a test
+//! Tauri commands over managed state; `wavelyne-app` cannot reach them. What a test
 //! *can* do is read `main.rs` and assert the two facts that make the difference.
 
 use std::fs;
 
 // ⚠ Workspace dependencies this test does not use — it reads `main.rs` as text.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_dsp as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_ledger as _;
+use wavelyne_app as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_ledger as _;
 // ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
 // own crate and inherits the list, so each has to be acknowledged here.
-use ronin_project as _;
+use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use tauri as _;

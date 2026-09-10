@@ -96,14 +96,14 @@ Thumbs.db
 
 # ⛔ **A producer's own plugin collection.** `scripts/host-conformance.mjs`
 # reads pinned free plugins out of here and the harness writes its own scratch
-# files here too. None of it is Ronin's to commit — and somebody else's `.vst3`
+# files here too. None of it is Wavelyne's to commit — and somebody else's `.vst3`
 # in a public repository is a redistribution nobody agreed to.
 /plugins/
 src-tauri/binaries/
 
 # ⛔ Baked one-shots are a BUILD OUTPUT, not a source.
 #
-# ▶ `cargo run --release -p ronin-dsp --bin bake-oneshots` regenerates all 197
+# ▶ `cargo run --release -p wavelyne-dsp --bin bake-oneshots` regenerates all 197
 # from Secretarium's engines in about two minutes. ⚠ Committing 22 MB of audio
 # that a command reproduces exactly would make every clone carry it and every
 # change to an engine leave the repository holding stale sound.
@@ -114,7 +114,7 @@ src-tauri/binaries/
 # ▶ The one-shots are ignored because `bake-oneshots` reproduces them exactly.
 # The eleven kits under `src-tauri/assets/kits/` are NOT reproducible here:
 # `Freally MIDI Master` generates them with `tools/kitgen`, which draws every
-# sample from a **ChaCha8** stream, and Ronin's own `rng::stream` is
+# sample from a **ChaCha8** stream, and Wavelyne's own `rng::stream` is
 # **SplitMix64**. The same recipe through the two makes entirely different noise
 # — so a ported generator would ship a different drum library under the same
 # eleven names, which is the fork this workspace imports to avoid.

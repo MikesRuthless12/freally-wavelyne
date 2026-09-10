@@ -3,7 +3,7 @@
 /**
  * One mixer strip, as the UI draws it.
  *
- * ⚠ **A projection of `ronin_audio::mixer::Channel`, not a second copy of
+ * ⚠ **A projection of `wavelyne_audio::mixer::Channel`, not a second copy of
  * it.** The engine owns the mixer; this is what the seam hands across for
  * drawing, rebuilt from the engine on every read. There is no path that lets
  * the UI's copy drift, because the UI has no copy — it has this frame's answer.

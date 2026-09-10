@@ -3,7 +3,7 @@
  *
  * ▶ Owner instruction, 2026-09-01: *"i want the same 'Drive', 'Reverb' pitch
  * modulation type of knobs above the virtual keyboard that 'Freally MIDI
- * Master' has inside of 'Freally Ronin's Piano roll as well"*. That rack is the
+ * Master' has inside of 'Freally Wavelyne's Piano roll as well"*. That rack is the
  * plugin's `partFx`, and TASK-195 § 4 is this.
  *
  * ## ⛔ The words are the plugin's, not the DSP's
@@ -37,11 +37,11 @@
  *
  * Four of the six are `registry::MACRO_PARAMS` — the last four controls of
  * whichever instrument the armed track carries — so they persist in the
- * `.ronin` file, travel in a chain preset and appear in a pasteable recipe
+ * `.wavelyne` file, travel in a chain preset and appear in a pasteable recipe
  * string with no new machinery.
  *
  * ⛔ **And Gain and Pan are the TRACK's**, not a second pair. The plugin's rack
- * carries them because a generator there has no mixer strip; Ronin has one, and
+ * carries them because a generator there has no mixer strip; Wavelyne has one, and
  * a second gain beside it would be two controls doing one job — which this
  * codebase's own rule says will eventually disagree. So these two move the strip
  * through `mixer_set_gain` / `mixer_set_pan`, and the mixer and the rack show
@@ -113,7 +113,7 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
   return (
     <div
       data-fluid-row
-      className="ronin-macro-row"
+      className="wavelyne-macro-row"
       data-testid="macro-row"
       role="group"
       aria-label={t('editor.sound.label')}

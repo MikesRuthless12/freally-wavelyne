@@ -164,15 +164,15 @@ export function CcLane({ controller }: Props) {
   };
 
   return (
-    <div className="ronin-roll-cc" data-testid={`roll-cc-${controller}`}>
-      <div className="ronin-roll-cc-head">
+    <div className="wavelyne-roll-cc" data-testid={`roll-cc-${controller}`}>
+      <div className="wavelyne-roll-cc-head">
         {/* ⚠ The number, plus a name for the two every producer knows. A
             table of 128 controller names would be 128 strings in eighteen
             catalogues for a list most of which nobody reads. */}
-        <span className="ronin-roll-cc-name">{ccName(t, controller)}</span>
+        <span className="wavelyne-roll-cc-name">{ccName(t, controller)}</span>
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid={`roll-cc-clear-${controller}`}
           title={t('editor.clearLane')}
           onClick={() => {
@@ -184,7 +184,7 @@ export function CcLane({ controller }: Props) {
       </div>
       <div
         ref={box}
-        className="ronin-roll-cc-surface"
+        className="wavelyne-roll-cc-surface"
         role="application"
         aria-label={t('editor.ccLane', { controller })}
         data-hint={t('hints.ccLane')}
@@ -203,7 +203,7 @@ export function CcLane({ controller }: Props) {
           pending.current = new Map();
         }}
       >
-        <canvas ref={canvas} className="ronin-roll-surface" />
+        <canvas ref={canvas} className="wavelyne-roll-surface" />
       </div>
     </div>
   );

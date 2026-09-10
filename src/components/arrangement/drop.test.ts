@@ -126,14 +126,14 @@ describe('where a drag would land', () => {
     expect(landing?.rect.height).toBe(NEW_TRACK_HEIGHT);
   });
 
-  it('⛔ a file Ronin cannot read is refused even on empty ground', () => {
+  it('⛔ a file Wavelyne cannot read is refused even on empty ground', () => {
     const landing = dropLanding(at(300, 120 + 350, [PDF]), ROWS, BOX, 0, 0, 0.05, noSnap);
     expect(landing?.refused).toBe(true);
   });
 
   it('⛔ one unreadable file refuses the whole drag', () => {
     // ⚠ A drop that landed two of three leaves a producer counting clips to
-    // find out what happened. ▶ `ronin_app::drop::plan` refuses the whole drag
+    // find out what happened. ▶ `wavelyne_app::drop::plan` refuses the whole drag
     // for the same reason.
     const landing = dropLanding(at(300, 120 + 50, [WAV, PDF]), ROWS, BOX, 0, 0, 0.05, noSnap);
     expect(landing?.refused).toBe(true);
@@ -167,7 +167,7 @@ describe('where a drag would land', () => {
 
 describe('⛔⛔ the rule the page draws is the rule Rust enforces', () => {
   /**
-   * ⛔ **The same table `ronin_app::drop::accepts` is driven with.** Two
+   * ⛔ **The same table `wavelyne_app::drop::accepts` is driven with.** Two
    * spellings of one rule is how a cursor that says yes meets an importer that
    * says no — and the producer sees a target light up and nothing happen.
    */
@@ -180,7 +180,7 @@ describe('⛔⛔ the rule the page draws is the rule Rust enforces', () => {
     { file: WAV, lane: 'master', allowed: false },
     { file: PDF, lane: 'audio', allowed: false },
     { file: PDF, lane: null, allowed: false },
-    // ⚠ Empty ground takes anything Ronin can read, and makes the lane for it.
+    // ⚠ Empty ground takes anything Wavelyne can read, and makes the lane for it.
     { file: WAV, lane: null, allowed: true },
     { file: MID, lane: null, allowed: true },
   ];

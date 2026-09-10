@@ -17,7 +17,7 @@
  * `lib/pointerDrag.ts` for why an HTML5 drag is not an option inside WebView2;
  * this one is simpler still, because the thumb only travels in one axis and the
  * element it started on is the element it stays on — so it captures the pointer
- * the way every other continuous control in Ronin does.
+ * the way every other continuous control in Wavelyne does.
  *
  * ⚠ **Keyboard-operable**, like the `Splitter`. A scrollbar reachable only by
  * pointer is a workspace a keyboard user cannot see the far end of.
@@ -182,11 +182,11 @@ export function Scrollbar() {
   return (
     <div
       ref={track}
-      className="ronin-arr-scrollbar"
+      className="wavelyne-arr-scrollbar"
       role="scrollbar"
       tabIndex={0}
       aria-orientation="horizontal"
-      aria-controls="ronin-arrangement-canvas"
+      aria-controls="wavelyne-arrangement-canvas"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(at * 100)}
@@ -198,7 +198,7 @@ export function Scrollbar() {
       onKeyDown={onKeyDown}
     >
       <div
-        className="ronin-arr-thumb"
+        className="wavelyne-arr-thumb"
         data-testid="arrangement-scrollbar-thumb"
         style={{ width: `${thumbWidth}px`, transform: `translateX(${at * room}px)` }}
         onPointerDown={onThumbDown}

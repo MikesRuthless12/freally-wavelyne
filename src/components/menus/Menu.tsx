@@ -1,7 +1,7 @@
 /**
  * ⛔⛔ **ONE POPOVER MENU, USED BY ALL SIX** — the titlebar's menu bar.
  *
- * ▶ Ronin draws its own titlebar, so there is no OS menu bar to hang menus on.
+ * ▶ Wavelyne draws its own titlebar, so there is no OS menu bar to hang menus on.
  * `FileMenu` was the only one, and it grew its own open state, its own
  * `useModalKeys` binding and its own outside-press dismissal. Five more copies
  * of that is five more chances to make the mistake `SessionCard` made — calling
@@ -72,11 +72,11 @@ export function Menu({ id, label, hint, children }: MenuProps) {
   );
 
   return (
-    <div className="ronin-menu">
+    <div className="wavelyne-menu">
       <button
         ref={button}
         type="button"
-        className="ronin-menu-button"
+        className="wavelyne-menu-button"
         aria-haspopup="menu"
         aria-expanded={open}
         data-hint={hint}
@@ -92,7 +92,7 @@ export function Menu({ id, label, hint, children }: MenuProps) {
 
       {open && (
         <div
-          className="ronin-menu-popover"
+          className="wavelyne-menu-popover"
           role="menu"
           ref={keys.ref}
           onKeyDown={keys.onKeyDown}

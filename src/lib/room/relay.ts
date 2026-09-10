@@ -17,7 +17,7 @@
  *
  * ⚠ **Every inbound message goes to the sidecar and comes back with a verdict.**
  * The one-hop rule that stops a broadcast circulating for ever lives in
- * `crates/ronin-link/src/relay.rs`, where `the_relay_does_not_loop` watches it —
+ * `crates/wavelyne-link/src/relay.rs`, where `the_relay_does_not_loop` watches it —
  * and it failed on its first run, which is exactly why it must not be
  * reimplemented here from the same reasoning that got it wrong.
  *
@@ -172,7 +172,7 @@ export const TAKE_PIECE_CHARS = 200_000;
 /**
  * ⛔ **The largest take a room carries, in bytes.**
  *
- * ⛔⛔ **`ronin_app::takewire::MAX_TAKE_BYTES` MIRRORS THIS EXACTLY**, the way
+ * ⛔⛔ **`wavelyne_app::takewire::MAX_TAKE_BYTES` MIRRORS THIS EXACTLY**, the way
  * `MAX_BODY_BYTES` and `sync::MAX_MESSAGE_BYTES` mirror each other. ⚠ The page
  * cannot import a Rust constant and Rust cannot import this one, so the number
  * is written down twice on purpose — and `the_page_and_the_crate_agree_on_the_take_bound`
@@ -304,7 +304,7 @@ export interface RoomEvents {
    *
    * ⚠ **Handed over as the raw string it arrived as.** Nothing in the page reads
    * an operation: it goes straight to `sync_admit`, where
-   * `ronin_project::sync` bounds it, orders it and decides whether anything
+   * `wavelyne_project::sync` bounds it, orders it and decides whether anything
    * newer has already written to its targets. ▶ A page that peeked inside would
    * be a second parser for the most untrusted input that reaches the model.
    */

@@ -16,7 +16,7 @@
  * region is for from anywhere inside it — and from that moment a **stationary**
  * pointer almost always resolves to something. "The pointer wins" then meant a
  * mouse abandoned mid-screen silenced the keyboard for the rest of the session,
- * which is blank for exactly the people Ronin's full-keyboard commitment is for.
+ * which is blank for exactly the people Wavelyne's full-keyboard commitment is for.
  *
  * ⚠ **Recency is the honest rule and it is right in both directions.** Mouse
  * resting in the mixer, then tab to Close → the keyboard moved last, so it

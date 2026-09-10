@@ -40,7 +40,7 @@ import { join } from 'node:path';
 
 import { ROOT } from './lib/files.mjs';
 
-const RUST = join(ROOT, 'crates', 'ronin-link', 'src', 'relay.rs');
+const RUST = join(ROOT, 'crates', 'wavelyne-link', 'src', 'relay.rs');
 const TS = join(ROOT, 'src', 'lib', 'room', 'relay.ts');
 
 /**

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * ⛔⛔ **DOES RONIN'S OWN CONSENT ACTUALLY OPEN THE DOOR?** — the DoD check for
+ * ⛔⛔ **DOES WAVELYNE'S OWN CONSENT ACTUALLY OPEN THE DOOR?** — the DoD check for
  * the defect two independent reviews found first.
  *
- * ▶ `probe-webview.mjs` proves the **deny** path: with Ronin's consent at *no*,
+ * ▶ `probe-webview.mjs` proves the **deny** path: with Wavelyne's consent at *no*,
  * the handler refuses immediately instead of leaving `getUserMedia` hanging.
  * ⚠ That proves the handler runs. It does **not** prove the other branch works —
  * and the other branch is the feature.
@@ -82,7 +82,7 @@ try {
   console.log('');
 
   if (said.outcome === 'granted') {
-    console.log("  ✅ RONIN'S OWN CONSENT OPENS THE DOOR.");
+    console.log("  ✅ WAVELYNE'S OWN CONSENT OPENS THE DOOR.");
     console.log('');
     console.log('  ⚠ Read the settings above. `echoCancellation`, `noiseSuppression` and');
     console.log('    `autoGainControl` must all be true and `channelCount` must be 1 —');
@@ -93,11 +93,9 @@ try {
     console.log('  ⛔⛔ REFUSED WITH CONSENT GRANTED.');
     console.log('');
     console.log('  ▶ If `consent after` reads `handlerNeverRan`, the WebView2 profile is');
-    console.log('    answering from a saved decision and Ronin never sees the request.');
+    console.log('    answering from a saved decision and Wavelyne never sees the request.');
     console.log('    Check the profile beside the app:');
-    console.log(
-      '      %LOCALAPPDATA%\\com.havocsoftware.freally-ronin\\EBWebView\\Default\\Preferences',
-    );
+    console.log('      %LOCALAPPDATA%\\com.freally.wavelyne\\EBWebView\\Default\\Preferences');
     console.log(
       '      profile.content_settings.exceptions.media_stream_mic  ("setting": 2 is BLOCK)',
     );

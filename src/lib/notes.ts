@@ -12,7 +12,7 @@
  * types, and what survives a font that has no musical sharp — a card is rendered
  * to a PNG on somebody else's machine and cannot fall back.
  *
- * ⚠ **Sharps, not flats.** Ronin has no key-signature model that could decide
+ * ⚠ **Sharps, not flats.** Wavelyne has no key-signature model that could decide
  * between `A#` and `Bb`, so it picks one and is consistent rather than guessing
  * per key. A flat spelling would need the model first.
  */

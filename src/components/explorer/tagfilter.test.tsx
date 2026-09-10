@@ -164,7 +164,7 @@ beforeEach(() => {
 const shown = (): string[] =>
   within(screen.getByTestId('browser-devices'))
     .getAllByRole('option')
-    .map((row) => row.querySelector('.ronin-browser-name')?.textContent?.trim() ?? '');
+    .map((row) => row.querySelector('.wavelyne-browser-name')?.textContent?.trim() ?? '');
 
 describe('the filter is drawn where it can do something', () => {
   it('⛔⛔ has a CALLER — it is rendered by the browser, not only by its own test', () => {

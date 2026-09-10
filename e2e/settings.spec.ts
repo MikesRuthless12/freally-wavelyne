@@ -89,7 +89,7 @@ test.describe('the Settings modal', () => {
   });
 
   test('says plainly when a section has nothing behind it yet', async ({ page }) => {
-    // ⛔ Honest rather than decorative. A sample-rate picker for a device Ronin
+    // ⛔ Honest rather than decorative. A sample-rate picker for a device Wavelyne
     // cannot open looks like a bug the first time somebody changes it and
     // nothing happens.
     //
@@ -287,7 +287,7 @@ test.describe('the Settings modal', () => {
       page
         .getByTestId('credits-group-sdk')
         .locator('li', { hasText: 'VST 3 Plug-In SDK' })
-        .locator('.ronin-credit-authors'),
+        .locator('.wavelyne-credit-authors'),
     ).toHaveText('Steinberg Media Technologies GmbH');
   });
 

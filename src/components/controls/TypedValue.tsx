@@ -54,7 +54,7 @@ export function TypedValue({
       inputMode="decimal"
       aria-label={label}
       value={text}
-      className="ronin-typed-value"
+      className="wavelyne-typed-value"
       onChange={(event) => {
         setText(event.target.value);
       }}

@@ -52,7 +52,7 @@ export function Leap() {
   // animation does not begin until the document produces its first frame, and
   // the first frame waits on this image — measured at about 1.5 s in a cold
   // browser. The timers below started on mount instead, so they were already a
-  // second and a half into their countdown before the Ronin had moved: the
+  // second and a half into their countdown before the Wavelyne had moved: the
   // window closed part-way through the jump, every time, and it looked like the
   // animation was stuttering rather than being cut off.
   const [playing, setPlaying] = useState(false);
@@ -107,7 +107,7 @@ export function Leap() {
     // ⚠ The fade goes on this layer, not on the figure: a second animation on
     // the figure would replace the jump's and snap it out of its final pose.
     <div
-      className="ronin-leap-stage"
+      className="wavelyne-leap-stage"
       data-leaving={leaving}
       data-playing={playing}
       data-reduced={reduced}
@@ -115,7 +115,7 @@ export function Leap() {
       {/* ⚠ The arc and the scale are on separate elements on purpose — see
           `window.css`. One element multiplied them together and the figure
           wobbled its way down. */}
-      <div className="ronin-leap-arc">
+      <div className="wavelyne-leap-arc">
         <img
           ref={figure}
           src={artwork1x}
@@ -125,7 +125,7 @@ export function Leap() {
           // what gets announced when it appears.
           alt=""
           draggable={false}
-          className="ronin-leap"
+          className="wavelyne-leap"
           data-testid="splash-figure"
           data-reduced={reduced}
           data-playing={playing}

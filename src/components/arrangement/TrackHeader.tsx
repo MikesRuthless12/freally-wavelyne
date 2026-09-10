@@ -94,7 +94,7 @@ export function TrackHeader({
 
   return (
     <div
-      className="ronin-track-header"
+      className="wavelyne-track-header"
       style={{
         height: `${height}px`,
         // ⚠ The indent is the group depth, computed in Rust where the walk is
@@ -135,7 +135,7 @@ export function TrackHeader({
       */}
       {handedOut ? (
         <span
-          className="ronin-track-handed"
+          className="wavelyne-track-handed"
           data-testid={`track-handed-${track.id}`}
           title={t('room.handedOut')}
         >
@@ -145,7 +145,7 @@ export function TrackHeader({
 
       {/* ⛔ The kind badge: a different SHAPE per kind, not only a colour. */}
       <span
-        className="ronin-track-kind"
+        className="wavelyne-track-kind"
         style={{ color: hexOf(track.color) }}
         aria-hidden="true"
         data-kind={track.kind}
@@ -159,11 +159,11 @@ export function TrackHeader({
           ellipsis and nothing else — a track a producer cannot read is a track
           they cannot find. ⚠ A short row hides the buttons rather than the
           name, which is the same trade in the other direction. */}
-      <div className="ronin-track-body">
-        <div className="ronin-track-line">
+      <div className="wavelyne-track-body">
+        <div className="wavelyne-track-line">
           {renaming ? (
             <input
-              className="ronin-track-name-field"
+              className="wavelyne-track-name-field"
               autoFocus
               defaultValue={track.name}
               // ⛔ Owner's requirement — the same cap the mixer's field carries,
@@ -187,7 +187,7 @@ export function TrackHeader({
             />
           ) : (
             <span
-              className="ronin-track-name"
+              className="wavelyne-track-name"
               title={track.name}
               onDoubleClick={() => {
                 setRenaming(true);
@@ -209,7 +209,7 @@ export function TrackHeader({
           here*. ⚠ The words are `mixer.kind.*`, which the mixer already shows and
           all eighteen catalogues already carry, so this adds no key and cannot
           drift from what the strip says about the same track. */}
-          <span className="ronin-track-kindword" data-kind={track.kind}>
+          <span className="wavelyne-track-kindword" data-kind={track.kind}>
             {t(KIND_LABEL[track.kind] ?? 'mixer.kind.audio')}
           </span>
 
@@ -220,22 +220,22 @@ export function TrackHeader({
             // ⚠ **A glyph, not an abbreviation.** "INS" is English wearing a badge:
             // no other language abbreviates it that way, and every attempt to do so
             // would have needed a per-locale exemption from the translation gate.
-            // Ronin ships twelve glyphs for exactly this, and a picture needs no
+            // Wavelyne ships twelve glyphs for exactly this, and a picture needs no
             // translation. The sentence is on the title, where a screen reader and
             // a hovering pointer both find it.
-            <span className="ronin-track-badge" title={t('arrangement.hasGenerator')}>
+            <span className="wavelyne-track-badge" title={t('arrangement.hasGenerator')}>
               <Glyph name="generators" size={10} />
             </span>
           )}
 
-          <span className="ronin-region-fill" aria-hidden="true" />
+          <span className="wavelyne-region-fill" aria-hidden="true" />
         </div>
 
         {!short && (
-          <div className="ronin-track-buttons">
+          <div className="wavelyne-track-buttons">
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="mute"
               aria-pressed={track.muted}
               aria-label={t('mixer.mute', { channel: track.name })}
@@ -249,7 +249,7 @@ export function TrackHeader({
             </button>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="solo"
               aria-pressed={track.soloed}
               aria-label={t('mixer.solo', { channel: track.name })}
@@ -263,7 +263,7 @@ export function TrackHeader({
             </button>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="arm"
               aria-pressed={track.armed}
               aria-label={t('mixer.arm', { channel: track.name })}
@@ -277,7 +277,7 @@ export function TrackHeader({
             </button>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="monitor"
               aria-pressed={track.monitor}
               aria-label={t('mixer.monitor', { channel: track.name })}
@@ -291,7 +291,7 @@ export function TrackHeader({
             </button>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="colour"
               aria-expanded={picking}
               aria-label={t('arrangement.recolour', { track: track.name })}
@@ -305,7 +305,7 @@ export function TrackHeader({
             </button>
             <button
               type="button"
-              className="ronin-strip-button"
+              className="wavelyne-strip-button"
               data-role="remove"
               aria-label={t('mixer.removeTrackNamed', { track: track.name })}
               data-hint={t('hints.removeTrack')}
@@ -321,12 +321,12 @@ export function TrackHeader({
       </div>
 
       {picking && (
-        <div className="ronin-track-colours" role="group" aria-label={t('arrangement.colours')}>
+        <div className="wavelyne-track-colours" role="group" aria-label={t('arrangement.colours')}>
           {COLOURS.map((colour) => (
             <button
               key={colour}
               type="button"
-              className="ronin-track-swatch"
+              className="wavelyne-track-swatch"
               style={{ background: hexOf(colour) }}
               aria-label={t('arrangement.colourNumber', { number: COLOURS.indexOf(colour) + 1 })}
               onClick={() => {
@@ -343,7 +343,7 @@ export function TrackHeader({
           one per pixel. */}
       <button
         type="button"
-        className="ronin-track-resize"
+        className="wavelyne-track-resize"
         aria-label={t('arrangement.resizeTrack', { track: track.name })}
         data-testid={`track-resize-${track.id}`}
         onPointerDown={(event) => {

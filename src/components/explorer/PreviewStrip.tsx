@@ -17,7 +17,7 @@ import type { MidiShape } from '../../bindings/MidiShape';
  * ⛔⛔ **THE BAND THAT DRAWS WHAT IS SELECTED, WITH THE PLAYHEAD OVER IT.**
  *
  * ▶ **Ported from Freally MIDI Master's `Explorer/PreviewStrip.tsx`.** The owner
- * asked for Ronin's browser to be like FMM's, and this is the part that carries
+ * asked for Wavelyne's browser to be like FMM's, and this is the part that carries
  * the feel: click anywhere to play from there, drag to rub along it, and a
  * played part that sits on a different ground.
  *
@@ -88,7 +88,7 @@ export function PreviewStrip({
   /**
    * ⛔ **Mirrored inside the viewBox, never with a CSS transform on the `<svg>`.**
    *
-   * ⚠ `.ronin-preview-svg-played` is clipped with
+   * ⚠ `.wavelyne-preview-svg-played` is clipped with
    * `clip-path: inset(0 calc(100% - var(--preview-progress)) 0 0)`, and a
    * `transform` on the element maps the *result* of that clip — so mirroring
    * the element would fill the played tint from the right and make the two
@@ -146,7 +146,7 @@ export function PreviewStrip({
 
   return (
     <div
-      className="ronin-preview-wave"
+      className="wavelyne-preview-wave"
       data-testid="preview-wave"
       style={
         {
@@ -170,12 +170,12 @@ export function PreviewStrip({
           {/* ⛔ The played region and the playhead are the strip's, whatever it
               is drawing — a clip gets the same transport as a waveform. */}
           <span
-            className="ronin-preview-played-region"
+            className="wavelyne-preview-played-region"
             data-testid="preview-played-region"
             aria-hidden="true"
           />
           <svg
-            className="ronin-preview-svg"
+            className="wavelyne-preview-svg"
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
             preserveAspectRatio="none"
             data-testid="preview-clip"
@@ -187,7 +187,7 @@ export function PreviewStrip({
               {clip.notes.map((note, at) => (
                 <rect
                   key={`${note.at}-${note.row}-${at}`}
-                  className="ronin-preview-note"
+                  className="wavelyne-preview-note"
                   x={note.at * VIEW_W}
                   width={note.width * VIEW_W}
                   /* ⛔ **`row` is 0 at the BOTTOM and an SVG's y is 0 at the
@@ -204,10 +204,10 @@ export function PreviewStrip({
               ))}
             </g>
           </svg>
-          <span className="ronin-preview-head" data-testid="preview-head" aria-hidden="true" />
+          <span className="wavelyne-preview-head" data-testid="preview-head" aria-hidden="true" />
         </>
       ) : path === '' ? (
-        <span className="ronin-preview-empty">{placeholder}</span>
+        <span className="wavelyne-preview-empty">{placeholder}</span>
       ) : (
         <>
           {/* ⛔ **The played region, shaded** — TASK-091A. It is drawn FIRST so
@@ -215,34 +215,34 @@ export function PreviewStrip({
               rather than a replacement: § 9 forbids colour-only meaning, so the
               line says *here* and the tint says *how far*. */}
           <span
-            className="ronin-preview-played-region"
+            className="wavelyne-preview-played-region"
             data-testid="preview-played-region"
             aria-hidden="true"
           />
           <svg
-            className="ronin-preview-svg"
+            className="wavelyne-preview-svg"
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path className="ronin-preview-outline" d={path} transform={mirror} />
+            <path className="wavelyne-preview-outline" d={path} transform={mirror} />
           </svg>
           {/* ⛔ **The same path again, clipped.** The part already played sits
               on a different ground, and two layers is what makes that a CSS
               clip rather than a second path rebuilt on every frame. */}
           <svg
-            className="ronin-preview-svg ronin-preview-svg-played"
+            className="wavelyne-preview-svg wavelyne-preview-svg-played"
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             <path
-              className="ronin-preview-outline ronin-preview-outline-played"
+              className="wavelyne-preview-outline wavelyne-preview-outline-played"
               d={path}
               transform={mirror}
             />
           </svg>
-          <span className="ronin-preview-head" data-testid="preview-head" aria-hidden="true" />
+          <span className="wavelyne-preview-head" data-testid="preview-head" aria-hidden="true" />
         </>
       )}
     </div>
