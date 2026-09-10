@@ -210,10 +210,18 @@ pub fn install(
     consent: std::sync::Arc<MediaConsent>,
 ) -> Result<(), String> {
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_PERMISSION_KIND_CAMERA, COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
-        COREWEBVIEW2_PERMISSION_STATE_ALLOW, COREWEBVIEW2_PERMISSION_STATE_DENY,
+        ICoreWebView2Profile4, ICoreWebView2_13, COREWEBVIEW2_PERMISSION_KIND_CAMERA,
+        COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+        COREWEBVIEW2_PERMISSION_STATE_DEFAULT, COREWEBVIEW2_PERMISSION_STATE_DENY,
     };
-    use webview2_com::PermissionRequestedEventHandler;
+    use webview2_com::{PermissionRequestedEventHandler, SetPermissionStateCompletedHandler};
+    use windows_core::Interface;
+
+    /// ⛔ **The origin the installed build loads from**, which is what a saved
+    /// permission decision is keyed on. ⚠ It must match `allowed_origin` in
+    /// `main.rs`; the two are the same fact and Windows is the only platform
+    /// where this half of it matters.
+    const ORIGIN: &str = "http://tauri.localhost";
 
     window
         .with_webview(move |webview| {
@@ -230,6 +238,48 @@ pub fn install(
             // is deliberately dropped: the handler lives as long as the webview,
             // and there is no point in this product's life at which it should be
             // removed.
+            // ⛔⛔ **CLEAR ANY SAVED DECISION, OR RONIN'S CONSENT IS OVERRULED
+            // FOR EVER** — found on 2026-09-10 by driving the shipped binary.
+            //
+            // ▶ WebView2 saves a permission decision into its user-data profile
+            // and then answers matching requests **from the saved state, without
+            // raising `PermissionRequested` at all**. ⚠ So one recorded BLOCK —
+            // and the probe recorded one before `SetSavesInProfile(false)`
+            // existed — makes the microphone permanently unopenable, across
+            // restarts, with `outcome()` correctly reporting `HandlerNeverRan`
+            // because the handler genuinely never runs.
+            //
+            // ⛔ **A producer cannot recover from that inside the application.**
+            // Nothing in Ronin's interface reaches the profile, so the door is
+            // shut and the button that should open it is the one being ignored.
+            //
+            // ⚠ **Reset to DEFAULT, not to ALLOW.** DEFAULT means *"ask me"* —
+            // which is what routes the decision back through the handler and
+            // therefore back through the producer's own consent. Granting here
+            // would be the blanket allow this whole module refuses to be.
+            //
+            // ⚠ Best-effort: `ICoreWebView2Profile4` is newer than the base
+            // interface, and a runtime without it has no saved state to clear.
+            if let Ok(profile) = core.cast::<ICoreWebView2_13>()
+                .and_then(|thirteen| unsafe { thirteen.Profile() })
+                .and_then(|profile| profile.cast::<ICoreWebView2Profile4>())
+            {
+                for kind in [
+                    COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
+                    COREWEBVIEW2_PERMISSION_KIND_CAMERA,
+                ] {
+                    let origin: Vec<u16> = ORIGIN.encode_utf16().chain(Some(0)).collect();
+                    let _ = unsafe {
+                        profile.SetPermissionState(
+                            kind,
+                            windows_core::PCWSTR(origin.as_ptr()),
+                            COREWEBVIEW2_PERMISSION_STATE_DEFAULT,
+                            &SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(()))),
+                        )
+                    };
+                }
+            }
+
             let mut token = 0_i64;
             // ⚠ One handle for the closure, one for the failure path below. The
             // closure outlives this function; `consent` here does not.
