@@ -24,6 +24,7 @@
     "ci:linux": "node scripts/ci-linux.mjs",
     "ci:all": "node scripts/ci-all.mjs",
     "check:commands": "node scripts/check-commands.mjs",
+    "check:relay-kinds": "node scripts/check-relay-kinds.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
     "check:licences": "node scripts/check-licences.mjs",
     "check:names": "node scripts/check-product-names.mjs",

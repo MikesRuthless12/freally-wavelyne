@@ -10,5 +10,8 @@ repository.workspace = true
 description = "The authorship ledger and the Split Sheet export."
 
 [dependencies]
+serde.workspace = true
+ts-rs.workspace = true
+
 [lints]
 workspace = true

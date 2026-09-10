@@ -28,6 +28,7 @@ use ronin_audio as _;
 use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
+use ronin_ledger as _;
 use ronin_project as _;
 use serde_json as _;
 use tauri as _;

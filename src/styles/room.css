@@ -401,3 +401,77 @@
   font-size: var(--text-micro);
   margin: 0;
 }
+
+/* ── The Split Sheet — TASK-115A ────────────────────────────────────────────
+ *
+ * ⛔ It borrows `.ronin-room-needed`'s shape deliberately: both are a bordered
+ * card of rows inside the room panel, and two cards that sit under each other
+ * looking almost the same is worse than two that look the same on purpose. */
+.ronin-split-sheet {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.ronin-split-sheet-title {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ⚠ The not-yet sentence and the nobody-contributed sentence are drawn the
+   same, because they carry the same weight to a reader: neither is an error and
+   both mean "there is no row below this". They differ in what they SAY. */
+.ronin-split-sheet-pending,
+.ronin-split-sheet-empty {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.ronin-split-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  max-block-size: 12rem;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.ronin-split-sheet-row {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ronin-split-sheet-author {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ⚠ Tabular figures, and it is not decoration: these are percentages in a
+   column that people compare down, and proportional digits make 11 % and 88 %
+   different widths. */
+.ronin-split-sheet-share {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.ronin-split-sheet-parts {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

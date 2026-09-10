@@ -47,6 +47,17 @@ ronin-project.workspace = true
 # concern rather than an audio one.
 ronin-explorer.workspace = true
 
+# ⛔⛔ **THE AUTHORSHIP LEDGER — TASK-115A, AND THE LINE THAT GIVES IT A CALLER.**
+#
+# ▶ `crates/ronin-ledger` was a workspace member from the first commit with an
+# empty `[dependencies]` and no crate declaring it: nine phases of a mechanism
+# with no caller, the defect this project has recorded more often than any
+# other. ⚠ **This one line is what makes `split_sheet` fail to compile if the
+# crate goes away**, which is the type system doing the job the crate's old
+# `crate_is_reachable` test only pretended to do by comparing a string constant
+# against itself.
+ronin-ledger.workspace = true
+
 # ⛔ **The plugin scan, the sandbox supervisor and the parameter model** —
 # Phase 6. ⚠ **WITHOUT `hosting`**: this binary gets the supervisor and the
 # scan's results and does NOT link `clack-host` or `vst3`, so the application a

@@ -4690,6 +4690,25 @@ fn room_needs(project: tauri::State<'_, Project>) -> Result<Vec<ronin_app::Wante
     })
 }
 
+/// ⛔⛔ **THE SPLIT SHEET — WHO WROTE WHAT** — TASK-115A, the caller half.
+///
+/// ▶ `build-prompts-guide.md` § F-03, FR-C13. ⚠ **This returns an EMPTY sheet
+/// on purpose and TASK-115 fills it in.** `crates/ronin-ledger` had been a
+/// workspace member with no dependant since the first commit — 24 lines whose
+/// only test compared a string constant against itself — and this project has
+/// shipped a finished, tested mechanism with no caller often enough that the
+/// order is now deliberate: **the seam to the screen is proven first, red then
+/// green, and the derivation lands into a path that is already known to work.**
+///
+/// ⚠ **`derived: false` is the honest answer, not a placeholder.** An empty
+/// sheet could mean *the derivation has not run* or *it ran and found nobody*,
+/// and a producer reading a credit document has to be able to tell those apart.
+/// [`ronin_ledger::SplitSheet::empty`] says the first in the type.
+#[tauri::command(async)]
+fn split_sheet() -> ronin_ledger::SplitSheet {
+    ronin_ledger::SplitSheet::empty()
+}
+
 /// ⛔⛔ **THIS MACHINE'S SAMPLE PACKS, AS DIGESTS TO SEND TO THE ROOM** —
 /// TASK-106C.
 ///
@@ -8087,6 +8106,7 @@ fn main() {
             room_snapshot,
             room_adopt_snapshot,
             room_needs,
+            split_sheet,
             room_takes_to_send,
             room_take_text,
             room_take_in,

@@ -112,6 +112,12 @@ const GATES = [
     args: ['scripts/check-commands.mjs'],
   },
   {
+    id: 'relay-kinds',
+    title: 'The wire verbs match across the seam',
+    command: 'node',
+    args: ['scripts/check-relay-kinds.mjs'],
+  },
+  {
     id: 'denylist',
     title: 'No AI · no telemetry · no HTTP',
     command: 'node',

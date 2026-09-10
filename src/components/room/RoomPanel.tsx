@@ -56,6 +56,7 @@ import {
 import { Needed } from './Needed';
 import { Roster } from './Roster';
 import { Chat } from './Chat';
+import { SplitSheet } from './SplitSheet';
 
 /**
  * ⛔ **A code and its warning, and they are one component so they cannot be
@@ -395,6 +396,13 @@ export function RoomPanel() {
               void sendChat(text);
             }}
           />
+          {/*
+            ⛔ **TASK-115A — the caller `crates/ronin-ledger` never had.** It
+            renders "not derived yet" until TASK-115 fills the derivation in;
+            what is proven here is the path from the crate to the screen, red
+            then green, before one line of arithmetic exists.
+          */}
+          <SplitSheet />
           <button
             type="button"
             className="ronin-button"
