@@ -55,10 +55,8 @@ because it says what each component is **for**, which a generated list cannot.
 | `clack-host` + `clack-extensions` — CLAP hosting, TASK-068 | MIT / Apache-2.0. Pure Rust over the CLAP header; CLAP itself is MIT and has no trademark to take |
 | `vst3` + `com-scrape-types` (coupler-rs) — VST3 hosting, TASK-069 | MIT / Apache-2.0. ⛔ **Pinned exactly at `=0.3.0`** — an unpinned binding is an unpinned COM ABI. Its `src/bindings.rs` is pre-generated from the **MIT** Steinberg headers at **VST 3.8.0**, so ⛔ **no VST3 SDK is vendored and no C++ toolchain enters the build**. Read and recorded in [`docs/legal/vst3-sdk.md`](docs/legal/vst3-sdk.md) |
 | `libloading` — how a `.clap` and a `.vst3` are opened at all | ISC. ⚠ Arrives with `clack-host`; a plugin format is a shared library and nothing loads one without it |
-| Opus | BSD-3 |
-| VP8 / libvpx | BSD-3 |
-| PeerJS | MIT |
-| nokhwa | MIT / Apache-2.0 |
+| ~~Opus~~, ~~VP8 / libvpx~~, ~~PeerJS~~, ~~nokhwa~~ | ⛔⛔ **NONE OF THESE IS A DEPENDENCY AND NONE EVER WAS** — struck 2026-09-10. ▶ Owner's decision of 2026-09-09: *"use the webview WebRTC, don't add Rust codecs."* Opus, VP8, `RTCPeerConnection` and the camera all come from the **operating system's webview**, which is already linked. ⚠ `peerjs` is in neither `package.json` nor `package-lock.json`; `src/lib/room/peer.ts` uses raw `RTCPeerConnection` deliberately, because the broker-free path is the feature. ✅ **Zero new licence exposure**, and `scripts/check-licences.mjs` is what proves it: 927 components, unchanged across the whole media half |
+| `webview2-com` (Windows) and `webkit2gtk` (Linux) — the camera and microphone permission handler, TASK-109A | MIT / Apache-2.0 and MIT respectively. ⚠ **Neither is a new node in the graph**: `wry` already pulls both, and naming them in `src-tauri/Cargo.toml` changed the component count by **nothing**. ⛔ They are not optional — an embedded webview leaves `getUserMedia` hanging with no dialog and no error unless the host answers the request, measured against the shipped binary on 2026-09-10 |
 
 ## ⚠ Open licence questions — each blocks the task named
 

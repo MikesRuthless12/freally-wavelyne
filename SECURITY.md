@@ -143,6 +143,40 @@ somebody else can write to.
   the exemption cannot quietly widen.
 - **No AI or ML runtime, model file or inference crate is in the dependency
   graph**, and a build gate enforces that too.
+- ⛔⛔ **Your camera and microphone are off until you press something, and
+  Ronin refuses them by default** — new in Phase 9.5.
+
+  ▶ Ronin installs its **own** permission handler on the webview, and that
+  handler is gated on a consent this application holds — not on the operating
+  system's dialog. It starts at *no*. Pressing **Talk** or **Camera** in the room
+  panel is what changes it, and closing the room or turning the control off sets
+  it back and **stops the track**, which is what turns the hardware light out.
+
+  ⚠ **Why the handler exists at all, stated plainly.** An embedded webview is not
+  a browser: without a handler, `getUserMedia` in the shipped application hung
+  with **no dialog and no error** — measured against
+  `target/release/freally-ronin.exe` on 2026-09-10. A request that never resolves
+  is not a refusal, and a product should not be ambiguous about whether it is
+  listening to you.
+
+  ⛔ **Nothing about a camera or a microphone is recorded, buffered to disk, or
+  sent anywhere but to the peers in your room**, directly, over the same
+  peer-to-peer connection everything else uses. There is no server in the path,
+  and there is no *"improve the product"* copy.
+
+  ⚠ **A shared screen never carries system audio.** Ronin asks for video only.
+  Whatever is playing on your desktop — including music you did not write — stays
+  on your machine.
+
+  ⚠ **Silencing somebody is local and silent.** It disables the track your
+  machine received. Nothing is sent, and they are not told.
+
+  ⛔ **What we cannot promise.** The echo canceller, the noise suppressor and the
+  codecs are the webview's, not ours — so Ronin can report **what the engine
+  granted** (and does, under the microphone button) but cannot prove what it then
+  did with the audio. That is a smaller claim than *"echo is cancelled"*, and it
+  is the largest true one available.
+
 - ⛔⛔ **A room never sends a sample, and it never sends a path.** — new in
   Phase 9. Ronin is a way to write music together; it is **not** a way to move
   sample packs between machines, and that is enforced rather than promised.
