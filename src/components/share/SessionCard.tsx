@@ -76,7 +76,13 @@ export function SessionCard() {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [copyRefused, setCopyRefused] = useState<string | null>(null);
 
-  useModalKeys(open, closeSessionCard);
+  // ⛔⛔ **THE RETURN VALUE IS THE WHOLE MECHANISM.** This called the hook and
+  // threw the result away, so neither the `ref` nor the `onKeyDown` was ever
+  // attached: Escape did not close the card, focus never entered it, and Tab
+  // walked the chrome BEHIND the scrim — five presses reached `window-close`,
+  // one Enter from closing the application with a modal up. Every other modal
+  // binds it; see `ReportDialog` and `Settings`.
+  const keys = useModalKeys<HTMLDivElement>(open, closeSessionCard);
 
   useEffect(() => {
     if (!open || facts === null) return;
@@ -152,70 +158,96 @@ export function SessionCard() {
   return (
     <div className="ronin-modal-scrim" data-testid="session-card">
       <div
-        className="ronin-modal"
+        ref={keys.ref}
+        className="ronin-modal ronin-modal-card"
         role="dialog"
         aria-modal="true"
         aria-label={t('sessionCard.title')}
+        onKeyDown={keys.onKeyDown}
       >
-        <h2 className="ronin-modal-title">{t('sessionCard.title')}</h2>
+        <header className="ronin-modal-header" data-fluid-row>
+          <h2 className="ronin-modal-title">{t('sessionCard.title')}</h2>
+          <span className="ronin-region-fill" aria-hidden="true" />
+        </header>
 
-        <canvas
-          ref={canvas}
-          width={CARD_WIDTH}
-          height={CARD_HEIGHT}
-          className="ronin-card-preview"
-          data-testid="session-card-canvas"
-          aria-label={t('sessionCard.preview')}
-        />
-
-        {/* ⛔ § F-31: off by default, and the warning is INLINE. */}
-        <label className="ronin-card-toggle">
-          <input
-            type="checkbox"
-            checked={includeRoomCode && codeFits}
-            disabled={!codeFits}
-            data-testid="session-card-room-code"
-            onChange={(event) => {
-              setIncludeRoomCode(event.target.checked);
-            }}
+        <div className="ronin-card-body">
+          <canvas
+            ref={canvas}
+            width={CARD_WIDTH}
+            height={CARD_HEIGHT}
+            className="ronin-card-preview"
+            data-testid="session-card-canvas"
+            aria-label={t('sessionCard.preview')}
           />
-          <span>{t('sessionCard.includeRoomCode')}</span>
-          <span className="ronin-card-warning" data-testid="session-card-warning">
-            {roomCode === null
-              ? t('sessionCard.noRoom')
-              : codeFits
-                ? t('sessionCard.roomCodeWarning')
-                : t('sessionCard.codeTooLong')}
-          </span>
-        </label>
 
-        <div className="ronin-card-actions">
-          <button type="button" data-testid="session-card-save" onClick={save}>
-            {t('sessionCard.save')}
-          </button>
-          <button type="button" data-testid="session-card-copy" onClick={copy}>
-            {t('sessionCard.copy')}
-          </button>
-          <button type="button" data-testid="session-card-close" onClick={closeSessionCard}>
-            {t('sessionCard.close')}
-          </button>
+          {/* ⛔ § F-31: off by default, and the warning is INLINE. */}
+          <label className="ronin-card-toggle">
+            <input
+              type="checkbox"
+              checked={includeRoomCode && codeFits}
+              disabled={!codeFits}
+              data-testid="session-card-room-code"
+              onChange={(event) => {
+                setIncludeRoomCode(event.target.checked);
+              }}
+            />
+            <span>{t('sessionCard.includeRoomCode')}</span>
+            <span className="ronin-card-warning" data-testid="session-card-warning">
+              {roomCode === null
+                ? t('sessionCard.noRoom')
+                : codeFits
+                  ? t('sessionCard.roomCodeWarning')
+                  : t('sessionCard.codeTooLong')}
+            </span>
+          </label>
+
+          {copyRefused !== null && (
+            <p role="status" className="ronin-card-warning" data-testid="session-card-copy-refused">
+              {copyRefused}
+            </p>
+          )}
+          {saved && (
+            <p role="status" className="ronin-card-warning" data-testid="session-card-saved">
+              {t('sessionCard.saved')}
+            </p>
+          )}
+          {problem !== undefined && (
+            <p role="alert" className="ronin-card-warning" data-testid="session-card-problem">
+              {problem}
+            </p>
+          )}
         </div>
 
-        {copyRefused !== null && (
-          <p role="status" className="ronin-card-warning" data-testid="session-card-copy-refused">
-            {copyRefused}
-          </p>
-        )}
-        {saved && (
-          <p role="status" className="ronin-card-warning" data-testid="session-card-saved">
-            {t('sessionCard.saved')}
-          </p>
-        )}
-        {problem !== undefined && (
-          <p role="alert" className="ronin-card-warning" data-testid="session-card-problem">
-            {problem}
-          </p>
-        )}
+        {/* ⛔ A footer, so the actions sit on a rule at the bottom of the dialog
+            instead of floating against its edge. ⚠ These carried NO class at
+            all and rendered as bare text — they were `<button>` elements that
+            did not look like buttons. */}
+        <footer className="ronin-card-actions" data-fluid-row>
+          <button
+            type="button"
+            className="ronin-dialog-button-primary"
+            data-testid="session-card-save"
+            onClick={save}
+          >
+            {t('sessionCard.save')}
+          </button>
+          <button
+            type="button"
+            className="ronin-dialog-button"
+            data-testid="session-card-copy"
+            onClick={copy}
+          >
+            {t('sessionCard.copy')}
+          </button>
+          <button
+            type="button"
+            className="ronin-dialog-button"
+            data-testid="session-card-close"
+            onClick={closeSessionCard}
+          >
+            {t('sessionCard.close')}
+          </button>
+        </footer>
       </div>
     </div>
   );

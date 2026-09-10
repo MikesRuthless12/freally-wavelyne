@@ -423,8 +423,15 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* ⚠ `.ronin-dialog-button` is the SAME rule under a name that says what it is.
+ * The `eula` names are historical — the crash report already borrows them, and
+ * the session card would have had to borrow `ronin-eula-agree` for its **Save**
+ * button. Joining the selector list rather than duplicating it means the shape
+ * cannot drift between the dialogs that use either name. */
 .ronin-eula-agree,
-.ronin-eula-decline {
+.ronin-eula-decline,
+.ronin-dialog-button,
+.ronin-dialog-button-primary {
   min-height: var(--hit-target-min);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border);
@@ -434,7 +441,8 @@
   font-size: var(--text-small);
 }
 
-.ronin-eula-agree {
+.ronin-eula-agree,
+.ronin-dialog-button-primary {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-bg);
@@ -477,6 +485,30 @@
  *
  * ⚠ The preview is scaled DOWN to fit the dialog while the canvas itself stays
  * 1200×630. What is posted is the full-size render, never what is on screen. */
+
+/* ⛔⛔ **THE CARD IS SIZED BY ITS CONTENT, NOT BY SETTINGS' SHELL.**
+ *
+ * `.ronin-modal` is `height: min(620px, 100%)` — a fixed frame that is right for
+ * Settings, which has a nav and panels that fill it. The session card dropped
+ * its four children straight into that frame, so it rendered 900×620 around
+ * ~500px of content: a third of the dialog was dead white space, and with
+ * `.ronin-modal` carrying no padding of its own the title sat flush in the
+ * corner and the actions hard against the edge. Found by driving the shipped
+ * app on 2026-09-09; every one of 153 e2e tests was green over it. */
+.ronin-modal-card {
+  width: min(680px, 100%);
+  height: auto;
+  max-height: min(620px, 100%);
+}
+
+/* The padded, scrolling middle — the card's equivalent of a settings panel. */
+.ronin-card-body {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding: var(--space-4);
+}
+
 .ronin-card-preview {
   width: 100%;
   max-width: 600px;
@@ -487,8 +519,12 @@
 
 .ronin-card-actions {
   display: flex;
-  gap: var(--space-2);
+  flex-shrink: 0;
+  align-items: center;
   justify-content: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  gap: var(--space-2);
 }
 
 .ronin-card-toggle {
