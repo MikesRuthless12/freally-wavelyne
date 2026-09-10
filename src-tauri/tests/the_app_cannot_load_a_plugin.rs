@@ -36,11 +36,17 @@ use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_ledger as _;
+// ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
+// own crate and inherits the list, so each has to be acknowledged here.
 use ronin_project as _;
+use serde as _;
 use serde_json as _;
 use tauri as _;
 use tauri_plugin_dialog as _;
 use tauri_plugin_single_instance as _;
+use ts_rs as _;
+#[cfg(windows)]
+use webview2_com as _;
 
 /// A file from the repository root, relative to this crate.
 fn read(relative: &str) -> String {

@@ -60,7 +60,32 @@ export default defineConfig({
   projects: [
     {
       name: 'e2e',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        /**
+         * ⛔⛔ **A FAKE CAMERA AND MICROPHONE, GRANTED WITHOUT A PROMPT** —
+         * TASK-109A.
+         *
+         * ▶ Phase 9.5's media rides the webview's WebRTC stack, and a headless
+         * runner has neither device nor anybody to click a permission dialog.
+         * ⚠ Chromium's fake devices produce a **real `MediaStreamTrack`** —
+         * a moving pattern and a tone — so `replaceTrack`, the transceiver
+         * directions and the encoder caps are all exercised for real. Only the
+         * hardware is fake.
+         *
+         * ⛔ **Here, in the project block, and never in a spec.** A spec that
+         * launched its own browser would test a different browser than the rest
+         * of the suite — and a flag set in one file is a flag the next spec
+         * silently does not have.
+         */
+        launchOptions: {
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream',
+            '--autoplay-policy=no-user-gesture-required',
+          ],
+        },
+      },
       // ⚠ Everything except the sweep, which is its own gate because it is
       // 37 tests and its deliverable is the screenshots rather than the tick.
       testIgnore: /sweep\.spec\.ts/,

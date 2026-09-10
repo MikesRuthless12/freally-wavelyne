@@ -84,6 +84,35 @@ function install(options: FakeOptions): void {
         // ⚠ Present so the call is legal; the channel itself is TASK-102's.
       }
 
+      // ⛔⛔ **THE THREE MEDIA SLOTS — TASK-109A.** ⚠ Modelled rather than
+      // stubbed away: `offerTo` declares all three before `createOffer` and
+      // `answerFor` recovers them by receiver track kind, so a fake that
+      // returned `undefined` would make every room test fail for a reason that
+      // has nothing to do with what it is testing.
+      //
+      // ⚠ The transceivers carry a `receiver.track.kind` because that is what
+      // `recoverMedia` routes on — two of the three are `video`, so `kind` is
+      // the only thing that distinguishes audio from the rest, and identity is
+      // what separates camera from screen.
+      private transceivers: { direction: string; receiver: { track: { kind: string } } }[] = [];
+
+      addTransceiver(kind: string, init: { direction: string }): unknown {
+        const transceiver = {
+          direction: init.direction,
+          receiver: { track: { kind } },
+          sender: {
+            replaceTrack: () => Promise.resolve(),
+            getParameters: () => ({ encodings: [{}] }),
+          },
+        };
+        this.transceivers.push(transceiver);
+        return transceiver;
+      }
+
+      getTransceivers(): unknown[] {
+        return this.transceivers;
+      }
+
       createOffer(): Promise<{ sdp: string; type: string }> {
         return Promise.resolve({ sdp: BARE_OFFER, type: 'offer' });
       }

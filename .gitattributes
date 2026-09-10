@@ -13,3 +13,14 @@
 *.wav    binary
 *.mid    binary
 *.ronin  binary
+
+# ⛔⛔ **SDP IS CRLF BY SPEC (RFC 4566), SO GIT MUST NOT NORMALISE IT.**
+#
+# ⚠ `crates/ronin-link/tests/fixtures/offer_with_media.sdp` is a REAL gathered
+# offer captured from Chromium for TASK-109A's size gate. Converting it to LF
+# would make it shorter than the thing it is measuring and stop it being a valid
+# SDP at all — and the gate would go green over a fixture that is no longer the
+# shape it asserts. ▶ This is the same class of trouble as
+# [[ronin-fork-gates-compare-raw-bytes]], where CRLF versus LF reported a fork
+# that was not there.
+*.sdp -text

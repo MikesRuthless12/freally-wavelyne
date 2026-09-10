@@ -1318,11 +1318,15 @@ dependencies = [
  "ronin-host",
  "ronin-ledger",
  "ronin-project",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-single-instance",
+ "ts-rs",
+ "webkit2gtk",
+ "webview2-com",
 ]
 
 [[package]]

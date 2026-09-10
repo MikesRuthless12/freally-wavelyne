@@ -26,6 +26,7 @@
 
 mod hosting;
 mod room;
+mod webview;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -4730,6 +4731,35 @@ fn split_sheet() -> ronin_ledger::SplitSheet {
     ronin_ledger::SplitSheet::empty()
 }
 
+/// ⛔⛔ **THE PRODUCER SAYS WHETHER THE ROOM MAY USE A DEVICE** — TASK-109A.
+///
+/// ▶ **This is the consent, not the OS dialog.** `webview.rs`'s permission
+/// handler is gated on this and never grants blanket access — so pressing the
+/// microphone button in Ronin is what opens the door, and the platform is only
+/// asked afterwards.
+///
+/// ⚠ Turning it off does **not** revoke a live stream. Stopping the track does,
+/// and that is the page's job — saying otherwise here would be a promise this
+/// function cannot keep.
+#[tauri::command]
+fn media_consent_set(consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>, yes: bool) {
+    consent.set_wanted(yes);
+}
+
+/// ⛔⛔ **WHAT THE WEBVIEW DID THE LAST TIME SOMETHING ASKED** — TASK-109A, and
+/// the line that stops this being a mechanism whose failure has no symptom.
+///
+/// ▶ A handler that never ran and a producer who said no are **identical from
+/// JavaScript**: `getUserMedia` does not answer either way. ⚠ Drawing this under
+/// the microphone button is the difference between a diagnosis and a shrug —
+/// `handlerNeverRan` after an attempt is a visible bug rather than a silent one.
+#[tauri::command]
+fn media_consent(
+    consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>,
+) -> webview::Consent {
+    consent.outcome()
+}
+
 /// ⛔⛔ **THIS MACHINE'S SAMPLE PACKS, AS DIGESTS TO SEND TO THE ROOM** —
 /// TASK-106C.
 ///
@@ -8003,6 +8033,12 @@ fn main() {
         // launch trips a firewall prompt on a machine where nobody has ever
         // opened a room. See `room.rs`.
         .manage(room::Room::default())
+        // ⛔⛔ **THE CAMERA AND MICROPHONE CONSENT** — TASK-109A. ⚠ An `Arc`
+        // rather than a plain value: the permission handler installed on the
+        // webview outlives this call and has to read the same one the commands
+        // write, or the producer's answer and the webview's answer are two
+        // different facts that agree by luck.
+        .manage(std::sync::Arc::new(webview::MediaConsent::default()))
         .manage(project)
         // ⛔ **The plugin scan, restored from disk.** A producer who scanned
         // four hundred plugins last week must not wait for it again on launch —
@@ -8142,6 +8178,8 @@ fn main() {
             room_adopt_snapshot,
             room_needs,
             split_sheet,
+            media_consent_set,
+            media_consent,
             room_takes_to_send,
             room_take_text,
             room_take_in,
@@ -8297,6 +8335,25 @@ fn main() {
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                // ⛔⛔ **THE PERMISSION HANDLER, AND IT MUST BE HERE** —
+                // TASK-109A. ▶ An embedded webview denies `getUserMedia` in
+                // silence: measured against the shipped binary on 2026-09-10, the
+                // call never resolved, never rejected and showed no dialog. ⚠ It
+                // goes on before anything can ask, which is why it is in `setup`
+                // and not in a command.
+                if let Some(consent) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<
+                    std::sync::Arc<webview::MediaConsent>,
+                >(app.handle())
+                {
+                    if let Err(problem) = webview::install(&window, std::sync::Arc::clone(&consent))
+                    {
+                        // ⚠ Not fatal, and not silent either: the readout under
+                        // the microphone button is what a producer sees, and
+                        // `RuntimeTooOld` is a state it can say.
+                        eprintln!("⛔ the media permission handler did not install: {problem}");
+                        consent.record(webview::Consent::RuntimeTooOld);
+                    }
+                }
                 // ⛔ The minimum is set here rather than in `tauri.conf.json`
                 // so it comes from `ronin_app::window`, which is also what the
                 // restore guard measures against. Two copies of 1280 × 720 is

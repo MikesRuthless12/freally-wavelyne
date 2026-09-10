@@ -34,10 +34,16 @@ use ronin_dsp as _;
 use ronin_explorer as _;
 use ronin_host as _;
 use ronin_ledger as _;
+// ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
+// own crate and inherits the list, so each has to be acknowledged here.
 use ronin_project as _;
+use serde as _;
 use tauri as _;
 use tauri_plugin_dialog as _;
 use tauri_plugin_single_instance as _;
+use ts_rs as _;
+#[cfg(windows)]
+use webview2_com as _;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -291,4 +297,82 @@ fn the_bundle_declares_the_instrument_one_shots_and_ci_bakes_them_first() {
         "`ci:local` does not bake the one-shots, so it can pass on clips an \
          earlier run happened to leave behind"
     );
+}
+
+/// ⛔⛔ **THE macOS PLISTS EXIST, SAY THE RIGHT THING, AND ARE ACTUALLY
+/// REFERENCED** — TASK-109A.
+///
+/// ▶ **Without `NSMicrophoneUsageDescription` and `NSCameraUsageDescription`,
+/// macOS does not deny the capture — it KILLS the process.** TCC terminates an
+/// application that reaches for a device with no usage description in its
+/// bundle, so the symptom is not a refused stream and a message: it is Freally
+/// Ronin vanishing the instant somebody presses the microphone button.
+///
+/// ⛔⛔ **AND A PLIST NOTHING REFERENCES IS THE DEFECT THIS FILE IS NAMED FOR.**
+/// ⚠ `Info.plist` sitting in `src-tauri/` looks exactly like a configured
+/// application whether or not `tauri.conf.json` points at it — the same shape as
+/// the plugin host that no bundle contained, in a config file where **no
+/// compiler can see it**. ▶ So this asserts the coupling in both directions:
+/// the files exist and carry the keys, *and* the config names them.
+///
+/// ⚠ **This is the strongest check that can run on Windows.** It cannot open a
+/// `.app`, cannot verify a signature and cannot prove TCC accepts the strings —
+/// only a signed, notarised build on Apple hardware can, which is what
+/// REL-0.5.5 says.
+#[test]
+fn the_bundle_asks_for_a_camera_the_way_macos_requires() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let config = match fs::read_to_string(root.join("tauri.conf.json")) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read tauri.conf.json: {error}"),
+    };
+
+    // ⛔ Both directions, starting with the one no compiler can check.
+    assert!(
+        config.contains("\"infoPlist\": \"Info.plist\""),
+        "⛔⛔ `bundle.macOS.infoPlist` does not name Info.plist, so the usage \
+         strings never reach the bundle and macOS kills the process at capture"
+    );
+    assert!(
+        config.contains("\"entitlements\": \"Entitlements.plist\""),
+        "⛔ `bundle.macOS.entitlements` does not name Entitlements.plist, so a \
+         signed build is refused the device with no dialog to explain it"
+    );
+
+    let info = match fs::read_to_string(root.join("Info.plist")) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read src-tauri/Info.plist: {error}"),
+    };
+    for key in ["NSMicrophoneUsageDescription", "NSCameraUsageDescription"] {
+        assert!(
+            info.contains(key),
+            "⛔⛔ Info.plist has no {key}. macOS TERMINATES the process at \
+             capture rather than denying it."
+        );
+    }
+    // ⚠ **The prose, not only the key.** An empty string satisfies the key and
+    // shows a producer a blank dialog — and the sentence is the only place Ronin
+    // can say why it is asking.
+    for said in ["hear you talk", "see you"] {
+        assert!(
+            info.contains(said),
+            "⛔ Info.plist's usage strings should say what the device is FOR in \
+             words a producer can weigh; {said:?} is missing"
+        );
+    }
+
+    let entitlements = match fs::read_to_string(root.join("Entitlements.plist")) {
+        Ok(text) => text,
+        Err(error) => panic!("cannot read src-tauri/Entitlements.plist: {error}"),
+    };
+    for key in [
+        "com.apple.security.device.audio-input",
+        "com.apple.security.device.camera",
+    ] {
+        assert!(
+            entitlements.contains(key),
+            "⛔ Entitlements.plist does not grant {key}, so the hardened runtime \
+             refuses the device in a signed build"
+        );
+    }
 }

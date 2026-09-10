@@ -98,7 +98,7 @@ async function probe() {
     // and the user agent come too, because when an answer is `false` the very
     // next question is *"loaded from what?"* and a second run to find out is a
     // second chance to run it against a different build.
-    return await page.evaluate(() => ({
+    const facts = await page.evaluate(() => ({
       // ⚠ `globalThis` rather than `window`: this body is stringified and run in
       // the page, but ESLint lints it as the Node module it is written in, where
       // `window` is not a global. `globalThis` is correct in both.
@@ -115,9 +115,75 @@ async function probe() {
       rtcPeerConnection: typeof RTCPeerConnection,
       userAgent: navigator.userAgent,
     }));
+
+    // ⛔ Only worth asking when the door is there at all — a `getUserMedia` on
+    // `undefined` throws a TypeError that says nothing about permission.
+    const asking = facts.getUserMedia
+      ? askForAMicrophone(page)
+      : Promise.resolve({ outcome: 'unreachable', detail: 'navigator.mediaDevices is undefined' });
+
+    // ⛔ **A picture of whatever is on screen WHILE the ask is outstanding.**
+    // ⚠ "It did not answer" and "a permission dialog is showing" are the same
+    // observation from JavaScript and completely different facts about the
+    // product — and only one of them means a human was asked.
+    await new Promise((r) => setTimeout(r, 2_500));
+    const { writeFileSync: write } = await import('node:fs');
+    write(join(root, 'private', 'live-to-do', 'probe-permission.png'), await page.screenshot());
+
+    const microphone = await asking;
+
+    return { ...facts, microphone };
   } finally {
     app.kill();
   }
+}
+
+/**
+ * ⛔⛔ **PRESENT IS NOT GRANTED, AND THAT IS THE WHOLE QUESTION.**
+ *
+ * ▶ `typeof navigator.mediaDevices === 'object'` says the door exists. ⚠ In an
+ * **embedded** webview the host application is what decides whether it opens,
+ * and the documented failure is that it **denies with no prompt and no error**
+ * unless a permission handler is installed. ⛔ So the only honest way to know
+ * whether Ronin needs to install one on Windows is to ask for a microphone in
+ * the shipped binary and see what comes back.
+ *
+ * ⚠ **Bounded, because a prompt is a legitimate answer that never settles.** If
+ * a WebView2 permission dialog appears and nobody clicks it, the promise hangs
+ * for ever — so a timeout here does not mean *broken*, it means *a human was
+ * asked*, and that is reported as its own outcome rather than as a failure.
+ *
+ * ⚠ **`NotFoundError` is a PASS for this question.** It means the permission
+ * layer let the call through and the device layer found no microphone, which is
+ * what a machine with no microphone should say.
+ */
+async function askForAMicrophone(page) {
+  return await page.evaluate(async () => {
+    const ASKED_MS = 6_000;
+    try {
+      const answer = await Promise.race([
+        navigator.mediaDevices
+          .getUserMedia({ audio: true, video: false })
+          .then((stream) => {
+            for (const track of stream.getTracks()) track.stop();
+            return { outcome: 'granted', detail: 'a real microphone track was handed over' };
+          })
+          .catch((error) => ({
+            outcome: error.name === 'NotFoundError' ? 'noDevice' : 'refused',
+            detail: `${error.name}: ${error.message}`,
+          })),
+        new Promise((resolve) =>
+          setTimeout(
+            () => resolve({ outcome: 'prompted', detail: `no answer in ${ASKED_MS} ms` }),
+            ASKED_MS,
+          ),
+        ),
+      ]);
+      return answer;
+    } catch (error) {
+      return { outcome: 'threw', detail: String(error) };
+    }
+  });
 }
 
 function mark(ok) {
@@ -147,6 +213,8 @@ console.log(
   `  RTCPeerConnection   ${mark(found.rtcPeerConnection !== 'undefined')} ${found.rtcPeerConnection}`,
 );
 console.log('');
+console.log(`  microphone          ${found.microphone.outcome} — ${found.microphone.detail}`);
+console.log('');
 console.log(`  ${verdict}`);
 console.log('');
 
@@ -170,6 +238,21 @@ scheme \`main.rs\`'s \`allowed_origin\` names.
 | \`getUserMedia\` | ${mark(found.getUserMedia)} \`${found.getUserMedia}\` |
 | \`getDisplayMedia\` | ${mark(found.getDisplayMedia)} \`${found.getDisplayMedia}\` |
 | \`typeof RTCPeerConnection\` | ${mark(found.rtcPeerConnection !== 'undefined')} \`${found.rtcPeerConnection}\` |
+| \`getUserMedia({ audio: true })\` | ${mark(found.microphone.outcome === 'granted' || found.microphone.outcome === 'refused' || found.microphone.outcome === 'noDevice')} **${found.microphone.outcome}** — ${found.microphone.detail} |
+
+⛔⛔ **THE LAST ROW IS THE ONE THAT MATTERS, AND IT IS THE REASON
+\`src-tauri/src/webview.rs\` EXISTS.** ▶ Before TASK-109A installed a permission
+handler, this row read **\`prompted — no answer in 6000 ms\`**: the call never
+resolved, never rejected, and a screenshot taken 2.5 s in showed **no dialog of
+any kind**. ⚠ An embedded webview leaves the request hanging unless the host
+answers it, and every catch arm in \`src/lib/room/\` would have folded that into
+a generic problem — a camera button that does nothing, with nothing in any log.
+
+✅ **\`refused\` is a PASS here.** Ronin's own consent starts at *no*, so the
+handler denying is the handler **working**. \`granted\` appears once the producer
+has pressed the microphone button; \`noDevice\` means the permission layer let the
+call through and the machine has no microphone. ⛔ **\`prompted\` is the failure**,
+and it is what a regression in \`webview.rs\` would look like.
 
 **${verdict}**
 

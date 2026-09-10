@@ -186,6 +186,55 @@ export type PeerProblem =
    */
   | 'projectFailed';
 
+/**
+ * ⛔⛔ **THE THREE MEDIA SLOTS, DECLARED BEFORE THE OFFER IS MADE** — TASK-109A.
+ *
+ * ▶ Voice, camera and screen each get an `RTCRtpTransceiver` at connection time,
+ * **in a fixed order**, whether or not anything will ever be sent on them.
+ *
+ * # ⛔⛔ WHY NOT `addTrack` WHEN THE CAMERA IS SWITCHED ON
+ *
+ * ⚠ **Because there is no renegotiation path in this product and there never
+ * was.** A search over `src/` finds zero occurrences of `negotiationneeded`,
+ * `addTrack` or `addTransceiver` outside this file: [`settle`] sets a remote
+ * answer **once** with no branch for a later offer, `Room.reach` returns early
+ * for a peer it already holds, and `takeOffer` builds a **brand new**
+ * `RTCPeerConnection`.
+ *
+ * ⛔ So `addTrack` after a room is up fires `negotiationneeded`, **nothing
+ * listens**, and not one byte reaches the wire: a camera light that comes on and
+ * a peer who sees nothing. That is a mechanism with no caller wearing a
+ * protocol's clothes, and this project has recorded seventeen of those.
+ *
+ * ✅ `replaceTrack` on a transceiver that **already permits sending** needs no
+ * renegotiation at all — which is why all three exist from the first offer,
+ * including the two nothing uses yet.
+ */
+export interface RoomMedia {
+  /** ⛔ `audio`, and always the first transceiver. TASK-109. */
+  readonly voice: RTCRtpTransceiver;
+  /** ⚠ The first `video`. TASK-110. */
+  readonly camera: RTCRtpTransceiver;
+  /** ⚠ The second `video`. TASK-111. */
+  readonly screen: RTCRtpTransceiver;
+}
+
+/** ⛔ Which of the three slots something is. ⚠ Derived, never spelled twice. */
+export type MediaSlot = keyof RoomMedia;
+
+/**
+ * ⛔ **What one peer is currently sending**, slot by slot.
+ *
+ * ⚠ **`null` means *not sending right now*, not *no such slot*.** Every slot
+ * exists on every connection from the first offer; whether anything is on it is
+ * a separate and changing fact.
+ */
+export interface PeerMedia {
+  readonly voice: MediaStreamTrack | null;
+  readonly camera: MediaStreamTrack | null;
+  readonly screen: MediaStreamTrack | null;
+}
+
 /** One end of a link, with its channel, before anybody has said anything on it. */
 export interface Half {
   /** The connection itself. ⚠ Closed by [`Links.drop`], never here. */
@@ -194,6 +243,110 @@ export interface Half {
   readonly channel: RTCDataChannel;
   /** ⛔ The **gathered** local description — never `createOffer`'s bare SDP. */
   readonly sdp: string;
+  /**
+   * ⛔⛔ **REQUIRED, AND THAT IS THE GATE.** ▶ There are exactly two places a
+   * `Half` is constructed ([`offerTo`] and [`answerFor`]), so a half built
+   * without its media slots is a `tsc --noEmit` error — and `typecheck` is
+   * already in `ci:local`. ⚠ The type system rather than a test, because a test
+   * can be deleted and this cannot be forgotten.
+   */
+  readonly media: RoomMedia;
+}
+
+/**
+ * ⛔ **Declares the three slots on a fresh connection**, in the order
+ * [`recoverMedia`] recovers them.
+ *
+ * ⚠ **`sendrecv` from the start.** A transceiver that is `recvonly` refuses
+ * `replaceTrack` for ever, and the failure is silent.
+ */
+function declareMedia(connection: RTCPeerConnection): RoomMedia {
+  return {
+    voice: connection.addTransceiver('audio', { direction: 'sendrecv' }),
+    camera: connection.addTransceiver('video', { direction: 'sendrecv' }),
+    screen: connection.addTransceiver('video', { direction: 'sendrecv' }),
+  };
+}
+
+/**
+ * ⛔⛔ **THE ANSWERER'S HALF, AND THE ONE LINE THAT MAKES IT ABLE TO SEND.**
+ *
+ * ▶ `setRemoteDescription` creates a transceiver for every `m=` line in the
+ * offer — and **each one defaults to `recvonly`**. ⚠ Without setting
+ * `direction = 'sendrecv'` here, the answerer can *never* send, however many
+ * times `replaceTrack` is called, **with no error anywhere**: the joiner sees
+ * the host's camera, the host sees nothing, and both sides look correct.
+ *
+ * ⛔ And it must happen **before `createAnswer`**, because the answer's SDP is
+ * where the direction is written down. Afterwards is too late and looks the same.
+ *
+ * ⚠ Recovered by receiver track kind rather than by index, because the offer
+ * decides how many `m=` lines there are and in what order — reading position 0
+ * as *voice* would be an assumption about a stranger's SDP.
+ */
+function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
+  const audio: RTCRtpTransceiver[] = [];
+  const video: RTCRtpTransceiver[] = [];
+  for (const transceiver of connection.getTransceivers()) {
+    const kind = transceiver.receiver.track.kind;
+    if (kind === 'audio') audio.push(transceiver);
+    else if (kind === 'video') video.push(transceiver);
+  }
+  const [voice] = audio;
+  const [camera, screen] = video;
+  if (voice === undefined || camera === undefined || screen === undefined) {
+    // ⛔ An offer from a build older than TASK-109A, or from something that is
+    // not Ronin. ⚠ Refused by name rather than half-wired: a `Half` with two of
+    // three slots would typecheck and fail at the third `replaceTrack`.
+    return null;
+  }
+  for (const transceiver of [voice, camera, screen]) {
+    transceiver.direction = 'sendrecv';
+  }
+  return { voice, camera, screen };
+}
+
+/** What a sender is allowed to spend. ⚠ Every field optional; absent means unset. */
+export interface MediaCaps {
+  /** Bits per second, as `RTCRtpEncodingParameters.maxBitrate`. */
+  readonly maxBitrate?: number;
+  /** Frames per second. ⚠ Honoured by the encoder, not by the capture. */
+  readonly maxFramerate?: number;
+  /** ⚠ `1` is full size; `2` is half in each dimension. */
+  readonly scaleResolutionDownBy?: number;
+}
+
+/**
+ * ⛔⛔ **PUT A CEILING ON WHAT A SENDER MAY SPEND.**
+ *
+ * ⚠ **The encodings array is mutated IN PLACE, never replaced.** Assigning a
+ * fresh array to `parameters.encodings` throws `InvalidModificationError` on
+ * some engines — and it is the obvious way to write this.
+ *
+ * ⛔ **Must be called after `setLocalDescription` and again on every
+ * `replaceTrack`.** Before the local description there is no encoding to cap,
+ * and a replaced track can arrive with the engine's own defaults.
+ *
+ * Answers whether the cap was actually applied, so a caller can say so rather
+ * than assume it.
+ */
+export async function applyCaps(sender: RTCRtpSender, caps: MediaCaps): Promise<boolean> {
+  try {
+    const parameters = sender.getParameters();
+    const [encoding] = parameters.encodings ?? [];
+    if (encoding === undefined) return false;
+    if (caps.maxBitrate !== undefined) encoding.maxBitrate = caps.maxBitrate;
+    if (caps.maxFramerate !== undefined) encoding.maxFramerate = caps.maxFramerate;
+    if (caps.scaleResolutionDownBy !== undefined) {
+      encoding.scaleResolutionDownBy = caps.scaleResolutionDownBy;
+    }
+    await sender.setParameters(parameters);
+    return true;
+  } catch {
+    // ⚠ A cap that could not be set is not a reason to drop the call — it is a
+    // reason for the caller to know it is uncapped.
+    return false;
+  }
 }
 
 /** ⚠ Thrown by nothing: failures come back as this so a caller must look. */
@@ -238,6 +391,10 @@ export async function offerTo(
     connection = make({ iceServers: iceServers(config) });
     // ⚠ Named for what it carries, so a packet capture and the code agree.
     const channel = connection.createDataChannel('ronin');
+    // ⛔⛔ **BEFORE `createOffer`, AND ALL THREE.** See [`RoomMedia`]: there is no
+    // renegotiation path in this product, so a slot that is not in this offer can
+    // never carry anything for the life of the connection.
+    const media = declareMedia(connection);
     await connection.setLocalDescription(await connection.createOffer());
     if (!(await gathered(connection))) {
       connection.close();
@@ -252,7 +409,7 @@ export async function offerTo(
       connection.close();
       return { problem: 'noOffer' };
     }
-    return { half: { connection, channel, sdp } };
+    return { half: { connection, channel, sdp, media } };
   } catch {
     connection?.close();
     return { problem: 'noWebrtc' };
@@ -285,6 +442,15 @@ export async function answerFor(
       });
     });
     await connection.setRemoteDescription({ type: 'offer', sdp: offer });
+    // ⛔⛔ **BETWEEN THE TWO, AND NOWHERE ELSE.** The transceivers do not exist
+    // until the remote description is set, and their direction is written into
+    // the SDP by `createAnswer` — so this is the only line in the file where
+    // this side can become able to send at all. See [`recoverMedia`].
+    const media = recoverMedia(connection);
+    if (media === null) {
+      connection.close();
+      return { problem: 'badSdp' };
+    }
     await connection.setLocalDescription(await connection.createAnswer());
     if (!(await gathered(connection))) {
       connection.close();
@@ -296,7 +462,7 @@ export async function answerFor(
       return { problem: 'noOffer' };
     }
     const channel = await arriving;
-    return { half: { connection, channel, sdp } };
+    return { half: { connection, channel, sdp, media } };
   } catch {
     connection?.close();
     // ⚠ **`badSdp` rather than `noWebrtc`**, because the input here came from

@@ -97,6 +97,41 @@ tauri-plugin-dialog = { version = "2", default-features = false, features = ["xd
 # reads them at launch. The tests that read `tauri.conf.json` still use it too.
 serde_json.workspace = true
 
+# ⚠ **Already workspace dependencies and already in the graph** — named here so
+# `webview::Consent` can derive `Serialize` and `TS` like every other type that
+# crosses the seam. ▶ `check:bindings` is what makes the generated TypeScript and
+# the Rust unable to drift.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ── ⛔⛔ THE CAMERA AND MICROPHONE PERMISSION PLUMBING — TASK-109A ────────────
+#
+# ⚠ **NOT ONE OF THESE IS A NEW CRATE.** `wry` already pulls all three, and they
+# are already in `Cargo.lock` — naming them here adds **zero** nodes to the
+# dependency graph, so `deny.toml`, `THIRD-PARTY-NOTICES.md` and
+# `credits.generated.json` are untouched. ▶ That is what keeps the media
+# architecture decision's *"zero new licence exposure"* literally true.
+#
+# ⛔ **They are needed because an embedded webview denies in silence.** Measured
+# against the shipped binary on 2026-09-10: `getUserMedia` in
+# `target/release/freally-ronin.exe` never resolved, never rejected, and showed
+# no dialog. See `src/webview.rs`.
+
+[target.'cfg(windows)'.dependencies]
+# ⚠ Pinned to what `wry` 0.55.1 already resolves, so cargo unifies rather than
+# adding a second copy of the Win32 bindings to the graph.
+# ⚠ `windows` itself is deliberately NOT here. The event-registration token in
+# this version of the interface is a bare `i64`, so `webview2-com`'s re-exports
+# are the whole surface the handler touches — and a declared dependency nothing
+# uses is a `-D warnings` build failure in this workspace, which is the right
+# answer.
+webview2-com = "0.38"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+# ⛔ WebKitGTK's media settings default to OFF in many distribution builds, and
+# its permission handler defaults to DENY.
+webkit2gtk = { version = "2.0", features = ["v2_40"] }
+
 [dev-dependencies]
 
 [lints]

@@ -118,6 +118,15 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     Rust now; the C++ bridge left with the
                               #     licence gate in Phase 6, and this list still
                               #     named it.
+                              #   • `src-tauri/src/webview.rs` — the camera and
+                              #     microphone permission handler (TASK-109A).
+                              #     WebView2's permission API is COM, so the
+                              #     four calls the handler needs cross a C ABI.
+                              #     ⛔ It is not optional: measured against the
+                              #     shipped binary on 2026-09-10, an embedded
+                              #     webview leaves `getUserMedia` hanging with
+                              #     no dialog and no error unless the host
+                              #     answers the request.
                               #   • `crates/ronin-audio/tests/audio_thread.rs`,
                               #     `crates/ronin-project/tests/undo_is_unlimited.rs`,
                               #     `crates/ronin-audio/tests/the_low_latency_stream_opens.rs`

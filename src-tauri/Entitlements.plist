@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ⛔⛔ THE macOS ENTITLEMENTS — TASK-109A.
+
+  ⚠ These are the HARDENED RUNTIME's half, and they are not the same thing as
+  Info.plist's usage strings. The usage strings are what a producer reads in the
+  system dialog; these are what let the process reach the device at all once the
+  build is signed and notarised. A signed build with the strings and without
+  these is refused by the sandbox with no dialog to explain it.
+
+  ⛔ Referenced from bundle.macOS.entitlements in tauri.conf.json, which is the
+  ONLY reader of this file. See Info.plist's header on why that matters.
+
+  ⚠ NOTHING ELSE IS IN HERE. No network client, no file access, no JIT: Ronin
+  reaches the network through the OS webview's own process and reads files
+  through paths the producer chose in a native picker. An entitlement granted
+  "just in case" is a permission nobody reviewed.
+-->
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+
+    <key>com.apple.security.device.camera</key>
+    <true/>
+  </dict>
+</plist>

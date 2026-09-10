@@ -60,7 +60,15 @@ import {
   readCode,
   settle,
 } from '../lib/room/peer';
-import type { Half, IceConfig, PeerId, PeerProblem } from '../lib/room/peer';
+import type {
+  Half,
+  IceConfig,
+  MediaSlot,
+  PeerId,
+  PeerMedia,
+  PeerProblem,
+  RoomMedia,
+} from '../lib/room/peer';
 import { Room, readThroughSidecar, writeThroughSidecar } from '../lib/room/relay';
 import type { ChatLine, RelayKind, RoomView, Transport } from '../lib/room/relay';
 import type { PeerColour } from '../lib/room/cursor';
@@ -220,6 +228,21 @@ interface RoomState {
    * recorded in the roadmap rather than pretended.
    */
   readonly cursors: ReadonlyMap<PeerId, PeerCursorAt>;
+  /**
+   * ⛔⛔ **WHAT EACH PEER IS SENDING, BY SLOT** — TASK-109A.
+   *
+   * ▶ Filled by the one `track` listener in [`listen`]. ⚠ A peer appears here
+   * the moment their connection forms, with all three slots `null`, because the
+   * transceivers are declared in the very first offer whether or not anything
+   * will ever be sent on them — see `RoomMedia`.
+   *
+   * ⛔ **`null` means *not sending*, not *not connected*.** The far side turning
+   * a camera off calls `replaceTrack(null)`, which **mutes** the track rather
+   * than ending it, so the listener follows `mute`/`unmute` and writes `null`
+   * here. A consumer that watched `track.readyState` would show a frozen last
+   * frame for ever.
+   */
+  readonly media: ReadonlyMap<PeerId, PeerMedia>;
   /** ⛔ FR-C09: what went wrong, named — never a spinner. TASK-104. */
   readonly diagnosis: Diagnosis | null;
   /** This machine's own id, once a room exists. */
@@ -246,6 +269,7 @@ const EMPTY: RoomState = {
   diagnosis: null,
   me: null,
   cursors: new Map(),
+  media: new Map(),
 };
 
 export const useRoom = create<RoomState>(() => EMPTY);
@@ -423,6 +447,73 @@ function listen(peer: PeerId, half: Half): void {
   });
   half.channel.addEventListener('close', () => {
     session?.room.forget(peer);
+    // ⚠ A peer who has gone is not a peer sending nothing.
+    setMedia(peer, null);
+  });
+
+  // ⛔⛔ **THE ONE `track` LISTENER IN THE PRODUCT, AND IT IS ON THE
+  // CONNECTION** — TASK-109A.
+  //
+  // ⚠ **`half.connection`, not `half.channel`.** A data channel has no `track`
+  // event at all, so the mistake is silent: it attaches, it never fires, and
+  // every camera in the room is invisible with nothing in the log. ▶ This
+  // function's own header records the same shape one layer up — every link
+  // established by a paste was deaf because `listen` was called from two paths
+  // and not from the other two.
+  //
+  // ⛔ **Here and nowhere else**, for the reason that header gives: a `Half` may
+  // not enter `halves` by any route but `hold`, so this is the single place that
+  // can promise every link is heard.
+  setMedia(peer, { voice: null, camera: null, screen: null });
+  half.connection.addEventListener('track', (event: RTCTrackEvent) => {
+    // ⛔ **Routed by transceiver identity, not by track kind.** Two of the three
+    // slots are `video`, so `kind` cannot tell a camera from a screen share —
+    // and guessing would put a face where a presentation belongs.
+    const slot = slotOf(half.media, event.transceiver);
+    if (slot === null) return;
+
+    const { track } = event;
+    const write = (live: boolean) => {
+      setMedia(peer, (had) => ({ ...had, [slot]: live ? track : null }));
+    };
+    // ⚠ `muted` is true at the moment a track arrives on a transceiver the far
+    // side has not put anything on yet — which is every slot, on every
+    // connection, until somebody switches something on.
+    write(!track.muted);
+    track.addEventListener('mute', () => {
+      write(false);
+    });
+    track.addEventListener('unmute', () => {
+      write(true);
+    });
+    track.addEventListener('ended', () => {
+      write(false);
+    });
+  });
+}
+
+/** ⛔ Which slot a transceiver is, or `null` when it is none of them. */
+function slotOf(media: RoomMedia, transceiver: RTCRtpTransceiver): MediaSlot | null {
+  if (transceiver === media.voice) return 'voice';
+  if (transceiver === media.camera) return 'camera';
+  if (transceiver === media.screen) return 'screen';
+  return null;
+}
+
+/**
+ * Writes one peer's media into the store. `null` removes them entirely.
+ *
+ * ⚠ A new `Map` every time rather than a mutated one: zustand compares by
+ * reference, and a mutated map is a change no subscriber ever sees.
+ */
+function setMedia(peer: PeerId, next: PeerMedia | ((had: PeerMedia) => PeerMedia) | null): void {
+  useRoom.setState((state) => {
+    const media = new Map(state.media);
+    if (next === null) media.delete(peer);
+    else if (typeof next === 'function') {
+      media.set(peer, next(media.get(peer) ?? { voice: null, camera: null, screen: null }));
+    } else media.set(peer, next);
+    return { media };
   });
 }
 
