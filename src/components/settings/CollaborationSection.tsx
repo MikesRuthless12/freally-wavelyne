@@ -30,6 +30,7 @@
 
 import { useTranslation } from 'react-i18next';
 
+import { mediaSupport } from '../../lib/room/media';
 import { STUN_SERVERS, effectiveStun } from '../../lib/room/peer';
 import { MAX_HANDLE_CHARS, usePreferences } from '../../state/preferences';
 import { useRoom } from '../../state/room';
@@ -48,6 +49,9 @@ function asList(text: string): string[] {
 
 export function CollaborationSection() {
   const { t } = useTranslation();
+  // ⚠ Not memoised: three `typeof` checks, once per render of a settings
+  // page, and a cached answer about the environment is a stale answer.
+  const support = mediaSupport();
   const settings = usePreferences((state) => state.collaboration);
   const update = usePreferences((state) => state.update);
   const contacted = useRoom((state) => state.contacted);
@@ -158,6 +162,51 @@ export function CollaborationSection() {
           ? t('room.contactedNone')
           : t('room.contacted', { servers: contacted.join(', ') })}
       </p>
+
+      {/*
+        ⛔⛔ **WHAT THIS MACHINE CAN ACTUALLY DO** — PRE-9.5-PROBE.
+
+        ▶ Phase 9.5's media rides the webview's own WebRTC stack, and whether
+        that stack is reachable **depends on the scheme the installed build
+        loads from**. ⚠ `tauri dev` serves over `http://127.0.0.1:1420`, a secure
+        origin everywhere; the shipped application loads from
+        `http://tauri.localhost` on Windows and `tauri://localhost` elsewhere —
+        a custom scheme WebKit does not automatically treat as secure.
+
+        ⛔⛔ **So this can be true on the machine that built it and false in the
+        installer, and only the installed build can say.** That is why it is
+        drawn here rather than asserted in a test: `scripts/probe-webview.mjs`
+        answers Windows over CDP, and a person reads these three lines out of
+        the real macOS and Linux builds, which no harness here can reach.
+
+        ⚠ Read at render rather than held in state: nothing about it changes
+        while the window is open, and a stale cached answer about what the
+        machine can do would be worse than no answer.
+      */}
+      <div className="ronin-field-text" data-testid="media-support">
+        <span className="ronin-field-label">{t('collab.canDo')}</span>
+        <span className="ronin-field-description">{t('collab.canDoWhy')}</span>
+        <ul className="ronin-can-list">
+          {(
+            [
+              // ⛔ Ordered so the fact that EXPLAINS the others comes first. A
+              // missing secure context is why the camera row is ❌, and reading
+              // them the other way round sends a producer hunting for the wrong
+              // thing entirely.
+              ['secure-context', 'collab.canSecure', support.secureContext],
+              ['media-devices', 'collab.canCamera', support.mediaDevices],
+              ['webrtc', 'collab.canWebrtc', support.webrtc],
+            ] as const
+          ).map(([id, key, ok]) => (
+            <li key={id} className="ronin-can-row" data-testid={`can-${id}`} data-ok={String(ok)}>
+              {/* ⚠ The glyph is decorative — `data-ok` is what a probe reads,
+                  and the label says which fact it is in the producer's own
+                  language. A tick with no name is not an answer. */}
+              <span aria-hidden="true">{ok ? '\u2705' : '\u274c'}</span> {t(key)}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="ronin-field-row">
         <span className="ronin-field-text">

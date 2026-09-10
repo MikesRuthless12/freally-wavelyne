@@ -76,6 +76,11 @@
     "withoutPitchMod": "Sans mod. de hauteur"
   },
   "collab": {
+    "canCamera": "Caméra et microphone",
+    "canDo": "Ce que cette machine peut faire",
+    "canDoWhy": "Lu depuis l'application en cours. Si une ligne est barrée, la caméra et la voix ne fonctionneront pas dans cette version, et la raison est ici plutôt que dans un échec silencieux.",
+    "canSecure": "Connexion sécurisée à elle-même",
+    "canWebrtc": "Connexions directes avec d'autres personnes",
     "handle": "Ton nom dans une salle",
     "handleHint": "N'importe qui peut saisir n'importe quel nom. Rien ne le vérifie.",
     "oneInTen": "Environ une paire sur dix a besoin d'un relais pour se connecter.",

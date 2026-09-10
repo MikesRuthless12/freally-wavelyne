@@ -76,6 +76,11 @@
     "withoutPitchMod": "Zonder toonhoogtemod."
   },
   "collab": {
+    "canCamera": "Camera en microfoon",
+    "canDo": "Wat deze computer kan",
+    "canDoWhy": "Uitgelezen uit de draaiende toepassing. Staat er een kruis, dan werken camera en stem niet in deze versie — en de reden staat hier in plaats van in een stille fout.",
+    "canSecure": "Veilige verbinding met zichzelf",
+    "canWebrtc": "Directe verbindingen met anderen",
     "handle": "Je naam in een ruimte",
     "handleHint": "Iedereen kan elke naam intypen. Niets verifieert het.",
     "oneInTen": "Ongeveer één paar op de tien heeft een relay nodig om überhaupt te verbinden.",

@@ -76,6 +76,11 @@
     "withoutPitchMod": "Senza mod. di intonazione"
   },
   "collab": {
+    "canCamera": "Videocamera e microfono",
+    "canDo": "Che cosa può fare questo computer",
+    "canDoWhy": "Letto dall'applicazione in esecuzione. Se una riga è segnata, videocamera e voce non funzioneranno in questa versione, e il motivo è qui invece che in un errore silenzioso.",
+    "canSecure": "Connessione sicura a se stesso",
+    "canWebrtc": "Connessioni dirette con altre persone",
     "handle": "Il tuo nome in una stanza",
     "handleHint": "Chiunque può scrivere qualsiasi nome. Nulla lo verifica.",
     "oneInTen": "Circa una coppia su dieci ha bisogno di un relay per connettersi.",

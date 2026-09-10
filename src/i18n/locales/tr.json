@@ -76,6 +76,11 @@
     "withoutPitchMod": "Perde modül. yok"
   },
   "collab": {
+    "canCamera": "Kamera ve mikrofon",
+    "canDo": "Bu bilgisayar neler yapabilir",
+    "canDoWhy": "Çalışan uygulamadan okundu. Bir satır çarpı işaretliyse kamera ve ses bu sürümde çalışmaz; nedeni sessiz bir hatada değil, burada yazıyor.",
+    "canSecure": "Kendisine güvenli bağlantı",
+    "canWebrtc": "Diğer kişilerle doğrudan bağlantı",
     "handle": "Odadaki adın",
     "handleHint": "Herkes istediği adı yazabilir. Hiçbir şey bunu doğrulamaz.",
     "oneInTen": "Yaklaşık on çiftten biri bağlanabilmek için bir aktarma sunucusuna ihtiyaç duyar.",

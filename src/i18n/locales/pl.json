@@ -76,6 +76,11 @@
     "withoutPitchMod": "Bez modulacji wysokości"
   },
   "collab": {
+    "canCamera": "Kamera i mikrofon",
+    "canDo": "Co potrafi ten komputer",
+    "canDoWhy": "Odczytane z działającej aplikacji. Jeśli wiersz jest przekreślony, kamera i głos nie zadziałają w tej wersji, a powód jest tutaj, a nie w cichym błędzie.",
+    "canSecure": "Bezpieczne połączenie z samym sobą",
+    "canWebrtc": "Bezpośrednie połączenia z innymi",
     "handle": "Twoja nazwa w pokoju",
     "handleHint": "Każdy może wpisać dowolną nazwę. Nic tego nie weryfikuje.",
     "oneInTen": "Mniej więcej jedna para na dziesięć potrzebuje przekaźnika, żeby w ogóle się połączyć.",

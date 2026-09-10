@@ -76,6 +76,11 @@
     "withoutPitchMod": "Sin mod. de tono"
   },
   "collab": {
+    "canCamera": "Cámara y micrófono",
+    "canDo": "Lo que puede hacer este equipo",
+    "canDoWhy": "Leído de la aplicación en marcha. Si una línea está marcada en rojo, la cámara y la voz no funcionarán en esta versión, y el motivo está aquí en lugar de en un fallo silencioso.",
+    "canSecure": "Conexión segura consigo mismo",
+    "canWebrtc": "Conexiones directas con otras personas",
     "handle": "Tu nombre en una sala",
     "handleHint": "Cualquiera puede escribir cualquier nombre. Nada lo verifica.",
     "oneInTen": "Aproximadamente una pareja de cada diez necesita una retransmisión para poder conectarse.",

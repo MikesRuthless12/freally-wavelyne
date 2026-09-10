@@ -76,6 +76,11 @@
     "withoutPitchMod": "Tanpa mod. nada"
   },
   "collab": {
+    "canCamera": "Kamera dan mikrofon",
+    "canDo": "Yang bisa dilakukan komputer ini",
+    "canDoWhy": "Dibaca dari aplikasi yang sedang berjalan. Jika ada baris bertanda silang, kamera dan suara tidak akan bekerja di versi ini, dan alasannya ada di sini alih-alih pada kegagalan diam.",
+    "canSecure": "Koneksi aman ke dirinya sendiri",
+    "canWebrtc": "Koneksi langsung ke orang lain",
     "handle": "Namamu di dalam ruang",
     "handleHint": "Siapa pun bisa mengetik nama apa pun. Tidak ada yang memverifikasinya.",
     "oneInTen": "Kira-kira satu dari sepuluh pasangan butuh relai supaya bisa tersambung.",

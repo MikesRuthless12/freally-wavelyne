@@ -475,3 +475,27 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* ── PRE-9.5-PROBE — what this machine can do ───────────────────────────────
+ *
+ * ⚠ A plain list rather than a table: three rows, each a glyph and a sentence,
+ * and a table would put a header row over a thing with no columns. */
+.ronin-can-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+}
+
+.ronin-can-row {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+/* ⛔ The failing row is the one somebody came here to read, so it is the one
+   that is legible rather than a whisper. */
+.ronin-can-row[data-ok='false'] {
+  color: var(--color-text);
+}

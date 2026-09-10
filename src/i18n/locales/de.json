@@ -76,6 +76,11 @@
     "withoutPitchMod": "Ohne Tonhöhenmod."
   },
   "collab": {
+    "canCamera": "Kamera und Mikrofon",
+    "canDo": "Was dieser Computer kann",
+    "canDoWhy": "Aus der laufenden Anwendung gelesen. Ist eine Zeile durchgestrichen, funktionieren Kamera und Stimme in dieser Version nicht — und der Grund steht hier statt in einem stillen Fehler.",
+    "canSecure": "Sichere Verbindung zu sich selbst",
+    "canWebrtc": "Direkte Verbindungen zu anderen",
     "handle": "Dein Name in einem Raum",
     "handleHint": "Jede und jeder kann jeden Namen eintippen. Nichts überprüft ihn.",
     "oneInTen": "Etwa ein Paar von zehn braucht ein Relay, um überhaupt eine Verbindung zu bekommen.",

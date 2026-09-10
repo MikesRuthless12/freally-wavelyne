@@ -76,6 +76,11 @@
     "withoutPitchMod": "No pitch mod"
   },
   "collab": {
+    "canCamera": "Camera and microphone",
+    "canDo": "What this machine can do",
+    "canDoWhy": "Read from the running application. If a line is crossed, cameras and voice will not work in this build and the reason is here rather than in a silent failure.",
+    "canSecure": "Secure connection to itself",
+    "canWebrtc": "Direct connections to other people",
     "handle": "Your name in a room",
     "handleHint": "Anyone can type any name. Nothing verifies it.",
     "oneInTen": "Roughly one pair in ten needs a relay to connect at all.",

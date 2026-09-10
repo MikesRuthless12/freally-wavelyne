@@ -76,6 +76,11 @@
     "withoutPitchMod": "Không điều chế cao độ"
   },
   "collab": {
+    "canCamera": "Camera và micrô",
+    "canDo": "Máy này làm được những gì",
+    "canDoWhy": "Đọc từ ứng dụng đang chạy. Nếu một dòng bị đánh dấu, camera và giọng nói sẽ không hoạt động trong bản dựng này, và lý do nằm ở đây thay vì trong một lỗi thầm lặng.",
+    "canSecure": "Kết nối an toàn tới chính nó",
+    "canWebrtc": "Kết nối trực tiếp tới người khác",
     "handle": "Tên của bạn trong phòng",
     "handleHint": "Ai cũng gõ được bất kỳ tên nào. Không có gì xác minh cả.",
     "oneInTen": "Khoảng một trong mười cặp cần máy chuyển tiếp mới kết nối được.",
