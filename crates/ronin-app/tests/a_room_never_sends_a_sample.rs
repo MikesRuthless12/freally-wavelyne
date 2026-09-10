@@ -252,7 +252,12 @@ fn a_guest_adopting_the_snapshot_is_told_what_they_need() {
     let bytes = session_with_both().snapshot();
 
     let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
-    guest.adopt_snapshot(&bytes).expect("the snapshot is read");
+    // ⚠ **The `Relinkable` is deliberately dropped.** TASK-116A made the search
+    // a second step the caller runs with no lock held; this case has no library
+    // and is about what crossed the wire, not about resolving it. ⛔ Naming it
+    // rather than ignoring the `#[must_use]` is the point — a production caller
+    // that dropped it would be a build error.
+    let _nothing_to_relink = guest.adopt_snapshot(&bytes).expect("the snapshot is read");
 
     let missing = guest.project().missing_audio();
     assert_eq!(
@@ -319,7 +324,12 @@ fn nothing_that_leaves_this_machine_claims_to_be_a_recording() {
     // ⛔ **The way IN, which is the direction that matters.** A guest who adopts
     // this must not end up holding the host's take as one of their own.
     let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
-    guest
+    // ⚠ **The `Relinkable` is deliberately dropped.** TASK-116A made the search
+    // a second step the caller runs with no lock held; this case has no library
+    // and is about what crossed the wire, not about resolving it. ⛔ Naming it
+    // rather than ignoring the `#[must_use]` is the point — a production caller
+    // that dropped it would be a build error.
+    let _nothing_to_relink = guest
         .adopt_snapshot(&session.snapshot())
         .expect("the snapshot is read");
     assert!(
@@ -458,10 +468,15 @@ fn stripping_changes_nothing_a_peer_needs_to_apply_the_edit() {
 
     let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
     guest.set_sharing(true);
-    guest
+    // ⚠ `Admission` since TASK-116A: the operation, plus the disk work the
+    // caller must run with no lock held. There is no `AudioSource` search to do
+    // here beyond what the assertions below read, and dropping the `Relinkable`
+    // is deliberate — this case is about what SURVIVED the wire, not about
+    // relinking.
+    let admission = guest
         .admit(&sent[0])
-        .expect("a peer's operation is admitted")
-        .expect("and applied");
+        .expect("a peer's operation is admitted");
+    admission.operation.expect("and applied");
 
     let landed = guest
         .project()
@@ -617,7 +632,12 @@ fn a_key_this_build_cannot_read_is_not_relayed() {
 
     // ⛔⛔ Adopting a peer's project and then sending it on drops it.
     let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
-    guest
+    // ⚠ **The `Relinkable` is deliberately dropped.** TASK-116A made the search
+    // a second step the caller runs with no lock held; this case has no library
+    // and is about what crossed the wire, not about resolving it. ⛔ Naming it
+    // rather than ignoring the `#[must_use]` is the point — a production caller
+    // that dropped it would be a build error.
+    let _nothing_to_relink = guest
         .adopt_snapshot(&from_a_peer)
         .expect("the snapshot is read");
 

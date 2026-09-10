@@ -106,6 +106,26 @@ fn arrived(hash: [u8; 32], pack: &str, file: &str) -> AudioSource {
     }
 }
 
+/// ⛔⛔ **THE TWO-STEP SEARCH, COMPOSED** — TASK-116A.
+///
+/// ▶ The old one-shot `relink` function did all three things at
+/// once, and both of its production callers ran it **inside the session mutex
+/// the playback worker takes every 20 ms** — a remote denial of service on the
+/// audio thread. The function is gone; what is left cannot be called that way.
+///
+/// ⚠ **This helper is the test's convenience and NOT a way back to the old
+/// shape.** In the product the middle line runs with the lock given back, which
+/// is the entire point; here there is no lock and the composition is honest.
+fn search_and_apply(
+    project: &mut ronin_project::project::Project,
+    roots: Vec<PathBuf>,
+) -> relink::Search {
+    let work = relink::Relinkable::of(project, roots);
+    let found = work.search();
+    relink::apply(project, &found);
+    found
+}
+
 fn project_wanting(source: AudioSource) -> ronin_project::project::Project {
     let mut session =
         ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None);
@@ -138,7 +158,7 @@ fn a_producer_who_owns_the_pack_gets_the_sound_from_their_own_copy() {
         "before the search it is missing"
     );
 
-    let answers = relink::relink(&mut project, &[library]);
+    let answers = search_and_apply(&mut project, vec![library]);
     let found = answers
         .values()
         .next()
@@ -186,7 +206,7 @@ fn a_different_sample_with_the_right_name_is_refused() {
     write_wav(&impostor, &[0.9, 0.1, -0.7]);
 
     let mut project = project_wanting(arrived(hash, "Kicks", "VEC3 Kick 04.wav"));
-    let answers = relink::relink(&mut project, &[library]);
+    let answers = search_and_apply(&mut project, vec![library]);
     let found = answers
         .values()
         .next()
@@ -216,7 +236,7 @@ fn a_pack_the_producer_does_not_own_stays_named_and_silent() {
     write_wav(&library.join("My Own Stuff/bass loop.wav"), &[0.2, 0.2]);
 
     let mut project = project_wanting(arrived(hash, "Kicks", "VEC3 Kick 04.wav"));
-    let answers = relink::relink(&mut project, &[library]);
+    let answers = search_and_apply(&mut project, vec![library]);
 
     assert_eq!(
         answers.values().next(),
@@ -244,5 +264,121 @@ fn a_project_that_needs_nothing_does_not_search() {
         ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None)
             .project()
             .clone();
-    assert!(relink::relink(&mut project, &[library]).is_empty());
+    assert!(search_and_apply(&mut project, vec![library]).is_empty());
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TASK-116A — the search left the lock, and it still finds things
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A host session holding one source whose bytes exist at `at`.
+fn host_holding(at: &Path, samples: &[f32]) -> Vec<u8> {
+    write_wav(at, samples);
+    let source = arrived(hash_of(at), "Kicks", "VEC3 Kick 04.wav");
+    let mut host = ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    let Ok(Some(_)) = host.commit(ops::add_audio_source(source), 0) else {
+        panic!("the fixture source did not go in");
+    };
+    host.snapshot()
+}
+
+/// ⛔⛔ **ADOPTING A SNAPSHOT READS NO FILES** — TASK-116A, and this is the gate
+/// for a **remote denial of service on the audio thread** that shipped in
+/// Phase 9.
+///
+/// ▶ `Session::adopt_snapshot` used to walk the producer's whole library and
+/// hash whole files, and its caller ran it inside `with_session` — the mutex the
+/// playback worker takes every 20 ms, while each `PlayRing` holds about 680 ms
+/// of audio. ⚠ The size of that walk is chosen by **whoever sent the snapshot**:
+/// 200,000 directory entries, and 64 whole-file hashes per missing source.
+///
+/// ⛔ **What this asserts is behaviour, not structure.** The library below really
+/// does contain a byte-identical copy, and the search below really does find it —
+/// so if `adopt_snapshot` did any filesystem work at all, the source would be
+/// resolved on the line after it and this would fail. A test that grepped
+/// `session.rs` for `relink` would be the vacuous shape this repository keeps
+/// recording.
+#[test]
+fn adopting_a_snapshot_reads_no_files() {
+    let samples = [0.5, -0.5, 0.25];
+    let bytes = host_holding(
+        &scratch("116a/host/Kicks").join("VEC3 Kick 04.wav"),
+        &samples,
+    );
+
+    // ⚠ The guest owns the same pack, filed somewhere else entirely.
+    let library = scratch("116a/guest/Samples");
+    write_wav(
+        &library.join("Vendor/Essential House 3/Kicks/VEC3 Kick 04.wav"),
+        &samples,
+    );
+
+    let mut guest =
+        ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    guest.set_library(vec![library]);
+    let work = guest.adopt_snapshot(&bytes).expect("the snapshot is read");
+
+    // ⛔⛔ **THE ASSERTION.** The copy is right there and the guest was told
+    // where to look — and the source is still missing, because adopting touched
+    // no disk. That is the whole fix: the lock is given back before any of this
+    // costs anything.
+    assert_eq!(
+        guest.project().missing_audio().len(),
+        1,
+        "⛔⛔ adopt_snapshot RESOLVED a source, so it walked the library under \
+         the session lock — the playback worker takes that same lock every \
+         20 ms and a peer chooses how long the walk is"
+    );
+
+    // ⚠ And there really was work to do, so the assertion above is not true of
+    // an empty search that never had anything to find.
+    assert!(
+        !work.is_empty(),
+        "⛔ THE GATE IS BLIND — adopt handed back nothing to look for, so the \
+         assertion above would hold however the search behaved"
+    );
+}
+
+/// ⛔⛔ **THE NEGATIVE CONTROL, AND IT IS NOT OPTIONAL.**
+///
+/// ▶ `adopting_a_snapshot_reads_no_files` above asserts that a source is **still
+/// missing** after an adopt. ⚠ A search that silently stopped working — a broken
+/// walk, a `Relinkable` that lost its roots, an `apply` that wrote nothing —
+/// would leave that source missing too, and the gate would stay green over a
+/// feature that had died. **The two must live in the same file** so that nobody
+/// deletes this one without seeing what it holds up.
+#[test]
+fn the_search_really_does_find_it_when_it_runs() {
+    let samples = [0.5, -0.5, 0.25];
+    let bytes = host_holding(
+        &scratch("116a-b/host/Kicks").join("VEC3 Kick 04.wav"),
+        &samples,
+    );
+
+    let library = scratch("116a-b/guest/Samples");
+    let guest_copy = library.join("Vendor/Essential House 3/Kicks/VEC3 Kick 04.wav");
+    write_wav(&guest_copy, &samples);
+
+    let mut guest =
+        ronin_app::session::Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    guest.set_library(vec![library]);
+    let work = guest.adopt_snapshot(&bytes).expect("the snapshot is read");
+
+    // ▶ The three steps the product takes, in the order it takes them. In
+    // `main.rs` the middle one runs with the lock given back; here there is no
+    // lock, and what is under test is that it still answers.
+    let found = work.search();
+    guest.apply_relink(&found);
+
+    assert!(
+        guest.project().missing_audio().is_empty(),
+        "⛔⛔ the producer OWNS this pack, byte for byte, and the search did not \
+         find it — TASK-106B's whole promise, and the thing that makes the \
+         no-samples-cross-the-wire rule livable rather than merely correct"
+    );
+    assert_eq!(
+        found.values().next(),
+        Some(&Found::Same(guest_copy)),
+        "⛔ it should have resolved to the guest's own copy, by content hash"
+    );
 }

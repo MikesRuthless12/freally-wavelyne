@@ -67,7 +67,113 @@ pub enum Found {
     Absent,
 }
 
-/// ⛔⛔ **POINT EVERY MISSING SOURCE AT THIS MACHINE'S OWN COPY.**
+/// What a search answered, one entry per source it looked for.
+pub type Search = BTreeMap<AudioSourceId, Found>;
+
+/// ⛔⛔ **THE SEARCH, LIFTED OUT OF THE PROJECT SO IT NEEDS NO LOCK** —
+/// TASK-116A.
+///
+/// # ⛔⛔ THE BUG THIS TYPE EXISTS TO MAKE UNWRITEABLE
+///
+/// ▶ Until TASK-116A this module offered one function, `relink(&mut Project,
+/// &[PathBuf])`, which read the project, **walked the disk** and wrote the
+/// results back. Both of its callers ran it inside `with_session`, which holds
+/// the `Project.session` mutex — **and the playback worker takes that same mutex
+/// every 20 ms**, while each `PlayRing` holds about 680 ms of audio.
+///
+/// ⛔ So an adopt that held the lock past ~680 ms starved every ring and the
+/// callback rendered **silence**. The walk is bounded at [`MAX_VISITED`] =
+/// 200,000 directory entries and [`MAX_HASHED`] = 64 whole-file SHA-256 hashes
+/// **per missing source** — and a project with forty missing sources therefore
+/// permits 2,560 whole-file hashes, **with the number chosen by whoever sent the
+/// snapshot.** ⚠ It is a *remote* denial of service on the audio thread, and it
+/// shipped in Phase 9.
+///
+/// ⚠ **`adopt_snapshot`'s own comment is how it survived** — *"the command is
+/// `async`, so the walk is not on the thread the interface waits on"*. That is
+/// true of the IPC thread and **false of the mutex**, and the two read alike.
+///
+/// # ▶ THE SHAPE THAT REPLACES IT
+///
+/// Three steps, and only the first and last take the lock:
+///
+/// 1. `Session::adopt_snapshot` / `Session::admit` parse, re-author and rebuild
+///    history — **no filesystem** — and hand back one of these.
+/// 2. [`Relinkable::search`] walks and hashes **with no lock held**.
+/// 3. `Session::apply_relink` writes the answers back under a second short lock.
+///
+/// ⛔ **`#[must_use]` is the gate.** A caller that adopts and forgets to search
+/// is a `clippy -D warnings` error rather than a joiner staring at silent clips,
+/// which is the type system doing the job a written rule was doing before.
+///
+/// ⚠ **The roots travel with the work.** `Session` is what knows where this
+/// machine may look, and a `search` that took roots as an argument would let a
+/// caller pass different ones than the session was told about.
+#[must_use = "a Relinkable that is never searched leaves every missing sample missing —               that is the whole point of TASK-116A"]
+#[derive(Debug, Clone, Default)]
+pub struct Relinkable {
+    wanted: Vec<(AudioSourceId, Need, [u8; 32])>,
+    roots: Vec<PathBuf>,
+}
+
+impl Relinkable {
+    /// ⛔ Everything the walk will need, read out of the project **and nothing
+    /// else**. Cheap, and takes no `&mut`.
+    pub fn of(project: &Project, roots: Vec<PathBuf>) -> Self {
+        let wanted: Vec<(AudioSourceId, Need, [u8; 32])> = project
+            .missing_audio()
+            .into_iter()
+            .filter_map(|source| {
+                source
+                    .need
+                    .clone()
+                    .map(|need| (source.id, need, source.sha256))
+            })
+            .collect();
+        // ⚠ Roots dropped when there is nothing to look for, so an empty
+        // `Relinkable` is empty for one reason rather than two.
+        if wanted.is_empty() {
+            return Self::default();
+        }
+        Self { wanted, roots }
+    }
+
+    /// Is there anything to look for at all?
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.wanted.is_empty() || self.roots.is_empty()
+    }
+
+    /// ⛔⛔ **THE FILESYSTEM HALF. RUN IT WITH NO LOCK HELD.**
+    ///
+    /// ⚠ **Every bound is carried through unchanged** — [`MAX_VISITED`],
+    /// [`MAX_DEPTH`] and [`MAX_HASHED`]. Moving work out of a lock must not drop
+    /// the bounds that keep a hostile snapshot finite: off the lock it can no
+    /// longer silence the audio thread, and it could still spin a core forever.
+    #[must_use]
+    pub fn search(&self) -> Search {
+        if self.is_empty() {
+            return Search::new();
+        }
+
+        // ⛔ **One walk for every source, not one walk each.** A library is walked
+        // at most once per adopt; the alternative rescans hundreds of thousands
+        // of entries per missing sample, which for a project with forty of them
+        // is the difference between a moment and a minute.
+        let by_name = collect(&self.roots, &self.wanted);
+
+        let mut answers = Search::new();
+        for (id, need, hash) in &self.wanted {
+            answers.insert(
+                *id,
+                settle(need.file.as_str(), need.pack.as_deref(), *hash, &by_name),
+            );
+        }
+        answers
+    }
+}
+
+/// ⛔⛔ **POINT EVERY SOURCE THE SEARCH RESOLVED AT THIS MACHINE'S OWN COPY.**
 ///
 /// Answers what happened to each one, so the interface can say *"four samples
 /// found, one you need to buy"* rather than leaving a producer with silent clips
@@ -77,36 +183,14 @@ pub enum Found {
 /// mutation allowlist for exactly this reason: where a machine reads a sample
 /// from is that machine's own business, and two producers in one room will
 /// resolve the same source to two different paths.
-pub fn relink(project: &mut Project, roots: &[PathBuf]) -> BTreeMap<AudioSourceId, Found> {
-    let wanted: Vec<(AudioSourceId, Need, [u8; 32])> = project
-        .missing_audio()
-        .into_iter()
-        .filter_map(|source| {
-            source
-                .need
-                .clone()
-                .map(|need| (source.id, need, source.sha256))
-        })
-        .collect();
-    if wanted.is_empty() {
-        return BTreeMap::new();
-    }
-
-    // ⛔ **One walk for every source, not one walk each.** A library is walked at
-    // most once per adopt; the alternative rescans hundreds of thousands of
-    // entries per missing sample, which for a project with forty of them is the
-    // difference between a moment and a minute.
-    let by_name = collect(roots, &wanted);
-
-    let mut answers = BTreeMap::new();
-    for (id, need, hash) in wanted {
-        let found = settle(need.file.as_str(), need.pack.as_deref(), hash, &by_name);
-        if let Found::Same(path) = &found {
-            project.relink_audio(id, path.to_string_lossy().into_owned());
+///
+/// ⚠ **This is the only half that needs the lock**, and it touches no disk.
+pub fn apply(project: &mut Project, found: &Search) {
+    for (id, outcome) in found {
+        if let Found::Same(path) = outcome {
+            project.relink_audio(*id, path.to_string_lossy().into_owned());
         }
-        answers.insert(id, found);
     }
-    answers
 }
 
 /// Every path in the library whose file name is one somebody is looking for.

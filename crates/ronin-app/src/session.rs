@@ -34,6 +34,7 @@ use ronin_project::Project;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::relink::Relinkable;
 use crate::store;
 
 /// Where the recent-projects list is kept.
@@ -211,6 +212,36 @@ pub enum TakeError {
 /// oldest is safe because last-writer-wins settles the state on the next write
 /// to the same target.
 const MAX_OUTBOX: usize = 200;
+
+/// ⛔⛔ **WHAT CAME OF A PEER'S OPERATION, INCLUDING WORK THE CALLER MUST STILL
+/// DO** — TASK-116A.
+///
+/// ▶ [`Session::admit`] returned `Option<Operation>` and did the sample search
+/// itself, **inside the caller's `with_session` lock**. That lock is the one the
+/// playback worker takes every 20 ms, and the search walks up to 200,000
+/// directory entries and hashes whole files — on a schedule a peer controls.
+///
+/// ⚠ So the search comes back as [`Self::relink`] instead, to be run with **no
+/// lock held** and written back with [`Session::apply_relink`]. ⛔ `Relinkable`
+/// is `#[must_use]`, so a caller that drops it fails the build rather than
+/// quietly leaving a collaborator's sample unmatched.
+#[derive(Debug, Default)]
+pub struct Admission {
+    /// The operation, once it was applied. ⚠ `None` means **superseded**, which
+    /// is ordinary room traffic and not a failure.
+    pub operation: Option<Operation>,
+    /// ⛔ The disk work this admission created. Empty unless the operation
+    /// carried an `AudioSource`.
+    pub relink: Relinkable,
+}
+
+impl Admission {
+    /// Something newer had already written to every target. Nothing to search.
+    #[must_use]
+    pub fn superseded() -> Self {
+        Self::default()
+    }
+}
 
 /// Everything about the open project that the application owns.
 pub struct Session {
@@ -453,25 +484,20 @@ impl Session {
         // `Sync::admit` — see there. What must not happen is the echo.
         if mine {
             self.share(operation);
-            return;
         }
-        // ⛔⛔ **A PEER'S SAMPLE IS LOOKED FOR THE MOMENT IT LANDS** — TASK-106B.
+        // ⛔⛔ **THE SEARCH FOR A PEER'S SAMPLE USED TO HAPPEN HERE, AND IT WAS A
+        // REMOTE DENIAL OF SERVICE ON THE AUDIO THREAD** — TASK-116A.
         //
-        // ▶ Found by review. A sample dragged in mid-session is stripped on the
-        // way out by `Sync::publish`, so it arrives here with no path — and until
-        // this line it was never matched against the receiving producer's own
-        // library, however many copies of the pack they owned. The clip was
-        // silent and the panel never mentioned it.
+        // ▶ This funnel runs inside `with_session`, which holds the mutex the
+        // playback worker takes every 20 ms. `relink_missing` walked up to
+        // 200,000 directory entries and hashed up to 64 whole files under that
+        // lock, on input a peer chose. ⚠ It has moved to [`Self::admit`], which is
+        // the only path that ever reached it — the branch was guarded on `!mine`
+        // and `admit` is the one caller that passes `false` — and which can hand
+        // the work back to a caller that runs it with **no lock held**.
         //
-        // ⚠ Cheap in the ordinary case: `relink_missing` returns immediately
-        // unless the project actually has a source with nowhere to read from.
-        if operation
-            .edits
-            .iter()
-            .any(|edit| matches!(edit.after, Value::AudioSource(_)))
-        {
-            self.relink_missing();
-        }
+        // ⛔ **The condition moved with it rather than being duplicated.** See
+        // [`crate::relink::Relinkable`].
     }
 
     /// ⛔ **Record a local write and queue it for the room** — TASK-106.
@@ -557,7 +583,7 @@ impl Session {
     /// operation — ⚠ **a strike**, which the caller counts. [`SessionError::Apply`]
     /// when it is well formed and this project cannot take it, and
     /// [`SessionError::ReadOnly`] on a project that may not be edited.
-    pub fn admit(&mut self, raw: &str) -> Result<Option<Operation>, SessionError> {
+    pub fn admit(&mut self, raw: &str) -> Result<Admission, SessionError> {
         if self.read_only {
             return Err(SessionError::ReadOnly);
         }
@@ -575,7 +601,7 @@ impl Session {
         self.project.observe(verdict.operation().lamport);
 
         let Verdict::Apply(operation) = verdict else {
-            return Ok(None);
+            return Ok(Admission::superseded());
         };
 
         // ⛔ **Applied and logged by `accept`, then recorded here.** The same
@@ -586,7 +612,33 @@ impl Session {
         // other operation, and it must never be broadcast back to the room it
         // came from.
         self.landed(&applied, false);
-        Ok(Some(applied))
+
+        // ⛔⛔ **A PEER'S SAMPLE IS LOOKED FOR THE MOMENT IT LANDS — BUT NOT FROM
+        // INSIDE THE LOCK** — TASK-106B, corrected by TASK-116A.
+        //
+        // ▶ A sample dragged in mid-session is stripped on the way out by
+        // `Sync::publish`, so it arrives with no path and has to be matched
+        // against this producer's own library or the clip is silent with no
+        // explanation. ⛔ Doing that here would walk a disk under the playback
+        // mutex on a schedule a peer controls — so the *work* is handed back, and
+        // `Relinkable` is `#[must_use]`, which makes forgetting it a build error
+        // rather than a silent regression.
+        //
+        // ⚠ Cheap in the ordinary case: no `AudioSource` in the operation means
+        // an empty `Relinkable`, which searches nothing.
+        let relink = if applied
+            .edits
+            .iter()
+            .any(|edit| matches!(edit.after, Value::AudioSource(_)))
+        {
+            self.relinkable()
+        } else {
+            Relinkable::default()
+        };
+        Ok(Admission {
+            operation: Some(applied),
+            relink,
+        })
     }
 
     /// Undoes this author's last operation.
@@ -731,7 +783,7 @@ impl Session {
     /// # Errors
     /// [`SessionError::Snapshot`] when the bytes are not a project this build
     /// can read. ⚠ A **strike** against the peer that sent them.
-    pub fn adopt_snapshot(&mut self, bytes: &[u8]) -> Result<(), SessionError> {
+    pub fn adopt_snapshot(&mut self, bytes: &[u8]) -> Result<Relinkable, SessionError> {
         let opened = ronin_project::file::manifest::read(bytes)?;
 
         // ⛔⛔ **STRIPPED ON THE WAY IN TOO, AND THAT WAS MISSING** — found by the
@@ -784,21 +836,30 @@ impl Session {
         // own library by content hash and links it to *their* file, wherever
         // they keep it and whatever they renamed the folder to.
         //
-        // ⚠ **Here rather than at the command**, so no caller can forget it and
-        // leave a joiner staring at an arrangement of silent clips. The command
-        // is `async`, so the walk is not on the thread the interface waits on.
+        // ⛔⛔ **THE SEARCH IS HANDED BACK, NOT RUN HERE** — TASK-116A.
         //
-        // ⚠ What it does not find stays missing **and named** — see
+        // ▶ It used to run on this line, under a comment that said *"the command
+        // is `async`, so the walk is not on the thread the interface waits on"*.
+        // ⚠ **That is true of the IPC thread and false of the mutex.** This whole
+        // method runs inside `with_session`, which holds the lock the playback
+        // worker takes every 20 ms — so a walk of 200,000 entries and up to 2,560
+        // whole-file hashes, on a snapshot a peer chose, starved every ring and
+        // the callback rendered silence.
+        //
+        // ⚠ **No caller can forget it**, which was the original reason it lived
+        // here: `Relinkable` is `#[must_use]`, so dropping it is a build error.
+        //
+        // ⚠ What the search does not find stays missing **and named** — see
         // `Project::missing_audio` — which is what a producer reads to know
         // which pack to go and buy.
-        self.relink_missing();
+        let relink = self.relinkable();
 
         // ⛔ **No path, and never saved.** See the note above.
         self.path = None;
         self.saved_at = None;
         self.read_only = matches!(opened.openness, ronin_project::file::Openness::ReadOnly);
         self.attach_journal();
-        Ok(())
+        Ok(relink)
     }
 
     /// ⛔ **Tells this session where samples may be looked for.**
@@ -809,7 +870,8 @@ impl Session {
         self.library = library;
     }
 
-    /// ⛔⛔ **POINT EVERY MISSING SAMPLE AT THIS MACHINE'S OWN COPY** — TASK-106B.
+    /// ⛔⛔ **WHAT WOULD HAVE TO BE LOOKED FOR, WITHOUT LOOKING** —
+    /// TASK-106B, split off the disk by TASK-116A.
     ///
     /// ▶ **Found by review: this ran on ONE of the two ways a source arrives.** A
     /// snapshot went through it; a sample the host dragged in *while the room was
@@ -819,14 +881,28 @@ impl Session {
     /// no explanation, which is the one outcome this whole rule exists to
     /// prevent.
     ///
-    /// ⚠ So it hangs off `landed`, the funnel every operation already passes
-    /// through, as well as off the bulk case in `adopt_snapshot`.
-    pub fn relink_missing(&mut self) {
-        if self.library.is_empty() || self.project.missing_audio().is_empty() {
+    /// ⚠ Called by `admit` for a peer's operation carrying an `AudioSource`, and
+    /// by `adopt_snapshot` for the bulk case. ⛔ No `#[must_use]` here: the
+    /// **returned type** already carries one, with a message that says what
+    /// dropping it costs.
+    pub fn relinkable(&self) -> Relinkable {
+        if self.library.is_empty() {
+            return Relinkable::default();
+        }
+        Relinkable::of(&self.project, self.library.clone())
+    }
+
+    /// ⛔⛔ **WRITE BACK WHAT THE SEARCH FOUND** — TASK-116A, the second short
+    /// lock.
+    ///
+    /// ⚠ Touches no disk: [`Relinkable::search`] has already done every read,
+    /// off the lock. This is a handful of `relink_audio` calls and a map extend.
+    pub fn apply_relink(&mut self, found: &crate::relink::Search) {
+        if found.is_empty() {
             return;
         }
-        let found = crate::relink::relink(&mut self.project, &self.library);
-        self.needed.extend(found);
+        crate::relink::apply(&mut self.project, found);
+        self.needed.extend(found.clone());
     }
 
     /// ⛔⛔ **WHAT THIS PROJECT STILL WANTS, AS THE PANEL SHOWS IT** — TASK-106B.

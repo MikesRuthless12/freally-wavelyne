@@ -4569,12 +4569,33 @@ fn room_adopt_snapshot(
         .lock()
         .map(|roots| roots.searchable())
         .unwrap_or_default();
+    // ⛔⛔ **THREE STEPS, AND THE MIDDLE ONE HOLDS NO LOCK** — TASK-116A.
+    //
+    // ▶ `adopt_snapshot` used to walk the producer's whole library from inside
+    // this closure. `with_session` holds the `Project.session` mutex, and the
+    // **playback worker takes that same mutex every 20 ms** while each `PlayRing`
+    // holds about 680 ms of audio — so an adopt that ran long starved every ring
+    // and the audio callback rendered silence.
+    //
+    // ⛔ The length of that walk is a number **the sending peer chooses**: up to
+    // 200,000 directory entries, and 64 whole-file SHA-256 hashes per missing
+    // source, which for a project with forty of them is 2,560 whole files read
+    // under the lock the audio thread needs. It was a remote denial of service on
+    // the audio thread and it shipped in Phase 9.
     let outcome = with_session(&project, |session| {
         session.set_library(library);
         session.adopt_snapshot(snapshot.as_bytes())
     })?;
     match outcome {
-        Ok(()) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
+        Ok(work) => {
+            // ⛔ **The disk, with the lock given back.** Playback keeps its 20 ms
+            // tick throughout, however long and however hostile the snapshot.
+            let found = work.search();
+            // ⚠ A second, short lock: `relink_audio` calls and a map extend, no
+            // file reads at all.
+            with_session(&project, |session| session.apply_relink(&found))?;
+            Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?))
+        }
         Err(error) => Ok(ronin_app::Admitted::refused(error.to_string())),
     }
 }
@@ -5786,8 +5807,9 @@ fn sync_admit(
     raw: String,
 ) -> Result<ronin_app::Admitted, String> {
     // ⚠ **The library, so a sample a peer drags in mid-session is looked for the
-    // moment it lands.** `Session::landed` does the search; this is how it knows
-    // where. See `Session::relink_missing`.
+    // moment it lands.** ⛔ `Session::admit` no longer does the search itself —
+    // it hands back a `Relinkable` that is walked below with the lock given back.
+    // See `Session::relinkable`.
     let library = audio
         .preview_roots
         .lock()
@@ -5797,6 +5819,19 @@ fn sync_admit(
         session.set_library(library);
         session.admit(&raw)
     })?;
+    // ⛔⛔ **THE SEARCH HAPPENS HERE, OUTSIDE THE LOCK** — TASK-116A, and for the
+    // same reason as `room_adopt_snapshot` above. ⚠ This path is the worse of the
+    // two: a peer can send operations carrying an `AudioSource` as fast as the
+    // channel allows, so the walk was not merely long but **repeatable on
+    // demand**, under the mutex the audio thread takes every 20 ms.
+    let outcome = match outcome {
+        Ok(admission) => {
+            let found = admission.relink.search();
+            with_session(&project, |session| session.apply_relink(&found))?;
+            Ok(admission.operation)
+        }
+        Err(error) => Err(error),
+    };
     match outcome {
         Ok(None) => Ok(ronin_app::Admitted::superseded()),
         Ok(Some(_)) => Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?)),
