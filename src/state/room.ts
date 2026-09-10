@@ -76,6 +76,7 @@ import { diagnose } from '../lib/room/diagnose';
 import type { Diagnosis } from '../lib/room/diagnose';
 import { CURSOR_STALE_MS } from '../lib/room/cursor';
 import { usePreferences } from './preferences';
+import { closeVoice } from './voice';
 
 export { STUN_SERVERS };
 
@@ -538,6 +539,18 @@ function flushWhenOpen(peer: PeerId, half: Half, queued: Map<PeerId, string[]>):
     },
     { once: true },
   );
+}
+
+/**
+ * ⛔ **THE LIVE LINKS, FOR ANYTHING THAT NEEDS TO SEND ON THEM** — TASK-109.
+ *
+ * ⚠ **Read-only, and a snapshot.** Voice needs the halves to `replaceTrack` on
+ * each one and needs nothing else about how they were made; handing back the map
+ * itself would let a caller write to `halves`, which [`hold`] is the only thing
+ * allowed to do.
+ */
+export function liveHalves(): readonly Half[] {
+  return [...(session?.halves.values() ?? [])];
 }
 
 /** ⛔ Listen to a link **and** hold it. The only writer of `halves`. */
@@ -1214,6 +1227,11 @@ export async function broadcast(kind: RelayKind, body: string): Promise<void> {
 
 /** ⛔ Leave, saying so rather than going quiet. */
 export async function leaveRoom(): Promise<void> {
+  // ⛔⛔ **THE MICROPHONE GOES OFF WITH THE ROOM** — TASK-109. ⚠ Leaving a room
+  // with a live capture is the one failure this feature must never have: the
+  // light stays on, the producer has no control that turns it off, and the
+  // obvious reading is that the application is listening to them.
+  closeVoice();
   void callBackendResult('sync_sharing', { sharing: false });
   const live = session;
   await live?.room.leave();

@@ -57,6 +57,7 @@ import { Needed } from './Needed';
 import { Roster } from './Roster';
 import { Chat } from './Chat';
 import { SplitSheet } from './SplitSheet';
+import { Voice } from './Voice';
 
 /**
  * ⛔ **A code and its warning, and they are one component so they cannot be
@@ -390,6 +391,15 @@ export function RoomPanel() {
       {members.length > 0 ? <Roster members={members} /> : null}
       {inRoom ? (
         <>
+          {/*
+            ⛔⛔ **TASK-109 — the microphone.** ⚠ Inside `inRoom` on purpose:
+            talking to nobody is not a feature, and a mic button over an empty
+            roster is an open microphone with no listener.
+
+            ⚠ `members.length - 1` is the number of OTHER people, which is what
+            the budget is arithmetic over.
+          */}
+          <Voice peers={Math.max(0, members.length - 1)} />
           <Chat
             members={members}
             onSend={(text) => {

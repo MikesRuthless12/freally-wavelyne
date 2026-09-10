@@ -593,6 +593,22 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // handed a code that is well formed and carries something that is not an
   // offer, which is a failure the host's half could not have.
   'room.problem': ['gathering', 'noOffer', 'noWebrtc', 'badSdp', 'projectFailed'],
+  // ⛔⛔ **WHY A MICROPHONE DID NOT OPEN** — TASK-109, FR-C06. `Voice.tsx` draws
+  // `` t(`room.voiceProblem.${problem}`) `` where `problem` is whichever arm of
+  // `VoiceProblem` `problemFor` returned. ⚠ Every one of the six is here, and a
+  // seventh added there without a translation would put the literal key on
+  // screen at the moment a producer most needs a sentence.
+  //
+  // ⛔ `unavailable` is the one that matters most: it means the INSTALLED build
+  // cannot reach `navigator.mediaDevices` at all — the packaging, not the
+  // machine — and telling somebody "no microphone" there would send them to buy
+  // hardware they already own.
+  'room.voiceProblem': ['refused', 'noDevice', 'inUse', 'unsupported', 'unavailable', 'unknown'],
+  // ⛔⛔ **WHAT RONIN'S OWN PERMISSION HANDLER DID** — TASK-109A. ⚠ Only the two
+  // states that are BUGS are drawn: `unasked`, `allowed` and `denied` are
+  // ordinary and need no sentence, and a message beside every normal session
+  // would train a producer to stop reading this line.
+  'room.consent': ['handlerNeverRan', 'runtimeTooOld'],
   // ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09. `RoomPanel` draws
   // `` t(`room.cause.${diagnosis.cause}`) `` where the cause crosses the pipe
   // from `ronin_link::diagnose::Cause`. ▶ A seventh cause added in Rust would

@@ -29,10 +29,18 @@
 import { useTranslation } from 'react-i18next';
 
 import { displayName, peerColour } from '../../lib/room/cursor';
+import { useRoom } from '../../state/room';
+import { mutePeer, useVoice } from '../../state/voice';
+
 import type { Member } from '../../state/room';
 
 export function Roster({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
+  // ⚠ What each peer is actually sending, so the mute dot is drawn only beside
+  // somebody who can be silenced. A control over a peer with no voice would be
+  // a button that does nothing, which is worse than no button.
+  const media = useRoom((state) => state.media);
+  const muted = useVoice((state) => state.muted);
 
   return (
     <div className="ronin-roster" data-testid="room-roster">
@@ -61,6 +69,30 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
             <span className="ronin-roster-name">{displayName(member)}</span>
             {/* ⚠ Index 0 is always this machine — see `withColours`. */}
             {index === 0 ? <span className="ronin-roster-you">{t('room.you')}</span> : null}
+            {/*
+              ⛔⛔ **SILENCE ONE PERSON — TASK-109, and it is a LOCAL act.**
+
+              ⚠ **Nothing is sent.** It sets `enabled = false` on the track this
+              machine received, which stops their audio here and tells them
+              nothing. ▶ A "you have been muted" message would be a different
+              feature with different consent, and § F-07 does not ask for one.
+
+              ⚠ Drawn only when there is a voice to silence: index 0 is this
+              machine, and a peer sending nothing has no track to disable.
+            */}
+            {index > 0 && media.get(member.id)?.voice != null ? (
+              <button
+                type="button"
+                className="ronin-roster-mute"
+                data-testid={`room-mute-${member.id}`}
+                aria-pressed={muted.has(member.id)}
+                onClick={() => {
+                  mutePeer(media.get(member.id)?.voice ?? null, member.id, !muted.has(member.id));
+                }}
+              >
+                {muted.has(member.id) ? t('room.unmutePeer') : t('room.mutePeer')}
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>

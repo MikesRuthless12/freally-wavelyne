@@ -30,6 +30,8 @@
  * paste.
  */
 
+import { boundOpus } from './voice';
+
 import { callBackendResult } from '../backend';
 
 /** A peer's identity for one session. ⚠ 16 lowercase hex — `relay.rs` agrees. */
@@ -409,7 +411,13 @@ export async function offerTo(
       connection.close();
       return { problem: 'noOffer' };
     }
-    return { half: { connection, channel, sdp, media } };
+    // ⛔⛔ **THE OPUS CEILING GOES INTO THE OFFER ITSELF** — TASK-109.
+    //
+    // ⚠ `setParameters().maxBitrate` is a bandwidth-estimator hint, **not an
+    // encoder setting** — the only real ceiling is the `a=fmtp:` line, and it is
+    // a contract written into the SDP a producer pastes. ▶ Here rather than at
+    // the caller, so neither of the two paths that make a `Half` can forget it.
+    return { half: { connection, channel, sdp: boundOpus(sdp), media } };
   } catch {
     connection?.close();
     return { problem: 'noWebrtc' };
@@ -462,7 +470,9 @@ export async function answerFor(
       return { problem: 'noOffer' };
     }
     const channel = await arriving;
-    return { half: { connection, channel, sdp, media } };
+    // ⛔ The same ceiling on the answer. An offer bounded and an answer that is
+    // not leaves the ceiling in one direction only.
+    return { half: { connection, channel, sdp: boundOpus(sdp), media } };
   } catch {
     connection?.close();
     // ⚠ **`badSdp` rather than `noWebrtc`**, because the input here came from

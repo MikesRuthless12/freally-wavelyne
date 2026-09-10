@@ -499,3 +499,87 @@
 .ronin-can-row[data-ok='false'] {
   color: var(--color-text);
 }
+
+/* ── Voice — TASK-109 ───────────────────────────────────────────────────────*/
+.ronin-voice {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.ronin-voice-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ⛔ The button says what it IS, not only what it does — a lit microphone is
+   the one control in this product whose state a producer must never misread. */
+.ronin-voice [data-on='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg);
+}
+
+.ronin-voice-ptt {
+  align-items: center;
+  color: var(--color-text-2);
+  display: flex;
+  font-size: var(--text-micro);
+  gap: var(--space-1);
+}
+
+/* ⚠ Live and not-live are the same size and position, so the line does not
+   jump under a producer's eye while they hold a key. */
+.ronin-voice-talking {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  margin: 0;
+}
+
+.ronin-voice-talking[data-live='true'] {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ⛔ A named failure is the thing somebody came to this panel to read. */
+.ronin-voice-problem,
+.ronin-voice-warning {
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.ronin-voice-budget {
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  margin: 0;
+}
+
+/* ⛔ The per-peer silence control — TASK-109.
+ *
+ * ⚠ Pushed to the end of the row so the NAME stays where the eye expects it
+ * whether or not somebody is sending voice. A control that appeared mid-row
+ * would shuffle every name across the moment a peer unmuted. */
+.ronin-roster-mute {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: var(--text-micro);
+  margin-inline-start: auto;
+  padding: 0 var(--space-1);
+}
+
+/* ⛔ Silenced reads as ON, not as absent: a producer wondering why they cannot
+   hear somebody must be able to see that they did this. */
+.ronin-roster-mute[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
